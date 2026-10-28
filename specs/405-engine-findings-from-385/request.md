@@ -96,3 +96,11 @@ After the session's explanation (option 1: work seven live E3/E4 rows here; opti
 The GM, after accepting feature 415's gate runs in the clone as standing in for real landings (415 request.md amendment 1):
 
 "Can you add a new task to feature 405 to measure the next few landings and reevaluate just in case the numbers change?  Like maybe after nthe next 4 claims tasks on 405 land then we do that re-measure task on them?"
+
+## Amendment 12 (2026-10-28) - the claims report is the list
+
+The GM, 2026-10-26 (quoted in this feature's tasks.md, T141-T164): "feature 405 is supposed to be fixing all remaining claims findings"
+
+The GM, 2026-10-28, after the session filed one drifted claim as its own task (T166):
+
+"Do we really need to be marking individual claims in 405, given that 405 is the "resolve all open claims in the claims report" feature?"

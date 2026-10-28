@@ -39,7 +39,9 @@ Every open task of feature 385 that was not process work, moved verbatim to `tas
   reviewed (or declared wording only), its checks run and recorded, a retro row - and lands by the route its change owes.
 - **FR-002 (found work stays here)**: a finding a task's checks raise on code it did not change is filed as a new task of this
   feature (the GM, 2026-10-19, on 385: "Yes we should keep findings on code a task didn't change as new tasks in 385." - carried
-  here with the work it governed).
+  here with the work it governed) - except a finding the claims report holds, which is worked from the report (amendment 12):
+  the new-task rule covers findings the report does not hold (record checks, tooling). The carry-filed tasks already open
+  (T127, T137, T139, T140) stay and are worked.
 
 - **FR-003 (the ranking rows)**: the seven ranking rows (385 T35-T40, T144) are taken from 328's ranking as the round arbiter
   read 385's amendment 7 on ask:t33-ranking-pick - live rows only, a kind not yet tried where one is left, else the top-ranked
@@ -57,8 +59,13 @@ Every open task of feature 385 that was not process work, moved verbatim to `tas
 
 ## Success Criteria
 
-- **SC-001** (FR-001, FR-002, FR-003): every task in `tasks.md` ticked with its retro row, each finding its checks raised on
-  unchanged code filed here, the ranking rows released unworked (amendment 10), and the GM's review box.
+- **SC-001** (FR-001, FR-002, FR-003): every task in `tasks.md` ticked with its retro row (a withdrawn one closed with its
+  evidence), the ranking rows released unworked (amendment 10), and the GM's review box; and **`make claims-report` lists no open
+  finding** - every finding it lists (drifted, needs research, mislabeled, unclaimed, undecided, cannot-tell) fixed and re-checked
+  clean, or named by another open feature's task as the place it is fixed (that feature owns it); a known drift the round
+  arbiter accepted for a landing stays DRIFTED and is fixed here. The DEFERRED findings the report counts and does not list stay
+  deferred, and its UNRESEARCHED claims (the open research) are not findings to close. The report is the list worked: a
+  finding is not copied into a task of its own here (amendment 12, the GM's question, 2026-10-28: "Do we really need to be marking individual claims in 405, given that 405 is the 'resolve all open claims in the claims report' feature?").
 - **SC-002** (FR-004): the first round's one claim landed, and its time and breakdown reported to the GM before a second task
   starts.
 - **SC-003** (FR-003a): T127 is the last task ticked, after the knots family (T07, T26, T101, T104, T106), each of which landed
@@ -71,3 +78,8 @@ Every open task of feature 385 that was not process work, moved verbatim to `tas
   filed - T28 maps all 63. The aside (a `**Lands open**:` line) taken.
 - **spec-fidelity round 2 (2026-10-20, verify): FAITHFUL.** All three resolved; the report is to say how the round went, not
   only its numbers (aside, taken).
+- 2026-10-28, amendment 12 (the GM's question on per-claim tasks): SC-001 closes the feature on `make claims-report`, the
+  findings another feature's task owns left with it, the DEFERRED ones deferred, an arbiter-accepted known drift fixed here;
+  FR-002's new-task rule kept for findings the report does not hold; the 24 per-folder
+  buckets (T141-T164, a 2026-10-26 snapshot) and T166 withdrawn. Round 1 (spec-fidelity-verify): CHANGES REQUIRED, 3 items - the arbiter-accept route removed, FR-002 reconciled,
+  the GM's words added to request.md.
