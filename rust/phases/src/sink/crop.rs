@@ -119,6 +119,49 @@ impl Crop {
         odd
     }
 
+    /// The outline clipped to the box `lo`..`hi` (Sutherland-Hodgman, one pass of the ring a side of the box, counted): the field the
+    /// pond's reeds are kept off, as much of it as lies beside them, so the drawing need not read the whole ring.
+    pub fn clipped(&self, lo: Pt, hi: Pt, tests: &mut u64) -> Vec<Pt> {
+        let mut ring = self.ring.clone();
+        for side in 0..4 {
+            if ring.is_empty() {
+                break;
+            }
+            let keep = |p: Pt| match side {
+                0 => p.0 >= lo.0,
+                1 => p.0 <= hi.0,
+                2 => p.1 >= lo.1,
+                _ => p.1 <= hi.1,
+            };
+            let cut = |a: Pt, b: Pt| {
+                let t = match side {
+                    0 => (lo.0 - a.0) / (b.0 - a.0),
+                    1 => (hi.0 - a.0) / (b.0 - a.0),
+                    2 => (lo.1 - a.1) / (b.1 - a.1),
+                    _ => (hi.1 - a.1) / (b.1 - a.1),
+                };
+                (a.0 + (b.0 - a.0) * t, a.1 + (b.1 - a.1) * t)
+            };
+            let n = ring.len();
+            *tests += n as u64;
+            let mut out = Vec::with_capacity(n);
+            for i in 0..n {
+                let (a, b) = (ring[(i + n - 1) % n], ring[i]);
+                match (keep(a), keep(b)) {
+                    (true, true) => out.push(b),
+                    (true, false) => out.push(cut(a, b)),
+                    (false, true) => {
+                        out.push(cut(a, b));
+                        out.push(b);
+                    }
+                    (false, false) => {}
+                }
+            }
+            ring = out;
+        }
+        ring
+    }
+
     /// Whether `p` lies inside the outline (a whole-ring test, counted).
     pub fn holds(&self, p: Pt, tests: &mut u64) -> bool {
         *tests += self.ring.len() as u64;

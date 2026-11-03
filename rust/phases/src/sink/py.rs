@@ -79,6 +79,7 @@ pub fn stage_sink<'py>(
     d.set_item("to", s.to)?;
     d.set_item("pond", s.pond)?;
     d.set_item("reeds", s.reeds)?;
+    d.set_item("crop_near", s.crop_near)?;
     d.set_item("confluence", s.confluence)?;
     d.set_item("counts", s.counts)?;
     Ok(Some(d))

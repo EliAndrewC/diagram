@@ -58,6 +58,7 @@ def test_the_records_rust_returns_are_written_a_pond_its_ditch_and_reeds_or_a_co
         "pond": ((700.0, 1110.0), 80.0, 50.0),
         "reeds": [(700.0 + 124.0 * c, 1110.0 + 94.0 * d) for c, d in ((1, 0), (0, 1), (-1, 0), (0, -1))],
         "confluence": None,
+        "crop_near": [],
         "counts": {"test@pond_seat": 3},
     }
 

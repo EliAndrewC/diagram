@@ -478,10 +478,11 @@ class WetGroundMixin:
             self.block_polys.append(blk)  # so nothing is placed/dug on a bog (a thin pond-fringe shore ring is exempt)
             self.marsh_blocks.append(blk)  # ...and the scrub scatter treats it as the marsh it is (soft), not as a building (hard)
 
-    def pond_reeds(self: Settlement, ring: Any) -> None:  # type: ignore[misc]
+    def pond_reeds(self: Settlement, ring: Any, field: Any = None) -> None:  # type: ignore[misc]
         """THE REEDS AT A TAIL POND'S SHORE, laid with the pond by the Rust sink (feature 444 T26): the fringe `ring` drawn as the
         reed tile on the ground it holds less the open water, the field, the dry plots and the water beside it - each read from
-        the registry's cells under the ring (`Standing.pieces`), never from the whole map: at the sink only the field, its dry
+        the registry's cells under the ring (`Standing.pieces`), and the field as `field`, the outline the sink clipped to the
+        reeds' reach - never from the whole map: at the sink only the field, its dry
         plots and the water stand. Recorded in `M['marshes']` as a `pond_fringe` with its drawn ground: a shore, filed as no
         no-build ground of either kind (0058).
 
@@ -498,6 +499,7 @@ class WetGroundMixin:
             the fringe left as laid - CONVENTION: a pond fringe's ring not reshaped, as `marsh` leaves one
         """
         pond = self.M.get("pond")
+        fields = [field] if field else list(self.field_polys)  # the field beside the ring, as the sink clipped it to the reeds' reach
         poly = _clipped_to_open_ground(ring, (), (), pond)
         if poly is None:
             self.M["meta"].setdefault("marsh_dropped", []).append({"role": "pond_fringe", "why": "no open ground left"})
@@ -508,14 +510,14 @@ class WetGroundMixin:
         blocks = ([ellipse_ring(pond[0], pond[1], pond[2], pond[3])] if pond else []) + [e[1] for e in near if e[0] == "dry_plots"]
         water = [e[1] for e in near if e[0] != "dry_plots"]
         if __debug__:  # the drawn ground's difference and the keep-out's filing, each over the rings they take (S5)
-            OPS["pt_test@pond_reeds"] += len(poly) + sum(len(q) for q in (*self.field_polys, *blocks, *water))
-        ground = drawn_ground(poly, self.field_polys, blocks, (), (), field_pad=0.0)
+            OPS["pt_test@pond_reeds"] += len(poly) + sum(len(q) for q in (*fields, *blocks, *water))
+        ground = drawn_ground(poly, fields, blocks, (), (), field_pad=0.0)
         if ground is None:
             self.M["meta"].setdefault("marsh_dropped", []).append({"role": "pond_fringe", "why": "no open ground left"})
             return
         drawn = [(round(px, 1), round(py, 1)) for px, py in ground]
         keep = KeepoutGrid()
-        keep.rings(self.field_polys)
+        keep.rings(fields)
         keep.rings(blocks)
         keep.rings(water)
         bare = keep.shape((0.0,), (x0, y0, x1, y1))

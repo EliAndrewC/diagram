@@ -111,7 +111,9 @@ def _write(s: Settlement, plan: SitePlan, out: dict, field: str) -> None:  # typ
         s.pond(cx, cy, rx, ry)
         plan.sink_pond = (cx, cy, rx, ry)
         s.M["meta"]["pond_role"] = "drainage"
-        s.pond_reeds([(float(x), float(y)) for x, y in out["reeds"]])  # the reeds kept off what the registry holds beside the pond, not the whole map
+        s.pond_reeds(
+            [(float(x), float(y)) for x, y in out["reeds"]], [(float(x), float(y)) for x, y in out["crop_near"]]
+        )  # the reeds kept off what the registry holds beside the pond, not the whole map
         pad = NO_BUILD_FT
         s.block_polys.append([(cx - rx - pad, cy - ry - pad), (cx + rx + pad, cy - ry - pad), (cx + rx + pad, cy + ry + pad), (cx - rx - pad, cy + ry + pad)])
     run = [(float(x), float(y)) for x, y in out["run"]]

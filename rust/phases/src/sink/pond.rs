@@ -57,6 +57,11 @@ pub const CANVAS_INSET: f64 = 20.0;
 /// Research:
 ///     the ring's points - NONE: drawing resolution, sixteen points
 pub const REED_PTS: u32 = 16;
+/// How far past the reeds' ring the drawing keeps them off what stands (feet): the widest tint mark and the registry's reach.
+///
+/// Research:
+///     the reeds' reach - NONE: the drawing's own reach, the widest tint (28 ft) and 40
+pub const REED_REACH: f64 = 68.0;
 /// The ditch's bow off its chord, a share of the run, and its most (feet).
 ///
 /// Research:
@@ -215,6 +220,15 @@ pub fn lay(
             )
         })
         .collect();
+    // the field beside the reeds, clipped to their ring's box grown by the reeds' reach, for the drawing to keep them off (D4)
+    let reach = REED_REACH + inp.reed_ft;
+    let mut clip = 0;
+    let crop_near = crop.clipped(
+        (c.0 - rx - reach, c.1 - ry - reach),
+        (c.0 + rx + reach, c.1 + ry + reach),
+        &mut clip,
+    );
+    tally(counts, "test@crop_clip", clip);
     tally(counts, "write@pond", 3);
     tally(counts, "write@ditch", run.len() as u64);
     tally(counts, "write@reeds", u64::from(REED_PTS));
@@ -224,6 +238,7 @@ pub fn lay(
         to: "pond",
         pond: Some((c, rx, ry)),
         reeds,
+        crop_near,
         ..Sunk::default()
     })
 }

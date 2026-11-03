@@ -76,6 +76,8 @@ pub struct Sunk {
     pub pond: Option<(Pt, f64, f64)>,
     /// The reeds' ring at the shore.
     pub reeds: Vec<Pt>,
+    /// The field beside the reeds: its outline clipped to their ring's reach.
+    pub crop_near: Vec<Pt>,
     /// Where the run joins the brook.
     pub confluence: Option<Pt>,
     /// The counters (D7).
