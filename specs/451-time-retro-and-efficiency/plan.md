@@ -2473,32 +2473,47 @@ engine speed, so no checklist.
 
 
 
-### T184 (<why: the finding or measurement that files it>)
+### T184 (observed 2026-11-23: the 0009 and 0059 cuts under the 20,000-byte prose cap in cce80ca436 dropped content, measured by a word-level diff of each page against `git show cce80ca436^:<page>`; the GM 2026-11-23, request.md "the convergence talk": "no edit to maintain entry size should ever be substantive")
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: Three parts. (1) The repair: what the cuts lost restored into the current text (keeping 449 T371's corrections in the same commit) and each page split along its topics by page session (`specs/451-time-retro-and-efficiency/briefs/t184-write.md`, `t184-checks.md`), a pointer left where the section stood. (2) The guard: `l7r-gate check question-size` (`make quick`) refuses a SIZE EDIT - the page over its limit at the base, or the words the change removed putting it back over - that drops a claim-bearing token (a number, label, quoted passage or proper name no longer on the page or on a page it links to; a negation or qualifier no longer in its own block), naming the split; escape `SIZE_EDIT_OK="<why>"` for a correction, printed with the run (`question_size/size_edit.rs`). (3) The exception: a page's own limit in `research/size-limits.json`, read only with the `size-exception` agent's INDIVISIBLE verdict, its date and ledger row (`question_size/limits.rs`, `.claude/agents/size-exception.md`).
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+| step | figure | what it says |
+|---|---|---|
+| before | the cuts' losses, measured 2026-11-23 by a word diff (`/tmp/t184/wd.py cce80ca436 <pages>`): 0009 - "already", the 1975-76 survey's date and scope in its block, "for the period", "the transplanting period was long", the calendar's explication, "So every depth above is modern extension guidance.", "the present-day guide", "cannot be grown in a wet paddy"; 0059 - "half-river closures", the lecture named, "before Japan began to modernize in 1868", the Sengoku block's body restating its source ("were mostly small, of timber frames packed with stone"), two wordings of the weirs' age and build. Three changes the diff showed were earlier checks' corrections the same commit carried, not losses - the canal sentence's "division works", an absence note's "The Chinese articles ..." clause and the Edo weirs' "large rivers" (their source gives no river size): restored by the write session, the checks session took them out again (`t184-handoff.md`, `OPEN K2 undone twice` and quote-check 0333) | the cuts were substantive; a restore is checked like any other edit |
+| red | the stub run: 3 of the 6 new `size_edit` tests failed (`/tmp/t184/red-saved.log`, `make rust-test CRATE=rust/gate/crates/checks`, 149 passed, 4 failed - the fourth the regex-scan rule, fixed); the real commit: `l7r-gate check question-size --base cce80ca436^` in a worktree at cce80ca436 exit 1, naming 0009 (already, often, every, about) and 0059 (the 1902 quoted passage, mostly), and 0097 (none, not: its section moved to 0331 and rewritten from new research, the escape's case) (`/tmp/t184/real-red.log`) | the guard fires on the trims |
+| after | every loss restored into the current text (449 T371's corrections kept), and each page split along its topics with a one-sentence pointer where the section stood: 0009 20,044 pre-trim, 19,853 trimmed, 13,766 now, its after-the-harvest sections on the new 0332 (7,761); 0059 20,065, 19,830, 12,664 now, its weir-building section and the two lead sentences summing it on the new 0333 (8,682); notes moved with their sentences, none in two places; `make record CHECK=1` clean and `make question-sizes` 0 over, measured 2026-11-23 (`specs/451-time-retro-and-efficiency/briefs/t184-handoff.md`); `l7r-gate check question-size` (delta) exit 0 on the repaired tree, the moved tokens standing on the linked pages | the repair keeps every claim, and the guard passes a split |
 
 ### T184 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** No research page loses a claim to fit the size cap: a page over it is split with a pointer, or, one indivisible topic, carries an audited limit of its own.
+2. **The constraints.** The GM 2026-11-23 (request.md "the convergence talk": never cut; split; an audited per-page limit; a split's pointer means nothing cascades). docs/research-record-rules.md "A question has a size" (split along topics, joins point). Constitution XII (citations verbatim). Other builders' files (T188-T190) untouched.
+3. **Where each comes from.** G: request.md 2026-11-23. R: docs/research-record-rules.md. O: the word diff and the real-commit run above.
+4. **Do they describe the world here?** Yes: the guard was run on the real trim commit and on the repaired pages (the delta run green on the working tree).
+5. **The order.** The page sessions first (they were queued before the guard was built), the guard then run over their pages as the green fixture.
+6. **The exits.** Green: `make closing-checks T=T184 F=451` green, the record checks of the page sessions recorded, `make question-sizes` naming none. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** The token classes were tested on the real pre/post pairs before they were fixed; they miss a claim carried only in plain words ("the transplanting period was long"; of the cuts' fourteen losses the classes named six tokens, measured 2026-11-23 by the `--base cce80ca436^` run against the word diff), a scope word outside their classes ("large rivers") and a changed term ("diversion" to "division"), stated in the docs rather than tuned in.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** RED FIRST above; after: `make rust-test CRATE=rust/gate/crates/checks` 157 passed, 2026-11-23; the delta check green on the restored and split pages.
+10. **Before moving a constant.** n/a: the 20,000 cap unchanged; a page's own limit only through the record.
+11. **Before fitting things into room.** Room first: a split gives each topic its own page.
+12. **Before any fix.** A reader of 0009 and 0059 met weakened claims (a qualifier gone, a source's restatement cut to a pointer at its footnote, a question's date gloss gone): wrong outcomes, fixed.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- The guard also names 0097 on cce80ca436 (qualifiers `none`, `not`): not a defect - both claims stand restated, observed 2026-11-23, method: `grep` of the dropped sentences' words over 0097 and 0331 as they stand now. "None gives a count of the staff or says who else lived inside" stands on 0331 as "No page we read counts who lived inside one, or says whether all its staff did"; "a Beijing courtyard house lodged its servants not in a rowhouse but in one of the ranges of rooms around its courtyard" stands on 0097 as "A Beijing courtyard house lodged its servants in the south range, one of the ranges of rooms around its courtyard", in the paragraph opening "China shows the other form, several rooms behind one door" - a correction to the range the source names, not a cut. The escape `SIZE_EDIT_OK` is the route for such a correction.
+- Pop-ups whose `Entry:` names 0009 or 0059 for content now on 0332 or 0333 (weir_form, winter_crop choices): not a defect: the pointer on the source page carries the reader to the full text (the GM 2026-11-23: *"as long as the original page being linked to directs a reader to the other page where the full information can be found, then nothing needs to cascade simply because a split occurs"*), so no pop-up is edited.
+- The registry entry `hrr-agagawa-dento` called its weirs "on large rivers", a size its page does not state, and the new glossary term `true leaf` was drafted from general botany, not the record's text (the checks session's source-reader and record-format, 2026-11-23): fixed here, by page session (`briefs/t184-followups.md`).
+- 0009's heading still ends "and after the harvest", now on 0332: not a defect - the page's pointer sentence takes the reader there (the GM 2026-11-23 on a split's pointer), and a renamed heading would re-owe every `Entry:` link.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes. It makes the record work faster: a trim that drops a claim no longer cascades into re-checks and restorations (this task's own repair cost two page sessions, measured 2026-11-23 (`.git/page-sessions/run-3faec974.log`)), and the refusal names the split at `make quick` rather than at a later review.
 
+### T184 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** In the restoration a lossy trim forces: two page sessions and their record checks for 0009 and 0059, measured 2026-11-23 (`.git/page-sessions/run-3faec974.log`).
+2. **Removes work, or only moves it?** It removes it: the lossy trim is refused before it lands.
+3. **What do you expect it to save, and why?** One page session pair per lossy trim; two in this case.
+4. **How does the work grow with the settlement?** It does not: the record's tooling only; the check reads only the changed questions' base and working text.
+5. **What did the before and after show, and under what conditions?** Red on cce80ca436, green on the repaired tree, both by the same command (`l7r-gate check question-size`), this is evidence, not a pass.
+6. **Did any map move, and does it still keep the research?** No map moved: the record and its tooling only.
 
 <!-- plan-archive: T185 to T185 moved to plan-done.md, 2026-11-23 (feature 375 FR-044) -->
 <!-- plan-archive: T186 to T186 moved to plan-done.md, 2026-11-23 (feature 375 FR-044) -->
@@ -2544,6 +2559,7 @@ engine speed, so no checklist.
 
 
 <!-- plan-archive: T188 to T190 moved to plan-done.md, 2026-11-23 (feature 375 FR-044) -->
+
 ### T191 (the GM 2026-11-23, the convergence talk; observed 2026-11-23 by 451 T186's builder: regenerating docs/building-programs.md for the garden-pond fix re-owed 73 of its claims a triage, though only the `inner_garden` row's Guesses text changed)
 
 - **Approach**: the claims triage (`rust/gate/crates/claims/src/claims/triage.rs`) takes T186's filter, shared rather than copied. T186's `page_change` is split in `triage/change.rs`: its block-list half, `blocks_change`, pairs old and new block words after the tool's clears (markers, markup, links, comments, glossary marks, a split's moves and pointers) and is what the claims triage calls; `md_words` reads a procedure section's Markdown block as a page's words (a link's text kept, ticks and emphasis dropped, a `snake_case` name kept), so a markup edit of `docs/buildings.md` or `docs/building-programs.md` pairs equal. Each changed page and section is gathered once (`Moved`), then judged per claim by `change::fires` with the claim's label and account (its question paths left out) as the reader: the echo rule over a rewritten or removed sentence, and the new-finding arm where the claim states a single case (`ABSENCE`); no note key is a claim's, so the keys-gone arm never fires. One addition, `change::echo_rewritten`: the echo read from a rewrite's new side too, since a page that relabels a claim's fact rewrites it in words the claim repeats ("That they give it a tree beside it as well is a GUESS") - without it the replay below missed one DRIFTED claim. A claim every edit of whose text is cleared, with no code hunk and nothing forced, is recorded cleared at once (`record_cleared`, `cleared: by the tool ...`), its section and page snapshots stored, before the skip, the all-forced and the dispatch paths run on what is left; a generated doc's claims are touched only by the rows whose text changed in words they repeat. The MANIFEST keeps its form (the `claims-triage` contract is unchanged) and shows only the blocks left after the clears. `claims triage-replay --out DIR` is the triage read only, each owed claim's fate.
@@ -2581,6 +2597,89 @@ engine speed, so no checklist.
 3. **What do you expect it to save, and why?** The garden landing's whole triage dispatch would have carried 2 claims, not 73; across today's five landings, 258 of the 515 owed claims cleared by the tool before any agent, beyond the 135 feature 432 already cleared.
 4. **How does the work grow with the settlement?** It does not: record tooling; each changed page or section is paired once, then a trigram test per claim citing it.
 5. **What did the before and after show, and under what conditions?** Before (HEAD): 73 claims to the agent at 604541c046. After: 2. The replay's commands are in item 9; counts, not wall time.
+6. **Did any map move, and does it still keep the research?** No: no engine code.
+
+
+### T192 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T192 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T192 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+
+### T193 (the GM 2026-11-23, the task line; observed 2026-11-23: 451 T184's builder `a676c53072fd7258b` waited from 20:27:39Z to 21:35 on a watch that had ended, and the idle check said nothing)
+
+- **What happened, measured 2026-11-23** (the coordinator's transcript `c6fd72d1-...jsonl`, its `subagents/` directory, 451's event log `.git/l7r-events/451-*.jsonl`): the builder ended its turn at 20:27:39 waiting on its Monitor `bx5gtybg3` ("Waiting for the follow-ups session"); the coordinator's Stops listed `bx5gtybg3` in `background_tasks` through 20:39:12 and never after, so the watch ended then; its notice reached the builder's transcript only after the coordinator's message (record 846, stamped 20:39:12, written after record 842, stamped 21:35:26). The one Stop of the window with an empty list (21:04:56) reached `verdict`, which returned at 451's hold (`ask:set-down-451-gm-stop-for-convergence-talk`, "451 starts no new task") before anything read the builder; every other Stop of the window returned at the idle check's first test, a run listed. And the transcript reader did not know a Monitor's launch at all (its result opens `{"taskId": ..., "timeoutMs": ...}`, 214 of them in the transcripts of 2026-11-22 and 23, no other result opening `taskId`).
+- **Approach**: a new `set_down_hooks/stalls.rs`. A builder (`builder_brief`: the session's own dispatch, its description opening with a feature number) that the session's transcript reads as running, whose task is still open in `tasks.md`, counts as running only while it has live work - the Stop's `background_tasks` names it, or a run or sub-agent its own transcript launched, or a sub-agent of its own wrote within the bound - or its own transcript (file mtime: records are not written in time order) moved within `STALL_SECS`. One with neither is STALLED. `idle_check` (idle.rs) now waits on every main-session Stop, not only one with an empty list; after its wait, where the session did not turn and the Stop gave its list, it names each stalled builder - its id, description, silent-since time, last line and `SendMessage to <id> "..."` - ahead of the hold and the open-task block (a hold holds new tasks, not a started builder's wake); each builder once while its line is unchanged (`once`, key `stalled <id>`), so a builder named a day ago is not said again beside a new one. A list naming a run still waits that run out for the open-task block, as before. `LAUNCHED` reads a Monitor's launch (set_down_hooks.rs). With no list (a harness before the field), no builder is named: live work cannot be told.
+- **The bound** (`L7R_STALL_SECS`, a GUESS of 600 s): over the 479 subagent transcripts written 2026-11-23, the longest silence of an agent at work (a gap ending in its own reply or a tool's result, not a notice or prompt that woke it) was 280.6 s, an advisor call (p99.9 181 s, 20,003 gaps; `/tmp/t193/gaps3.py`); 600 s is about twice it (GUESS, the knob `L7R_STALL_SECS`). A foreground call past it is no stall: the harness lists an agent mid-turn as a running `subagent` (a676 listed at 21:35:40 once resumed; of the 489 subagent ids the coordinator's Stops list in 451's event log, 126 are depth 2).
+- **The replay** (`/tmp/t193/replay.py 600`: each of the coordinator's 209 main-session Stops of 2026-11-23 in 451's and 449's event logs, the check run `IDLE_SECS` after it where the transcript gained no turn - 42 checks - its live set the Stop's `inflight`, each transcript read up to the check by file order with its records' running-max time): T184's builder named at 20:48:48 (silent 1,269 s, 9.6 min after its watch ended), 46 minutes before the coordinator's message, measured 2026-11-23 (the replay). Every agent read as running with no live work would have named 21 at a check, the oldest silent 6.7 days; the builder-of-an-open-task rule names 5 in the day, each once: T184's, and four that had already stopped with their notice interim - 451 T51's `a01462c...` and 449 T358's `a4a2bd3...` at the context cap, 449 T158's `af103ca...` and the T358 bundle's `abb0ffd...` reporting done - their last lines saying so. No builder that was working was named: each of the five had written nothing since its last line.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the stall rule and its notice | `tests::stalls::a_builder_whose_watch_ended_unheard_is_named_through_a_hold` (today's shape: a hold, an empty list, a Monitor launched, an interim notice, silent 2,500 s, a fixture's GUESS past the bound), `only_an_agent_with_no_live_work_and_a_silent_transcript_is_stalled`, `a_listed_run_still_lets_a_stalled_agent_be_named_but_no_list_names_none`, all three red on the stub (2026-11-23, 3 of 465 failed) | none: guard tooling | none | n/a |
+
+### T193 Approach (checklist part A)
+
+1. **The goal, in the world.** No map changes. A builder stuck on a watch that will never wake it is named to the session within about ten minutes of going quiet, with the command that wakes it; one at work is never named.
+2. **The constraints.** The task line; the coordinator's brief (live work, or a transcript moved within a bound; the bound a GUESS from measured gaps; named with last line and wake command; red first from today's shape; the replay; `make guard-messages`; 100% coverage); T183's idle check (said once, silent when the session turned, holds); T184's files untouched.
+3. **Where each comes from.** G: the GM's words in the task line. O: the measurements above, 2026-11-23. R: none, tooling.
+4. **Do they describe the world here?** Yes: the replay is today's real Stops, live lists and transcripts.
+5. **The order.** After T183 (landed 1e2c68f37b), whose idle check it extends.
+6. **The exits.** Green: today's shape named through the hold, the replay naming T184's builder and no working agent. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The three tests; the replay above, measured 2026-11-23 (`/tmp/t193/replay.py 600`).
+10. **Before moving a constant.** n/a: `STALL_SECS` is new, a GUESS; `IDLE_SECS` unmoved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A defect fix: the session waited an hour on a builder nothing would wake. The Monitor reading is a defect of the same class: an agent waiting on its own watch read as having no work.
+
+**Found and left?**
+- A Monitor's launch was not read as a launch by `LAUNCHED` (set_down_hooks.rs), so an agent waiting only on its own watch read as not running, and a session's own Monitor was not waited on where the Stop gave no list: fixed here, observed 2026-11-23, method: every `toolUseResult` opening `taskId` in the transcripts of 2026-11-22 and 23 (214, all a Monitor's).
+- Not a defect (an accepted cost, no wrong outcome: each is named once, its own last line saying it stopped): four builders that had already stopped (two at the context cap, two reporting done) are named once each, their interim notice never followed by a final one: accepted, the cost four lines once (observed 2026-11-23, method: the replay) (and again after a compaction forgets the record), each naming its own last line; priced: telling them apart reads the builder's words (a judgment no field holds) or the context cap, which is the guard crate's constant (`context_cap_hooks::CONTEXT_CAP_TOKENS`) and would be copied into the shared crate. Chosen by this task's builder; the GM may cut it.
+- Not a defect (how the task line's probe is met, nothing wrong): "The coordinator's status of a builder comes from that probe" (the task line): the probe is the idle check itself, whose notice names a builder stalled whatever its last message says (message-check `a40232885cf04eaa1` cut the clause saying so as redundant, BREVITY, applied). No separate command is built: live work is the Stop's `background_tasks`, which only a Stop hook receives, so a command run outside one could not tell live work from dead.
+- Not a defect (a check's reach, no wrong outcome: these words were judged, constitution XIV): the idle check's words never reach the suites' message corpus (`protocol::keep` runs only inside `protocol::run`; `--idle-check` prints through `cli`), so `make guard-messages` never names them: this notice was judged by `message-check` on a hand-built bundle (`/tmp/t193/msg/MANIFEST.md`; FIDELITY PASS, BREVITY's cuts applied). Left as it is: wiring the corpus needs a hook-suite fixture of a stalled builder (a transcript, its subagents directory and an aged file); the cost is that a later edit of these words is not caught by `make hooks-test`.
+- Not a defect (an accepted limit, priced below): a builder that crosses the bound after the session's last idle check is named only at the session's next idle check (each Stop arms one, `IDLE_SECS` on): accepted, priced against a longer hook timeout in `.claude/settings.json` (its `timeout` today, a CONVENTION), which holds a sleeping process per Stop longer for the rarer case.
+
+**Performance work?** yes: the builders' loop - a builder stuck on a dead watch costs its whole wait (an hour today), now about ten minutes.
+
+### T193 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** In a builder's wait on a notice that never comes: T184's, 20:39 to 21:35 on 2026-11-23, with the coordinator idle beside it.
+2. **Removes work, or only moves it?** Removes the wait: the session is told at its next idle check.
+3. **What do you expect it to save, and why?** Today, 46 minutes of T184's wait (named at 20:48:48, woken by hand at 21:34:56, measured 2026-11-23 by the replay); a stall like it again, all but about ten minutes of it.
+4. **How does the work grow with the settlement?** It does not: guard tooling. Its own cost is one line-at-a-time pass over the session's transcript per idle check that reaches it (183 MB, measured 2026-11-23 (`ls -l`); a `grep` pass over it took 0.38 s, measured 2026-11-23 (`/usr/bin/time grep -c`)), in the background after the session has been idle `IDLE_SECS`, and one read per candidate builder's transcript.
+5. **What did the before and after show, and under what conditions?** Before (HEAD): no builder named at any of the 42 checks. After: T184's at 20:48:48 and four stopped builders once each; counts, from the replay.
 6. **Did any map move, and does it still keep the research?** No: no engine code.
 
 

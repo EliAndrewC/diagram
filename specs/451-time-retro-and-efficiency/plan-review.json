@@ -26223,6 +26223,103 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T193": {
+   "section_sha256": "ab4b9d72c23e54d88e77a1040086a12a399ac71717715e02a541399bf5fe6f9b",
+   "reviewed": "2026-11-23",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1 stall rule",
+     "summary": "A builder of an open task, read as running, counts as running only while it has live work (the Stop's background_tasks names it, a run or sub-agent its transcript launched, a sub-agent of its own wrote within the bound) or its transcript moved within STALL_SECS; otherwise STALLED.",
+     "class": "within",
+     "why": "The plan's own goal (a builder stuck on a dead watch is named, one at work never is) and the 2026-11-23 timer amendment (speak when idle with actionable work); a stalled builder of an open task is actionable work."
+    },
+    {
+     "id": "D2 LAUNCHED reads a Monitor launch",
+     "summary": "set_down_hooks.rs LAUNCHED now reads a Monitor's launch result (taskId/timeoutMs) as a launch.",
+     "class": "within",
+     "why": "A defect fix of the same class (an agent waiting on its own watch read as having no work), observed 2026-11-23 with its method; fixing a known defect in the step is what the GM asked (fix as we go)."
+    },
+    {
+     "id": "D3 idle check waits on every main-session Stop",
+     "summary": "idle_check now waits on every main-session Stop, not only one with an empty list, so a stalled builder can be named at a Stop that lists other runs.",
+     "class": "within",
+     "why": "Mechanism needed for D1 to be reached at all: in the incident every Stop but one listed a run."
+    },
+    {
+     "id": "D4 named even while a listed run is waited on",
+     "summary": "Where the Stop's list names a run, the open-task block still waits that run out, but stalled builders are named.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "An exception to the amendment's 'silent while ... waiting on a tracked agent'. Literal silence defeats the amendment's own purpose (speak only when there is actionable work), concretely: in the incident every Stop of the window but one listed a run, so the literal rule would name T184's builder at most once, at a Stop that returned at the hold first. A dead builder is not a tracked agent being waited on; each is named once, so the cost the GM objected to (turns spent answering blocks) is bounded."
+    },
+    {
+     "id": "D5 named ahead of the hold",
+     "summary": "The stalled-builder notice comes ahead of the hold and the open-task block.",
+     "class": "within",
+     "why": "The arbiter's ruling holds new tasks ('451 starts no new task'); waking an already-started builder starts none, so the amendment's 'respects binding rulings and set-downs' is kept."
+    },
+    {
+     "id": "D6 once per builder while its line is unchanged",
+     "summary": "Each stalled builder is named once (key 'stalled <id>') while its last line is unchanged.",
+     "class": "within",
+     "why": "T183's said-once rule and the GM's objection to repeated blocks."
+    },
+    {
+     "id": "D7 only builders of open tasks",
+     "summary": "Only a builder (own dispatch, feature-numbered description) whose task is open in tasks.md is a candidate: 5 named in the day instead of 21.",
+     "class": "within",
+     "why": "An agent of a closed task is not actionable work. The builder test (the session's own dispatch, its description opening with a feature number) matches FR-006's builder ('an agent dispatched with a task's brief, not a defined review agent') as far as the index shows it."
+    },
+    {
+     "id": "D8 STALL_SECS 600 GUESS",
+     "summary": "The bound is a GUESS knob of 600 s, about twice the longest measured working silence (280.6 s).",
+     "class": "within",
+     "why": "A threshold the request leaves open, labeled GUESS with its measurement."
+    },
+    {
+     "id": "D9 no list, no builder named",
+     "summary": "With no background_tasks field (a harness before it), no builder is named.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: without the list live work cannot be told, and naming would break the plan's own requirement that a working builder is never named. The harness in use gives the field, so the carve-out does not reach today's sessions."
+    },
+    {
+     "id": "D10 four stopped builders named once",
+     "summary": "Builders that stopped (context cap, reported done) with only an interim notice are named once each, and again after a compaction.",
+     "class": "within",
+     "why": "Naming them is actionable: each is a builder of an open task with no live work, and the coordinator has something to do (land it, or dispatch afresh)."
+    },
+    {
+     "id": "D10b the wake line for a builder at the context cap",
+     "summary": "Every named builder's notice carries 'SendMessage to <id> \"...\"', including the two the replay names that stopped at the context cap; telling them apart is left, priced as copying the guard crate's CONTEXT_CAP_TOKENS into the shared crate.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The accepted spec's FR-006 (spec-index.md, its visible words) refuses 'a SendMessage resuming a builder past [...]' its context threshold and names a fresh dispatch instead; the notice hands the coordinator, for a capped builder, the very command FR-006 refuses - a tool answering wrongly. The only reason given for not telling them apart is cost (copying one constant), which is not impossibility, not implied by the GM's words, and not purpose-defeating. The block works on FR-006's ground without citing it, so its full text was not in the bundle. Needed: a capped builder named with a fresh dispatch, not a SendMessage."
+    },
+    {
+     "id": "D11 the probe is the idle check; no separate command",
+     "summary": "The task line's 'The coordinator's status of a builder comes from that probe' is met by the idle check's notice; no command is built, argued impossible because background_tasks reaches only a Stop hook.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line is not in the bundle (request.md has no T193 words; spec-cited.md is empty), so 'that probe' cannot be read against the GM's words, and the presumption stands. The impossibility argued is contradicted by the plan's own replay, which rebuilt each Stop's live set from the inflight field logged in the event log: a command can read the last logged list, stale or not. And a once-only push notice is not a status the coordinator can read when it decides about a builder. Legitimate only if the task line's own words show the idle check is the probe meant, quoted in the bundle, or the impossibility is shown against the event log."
+    },
+    {
+     "id": "D12 named only at the next idle check",
+     "summary": "A builder crossing the bound after the session's last idle check is named only at the next one (each Stop arms one); accepted as 'the rarer case', priced against a longer hook timeout.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves the defect T193 exists to fix. The block's own words: one check per Stop, and a builder crossing the bound after the last is named only at the next. Where the stalled builder is the last thing running, no next Stop need come, and nothing looks again - the plan's goal 1 ('named to the session within about ten minutes of going quiet') fails in that case, as does the session's offer the GM approved ('Yes, please go ahead and implement that.'): 'a periodic check, silent while the session is active or waiting on a tracked agent, speaks only when it is idle with actionable work'. The likely shape (inference: the bundle does not show whether an interim notice gives the coordinator a Stop, or that a watch's end gives it none) is a builder ending its turn on its own Monitor after the coordinator's last check; the incident was caught in the replay at 20:48:48 because other work kept giving the coordinator Stops. 'The rarer case' carries no measurement, and the cost set against it (the hook timeout) is a CONVENTION, not an impossibility. Needed: fix it in this task, or measure that the shape does not occur, or rule the claim that it cannot be done through make arbiter-ask (the plan's own red exit)."
+    },
+    {
+     "id": "D13 message corpus not wired",
+     "summary": "The idle check's words are judged by message-check on a hand-built bundle, not wired into make guard-messages' corpus; a later edit is not caught by make hooks-test.",
+     "class": "within",
+     "why": "make guard-messages is the coordinator's brief, not the GM's words in this bundle; the GM's 2026-11-23 hook-output words are a question ('could we accomplish the same thing ... with fewer tokens? ... Maybe even something mechanically enforced ...'), with no approval of mechanical enforcement shown in the bundle. These words were judged by message-check (FIDELITY PASS, BREVITY applied); the corpus's reach gap is T183's and no wrong outcome today."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }
