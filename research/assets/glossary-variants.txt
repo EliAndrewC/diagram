@@ -423,6 +423,7 @@ burial grave	burial grave
 burial graves	burial grave
 bursaries	rent bursary
 bursary	rent bursary
+burthen	burthen
 bushel	bushel
 bushels	bushel
 bushi	bushi
@@ -1009,6 +1010,7 @@ double ninth	Double Ninth
 double-cropped	nimosaku
 double-layer eave	double-layer eave
 double-layer eaves	double-layer eave
+down-sake	down-sake
 doyo	doyo
 doyoboshi	nakaboshi
 dozo	kura
@@ -1391,6 +1393,8 @@ four-and-a-half-mat	tatami
 four-blow	four-blow
 four-blow working	four-blow
 four-gods formulation	four gods
+four-handed net	four-handed net
+four-handed nets	four-handed net
 four-room	four-room type
 four-room type	four-room type
 fourier	Fourier
@@ -1675,6 +1679,7 @@ groynes	groyne
 gsi	GSI
 guan	guan
 guan-xiang	guanxiang
+guandong	Guandong
 guangdong	Kwangtung
 guangdong xinyu	Guangdong xinyu
 guangfu	Guangfu
@@ -2868,9 +2873,11 @@ lower yangtze	Lower Yangzi
 lower yangzi	Lower Yangzi
 ltes	LTES
 lu guimeng	Lu Guimeng
+lu-erh-men	Lu-erh-men
 luantan	luantan
 luban ruler	Luban ruler
 luban rulers	Luban ruler
+luermen	Lu-erh-men
 lulu	lulu
 lumen	lumen
 lump village	kaison
@@ -3198,6 +3205,7 @@ myōken	Myōken
 myōshu	myoshu
 naca	NACA
 nachi gravel	Nachi gravel
+nada	Nada
 nagachi	nagachi
 nagachi type	nagachi
 nagachi-gata	nagachi
@@ -3209,6 +3217,7 @@ nagauta	nagauta
 nagaya	nagaya
 nagaya-mon	nagayamon
 nagayamon	nagayamon
+nagegin	nagegin
 nageshi	nageshi
 nagewatashi	nagewatashi
 nagewatashi weir	throw-across weir
@@ -4038,8 +4047,11 @@ sanuki	Sanuki
 sanuki plain	Sanuki
 sanyo-do	Sanyodo
 sanyodo	Sanyodo
+sapan wood	sapanwood
+sapanwood	sapanwood
 sapeck	sapeck
 sapecks	sapeck
+sappanwood	sapanwood
 sapper	sapper
 sappers	sapper
 sara ike	sara-ike
@@ -4081,6 +4093,8 @@ secondary forest	secondary forest
 secondary succession	secondary succession
 secondary woodland	secondary forest
 secondary woodlands	secondary forest
+security merchant	security merchant
+security merchants	security merchant
 sedan	sedan
 sedan chair	sedan
 sedan chairs	sedan
@@ -4127,6 +4141,8 @@ senmaida	senmaida
 senryu	senryu
 senryū	senryu
 sensei	sensei
+senshi	senshi
+senshi cloth	senshi
 senso-ji	Sensoji
 sensoji	Sensoji
 sento	sento
@@ -5447,6 +5463,8 @@ yosui	yosui
 yosuiro	yosui
 yotsu	yotsu
 yotsu-takara	Yotsuho silver
+yotsude net	four-handed net
+yotsude-net	four-handed net
 yotsuho	Yotsuho silver
 yotsuho silver	Yotsuho silver
 you hour	hour of you
@@ -5491,6 +5509,8 @@ zhangzhou	Zhangzhou
 zhao rukuo	Zhao Rukuo
 zhejiang	Zhejiang
 zhen	zhen
+zheng	Zheng regime
+zheng regime	Zheng regime
 zhengde	Zhengde
 zhengguo canal	Zhengguo canal
 zhengtong	Zhengtong
