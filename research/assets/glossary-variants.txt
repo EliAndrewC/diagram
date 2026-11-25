@@ -1834,6 +1834,9 @@ hidden images	hidden image
 hidenin	hidenin
 hidetada	Hidetada
 hideyoshi	Hideyoshi
+higaki kaisen	Higaki ship
+higaki ship	Higaki ship
+higaki ships	Higaki ship
 high loom	high loom
 high looms	high loom
 high-loom	high loom
@@ -1918,6 +1921,7 @@ hokonin	hokonin
 hokora	hokora
 hokuriku	Hokuriku
 holding jail	holding jail
+homachi	homachi
 home ministry	Home Ministry
 homestead god	yashikigami
 homestead gods	yashikigami
@@ -2355,6 +2359,7 @@ kaishochi	kaishochi
 kaison	kaison
 kaiu wall	Kaiu Wall
 kaixiangong	Kaixiangong
+kaizumi	kaizumi
 kaji-ya	kaji-ya
 kajimachi	kajimachi
 kajiya	kaji-ya
@@ -2525,12 +2530,16 @@ kinki region	Kinki
 kinoe saru	kinoe-saru
 kinoe-saru	kinoe-saru
 kinsei fuzokushi	Morisada manko
+kiridashi	kiridashi
 kirime-en	kirime-en
 kirisute-gomen	kirisute-gomen
 kirizuma	gabled roof
 kishu	Kishu
 kishu school	Kishu school
 kishu-school	Kishu school
+kitamae ship	Kitamaebune
+kitamae ships	Kitamaebune
+kitamaebune	Kitamaebune
 kizuma	kizuma
 knob	knob
 knobs	knob
@@ -2600,6 +2609,7 @@ kori	kori
 koryo	cambered beam
 kosatsu	kosatsuba
 kosatsuba	kosatsuba
+kosen	kosen
 koshiate	koshiate-mori
 koshiate forest	koshiate-mori
 koshiate-mori	koshiate-mori
@@ -4697,6 +4707,9 @@ taper law	taper law
 tarama	Tarama
 taro	taro
 tartary	Tartary
+taru kaisen	Taru ship
+taru ship	Taru ship
+taru ships	Taru ship
 tarudai	tarudai
 tataki	tataki
 tatami	tatami

@@ -20008,5 +20008,53 @@
    "Twankee",
    "Twankay"
   ]
+ },
+ "kosen": {
+  "def": "The commission an Edo-period consignment wholesaler took for selling a shipper's goods, a fixed share of the selling price set by its guild.",
+  "variants": [
+   "kosen"
+  ]
+ },
+ "kaizumi": {
+  "def": "The trade of an Edo-period ship whose owner bought the cargo at one port and sold it at another, rather than carrying other merchants' goods for a freight.",
+  "variants": [
+   "kaizumi"
+  ]
+ },
+ "homachi": {
+  "def": "On a Kitamaebune, the captain's right to load a tenth of the ship's cargo as his own goods.",
+  "variants": [
+   "homachi"
+  ]
+ },
+ "kiridashi": {
+  "def": "On an Edo-period trading ship, the part of the traded goods given to the crew on top of their wages.",
+  "variants": [
+   "kiridashi"
+  ]
+ },
+ "Kitamaebune": {
+  "def": "The Edo-period trading ships of the Japan Sea coast that sailed between Osaka and Ezo (Hokkaido), their owners buying and selling the cargoes themselves.",
+  "variants": [
+   "Kitamaebune",
+   "Kitamae ship",
+   "Kitamae ships"
+  ]
+ },
+ "Higaki ship": {
+  "def": "One of the Edo-period cargo ships (higaki kaisen) that sailed between Osaka and Edo.",
+  "variants": [
+   "Higaki ship",
+   "Higaki ships",
+   "higaki kaisen"
+  ]
+ },
+ "Taru ship": {
+  "def": "One of the Edo-period cargo ships (taru kaisen) that sailed between Osaka and Edo and carried sake to Edo.",
+  "variants": [
+   "Taru ship",
+   "Taru ships",
+   "taru kaisen"
+  ]
  }
 }
