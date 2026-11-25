@@ -1,6 +1,8 @@
 # Feature 413: the back-fill's passed-over amounts (plan D6)
 
 Every amount `make money-candidates` lists is marked or named here with the reason it is passed over (`--check` holds it).
+
+- 0348-what-did-a-voyage-return-to-a-shipowner-who-bought-cargo-at-one-port-and-sold-it-at-another | 150 ryo | feature 454: a general model of a Kitamaebune's profit on one leg that its source gives no date, so no era to convert it by
 An amount has its own line where its reason is its own; a `*` line judges the rest of a fragment whole. Written 2026-10-24
 against the vendored table's two eras, `kyoto-1745` and `tokyo-1882`; redone the same day by feature 412's marks pass
 against the seventeen eras of `research/assets/money-eras-awaiting.json` as well, which marked every amount dated within an
