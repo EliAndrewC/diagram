@@ -1182,6 +1182,7 @@ ever-normal granary	ever-normal granary
 evocation	evocation
 examination hall	examination hall
 examination halls	examination hall
+exchange interest	exchange interest
 exempt land	jochi
 exempt lands	jochi
 exempt-land	jochi
