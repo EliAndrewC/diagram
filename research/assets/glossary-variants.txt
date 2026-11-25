@@ -304,6 +304,8 @@ binchotan	bincho
 bingchen	bingchen
 bingo	Bingo
 bingyin	bingyin
+bird junk	bird junk
+bird junks	bird junk
 bishamon	Bishamon
 bishamonten	Bishamon
 bitchu	Bitchu
@@ -2412,6 +2414,8 @@ kannon	Kannon
 kannon biraki	kannon-biraki
 kannon-biraki	kannon-biraki
 kannushi	kannushi
+kanpo	Kanpo
+kanpō	Kanpo
 kansai	Kansai
 kansei	Kansei
 kansei era	Kansei
@@ -4016,6 +4020,7 @@ san-no-ma	ni-no-ma
 san-no-maru	sannomaru
 san-no-torii	ichi-no-torii
 sanban yuan	three-squads courtyard
+sanbuxiang	sanbuxiang
 sanctuaries	honden
 sanctuary	honden
 sand field	shatian
@@ -4731,6 +4736,7 @@ taru kaisen	Taru ship
 taru ship	Taru ship
 taru ships	Taru ship
 tarudai	tarudai
+tarukaisen	Taru ship
 tataki	tataki
 tatami	tatami
 tatara	tatara
