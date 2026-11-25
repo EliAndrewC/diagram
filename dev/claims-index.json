@@ -37456,17 +37456,19 @@
  "rust/phases/src/driver.rs::DRY_EDGE#the plot's outline": {
   "body": "3bed0c5f712ea73d",
   "claim": "the plot's outline - CONVENTION: a tan-brown line 1.4 ft wide round each dry plot, the deleted engine's (dry-fields-and-their-crops-hatake.drawing)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c6a7d86adec3d936",
   "core": "d8bd13a2dea819f1",
   "date": "2026-11-22",
   "note": "a thin tan-brown outline about 1.4 ft wide on a hamlet map, a map drawing convention",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:f263da6e48629364"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::FIELD_KNOBS#a town's nearness": {
@@ -37483,18 +37485,20 @@
  "rust/phases/src/driver.rs::FIELD_KNOBS#the fan's middle": {
   "body": "e849d5e0854a5b74",
   "claim": "the fan's middle - GUESS dry-fields-and-their-crops-hatake.drawing: left wild on three maps in four, a GUESS there (0.75 and 0.25)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "46b19d5b52b468fd",
   "core": "9c33e1a1dd3a5d1f",
   "date": "2026-11-24",
   "note": "wild or cleared at 0.75 and 0.25, the page's three maps in four, recorded as a GUESS",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:78e339c5e0d9be52",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:fe49530da0a21b10"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::FIELD_KNOBS#the field's knobs": {
@@ -37758,9 +37762,9 @@
   "date": "2026-11-22",
   "note": "the page's \"a few steps off\" is its own guess and gives no figure; 12 ft is a calibration inside it",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
@@ -37771,17 +37775,19 @@
  "rust/phases/src/driver.rs::STANDOFF_FT#the settlement's standoff": {
   "body": "aeca2edcaa1222a2",
   "claim": "the settlement's standoff - GUESS: dry-fields-and-their-crops-hatake.drawing gives the order (the paddy, the houses, the dry fields) but no distance; 12 ft",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "e9a5c9d3f1425d90",
   "core": "aa12bd58e7a77036",
   "date": "2026-11-22",
   "note": "the page gives the order (paddy in front of the houses, dry fields behind) and no distance, so 12 ft is a GUESS",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::Segment#the driver": {
@@ -37855,19 +37861,21 @@
  "rust/phases/src/driver.rs::crop_ink#the crops' paint": {
   "body": "ea7b5b4b0fb20aef",
   "claim": "the crops' paint - CONVENTION: the deleted engine's `CROP_FILL` and `CROP_FURROW`, each crop at its ripe or summer color - barley tan-gold, millet ochre, buckwheat pale with reddish stems, soy green (dry-fields-and-their-crops-hatake.drawing)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "12dca326690db5f9",
   "core": "b992439ac17eb103",
   "date": "2026-11-22",
   "note": "each crop at its ripest color: barley tan-gold, millet ochre, buckwheat pale with reddish stems, soybean green",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:640cea571aba6412",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:7e438855d3e0806f",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:9fe8ff40fe5e68aa"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::draw_field#ditches by role": {
@@ -38210,19 +38218,21 @@
  "rust/phases/src/driver.rs::settlement_ground#the settlement's ground": {
   "body": "95ec56bb0fcacda0",
   "claim": "the settlement's ground - dry-fields-and-their-crops-hatake.drawing: the houses between the canal and the dry fields, so the hem keeps off the band where they stand",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3a169a918cb0f6f1",
   "core": "a2f63d816917321f",
   "date": "2026-11-22",
   "note": "the band from the canal-side anchor out past the houses keeps the hem behind them",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "49dfcd9410aae564",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::sink_refused#the driver": {
@@ -38240,53 +38250,58 @@
  "rust/phases/src/driver.rs::stage_hem#the dry hem behind the settlement": {
   "body": "8eb95e490f19bc84",
   "claim": "the dry hem behind the settlement - dry-fields-and-their-crops-hatake.drawing: paddy, then the houses, then the dry fields behind them",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "2bdca942d3d8af4f",
   "core": "4ab73e26603ca8f8",
   "date": "2026-11-07",
   "note": "the hem keeps off the settlement's ground",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::stage_hem_fed#a pinned bare winter refused": {
   "body": "552675d79309b7bc",
   "claim": "a pinned bare winter refused - where-a-farming-hamlet-grew-its-coarse-grain.drawing: the same rule - a spec that pins its winter bare where the hem as laid is short of the need is refused, the whole roll and not the hem alone, so no map draws a bare winter beside dry fields short of the grain; the refusal names the pin, the acres drawn and needed, and the two ways out",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a7110a3edb17fa69",
   "core": "a39e1190b206f657",
   "date": "2026-11-24",
   "note": "a pinned bare winter that comes out short (`Winter::Unfed`) refuses the whole roll; the refusal names the pin, the acres drawn and the acres needed, and offers pinning barley or leaving the crop unpinned; this matches \"drawn only where the fan's dry ground can grow the hamlet's whole grain need\"",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::stage_hem_fed#the winter crop asked of the hem as laid": {
   "body": "552675d79309b7bc",
   "claim": "the winter crop asked of the hem as laid - where-a-farming-hamlet-grew-its-coarse-grain.drawing: a bare winter paddy is drawn only where the fan's dry ground can grow the hamlet's whole grain need - the room is known only once the hem is laid behind the seat, so the hem is laid, asked, and where it is short laid once more for a barley hamlet (449 T418); never a third time, the barley hem drawn as it stands",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "009b201d74be093a",
   "core": "a39e1190b206f657",
   "date": "2026-11-24",
   "note": "the hem is laid, then checked against the need; if a rolled bare winter is short, the hem is laid once more as barley and nothing checks it again",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::stage_seat#the seat's back to the wind": {
@@ -38346,17 +38361,19 @@
  "rust/phases/src/driver.rs::whole#no map of a refused hamlet": {
   "body": "4ab6eb64722813a4",
   "claim": "no map of a refused hamlet - where-a-farming-hamlet-grew-its-coarse-grain.drawing: a bare winter paddy is drawn only where the dry ground holds the hamlet's grain need - a roll whose seat was refused laid no dry hem, and was still written as a map with a bare winter, a 17-acre grain need and no dry field (seed 508 of 20 households falling at 135 degrees, found 2026-11-24, 449 T418); so a kept refusal refuses the whole roll, nothing is written, and `make seeds` and `make cohort` count the seed failed",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c880681254d43b02",
   "core": "32bf579f93a23c8d",
   "date": "2026-11-24",
   "note": "any refusal a stage kept now refuses the whole roll, so no map with a bare winter and no dry field is written, as the page's rule requires",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver.rs::wind#regional wind": {
@@ -38391,19 +38408,21 @@
  "rust/phases/src/driver/check.rs::RING_CANAL#the ring canal": {
   "body": "0e5bbc688f449668",
   "claim": "the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a ring canal round the inside foot of the dike, on the field side - the head canal, the two flank canals and the drain at the tail, the four ditches the polder lays at the dike's foot",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "043d1db8505ea910",
   "core": "52211a315c382775",
   "date": "2026-11-24",
   "note": "the four reaches at the dike's inside foot (head, two flanks, tail) are the ring canal the page draws round the inside foot, on the field side",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9081809619b0c364",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::SLACK_FT#the drawing's slack": {
@@ -38421,38 +38440,42 @@
  "rust/phases/src/driver/check.rs::check#no dry plot on another": {
   "body": "0870542d337b78f4",
   "claim": "no dry plot on another - dry-fields-and-their-crops-hatake.drawing: plots laid end to end, each its own ground",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3657e8fefc8d282b",
   "core": "2024c9a132a901b0",
   "date": "2026-11-07",
   "note": "tests that no plot's middle lies inside another plot; matches plots abutting end to end, each its own field",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "08f68ce2dd847b69",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:a97455eb3aeed622"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::check#no dry plot on the paddy": {
   "body": "0870542d337b78f4",
   "claim": "no dry plot on the paddy - dry-fields-and-their-crops-hatake.drawing: the dry fields stand beyond the paddy, along the canal's high side",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "854e7b8a2d138acf",
   "core": "2024c9a132a901b0",
   "date": "2026-11-07",
   "note": "tests that no plot corner lies inside a field ring; the hem keeps to dry ground upslope of the canal",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "08f68ce2dd847b69",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:93778d368035a1bf"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::check#no dry plot on the water": {
@@ -38460,18 +38483,20 @@
   "claim": "no dry plot on the water - dry-fields-and-their-crops-hatake.drawing: the dry plots kept to the dry side of the canal, behind a bare bank - tested against the field's channels, the brook and the drain's run (the pond's rim is `reed_checks`' reeds')",
   "code": "4d1ccd86afd955ad",
   "core": "2024c9a132a901b0",
-  "date": "2026-11-08",
-  "note": "the check fails any dry-plot corner that lies inside a channel's, the brook's or the drain run's half-width, which matches \"the plots keep to the dry side of the canal\"",
+  "date": "2026-11-24",
+  "note": "the claim rests on §27 (\"keep to the dry side of the canal, behind a bare bank\"), which speaks only of the plot's own canal. The check also tests the brook and the drain's run, and those are covered by §29 (`dry-plot-off-water`: \"any water the map draws - a canal, ... a ditch, the brook or a pond\"). fix: claim (cite `dry-plot-off-water` beside §27 for the brook and the drain's run); effect: none",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "08f68ce2dd847b69",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html:1a9bff0e449a703a",
+   "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d"
   ],
-  "verdict": "IN-STEP"
+  "said": "no dry plot on the water - dry-fields-and-their-crops-hatake.drawing: the dry plots kept to the dry side of the canal, behind a bare bank - tested against the field's channels, the brook and the drain's run (the pond's rim is `reed_checks`' reeds')",
+  "siblings": "503ffa0b2a0c391a",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/driver/check.rs::check#on the canvas": {
   "body": "0870542d337b78f4",
@@ -38538,20 +38563,22 @@
  "rust/phases/src/driver/check.rs::ground_on_polder#over the dike and the canal": {
   "body": "f5f0134499e04db4",
   "claim": "over the dike and the canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the village on the dry ground just off the dike, and from outside in the wild water, the dike, the ring canal - so the ground is tested against the dike's outer face and the canal's course",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "55d95cfa8beef13b",
   "core": "153874ad23d12026",
   "date": "2026-11-24",
   "note": "the ground is tested against the dike's outer face and sampled along the ring canal, matching the page's dry ground just off the dike and its outside-in order of water, dike, ring canal",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "0a2935971ee002de",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::mean#the map's checks": {
@@ -38575,10 +38602,10 @@
   "date": "2026-11-22",
   "note": "the seat is kept off the block and the reeds outside it",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "88909a6613b19427",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
@@ -38589,20 +38616,22 @@
  "rust/phases/src/driver/check.rs::polder_checks#the settlement's ground off the dike and the ring canal": {
   "body": "6299715acf9b5149",
   "claim": "the settlement's ground off the dike and the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the village drawn on the dry ground just off the dike, and from outside in the wild water, the dike, the ring canal, the field ditches and the paddies - so no part of the settlement's ground lies over the dike's outer face or the ring canal at its inside foot (`seat_on_dike`, `seat_on_canal`)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7748be460fd942ea",
   "core": "ed4b213a55c375f3",
   "date": "2026-11-24",
   "note": "seat_on_dike and seat_on_canal refuse a settlement whose ground lies over the dike's outer face or the ring canal, as the page's village on the dry ground off the dike requires",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "88909a6613b19427",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::polder_checks#the way out past the waterside reeds": {
@@ -38626,38 +38655,41 @@
  "rust/phases/src/driver/check.rs::reed_checks#no dry plot in the reeds": {
   "body": "77108c615fda091f",
   "claim": "no dry plot in the reeds - dry-fields-and-their-crops-hatake.drawing: the dry plots laid clear of the water and the pond's ground",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "07a70f6f8a0a8739",
   "core": "25f9ddd9cba05a51",
   "date": "2026-11-07",
   "note": "no plot corner may lie in the tameike's reeds; dry crops keep to \"the higher, drier ground\"",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "88909a6613b19427",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
-  "triaged": "2026-11-22",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::reed_checks#no dry plot on the settlement's ground": {
   "body": "a65d3c65b6573103",
   "claim": "no dry plot on the settlement's ground - dry-fields-and-their-crops-hatake.drawing: the houses between the canal and the dry fields, so no plot stands where they do (`dry_on_settlement`)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "abaef449fbebc38f",
   "core": "25f9ddd9cba05a51",
   "date": "2026-11-22",
   "note": "a dry plot corner is refused on any seat's ground, which now carries its belt's ground too",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "88909a6613b19427",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:33f680a97951ad27",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/check.rs::walled_by_reeds#a dry way out past the reeds": {
@@ -38686,11 +38718,11 @@
   "date": "2026-11-22",
   "note": "the relabel now holds: the code adds the dike's outer ring as a wall with no growth, so no way out can cross the dike or enter the diked fields. That matches the dike enclosing the polder \"all the way round\", a lane that \"stops at the flooded paddy\" and one that \"never crosses row crops\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0081-village-lanes.drawing.html": "84bf7e092c8fca20"
   },
   "reads": "de024bca8c3b6c41",
-  "research": "3f0fc8d030bc3585",
+  "research": "32cd02c3833ebeee",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0081-village-lanes.drawing.html:bd66b84c6bda826f",
@@ -39007,36 +39039,40 @@
  "rust/phases/src/driver/plan.rs::POLDERS#the polder archetypes": {
   "body": "f8f0d1d160908b20",
   "claim": "the polder archetypes - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the rice polder and the dike-pond block, both fields diked out of standing water, each laying out its inside its own way - the rice polder on a surveyed grid, the dike-pond block as a mosaic or a chessboard of ponds",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1fb91bfc08b68b78",
   "core": "f16349b6cd603a13",
   "date": "2026-11-24",
   "note": "two archetypes, the rice polder on a grid and the dike-pond block as a mosaic or chessboard, as attested.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:48a5898890bd6579",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::POND_LAYOUTS#the dike-pond's layout": {
   "body": "ca5301d129e52f5c",
   "claim": "the dike-pond's layout - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: two layouts recorded, a mosaic and a chessboard (`grid`), the mosaic about two hamlets in three - the odds a GUESS there",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "90b21cd107ef02e9",
   "core": "01cc747bfef0e9e7",
   "date": "2026-11-24",
   "note": "the table rolls the mosaic on two hamlets in three and the chessboard (`grid`) on the rest, as the page records, with the odds a GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::Plan#the plan": {
@@ -39179,19 +39215,21 @@
  "rust/phases/src/driver/plan.rs::plan#no brook knobs on a polder": {
   "body": "60bf74156f126d98",
   "claim": "no brook knobs on a polder - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a polder diked out of standing water has no brook, so no intake or brook side is rolled",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "81d1a8fdd285362a",
   "core": "938073f82ef5b7f4",
   "date": "2026-11-24",
   "note": "on a polder the brook knobs (`intake`, `brook_side`) are switched off. The page feeds a polder from its wild pond along a feeder to the inlet sluice, so it has no brook",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ef98c6245b68085e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:0fbfef4e578bd457",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/plan.rs::plan#regional wind": {
@@ -39238,10 +39276,10 @@
   "date": "2026-11-09",
   "note": "polder only when asked, the recorded known gap",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ef98c6245b68085e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:268186083f3ceadf"
   ],
@@ -39587,36 +39625,37 @@
  "rust/phases/src/driver/polder.rs::draw_channels#the pond canals named": {
   "body": "4481c02f45892fe0",
   "claim": "the pond canals named - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: the canals are drawn as the waterways the ponds lie among, not as field ditches - on a dike-pond block the feeder, the ring canal's supply trunks and the creeks between the ponds are the `pond canal` kind, the drain the drainage ditch; on a rice polder they are irrigation ditches, as they were on both before 449 T420",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "75145211e72d29f6",
   "core": "eb705d9a990787d9",
   "date": "2026-11-24",
   "note": "on a converted block the feeder, trunks and creeks are named pond canal and the drain a drainage ditch; a rice polder's are irrigation ditches.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "d5cdff38cdd39534",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:98af9cb0c036de90"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::draw_polder#the band cut where a channel crosses": {
-  "body": "aa7112f46a13b1b1",
+  "body": "a2c56416f7095416",
   "claim": "the band cut where a channel crosses - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: where a channel crosses the dike, the band is cut, the water running through a gap in the earthwork under a sluice gate, not over its top - the band painted before every channel's stroke, so the feeder and the outfall each show through it at their drawn width (`FEEDER_W`, `RUN_W`), bank to bank, the earth meeting the water as the waterside reeds do (449 T236); before 449 T419 the band was painted after the water, unbroken over both crossings",
   "code": "4d7164dcb4971127",
   "core": "a3fb780c96cdc7a2",
   "date": "2026-11-24",
-  "note": "the band and its mottle are painted before the ditches, the feeder (FEEDER_W) and the outfall (RUN_W), so each channel shows through at its own width",
+  "note": "the band is painted before `draw_channels` (the feeder at FEEDER_W) and the outfall (RUN_W), so each crossing shows at its own drawn width",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "6a57ff76d907340c",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc"
   ],
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::draw_polder#the cut as wide as the water": {
@@ -39641,11 +39680,11 @@
   "date": "2026-11-24",
   "note": "the banks' patches go on their fill before the ponds' water and the crowns; the dike's go on its band before the channels and its trees",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6",
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "6a57ff76d907340c",
-  "research": "8e233fb2e339be2c",
+  "research": "8da5968fcca316e3",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0c906f5e26dcec83",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e"
@@ -39740,10 +39779,10 @@
   "date": "2026-11-22",
   "note": "the 0072 drawing page now records the polder exception (the back to the landward shore, the belt still windward), and the code hands the cross normal away from the pond",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html": "1fc6cc6d67ef44a0"
   },
-  "research": "cef75389a4f0c35c",
+  "research": "02ffccfda332019a",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
@@ -39774,9 +39813,9 @@
   "date": "2026-11-22",
   "note": "the cross flank away from the pond: the pond to the northwest, the village to the east, as drawn; the reading is labeled a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
@@ -39806,10 +39845,10 @@
   "date": "2026-11-22",
   "note": "the outline's sides pushed outward to clear the outer face; the village stands on dry ground just off the dike, hard against it; the outer face is a varying band outside the inner one",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "b8c98ca9a93a6dc0",
+  "research": "07493b92162f7231",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2",
@@ -39823,18 +39862,20 @@
  "rust/phases/src/driver/polder.rs::off_the_dike#straight at the widest": {
   "body": "25f575694b42c7e9",
   "claim": "straight at the widest - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the breadth 14 to 40 ft, changing along the length, so a side held straight at its widest stands off a pinched stretch by up to the waves' spread, about 26 ft; the outer face itself handed instead (its 136 to 178 stations each a margin) offered 68 to 89 candidate seats on the five polders measured, their backs turned with each wave, where the four straight sides offer 2 (measured 2026-11-20, feature 449 T239) - priced and not taken",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "d1fd7f686a7d08f6",
   "core": "06907cd30648d9dd",
   "date": "2026-11-22",
   "note": "the page attests a breadth of 14 to 40 ft that changes along the dike and says nothing on how a ring stands off a varying face; the 26 ft is 40 - 14.",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::off_the_dike#the corners": {
@@ -39858,10 +39899,10 @@
   "date": "2026-11-22",
   "note": "`back: Some(landward(..))`, and offwind is recorded against the map's own wind",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2"
@@ -39878,11 +39919,11 @@
   "date": "2026-11-22",
   "note": "the belt's room and the reserved ground are taken from the map's own wind, with no belt between the houses and the dike; the 0019 drawing page records that as a GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0072-shelter-belts-on-a-villages-windward-side-bofurin.drawing.html": "1fc6cc6d67ef44a0"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "cef75389a4f0c35c",
+  "research": "02ffccfda332019a",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b",
@@ -39955,10 +39996,10 @@
   "date": "2026-11-22",
   "note": "`stage_waterward` takes the seat's `out` once it is known",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
   ],
@@ -39968,20 +40009,22 @@
  "rust/phases/src/driver/polder.rs::roll_polder#the village off its polder's dike": {
   "body": "18c270bfe436ee03",
   "claim": "the village off its polder's dike - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the village drawn on the dry ground just off the dike, a few steps off it (the page's own GUESS), and hard against its own polder (its GUESS) - the seat handed a ring off the dike's outer face (`off_the_dike`), as a comb hands its fan, so the settlement's ground runs out from the dike's foot and never over the dike or the ring canal inside it (the cohort's `seat_on_dike` and `seat_on_canal`), its houses `STANDOFF_FT` off that ring; the page puts no number on \"a few steps\", so the 12 ft is a GUESS and a knob, and with the ring's side held straight at the face's widest the houses stand 12 to about 36 ft off the outer face (the face 2.7 to 24.3 ft inside the side along Kuwabata's band, 0 to 22.9 ft along a grid polder's falling obliquely; measured 2026-11-22, feature 449 T240)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b8df51209c5c22a4",
   "core": "1fead0b79e6a9e78",
   "date": "2026-11-24",
   "note": "the seat's ring is the polder's outline pushed out to the outer face's widest reach (`off_the_dike`), so the houses stand off the dike on its dry side, hard against their own polder; the page puts no figure on \"a few steps off the dike\", so the 12 ft is rightly a GUESS and a knob",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "6c5594d0dd60350e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6b26009a944726e2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:8feb1eada8b008c2",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::sluice_channel#the channel it shuts": {
@@ -39993,10 +40036,10 @@
   "date": "2026-11-22",
   "note": "finds the feeder, then the outfall, whose course passes through the sluice point, and returns its direction and drawn width; the board lies across the channel it blocks, and water crosses only at the gated sluices",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0179-water-gates-and-sluices-shuimen.drawing.html": "54c4f48049320f90"
   },
-  "research": "1cd33821ac1d494f",
+  "research": "a0e19584d6427732",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0179-water-gates-and-sluices-shuimen.drawing.html:067bd7a407956917",
@@ -40080,19 +40123,21 @@
  "rust/phases/src/driver/polder.rs::stage_polder#the polder": {
   "body": "61328f60f47d75cd",
   "claim": "the polder - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: enclosed by its dike all the way round, from outside in the dike, the ring canal, the field ditches and the paddies - this stage only hands the plan's figures on; the order is built in `field::staged::polder_stage`, whose `field::polder::polder` lays the plots, the ditches between their columns and the ring canal `RING_FT` out from the plots, and whose `field::dike::dike` lays the dike's inner face on that envelope and its outer face beyond",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "deb59625a01e6e19",
   "core": "c7c3158d71c12048",
   "date": "2026-11-24",
   "note": "this function only passes the plan's figures on and rolls the knobs; the claim rightly points to `polder_stage` for the order \"the dike, the ring canal, the field ditches and the paddies\" and the dike \"all the way round\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder.rs::stage_waterward#the channels they stop at": {
@@ -40104,11 +40149,11 @@
   "date": "2026-11-22",
   "note": "the fringe on the outer face stops at the feeder (FEEDER_W) and the outfall's drain (RUN_W), the only water crossing the dike; the reeds run to the water's edge and stay out of the water",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html": "fb7c4bec76071ea3"
   },
   "reads": "47bc512ccc91a5f1",
-  "research": "adf71f1e9a3bc470",
+  "research": "ea907de837a4268d",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html:73411ab3787c3b91",
@@ -40127,10 +40172,10 @@
   "date": "2026-11-20",
   "note": "the strips are laid off the dike's outer face on the waterward flanks",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "47bc512ccc91a5f1",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
   ],
@@ -40176,34 +40221,38 @@
  "rust/phases/src/driver/polder/mottle.rs::PATCH_FT#a patch's size": {
   "body": "951bad5bd0fefd5f",
   "claim": "a patch's size - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing silent on how big a patch of repaired earth is; 10 to 26 ft east-west by 8 to 18 ft north-south, the deleted village dike's, drawn along the sheet's axes whichever way the band runs and clipped to the band, whose own breadth is 14 to 40 ft",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a36ee17caa5aaa12",
   "core": "3c5e35724c5d4e85",
   "date": "2026-11-24",
   "note": "GUESS correctly labeled: the drawing page has the band mottled with patches of repaired earth but gives no patch size. The constant's half-spans (5-13, 4-9) make the claimed 10-26 ft by 8-18 ft, and the band's 14 to 40 ft matches the page",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder/mottle.rs::PATCH_STEP_FT#the patches' spacing": {
   "body": "82e24aecae185bc2",
   "claim": "the patches' spacing - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing silent on how much of a dike is patched; one patch to every 16 ft of its length, so the patches overlap along the band and no stretch of it reads as one flat fill",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c74ef96429e54d58",
   "core": "11172e4d328a9431",
   "date": "2026-11-24",
   "note": "one patch every 16 ft along the walked face; the page does not say how much of a dike was patched, so GUESS is right",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder/mottle.rs::Patch#a patch": {
@@ -40221,18 +40270,20 @@
  "rust/phases/src/driver/polder/mottle.rs::along#patches of different ages": {
   "body": "dfbd81fd495cbd2f",
   "claim": "patches of different ages - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the band mottled with patches of earth of different ages, as repairs are - scattered, each patch's place across the band, its size and its tone rolled, where the dike's planting runs in rows",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "424082e671368b4b",
   "core": "6ba64d7fa75c92c7",
   "date": "2026-11-24",
   "note": "each patch's place across the band, its size and its tone are rolled, giving scattered mottle rather than rows",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "0830e03ab18c55c0",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder/mottle.rs::banks#its own stream": {
@@ -40257,10 +40308,10 @@
   "date": "2026-11-24",
   "note": "patches lie within the bank's breadth (the pond's inset) inward of each ring's edge, under the bushes",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "02734f30dbb9fcb3",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0c906f5e26dcec83",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e"
@@ -40284,18 +40335,20 @@
  "rust/phases/src/driver/polder/mottle.rs::dike#the dike mottled": {
   "body": "74c79e837055e338",
   "claim": "the dike mottled - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the band changes in width and is mottled, never a ruled line - mottled with patches of earth of different ages, as repairs are; before 449 T422 the band was one flat fill",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8827524e644eadf4",
   "core": "488af99d92de3533",
   "date": "2026-11-24",
   "note": "patches spread across the band's varying breadth (the crest's mirror of the outer face, out to the outer face), so the band is no longer one flat fill",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "ec2b0c5aefdf8f74",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/polder/tests.rs::a_bank_s_patches_stand_within_its_breadth_of_its_edge#the polder's tests": {
@@ -41015,36 +41068,40 @@
  "rust/phases/src/driver/svg.rs::ROW_FT#furrow spacing": {
   "body": "3c1d6287f4ec847e",
   "claim": "furrow spacing - GUESS: dry-fields-and-their-crops-hatake.drawing records 5 ft between rows as a guess (the deleted `_draw_furrows`)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "94e26cedac078300",
   "core": "27c206c685139d89",
   "date": "2026-11-22",
   "note": "the drawing page records furrow spacing as a GUESS (\"No page we read gives how far apart the ridged rows stood\"), so the 5 ft spacing is a guess it records",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:0f2c041752f55add",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:176c6b47d65b6207",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:92c3a1caf521b198"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/svg.rs::ROW_FT#furrowed rows": {
   "body": "3c1d6287f4ec847e",
   "claim": "furrowed rows - dry-fields-and-their-crops-hatake.drawing: every dry plot drawn in ridged rows",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "40d28ff3a2f3a38a",
   "core": "27c206c685139d89",
   "date": "2026-11-07",
   "note": "dry plots drawn in ridged rows, as the page finds",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:176c6b47d65b6207",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:92c3a1caf521b198"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/svg.rs::Svg#the SVG writer": {
@@ -41138,20 +41195,22 @@
  "rust/phases/src/driver/svg.rs::Svg.furrowed#furrowed rows": {
   "body": "4f55fd180efc3e6e",
   "claim": "furrowed rows - dry-fields-and-their-crops-hatake.drawing: every dry plot drawn in ridged rows, `ROW_FT` apart (a GUESS there)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "09d27040007ca3fa",
   "core": "ce134f5443e3ef2c",
   "date": "2026-11-08",
   "note": "fills the plot and draws parallel rows ROW_FT apart at the tract angle it is handed; the page has every dry plot furrowed, in ridged rows, with the spacing a guess",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "9e5c370de9c1ba55",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:0f2c041752f55add",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:176c6b47d65b6207",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:92c3a1caf521b198"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/driver/svg.rs::Svg.furrowed#the furrow's stroke": {
@@ -42505,11 +42564,11 @@
   "code": "5f84220d47b695ff",
   "core": "93513f4fc7e1a1fb",
   "date": "2026-11-24",
-  "note": "2/3 of the way down from the head is the GUESS the page records",
+  "note": "two-thirds down from the head, the page's GUESS",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:79c616b0b0fbbeb4"
   ],
@@ -42580,38 +42639,42 @@
  "rust/phases/src/field/build.rs::barley_instead#a bare winter only where the dry ground feeds the hamlet": {
   "body": "868fe4696835e4e7",
   "claim": "a bare winter only where the dry ground feeds the hamlet - where-a-farming-hamlet-grew-its-coarse-grain.drawing: a bare winter paddy is drawn only where the fan's dry ground can grow the hamlet's whole grain need, the toe and the whole wild middle together - asked of the hem as laid, the one place the room is known (the hem is laid after the seat, its columns ending where they pinch or meet): a rolled bare winter whose hem came out short is rolled again as barley, its grain on the drained paddy acre for acre and its dry fields on the toe (4 of 3,004 bare-winter wild rolls short before 449 T418, measured 2026-11-24 over seeds 1 to 1,500 at ten sizes and falls)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3ae92f6c823f661c",
   "core": "3417ad1d96538491",
   "date": "2026-11-24",
   "note": "a short rolled bare winter becomes barley; its dry need is the need less the drained paddy, counted acre for acre, and its hem is re-laid from the toe (barley=true)",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:973ce82b528d1f80",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::barley_instead#a pinned bare winter the ground cannot feed": {
   "body": "868fe4696835e4e7",
   "claim": "a pinned bare winter the ground cannot feed - where-a-farming-hamlet-grew-its-coarse-grain.drawing: the same rule, which the page states with no exception - a spec's pin is never rolled again, so a pinned bare winter whose hem came out short is drawn on no map: the roll is refused by name (`Winter::Unfed`), on a wild middle and on a cleared one alike",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "19ab2ff387f680f1",
   "core": "3417ad1d96538491",
   "date": "2026-11-24",
   "note": "a pinned crop (`!winter_rolled`) returns Unfed before any check on the middle, so wild and cleared middles are refused alike",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::barley_odds#the winter crop's odds": {
@@ -42633,28 +42696,17 @@
  },
  "rust/phases/src/field/build.rs::build#barley on a cleared middle": {
   "body": "921a6e68de7fc0e2",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "barley on a cleared middle - where-a-farming-hamlet-grew-its-coarse-grain.drawing: on a fan whose middle is already cleared, the cleared ground is drawn only as the hem along the whole canal, which cannot hold the whole need, so such a hamlet is always drawn growing its barley on its paddy - an unpinned winter crop on a cleared middle is barley whatever the draw",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "e6f49d8241015730",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
   "note": "on a cleared fan_middle the odds are 1.0, so an unpinned roll is always barley",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
@@ -42664,19 +42716,21 @@
  "rust/phases/src/field/build.rs::build#barley on the drained paddy": {
   "body": "5e65807ce0535f23",
   "claim": "barley on the drained paddy - where-a-farming-hamlet-grew-its-coarse-grain.drawing: barley followed the rice on a paddy that drained, never on a wet one, and a drained paddy's winter barley is counted acre for acre against the dry field it spares",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "98825b930d923124",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
   "note": "the drained area (field area less the wet low row and the rested plots) is taken acre for acre off the need when the winter crop is barley, as the page finds and guesses",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:973ce82b528d1f80"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::build#fields side by side": {
@@ -42707,19 +42761,21 @@
  "rust/phases/src/field/build.rs::build#the brook's flank unhemmed": {
   "body": "5e65807ce0535f23",
   "claim": "the brook's flank unhemmed - GUESS: where-a-farming-hamlet-grew-its-coarse-grain.drawing silent on dry plots between canal B and the brook; that flank left to the brook's skirt, the hem the high margin's",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "dfbf5d0b9b81389f",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
   "note": "the cited page does not say which flank the dry plots take; the code passes only the first field to `hem_in`, which matches the claim",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::build#the climb's order": {
@@ -42728,15 +42784,15 @@
   "code": "0d8f8693fbc39495",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
-  "note": "toe-first is the page's own guess; band by band away from the canal until the need is held, deepest at the foot, fits \"plot by plot, out as far from the canal as the ground runs ... and no further\"; `dry_need` is passed on to the hem stage",
+  "note": "the drawing page records this order as a GUESS: the clearing starts nearest the toe, each band runs the whole canal, and the last band runs from the canal's start until the need is met, which leaves the hem deepest at the foot",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:348cf5c8d3c7cc78"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:477b7693e5cb5eaf"
   ],
   "verdict": "IN-STEP"
  },
@@ -42773,28 +42829,17 @@
  },
  "rust/phases/src/field/build.rs::build#the grain owed": {
   "body": "921a6e68de7fc0e2",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "the grain owed - where-a-farming-hamlet-grew-its-coarse-grain.drawing: about 0.85 acre a household (`GRAIN_ACRES_PER_HOUSEHOLD`), the need handed on to the hem stage, which reports the grain drawn and the room left (T28)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "aed4392f9e2fa831",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
   "note": "households × 0.85 acre, handed on to the hem stage",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:cf41fc04e040d5c8"
   ],
@@ -42833,16 +42878,15 @@
   "code": "166139cd33326098",
   "core": "3ece4e063b4d8a4c",
   "date": "2026-11-24",
-  "note": "`hem_in` gets wild-middle, barley and `dry_need`: a wild middle with a bare winter climbs into the middle, barley stays on the toe, and a cleared middle gets one hem band along the whole canal, always with barley (odds 1.0)",
+  "note": "climbs on a bare-winter wild middle, toe only on barley, whole canal and one band where cleared",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "917c9cf77e4b8c08",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:8f4e868ad49f5555",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
   ],
   "verdict": "IN-STEP"
@@ -42868,34 +42912,38 @@
  "rust/phases/src/field/build.rs::drained_area#no barley on a resting plot": {
   "body": "01bf267055f5b63b",
   "claim": "no barley on a resting plot - paddies-left-to-rest-kataarashi.drawing: a resting plot is grazed among the cropped ones that year, not cropped, so it grows no winter barley - its area taken out with the wet plots'",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "6cf86fe16a40c66d",
   "core": "0901f22a0f707039",
   "date": "2026-11-01",
   "note": "the rested plots' area is taken out with the wet plots' area; a resting plot is \"grazed\" and not cropped that year, so it grows no barley",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:24ed3820d560e0ab",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:cbe995f8e9b50877"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::drained_area#the drained plots": {
   "body": "01bf267055f5b63b",
   "claim": "the drained plots - where-a-farming-hamlet-grew-its-coarse-grain.drawing: barley followed the rice on a paddy that drained, never on a wet one, so only the drained plots count",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "04300fb89335fb82",
   "core": "0901f22a0f707039",
   "date": "2026-11-01",
   "note": "the field's area less its wet low-row plots and its rested plots; only drained plots count",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::hem_bounds#a barley hamlet's shortfall": {
@@ -42904,12 +42952,12 @@
   "code": "5a60fa00b25105be",
   "core": "edbe67ddc3792b68",
   "date": "2026-11-24",
-  "note": "the page does not say where a shortfall on the toe goes; the band is drawn in full and the need is handed on and recorded, never refused",
+  "note": "0011 says the barley hamlet's dry fields stay on the toe, nowhere what happens when the band is short; 0006 §6 also says no page gives such a hamlet's toe ground",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "82b300760cbe7ce7",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:b3205d6ff18de5d5"
@@ -42922,12 +42970,12 @@
   "code": "1950d4f22349d0b4",
   "core": "edbe67ddc3792b68",
   "date": "2026-11-24",
-  "note": "(wild, bare) gives (need, MAX_BANDS), a climb until the grain is held; barley or cleared gives one band",
+  "note": "the bare-winter wild middle climbs to the need, barley and cleared take one band",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "82b300760cbe7ce7",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
@@ -42941,16 +42989,19 @@
   "code": "39767be37415a0da",
   "core": "edbe67ddc3792b68",
   "date": "2026-11-24",
-  "note": "(_, true) gives (INFINITY, 1), so the toe band is drawn in full even when the barley covers the whole need, and the dry fields stay on the toe",
+  "note": "the claim quotes §3 (\"the hem keeps to the fan's toe\") and takes the full band from \"both pages\". The fact it implements, one full band on the toe \"however much of the hamlet's grain the barley already supplies\", is now its own block, §6 (`barley-hamlet-toe-band`), which records that band as \"a GUESS, a drawing fallback of ours\". The code ((_, true) => INFINITY, 1) matches. fix: claim (cite `barley-hamlet-toe-band` and say the one band is the page's GUESS); effect: none",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "82b300760cbe7ce7",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
+   "0006-dry-fields-and-their-crops-hatake.drawing.html:fae927ed4fb5fe85",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:fe49530da0a21b10"
   ],
-  "verdict": "IN-STEP"
+  "said": "the toe's band whatever the grain asks - dry-fields-and-their-crops-hatake.drawing: where the middle stays wild the hem keeps to the fan's toe and leaves the middle to scrub - a wild middle's barley hamlet draws the toe's one band in full, as a cleared middle draws its canal's, not only as much as the grain left owed asks: before 449 T421 the band held only that grain, so a hamlet whose barley held its whole need drew no dry field (209 of 209 such rolls, measured 2026-11-24 over 450 rolls of seeds 1 to 150), where both pages keep its dry fields on the toe",
+  "siblings": "12a5e0127c98f675",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/build.rs::hem_in#the hem's line": {
   "body": "36af51aa23a3824d",
@@ -42958,12 +43009,12 @@
   "code": "01b96181b5d7ca9e",
   "core": "8b5a39d6654cea0e",
   "date": "2026-11-24",
-  "note": "the line runs up canal A's far flank from the foot: to the head on a bare-winter wild middle, only the toe's third (1 - TOE_SHARE) on a barley wild middle, and on across the head where the middle is cleared",
+  "note": "the line runs foot to head when wild and bare, the toe's last third when barley, and on across the head when cleared",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "f2a188db8778de04",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:4e149ae01f4a6751",
@@ -42999,20 +43050,22 @@
  "rust/phases/src/field/build.rs::one#resting plots": {
   "body": "4410a04d49576ac7",
   "claim": "resting plots - paddies-left-to-rest-kataarashi.drawing: an unsettled settlement rests two to four whole plots (`paddy_rest`, rolled)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1faddec9f3286684",
   "core": "e3271ddc0f60d691",
   "date": "2026-11-07",
   "note": "`paddy_rest` knob read as the unsettled form and handed to `states`",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "a0424262a19b95f1",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:2923b84b63379ea8",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:cbe995f8e9b50877"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/build.rs::one#the grave off the pond's plot": {
@@ -43846,35 +43899,39 @@
  "rust/phases/src/field/dike.rs::BAND_FT#the band": {
   "body": "e842e8ea1fb3dc2a",
   "claim": "the band - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the band is drawn 14 to 40 ft across",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "d46cde942a839786",
   "core": "18a1aadac86e6212",
   "date": "2026-10-31",
   "note": "(14.0, 40.0) is the drawn range \"14 to 40 ft across\"",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:232a60c6a51c5109",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::CROWN_FT#the crowns": {
   "body": "24f86ccb45acdf0a",
   "claim": "the crowns - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing silent on a crown's size, giving only the spacing at which the crowns read as a run of touching trees; willow 3.5-5.5 ft and mulberry 2.2-3.6 ft, each about its row's spacing across",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "13ceca3f552af22d",
   "core": "b49be910eb8a8442",
   "date": "2026-11-22",
   "note": "the drawing page sets only the row spacing at which the crowns read as touching trees and gives no crown size, so the size is rightly a GUESS. If these figures are radii, the crowns span about 7-11 ft and 4.4-7.2 ft, close to the 8.5 ft and 4.4 ft spacings.",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:33e1d275753fd9fc",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:82871785d9faa91a"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::Crown#a crown": {
@@ -43882,8 +43939,8 @@
   "claim": "a crown - NONE: the record's type, holding what `dike` decides",
   "code": "38caa8a3da6f8b0a",
   "core": "7c9b5088124279a6",
-  "date": "2026-10-31",
-  "note": "a type alias only",
+  "date": "2026-11-24",
+  "note": "a record type, plumbing",
   "pages": {},
   "research": "",
   "rests": [],
@@ -43904,30 +43961,32 @@
  "rust/phases/src/field/dike.rs::GAP_HALF_FT#the gap": {
   "body": "af13cfe47a8e9909",
   "claim": "the gap - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing silent on how wide the rows' opening is, attesting only that the band is cut where a channel crosses and the rows stop with it; 15 ft each side of the channel's middle line, the deleted engine's opening (`DIKE_GAP_HW`), which keeps the broadest crown (5.5 ft) off the widest crossing channel's water (5.5 ft) and off the sluice's frame (20 ft post to post); the band itself and the waterside reeds stop at the channel's bank, not at this gap (449 T236, T419)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b35a53ba6f06329a",
   "core": "5a609849526efd17",
   "date": "2026-11-24",
   "note": "the page does not say how wide the trees' opening is; 15 ft clears the widest crown (5.5) from the widest water (half of 5.5)",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::ROWS#the rows": {
   "body": "963e8a3652bca6f5",
   "claim": "the rows - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the willow row about three quarters of the way out, the mulberry row about a quarter; willows about 8.5 ft apart, mulberry about 4.4 ft",
-  "code": "75bbc4e944e3c3e3",
-  "core": "087f2c02db7191b0",
-  "date": "2026-10-31",
-  "note": "willow at 0.75 out from the field face toward the water and mulberry at 0.25, spaced 8.5 ft and 4.4 ft, as the page draws them",
+  "code": "2d5a20ebc040c250",
+  "core": "d94b631d91ac661c",
+  "date": "2026-11-24",
+  "note": "willow at 0.75 of the way out and 8.5 ft apart, mulberry at 0.25 and 4.4 ft apart, as the page gives",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:33e1d275753fd9fc",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:82871785d9faa91a",
@@ -43966,10 +44025,10 @@
   "date": "2026-11-24",
   "note": "the band runs all the way round the inner face, and the gaps are the sluice points",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "d00e35a634e6a134",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
   ],
@@ -43978,26 +44037,17 @@
  },
  "rust/phases/src/field/dike.rs::dike#its trees": {
   "body": "9d59367c9d929bd0",
-  "build": {
-   "commit": "52c982ddb0caa5d8280ff5bb5543431b5b8187fb",
-   "dirty": {
-    "rust/guard/CLAUDE.md": "ef329dd85e05ca927dfbf80d8e3be91d4dd6d666",
-    "rust/guard/src/guards/agent_model_hooks.rs": "9c8d945d130bad4422f68a9e6d388f766749489a",
-    "rust/guard/src/guards/agent_model_hooks/tests.rs": "4e35d1fb7351fdde35a7a4b2ec8681393b171108",
-    "rust/guard/src/guards/workflow_hooks.rs": "7fb0600b29098b5b80282027fbc3cd4f19cfe76b",
-    "rust/guard/src/guards/workflow_hooks/tests.rs": "b22e6a1661798a3df6aa06a74bda4d3009c6f00c"
-   }
-  },
   "claim": "its trees - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the willow row three quarters of the way out toward the water, 8.5 ft apart; the mulberry a quarter of the way, on the field side, 4.4 ft apart",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c817517d39cfb78d",
   "core": "fa319a0a099b9a95",
   "date": "2026-10-31",
   "note": "ROWS willow at 0.75 share, 8.5 ft apart; mulberry at 0.25 share, 4.4 ft apart, share measured outward from the field face; the rows on the faces are a deviation the page records",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "d00e35a634e6a134",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:33e1d275753fd9fc",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:82871785d9faa91a",
@@ -44009,26 +44059,17 @@
  },
  "rust/phases/src/field/dike.rs::dike#its two faces": {
   "body": "9d59367c9d929bd0",
-  "build": {
-   "commit": "52c982ddb0caa5d8280ff5bb5543431b5b8187fb",
-   "dirty": {
-    "rust/guard/CLAUDE.md": "ef329dd85e05ca927dfbf80d8e3be91d4dd6d666",
-    "rust/guard/src/guards/agent_model_hooks.rs": "9c8d945d130bad4422f68a9e6d388f766749489a",
-    "rust/guard/src/guards/agent_model_hooks/tests.rs": "4e35d1fb7351fdde35a7a4b2ec8681393b171108",
-    "rust/guard/src/guards/workflow_hooks.rs": "7fb0600b29098b5b80282027fbc3cd4f19cfe76b",
-    "rust/guard/src/guards/workflow_hooks/tests.rs": "b22e6a1661798a3df6aa06a74bda4d3009c6f00c"
-   }
-  },
   "claim": "its two faces - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the inner face on the fields' envelope; the outer face that face pushed out by the rolled breadth, the waterward strip of reeds and wet ground laid against it later (`hamletgen/water/waterward.py`'s `dike_face`, which reads the outline this records), so the water's edge runs along the outer face",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b5108704a3712859",
   "core": "fa319a0a099b9a95",
   "date": "2026-10-31",
   "note": "inner face is the given field envelope, outer face is that face pushed out by width(); the outer face following the water is recorded as a GUESS",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "d00e35a634e6a134",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:041f79721f113fc6",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:4d5302327cebd38f"
@@ -44038,26 +44079,17 @@
  },
  "rust/phases/src/field/dike.rs::dike#the band's breadth": {
   "body": "9d59367c9d929bd0",
-  "build": {
-   "commit": "52c982ddb0caa5d8280ff5bb5543431b5b8187fb",
-   "dirty": {
-    "rust/guard/CLAUDE.md": "ef329dd85e05ca927dfbf80d8e3be91d4dd6d666",
-    "rust/guard/src/guards/agent_model_hooks.rs": "9c8d945d130bad4422f68a9e6d388f766749489a",
-    "rust/guard/src/guards/agent_model_hooks/tests.rs": "4e35d1fb7351fdde35a7a4b2ec8681393b171108",
-    "rust/guard/src/guards/workflow_hooks.rs": "7fb0600b29098b5b80282027fbc3cd4f19cfe76b",
-    "rust/guard/src/guards/workflow_hooks/tests.rs": "b22e6a1661798a3df6aa06a74bda4d3009c6f00c"
-   }
-  },
   "claim": "the band's breadth - polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: 14 to 40 ft across, changing along the length on two seeded waves",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "fdb611551e4cee27",
   "core": "fa319a0a099b9a95",
   "date": "2026-10-31",
   "note": "BAND_FT 14..40 with mix clamped to 0..1, varying along the length on two seeded-phase waves",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "d00e35a634e6a134",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4",
@@ -44068,26 +44100,17 @@
  },
  "rust/phases/src/field/dike.rs::dike#the breadth's waves": {
   "body": "9d59367c9d929bd0",
-  "build": {
-   "commit": "52c982ddb0caa5d8280ff5bb5543431b5b8187fb",
-   "dirty": {
-    "rust/guard/CLAUDE.md": "ef329dd85e05ca927dfbf80d8e3be91d4dd6d666",
-    "rust/guard/src/guards/agent_model_hooks.rs": "9c8d945d130bad4422f68a9e6d388f766749489a",
-    "rust/guard/src/guards/agent_model_hooks/tests.rs": "4e35d1fb7351fdde35a7a4b2ec8681393b171108",
-    "rust/guard/src/guards/workflow_hooks.rs": "7fb0600b29098b5b80282027fbc3cd4f19cfe76b",
-    "rust/guard/src/guards/workflow_hooks/tests.rs": "b22e6a1661798a3df6aa06a74bda4d3009c6f00c"
-   }
-  },
   "claim": "the breadth's waves - GUESS: polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing silent on how long a thick or pinched stretch runs; waves of `WIDTH_WAVES` stations weighted three to two",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "2a40670b9b4022a0",
   "core": "fa319a0a099b9a95",
   "date": "2026-11-22",
   "note": "the page attests thicker and pinched stretches but gives no length for them. The code's waves run 9 and 23 stations, weighted 0.3 to 0.2 (three to two), clamped within 14-40 ft.",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "d00e35a634e6a134",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:3d4d136052bc4a6e",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:46a44cd878ea07e4"
@@ -44119,26 +44142,15 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::dike#the crowns rolled": {
-  "body": "9d59367c9d929bd0",
-  "build": {
-   "commit": "52c982ddb0caa5d8280ff5bb5543431b5b8187fb",
-   "dirty": {
-    "rust/guard/CLAUDE.md": "ef329dd85e05ca927dfbf80d8e3be91d4dd6d666",
-    "rust/guard/src/guards/agent_model_hooks.rs": "9c8d945d130bad4422f68a9e6d388f766749489a",
-    "rust/guard/src/guards/agent_model_hooks/tests.rs": "4e35d1fb7351fdde35a7a4b2ec8681393b171108",
-    "rust/guard/src/guards/workflow_hooks.rs": "7fb0600b29098b5b80282027fbc3cd4f19cfe76b",
-    "rust/guard/src/guards/workflow_hooks/tests.rs": "b22e6a1661798a3df6aa06a74bda4d3009c6f00c"
-   }
-  },
+  "body": "8b06481526f11629",
   "claim": "the crowns rolled - GUESS: each tree's crown within its row's `CROWN_FT`, in tenths of a foot",
   "code": "2c6cf14020ff6ed2",
   "core": "fa319a0a099b9a95",
-  "date": "2026-10-31",
-  "note": "the page gives no crown size; each crown is rolled in tenths of a foot within CROWN_FT[k]",
+  "date": "2026-11-24",
+  "note": "each tree's radius is rolled in tenths within its row's range (willow 3.5 to 5.5, mulberry 2.2 to 3.6, both ends reachable), as the claim says",
   "pages": {},
   "reads": "d00e35a634e6a134",
   "research": "",
-  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dike.rs::dike#the rows cut at the gaps": {
@@ -44147,15 +44159,15 @@
   "code": "48a1b0389c1c0227",
   "core": "fa319a0a099b9a95",
   "date": "2026-11-24",
-  "note": "the `gap` check drops any tree within GAP_HALF_FT of any feeder or outfall segment, so the rows stop all the way through the band, as the page says (\"the rows stop with it\")",
+  "note": "every row point within GAP_HALF_FT of any crossing course's segment is skipped, all the way through the band; the band itself is cut by the paint order",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
   "reads": "d00e35a634e6a134",
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc",
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:f542d631ea0516a8"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:92326c292e1c218d",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc"
   ],
   "verdict": "IN-STEP"
  },
@@ -44186,18 +44198,20 @@
  "rust/phases/src/field/dry.rs::CROPS#the crops": {
   "body": "75f28b0fbbb38640",
   "claim": "the crops - dry-fields-and-their-crops-hatake.drawing: barley, millet, buckwheat and soybean; each map picks its mix of the four crops at random, a GUESS",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c665e4558cd284f0",
   "core": "a3ac77ee7f144c32",
   "date": "2026-11-04",
   "note": "the four attested crops; the mix is a random nonempty subset, a GUESS as the page records",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:73f55068e82112e4"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::Canal#the canal's course": {
@@ -44243,23 +44257,19 @@
  "rust/phases/src/field/dry.rs::Canal.frame#square to the canal": {
   "body": "e94674345a2c177a",
   "claim": "square to the canal - dry-fields-and-their-crops-hatake.drawing: each plot a rectangle square to the canal where it stands, the project's choice - the normal to the course's local line, taken over a plot's length either way, not to the paddy's slope",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7f7e6e505fff9833",
   "core": "87f259f24a71d740",
-  "date": "2026-11-01",
-  "note": "normal to the chord along(d-PLOT_FT.0)..along(d+PLOT_FT.0) squares the plot to the canal's local line where it stands, which the drawing page records as the project's choice over squaring to the paddy's slope; the either-way span is a calibration of \"where it stands\"",
+  "date": "2026-11-24",
+  "note": "normal to the canal's local line, the project's choice over the paddy's slope",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "27bf52bc269bcf65",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:6501f794f6c83ba6",
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc",
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:dde5f2b9d9331f24"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc"
   ],
-  "triaged": "2026-11-04",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::Canal.len#the canal's measure": {
@@ -44349,17 +44359,19 @@
  "rust/phases/src/field/dry.rs::GRAIN_ACRES_PER_HOUSEHOLD#the need": {
   "body": "a65eab7e512694e3",
   "claim": "the need - where-a-farming-hamlet-grew-its-coarse-grain.drawing: about 0.85 acre a household, beside its 1.3 acres of paddy",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "22c61bc6b4595258",
   "core": "cf5a24e5f5e99ae8",
   "date": "2026-11-01",
   "note": "0.85 acre, as the page gives",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:cf41fc04e040d5c8"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::LAP_PULL_FT#the pull": {
@@ -44377,17 +44389,19 @@
  "rust/phases/src/field/dry.rs::MAX_BANDS#the bound": {
   "body": "10c8cdf59b5d9c47",
   "claim": "the bound - NONE: a guard far past any canvas (64 bands, over a mile and a half); where-a-farming-hamlet-grew-its-coarse-grain.drawing has the plots climb out as far from the canal as the ground runs, until they hold the grain",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "249248ba44633f2c",
   "core": "cf2848795cc64027",
   "date": "2026-11-24",
   "note": "a loop guard far past any canvas; the plots still climb as far as the ground runs",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::PINCH_SHARE#the pinch": {
@@ -44396,11 +44410,11 @@
   "code": "05affa2e45028857",
   "core": "e995a28c3e2e8523",
   "date": "2026-11-24",
-  "note": "the page gives about a sixth of an acre and roughly 92 ft across but no taper limit; half a plot's length is a GUESS",
+  "note": "a sixth of an acre, rectangular, the cited page silent on how far a plot may taper",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:591a6d4189483c04",
@@ -44417,13 +44431,13 @@
   "date": "2026-11-01",
   "note": "91.4 x 71.5 ft, about 0.15 acre",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:591a6d4189483c04"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::Refusal#the refusal's name": {
@@ -44447,13 +44461,13 @@
   "date": "2026-11-01",
   "note": "20 degrees, a recorded convention",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:1d36bfe90951ecad"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::TRACT_PLOTS#a tract's length": {
@@ -44476,13 +44490,13 @@
   "date": "2026-11-01",
   "note": "two to four strips",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::TURN_DEG#the turns": {
@@ -44494,13 +44508,13 @@
   "date": "2026-11-01",
   "note": "17 degrees per tract, 3 per plot",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::apart#tracts apart": {
@@ -44512,59 +44526,50 @@
   "date": "2026-11-01",
   "note": "candidates kept within ±TURN_DEG.0 on the contour or down side (the two 90 apart), each kept TRACT_APART_DEG clear of its neighbors' rows",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "394f4850d3f45187",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:1d36bfe90951ecad",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::apart#where none stands apart": {
   "body": "dc8224f49a028fe6",
   "claim": "where none stands apart - GUESS: dry-fields-and-their-crops-hatake.drawing silent on a tract whose neighbors leave no turn 20 degrees from them on either side; the turn farthest from them all, of the range's ends and the turns midway between them, though under 20 degrees",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "9cfb784314297e72",
   "core": "835d25aeac85633a",
   "date": "2026-11-22",
   "note": "the page sets the 20-degree floor and says nothing of a tract that cannot meet it; the fallback picks among the range's ends and the midpoints between neighbors, as the claim says",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "394f4850d3f45187",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:1d36bfe90951ecad",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#a band's strips": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "a band's strips - GUESS: dry-fields-and-their-crops-hatake.drawing silent on whether a band's tracts run alike upslope; the strip count rolled once a band, every tract in it as deep",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "d1f516ea93b170ed",
   "core": "40dbad554e584baa",
   "date": "2026-11-22",
   "note": "the page gives two to four strips a tract and is silent on whether a band's tracts share a depth; `strips` is rolled once a band",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
@@ -44577,59 +44582,49 @@
   "code": "bb29ac1dde1525d1",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
-  "note": "the code ends a column where its strip pinches (`pinched` then `climbs.end`) or where it laps another column's plot (`Refusal::Laps` then `climbs.end`). It steps over the settlement's ground (`on_keep` then `continue`) and passes over strips refused for the water or the rice without ending the climb. This is the page's plot-by-plot climb out from the toe, and no plot is drawn sheared or detached. Where the pinch falls is a GUESS the page is silent on (`PINCH_SHARE`).",
+  "note": "the climb goes plot by plot out from the canal, the ground behind the houses is stepped over, and plots refused for the water or the rice are dropped, not reshaped; where the pinch falls is labeled a GUESS, and neither page records it",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:348cf5c8d3c7cc78"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d"
   ],
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#a plot onto rice dropped": {
   "body": "0784cf1b4051ebbe",
   "claim": "a plot onto rice dropped - dry-fields-and-their-crops-hatake.drawing: a plot that would lap onto another canal's rice is dropped",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "83882fd864a2bc4b",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
   "note": "a Rice refusal drops the plot",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:93778d368035a1bf"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#not steep ground": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "not steep ground - dry-fields-and-their-crops-hatake.drawing: on steep ground every tract runs the contour - the comb's hem stands on an alluvial fan's gentle fall, the steep ground's terraced form another archetype this stage does not draw, so its tracts take either",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ccfdaa29f24bc4b6",
   "core": "40dbad554e584baa",
   "date": "2026-11-07",
   "note": "the gentle-ground case, where contour rows are one option among others",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:2c9808eceb0cc72a",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:a0379c2117836a92"
@@ -44639,28 +44634,17 @@
  },
  "rust/phases/src/field/dry.rs::hem#rows on the contour or down": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "rows on the contour or down - dry-fields-and-their-crops-hatake.drawing: rows run either along the contour or down to its outfall, the two a right angle apart; even odds a tract between them, a GUESS (the page: the tract's size and the turns are GUESSES) - the contour square to the fall, not the canal's heading",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "3557501cb9ea59e2",
   "core": "40dbad554e584baa",
   "date": "2026-11-07",
   "note": "even odds between the two forms, turn ±17, each plot's own turn ±3, base square to the fall",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:6501f794f6c83ba6",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
@@ -44674,12 +44658,12 @@
   "code": "03ce583d553445f8",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
-  "note": "each column is built from the canal's frames, end to end along its line",
+  "note": "end to end along the curving line, each square where it stands",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc"
   ],
@@ -44688,18 +44672,20 @@
  "rust/phases/src/field/dry.rs::hem#the climb": {
   "body": "0784cf1b4051ebbe",
   "claim": "the climb - where-a-farming-hamlet-grew-its-coarse-grain.drawing: the dry plots climb out as far from the canal as the ground runs, until they hold the grain the hamlet needs",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "4bda5fe0a4dfdc3e",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
   "note": "bands climb until the need is met or a whole band finds no ground",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
    "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#the climb's bound": {
@@ -44716,28 +44702,17 @@
  },
  "rust/phases/src/field/dry.rs::hem#the hem's figures": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "the hem's figures - dry-fields-and-their-crops-hatake.drawing: a tract two to four strips of plots running upslope from the canal (`TRACT_STRIPS`), its length along the canal a GUESS (`TRACT_PLOTS`); the plots begin behind the canal's bare bank (`BANK_FT`); each map's mix of the four crops at random (its one hem, on the first field), each plot one of the mix at even odds, a GUESS",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "1ece48ddc8f96dfa",
   "core": "40dbad554e584baa",
   "date": "2026-11-07",
   "note": "TRACT_STRIPS 2-4, TRACT_PLOTS a guess, BANK_FT bank, random non-empty mix, even odds per plot",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:73f55068e82112e4",
@@ -44752,41 +44727,31 @@
   "code": "552f05021f58d793",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
-  "note": "the page fixes the upslope order only (as a GUESS) and says nothing about where along the canal; GUESS stands",
+  "note": "each band starts at d = 0, the canal's first point, runs along it and stops at got >= need; the 0011 drawing page records this order as a GUESS (\"laid from the canal's start along it until the need is met. That order is a GUESS\")",
   "pages": {
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "721212518f833ab1"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html": "c92329f1cce039ec"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "8159982a6874674a",
+  "research": "9c38c2d336f8ddf7",
   "rests": [
-   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:348cf5c8d3c7cc78"
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:05e2fe635af4884d",
+   "0011-where-a-farming-hamlet-grew-its-coarse-grain.drawing.html:477b7693e5cb5eaf"
   ],
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#the plot": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "the plot - dry-fields-and-their-crops-hatake.drawing: roughly 92 ft across and 72 ft down a row (`PLOT_FT`), tiled along and up from the canal",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "33c82e2be85f98b2",
   "core": "40dbad554e584baa",
   "date": "2026-11-07",
   "note": "91.4 x 71.5 ft, roughly 92 x 72",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:591a6d4189483c04"
   ],
@@ -44796,44 +44761,35 @@
  "rust/phases/src/field/dry.rs::hem#the settlement's ground kept": {
   "body": "0784cf1b4051ebbe",
   "claim": "the settlement's ground kept - dry-fields-and-their-crops-hatake.drawing: the houses between the canal and the dry fields, so a strip still on their ground past the push behind is dropped, not pushed further",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "9b8648f6514d5444",
   "core": "40dbad554e584baa",
   "date": "2026-11-24",
   "note": "past_keep pushes the strips behind the settlement's ground and on_keep drops any strip still on it",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::hem#the tracts apart": {
   "body": "57252853dd763be0",
-  "build": {
-   "commit": "1b064aa0defd81fae1f8bfce12967c8790b1f132",
-   "dirty": {
-    "rust/gate/CLAUDE.md": "2df02a896ea5f1c5a532fa7c591717afd346cd8e",
-    "rust/gate/crates/claims/src/claims/commands/tests.rs": "b79c9fd31257f3c755998d6cc7aefa5fa67caa99",
-    "rust/gate/crates/claims/src/claims/index.rs": "2937a045a8d42f88de44fcc0d54722327bbcf975",
-    "rust/gate/crates/core/Cargo.toml": "55d42eedc1bf1273245fe8e3745e7bf7c469a219",
-    "rust/gate/crates/core/src/build.rs": "27a47d7d49525d4c9ae60c68c0f392e6060352b9",
-    "rust/gate/crates/owed/src/record/owed/answers.rs": "831fc30601ccd73a48c02992fb17605dba70e5e5",
-    "rust/gate/crates/owed/src/record/owed/tests.rs": "f543ca0a28f83e94d34c8457b1b494f39805cfb0"
-   }
-  },
   "claim": "the tracts apart - CONVENTION: dry-fields-and-their-crops-hatake.drawing sets tracts at least 20 degrees apart by a drawing convention (`apart`)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "9616a35978edefcb",
   "core": "40dbad554e584baa",
   "date": "2026-11-22",
   "note": "the page itself calls the 20-degree separation a drawing convention; `hem` hands it to `apart`",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "b98d4ffaa8b84fdb",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:1d36bfe90951ecad"
   ],
@@ -44849,14 +44805,14 @@
   "date": "2026-11-01",
   "note": "compares a tract with the one before it in its band and with the tracts below whose span overlaps it, matching the neighboring-tract seams the 20-degree convention sets apart",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:1d36bfe90951ecad",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:924bd22463e9b102"
   ],
-  "triaged": "2026-11-04",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::on_keep#the overlap": {
@@ -44874,18 +44830,20 @@
  "rust/phases/src/field/dry.rs::past_keep#the dry fields behind the houses": {
   "body": "29d0ac65123943cc",
   "claim": "the dry fields behind the houses - dry-fields-and-their-crops-hatake.drawing: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "224cf12c78918633",
   "core": "a415d3cab19f6378",
   "date": "2026-11-07",
   "note": "pushes the strips behind the settlement's ground, so the houses stand between the canal and the dry fields",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "27bf52bc269bcf65",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::past_keep#the push behind": {
@@ -44906,14 +44864,13 @@
   "code": "6c2174a98121fe92",
   "core": "33b2e97893f02b3f",
   "date": "2026-11-24",
-  "note": "the shorter of the two edges, measured along the canal at the column, compared with PINCH_SHARE of the plot's length; the figure is unattested",
+  "note": "the cited page silent on taper; each edge's run along the canal measured against `PINCH_SHARE`",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "6ce58fbb38e71be2",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:591a6d4189483c04",
    "0006-dry-fields-and-their-crops-hatake.drawing.html:794454f6ea76b0fc"
   ],
   "verdict": "IN-STEP"
@@ -44921,35 +44878,39 @@
  "rust/phases/src/field/dry.rs::refused#a plot onto rice dropped": {
   "body": "f953cf20ed3bf264",
   "claim": "a plot onto rice dropped - dry-fields-and-their-crops-hatake.drawing: a plot that would lap onto another canal's rice is dropped",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "204760dd55793437",
   "core": "f0aa3d940d8d9595",
   "date": "2026-11-24",
   "note": "the field test comes first and returns Rice",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "ed49a3ec31acf907",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:93778d368035a1bf"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::refused#off the water": {
   "body": "f953cf20ed3bf264",
   "claim": "off the water - GUESS: dry-fields-and-their-crops-hatake.drawing silent on how near the water a dry plot may come; a plot any of whose edges comes within `clear` past a filed water's half-width, or that holds a water's end, dropped - a bend of the canal meeting it",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "0b9a9e2ab06d5c27",
   "core": "f0aa3d940d8d9595",
   "date": "2026-11-24",
   "note": "the water test (wet) is unchanged; the page says nothing on clearance from water",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "ed49a3ec31acf907",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/dry.rs::room_left#the room": {
@@ -46024,12 +45985,12 @@
   "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "9c6da582c787ee7f",
   "core": "48ede15d0766cd1c",
-  "date": "2026-10-31",
-  "note": "5.5 ft per row, 4.4 ft in the row, crown radii 2.2-3.5 ft (4.4-7 ft across)",
+  "date": "2026-11-24",
+  "note": "a row to every 5.5 ft, bushes 4.4 ft apart, crown radius 2.2 to 3.5 (4.4 to 7 ft across, read as the radius `draw_polder` draws)",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0c906f5e26dcec83",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ee8f3efe3d7340bb"
@@ -46064,17 +46025,19 @@
  "rust/phases/src/field/landuse.rs::REACH_FT#the rounding": {
   "body": "32df6edb02743e80",
   "claim": "the rounding - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: the bank's corner is cut back about 8 ft and the water's about 16 ft, both figures the page's GUESS",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "506eedb88bd431f9",
   "core": "76419e7a6fa5dfbc",
   "date": "2026-11-24",
   "note": "8 ft for the bank and 16 ft for the water, the page's own GUESS figures.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:c416c603528eb833"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/landuse.rs::RICE_IN#the leftover": {
@@ -46130,10 +46093,10 @@
   "date": "2026-10-31",
   "note": "bank rounded at inset 0 on the parcel ring, water at the village's one inset_ft; matches \"the bank stays on the true parcel line\" and one village inset",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "6dd5fafae4abcb2c",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:8cb3b577416449af",
@@ -46208,10 +46171,10 @@
   "date": "2026-11-22",
   "note": "the page attests \"ponds of uneven shape\" but not how uneven; the code rounds bank and water each at its own REACH_FT reach, with each corner's cut rolled per pond",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "6dd5fafae4abcb2c",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:9aaf0a58da02aa2b",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e636a667b77a7329"
@@ -46247,10 +46210,10 @@
   "date": "2026-10-31",
   "note": "rows = floor(width/MULBERRY_FT.0), at least 1, each centered in an equal slice of the bank, so every crown center is on the bank",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "6f301c742282dd4a",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0c906f5e26dcec83",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e8fdf34d7bd0e81d"
@@ -46302,9 +46265,9 @@
   "date": "2026-10-31",
   "note": "one inset found from the median-area parcel, solving P*d - 4d^2 = A*(1-share); a lower water share gives a larger d",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:b6e1f2dff8a2b220"
@@ -46315,18 +46278,20 @@
  "rust/phases/src/field/landuse.rs::off_the_water#never over a canal": {
   "body": "fabe5fda839fad57",
   "claim": "never over a canal - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a bush's center always stands on the bank, never over a canal, while a crown's edge may lean over the water - where a canal grazes a bank's foot the bush whose center would stand in its water is not drawn; a crown is dropped after every row is rolled, so no other crown moves",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7c22cbc3d68c29e8",
   "core": "c748e19b30bbc213",
   "date": "2026-11-24",
   "note": "drops only the crowns whose center lies within a channel's half-width, after every row is rolled, so a crown's edge may still lean over the water.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:8cb3b577416449af",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e8fdf34d7bd0e81d"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/landuse.rs::off_the_water#the channels' index": {
@@ -46830,18 +46795,20 @@
  "rust/phases/src/field/polder.rs::DRIFT_SHARE#the mosaic's drift": {
   "body": "703e54851f1f8c69",
   "claim": "the mosaic's drift - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a smooth drift that fades to nothing at the fixed outer edge; how strongly is a calibrated liberty, set on the Kuwabata map - 0.48 of a module, the strength at which Kuwabata's parcels skew as main drew them (measured 2026-11-02 on the four extreme corners of each parcel: median corner deviation 14.5 deg against main's 13.9, p90 20.1 against 23.8); the port's single weak wave at 0.15 drew 4.6 deg, a chessboard (the glyph check, feature 444 T16); a block whose corridors that strength would pinch under its creek's width keeps a lesser share of it (`eased`, 449 T420)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "4d935c66fca3788b",
   "core": "6892593aba0d4303",
   "date": "2026-11-24",
   "note": "0.48, a calibrated strength set on Kuwabata, within the liberty the page grants.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::Ditch#a channel's record": {
@@ -46884,10 +46851,10 @@
   "date": "2026-11-22",
   "note": "0019 places reeds only on the polder's low side and west flank, not at the wild pond; 0061 gives a fringe at every pond but no width, so 40 ft is a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0061-reservoir-ponds-tameike.drawing.html": "c22de534b95132ef"
   },
-  "research": "1f220b7cd0998594",
+  "research": "7d2ea68adc9821b7",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46",
@@ -46974,18 +46941,20 @@
  "rust/phases/src/field/polder.rs::MOSAIC_WAVES#the mosaic's waves": {
   "body": "fd517b3bfe3cf443",
   "claim": "the mosaic's waves - GUESS: polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing silent on the drift's shape, saying only that it is smooth and that neighboring crossings move together; the waves Kuwabata's mosaic was drawn with, 1.3 and 2.1 cycles down the fall, 1.1 and 1.9 across, the second at 0.6",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "24339016dd961527",
   "core": "5d32125e46fac27d",
   "date": "2026-11-24",
   "note": "the cited page says only that the drift is smooth and neighboring crossings move together; the wave shape is a fair GUESS",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::OUTFALL_LEG_FT#the outfall's first leg": {
@@ -47049,9 +47018,9 @@
   "date": "2026-10-31",
   "note": "the page is silent on the size, so the size is a guess; polder() places the pond at the head, off the same corner as the inlet",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
@@ -47104,18 +47073,20 @@
  "rust/phases/src/field/polder.rs::RING_FT#the ring canal": {
   "body": "0e4f340d1c44299e",
   "claim": "the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a ring canal round the inside foot of the dike, on the field side; the offsets a GUESS, 6 and 12 ft",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "369333a8f07bcd73",
   "core": "cc4fc12dbbbe26af",
   "date": "2026-11-24",
   "note": "ring canal inside the dike's foot on the field side; the 6 and 12 ft offsets are not on the page, so GUESS is right",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::WHOLE_IN#whole modules among the strips": {
@@ -47171,20 +47142,22 @@
  "rust/phases/src/field/polder.rs::Warp.at#the mosaic's drift": {
   "body": "af17ebc507051a55",
   "claim": "the mosaic's drift - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the mosaic bends the lattice out of line, fading to nothing at the fixed outer edge (`DRIFT_SHARE` of a module on `MOSAIC_WAVES`); the chessboard held straight",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b4c5967cc65032f6",
   "core": "c64e61f35eb353fa",
   "date": "2026-11-24",
   "note": "smooth sinusoidal drift scaled by DRIFT_SHARE of a module, sin·sin edge fade to zero at the block edge, chessboard returns (0,0)",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "04aabfeb90e748c5",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::Warp.at#the rice polder's deformation": {
@@ -47243,17 +47216,20 @@
   "code": "6ed8f3f096c51568",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
-  "note": "the column's ends stop half the creek's width short of the canal line at RING_FT.0, and the cited pages are silent on how a creek meets the ring.",
+  "note": "the code does what the page now says: `short = w / 2` and the stations at `-RING_FT.0 + short` and `size.0 + RING_FT.0 - short` stop the creek's rounded end exactly on the ring canal's middle line, as §19 draws it (\"drawn to the ring canal's middle line and no farther, never across it onto the dike's foot\"), and the page records this as a GUESS; but the claim still calls the 0019 drawing page \"silent on how a channel between ponds meets the ring canal\", and since P10 the page records the guess itself, while only the research page is silent (§138); fix: claim (restate as `GUESS research/questions/0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.html: a creek between ponds stops where it meets the ring canal, its end drawn to the ring canal's middle line and no farther`, keeping the half-width stop and the measured 4-in-2,700 ends); effect: none",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ce1969726ee48761",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:3daf5360c896ad19",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637"
   ],
-  "verdict": "IN-STEP"
+  "said": "a creek's mouth on the ring canal - GUESS: polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing silent on how a channel between ponds meets the ring canal; each creek's course stops half its width short of the ring canal's middle line, so its rounded end reaches that line and no farther - drawn through to the line, the end of an 8 ft creek stood 4 ft past it, across a 1.5 ft trunk and onto the dike's foot (4 of some 2,700 ends over 80 rolled blocks reached the dike's inner face, measured 2026-11-24, feature 449 T420)",
+  "siblings": "d3d3b1121c4bbf84",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder.rs::ditches#ditches on the warped lattice": {
   "body": "738ba89c042f6c1d",
@@ -47276,18 +47252,20 @@
  "rust/phases/src/field/polder.rs::ditches#the creeks' width": {
   "body": "738ba89c042f6c1d",
   "claim": "the creeks' width - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a canal between ponds drawn about 6 to 8 ft wide - each column channel of a dike-pond block at the block's one creek width from head to tail (`creek_width`), no taper",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "ddd1729ba1bbf6b2",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
   "note": "the column creeks hold the block's one rolled width of 6 to 8 ft from head to tail, with no taper.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "ce1969726ee48761",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#the deliveries' places": {
@@ -47310,19 +47288,21 @@
  "rust/phases/src/field/polder.rs::ditches#the dike-pond's channels down its columns": {
   "body": "738ba89c042f6c1d",
   "claim": "the dike-pond's channels down its columns - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a channel is drawn along every pond's edge, each pond in a ring of bank of its own - a creek in the gap between each column of ponds and the next, through the same drift, so the channels between the ponds meander as creeks do; the creeks across the rows are `row_ditches`'",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "9d589ac3856f9d66",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
   "note": "a creek in every column gap through the same drift, as the page's GUESS.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ce1969726ee48761",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:94a31a926026b16f"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::ditches#the far flank": {
@@ -47360,15 +47340,16 @@
  "rust/phases/src/field/polder.rs::ditches#the ring canal": {
   "body": "6f4f107ee6b5b3a6",
   "claim": "the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a ring canal round the inside foot of the dike, on the field side",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "de586a38f0443e52",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
   "note": "four straight trunks on the ring at RING_FT.0, square at the corners, inside the dike",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ce1969726ee48761",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:9caeef52dbf26f47"
@@ -47379,57 +47360,54 @@
  "rust/phases/src/field/polder.rs::ditches#the ring canal on a dike-pond block": {
   "body": "738ba89c042f6c1d",
   "claim": "the ring canal on a dike-pond block - GUESS: dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing and polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing give a dike-pond block's ring canal no width of its own, and how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing's ladder is a rice field's; its four trunks keep the rice polder's rungs, 1.5 to 5.5 ft, the route that moves nothing else, so a creek of 6 to 8 ft opens on a ring canal narrower than itself",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "d918e979af0adc06",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
-  "note": "a 6 to 8 ft creek opens on ring trunks of 1.5 to 5.5 ft (the far flank 1.5 ft flat), a branch wider than its trunk, where 0068 says \"A delivery ditch is never drawn wider than the canal feeding it\" and \"What the maps always keep is the order of the widths\", and 0018 says the block's canals are not \"a rice field's irrigation ditches\"; the cited pages do not exempt a dike-pond block; fix: code; effect: map - on every dike-pond block the creeks read wider than the ring canal that feeds them, so the width-as-rank order is inverted.",
+  "note": "the claim says the 0018 and 0019 drawing pages give the ring canal no width, but 0019 now has \"on a dike-pond block the ring canal is drawn no narrower than the block's creeks\", and \"a channel is never drawn wider than the one it joins\"; the code still sets the four trunks at the rice rungs whatever the creek width (`w: 4.5, w_tail: 1.5` / `1.5` / `4.0 -> 1.5` / `1.2 -> 5.5`), so a 6 to 8 ft `creek` opens on a 1.5 ft trunk; fix: code (on a dike-pond block, set every trunk to at least `creek`; the claim then cites 0019 §18 as the GUESS's record); effect: map - each dike-pond creek is drawn wider than the ring canal it joins, which contradicts 0019 §18 and the width-as-rank rule",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
   "reads": "ce1969726ee48761",
-  "research": "219cc3c2a373f305",
+  "research": "be462550f54ed21e",
   "rests": [
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:98af9cb0c036de90",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e820ea31c8ba8dbd",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:73d0646a39f8d7dd",
-   "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:7d2ddc0969f9e213",
-   "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:e9e1c49b84a3b570",
-   "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:f73d5c518c731c59"
+   "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:e9e1c49b84a3b570"
   ],
   "said": "the ring canal on a dike-pond block - GUESS: dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing and polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing give a dike-pond block's ring canal no width of its own, and how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing's ladder is a rice field's; its four trunks keep the rice polder's rungs, 1.5 to 5.5 ft, the route that moves nothing else, so a creek of 6 to 8 ft opens on a ring canal narrower than itself",
   "siblings": "d3d3b1121c4bbf84",
-  "triaged": "2026-11-24",
   "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder.rs::ditches#the widths": {
   "body": "738ba89c042f6c1d",
   "claim": "the widths - how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing: a rice polder's and the ring canal's on either form - from the inlet's corner the supply's two arms, 4.5 to 1.5 across the head and 4.0 to 1.5 down the inlet's flank, as a fan's canals A and B; on a rice polder a delivery 2.5 to 1.2 down each column, its head capped at 0.8 of the head canal's width where it leaves; the drain 1.2 to 5.5 ft across the tail to the outfall's corner. A dike-pond block's column channels take no rung of this ladder: they are the waterways its ponds lie among, not field ditches (dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing), at the creeks' width (the next claim)",
-  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "2067f94dc19b571b",
   "core": "de09fec937a30de0",
   "date": "2026-11-24",
-  "note": "head 4.5 to 1.5, inlet flank 4.0 to 1.5, drain 1.2 to 5.5, rice deliveries 2.5 to 1.2 with the head capped at 0.8 of the local width, and the dike-pond column channels off the ladder at the creek width.",
+  "note": "the claim gives the ring canal the rice ladder's rungs \"on either form\", which 0019 now contradicts for a dike-pond block (\"no narrower than the block's creeks; a rice polder's ring canal keeps the usual widths\"); the code keeps the rice rungs on both forms; the supply arms, the deliveries with their 0.8 cap, the drain and the dike-pond column channels at creek width all match their pages; fix: code (as in the ring-canal claim; this claim then limits the ladder's trunk rungs to a rice polder); effect: map - each dike-pond block's ring canal is drawn narrower than the creeks it takes",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html": "0d746c8f1f9f1707"
   },
   "reads": "ce1969726ee48761",
-  "research": "9a6019887e800b39",
+  "research": "b2c5111b31624431",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:98af9cb0c036de90",
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e820ea31c8ba8dbd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:4fb1798b8b989581",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:73d0646a39f8d7dd",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:a201b452f1a78418",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:b60a8b29980e1035",
    "0068-how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing.html:bb9359b7865aa39b"
   ],
-  "triaged": "2026-11-24",
-  "verdict": "IN-STEP"
+  "said": "the widths - how-wide-canals-and-ditches-are-the-ladder-of-channel-widths.drawing: a rice polder's and the ring canal's on either form - from the inlet's corner the supply's two arms, 4.5 to 1.5 across the head and 4.0 to 1.5 down the inlet's flank, as a fan's canals A and B; on a rice polder a delivery 2.5 to 1.2 down each column, its head capped at 0.8 of the head canal's width where it leaves; the drain 1.2 to 5.5 ft across the tail to the outfall's corner. A dike-pond block's column channels take no rung of this ladder: they are the waterways its ponds lie among, not field ditches (dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing), at the creeks' width (the next claim)",
+  "siblings": "d3d3b1121c4bbf84",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder.rs::fringe#the fringe's ring": {
   "body": "6a039bba10720e37",
@@ -47520,18 +47498,20 @@
  "rust/phases/src/field/polder.rs::plots#every pond four-sided": {
   "body": "d3e2e244a760b2e1",
   "claim": "every pond four-sided - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the mosaic bends the lattice but keeps every pond four-sided - a merged pair's four corners the lattice's, its two mid-side points on the row line it spans bending its sides there, not adding corners",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "a9d0f227e06289bd",
   "core": "23f183ee8a6fed57",
   "date": "2026-11-24",
   "note": "a merged pair's ring keeps the lattice's four corners and adds only mid-side points on the row line it spans",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "a79eb1cf3a97c754",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::plots#the chessboard's ponds single": {
@@ -47543,10 +47523,10 @@
   "date": "2026-11-02",
   "note": "chessboard forces pair=false and dikepond forces strips=1, so every pond is one square 160 ft module, as in \"its dikes the black lines and its ponds the squares\"",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "a79eb1cf3a97c754",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
@@ -47632,15 +47612,16 @@
  "rust/phases/src/field/polder.rs::polder#the chessboard": {
   "body": "b93f80d847c4ca1a",
   "claim": "the chessboard - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a dike-pond's grid of ponds, the chessboard, attested beside the mosaic, its dikes the black lines and its ponds the squares - drawn straight, its modules never paired, the `pond_layout` knob's other form",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "622d6499632c6eaf",
   "core": "1aa98dd553acb577",
   "date": "2026-11-24",
   "note": "any layout other than \"mosaic\" gives a straight chessboard with unpaired ponds; the per-hamlet roll is the layout knob's",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:90c17d42d3739b49"
   ],
@@ -47650,18 +47631,20 @@
  "rust/phases/src/field/polder.rs::polder#the feeder": {
   "body": "205426a3c9aaccf8",
   "claim": "the feeder - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the feeder drawn straight from the wild pond to the inlet sluice, a reach of the wild water itself by the shortest line, no page giving the course of a channel feeding a polder's inlet - from the wild pond's middle through its near shore to the inlet's point",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "40281fb59dc5d1b6",
   "core": "1aa98dd553acb577",
   "date": "2026-11-24",
   "note": "a straight three-point line from the wild pond's middle, through its near shore, to the inlet, as the page's GUESS.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:0fbfef4e578bd457"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::polder#the grid's bearing": {
@@ -47695,10 +47678,10 @@
   "date": "2026-11-22",
   "note": "0019 gives a head inlet and a tail outfall and one pool polder's compass, but not which flank they share",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
@@ -47780,10 +47763,10 @@
   "date": "2026-11-22",
   "note": "0019 gives no reeds at the wild pond; the fringe is a guess",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
@@ -47794,15 +47777,16 @@
  "rust/phases/src/field/polder.rs::polder#the ring canal's place": {
   "body": "b93f80d847c4ca1a",
   "claim": "the ring canal's place - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a ring canal round the inside foot of the dike, on the field side - `RING_FT` out from the plots, inside the dike's inner face",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c8f8c361a1e0d55d",
   "core": "1aa98dd553acb577",
   "date": "2026-11-24",
   "note": "canal at RING_FT.0 out from the plots, inside the 12 ft inner envelope",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:6a36dbfd16346637"
   ],
@@ -47818,10 +47802,10 @@
   "date": "2026-11-02",
   "note": "pond_at sits POND_FT.2 up the fall from the inlet corner, on the inlet's flank x, so it feeds at the head where the inlet is; \"northwest\" read as head-side, as the claim says",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60"
@@ -47838,10 +47822,10 @@
   "date": "2026-11-22",
   "note": "0019 gives no size or distance for the wild pond",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5"
   ],
@@ -47851,16 +47835,17 @@
  "rust/phases/src/field/polder.rs::polder#two sluices": {
   "body": "b93f80d847c4ca1a",
   "claim": "two sluices - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: water crosses the dike only at gated sluices, an inlet at the head and an outfall at the tail - the inlet at the head corner beside the wild pond, the outfall at the tail corner the drain widens to (field-drains-akusuiro.drawing: a drain reaches its full width at the outfall)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "b80b71c49a967259",
   "core": "1aa98dd553acb577",
   "date": "2026-11-24",
   "note": "inlet at the head corner and outfall at the tail corner on the inlet's flank, with the drain widening 1.2 to 5.5 ft toward the outfall",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0060-field-drains-akusuiro.drawing.html": "26cf766fc8fdc423"
   },
   "reads": "66a8b3f2227e3ef0",
-  "research": "2f9121db73205ca6",
+  "research": "2917a5a1a4131a19",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0060-field-drains-akusuiro.drawing.html:9335eaa56aa337a3",
@@ -47890,59 +47875,65 @@
  "rust/phases/src/field/polder.rs::rest#resting plots": {
   "body": "da1aea5c58659892",
   "claim": "resting plots - paddies-left-to-rest-kataarashi.drawing: an unsettled settlement rests two to four whole plots (`states::REST_PLOTS`), no two sharing a bund, likelier down the slope",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "e1803bdef22618f1",
   "core": "cd0efc10c5cc55c0",
   "date": "2026-10-31",
   "note": "only when unsettled; the count is rolled across REST_PLOTS inclusive; no two in one column on touching rows; weighted by row+1 down the fall",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "bac83792dffe0e94",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:0fb5a02fd5a99e14",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:11a8f6722d007fca",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:cbe995f8e9b50877"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::row_ditches#the lattice both ways": {
   "body": "bfd925e58c37ff87",
   "claim": "the lattice both ways - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: the dike-pond block's lattice of creeks bent out of line; parcels-and-bunds-inside-a-polder-aze.drawing: gaps of about 22 ft both ways - a row's channel only where its gap is open, a merged pair's gap its own bank; each end on the column creek it joins, at that creek's own station, or at the block's flank its rounded mouth on the ring canal (`ditches`)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "db7d0531cb735219",
   "core": "1e5cab145c3f02c2",
   "date": "2026-11-24",
   "note": "a row creek only where a parcel ends at that row, each end on the column creek's midway station or its rounded mouth on the ring.",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
    "0022-parcels-and-bunds-inside-a-polder-aze.drawing.html": "813289e9b0525746"
   },
   "reads": "ce1969726ee48761",
-  "research": "d5bbc507bde8113f",
+  "research": "f214c5a9e652b900",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:07248ec0cda7080e",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:94a31a926026b16f",
    "0022-parcels-and-bunds-inside-a-polder-aze.drawing.html:c34ac7096b3e1cd8"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::row_ditches#the row ditch's width": {
   "body": "bfd925e58c37ff87",
   "claim": "the row ditch's width - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a canal between ponds drawn about 6 to 8 ft wide - a channel across a dike-pond's rows at the block's one creek width (`creek_width`), the column channels' own, where before 449 T420 it took 0.75 of a rice polder's delivery rung",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "83292658cc63b925",
   "core": "1e5cab145c3f02c2",
   "date": "2026-11-24",
   "note": "the block's one creek width, flat.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "ce1969726ee48761",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder.rs::shape#whole modules": {
@@ -47969,17 +47960,19 @@
  "rust/phases/src/field/polder/creeks.rs::CREEK_FT#the creek's width": {
   "body": "f3829b301f4707da",
   "claim": "the creek's width - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a canal between ponds drawn about 6 to 8 ft wide, no page giving a channel between ponds a width before modern times",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8fcf011440726a88",
   "core": "e1562358fac2cba8",
   "date": "2026-11-24",
   "note": "(6.0, 8.0), the page's GUESS range.",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/polder/creeks.rs::EASE_STEPS#the easing's steps": {
@@ -47988,15 +47981,18 @@
   "code": "05872b2999479ff9",
   "core": "6643b45710cd857b",
   "date": "2026-11-24",
-  "note": "twenty steps; the page gives the drift's strength as a calibrated liberty and the cited pages give no rule for a pinched block.",
+  "note": "the claim says the 0019 drawing page has \"no rule for a block it pinches\", but 0019 now gives it: \"the bend eased a twentieth at a time until every corridor holds its creek\", a GUESS; `EASE_STEPS = 20` matches; fix: claim (cite 0019 drawing §30 as the record of the twenty steps and drop \"no rule\"); effect: none",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
-  "verdict": "IN-STEP"
+  "said": "the easing's steps - GUESS: polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing gives the drift's strength as a calibrated liberty and no rule for a block it pinches; twenty steps, a twentieth of the full strength each, fine enough that an eased block keeps nearly all its drift (the worst of 51 rolled mosaics, 2026-11-24, feature 449 T420, needed its corridors about a fifth straighter)",
+  "siblings": "c07cb5bd3383d1d9",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder/creeks.rs::Lattice#the lattice's record": {
   "body": "d1a87c248c07f11c",
@@ -48057,16 +48053,19 @@
   "code": "212c0a289bb84ae3",
   "core": "1ba1102c54ad0ff9",
   "date": "2026-11-24",
-  "note": "rolled evenly over 6 to 8 ft to a thousandth, one width a block.",
+  "note": "the code rolls one width evenly over 6 to 8 ft to a thousandth, with no taper, which is exactly 0018's new block (\"each dike-pond block takes one creek width ... anywhere in the 6 to 8 ft ... with no taper\"); but the claim points at #creek-width-between-ponds (§99) and argues from the page's silence, under-citing the block that now records the guess; fix: claim (cite 0018 drawing §100 as the guess's record); effect: none",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "e294cb1e52528df8",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:e820ea31c8ba8dbd"
   ],
-  "verdict": "IN-STEP"
+  "said": "one width a block - GUESS dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a canal between ponds drawn about 6 to 8 ft wide, the page giving a range and no figure within it; each block's width rolled evenly over the range, to a thousandth of it, the same down a column and across a row and from head to tail - the page names no wider or narrower kind among them and no end to taper toward, and a figure fixed inside the range would be one more number no page gives",
+  "siblings": "a663ffb49a4e150b",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder/creeks.rs::eased#room for the creeks": {
   "body": "cde000f9b23a3387",
@@ -48074,19 +48073,21 @@
   "code": "596ee3ac7cdbcee2",
   "core": "1465a191ebaf33c6",
   "date": "2026-11-24",
-  "note": "the drift is stepped down until the narrowest corridor holds the creek's width, and a block that needs no easing keeps the whole drift.",
+  "note": "the code matches 0019 §30: it eases a twentieth at a time from the full bend, a block with no corridor pinched keeps the whole bend, and no creek is laid over a bank and no pond shrunk; but the claim cites 0019 only for \"its strength a calibrated liberty\" (§29) and points its GUESS at 0018, under-citing the block that now states this very rule; fix: claim (point the GUESS at 0019 drawing §30); effect: none",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "375da83108488322",
-  "research": "bd75558d62b3837c",
+  "research": "cefe5aa8d2b5e3fc",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:ce56c3841e33c8c5",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:363302c2e6652393",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:4141eca659aa9041",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:d17f9bc4d929a0ee"
   ],
-  "verdict": "IN-STEP"
+  "said": "room for the creeks - GUESS dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a canal between ponds drawn about 6 to 8 ft wide; where the mosaic's drift (polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: its strength a calibrated liberty) pinches a corridor under its creek's width the block is given room rather than the creek laid over the banks or the ponds drawn smaller (the GM 2026-10-12, room before packing) - the drift eased block by block, a mosaic no corridor of which is pinched keeping it whole (Kuwabata's does); 13 of 51 rolled mosaics held a corridor of 4 to 7 ft under a creek of 6 to 8 (measured 2026-11-24, feature 449 T420)",
+  "siblings": "ad27f705a43c2cf6",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/field/polder/creeks.rs::stations#the stations": {
   "body": "40ae6dc44b7d6273",
@@ -48165,13 +48166,13 @@
   "code": "0e4df7bf22689f09",
   "core": "eb40dc1a97184ab2",
   "date": "2026-11-24",
-  "note": "a tenth of the parcel across, the page's GUESS.",
+  "note": "0.1 is the tenth §17 gives for a parcel too small for its bank, which §17 records as a GUESS; the sliver case belongs to `rounded`'s claim",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:18001fb80174f75f"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0f2990d69aee9eb4"
   ],
   "verdict": "IN-STEP"
  },
@@ -48190,18 +48191,20 @@
  "rust/phases/src/field/ponds.rs::rounded#rounded corners": {
   "body": "449343f8a779d484",
   "claim": "rounded corners - dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing: a pond's corners are drawn rounded, no page giving the shape of a pond's corner - each corner rounded on a quadratic curve, its cut-back rolled about the reach",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "8646d7f2f2ff8ed0",
   "core": "26f9a8c9a0a61e66",
   "date": "2026-11-24",
   "note": "each corner is rounded on a quadratic curve with its cut-back rolled about `reach`, and the drawing page records the rounding and its cut-back figures as a GUESS",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "dc630b5fc6a8c1f6",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:c416c603528eb833"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/ponds.rs::rounded#the bank's inset": {
@@ -48210,14 +48213,14 @@
   "code": "096dad29223a1a9f",
   "core": "26f9a8c9a0a61e66",
   "date": "2026-11-24",
-  "note": "the one village inset is passed to `pushed_in` and applied to every side of every pond; the page records it as GUESS; least-pond parcels are excepted as the claim says",
+  "note": "the inset the code is given is applied on every side alike, and a parcel that falls back to the least pond is excepted, as §3 and §17 say; §3 records the one village-wide inset as a GUESS",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "dc630b5fc6a8c1f6",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:18001fb80174f75f",
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0f2990d69aee9eb4",
    "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e"
   ],
   "verdict": "IN-STEP"
@@ -48228,15 +48231,14 @@
   "code": "9861972de4f33cb4",
   "core": "26f9a8c9a0a61e66",
   "date": "2026-11-24",
-  "note": "the fallback shrinks the parcel about its vertex mean by LEAST_SHARE 0.1, which is the page's \"a tenth of the parcel across\". The page records that least pond as a GUESS with no source. The new floor (if any side of the water is under a tenth of the parcel's same side, the least pond is drawn) is the same recorded guess pushed to the sliver case, and nothing on the cited page contradicts it",
+  "note": "the code covers both of §17's cases: the inset fails (`pushed_in` returns None), or a side of the water is shorter than LEAST_SHARE times the parcel's same side; either way the parcel is shrunk about its middle to a tenth across, which §17 records as a GUESS",
   "pages": {
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "eb4b1016579aaff6"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html": "4081a9fc34433087"
   },
   "reads": "dc630b5fc6a8c1f6",
-  "research": "248a178c714ef0eb",
+  "research": "c422f7c0138d3951",
   "rests": [
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:18001fb80174f75f",
-   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:5d8136b689a7529e"
+   "0018-dike-ponds-fish-ponds-ringed-by-mulberry-dikes-sangji-yutang.drawing.html:0f2990d69aee9eb4"
   ],
   "verdict": "IN-STEP"
  },
@@ -48433,14 +48435,15 @@
  "rust/phases/src/field/staged.rs::polder_stage#no resting plot on a dike-pond block": {
   "body": "ec725dd5ae31b586",
   "claim": "no resting plot on a dike-pond block - GUESS: paddies-left-to-rest-kataarashi.drawing silent on a converted block; its parcels are ponds, their banks and a few in standing rice, and none is rested",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "0f67eb2236b1567d",
   "core": "7256e63df023425a",
   "date": "2026-11-22",
   "note": "rest(..., unsettled && !dikepond) means a dike-pond block rests no plot; the 0013 drawing page sets resting per settlement and per field and never speaks of converted dike-pond ground, so the GUESS stands",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:2923b84b63379ea8",
@@ -48452,14 +48455,15 @@
  "rust/phases/src/field/staged.rs::polder_stage#resting only when unsettled": {
   "body": "ec725dd5ae31b586",
   "claim": "resting only when unsettled - paddies-left-to-rest-kataarashi.drawing: an unsettled settlement rests two to four whole plots (`polder::rest`), a settled one none",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "e0c764490ccceb0a",
   "core": "7256e63df023425a",
   "date": "2026-11-07",
   "note": "`polder::rest` runs only when unsettled; a settled block rests none",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:2923b84b63379ea8",
@@ -48554,12 +48558,12 @@
   "claim": "resting plots - paddies-left-to-rest-kataarashi.drawing: two to four whole plots in each field, a GUESS",
   "code": "c13cf64f03030b59",
   "core": "62718308390dd354",
-  "date": "2026-10-31",
-  "note": "(2, 4) is the page's \"two to four whole plots\", which the page records as a GUESS",
+  "date": "2026-11-24",
+  "note": "two to four whole plots in each field, a GUESS, as the page records it",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6"
   ],
@@ -48688,20 +48692,22 @@
  "rust/phases/src/field/states.rs::states#a field short of its rest": {
   "body": "1499856716aa7f26",
   "claim": "a field short of its rest - GUESS: paddies-left-to-rest-kataarashi.drawing silent on a field too small or crowded for its two to four whole plots; tried a bounded number of times, a small or crowded field may rest fewer",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c4467a9caa8f041d",
   "core": "a59aca57a20356fa",
   "date": "2026-11-22",
   "note": "the page sets two to four whole plots a field as a GUESS and does not cover a field without room for them; the code tries want*8 times and keeps what it found",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "669751dd6d0d6296",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:0fb5a02fd5a99e14",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:11a8f6722d007fca"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#a pointed plot stays green": {
@@ -48726,39 +48732,42 @@
  "rust/phases/src/field/states.rs::states#a resting plot from the green": {
   "body": "1499856716aa7f26",
   "claim": "a resting plot from the green - GUESS: paddies-left-to-rest-kataarashi.drawing silent on whether a wet plot rests; a plot already drawn wet, flooded or gold is not taken, so each plot wears one state",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7e91d5ec7f71b5bf",
   "core": "a59aca57a20356fa",
   "date": "2026-11-22",
   "note": "out[i] == State::Green means only green plots rest; 0013 does not say whether a wet plot rests, and 0007 and 0009 do not answer it either",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "669751dd6d0d6296",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:0fb5a02fd5a99e14",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:11a8f6722d007fca",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:24ed3820d560e0ab"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#no two share a bund": {
   "body": "ebcf8f675c5de0e8",
   "claim": "no two share a bund - paddies-left-to-rest-kataarashi.drawing: no two share a bund, a drawing convention",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "0d10a6fd442b76c6",
   "core": "a59aca57a20356fa",
   "date": "2026-11-01",
   "note": "a pick that shares a bund with a plot already chosen is refused",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "669751dd6d0d6296",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:0fb5a02fd5a99e14"
   ],
-  "triaged": "2026-11-01",
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#on some maps": {
@@ -48780,33 +48789,34 @@
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#one state a plot": {
-  "body": "ebcf8f675c5de0e8",
+  "body": "1499856716aa7f26",
   "claim": "one state a plot - CONVENTION: each plot drawn as one - wet first, then flooded, then gold, so the wet tint on the drain's row is never covered by a seasonal one",
   "code": "21d2e0ca091704ff",
   "core": "a59aca57a20356fa",
-  "date": "2026-11-01",
-  "note": "the order of precedence (wet, then flooded, then gold) decides only which mark a plot wears, so the wet tint is never covered",
+  "date": "2026-11-24",
+  "note": "the order wet, then flooded, then gold, then green gives each plot one fill, which matches the page's \"no plot carries two states\"",
   "pages": {},
   "reads": "669751dd6d0d6296",
   "research": "",
-  "triaged": "2026-11-01",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#resting down the slope": {
   "body": "1499856716aa7f26",
   "claim": "resting down the slope - paddies-left-to-rest-kataarashi.drawing: a plot's chance of resting grows the farther down the field's slope it lies, a GUESS",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "98195462728633dd",
   "core": "a59aca57a20356fa",
   "date": "2026-11-01",
   "note": "each plot is weighted by its row counted from the head (row+1), so a lower plot is more likely to rest; the per-row running sums with a binary search and a division pick the same plot that per-plot sums would; the claim and §12 both call the slope rule a GUESS",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "669751dd6d0d6296",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:11a8f6722d007fca"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/field/states.rs::states#the comb's wet row": {
@@ -48833,17 +48843,18 @@
   "claim": "off the water - GUESS: dry-fields-and-their-crops-hatake.drawing silent on how near the water a dry plot may come; 1 ft past a filed water's half-width",
   "code": "48fe95c165b6ebaa",
   "core": "142cdbb8d59757bc",
-  "date": "2026-11-22",
-  "note": "a 1 ft clearance past a water's half-width is a guess the page does not answer: it puts plots on the dry side \"behind a narrow bank\" and drops plots that lap onto another canal's rice, but gives no distance; 1 ft is consistent with a narrow bank",
+  "date": "2026-11-24",
+  "note": "the claim calls 0006's drawing page \"silent\", but §29 (`dry-plot-off-water`) now records the figure as \"within about a foot of any water\", a GUESS. The 1 ft matches it. fix: claim (GUESS 0006 drawing, recorded at `dry-plot-off-water`: about a foot past a water's half-width); effect: none",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:25a9d039c229ae5d",
-   "0006-dry-fields-and-their-crops-hatake.drawing.html:93778d368035a1bf"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html:1a9bff0e449a703a"
   ],
-  "verdict": "IN-STEP"
+  "said": "off the water - GUESS: dry-fields-and-their-crops-hatake.drawing silent on how near the water a dry plot may come; 1 ft past a filed water's half-width",
+  "siblings": "502b2e0a7902d203",
+  "verdict": "DRIFTED"
  },
  "rust/phases/src/hem.rs::Laid#the hem's stage": {
   "body": "406cbc7cc98aa75f",
@@ -48872,18 +48883,20 @@
  "rust/phases/src/hem.rs::lay#the dry fields behind the houses": {
   "body": "8d1a21421adf4d2f",
   "claim": "the dry fields behind the houses - dry-fields-and-their-crops-hatake.drawing: the hem drawn behind the settlement where it stands on the paddy's high edge, the houses between the canal and the dry fields; just upslope of the canal along the rest",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "c4c7a9b327e250ae",
   "core": "d786d2d3dd70f03a",
   "date": "2026-11-04",
   "note": "hands the seat's keep to hem, which lays the plots behind the settlement",
   "pages": {
-   "0006-dry-fields-and-their-crops-hatake.drawing.html": "219e17a0409d4953"
+   "0006-dry-fields-and-their-crops-hatake.drawing.html": "d1ce1c564d5def26"
   },
   "reads": "96b356b5ff34ab8c",
-  "research": "99a077469bb67bf5",
+  "research": "17b0eedebda69557",
   "rests": [
    "0006-dry-fields-and-their-crops-hatake.drawing.html:3886e8252aae0e86"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/hem/tests.rs::a_ground_no_strip_clears_pushes_its_columns_past_its_reach#the hem's tests": {
@@ -50019,10 +50032,10 @@
   "date": "2026-11-22",
   "note": "`dry` is the half-plane off the margin on the band's `out` side, so no belt ground falls between the houses and the margin; 0019's drawing page records leaving no belt by a dike as a GUESS (\"No page we read puts a belt between the houses and a dike\"), and nothing cited speaks to a field to windward",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "880ccf131e22b39e",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:bf09b8d4b7a35d7b"
   ],
@@ -51076,20 +51089,22 @@
  "rust/phases/src/sink/crop.rs::off_resting#no drain across a resting basin": {
   "body": "48cf54a73d5ef855",
   "claim": "no drain across a resting basin - GUESS: no source could speak to it, a value of ours; a resting basin is one of its field's plots (paddies-left-to-rest-kataarashi.drawing: resting plots scattered through the fields), kept clear by the run's drawn half-width and a margin, its first leg exempt as the collector's own",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "7958b877eef50c72",
   "core": "b4f0415b84350350",
   "date": "2026-11-22",
   "note": "the page records resting plots as whole plots scattered through the fields and says nothing on whether a drain may cross one, so GUESS is the right label; the clearance (half the drawn width plus RUN_MARGIN) and the exempt first leg are what the claim states",
   "pages": {
-   "0013-paddies-left-to-rest-kataarashi.drawing.html": "5ec5defe11098d95"
+   "0013-paddies-left-to-rest-kataarashi.drawing.html": "c210bed73b547ecf"
   },
   "reads": "c036e196f8ee6335",
-  "research": "a9a8377184fbd08b",
+  "research": "d65ea55c238b996b",
   "rests": [
    "0013-paddies-left-to-rest-kataarashi.drawing.html:04020443e5ffd5a6",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:0fb5a02fd5a99e14",
    "0013-paddies-left-to-rest-kataarashi.drawing.html:cbe995f8e9b50877"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/sink/crop.rs::seg_seg#the outline as read": {
@@ -52393,18 +52408,20 @@
  "rust/phases/src/waterward.rs::face#strip at the dike's outer face": {
   "body": "9f4706564cfe680d",
   "claim": "strip at the dike's outer face - GUESS: searched, the record silent (feature 417 T36 pass P2a, 2026-10-25); the reeds stop at the outermost face, meeting it point for point and never on the band (polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing: the maps curve the dike's outer face with the water's edge)",
+  "cleared": "mechanically: a page it cites moved and no block it rests on did (feature 432)",
   "code": "d948abd4fcb10961",
   "core": "8f8ce72c92e5d312",
   "date": "2026-11-22",
   "note": "the strip follows the outline's own corners point for point out to the box sides; the drawing page records the outer face following the water as a GUESS",
   "pages": {
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746"
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b"
   },
-  "research": "9d4f4eee3c609249",
+  "research": "4d6c0cf7fdf1026e",
   "rests": [
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:041f79721f113fc6",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:4d5302327cebd38f"
   ],
+  "triaged": "2026-11-24",
   "verdict": "IN-STEP"
  },
  "rust/phases/src/waterward.rs::face#the flank's own face": {
@@ -52452,9 +52469,9 @@
   "date": "2026-11-04",
   "note": "both flanks across the fall plus the low foot, minus the landward flank; no fringe at the head",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
@@ -52471,10 +52488,10 @@
   "date": "2026-11-22",
   "note": "`flanks` gives the two side flanks and the downslope flank, minus the seat's (landward) side, and each gets a strip",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "57ec1e6dc635e27a",
-  "research": "807b97fcf680d084",
+  "research": "0640985f1cb092b8",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:152b5508568f62e5",
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:c8a3bf21f642aa46"
@@ -52539,11 +52556,11 @@
   "date": "2026-11-22",
   "note": "each reach's bed (half its width either side of the reach, so its drawn width) is cut out of the strip by difference, so the reeds run to the water and stay out of it. The strip ends at the channel the sluice gate shuts, where the band is cut",
   "pages": {
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "e0fb887e3d174cc2",
-   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "f63356f541e02746",
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323",
+   "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html": "ab92e43e839f458b",
    "0074-reed-beds-and-the-marshs-edge-yoshihara.drawing.html": "fb7c4bec76071ea3"
   },
-  "research": "944c2396be8fc814",
+  "research": "e4bb8a2f4e3d024e",
   "rests": [
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:f981425220ab2e60",
    "0027-polder-dikes-what-they-were-made-of-how-big-and-what-grew-on-them.drawing.html:e8c05b8d91b4cafc",
