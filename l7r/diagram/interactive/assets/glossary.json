@@ -10131,7 +10131,8 @@
   "def": "Literally \"mountain paddy\": the name used around the old capital, in the Kinki region, for a paddy opened in a small valley among the hills.",
   "variants": [
    "yamada"
-  ]
+  ],
+  "cased": true
  },
  "sakoda": {
   "def": "The name used in the Chugoku region of western Japan for a paddy opened along a narrow valley floor.",
@@ -20063,7 +20064,8 @@
   "variants": [
    "Taru ship",
    "Taru ships",
-   "taru kaisen"
+   "taru kaisen",
+   "tarukaisen"
   ]
  },
  "nagegin": {
@@ -20145,6 +20147,26 @@
   "def": "Interest on money sent or advanced by bill of exchange (kawase). The Iwami ship's accounts subtract it from a voyage's gain together with sundry expenses, but they do not give its rate.",
   "variants": [
    "exchange interest"
+  ]
+ },
+ "sanbuxiang": {
+  "def": "A type of Chinese sea-going junk (三不像, \"like none of the three\"), hired by the tens beside a thousand sand junks to carry Jiangsu's tribute grain north by sea in 1826.",
+  "variants": [
+   "sanbuxiang"
+  ]
+ },
+ "bird junk": {
+  "def": "A build of Chinese sea-going junk (鳥船) that the historian Matsuura Akira sets beside the sand junk as the other kind his sources name; the bird junks in his table of voyages sailed from Fujian home ports.",
+  "variants": [
+   "bird junk",
+   "bird junks"
+  ]
+ },
+ "Kanpo": {
+  "def": "The Japanese government's official gazette (官報), in which the 1896 report on the trade of Amoy by Japan's consul there was printed.",
+  "variants": [
+   "Kanpo",
+   "Kanpō"
   ]
  }
 }
