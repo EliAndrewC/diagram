@@ -38,7 +38,7 @@ mod stale;
 mod times;
 mod tmpfs;
 mod under_load;
-use cover::uncovered_each;
+use cover::{covered_each, uncovered_each};
 #[cfg(test)]
 use kept::{content_ids, declared_reads, relative, verdict_key};
 use kept::{
@@ -346,7 +346,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
             }
         }
         "cover" => {
-            let (mut got, said) = uncovered_each(world, &[&manifest.to_path_buf()]);
+            let (mut got, said) = covered_each(world, &[&manifest.to_path_buf()]);
             eprint!("{said}");
             cover_ran(&got.remove(manifest).unwrap_or_default())
         }
@@ -429,8 +429,9 @@ fn stepped(
     done
 }
 
-/// A crate's coverage verdict: each file with the lines no test reaches.
-fn cover_ran(got: &BTreeMap<String, Vec<u32>>) -> Ran {
+/// A crate's coverage verdict: each file with the lines no test reaches, and what a red run says of the step that failed (`cover/red.rs`,
+/// 462 T584), which so stands under the crate's `FAILED` line in whatever keeps the check's output.
+fn cover_ran((got, why): &(cover::Missed, String)) -> Ran {
     let listing: String = got
         .iter()
         .map(|(p, v)| {
@@ -443,7 +444,7 @@ fn cover_ran(got: &BTreeMap<String, Vec<u32>>) -> Ran {
     Ran {
         code: i32::from(!got.is_empty()),
         stdout: listing,
-        stderr: String::new(),
+        stderr: why.clone(),
     }
 }
 
@@ -452,7 +453,7 @@ fn fix_for(cmd: &str) -> &'static str {
         "lint" => "fix what clippy names (an exception is `#[expect(lint, reason = \"...\")]`)",
         "format" => "run `make format CRATE=<dir>` (or `FILE=<path>`, one file alone; bare `make format` rewrites every crate); where it names an assert's message on a line of its own, bind the values to locals first so the assert fits one line",
         "test" => "fix the failing test cargo names",
-        "cover" => "test the lines llvm-cov names, from the crate's tests",
+        "cover" => "test the lines llvm-cov names, from the crate's tests; a crate whose build, tests or report failed says its own fix on its line above",
         "dead" => "delete the pub fn it names, or call it",
         "hamlet" => "fix the stage or the spec the driver names above",
         "test-no-counters" => "fix the test whose result hangs on the counters",
@@ -510,13 +511,13 @@ fn owed_together(
 fn owed_coverage(
     world: &World,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
-) -> BTreeMap<PathBuf, BTreeMap<String, Vec<u32>>> {
+) -> BTreeMap<PathBuf, (cover::Missed, String)> {
     let owed: Vec<&PathBuf> = asked
         .iter()
         .filter(|(_, a)| a.as_ref().is_some_and(|(_, stands)| !stands))
         .map(|(m, _)| *m)
         .collect();
-    let (got, said) = uncovered_each(world, &owed);
+    let (got, said) = covered_each(world, &owed);
     eprint!("{said}");
     got
 }
