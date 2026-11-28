@@ -1214,3 +1214,113 @@ engine-speed task, so the checklist is answered for the record only.
 6. **Did any map move, and does it still keep the research?** n/a: no engine code.
 
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T573 (the GM 2026-11-28, his twenty-third message: a hook's call waited out its whole limit on a guard build longer than the limit and then ran the old binary, the limit a kill limit whose meaning 451 T452 changed and nobody re-derived)
+
+- **Approach**: a hook's call that has a good binary to run no longer waits for a guard build. The wrapper, its launcher and their suite change, and no crate:
+  - **The wrapper** (`scripts/hooks/l7r-guard.sh`, `build`): a call marked a hook's (`L7R_GUARD_HOOK=1`), with a good binary, with
+    `L7R_GUARD_BUILD_SECS` unset and not a print-fresh call, waits `L7R_GUARD_STALE_SECS` - **0 s, a GUESS knob** - then runs the last
+    good binary as before, the build left detached under `guard.lock` (451 T452's path, untouched) and the notice in `build.log` kept
+    ("passed this call's 0 s limit; it carries on detached (pid ...)"). The next call after the build ends runs what it built.
+  - **A hook's call with NO good binary keeps its wait, and the wait is now measured against its build.** His two answers were a
+    really short wait or one long enough for the build to end; here the long one is right, because this call's other answer is no
+    guards at all, where the stale call's was the last good ones. Is `L7R_GUARD_BUILD_SECS`'s default long enough? A guard build from
+    nothing - an empty target, every dependency compiled, through the wrapper - took 36.7 s, the load average 1.9 at its start and 9.9
+    at its end (observed 2026-11-28, method: `L7R_GUARD_TARGET` a scratch directory, one call timed, `cold.tsv`). That is this
+    case's own state: no binary ever built means a fresh container's or a fresh mirror's first hook call, before any builder runs. So
+    the default covers it there and the first call is guarded. It does not cover a cold build on a loaded machine (451 T286 saw one
+    pass it), where the call goes through unguarded, said and logged, the build finishing detached, as today. A longer wait is not
+    taken here: every hook entry but PreToolUse's is killed by the harness soon after the default, and a call killed there says and
+    logs nothing (449 T004), so a longer wait needs the settings' timeouts raised for every session, and when this call happens
+    under load at all is not measured. That loaded tail is still his "worst of both worlds" and is NOT closed by this task: it is
+    the first item of Found and left, T577. This task's own line scopes it so ("where none was ever built, keep the wait").
+  - **Kept as it was, being no hook's call or asking its own wait**: `L7R_GUARD_COLD_SECS` (451 T286) is untouched, a caller that
+    sets `L7R_GUARD_BUILD_SECS` waits that (the Makefile's hooks-test, `scripts/land-tooling.sh`, `builder_tree.rs`'s handout, the
+    suite's real-build case), and so do a print-fresh call and every call no hook made.
+  - **Who is a hook: the launcher says so** (`scripts/hooks/l7r-hook`, `export L7R_GUARD_HOOK=1`), the one door every hook entry of the
+    settings comes through (the suite's section 8 holds each entry to it). A deviation from the brief's sketch ("where a good binary
+    exists, a hook call waits at most a short time"), which a default in the wrapper alone would have met: 61 suites and 22 Makefile
+    lines name the wrapper (observed 2026-11-28, method: `grep -l 'l7r-guard.sh' tests/hooks/*.sh` and `grep -c` over the Makefile), and
+    `tests/hooks/test-context-cap-hooks.sh` calls it with a bare `PreToolUse`, so neither a short default nor the event's name tells a
+    hook from a suite run by hand after a guard edit - which would then be handed the OLD binary without a word and pass or fail on
+    it. The wrapper reads the mark and unsets it before it runs the binary, so a watchdog or an idle-tests suite the guard starts does
+    not inherit it. Cost: a session's hooks take the change when the `l7r-hook` of its project directory has it (the mirror's
+    fast-forward, or a clone's next sync-in), since the mirror's wrapper alone, called unmarked by an older launcher, waits as before.
+  - **The number, from its measurements** (`dev/measurements/2026-11-28/t573-guard-wait/results.md`; observed 2026-11-28, method:
+    the wrapper timed in the pool tree `diagram-backlog-t271`, 22 cores, load average 28 to 37):
+
+| what was built | n | seconds | label |
+|---|---|---|---|
+| a warm build after ONE comment line (`warm.tsv`) | 6 | 0.9 to 7.0, median 4.9 (the binary's `main.rs` 0.9; a guard file 3.1, 3.2; a shared-crate file 6.6, 7.0, 7.0) | observed 2026-11-28, method: `warm.sh`, load 28 to 30 |
+| the same shared-crate line again (`after.tsv`) | 6 | 6.2 to 17.3 | observed 2026-11-28, method: `after.sh`, load 29 to 37 |
+| four files restored at once | 1 | 24.6 | observed 2026-11-28, method: `warm.sh`'s last row |
+| the mirror's last guard build, the one hook's build on record (`last-builds.tsv`) | 1 | 67.7 | observed 2026-11-28, method: `guard.started`'s time against `tool/l7r-guard`'s |
+| five other trees' last guard builds - their own make steps' and handouts', no hook's (`last-builds.tsv`) | 5 | 17.5 to 49.7 | observed 2026-11-28, method: the same two file times |
+
+    The brief's rule was "under what most finish in if that is a few seconds, or none if even warm builds are long". Three grounds
+    for none. Even a one-line warm build is not a few seconds at this load: the twelve ran 0.9 to 17.3 s, median 7.0, so a 3 s wait
+    would have caught 1 of the 12 and an 8 s wait 8 of 12 (observed 2026-11-28, method: the table's first two rows). A hook runs the
+    MIRROR's wrapper, whose build follows a fast-forward of main, a landing's files and more than one line: the one such build on
+    record took 67.7 s, and the other trees' real builds 17.5 s or more, past either wait (observed 2026-11-28, method: the table's
+    last two rows). And the wait buys one thing only, the new guards on the call that STARTED the build rather than the next: every
+    other call made while a build runs already skips the lock and runs the last good binary. So the wait is none, and the knob says
+    what would raise it (most of a hook's builds ending inside it).
+  - **After** (`after.tsv`, observed 2026-11-28, method: one comment line, then one call, three a side interleaved): a hook's call
+    returned in 0.20, 0.09 and 0.03 s with its build ending 17.3, 14.7 and 6.2 s later, and an unmarked call waited 10.82, 15.37 and 6.97 s.
+  - **RED FIRST** (observed 2026-11-28, method: the new suite beside HEAD's wrapper and launcher in a scratch copy): `tests/hooks/test-l7r-guard.sh`
+    126 passed, 5 failed - the hook's call answered by the new build after waiting, no notice with the hook's wait, the mark handed on
+    to the binary, the launcher's two marks; after, 131 passed, 0 failed, six runs in a row at load 6 to 18. The new cases are judged
+    by WHICH binary answers and by the number in the notice (read from the wrapper), never by the clock.
+  - **The suite's timing dependence, fixed here in two forms** (the brief's question; the wrapper change itself touches neither: those
+    cases have no good binary, or set the limit).
+    The count race: 'slow: one build tried: wanted [1], got [0]' and the slow heal's count read the fake cargo's call count as soon
+    as a call returned at its short test limit, before the detached build's bash had reached its cargo under load; a new
+    `await_calls <n>` waits, bounded, for the n-th call before each such count - the brief's slow case and slow heal, and T557's case.
+    The clock race: 'slow: the call returns at its limit ... got [waited 2.88696]' failed once in this task's runs (observed 2026-11-28,
+    method: the suite run at load 17, the 4th of 7 runs before this fix) - "the call did not wait for its build" was judged by a fixed
+    elapsed bound against a fake build's fixed sleep. In the slow case, the cold case and the slow heal the fake build now ends on an
+    event (`HOLD`, a file the test writes), and the judgment is read from the lock: the build still holds `guard.lock` when the call
+    has returned.
+    What is left, unchanged and not seen failing: the elapsed bounds of the cases that hold cargo's lock of `tool/`, the
+    calibrated bound of 'past the limit', and that case's fake build still ending on a sleep (the far end of T557's mid-build window).
+
+Built here: T557 - its case 'past the limit, a second call mid-build' failed the same way ('fast:0': the count read before the detached build reached its cargo); `await_calls 1` before the second call pins the window's start to an event, the build's reaching its cargo (the window's end is still the fake build's sleep, never seen outrun).
+
+### T573 Approach (checklist part A)
+
+1. **The goal, in the world.** A prompt, a tool call or a stop is not held while the guards rebuild: the last good guards answer at once
+   and the new ones take over on the first call after their build ends.
+2. **The constraints.** 449 D7 (the last good binary; none ever built goes through said and logged); 451 T452 (a build is never cut,
+   it finishes detached under the lock); 451 T286 (a never-built guard before a make step waits its own bound); 449 T005 (each entry's
+   timeout above the longest wait, `L7R_GUARD_BUILD_SECS`'s unchanged default, still checked by the suite); no caller that waits on purpose loses its wait.
+3. **Where each comes from.** G: his twenty-third message (`specs/449-rust-codebase/port-talk-gm-goal.md`): "we should either have a
+   really short timeout if we're not going to bother to wait for compilation to complete, or we should have a longer timeout so that
+   the compilation can complete". O: the table above. O: the callers read (`Makefile`, `scripts/land-tooling.sh`,
+   `rust/gate/crates/task/src/builder_tree.rs`, `tests/hooks/guard-shim.sh`).
+4. **Do they describe the world here?** measured 2026-11-28 in this tree and read from every target's file times (the table); the
+   mirror's build, the table's longest, is the one the GM's prompt waited on.
+5. **The order.** After 451 T452 (landed); before T568 (the hooks suites' git, which runs this suite).
+6. **The exits.** Green: the suite red on the old code in the five new cases and green three times after. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
+8. **The budget.** One landing.
+9. **Done, measured.** A hook's call beside a stale good binary returns in 0.03 to 0.20 s where an unmarked one waited 7 to 15 s on
+   the same builds (observed 2026-11-28, method: `after.sh`, three a side).
+10. **Before moving a constant.** No research claim: `L7R_GUARD_STALE_SECS` is a new GUESS knob (0 s) with its measurement beside it, and
+    `L7R_GUARD_BUILD_SECS`'s default stays for the calls it still bounds.
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A session's reader sees a prompt or a tool call answered at once after a landing that touched the guards, where
+    it hung for the whole of the old limit, and for the length of that build the calls are judged by the previous guards, as every call but the first already was.
+
+**Found and left?**
+- A hook's call with NO good binary, on a loaded machine, waits out the whole default and then goes through unguarded: the wait buys
+  nothing there (451 T286's cold build passed it; the one cold build timed here, on a quiet machine, did not), a first prompt or tool
+  call held for the length of the default and then unguarded. Not fixed here: its two fixes are a wait long enough, which raises
+  every hook entry's timeout in the settings, or no wait, which leaves a fresh tree's first calls unguarded on a quiet machine too -
+  a choice that needs the measurement of when the call happens under load, and this task's line keeps the wait. Filed as T577; lands before T568.
+- `rust/guard/src/guards/make_only_hooks.rs` refused a read-only loop that only named a guard binary's path (`[ -e $b ] && stat -c %.Y $b`,
+  `b` a `tool/l7r-guard` under the cargo targets) as "a Rust binary run directly": a refusal on correct work, observed 2026-11-28,
+  method: this task's reading of the targets' file times, one refusal. Not fixed here: it is the guard crate's command parser, another
+  job than the wrapper's wait. Filed as T576; lands before T568.
+
+**Performance work?** yes - a `[perf]` task (451 FR-013): it takes the wait for a guard build off the hook calls that start one, and is not an engine-speed task.
+
