@@ -1557,29 +1557,46 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
     - A configuration this tree had never built compiles from nothing with NO `Dirty` line: the first test build of `owed` here took 20.0 s for 3 rustc runs, and bringing all 28 gate manifests' test builds up took 246 s and 67 rustc runs, of which 9 were `Dirty` and 58 first builds (`measure` 19.5 s, `reviews` 21.5 s, `record` 21.9 s, `arbiter` 19.6 s), measured 2026-11-26 (`gate-call.sh`). The tree had been handed out WARM, and was: for the lint and the coverage builds its earlier tasks ran. Of the five workspace crates with the most hashes in its `debug/` before these runs, one (`l7r_shared`) had a plain test executable; the likely reason, not measured, is that until the two-tier trial of 2026-11-26 a builder's tests ran inside the coverage build, whose green keeps the plain tests' too.
   - **What this says to the GM's question** (a builder's test runs of about 19 s each, as the brief relays it), every figure measured 2026-11-26 (`gate-call.sh`, the bullets above): a run that changes one crate compiles that crate's library and test, 2 to 4 s for a large gate crate at this load, a run that changes nothing compiles nothing (0.1 to 0.4 s of cargo), and about 19 s is what the FIRST plain test build of a large gate crate costs in a tree that has not built it, or it is the tests' own run time, which no compile cache holds: `dev/measurements/2026-11-26/build-levers/m9-results.md` has the guard family's test run with nothing to compile at 14.6 s and at 23.8 s after a touch of its root library, a band about 19 s sits in. `make task-time` splits a run's `build` from its `test` (451 T05) and says which.
 
+- **Approach, PART 3 (the scratch sweep's `/tmp` rule) and T374 built inside it**: `rust/guard/src/guards/scratch_sweep_hooks/sweep/tmp.rs` widens the rule from `t<N>...` and `tmp.*` to every top-level `/tmp` entry of this uid, the new kinds at the sessions' threshold.
+- Built here: T374 - the scratch sweep's `/tmp` rule widened to every top-level entry of this uid idle past the sessions' threshold, the session root, the seven directories a later step reads and an entry holding a socket or a pipe excepted (`sweep/tmp.rs` `READ_LATER`, `scratch`, `rendezvous`, `idle_scratch`).
+  - **Today's `/tmp` against the old patterns**, measured 2026-11-27 (`du -sk` of each of 5,431 top-level entries and the newest mtime under each, `t301-kinds.sh` in the shared scratchpad): 5.13 GB outside `claude-1000/`, 2.96 GB of it idle three days or more. By kind, all and then idle three days, measured 2026-11-27 (the same walk): hand-named directories 667 / 656 (909 / 889 MB), hand-named files 1,468 / 1,438 (67 / 66 MB), `l7r-*` of the pre-449-T101 checks' tests 1,196 / 1,174 (229 / 220 MB), `guardlog-fixtures*` 828 / 828 (75 MB), Python's `tmpXXXXXXXX.*` 348 / 348, `plan-verdict-*` 228 / 184, `rollchild*` 116 / 116, `pymp-*` 53 / 53, `s<N>` 197 / 191 (819 / 603 MB), `p<N>` 180 / 132 (66 / 6 MB), `c<N>` 115 / 113 (304 / 238 MB), `fb-mr<N>` 8 / 8 (170 MB), `probe<N>` 2 / 2 (343 MB), `dl<N>` 2 / 2 (85 MB), `rh` 1 / 1 (282 MB). The old rule's kinds: `tmp.*` 15 / 0, `t<N>` 1 / 0 - it took everything it could name. `l7r-check` (1,078 MB), `l7r-pass` (566 MB) and `l7r-dl` (200 MB) were each written within three days, measured 2026-11-27 (the same walk).
+  - **What the sweep must never take, and how it tells**: a running session's or check's entry is kept by the filter every plan passes through (a live process's cwd, binary or open file under it) and by the idle test (nothing inside changed since the threshold); a builder's scratch keeps the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`, a day); a hand-named entry, which no rule can tie to its session, waits the sessions' (`SCRATCH_SWEEP_DAYS`, three days: it goes when a finished session's own scratchpad would; the threshold a GUESS knob). Excepted by name, `READ_LATER`, from every fixed `/tmp/` literal outside the tests of `rust/`, `scripts/`, the Makefile and `.claude/agents/` and every `session_file` default, observed 2026-11-27: `l7r-check` (the gate's bundles and verdicts), `l7r-pass` and `l7r-dl` (the research-pass agent's), `l7r-archive-first`, `l7r-guard-default`, `claude-measure`, `claude-batching` (guards' state across turns). The session root `/tmp/claude-<uid>` by path (it has its own rules). An entry holding a socket or a pipe (`tmux-1000`, idle by mtime but a live server's: a listening socket shows in `/proc` only as `socket:[n]`). `l7r-tmp/` and `l7r-test-scratch/` are not excepted: their contents are dead processes' (`sweep_dead`) or emptied at each process's start (`beside_binary`), and a live run's are fresh.
+  - **Red first**, 2026-11-27, `make rust-test CRATE=rust/guard ONLY="guards::scratch_sweep_hooks::sweep::tmp guards::scratch_sweep_hooks::sweep::cargo"` with only `idle_scratch`'s new threshold argument added: 2 failed, 10 passed - `a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay` listed `[]` against the eight hand-named kinds (and part 4's, below). Green after: the module's 51 tests, then the crate's 638, measured 2026-11-28 (`make rust-test ONLY=`, `make builder-checks CRATE="rust/guard"`).
+  - **Done, measured**: 5,199 top-level `/tmp` entries, 3,162.5 MB, under the new reason, measured 2026-11-28 (`l7r-guard --scratch-sweep dry` on the real disk from this tree's binary); none of `READ_LATER`, `tmux-1000` or `claude-1000/`.
+- **Approach, PART 4 (coverage output in the wrong place)**: the writers are found dead; what changes is that the loose files go while a build runs.
+  - **The writers**, observed 2026-11-28 (`find /` for `default*.profraw`, `find` of the cache for `*.profraw`, `git log` of the writers): the 27 `fixture-*.profraw`, `fixture-profraw-list` and `fixture.profdata` of 2026-10-30 18:10 are 444 T17's Python coverage driver (`scripts/gates/rust_checks.py`, 9c257f30ca) over the fixture crate `tests/fixtures/rust/fixture`, its llvm-cov target the cache root, deleted with the Python (449 T067); five `rust-<pid>-<id>.profraw` at `diagram-backlog/cover-{gate,guard,phases}/target/` of 2026-11-11 are `cargo llvm-cov show-env`'s `LLVM_PROFILE_FILE` in the family directory before 449 T108 gave each crate's run its own `view/` (`rustc/cover.rs` `run_one`, removed after its report), none newer; the `default_*.profraw` in builder trees were an instrumented gate tool (451 T247, 2026-11-25: `l7r-gate.sh` clears the coverage variables and removes an instrumented binary) and `make builder-done` removes strays (461 T08) - none on the disk today. The two `env_clear()` spawns (`pages/runner/work.rs`, `diffrun/run.rs`) start other programs, not an instrumented test binary. No live writer, so no writer is changed.
+  - **Why T523's rule had not taken the root files**: the cache's share is planned only while no build runs, and a build ran in 28 of 30 samples 2 s apart, measured 2026-11-28 (`/proc/*/comm` at 00:54Z, three builders in flight); `cache-dry` said "a build runs". `sweep/cargo.rs` `loose` now plans every file at the cache root but `CACHEDIR.TAG`, and a `*.profraw` at a `cover-*/target/` top, idle past the threshold, while a build runs too (`sweep.rs` `beside`, `take` lets `cargo::STRAY` go): no build reads or writes either. A shell of cargo's markers stays in the build-gated plan (a build may start into one).
+  - **Red first**, the same run: `a_loose_file_and_a_stray_profile_go_while_a_build_runs` listed `[]` against the root profile and the cover-target one under a fixture `cargo` process.
+  - **The leftovers, taken once** by hand from the dry run's list: 35 files, 5.5 MB (30 at the cache root, `.rustc_info.json` among them, and the five cover-target profiles), measured 2026-11-28 (the dry run's lines, `rm -v`); after it 0 `*.profraw` in the cache to depth 4, measured 2026-11-28 (`find`).
+
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 | no code changed: a measurement, its scripts in `dev/measurements/2026-11-26/cargo-hashes/` | n/a: nothing fixed | n/a: tooling | none | n/a |
+| part 3 and T374: the `/tmp` rule widened (`sweep/tmp.rs`) | pinned: `a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay` red on the old rule | n/a: tooling | none | n/a |
+| part 4: the loose files planned while a build runs (`sweep/cargo.rs` `loose`, `sweep.rs`) | pinned: `a_loose_file_and_a_stray_profile_go_while_a_build_runs` red on the old plan | n/a: tooling | none | n/a |
 
 ### T301 Approach (checklist part A)
 
-1. **The goal, in the world.** The session knows why a target directory holds 20 to 31 hashes of one crate, and whether any of the gate's builds is repeated needlessly, before any cache is swept.
-2. **The constraints.** The GM's rule that disk work begins later and that time saved outranks disk (the task line's restatement of 2026-11-26): nothing deleted, the session clone's cache read only. 451 T278 (the variant sweep) and T301's part 2 read this record.
-3. **Where each comes from.** G: the task line and the GM's question of 2026-11-26 about a builder's repeated test runs, as the coordinating session's brief relays it. O: the host's report `~/.claude/disk-report-from-host-2026-11-26.txt` and the measurements above.
-4. **Do they describe the world here?** Yes: the host's counts were found again from inside (`l7r_gate_pool` 31 and `l7r_mode_a` 29 fingerprint directories in `diagram-backlog/debug`, `l7r_gate_measure` 23 in `cover-gate`), measured 2026-11-26 (`fingerprints.py`).
-5. **The order.** Before T301's part 2 (what to evict) and before T278; T325, filed here, before either sweep is tuned, since it changes how many hashes are live.
-6. **The exits.** Green: each crate's hashes explained field by field, and the pool tree's re-runs all `Fresh`, measured 2026-11-26 (`fingerprints.py`, `gate-call.sh`). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+1. **The goal, in the world.** The session knows why a target directory holds 20 to 31 hashes of one crate, and whether any of the gate's builds is repeated needlessly, before any cache is swept. Parts 3 and 4: no stale `/tmp` scratch of any kind outlives the sweep's thresholds, nothing a later step reads is taken, and no coverage output lies loose.
+2. **The constraints.** The GM's rule that disk work begins later and that time saved outranks disk (the task line's restatement of 2026-11-26): nothing deleted, the session clone's cache read only. 451 T278 (the variant sweep) and T301's part 2 read this record. Parts 3 and 4: the same rule - nothing a later run reuses is taken (T365's lever D: `l7r-check/`, `l7r-dl/`, `l7r-pass/` excepted); a live session's and a running check's entries never (the brief).
+3. **Where each comes from.** G: the task line and the GM's question of 2026-11-26 about a builder's repeated test runs, as the coordinating session's brief relays it; for part 3 the GM's putting disk work first after orchestration on 2026-11-27, relayed by the session with T374's line. O: the host's report `~/.claude/disk-report-from-host-2026-11-26.txt`, `dev/measurements/2026-11-26/tmp-clutter/t365-results.md` and the measurements above.
+4. **Do they describe the world here?** Yes: the host's counts were found again from inside (`l7r_gate_pool` 31 and `l7r_mode_a` 29 fingerprint directories in `diagram-backlog/debug`, `l7r_gate_measure` 23 in `cover-gate`), measured 2026-11-26 (`fingerprints.py`); `/tmp`'s kinds re-measured 2026-11-27 and the cache's loose files 2026-11-28 (parts 3 and 4 above).
+5. **The order.** Before T301's part 2 (what to evict) and before T278; T325, filed here, before either sweep is tuned, since it changes how many hashes are live. Parts 3 and 4 depend on neither.
+6. **The exits.** Green: each crate's hashes explained field by field, and the pool tree's re-runs all `Fresh`, measured 2026-11-26 (`fingerprints.py`, `gate-call.sh`); parts 3 and 4, the two pins green and the real disk's dry run as above. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
 7. **The search smell.** none.
-8. **The budget.** One landing, of this section, the three scripts and T325's line; the task is not ticked.
-9. **Done, measured.** 0 of 1,539 workspace fingerprint directories in three target directories explained by source content or by a flag flip, at most 1,218 by config history, the rest by live configurations and dependency-feature siblings, and every unchanged re-run 0 rustc runs, measured 2026-11-26 (`eras.py`, `gate-call.sh`, above).
-10. **Before moving a constant.** n/a.
+8. **The budget.** One landing, of this section, the three scripts and T325's line; the task is not ticked. Parts 3 and 4: one landing of the sweep's change; the task stays open for part 2.
+9. **Done, measured.** 0 of 1,539 workspace fingerprint directories in three target directories explained by source content or by a flag flip, at most 1,218 by config history, the rest by live configurations and dependency-feature siblings, and every unchanged re-run 0 rustc runs, measured 2026-11-26 (`eras.py`, `gate-call.sh`, above). Part 3: 5,199 `/tmp` entries, 3,162.5 MB, planned by the dry run, none excepted among them, measured 2026-11-28 (`l7r-guard --scratch-sweep dry`), and part 4: 0 `*.profraw` loose in the cache after the leftovers went, measured 2026-11-28 (`find`).
+10. **Before moving a constant.** n/a; part 3's threshold reuses `SCRATCH_SWEEP_DAYS` (a GUESS knob), no claim moves.
 11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Nothing is fixed here: no call rebuilds what it built, so there is no flipping setting to fix. The one cost found - a library compiled 2 to 4 times, once a feature combination - is a design choice between two forms that each need measuring, filed as T325. No map changes.
+12. **Before any fix.** Nothing is fixed here: no call rebuilds what it built, so there is no flipping setting to fix. The one cost found - a library compiled 2 to 4 times, once a feature combination - is a design choice between two forms that each need measuring, filed as T325. No map changes. Parts 3 and 4 change no map: disk freed under `/tmp` and the cache, and the cache's loose files no longer held by every running build.
 
 **Found and left?**
 - A crate below a `testkit` crate is compiled once for each feature combination the selected packages ask for: 17 of 75 rustc runs after a touch of `core` across the 28 gate test builds, measured 2026-11-26 (`gate-call.sh`), and in the coverage build a `-p` set never asked before must compile its downstream crates instrumented from nothing - inferred from the fingerprints and `cargo tree`, no coverage build was run to time it (67 of `diagram-backlog/cover-gate`'s 128 current-profile hashes differ from another only in a dependency's hash); visible effect: seconds of every test and coverage build below `core`, `research`, `registry`, `owed` or `archive`, and the sibling hashes the sweeps then keep. `rust/Cargo.toml`'s "ONE FEATURE SET FOR EVERY GATE CRATE" comment says testing one crate never rebuilds what another built with other features, which holds for outside crates only. Not fixed here: the fix is a choice between naming the whole family in every test and coverage build and compiling the test helpers always, each to be measured, and it changes `kept.rs`, `side.rs` and `cover.rs` - a builder of its own by the sizing rule. Filed as 451 T325; lands before T278.
 
 - A pool tree handed out WARM compiles from nothing each configuration its earlier tasks never built: 58 first builds, 246 s for all 28 gate manifests' plain test builds in `diagram-backlog-t271`, measured 2026-11-26 (`gate-call.sh`). Not a defect and not filed: nothing is built twice, the cost is paid once a tree and a crate, and the builds are kept, and it is recorded here because it is one reading of the test runs the GM asked about.
+
+- A running session's scratchpad is never judged by the sweep, and the coordinating session's holds 21.8 GB, about 5.06 GB of it in files over three days old (`find -mtime +3`, 219,570 files, measured 2026-11-27); visible effect: disk the sweep cannot free while that session lives. Not fixed here: the brief excludes a live session's scratch, and an entry-by-entry rule for one is the GM's decision on disk. Filed as T551; lands before T278.
+- The sweep's `tmp` and `root` default to the real `/tmp` whatever `HOME` says (`scratch_sweep_hooks.rs` `Config::from_env`), so a guard run with a moved `HOME` and no `L7R_SELF_CHECK` on a prompt could start a real sweep with an empty session registry - read from the code, not observed; visible effect, if it happens: real `/tmp` scratch idle past the thresholds taken by a test's sweep, now 2.96 GB of hand-named entries, measured 2026-11-27 (the part 3 walk). Not fixed here: whether any suite reaches it is a measurement first. Filed as T552; lands before T278.
 
 **Performance work?** yes for part 1: a measurement task, counted as performance work for ordering by the GM's words of
 2026-11-20 (it makes nothing faster itself; what it found to make faster is T325's, a `[perf]` task). Parts 2 to 4 are disk work,
@@ -3397,6 +3414,59 @@ parallelizing and is ordered by time saved, never by disk freed.
 |---|---|---|---|---|
 
 ### T575 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T551 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T551 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T552 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T552 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

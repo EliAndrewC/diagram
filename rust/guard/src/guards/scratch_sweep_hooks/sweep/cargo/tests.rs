@@ -163,16 +163,67 @@ fn what_at_the_root_is_no_build_directory_goes_once_idle() {
     let got = plan(&c, cutoff(), &held, within());
     assert_eq!(
         names(&got, &c),
+        ["empty-shell", "main-tree", "old-shell", "tree"]
+    );
+    // the loose files are `loose`'s since 462 T301 part 4 (a held one left out with every plan's, by `items`)
+    assert_eq!(
+        names(&super::loose(&c, cutoff()), &c),
         [
             ".rustc_info.json",
-            "empty-shell",
             "fixture-1-2_3.profraw",
             "fixture.profdata",
-            "main-tree",
-            "old-shell",
-            "tree",
+            "held.profraw"
         ]
     );
+}
+
+/// 462 T301 part 4: a loose file at the cache's root, and a profile loose at the top of a coverage directory's `target/` (the family
+/// directories' `rust-<pid>-<id>.profraw` of 2026-11-11, before 449 T108 gave each crate's run its own `view/`), are planned and taken
+/// while a build runs elsewhere - no build reads or writes either, and the cache's share otherwise waited on 28 of 30 samples - but
+/// never `CACHEDIR.TAG`, a fresh one, a held one, or anything inside a profile.
+#[test]
+fn a_loose_file_and_a_stray_profile_go_while_a_build_runs() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    c.proc = base.join("proc");
+    put(&c.proc, &c.proc.join("7/comm"), 0);
+    std::fs::write(c.proc.join("7/comm"), "cargo\n").unwrap();
+    for f in [
+        "fixture-1-2_3.profraw",
+        "fixture.profdata",
+        "CACHEDIR.TAG",
+        "live-clone/cover-gate/target/rust-1-2_3.profraw",
+        "live-clone/cover-gate/target/debug/deps/x-1.profraw",
+        "live-clone/debug/deps/liba-1.rlib",
+    ] {
+        put(&k, &k.join(f), 9);
+    }
+    put(
+        &k,
+        &k.join("live-clone/cover-guard/target/rust-9-9_9.profraw"),
+        0,
+    );
+    let held = k.join("fixture.profdata");
+    let _open = File::open(&held).unwrap();
+    std::os::unix::fs::symlink(&held, c.proc.join("7/cwd")).unwrap();
+    let (items, build) =
+        crate::guards::scratch_sweep_hooks::sweep::cache_plan(&c, cutoff(), SystemTime::now(), 0);
+    assert_eq!(build.as_deref(), Some("7 cargo"));
+    let mut got: Vec<String> = items
+        .iter()
+        .map(|i| i.path.strip_prefix(&k).unwrap().display().to_string())
+        .collect();
+    got.sort();
+    assert_eq!(
+        got,
+        [
+            "fixture-1-2_3.profraw",
+            "live-clone/cover-gate/target/rust-1-2_3.profraw"
+        ]
+    );
+    assert!(items
+        .iter()
+        .all(|i| crate::guards::scratch_sweep_hooks::sweep::take(&c, i) && !i.path.exists()));
 }
 
 /// A build directory's top dep-info, `<target>/<profile>/<bin>.d`, naming the tree it was built from, `days` old.

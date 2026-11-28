@@ -2,7 +2,8 @@
 //! every entry's age set by hand.
 
 use std::fs::File;
-use std::os::unix::fs::MetadataExt;
+use std::os::fd::AsRawFd;
+use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -70,15 +71,102 @@ fn a_builder_s_scratch_and_a_mktemp_go_once_idle_a_day_but_one_holding_a_worktre
             .set_modified(ago(30))
             .unwrap();
     }
+    // a hand-named entry 30 hours idle is not yet past the sessions' threshold
     assert_eq!(
-        names(&idle_scratch(&c, ago(24)), t),
+        names(&idle_scratch(&c, ago(24), ago(72)), t),
         ["t02-base.log", "t42", "tmp.Ab12"]
     );
     // another uid's entries are never judged
     let (_other_base, mut other) = world();
     other.uid = c.uid + 1;
     other.tmp = c.tmp.clone();
-    assert!(idle_scratch(&other, ago(24)).is_empty());
+    assert!(idle_scratch(&other, ago(24), ago(0)).is_empty());
+}
+
+/// 462 T301 part 3 and T374: every other name of this uid's goes once idle past the sessions' threshold (four days here, past three),
+/// but the root, the directories later steps read, and an entry holding a socket or a pipe.
+#[test]
+fn a_hand_named_entry_goes_once_idle_three_days_but_the_read_later_ones_the_root_and_a_socket_s_stay(
+) {
+    let (_base, mut c) = world();
+    let t = c.tmp.clone();
+    c.root = t.join("claude-4242");
+    for n in [
+        "s453/x",
+        "probe309/x",
+        "fb-mr5/x",
+        "rh/CLAUDE.md",
+        "guardlog-fixtures.Ab/x",
+        "l7r-gate-check-plan-123-4/x",
+        "plan-verdict-7.json",
+        "pymp-x/y",
+        "claude-4242/-proj/s/x",
+        "l7r-check/b/bundle.md",
+        "l7r-pass/x",
+        "l7r-dl/x",
+        "l7r-archive-first/s.txt",
+        "l7r-guard-default/s.m",
+        "claude-measure/s.measures",
+        "claude-batching/s",
+    ] {
+        put(&t.join(n), 96);
+    }
+    put(&t.join("c12/fresh"), 48);
+    let sock = t.join("tmux-4242/default");
+    std::fs::create_dir_all(sock.parent().unwrap()).unwrap();
+    // bound through its directory's descriptor: the fixture's own path grows with TMPDIR, the pid and the TempDir's sequence, and
+    // reached SUN_LEN (108 bytes) under the lane's gate (462 T301, batch 462-1's red), while `/proc/self/fd/N/default` stays short
+    let dir = File::open(sock.parent().unwrap()).unwrap();
+    let short = format!("/proc/self/fd/{}/default", dir.as_raw_fd());
+    let _held = std::os::unix::net::UnixListener::bind(short).unwrap();
+    assert!(std::fs::symlink_metadata(&sock)
+        .unwrap()
+        .file_type()
+        .is_socket());
+    let pipe = t.join("fifo-dir/p");
+    std::fs::create_dir_all(pipe.parent().unwrap()).unwrap();
+    // every directory set back; the socket and the pipe keep their own time (opening a pipe to set it waits for a writer), so each is
+    // older than the rule only by what it is
+    for d in std::fs::read_dir(&t).unwrap().flatten() {
+        File::open(d.path()).unwrap().set_modified(ago(96)).unwrap();
+    }
+    let made = std::process::Command::new("touch")
+        .args(["-h", "-d", "4 days ago"])
+        .arg(&sock)
+        .status();
+    assert!(made.is_ok_and(|s| s.success()));
+    let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+    assert!(made.is_ok_and(|s| s.success()));
+    let made = std::process::Command::new("touch")
+        .args(["-d", "4 days ago"])
+        .arg(&pipe)
+        .arg(pipe.parent().unwrap())
+        .status();
+    assert!(made.is_ok_and(|s| s.success()));
+    File::open(t.join("c12"))
+        .unwrap()
+        .set_modified(ago(48))
+        .unwrap();
+    assert_eq!(
+        names(&idle_scratch(&c, ago(24), ago(72)), &t),
+        [
+            "fb-mr5",
+            "guardlog-fixtures.Ab",
+            "l7r-gate-check-plan-123-4",
+            "plan-verdict-7.json",
+            "probe309",
+            "pymp-x",
+            "rh",
+            "s453"
+        ]
+    );
+    // a builder's own still goes at the scratch threshold, a hand-named one not before the sessions'
+    put(&t.join("t9/x"), 30);
+    File::open(t.join("t9"))
+        .unwrap()
+        .set_modified(ago(30))
+        .unwrap();
+    assert_eq!(names(&idle_scratch(&c, ago(24), ago(100)), &t), ["t9"]);
 }
 
 #[test]

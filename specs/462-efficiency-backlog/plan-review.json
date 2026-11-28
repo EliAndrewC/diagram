@@ -80,15 +80,15 @@
    "declared": "spec-fidelity"
   },
   "### T301 (the host's scan of 2026-11-26: one cargo target directory holds 20 to 31 hashes of one crate, and the GM asking that day why a builder's repeated test runs could not reuse more of their compilation; PART 1 of the task's four, the measurement of why - the task stays open for parts 2 to 4)": {
-   "sha256": "5ff4032a01c410a2f8ad5263e410fa54739f92946b6ff3992e85a662d500b841",
+   "sha256": "e6c62aa473d37008beee1faad1d5a6ce4e952560608da0bc57ffec33879999d4",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### T301 Approach (checklist part A)": {
-   "sha256": "4a0802c2c8e5dd7c9fbfbf4ab17b6b1c11d8691936206c352c5199b5a66177a4",
+   "sha256": "0d6bf2ed98b18c362880bfc35fc922ce1e2986c9711e81e59596644be41bf879",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### T541 (left by 451 T531: the gate-write guard still holds as a commit a `git commit` only in a heredoc's text where the heredoc's target is a variable, 18 of the 149 commands still held in the log at T531's review)": {
@@ -1943,6 +1943,64 @@
      "summary": "Tagged [perf] under 451 FR-013",
      "class": "within",
      "why": "It makes the plan gate's decide and the filing tool faster, which is FR-013's definition of performance work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T301 (the host's scan of 2026-11-26: one cargo target directory holds 20 to 31 hashes of one crate, and the GM asking that day why a builder's repeated test runs could not reuse more of their compilation; PART 1 of the task's four, the measurement of why - the task stays open for parts 2 to 4)",
+    "### T301 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T301-P3-widen",
+     "summary": "Part 3: the scratch sweep's /tmp rule widened from t<N>/tmp.* to every top-level /tmp entry of this uid, hand-named entries at the sessions' threshold (SCRATCH_SWEEP_DAYS, three days), a builder's scratch keeping the one-day scratch threshold; T374 built inside it",
+     "class": "within",
+     "why": "Part 3 (the scratch sweep's patterns) is T301's own and disk cleanup is what the GM asked to put ahead of most of 462 (2026-11-27). The old patterns named almost nothing on today's disk (tmp.* 15, t<N> 1 of 5,431 entries). The GM's principle of 2026-11-26 is that nothing a later run reuses is taken; the plan keeps that through live-process and idle filters and the READ_LATER exceptions, and reuses an existing threshold rather than inventing one."
+    },
+    {
+     "id": "T301-P3-except",
+     "summary": "Excepted from the widened rule: READ_LATER (l7r-check, l7r-pass, l7r-dl, l7r-archive-first, l7r-guard-default, claude-measure, claude-batching), derived from every fixed /tmp literal in rust/, scripts/, the Makefile, .claude/agents/ and the session_file defaults; the session root by path; any entry holding a socket or a pipe. l7r-tmp/ and l7r-test-scratch/ are not excepted",
+     "class": "within",
+     "why": "These exceptions carry out the GM's rule that time saved outranks disk: they keep what a later step reads. They do not narrow the cleanup the GM asked for. Leaving l7r-tmp and l7r-test-scratch unexcepted is justified because their contents belong to dead processes or are emptied when each process starts."
+    },
+    {
+     "id": "T301-P4-no-writer",
+     "summary": "Part 4: no profraw writer is changed, because no live writer was found (each historical writer is traced to removed or already-fixed code)",
+     "class": "within",
+     "why": "The plan reports a finding about the code, not a narrowing. The loose files are still dealt with (next decision), so part 4's purpose, no coverage output lying loose, is met."
+    },
+    {
+     "id": "T301-P4-loose-while-building",
+     "summary": "sweep/cargo.rs loose plans every file at the cache root except CACHEDIR.TAG, plus an idle *.profraw at a cover-*/target/ top, even while a build runs; a shell of cargo's markers stays build-gated",
+     "class": "within",
+     "why": "This fixes why T523's rule never took these files: a build was running in 28 of 30 samples. No build reads or writes the files taken, so nothing a later run reuses is lost, and the gate is kept where a build might start into a directory."
+    },
+    {
+     "id": "T301-P4-leftovers",
+     "summary": "The 35 leftover files (5.5 MB) taken once by hand from the dry run's list",
+     "class": "within",
+     "why": "This is the cleanup part 4 asks for, limited to the dry run's own list. It does not depart from the read-only rule, which is part 1's constraint on the session clone's build cache, not a constraint on stray files outside any target directory."
+    },
+    {
+     "id": "T301-T551",
+     "summary": "A running session's scratchpad (21.8 GB, 5.06 GB over three days old) is not judged by the sweep; filed as T551, before T278",
+     "class": "within",
+     "why": "Keeping a live session's scratch follows the GM's rule that cleaning must not cost time later. It narrows nothing asked: no request asks for live scratch to be swept. It is filed and ordered, not dropped, and how a live scratchpad is treated is left as a disk decision for the GM."
+    },
+    {
+     "id": "T301-T552",
+     "summary": "The sweep's tmp/root default to the real /tmp whatever HOME says, so a test with a moved HOME could start a real sweep; read from the code, not observed; filed as T552, before T278, measurement first",
+     "class": "within",
+     "why": "This is a possible defect, and nobody has seen it happen; reaching it needs a suite to run the guard with a moved HOME and no L7R_SELF_CHECK. Measuring before fixing follows the project's measure-first rule, and the task is filed and ordered ahead of T278. Its worst case is taking idle /tmp scratch that the real sweep now takes by design anyway, with the session root still kept by path."
+    },
+    {
+     "id": "T301-order-budget",
+     "summary": "Parts 3 and 4 depend on neither part 2 nor T325; one landing of the sweep's change; the task stays open for part 2",
+     "class": "within",
+     "why": "This only orders T301's own parts. Part 2 (what to evict from the cargo caches) still follows part 1's measurement and T325, as the GM's principle needs, because evicting a live configuration costs time."
     }
    ]
   }

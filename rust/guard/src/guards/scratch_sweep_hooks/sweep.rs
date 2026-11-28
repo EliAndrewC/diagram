@@ -33,12 +33,20 @@ pub(crate) fn plan(c: &Config, now: SystemTime) -> Vec<Item> {
         return Vec::new();
     };
     let mut out = aged(c, &root, now);
+    let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
     if building(&c.proc).is_none() {
-        let cutoff = now.checked_sub(c.age).unwrap_or(UNIX_EPOCH);
         let (cut, budget) = budgeted(c, cutoff, now, 0);
         out.extend(cargo::plan(c, cut, &live, budget));
     }
-    items(merge(out, prune::plan(c, &live)), &live)
+    items(merge(out, beside(c, &live, cutoff)), &live)
+}
+
+/// What the cache's share plans whether or not a build runs: the prune's stale builds (451 T515) and the loose files (462 T301 part 4,
+/// `cargo::loose`, idle since `cutoff`).
+fn beside(c: &Config, live: &[PathBuf], cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
+    let mut out = prune::plan(c, live);
+    out.extend(cargo::loose(c, cutoff));
+    out
 }
 
 /// The prune's entries (451 T515, `prune.rs`) beside a plan, those at or under one of its paths left out (a dead build directory
@@ -120,7 +128,7 @@ fn aged(c: &Config, root: &Path, now: SystemTime) -> Vec<(PathBuf, &'static str)
             out.push(output);
         }
     }
-    out.extend(tmp::idle_scratch(c, ago(c.tmp_age)));
+    out.extend(tmp::idle_scratch(c, ago(c.tmp_age), cutoff));
     // a session's first-prompt mark (451 T158), kept a month: one gone too soon only sweeps once more
     out.extend(
         children(&c.state.join("seen"))
@@ -227,15 +235,17 @@ pub(crate) fn cache_plan(
     } else {
         Vec::new()
     };
-    (items(merge(rest, prune::plan(c, &live)), &live), build)
+    (items(merge(rest, beside(c, &live, cutoff)), &live), build)
 }
 
 /// Remove one entry of the plan unless a build has started since it was made (451 T245: an eviction walks for seconds, and a build
 /// begun meanwhile holds its profile from the moment it starts); the prune's entry (451 T515) unless a build read or wrote it since;
-/// whether it went.
+/// a loose file (462 T301 part 4) whatever runs, no build reading or writing one; whether it went.
 pub(crate) fn take(c: &Config, item: &Item) -> bool {
     let free = if item.why == prune::WHY {
         prune::still_stale(c, &item.path, SystemTime::now())
+    } else if item.why == cargo::STRAY {
+        true
     } else {
         !item.path.starts_with(&c.cargo) || building(&c.proc).is_none()
     };

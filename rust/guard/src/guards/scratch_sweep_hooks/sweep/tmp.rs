@@ -7,12 +7,15 @@
 //!   uid's own, go once nothing in them changed in the scratch threshold (`SCRATCH_SWEEP_TMP_HOURS`); and a task's own go when its
 //!   task lands (`landed`, `make land`'s last step), unless another feature started a task of the same number within the day (449's
 //!   T158 and 451's share `/tmp/t158`), which leaves them to the age rule.
+//! - Every other top-level entry of this uid's, a name no rule reads (462 T301 part 3, T374: 5,246 entries and 2.96 GB idle past three
+//!   days that nothing removed, measured 2026-11-27), goes once nothing in it changed in the sessions' threshold (`SCRATCH_SWEEP_DAYS`),
+//!   but the session root, the directories a later step reads (`READ_LATER`) and an entry holding a socket or a pipe.
 //! - Either is kept while it holds a registered worktree's tree (a clean idle one goes first, `sweep/trees.rs`, and this entry with it; any other `make land` names) or a
 //!   live process holds a path under it (the sweep's filter).
 //! - A task's output (`<root>/<slug>/<session>/tasks/*.output`), a live session's too, goes once idle past the outputs threshold
 //!   (`SCRATCH_SWEEP_OUTPUT_HOURS`); a running task's is held open by the shell writing it, so the filter keeps it.
 
-use std::os::unix::fs::MetadataExt;
+use std::os::unix::fs::{FileTypeExt, MetadataExt};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -40,23 +43,72 @@ fn scratch_name(name: &str) -> Option<Option<u64>> {
     digits.parse().ok().map(Some)
 }
 
-/// This uid's scratch entries of `/tmp`, with the task number each names, none holding a registered worktree's tree.
-fn scratch(c: &Config) -> Vec<(PathBuf, Option<u64>)> {
+/// THE TOP-LEVEL `/tmp` ENTRIES A LATER STEP READS, never swept whole (462 T301 part 3, T374; each named by its readers, observed
+/// 2026-11-27, method: every fixed `/tmp/` literal outside the tests of `rust/`, `scripts/`, the Makefile and `.claude/agents/`, and every
+/// `session_file` default): the gate's bundles and verdicts (`l7r-check`: `core/src/record/bundle.rs`, `plan/src/plan.rs`,
+/// `record/src/record/sources.rs`, the review ledger's rows, seven agent files), the research-pass agent's scratch and downloads
+/// (`l7r-pass`, `l7r-dl`, `.claude/agents/research-pass.md`), and the guards' state across a session's turns (`l7r-archive-first`,
+/// `l7r-guard-default`, `claude-measure`, `claude-batching`), a quiet session's state lost to the age rule costing it a re-ask.
+const READ_LATER: [&str; 7] = [
+    "l7r-check",
+    "l7r-pass",
+    "l7r-dl",
+    "l7r-archive-first",
+    "l7r-guard-default",
+    "claude-measure",
+    "claude-batching",
+];
+
+/// This uid's top-level entries of `/tmp`, each with its task number where it is a builder's scratch or a `mktemp -d`'s (Some, as
+/// `scratch_name` reads it) or None for any other name; none holding a registered worktree's tree, none the session root, none a later
+/// step reads (`READ_LATER`).
+#[expect(
+    clippy::option_option,
+    reason = "three cases: a hand-named entry, a mktemp's (no task), a task's number"
+)]
+fn scratch(c: &Config) -> Vec<(PathBuf, Option<Option<u64>>)> {
     let trees: Vec<PathBuf> = worktrees(c).into_iter().map(|w| w.tree).collect();
+    let root = std::fs::canonicalize(&c.root).unwrap_or_else(|_| c.root.clone());
     children(&c.tmp)
         .into_iter()
-        .filter(|(_, _, m)| m.uid() == c.uid)
-        .filter_map(|(p, name, _)| scratch_name(&name).map(|n| (p, n)))
+        .filter(|(p, name, m)| {
+            m.uid() == c.uid && *p != c.root && *p != root && !READ_LATER.contains(&name.as_str())
+        })
+        .map(|(p, name, _)| (p, scratch_name(&name)))
         .filter(|(p, _)| !trees.iter().any(|t| t.starts_with(p)))
         .collect()
 }
 
-/// The scratch entries idle since `cutoff`.
-pub(super) fn idle_scratch(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
+/// A socket or a pipe at or under `path`: a server's meeting point (`tmux-<uid>/default`), which no `/proc` link names while it
+/// listens (an fd reads `socket:[n]`) and whose time does not move while it is used; an entry that cannot be walked counts as one.
+fn rendezvous(path: &Path) -> bool {
+    !super::walk(path, |m| {
+        let t = m.file_type();
+        !(t.is_socket() || t.is_fifo())
+    })
+}
+
+/// The scratch entries idle: a builder's or a `mktemp -d`'s since `cutoff` (the scratch threshold), and since 462 T301 part 3 and T374
+/// every other name of this uid's since `wide` (the sessions' threshold, `SCRATCH_SWEEP_DAYS`: a hand-named entry is a session's or a
+/// builder's scratch under a name the rule cannot read - `s453`, `probe309`, `rh`, the 1,196 `l7r-*` of the checks' tests before
+/// 449 T101, 828 `guardlog-fixtures*`, the deleted Python's `tmp*`, `rollchild*` and `pymp-*`, `plan-verdict-*.json` - so it goes when
+/// a finished session's own would; 2.96 GB of 5.13 GB outside `claude-<uid>` idle past three days, measured 2026-11-27 by `du -sk` and
+/// the newest mtime of each top-level entry; the threshold a GUESS), but none holding a socket or a pipe.
+pub(super) fn idle_scratch(
+    c: &Config,
+    cutoff: SystemTime,
+    wide: SystemTime,
+) -> Vec<(PathBuf, &'static str)> {
     scratch(c)
         .into_iter()
-        .filter(|(p, _)| idle(p, cutoff))
-        .map(|(p, _)| (p, "/tmp scratch, nothing inside changed"))
+        .filter_map(|(p, n)| match n {
+            Some(_) if idle(&p, cutoff) => Some((p, "/tmp scratch, nothing inside changed")),
+            None if idle(&p, wide) && !rendezvous(&p) => Some((
+                p,
+                "/tmp, a name no rule reads, nothing inside changed for the sessions' threshold",
+            )),
+            _ => None,
+        })
         .collect()
 }
 
@@ -114,7 +166,10 @@ pub(super) fn landed(
         .collect();
     let gone = scratch(c)
         .into_iter()
-        .filter(|(_, n)| n.is_some_and(|n| numbers.contains(&n) && !shared.contains(&n)))
+        .filter(|(_, n)| {
+            n.flatten()
+                .is_some_and(|n| numbers.contains(&n) && !shared.contains(&n))
+        })
         .map(|(p, _)| (p, "its task landed"))
         .collect();
     (gone, shared)

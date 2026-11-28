@@ -24,7 +24,8 @@
 //! a loose file (27 `fixture-*.profraw`, `fixture-profraw-list` and `fixture.profdata`, 5.06 MB with the root's two cargo files, 2026-10-30, 444 T17's
 //! Python-era coverage run, which no live code writes, and cargo's `.rustc_info.json` of a run that once built into the root itself;
 //! observed 2026-11-27, method: `ls -la` and `du` of the cache root), and a shell of cargo's markers alone (`shell`) - but never the
-//! root's own `CACHEDIR.TAG`, which marks the whole cache as one to backup tools.
+//! root's own `CACHEDIR.TAG`, which marks the whole cache as one to backup tools. The loose files, and a stray profile at a coverage
+//! directory's `target/` top, are `loose`'s since 462 T301 part 4, planned while a build runs too.
 //!
 //! THE LIVE TREES (451 T158): a tree's build directory is named for its basename, so a worktree made outside the clones directory
 //! (`git -C <clone> worktree add /tmp/t33/wt`) builds into `wt`, shared by every tree of that name; a name any registered worktree of
@@ -72,9 +73,13 @@ pub(super) fn plan(
         if in_use(&target, held, &c.proc) {
             continue;
         }
-        // WHAT AT THE ROOT IS NO BUILD DIRECTORY (451 T523), once idle: a loose file, and a shell of cargo's markers alone
-        if !meta.is_dir() || shell(&target, &name, live.as_deref()) {
-            if name != MARKERS[1] && super::idle(&target, cutoff) {
+        // WHAT AT THE ROOT IS NO BUILD DIRECTORY (451 T523), once idle: a shell of cargo's markers alone; a loose file is `loose`'s,
+        // planned while a build runs too (462 T301 part 4)
+        if !meta.is_dir() {
+            continue;
+        }
+        if shell(&target, &name, live.as_deref()) {
+            if super::idle(&target, cutoff) {
                 out.push((target, LOOSE));
             }
             continue;
@@ -104,6 +109,44 @@ pub(super) fn plan(
     }
     out.extend(profiles);
     out
+}
+
+/// Why a loose file goes (462 T301 part 4): `take` lets it go while a build runs.
+pub(super) const STRAY: &str =
+    "a loose file no build reads or writes (at the cache's root, or a profile at a coverage directory's target top)";
+
+/// THE LOOSE FILES (462 T301 part 4), idle since `cutoff` (a held one is left out with every plan's, `items`), planned while a build runs as well as not - nothing builds
+/// into either place, and the cache's share, which waits for no build to run, waited on 28 of 30 samples 2 s apart (measured
+/// 2026-11-28 00:54Z, three builders in flight, `/proc/*/comm`), so T523's root files of 2026-10-30 stood: every file at the cache's
+/// root but `CACHEDIR.TAG` (444 T17's Python-era `fixture-*.profraw`, `fixture-profraw-list`, `fixture.profdata`), and a `*.profraw`
+/// at the top of a build directory's `cover-<family>/target/` (5 `rust-<pid>-<id>.profraw` of 2026-11-11, written under `cargo llvm-cov
+/// show-env`'s `LLVM_PROFILE_FILE` before 449 T108 gave each crate's tests a `view/` of their own, which `run_one` removes; none since,
+/// observed 2026-11-28, method: `find` over the cache for `*.profraw`).
+pub(super) fn loose(c: &Config, cutoff: SystemTime) -> Vec<(PathBuf, &'static str)> {
+    let mut found: Vec<PathBuf> = Vec::new();
+    for (entry, name, meta) in children(&c.cargo) {
+        if !meta.is_dir() {
+            if name != MARKERS[1] {
+                found.push(entry);
+            }
+            continue;
+        }
+        for (cover, family, m) in children(&entry) {
+            if m.is_dir() && family.starts_with("cover-") {
+                found.extend(
+                    children(&cover.join("target"))
+                        .into_iter()
+                        .filter(|(_, n, m)| m.is_file() && n.ends_with(".profraw"))
+                        .map(|(p, _, _)| p),
+                );
+            }
+        }
+    }
+    found
+        .into_iter()
+        .filter(|p| super::idle(p, cutoff))
+        .map(|p| (p, STRAY))
+        .collect()
 }
 
 /// A build directory proven dead: no live tree has its name (None, the clones directory unread: none is), no code path builds into

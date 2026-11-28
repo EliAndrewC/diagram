@@ -51,3 +51,14 @@
 <!-- SOURCE: GM NOTES -->
 > The host Claude code session suggested a config change to basically create a tempfs directory which is only used for the rust/cargo temporary files that get written a lot. I haven't checked whether that would eat up so much memory that the cure would be worse than the disease; certainly our /tmp directory cannot be tempfs as it has been measured to be over 10G at various points in the past, but maybe there are a ton of tiny files being written which could be configured to use tempfs and which would take up relatively little memory but massively reduce journal writes?
 <!-- END SOURCE -->
+
+## 2026-11-26: the disk work and the principle behind it (462 T301)
+
+Copied by 462 T301's builder from `specs/451-time-retro-and-efficiency/request.md` (the same heading there), where the coordinating
+session recorded the GM's message of 2026-11-26 on the host session's disk findings; T301's line of tasks.md quotes it.
+
+<!-- SOURCE: GM NOTES -->
+
+> W.r.t. the disk stuff: If things rarely use that one coverage, but then it saves us a ton of time when they do, then we probably don't want to clean it just because it's been idle for a bit, right? I mean, the guiding principle is still time saved is more important than disk usage. So we definitely don't want to clean things up if it is going to cost us time later.
+
+<!-- END SOURCE -->
