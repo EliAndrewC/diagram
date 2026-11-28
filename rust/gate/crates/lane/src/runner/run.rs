@@ -325,7 +325,8 @@ fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
 /// The batch `id` of `changes` (one feature's) run on the lane's tree (the module's doc, steps 1-4): attempts until every change is
 /// landed or ejected - a red attempt the record places ejecting its changes and the rest run again on the tree brought to
 /// `origin/main` anew; one it cannot place halved ([`crate::halve`], 461 T24), each set its halving names run as an attempt of its
-/// own, a green one pushed at once. Every red ejects a change or narrows a halving, so the loop ends.
+/// own, a green one pushed at once. Every red ejects a change or narrows a halving - or, once on one content of the tree, runs its
+/// set again for a suite that passed alone ([`flaky`], 461 T125) - so the loop ends.
 fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
     let began = (l.now)();
     let mut b = Run {
@@ -398,7 +399,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
                 attempt,
             } => b.held(&todo, &waiting, rows, commands, attempt),
             Attempt::Refused(out, named) => b.refused(l, id, &tree, &todo, &out, &named)?,
-            Attempt::Red(out) => b.red(l, id, &tree, &todo, out)?,
+            Attempt::Red(out) => flaky::red(l, id, &tree, &todo, out, &mut b)?,
         }
     }
     ended_batch(l, id, changes, &b.landed, said, runs, began)?;
@@ -964,6 +965,7 @@ fn change_of(tree: &Path, h: &HandIn) -> Change {
 }
 
 mod eject;
+mod flaky;
 use eject::{conflicted, eject, file_groups, integrate, outcome, Group, REFUSAL};
 
 #[cfg(test)]

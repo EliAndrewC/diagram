@@ -1492,32 +1492,49 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T125 (<why: the finding or measurement that files it>)
+### T125 (the round arbiter's tooling fix on `ask:lane-T82-T94`: batch 461-10's attempt 2 was red in one hook case of 119, l7r-guard.sh's load-timed `slow: one build tried`, and the lane ejected 461 T82/T94 for it at a second pin, observed 2026-11-28, method: `l7r-lane/attempts/461-10-2.log`, the lane's log and the ruling in `arbiter.jsonl`)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a new module, `rust/gate/crates/lane/src/runner/run/flaky.rs`, called from ONE point of `run.rs` - `run_batch`'s `Attempt::Red` arm, before `Run::red` places, halves or ejects anything. Where the red attempt's gate was red in `hooks-test` and nothing else (Decision D1) and the attempt's units name a suite, the lane runs `make hooks-test` in its tree, under the tree lock the batch step already holds (`step` takes it before `run_batch`), its output kept as `l7r-lane/attempts/<batch>-<n>-hooks.log`. How a suite is run alone, read 2026-11-28 in the Makefile's `hooks-test` recipe and `tests/hooks/hookrun.sh`: a job is stamped at its content key only when green, and a stamped suite is skipped, so a second `make hooks-test` on the same tree runs the failed suites and nothing else of the gate beside them; driving `hookrun.sh` by hand would need the recipe's keys and exports. The cost this answers, read 2026-11-28 from `l7r-lane/lane.jsonl`: batch 461-10's attempt 2 ended at 28.1 batch minutes (7.2 of them the attempt's own, its `run` lines' difference), then an ejection at a second pin and one arbiter round, for a case that also failed twice that day on trees without the change (14:10:51Z and 15:07:41Z, the kept logs under `l7r-hooks-failed/`).
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+| the re-run's end | before | now |
+|---|---|---|
+| every failed suite green alone | the red placed or halved, a change ejected | one `flaky` line (`n`, `suites`, `logs` - the kept logs the gate's `HOOK TESTS FAILED` lines name - `rerun`, `tree`, `again` true); the SAME SET runs again whole as the next attempt, as after a first failed push; nothing placed, halved, ejected or pinned |
+| some suite green alone, another red again | every suite's change a candidate | a `flaky` line of those that passed (`again` false); the red's units and verdict read again from the re-run's output, so only the suites still red name a change; then FR-004 as before |
+| every suite red again, a re-run naming no suite, or one that could not be written | - | the red goes on as it was, FR-004's |
+| a gate red in another phase too, or a hooks red naming no suite (nothing to run again) | - | no re-run; the red goes on as it was |
+| the set run again for a flaky suite and red in `hooks-test` once more on the same content of the tree | - | no second re-run on that content; the red goes on as it was (Decision D3) |
 
 ### T125 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A batch whose gate is red only for a hook suite that passes when run alone lands in that batch, one more gate later, with the suite filed on the lane's log with its kept log; no change is ejected, pinned or sent to the arbiter for it.
+2. **The constraints.** FR-004 (a red batch: attribute, place, eject or halve - unchanged for every red this does not answer); FR-008 (no check dropped: the push still rests on a whole green `make land`); D6 (the attempt files, never overwritten), D8 (the log, an event a transition); the arbiter's ruling (no list of known-flaky suites; the eject path's shape settled before editing `run.rs`).
+3. **Where each comes from.** O: the ruling on `ask:lane-T82-T94` (`arbiter.jsonl`, 2026-11-28) and the attempt file it read; O: the Makefile's `done` and `hooks-test` recipes, read 2026-11-28; R: plan D6 step 5, "No retry of a flake (`LANE_RETRY` = 0, GUESS knob ...): a flake costs one halving step", which the arbiter's ruling sets aside for this one red (Decision D7); the spec and plan say nothing of where a flaky suite's row lives, so that choice (the lane's log, a new `flaky` event) is this task's.
+4. **Do they describe the world here?** Yes: `461-10-2.log` holds `HOOK TESTS FAILED: l7r-guard.sh (whole log kept: ...)` and `GATE FAILED: hooks-test`, its `run` line's `red` is `["hooks l7r-guard.sh"]`, and the test's fixture is that output cut (read 2026-11-28).
+5. **The order.** After T109 (on main). T77/T79's repair (`refs/l7r/done/461-T77`) and T101 edit `run.rs` too and are not on main: this touches one match arm, one doc line and one `mod` line there so their carries meet it cleanly. Before any further 461 landing.
+6. **The exits.** Green: the ten new tests green on the new code, the first eight written run on the old code with six red (measured 2026-11-28, `make rust-test CRATE=rust/gate/crates/lane ONLY=runner::run::tests::flaky` before and after the change), the crate's first-tier checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/lane ONLY=runner::run::tests::flaky`: 10 passed, measured 2026-11-28 (that command, and `make builder-checks CRATE=rust/gate/crates/lane`: 136 passed).
+10. **Before moving a constant.** No constant is added or moved: `halve::LANE_RETRY` stays 0. What moves is D6 step 5's rule, for one red (Decision D7).
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of the lane sees a batch land where it was ejected, and a `flaky` line where a repair entry, a pin and an arbiter's ask stood: a wrong outcome (a change ejected for a test's wall-clock wait), not a difference.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- D1: "only red is hooks-test" is read from `make done`'s own words, not from the units: its last `GATE FAILED:` line naming `hooks-test` alone (a red `static`, `format` or `seeds` writes no unit, so units alone would read "static and a flaky suite" as hooks-only), or, where the output holds no such line, its stale-stamp path's line (`make done: ...but the hooks stamp is stale ... running make hooks-test first`): on that path the gate was already verified and only the suites ran, so a red there that names a suite is red in the suites alone and has its re-run too (read 2026-11-28 in the Makefile's `done` recipe).
+- D2: a suite green alone makes the ATTEMPT RUN AGAIN WHOLE; it does not turn the red gate's record green. What the push requires, read 2026-11-28 in the Makefile's `done` recipe and the attempt's first line (`land: the green-gate stamp does not cover this content - make done`): a green `make done` over the content, which writes the gate's state (`green-local`) and stamps; the red attempt wrote `failed-gate`. Writing that record by hand for one kind of red is the weakening the brief names, so nothing here writes it: the next attempt's own `make land` is the gate the push rests on, and any other red in it is read as a red. Its cost is small because the second gate reuses each crate's last green result and the hooks stamp the re-run wrote, both keyed by content: batch 462-11's second run over its same one change took 2.0 minutes after a first of 9.0, observed 2026-11-28, method: the difference of its two `run` lines' minutes in `l7r-lane/lane.jsonl`, one observation, a guide and no bar.
+- D3: EVERY hooks-only red has its one re-run, and the loop ends by CONTENT, with no count a batch: a set runs again for a flaky suite once on one content of the lane's tree (the `flaky` line's `tree`, its `HEAD^{tree}`, read back from the batch's lines so a resumed batch counts its earlier one). The suites that passed alone are stamped at that content (D2), so the gate run again over it skips them and cannot be red in them; were it red in `hooks-test` all the same on a tree a `flaky` line of the batch already names, the red is read as a red. A later hooks-only red of the batch on other content - a halving's half, the rest after an ejection, the set carried onto a moved `origin/main` - has its own re-run, so no hooks-only red on new content reaches FR-004 without it. `run_batch`'s loop ends as before: a re-run of the same set needs a tree content the batch has not yet run again on, and every other red ejects a change or narrows a halving.
+- D4: the row lives on the lane's log as a new event, `flaky` (`log.rs`'s `EVENTS` and data-model.md's table gain it), not in `repairs.jsonl`: a repair entry is handed to a builder and pins its task, and a flaky suite is no change's. It writes no `owed` line: a wake FR-005 does not list (T127 surfaces it).
+- D5: where some suites pass alone and others stay red, the red is narrowed to the re-run's units (label: the easier route - `attribute::reds` and `attribute::attribute` over the re-run's output, no new reading); where the re-run names no suite (the guard did not build, a message check), the first reading stands.
+- D6: a re-run that cannot be written or started goes on as the red it was, never an error that stops the runner: the red is real until a green re-run says otherwise.
 
+- D7: plan D6 step 5 ("No retry of a flake") is SUPERSEDED FOR THIS ONE RED by the round arbiter's ruling on `ask:lane-T82-T94`: a gate red only in hook suites that pass alone is run again. `halve::LANE_RETRY` stays 0 and keeps its meaning - a halving reads every red set it is told of red at once - because this re-run happens in the runner before the halving hears of the red (`halve.rs`'s doc says so beside the knob); every other red, a hook suite red again alone among them, is still read red at once.
+
+**Found and left?**
+
+- The `flaky` line is read by nobody: `make lane` and the batch's `owed` line do not show it, so a suite filed flaky stays unfixed until someone reads `l7r-lane/lane.jsonl`; and `state_of` (`rust/guard/shared/src/lane_log.rs`) leaves the batch reading `halving` between the `flaky` line and the next `carry` line, seconds later. Not fixed here: it is the status command's and the shared crate's, two more crates than this fix, which every 461 landing waits on. Filed as T127; lands before T30.
+
+**Performance work?** no - a `[bugfix]`, the round arbiter's; the gate and round it saves are in the Approach.
 
 ### T126 (<why: the finding or measurement that files it>)
 
@@ -1554,6 +1571,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T129 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T127 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T127 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
