@@ -29,7 +29,7 @@ use super::super::unfinished::git;
 /// The review ledger.
 pub(super) const LEDGER: &str = "dev/review-ledger.md";
 /// The pick's union driver, failing: a `merge=union` file both sides changed stops unmerged and is merged in process.
-pub(super) const NO_UNION: &str = "merge.union.driver=false";
+pub(in crate::land) const NO_UNION: &str = "merge.union.driver=false";
 /// The rule's names, as the carry's last line gives them.
 pub(super) const BY_ROW: &str = "each row kept once";
 pub(super) const UNION: &str = "git's union";
@@ -152,4 +152,4 @@ pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, Str
 }
 
 #[cfg(test)]
-pub(super) mod tests;
+pub(in crate::land) mod tests;

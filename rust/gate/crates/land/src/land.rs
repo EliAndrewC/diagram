@@ -29,6 +29,7 @@
 //! ([`l7r_gate_cohort::cohort::is_landing_engine`]).
 
 mod alone;
+pub mod branches;
 mod carry;
 mod carry_done;
 mod cheap;
@@ -46,6 +47,7 @@ mod phase;
 mod ready;
 mod route;
 mod stop;
+pub mod take_main;
 mod ticks;
 pub mod unfinished;
 mod writers;
@@ -777,6 +779,14 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
         }
         Some("--carry") => return carry::cli(&args[1..], &l7r_gate_task::tick::repo_root(cwd)),
         Some("--hand-in") => return hand_in::cli(&args[1..], cwd),
+        // the two branches made, and main taken into `staging` (461 T131): neither is a landing
+        Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
+        Some("--take-main") if args.len() == 1 => {
+            return take_main::cli(
+                &l7r_gate_task::tick::repo_root(cwd),
+                &l7r_gate_core::record::repo::utc_now(),
+            )
+        }
         _ => {}
     }
     let done = if args == ["--stop"] {

@@ -43,6 +43,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
+pub mod write;
+
 /// A JSON-lines file's objects: none for a missing file, and a line that does not parse - the torn last line of a killed writer -
 /// skipped.
 #[must_use]

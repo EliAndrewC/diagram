@@ -1,0 +1,151 @@
+//! THE LANE'S TWO WRITERS, WHERE EVERY CRATE REACHES THEM (feature 461 T131): the log's ([`append`], `l7r-lane/lane.jsonl`) and the
+//! repair entries' ([`file`], `l7r-lane/repairs.jsonl`), both in the git common directory. They were the lane crate's (`log.rs`,
+//! T11; `repairs.rs`, T15), which re-exports them under their old names. WHY HERE: the taking of main (the land crate's
+//! `take_main.rs`, plan D18) writes a `take-main` line and files an `integrate` entry, and the lane's runner is to run that taking
+//! (plan D20, D22) - so the land crate cannot build on the lane's, and a second writer of either file's form in the land crate
+//! would be a copy to keep in step by hand.
+//!
+//! A REPAIR ENTRY'S LINE, data-model.md's: `utc`, `repair` (`r<n>`, n one past the file's highest), `feature` (the spec directory's
+//! name, `461-landing-lane`), `tasks`, `kind`, `ejected` (always a list), `batch`, `why`, `units` and `attempt`. FILED ONCE: an
+//! entry of the same batch and the same `ejected` set is not written again - its id is returned - so a runner killed between the
+//! entry and its `eject` lines files no second repair when the batch is resumed (461 T15).
+// GUARD_EDIT_OK: feature 461 T131 - the lane log's take-main event
+
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Map, Value};
+
+use crate::lane_wake::{DIR, FILE};
+
+/// The events of data-model.md's tables, the only ones [`append`] writes.
+pub const EVENTS: [&str; 17] = [
+    "start",
+    "stop",
+    "batch",
+    "carry",
+    "run",
+    "flaky",
+    "fixup",
+    "fixed",
+    "attribute",
+    "push",
+    "eject",
+    "landed",
+    "owed",
+    "hold",
+    "release",
+    // a setting of the switch record changed (461 T130, plan D19): `knob`, `from`, `to`, `why`, `who`
+    "knob",
+    // `staging` took main (461 T131, plan D18): `main`, `to`; or could not: `main`, `conflict` (the files), `repair`
+    "take-main",
+];
+
+/// The repairs' file, in the lane's directory.
+pub const REPAIRS: &str = "repairs.jsonl";
+
+/// The log's path under the git common directory `common`.
+#[must_use]
+pub fn path(common: &Path) -> PathBuf {
+    common.join(DIR).join(FILE)
+}
+
+/// The repairs' path under the git common directory `common`.
+#[must_use]
+pub fn repairs_path(common: &Path) -> PathBuf {
+    common.join(DIR).join(REPAIRS)
+}
+
+/// One whole line appended to `file` of the lane's directory with one `write_all`, its newline included, so two writers never
+/// interleave inside a line.
+fn line(common: &Path, file: &Path, text: &Value) -> Result<(), String> {
+    std::fs::create_dir_all(common.join(DIR))
+        .and_then(|()| {
+            std::fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(file)
+        })
+        .and_then(|mut f| f.write_all(format!("{text}\n").as_bytes()))
+        .map_err(|e| format!("lane: {}: {e}", file.display()))
+}
+
+/// One transition appended to the log: `utc` and `event`, then `fields`' own.
+///
+/// # Errors
+///
+/// An event data-model.md does not name, or the directory or file that cannot be written, as a line naming it.
+pub fn append(common: &Path, now: &str, event: &str, fields: &Value) -> Result<(), String> {
+    if !EVENTS.contains(&event) {
+        return Err(format!(
+            "lane: no event {event} (data-model.md's are {})",
+            EVENTS.join(", ")
+        ));
+    }
+    let mut out = Map::new();
+    out.insert("utc".to_owned(), Value::from(now));
+    out.insert("event".to_owned(), Value::from(event));
+    for (k, v) in fields.as_object().into_iter().flatten() {
+        out.insert(k.clone(), v.clone());
+    }
+    line(common, &path(common), &Value::Object(out))
+}
+
+/// A repair entry to file (the module's doc).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry {
+    pub feature: String,
+    pub tasks: Vec<String>,
+    pub kind: String,
+    pub ejected: Vec<String>,
+    pub batch: String,
+    pub why: String,
+    pub units: Vec<String>,
+    pub attempt: String,
+}
+
+/// Every repair entry of the file, in the order filed.
+#[must_use]
+pub fn repairs(common: &Path) -> Vec<Value> {
+    super::lines_of(&repairs_path(common))
+}
+
+/// `e` filed at `now`: its id, a new one or the id of the same batch's entry for the same changes (the module's doc).
+///
+/// # Errors
+///
+/// The directory or the file that cannot be written, as a line naming it.
+pub fn file(common: &Path, now: &str, e: &Entry) -> Result<String, String> {
+    let all = repairs(common);
+    let mut wanted = e.ejected.clone();
+    wanted.sort();
+    let same = all.iter().find(|l| {
+        let mut had: Vec<String> = l["ejected"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect();
+        had.sort();
+        l["batch"] == e.batch.as_str() && had == wanted
+    });
+    if let Some(id) = same.and_then(|l| l["repair"].as_str()) {
+        return Ok(id.to_owned());
+    }
+    let n = all
+        .iter()
+        .filter_map(|l| l["repair"].as_str()?.strip_prefix('r')?.parse::<u64>().ok())
+        .max()
+        .unwrap_or(0);
+    let id = format!("r{}", n + 1);
+    let text = json!({
+        "utc": now, "repair": id, "feature": e.feature, "tasks": e.tasks, "kind": e.kind, "ejected": e.ejected,
+        "batch": e.batch, "why": e.why, "units": e.units, "attempt": e.attempt,
+    });
+    line(common, &repairs_path(common), &text)?;
+    Ok(id)
+}
+
+#[cfg(test)]
+mod tests;

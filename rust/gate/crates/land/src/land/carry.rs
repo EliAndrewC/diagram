@@ -72,7 +72,7 @@ use super::unfinished::{git, git_dir, lines, refusals};
 mod added;
 pub(super) mod apply;
 mod boxes;
-mod ledger;
+pub(super) mod ledger;
 mod records;
 mod sections;
 mod words;
@@ -126,7 +126,7 @@ impl Said {
 }
 
 /// Is `path` `specs/<feature>/<name>`?
-fn spec_file(path: &str, name: &str) -> bool {
+pub(super) fn spec_file(path: &str, name: &str) -> bool {
     let parts: Vec<&str> = path.split('/').collect();
     parts.len() == 3 && parts[0] == "specs" && parts[2] == name
 }
@@ -269,7 +269,7 @@ fn merge_file(root: &Path, files: &[String]) -> Result<String, String> {
 /// The page `make docs` generates from the Makefile: regenerated after a conflict, never merged.
 const PAGE: &str = "docs/make-targets.html";
 /// A feature's plan review record, merged beside its plan (451 T495).
-const RECORD: &str = "plan-review.json";
+pub(super) const RECORD: &str = "plan-review.json";
 /// The pick's record driver, failing: a record both sides changed stops unmerged and is merged in process, beside the merged plan.md
 /// git's driver is never given (451 T495; mid-merge the work tree holds ours' plan, probed 2026-11-27).
 const NO_DRIVER: &str = "merge.plan-review.driver=false";
@@ -494,7 +494,7 @@ pub(super) fn resolve_all(
 ///
 /// In the no-commit form (461 T05) HEAD never moves: the file is held where the WORKING TREE holds it - changed there against `before`
 /// (HEAD), or at the commit's content (a file the commit deletes held where the working tree lacks it too).
-fn missing(
+pub(super) fn missing(
     root: &Path,
     sha: &str,
     before: &str,
