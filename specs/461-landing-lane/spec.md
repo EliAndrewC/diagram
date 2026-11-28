@@ -329,3 +329,4 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 - 2026-11-28 (evening), round 3: FAITHFUL; then the two bases told apart (a builder's start, a hand-in's base), after feature 463's reviewer's aside.
 - 2026-11-28 (evening), round 4: CHANGES REQUIRED, 2 items - "both bases" in US7's acceptance, SC-008 and T126 restated as both
   SETTINGS (staged, and `origin/main`), and T126 owing the builder's start base as a second knob; applied.
+- 2026-11-28 (evening), round 5: FAITHFUL.
