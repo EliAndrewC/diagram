@@ -72,7 +72,7 @@ session's tree during a gate is never held.
 
 ### US2 - builders hand in work that is ready to land (P1)
 
-Before a builder's hand-in (`make builder-done`), its tree is rebased onto current main with its conflicts resolved by the builder,
+Before a builder's hand-in (`make builder-done`), its tree is rebased onto the current hand-in base (`HAND_IN_BASE`: `staging` under US7, or `origin/main`) with its conflicts resolved by the builder,
 and the landing's cheap first pass (audit entries, ledger rows, plan review owed, file size, pointers) runs green there. A refusal
 a builder can answer is answered by the builder that has the context. Coverage stays in the landing's gate only
 (`docs/process-decisions.md`, "REVERSED the same night - coverage stays in the second tier only", the GM 2026-11-26).
@@ -104,8 +104,7 @@ output; no builder is kept past its report (451 T308, the GM).
 gate run, however many of its changes the reds touch (the red case: batch 461-6, 2026-11-28, whose one coverage gap ejected its
 change for 461 T82 and T94 to a repair of its own, r12, observed 2026-11-28, method: batch 461-6's `run`, `attribute` and `eject`
 lines in `l7r-lane/lane.jsonl`); where the report places a red of another kind, the batch's other changes land on the next gate
-run; a batch takes the waiting hand-ins in order whatever their feature, cut only at the cap or at a hand-in held behind an open
-batch, never at another feature's; where the report places a red on no change, the other changes land in at most ceil(log2 n) + 1
+run; batches take every waiting hand-in at no maximum size, cut only at a held hand-in, never at another feature's; where the report places a red on no change, the other changes land in at most ceil(log2 n) + 1
 further runs for a batch of n changes with one bad change (more bad changes, one bisection each); no batch is repaired whole by the
 coordinator.
 
@@ -146,7 +145,8 @@ uncovered line is "an issue with our project standards not being fully met", not
 It is built now, measured, and adjustable: the base builders branch from, what each tier checks and how often each runs are
 recorded knobs, "so that the eventual process reviewer, once it exists, will be able to consider it and make adjustments to it
 when needed" (the GM, the same message). The base keeps its earlier setting, `origin/main`, as one value of its knob, so the two
-can be run and their counts compared.
+can be run and their counts compared; the counts go to the GM and the process reviewer, and the setting changes only by the
+knob's record.
 
 **Acceptance**: a task whose work another's unlanded work is needed for is briefed and built once that work is on `develop`,
 without waiting for `main` (the red case: 461 T124, briefable only after T122 landed, 2026-11-28); a change with only a standards
@@ -160,7 +160,8 @@ on work a later tier refused are each counted, under the staged base and under t
 
 - **FR-001** The coordinator's tree is never the tree a gate checks; the gate-write guard holds only writes to the tree being gated
   (451 T307 part 1, taken over).
-- **FR-002** `make builder-done` rebases the builder's tree onto current main and runs the landing's cheap first pass before it
+- **FR-002** `make builder-done` rebases the builder's tree onto the current hand-in base (`HAND_IN_BASE`: `staging` under US7, or
+  `origin/main`) and runs the landing's cheap first pass before it
   commits; a refusal names the fixing command. It runs no coverage.
 - **FR-003** The landing lane runs in its own worktree, takes hand-ins from the done refs in order, and runs the existing
   `make land` checks there; the push's lock and route are unchanged.
@@ -168,9 +169,10 @@ on work a later tier refused are each counted, under the staged base and under t
   batch, then one more gate; any other placed red ejects the change it is placed on, by bisection over those changes where it is
   placed on several; bisect a red placed on no change; eject only a conflict, a red the fix-up's gate repeats, a placed red of
   another kind, or the change bisection finds; land the rest; file each ejection's repair as a queue entry (US4; the GM
-  2026-11-28, "fix all the coverage issues all at once"). A batch takes the waiting hand-ins in order whatever their feature,
-  never cut at another feature's, only at the cap or at a hand-in held behind an open batch (the lane's 16 batches averaged 2.4
-  changes against a cap of 6, measured 2026-11-28, method: the `batch` lines of `l7r-lane/lane.jsonl`); how many changes a batch holds and when the lane starts one is a knob, seeded from trial
+  2026-11-28, "fix all the coverage issues all at once"). A batch takes every hand-in waiting when it forms, in order whatever their feature, at no maximum size, and
+  nothing that arrives while it is open (the GM, 2026-11-28: "... not [pulling] in more things mid-landing"); it is cut only at a
+  hand-in held behind an open batch, never at another feature's (the lane's 16 batches averaged 2.4 changes against a cap of 6,
+  measured 2026-11-28, method: the `batch` lines of `l7r-lane/lane.jsonl`); when the lane starts one is a knob, seeded from trial
   458's finding (451 T415).
 - **FR-005** The lane wakes the coordinator once per landed batch with a short status, and otherwise only for US5's cases and once
   for a red batch's fix-up (US4) - and
@@ -217,6 +219,23 @@ on work a later tier refused are each counted, under the staged base and under t
     tool cannot see (it waits on another task's landing, a tree its files hold, the GM's word), stated with the reason. A change
     the GM directs changes the record, never an escape.
 
+- **FR-012** Three branches and three tiers (US7): `staging` takes a hand-in after the builder's own checks; the correctness
+  tier - the whole test suite and nothing of the standards (its starting setting, the session's choice under the GM's
+  "correctness check tier"; a knob) - moves a frozen snapshot of `staging` to `develop` whenever `staging` has moved and the tier
+  is free; builders branch from `develop`; the full set of checks moves `develop` to `main`, a red at either tier handled by
+  FR-004's rules - attribution; the placed coverage, lint and format reds to one fix-up builder; any other placed red's change
+  ejected, never rewriting a branch, and returned as a repair; bisection of a red placed on no change. At `staging` to `develop`
+  the failing change never reaches `develop`; at `develop` to `main` the tier pulls nothing more in until it is green (the GM,
+  2026-11-28: "more about not [pulling] in more things mid-landing"). Under the staged setting, FR-003's lane is the `develop` to
+  `main` tier; the correctness tier runs in a worktree of its own, never the coordinator's (FR-001); the route to `main` and its
+  push lock are unchanged. The correctness tier wakes the coordinator only as FR-005 wakes it for a red or a stall; a green move
+  to `develop` is no wake. FR-005's once-per-landed-batch wake is the `develop` to `main` tier's. The base (`HAND_IN_BASE`, with
+  `origin/main` kept as a value), each tier's checks and each tier's tempo are recorded knobs. Times expected, to be corrected by
+  the first day's runs: `staging` to `develop` about 2 to 4 minutes as a rule and up to about 8, `develop` to `main` about 3 to 15
+  (a GUESS from nine gates, measured 2026-11-28, method: the `make=land` Phase lines of the lane's tree since 15:00Z, each step's
+  wall time inside its gate's span - tests 0 to 4.7 minutes, hook suites 0 to 3, coverage 1 to 6, lint and format 1 to 9).
+  Feature 463 keeps the names for an outside reader, the documents and the GM's choice between his two layouts.
+
 ## Taken over from feature 451
 
 Chosen by reading every open 451 task held for the GM (T302, T307, T308, T321, T354, T401, T405, T415) against FR-001 to FR-005;
@@ -235,17 +254,6 @@ moved when this feature's tasks are written, each closed in 451 with a pointer h
 
 T321 (a reproduction helper), T354 (brief sizing) and T401 (the tree-idle re-measure) are not the lane's and stay in 451.
 
-- **FR-012** Three branches and three tiers (US7): `staging` takes a hand-in after the builder's own checks; the correctness
-  tier - the whole test suite and nothing of the standards - moves a frozen snapshot of `staging` to `develop` whenever `staging`
-  has moved and the tier is free; builders branch from `develop`; the full set of checks moves `develop` to `main`, a red there
-  fixed forward (US4's fix-up) and gated again, pulling nothing more in while it is repaired (the GM, 2026-11-28: "more about not
-  [pulling] in more things mid-landing"). The base (`HAND_IN_BASE`, with `origin/main` kept as a value), each tier's checks and
-  each tier's tempo are recorded knobs. Times expected, to be corrected by the first day's runs: `staging` to `develop` about 2 to
-  4 minutes as a rule and up to about 8, `develop` to `main` about 3 to 15 (a GUESS from nine gates, measured 2026-11-28, method:
-  the `make=land` Phase lines of the lane's tree since 15:00Z, each step's wall time inside its gate's span - tests 0 to 4.7
-  minutes, hook suites 0 to 3, coverage 1 to 6, lint and format 1 to 9). Feature 463 keeps the names for an outside reader, the
-  documents and the GM's choice between his two layouts.
-
 ## Decisions the plan makes (the record is silent; each a knob or the easier route, said which)
 
 - The lane's tree: b1 (idle since 10:20Z on 2026-11-27 at `L7R_BUILDERS` = 3) or a tree of its own.
@@ -262,7 +270,7 @@ T321 (a reproduction helper), T354 (brief sizing) and T401 (the tree-idle re-mea
 
 The acceptance of each user story, gathered by requirement (the measures themselves unchanged from the stories above):
 
-- **SC-001** (FR-001, FR-003, FR-005): a landing's gate never runs in the session's clone; the lane runs a batch with no coordinator
+- **SC-001** (FR-001, FR-003, FR-005): a landing's gate never runs in the session's clone; the `develop` to `main` tier runs a batch with no coordinator
   turn between the hand-ins and the push but the one wake for a red batch's fix-up (US4) and the one for a batch silent past the
   bound, and wakes the coordinator once per
   landed batch; a batch that writes nothing past the bound while its runner lives wakes the coordinator once, and never silently
@@ -272,7 +280,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   coverage; landings refused before a gate are well under the night's 19 of 50 (US2).
 - **SC-003** (FR-004): a batch red only with placed coverage, lint or format reds lands whole after one fix-up builder and one more
   gate run; any other red batch lands its other changes as US4 bounds it, the failing change returned as a repair for a fresh
-  builder; batches are cut only at the cap or a held hand-in, never at another feature's; no batch is repaired whole by the
+  builder; batches take every waiting hand-in at no maximum size, cut only at a held hand-in, never at another feature's; no batch is repaired whole by the
   coordinator (US4).
 - **SC-004** (FR-005, FR-008): every integration wake's work goes to a fresh agent, never the coordinator's context, and a change
   lands only through the same gate and push checks as today (US5).
