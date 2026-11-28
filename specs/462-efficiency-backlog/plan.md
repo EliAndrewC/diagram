@@ -3355,44 +3355,7 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 
 
 <!-- plan-archive: T579 to T579 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)
-
-- **Approach**: a red `lint` Phase line now carries `lints`, each clippy lint its red pass named with its count
-  (`{"must_use_candidate": 2, "similar_names": 1}`), written by `phase::wrote_lint` from `lint::named` over the red pass's
-  stderr in `stepped` (`rust/gate/crates/rustc/src/rustc.rs`, `rustc/lint.rs`, `rustc/phase.rs`). A green line carries no
-  `lints`; a red pass that named no clippy lint carries an empty one, so a reader tells it from a line written before the field.
-  What the lint prints to the builder is unchanged, and so are the clippy calls and the passes' keys.
-  - The pass has no JSON diagnostics to read: under its `--message-format=json-render-diagnostics` cargo's stdout held one `build-finished` line and no `compiler-message`, observed 2026-11-28, method: clippy 0.1.87 with `--quiet --all-targets` and `-D warnings` on a scratch crate of 12 denied diagnostics.
-  - The names are read from the rendered stderr's `= help: for further information visit .../index.html#<lint>` line, which was on all 10 clippy diagnostics of the 12, where the `-D clippy::<lint> implied by` note was on a lint's first diagnostic alone (8 of the 10), observed 2026-11-28, method: the same run's stderr, counted by `grep -c`.
-  - DECLINED, the task line's source (JSON diagnostics, by asking plain `--message-format=json`): it names every diagnostic, the compiler's own lints too, but cargo then renders none, so the gate would print the builder's diagnostics in cargo's place and drop the copies itself - 20 messages for the 12 diagnostics, observed 2026-11-28, method: the same crate under `--message-format=json`, its `compiler-message` lines counted. The brief rules out changing what the builder reads; the gate's own rendering of the 12 was equal to cargo's byte for byte on that one crate, which is one run and no proof. What would reopen it: a need to count the compiler's own lints.
-  - WHAT THE CHOSEN SOURCE COSTS: a lint of the compiler's own (`unused_variables`, `unused_comparisons`: 2 of the 12) and a compile error carry no link and are not named, and the names hang on clippy's wording of that one line (pinned by the test's fixture, the real stderr cut down). The lints a fix-up is sized by (`similar_names`, `too_many_lines`, `type_complexity`) are all clippy's.
-  - The names are bare, as clippy's pages spell them (`similar_names`, no `clippy::` before it): a CONVENTION of the line, the field being clippy's lints alone.
-  - The reader (`make task-time` counting reds by lint) is not a few lines - the measure crate reads no per-step field but `compiled`, observed 2026-11-28, method: `grep -rln compiled rust --include=*.rs` outside the rustc crate naming `where_time/columns/ran.rs` and its tests alone - and is filed as T585.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
-| the `lints` field on a red `lint` line, its test red first | n/a: no lane or key changed | n/a: tooling | none | n/a |
-
-### T580 Approach (checklist part A)
-
-1. **The goal, in the world.** A red lint's line in the event log says which clippy lints fired and how many times each, so 462 T583's fix-ups are sized by kind from the record and not by how long a fix took.
-2. **The constraints.** T580's line; the brief's limits (what the lint prints to the builder stays, `cover.rs` is 462 T584's and is not touched, the reader only if a few lines); the Phase lines' form (451 T05, plan D4) and the `compiled` field's (451 T528), whose writers keep their signatures.
-3. **Where each comes from.** G: the GM's words on T579's verdict, 2026-11-28, in T583's line ("any amount of time that we spend fixing lint errors in the builders affects our task throughput"), which T580 lands before. R: `rust/gate/crates/rustc/src/rustc/lint.rs` and `phase.rs`. O: the scratch crate's two runs above; T579's record (`dev/measurements/2026-11-28/t579-lint-placement/results.md`: 96 red lint lines of 407, measured 2026-11-28 (`t579-runs.py` over the day's Phase lines)).
-4. **Do they describe the world here?** Yes: a pass's stderr reaches `stepped` whole in both lanes (`cargo` and `cargo_small` both end in `run_in`, which captures it), observed 2026-11-28, method: reading `rustc/run.rs`; and the lint stops at its first red pass, so the stderr read is that pass's alone.
-5. **The order.** After 462 T579, which filed it. Before 462 T583 (lint out of the builder's tier) and T585 (the reader).
-6. **The exits.** Green: the new test red on the old code and green after, the crate's first-tier checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** none: one source was measured against the other on one scratch crate and the choice made on what a builder reads.
-8. **The budget.** One landing.
-9. **Done, measured.** `a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count` was 0 passed, 1 failed on the old code (the line's `lints` absent) and passes after, and `make builder-checks CRATE="rust/gate/crates/rustc"` is green at 181 tests, observed 2026-11-28, method: `make rust-test ONLY=` before the change and the first tier after.
-10. **Before moving a constant.** n/a: no constant moved.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Nothing on a map. It breaks no check: T579's measurement could not tell a mechanical red from a structural one, and the line now says.
-
-**Found and left?** none
-
-**Performance work?** yes, a `[perf]` task (451 FR-013): it measures where the builders' lint fixing goes, by lint. It is no engine-speed task.
-
-
+<!-- plan-archive: T580 to T580 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T581 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -3474,43 +3437,7 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T584 (462 T575's finding: a landing's gate went red on `rust-checks: cover FAILED on rust/browser` and `lines no test reaches: 0` with every test green, because one line stood for every failure of a coverage run and the report's own failure was not kept)
-
-- **Approach**: a red coverage run says which of its steps failed, with that step's own words and fix, in the check's verdict beside the crate's `FAILED` line, and keeps its whole output in a file the line names. `rust/gate/crates/rustc/src/rustc/cover.rs` and a new `cover/red.rs` change, and `rustc.rs` where it calls them; the lane's crate does not.
-  - **The cause, read in the code.** `run_one` handed back the tests' result or the report's alike, and `missed` printed `the coverage run failed on <crate> - fix what it names (a failing test)` for either, for a failed build, and for a green run the leak pin turned red. It printed the output's tail (`tail`): in T572's kept red run (`dev/measurements/2026-11-28/t575-load-flakes/t572-red-run.txt`) that is the report's `warning:` lines, a profile each, with its `error:` lines last, so the cause was there but under a head that said a test had failed.
-  - **Was the output lost to the channel?** No. The line was written straight to the gate's stderr, and that does reach the lane's attempt logs: 35 of the clone's 78 attempt logs hold a `rust-checks: cover tests` or `cover report` line, which goes the same way (observed 2026-11-28, method: `grep -l` over `.git/l7r-lane/attempts/*.log`). T575's section already says how the landing's was lost: its log held the later green run. So two things are built: the words go into the check's verdict, under `cover FAILED on <crate>` and the `<dir> - lines no test reaches: 0` line (both unchanged, the lane reads them), and the red run's whole output goes to a file a later run of another crate does not overwrite.
-  - **The step is tagged where it is known** (`Step`: `Build`, `Tests`, `Report`, `Left`), never guessed from the output's text: `run_once` answers `Tests` where the tests are red and `Report` otherwise, `run_job` answers `Build` for a crate with no test binary and `Left` for a run green at its report that `leak_checked` made red, and `missed` reads a report that exited 0 and left nothing readable as the report's failure.
-  - **What each says** (`red::said`; every wording pinned by a test, whole):
-    - `the coverage BUILD failed on <crate> - no test ran and no line is judged; fix what the compiler names, then ask again`, the build's last output below.
-    - `the coverage run's TESTS failed on <crate> - failing: <tests> - fix what fails there (make rust-test CRATE=<dir> ONLY=<test> runs one alone), then ask again`, the tests named from libtest's `---- <test> stdout ----` lines, the first `NAMED` and the rest counted; cargo's own lines stay below it, the `thread '...' panicked at` lines the lane reads among them. A red run that names none (killed at its ceiling, or a crash) says so.
-    - `the coverage REPORT failed on <crate> - every test passed; cargo llvm-cov report itself failed, so no line is judged and no test is to fix`, then the report's last `error` lines (`NAMED` of them at most; its last lines where it wrote no `error` line), then the profiles it refused by file name with their count, or `it exited 0 and wrote no report this check can read`, and the fix for each.
-    - `the coverage run on <crate> passed its tests and wrote its report, then failed on what the tests left behind`, the leak pin's own lines, which carry their fix, below.
-    - Each ends `the red run's whole output: <family's cover directory>/red-<crate>.log`. The file is written at every red run of the crate and removed at its next green one, so it never describes a run that passed. It stands beside `lcov-<crate>.info`, one a crate, so the landing's attempt log and `make crate-checks` both show its path in the line.
-    - The closing line, `N crate(s) failed cover - test the lines llvm-cov names, from the crate's tests`, now ends `; a crate whose build, tests or report failed says its own fix on its line above`.
-  - **A report that refuses a cut profile: is one re-run of the report, the cut profile dropped, sound? No, and the crate's coverage is run again once instead.** A cut profile loses its process's counts. A report over the profiles left can never pass a crate falsely, but a line only that process reached would be listed as unreached: a red naming lines a test does reach, the same misleading red in another form. So where every test passed, the report failed and its stderr names a `.profraw` it refused (`llvm-profdata`'s `warning: <path>.profraw: <why>`), `run_one` runs the crate's tests and report once more and says so on the timing lines, green or red after it: `rust-checks: cover report <crate> failed with every test green: it refused N profile(s) cut short or empty (<names>) - the crate's coverage, tests and report, is run again once (462 T584)`. Red again, the REPORT line says it was run again and failed the same way, and names the fix T575 found: wait for a started process's exit where a clock kills it. The second run is inside the one `cover-run` span and the one leak pin, so the event log holds one line a crate with the code it ended at; a red line beside a crate that passed would be a red unit the lane places (`attribute.rs`). Label: guess - once, not twice, is a knob no measurement sets; T575 saw 2 of 8 runs cut beside three disk writers (observed 2026-11-28, method: `t575-io.sh`). A report that fails any other way is not run again. The first run's whole output is not kept where the second is green: the timing line carries its count and names.
-  - **The callers.** `covered_each` answers each crate's lines and its red run's words; `check` and the together-run (`owed_coverage`) put them in the verdict's stderr through `cover_ran`. `uncovered_each`, kept for `uncovered --crate` (JSON on stdout, no verdict to carry words) and the tests, writes them to stderr as before. Each cause is printed once.
-  - **RED FIRST.** The three new tests on the old code, beside the module's three old ones: 3 passed, 3 failed (observed 2026-11-28, method: `make rust-test CRATE=rust/gate/crates/rustc ONLY="rustc::tests::cover"`, `dev/measurements/2026-11-28/t584-cover-step/red-first.log`); after, 6 passed (`after-cover-tests.log`). The fake report's stderr is T572's kept red run's, two of its profile lines and its two errors, with one empty profile's line from T575's `before-kept-profiles.txt`.
-
-### T584 Approach (checklist part A)
-
-1. **The goal, in the world.** A red coverage run tells its reader which step failed and what to do: a test to fix and its name, the report's own error and the profiles it refused, the compiler's words, or what the tests left. A report that fails on a profile a busy disk cut costs one more run of that crate's tests, not a red gate.
-2. **The constraints.** T584's line and its brief: tests, report or unreached lines told apart; the report's own last error lines, kept; the line forms the landing lane reads (`cover FAILED on <crate>`, `<path> - lines no test reaches: N`) unchanged, the new words beside them; the lane crate's `run/` files another builder's. "Tips live in error output": the wording pinned by a test. Constitution XIV.
-3. **Where each comes from.** O: 462 T575's finding and T572's kept red run. G: none beyond the task's `[bugfix]` standing. R: none.
-4. **Do they describe the world here?** Yes: the old line and its one head for every failure were read in `cover.rs` (`missed`), and the kept red run shows 32 tests passing and then the report's `no profile can be merged`, measured 2026-11-28 (`t572-red-run.txt`, read). That stderr reaches attempt logs was measured 2026-11-28 (35 of 78 logs, `grep -l`).
-5. **The order.** After 462 T575, which removed the browser crate's cause; before T579.
-6. **The exits.** Green: the three new tests green after being red on the old code, and `make builder-checks CRATE="rust/gate/crates/rustc"`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one design, built once; the tests were green on its first run.
-8. **The budget.** One landing.
-9. **Done, measured.** The crate's 183 tests green, lint and format clean, measured 2026-11-28 (`make builder-checks CRATE="rust/gate/crates/rustc"`, `after-builder-checks.log`); the three new tests 0 of 3 green before and 3 of 3 after, measured 2026-11-28 (`red-first.log`, `after-cover-tests.log`). No coverage run was made in the builder's tree (the first tier); the new lines are each reached by a new test, by reading.
-10. **Before moving a constant.** None moved. New: a single re-run of a crate's coverage on a cut profile, and `NAMED`, how many names or error lines a line shows before it counts the rest. Each a GUESS knob no claim states.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** No map changes. The wrong outcome: a red gate whose line tells its reader to fix a failing test where none failed, the report's error unkept - half an hour of a builder's time on 2026-11-28 to find the step.
-
-**Found and left?** none
-
-**Performance work?** no
-
-
+<!-- plan-archive: T584 to T584 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T586 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
