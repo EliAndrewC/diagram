@@ -90,3 +90,13 @@ On the session's account of the stall and its filing of T107:
 What the session had told him just before (its words, not his): the lane's batches were cut at another feature's hand-in and
 averaged 2.4 changes against a cap of 6 (16 batches, `l7r-lane/lane.jsonl`), 29 gate runs had landed 15 changes, and each placed
 red ejected its change to a repair builder of its own and a further gate run.
+
+## The GM, 2026-11-28 (later that afternoon): batching more was the point of the two tiers
+
+<!-- SOURCE: GM NOTES -->
+> Yeah, that sounds good. Because I was going to say, I don't know why we're not batching more, because that was originally the whole point of the two tiered landing process.
+<!-- END SOURCE -->
+
+What it answered (the session's words, not his): since the lane's fixes landed, three batches had run with no false ejection, each
+of one or two changes and about ten minutes a gate, the lane landing about one change in ten minutes against four builders handing
+in two to three times that; the session proposed splitting T120 - cross-feature batches first, as T101, the fix-up after.
