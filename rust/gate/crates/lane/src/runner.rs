@@ -673,14 +673,16 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     }
 }
 
-/// Every hand-in starts the runner, idempotently (plan D2) - from phase 2's base, `origin` (`HAND_IN_BASE` unset or `origin`, as
-/// `l7r_shared::builder_pool::hand_in_base` reads it, 461 T22; the caller's reading): in phase 1 (`clone`) the coordinator still
-/// lands by hand, and a runner batching the same hand-ins would race it. A refused hand-in starts nothing; the
-/// start's line is added after the hand-in's, and its failure never changes the hand-in's exit. `land` is `l7r-gate land`'s
-/// arguments: any verb but `--hand-in` passes through untouched.
+/// Every hand-in starts the runner, idempotently (plan D2) - where the lane serves hand-ins (`serves`, the caller's reading:
+/// `l7r_shared::lane_wake::serves_hand_ins` over the clone's `hand-in-base`, 461 T22, T130): at `origin` and at `staged`. In phase
+/// 1 (`clone`) the coordinator still lands by hand, and a runner batching the same hand-ins would race it. At `staged` plan D17
+/// has a hand-in start BOTH tiers' runners; the correctness tier's is 461 T135's, and until T133 no hand-in succeeds there, so
+/// this start is the lane's alone. A refused hand-in starts nothing; the start's line is added after the hand-in's, and its
+/// failure never changes the hand-in's exit. `land` is `l7r-gate land`'s arguments: any verb but `--hand-in` passes through
+/// untouched.
 #[must_use]
-pub fn on_hand_in(land: &[String], mut done: Reply, origin: bool, cwd: &Path, exe: &Path) -> Reply {
-    if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !origin {
+pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, exe: &Path) -> Reply {
+    if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !serves {
         return done;
     }
     let Some(common) = crate::lane::common_dir(cwd) else {

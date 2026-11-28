@@ -1,0 +1,255 @@
+//! The tiers' knobs (461 T130, plan D19): each one's reading from the clone's record, its default, a value it does not take
+//! refused with the list of values, and the set that keeps every other entry.
+// GUARD_EDIT_OK: feature 461 T130 - a new operation's tests, the one reading of the tiers' knobs
+
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{
+    clone_of, describe, env_refusal, hand_in_base, knob, seconds, set, start_base, targets,
+    unbuilt, value, By, Start, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS,
+    LAND_TIER_CHECKS, LAND_TIER_WAIT_S, START_BASE,
+};
+use crate::builder_pool::Base;
+use crate::switches::FILE;
+use crate::tempdir::TempDir;
+
+/// A clone whose record is `record`; the git common directory every reader is given.
+fn clone(name: &str, record: &Value) -> (TempDir, std::path::PathBuf) {
+    let t = TempDir::new(name);
+    write(t.path(), &record.to_string());
+    let common = t.path().join(".git");
+    (t, common)
+}
+
+fn write(clone: &Path, body: &str) {
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::write(clone.join(FILE), body).unwrap();
+}
+
+const BY: By = By {
+    why: " the GM said so ",
+    who: "E",
+    utc: "2026-11-28T20:00:00Z",
+};
+
+#[test]
+fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior() {
+    let t = TempDir::new("tiers-none");
+    let common = t.path().join(".git");
+    let read: Vec<String> = KNOBS
+        .iter()
+        .map(|k| value(t.path(), k.name).unwrap())
+        .collect();
+    assert_eq!(
+        read,
+        ["origin", "origin", "rust-test hooks-test", "0", "full", "0"]
+    );
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    assert_eq!(start_base(&common), Ok(Start::Origin));
+    assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
+    assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
+    assert_eq!(
+        targets(&common, CHECK_TIER_CHECKS).unwrap(),
+        ["rust-test", "hooks-test"]
+    );
+    assert_eq!(targets(&common, LAND_TIER_CHECKS).unwrap(), ["full"]);
+    // a record that holds other switches and none of the knobs: the same
+    write(
+        t.path(),
+        &json!({"research": {"state": "open"}}).to_string(),
+    );
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    // the clone is the git common directory's parent, and a directory with none is itself
+    assert_eq!(clone_of(&common), t.path());
+    assert_eq!(clone_of(Path::new("/")), Path::new("/"));
+}
+
+#[test]
+fn each_knob_reads_each_value_it_takes() {
+    for (word, base) in [
+        ("clone", Base::Clone),
+        ("origin", Base::Origin),
+        ("staged", Base::Staged),
+    ] {
+        let (_t, common) = clone("tiers-base", &json!({"hand-in-base": {"state": word}}));
+        assert_eq!(hand_in_base(&common), Ok(base));
+    }
+    for (word, start) in [("origin", Start::Origin), ("develop", Start::Develop)] {
+        let (_t, common) = clone("tiers-start", &json!({"start-base": {"state": word}}));
+        assert_eq!(start_base(&common), Ok(start));
+    }
+    let record = json!({
+        "check-tier-checks": {"state": "rust-test"},
+        "check-tier-wait-s": {"state": "30"},
+        "land-tier-checks": {"state": "full"},
+        "land-tier-wait-s": {"state": "600"},
+    });
+    let (_t, common) = clone("tiers-rest", &record);
+    assert_eq!(targets(&common, CHECK_TIER_CHECKS).unwrap(), ["rust-test"]);
+    assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(30));
+    assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(600));
+    // a knob that is none of seconds, asked for seconds, is 0
+    assert_eq!(seconds(&common, LAND_TIER_CHECKS), Ok(0));
+}
+
+#[test]
+fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
+    let record = json!({
+        "hand-in-base": {"state": "soon"},
+        "start-base": {"state": "staging"},
+        "check-tier-checks": {"state": "rust-test  hooks-test"},
+        "check-tier-wait-s": {"state": "-1"},
+        "land-tier-checks": {"state": "quick"},
+        "land-tier-wait-s": {"state": "a while"},
+    });
+    let (t, common) = clone("tiers-refused", &record);
+    let want = [
+        (HAND_IN_BASE, "hand-in-base takes clone, origin, staged, not \"soon\""),
+        (START_BASE, "start-base takes origin, develop, not \"staging\""),
+        (CHECK_TIER_CHECKS, "check-tier-checks takes make targets, a space between (rust-test hooks-test), not \"rust-test  hooks-test\""),
+        (CHECK_TIER_WAIT_S, "check-tier-wait-s takes a whole number of seconds, not \"-1\""),
+        (LAND_TIER_CHECKS, "land-tier-checks takes full, not \"quick\""),
+        (LAND_TIER_WAIT_S, "land-tier-wait-s takes a whole number of seconds, not \"a while\""),
+    ];
+    for (name, said) in want {
+        let err = value(t.path(), name).unwrap_err();
+        assert!(err.starts_with(said), "{err}");
+        assert!(err.ends_with(&format!("make tiers SET={name}=<value> REASON=\"<why>\"")));
+    }
+    assert!(hand_in_base(&common).is_err() && start_base(&common).is_err());
+    assert!(
+        seconds(&common, CHECK_TIER_WAIT_S).is_err()
+            && targets(&common, CHECK_TIER_CHECKS).is_err()
+    );
+    // targets: none, and a word that is no target's name
+    for bad in ["", "rust-test;rm"] {
+        assert!(knob(CHECK_TIER_CHECKS).unwrap().takes(bad).is_err());
+    }
+    // a name that is no knob lists the knobs
+    let err = value(t.path(), "tier").unwrap_err();
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s");
+}
+
+#[test]
+fn a_record_or_an_entry_that_does_not_parse_is_refused_never_read_as_a_default() {
+    let t = TempDir::new("tiers-malformed");
+    for body in ["{", "[]"] {
+        write(t.path(), body);
+        let err = value(t.path(), HAND_IN_BASE).unwrap_err();
+        assert!(err.contains("is MALFORMED (no JSON object)"), "{err}");
+        assert!(set(t.path(), HAND_IN_BASE, "clone", BY)
+            .unwrap_err()
+            .contains("MALFORMED"));
+        assert!(describe(t.path()).contains("hand-in-base       UNREADABLE - "));
+    }
+    for entry in [json!("staged"), json!({"state": 3})] {
+        write(t.path(), &json!({"hand-in-base": entry}).to_string());
+        let err = value(t.path(), HAND_IN_BASE).unwrap_err();
+        assert!(
+            err.contains("the hand-in-base entry of")
+                && err.contains("MALFORMED (no state): hand-in-base takes clone, origin, staged")
+        );
+    }
+}
+
+#[test]
+fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
+    let research = json!({"state": "open", "why": "w", "who": "E", "utc": "t"});
+    let (t, common) = clone("tiers-set", &json!({"research": research, "later": [1]}));
+    let done = set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
+    assert_eq!(
+        (done.knob, done.from.as_str(), done.to.as_str()),
+        (HAND_IN_BASE, "origin", "staged")
+    );
+    assert_eq!(hand_in_base(&common), Ok(Base::Staged));
+    let body = std::fs::read_to_string(t.path().join(FILE)).unwrap();
+    assert!(body.ends_with("}\n") && body.contains("\n  \"hand-in-base\": {"));
+    let now: Value = serde_json::from_str(&body).unwrap();
+    assert_eq!(now["research"], research);
+    assert_eq!(now["later"], json!([1]));
+    let want = json!({"state": "staged", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
+    assert_eq!(now["hand-in-base"], want);
+    // set again: the value it had is the record's
+    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
+    assert_eq!((back.from.as_str(), back.to.as_str()), ("staged", "origin"));
+    // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
+    let before = std::fs::read_to_string(t.path().join(FILE)).unwrap();
+    assert_eq!(
+        set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err(),
+        "hand-in-base is origin already: nothing written"
+    );
+    assert_eq!(
+        set(t.path(), START_BASE, "origin", BY).unwrap_err(),
+        "start-base is origin already: nothing written"
+    );
+    let silent = By { why: " ", ..BY };
+    assert!(set(t.path(), HAND_IN_BASE, "clone", silent)
+        .unwrap_err()
+        .starts_with("a reason is required (REASON=...)"));
+    assert!(set(t.path(), "base", "clone", BY)
+        .unwrap_err()
+        .starts_with("no knob \"base\": the knobs are hand-in-base, "));
+    assert_eq!(
+        set(t.path(), START_BASE, "staged", BY).unwrap_err(),
+        "start-base takes origin, develop, not \"staged\""
+    );
+    assert_eq!(
+        std::fs::read_to_string(t.path().join(FILE)).unwrap(),
+        before
+    );
+    // a clone with no record gets one; a record that cannot be written says where
+    let fresh = TempDir::new("tiers-set-fresh");
+    set(fresh.path(), LAND_TIER_WAIT_S, "60", BY).unwrap();
+    assert_eq!(
+        seconds(&fresh.path().join(".git"), LAND_TIER_WAIT_S),
+        Ok(60)
+    );
+    std::fs::write(fresh.path().join("file"), "").unwrap();
+    let err = set(&fresh.path().join("file"), LAND_TIER_WAIT_S, "60", BY).unwrap_err();
+    assert!(err.contains("dev/switches.json: "), "{err}");
+}
+
+#[test]
+fn the_record_is_shown_a_knob_a_pair_of_lines() {
+    let entry = json!({"state": "staged", "why": "the GM", "who": "E", "utc": "t"});
+    let (t, _common) = clone(
+        "tiers-show",
+        &json!({"hand-in-base": entry, "start-base": {"state": "develop"}}),
+    );
+    let shown = describe(t.path());
+    let lines: Vec<&str> = shown.lines().collect();
+    assert_eq!(lines.len(), 13);
+    assert_eq!(
+        lines[0],
+        "tiers (the clone's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+    );
+    assert_eq!(
+        lines[1],
+        "  hand-in-base       staged                 since t by E: the GM"
+    );
+    assert!(lines[2].starts_with("                     takes clone, origin, staged; sets where make builder-done applies"), "{}", lines[2]);
+    assert_eq!(
+        lines[3],
+        "  start-base         develop                since ? by ?: ?"
+    );
+    assert_eq!(
+        lines[5],
+        "  check-tier-checks  rust-test hooks-test   (default)"
+    );
+}
+
+#[test]
+fn a_value_not_yet_built_and_the_old_variable_are_refused_naming_the_fix() {
+    let said = unbuilt(HAND_IN_BASE, "staged", "the hand-in onto staging", "T133");
+    assert_eq!(said, "hand-in-base is staged, and the staged setting is not built yet (461 T133 builds the hand-in onto staging) - until it lands: make tiers SET=hand-in-base=origin REASON=\"<why>\"");
+    assert!(unbuilt("none", "x", "y", "T0").contains("SET=none= REASON"));
+    assert_eq!(env_refusal(None), None);
+    assert_eq!(env_refusal(Some("")), None);
+    let said = env_refusal(Some("clone")).unwrap();
+    assert!(
+        said.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
+    );
+    assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
+}

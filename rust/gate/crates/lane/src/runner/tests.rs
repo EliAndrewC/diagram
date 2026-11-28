@@ -534,7 +534,7 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
     assert_eq!(on_hand_in(&landing, ok(), true, dir.path(), &exe), ok());
     // phase 1 (the base the clone's HEAD): the coordinator still lands by hand, so no runner is started
     let phase = |knob| {
-        l7r_shared::builder_pool::hand_in_base(knob) == Ok(l7r_shared::builder_pool::Base::Origin)
+        l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::builder_pool::hand_in_base(knob))
     };
     assert_eq!(
         on_hand_in(&hand_in, ok(), phase(Some("clone")), dir.path(), &exe),
@@ -554,7 +554,8 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
     assert!(started
         .stdout
         .ends_with(&format!("lane: the runner started (pid {pid})\n")));
-    let again = on_hand_in(&hand_in, ok(), true, dir.path(), &exe);
+    // 461 T130, plan D17's table: staged starts the runner as origin does
+    let again = on_hand_in(&hand_in, ok(), phase(Some("staged")), dir.path(), &exe);
     assert!(again
         .stdout
         .ends_with(&format!("lane: the runner already runs (pid {pid})\n")));

@@ -14,7 +14,7 @@
 //! waiting hand-ins with no runner (the coordinator lands them by hand), wake no one. Label: the easier route (D9's "the runner dead",
 //! read as a stranded batch, the one case in which no other line will come).
 //!
-//! FROM PHASE 2'S BASE (`l7r_shared::lane_wake::origin_base`, 461 T56) every hand-in starts the runner, so a WAITING hand-in no runner
+//! FROM PHASE 2'S BASE (`l7r_shared::lane_wake::serves_hand_ins`, 461 T56, T130: `origin` and `staged`) every hand-in starts the runner, so a WAITING hand-in no runner
 //! serves past the grace is a runner that died or never started (its start's `START_WAIT_S` passed, T51), and nothing else will
 //! come - while the Stop rule keeps this wait armed over it (`lane_wake::holds`, 461 T64). So with no batch open the wait says it
 //! once ([`unserved`]): one `owed` line, `"why": "runner"`, the hand-ins' commits under `unserved` (a key `log::mentions` does not
@@ -322,10 +322,19 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     }
 }
 
-/// `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where `HAND_IN_BASE` is phase 2's (461 T56) -
+/// `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where the lane serves hand-ins (the clone's
+/// `hand-in-base` at `origin` or `staged`, 461 T56, T130; a `HAND_IN_BASE=` in the environment refused, exit 2) -
 /// its lines printed, exit 0; a knob that is no number refused (exit 2), a line it could not write an error (exit 1).
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    // 461 T130: the base is the clone's switch record's, and the variable that was the knob is refused where it is given
+    if let Some(why) = l7r_shared::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
+        return Reply {
+            stdout: String::new(),
+            stderr: format!("lane: {why}\n"),
+            code: 2,
+        };
+    }
     let knobs = runner::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,
@@ -352,7 +361,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let alive = || runner::held(common);
     let waiting = || waiting_on(common);
-    let origin = l7r_shared::lane_wake::origin_base(env("HAND_IN_BASE").as_deref());
+    let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
         poll_s,

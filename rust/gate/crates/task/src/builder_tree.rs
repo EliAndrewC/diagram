@@ -8,7 +8,7 @@
 //!   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<clone>-b<N>`) up to the cap
 //!   (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286: a fresh
 //!   tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
-//!   2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22) a handout is refused while the clone's HEAD
+//!   2's base (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
 //!   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
 //! - THE PRE-WARM (451 T316; the GM, 2026-11-26: "would it make sense to begin compiling immediately within a work tree builder?"):
 //!   a warm handout starts, detached, the tree's own `scripts/gates/l7r-gate.sh rust prewarm --since <commit>` - the test builds of
@@ -928,7 +928,7 @@ mod settled;
 
 pub(crate) use env::Env;
 #[cfg(test)]
-use env::{apply_words, sampler_words};
+use env::{apply_words, knobs, sampler_words};
 
 #[cfg(test)]
 pub(crate) mod tests;

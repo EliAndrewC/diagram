@@ -228,15 +228,46 @@ pub fn write(
     }
     let path = root.join(FILE);
     stated(std::fs::create_dir_all(root.join("dev")), FILE)?;
+    // the tiers' knobs (461 T130, `l7r_shared::tiers`) are axes of this file with a reader and a setter of their own: a throw
+    // here keeps each as it stands - before T130 it wrote the three axes alone, and would have reset every knob to its default
+    let mut all = knobs(&path);
+    all.insert("claims".to_owned(), out.claims.json());
+    all.insert("port".to_owned(), out.port.json());
+    all.insert("research".to_owned(), out.research.json());
     let body = stated(
-        serde_json::to_string_pretty(
-            &json!({"claims": out.claims.json(), "port": out.port.json(), "research": out.research.json()}),
-        )
-        .map_err(std::io::Error::other),
+        serde_json::to_string_pretty(&Value::Object(all)).map_err(std::io::Error::other),
         FILE,
     )?;
     stated(std::fs::write(path, format!("{body}\n")), FILE)?;
     Ok(out)
+}
+
+/// The tiers' knobs the file at `path` holds, each entry as it stands; none where the file does not parse.
+fn knobs(path: &Path) -> serde_json::Map<String, Value> {
+    let data: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
+        .unwrap_or_default();
+    let named = |k: &String| l7r_shared::tiers::KNOBS.iter().any(|knob| knob.name == k);
+    let held = data.as_object().cloned().unwrap_or_default();
+    held.into_iter().filter(|(k, _)| named(k)).collect()
+}
+
+/// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the CLONE'S file - the
+/// main worktree's, which every tree reads them from - else from `root`'s where git names no common directory.
+fn tiers(root: &Path) -> String {
+    let done = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
+        .output();
+    let common = done
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned());
+    let clone = common.map_or_else(
+        || root.to_path_buf(),
+        |c| l7r_shared::tiers::clone_of(Path::new(&c)),
+    );
+    l7r_shared::tiers::describe(&clone)
 }
 
 fn described(name: &str, a: &Axis, default: &str) -> String {
@@ -330,7 +361,11 @@ pub fn cli(args: &[String], root: &Path, utc: &str) -> crate::Reply {
     };
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
-        ["show"] => say(format!("{}\n", describe(&read(root))), String::new(), 0),
+        ["show"] => say(
+            format!("{}\n{}\n", describe(&read(root)), tiers(root)),
+            String::new(),
+            0,
+        ),
         ["state", "claims"] => say(format!("{}\n", read(root).claims.state), String::new(), 0),
         ["state", "port"] => say(format!("{}\n", read(root).port.state), String::new(), 0),
         ["state", "research"] => say(format!("{}\n", read(root).research.state), String::new(), 0),

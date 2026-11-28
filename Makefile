@@ -18,7 +18,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
-	 switches _switch research-deferred research-open \
+	 switches _switch research-deferred research-open tiers \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
@@ -129,7 +129,7 @@ COHORT_FRESH = 4
 # ---- iteration switches (dev/switches.json) ----
 SWITCH = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" switches
 
-switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244)
+switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
 	@$(SWITCH) show
 claims-report-only: ## [project] CLAIMS AT REPORT - a claims finding refuses no landing and files no task; it is checked and listed by make claims-report (feature 445; the shipped state)   REASON="..."
 ##  REASON=<text>  why claims go to report - recorded with who and when
@@ -149,6 +149,17 @@ research-deferred: ## [project] RESEARCH DEFERRED - no research-pass dispatch an
 research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass runs when a decision needs it, and each port stage's end searches the backlog it touched (feature 451 T244)   REASON="..."
 ##  REASON=<text>  why research reopens - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
+# THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
+# recorded setting with its reason, changed in one place"): read from the CLONE'S dev/switches.json by every tree
+# (rust/guard/shared/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
+tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks and land-tier-wait-s, each with its value, reason, who and when, what it takes and what it sets, read from the clone's dev/switches.json by every tree of the clone; with SET= one knob is set in the clone (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; staged and develop are set like any value and refused by make builder-done and make builder-tree until 461 T133 and T134 build them   [SET=<knob>=<value> REASON="<why>"]
+##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
+##  REASON=<text>       why - recorded with who and when
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	  if [ -z "$$SET" ]; then "$$gate" lane tiers; exit $$?; fi; \
+	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  git add dev/switches.json && git commit -q -m "chore: tiers $$SET - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$$SET" "$$REASON" || exit 1; \
+	  exit $$rc
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
@@ -725,7 +736,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 # check, land and only then the next brief (dev/measurements/2026-11-27/tree-idle/results.md). MSG and GUARD are free text: the
 # binary reads them from the environment, never from the recipe. `rust/gate/crates/task/src/builder_done.rs`.
 .PHONY: builder-done
-builder-done:   ## [project] a builder's end in one command, the HAND-IN (feature 461 T08, l7r-gate land --hand-in): the task's pool tree (found in the registry) applied onto where work lands (HAND_IN_BASE: origin, origin/main after a fetch, phase 2 and the default since 461 T22; clone, the clone's HEAD, phase 1) by the carry's rules, uncommitted - a conflict no rule resolves left in the tree with its files named, resolved and resumed by running this again, a resume whose base moved meanwhile (other work landed) applied again onto the base as it is now before anything is committed, only what is new left to resolve (461 T146) - then the landing's first pass in its hand-in mode (each refusal printed with its fixing command, nothing committed; no coverage, no gate), then committed on that base - MSG the subject, the guard-edit reason's line from GUARD=, the co-author trailer - kept under refs/l7r/done/<feature>-<task> and on the pool's log, the tree released, the next dispatch printed and "handed in to the lane"; refused with nothing done on an unfinished cherry-pick or merge, an unmerged path, a conflict's markers, nothing to commit, a guard file changed with no GUARD= (the re-run printed), or the task's earlier done commit not yet carried; it never lands or pushes (feature 451 T394, 461 T07); ARBITER_FIX= hands in the round arbiter's tooling fix made inside the task - kept pending on the task as make arbiter-fix-done LANDING= keeps one, nothing asked committed, the lane's landing settling it in its tick commit (461 T144)   T=<task(s)> MSG="<the commit's subject>" [F=<feature>] [GUARD="<guard-edit reason>"] [HAND_IN_BASE=clone|origin] [ARBITER_FIX="<trigger(s)>" NOTE="<what was built>" TEST=<its test>]
+builder-done:   ## [project] a builder's end in one command, the HAND-IN (feature 461 T08, l7r-gate land --hand-in): the task's pool tree (found in the registry) applied onto where work lands (the knob hand-in-base of make tiers, read from the clone's dev/switches.json by every tree since 461 T130 - origin, origin/main after a fetch, phase 2 and the default since 461 T22; clone, the clone's HEAD, phase 1; staged, staging's tip, refused until 461 T133 builds it; a HAND_IN_BASE= given here is refused, naming make tiers) by the carry's rules, uncommitted - a conflict no rule resolves left in the tree with its files named, resolved and resumed by running this again, a resume whose base moved meanwhile (other work landed) applied again onto the base as it is now before anything is committed, only what is new left to resolve (461 T146) - then the landing's first pass in its hand-in mode (each refusal printed with its fixing command, nothing committed; no coverage, no gate), then committed on that base - MSG the subject, the guard-edit reason's line from GUARD=, the co-author trailer - kept under refs/l7r/done/<feature>-<task> and on the pool's log, the tree released, the next dispatch printed and "handed in to the lane"; refused with nothing done on an unfinished cherry-pick or merge, an unmerged path, a conflict's markers, nothing to commit, a guard file changed with no GUARD= (the re-run printed), or the task's earlier done commit not yet carried; it never lands or pushes (feature 451 T394, 461 T07); ARBITER_FIX= hands in the round arbiter's tooling fix made inside the task - kept pending on the task as make arbiter-fix-done LANDING= keeps one, nothing asked committed, the lane's landing settling it in its tick commit (461 T144)   T=<task(s)> MSG="<the commit's subject>" [F=<feature>] [GUARD="<guard-edit reason>"] [ARBITER_FIX="<trigger(s)>" NOTE="<what was built>" TEST=<its test>]
 	@if [ -z "$(T)" ] || [ -z "$$MSG" ]; then printf 'make builder-done: T=<task(s)> and MSG="<the commit'"'"'s subject>" are required   [F=<feature>] [GUARD="<guard-edit reason>"]\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" land --hand-in "$(T)" "$(or $(F),$(SPECIFY_FEATURE))"
 

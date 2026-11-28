@@ -3,7 +3,8 @@
 //! COMPUTED (`log.rs`) from the pool's log, the done refs, `origin/main` and the lane's log (the repairs by the queue's reader, 461 T65). It only reads: no fetch (the
 //! `origin/main` the clone last fetched), nothing created, and an empty lane ends 0. T12 adds the runner's verbs (`runner.rs`):
 //! `start` (`make lane-start`), `stop [--now]` (`make lane-stop`, `NOW=1`) and the runner's own `--work <common>`; T20 `wait`
-//! (`make lane-wait`, `wake.rs`), the coordinator's wake-up.
+//! (`make lane-wait`, `wake.rs`), the coordinator's wake-up; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
+//! branches shown and set.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -17,7 +18,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|tiers [set <knob>=<value> --why <reason>] (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make tiers [SET=<knob>=<value> REASON=])\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -40,6 +41,10 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["stop"] => in_clone(&|c| runner::stop(c, false, runner::STOP_WAIT_S)),
         ["stop", "--now"] => in_clone(&|c| runner::stop(c, true, runner::STOP_WAIT_S)),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
+        ["tiers"] => in_clone(&crate::tiers::show),
+        ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
+            crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
+        }),
         ["--work", common] => runner::work_cli(Path::new(common), env),
         _ => reply(String::new(), USAGE.to_owned(), 2),
     }
@@ -181,4 +186,4 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[String]
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

@@ -338,7 +338,7 @@ fn a_dead_line_that_cannot_be_written_is_an_error() {
     );
     let file = log::path(c);
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
-    let got = wait_cli(c, &|_| Some("0".to_owned()));
+    let got = wait_cli(c, &|k| (k != "HAND_IN_BASE").then(|| "0".to_owned()));
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("lane.jsonl"));
@@ -450,7 +450,8 @@ fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-/// The command on a real repository: a done ref and its pool line, `HAND_IN_BASE=origin`, no runner - the hand-in said; read as
+/// The command on a real repository: a done ref and its pool line, the clone's `hand-in-base` at `origin` (and at `staged`, 461
+/// T130), no runner - the hand-in said; at `clone` none; a `HAND_IN_BASE=` in the environment refused; read as
 /// `make lane` reads it: none once the lane landed it or `origin/main` holds it, none with no pool log.
 #[test]
 fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
@@ -467,10 +468,18 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T04:00:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     assert_eq!(waiting_on(&common).len(), 1);
-    let env = |k: &str| match k {
-        "HAND_IN_BASE" => Some("origin".to_owned()),
-        _ => Some("0".to_owned()),
+    let env = |k: &str| (k != "HAND_IN_BASE").then(|| "0".to_owned());
+    let knob = |base: &str| {
+        let record = json!({"hand-in-base": {"state": base}}).to_string();
+        l7r_gate_core::ci::fixtures::put(t.path(), "dev/switches.json", &record);
     };
+    // the variable that was the knob, given: refused, naming the command that sets it
+    let given = wait_cli(&common, &|_| Some("clone".to_owned()));
+    assert_eq!((given.code, given.stdout.as_str()), (2, ""));
+    assert!(given
+        .stderr
+        .starts_with("lane: HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
+    knob("clone");
     // phase 1's base, named: no death line, the wait ended by the next line a thread writes
     let writer = {
         let c = common.clone();
@@ -486,9 +495,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
         })
     };
     let quiet = wait_cli(&common, &|k| {
-        (k == "HAND_IN_BASE")
-            .then(|| "clone".to_owned())
-            .or(Some("0.01".to_owned()))
+        (k != "HAND_IN_BASE").then(|| "0.01".to_owned())
     });
     writer.join().unwrap();
     assert_eq!(quiet.stdout, "lane: phase 1\n");
@@ -507,6 +514,7 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
             .unwrap();
         })
     };
+    knob("staged");
     let got = wait_cli(&common, &env);
     late.join().unwrap();
     assert_eq!(got.code, 0);

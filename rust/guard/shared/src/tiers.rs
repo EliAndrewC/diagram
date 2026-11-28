@@ -1,0 +1,354 @@
+//! THE KNOBS OF THE THREE BRANCHES, ONE RECORD READ IN ONE PLACE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is
+//! one recorded setting with its reason, changed in one place"). Each knob is an axis of `dev/switches.json` - `{"state", "why",
+//! "who", "utc"}`, as the research switch's is - set by `make tiers SET=<knob>=<value> REASON="<why>"` and read HERE, from the
+//! CLONE'S file: the main worktree's, the parent of the git common directory every tree of the clone shares. Never a tree's own
+//! checkout (a builder's tree stands at an older commit than the coordinator's) and never the environment (a variable on one
+//! `make` line reaches one process: before T130 `HAND_IN_BASE=clone` on `make builder-done` moved the hand-in and left the Stop
+//! rule, `make lane-wait` and the handout on `origin`). In the guard's library because the Stop rule reads it and the guard
+//! reaches no gate crate; it spawns no git, the Stop hook paying for it every turn.
+//!
+//! A MISSING FILE OR ENTRY READS THE KNOB'S DEFAULT - today's behavior, so nothing moves for a running session until a knob is
+//! set. A file or an entry that does not parse, and a value the knob does not take, are REFUSED with the knob's values: each
+//! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
+//!
+//! `staged` and `develop` are READABLE AND NOT YET BUILT ([`unbuilt`]): T131 to T142 build the branches, and until each lands its
+//! reader refuses the value by name, with the task that builds it.
+// GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Map, Value};
+
+use crate::builder_pool::Base;
+use crate::switches::FILE;
+
+/// What a knob takes.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Takes {
+    /// One of these words.
+    Words(&'static [&'static str]),
+    /// A whole number of seconds.
+    Seconds,
+    /// Make targets, in order, a space between.
+    Targets,
+}
+
+/// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Knob {
+    pub name: &'static str,
+    pub takes: Takes,
+    pub default: &'static str,
+    pub sets: &'static str,
+}
+
+/// Where a hand-in applies the work (plan D3, D17): `crate::builder_pool::Base`.
+pub const HAND_IN_BASE: &str = "hand-in-base";
+/// Where a builder's tree starts (plan D18): [`Start`].
+pub const START_BASE: &str = "start-base";
+/// The correctness tier's checks (plan D20).
+pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
+/// The seconds the correctness tier waits before a snapshot (plan D20).
+pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
+/// The landing tier's checks (plan D22; FR-008 keeps them whole).
+pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
+/// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
+pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
+
+/// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
+pub const KNOBS: [Knob; 6] = [
+    Knob {
+        name: HAND_IN_BASE,
+        takes: Takes::Words(&["clone", "origin", "staged"]),
+        default: "origin",
+        sets: "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip",
+    },
+    Knob {
+        name: START_BASE,
+        takes: Takes::Words(&["origin", "develop"]),
+        default: "origin",
+        sets: "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip",
+    },
+    Knob {
+        name: CHECK_TIER_CHECKS,
+        takes: Takes::Targets,
+        default: "rust-test hooks-test",
+        sets: "the make targets the correctness tier runs over staging before develop moves, in order",
+    },
+    Knob {
+        name: CHECK_TIER_WAIT_S,
+        takes: Takes::Seconds,
+        default: "0",
+        sets: "the seconds the correctness tier waits, once staging has moved, before it takes its snapshot",
+    },
+    Knob {
+        name: LAND_TIER_CHECKS,
+        takes: Takes::Words(&["full"]),
+        default: "full",
+        sets: "the landing tier's checks: the gate and the push checks whole (FR-008), moved only on the GM's words",
+    },
+    Knob {
+        name: LAND_TIER_WAIT_S,
+        takes: Takes::Seconds,
+        default: "0",
+        sets: "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
+    },
+];
+
+impl Knob {
+    /// The knob's values in words: its list, or what kind of value it takes.
+    #[must_use]
+    pub fn values(&self) -> String {
+        match self.takes {
+            Takes::Words(words) => words.join(", "),
+            Takes::Seconds => "a whole number of seconds".to_owned(),
+            Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
+        }
+    }
+
+    /// `value` as the knob takes it, else the refusal naming its values.
+    ///
+    /// # Errors
+    /// A value the knob does not take, in words that list what it takes.
+    pub fn takes(&self, value: &str) -> Result<(), String> {
+        let fits = match self.takes {
+            Takes::Words(words) => words.contains(&value),
+            Takes::Seconds => value.parse::<u64>().is_ok(),
+            Takes::Targets => !value.is_empty() && value.split(' ').all(target),
+        };
+        if fits {
+            return Ok(());
+        }
+        Err(format!(
+            "{} takes {}, not {value:?}",
+            self.name,
+            self.values()
+        ))
+    }
+}
+
+/// Is `word` a make target's name: letters, digits and hyphens, at least one.
+fn target(word: &str) -> bool {
+    !word.is_empty() && word.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
+}
+
+/// The knob `name`, else the refusal listing every knob.
+///
+/// # Errors
+/// A name the record does not hold, in words that list the ones it does.
+pub fn knob(name: &str) -> Result<&'static Knob, String> {
+    match KNOBS.iter().find(|k| k.name == name) {
+        Some(knob) => Ok(knob),
+        None => Err(format!(
+            "no knob {name:?}: the knobs are {}",
+            KNOBS.map(|k| k.name).join(", ")
+        )),
+    }
+}
+
+/// The clone a git common directory belongs to: the main worktree, whose `dev/switches.json` is the record every tree reads.
+#[must_use]
+pub fn clone_of(common: &Path) -> PathBuf {
+    common.parent().unwrap_or(common).to_path_buf()
+}
+
+/// The record's file parsed: an empty object where there is none.
+fn record(clone: &Path) -> Result<Map<String, Value>, String> {
+    let path = clone.join(FILE);
+    let Ok(body) = std::fs::read_to_string(&path) else {
+        return Ok(Map::new());
+    };
+    match serde_json::from_str::<Value>(&body) {
+        Ok(Value::Object(map)) => Ok(map),
+        _ => Err(format!(
+            "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
+            path.display()
+        )),
+    }
+}
+
+/// How a knob is set, the fix every refusal of a value ends on.
+fn setting(name: &str) -> String {
+    format!("make tiers SET={name}=<value> REASON=\"<why>\"")
+}
+
+/// The knob `name`'s value in the clone `clone`'s record: its entry's `state`, the default where the file or the entry is
+/// missing.
+///
+/// # Errors
+/// A name that is no knob; a file or an entry that does not parse; a value the knob does not take - each with the values.
+pub fn value(clone: &Path, name: &str) -> Result<String, String> {
+    let knob = knob(name)?;
+    let Some(entry) = record(clone)?.remove(name) else {
+        return Ok(knob.default.to_owned());
+    };
+    let file = clone.join(FILE);
+    let Some(state) = entry["state"].as_str() else {
+        return Err(format!(
+            "the {name} entry of {} is MALFORMED (no state): {name} takes {} - {}",
+            file.display(),
+            knob.values(),
+            setting(name)
+        ));
+    };
+    match knob.takes(state) {
+        Ok(()) => Ok(state.to_owned()),
+        Err(why) => Err(format!("{why} ({}) - {}", file.display(), setting(name))),
+    }
+}
+
+/// THE HAND-IN'S BASE, read for every tree of the clone whose git common directory is `common`: the one reading the hand-in, its
+/// runner start, the handout, `make lane-wait` and the Stop rule share (plan D17's table).
+///
+/// # Errors
+/// [`value`]'s.
+pub fn hand_in_base(common: &Path) -> Result<Base, String> {
+    let state = value(&clone_of(common), HAND_IN_BASE)?;
+    crate::builder_pool::hand_in_base(Some(&state))
+}
+
+/// Where a builder's tree starts ([`START_BASE`], plan D18).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Start {
+    /// `origin`: the clone's HEAD, which the handout holds equal to `origin/main` (plan D13) - today's.
+    Origin,
+    /// `develop`: `develop`'s tip, with main taken into the tree's own base (built by 461 T134).
+    Develop,
+}
+
+/// The builder's start base, read as [`hand_in_base`] is.
+///
+/// # Errors
+/// [`value`]'s.
+pub fn start_base(common: &Path) -> Result<Start, String> {
+    let state = value(&clone_of(common), START_BASE)?;
+    Ok(if state == "develop" {
+        Start::Develop
+    } else {
+        Start::Origin
+    })
+}
+
+/// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
+///
+/// # Errors
+/// [`value`]'s.
+pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
+    let state = value(&clone_of(common), name)?;
+    Ok(state.parse().unwrap_or_default())
+}
+
+/// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).
+///
+/// # Errors
+/// [`value`]'s.
+pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
+    let state = value(&clone_of(common), name)?;
+    Ok(state.split(' ').map(str::to_owned).collect())
+}
+
+/// A VALUE THAT IS READABLE AND NOT YET BUILT, said the same by every reader that refuses it: the knob, its value, what the task
+/// builds there, the task, and the setting that works today.
+#[must_use]
+pub fn unbuilt(name: &str, value: &str, builds: &str, task: &str) -> String {
+    let today = knob(name).map_or("", |k| k.default);
+    format!("{name} is {value}, and the staged setting is not built yet (461 {task} builds {builds}) - until it lands: make tiers SET={name}={today} REASON=\"<why>\"")
+}
+
+/// `HAND_IN_BASE` GIVEN IN THE ENVIRONMENT IS REFUSED (plan D19), naming the command that sets the knob: `var` is the variable's
+/// value where a command still got one. Before T130 it was the knob itself, and a value on one command line reached one process.
+#[must_use]
+pub fn env_refusal(var: Option<&str>) -> Option<String> {
+    let given = var.filter(|v| !v.is_empty())?;
+    Some(format!("HAND_IN_BASE={given} is no longer read from the environment (461 T130): the hand-in base is one recorded setting every tree of the clone reads - make tiers SET={HAND_IN_BASE}={given} REASON=\"<why>\" in the clone, then this again without HAND_IN_BASE="))
+}
+
+/// What a set changed: the knob, the value it had and the value it has.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Change {
+    pub knob: &'static str,
+    pub from: String,
+    pub to: String,
+}
+
+/// Who sets a knob, why and when.
+#[derive(Debug, Clone, Copy)]
+pub struct By<'a> {
+    pub why: &'a str,
+    pub who: &'a str,
+    pub utc: &'a str,
+}
+
+/// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
+///
+/// # Errors
+/// No reason; a name that is no knob; a value it does not take; the value it already has; a file that does not parse or cannot
+/// be written.
+pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String> {
+    if by.why.trim().is_empty() {
+        return Err("a reason is required (REASON=...) - a reason someone will READ is a decision you have to defend".to_owned());
+    }
+    let knob = knob(name)?;
+    knob.takes(to)?;
+    let mut all = record(clone)?;
+    let from = match all.get(name).and_then(|e| e["state"].as_str()) {
+        Some(state) => state.to_owned(),
+        None => knob.default.to_owned(),
+    };
+    if from == to {
+        return Err(format!("{name} is {to} already: nothing written"));
+    }
+    all.insert(
+        name.to_owned(),
+        json!({"state": to, "why": by.why.trim(), "who": by.who, "utc": by.utc}),
+    );
+    let path = clone.join(FILE);
+    let body = format!("{:#}\n", Value::Object(all));
+    match std::fs::create_dir_all(clone.join("dev")).and_then(|()| std::fs::write(&path, body)) {
+        Ok(()) => Ok(Change {
+            knob: knob.name,
+            from,
+            to: to.to_owned(),
+        }),
+        Err(e) => Err(format!("{}: {e}", path.display())),
+    }
+}
+
+/// One knob's line of [`describe`]: its value, its reason where it was set, what it takes and what it sets.
+fn described(clone: &Path, all: &Map<String, Value>, k: &Knob) -> String {
+    let state = match value(clone, k.name) {
+        Ok(state) => state,
+        Err(why) => format!("UNREADABLE - {why}"),
+    };
+    let since = match all.get(k.name) {
+        Some(e) => format!(
+            "since {} by {}: {}",
+            e["utc"].as_str().unwrap_or("?"),
+            e["who"].as_str().unwrap_or("?"),
+            e["why"].as_str().unwrap_or("?")
+        ),
+        None => "(default)".to_owned(),
+    };
+    format!(
+        "  {:<18} {state:<22} {since}\n  {:<18} takes {}; sets {}",
+        k.name,
+        "",
+        k.values(),
+        k.sets
+    )
+}
+
+/// The knobs of the clone's record as `make tiers` and `make switches` show them.
+#[must_use]
+pub fn describe(clone: &Path) -> String {
+    let all = record(clone).unwrap_or_default();
+    let mut out = vec![
+        "tiers (the clone's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+            .to_owned(),
+    ];
+    out.extend(KNOBS.iter().map(|k| described(clone, &all, k)));
+    out.join("\n")
+}
+
+#[cfg(test)]
+mod tests;

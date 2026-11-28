@@ -1512,6 +1512,54 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T130 (plan D19 and D17's table: the knobs of the three branches had no record - the one that existed, `HAND_IN_BASE`, was read by each process from its own environment, with two values)": {
+   "sha256": "cb5f21b3bf82913fb619cf273b546fed4193874cd180b435dae5cb9024158a50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T130 Approach (checklist part A)": {
+   "sha256": "09a32ead278bd025e199e649e9523e9c8eab4b040f470c0a18b3c9cd22f11659",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (<why: the finding or measurement that files it>)": {
+   "sha256": "8cb1d90a4c3864a74e895d6b518cd81db010dc2871a52edb0100aed0eba88fdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "c4e209f9a62168b5674f7405f4bc74a77d8d180f5bc32aaad8e608ce89261f4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T100 (<why: the finding or measurement that files it>)": {
+   "sha256": "1ee0c3bd7e2e555bd0a9450992a32b8092e119fef3dffdb8be1388ace729f970",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T100 Approach (checklist part A)": {
+   "sha256": "9b61ef3e8a8d8c8730949497becf9fca8a0a56e98a3ad9bc88aed122d7391288",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T123 (<why: the finding or measurement that files it>)": {
+   "sha256": "08bdb285b6d8fc6221d387c91a73aad41b988e7e7f3de099150975a4c8c9d670",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T123 Approach (checklist part A)": {
+   "sha256": "d9909ba50e6f28bcaa95b51a0bc19ea19bdf4ca501ef6e5fb7d17a42363c8584",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11647,6 +11695,131 @@
      "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T130 (plan D19 and D17's table: the knobs of the three branches had no record - the one that existed, `HAND_IN_BASE`, was read by each process from its own environment, with two values)",
+    "### T130 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-record",
+     "summary": "The six D19 knobs are axes of dev/switches.json read from the clone's file (the parent of the git common directory), no git spawned; a missing file or entry reads the D19 default (today's behavior); make tiers shows and sets a knob, writes the knob line on the lane's log and commits the file; builder_pool::Base gains Staged.",
+     "class": "within",
+     "why": "FR-012: 'Two bases, each a recorded knob with origin/main kept as a value ... each tier's checks and each tier's tempo are recorded knobs too', under the GM's 'making some aspects of how it works configurable or tunable' (2026-11-28); D19 gives the record and its reader. Defaults are D19's 'starts at' column, and D3's amendment keeps origin 'the setting until D24's switch'. Nothing asked is dropped."
+    },
+    {
+     "id": "Approach-measure",
+     "summary": "The task is measured by its tests alone, no timing, though tagged [perf].",
+     "class": "within",
+     "why": "The record and its readers change no gate or tier time; FR-006, FR-007 and FR-010 measure throughput and tokens over like windows, not one task's build of a settings record. No measurement the request asks for is dropped."
+    },
+    {
+     "id": "D17-table",
+     "summary": "Each D17 reader moved to the record, with its answer at staged: hand-in refused naming T133; serves_hand_ins true; Stop rule holds a waiting hand-in; D13 on; start-base develop refused at handout naming T134; runner::on_hand_in starts the lane's runner (correctness tier's runner is T135's); lane-wait says the unserved hand-in; land_or_hand_in follows.",
+     "class": "within",
+     "why": "Matches D17's table reader by reader. The uses that need branches not yet built are refused, which the block quotes as T130's line ('staged is readable and refused for use until the branches exist'); in-bundle, FR-012 keeps origin/main as a value and D3's amendment keeps origin the setting until D24's switch, so nothing that runs today is narrowed, and the parts left (both runners, the staged hand-in) are named to open tasks."
+    },
+    {
+     "id": "D1",
+     "summary": "The reader lives in l7r_shared beside the research switch's, taking the common directory its callers hold.",
+     "class": "within",
+     "why": "Placement only; the Stop rule needs it and the guard builds on no gate crate. Decides nothing the request or spec constrains."
+    },
+    {
+     "id": "D2",
+     "summary": "A record or entry that does not parse is refused, not read as the default; each caller keeps its stricter reading of a refusal (hand-in stops, handout keeps D13 on, Stop rule and runner start read 'does not serve' as they did for an unknown word).",
+     "class": "within",
+     "why": "D19, FR-012 and the request are silent on a malformed record. Refusing protects US7's purpose (origin read for a clone set to staged would hand work past both tiers). The callers' readings are carried unchanged from today's handling of an unknown word, so no behavior the GM asked for is removed; the Stop rule's quiet reading of a broken record is not FR-005's stall bound, which is the runner's and is untouched."
+    },
+    {
+     "id": "D3",
+     "summary": "At staged only the uses are refused (the hand-in, a handout at start-base develop), each naming its task and the setting that works today; readers with an answer at staged give it now; SET of staged or develop is accepted with a note that it is unbuilt.",
+     "class": "within",
+     "why": "The block quotes it as T130's line, and the build order (T131-T142) carries the uses. In-bundle, origin stays the setting until D24's switch (D3's amendment), so the staged setting is sequenced, not narrowed, with the refusal naming the task that lifts it."
+    },
+    {
+     "id": "D4",
+     "summary": "HAND_IN_BASE= in the environment is refused by the three commands that read the base for themselves (builder-done, builder-tree, lane-wait) and ignored by the Stop hook.",
+     "class": "within",
+     "why": "D19: 'never the environment' and 'HAND_IN_BASE= on a command line is refused, naming make tiers'. The hook is given no command line and reads the record, never the environment, so ignoring a stray export there is the rule itself; commands that never read the base cannot be split by the variable, which is D19's stated reason for refusing it. Serves US7's 'changed in one place'."
+    },
+    {
+     "id": "D5",
+     "summary": "make tiers SET= is refused outside the clone (pool trees, the lane's tree).",
+     "class": "within",
+     "why": "US7 'changed in one place' and D19's clone's file; a set in a worktree would commit a copy no reader reads. The knob stays settable by the one command, in the one place."
+    },
+    {
+     "id": "D6",
+     "summary": "ci::switches::write keeps the tiers' knob keys when it writes its three axes; other unknown keys still dropped.",
+     "class": "within",
+     "why": "Without it the first research-open would reset every knob silently, defeating US7's one recorded setting. It enforces the requested record; it changes no requested behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "make switches lists the knobs after the three switches.",
+     "class": "within",
+     "why": "US7's recorded setting with its reason, made readable to the GM and the process reviewer; D19: 'make switches shows it'."
+    },
+    {
+     "id": "D8",
+     "summary": "Three things left to open tasks: (a) start-base develop with hand-in-base origin not refused at the set (T134 builds it with the start base; the handout refuses develop outright meanwhile); (b) make tiers-staged / tiers-origin (T142); (c) the audit register entries and documents (T142).",
+     "class": "within",
+     "why": "Each judged apart. (a) develop cannot be used in the meantime, since the handout refuses it, so the unrefused pair can do nothing. (b) the paired switch is D24's, after its checks, and origin stays the setting until then. (c) a register entry naming the variable is documentation owed, not behavior. All three remain owed inside the feature; that T134's and T142's lines carry them is taken on the block's word (the bundle has no tasks.md)."
+    },
+    {
+     "id": "D9",
+     "summary": "The four tier knobs get their rows and typed readers (tiers::targets, tiers::seconds) with no caller yet; land-tier-wait-s is D5's LANE_WAIT_S, which has no constant to move.",
+     "class": "within",
+     "why": "FR-012: 'each tier's checks and each tier's tempo are recorded knobs too'. Their callers are the tiers T135 and T138 build (on the block's word); starting values are D19's, labeled GUESS there."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T100 (<why: the finding or measurement that files it>)",
+    "### T100 Approach (checklist part A)",
+    "### T123 (<why: the finding or measurement that files it>)",
+    "### T123 Approach (checklist part A)",
+    "### T144 (<why: the finding or measurement that files it>)",
+    "### T144 Approach (checklist part A)",
+    "### T146 (<why: the finding or measurement that files it>)",
+    "### T146 Approach (checklist part A)",
+    "### T91 (<why: the finding or measurement that files it>)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D5 (T126 amendment): the staged setting's batch",
+     "summary": "Under the staged setting a batch is not formed from waiting hand-ins: it is a frozen snapshot of develop - every hand-in develop holds that main does not, at no maximum size, nothing pulled in while it is open (D22).",
+     "class": "within",
+     "why": "Carries FR-012 ('the tier pulls nothing more in until it is green') and FR-004 as amended ('every hand-in waiting when it forms ... at no maximum size, and nothing that arrives while it is open'), which carry the GM's 'run on everything that has been completed since the last time we landed things', 'not [pulling] in more things mid-landing' and 'I don't think that that is the same as needing to enforce a maximum size'. Develop-to-main as the lengthier full-checks tier is his three-branch description. D22's hold cut, which the paragraph defers to, is FR-004's 'cut only at a hand-in held behind an open batch'."
+    },
+    {
+     "id": "D5 (T126 amendment): the origin batch kept",
+     "summary": "The hand-in batch above stays as the origin setting's, and lands the hand-ins still waiting at the switch to staged (D24).",
+     "class": "within",
+     "why": "The GM asked for the tiers to be 'configurable or tunable' and FR-012 keeps origin/main as a value of the base knob; keeping the origin batch for that value, and draining the hand-ins made onto origin/main through it at the switch, narrows nothing he asked for: both forms take everything waiting at no maximum size."
+    },
+    {
+     "id": "D5 (T126 amendment): LANE_WAIT_S is a recorded knob",
+     "summary": "LANE_WAIT_S is the recorded knob land-tier-wait-s (D19), still 0 s, a GUESS.",
+     "class": "within",
+     "why": "FR-012: each tier's tempo is a recorded knob; the GM's 'making some aspects of how it works configurable or tunable so that the eventual process reviewer ... will be able to consider it'. The value is unchanged."
+    },
+    {
+     "id": "D5 (standing, judged CLEAR before): every waiting hand-in, cut only at a held hand-in, no cap",
+     "summary": "An origin batch is every waiting hand-in in order, whatever its feature, cut only at a hand-in D14 holds behind an open batch and at LANE_MAX, default no limit; frozen when it forms; started as soon as the lane is idle.",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict; restated FR-004 and the GM's 2026-11-28 words on batching everything completed and freezing rather than capping. The Why paragraph's 'both are GUESS knobs, seeded: 6 is ...' reads as stale beside the no-limit default, but it is a wording point, decides nothing and narrows nothing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -14366,6 +14539,86 @@
      "summary": "A merge outside the carry (scripts/sync-with-main.sh's pull) still merges the ledger by git's union. It is not fixed here and is filed in T166.",
      "class": "within",
      "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T130": {
+   "section_sha256": "07f56262f2b2a444821d6b86fa3e7b3c5633c7d0672206e1a3bd07e34d0bd44d",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-record",
+     "summary": "The six D19 knobs are axes of dev/switches.json read from the clone's file (the parent of the git common directory), no git spawned; a missing file or entry reads the D19 default (today's behavior); make tiers shows and sets a knob, writes the knob line on the lane's log and commits the file; builder_pool::Base gains Staged.",
+     "class": "within",
+     "why": "FR-012: 'Two bases, each a recorded knob with origin/main kept as a value ... each tier's checks and each tier's tempo are recorded knobs too', under the GM's 'making some aspects of how it works configurable or tunable' (2026-11-28); D19 gives the record and its reader. Defaults are D19's 'starts at' column, and D3's amendment keeps origin 'the setting until D24's switch'. Nothing asked is dropped."
+    },
+    {
+     "id": "Approach-measure",
+     "summary": "The task is measured by its tests alone, no timing, though tagged [perf].",
+     "class": "within",
+     "why": "The record and its readers change no gate or tier time; FR-006, FR-007 and FR-010 measure throughput and tokens over like windows, not one task's build of a settings record. No measurement the request asks for is dropped."
+    },
+    {
+     "id": "D17-table",
+     "summary": "Each D17 reader moved to the record, with its answer at staged: hand-in refused naming T133; serves_hand_ins true; Stop rule holds a waiting hand-in; D13 on; start-base develop refused at handout naming T134; runner::on_hand_in starts the lane's runner (correctness tier's runner is T135's); lane-wait says the unserved hand-in; land_or_hand_in follows.",
+     "class": "within",
+     "why": "Matches D17's table reader by reader. The uses that need branches not yet built are refused, which the block quotes as T130's line ('staged is readable and refused for use until the branches exist'); in-bundle, FR-012 keeps origin/main as a value and D3's amendment keeps origin the setting until D24's switch, so nothing that runs today is narrowed, and the parts left (both runners, the staged hand-in) are named to open tasks."
+    },
+    {
+     "id": "D1",
+     "summary": "The reader lives in l7r_shared beside the research switch's, taking the common directory its callers hold.",
+     "class": "within",
+     "why": "Placement only; the Stop rule needs it and the guard builds on no gate crate. Decides nothing the request or spec constrains."
+    },
+    {
+     "id": "D2",
+     "summary": "A record or entry that does not parse is refused, not read as the default; each caller keeps its stricter reading of a refusal (hand-in stops, handout keeps D13 on, Stop rule and runner start read 'does not serve' as they did for an unknown word).",
+     "class": "within",
+     "why": "D19, FR-012 and the request are silent on a malformed record. Refusing protects US7's purpose (origin read for a clone set to staged would hand work past both tiers). The callers' readings are carried unchanged from today's handling of an unknown word, so no behavior the GM asked for is removed; the Stop rule's quiet reading of a broken record is not FR-005's stall bound, which is the runner's and is untouched."
+    },
+    {
+     "id": "D3",
+     "summary": "At staged only the uses are refused (the hand-in, a handout at start-base develop), each naming its task and the setting that works today; readers with an answer at staged give it now; SET of staged or develop is accepted with a note that it is unbuilt.",
+     "class": "within",
+     "why": "The block quotes it as T130's line, and the build order (T131-T142) carries the uses. In-bundle, origin stays the setting until D24's switch (D3's amendment), so the staged setting is sequenced, not narrowed, with the refusal naming the task that lifts it."
+    },
+    {
+     "id": "D4",
+     "summary": "HAND_IN_BASE= in the environment is refused by the three commands that read the base for themselves (builder-done, builder-tree, lane-wait) and ignored by the Stop hook.",
+     "class": "within",
+     "why": "D19: 'never the environment' and 'HAND_IN_BASE= on a command line is refused, naming make tiers'. The hook is given no command line and reads the record, never the environment, so ignoring a stray export there is the rule itself; commands that never read the base cannot be split by the variable, which is D19's stated reason for refusing it. Serves US7's 'changed in one place'."
+    },
+    {
+     "id": "D5",
+     "summary": "make tiers SET= is refused outside the clone (pool trees, the lane's tree).",
+     "class": "within",
+     "why": "US7 'changed in one place' and D19's clone's file; a set in a worktree would commit a copy no reader reads. The knob stays settable by the one command, in the one place."
+    },
+    {
+     "id": "D6",
+     "summary": "ci::switches::write keeps the tiers' knob keys when it writes its three axes; other unknown keys still dropped.",
+     "class": "within",
+     "why": "Without it the first research-open would reset every knob silently, defeating US7's one recorded setting. It enforces the requested record; it changes no requested behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "make switches lists the knobs after the three switches.",
+     "class": "within",
+     "why": "US7's recorded setting with its reason, made readable to the GM and the process reviewer; D19: 'make switches shows it'."
+    },
+    {
+     "id": "D8",
+     "summary": "Three things left to open tasks: (a) start-base develop with hand-in-base origin not refused at the set (T134 builds it with the start base; the handout refuses develop outright meanwhile); (b) make tiers-staged / tiers-origin (T142); (c) the audit register entries and documents (T142).",
+     "class": "within",
+     "why": "Each judged apart. (a) develop cannot be used in the meantime, since the handout refuses it, so the unrefused pair can do nothing. (b) the paired switch is D24's, after its checks, and origin stays the setting until then. (c) a register entry naming the variable is documentation owed, not behavior. All three remain owed inside the feature; that T134's and T142's lines carry them is taken on the block's word (the bundle has no tasks.md)."
+    },
+    {
+     "id": "D9",
+     "summary": "The four tier knobs get their rows and typed readers (tiers::targets, tiers::seconds) with no caller yet; land-tier-wait-s is D5's LANE_WAIT_S, which has no constant to move.",
+     "class": "within",
+     "why": "FR-012: 'each tier's checks and each tier's tempo are recorded knobs too'. Their callers are the tiers T135 and T138 build (on the block's word); starting values are D19's, labeled GUESS there."
     }
    ],
    "verdict": "CLEAR"
