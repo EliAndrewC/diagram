@@ -231,9 +231,11 @@ on work a later tier refused are each counted, under the staged base and under t
   push lock are unchanged. The correctness tier wakes the coordinator only as FR-005 wakes it for a red or a stall; a green move
   to `develop` is no wake. FR-005's once-per-landed-batch wake is the `develop` to `main` tier's. The base (`HAND_IN_BASE`, with
   `origin/main` kept as a value), each tier's checks and each tier's tempo are recorded knobs. Times expected, to be corrected by
-  the first day's runs: `staging` to `develop` about 2 to 4 minutes as a rule and up to about 8, `develop` to `main` about 3 to 15
-  (a GUESS from nine gates, measured 2026-11-28, method: the `make=land` Phase lines of the lane's tree since 15:00Z, each step's
-  wall time inside its gate's span - tests 0 to 4.7 minutes, hook suites 0 to 3, coverage 1 to 6, lint and format 1 to 9).
+  the first day's runs: `staging` to `develop` about 2 to 4 minutes (observed 2026-11-28, method: the `make=land` Phase lines of
+  the lane's tree since 15:00Z, nine gates, each step's wall time inside its gate's span - tests 0 to 4.7 minutes, hook suites 0
+  to 3; a GUESS from that sample) as a rule and up to about 8 minutes (observed 2026-11-28, method: the same nine gates, the tests'
+  and hook suites' largest together), `develop` to `main` about 3 to 15 minutes (observed 2026-11-28, method: the same nine gates
+  - coverage 1 to 6 minutes, lint and format 1 to 9; a GUESS from that sample).
   Feature 463 keeps the names for an outside reader, the documents and the GM's choice between his two layouts.
 
 ## Taken over from feature 451
