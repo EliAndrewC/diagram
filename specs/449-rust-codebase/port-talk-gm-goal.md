@@ -332,8 +332,11 @@ within directories; a guard against a whole read of a large record.
 
 What "this" was: the session's answer to his question whether 461 had a lot of work left "due to things going dead overnight for so
 many hours". The figures it gave, the reviewer's first data on the lane (observed 2026-11-28, method: the `landed` lines of the
-clone's `.git/l7r-lane/lane.jsonl`, 02:54Z to 14:19Z): 14 batches landed 15 changes and ejected 20, and each ejection is a fresh
-builder's repair, so more builder time went to repairs than to new work. Three causes, unweighted: real defects (r12, three lines
+clone's `.git/l7r-lane/lane.jsonl`, 02:54Z to 14:19Z): 14 batches landed 15 changes and ejected 20. The session first said more builder
+time went to repairs than to new work; MEASURED, that was wrong: of 2,282 builder minutes since 20:00Z on the 27th, 79 (3%) went to
+tasks after their first ejection, repairs and rebuilds together (method: the pool log's `brief` to `done` spans, `.git/builder-pool.log`,
+against `l7r-lane/repairs.jsonl`'s first ejection of each task). The cost of an ejection is the lane's time and the change's wait, not
+builder time: 7 of the 14 batches landed nothing. Three causes, unweighted: real defects (r12, three lines
 no test reached); carry conflicts with work landed first (r10, r11, a kind `make builder-brief` cannot brief yet); and reds the
 halving inferred without a run of the change alone (r9, its builder told to check first whether anything is broken). Beside them,
 two kinds of dead time: a hung test held the lane 4 h 51 min with nothing woken (06:42Z to 11:33Z, 461 T107), and a hand landing
