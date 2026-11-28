@@ -5521,3 +5521,90 @@ T101, T120 and T123 are replaced by none of these (D22, "T101, T120 and T123 und
 
 
 <!-- plan-archive: T113 to T113 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-11-28 -->
+### T146 (a hand-in resumed after a resolved conflict committed on the base it stopped on, though that base had moved: 461 T101 was resolved on 3a02076f82 and handed in as 8ebe07a70c with `origin/main` at 5fc9ae9bc6, three landings on, and the lane's carry met three of its files again and a test of T77's - observed 2026-11-28, method: the task's line, written by the session from the lane's batch 461-16)
+
+- **Approach**: in `rust/gate/crates/land/src/land/hand_in.rs`, the resume (step 5) now reads the hand-in base AGAIN once its end is verified, through `base_now`, the one reading the fresh hand-in uses too (step 2: `origin/main` after `git fetch origin`, or the clone's HEAD, by `HAND_IN_BASE`). Where that base is the recorded one, or the tree holds nothing the old base lacks, nothing changes. Where it moved, the stop's scratch refs and files are dropped and the tree - its HEAD the old base, the work uncommitted as the builder resolved it, which is exactly what a fresh hand-in finds - goes through steps 3 and 4 again (`scratched`, the tail of `handed` made a function): a new scratch commit of the resolved work on the old base, the refs and the base file moved to it, the tree detached at the base as it is now and the commit applied there by the same no-commit carry. The reply's first line says the base moved (`old -> new`); a conflict there is the standing STOPPED reply, naming only what the newer base brings, and the next run resumes on the new base. Measured 2026-11-28 by the suite's new tests (`make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::tests`): on the old code 4 of the 6 new tests red (35 ran, 31 passed), on the new code 35 passed.
+
+| a resume | before | now |
+|---|---|---|
+| still unmerged, or its end not verified | stopped, said | the same; no fetch asked |
+| verified, the base unmoved | first pass, commit on the base | the same (one fetch more under `origin`) |
+| verified, the base moved, the work clean onto it | committed on the OLD base: stale on arrival | re-applied, first pass asked on the new base, committed there |
+| verified, the base moved, the newer base conflicts with the resolved work | committed on the old base; the lane's carry met the conflict | STOPPED on the new base with only the new conflict; the work as resolved kept at the scratch ref |
+| verified, the base moved, the fetch fails | (no fetch) | refused, nothing done, the stop standing; the next run resumes |
+| the tree's HEAD not the recorded base, or no base file | refused with `git update-ref -d`, never resumed | the same, pinned now with a base file present too |
+
+### T146 Approach (checklist part A)
+
+1. **The goal, in the world.** A hand-in that `make builder-done` reports `handed in to the lane` stands on the hand-in base as it was at that run, however long the builder took to resolve a conflict; the lane's carry meets only what landed in the seconds between that fetch and its batch.
+2. **The constraints.** Plan D3 (the hand-in's steps; step 5's resume and its refusal of a tree not on its recorded base, kept); D3's "no history is rewritten" (a scratch commit is never moved or amended, only left unreferenced); T05's verified end and its `.resolved` list; `HAND_IN_BASE` as the one knob for the base (461 T22), so the rule is "the current hand-in base", not `origin/main` by name - 461 T126 (handed in, not on main) adds a `staged` value.
+3. **Where each comes from.** O: the task's line (T101's hand-in, 2026-11-28); R: `hand_in.rs`'s module doc, steps 2 to 8, read 2026-11-28; R: the brief's note on T126's D17.
+4. **Do they describe the world here?** Yes: the old doc said "a resume never reads the clone's HEAD again, which may have moved since the stop", and the first new test, written before the change, landed its commit on the old `main` (its parent the stop's base, not the pushed one), 2026-11-28.
+5. **The order.** After T22 (on main). T126 (handed in) changes the base's reading; `base_now` is one `match` over `Base`, so its `staged` arm is one more arm there and the compiler names the place. T101 (in the lane) does not touch `hand_in.rs`.
+6. **The exits.** Green: the six new tests green, four of them red on the old code (figures in the Approach), and `make builder-checks` over the crate. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::tests`: 35 passed after the change (37 with T144's two), measured 2026-11-28.
+10. **Before moving a constant.** n/a - no constant.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome: the command said `handed in` for a commit the lane then stopped on (batch 461-16, the day's first incident under T123), costing a repair round where the builder, who had the context, could have resolved it.
+
+**Decisions.**
+
+- D1: the base is read again only at a VERIFIED resume, never while the stop still stands (unmerged paths, an end not verified): there is nothing to move until the builder's resolution holds, and a run that only repeats the stop should not fetch.
+- D2: the resolved work is moved by committing it as a NEW scratch commit on the old base and applying that, not by applying the first scratch commit again: the first holds the work as it was before the builder resolved anything, and re-applying it would ask every resolution a second time. The first scratch commit is left unreferenced, as step 8 leaves one; nothing is amended or moved.
+- D3: the stop's files (`.base`, `.resolved`) and refs are dropped before the second placing and written afresh by it: the old `.resolved` list names what the rules resolved against the old base, and a resume on the new base reading it would take a file missing there for one a rule resolved back.
+- D4: the rule holds for `clone` too (phase 1's base, the clone's HEAD), so step 5's sentence that a resume never reads the clone's HEAD again is restated: a hand-in that lands on a base no longer current is stale under either knob, and "the current hand-in base" is what T126's third value needs. Label: the brief's wording, taken literally.
+- D5: a fetch that fails at the resume refuses with nothing done and the stop left standing (the fresh hand-in's own refusal, the same words), rather than committing on the recorded base: a commit known to be possibly stale is the defect.
+- D6: a resume whose tree holds nothing the old base lacks is not re-applied (there is nothing to commit as a scratch commit); `committed` says "nothing to hand in" as before.
+- D7: every resume asks again, a rerun after a first-pass refusal too, so a builder who answers a refusal during a busy hour may meet a new conflict at the rerun. Accepted: that conflict is real and would otherwise be the lane's; the cost is one fetch a resume. Chosen by this task's builder; the alternative priced was asking only after a conflict's resume, which leaves the same staleness for a builder who spent the hour on a refusal.
+
+**Found and left?** none
+
+**Performance work?** no - a `[bugfix]`; what it saves is a lane repair round for each hand-in resolved while main moved.
+
+
+<!-- plan-archive: T147 to T147 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-11-28 -->
+### T144 (a builder could not hand in the round arbiter's tooling fix made in `rust/`: the hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` refused until the fix was committed, and a builder makes no commit by hand in a pool tree - 461 T125 stood built and CLEAR until the session carried it by hand and landed it with `LAND_HERE_OK`, observed 2026-11-28, method: the task's line)
+
+- **Approach**: `make builder-done` takes `ARBITER_FIX="<trigger(s)>" NOTE="<what was built>" TEST=<its test>` - `make arbiter-fix-done`'s own three words, read from the environment as `MSG` and `GUARD` are (`hand_in.rs`'s `fix_of`; `NOTE` and `TEST` read only beside `ARBITER_FIX`). Before the hand-in's first pass is asked (`pass_with`), each trigger is kept PENDING on the hand-in's task through the arbiter's existing path, `fix done ... --landing` (`settle_fix` -> `pend_fix`, 451 T182), by a new public door of the arbiter crate, `arbiter::pend_at_hand_in`: the same refusals (no such open fix, a note under two words, a `TEST` that is no test file, a task not open), the same entry in the same file (`arbiter-fix-landing.json` of the clone's git directory, which the builder's tree and the lane's tree share), with one difference - nothing is asked committed, since the hand-in's commit holds the tree whole; the entry's `files` are the hand-in's delta against its base. With the entry kept, the tick check's hold of an open fix leaves it out exactly as it does for a landing (`fix_hold_landing`, unchanged), the hand-in commits, and the lane's `make land` of the task writes the done row into its tick commit (`settle_landing`, unchanged). The refusal a builder meets (`reviews::closing::hold_of`) gains a line naming the form. `land` now builds on `arbiter` (one `Cargo.toml` line; no cycle: `arbiter` builds on nothing that builds on `land`). Measured 2026-11-28: the new hand-in test, run with `pass_with` ignoring the fix, red (37 ran, 36 passed, 1 failed on the open-fix hold); with it, 37 passed (`make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::tests`).
+
+| the hand-in of a task holding an open arbiter fix | before | now |
+|---|---|---|
+| no `ARBITER_FIX=` | refused by the first pass, the cure naming `LAND=` and `LANDING=`, neither a builder's | refused, the cure naming `make builder-done ... ARBITER_FIX= NOTE= TEST=` too |
+| `ARBITER_FIX=` with a fix the arbiter's path refuses | - | refused by the first pass, that one reason in the arbiter's words, nothing kept or committed |
+| `ARBITER_FIX=` with its note and test | - | the fix pending on the task, the hand-in committed; the lane's landing settles it |
+
+### T144 Approach (checklist part A)
+
+1. **The goal, in the world.** A builder whose task holds the round arbiter's tooling fix hands in with one command, and the fix's done row reaches main in the tick commit of the lane's landing of that task; the session carries nothing by hand.
+2. **The constraints.** Feature 379 FR-004 (no going on while an arbiter tooling fix is open - kept: the fix is pending only on its own task, and settled only as that task lands); 451 T182 (the pending entry, the tick gate's excuse and the landing's settling - reused, not written again); the pool's rule that a builder makes no commit by hand (`scripts/container/builder-brief.md`); D4 (the first pass at hand-in answers what the builder can).
+3. **Where each comes from.** O: the task's line (T125, 2026-11-28); R: `reviews/closing/landing.rs`'s doc and `arbiter/fixes.rs`'s `pend_fix`, read 2026-11-28; R: the brief ("reuse it rather than writing a second path").
+4. **Do they describe the world here?** Yes: the new test's first step reproduces the refusal on a fixture with an open fix (`T1: tick: refused - the round arbiter's tooling fix is open`), and `pend_fix`'s `committed_here` is the one step a pool tree cannot satisfy (read 2026-11-28).
+5. **The order.** After T08 (the first pass at hand-in) and 451 T182, both on main. Beside T146 in one hand-in: both edit `hand_in.rs`, T146 the resume and this the first pass's seam.
+6. **The exits.** Green: the land test red with the fix ignored and green with it (figures in the Approach), the arbiter's new test green, `make builder-checks` over land, arbiter and reviews. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::tests`: 37 passed, measured 2026-11-28; the arbiter's `a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree` green in the crate's whole run.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome: a built, reviewed task could not be handed in by any command a builder may run, and its landing took a recorded escape (`LAND_HERE_OK`).
+
+**Decisions.**
+
+- D1: the fix is kept pending INSIDE the first pass's seam, before the pass is asked, not as a step of its own after the commit: the pass's tick check is what refuses, so the entry must stand before it; and the seam is where the hand-in already holds the applied tree, its base and its tasks.
+- D2: in process, through a new edge `land` -> `arbiter`, rather than by running `l7r-gate arbiter fix done` as a program from the tree: the program form would need its own flag to skip the committed check, a runner seam in the hand-in's tests and a second start of the gate; the edge is one manifest line and pulls no crate the gate binary does not already build. Its cost: an edit of `arbiter` or `bundle` now moves `land`'s test key.
+- D3: the entry is the clone's, in its git directory, as 451 T182 keeps it - NOT written into the hand-in's commit. The task's line says "in the hand-in's commit"; read literally that would be a second record of pending fixes, in the tree, which the tick gate and the landing do not read. Every tree of the clone - the builder's, the lane's - reads the one file (`checks::common_dir`), so the entry kept as the hand-in commits is the one the lane's landing settles. Label: a deviation from the line's wording, for the brief's "reuse it rather than writing a second path".
+- D4: a bundle's fix is pending on the hand-in's FIRST task (the hand-in's own key): the lane lands a bundle's tasks together, and the excuse needs only one of the landing's tasks to carry the entry.
+- D5: an entry stays where the first pass then refuses for another reason: the rerun needs no `ARBITER_FIX=` again, the entry is replaced by a later one for its trigger, and only a landing of that task reads it. Its cost: a builder that gives the form and never hands in leaves an entry that the task's eventual landing would settle with that note. Accepted over forgetting it at each refusal, which would make every rerun repeat three arguments the printed rerun command does not carry; `LANDING=` already keeps an entry across a failed landing the same way. Chosen by this task's builder.
+- D6: the test must be a test file in the tree (the arbiter's own `is_test_file`), and is not asked to be part of the hand-in's delta: `LANDING=` asks only that it be committed as it stands, and the hand-in's commit makes every file of the tree so.
+
+**Found and left?** none
+
+**Performance work?** no - a `[bugfix]` of the builders' process.
+
+<!-- plan-archive: T108 to T108 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
+<!-- plan-archive: T146 to T146 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
