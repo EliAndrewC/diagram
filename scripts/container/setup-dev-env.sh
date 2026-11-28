@@ -148,7 +148,11 @@ if ! command -v rustup >/dev/null 2>&1; then
 fi
 # `rustup component add`, not `toolchain install -q`: that one refuses -q (2026-10-30) and left clippy uninstalled
 "$HOME/.cargo/bin/rustup" toolchain install "$RUST_TOOLCHAIN" --profile minimal >/dev/null 2>&1
-"$HOME/.cargo/bin/rustup" component add --toolchain "$RUST_TOOLCHAIN" clippy rustfmt llvm-tools-preview >/dev/null 2>&1
+"$HOME/.cargo/bin/rustup" component add --toolchain "$RUST_TOOLCHAIN" clippy rustfmt llvm-tools-preview rust-analyzer >/dev/null 2>&1
+# Claude Code's rust-analyzer plugin starts the language server from Claude Code's own PATH, which lacks ~/.cargo/bin when the session
+# began before this script put it in ~/.bashrc (2026-11-28: a fresh container's setup failed first, and every session then said
+# "rust-analyzer wasn't found"); a link on the system PATH finds it either way.
+$SUDO ln -sf "$HOME/.cargo/bin/rust-analyzer" /usr/local/bin/rust-analyzer
 if [ ! -x "$HOME/.cargo/bin/cargo-llvm-cov" ]; then
     curl -sSfL https://github.com/taiki-e/cargo-llvm-cov/releases/download/v0.6.16/cargo-llvm-cov-x86_64-unknown-linux-gnu.tar.gz \
         | tar xz -C "$HOME/.cargo/bin"
