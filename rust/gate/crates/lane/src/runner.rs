@@ -22,6 +22,17 @@
 //! group at once (TERM, then KILL past the wait), as `make land-stop` stops a landing, and the STOPPER writes the `stop` line, which
 //! the killed runner cannot; its open batch is resumed at the next start. A request no runner read (it was killed) names a pid that is
 //! not the next runner's, which drops it at its start.
+//!
+//! THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): the lane's tree moves under a live runner - a start that could not
+//! bring it (a hand landing held it), every batch's reset to `origin/main`, a landed batch that changed the lane's own code - and
+//! the launcher then rebuilds the tree's `l7r-gate` while the runner goes on as the binary before it. So before a batch is formed,
+//! and before an open one is resumed, the runner brings the tree, waits on its tool's build and compares that build's id with its
+//! own ([`tool_moved`]); where they differ it writes its `stop` line saying so and REPLACES ITSELF, `exec(3)`, with the tree's
+//! launcher ([`work_cli`], [`exec_live`]), the batch not yet formed or left open for the new image's Recovery. The pid, the process
+//! group and the lock are kept - the lock's descriptor is handed down ([`LOCK_FD`], [`adopt`]), never let go - so there is no
+//! instant with no runner: a `make lane-stop` asked at any time names the pid the new image has, and `NOW=1` ends the group it is
+//! in. Its `start` line carries `built`, the commit its tool was built from, which `make lane` shows beside `origin/main`'s
+//! ([`built_line`]).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -53,12 +64,19 @@ pub const POLL_S: f64 = 5.0;
 pub const START_WAIT_S: f64 = 5.0;
 /// The launcher's file name (`scripts/gates/l7r-gate.sh`): a runner program so named is built before the spawn ([`prebuild`]).
 pub const LAUNCHER: &str = "l7r-gate.sh";
+/// Where a failed build of the lane tree's tool leaves its words, in the lane's directory ([`keep`]): the runner's own streams are
+/// `/dev/null`, so its refusal names this file.
+pub const BUILD_LOG: &str = "tool-build.log";
 /// How long the runner tries for its lock before it leaves to the runner holding it: a probe of [`held`] (a start's, a stop's)
 /// takes the lock for an instant when it is free, so a single try could lose to it and leave no runner (a GUESS bound, past any
 /// probe's few milliseconds).
 pub const TAKE_S: f64 = 1.0;
 /// GUESS: how long a stop waits for the runner to end - after the batch in flight, or after TERM before KILL with `NOW=1`.
 pub const STOP_WAIT_S: f64 = 10.0;
+
+/// The variable a runner replacing itself hands its lock's descriptor down in ([`work_cli`], [`adopt`]; 461 T153). Among
+/// [`run::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
+pub const LOCK_FD: &str = "L7R_LANE_LOCK_FD";
 
 /// The lock's path under the git common directory `common`.
 #[must_use]
@@ -178,9 +196,6 @@ fn within(secs: f64, done: impl Fn() -> bool) -> bool {
 /// Every descriptor past the standard three marked close-on-exec, so the detached runner holds none of the caller's (`pages`'
 /// `runner::close_inherited`, the same measured reason).
 fn close_inherited() {
-    extern "C" {
-        fn fcntl(fd: i32, cmd: i32, arg: i32) -> i32;
-    }
     let fds: Vec<i32> = std::fs::read_dir("/proc/self/fd")
         .map(|d| {
             d.filter_map(Result::ok)
@@ -189,12 +204,54 @@ fn close_inherited() {
         })
         .unwrap_or_default();
     for fd in fds.into_iter().filter(|fd| *fd > 2) {
-        // SAFETY: F_SETFD (2) sets only the descriptor's close-on-exec flag (FD_CLOEXEC, 1); a descriptor gone already is an EBADF
-        unsafe {
-            fcntl(fd, 2, 1);
-        }
+        cloexec(fd, true);
     }
 }
+
+/// Descriptor `fd`'s close-on-exec flag set (`on`) or cleared.
+fn cloexec(fd: i32, on: bool) {
+    extern "C" {
+        fn fcntl(fd: i32, cmd: i32, arg: i32) -> i32;
+    }
+    // SAFETY: F_SETFD (2) sets only the descriptor's close-on-exec flag (FD_CLOEXEC, 1); a descriptor gone already is an EBADF
+    unsafe {
+        fcntl(fd, 2, i32::from(on));
+    }
+}
+
+/// THE LOCK HANDED DOWN (461 T153): the descriptor [`LOCK_FD`] names, where it is this process's, is the lock's own file and holds
+/// the `flock` ([`holds`]) - the lock of the image this one replaced, kept across the `exec`, so the runner's lock was never free.
+/// Its close-on-exec flag is set again: no child holds the lock. `None` for any other value: the runner takes the lock itself.
+fn adopt(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs::File> {
+    use std::os::fd::FromRawFd as _;
+    use std::os::unix::fs::MetadataExt as _;
+    let fd: i32 = env(LOCK_FD)?.trim().parse().ok().filter(|fd| *fd > 2)?;
+    let path = lock_path(common);
+    let want = std::fs::metadata(&path).ok()?;
+    let got = std::fs::metadata(format!("/proc/self/fd/{fd}")).ok()?;
+    if (want.dev(), want.ino()) != (got.dev(), got.ino()) || !holds(std::process::id(), &path) {
+        return None;
+    }
+    cloexec(fd, true);
+    // SAFETY: `fd` is open in this process (its metadata was just read) and is the lock's file, handed down for this by the image
+    // before the exec, which owned it alone; nothing else here owns it
+    Some(unsafe { std::fs::File::from_raw_fd(fd) })
+}
+
+/// This process replaced by the runner of `launcher` (`<launcher> lane --work <common>`, [`argv`]'s words), `exec(3)`, the lock's
+/// descriptor `fd` named in [`LOCK_FD`]: it returns only where that failed.
+fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
+    use std::os::unix::process::CommandExt as _;
+    std::process::Command::new(launcher)
+        .args(&argv(launcher, common)[1..])
+        .env(LOCK_FD, fd.to_string())
+        .env_remove("L7R_GATE_STALE_OK")
+        .env_remove("L7R_GATE_NO_BUILD")
+        .exec()
+}
+
+/// The seam of [`exec_live`]: the launcher, the common directory, the lock's descriptor.
+pub type Exec = fn(&Path, &Path, i32) -> std::io::Error;
 
 /// The runner's spawn: `launcher` over `words`, from the common directory `words` ends in, its standard streams `/dev/null`, and
 /// none of [`run::STRIPPED`] inherited (461 T14, T12's "For T14": a runner a hand-in started kept `make builder-done`'s `MSG`,
@@ -226,6 +283,126 @@ pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
         .unwrap_or_else(|| fallback.to_path_buf())
 }
 
+/// The launcher `exe` run as `L7R_GATE_PRINT_FRESH=1 <exe>` and waited for ([`prebuild`]'s doc): it builds its tree's `l7r-gate`
+/// where stale and prints the binary's path.
+fn build(exe: &Path) -> std::io::Result<std::process::Output> {
+    let mut c = std::process::Command::new(exe);
+    c.env("L7R_GATE_PRINT_FRESH", "1")
+        .env_remove("L7R_GATE_STALE_OK")
+        .env_remove("L7R_GATE_NO_BUILD")
+        .stdin(std::process::Stdio::null());
+    for k in run::STRIPPED {
+        c.env_remove(k);
+    }
+    c.output()
+}
+
+/// A failed build's `words` kept in [`BUILD_LOG`] of `common`'s lane directory: the file's path.
+fn keep(common: &Path, words: &str) -> PathBuf {
+    let log = common.join(log::DIR).join(BUILD_LOG);
+    let _ = std::fs::create_dir_all(common.join(log::DIR));
+    let _ = std::fs::write(&log, words);
+    log
+}
+
+/// The commit a build's id names (`<binary>.build.json`, the launcher's `L7R_GATE_BUILD`): empty where it names none.
+#[must_use]
+pub fn built_from(stamp: &str) -> String {
+    serde_json::from_str::<serde_json::Value>(stamp)
+        .ok()
+        .and_then(|v| v["commit"].as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// A runner whose tree's tool is no longer its own build: the tree's launcher, which it replaces itself with, and the `stop`
+/// line's why.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Moved {
+    pub launcher: PathBuf,
+    pub why: String,
+}
+
+/// THE RUNNER'S BUILD AGAINST ITS TREE'S (461 T153; the module's doc): `tree`'s launcher run to build the tree's tool where stale,
+/// WAITED for, and the id the launcher wrote beside the binary (`<binary>.build.json`: the commit and the uncommitted sources it
+/// was built from) compared with `own`, the id the launcher handed this runner (`L7R_GATE_BUILD`). `Some` where they differ. The
+/// ids, never the binary's inode or time: a reset that rebuilds the same code is the same build. WHY: 2026-11-28T19:28:09Z a start
+/// spawned the tool of a tree still at an open batch's carry, the runner's resume brought the tree to `origin/main` one second
+/// later (461 T101 landed 19:27Z), the launcher rebuilt the tool under it, and the runner formed and ran two batches (461-18,
+/// 462-18) on the rule before T101 until stopped and started by hand.
+///
+/// `None`, nothing built, for a runner handed no id (a test's, a binary no launcher started: nothing to compare, and a runner
+/// started again would be handed none either) or a tree with no launcher; `None` too where the launcher wrote no id.
+///
+/// # Errors
+///
+/// The build failed: the runner serves no batch as the build before its tree's, and the error names the file its words are kept
+/// in ([`BUILD_LOG`]).
+pub(crate) fn tool_moved(
+    common: &Path,
+    tree: &Path,
+    own: Option<&str>,
+) -> Result<Option<Moved>, String> {
+    let launcher = tree.join("scripts/gates").join(LAUNCHER);
+    let own = own.map(str::trim).filter(|o| !o.is_empty());
+    let (Some(own), true) = (own, launcher.is_file()) else {
+        return Ok(None);
+    };
+    let failed = |code: i32, words: &str| {
+        format!(
+            "lane: the lane's tree's tool did not build (exit {code}), so the runner serves no batch as the build before it - its words: {}; fix what they name, then make lane-start (461 T153)",
+            keep(common, words).display()
+        )
+    };
+    let out = match build(&launcher) {
+        Ok(o) if o.status.success() => o,
+        Ok(o) => {
+            return Err(failed(
+                o.status.code().unwrap_or(-1),
+                &String::from_utf8_lossy(&o.stderr),
+            ))
+        }
+        Err(e) => return Err(failed(-1, &format!("{}: {e}\n", launcher.display()))),
+    };
+    let bin = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    let Ok(theirs) = std::fs::read_to_string(format!("{bin}.build.json")) else {
+        return Ok(None);
+    };
+    if theirs.trim() == own {
+        return Ok(None);
+    }
+    let at = |stamp: &str| built_from(stamp).chars().take(10).collect::<String>();
+    let why = format!(
+        "the lane's tree's tool moved under this runner (its build is of {}, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)",
+        at(own),
+        at(&theirs)
+    );
+    Ok(Some(Moved { launcher, why }))
+}
+
+/// `make lane`'s line of the running runner's build (461 T153): the commit its tool was built from (its `start` line's `built`,
+/// the last of the pid holding the lock) beside `main`, `origin/main`'s, where the two differ - any landing since moves
+/// `origin/main` past it, and where that moved the tree's tool the runner starts again on it before its next batch
+/// ([`tool_moved`]). Empty with no runner, a `start` line with no `built`, or the two the same.
+#[must_use]
+pub fn built_line(common: &Path, lane: &[serde_json::Value], main: Option<&str>) -> String {
+    let Some(pid) = holder(common) else {
+        return String::new();
+    };
+    let built = lane
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "start" && l["pid"] == pid)
+        .and_then(|l| l["built"].as_str());
+    match (built, main) {
+        (Some(b), Some(m)) if !same(b, m) => format!(
+            "lane: the runner (pid {pid}) is the build of {}; origin/main is at {} - where the lane tree's tool moved with it, the runner starts again on that build before its next batch\n",
+            b.get(..10).unwrap_or(b),
+            m.get(..10).unwrap_or(m)
+        ),
+        _ => String::new(),
+    }
+}
+
 /// THE BUILD BEFORE THE SPAWN (461 T51): where `exe` is the launcher ([`LAUNCHER`], [`runner_exe`]'s choice), it is run first as
 /// `L7R_GATE_PRINT_FRESH=1 <exe>`, in the foreground, with the spawn's environment ([`run::STRIPPED`] removed) and neither
 /// `L7R_GATE_STALE_OK` nor `L7R_GATE_NO_BUILD` (each would make it build nothing), so it builds the lane tree's `l7r-gate` where
@@ -240,17 +417,7 @@ fn prebuild(exe: &Path) -> Result<(), String> {
     if exe.file_name().and_then(|n| n.to_str()) != Some(LAUNCHER) {
         return Ok(());
     }
-    let mut c = std::process::Command::new(exe);
-    c.env("L7R_GATE_PRINT_FRESH", "1")
-        .env_remove("L7R_GATE_STALE_OK")
-        .env_remove("L7R_GATE_NO_BUILD")
-        .stdin(std::process::Stdio::null());
-    for k in run::STRIPPED {
-        c.env_remove(k);
-    }
-    let out = c
-        .output()
-        .map_err(|e| format!("lane: {}: {e}\n", exe.display()))?;
+    let out = build(exe).map_err(|e| format!("lane: {}: {e}\n", exe.display()))?;
     if out.status.success() {
         return Ok(());
     }
@@ -292,7 +459,8 @@ fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
 fn reset_stopped(common: &Path) -> (String, String) {
     let said = match (stopped_carry(common), behind(common)) {
         (Some((id, tree)), _) => format!("lane: the lane's tree {} held batch {id}'s stopped carry (a cherry-pick in progress): brought to origin/main before the build, as the runner's resume brings it\n", tree.display()),
-        (None, Some((tree, at))) => format!("lane: the lane's tree {} was at {at}, behind origin/main (its launcher may predate the runner): brought to origin/main before the build\n", tree.display()),
+        (None, Some((tree, at, None))) => format!("lane: the lane's tree {} was at {at}, behind origin/main (its launcher may predate the runner): brought to origin/main before the build\n", tree.display()),
+        (None, Some((tree, at, Some(id)))) => format!("lane: the lane's tree {} was at {at}, open batch {id}'s carry, off origin/main: brought to origin/main before the build, as the runner's resume brings it, so the runner starts on that tree's tool (461 T153)\n", tree.display()),
         (None, None) => return (String::new(), String::new()),
     };
     let clone = common.parent().unwrap_or(common);
@@ -306,7 +474,12 @@ fn reset_stopped(common: &Path) -> (String, String) {
 /// The registry's lane tree with its HEAD's short sha, where that HEAD is a strict ancestor of `origin/main` (fetched first) and
 /// no tracked file is changed or unmerged there: a tree nothing lives in, only left behind. A tree at origin/main, off it (a
 /// landing alone's commits: `land-alone.sh` shares the tree) or holding changes is left as it is, and so is one whose fetch fails.
-fn behind(common: &Path) -> Option<(PathBuf, String)> {
+///
+/// AND AN OPEN BATCH'S FINISHED CARRY (461 T153): a clean tree off origin/main - not behind it - while the log's last batch is
+/// open is that batch's carry, left by a runner killed after it (`make lane-stop NOW=1`); the resume brings it to origin/main in
+/// any case, so the start does first, and builds and spawns that tree's tool. The third value is that batch's id; with no batch
+/// open such a tree is a landing alone's, left.
+fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
     let tree = l7r_shared::builder_pool::read_all(common)
         .into_iter()
         .find(l7r_shared::builder_pool::Tree::lane)?
@@ -318,10 +491,14 @@ fn behind(common: &Path) -> Option<(PathBuf, String)> {
         .trim()
         .to_owned();
     let clean = git(&["status", "--porcelain", "--untracked-files=no"])?.is_empty();
-    let stale =
-        clean && head != main && git(&["merge-base", "--is-ancestor", &head, &main]).is_some();
+    let off = clean && head != main;
+    let ancestor = off && git(&["merge-base", "--is-ancestor", &head, &main]).is_some();
+    let carried = log::batches(&log::read(common))
+        .pop()
+        .filter(|b| off && !ancestor && b.open())
+        .map(|b| b.id);
     let short = head.chars().take(10).collect();
-    stale.then_some((tree, short))
+    (ancestor || carried.is_some()).then_some((tree, short, carried))
 }
 
 /// `make lane-start`: the runner of `common` started detached through `launcher`, or the one running named. Exit 0 either way; 1
@@ -358,7 +535,10 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
         ),
     };
     let built = if held.is_some() {
-        prebuild(exe)
+        prebuild(exe).map_err(|e| {
+            let log = keep(common, &e);
+            format!("{e}lane: the build's words are kept in {}\n", log.display())
+        })
     } else {
         Ok(())
     };
@@ -488,6 +668,11 @@ pub struct Run<'a> {
     pub resume: &'a mut Resume<'a>,
     /// One batch step (T14): true when it ran a batch.
     pub step: &'a mut dyn FnMut() -> Result<bool, String>,
+    /// The commit this runner's tool was built from (461 T153), its `start` line's `built`; empty where the launcher handed none.
+    pub built: &'a str,
+    /// Asked after the resume and after each step: the why, where either found the tree's tool no longer this runner's build
+    /// ([`tool_moved`]) and left its batch unformed or open - the loop ends with that `stop` line.
+    pub moved: &'a dyn Fn() -> Option<String>,
 }
 
 /// Two names of one commit: equal, or one a prefix of the other (a run's `set` holds short shas).
@@ -519,6 +704,26 @@ fn requested(common: &Path) -> Option<String> {
         .map(|t| t.trim().to_owned())
 }
 
+/// The loop's end where the resume or a step found the tree's tool moved ([`Run::moved`], 461 T153): the `stop` line written and
+/// its why - the move's, on which the runner replaces itself with the tree's build, or `make lane-stop` where a stop request
+/// names this runner: the loop reads a request only between steps and a step's build may take minutes, so a stop asked meanwhile
+/// ends the runner here, before the tree's build is started for nothing. One asked after this reading names the same pid, the new
+/// image's, whose loop reads it.
+fn moved_stop(
+    run: &Run,
+    end: &dyn Fn(&str) -> Result<(), String>,
+) -> Result<Option<String>, String> {
+    let Some(mut why) = (run.moved)() else {
+        return Ok(None);
+    };
+    if requested(run.common).is_some_and(|p| p == run.pid.to_string()) {
+        let _ = std::fs::remove_file(stop_path(run.common));
+        "make lane-stop".clone_into(&mut why);
+    }
+    end(&why)?;
+    Ok(Some(why))
+}
+
 /// The runner's loop, from its `start` line to its `stop` line: the why it stopped (`idle`, `make lane-stop`).
 ///
 /// # Errors
@@ -540,9 +745,16 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         || "make lane-start".to_owned(),
         |b| format!("resume {}", b.id),
     );
-    log::append(common, &stamp(), "start", &json!({"pid": pid, "why": why}))?;
+    let mut started = json!({"pid": pid, "why": why});
+    if !run.built.is_empty() {
+        started["built"] = json!(run.built);
+    }
+    log::append(common, &stamp(), "start", &started)?;
     if let Some(b) = open {
         (run.resume)(&b, &remaining(&b, &BTreeSet::new())).map_err(fail)?;
+    }
+    if let Some(why) = moved_stop(run, &end)? {
+        return Ok(why);
     }
     let mut seen = BTreeSet::new();
     let mut last = (run.now)();
@@ -559,6 +771,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         if (run.step)().map_err(fail)? {
             last = (run.now)();
+        }
+        if let Some(why) = moved_stop(run, &end)? {
+            return Ok(why);
         }
         if (run.now)() - last >= run.idle_s {
             end("idle")?;
@@ -606,6 +821,11 @@ fn on_lane(common: &Path) -> BTreeSet<String> {
 /// writes its pid into the lock file and runs [`work`] with the standing seams: the batch step and the resume of [`run`] (T14).
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    work_cli_with(common, env, exec_live)
+}
+
+/// [`work_cli`] with its `exec` ([`Exec`]).
+fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec) -> Reply {
     let knobs = knob(env, "LANE_IDLE_S", LANE_IDLE_S)
         .and_then(|idle| Ok((idle, knob(env, "LANE_POLL_S", POLL_S)?)));
     let (idle_s, poll_s) = match knobs {
@@ -619,7 +839,11 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             1,
         );
     }
-    let mut lock = match flock_within(&lock_path(common), TAKE_S) {
+    let taken = match adopt(common, env) {
+        Some(f) => Ok(Some(f)),
+        None => flock_within(&lock_path(common), TAKE_S),
+    };
+    let mut lock = match taken {
         Ok(Some(f)) => f,
         Ok(None) => return reply(String::new(), String::new(), 0),
         Err(e) => {
@@ -643,11 +867,15 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     };
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let hand_ins = || on_lane(common);
+    let moved = std::cell::RefCell::new(None);
     let lane = run::Lane {
         common,
         now: &now,
-        env: &run::process_env,
+        env,
+        moved: &moved,
     };
+    let built = built_from(&env(l7r_gate_core::build::ENV).unwrap_or_default());
+    let asked = || moved.borrow().as_ref().map(|m: &Moved| m.why.clone());
     let mut resume = |b: &Batch, r: &[String]| run::resume(&lane, b, r);
     let mut step = || run::step(&lane);
     let mut run = Run {
@@ -660,8 +888,32 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
+        built: &built,
+        moved: &asked,
     };
     let done = work(&mut run);
+    // THE RUNNER GOES ON AS ITS TREE'S TOOL (461 T153; the module's doc): where the loop ended on the move - not on a stop request
+    // read with it (`moved_stop`) - this process is replaced by the tree's launcher, the lock never let go: its descriptor is
+    // left open across the `exec` and named to the new image. An `exec` that fails is a second `stop` line saying so, which
+    // `make lane-wait`'s dead-runner line quotes, and the runner's end.
+    let on = moved
+        .take()
+        .filter(|m| done.as_ref().is_ok_and(|why| *why == m.why));
+    if let Some(m) = on {
+        use std::os::fd::AsRawFd as _;
+        let fd = lock.as_raw_fd();
+        cloexec(fd, false);
+        let e = exec(&m.launcher, common, fd);
+        let said = format!("lane: {}: {e}", m.launcher.display());
+        let _ = log::append(
+            common,
+            &l7r_gate_core::record::repo::utc_now(),
+            "stop",
+            &json!({"pid": pid, "why": format!("error: {said}")}),
+        );
+        release(lock);
+        return reply(String::new(), said + "\n", 1);
+    }
     release(lock);
     match done {
         Ok(why) => reply(
