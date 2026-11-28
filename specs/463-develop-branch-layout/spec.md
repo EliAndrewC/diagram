@@ -73,11 +73,11 @@ conflicts or fails its own checks never reaches `develop`.
   trial runs in a scratch clone laid out as proposed, or under each guard's named escape (`NO_BRANCH_OK`, `MAIN_TREE_OK`) with its
   reason recorded. Where it cannot run without a guard change, that change belongs to the trial, is reverted after it, and is
   named in the comparison.
-- **FR-002** If taken: the coordinating session works in a `develop` worktree on a `develop` branch; builders in worktrees on task
+- **FR-002** If the GM takes the layout: the coordinating session works in a `develop` worktree on a `develop` branch; builders in worktrees on task
   branches off the base US2 chose; `/diagram` remains the checkout of `main`.
-- **FR-003** If taken: a hand-in merges into `develop` after the builder's first-tier checks; the second tier gates the tip of
+- **FR-003** If the GM takes the process change: a hand-in merges into `develop` after the builder's first-tier checks; the second tier gates the tip of
   `develop` and fast-forwards `main` on green; a red tip is fixed forward, never left.
-- **FR-004** If taken: every guard, script and document that names a session clone or forbids a branch - and the base, if US2
+- **FR-004** If either is taken: every guard, script and document that names a session clone or forbids a branch - and the base, if US2
   changed it - is migrated together, each guard's suite proving its new rule. Its list, made at plan time, names the command that
   produced it. It is walked outward from the functions the layout passes through: `l7r_shared::builder_pool::hand_in_base`, the
   session clone's path resolver, `no_branch_hooks.rs`, `main_tree_hooks.rs`. Makefiles, shell scripts and registries that hold a
@@ -90,8 +90,9 @@ conflicts or fails its own checks never reaches `develop`.
 
 ## Success criteria
 
-- **SC-001** (FR-001): the comparison exists, with its four measures and the load beside each (US2).
-- **SC-002** (FR-002, FR-003, FR-004): if taken, a session with any name lands work through `develop` to `main` end to end, and no
+- **SC-001** (FR-001): the comparison exists, with its four measures, the base's own counts and the load beside each, and has gone
+  to the GM with the session's recommendation for each part (US2).
+- **SC-002** (FR-002, FR-003, FR-004): if the GM takes them, a session with any name lands work through `develop` to `main` end to end, and no
   document names the old layout as current (US1).
 - **SC-003** (FR-005): no landing reaches `main` without a green gate over it, before, during and after (US3).
 - **SC-004** (FR-006): the base can be changed with one knob and is recorded with why (US2).
