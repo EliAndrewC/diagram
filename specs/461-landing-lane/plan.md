@@ -817,31 +817,68 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T35 (<why: the finding or measurement that files it>)
+### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a MEASUREMENT, no source changed. The record is `dev/measurements/2026-11-28/t35-builders/results.md`, its tables `tables.txt` printed by `t35-analyze.py` and what ran at each maximum `episodes.txt` by `t35-episodes.py`, read from the clone's sampler, the pool's log and the event logs' `Phase` lines. In the bullets below `M` stands for the one label every figure of this section carries where no other is given: measured 2026-11-28 (`python3 dev/measurements/2026-11-28/t35-builders/t35-analyze.py`, the sampler's lines from 2026-11-26T20:52Z to 2026-11-28T20:19Z joined to the pool log's holdings), and each sentence with a figure repeats the label in full.
+  - The regimes are A, before the container's rebuild with caches warm, 36.2 h, B, after it and cold, 2.3 h, and C, warm again, 4.1 h, measured 2026-11-28 (`t35-analyze.py`, section 0 of the record).
+  - Anonymous memory in A, median / 90th percentile / maximum against a cap of 10.00 GiB, is 1.14 / 2.23 / 5.91 GiB at three trees held over 11.6 h and 1.36 / 2.70 / 8.43 GiB at four over 14.2 h, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` section 2).
+  - In C it is 4.00 / 5.17 / 7.61 GiB at three over 0.9 h, 3.95 / 5.15 / 7.02 GiB at four over 2.7 h and 4.74 / 6.63 / 7.18 GiB at five over 0.2 h with the fifth tree cold, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` sections 2 and 6).
+  - No OOM kill and no sample over 9.0 GiB at any count, the highest 8.97 GiB in B with 60 rustc at the first cold builds, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` sections 2 and 3).
+  - The tail is the builds' and not the trees': at a fixed count of rustc the trees held do not move it, and 36 of the 40 highest samples are three episodes of coinciding builds, measured 2026-11-28 (`t35-analyze.py` section 3, `t35-episodes.py`).
+  - A rust-analyzer the session's LSP plugin started at 14:11Z holds 3.0 GiB and the floor of anonymous memory rose from 0.8 to 3.8 GiB, on which the two worst coincidences seen at four trees, 7.6 and 8.1 GiB above the floor, would pass the cap, measured 2026-11-28 (`RssAnon` of `/proc/674300/status`, and `t35-analyze.py` section 1's floor by hour).
+  - Hand-ins in A are 6.36 a wall hour at three trees and 7.80 at four, counted at the trees held the instant before each, which is 2.12 and 1.95 a tree-hour, and by whole clock hours a median of 7 over 12 hours and 8 over 14 hours, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` sections 4 and 8).
+  - A code task's brief-to-hand-in median is 19.7 minutes at three and 19.5 minutes at four in A, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` section 4), read beside the size of what those tasks handed in (FR-007), a median of 94 non-test and 108 test lines at three over 67 tasks and 110 and 118 lines at four over 96 tasks, measured 2026-11-28 (`t35-size.py`, `size.txt`, each done commit's `git show --numstat`), so the hand-ins an hour above at three and four count tasks of one size.
+  - The tasks of regime C are twice that size, a median of 224 non-test and 352 test lines over 19 tasks with a median of 25.2 minutes, measured 2026-11-28 (`t35-size.py`, `size.txt`), so C's minutes against A's say nothing about the machine and are not compared.
+  - A fix's minutes follow its size, a median of 16.9 minutes over 56 fixes of 50 to 200 code and test lines and 21.2 minutes over 73 fixes of 200 to 600 lines, measured 2026-11-28 (`t35-size.py`, `size.txt`).
+  - The coordinator integrated for the first 29 of A's 37 wall hours (36.2 h of them sampled), the lane's first batch at 2026-11-28T02:07Z, so that ratio does not carry past the lane, and since T101 the record holds 0.60 h at four and 0.20 h at five, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` sections 0 and 4).
+  - The lane's queue wait, a hand-in to its first batch, is a median of 44.7 minutes over 64 hand-ins while the lane ran before T101 and 5.2 minutes over the 3 since, and a hand-in to landed a median of 50.2 minutes over 36 and 12.5 minutes over 3, measured 2026-11-28 (`t35-lane.py`, `lane.txt`).
+  - Tokens a landed task, every model together, are 260.7M over 10 tasks landed in the night at four (3.95 trees held, time-weighted), 25.2M over 111 landed in the stretch at three (2.92 trees) and 140.9M over 27 landed in regime C (3.61 trees), measured 2026-11-28 (`make task-time SINCE= UNTIL=` over each window, `task-time-*.txt`), a tenfold swing.
+  - The tasks landed in those three windows are of one size (FR-007), a median of 122 non-test and 145 test lines in the night at four, 130 and 96 lines in the stretch at three and 148 and 86 lines in regime C, measured 2026-11-28 (`t35-window-size.py` over the same runs' table of 451 T512's lines, `window-size.txt`), so size accounts for none of the swing, which follows when the landings fell (10 tasks landed in the first window's five hours and 111 in the second's three hours, measured 2026-11-28 by the same runs), and the three are not a reading of what a tree more costs.
+  - The cross-blocking row is 0.0 minutes, 16.9 minutes and 22.8 minutes over the same windows, measured 2026-11-28 (`make task-time`, the same runs), and it counts only while fewer than 3 trees are held (GUESS, its default), so it is zero by construction at four.
+  - Slot waits from builders' trees are 0.34 minutes a tree-hour at three and 0.56 at four in A, and 0.19 and 1.98 in C, where one `LOAD=1` task's `make under-load` is 8.9 of the 21.4 minutes and the rest is 1.15 minutes a tree-hour, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` sections 5 and 7).
+  - The answer: the record cannot settle whether a fifth builder adds hand-ins. The machine carries one on the typical sample and not on the worst, at four or five, while the analyzer stands. A fifth tree (b2) was made at 20:06:40Z on 2026-11-28, so the trial runs, to be read against the record's section 7.
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+| what T35's line asks | where it is, or why it is not here |
+|---|---|
+| three against four over like windows, trees held and load stated | the record's sections 0 to 4, which say where a window falls short of FR-010's like window (every window since the lane) |
+| hand-ins a wall hour and a tree-hour | section 3 (hand-ins, the builders' output: landings at the lane block no builder) |
+| the lane's queue wait | section 3b: read, with a threshold on it in section 7, since a hand-in that does not land is no landing |
+| CPU stall and memory peak by trees held | section 1 |
+| total tokens a landed task by model (451 T532), the cross-blocking row | section 3c: read over three windows with their trees held, and found not comparable across the count as recorded, with why. The reading at five is T159's |
+| the knob set by the result, with its `dev/audits/` entry | the entry is written, `dev/audits/builder-count.md`: four, with five on trial. The two constants are source and are T159's first step (D4) |
 
 ### T35 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The session runs the number of builders the machine and the coordinator carry, chosen from figures that say what was running when they were taken, and it knows which fields to watch and what each does to the count.
+2. **The constraints.** FR-010 (every figure with its concurrency, and what a like window is), FR-006 (tokens beside throughput: read in the record's section 3c) and FR-007 (task size beside every per-task figure: the record's section 3a gives the non-test and test lines of the hand-ins beside the hand-ins an hour and the brief-to-hand-in minutes, tokens a landed task with the landed tasks' lines of each window beside them in section 3c, and the trial's threshold on a fix's minutes is set by size band), SC-005 (its comparison is T159's second step), 451 FR-013 (a measurement task is performance work), the brief's rule that a measurement changes no source, and the GM's cautions of 2026-11-28: say what a total blocks, give the distribution beside a sum and name an item over a tenth of it, say what was going on when a figure was taken.
+3. **Where each comes from.** G: his sixteenth process-reviewer message, copied whole into `request.md` (its last section, added with this task), his thirty-second, with its incident (`specs/449-rust-codebase/port-talk-gm-goal.md`), and his question of 2026-11-28 about a fifth builder, which reached this builder only as the brief relays it and is so marked in `request.md`. R: the spec's FR-006, FR-010. O: the record.
+4. **Do they describe the world here?** Yes, read from the logs. The sampler's count of trees held agrees with the pool log's take and release at 15,847 of 15,937 samples, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` section 0). The cold/warm boundary is a judgment the logs do not give: the builders' test-build step has a median of 4.2 s in A and a 90th percentile of 73.5 s at 14Z, 34.5 s at 15Z, 84.4 s at 16Z and 26.3 s at 18Z, measured 2026-11-28 (`t35-analyze.py`, `tables.txt` section 1). Read again with the boundary at 15:00Z, no row the record relies on changes its reading, measured 2026-11-28 (`T35_BOUNDARY=2026-11-28T15:00:00Z` on the same script, `tables-boundary-15z.txt`). The analyzer's size was read from `/proc/674300/status` at 20:10Z, 20:12Z and 20:17Z.
+5. **The order.** After T23 (the lane running) and T101 (a batch of every waiting hand-in), as its line says, and before T159, which reads the trial and sets the knob.
+6. **The exits.** Green: the record written, its levers filed, this section CLEAR. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: nothing was tuned, and one script reads the logs.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `T35_UNTIL=2026-11-28T20:19:10Z python3 dev/measurements/2026-11-28/t35-builders/t35-analyze.py` prints `tables.txt` again from the same logs, `make audits` lists `dev/audits/builder-count.md`, and T157, T159, T161, T162 and T163 are open boxes of `tasks.md`.
+10. **Before moving a constant.** None moved here. `builder_queue::BUILDERS` and `builder_pool::CAP` stay as they are, each a GUESS, and T159's first step moves them.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Not a fix. Nothing drawn changes.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- D1: the recommendation is a trial at five and not a count: a like window (FR-010) with five trees held, read against the record's section 7, the rust-analyzer dealt with first (T157). The session started the trial out of that order, the fifth tree made at 20:06:40Z on 2026-11-28 with the analyzer running and the hooks reading four, and the record and the audit entry say so. Chosen over staying at four (nothing measured says four is the machine's limit, and the fifth tree's cold start is already paid) and over settling on five (the record at five is minutes long).
+- D2: every threshold of the record's section 7 is a GUESS, a knob set from this record's rows at four trees and to be moved by the trial. Back to four on any OOM kill, on one anonymous-memory sample over 9.0 GiB or a minute over 8.0 GiB (GUESS), on a memory stall over 180 s an hour (GUESS), on a CPU stall median over 2.0 s a sample or an hourly load median over 44 (GUESS), on a fix's median, in its size band, over half again four's, which is 25 minutes at 50 to 200 code and test lines and 32 minutes at 200 to 600 lines (GUESS), with eight or more fixes in the band. A slot wait over 5 minutes a tree-hour (GUESS) tries a third wide slot first. A release-to-handout median over 3 minutes (GUESS) says the coordinator is the limit.
+- D3: the regimes' cold/warm boundary is put at 16:00Z on 2026-11-28 as a judgment, the logs giving none, and the tables are printed a second time with it at 15:00Z so a reader sees that no reading turns on it.
+- D4: the count the result gives is four, with five on trial, and it is set where this builder may set it: `dev/audits/builder-count.md` is written here with its measurement, falsifier, thresholds and cadence, as the task line asks. The two constants (`builder_queue::BUILDERS`, `builder_pool::CAP`) are source, which a measurement's builder does not edit (`scripts/container/builder-brief.md`, THE FOUR KINDS: a measurement changes no source and its report is the next builder's brief, and `builder_brief_hooks.rs` refuses a measurement that orders a source edit). T159 moves them to the trial's five as its FIRST step, so the pool-idle guard and the sweep cover the fifth tree, and reads the trial as its second. Until T159 lands the session runs five trees with the hooks reading four, which the audit entry states.
+- D5: tokens a landed task by model and the cross-blocking row are READ here over three windows, each with its time-weighted trees held, and reported as not comparable across the count, with the reason for each (the record's section 3c). SC-005's comparison at five needs a like window after the lane, which does not exist yet, and is T159's second step.
+- D6: a builder's pace is counted in HAND-INS, the builders' output, since minutes at the landing tier block no builder, and the landing side is read beside it: the lane's queue wait (the record's section 3b) with a threshold of its own in section 7, so hand-ins piling up unlanded send the count back.
+
+**Found and left?**
+
+- A rust-analyzer started by the session's LSP plugin holds 3.0 GiB of the container's 10 GiB, observed 2026-11-28, method: `RssAnon` of `/proc/674300/status`. Visible effect: the memory stall is 55 to 92 s an hour at three and four trees in C against 22 to 29 s in A, and the worst build coincidences seen at four trees would pass the cap, observed 2026-11-28, method: `t35-analyze.py`, `tables.txt` section 2. Not fixed here: T35 changes no source, and the plugin is the GM's setting. Filed as T157; lands before T159.
+- The builder count is two knobs a running session cannot raise for its hooks: with a fifth tree the pool-idle Stop guard is silent while four are held and the fifth is free, and the scratch sweep keeps only the first four trees' caches, observed 2026-11-28, method: reading `pool_idle_hooks.rs`, `scratch_sweep_hooks/sweep/evict.rs` and `/proc/7015/environ`. Visible effect: a fifth tree left unfilled is refused by nothing, and past the cache budget its next handout is cold, 166 to 198 s for a first `builder-checks`, observed 2026-11-27, method: 451 T520's record. Not fixed here: T35 changes no source. Filed as T161; lands before T159.
+- Builds the slots do not bound: the highest warm memory sample, 8.43 GiB with 46 rustc at 2026-11-28T03:59Z, had no check step open and only prewarm lines, observed 2026-11-28, method: `t35-episodes.py`. Visible effect: the one warm episode within 1.6 GiB of the cap, observed 2026-11-28, method: `t35-analyze.py`, `tables.txt` section 3. Not fixed here: T35 changes no source and the builds are not yet traced. Filed as T162; lands before T159.
+- `make sampler-report` gives the 95th percentile and a 7 GiB margin (GUESS, its knob) and not the rows this question needs, and it does not show a process outside the builds. Visible effect: the analyzer went unseen from 14:11Z to 20:10Z on 2026-11-28 and this reading took a script. Not fixed here: T35 changes no source. Filed as T163; lands before T159.
+
+**Performance work?** yes: a `[perf]` task (451 FR-013: it measures where the builders' loop is bounded and what a fifth builder meets). No engine-speed checklist: no engine code.
 
 <!-- plan-archive: T34 to T06 moved to plan-done.md, 2026-11-27 (feature 375 FR-044) -->
 <!-- plan-archive: T37 to T34 moved to plan-done.md, 2026-11-27 (feature 375 FR-044) -->
@@ -2073,4 +2110,220 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T157 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T157 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T157 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+
+### T159 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T159 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T159 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+
+### T161 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T161 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T162 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T162 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T162 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+
+### T163 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T163 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T163 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+
+### T167 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T167 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T167 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 

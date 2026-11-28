@@ -332,9 +332,9 @@
    "declared": "spec-fidelity"
   },
   "### T35 Approach (checklist part A)": {
-   "sha256": "f95493848832aab6969e83b920b4da262700293b0bc6e25273f9943e5b09acc1",
+   "sha256": "1fc333141f1a11fa50525d58055d2a8132c51d52d0df828c2062f3eedfb6cab3",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### T40 Approach (checklist part A)": {
@@ -1557,6 +1557,12 @@
   },
   "### T123 Approach (checklist part A)": {
    "sha256": "d9909ba50e6f28bcaa95b51a0bc19ea19bdf4ca501ef6e5fb7d17a42363c8584",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)": {
+   "sha256": "c39c3a72019bacb9339a2382b16940cecebe34a79b196f72b87670761766d77b",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -11820,6 +11826,309 @@
      "why": "Unchanged since its CLEAR verdict; restated FR-004 and the GM's 2026-11-28 words on batching everything completed and freezing rather than capping. The Why paragraph's 'both are GUESS knobs, seeded: 6 is ...' reads as stale beside the no-limit default, but it is a wording point, decides nothing and narrows nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Answer the fifth-builder question with a trial at five (a like window, read against section 7), not a count; the rust-analyzer dealt with first (T157)",
+     "class": "within",
+     "why": "A recommendation answering the question the heading relays (whether to add a fifth builder). The GM's own words for T35 are not in the bundle's request.md, so this is classed against the task line and FR-010 only."
+    },
+    {
+     "id": "D2",
+     "summary": "Section 7's back-off thresholds for the trial, each a GUESS knob",
+     "class": "within",
+     "why": "Knobs labeled GUESS for a trial the plan runs; FR-010's concurrency rule is kept. Note: no threshold reads hand-ins outrunning landings or tokens per landed task (see lane-queue-wait and D5)."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary at 16:00Z 2026-11-28, read from the build step by hour",
+     "class": "within",
+     "why": "Read from the logs rather than picked, which is how FR-010 says a window's conditions are to be stated."
+    },
+    {
+     "id": "D4a",
+     "summary": "The builder count knobs (builder_queue::BUILDERS, builder_pool::CAP) are not set by T35; deferred to T159 after the trial",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for the knob set by the result. The result is 'trial at five', which can be set (to five, as a GUESS for the trial), so setting it is not impossible. The authority given, 'the brief's rule that a measurement changes no source', is not the GM's anywhere in request.md or the spec, and a dispatcher's brief cannot carry an exception. The block's own T161 finding shows the cost: the session already runs a fifth tree while the hooks read four, so the trial runs unguarded. Its scope is also decided by an unmeasured premise: the GM's 'settled for now', as relayed, asks for a provisional number, and none is set."
+    },
+    {
+     "id": "D4b",
+     "summary": "No dev/audits/ entry for the count, though the count was raised to five in practice (b2 made 20:06:40Z)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The count was changed in operation, so 'nothing is set' is false in fact, and the change has no audit record. The task line's audit entry exists to record exactly such a change."
+    },
+    {
+     "id": "D5a",
+     "summary": "Total tokens per landed task by model (451 T532) left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "At five it cannot be measured yet, and that part is legitimately deferred. At three against four the record holds regime A's windows (11.6 h and 14.2 h), and the block reports throughput from them, so 'windows the record does not yet hold' is false for that comparison. FR-006 and the GM's fifth message ('just as important as task throughput') give tokens throughput's standing, and 'does the machine carry a fifth' narrows the relayed question, 'whether to add a fifth builder'. If A's coordinator integration makes tokens there not carry past the lane, state the figure with that caveat, as the block does for hand-ins. Do not drop it."
+    },
+    {
+     "id": "D5b",
+     "summary": "Cross-blocking row left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-005 names the cross-blocking row as no higher. Whether more builders block each other more is directly on the question of adding a builder, and the claim that it does not bear on it is asserted rather than measured. At three against four it is readable from A as the hand-ins are; at five it is deferred legitimately."
+    },
+    {
+     "id": "lane-queue-wait",
+     "summary": "The task line's lane queue wait row dropped as 'not a builder's blocking time'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The relayed question's premise is that the lane is no longer the limit, and the lane's queue wait is the measure of that premise. SC-005 counts landed tasks, not hand-ins. With D6 counting hand-ins and no D2 threshold reading the lane, nothing in the trial would show a fifth builder's hand-ins piling up unlanded. The post-T101 record (0.60 h at four, 0.20 h at five) is short, but can be stated with its window, as FR-010 asks."
+    },
+    {
+     "id": "D6",
+     "summary": "Throughput counted in hand-ins, not landings",
+     "class": "within",
+     "why": "The task line itself asks for hand-ins per wall hour and per tree-hour. That landings are not read is ruled under lane-queue-wait."
+    },
+    {
+     "id": "trial-started",
+     "summary": "A fifth tree b2 made at 20:06:40Z so the trial runs now",
+     "class": "within",
+     "why": "Running the trial D1 recommends is within the question. Note that it contradicts D1's own order (T157 first) and runs with the hooks blind to the fifth tree (T161 not landed). That bears on D4a and D4b and is not a separate ruling."
+    },
+    {
+     "id": "perf-class",
+     "summary": "Classed [perf] under FR-013",
+     "class": "within",
+     "why": "Classing a measurement task as performance work narrows nothing. The citation dangles: spec-cited.md records that feature 461 holds no FR-013."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The recommendation is four with a trial at five, read against the record's section 7 thresholds, the rust-analyzer dealt with first (T157); not a settled count of five.",
+     "class": "within",
+     "why": "The GM's sixteenth message (verbatim in request.md) asks that the builder count be measured and that the session 'settle on something for now'. Four, with five on trial and stated fall-back thresholds, is a settled answer. Declining to settle on five follows FR-010: a minutes-long window at five is not a like window to hours at four. The 2026-11-28 fifth-builder question is on file only as the brief relays it, so it is not relied on here."
+    },
+    {
+     "id": "D1b",
+     "summary": "The trial was started out of D1's own order: the fifth tree was made at 20:06:40Z on 2026-11-28 with the analyzer running and the hooks reading four, and it keeps running so until T159 lands. The record and the audit entry state this.",
+     "class": "within",
+     "why": "This is an operating state that is disclosed, and it narrows nothing the GM asked: the count is still measured and settled, and the trial is still read later by T159. Whether it is wise to run five while the analyzer holds 3.0 GiB is a design and safety question, not a fidelity one. FR-010 still binds T159: its reading of the trial must say the analyzer ran during the window, since a section-7 fall-back caused by the analyzer is not evidence against five."
+    },
+    {
+     "id": "D2",
+     "summary": "Every threshold of the record's section 7 is a GUESS knob seeded from the four-tree rows and to be moved by the trial.",
+     "class": "within",
+     "why": "Recorded, tunable thresholds serve the sixteenth message's 'handled by the process reviewer in the long run' and 'generally monitoring this'. Nothing asked is dropped. The fix-median threshold is a per-task figure, and FR-007 binds it (see FR007)."
+    },
+    {
+     "id": "D3",
+     "summary": "The cold/warm regime boundary is put at 16:00Z as a judgment, and the tables are printed again at 15:00Z to show that no reading turns on it.",
+     "class": "within",
+     "why": "A method choice inside the measurement. It is made visible and checked for sensitivity, which serves FR-010's 'say what was going on'."
+    },
+    {
+     "id": "D4",
+     "summary": "The count is recorded as four with five on trial in dev/audits/builder-count.md. The source constants builder_queue::BUILDERS and builder_pool::CAP are not edited by this measurement task, and T159 moves them to five as its first step. Until then the session runs five trees while the hooks read four, which is stated in the audit entry and filed as T161 to land before T159.",
+     "class": "within",
+     "why": "The constants are left at four, which is the count the record settles. So the knob stands as the result gives it, and the brief's rule that a measurement changes no source decides who moves it. The gap is the five trees running under four-tree hooks: the pool-idle guard is silent with a fifth tree free, and the sweep keeps four caches. That gap is a defect and is disclosed, and it is filed as T161 to land before T159, the next step. It is not left in place and does not narrow the GM's request."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows, each with its time-weighted trees held, and reported as not comparable across counts, with the reason. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "FR-010 requires figures read with their concurrency, and reporting that the windows are not like windows applies it. SC-005 and FR-006's before/after reading are the feature's criteria over a like window after it lands. That window does not exist yet, so they are not T35's to discharge. FR-006's 'by kind' split belongs to that before/after reading, so it is not owed by this count reading. The GM's words ask for no per-model figure."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, and the lane's queue wait is read beside it with a section-7 threshold of its own.",
+     "class": "within",
+     "why": "The landing side is guarded rather than dropped, so the throughput purpose is kept. That the rate is read without task size is ruled under FR007."
+    },
+    {
+     "id": "FR007",
+     "summary": "Approach item 2 states that 'no per-task figure is compared across counts here', so FR-007's task size is not given. Yet the block compares per-task figures and task rates across counts with no size beside them. These are hand-ins per wall hour and per tree-hour (6.36 vs 7.80, 2.12 vs 1.95), a code task's brief-to-hand-in median (19.7 vs 19.5 minutes), and tokens per landed task over three windows (260.7M / 25.2M / 140.9M). D2 also sets a fall-back trigger on 'a fix's median over 30 minutes' with no size.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 says every per-task figure is read beside the task's size and 'never alone', and SC-005 reads landed tasks per hour beside size. The block's own text contradicts the plan's statement that no per-task figure is compared across counts. Nothing makes size impossible to give: 451 T512's lines exist, and `make task-time` was already run over these windows. The GM's words imply no such exception. Applying FR-007 defeats no stated purpose; it is the guard for exactly this comparison. The fix-median trigger is a decision rule that would send the count back on tasks that were merely larger. The fix: state task size (451 T512's test and non-test lines) beside each of these figures, or say where the record gives it, and correct approach item 2. Alternatively, drop the cross-count framing of the figures that cannot be read beside size, and give the fix-median threshold a size condition."
+    },
+    {
+     "id": "T157",
+     "summary": "The rust-analyzer started by the session's LSP plugin (3.0 GiB) is left unfixed here and filed as T157, to land before T159.",
+     "class": "within",
+     "why": "It is a defect: it raises the memory floor so that the worst coincidences would pass the cap. It is filed to be fixed before the next step reads the trial. A measurement changes no source, and the plugin is the GM's setting."
+    },
+    {
+     "id": "T162",
+     "summary": "Builds the slots do not bound (the 8.43 GiB warm peak with only prewarm lines) are left untraced here and filed as T162, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step. It is outside a measurement's remit to fix."
+    },
+    {
+     "id": "T163",
+     "summary": "make sampler-report does not give the rows this question needs and does not show a process outside the builds. It is left as is here and filed as T163, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step, and a measurement changes no source."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The answer to the fifth-builder question is a trial at five read against the record's section 7, the analyzer (T157) first; the trial the session already started out of that order is recorded as such.",
+     "class": "within",
+     "why": "Ruled on the GM's sixteenth message as written in request.md: 'is it correct for it to be 4 on this host?' and 'do those measurements and then settle on something for now'. The fifth-builder question is not verbatim in request.md and is not counted. Settling on four (D4) and trialling five with stated back-to-four conditions measures and settles, and drops nothing he asked for. The record says plainly that it cannot yet tell whether five adds hand-ins, which is an honest reading of a 0.2 h window, not a carve-out."
+    },
+    {
+     "id": "D2",
+     "summary": "Every section-7 threshold of the trial (OOM, memory sample/minute, memory stall, CPU stall, load, fix minutes by size band, slot wait, release-to-handout) is a GUESS knob seeded from the four-tree rows.",
+     "class": "within",
+     "why": "How the trial is read and when it falls back is the plan's to set. The fix-minute thresholds are set by size band, which FR-007 asks for, and the GUESS labels keep them tunable, which matches what the GM said on 2026-11-28 about knobs the process reviewer can adjust."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary set by judgment at 16:00Z, with the tables printed again at 15:00Z to show no reading turns on it.",
+     "class": "within",
+     "why": "This is a choice of method inside the measurement, and the sensitivity re-run is FR-010's spirit of saying what was running when a figure was taken. Nothing asked for is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "The settled count is four with five on trial, written as dev/audits/builder-count.md; the source constants builder_queue::BUILDERS and builder_pool::CAP move to five as T159's first step, since a measurement changes no source.",
+     "class": "within",
+     "why": "'Settle on something for now' is met: four is settled and recorded, and it is already the constants' value, so nothing the GM asked to happen now is put off. Only the move to five waits for T159, and five is the trial's, not the settled count. The hooks reading four while five trees run is stated, and that gap is filed (T161) to land before T159."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows with their trees held, and no comparison is made across the builder count. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "Tokens are not dropped. They are read with each window's concurrency stated, which FR-010 requires, and SC-005's before-and-after comparison is assigned to T159's second step. No like window after the lane exists yet to compare against. Holding the comparison until that window exists is a choice of timing inside FR-006, FR-010 and SC-005. The missing size beside these figures is judged separately as D7."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, with the lane's queue wait read beside it and given its own fall-back threshold.",
+     "class": "within",
+     "why": "The GM's question is how many builders the host should run, and a builder's output is its hand-in. The landing side is not dropped: hand-ins piling up unlanded send the count back to four, so throughput to main still governs."
+    },
+    {
+     "id": "F1",
+     "summary": "Found and left: the rust-analyzer's 3.0 GiB (T157), the hooks reading four with five trees (T161), builds the slots do not bound (T162), and sampler-report's missing rows (T163) are filed, not fixed, each landing before T159.",
+     "class": "within",
+     "why": "A measurement task changes no source. Each defect is filed to land before the step that depends on it (T159 reads the trial and moves the knob), so no known defect is carried past that step."
+    },
+    {
+     "id": "D7",
+     "summary": "FR-007 left out for tokens: the tokens-per-landed-task figures (260.7M / 25.2M / 140.9M) are reported with no task size, on the stated ground that 'no size is set beside a comparison that is not made' (Approach item 2 says the same), and the tenfold swing is put down to when the landings fell and not the trees held.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 as accepted reads: 'Every per-task figure is read beside the task's size ... never alone.' Tokens a landed task is a per-task figure. Size is not impossible to give: t35-size.py already derives sizes from the done commits for these windows' other figures, and the block itself shows regime C's tasks are about twice A's (224/352 lines against 94-110/108-118). Nothing in the GM's words implies the exception. Applying the rule would serve its purpose, not defeat it. The figure is not only reported but read: the swing is put down to landing timing 'and not the trees held', a conclusion about the builder count drawn from a per-task figure with size unstated, which is the reading FR-007 exists to stop. Fix: state each window's task size (non-test and test lines, from t35-size.py over the same three windows) beside the three token figures in the bullet and the record's section 3c, and say whether size accounts for any of the swing. Drop the 'no size is set' sentence."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -14619,6 +14928,81 @@
      "summary": "The four tier knobs get their rows and typed readers (tiers::targets, tiers::seconds) with no caller yet; land-tier-wait-s is D5's LANE_WAIT_S, which has no constant to move.",
      "class": "within",
      "why": "FR-012: 'each tier's checks and each tier's tempo are recorded knobs too'. Their callers are the tiers T135 and T138 build (on the block's word); starting values are D19's, labeled GUESS there."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "cc117c0dfb4186f6ec4950586a0f2c1a467f19ed36c144d62e0a28ca00d34af1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
     }
    ],
    "verdict": "CLEAR"
