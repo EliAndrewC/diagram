@@ -14,8 +14,11 @@
 //!   (`active-task`, [`LEGACY`]) as its oldest mark, so a start made before this change still counts; its next start removes it.
 //! - EVERY STARTED TASK ([`all`]): each mark, the legacy one as the main worktree's - what the push's hold asks
 //!   (`speckit::holding_with`: this tree's started tasks, and another tree's whose files the delta touches) and the stall check reads.
-//! - A mark goes when its task lands ([`remove`], `make land`'s sweep) or its feature is set down in its tree ([`clear`]). A mark
-//!   of a ticked task left behind holds nothing: every reader asks for an open box. A mark of a tree that no longer exists holds
+//! - A mark goes when its task lands ([`remove`], `make land`'s sweep), when its task is HANDED IN from its tree ([`end_in`], 461
+//!   T110: `make builder-done`, the work the lane's or the landing's from then on, not the tree's), or when its feature is set down
+//!   in its tree ([`clear`]). Neither the sweep nor the hand-in writes an `unstart` row: the task WAS started, and the start log says
+//!   so to the landing's "was it started" (`land/ready.rs`) and the time breakdown, so from then the log holds a start no mark
+//!   answers - which holds nothing, every hold reading the marks. A mark of a ticked task left behind holds nothing: every reader asks for an open box. A mark of a tree that no longer exists holds
 //!   nothing either ([`gone`], 451 T437), and any tree's `make task-unstart` removes it.
 
 use std::path::{Path, PathBuf};
@@ -304,25 +307,49 @@ pub fn clear(common: &Path, top: &Path, feature: &str) -> Option<String> {
 /// The marks of `tasks` of `feature` - its directory name, or its number as `make land`'s `F=` gives it - removed once they land
 /// (`make land`'s sweep): every tree's (451 T369); a mark that is not there is no error.
 pub fn remove(common: &Path, feature: &str, tasks: &[String]) {
-    let dirs = std::fs::read_dir(common.join(DIR))
-        .into_iter()
-        .flatten()
-        .flatten();
-    for dir in dirs.map(|e| e.path()) {
-        let name = dir
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        if name != feature && !name.starts_with(&format!("{feature}-")) {
-            continue;
-        }
+    for (dir, _) in feature_dirs(common, feature) {
         // an empty id would name the feature's own directory
         for t in tasks.iter().filter(|t| !t.is_empty()) {
             let _ = std::fs::remove_file(dir.join(format!("{t}.json")));
             let _ = std::fs::remove_dir_all(dir.join(t));
         }
     }
+}
+
+/// The marks' directories of `feature` - its directory name, or its number as `make land`'s and `make builder-done`'s `F=` give it -
+/// each with its name.
+fn feature_dirs(common: &Path, feature: &str) -> Vec<(PathBuf, String)> {
+    let dirs = std::fs::read_dir(common.join(DIR)).into_iter().flatten();
+    let named = dirs.flatten().map(|e| e.path()).map(|d| {
+        let name = d
+            .file_name()
+            .unwrap_or_default()
+            .to_string_lossy()
+            .into_owned();
+        (d, name)
+    });
+    named
+        .filter(|(_, n)| n == feature || n.starts_with(&format!("{feature}-")))
+        .collect()
+}
+
+/// `make builder-done`'s end of `tasks`' starts in `tree` (461 T110): the marks of `tasks` of `feature` (named as [`remove`] names
+/// it) that `tree` wrote removed - a bundle's one mark with its first task - and every other tree's, task's and feature's left; how
+/// many went. WHY: the hand-in releases the tree and its work is the lane's from then on, but its builder's start stood, and the hold
+/// read it as a task being worked - 461 T107's mark held the lane's batch 461-5 (T36 and T87 ejected 'held by T107') until the
+/// session ran `make task-unstart` at 12:23Z on 2026-11-28. No `unstart` row, as the landing's sweep writes none (this module's doc).
+#[must_use]
+pub fn end_in(common: &Path, tree: &Path, feature: &str, tasks: &[String]) -> usize {
+    let mut ended = 0;
+    for (_, name) in feature_dirs(common, feature) {
+        for t in tasks {
+            // both layouts of the tree's mark, one at a time, stopping at the first that will not go
+            let own =
+                || own_file(common, &name, t, tree).filter(|f| std::fs::remove_file(f).is_ok());
+            ended += std::iter::from_fn(own).count();
+        }
+    }
+    ended
 }
 
 #[cfg(test)]

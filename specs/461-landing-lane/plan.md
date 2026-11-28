@@ -1222,31 +1222,32 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** no
 
 
-### T110 (<why: the finding or measurement that files it>)
+### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `make builder-done`'s keeping step (`Found::kept_in`, `rust/gate/crates/task/src/builder_done.rs`), which both the plain done and the hand-in (`land/hand_in.rs`, step 8) end in, now ENDS THE TASKS' STARTS IN THEIR TREE after the release: the new `l7r_shared::speckit::marks::end_in(common, tree, feature, tasks)` removes the marks of those tasks of that feature that the pool tree wrote (both mark layouts; a bundle's one mark with its first task; the feature named by number or by directory, as `marks::remove` names it), leaves every other tree's, task's and feature's, and prints one line when it ended any. CHOSEN: the first of the brief's two options, but WITHOUT an `unstart` row - the form the landing's own sweep (`marks::remove`) already takes. Why not an `unstart` row: `marks::live_starts` erases with it every earlier start of the task in that tree, and the start log is read as "was it started" by the landing's ready-beside rule (`land/ready.rs`, `not_ready`: a task with no live start is refused "never started" beside another started task - so the lane's later landing of a handed-in task beside a started one would trade this hold for that refusal), by the time breakdown's first start (`live_starts`' own doc names that cost), and `event_log_hooks/filed.rs`' `pool_task` doc already records "its undo at release would erase the builder's own earlier starts" as the reason a release writes no start row. Why not the readers taking a handed-in task's mark as no hold: the mark would still name the tree's task to `marks::of_tree` (decide, the review-round guard) for the tree's next builder, and every reader of the marks would have to learn the pool's done refs. The holds read the marks alone (`speckit::holding_for` over `marks::all`), so removing the mark ends the hold; the log keeps a start no mark answers, which holds nothing. `marks.rs`' module doc restated to say so. The phase-sources hold (`phase-sources.json`, which `make task-unstart` lifts) is left: it guards the stage's old code until the work LANDS, and the hand-in has not landed it. Out of scope, T109's: how the lane reads a first-pass HOLD row.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| end the tree's marks at hand-in | `builder_done::tests::a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else` (red on the old code: the b1 T01 mark left) and `speckit::marks::tests::a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone` | n/a, tooling | none | `make task-unstart` in the tree, as the session did |
 
 ### T110 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A task handed in from a pool tree holds no landing and names no tree's work: its start ends in that tree the moment its work is the lane's (or `make land`'s).
+2. **The constraints.** 461 US2/D3 (the hand-in, `Found::kept`); 451 T369 (one mark a task a tree: another tree's mark stays); 451 T359 (the start log's filter); 451 T101 (ready-beside reads the start log); T109 owns the lane's reading of a hold.
+3. **Where each comes from.** O: the lane's batch 461-5 attempts (`.git/l7r-lane/attempts/461-5-3.log`), T107's mark and the 12:23Z unstart, as T110's line records them; R: `marks.rs`, `land/ready.rs`, `event_log_hooks/filed.rs` docs.
+4. **Do they describe the world here?** Yes: the red test reproduces it - a mark written by the pool tree, `holding_with` from that tree listing T01 before the hand-in; on the old code the mark stood after `make builder-done` (assertion at the marks left: `b1 9001-x T01` still listed).
+5. **The order.** Independent of T109; lands in any order with it.
+6. **The exits.** Green: both new tests pass and the crates' builder-checks are green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** After a hand-in, `holding_with` from the tree no longer lists the handed-in task, another task's mark there still holds, and `task-starts.jsonl` is byte-for-byte unchanged (the new test).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: a handed-in task's stale mark held the lane's batch and ejected two changes as reds.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none - the 451 T104 mark of 2026-11-26 that T110's line names stood in the clone, not a pool tree, and T104 is ticked (`archive/tasks-done/002-T89-T160.md`); a ticked task's mark holds nothing (every hold asks for an open box), so it is no defect and is not filed.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
 ### T97 (<why: the finding or measurement that files it>)
 

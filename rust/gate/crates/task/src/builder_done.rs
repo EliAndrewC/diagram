@@ -733,7 +733,11 @@ impl Found {
             line["handed_in"] = json!(true);
         }
         builder_tree::log_line(p, &line);
-        let freed = builder_tree::release(p, a.tasks, a.feature, env);
+        let mut freed = builder_tree::release(p, a.tasks, a.feature, env);
+        // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
+        if l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks) > 0 {
+            let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
+        }
         let next = crate::builder_queue::dispatch(p, a.feature);
         // a hand-in's commit stands on where work lands, its first pass answered: the lane's to land, not `make land`'s (461 T08, D3
         // step 6, `contracts/lane-cli.md`)

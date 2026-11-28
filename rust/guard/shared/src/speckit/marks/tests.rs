@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{all, clear, of_tree, remove, tasks_of, write, LEGACY};
+use super::{all, clear, end_in, of_tree, remove, tasks_of, write, LEGACY};
 use crate::tempdir::TempDir;
 use crate::tool::ask;
 
@@ -224,4 +224,46 @@ fn a_start_and_its_unstart_read_as_no_start() {
     assert_eq!(starts_text(&d), "");
     std::fs::write(d.join(STARTS), &again).unwrap();
     assert_eq!(starts_text(&d), start("9-x", "T1", "/a"));
+}
+
+/// 461 T110: a hand-in ends its tasks' marks in ITS tree - both layouts, a bundle's one mark with its first task, its feature named
+/// by number - and leaves another tree's, another task's and another feature's.
+#[test]
+fn a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone() {
+    let d = TempDir::new("guard-marks-end");
+    let at = d.canonicalize().unwrap();
+    let pool = at.join("pool");
+    std::fs::create_dir_all(&pool).unwrap();
+    let common = at.join(".git");
+    let at_ = |tree: &Path, feature: &str, task: &str| {
+        let mark = json!({"feature": feature, "task": task, "tasks": [task, "T09"]});
+        write(&common, tree, mark, "2026-11-28T11:42:00Z").unwrap();
+    };
+    at_(&pool, "9-x", "T01");
+    at_(&pool, "9-x", "T02");
+    at_(&pool, "19-y", "T01");
+    at_(&at, "9-x", "T01");
+    // a mark of the layout of before 451 T369, the same tree's
+    let old = json!({"feature": "9-x", "task": "T01", "tree": pool.to_string_lossy(), "utc": "2026-11-28T11:00:00Z"});
+    std::fs::write(common.join("task-marks/9-x/T01.json"), old.to_string()).unwrap();
+    assert_eq!(all(&common).len(), 5);
+    assert_eq!(end_in(&common, &pool, "9", &["T01".to_owned()]), 2);
+    let left: Vec<String> = all(&common)
+        .iter()
+        .map(|m| {
+            let tree = if m["tree"] == json!(pool.to_string_lossy()) {
+                "pool"
+            } else {
+                "clone"
+            };
+            format!(
+                "{tree} {} {}",
+                m["feature"].as_str().unwrap(),
+                m["task"].as_str().unwrap()
+            )
+        })
+        .collect();
+    assert_eq!(left, ["pool 19-y T01", "clone 9-x T01", "pool 9-x T02"]);
+    assert_eq!(end_in(&common, &pool, "9-x", &["T01".to_owned()]), 0);
+    assert_eq!(end_in(&common, &pool, "7", &["T02".to_owned()]), 0);
 }
