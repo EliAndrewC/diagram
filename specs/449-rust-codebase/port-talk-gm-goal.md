@@ -473,3 +473,15 @@ class order for what the next gate takes was named as the cheap knob if the gate
 For the reviewer: when a priority is set, where its reach ENDS - each queue the prioritized work still passes through in arrival
 order; how long the top-ranked finished work waits to reach main; and whether a wait seen in an unusual stretch (his words: "a very
 uncharacteristic batch of development") recurs once the work returns to the port, before a rule is added for it.
+
+## His twenty-ninth message (2026-11-28): A SAFEGUARD THAT HAS NEVER FIRED is reviewed for its COST, not its strictness
+
+<!-- SOURCE: GM NOTES -->
+> That all sounds good. And then these are the kinds of thresholds that the process reviewer can sanity check at a later time. And I mean, in general, since we never have had local work lost and thus had to rely on these backup branches, then for the most part, I would expect the process reviewer to really only be looking at it from the perspective of whether the tooling is slowing things down to a noticeable degree, and thus needs to be relaxed even further rather than checking whether it's stringent enough, you know?
+<!-- END SOURCE -->
+
+"These thresholds" are the backup pushes of `staging` and `develop` (461's request.md, the same evening: pushed only when work
+has stood ahead of main past a bound, a GUESS knob seeded at about an hour). For the reviewer, the asymmetry he states: a safeguard
+against a loss that has never happened - no local work has been lost, no backup branch ever relied on - is looked at for what it
+COSTS (time on the path it sits in, pushes made), and relaxed where that is noticeable; it is not tightened for strictness' sake.
+What would change that reading: a loss, once.
