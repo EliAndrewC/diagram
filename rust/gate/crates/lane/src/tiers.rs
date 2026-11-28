@@ -5,7 +5,8 @@
 //!
 //! A SET IS REFUSED OUTSIDE THE CLONE: it writes the clone's file and `make tiers` commits it there, and a commit made in a pool
 //! tree or the lane's tree would record that tree's copy, which no reader reads. `staged` and `develop` are set like any value
-//! and said to be unbuilt (`l7r_shared::tiers::unbuilt` at each reader that refuses them) until 461 T133 and T134 land.
+//! and `staged` said to be unbuilt (`l7r_shared::tiers::unbuilt` at each reader that refuses it) until 461 T133 lands; `develop`
+//! is built (461 T134), and refused at the set beside `hand-in-base` origin (`l7r_shared::tiers::set`).
 
 use std::path::Path;
 
@@ -35,7 +36,6 @@ pub fn show(common: &Path) -> Reply {
 fn unbuilt(knob: &str, to: &str) -> &'static str {
     match (knob, to) {
         (tiers::HAND_IN_BASE, "staged") => "tiers: note - the staged hand-in is not built yet (461 T133): make builder-done refuses while hand-in-base is staged\n",
-        (tiers::START_BASE, "develop") => "tiers: note - the develop start is not built yet (461 T134): make builder-tree refuses while start-base is develop\n",
         _ => "",
     }
 }

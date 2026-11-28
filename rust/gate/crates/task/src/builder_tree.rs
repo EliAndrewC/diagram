@@ -404,7 +404,7 @@ fn take(
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
     }
-    let start = match start_of(p, at) {
+    let start = match start_of(p, at, env) {
         Ok(s) => s,
         Err(refusal) => return refusal,
     };
@@ -462,6 +462,13 @@ fn take(
         let holder = trees[i].holder();
         drop(turn);
         // outside the registry's turn (an apply can take longer than a waiting command's), before the pre-warm reads the tree
+        let based = match base::based(p, &tree, tasks, feature, &start, env) {
+            Ok((said, sha)) => {
+                notes.push_str(&said);
+                sha
+            }
+            Err(why) => return refused(format!("{notes}{why}")),
+        };
         let built = if start.builds {
             crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
         } else {
@@ -471,7 +478,7 @@ fn take(
             let _ = release(p, tasks, feature, env);
             return refused(format!("{notes}{why}"));
         }
-        let base = last_handout(&tree, &was, &start.sha);
+        let base = last_handout(&tree, &was, &based);
         notes.push_str(&prewarm(p, &tree, &base, env));
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
@@ -494,6 +501,7 @@ fn take(
         return refused(notes);
     }
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
+    let cold = base::cold_based(p, cold, tasks, feature, &start, env);
     if start.builds {
         return built_cold(p, cold, tasks, feature, kept, env);
     }
@@ -594,6 +602,7 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
     let mut said = String::new();
     for t in trees.iter_mut().filter(|t| holds(t, tasks, feature)) {
         let was = t.holder();
+        base::unbase(p, &t.feature, &t.tasks);
         t.feature.clear();
         t.tasks.clear();
         t.since.clone_from(&env.now);
@@ -955,6 +964,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     }
 }
 
+mod base;
 mod env;
 mod settled;
 mod start;
@@ -963,7 +973,7 @@ use start::{cold_at, freed_landed, start_of};
 
 pub(crate) use env::Env;
 #[cfg(test)]
-use env::{apply_words, knobs, sampler_words};
+use env::{apply_words, knobs, land_words, sampler_words};
 
 #[cfg(test)]
 pub(crate) mod tests;

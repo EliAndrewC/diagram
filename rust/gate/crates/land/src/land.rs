@@ -789,6 +789,10 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
                 &l7r_gate_core::record::repo::utc_now(),
             )
         }
+        // a builder's own base at start-base develop (461 T134): origin/main merged onto develop's tip, no branch moved
+        Some("--merge-main") if args.len() == 2 => {
+            return take_main::base::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1])
+        }
         _ => {}
     }
     let done = if args == ["--stop"] {

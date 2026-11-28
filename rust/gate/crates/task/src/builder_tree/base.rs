@@ -1,0 +1,163 @@
+//! THE BUILDER'S START BASE (feature 461 T134, plan D18, D13 as amended): at `start-base` = `develop` (`l7r_shared::tiers`), a
+//! handout's tree, held and out of the registry's turn, first takes main into `staging` (`land --take-main`: the coordinator's
+//! pushed filings and the landing's own commits under `staging` before any hand-in onto it), then stands at `develop`'s tip and,
+//! where `origin/main` holds commits `develop` lacks, merges `origin/main` there as the TREE'S OWN base (`land --merge-main`, the
+//! taking's rules, no branch moved) - kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never
+//! moves here: only the correctness tier moves it (D16). The registry's entry records the start and the base's sha at every
+//! handout (`l7r_shared::builder_pool::Started`), `origin` too, so a hand-in follows its tree's start whatever the knob says later.
+//!
+//! The land crate builds on this one, so its two doors are run as the gate binary's programs (`Env::land`), as the no-commit
+//! carry's is. Read from the clone's refs as they stand, no fetch: D13's refusal, asked first, holds the clone's HEAD equal to
+//! `origin/main`, which the prompt hook's `sync-in` fetches each turn (`settled.rs`'s reading, the easier route).
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use l7r_gate_core::Reply;
+
+use l7r_shared::builder_pool::{self, Started};
+
+use super::start::Start;
+use super::{git, lock, refused, text, Env, Pool};
+
+/// `develop`'s branch, which the correctness tier alone moves.
+pub(super) const DEVELOP: &str = "refs/heads/develop";
+
+/// The tip of `develop` in the clone, or the refusal where it is missing.
+pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
+    let commit = format!("{DEVELOP}^{{commit}}");
+    let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", &commit]);
+    if code != Some(0) {
+        return Err(format!("builder-tree: refused - no tree handed out: start-base is develop and {DEVELOP} does not exist in {} - make tiers-init makes it\n", p.clone.display()));
+    }
+    Ok(text(&out))
+}
+
+/// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
+fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, String) {
+    let Some((exe, first)) = env.land.split_first() else {
+        return (
+            2,
+            String::new(),
+            "the gate binary is not known, so its land doors cannot run\n".to_owned(),
+        );
+    };
+    match Command::new(exe)
+        .args(first)
+        .args(args)
+        .current_dir(tree)
+        .output()
+    {
+        Ok(o) => (
+            o.status.code().unwrap_or(2),
+            String::from_utf8_lossy(&o.stdout).into_owned(),
+            String::from_utf8_lossy(&o.stderr).into_owned(),
+        ),
+        Err(e) => (2, String::new(), format!("{exe} could not run: {e}\n")),
+    }
+}
+
+/// The held tree `tree` brought to its own base at `develop` (the module's doc): what was said and the base's sha, or why the
+/// handout is refused. A conflict taking main into `staging` is said, not refused: its repair is filed (`take_main`), and the
+/// tree's own base is merged apart.
+pub(super) fn develop(
+    p: &Pool,
+    tree: &Path,
+    tasks: &[String],
+    feature: &str,
+    env: &Env,
+) -> Result<(String, String), String> {
+    let refused = |what: &str, said: &str| {
+        format!("builder-tree: refused - no tree handed out: at start-base develop, {what} in {}: {said}", tree.display())
+    };
+    let (code, out, err) = door(env, tree, &["--take-main"]);
+    if code != 0 && code != 3 {
+        return Err(refused("main could not be taken into staging", &err));
+    }
+    let mut said = format!("builder-tree: {out}{err}");
+    let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
+    if code != 0 {
+        return Err(refused(
+            "origin/main could not be merged onto develop's tip as the tree's own base",
+            &err,
+        ));
+    }
+    let base = out.trim().to_owned();
+    let at = builder_pool::base_ref(feature, tasks);
+    git(&p.clone, &["update-ref", &at, &base]);
+    let _ = writeln!(
+        said,
+        "builder-tree: {err}builder-tree: the tree's own base {} kept at {at} until its release (develop is not moved)",
+        base.get(..10).unwrap_or(&base)
+    );
+    Ok((said, base))
+}
+
+/// The start recorded on the held tree's registry entry, in the registry's turn: what went wrong as a line, empty when nothing did.
+pub(super) fn record(p: &Pool, env: &Env, tree: &Path, start: &str, base: &str) -> String {
+    let _turn = lock(&p.common, env.lock_tries);
+    let at = Started {
+        start: start.to_owned(),
+        base: base.to_owned(),
+    };
+    builder_pool::set_started(&p.common, tree, &at)
+        .err()
+        .map(|e| format!("builder-tree: the start is not recorded: {e}\n"))
+        .unwrap_or_default()
+}
+
+/// The tree's own base ref dropped at its hold's end (none stands for an `origin` start, and a missing ref is no matter).
+pub(super) fn unbase(p: &Pool, feature: &str, tasks: &[String]) {
+    git(
+        &p.clone,
+        &["update-ref", "-d", &builder_pool::base_ref(feature, tasks)],
+    );
+}
+
+/// The held tree's base made and its start recorded (461 T134, `base.rs`): at `develop` the tree's own base, else the start's own
+/// commit - what was said and the base's sha, or the refusal with the hold released.
+pub(super) fn based(
+    p: &Pool,
+    tree: &Path,
+    tasks: &[String],
+    feature: &str,
+    start: &Start,
+    env: &Env,
+) -> Result<(String, String), String> {
+    let (mut said, sha, word) = if start.develop {
+        match develop(p, tree, tasks, feature, env) {
+            Ok((said, sha)) => (said, sha, "develop"),
+            Err(why) => {
+                let _ = super::release(p, tasks, feature, env);
+                return Err(why);
+            }
+        }
+    } else {
+        (String::new(), start.sha.clone(), "origin")
+    };
+    said.push_str(&record(p, env, tree, word, &sha));
+    Ok((said, sha))
+}
+
+/// A cold handout's new tree brought to its base as a warm one is ([`based`]); a refused one already released.
+pub(super) fn cold_based(
+    p: &Pool,
+    mut cold: Reply,
+    tasks: &[String],
+    feature: &str,
+    start: &Start,
+    env: &Env,
+) -> Reply {
+    if cold.code != 0 {
+        return cold;
+    }
+    let tree = PathBuf::from(cold.stdout.trim());
+    match based(p, &tree, tasks, feature, start, env) {
+        Ok((said, _)) => {
+            cold.stderr.push_str(&said);
+            cold
+        }
+        Err(why) => refused(format!("{}{why}", cold.stderr)),
+    }
+}

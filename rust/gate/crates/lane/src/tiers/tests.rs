@@ -52,7 +52,14 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert_eq!(staged.code, 0);
     assert!(staged.stdout.starts_with("tiers: hand-in-base clone -> staged\ntiers: note - the staged hand-in is not built yet (461 T133): make builder-done refuses"), "{}", staged.stdout);
     let develop = super::set(&common, dir.path(), "start-base=develop", "w", NOW);
-    assert!(develop.stdout.contains("tiers: note - the develop start is not built yet (461 T134): make builder-tree refuses"), "{}", develop.stdout);
+    // built since 461 T134: no note
+    assert!(
+        develop
+            .stdout
+            .starts_with("tiers: start-base origin -> develop\ntiers ("),
+        "{}",
+        develop.stdout
+    );
     assert_eq!(log::read(&common).len(), 3);
     // a knob line is no batch's and no hand-in's: the lane reads as it did
     assert!(log::batches(&log::read(&common)).is_empty());

@@ -11,8 +11,9 @@
 //! set. A file or an entry that does not parse, and a value the knob does not take, are REFUSED with the knob's values: each
 //! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
 //!
-//! `staged` and `develop` are READABLE AND NOT YET BUILT ([`unbuilt`]): T131 to T142 build the branches, and until each lands its
-//! reader refuses the value by name, with the task that builds it.
+//! `staged` is READABLE AND NOT YET BUILT ([`unbuilt`]): T131 to T142 build the branches, and until each lands its reader refuses
+//! the value by name, with the task that builds it. `develop` is built (T134), and refused at the set beside a hand-in base of
+//! `origin` ([`set`]).
 // GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
 
 use std::path::{Path, PathBuf};
@@ -279,6 +280,25 @@ pub struct By<'a> {
     pub utc: &'a str,
 }
 
+/// THE ONE PAIR OF VALUES REFUSED TOGETHER (461 T134, plan D18): `start-base` = `develop` with `hand-in-base` = `origin`, refused
+/// whichever of the two is set second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started
+/// at `develop` rests on work `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on
+/// `origin/main` every other tree's work would skip the tiers. Why `name` = `to` is refused beside the other knob, none where it is not.
+// GUARD_EDIT_OK: feature 461 T134 - a new operation, the set-time refusal of start-base develop with hand-in-base origin
+fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
+    let other = match (name, to) {
+        (START_BASE, "develop") => HAND_IN_BASE,
+        (HAND_IN_BASE, "origin") => START_BASE,
+        _ => return None,
+    };
+    let stands = value(clone, other).ok()?;
+    let refused = match other {
+        HAND_IN_BASE => stands == "origin",
+        _ => stands == "develop",
+    };
+    refused.then(|| format!("{START_BASE} develop with {HAND_IN_BASE} origin makes no sense, and {other} is {stands}: a tree started at develop's tip rests on work develop holds and origin/main may lack, so its hand-in must go onto staging, while the hand-in base origin lands every other hand-in on origin/main past the tiers - set {HAND_IN_BASE}=staged before {START_BASE}=develop, and {START_BASE}=origin before {HAND_IN_BASE}=origin"))
+}
+
 /// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
 ///
 /// # Errors
@@ -290,6 +310,9 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
     }
     let knob = knob(name)?;
     knob.takes(to)?;
+    if let Some(why) = clash(clone, name, to) {
+        return Err(why);
+    }
     let mut all = record(clone)?;
     let from = match all.get(name).and_then(|e| e["state"].as_str()) {
         Some(state) => state.to_owned(),

@@ -253,3 +253,26 @@ fn a_value_not_yet_built_and_the_old_variable_are_refused_naming_the_fix() {
     );
     assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
 }
+
+// GUARD_EDIT_OK: feature 461 T134 - the set-time refusal's test
+#[test]
+fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_second() {
+    let (t, common) = clone("tiers-clash", &json!({}));
+    // the default hand-in base is origin: develop is refused first, nothing written
+    let err = set(t.path(), START_BASE, "develop", BY).unwrap_err();
+    assert!(
+        err.starts_with("start-base develop with hand-in-base origin makes no sense, and hand-in-base is origin: a tree started at develop's tip")
+            && err.contains("set hand-in-base=staged before start-base=develop"),
+        "{err}"
+    );
+    assert_eq!(start_base(&common), Ok(Start::Origin));
+    // staged first, then develop; then origin is refused while develop stands, and allowed once start-base is origin again
+    set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
+    set(t.path(), START_BASE, "develop", BY).unwrap();
+    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err();
+    assert!(back.contains("and start-base is develop"), "{back}");
+    set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
+    set(t.path(), START_BASE, "origin", BY).unwrap();
+    set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
+    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+}
