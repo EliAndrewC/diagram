@@ -86,7 +86,7 @@ Landing runs in a worktree of its own, driven by tooling rather than the coordin
 order, carries them, runs the batch gate, and pushes. It wakes the coordinator only for what needs judgment.
 
 **Acceptance**: a landing's gate never runs in the session's clone; the lane runs a batch with no coordinator turn between the
-hand-ins and the push but the one wake for a batch silent past the bound; a batch that writes nothing past the bound while its runner
+hand-ins and the push but the one wake for a red batch's fix-up (US4) and the one for a batch silent past the bound; a batch that writes nothing past the bound while its runner
 lives wakes the coordinator once, and never silently holds the lane (the red case: batch 461-4's gate, 2026-11-28).
 
 ### US4 - a red batch lands its good changes (P2)
@@ -95,13 +95,17 @@ When a batch's gate is red, the lane reads the gate's own report (the failing cr
 touched it). Every red it places that one pass can fix - lines no test reaches, a lint, a format - goes, ALL TOGETHER, to ONE
 fresh fix-up builder working on top of the whole batch, and the batch is gated once more with that fix and lands whole: "6 tasks
 landed, so let's fix all the coverage issues all at once" (the GM, 2026-11-28). Only what one such pass cannot fix leaves the
-batch: a carry conflict, a red the fix-up's own gate shows again, and a red the report places on no change (that one by bisection,
-ejecting the change it finds). An ejected change returns to the queue as a repair entry for a FRESH builder given the gate's
+batch: a carry conflict, a red the fix-up's own gate shows again, a placed red of another kind (a failing test, a first-pass
+refusal: the change it is placed on leaves), and a red the report places on no change (that one by bisection, ejecting the change
+it finds). An ejected change returns to the queue as a repair entry for a FRESH builder given the gate's
 output; no builder is kept past its report (451 T308, the GM).
 
 **Acceptance**: a batch whose gate is red only with placed reds of those kinds lands whole after one fix-up builder and one more
-gate run, however many of its changes the reds touch (the red case: batch 461-6, 2026-11-28, whose one coverage gap ejected two
-changes to a repair of their own); where the report places a red on no change, the other changes land in at most ceil(log2 n) + 1
+gate run, however many of its changes the reds touch (the red case: batch 461-6, 2026-11-28, whose one coverage gap ejected its
+change for 461 T82 and T94 to a repair of its own, r12, observed 2026-11-28, method: batch 461-6's `run`, `attribute` and `eject`
+lines in `l7r-lane/lane.jsonl`); where the report places a red of another kind, the batch's other changes land on the next gate
+run; a batch takes the waiting hand-ins in order whatever their feature, cut only at the cap or at a hand-in held behind an open
+batch, never at another feature's; where the report places a red on no change, the other changes land in at most ceil(log2 n) + 1
 further runs for a batch of n changes with one bad change (more bad changes, one bisection each); no batch is repaired whole by the
 coordinator.
 
@@ -139,13 +143,15 @@ departs from it is refused with the policy's own pick. The case this story was f
 - **FR-003** The landing lane runs in its own worktree, takes hand-ins from the done refs in order, and runs the existing
   `make land` checks there; the push's lock and route are unchanged.
 - **FR-004** A red batch: attribute; the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the
-  batch, then one more gate; bisect only a red placed on no change; eject only a conflict, a red the fix-up's gate repeats, or the
-  change bisection finds; land the rest; file each ejection's repair as a queue entry (US4; the GM 2026-11-28, "fix all the
-  coverage issues all at once"). A batch takes the waiting hand-ins in order whatever their feature, never cut at another
-  feature's (batches cut there averaged 2.4 changes against a cap of 6, measured 2026-11-28, method: the `batch` lines of
-  `l7r-lane/lane.jsonl`, 16 batches); how many changes a batch holds and when the lane starts one is a knob, seeded from trial
+  batch, then one more gate; any other placed red ejects the change it is placed on, by bisection over those changes where it is
+  placed on several; bisect a red placed on no change; eject only a conflict, a red the fix-up's gate repeats, a placed red of
+  another kind, or the change bisection finds; land the rest; file each ejection's repair as a queue entry (US4; the GM
+  2026-11-28, "fix all the coverage issues all at once"). A batch takes the waiting hand-ins in order whatever their feature,
+  never cut at another feature's, only at the cap or at a hand-in held behind an open batch (the lane's 16 batches averaged 2.4
+  changes against a cap of 6, measured 2026-11-28, method: the `batch` lines of `l7r-lane/lane.jsonl`); how many changes a batch holds and when the lane starts one is a knob, seeded from trial
   458's finding (451 T415).
-- **FR-005** The lane wakes the coordinator once per landed batch with a short status, and otherwise only for US5's cases - and
+- **FR-005** The lane wakes the coordinator once per landed batch with a short status, and otherwise only for US5's cases and once
+  for a red batch's fix-up (US4) - and
   once for a batch that has written nothing past a bound while its runner lives, so a gate that hangs is never silent (the GM,
   2026-11-28, after a hung test held batch 461-4's gate 4 h 51 min (290.5 minutes, measured 2026-11-28, method: batch 461-4's `run` line in `l7r-lane/lane.jsonl`, 06:42:52Z to 11:33:17Z) with nothing woken: "things look like they've been idle since
   3am", "sounds like our tooling needs a fix for that!"; 461 T107).
@@ -224,7 +230,8 @@ T321 (a reproduction helper), T354 (brief sizing) and T401 (the tree-idle re-mea
 The acceptance of each user story, gathered by requirement (the measures themselves unchanged from the stories above):
 
 - **SC-001** (FR-001, FR-003, FR-005): a landing's gate never runs in the session's clone; the lane runs a batch with no coordinator
-  turn between the hand-ins and the push but the one wake for a batch silent past the bound, and wakes the coordinator once per
+  turn between the hand-ins and the push but the one wake for a red batch's fix-up (US4) and the one for a batch silent past the
+  bound, and wakes the coordinator once per
   landed batch; a batch that writes nothing past the bound while its runner lives wakes the coordinator once, and never silently
   holds the lane (the red case: batch 461-4's gate, 2026-11-28); a filing or a note in the session's tree during a gate is never
   held (US1, US3).

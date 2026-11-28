@@ -86,3 +86,7 @@ On the session's account of the stall and its filing of T107:
 <!-- SOURCE: GM NOTES -->
 > Okay... this sounds like the lane is the bottleneck, which doesn't seem like how things were before these recent refactors, nor does it seem like it's what our research into best practices indicated would be the bottleneck.  Are we fixing each task's issues 1 at a time or something?  I would have expected that we'd be doing something like "6 tasks landed, so let's fix all the coverage issues allat once".  Isthat not how this works?
 <!-- END SOURCE -->
+
+What the session had told him just before (its words, not his): the lane's batches were cut at another feature's hand-in and
+averaged 2.4 changes against a cap of 6 (16 batches, `l7r-lane/lane.jsonl`), 29 gate runs had landed 15 changes, and each placed
+red ejected its change to a repair builder of its own and a further gate run.
