@@ -32,3 +32,15 @@ ordinary task branches in place of the private done refs. It proposed measuring 
 a builder at hand-in against those returned by the lane as repairs, and tokens a landed change - `develop` winning where it does at
 least as well on throughput and tokens and clearly better on recovery and conflicts, without a stuck tip holding work longer than
 the lane's ejections do.
+
+## His question on the builders' base (2026-11-28, later that afternoon)
+
+<!-- SOURCE: GM NOTES -->
+> Actually, I do have one more process question, which I have just realized relates to this. What exactly are our builder work trees branching off of? Are they branching off of main, or are they branching off of the staging branch, which we will eventually call develop, but which currently I think is just named for the Claude Code session that we are in? because that affects how much it even matters that the landing takes a while to land on main. And I can see arguments for and against branching off of main, which I imagine is probably the best practice, and that's why we are probably doing it, but this is the kind of thing that I didn't want happen without us thinking about whether we are following the idiomatic best practices and choosing something deliberately. And this is the kind of decision that is able to be measured by metrics, but which itself is not an actual metric itself. And therefore, I would still want the process reviewer to be able to review and consider and maybe even tweak and measure if we ever found ourselves in a situation where that made sense.
+<!-- END SOURCE -->
+
+What the session answered (its words): off `origin/main` since feature 461's phase 2 (`HAND_IN_BASE`, a knob; phase 1 used the
+clone's HEAD, which held the staged work), a hand-in re-applied onto `origin/main` as it then stands; chosen for the merge queue's
+rule of testing "the tip of the branch exactly as it is going to be merged", the lane's tip priced and rejected because "a hand-in
+would build on work the lane may yet eject" (461 plan D3). Its cost, unweighed there: work finished and not landed is invisible to
+other builders - 461 T124 could not be briefed until T122 landed, and six conflicts that day met only at the lane.

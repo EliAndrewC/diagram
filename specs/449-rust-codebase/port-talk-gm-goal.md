@@ -410,3 +410,15 @@ lane had built its "about six" as the most a batch may hold, with a cut at anoth
 2.4 (461's request.md, 2026-11-28; 461 T101 builds the batch as everything waiting). For the reviewer: the size of a batch against
 what was waiting when it formed; how long a batch stays open against the rate hand-ins arrive (his "landing forever": repairs
 slower than completions); and a rule built as the opposite of the one agreed, the same number kept.
+
+## His twenty-fifth message (2026-11-28): A DECISION THAT METRICS CAN MEASURE BUT THAT IS NOT A METRIC - the builders' base
+
+<!-- SOURCE: GM NOTES -->
+> Actually, I do have one more process question, which I have just realized relates to this. What exactly are our builder work trees branching off of? Are they branching off of main, or are they branching off of the staging branch, which we will eventually call develop, but which currently I think is just named for the Claude Code session that we are in? because that affects how much it even matters that the landing takes a while to land on main. And I can see arguments for and against branching off of main, which I imagine is probably the best practice, and that's why we are probably doing it, but this is the kind of thing that I didn't want happen without us thinking about whether we are following the idiomatic best practices and choosing something deliberately. And this is the kind of decision that is able to be measured by metrics, but which itself is not an actual metric itself. And therefore, I would still want the process reviewer to be able to review and consider and maybe even tweak and measure if we ever found ourselves in a situation where that made sense.
+<!-- END SOURCE -->
+
+The answer is in feature 463's request.md (builders branch off `origin/main`, a knob, chosen deliberately in 461's plan with one
+alternative priced, its cost to throughput unweighed). For the reviewer, the category: a structural DECISION of the process - a
+base, a layout, an order - recorded with its reason and its priced alternatives, which no metric names but several show the effect
+of; the reviewer keeps a list of them, each with the measures that would show it wrong, and may propose changing one and measuring
+(his nineteenth message's route from noticing to remedy).

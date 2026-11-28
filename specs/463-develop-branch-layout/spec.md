@@ -47,7 +47,12 @@ session-named clone and no private ref as a stage of landing; a session needs no
 Before any guard or script moves, the `develop` layout is run beside feature 461's lane as it stands once its fixes of 2026-11-28
 are in, over the same hand-ins.
 
-**Acceptance**: a recorded comparison of four measures - changes reaching `main` an hour; the time from a red gate to `main` moving
+**Acceptance**: the comparison states the BASE builders branch from as its first variable - `origin/main` (feature 461's phase 2,
+its knob `HAND_IN_BASE`, chosen because "a hand-in would build on work the lane may yet eject", 461 plan D3) against the staging
+branch - and counts on the one side the tasks that waited on a landing before they could be briefed and the conflicts met only at
+the lane, on the other the work broken by a staged change that later failed the full gate (the GM, 2026-11-28: "What exactly are
+our builder work trees branching off of? ... that affects how much it even matters that the landing takes a while to land on
+main"). Beside it, a recorded comparison of four measures - changes reaching `main` an hour; the time from a red gate to `main` moving
 again; conflicts met by a builder at hand-in against those the lane returns as repairs; tokens a landed change - each given with
 how much was going on. `develop` is taken where it does at least as well on throughput and tokens and clearly better on recovery
 and conflicts, without a stuck tip holding work longer than the lane's ejections do; otherwise the layout stays and this feature
