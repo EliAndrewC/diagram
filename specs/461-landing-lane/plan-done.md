@@ -4097,3 +4097,74 @@ This supersedes T24 Decision 6 and the narrowing half of its Decision 7 (each st
 
 **Performance work?** no: D6 step 2's rule built as written (not filed as a `[perf]` task), though its effect is fewer runs (the red-first case: 1 run after the first red against 4, measured 2026-11-28 (`make rust-test`, red first)).
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die "scripts/land-alone.sh holds no PYLIB"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)
+
+- **Approach**: a new gate verb, `l7r-gate own-split <root> <events dir> <feature> <tasks>` (`rust/gate/crates/task/src/own_split.rs`, tests `own_split/tests.rs`), prints the lines the Python printed - `own\t<path>`, `unnamed\t<path>`, `other\t<task>: <paths>` - so `review-tree.sh` reads them unchanged (its lines after the call untouched); step 2 now calls `"$GATE" own-split`, its header and its die message say so (the message names the gate's build, not land-alone). It reuses `closing_split::claims` and `dirty_of` (the event-log attribution ported in 451 T311), so the rule keeps one copy: `closing_split::cli`'s git and event-log reading was factored into `read_clone` and `now()`, closing-split's behavior unchanged. Wired into `rust/gate/src/lib.rs`'s verb list and `rust/gate/crates/task/src/lib.rs`'s dispatch; `rust/gate/CLAUDE.md`'s task row given one clause. The split is still needed, though less: measured 2026-11-28 (the build half, method: every `/diagram/.clones/diagram-backlog/.git/review-trees/*.json`), the last 8 review commits held 0, 27, 27, 4, 21, 19, 15 and 0 files over HEAD, all from 2026-11-23 to 11-25 (the shared-clone era), none since pool trees; in phase 2 a builder's work reaches the clone as a hand-in commit, so what is left to split is the session's own uncommitted edits and anything a builder left. Red first (the build half, 2026-11-28): `tests/hooks/test-review-tree.sh`, its fixture no longer copying land-alone.sh and given four new cases (a no-task file stays out, a sectioned file stays out, the own count 2, the left-out count 2), 5 passed and 26 failed on the old script, each dying "scripts/land-alone.sh holds no PYLIB" - T30's failure reproduced; after, 31 of 31. The suite's stub gate forwards `own-split` to the real `scripts/gates/l7r-gate.sh`, so the attribution under test is the real one.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **A verb of its own, not `closing-split` as it is.** `closing-split`'s caller files are "dirty minus others", which takes in a file no task's line names; review-tree's rule keeps those out (a generator's write: the review tree redraws the maps itself) unless `FILES=` names it. Label: the algorithmically easier route that keeps review-tree's rule, the plan silent; the attribution itself shared, not copied.
+2. **A claim is the bundle's where its event log is named `<F>` or `<F>-*` and its task is one of the bundle's** (`T=a,b` or space-separated), as the Python matched; `closing-split` takes the first matching log's stem instead. Label: parity with the rule replaced.
+3. **A SECTIONED file is no one's** (`plan.md`, `tasks.md`, `plan-review.json` under the feature's `specs/` directory, matched for `F=461` and `F=461-landing-lane` alike): it holds every task's sections, so the review commit keeps HEAD's copy, as before. Label: parity; the short-`F` match is a fix over the Python's literal `specs/<F>/`, caught by the unit test `the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s` on the build's first version.
+4. **The put-back rule (`leaves_change`, 451 T202) is not ported.** It read each Edit's strings from the transcripts, a landing's need. What it costs: a file the bundle edited and reverted while another task's change is still in it goes into the review commit whole, so the reviewer sees the other task's change; nothing of the bundle's is lost. In a pool tree no other task edits, and no review commit since pool trees came in has met one. Alternatives priced: porting the transcript reader (a second transcript parser in the task crate, for a case not met). Label: the algorithmically easier route, the builder's choice, accepted with its cost; filed as T92 (below).
+
+### T36 Approach (checklist part A)
+
+1. **The goal, in the world.** `make verify T=<tasks>` builds its review commit from HEAD plus the bundle's own uncommitted files with no read of land-alone, so T30 can retire land-alone's step 3 without breaking it.
+2. **The constraints.** The task line (move the split or give review-tree its own rule, before T30); review-tree.sh's own rule (a file no task names stays out; `FILES=` adds); one copy of the attribution (451 T311's port); constitution XIII (no known regression: the 31-case suite and closing-split's 79).
+3. **Where each comes from.** R: tasks.md T36, T30; `scripts/gates/review-tree.sh`'s header. O: 461 T03's caller grep; the red and green runs above; the review-trees records measured above.
+4. **Do they describe the world here?** Yes: the suite runs the real `review-tree.sh` against stub gate tools with the real `own-split`, on a scratch clone holding no land-alone.sh - the task line's "make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh". No real `make verify` over a bundle was run (none has run since pool trees).
+5. **The order.** Before T30 (which removes the PYLIB); after 451 T311 (the claims it reuses).
+6. **The exits.** Green: the measurement in 9. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** 2026-11-28 in the closing half's tree: `bash tests/hooks/test-review-tree.sh` 31 passed, 0 failed; `bash tests/hooks/test-closing-checks.sh` 79 passed, 0 failed; `make builder-checks CRATE="rust/gate/crates/task rust/gate"` clean (167 and 10 tests); `l7r-gate.sh rust cover` over both crates clean. `make hooks-test` whole is the batch gate's (second tier).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome prevented: after T30, every `make verify` would die before building its review commit, so no bundle could be reviewed on a commit.
+
+**Found and left?**
+
+- A review commit takes whole a file the bundle edited and reverted while another task's change remains, so the reviewer sees that task's change (Decision 4). Not fixed here: no case met it (the review commits measured above, none since pool trees), and the fix is a transcript reader for a case pool trees rule out. Filed as T92; lands before T29.
+
+**Performance work?** no
+
+
+<!-- plan-archive: T38 to T40 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: T25 to T68 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-11-28 -->
+### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)
+
+- **Approach**: `l7r-gate plan approach withdraw <feature> <task> <trigger>` (`approach.rs`'s `withdraw`, behind `make approach-withdraw F= T= TRIGGER= WHY=`) removes the one row of the clone's common `.git/approach-owed.json` matching feature, task and trigger (as `owe_all`'s `same` matches), its reason `APPROACH_WHY` held to `escape::enough` and recorded by the tool as `DEFER_FORM_OK` is - the guard log's `escaped` row under rule `approach-withdraw` and a `dev/bypass-log/` record (`defer::record_as`, `record`'s rule made a parameter) - a thin reason logged `blocked`. It refuses a trigger no round arbiter's ruling owes (not `hour:` or `red-gate@`: a cohort's or a re-decision's owing is answered by its section), no matching row, and a ruling that still STANDS for the task (`stands`): a row of the feature's `arbiter.jsonl` for the trigger whose `tasks` (461 T84's landing's tasks) name it, or an hour ruling of that feature (`hour:<feature>@`). Its limit: a red gate's ruling naming no tasks - every one filed before T84, this one among them - cannot be told to stand for any one task, since the pointer's active task was charged, so only the recorded reason vouches for it. Used on the real row from this tree, measured 2026-11-28 (`make approach-withdraw`'s output and a Python diff of the file copied before it): `withdrawn: 462-efficiency-backlog T22 part B owed by red-gate@2026-11-28T03:47:58Z`, the file 318 rows before and 317 after with only that row gone, `l7r-gate plan approach owed 462 T22` then answering nothing (exit 0), its record `dev/bypass-log/2026-11/20261128T061512Z-66e3f5.json`; 462's `arbiter.jsonl` and plan untouched.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| withdraw verb | `plan::approach::tests::a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused` (red: 17 passed, 1 failed - the usage reply, code 2, where the refusal's 1 was wanted) | n/a | none | none |
+
+### T87 Approach (checklist part A)
+
+1. **The goal, in the world.** An owing a misfiled ruling charged to an unrelated task is dropped by a recorded command, so that task's tick is not held for a part B it never tripped (462 T22), and an owing whose ruling stands cannot be dropped that way.
+2. **The constraints.** T87's line (a withdraw verb, a make target, its reason recorded); T84 (a ruling's `tasks`, the landing it tripped); the escapes' form (`escape::enough`, two words and eight characters; recorded by the tool, no `$(LOGESCAPE)` line, as `DEFER_FORM_OK` and `task-withdraw` are); feature 385 D9 (an owing is answered by a stamped part B).
+3. **Where each comes from.** O: the clone's `.git/approach-owed.json` row `{462-efficiency-backlog, T22, red-gate@2026-11-28T03:47:58Z, B, 2026-11-28T03:51:25Z}`; `specs/462-efficiency-backlog/arbiter.jsonl`'s ruling row, which names no `tasks` or `home`; T84's plan section.
+4. **Do they describe the world here?** Yes: the test's fixture shapes the real ruling (no `tasks`), which withdraws, beside one naming its task, which is refused; and the real row was withdrawn (318 to 317 rows, measured 2026-11-28).
+5. **The order.** The verb and its test, then its use on the real row, before the hand-in releases the tree.
+6. **The exits.** Green: the test passes, `make builder-checks CRATE="rust/gate/crates/plan"` clean and the crate's coverage names no line. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/plan"`: 253 passed, lint and format clean; `scripts/gates/l7r-gate.sh rust cover --crate rust/gate/crates/plan`: cover clean (2026-11-28).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A session would see 462 T22 refused at its tick for a part B owed by 461's red gate.
+
+**Found and left?** none.
+
+**Performance work?** no.
+
+
+
+
