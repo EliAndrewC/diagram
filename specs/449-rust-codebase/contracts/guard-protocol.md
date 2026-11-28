@@ -25,7 +25,9 @@ The fields the guards read today, each read once: `session_id`, `transcript_path
 | stop-block | `{"decision": "block", "reason": <reasons joined>}` | - | 0 |
 
 A rewrite and notices together return one object carrying both. A refusal wins over every other answer: the event exits 2, and its
-rewrites and notices are not returned.
+rewrites and notices are not returned. A stop-block wins over a printed text and carries it after its reasons; a printed text
+beside a notice or a rewrite is said first among the notices, and alone - or at a `Stop`, where a notice would keep the turn
+going - it is the plain reply (feature 461 T152).
 
 ## The guard log
 

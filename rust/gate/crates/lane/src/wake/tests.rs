@@ -11,6 +11,10 @@ use serde_json::{json, Value};
 use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, STALL_S};
 use crate::log::{self, HandIn};
 
+/// The age at which a hold is stale on these tests' clock (461 T152), which starts at 1000 s: a hold placed at the epoch is stale
+/// from the tenth sleep on (1050 s), and one placed in 2026 - ahead of the clock, so zero seconds old - never.
+const HOLD_S: f64 = 1050.0;
+
 /// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
 /// 5 s a poll 83 minutes of the wait's own time, past the stall bound's 45.
 const SLEEPS: usize = 1000;
@@ -63,6 +67,7 @@ fn run_on(
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        hold_s: HOLD_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -288,6 +293,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        hold_s: HOLD_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -579,6 +585,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        hold_s: HOLD_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -655,4 +662,131 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
     // said since the start: quiet again
     lane.push(said("2026-11-28T03:50:00Z"));
     assert_eq!(super::stalled(&lane, at + 3600.0, STALL_S), None);
+}
+
+/// 461 T152: a held lane is a stated state. With `make lane-hold` standing, no runner is the hold's doing: neither the hand-ins
+/// queued under it nor a batch left open are said as a death, however far past the grace; once it is released the grace runs from
+/// the release, and what is still unserved is said.
+#[test]
+fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
+    let t = TempDir::new("lane-wake-held");
+    let c = t.path();
+    let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
+    let waiting = || vec![one.clone()];
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-11-28T03:30:00Z".to_owned(),
+        reason: "a landing by hand".to_owned(),
+        who: "the coordinator".to_owned(),
+    };
+    l7r_shared::lane_hold::write(c, &hold).unwrap();
+    // hand-ins wait and no runner serves them, far past the grace: quiet, ended only by a line
+    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 20 {
+            owed(c, "lane: held on");
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: held on"]);
+    // a batch left open under the hold: quiet too
+    line(
+        c,
+        "batch",
+        &json!({"batch": "461-1", "changes": ["a1b2c3d4e5f6"]}),
+    );
+    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 20 {
+            line(c, "owed", &json!({"line": "lane: still held"}));
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: still held"]);
+    assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
+    // released at the tenth sleep with no runner started: the death said one grace later, six polls on
+    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 10 {
+            assert_eq!(l7r_shared::lane_hold::remove(c), Ok(true));
+        }
+    });
+    assert!(got.unwrap()[0].starts_with("lane: the runner is not running and batch 461-1 is open"));
+    assert_eq!(sleeps, 16);
+    // the same with no batch formed: the hand-ins queued under the hold are said unserved one grace after its release
+    let t = TempDir::new("lane-wake-held-queued");
+    let c = t.path();
+    l7r_shared::lane_hold::write(c, &hold).unwrap();
+    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 10 {
+            assert_eq!(l7r_shared::lane_hold::remove(c), Ok(true));
+        }
+    });
+    assert!(got.unwrap()[0]
+        .starts_with("lane: the runner is not running and 1 hand-in(s) wait with no batch formed"));
+    assert_eq!(sleeps, 16);
+}
+
+/// 461 T152 (its plan review): a hold forgotten after a landing by hand is not left to the coordinator's next turn. Once it is
+/// `LANE_HOLD_STALE_S` old with a hand-in waiting or a batch open under it, the wait says it once a hold - its age, holder and
+/// reason, what waits, `make lane-release`; a young hold, and a stale one nothing waits under, wake no one.
+#[test]
+fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
+    let t = TempDir::new("lane-wake-stale-hold");
+    let c = t.path();
+    let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
+    let ins = RefCell::new(Vec::new());
+    let waiting = || ins.borrow().clone();
+    let old = l7r_shared::lane_hold::Hold {
+        utc: "1970-01-01T00:00:00Z".to_owned(),
+        reason: "a landing by hand".to_owned(),
+        who: "the coordinator".to_owned(),
+    };
+    l7r_shared::lane_hold::write(c, &old).unwrap();
+    // stale from the tenth sleep, nothing waiting under it: quiet, ended only by a line
+    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 20 {
+            owed(c, "lane: idle under it");
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: idle under it"]);
+    // a hand-in waits: young for nine sleeps, said at the tenth, when the hold is 1050 s old
+    ins.borrow_mut().push(one);
+    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| assert!(n < 50));
+    assert_eq!(
+        got.unwrap(),
+        ["lane: the lane is still HELD (17 min, by the coordinator: a landing by hand) and 1 hand-in(s) wait under it, which no runner serves until it is released - make lane-release lifts the hold and starts the runner"]
+    );
+    assert_eq!(sleeps, 10);
+    let last = log::read(c).pop().unwrap();
+    assert_eq!(
+        (last["why"].as_str(), last["held_since"].as_str()),
+        (Some(super::HOLD), Some("1970-01-01T00:00:00Z"))
+    );
+    // said once a hold: a re-armed wait blocks until another line, a batch left open under it too
+    line(
+        c,
+        "batch",
+        &json!({"batch": "461-1", "changes": ["a1b2c3d4e5f6"]}),
+    );
+    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+        if n == 20 {
+            owed(c, "lane: next");
+        }
+    });
+    assert_eq!(got.unwrap(), ["lane: next"]);
+    // another hold is another saying: phase 1 (no hand-ins asked), its time unread and so stale at once, the open batch under it
+    std::fs::write(l7r_shared::lane_hold::path(c), "{").unwrap();
+    let (got, sleeps) = run(c, false, &nothing);
+    assert_eq!(
+        got.unwrap(),
+        ["lane: the lane is still HELD (since an unread time, by an unread holder: its file does not parse) and batch 461-1 is open under it, which no runner serves until it is released - make lane-release lifts the hold and starts the runner"]
+    );
+    assert_eq!(sleeps, 0);
+    // both at once, as the function says them; a hold a second short of the bound says nothing
+    let lane = log::read(c);
+    let young = l7r_shared::lane_hold::Hold {
+        utc: "1970-01-01T00:10:00Z".to_owned(),
+        ..old
+    };
+    let both = super::held_stale(&lane, &young, 3000.0, 1800.0, &waiting()).unwrap();
+    assert!(both.contains("(40 min, by the coordinator: a landing by hand) and batch 461-1 is open and 1 hand-in(s) wait under it"));
+    assert_eq!(
+        super::held_stale(&lane, &young, 2399.0, 1800.0, &waiting()),
+        None
+    );
 }

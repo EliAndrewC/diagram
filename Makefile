@@ -754,6 +754,12 @@ lane-stop:      ## [project] stop the landing lane's runner: after the batch in 
 lane-wait:      ## [project] the coordinator's wake-up, run with run_in_background: true: blocks until the lane owes a line past l7r-lane/read-mark (a landed batch's status, a repair entry naming the agent to dispatch, an arbiter owed, the runner dead over an open batch - said once a death, after LANE_DEAD_GRACE_S, 30, a GUESS knob), prints those lines, moves the mark and exits 0; no ceiling of its own; the prompt hook prints and marks any unread line too (feature 461 T20, D9)   [LANE_WAIT_POLL_S=<seconds>] [LANE_DEAD_GRACE_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane wait
 
+lane-hold:      ## [project] HOLD the landing lane for a landing by hand, recorded (l7r-lane/hold.json in the git common directory: utc, reason, who; a hold line of the lane's log): while it stands a builder's hand-in still commits and queues but starts no runner (it prints one line saying so), make lane-start is refused naming it, a running runner ends after its batch in flight - the hold asks that stop itself, no make lane-stop beside it (NOW=1 there still ends the batch at once) - make lane shows it first, make lane-wait calls nothing of it a fault and wakes once where a hand-in or an open batch has waited under it LANE_HOLD_STALE_S, every prompt of the coordinator names it in one line (clone-sync) and the pool-idle Stop guard holds the Stop once hand-ins have waited under it LANE_HOLD_STALE_S (1800, a GUESS knob); a second hold is refused and the first stands (feature 461 T152)   REASON="<why, two words or more>" [WHO="<who holds it; default the tree it is run in>"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane hold
+
+lane-release:   ## [project] lift make lane-hold's hold (a release line of the lane's log) and, from phase 2's base, start the runner where a hand-in waits or a batch is open - the hand-ins queued under the hold started none; with no hold it says so (feature 461 T152)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane release
+
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 
