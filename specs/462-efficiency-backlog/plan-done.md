@@ -1324,3 +1324,71 @@ Built here: T557 - its case 'past the limit, a second call mid-build' failed the
 
 **Performance work?** yes - a `[perf]` task (451 FR-013): it takes the wait for a guard build off the hook calls that start one, and is not an engine-speed task.
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T567 (the lane-drop test went red at load in 462 T563's trial and red the lane's batch 461-13 on 2026-11-28, ejecting 461 T107, a change outside the task crate: a `flock` let go by its file's close, which a copy of the descriptor in a forked child outlives)
+
+- **Approach**: the lane's lock is let go by `flock -u`, never by the close alone, in the two probes and the one test that still closed. The files named below change, and no wait, sleep or retry is added.
+  - **The cause.** A `flock` belongs to the open file, and the close of a descriptor frees it only when every copy of that
+    descriptor is closed. The test binary's other tests spawn `git` on their own threads all the while, and each child holds a
+    copy of every descriptor of the process from its fork to its `exec`. The time between the two grows with the load: that is
+    the whole dependence on timing. 461 T14 found the same thing in the lane crate and fixed its `runner::free` and
+    `runner::release`, and `l7r_shared::lane_wake::runner_lives`; the task crate's and the tree crate's copies of the probe were
+    left closing.
+  - **The two panic lines, one cause each side.** Line 309 (now 313): the test let its stand-in runner's lock go by
+    `std::mem::drop(held)`, a forked child still held a copy, and the next drop read "the lane's runner lives" where it should
+    have read the open batch. Line 326 (now 330): the drop at 308 probed with a bare `flock -n` and closed, so the PROBE's own
+    lock stayed behind a child's copy, and the next drop read a runner. Both logs on record carry that message at 326
+    (`dev/measurements/2026-11-28/t563-fsync-tmpfs/default-task-red.log`; the lane's `attempts/461-13-1.log`).
+  - **The code** (`rust/gate/crates/task/src/builder_tree.rs`, `lane_busy`; `rust/gate/crates/tree/src/state.rs`,
+    `runner_started`): each asks `l7r_shared::lane_wake::runner_lives(common)`, the shared probe that lets go by `flock -u`, in
+    place of its own `File::open` and `flock -n`. One copy of the probe where there were three (FR-003).
+  - **The test** (`rust/gate/crates/task/src/builder_tree/tests/lane.rs`): it keeps a copy of the stand-in runner's descriptor
+    (`held.try_clone()`) to the test's end, which is what a forked child holds, on every run and not only at load; and it ends
+    the runner by `flock -u` before the drop, as the lane's `runner::release` does. The event waited on is the unlock itself,
+    which has happened when `flock -u` returns.
+  - **Production has the same defect, and it is fixed here, not only the test.** An unreleased probe leaves the lock held from
+    its close until the forked child's `exec`, so a `make builder-tree-drop` or the tree state's lane rule asked in that moment
+    reads a runner that is not there. It needs another thread of the probing process to fork during the probe, so outside a
+    test binary it is rare: no instance is on record. The runner's own end already used `release`, so a runner that has exited
+    is not seen alive for that reason.
+  - **RED FIRST** (observed 2026-11-28, method: the test with the copy kept and the old `drop` release, one run,
+    `dev/measurements/2026-11-28/t567-lane-drop-flake/red-first-copy-held.log`): 0 passed, 1 failed, at the open-batch
+    assertion; with the `flock -u` release and the two probes changed, 1 passed, and the crate's 175. This is the test side's
+    red, on every run. The probe side has no red on every run: its descriptor is opened inside `runner_lives`, where a test can
+    keep no copy, and the lane crate's `a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor` pins the
+    same rule on `runner::free`.
+  - **At load** (observed 2026-11-28, method: `make under-load CMD='make rust-test CRATE=rust/gate/crates/task ONLY="tests"'
+    COPIES=6 LOOPS=10 MAX_MINUTES=4`, the logs in `dev/measurements/2026-11-28/t567-lane-drop-flake/`):
+
+| code | burners | runs | red | 1-minute load, start to peak | wall s |
+|---|---|---|---|---|---|
+| before, `ONLY="builder_tree"`, 4 copies x 8 loops | 0 | 32 | 0 | 25.7 to 28.1 | 25 |
+| before | 20 | 60 | 1 (line 309) | 24.7 to 187.0 | 204 |
+| after | 20 | 60 | 0 | 25.1 to 31.1 | 21 |
+| after | 60 | 60 | 0 | 21.6 to 47.9 | 32 |
+
+    The after runs are NOT at the before run's load: its peak of 187 came from other sessions' work beside it (a landing's gate
+    ran then), and the tool caps copies and burners at 66 on this machine. So 0 of 120 after against 1 of 60 before does not by
+    itself show the fix; the red on every run above and the mechanism do.
+
+### T567 Approach (checklist part A)
+
+1. **The goal, in the world.** A landing's gate is not red, and no task is ejected, for a lock a forked child's copy kept; a drop of the lane's tree and the tree state read a runner only where one holds the lock.
+2. **The constraints.** T567's line: remove the dependence on timing by waiting on the event, never a longer sleep or a retry. FR-003: one copy of a rule. Constitution XIV: the defect is fixed in every copy that lives.
+3. **Where each comes from.** O: 462 T563's trial and the lane's batch 461-13. R: none. G: none beyond the task's `[bugfix]` standing.
+4. **Do they describe the world here?** Yes: the test with a copy kept is red on every run on the old release, and the whole suite at load was red 1 run of 60, measured 2026-11-28 (the table above's second row, `make under-load`).
+5. **The order.** After 461 T14, whose shared probe it reuses; before nothing.
+6. **The exits.** Green: the test passes with a copy of the descriptor held, and `make builder-checks` on the task and tree crates. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: one cause, already named by 461 T14.
+8. **The budget.** One landing.
+9. **Done, measured.** The test green with the copy held (175 of 175 in the task crate, 65 of 65 in the tree crate), and 0 red of 120 runs at load 21.6 to 47.9, measured 2026-11-28 (`make builder-checks` on both crates, and the table above's last two rows).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** No map changes. The wrong outcome: `make builder-tree-drop` refusing the lane's tree for a runner that does not live, and a red gate with no defect in the change it judged.
+
+**Found and left?** none
+
+**Performance work?** no
+
+
+<!-- plan-archive: T568 to T568 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
