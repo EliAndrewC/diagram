@@ -74,7 +74,7 @@ fn the_next_entry_is_named_with_its_command_and_what_it_passed_over() {
     let said = ask("builder-next", &[], &root);
     assert_eq!(
         said.stdout,
-        "builder-next: 9001 T01 (line 2 of specs/9001-x/queue.txt), the next READY entry that overlaps no task in flight, performance work first (FR-013):\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  not checked: 9001 T07 holds a tree and the queue lists no entry in flight for it - its files are unknown\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
+        "builder-next: 9001 T01, line 2 of specs/9001-x/queue.txt, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  not checked: 9001 T07 holds a tree and the queue lists no entry in flight for it - its files are unknown\nbuilder-next: 1 of 3 builders in flight (L7R_BUILDERS), 0 pool tree(s) free\n"
     );
     // the count reached is said
     let full = run("builder-next", &words(&["9001"]), &root, "", 1);
@@ -255,12 +255,12 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
 #[test]
 fn an_open_performance_task_with_no_line_is_named_first_and_its_command_runs_as_printed() {
     let (_dir, root, _e) = with_perf("queue-unlisted", QUEUE);
-    let block = "FIRST, open performance work (FR-013) no queue line names - write each one's line (CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it):\n  make queue-add F=9001 T=T06 KIND=fix   (9001 T06, KIND by make builder-brief's mechanism test)\n";
+    let block = "FIRST, work no queue line names, which the scheduling policy (dev/builder-policy.txt) ranks first - write each one's line (CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it):\n  make queue-add F=9001 T=T06 KIND=fix   (9001 T06: class perf first, then feature 9001 (share); KIND by make builder-brief's mechanism test)\n";
     let next = ask("builder-next", &["9001"], &root).stdout;
     let first = next.starts_with(&format!("{block}builder-next: "));
     assert!(first, "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;
-    assert!(listed.ends_with(block), "{listed}");
+    assert!(listed.starts_with(block), "{listed}");
     // the command as printed
     let command = block
         .lines()
@@ -377,9 +377,11 @@ fn mechanisms(tag: &str) -> (l7r_shared::tempdir::TempDir, PathBuf) {
     (dir, root)
 }
 
-const FLAG10: &str = "FLAG: T10 (line 2) is typed fix, but T10's line names a new mechanism (\"a new guard\"), which make builder-brief refuses KIND=fix for: retype the line build-half and add its closing-half line after it, then";
+const FLAG10: &str = "FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then";
 const HALF10: &str = "make builder-brief T=T10 F=9001 KIND=build-half ENTRY=1";
-const MISREAD: &str = "or, where the test misreads the line (a quoted refusal phrase, `make -C`), the fix command as printed with SIZING_OK=\"<reason>\"";
+const MISREAD: &str = "or, where the test misreads the line (a quoted refusal phrase, `make -C`):";
+const FIX10: &str =
+    "make builder-brief T=T10 F=9001 KIND=fix ENTRY=1 SIZING_OK=\"<why, two words or more>\"";
 
 /// 451 T412: `make queue` and `make builder-next` flag a fix entry `make builder-brief` would refuse, by the brief's own mechanism
 /// test, naming what it read, the build-half command and the escape a misread line takes; the entry stays READY and is still named.
@@ -389,13 +391,11 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
     let listed = ask("queue", &["9001"], &root);
     assert_eq!(listed.code, 0);
     let pad = "              ";
-    let want = format!("  line   2  T10            fix           READY\n{pad}{FLAG10}\n{pad}  {HALF10}\n{pad}  {MISREAD}\n  line   3  T11");
+    let want = format!("  line   2  T10            fix           READY\n{pad}{FLAG10}\n{pad}  {HALF10}\n{pad}  {MISREAD}\n{pad}  {FIX10}\n  line   3  T11");
     assert!(listed.stdout.contains(&want), "{}", listed.stdout);
     // the bundle behind T10, waiting, flagged; `make -C rust lint` no longer misread since 451 T431 reads past make's flags, so T12 is
     // not, nor the plain fix, the measurement and the landed T09
-    assert!(listed
-        .stdout
-        .contains("FLAG: T02,T10 (line 4) is typed fix, but T10's line names"));
+    assert!(listed.stdout.contains("FLAG: T10 is typed fix but names"));
     assert!(!listed.stdout.contains("FLAG: T12"));
     assert_eq!(listed.stdout.matches("FLAG: ").count(), 2);
     // builder-next names T02 first, unflagged; with T02 landed, T10 with its flag under its command
@@ -408,7 +408,7 @@ fn a_fix_entry_whose_task_line_names_a_mechanism_is_flagged_with_the_build_half_
         &tasks.replace("- [ ] T02 ", "- [x] T02 "),
     );
     let next = ask("builder-next", &["9001"], &root).stdout;
-    let want = format!("  make builder-brief T=T10 F=9001 KIND=fix ENTRY=1\n  {FLAG10}\n    {HALF10}\n    {MISREAD}\n");
+    let want = format!("  make builder-brief T=T10 F=9001 KIND=fix ENTRY=1\n  {FLAG10}\n    {HALF10}\n    {MISREAD}\n    {FIX10}\n");
     assert!(next.contains(&want), "{next}");
     // the flag is the brief's refusal: the fix command printed is refused for the mechanism, the build-half command taken
     let mut e = env(&dir);
@@ -435,7 +435,7 @@ fn queue_add_flags_a_fix_entry_whose_task_line_names_a_mechanism() {
         &root,
     );
     assert_eq!(said.code, 0);
-    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  FLAG: T10 (line 7) is typed fix, but T10's line names a new mechanism (\"a new guard\"), which make builder-brief refuses KIND=fix for: retype the line build-half and add its closing-half line after it, then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
+    let want = "queue-add: specs/9001-x/queue.txt line 7: T10 fix crates=- files=docs/g.md\n  FLAG: T10 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T10 F=9001 KIND=build-half ENTRY=3\n";
     assert!(said.stdout.starts_with(want), "{}", said.stdout);
     let plain = ask(
         "queue-add",
@@ -496,37 +496,37 @@ fn repaired(root: &Path) {
     put(root, ".git/l7r-lane/lane.jsonl", &all.map(eject).concat());
 }
 
-/// 461 T16 (D7): `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry before the
-/// queue's READY one (`LANE_REPAIR_FIRST`), each other open entry READY after it or passed over with why; with the knob at 0 after
-/// the queues; and with no queue to read, alone.
+/// 461 T16 (D7), T82: `make builder-next`, `make queue` and `make builder-done`'s step 1 name the lane's open repair entry where the
+/// scheduling policy ranks it first - its own feature's oldest built work, before its queue's entries (T81 D6; `LANE_REPAIR_FIRST`
+/// is retired) - each other open entry passed over with why; and with no queue to read, alone.
 #[test]
-fn an_open_repair_entry_is_named_before_the_queue_s_next_entry() {
+fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let (_dir, root, _e, tree) = queued("queue-repair");
     repaired(&root);
     let one = "T03 fix files=docs/a.md\n";
     put(&root, "specs/9001-x/queue.txt", one);
-    let r1 = "make builder-brief T=T02 F=9001 KIND=fix REPAIR=r1   (9001 T02 (repair r1): the lane ejected c-r1 from batch 9001-1 (red); the gate's output /a-r1.log - a FRESH builder, never one kept past its report)";
+    let r1 = "make builder-brief T=T02 F=9001 KIND=fix REPAIR=r1";
+    let about = "9001 T02 (repair r1), the lane ejected c-r1 from batch 9001-1 (red); the gate's output /a-r1.log - a FRESH builder, never one kept past its report";
     // an integrate entry is briefed as a fix (461 T95), no longer passed over as no brief's kind
-    let rest = format!("  repair READY after it: make builder-brief T=T03 F=9001 KIND=fix REPAIR=r3   (9001 T03 (repair r3))\n  repair READY after it: make builder-brief T=T05 F=9001 KIND=fix REPAIR=r4   (9001 T05 (repair r4))\n  repair passed over: 9001 T01 (repair r2) - in flight (9001 T01 holds {})\n", tree.display());
+    let rest = format!(
+        "  repair passed over: 9001 T01 (repair r2) - in flight (9001 T01 holds {})\n",
+        tree.display()
+    );
     let next = ask("builder-next", &["9001"], &root).stdout;
-    assert!(next.starts_with(&format!("builder-next: the lane's open repair entry:\n  {r1}\n{rest}builder-next: 9001 T03 (line 1")), "{next}");
+    let head = |verb: &str| {
+        format!("{verb}: {about}, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  {r1}\n{rest}")
+    };
+    let want = head("builder-next") + "builder-next: ";
+    assert!(next.starts_with(&want), "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;
-    assert!(listed.starts_with(&format!(
-        "queue: the lane's open repair, READY:\n  {r1}\n{rest}queue: specs/9001-x/queue.txt"
-    )));
-    // the knob at 0: after the queue's
-    let late = super::run_with("builder-next", &words(&["9001"]), &root, "", 3, false).stdout;
-    let said = format!("\nbuilder-next: the lane's open repair entry:\n  {r1}\n");
-    assert!(late.starts_with("builder-next: 9001 T03 (line 1"), "{late}");
-    assert!(late.contains(&said), "{late}");
+    let at = listed.starts_with("queue: specs/9001-x/queue.txt");
+    assert!(at && listed.ends_with(&head("queue")), "{listed}");
     // no queue to read: the repairs alone, the queue's error on stderr
     std::fs::remove_file(root.join("specs/9001-x/queue.txt")).unwrap();
     let alone = ask("builder-next", &["9001"], &root);
     assert_eq!(alone.code, 0);
     assert!(
-        alone
-            .stdout
-            .starts_with("builder-next: the lane's open repair entry:\n"),
+        alone.stdout.starts_with(&head("builder-next")),
         "{}",
         alone.stdout
     );
@@ -535,29 +535,26 @@ fn an_open_repair_entry_is_named_before_the_queue_s_next_entry() {
         "{}",
         alone.stderr
     );
-    // builder-done's step 1, both ways: first; with the knob at 0 and no queue, the repair still
+    // builder-done's step 1: with no queue the repair still, the missing queue said first
     let p = crate::builder_tree::pool(&root).unwrap();
-    let rest = rest.replace("  repair", "     repair");
     let step = super::dispatch(&p, "9001");
-    assert!(step.starts_with(&format!("{r1}\n{rest}")), "{step}");
-    let after = super::dispatch_with(&p, "9001", false);
-    let tail = format!("{r1}\n{rest}");
-    assert!(after.ends_with(&tail), "{after}");
-    assert!(after.starts_with("no next dispatch named: "), "{after}");
-    // with a queue and the knob at 0: the queue's entry, and no repair named
+    let rest = rest.replace("  repair", "     repair");
+    let line =
+        format!("{r1}   ({about}: the scheduling policy's pick - feature 9001 (share))\n{rest}");
+    assert!(step.starts_with("no next dispatch named: "), "{step}");
+    assert!(step.ends_with(&format!("\n     {line}")), "{step}");
+    // with a queue: the repair first all the same, the queue's entry after it in the ranking
     put(&root, "specs/9001-x/queue.txt", one);
-    let queued = super::dispatch_with(&p, "9001", false);
-    let wanted = "make builder-brief T=T03 F=9001 KIND=fix ENTRY=1";
-    assert!(queued.starts_with(wanted), "{queued}");
-    assert!(!queued.contains("REPAIR"), "{queued}");
-    // every open entry answered: nothing of the lane said
+    let step = super::dispatch(&p, "9001");
+    assert!(step.starts_with(&line), "{step}");
+    // every open entry answered: nothing of the lane said, the queue's entry the pick
     let answered = ["r1", "r2", "r3", "r4"]
         .map(|r| format!("{{\"event\":\"done\",\"detail\":\"9001 T09\",\"repair_of\":\"{r}\"}}\n"))
         .concat();
     let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
-    let had = std::fs::read_to_string(&log).unwrap();
-    std::fs::write(&log, had + &answered).unwrap();
-    assert!(!ask("builder-next", &["9001"], &root)
-        .stdout
-        .contains("repair"));
+    let logged = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, logged + &answered).unwrap();
+    let quiet = ask("builder-next", &["9001"], &root).stdout;
+    assert!(!quiet.contains("repair"), "{quiet}");
+    assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix ENTRY=1   (9001 T03, line 1 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n"));
 }

@@ -38,7 +38,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     put(&b1, "scripts/a.py", "a = 1\n");
     let said = done(&b1, &e, "T02", "9001 T02: two", "");
     assert_eq!(said.code, 0);
-    let first = format!("  1. make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-1 (red); the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log - a FRESH builder, never one kept past its report)\n", &sha[..10]);
+    let first = format!("  1. make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1   (9001 T01 (repair r1), the lane ejected {} from batch 9001-1 (red); the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log - a FRESH builder, never one kept past its report: the scheduling policy's pick - feature 9001 (share))\n", &sha[..10]);
     assert!(said.stdout.contains(&first), "{}", said.stdout);
     let brief = |a: &[&str]| crate::builder_brief::run(&words(a), &root, &e, "");
     // a repair no open entry has, or briefed as another task's, is refused before any tree is taken
@@ -113,7 +113,7 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
     let ruled = format!("the ruling of ask:lane-T01 and the red attempts, in {}: specs/9001-x/arbiter.jsonl line 2, .git/l7r-lane/attempts/9001-1-2.log 9001-3-1.log", root.display());
     let next = crate::builder_queue::run("builder-next", &words(&["9001"]), &root, "", 3).stdout;
     // a ruling's unit names no crate, though its last word is a step's (`test`)
-    let offered = format!("make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-3 (arbiter); {ruled} - a FRESH builder", &sha[..10]);
+    let offered = format!("builder-next: 9001 T01 (repair r1), the lane ejected {} from batch 9001-3 (arbiter); {ruled} - a FRESH builder, never one kept past its report, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1\n", &sha[..10]);
     assert!(next.contains(&offered), "{next}");
     let r = crate::builder_brief::run(
         &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
@@ -272,18 +272,43 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     let read = format!("the carry's log {log}; in conflict: scripts/n.py");
     // RED FIRST: passed over as "no kind make builder-brief takes yet: brief its builder by hand"
     let next = crate::builder_queue::run("builder-next", &words(&["9001"]), &root, "", 3).stdout;
-    let offered = format!("make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-1 (conflict); {read} - a FRESH builder", &sha[..10]);
+    let offered = format!("builder-next: 9001 T01 (repair r1), the lane ejected {} from batch 9001-1 (conflict); {read} - a FRESH builder, never one kept past its report, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1\n", &sha[..10]);
     assert!(next.contains(&offered), "{next}");
     // a plain handout over the conflict: refused, the tree put back free
     let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
-    let r = crate::builder_brief::run(
-        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+    let brief = || {
+        crate::builder_brief::run(
+            &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+            &root,
+            &e,
+            "",
+        )
+    };
+    // the scheduling policy is asked on an integrate repair's path too (461 T82 on T95's handout): with the record giving feature
+    // 9002 every builder its brief departs, refused before any tree is taken, no conflict left in one
+    put(
         &root,
-        &e,
-        "",
+        "specs/9002-y/tasks.md",
+        "- [ ] T05 the work given every builder\n",
     );
+    put(
+        &root,
+        "dev/builder-policy.txt",
+        "9002 all note=the GM, 2026-11-28, a test's words\n",
+    );
+    let no = brief();
+    assert_eq!(no.code, 2, "{}", no.stdout);
+    assert!(no.stderr.starts_with("builder-brief: refused - 9001 T01 departs from the scheduling policy (dev/builder-policy.txt, FR-011): its pick is 9002 T05 "), "{}", no.stderr);
+    assert!(pool_of(&root)
+        .iter()
+        .all(l7r_shared::builder_pool::Tree::free));
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+    std::fs::remove_dir_all(root.join("specs/9002-y")).unwrap();
+    std::fs::remove_file(root.join("dev/builder-policy.txt")).unwrap();
+    // named by make builder-next, it is never a departure
+    let r = brief();
     assert_eq!(r.code, 0, "{}", r.stderr);
     let said = format!("REPAIR r1 (batch 9001-1, integrate: carry in conflict): the lane ejected {}, applied in your tree uncommitted - resolve what stands unmerged, `git add` it, make it green. Read first: {read}\n", &sha[..10]);
     assert!(r.stdout.contains(&said), "{}", r.stdout);

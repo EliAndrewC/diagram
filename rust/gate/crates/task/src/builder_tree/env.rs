@@ -34,6 +34,8 @@ pub(crate) struct Env {
     /// Phase 2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22): a handout is refused while the
     /// clone's HEAD holds commits `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
     pub origin: bool,
+    /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
+    pub sched: String,
 }
 
 impl Env {
@@ -63,6 +65,7 @@ impl Env {
             // a knob the hand-in refuses is no phase 1: the stricter reading, origin's
             origin: builder_pool::hand_in_base(Some(&var(builder_pool::HAND_IN_BASE)))
                 != Ok(builder_pool::Base::Clone),
+            sched: var("SCHED_OK"),
         }
     }
 }

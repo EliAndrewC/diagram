@@ -1230,6 +1230,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")": {
+   "sha256": "a7201bdd1824b7cef0b609fbf8135718aa57e6106e47164a77581304b5b15a66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "14eb183f16af2b6152e38a1de8edda4c7b54172f9f44010f51bb42dca30ee93e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T94 (461 T81's Found and left: the reader named an unlisted task that cannot start, so once T82 wired the handout paths onto `policy::ranked` an `all` or floor feature's pick could be a task that must wait; lands before T82)": {
+   "sha256": "905e437a40a1287c4e25777fb260ed929910dcd39472a494b8c7fcec9fc49822",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "cc9dc66ba1792a9904ddd512cbc02182270903aaa8b66d6428c15985f7777ad0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8355,6 +8379,355 @@
      "why": "Judged as a difference, not a defect, on what the bundle states: the reading lasts the seconds until the runner's next line (the block's words), and the one lane rule the bundle shows standing down on a halving - second_red_gate's tripwire (plan D6 step 4) - keys on a batch open in lane.jsonl (a batch line with no landed or stop) or the runner's lock, not on state_of's `halving`; pins are read from eject lines. Not verified in the repository (the bundle bars it): if any guard or wake acts on state_of's `halving`, the reading is a wrong outcome and this task, not T127, owes the fix."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)",
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)",
+    "### T94 (461 T81's Found and left: the reader named an unlisted task that cannot start, so once T82 wired the handout paths onto `policy::ranked` an `all` or floor feature's pick could be a task that must wait; lands before T82)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79 (both blocks)",
+     "summary": "Unfilled template: every field a placeholder, no approach, table empty.",
+     "class": "within",
+     "why": "Decides nothing; no decision to classify. When it is filled it is a changed block and owed its own review."
+    },
+    {
+     "id": "T82 D1a: the caller's feature (step 3) is a tie-break, not a departure",
+     "summary": "A brief that passes over the caller's F= preference at equal class and form is not refused.",
+     "class": "narrowing",
+     "why": "Narrows FR-011's 'a departure is refused' and SC-007's literal 'ranks below'. Legitimate: the caller's preference is relative to who asks, not a priority the GM's words set; D6 makes the pick the whole clone's, so refusing on step 3 would refuse a brief according to which session asks, which no GM word asks for and which is no allocation among features or classes.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D1b: name order (step 4) is a tie-break, not a departure",
+     "summary": "Features at equal class and form are ordered by name, and passing over that order is not refused.",
+     "class": "narrowing",
+     "why": "Legitimate on purpose grounds: the label shows concretely that counting it would refuse every brief except the lowest-numbered feature's. The leftover builders the GM's forms give 'other features' would then all go to one of them by an accident of numbering, which is a priority nobody set and which defeats the request's aim that the GM's stated priorities decide where builders go.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D1c: a queue's own order (step 5) is a tie-break, not a departure",
+     "summary": "Inside one feature at equal class and form, a brief of a later queue entry over an earlier ready one is not refused.",
+     "class": "narrowing",
+     "why": "The closest call; checked with the presumption against. The block gives no step-5-specific argument, and SC-007's second clause read literally would want such a brief escaped. Legitimate against request.md's own words: what the GM asks the tool to enforce is 'these kinds of prioritizations'. The kinds he lists are all builder allocation among features (all, floor-and-fill) or a class ranked across every feature. A within-feature queue order is a different kind, mostly written by sessions with make queue-add. FR-011 already ranks it below the classes and calls 462's order a session's reading. Every kind he names stays refused (steps 1 and 2), and the handout paths still NAME the step-5 pick (D3, D6), so the tool still offers the right next task. Nothing he asked to have enforced is left to memory. Note for T83: SC-007's 'ranks below' should be measured at the steps the refusal enforces, and the plan should say so where T83 reads it.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D2: SCHED_OK at the Stop names the passed-over pick and the guard names the next ranked work",
+     "summary": "The escape names the pick, matched whole, and its ground, recorded as 'escaped'; the Stop then names the next ranked work or stays quiet.",
+     "class": "within",
+     "why": "This is the FR-011 escape as written: the ground is stated and recorded, and the tool takes it without judging it because FR-011 defines it as a reason the tool cannot see."
+    },
+    {
+     "id": "T82 D3: listed work outranked by an unlisted task above it is named by no handout path",
+     "summary": "No command is printed whose brief the refusal would turn away; builder-next names the held-back READY entry.",
+     "class": "within",
+     "why": "It follows from the policy itself: the outranking class or form task is the pick, so naming the listed work instead would be the departure FR-011 refuses."
+    },
+    {
+     "id": "T82 D4: a re-brief of tasks a held tree already holds is no departure",
+     "summary": "Re-briefing a tree with the tasks it already holds is not refused.",
+     "class": "narrowing",
+     "why": "Narrows the literal refusal. Legitimate: US6, FR-011 and the block's goal are about where FREE builders go. A re-brief hands out no free builder and moves no work between features or classes, and its tasks are limited to those the tree already holds, so no new work can come in this way. Refusing it would turn away continuation of work already handed out, which redirects nothing and serves no priority.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D5: a REPAIR= brief is asked with its own tasks",
+     "summary": "A repair pick briefed is the pick itself.",
+     "class": "within",
+     "why": "This is how a repair is identified. It changes no rank or refusal."
+    },
+    {
+     "id": "T82 D6: F= on builder-next and queue prefers, never restricts",
+     "summary": "The pick is the whole clone's; F= is step 3 and the queue listed.",
+     "class": "within",
+     "why": "This implements FR-011's 'every handout path reads the one policy' and retires the per-queue pick that FR-011 lists as a rule it replaces."
+    },
+    {
+     "id": "T82 D7: a ready repair after the pick is no longer listed",
+     "summary": "Only repairs passed over are listed, with why; a repair is ranked work like any other.",
+     "class": "within",
+     "why": "This follows FR-011 retiring repairs-first (LANE_REPAIR_FIRST): a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "T82 SCOPE: set-down start-the-next and make task-start split to T104",
+     "summary": "Two of the paths T82's box names still read next_performance, with PERF_LATER_OK as their escape, until T104 (filed, lands after T82).",
+     "class": "narrowing",
+     "why": "This narrows T82's box and leaves, for an interval, the second rule FR-011 says none may be left as. Legitimate as a split, not an exception: the work stays inside 461, is filed as T104, and the block states it plainly. In the interval those paths still enforce performance first, a subset of the policy, so no GM priority is reversed. Unbounded: the block orders T104 after T82 but not before T83, and SC-007's replay is of EVERY handout path. T83 must not be counted as meeting SC-007 until T104 has landed, or it must replay those two paths after T104.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 Found-and-left: Source::Repair ordered as text (r10 before r2), T105",
+     "summary": "Deferred to T105, lands before T83.",
+     "class": "within",
+     "why": "Filed in the form the template asks for, and lands before the replay. It is step 5 of T81's rank, and no clone has ten repairs, so no wrong handout has happened yet. It is not a defect carried past its step."
+    },
+    {
+     "id": "T82 Found-and-left: stale prose in four documents, T106",
+     "summary": "rust/gate/CLAUDE.md task row, builder-brief.md, guards.md pool-idle row and process-decisions.md still say performance first with no SCHED_OK; deferred to T106, lands before T83.",
+     "class": "within",
+     "why": "Filed and ordered before the replay. In the meantime the tool itself refuses and names the pick and the escape, so a session that reads the stale prose is corrected by the refusal."
+    },
+    {
+     "id": "T94 D1: a wait's read error names the task",
+     "summary": "unwrap_or(false): an unreadable wait record leaves the task as a candidate.",
+     "class": "within",
+     "why": "Errs toward showing the session a pick rather than hiding one, the same as next_performance_in. Both arms are pinned."
+    },
+    {
+     "id": "T94 D2a: an unlisted [perf] task that waits is not named",
+     "summary": "Narrows 451 T313 round 3, which named waiting performance tasks so their waits= line got written.",
+     "class": "narrowing",
+     "why": "Legitimate: the GM's 'priority over everything else' is a priority for work a builder can take. A task that waits cannot be worked now, so naming it would put a free builder on work that cannot start. FR-011's escape ground ('it waits on another task's landing') shows the spec already treats a wait as a reason to pass over a pick, and here the tool can see the wait, so it needs no escape. The block's ground is overstated: 'the task line already says it waits' holds for only two of waits_on's four arms (the (waits:) tag and an open 'after T<n>'). The other two are another box's 'lands before' and an open GM-review question. The ruling stands because all four are records the tool reads, so the wait is recorded and readable either way, and nothing T313's naming secured is lost.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T94 D2b: an unlisted [bugfix] task that waits is not named",
+     "summary": "The same skip, applied to the process-bugfix class.",
+     "class": "narrowing",
+     "why": "Legitimate on the same grounds as D2a: a process bugfix that waits cannot be started now, and its wait is a record the tool reads. The bugfix class is new in FR-011, so no earlier rule named waiting bugfix tasks.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T94 D3: the held-feature skip has no prefer exception, and holds::named is always skipped",
+     "summary": "A feature a GM hold holds names no unlisted task, whichever feature the caller prefers.",
+     "class": "within",
+     "why": "This carries out the GM's own holds: the ranking ranks the work a free builder could take, and a hold holds new work. Taking out next_performance_in's prefer exception narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82 r12",
+     "summary": "Repair r12: a guard test covering pool_idle_hooks decide's existing SCHED_OK ground record and its Said::NoGround arm (grounded passes and is recorded, groundless is blocked); no behavior changed",
+     "class": "within",
+     "why": "The only text changed since the CLEAR verdict. It is a test whose only effect is to pin FR-011's 'its escape names its ground' and the GM's 'tool-based enforcement' as built; delete the requested escape rule and it has nothing to check, so it is enforcement of the request, not scope."
+    },
+    {
+     "id": "T82 D1",
+     "summary": "Only steps 1 (class) and 2 (form) count as a departure; caller's feature, name order and queue order are tie-breaks",
+     "class": "within",
+     "why": "FR-011 sets classes and the feature forms; the tie-breaks are the rules FR-011 folds into the one policy, and refusing on them would refuse every brief but the lowest-numbered feature's, against the GM's purpose."
+    },
+    {
+     "id": "T82 D2",
+     "summary": "SCHED_OK at the Stop names the pick it passes over and the next ranked work is named in its place",
+     "class": "within",
+     "why": "Implements FR-011's grounded escape (the pick cannot be worked yet for a reason the tool cannot see); unchanged since CLEAR."
+    },
+    {
+     "id": "T82 D3",
+     "summary": "Listed work outranked by class or form by an unlisted task above it is named by no handout path",
+     "class": "within",
+     "why": "Follows from the one policy ranking classes over queue order ('priority over everything else regardless of what feature'); keeps every handout path consistent with the brief's refusal."
+    },
+    {
+     "id": "T82 D4",
+     "summary": "A re-brief of tasks a held tree already holds is no departure",
+     "class": "within",
+     "why": "The GM's words concern where builders go; a re-brief spends no free builder, so the policy's purpose is not touched."
+    },
+    {
+     "id": "T82 D5",
+     "summary": "A REPAIR= brief is asked with its own tasks",
+     "class": "within",
+     "why": "A repair ranks by its own task's class and feature (FR-011); mechanical route."
+    },
+    {
+     "id": "T82 D6",
+     "summary": "F= on make builder-next and make queue prefers, never restricts",
+     "class": "within",
+     "why": "FR-011: every handout path reads the one policy and the caller's-queue preference becomes a form of it, not a rule beside it."
+    },
+    {
+     "id": "T82 D7",
+     "summary": "A ready repair after the pick is no longer listed separately",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST); a repair is ranked work like any other."
+    },
+    {
+     "id": "T82 SCOPE",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82), keeping PERF_LATER_OK until then",
+     "class": "within",
+     "why": "Sequencing within the feature, not a narrowing: the paths stay owed by a filed task that lands next, so nothing FR-011 requires is dropped; unchanged since CLEAR."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only rank steps 1 (class) and 2 (the feature's form) make a brief a departure; the caller's feature, name order and a queue's own order are tie-breaks a brief may pass over without SCHED_OK.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows SC-007's literal 'no free tree goes to a task the policy ranks below a ready one' if tie-breaks count as rank. FR-011 makes the policy 'one record the GM's words set', and the GM's words (request.md 2026-11-28) set feature forms and task classes only. Refusing on name order would turn the lowest-numbered feature into 'this feature gets all builders', a priority the GM never stated. Applying the rule literally would install a priority the GM did not ask for, which defeats a request to enforce the GM's own priorities. The restriction is implied by FR-011's own words."
+    },
+    {
+     "id": "D2",
+     "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+     "class": "within",
+     "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+    },
+    {
+     "id": "D3",
+     "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+     "class": "within",
+     "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+    },
+    {
+     "id": "D4",
+     "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+     "class": "within",
+     "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+    },
+    {
+     "id": "D5",
+     "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+     "class": "within",
+     "why": "FR-011: a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "D6",
+     "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+     "class": "within",
+     "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+    },
+    {
+     "id": "D7",
+     "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+    },
+    {
+     "id": "SCOPE-T104",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+     "class": "within",
+     "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+    },
+    {
+     "id": "LEFT-T105-T106",
+     "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+     "class": "within",
+     "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-step3",
+     "summary": "The caller's own feature (rank step 3) is a tie-break: a brief that passes it over is no departure.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Preferring the caller's queue was a convenience rule of make builder-next and builder-done (FR-011's list of rules it replaces), and no words of the GM's set it. The GM asked for enforcement of the priorities he states. Refusing a brief because it is not the caller's feature would enforce a priority nobody stated."
+    },
+    {
+     "id": "D1-step4",
+     "summary": "Name order of features (rank step 4) is a tie-break: a brief that passes it over is no departure.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-011 makes the policy 'one record the GM's words set'. Enforcing name order would make the lowest-numbered feature 'gets all builders', a priority the GM never set. Read literally, the rule would install an unrequested priority and defeat the request's purpose."
+    },
+    {
+     "id": "D1-step5",
+     "summary": "A queue's own order (rank step 5; FR-011 names it as 462 T549's `#! order=queue`) is a tie-break: a brief that skips a ready entry ranked above it in its own queue is neither refused nor recorded as an escape.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-011 traces that order to the GM's own 2026-11-27 words ('a higher priority than most of the rest of that new feature'). It keeps the order as a form of the one policy, ranked below the classes, and does not drop it. A declared queue order can therefore carry a priority the GM stated. Under D1 a session can skip it with no refusal and no recorded escape, which is the 'remember to do the correct thing' that the GM's 2026-11-28 request asks tooling to end. It also breaches SC-007: 'no free tree goes to a task the policy ranks below a ready one but by a recorded escape'. The label's ground (name order makes the lowest-numbered feature win) argues step 4 only and does not reach step 5. Enforcing it is possible: a blocked entry takes SCHED_OK with its ground, as at steps 1-2. Fix: refuse a departure from a declared queue order (`#! order=queue`) inside its own feature, after the classes, with SCHED_OK as the escape. Alternatively, move the GM-stated 462 priority into the policy record as a form and say so. Plain filing order that no GM words set may stay a tie-break."
+    },
+    {
+     "id": "D2",
+     "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+     "class": "within",
+     "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+    },
+    {
+     "id": "D3",
+     "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+     "class": "within",
+     "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+    },
+    {
+     "id": "D4",
+     "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+     "class": "within",
+     "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+    },
+    {
+     "id": "D5",
+     "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+     "class": "within",
+     "why": "FR-011: a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "D6",
+     "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+     "class": "within",
+     "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+    },
+    {
+     "id": "D7",
+     "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+    },
+    {
+     "id": "SCOPE-T104",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+     "class": "within",
+     "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+    },
+    {
+     "id": "LEFT-T105-T106",
+     "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+     "class": "within",
+     "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+    }
+   ],
+   "tasks": [
+    "T82"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:461-T82-r12-decide",
+     "class": "within",
+     "summary": "the round arbiter accepted T82's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T82"
+   ]
   }
  ],
  "tasks": {
@@ -10208,6 +10581,96 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T82": {
+   "section_sha256": "e85e8f260041d3b643ac703a25dac307d5317e77c2f5a26b50f356d69343cd1d",
+   "reviewed": "2026-11-28",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:461-T82-r12-decide",
+     "class": "within",
+     "summary": "the round arbiter accepted T82's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "e85e8f260041d3b643ac703a25dac307d5317e77c2f5a26b50f356d69343cd1d",
+    "reviewed": "2026-11-28",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1-step3",
+      "summary": "The caller's own feature (rank step 3) is a tie-break: a brief that passes it over is no departure.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Preferring the caller's queue was a convenience rule of make builder-next and builder-done (FR-011's list of rules it replaces), and no words of the GM's set it. The GM asked for enforcement of the priorities he states. Refusing a brief because it is not the caller's feature would enforce a priority nobody stated."
+     },
+     {
+      "id": "D1-step4",
+      "summary": "Name order of features (rank step 4) is a tie-break: a brief that passes it over is no departure.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "FR-011 makes the policy 'one record the GM's words set'. Enforcing name order would make the lowest-numbered feature 'gets all builders', a priority the GM never set. Read literally, the rule would install an unrequested priority and defeat the request's purpose."
+     },
+     {
+      "id": "D1-step5",
+      "summary": "A queue's own order (rank step 5; FR-011 names it as 462 T549's `#! order=queue`) is a tie-break: a brief that skips a ready entry ranked above it in its own queue is neither refused nor recorded as an escape.",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "FR-011 traces that order to the GM's own 2026-11-27 words ('a higher priority than most of the rest of that new feature'). It keeps the order as a form of the one policy, ranked below the classes, and does not drop it. A declared queue order can therefore carry a priority the GM stated. Under D1 a session can skip it with no refusal and no recorded escape, which is the 'remember to do the correct thing' that the GM's 2026-11-28 request asks tooling to end. It also breaches SC-007: 'no free tree goes to a task the policy ranks below a ready one but by a recorded escape'. The label's ground (name order makes the lowest-numbered feature win) argues step 4 only and does not reach step 5. Enforcing it is possible: a blocked entry takes SCHED_OK with its ground, as at steps 1-2. Fix: refuse a departure from a declared queue order (`#! order=queue`) inside its own feature, after the classes, with SCHED_OK as the escape. Alternatively, move the GM-stated 462 priority into the policy record as a form and say so. Plain filing order that no GM words set may stay a tie-break."
+     },
+     {
+      "id": "D2",
+      "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+      "class": "within",
+      "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+     },
+     {
+      "id": "D3",
+      "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+      "class": "within",
+      "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+     },
+     {
+      "id": "D4",
+      "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+      "class": "within",
+      "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+     },
+     {
+      "id": "D5",
+      "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+      "class": "within",
+      "why": "FR-011: a repair ranks by its own task's class and feature."
+     },
+     {
+      "id": "D6",
+      "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+      "class": "within",
+      "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+     },
+     {
+      "id": "D7",
+      "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+      "class": "within",
+      "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+     },
+     {
+      "id": "SCOPE-T104",
+      "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+      "class": "within",
+      "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+     },
+     {
+      "id": "LEFT-T105-T106",
+      "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+      "class": "within",
+      "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
   }
  }
 }

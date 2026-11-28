@@ -30,6 +30,7 @@ pub(crate) fn env(dir: &Path) -> Env {
         apply: Vec::new(),
         // phase 1's base: these worlds have no origin (461 T22's tests set it)
         origin: false,
+        sched: String::new(),
     }
 }
 

@@ -398,3 +398,154 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
     let r = ranked(&clone, "");
     assert!(names(&r.work).iter().all(|n| n.starts_with("462")));
 }
+
+// GUARD_EDIT_OK: feature 461 T94 - the reader skips an unlisted task that cannot start, as the set-down hook's picker does
+#[test]
+fn an_unlisted_task_that_cannot_start_is_never_the_pick() {
+    let (_dir, clone) = world("waits", &format!("461 all{WORDS}\n"));
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [ ] T81 can start\n- [ ] T84 (waits: T81 lands) its wait\n- [ ] T85 after T81, its order\n- [ ] T86 it lands before T87\n- [ ] T87 waits on T86's landing\n- [ ] T88 a question for the GM\n- [ ] T89 a ruling holds it\n- [ ] T90 [perf] (waits: T81 lands) a class task waits too\n",
+    );
+    put(
+        &clone.join("specs/461-landing-lane/gm-review.jsonl"),
+        "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"may it go? (T88)\"}\n",
+    );
+    put(
+        &clone.join("specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:set-down-461-x\", \"ruling\": \"continue\", \"utc\": \"2026-11-28T00:00:00Z\", \"what\": \"go on; do not start T89\"}\n",
+    );
+    let r = ranked(&clone, "");
+    let unlisted = |r: &Ranking| -> Vec<String> {
+        let ours = r
+            .work
+            .iter()
+            .filter(|w| w.work.key == "461" && matches!(w.work.source, Source::Unlisted(_)));
+        ours.map(|w| w.work.name()).collect()
+    };
+    assert_eq!(unlisted(&r), ["461 T81", "461 T86"]);
+    // a ruling that holds the feature's new work names none of its tasks
+    put(
+        &clone.join("specs/461-landing-lane/arbiter.jsonl"),
+        "{\"trigger\": \"ask:set-down-461-y\", \"ruling\": \"accept\", \"utc\": \"2026-11-28T00:00:00Z\", \"what\": \"461 starts no new task\"}\n",
+    );
+    assert!(unlisted(&ranked(&clone, "")).is_empty());
+    // a GM-review log that cannot be read names the task rather than hide it
+    std::fs::remove_file(clone.join("specs/461-landing-lane/arbiter.jsonl")).unwrap();
+    std::fs::write(
+        clone.join("specs/461-landing-lane/gm-review.jsonl"),
+        b"\xff\n",
+    )
+    .unwrap();
+    assert!(unlisted(&ranked(&clone, "")).contains(&"461 T88".to_owned()));
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - a verdict's Idle, both arms reached, so a test asks it with no unreached panic line
+/// A verdict's `Idle`, none for another verdict.
+fn idle_of(v: crate::builder_queue::Verdict) -> Option<crate::builder_queue::Idle> {
+    match v {
+        crate::builder_queue::Verdict::Idle(i) => Some(i),
+        _ => None,
+    }
+}
+
+/// The 2026-11-28 world with no class work: 461 given every builder, its phase 3 tasks unlisted, 462's disk tasks READY.
+fn case(tag: &str) -> (TempDir, PathBuf) {
+    let (dir, clone) = world(tag, &format!("461 all{WORDS}\n"));
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [x] T09 landed\n- [ ] T76 held by a tree\n- [ ] T81 phase 3, its policy\n- [ ] T82 phase 3, its wiring\n",
+    );
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T533 disk\n- [ ] T301 disk\n",
+    );
+    std::fs::create_dir_all(dir.join("b1")).unwrap();
+    (dir, clone)
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - the red-first case: the Stop guard names the policy's pick, not 462's disk task
+#[test]
+fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk_tasks() {
+    let (_dir, clone) = case("case-idle");
+    let i = idle_of(crate::builder_queue::idle(&clone, 3)).unwrap();
+    let first: Vec<&str> = i.unlisted.iter().map(|u| u.tasks.as_str()).collect();
+    assert_eq!(first, ["461 T81", "461 T82"]);
+    assert_eq!(i.unlisted[0].command, "make queue-add F=461 T=T81 KIND=fix");
+    // GUARD_EDIT_OK: feature 461 T82 - 462's READY work, which 461's unlisted work outranks by form, is never named: its brief departs
+    assert_eq!((i.tasks.as_str(), i.command.as_str()), ("", ""));
+    // the split itself: 461's two unlisted tasks hold 462's work back; past them (as a SCHED_OK ground passes them over) it is named
+    let r = ranked(&clone, "");
+    let all: Vec<&Ranked> = r.work.iter().collect();
+    let (above, pick) = handout(&all);
+    assert_eq!((above.len(), pick), (2, None));
+    let (above, pick) = handout(&all[2..]);
+    assert_eq!(
+        (above.len(), pick.map(|p| p.work.key.as_str())),
+        (0, Some("462"))
+    );
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - a departure, the one test the brief and the Stop guard ask
+#[test]
+fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie_break() {
+    let (dir, clone) = case("case-departs");
+    let r = ranked(&clone, "");
+    let asked = |key: &str, tasks: &[&str]| -> Work {
+        let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
+        super::asked(&clone, key, &tasks)
+    };
+    // 462's disk task departs from 461's pick; so does a task with no open box
+    let pick = departs(&r, asked("462", &["T533"])).map(|p| p.work.name());
+    assert_eq!(pick.as_deref(), Some("461 T81"));
+    assert!(departs(&r, asked("462", &["T999"])).is_some());
+    // the pick itself (unlisted, its line not yet written), a bundle holding it, and another task of the `all` feature: none
+    assert_eq!(departs(&r, asked("461", &["T81"])), None);
+    assert_eq!(departs(&r, asked("461", &["T82", "T81"])), None);
+    assert_eq!(departs(&r, asked("461", &["T82"])), None);
+    // two `share` features: the name order is a tie-break, no departure
+    put(&clone.join(FILE), "");
+    let r = ranked(&clone, "");
+    assert_eq!(r.work[0].work.key, "462");
+    assert_eq!(departs(&r, asked("461", &["T81"])), None);
+    // a class task outranks a feature's form: a perf box of 462 is no departure from 461's `all`, and 461's work departs from it
+    put(&clone.join(FILE), &format!("461 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n",
+    );
+    let r = ranked(&clone, "");
+    assert_eq!(
+        departs(&r, asked("462", &["T301"]))
+            .map(|p| p.work.name())
+            .as_deref(),
+        Some("462 T533")
+    );
+    assert!(departs(&r, asked("461", &["T81"])).is_some());
+    // nothing to rank: no departure
+    assert_eq!(departs(&Ranking::default(), asked("462", &["T533"])), None);
+    drop(dir);
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - SCHED_OK's ground passes over the work it names, whole names only
+#[test]
+fn the_stop_guard_passes_over_the_work_a_sched_ok_line_names() {
+    let (_dir, clone) = case("case-past");
+    let past = |skip: &str| {
+        let i = idle_of(crate::builder_queue::idle_past(&clone, 3, skip)).unwrap();
+        let unlisted: Vec<String> = i.unlisted.iter().map(|u| u.tasks.clone()).collect();
+        (unlisted, i.tasks, i.why)
+    };
+    assert_eq!(past("461 T8 waits on the GM").0, ["461 T81", "461 T82"]);
+    let (unlisted, tasks, why) = past("461 T81 and 461 T82 wait on the GM's word");
+    assert!(unlisted.is_empty());
+    assert_eq!(
+        (tasks.as_str(), why.as_str()),
+        ("462 T301 (repair r1), a FRESH builder", "share")
+    );
+    // every piece passed over: quiet
+    let all = "461 T81 461 T82 462 T301 462 T533 wait";
+    let quiet = crate::builder_queue::idle_past(&clone, 3, all);
+    assert_eq!(quiet, crate::builder_queue::Verdict::Quiet);
+    assert_eq!(idle_of(quiet), None);
+}

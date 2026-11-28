@@ -278,6 +278,9 @@ pub struct Ranked {
     pub key: (usize, usize, bool, String, Source),
     /// Why it stands where it does, for a refusal or a list.
     pub why: String,
+    /// [`Ranked::why`] without its feature, for a reader the work's own name already tells it (`share`, `class perf first, then
+    /// share`): the pool-idle block (461 T82's message review).
+    pub short: String,
 }
 
 /// The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
@@ -301,9 +304,12 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             format!("floor {n}, {holds} held: only an uncontended tree"),
         ),
     };
-    let why = match class {
-        Some((_, c)) => format!("class {} first, then feature {} ({said})", c.word(), w.key),
-        None => format!("feature {} ({said})", w.key),
+    let (why, short) = match class {
+        Some((_, c)) => (
+            format!("class {} first, then feature {} ({said})", c.word(), w.key),
+            format!("class {} first, then {said}", c.word()),
+        ),
+        None => (format!("feature {} ({said})", w.key), said),
     };
     Ranked {
         class: class.map(|(_, c)| c),
@@ -316,6 +322,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             w.source.clone(),
         ),
         why,
+        short,
         work: w,
     }
 }
@@ -434,11 +441,29 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
             .filter_map(|t| t.split(' ').next().map(str::to_owned)),
     );
     let mut out = Vec::new();
+    let mut lands = crate::guards::set_down_hooks::Lands::new();
     for key in keys {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
         };
         let (open, plan) = boxes(&dir);
+        // GUARD_EDIT_OK: feature 461 T94 - an unlisted task that cannot start is no pick: a feature a ruling holds names none, and a task
+        // a ruling holds by name, a parked stage's, or one that waits (the set-down hook's own reading) is skipped
+        let name = dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        if crate::guards::set_down_hooks::holds::held(g.clone, &name).is_some() {
+            continue;
+        }
+        let ruled = crate::guards::set_down_hooks::holds::named(g.clone, &name);
+        let common = g.clone.join(".git");
+        let mut blocked = |id: &String, title: &String| {
+            ruled.contains(id)
+                || crate::parked::held_task(g.clone, &common, title).is_some()
+                // a wait's read error names the task, as the idle check's reading does: a pick the session sees, never one hidden
+                || crate::guards::set_down_hooks::waits_on(g.clone, &name, &open, (id, title), &mut lands).unwrap_or(false)
+        };
         for (k, (id, title)) in open.iter().enumerate() {
             let is_perf = perf.contains(&format!("{key} {id}"))
                 || crate::guards::set_down_hooks::performance(id, title, &plan);
@@ -447,7 +472,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                     .iter()
                     .any(|t| t.feature == key && t.tasks.contains(id))
                 || g.uncarried.contains(&format!("{key}-{id}"));
-            if quiet || !(forward(&key) || classed(&format!("{key} {id}"))) {
+            if quiet || !(forward(&key) || classed(&format!("{key} {id}"))) || blocked(id, title) {
                 continue;
             }
             let line = format!("- [ ] {id} {title}");
@@ -514,6 +539,66 @@ pub struct Ranking {
     pub work: Vec<Ranked>,
     /// A queue that could not be read, each.
     pub unread: Vec<String>,
+    // GUARD_EDIT_OK: feature 461 T82 - the boards and held trees the ranking was read from, so a handout path says each entry's flag and
+    // what it passed over, and asks a departure, with no second read
+    /// The queues read, in name order.
+    pub boards: Vec<Board>,
+    /// The trees held when it was read.
+    pub held: Vec<Tree>,
+}
+
+/// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
+/// `clone`, its classes read from their open boxes (a task with no open box is in no class). Its source is the feature's first.
+#[must_use]
+pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
+    let (open, plan) = dir_of(clone, key).as_deref().map(boxes).unwrap_or_default();
+    let title = |t: &String| open.iter().find(|(id, _)| id == t).map(|(_, x)| x.clone());
+    let any = |f: &dyn Fn(&String, &str) -> bool| {
+        tasks.iter().any(|t| title(t).is_some_and(|x| f(t, &x)))
+    };
+    Work {
+        key: key.to_owned(),
+        tasks: tasks.to_vec(),
+        source: Source::Entry(0),
+        command: String::new(),
+        perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
+        bugfix: any(&|_, x| bugfix(x)),
+    }
+}
+
+/// A DEPARTURE FROM THE POLICY (461 T82, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): the
+/// pick, where `w` - the work a brief or a start asks for - ranks below it by the GM's words, its CLASS or its feature's FORM (the
+/// module's steps 1 and 2); none where the ranking is empty, `w` shares a task of its feature with the pick (the pick itself, a bundle
+/// holding it, an unlisted pick being briefed), or the two stand in one class and form. WHY ONLY STEPS 1 AND 2: the caller's feature,
+/// the features' name order and a queue's own order (steps 3-5) are the tooling's tie-breaks, no words of the GM's, so a brief for one
+/// `share` feature's task while another `share` feature's stands first is no departure (a DECISION of T82: the record, with no
+/// feature line, would else refuse every brief but for the lowest-numbered feature).
+#[must_use]
+pub fn departs(r: &Ranking, w: Work) -> Option<&Ranked> {
+    let pick = r.work.first()?;
+    let ours = pick.work.key == w.key && pick.work.tasks.iter().any(|t| w.tasks.contains(t));
+    let me = rank(&r.read.policy, vec![w], &r.held, "").pop()?;
+    (!ours && (pick.key.0, pick.key.1) < (me.key.0, me.key.1)).then_some(pick)
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - one split of the ranking into the lines owed and the work to hand out, which the Stop guard and
+// the gate's three commands share, so none names a brief its departure test refuses
+/// WHAT A HANDOUT PATH NAMES (461 T82), of `work` - a ranking, best first, less any work a `SCHED_OK` ground passed over: the work no
+/// queue line names that ranks above the first listed work (each owed its `make queue-add` line first, best first), and that listed
+/// work - the queue entry or repair to hand out - unless an unlisted task above it outranks it by class or form (the module's steps
+/// 1 and 2). Such listed work is a DEPARTURE [`departs`] refuses at its brief, so it is not named: the step is the line owed, and once
+/// it is written its entry ranks first.
+#[must_use]
+pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<&'a Ranked>) {
+    let at = work
+        .iter()
+        .position(|w| !matches!(w.work.source, Source::Unlisted(_)));
+    let unlisted = work[..at.unwrap_or(work.len())].to_vec();
+    let tier = |w: &Ranked| (w.key.0, w.key.1);
+    let pick = at
+        .map(|i| work[i])
+        .filter(|l| unlisted.first().is_none_or(|u| tier(u) == tier(l)));
+    (unlisted, pick)
 }
 
 /// THE ONE READER every handout path asks (FR-011): the clone at `clone`'s record, queues, pool, done refs, lane repairs and
@@ -567,6 +652,8 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         work: rank(&read.policy, work, &held, prefer),
         read,
         unread,
+        boards,
+        held,
     }
 }
 

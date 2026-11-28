@@ -96,7 +96,7 @@ rm -r "$C/specs/269-pages"
 # command that writes its line, though nothing is READY; its line with waits= quiets it
 printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/tasks.md"
 printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
-expect_block 'an unlisted performance task is named first' 'FIRST, 451 T6 is open performance work with no queue line'
+expect_block 'an unlisted performance task is named first' 'FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first'
 expect_block 'with the command that writes its line' 'make queue-add F=451 T=T6 KIND=fix'
 queue 'T3 fix files=docs/a.md waits=GM\nT6 fix files=- waits=GM\n'
 expect_allow 'its line with waits= quiets it'
@@ -105,7 +105,7 @@ rm "$C/.git/task-starts.jsonl"
 # make queue's flag under it, with the build-half command
 printf -- '- [ ] T3 a new guard over the queue\n' > "$C/specs/451-x/tasks.md"
 queue 'T3 fix files=docs/a.md\n'
-expect_block 'a refused fix command is flagged' "FLAG: T3 (line 1) is typed fix, but T3's line names a new mechanism"
+expect_block 'a refused fix command is flagged' "FLAG: T3 is typed fix but names a new mechanism"
 expect_block 'with the build-half command' 'make builder-brief T=T3 F=451 KIND=build-half ENTRY=1'
 rm "$C/specs/451-x/queue.txt"
 expect_allow 'no queue'

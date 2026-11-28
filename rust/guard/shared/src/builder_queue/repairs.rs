@@ -1,8 +1,9 @@
 //! THE LANE'S REPAIR ENTRIES, OFFERED FIRST (feature 461 T16, plan D7; data-model.md, "A repair entry"; closes 451 T308's "repaired by
 //! whoever is cheapest"): a change the lane ejects is a line of `l7r-lane/repairs.jsonl` in the git common directory (the lane's
 //! `repairs.rs` its one writer, T15), and here it becomes the next dispatch - `make builder-next`, `make queue`, `make builder-done`'s
-//! next-dispatch line and the pool-idle Stop guard name an open entry BEFORE any `queue.txt` entry (`LANE_REPAIR_FIRST` = 1, a GUESS
-//! knob: `0` offers a repair only where no queue entry is READY), with the command whose brief a FRESH builder needs: `make
+//! next-dispatch line and the pool-idle Stop guard name an open entry where the scheduling policy ranks it (`policy::ranked`, 461
+//! T82: by its own task's class and feature, first within its feature; the knob `LANE_REPAIR_FIRST` that put it before every queue
+//! entry is retired, FR-011: no words of the GM's set it), with the command whose brief a FRESH builder needs: `make
 //! builder-brief ... REPAIR=<id>`, which names the gate's output (the attempt file) and the change to repair - for an arbiter's
 //! repair (`why` `arbiter`, T18), whose `attempt` is its trigger, the ruling's row and the two red attempts ([`Repair::read`], 461
 //! T67). The guard cannot reach
@@ -40,8 +41,6 @@ use crate::builder_pool::Tree;
 
 /// The repairs' file, in the lane's directory (`l7r_gate_lane::repairs::FILE`).
 pub const FILE: &str = "repairs.jsonl";
-/// The knob: `0` offers a repair only where no queue entry is READY; anything else, or unset, offers it first.
-pub const KNOB: &str = "LANE_REPAIR_FIRST";
 /// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`).
 const STEPS: [&str; 5] = ["test", "lint", "cover-build", "cover-run", "build"];
 /// The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
@@ -372,12 +371,6 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
         }
     }
     o
-}
-
-/// The knob, read: a repair offered before any queue entry.
-#[must_use]
-pub fn first() -> bool {
-    crate::env::var(KNOB).trim() != "0"
 }
 
 #[cfg(test)]

@@ -864,31 +864,84 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T81 to T81 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T82 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, "our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future")
+
+- **Approach**: THE BUILD HALF (handoff `.git/l7r-handoffs/T82-build.md`, done commit 1136a5f3be, 2026-11-28):
+  `policy::Ranking` gains `boards` and `held`; `policy::asked` reads the classes of the work a brief asks for from its boxes and
+  `policy::departs` returns the pick where that work ranks below it on step 1 (class) or 2 (form); `builder_queue::idle` became
+  `idle_past(clone, builders, skip)` over `ranked`, its cheap exits first; `pool_idle_hooks` takes `SCHED_OK: <the pick's name>
+  <ground>` (no ground held, every ground recorded `escaped`) and names the next ranked work in the pick's place; `repairs::KNOB` and
+  `repairs::first` deleted (`LANE_REPAIR_FIRST` retired, T81 D6). THE CLOSING HALF: `policy::handout` (new) splits a ranking into
+  the unlisted work above the first listed work and that listed work - unless an unlisted task above it outranks it by class or form -
+  and `idle_past` and the gate share it; the gate's `rust/gate/crates/task/src/builder_queue.rs` `dispatch` (`make builder-done`'s
+  step 1) and `run` (`make builder-next`, `make queue`) read `ranked` through one `said` (`Said`, `Pick`), and the `dispatch_with`
+  and `run_with` seams, `unlisted_said`, `repairs_said`, `next_said`, the stopgap `true` and `shared::builder_queue::offer` with its
+  test are deleted; `rust/gate/crates/task/src/builder_brief.rs` `departure`, before the tree is taken, refuses a departure naming
+  the pick, why and its command (its `make queue-add` where the pick has no line), `SCHED_OK="<ground>"` (`Env.sched`) passing it,
+  said on stderr, written `sched_ok` on the brief's line of the pool's log and recorded by the Makefile's `LOGESCAPE` (its export
+  and help text; `make builder-next`'s help line; docs/make-targets.html regenerated); `rust/guard/CLAUDE.md`'s `shared/` and
+  `pool_idle_hooks` rows. Measured: `ranked()` 78.5 and 71.5 ms on the live clone (a debug test build at load 33.6 on 22 cores,
+  2026-11-28 01:42Z, a scratch timing test removed after the run), so each command reads it once and the Stop guard keeps its cheap
+  exits ahead of it. SCOPE: the set-down Stop hook's start-the-next (`set_down_hooks::next_performance_in`) and `make task-start`
+  single and bundle, which this task's box names, are split off as T104 (filed 2026-11-28, lands after T82): they still read
+  `next_performance` here, and `PERF_LATER_OK` stays their escape until T104.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: guard and gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Only steps 1 and 2 depart** (the class, the feature's form); the caller's feature, the name order and a queue's own order are
+   tie-breaks. Label: FR-011's words set only classes and forms; were step 4 counted, the committed record, with no feature line,
+   would refuse every brief but the lowest-numbered feature's.
+2. **`SCHED_OK` at the Stop names the pick it passes over** (`SCHED_OK: 461 T83 <ground>`, a name matched whole) and the next ranked
+   work is named in its place, or the Stop is quiet when none is left. Label: FR-011's "the pick cannot be worked yet for a reason
+   the tool cannot see"; the easier route.
+3. **Listed work that an unlisted task above it outranks by class or form is named by no handout path** (`handout`): its brief is a
+   departure the brief refuses, so the step is the line owed, and `make builder-next` says the held-back READY entry. Label: the
+   easier route that keeps every command a handout path prints one the brief takes (pinned by the brief test's last part).
+4. **A re-brief of tasks a held tree already holds is no departure**: it spends no free builder. Label: a decision where FR-011 is
+   silent; its refusal is about where free builders go.
+5. **A `REPAIR=` brief is asked with its own tasks**, which `repair_of` already holds to the brief's, so a repair pick briefed is the
+   pick itself. Label: the easier route.
+6. **`F=` on `make builder-next` and `make queue` prefers, never restricts**: the pick is the whole clone's, `F=` its step 3 and the
+   queue listed. Label: FR-011, "every handout path reads the one policy"; the per-queue pick was a rule of its own.
+7. **A ready repair after the pick is no longer listed** (only the repairs passed over, with why): it is ranked work like any other.
+   Label: the easier route.
+
+- Red first: the build half's `the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk_tasks` 0 passed, 1
+  failed on the old `idle`; the closing half's `builder_brief::tests::a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick`
+  0 passed, 1 failed on the brief without the refusal (code 0 where 2 was owed), 2026-11-28; green after. The gate tests that pinned
+  the old words were restated (four in `builder_queue/tests.rs`, four in `builder_done/tests.rs`), the knob's
+  `an_open_repair_entry_is_named_before_the_queue_s_next_entry` rewritten as `an_open_repair_entry_is_named_where_the_policy_ranks_it_first`,
+  and T81 D9 seen in `the_next_dispatch_prefers_performance_work_of_any_queue` (9002's listed T05 named before its unlisted T06).
+- Repair r12 (batch 461-6, its cover step red on `rust/guard/src/guards/pool_idle_hooks.rs` lines 185, 186, 199 - `decide`'s SCHED_OK ground record and its `Said::NoGround` arm, reached only through `judge` before): `the_guard_records_a_sched_ok_ground_and_holds_one_with_none` runs the guard over a grounded `SCHED_OK` (passed, recorded) and a groundless one (blocked); no behavior changed, 2026-11-28.
 
 ### T82 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A free builder goes where the GM's stated priorities rank first, whichever command hands it out, and a brief that would send it elsewhere is refused with the pick, so the session need not remember the rule (US6).
+2. **The constraints.** FR-011 (every handout path asks the one reader; the refusal names the policy's pick; the escape `SCHED_OK` with its ground recorded), SC-007, T81's decisions (the rank), 451 FR-013 (performance's membership).
+3. **Where each comes from.** G: the GM 2026-11-28 (request.md's last section). R: spec.md US6, FR-011, SC-007; T81's section. O: the red-first counts and `ranked`'s timing above.
+4. **Do they describe the world here?** On fixtures (the gate's `world` and the policy tests' `case`), 2026-11-28; the live clone's ranking timed by the build half. The real 2026-11-28 log is replayed by T83.
+5. **The order.** After T81, T91 and T94; before T104 (set-down and task-start onto the policy) and T83 (the replay).
+6. **The exits.** Green: the first tier over the four crates that read `builder_queue` (observed 2026-11-28, method: the brief's CHECKS line) and the pool-idle suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** One: a READY entry below an unlisted class task would have been named with a brief the refusal turns away (Decision 3), found by asking each printed command of the brief.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared rust/gate/crates/task rust/guard rust/gate/crates/lane"` green and the pool-idle suite 42 of 42, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** `make builder-next`, `make builder-done`'s next dispatch, `make queue` and the Stop block name the policy's pick where they named each queue's own (2026-11-28: 462's disk tasks while 461's phase 3 stood ready), and `make builder-brief` refuses a brief that departs from it.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- `policy::Source::Repair(String)` orders a feature's repairs by their ids as text, so `r10` is handed out before `r2`, filed after it.
+  Not fixed here: it is the rank's step 5, part 1's (T81), and no clone has ten repairs yet. Filed as T105; lands before T83.
+- The prose of rust/gate/CLAUDE.md's task row, scripts/container/builder-brief.md, docs/guards.md's pool-idle row and
+  docs/process-decisions.md still says the handout names "performance work first" and no `SCHED_OK`. Not fixed here: four
+  documents beyond this task's rows, each read by its own sessions. Filed as T106; lands before T83.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no - it ranks the builders' work and refuses a departure; it makes nothing faster.
 
 
 ### T83 (<why: the finding or measurement that files it>)
@@ -979,31 +1032,50 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T94 (<why: the finding or measurement that files it>)
+### T94 (461 T81's Found and left: the reader named an unlisted task that cannot start, so once T82 wired the handout paths onto `policy::ranked` an `all` or floor feature's pick could be a task that must wait; lands before T82)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `rust/guard/shared/src/guards/set_down_hooks.rs`: `Lands` is `pub`, and `waits_on(root, feature, boxes, (id, title), lands)`
+  is the private `waits` exposed - a `(waits: ...)` tag, an `after T<n>` still open, another box's `lands before`, an open GM-review
+  question naming the task. `rust/guard/shared/src/builder_queue/policy.rs` `unlisted_of`: a feature `holds::held` holds names no
+  unlisted task, and a task `holds::named` holds, `parked::held_task` parks or `waits_on` says waits is skipped - asked after the cheap
+  quiet, forward and class test, so a box that is no candidate pays nothing, with one `Lands` a ranking. Built in T82's build half
+  (done commit 1136a5f3be, 2026-11-28).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: guard and gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **A wait's read error names the task** (`unwrap_or(false)`): the idle check's bias, a pick the session sees and never one hidden;
+   both arms pinned (an invalid-UTF-8 `gm-review.jsonl` names T88). Label: the easier route, as `next_performance_in` reads it.
+2. **The skip applies to class tasks too**: an unlisted `[perf]` or `[bugfix]` task that waits is not named. This narrows 451 T313's
+   round 3, which named waiting performance tasks so their `waits=` line got written: the task line already says it waits, and naming
+   it as the policy's pick would hand out work that cannot start. Label: the record is silent; the algorithmically easier route.
+3. **The held-feature skip has no `prefer` exception**, unlike `next_performance_in`, and `holds::named` is skipped always: `ranked`
+   ranks the work a free builder could take, and a hold holds new work. Label: the easier route.
+
+- Red first (2026-11-28, the build half): `an_unlisted_task_that_cannot_start_is_never_the_pick` 11 passed, 1 failed on the old reader
+  (it named T84, T85, T87, T88, T89, T90); 12 of 12 after.
 
 ### T94 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The policy's pick is work a free builder can start now: never a task that waits, nor one a ruling holds or parks.
+2. **The constraints.** FR-011 (the one reader), T81 D8 (the unlisted walk), the set-down hook's own reading of a wait (one reading, shared).
+3. **Where each comes from.** R: spec.md FR-011; T81's plan section's Found and left. O: the red-first count above.
+4. **Do they describe the world here?** On the policy tests' fixtures (`world` in `policy/tests.rs`), measured 2026-11-28; the live clone's ranking read in T82's build half.
+5. **The order.** After T81; before T82, whose handout paths read `ranked`.
+6. **The exits.** Green: the first tier over the four crates that read `builder_queue` (observed 2026-11-28, method: the brief's CHECKS line). Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared rust/gate/crates/task rust/guard rust/gate/crates/lane"` green, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A free builder is never handed a task whose line says it waits, or one a GM ruling holds.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no - it narrows the policy's candidates; it makes nothing faster.
 
 
 <!-- plan-archive: T104 to T104 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
@@ -1179,6 +1251,113 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T114 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T105 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T105 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T106 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T106 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T118 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T118 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T119 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T119 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

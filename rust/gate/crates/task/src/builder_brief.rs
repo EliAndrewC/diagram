@@ -17,6 +17,12 @@
 //! - `KIND=measurement` with no `MEASURES`, or with more than `MEASURES_MAX` things measured (a GUESS knob: 451 T315);
 //! - `KIND=fix` for a task whose line names a new mechanism (`l7r_shared::builder_brief::mechanism`, shared with the queue since 451 T313's round 3): two builders, `build-half` then `closing-half`.
 //!   `SIZING_OK="<reason>"` passes this one refusal alone, for a line that names a guard or a command it only repairs.
+//! - a DEPARTURE FROM THE SCHEDULING POLICY (461 T82, US6, FR-011: "A brief or a Stop that departs from it is refused with the
+//!   policy's own pick"): the work asked for ranks below the policy's pick by its class or its feature's form
+//!   (`l7r_shared::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares), refused naming the pick, why
+//!   and its command. `SCHED_OK="<ground>"` - the pick cannot be worked yet for a reason the tool cannot see - passes it, said on
+//!   stderr and logged on the brief's line of the pool's log (`sched_ok`), as the Makefile records the escape. A re-brief of tasks a
+//!   tree already holds spends no free builder and is never one (a DECISION of T82).
 //!
 //! THE BLOCK IS SHORT ON PURPOSE: `agent-prefix-hooks` refuses a prompt that repeats 2,000 characters of an earlier dispatch of its
 //! type, and every builder is one type - so the whole block stays under that, and the rules a prompt cannot show stay in the file
@@ -28,6 +34,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::{mechanism, targets, Marker, JOBS_MAX, KINDS, MEASURES_MAX};
 use l7r_shared::builder_pool;
+use l7r_shared::builder_queue::policy;
 use l7r_shared::builder_queue::repairs::{self, Repair};
 use l7r_shared::speckit::{marks, tasks};
 use serde_json::json;
@@ -119,7 +126,7 @@ fn entry(a: &Ask) -> Option<u64> {
 
 /// The brief's line of the pool's log, beside the take: the entry it serves, for `make builder-done`'s done line (451 T313); a
 /// brief with none names none.
-fn logged(a: &Ask, common: &Path, env: &Env, tree: &Path, holder: &str) {
+fn logged(a: &Ask, common: &Path, env: &Env, tree: &Path, holder: &str, departed: bool) {
     let mut line =
         json!({"utc": env.now, "event": "brief", "tree": tree, "detail": holder, "kind": a.kind});
     if let Some(k) = entry(a) {
@@ -127,6 +134,9 @@ fn logged(a: &Ask, common: &Path, env: &Env, tree: &Path, holder: &str) {
     }
     if !a.repair.is_empty() {
         line["repair"] = json!(a.repair);
+    }
+    if departed {
+        line["sched_ok"] = json!(env.sched);
     }
     builder_tree::log_in(common, &line);
 }
@@ -173,6 +183,72 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
             things - MEASURES_MAX
         )
     })
+}
+
+/// THE DEPARTURE REFUSAL (the module's doc; 461 T82): `tasks` of the feature keyed `key`, in the clone at `clone` whose git common
+/// directory is `common`, against the policy's pick: the pick's name where it departs and `ground` (`SCHED_OK`) passes it, none where
+/// it is no departure, and the refusal where it departs with no ground of two words or more.
+fn departure(
+    clone: &Path,
+    common: &Path,
+    key: &str,
+    tasks: &[String],
+    ground: &str,
+) -> Result<Option<String>, String> {
+    let holds = |t: &builder_pool::Tree| {
+        !t.free() && t.feature == key && tasks.iter().all(|x| t.tasks.contains(x))
+    };
+    if builder_pool::read(common).iter().any(holds) {
+        return Ok(None);
+    }
+    let r = policy::ranked(clone, "");
+    let asked = policy::asked(clone, key, tasks);
+    let name = asked.name();
+    let me = policy::rank(&r.read.policy, vec![asked.clone()], &r.held, "");
+    let Some(pick) = policy::departs(&r, asked) else {
+        return Ok(None);
+    };
+    if l7r_shared::escape::enough(ground) {
+        return Ok(Some(pick.work.name()));
+    }
+    let then = if matches!(pick.work.source, policy::Source::Unlisted(_)) {
+        "Its queue line is owed first, then its brief"
+    } else {
+        "Brief it instead"
+    };
+    Err(format!(
+        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {name} ranks below it ({}). {then}:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
+        policy::FILE,
+        pick.work.name(),
+        pick.why,
+        me.first().map_or("", |m| m.why.as_str()),
+        pick.work.command
+    ))
+}
+
+/// The holder of the tree `tree` the pool handed out, or the refusal where it does not hold every task of `bundle`: the pool hands
+/// a tree to a bundle that ONE of its tasks already holds, and the guard holds the marker to every task it names.
+fn holder_of(
+    a: &Ask,
+    key: &str,
+    bundle: &[String],
+    common: &Path,
+    tree: &Path,
+) -> Result<String, String> {
+    let pool = builder_pool::read(common);
+    let held = pool.iter().find(|t| t.tree == tree);
+    let holder = held.map(builder_pool::Tree::holder).unwrap_or_default();
+    let has = |t: &String| held.is_some_and(|h| h.tasks.contains(t));
+    match bundle.iter().find(|t| !has(t)) {
+        Some(out) => Err(format!(
+            "builder-brief: refused - {} is held by {holder}, which does not hold {out}: a bundle is one hold, taken whole. Brief what holds it, and {out} in a tree of its own:\n  make builder-brief T={} F={key} KIND={}\n  make builder-brief T={out} F={key} KIND={}\n",
+            tree.display(),
+            held.map_or_else(String::new, |h| h.tasks.join(",")),
+            a.kind,
+            a.kind
+        )),
+        None => Ok(holder),
+    }
 }
 
 /// The block's line naming the plan read (451 T502): `make plan-section` (T501) prints a task's sections, where builders read
@@ -393,26 +469,24 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Re
         }
         let _ = writeln!(notes, "builder-brief: {task}'s line names a new mechanism ({what}); briefed as one fix on SIZING_OK: {sizing_ok}");
     }
+    // the policy asked before the tree is taken, so a refused departure holds no tree (461 T82)
+    let departed = match departure(&clone, &common, &key, &bundle, &env.sched) {
+        Ok(d) => d,
+        Err(why) => return refused(why),
+    };
+    if let Some(pick) = &departed {
+        let _ = writeln!(notes, "builder-brief: {key} {joined} departs from the scheduling policy's pick, {pick}, on SCHED_OK: {}", env.sched);
+    }
     let took = builder_tree::run(&take(&a, &key, repair.as_ref()), cwd, env);
     if took.code != 0 {
         return took;
     }
     let tree = PathBuf::from(took.stdout.trim());
-    // the pool hands a tree to a bundle that ONE of its tasks already holds; the guard holds the marker to every task it names
-    let pool = builder_pool::read(&common);
-    let held = pool.iter().find(|t| t.tree == tree);
-    let holder = held.map(builder_pool::Tree::holder).unwrap_or_default();
-    let has = |t: &String| held.is_some_and(|h| h.tasks.contains(t));
-    if let Some(out) = bundle.iter().find(|t| !has(t)) {
-        return refused(format!(
-            "builder-brief: refused - {} is held by {holder}, which does not hold {out}: a bundle is one hold, taken whole. Brief what holds it, and {out} in a tree of its own:\n  make builder-brief T={} F={key} KIND={}\n  make builder-brief T={out} F={key} KIND={}\n",
-            tree.display(),
-            held.map_or_else(String::new, |h| h.tasks.join(",")),
-            a.kind,
-            a.kind
-        ));
-    }
-    logged(&a, &common, env, &tree, &holder);
+    let holder = match holder_of(&a, &key, &bundle, &common, &tree) {
+        Ok(h) => h,
+        Err(why) => return refused(why),
+    };
+    logged(&a, &common, env, &tree, &holder, departed.is_some());
     let handoff = common
         .join("l7r-handoffs")
         .join(format!("{}-build.md", bundle.join("-")));

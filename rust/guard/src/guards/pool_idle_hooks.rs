@@ -51,6 +51,12 @@ pub const GUARD: Guard = Guard {
 };
 
 const TOKEN: &str = "POOL_IDLE_OK";
+// GUARD_EDIT_OK: feature 461 T82 - the departure's escape, its ground FR-011's: the pick cannot be worked yet for a reason the tool cannot see
+const SCHED: &str = "SCHED_OK";
+
+/// The departure's escape, which STARTS its line as [`ESCAPE`] does: its reason names the pick passed over and why.
+static SCHED_ESCAPE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^[ \t]*SCHED_OK[ \t]*[=:][ \t]*(.*)$"));
 
 // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check: its pattern's builder on one line, as builder_brief_hooks' is
 fn re(pattern: &str) -> Regex {
@@ -70,6 +76,9 @@ pub(crate) enum Said {
     Escaped(String),
     /// The escape with no reason: held.
     NoReason,
+    // GUARD_EDIT_OK: feature 461 T82 - a SCHED_OK line with no ground is held, as POOL_IDLE_OK with no reason is
+    /// `SCHED_OK` with no ground: held.
+    NoGround,
     /// Not held, recorded: a queue that cannot be read.
     Unread(String),
     /// Held: the free tree and the entry that would fill it.
@@ -171,6 +180,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
     let said = judge(&event.input, clone, builder_queue::builders());
+    // GUARD_EDIT_OK: feature 461 T82 - every SCHED_OK ground recorded, whatever the verdict it leads to (FR-011: "stated with the reason")
+    let ground = reason(&SCHED_ESCAPE, field(&event.input, "last_assistant_message"));
+    if let Some(why) = ground.filter(|w| enough(w) && field(&event.input, "agent_id").is_empty()) {
+        fire("pool-idle", "escaped", &why, SCHED, &event.input, session);
+    }
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("pool-idle", kind, detail, rule, &event.input, session);
     };
@@ -182,6 +196,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             "POOL_IDLE_OK with no reason",
             "POOL_IDLE_OK-no-reason",
         ),
+        Said::NoGround => log("blocked", "SCHED_OK with no ground", "SCHED_OK-no-ground"),
         Said::Unread(why) => log("passed", why, "queue-unread"),
         Said::Held(i) => log(
             "blocked",
@@ -229,7 +244,12 @@ pub(crate) fn judge(input: &Value, clone: Option<&Path>, builders: usize) -> Sai
             Said::NoReason
         };
     }
-    match builder_queue::idle(clone, builders) {
+    // GUARD_EDIT_OK: feature 461 T82 - SCHED_OK's ground passes over the pick it names (FR-011), the next the policy ranks said instead
+    let skip = reason(&SCHED_ESCAPE, field(input, "last_assistant_message")).unwrap_or_default();
+    if !skip.is_empty() && !enough(&skip) {
+        return Said::NoGround;
+    }
+    match builder_queue::idle_past(clone, builders, &skip) {
         Verdict::Quiet => Said::Quiet,
         Verdict::Unread(why) => Said::Unread(why),
         Verdict::Idle(i) => Said::Held(i),
@@ -242,6 +262,9 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
         Said::Quiet | Said::Escaped(_) | Said::Unread(_) => None,
         Said::NoReason => Some(format!(
             "pool-idle: {TOKEN} with no reason. Start a line with: {TOKEN}: <why the free tree stays free, two words or more>\n"
+        )),
+        Said::NoGround => Some(format!(
+            "pool-idle: {SCHED} with no ground. Start a line with: {SCHED}: <the pick's name, as 461 T83> <why it cannot be worked yet, two words or more>\n"
         )),
         Said::Held(i) => Some(held(i)),
     }
@@ -258,17 +281,23 @@ fn held(i: &Idle) -> String {
                 0 => String::new(),
                 n => format!(" ({n} more: make builder-next names them)"),
             };
-            format!("pool-idle: {tree} is free. FIRST, {} is open performance work with no queue line{more}. Write its line - CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it:\n  {}\n", u.tasks, u.command)
+            // GUARD_EDIT_OK: feature 461 T82 - the unlisted work named is what the scheduling policy ranks first, of any class or form
+            // GUARD_EDIT_OK: feature 461 T82 - message-check's fidelity finding: the command carries the placeholders the prose names
+            format!("pool-idle: {tree} is free. FIRST, {} has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first{more}. Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  {} CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\n", u.tasks, u.command)
         }
     };
     if !i.command.is_empty() {
         let then = if i.unlisted.is_empty() { "" } else { "Then " };
-        let _ = write!(out, "{then}{} is READY, overlapping no task in flight. Hand it out before this turn ends:\n  {}\n", i.tasks, i.command);
+        let _ = writeln!(out, "{then}{} is READY, overlapping no task in flight - the policy's pick ({}). Hand it out before this turn ends:", i.tasks, i.why);
         // GUARD_EDIT_OK: feature 451 T481 - a fix command make builder-brief refuses is said with make queue's flag under it
+        // GUARD_EDIT_OK: feature 461 T82 - in the flag's place, not above it: a fix command certain to be refused is not said
+        if i.flag.is_empty() {
+            let _ = writeln!(out, "  {}", i.command);
+        }
         out.push_str(&i.flag);
     }
     out + &format!(
-        "Or start a line of your final message with: {TOKEN}: <why not, two words or more>\n"
+        "Or start a line of your final message with: {TOKEN}: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: {SCHED}: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n"
     )
 }
 

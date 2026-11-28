@@ -588,7 +588,7 @@ fn the_next_dispatch_is_the_queue_s_next_entry() {
     let said = done(&b1, &e, "T01", "9001 T01: one", "");
     assert_eq!(said.code, 0);
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    let want = format!("  1. make builder-brief T=T03 F=9001 KIND=fix JOBS=2 CRATE=\"rust/x\" ENTRY=1   (9001 T03, line 3 of specs/9001-x/queue.txt: the next READY entry that overlaps no task in flight, performance work of any queue first)\n  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: make carry FROM={} COMMIT={sha})\n", b1.display());
+    let want = format!("  1. make builder-brief T=T03 F=9001 KIND=fix JOBS=2 CRATE=\"rust/x\" ENTRY=1   (9001 T03, line 3 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: make carry FROM={} COMMIT={sha})\n", b1.display());
     assert!(said.stdout.ends_with(&want), "{}", said.stdout);
     // T03 handed out and T02 done: nothing is left to hand out, and T01, built, is not offered again
     builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
@@ -600,8 +600,9 @@ fn the_next_dispatch_is_the_queue_s_next_entry() {
     assert!(said.stdout.contains(none), "{}", said.stdout);
 }
 
-/// 451 T313's round-3 ruling: step 1 takes `idle`'s any-queue preference - a READY performance entry of another active feature's
-/// queue before the done task's own feature's first pick - and names an open performance task no queue line names first.
+/// 451 T313's round-3 ruling, by the scheduling policy since 461 T82: step 1 names a READY performance entry of another active
+/// feature's queue before the done task's own feature's first pick, and an open performance task no queue line names first where no
+/// listed work of its class stands before it.
 #[test]
 fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     let (_dir, root, e, b1) = held("done-any-queue", "T01");
@@ -625,7 +626,8 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     put(&b1, "scripts/a.py", "x = 2\n");
     let said = done(&b1, &e, "T01", "9001 T01: one", "");
     assert_eq!(said.code, 0);
-    let want = "  1. FIRST, open performance work (FR-013) no queue line names - write each one's line (CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it):\n     make queue-add F=9002 T=T06 KIND=fix   (9002 T06, KIND by make builder-brief's mechanism test)\n     make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05, line 1 of specs/9002-y/queue.txt: the next READY entry that overlaps no task in flight, performance work of any queue first)\n  2. make land F=9001 T=\"T01\"";
+    // 461 T81 D9: a listed performance entry ranks before an unlisted performance task of its feature, so T06 is named after T05
+    let want = "  1. make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05, line 1 of specs/9002-y/queue.txt: the scheduling policy's pick - class perf first, then feature 9002 (share))\n  2. make land F=9001 T=\"T01\"";
     assert!(said.stdout.contains(want), "{}", said.stdout);
     // the other queue's performance entry lined and waiting, T06's too: the done task's own feature's pick
     put(

@@ -33,6 +33,7 @@ fn env(dir: &Path) -> Env {
         lane_tree: String::new(),
         apply: Vec::new(),
         origin: false,
+        sched: String::new(),
     }
 }
 
@@ -398,4 +399,93 @@ fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
     let said = super::repair_line(&carry);
     assert!(said.contains("(batch 9001-2, integrate: carry failed): "));
     assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
+}
+
+/// 461 T82 (US6, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): with the record giving
+/// feature 9002 every builder, a brief of 9001's T01 is refused BEFORE any tree is taken, naming the pick (9002's unlisted T05) and
+/// the command it owes; `SCHED_OK` with a ground of two words or more passes it, said on stderr and logged on the brief's line; a
+/// re-brief of the tasks a tree already holds spends no free builder and is no departure; and the commands `make builder-next` names
+/// are never a brief this refusal turns away - first the pick's queue line, then its brief, which is taken.
+#[test]
+fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
+    let (dir, root) = world("brief-departs");
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
+    );
+    put(
+        &root,
+        "dev/builder-policy.txt",
+        "9002 all note=the GM, 2026-11-28, a test's words\n",
+    );
+    let mut e = env(&dir);
+    let brief = |e: &Env, t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, e, "");
+    let no = brief(&e, "T01", "9001");
+    assert_eq!(no.code, 2);
+    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (dev/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Its queue line is owed first, then its brief:\n  make queue-add F=9002 T=T05 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n";
+    assert_eq!(no.stderr, said);
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    // a ground of one word is none
+    e.sched = "later".to_owned();
+    assert_eq!(brief(&e, "T01", "9001").code, 2);
+    e.sched = "9002 T05 waits on the GM's answer".to_owned();
+    let past = brief(&e, "T01", "9001");
+    assert_eq!(past.code, 0, "{}", past.stderr);
+    assert!(past.stderr.contains("builder-brief: 9001 T01 departs from the scheduling policy's pick, 9002 T05, on SCHED_OK: 9002 T05 waits on the GM's answer\n"), "{}", past.stderr);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(log.contains("\"sched_ok\":\"9002 T05 waits on the GM's answer\""));
+    // the tree T01 holds, briefed again with no ground: no free builder spent, no departure
+    e.sched.clear();
+    let again = brief(&e, "T01", "9001");
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    crate::builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    // what make builder-next names is never refused: 9001's READY entry is not named while 9002's unlisted work outranks it
+    put(&root, "specs/9001-x/queue.txt", "T01 fix files=-\n");
+    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    assert!(!next.contains("make builder-brief T="), "{next}");
+    let held = "builder-next: 9001 T01 (line 1 of specs/9001-x/queue.txt) is READY but not named: the scheduling policy ranks the work above it first, by class or form, and its brief would be refused until that work has its queue line\n";
+    assert!(next.contains(held), "{next}");
+    let add = next
+        .lines()
+        .find_map(|l| {
+            l.trim()
+                .split("   (")
+                .next()
+                .filter(|c| c.starts_with("make queue-add F=9002 T=T05"))
+        })
+        .unwrap();
+    assert_eq!(add, "make queue-add F=9002 T=T05 KIND=fix");
+    let added =
+        crate::builder_queue::run("queue-add", &words(&["T05", "9002", "fix"]), &root, "", 3);
+    assert_eq!(added.code, 0, "{}", added.stderr);
+    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let command = next
+        .lines()
+        .map(str::trim)
+        .find(|l| l.starts_with("make builder-brief"))
+        .unwrap();
+    assert_eq!(command, "make builder-brief T=T05 F=9002 KIND=fix ENTRY=1");
+    // the pick listed: a departure from it names its brief
+    let listed = brief(&e, "T01", "9001").stderr;
+    let instead = "ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix ENTRY=1\n";
+    assert!(listed.contains(instead), "{listed}");
+    // a malformed record ranks as the default and every reader says each bad line
+    put(&root, "dev/builder-policy.txt", "9002 bogus note=a test\n");
+    let next = crate::builder_queue::run("builder-next", &[], &root, "", 3).stdout;
+    let bad = "  dev/builder-policy.txt line 1: `bogus` is no form";
+    assert!(next.contains(bad), "{next}");
+    put(
+        &root,
+        "dev/builder-policy.txt",
+        "9002 all note=the GM, 2026-11-28, a test's words\n",
+    );
+    let taken = run(
+        &words(&["T05", "9002", "fix", "", "", "", "", "", "1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(taken.code, 0, "{}", taken.stderr);
+    drop(dir);
 }

@@ -415,6 +415,7 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
         command: "make builder-brief T=T3 F=451 KIND=fix JOBS=1 CRATE=\"rust/guard\" ENTRY=1"
             .to_owned(),
         flag: String::new(),
+        why: "share".to_owned(),
         unlisted: Vec::new(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles.clone()));
@@ -452,6 +453,7 @@ fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over
         tasks: "451 T3".to_owned(),
         command: "make builder-brief T=T3 F=451 KIND=closing-half ENTRY=2".to_owned(),
         flag: String::new(),
+        why: "share".to_owned(),
         unlisted: Vec::new(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
@@ -550,6 +552,7 @@ fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
         tasks: "452 T4".to_owned(),
         command: "make builder-brief T=T4 F=452 KIND=fix ENTRY=1".to_owned(),
         flag: String::new(),
+        why: "class perf first, then share".to_owned(),
         unlisted: Vec::new(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
@@ -646,6 +649,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         tasks: String::new(),
         command: String::new(),
         flag: String::new(),
+        why: "class perf first, then share".to_owned(),
         unlisted: unlisted(&clone, &common, ""),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
@@ -669,42 +673,6 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     std::fs::write(common.join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(names("").is_empty());
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-}
-
-/// 451 T313's round-3 ruling: across the queues, a READY performance entry of any queue first, then the preferred queue's pick, then
-/// the first queue's - `idle`'s rule, which `make builder-done`'s step 1 takes too.
-#[test]
-fn the_offer_across_queues_is_performance_first_then_the_preferred_queue() {
-    let (_dir, clone) = world("offer", "T3 fix files=a\n", POOL);
-    let common = clone.join(".git");
-    let trees = crate::builder_pool::read(&common);
-    put(&clone.join("specs/452-y/queue.txt"), "T4 fix files=b\n");
-    put(&clone.join("specs/452-y/tasks.md"), "- [ ] T4 the suite\n");
-    put(
-        &clone.join("specs/453-z/queue.txt"),
-        "T5 fix files=c waits=GM\n",
-    );
-    put(&clone.join("specs/453-z/tasks.md"), "- [ ] T5 waits\n");
-    let read = || -> Vec<Board> {
-        queues(&clone)
-            .iter()
-            .map(|d| board(&clone, &common, d, &trees).unwrap())
-            .collect()
-    };
-    let picked = |prefer: &str| {
-        let all = read();
-        offer(&all, prefer).map(|(b, i)| format!("{} {}", b.key, b.entries[i].name()))
-    };
-    assert_eq!(picked("").as_deref(), Some("451 T3"));
-    assert_eq!(picked("452").as_deref(), Some("452 T4"));
-    // a preferred queue with nothing to hand out: the first queue's
-    assert_eq!(picked("453").as_deref(), Some("451 T3"));
-    put(
-        &clone.join("specs/452-y/tasks.md"),
-        "- [ ] T4 [perf] the suite\n",
-    );
-    assert_eq!(picked("451").as_deref(), Some("452 T4"));
-    assert_eq!(offer(&[], "451"), None);
 }
 
 /// 451 T481: the flag on a fix entry its brief would refuse, in its one copy here (the gate's four commands and the pool-idle Stop
@@ -731,12 +699,9 @@ fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     };
     let known = BTreeSet::new();
     let five = flagged(&b, 0, &known, "  ");
-    assert!(five.starts_with(
-        "  FLAG: T5 (line 1) is typed fix, but T5's line names a new mechanism (\"a new guard\")"
-    ));
+    assert!(five.starts_with("  FLAG: T5 is typed fix but names a new mechanism (\"a new guard\")"));
     assert!(five.contains("\n    make builder-brief T=T5 F=451 KIND=build-half ENTRY=1\n"));
-    assert!(flagged(&b, 1, &known, "")
-        .starts_with("FLAG: T6,T7 (line 2) is typed fix, but T7's line names"));
+    assert!(flagged(&b, 1, &known, "").starts_with("FLAG: T7 is typed fix but names"));
     assert_eq!(flagged(&b, 2, &known, ""), "");
     b.facts.open.remove("T5");
     assert_eq!(flagged(&b, 0, &known, ""), "");

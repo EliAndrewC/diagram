@@ -325,7 +325,7 @@ static ID: LazyLock<Regex> = LazyLock::new(|| re(r"^T(\d{1,9})([a-z]?)$"));
 const DAY_MICROS: i64 = 86_400 * 1_000_000;
 
 /// Each feature's landings, read once a Stop (451 T102): the feature, then each task's latest landing in microseconds past the epoch.
-type Lands = HashMap<String, HashMap<String, i64>>;
+pub type Lands = HashMap<String, HashMap<String, i64>>;
 
 /// An ISO time in microseconds past the epoch, UTC: a time without a zone read as UTC (a land line's `t1` carries its `Z`).
 fn instant(text: &str) -> Option<i64> {
@@ -437,6 +437,23 @@ fn waits(
         .max();
     let now = now();
     Ok(last.is_some_and(|at| now < at + DAY_MICROS))
+}
+
+// GUARD_EDIT_OK: feature 461 T94 - the wait reading shared with the scheduling policy's reader, so its pick is a task that can start
+/// [`waits`] for the builders' scheduling policy (461 T94): `feature` the feature's directory name, `boxes` its open boxes, `lands`
+/// read once a ranking. The one reading of a task's `(waits: ...)`, `after T<n>` and another's `lands before`, and of a GM question
+/// naming it, so the policy never names as its pick a task the set-down hook would not start.
+///
+/// # Errors
+/// A GM-review log or an event log a wait reads that cannot be read.
+pub fn waits_on(
+    root: &Path,
+    feature: &str,
+    boxes: &[(String, String)],
+    task: (&str, &str),
+    lands: &mut Lands,
+) -> Result<bool, String> {
+    waits(root, feature, boxes, task, lands)
 }
 
 /// The feature's open boxes, the GM's review box left out.

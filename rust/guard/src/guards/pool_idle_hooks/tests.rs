@@ -43,11 +43,12 @@ fn a_stop_over_a_free_tree_and_a_ready_entry_is_held_with_the_one_command() {
         tasks: "451 T3".to_owned(),
         command: "make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1".to_owned(),
         flag: String::new(),
+        why: "share".to_owned(),
         unlisted: Vec::new(),
     };
     assert_eq!(said, Said::Held(idle));
     let want = format!(
-        "pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight. Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\n",
+        "pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n",
         dir.join("c-b1").display()
     );
     assert_eq!(refusal(&said), Some(want));
@@ -176,7 +177,9 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     );
     let tree = dir.join("c-b1");
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. FIRST, 451 T6 is open performance work with no queue line (1 more: make builder-next names them). Write its line - CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it:\n  make queue-add F=451 T=T6 KIND=fix\nThen 451 T3 is READY, overlapping no task in flight. Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\n", tree.display());
+    // GUARD_EDIT_OK: feature 461 T82 - T3, classless, ranks below the unlisted performance work, so its brief would be a departure
+    // make builder-brief refuses: the block names the lines owed and not T3 (policy::handout)
+    let want = format!("pool-idle: {} is free. FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first (1 more: make builder-next names them). Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  make queue-add F=451 T=T6 KIND=fix CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
@@ -184,7 +187,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
         "T3 fix files=- waits=GM\nT7 fix files=- waits=GM\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. FIRST, 451 T6 is open performance work with no queue line. Write its line - CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it:\n  make queue-add F=451 T=T6 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\n", tree.display());
+    let want = format!("pool-idle: {} is free. FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first. Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  make queue-add F=451 T=T6 KIND=fix CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // its line written with waits=: quiet
     put(
@@ -205,7 +208,7 @@ fn a_ready_fix_entry_whose_line_names_a_mechanism_is_flagged_in_the_block() {
         "- [ ] T3 a new guard over the queue\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight. Hand it out before this turn ends:\n  make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n  FLAG: T3 (line 1) is typed fix, but T3's line names a new mechanism (\"a new guard\"), which make builder-brief refuses KIND=fix for: retype the line build-half and add its closing-half line after it, then\n    make builder-brief T=T3 F=451 KIND=build-half CRATE=\"rust/guard\" ENTRY=1\n    or, where the test misreads the line (a quoted refusal phrase, `make -C`), the fix command as printed with SIZING_OK=\"<reason>\"\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\n", dir.join("c-b1").display());
+    let want = format!("pool-idle: {} is free and 451 T3 is READY, overlapping no task in flight - the policy's pick (share). Hand it out before this turn ends:\n  FLAG: T3 is typed fix but names a new mechanism (\"a new guard\"), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n    make builder-brief T=T3 F=451 KIND=build-half CRATE=\"rust/guard\" ENTRY=1\n    or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n    make builder-brief T=T3 F=451 KIND=fix CRATE=\"rust/guard\" ENTRY=1 SIZING_OK=\"<why, two words or more>\"\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", dir.join("c-b1").display());
     assert_eq!(block, want);
     put(
         &clone.join("specs/451-x/queue.txt"),
@@ -333,5 +336,54 @@ fn the_guard_says_the_free_tree_and_the_lane_in_one_block_and_records_each() {
         ""
     );
     crate::shared::env::unset("POOL_IDLE_PROC");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - SCHED_OK: its ground passes over the pick it names, and none is held with its form
+#[test]
+fn a_sched_ok_line_passes_over_the_pick_it_names_and_needs_a_ground() {
+    let (_dir, clone) = world(
+        "sched",
+        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/gate files=-\n",
+    );
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [ ] T3 open\n- [ ] T4 open\n",
+    );
+    let said = judge(
+        &stop("SCHED_OK: 451 T3 waits on the GM's word"),
+        Some(&clone),
+        3,
+    );
+    assert!(matches!(&said, Said::Held(i) if i.tasks == "451 T4"));
+    let said = judge(
+        &stop("SCHED_OK: 451 T3 451 T4 both wait on the GM"),
+        Some(&clone),
+        3,
+    );
+    assert_eq!(said, Said::Quiet);
+    let said = judge(&stop("SCHED_OK: later"), Some(&clone), 3);
+    assert_eq!(said, Said::NoGround);
+    assert!(refusal(&said).unwrap().starts_with(
+        "pool-idle: SCHED_OK with no ground. Start a line with: SCHED_OK: <the pick's name"
+    ));
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - the guard's own run over SCHED_OK: a ground recorded and passed, none held with its form
+#[test]
+fn the_guard_records_a_sched_ok_ground_and_holds_one_with_none() {
+    crate::shared::log::quiet();
+    let (_dir, clone) = world("sched-run", "T3 fix crates=rust/guard files=-\n");
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    let ask = |message: &str| {
+        let mut event = Event {
+            name: "Stop".to_owned(),
+            input: stop(message),
+        };
+        run(&mut event, &[GUARD]).stdout
+    };
+    assert_eq!(ask("SCHED_OK: 451 T3 waits on the GM's word"), "");
+    let held = ask("SCHED_OK: later");
+    assert!(held.contains("\"decision\":\"block\"") && held.contains("SCHED_OK with no ground"));
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }

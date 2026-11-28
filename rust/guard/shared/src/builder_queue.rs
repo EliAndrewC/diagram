@@ -47,8 +47,10 @@
 //! the queue does not list has files nobody wrote down: it is named (`unchecked`) and holds nothing back.
 //!
 //! FIRST OF ALL (451 T313's round-3 ruling, T421): an open performance task of an active feature that no queue line names
-//! ([`unlisted`]) is named before any entry, with the `make queue-add` that writes its line, and across queues [`offer`] takes a READY
-//! performance entry of any queue before the preferred queue's pick - the Stop guard's rule and `make builder-done`'s step 1 alike.
+//! ([`unlisted`]) is named before any entry, with the `make queue-add` that writes its line. Across queues the pick is the
+//! scheduling policy's ([`policy::ranked`], 461 T82; `offer`, the rule of its own it replaced, is deleted) - the Stop guard's rule
+//! and every gate command's that hands work out alike.
+// GUARD_EDIT_OK: feature 461 T82 - offer deleted, every handout path reads policy::ranked (FR-011)
 // GUARD_EDIT_OK: feature 451 T313 - a new operation, the builders' queue, which the gate lists and the pool-idle guard reads
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -772,22 +774,6 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     out
 }
 
-/// THE ENTRY TO OFFER ACROSS THE CLONE'S QUEUES (FR-013, "in any active feature"; 451 T313's round-3 ruling): a READY performance
-/// entry of any queue first ([`Next::perf`]), then the pick of the queue keyed `prefer`, then the first queue's - `idle`'s rule, which
-/// `make builder-done`'s step 1 now takes too. The board and the entry's index; none where no queue has an entry to hand out.
-#[must_use]
-pub fn offer<'a>(boards: &'a [Board], prefer: &str) -> Option<(&'a Board, usize)> {
-    let first = |keep: &dyn Fn(&Board) -> bool| {
-        boards
-            .iter()
-            .filter(|b| keep(b))
-            .find_map(|b| Some((b, b.next.pick?)))
-    };
-    first(&|b| b.next.perf)
-        .or_else(|| first(&|b| b.key == prefer))
-        .or_else(|| first(&|_| true))
-}
-
 /// THE FLAG ON A FIX ENTRY ITS BRIEF WOULD REFUSE (451 T412): `make builder-brief` refuses `KIND=fix` for a task whose line names a
 /// new mechanism, so such an entry read READY and the commands named a brief that is refused (T302 and T296, found by hand). Each
 /// of `e`'s tasks' lines (`line_of`: its open box, whole) is asked the brief's own test, [`crate::builder_brief::mechanism`], and
@@ -820,7 +806,8 @@ pub fn flag(
         kind: "build-half".to_owned(),
         ..e.clone()
     };
-    format!("{pad}FLAG: {} (line {}) is typed fix, but {t}'s line names a new mechanism ({what}), which make builder-brief refuses KIND=fix for: retype the line build-half and add its closing-half line after it, then\n{pad}  {}\n{pad}  or, where the test misreads the line (a quoted refusal phrase, `make -C`), the fix command as printed with SIZING_OK=\"<reason>\"\n", e.name(), e.line, half.command(key))
+    // GUARD_EDIT_OK: feature 461 T82 - reworded on message-check's brevity finding (its line number and repeated subject cut)
+    format!("{pad}FLAG: {t} is typed fix but names a new mechanism ({what}), which KIND=fix refuses. Retype its line in queue.txt build-half and add a closing-half line after it, then\n{pad}  {}\n{pad}  or, where the test misreads the line (a quoted refusal phrase, `make -C`):\n{pad}  {} SIZING_OK=\"<why, two words or more>\"\n", half.command(key), e.command(key))
 }
 
 /// [`flag`] for entry `i` of `b`, read from its open boxes; only an entry not yet in flight, built or landed is flagged.
@@ -852,6 +839,10 @@ pub struct Idle {
     /// [`flagged`]'s lines under the command, two spaces before each: the command is a fix `make builder-brief` refuses (451 T481);
     /// empty where it is not.
     pub flag: String,
+    // GUARD_EDIT_OK: feature 461 T82 - the block names the policy's pick and why it ranks first (FR-011)
+    /// Why the policy ranks the entry where it stands, its feature left to [`Idle::tasks`] ([`policy::Ranked::short`]).
+    pub why: String,
+    /// The tasks no queue line names that the policy ranks above the entry, best first, each with the `make queue-add` that lists it.
     pub unlisted: Vec<Unlisted>,
 }
 
@@ -873,6 +864,14 @@ pub enum Verdict {
 /// past it, and the first unread one is the verdict only where no queue has an entry to hand out.
 #[must_use]
 pub fn idle(clone: &Path, builders: usize) -> Verdict {
+    idle_past(clone, builders, "")
+}
+
+// GUARD_EDIT_OK: feature 461 T82 - the Stop's SCHED_OK escape passes over the work its line names (FR-011's ground)
+/// [`idle`], passing over each piece of ranked work whose name (`461 T83`) `skip` holds - the reason of a `SCHED_OK:` line, which says
+/// why the pick cannot be worked yet (FR-011): the next the policy ranks is named in its place.
+#[must_use]
+pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     let common = clone.join(".git");
     let trees = crate::builder_pool::read(&common);
     let held = trees.iter().filter(|t| !t.free()).count();
@@ -886,56 +885,70 @@ pub fn idle(clone: &Path, builders: usize) -> Verdict {
     // name) no longer hides a readable queue behind it: the first unread one is said only when no queue has an entry to hand out
     // and an open performance task's entry of any queue is named before another queue's first pick (FR-013, "in any active feature")
     // GUARD_EDIT_OK: feature 451 T313's round-3 ruling - an open performance task no queue line names is named first, with its
-    // make queue-add command, by the one walk builder-done and builder-next share ([`unlisted`], [`offer`])
-    let (mut unread, mut boards) = (None, Vec::new());
-    for dir in queues(clone) {
-        match board(clone, &common, &dir, &trees) {
-            Err(why) => {
-                unread.get_or_insert(why);
-            }
-            Ok(b) => boards.push(b),
-        }
-    }
-    let unlisted = unlisted(clone, &common, "");
+    // make queue-add command, by the one walk builder-done and builder-next share ([`unlisted`]; the pick since 461 T82 the policy's)
+    // GUARD_EDIT_OK: feature 461 T82 - the pick is the scheduling policy's (FR-011), its one reader asked only past the cheap exits
+    // above (72-79 ms on the live clone, a debug test build at load 34, 2026-11-28); LANE_REPAIR_FIRST retired with it (T81 D6)
+    let r = policy::ranked(clone, "");
+    // a name said whole: `461 T8` passes over no `461 T83`
+    let said = |n: String| {
+        skip.match_indices(&n)
+            .any(|(i, _)| !skip[i + n.len()..].starts_with(|c: char| c.is_ascii_alphanumeric()))
+    };
+    let passed = |w: &&policy::Ranked| said(w.work.name());
+    let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
+    // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
+    // outranks by class or form is never named, since its brief is a departure the brief refuses
+    let (above, listed) = policy::handout(&work);
+    let unlisted: Vec<Unlisted> = above
+        .iter()
+        .map(|w| Unlisted {
+            tasks: w.work.name(),
+            kind: w
+                .work
+                .command
+                .rsplit("KIND=")
+                .next()
+                .unwrap_or_default()
+                .to_owned(),
+            command: w.work.command.clone(),
+        })
+        .collect();
+    let Some(pick) = listed.or(above.first().copied()) else {
+        return r
+            .unread
+            .into_iter()
+            .next()
+            .map_or(Verdict::Quiet, Verdict::Unread);
+    };
     // GUARD_EDIT_OK: feature 451 T481 - the entry's fix flag, as make queue and make builder-next say it, so the block never names a
     // command make builder-brief refuses without saying so
     let known = crate::builder_brief::targets(
         &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
     );
-    let queued = offer(&boards, "").map(|(b, i)| {
-        (
-            format!("{} {}", b.key, b.entries[i].name()),
-            b.entries[i].command(&b.key),
-            flagged(b, i, &known, "  "),
-        )
-    });
-    // GUARD_EDIT_OK: feature 461 T16 - an open repair entry of the lane is offered before the queue's pick (D7, LANE_REPAIR_FIRST)
-    let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let repair = repairs::offer(&common, &held)
-        .ready
-        .into_iter()
-        .next()
-        .map(|r| {
+    let (tasks, command, flag) = match &pick.work.source {
+        policy::Source::Unlisted(_) => (String::new(), String::new(), String::new()),
+        policy::Source::Repair(id) => (
+            format!("{} (repair {id}), a FRESH builder", pick.work.name()),
+            pick.work.command.clone(),
+            String::new(),
+        ),
+        policy::Source::Entry(line) => {
+            let b = r.boards.iter().find(|b| b.key == pick.work.key);
+            let flag = b.and_then(|b| Some((b, b.entries.iter().position(|e| e.line == *line)?)));
             (
-                format!("{}, a FRESH builder", r.name()),
-                r.command(),
-                String::new(),
+                pick.work.name(),
+                pick.work.command.clone(),
+                flag.map(|(b, i)| flagged(b, i, &known, "  "))
+                    .unwrap_or_default(),
             )
-        });
-    let pick = if repairs::first() {
-        repair.or(queued)
-    } else {
-        queued.or(repair)
+        }
     };
-    if pick.is_none() && unlisted.is_empty() {
-        return unread.map_or(Verdict::Quiet, Verdict::Unread);
-    }
-    let (tasks, command, flag) = pick.unwrap_or_default();
     Verdict::Idle(Idle {
         tree: free.tree.clone(),
         tasks,
         command,
         flag,
+        why: pick.short.clone(),
         unlisted,
     })
 }
