@@ -452,3 +452,24 @@ edit; a threshold or number tuned; a new hook on the session's messages; a large
 whether it was later reversed. The reversal rate is read per kind, with no target set: zero in a kind speaks well of those changes
 and may mean too few are being tried there; a high rate in a kind is a process issue of that kind; the bands are unknown and read
 beside the other measures (his fourth message: no single metric is the target).
+
+## His twenty-eighth message (2026-11-28): A PRIORITY THAT STOPS SHORT OF THE QUEUE IT WAITS IN - where a rule's reach ends
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so that all sounds good, though I do wonder whether this speaks to a need to have an extra level of prioritization. I mean, we already have a process by which we do performance tasks first, right? But it sounds like this one was going to be waiting for a while. Is that because every other task it was waiting behind was also a performance task, and we don't currently distinguish between different types of performance tasks? Or was it for some other reason? I mean, we are currently in a very uncharacteristic batch of development, so I don't know that we actually need a process change based on this. because I don't know how common it will be that we will have so many more performance tasks than builders. Because after we are done with our refactors and orchestration and all of that, and then are able to resume the actual port that is the purpose of the project, then I feel like this kind of thing might just not come up very much, but I just want to make sure I understand why it was that we had the ability to remove a bottleneck immediately, and then our default procedures were going to cause it to wait over an hour to happen. and whether or not that does reflect a structural issue that needs to be fixed, or if that is just particular to the unusual situation we find ourselves in that is not liable to come up again very often, if at all.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay. That all sounds good and is more or less what I expected, so thank you for clarifying that for me. And I think that our existing messages about the process reviewer include enough context that this is also the kind of thing that when we build it, it will look at, probably with some kind of checklist-based process and a set of metrics and all that good stuff. But just in case, let's add something about this to the still growing list of messages for when we circle back to that. Thanks.
+<!-- END SOURCE -->
+
+The case (2026-11-28): 461 T101, the task that removes the lane's batch limit, stood built and about an hour from main. The
+session's answer between his two messages: the scheduling policy (461 FR-011: performance and process bugfixes first) governs who
+gets a BUILDER, and T101 got one at once each time; it waited at the LANE, which lands hand-ins in the order they arrive (FR-003,
+plan D5), four earlier hand-ins ahead of it, none of them competing performance work - and beside that, three tasks edited one
+file that day, so their order of landing mattered. No new level of priority was added: once a gate takes everything waiting
+(T101) there is no order within the queue to mind, and the staging branch (FR-012) brings same-file work together at hand-in; a
+class order for what the next gate takes was named as the cheap knob if the gate still backs up after both, and not built.
+For the reviewer: when a priority is set, where its reach ENDS - each queue the prioritized work still passes through in arrival
+order; how long the top-ranked finished work waits to reach main; and whether a wait seen in an unusual stretch (his words: "a very
+uncharacteristic batch of development") recurs once the work returns to the port, before a rule is added for it.
