@@ -10,8 +10,8 @@ use l7r_gate_core::ci::fixtures::repo;
 use serde_json::json;
 
 use super::{
-    argv, free, held, holder, lock_path, on_hand_in, release, remaining, start, stop, stop_path,
-    work, work_cli, Resume, Run, STOP,
+    argv, built_from, built_line, free, held, holder, lock_path, on_hand_in, release, remaining,
+    start, stop, stop_path, work, work_cli, Resume, Run, STOP,
 };
 use crate::log::{self, BatchState};
 
@@ -46,6 +46,11 @@ fn quick(k: &str) -> Option<String> {
 /// A resume that fails: where the loop must resume nothing, `work` ending `Ok` shows it never called this.
 fn refuse_resume(_: &log::Batch, _: &[String]) -> Result<(), String> {
     Err("no tree".to_owned())
+}
+
+/// A [`Run::moved`] that never finds the tree's tool moved.
+fn unmoved() -> Option<String> {
+    None
 }
 
 /// A batch step that runs no batch.
@@ -268,6 +273,8 @@ fn the_runner_stops_idle_once_no_hand_in_arrives_for_the_knob_s_seconds() {
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
+        built: "",
+        moved: &unmoved,
     };
     assert_eq!(work(&mut run).unwrap(), "idle");
     // `b` arrived at the third tick (t = 1020), so the idle clock ran from there: stopped at 1050, not 1030
@@ -308,6 +315,8 @@ fn a_batch_run_resets_the_idle_clock_and_a_failing_step_ends_the_runner_with_its
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
+        built: "",
+        moved: &unmoved,
     };
     assert_eq!(work(&mut run).unwrap_err(), "the batch's carry raised");
     let last = log::read(dir.path()).pop().unwrap();
@@ -340,6 +349,8 @@ fn a_stop_request_ends_its_own_runner_and_one_left_for_another_is_dropped() {
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
+        built: "",
+        moved: &unmoved,
     };
     assert_eq!(work(&mut run).unwrap(), "make lane-stop");
     assert!((f.clock.get() - 1010.0).abs() < 1e-9);
@@ -453,6 +464,8 @@ fn work_on(common: &Path, pid: u32, f: &Fake, resume: &mut Resume<'_>) -> Result
         hand_ins: &hand_ins,
         resume,
         step: &mut step,
+        built: "",
+        moved: &unmoved,
     })
 }
 
@@ -662,4 +675,132 @@ fn a_probe_and_an_ended_runner_leave_no_lock_behind_a_copy_of_their_descriptor()
     release(lock);
     assert!(!held(&common));
     drop(copy);
+}
+
+/// 461 T153: the loop asks after the resume and after each step whether either found the tree's tool no longer this runner's
+/// build, and ends with that why as its `stop` line; its `start` line carries the commit it was built from.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_ends_with_that_stop_line_after_a_step_or_a_resume() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-moved");
+    let common = dir.path();
+    let f = Fake::new(&[&[]]);
+    let (now, sleep) = (|| f.clock.get(), |s: f64| f.clock.set(f.clock.get() + s));
+    let hand_ins = || f.hand_ins();
+    let found = Cell::new(false);
+    let moved = || found.get().then(|| "the tool moved".to_owned());
+    let mut resume = |_: &log::Batch, _: &[String]| {
+        found.set(true);
+        Ok(())
+    };
+    let steps = Cell::new(0);
+    let mut step = || {
+        steps.set(steps.get() + 1);
+        found.set(steps.get() == 2);
+        Ok(false)
+    };
+    let mut run = Run {
+        common,
+        pid: 21,
+        idle_s: 100.0,
+        poll_s: 10.0,
+        now: &now,
+        sleep: &sleep,
+        hand_ins: &hand_ins,
+        resume: &mut resume,
+        step: &mut step,
+        built: "abc123",
+        moved: &moved,
+    };
+    // no batch open: nothing resumed, the first step finds nothing, the second finds the tool moved
+    assert_eq!(work(&mut run).unwrap(), "the tool moved");
+    assert_eq!(steps.get(), 2);
+    let lines = log::read(common);
+    assert_eq!(lines[0]["built"], "abc123");
+    assert_eq!(
+        lines[1],
+        json!({"utc": lines[1]["utc"], "event": "stop", "pid": 21, "why": "the tool moved"})
+    );
+    // an open batch whose resume finds it: the loop ends before any step, the batch left open for the next runner
+    log::append(
+        common,
+        "t",
+        "batch",
+        &json!({"batch": "lane-1", "changes": ["a"]}),
+    )
+    .unwrap();
+    found.set(false);
+    assert_eq!(work(&mut run).unwrap(), "the tool moved");
+    assert_eq!(steps.get(), 2);
+    let lines = log::read(common);
+    assert_eq!(lines.last().unwrap()["why"], "the tool moved");
+    assert!(log::batches(&lines).pop().unwrap().open());
+    // a stop request naming this runner, left while the resume built: the stop is the loop's end, not the move, and the request
+    // is taken - the runner started in its place would have dropped it
+    std::fs::write(stop_path(common), "21").unwrap();
+    found.set(false);
+    assert_eq!(work(&mut run).unwrap(), "make lane-stop");
+    assert!(!stop_path(common).exists());
+    assert_eq!(log::read(common).pop().unwrap()["why"], "make lane-stop");
+}
+
+#[test]
+fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_they_differ() {
+    let dir = repo("lane-built-line");
+    let common = common_of(dir.path());
+    let started = |pid: u32, built: Option<&str>| {
+        let mut l = json!({"event": "start", "pid": pid, "why": "make lane-start"});
+        if let Some(b) = built {
+            l["built"] = json!(b);
+        }
+        l
+    };
+    let me = std::process::id();
+    let lane = [
+        started(me, Some("aaaaaaaaaaaa1111")),
+        started(1, Some("cccccccccccc3333")),
+    ];
+    // no runner: nothing said
+    assert_eq!(built_line(&common, &lane, Some("bbbbbbbbbbbb2222")), "");
+    std::fs::create_dir_all(lock_path(&common).parent().unwrap()).unwrap();
+    let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
+        .unwrap()
+        .unwrap();
+    std::fs::write(lock_path(&common), me.to_string()).unwrap();
+    assert_eq!(
+        built_line(&common, &lane, Some("bbbbbbbbbbbb2222")),
+        format!("lane: the runner (pid {me}) is the build of aaaaaaaaaa; origin/main is at bbbbbbbbbb - where the lane tree's tool moved with it, the runner starts again on that build before its next batch\n")
+    );
+    // origin/main at its build (a short name of it too), origin/main unknown, or a start line with no build: nothing said
+    assert_eq!(built_line(&common, &lane, Some("aaaaaaaaaaaa1111")), "");
+    assert_eq!(built_line(&common, &lane, Some("aaaaaaaaaaaa")), "");
+    assert_eq!(built_line(&common, &lane, None), "");
+    let bare = [started(me, None)];
+    assert_eq!(built_line(&common, &bare, Some("bbbbbbbbbbbb2222")), "");
+    release(lock);
+}
+
+#[test]
+fn a_build_s_id_names_its_commit_or_none() {
+    assert_eq!(built_from(r#"{"commit": "abc", "dirty": {}}"#), "abc");
+    assert_eq!(built_from(r#"{"dirty": {}}"#), "");
+    assert_eq!(built_from(""), "");
+}
+
+/// 461 T153: a stop asked of a runner after it read its request for the last time before replacing itself names the pid the new
+/// image keeps, so the new image's loop finds the request at its start - kept, not dropped as another runner's - and ends on it
+/// before any step.
+#[test]
+fn a_stop_request_naming_the_runner_at_its_start_is_kept_and_ends_it_before_any_step() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("lane-request-at-start");
+    let common = dir.path();
+    std::fs::create_dir_all(common.join(log::DIR)).unwrap();
+    std::fs::write(stop_path(common), "31").unwrap();
+    let f = Fake::new(&[&[]]);
+    assert_eq!(
+        work_on(common, 31, &f, &mut refuse_resume).unwrap(),
+        "make lane-stop"
+    );
+    // no poll slept: the request was read at the loop's first turn
+    assert!((f.clock.get() - 1000.0).abs() < 1e-9);
+    assert!(!stop_path(common).exists());
 }

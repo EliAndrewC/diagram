@@ -116,7 +116,13 @@ fn status(cwd: &Path) -> Reply {
         batches: &batches,
     };
     let repairs = log::repairs_open(&common);
-    reply(report(&world, &subjects, &repairs), String::new(), 0)
+    let main = git(cwd, &["rev-parse", "origin/main"]);
+    let built = runner::built_line(&common, &lane, main.as_deref().map(str::trim));
+    reply(
+        report(&world, &subjects, &repairs) + &built,
+        String::new(),
+        0,
+    )
 }
 
 /// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its

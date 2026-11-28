@@ -44,6 +44,7 @@ fn bounded_step(w: &World) -> Result<bool, String> {
             common: &common,
             now: &now,
             env: &no_env,
+            moved: super::unmoved(),
         }))
     });
     rx.recv_timeout(STEP_BOUND).expect("the step never ended")

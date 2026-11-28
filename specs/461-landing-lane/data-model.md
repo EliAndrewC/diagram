@@ -97,7 +97,7 @@ is `<file> cover-run` (461 T86).
 
 | `event` | written when | its own fields |
 |---|---|---|
-| `start`, `stop` | the runner starts or ends | `pid`, `why` |
+| `start`, `stop` | the runner starts or ends | `pid`, `why`; a `start` also `built`, the commit the runner's tool was built from, where the launcher handed its build's id (T153) |
 | `stop` (of a batch) | the tripwire by task fires (461 T18) | `batch`, `why` `arbiter`, `trigger` (`ask:lane-<task>`, `-<n>` from a third pin), `spec`, `tasks`, `held` (the changes it holds), `attempts` |
 | `batch` | a batch is formed | `batch`, `changes` |
 | `carry` | the batch's carries end | `code`, `conflict` (files): code 0 with files where a change's carry conflicted and it was ejected (461 T25, its `eject` line before), not 0 where a carry stopped on the lane's own tree (a `make` that could not start, or the carry's refusal of a tree holding unfinished work) and the batch stays open; a change's carry that failed otherwise is ejected `why` `carry` as a conflict is |
