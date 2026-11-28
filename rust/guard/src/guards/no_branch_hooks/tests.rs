@@ -118,3 +118,10 @@ fn a_mention_a_read_a_detached_checkout_and_the_tools_pass() {
 fn the_escape_lets_a_repair_through() {
     assert!(run("git update-ref refs/heads/staging abc  # NO_BRANCH_OK: repairing a ref the runner left wrong").is_empty());
 }
+
+#[test]
+fn the_refusal_opens_on_tool_owned_and_carries_no_footer() {
+    let got = run("git branch -D staging");
+    assert!(refused(&got, "staging and develop are tool-owned"));
+    assert!(!refused(&got, "D16") && !refused(&got, "logged") && !refused(&got, "tiers.rs"));
+}

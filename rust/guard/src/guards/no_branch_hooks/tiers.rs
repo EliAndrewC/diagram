@@ -207,10 +207,9 @@ pub fn refusal(hit: &Hit) -> String {
     };
     let shown: String = hit.command.chars().take(200).collect();
     format!(
-        "BLOCKED (no-branch): `{shown}` {did} `{b}`. staging and develop are the lane's two branches (feature 461 D16):\n\
-         never checked out, moved only forward by the tools' own git update-ref <ref> <new> <old>.\n\n\
+        "BLOCKED (no-branch): `{shown}` {did} `{b}`. staging and develop are tool-owned:\n\
+         never checked out, moved only by git update-ref <ref> <new> <old>.\n\n\
          {route}\n\n\
-         To repair one by hand, put NO_BRANCH_OK=\"<why, two words or more>\" in the command; the firing is logged.\n\n\
-         (rust/guard/src/guards/no_branch_hooks/tiers.rs)"
+         To repair one by hand, put NO_BRANCH_OK=\"<why, two words or more>\" in the command."
     )
 }
