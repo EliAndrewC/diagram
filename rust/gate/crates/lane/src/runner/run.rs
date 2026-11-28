@@ -12,7 +12,10 @@
 //!    batch formed; in the lane's linked tree the carry keeps the done refs (451 T404), and the lane deletes them after the push;
 //!    one `carry` line;
 //! 3. `make land F=<feature> T="<tasks>" NOTE="<the changes' subjects> - landed by the lane, batch <b>"` there - the gate, the ticks
-//!    and the push are the landing's own - its output the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log` (D6 step 1,
+//!    and the push are the landing's own; a set of SEVERAL features' changes (461 T101) is still ONE landing, one gate and one push:
+//!    `F="<f1> <f2>"`, each task written with its feature, `T="<f1>:<task> <f2>:<task>"` ([`tokens`]), the first feature's spec the
+//!    one the landing's Phase lines are filed under and the attribution reads; a first-pass row names a task as `T=` wrote it, so
+//!    two features' tasks of one id are told apart - its output the attempt's own file, `l7r-lane/attempts/<batch>-<n>.log` (D6 step 1,
 //!    never overwritten: `n` continues from the batch's `run` lines); one `run` line, and one `push` line where it pushed - exit 0,
 //!    or any other with every change on `origin/main` once fetched: the landing's exit 3 (pushed, other sessions' edits merged)
 //!    reaches the runner as make's 2, as every failed recipe's does;
@@ -206,10 +209,10 @@ pub fn step(l: &Lane) -> Result<bool, String> {
         .into_iter()
         .cloned()
         .collect();
-    let Some(first) = picked.first() else {
+    if picked.is_empty() {
         return Ok(filed);
-    };
-    let id = batch::next_id(&lane, &first.feature);
+    }
+    let id = batch::next_id(&lane);
     let shas: Vec<&str> = picked.iter().map(|h| h.commit.as_str()).collect();
     l.append("batch", &json!({"batch": id, "changes": shas}))?;
     held.name(&format!("the lane's batch {id} (runner pid {pid})"));
@@ -336,7 +339,7 @@ fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
     Ok(tree)
 }
 
-/// The batch `id` of `changes` (one feature's) run on the lane's tree (the module's doc, steps 1-4): attempts until every change is
+/// The batch `id` of `changes` (of any features, 461 T101) run on the lane's tree (the module's doc, steps 1-4): attempts until every change is
 /// landed or ejected - a red attempt the record places ejecting its changes and the rest run again on the tree brought to
 /// `origin/main` anew; one it cannot place halved ([`crate::halve`], 461 T24), each set its halving names run as an attempt of its
 /// own, a green one pushed at once. Every red ejects a change or narrows a halving - or, once on one content of the tree, runs its
@@ -394,23 +397,19 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
             b.conflicted(&todo, &carried);
         }
         let todo = carried;
-        let Some(first) = todo.first() else {
+        if todo.is_empty() {
             continue;
-        };
+        }
         runs += 1;
-        match land(l, id, &tree, &first.feature, &todo, runs, began)? {
+        match land(l, id, &tree, &todo, runs, began)? {
             Attempt::Pushed => b.pushed(&todo, runs),
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
             // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
             // the set is one `integrate` repair and the batch ends, a halving's changes not yet run left `waiting` for the next batch
-            Attempt::PushFailed {
-                line,
-                attempt,
-                spec,
-            } => {
+            Attempt::PushFailed { line, attempt } => {
                 push_failures += 1;
                 if push_failures >= 2 {
-                    said = Some(integrate(l, id, &todo, &line, &attempt, &spec)?);
+                    said = Some(integrate(l, id, &tree, &todo, &line, &attempt)?);
                     break;
                 }
             }
@@ -516,10 +515,10 @@ impl Run {
     /// behind it; the runner stops, as at an unnamed refusal, rather than form the held changes into a batch again every poll - the
     /// next `make lane-start` (the holding task's hand-in starts one) forms them again, beside it where its hand-in follows them.
     fn waited_stop(&self, l: &Lane, id: &str) -> Result<(), String> {
-        let Some(first) = self.waited.first() else {
+        if self.waited.is_empty() {
             return Ok(());
-        };
-        let tasks: Vec<String> = self.waited.iter().flat_map(|h| h.tasks.clone()).collect();
+        }
+        let waited: Vec<&HandIn> = self.waited.iter().collect();
         let (rows, commands, at) = &self.holds;
         let land = if commands.is_empty() {
             String::new()
@@ -529,7 +528,7 @@ impl Run {
         stopped(
             l,
             id,
-            format!("lane: batch {id}: {} {} left waiting on a hold, not ejected ({}) - the hold ends when the task holding it lands, beside them{land}; the runner stopped, and the next make lane-start forms them again: {at}", first.feature, tasks.join(" "), rows.join("; ")),
+            format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - the hold ends when the task holding it lands, beside them{land}; the runner stopped, and the next make lane-start forms them again: {at}", named(&waited), rows.join("; ")),
         )
     }
 
@@ -627,23 +626,21 @@ fn ended_batch(
 
 /// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.
 fn ended(id: &str, on: &[&HandIn], ejected: usize, runs: usize, minutes: f64) -> String {
-    let tasks: Vec<String> = on.iter().flat_map(|h| h.tasks.clone()).collect();
     let out = if ejected == 0 {
         String::new()
     } else {
         format!(", {ejected} ejected")
     };
-    match on.first() {
-        None => format!(
+    if on.is_empty() {
+        return format!(
             "lane: batch {id} ended - nothing landed{out} ({runs} run(s), {minutes} minutes)"
-        ),
-        Some(first) => format!(
-            "lane: batch {id} landed - {} {} ({} change(s){out}, {runs} run(s), {minutes} minutes)",
-            first.feature,
-            tasks.join(" "),
-            on.len()
-        ),
+        );
     }
+    format!(
+        "lane: batch {id} landed - {} ({} change(s){out}, {runs} run(s), {minutes} minutes)",
+        named(on),
+        on.len()
+    )
 }
 
 /// Step 2: each of `todo` carried onto `tree`, oldest first, by `make carry COMMIT=`; one `carry` line, its `conflict` the paths of
@@ -746,11 +743,7 @@ enum Attempt {
     /// Its push went out.
     Pushed,
     /// Its gate green, its push failed: the landing's [`PUSH_FAILED`] line and the attempt file.
-    PushFailed {
-        line: String,
-        attempt: String,
-        spec: String,
-    },
+    PushFailed { line: String, attempt: String },
     /// Refused by first-pass rows each naming changes of the set (461 T109): the attempt, and each change named with its rows whole.
     Refused(Redden, Vec<(usize, Vec<String>)>),
     /// Red, for its ejection.
@@ -760,8 +753,6 @@ enum Attempt {
 /// A red attempt, as its ejection reads it.
 struct Redden {
     n: usize,
-    /// The feature's spec directory's name, as a repair entry names its feature.
-    spec: String,
     attempt: String,
     units: Vec<String>,
     verdict: Verdict,
@@ -803,16 +794,23 @@ fn land(
     l: &Lane,
     id: &str,
     tree: &Path,
-    feature: &str,
     todo: &[&HandIn],
     n: usize,
     began: f64,
 ) -> Result<Attempt, String> {
-    let spec = spec_of(tree, id, feature)?;
+    // every feature of the set has its spec directory in the tree, asked before anything runs; the first is the filing feature
+    let features = features(todo);
+    let specs = features
+        .iter()
+        .map(|f| spec_of(tree, id, f))
+        .collect::<Result<Vec<_>, _>>()?;
+    let spec = specs.into_iter().next().unwrap_or_default();
+    let mixed = features.len() > 1;
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
     let note = note_of(tree, id, &shas);
-    let tasks: Vec<String> = todo.iter().flat_map(|h| h.tasks.clone()).collect();
-    let (f_arg, t_arg) = (format!("F={feature}"), format!("T={}", tasks.join(" ")));
+    let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
+    let f_arg = format!("F={}", features.join(" "));
+    let t_arg = format!("T={}", tasks.join(" "));
     let (attempt, file, err) = attempt_file(l, id, n)?;
     let spec_dir = format!("specs/{spec}");
     let env = [
@@ -847,7 +845,7 @@ fn land(
     let red = (!pushed && code != -1 && push_failed.is_none()).then(|| {
         let events = log::lines_of(&log_path_in(tree, &spec, l.env));
         let reds = attribute::reds(&events, (&t0, &t1), tree, &output);
-        let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h)).collect();
+        let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
         let verdict = attribute::attribute(&reds, &changes);
         let refused = attribute::refusal(&reds, &changes);
         (
@@ -870,11 +868,7 @@ fn land(
             "push",
             &json!({"batch": id, "set": set, "code": code, "failed": true}),
         )?;
-        return Ok(Attempt::PushFailed {
-            line,
-            attempt: at,
-            spec,
-        });
+        return Ok(Attempt::PushFailed { line, attempt: at });
     }
     let Some((units, verdict, refused)) = red else {
         return stopped(
@@ -891,7 +885,6 @@ fn land(
         refused,
         Redden {
             n,
-            spec,
             attempt: at,
             units,
             verdict,
@@ -964,8 +957,9 @@ fn stopped<T>(l: &Lane, id: &str, line: String) -> Result<T, String> {
     Err(line)
 }
 
-/// A change as attribution reads it: the paths its commit touches against its parent, and its tasks.
-fn change_of(tree: &Path, h: &HandIn) -> Change {
+/// A change as attribution reads it: the paths its commit touches against its parent, and its tasks as the landing was given them
+/// ([`tokens`]).
+fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
     let files = git(
         tree,
         &[
@@ -982,13 +976,15 @@ fn change_of(tree: &Path, h: &HandIn) -> Change {
     .collect();
     Change {
         files,
-        tasks: h.tasks.clone(),
+        tasks: tokens(h, mixed),
     }
 }
 
 mod eject;
 mod flaky;
+mod names;
 use eject::{conflicted, eject, file_groups, integrate, outcome, Group, REFUSAL};
+use names::{features, named, tokens};
 
 #[cfg(test)]
 mod tests;

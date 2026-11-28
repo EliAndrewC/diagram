@@ -97,7 +97,8 @@ enum Kind {
     Row(String),
 }
 
-/// A change as attribution reads it: the paths its delta touches and its tasks.
+/// A change as attribution reads it: the paths its delta touches and its tasks, each as the landing's `T=` named it - `T12`, or
+/// `461:T12` in a landing of several features (461 T101), the form its first-pass rows name it back in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
     pub files: Vec<String>,
@@ -300,7 +301,12 @@ fn touches(red: &Red, change: &Change) -> bool {
             });
             let by_task = !named.is_empty()
                 && named.iter().all(|t| {
-                    t.len() > 1 && t.starts_with('T') && t[1..].chars().all(|c| c.is_ascii_digit())
+                    // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features (461 T101)
+                    let digits = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
+                    let id = t
+                        .split_once(':')
+                        .map_or(*t, |(f, id)| if digits(f) { id } else { "" });
+                    id.strip_prefix('T').is_some_and(digits)
                 })
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
             by_task || change.files.iter().any(|f| row.contains(f.as_str()))

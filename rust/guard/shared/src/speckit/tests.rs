@@ -295,6 +295,29 @@ fn commit_all(at: &Path, message: &str) {
     );
 }
 
+/// A landing of several features tells each feature's ready ruling by the feature's own name (461 T101).
+#[test]
+fn a_ruling_that_names_the_feature_itself_exempts_its_hold() {
+    // 461 T101: a landing of several features names another in `SPECIFY_FEATURE` and tells this one's ruling as
+    // `<feature>:<task>` - its hold is exempt, whatever the ticks; another feature's token, or a bare id, exempts nothing
+    let (_d, at) = repo("holding-told");
+    let d = at.join("specs/007-x");
+    std::fs::create_dir_all(&d).unwrap();
+    put(&d, "tasks.md", "- [ ] T7701 the open one\n");
+    git(&at, &["add", "-A"]);
+    commit_all(&at, "base");
+    git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
+    crate::env::set("SPECIFY_FEATURE", "008-y");
+    crate::env::set("L7R_LAND_READY", "T9 008-y:T7703 0070-x:T7703");
+    assert_eq!(holding(&d).unwrap().len(), 1);
+    crate::env::set("L7R_LAND_READY", "T9 007-x:T7703");
+    assert!(holding(&d).unwrap().is_empty());
+    assert!(holding_with(&d, "").unwrap().is_empty());
+    crate::env::unset("L7R_LAND_READY");
+    crate::env::unset("SPECIFY_FEATURE");
+}
+
 /// RED FIRST (feature 451 T254, its plan review's round 2): this tree's STARTED task holds its push whatever the delta carries, another
 /// worktree's only by the files of its the push carries, and a landing that ticks a task, or rules its tasks ready (451 T101), is not
 /// held by it.

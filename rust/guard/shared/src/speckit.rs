@@ -508,7 +508,8 @@ pub fn gm_rows(d: &Path) -> Result<usize, String> {
 /// The open boxes that hold the landing: each started task of this feature (a mark of any tree still there, [`marks::all`] but
 /// [`marks::gone`], 451 T437), open, not ticked by
 /// the landing (`L7R_LAND_TICKS`, where `SPECIFY_FEATURE` names this feature, 451 T479) nor ruled ready beside them
-/// (`L7R_LAND_READY`, 451 T101, where `SPECIFY_FEATURE` names this feature, 451 T432) - this tree's own whatever the delta
+/// (`L7R_LAND_READY`, 451 T101, where `SPECIFY_FEATURE` names this feature, 451 T432, or the ruling names it itself,
+/// `<feature>:<task>`, 461 T101) - this tree's own whatever the delta
 /// carries (feature 405 D4), another tree's only where the push's delta carries its edits ([`touch`], 451 T254); every other open
 /// box holds nothing.
 ///
@@ -558,7 +559,12 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     let ready = crate::env::var("L7R_LAND_READY");
     let ready = split(&ready);
     let named = crate::env::var("SPECIFY_FEATURE") == name;
-    if named && !ticked.is_empty() && ticked.iter().all(|t| ready.contains(t)) {
+    // GUARD_EDIT_OK: 461 T101 - a landing of several features names one in `SPECIFY_FEATURE`, and tells each OTHER feature's ruling
+    // as `<feature>:<task>`: its group was ruled ready whole and its boxes are ticked by the push, so one such token exempts its hold
+    let also = format!("{name}:");
+    if (named && !ticked.is_empty() && ticked.iter().all(|t| ready.contains(t)))
+        || ready.iter().any(|t| t.starts_with(&also))
+    {
         return Ok(Vec::new());
     }
     let all = marks::all(&common);

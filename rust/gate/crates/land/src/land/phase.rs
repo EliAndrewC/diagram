@@ -63,6 +63,7 @@ impl Land {
 
     /// The landing of `tasks`, its `end` line written whatever it comes to - at the push, where it went out ([`Land::end_now`]), else at
     /// its exit; `began` is when its arguments were read.
+    #[cfg(test)]
     pub(super) fn landing(
         &self,
         d: &Path,
@@ -70,8 +71,18 @@ impl Land {
         note: &str,
         began: SystemTime,
     ) -> Result<i32, String> {
+        self.landing_of(&[super::Group::one(d, tasks)], note, began)
+    }
+
+    /// [`Land::landing`] of several features' groups, or one's (461 T101, [`super::groups`]).
+    pub(super) fn landing_of(
+        &self,
+        groups: &[super::Group],
+        note: &str,
+        began: SystemTime,
+    ) -> Result<i32, String> {
         self.began.set(Some(began));
-        let done = self.land(d, tasks, note);
+        let done = self.land_groups(groups, note);
         if !self.ended.get() {
             self.end_now(code_of(&done));
         }

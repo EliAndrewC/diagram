@@ -1,5 +1,5 @@
-//! D5's batch (feature 461 T14): the oldest waiting and its feature's run after it, each cut - another feature, a hand-in held behind
-//! an open batch, the cap - the no-pull-forward rule, and the id counting up per feature.
+//! D5's batch (feature 461 T14, T101): every waiting hand-in in order, whatever its feature, each cut - a hand-in held behind an open
+//! batch, the knob where one is set - and the lane's own id counting up.
 
 use std::collections::BTreeSet;
 
@@ -77,26 +77,51 @@ fn a_build_half_s_hand_in_waits_on_its_closing_half_and_forms_no_batch() {
     assert_eq!(formed(&all, &lane, LANE_MAX), [CLOSE]);
 }
 
+/// EVERYTHING WAITING, WHATEVER ITS FEATURE (461 T101, FR-004 as amended 2026-11-28): the queue 462-5 met at 06:17Z - 462, 461,
+/// 462 x7, 461 - is one batch where the one-feature cut made five (1, 1, 6, 1, 1), and no count cuts it.
 #[test]
-fn a_batch_is_the_oldest_waiting_and_its_feature_s_run_after_it() {
+fn a_batch_is_every_waiting_hand_in_in_order_whatever_its_feature() {
     let all = [
         h("461", &["T1"], "aaaaaaa1"),
         h("461", &["T2"], "aaaaaaa2"),
         h("451", &["T9"], "bbbbbbb1"),
         h("461", &["T3"], "aaaaaaa3"),
     ];
-    // cut at another feature's; the same feature's after it is not pulled forward
-    assert_eq!(formed(&all, &[], LANE_MAX), ["aaaaaaa1", "aaaaaaa2"]);
-    // cut at the cap
-    assert_eq!(formed(&all, &[], 1), ["aaaaaaa1"]);
+    let every = ["aaaaaaa1", "aaaaaaa2", "bbbbbbb1", "aaaaaaa3"];
+    assert_eq!(formed(&all, &[], LANE_MAX), every);
+    // the knob still cuts where one is set
+    assert_eq!(formed(&all, &[], 3), every[..3]);
     // nothing waiting: no batch
     assert!(formed(&[], &[], LANE_MAX).is_empty());
-    // a landed batch takes its changes off the waiting: the next is the other feature's
+    // a landed batch takes its changes off the waiting: the next is the rest
     let lane = [
-        json!({"event": "batch", "batch": "461-1", "changes": ["aaaaaaa1", "aaaaaaa2"]}),
-        json!({"event": "landed", "batch": "461-1", "landed": ["aaaaaaa1", "aaaaaaa2"]}),
+        json!({"event": "batch", "batch": "lane-1", "changes": ["aaaaaaa1", "aaaaaaa2"]}),
+        json!({"event": "landed", "batch": "lane-1", "landed": ["aaaaaaa1", "aaaaaaa2"]}),
     ];
-    assert_eq!(formed(&all, &lane, LANE_MAX), ["bbbbbbb1"]);
+    assert_eq!(formed(&all, &lane, LANE_MAX), every[2..]);
+    // the interleaved queue of 2026-11-28T06:17Z, ten hand-ins of two features: one batch, past the old cap of six
+    let features = [
+        "462", "461", "462", "462", "462", "462", "462", "462", "462", "461",
+    ];
+    let queue: Vec<HandIn> = (0..10)
+        .map(|i| h(features[i], &[&format!("T{i}")], &format!("ccccccc{i}")))
+        .collect();
+    assert_eq!(formed(&queue, &[], LANE_MAX).len(), 10);
+}
+
+/// THE CUT AT A HELD HAND-IN IS BY FEATURE AND TASK, IN A MIXED BATCH TOO (461 T101, D14): an open batch of two features holds the
+/// later hand-in of each of its tasks, and another feature's task of the same id goes on.
+#[test]
+fn a_mixed_open_batch_holds_each_of_its_tasks_later_hand_ins_by_feature() {
+    let all = [
+        h("461", &["T1"], "aaaaaaa1"),
+        h("462", &["T1"], "bbbbbbb1"),
+        h("451", &["T1"], "ccccccc1"),
+        h("462", &["T1"], "bbbbbbb2"),
+        h("451", &["T2"], "ccccccc2"),
+    ];
+    let lane = [json!({"event": "batch", "batch": "lane-1", "changes": ["aaaaaaa1", "bbbbbbb1"]})];
+    assert_eq!(formed(&all, &lane, LANE_MAX), ["ccccccc1"]);
 }
 
 #[test]
@@ -120,18 +145,20 @@ fn a_hand_in_of_a_task_an_open_batch_carries_waits_until_it_ends() {
     assert_eq!(formed(&other, &lane, LANE_MAX), ["bbbbbbb1"]);
 }
 
+/// A batch's id is no feature's (461 T101): `lane-<n>`, counted past every `lane-` batch line; the one-feature ids of before
+/// (`461-2`) are no part of the count and never collide with it.
 #[test]
-fn a_batch_s_id_counts_up_per_feature() {
-    assert_eq!(next_id(&[], "461"), "461-1");
+fn a_batch_s_id_is_the_lane_s_and_counts_up() {
+    assert_eq!(next_id(&[]), "lane-1");
     let lane = [
         json!({"event": "batch", "batch": "461-2"}),
-        json!({"event": "batch", "batch": "451-7"}),
-        json!({"event": "run", "batch": "461-9"}),
-        json!({"event": "batch", "batch": "461-x"}),
+        json!({"event": "batch", "batch": "lane-7"}),
+        json!({"event": "batch", "batch": "lane-3"}),
+        json!({"event": "run", "batch": "lane-9"}),
+        json!({"event": "batch", "batch": "lane-x"}),
         json!({"event": "batch"}),
     ];
-    assert_eq!(next_id(&lane, "461"), "461-3");
-    assert_eq!(next_id(&lane, "451"), "451-8");
+    assert_eq!(next_id(&lane), "lane-8");
 }
 
 /// D14's end of an open batch (461 T26): a later hand-in of a task the open batch carries waits; the batch landing the earlier, the

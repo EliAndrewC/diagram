@@ -20,13 +20,16 @@ use std::path::{Path, PathBuf};
 use l7r_shared::py_text::strip;
 use serde_json::Value;
 
-use super::{head, name_of, py_read, rel_of, Land};
+use super::{head, name_of, py_read, rel_of, Group, Land};
 
 use l7r_shared::speckit::touch::{self, last_changes, LANDED_SINCE};
 
 impl Land {
     /// What holds the landing of `tasks`: the mark's open task (`holding`), unless each of them is ready beside it.
-    pub(super) fn hold(&self, d: &Path, tasks: &[String]) -> Result<String, String> {
+    /// In a landing of several features (461 T101) each group is asked and ruled by itself, and every group ruled ready lands in
+    /// the one push ([`Land::export_ready`]).
+    pub(super) fn hold(&self, g: &Group) -> Result<String, String> {
+        let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
         let held = self
             .inproc
             .holding(&d.to_string_lossy(), &tasks.join(" "), &self.root);
@@ -34,35 +37,50 @@ impl Land {
         if held.is_empty() {
             return Ok(held);
         }
+        let named = g.named().join(" ");
         let why = self.not_ready(d, tasks)?;
         if why.is_empty() {
-            self.ready.set(true);
+            self.ready.borrow_mut().push(g.d.clone());
             self.say(&format!(
-                "land: {} ready beside the active task - each started, its plan section CLEAR, its files its own (451 T101); it holds: {}",
-                tasks.join(" "),
+                "land: {named} ready beside the active task - each started, its plan section CLEAR, its files its own (451 T101); it holds: {}",
                 head(&held, 200)
             ));
             return Ok(String::new());
         }
         Ok(format!(
-            "{held} - and {} cannot land beside it (451 T101): {}",
-            tasks.join(" "),
+            "{held} - and {named} cannot land beside it (451 T101): {}",
             why.join("; ")
         ))
     }
 
     /// The push's export of the ruling: `L7R_LAND_READY` naming the tasks, where the mark holds them now (a task started while the
-    /// gate ran) and they are ready beside it - asked again here only where the first pass did not rule.
-    pub(super) fn export_ready(&self, d: &Path, tasks: &[String]) -> Result<(), String> {
-        if !self.ready.get() {
-            let held = self
-                .inproc
-                .holding(&d.to_string_lossy(), &tasks.join(" "), &self.root);
-            if strip(&held.stdout).is_empty() || !self.not_ready(d, tasks)?.is_empty() {
-                return Ok(());
+    /// gate ran) and they are ready beside it - asked again here only where the first pass did not rule. EVERY GROUP'S RULING IS
+    /// TOLD (461 T101): the group the push names (`groups[primary]`, `SPECIFY_FEATURE`) by its plain ids, as a landing of one
+    /// feature always was, and each other group by `<its spec directory's name>:<task>`, which `shared::speckit::holding_for`
+    /// reads for that feature - so every group ruled ready lands in the one push, none left for a later landing.
+    pub(super) fn export_ready(&self, groups: &[Group], primary: usize) -> Result<(), String> {
+        let mut named: Vec<String> = Vec::new();
+        for (i, g) in groups.iter().enumerate() {
+            if !self.ready.borrow().contains(&g.d) {
+                let held =
+                    self.inproc
+                        .holding(&g.d.to_string_lossy(), &g.tasks.join(" "), &self.root);
+                if strip(&held.stdout).is_empty() || !self.not_ready(&g.d, &g.tasks)?.is_empty() {
+                    continue;
+                }
             }
+            let feature = name_of(&g.d);
+            named.extend(g.tasks.iter().map(|t| {
+                if i == primary {
+                    t.clone()
+                } else {
+                    format!("{feature}:{t}")
+                }
+            }));
         }
-        self.export("L7R_LAND_READY", &tasks.join(" "));
+        if !named.is_empty() {
+            self.export("L7R_LAND_READY", &named.join(" "));
+        }
         Ok(())
     }
 

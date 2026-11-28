@@ -11,7 +11,8 @@
 //! path (`make done: ...but the hooks stamp is stale ... running make hooks-test first`), which runs the suites over a gate already
 //! verified and so is red in them alone.
 //!
-//! HOW: `make hooks-test` in the lane's tree, under the lock the batch already holds, its output `attempts/<batch>-<n>-hooks.log`.
+//! HOW: `make hooks-test` in the lane's tree, under the lock the batch already holds, its output `attempts/<batch>-<n>-hooks.log`,
+//! its `SPECIFY_FEATURE` the set's filing feature's as the landing's was (a set of several features, 461 T101: the first).
 //! The hooks runner's own selection runs the failed suites alone: every suite that went green in the gate is stamped at its content
 //! key and skipped, and no other phase of the gate runs beside them.
 //!
@@ -41,7 +42,7 @@ use std::process::Stdio;
 
 use serde_json::json;
 
-use super::{change_of, git, in_tree, HandIn, Lane, Redden, Run, ATTEMPTS};
+use super::{change_of, features, git, in_tree, spec_of, HandIn, Lane, Redden, Run, ATTEMPTS};
 use crate::attribute::{self, Change};
 use crate::log;
 
@@ -112,7 +113,7 @@ pub(super) fn red(
 ///
 /// # Errors
 ///
-/// A `flaky` line that could not be written.
+/// A `flaky` line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
 fn alone(
     l: &Lane,
     id: &str,
@@ -143,9 +144,12 @@ fn alone(
     else {
         return Ok(false);
     };
-    let spec_dir = format!("specs/{}", out.spec);
+    // the filing feature's, as the landing's own `make` was given it (`land`, 461 T101): the first feature of the set
+    let features = features(todo);
+    let spec = spec_of(tree, id, features.first().map_or("", String::as_str))?;
+    let spec_dir = format!("specs/{spec}");
     let env = [
-        ("SPECIFY_FEATURE", out.spec.as_str()),
+        ("SPECIFY_FEATURE", spec.as_str()),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", id),
     ];
@@ -175,7 +179,9 @@ fn alone(
         return Ok(false);
     }
     l.append("flaky", &line(&passed, false))?;
-    let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h)).collect();
+    // each change's tasks named as the landing named them, `<feature>:<task>` in a set of several features (461 T101)
+    let mixed = features.len() > 1;
+    let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
     out.verdict = attribute::attribute(&reds, &changes);
     out.units = still;
     Ok(false)

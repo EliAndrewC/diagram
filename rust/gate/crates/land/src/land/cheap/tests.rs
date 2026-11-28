@@ -5,6 +5,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, tool, NOTE, TASKS};
+use super::super::Group;
 use super::{boxes_in, kept_lines, phase_of, task_block};
 
 fn tasks(t: &[&str]) -> Vec<String> {
@@ -41,7 +42,7 @@ fn a_refusal_shared_by_tasks_is_said_once_naming_them_all() {
     assert_eq!(stops[1], "T3: T3 is already ticked");
     assert!(later.is_empty());
     // the open box is kept for the tick's `--boxes` choice (feature 449 T121)
-    assert_eq!(*fx.land.box_open.borrow(), vec!["T2".to_owned()]);
+    assert_eq!(*fx.land.box_open.borrow(), vec!["449-x T2".to_owned()]);
 }
 
 #[test]
@@ -253,14 +254,18 @@ fn a_second_pass_regenerates_and_commits_no_current_page() {
     put(&fx.root, "Makefile", "a:   ## [tests] a target\n\techo a\n");
     put(&fx.root, "docs/make-targets.html", "stale\n");
     git(&fx.root, &["add", "Makefile", "docs/make-targets.html"]);
-    fx.land.records_on_the_way(&d, &tasks(&["T1"])).unwrap();
+    fx.land
+        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
+        .unwrap();
     // the page current now: a second pass regenerates and commits nothing
     let before = fx
         .subjects()
         .matches("docs/make-targets.html regenerated")
         .count();
     assert_eq!(before, 1, "the first pass regenerated the stale page");
-    fx.land.records_on_the_way(&d, &tasks(&["T1"])).unwrap();
+    fx.land
+        .records_on_the_way(&[Group::one(&d, &tasks(&["T1"]))])
+        .unwrap();
     assert_eq!(
         fx.subjects()
             .matches("docs/make-targets.html regenerated")

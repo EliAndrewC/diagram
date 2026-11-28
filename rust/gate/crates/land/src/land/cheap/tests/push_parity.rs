@@ -108,7 +108,7 @@ fn a_landing_ruled_ready_still_asks_every_other_feature_as_the_push_does() {
         .holding_by
         .borrow_mut()
         .insert("450-y".to_owned(), "T5 five\n".to_owned());
-    fx.land.ready.set(true);
+    fx.land.ready.borrow_mut().push(fx.root.join("specs/449-x"));
     let stops = first_pass(&fx, &["T1"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
     has(&stops[0], "specs/450-y has a task IN PROGRESS");

@@ -71,8 +71,8 @@ fn halved(tag: &str, tasks: &[&str], culprit: &str) -> (World, Vec<String>, Vec<
     bad(&w, culprit);
     assert_eq!(step(&lane_of(&w)), Ok(true));
     let (runs, out) = (
-        sets(&w, "461-1", &shas, tasks),
-        ejects(&w, "461-1", &shas, tasks),
+        sets(&w, "lane-1", &shas, tasks),
+        ejects(&w, "lane-1", &shas, tasks),
     );
     for (t, sha) in tasks.iter().zip(&shas) {
         let landed = w.lane().iter().any(|x| {
@@ -103,7 +103,7 @@ fn n_4_with_the_bad_change_in_either_half_lands_the_good_ones_within_the_bound()
     assert!(entries[0]["attempt"]
         .as_str()
         .unwrap()
-        .ends_with("461-1-2.log"));
+        .ends_with("lane-1-2.log"));
     let (_, runs, out) = halved("lane-halve-4-second", &tasks, "T04");
     assert_eq!(runs, ["T01 T02 T03 T04", "T01 T02", "T03"]);
     assert!(runs.len() - 1 <= bound(4));
@@ -152,7 +152,7 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
     let first = w
         .lane()
         .iter()
-        .filter(|x| x["event"] == "run" && x["batch"] == "461-1")
+        .filter(|x| x["event"] == "run" && x["batch"] == "lane-1")
         .nth(1)
         .and_then(|x| x["attempt"].as_str())
         .unwrap()
@@ -166,20 +166,20 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
     let lines = w.lane();
     let runs: Vec<&Value> = lines
         .iter()
-        .filter(|x| x["event"] == "run" && x["batch"] == "461-2")
+        .filter(|x| x["event"] == "run" && x["batch"] == "lane-2")
         .collect();
     assert_eq!(runs.len(), 2, "[T07 T03] red, [T07] green");
     let second = runs[0]["attempt"].as_str().unwrap().to_owned();
     let held = lines
         .iter()
-        .find(|x| x["event"] == "eject" && x["batch"] == "461-2")
+        .find(|x| x["event"] == "eject" && x["batch"] == "lane-2")
         .unwrap();
     assert_eq!(held["change"], json!(again[1]));
     assert_eq!(held["why"], "inferred");
     assert_eq!(held["repair"], Value::Null);
     assert_eq!(held["arbiter"], "ask:lane-T03");
     let stop = lines.iter().find(|x| x["event"] == "stop").unwrap();
-    assert_eq!(stop["batch"], "461-2");
+    assert_eq!(stop["batch"], "lane-2");
     assert_eq!(stop["held"], json!([again[1]]));
     assert!(
         err.contains("the round arbiter is owed ask:lane-T03"),
@@ -205,7 +205,7 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
 const UNDER_TWO: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#;
 
 /// Five hand-ins, T02 and T04 under `lib/two/`, the rest elsewhere, and `culprits` red under `lib/two` wherever they run: batch
-/// 461-1 stepped, its sets and its ejections.
+/// lane-1 stepped, its sets and its ejections.
 fn two_of_five(tag: &str, culprits: &[&str]) -> (World, Vec<String>, Vec<(String, String)>) {
     let tasks = ["T01", "T02", "T03", "T04", "T05"];
     let w = world(tag);
@@ -229,8 +229,8 @@ fn two_of_five(tag: &str, culprits: &[&str]) -> (World, Vec<String>, Vec<(String
     }
     let _ = step(&lane_of(&w));
     let (runs, out) = (
-        sets(&w, "461-1", &shas, &tasks),
-        ejects(&w, "461-1", &shas, &tasks),
+        sets(&w, "lane-1", &shas, &tasks),
+        ejects(&w, "lane-1", &shas, &tasks),
     );
     (w, runs, out)
 }

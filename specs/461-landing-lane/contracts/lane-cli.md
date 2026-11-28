@@ -15,7 +15,17 @@ command that fixes it), 1 an error the command could not handle (its cause print
 
 Internal: `l7r-gate lane --work` is the runner's own argv (the stall watchdog's match); nobody types it.
 
-Environment the lane hands `make land` in its tree: `SPECIFY_FEATURE` (the batch's feature), `LAND_NOTE` (the changes' subjects,
+The landing the lane runs in its tree (461 T101): a set of one feature, `make land F=461 T="T01 T02" NOTE=`, as always; a set of
+several, ONE `make land F="461 462" T="461:T01 462:T05 461:T02" NOTE=` - one gate, one push, each task named `<feature>:<task>` as
+`F=` names its feature, each feature's ticks a commit of its own in the subject `<spec>: T.. ticked (make land)`. In such a landing a
+first-pass row names its tasks as `T=` did (`462:T05: <why>`; a hold's ` - and 462:T05 cannot land beside it`), which is how the
+lane's attribution tells two features' tasks of one id apart. The push names one feature (`SPECIFY_FEATURE`, `L7R_LAND_TICKS`):
+the first group ruled ready beside a started task, else the first; `L7R_LAND_READY` tells every ready group's ruling - the named
+group's tasks by plain id, each other group's as `<its spec directory's name>:<task>` (`462-efficiency-backlog:T05`) - so every
+group ruled ready lands in the one push. A set of several features over uncommitted work is refused (land-alone takes one).
+
+Environment the lane hands `make land` in its tree: `SPECIFY_FEATURE` (the batch's first feature, the filing feature: the landing's
+Phase lines go to its event log, which attribution reads), `LAND_NOTE` (the changes' subjects,
 `landed by the lane, batch <b>`), `L7R_LANE_BATCH` (the batch's id: the red-gate tripwire leaves a run to the lane's own rule,
 keyed by task, only when the run is in the lane's tree and the id names a batch open in `lane.jsonl`, or the runner holding
 `lane.lock` started it; anywhere else the variable changes nothing, D6 step 4).

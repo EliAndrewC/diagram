@@ -47,8 +47,8 @@ Its state, the first that holds:
 
 | field | meaning |
 |---|---|
-| `batch` | `<feature>-<n>`, n counting up per feature |
-| `changes` | the oldest waiting hand-in and the waiting hand-ins of its feature that come straight after it in hand-in order, cut at the first of another feature, at one held behind an open batch, or at `LANE_MAX` (`plan.md` D5) |
+| `batch` | `lane-<n>`, n counting up over the lane's batches (461 T101; a batch formed before it is `<feature>-<n>`, and its id stays in the log) |
+| `changes` | every waiting hand-in in hand-in order, whatever its feature, cut at the first one held behind an open batch, or at `LANE_MAX`, whose default is no limit (461 T101; `plan.md` D5) |
 | `runs` | each gate attempt: its `set` (the short shas run), its attempt file, its exit, its minutes |
 | `landed`, `ejected` | the changes so far |
 

@@ -56,7 +56,7 @@
    "declared": "spec-fidelity"
   },
   "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)": {
-   "sha256": "4366058be3bc6b1683bc80bbd928f7993a57563a77459c8e23721b35f4ece349",
+   "sha256": "551cd73e2772ece955b8621659f10859ea470d56d4679aa347e5f76124f1f745",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -1394,7 +1394,7 @@
    "declared": "spec-fidelity"
   },
   "### T101 Approach (checklist part A)": {
-   "sha256": "862d79c925247c68e1c6cdf7e9ca9acad30a0e9549fdab190d09945949b41bb5",
+   "sha256": "82559d9b9488f5ae7604fd92356f1c1e7962061ece925b706cc20d026e0041fa",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -1443,6 +1443,12 @@
   },
   "### T147 Approach (checklist part A)": {
    "sha256": "2b4742acf34dccb8d7d9ba2b567aced1582c79566963dc764457e4af231fb746",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")": {
+   "sha256": "812c68b8ab7415b788a8af7556b4c39cac796daaf35911ce44a2a69e6aa58306",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -10877,6 +10883,263 @@
      "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")",
+    "### T101 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T101 batch rule",
+     "summary": "A lane batch is every waiting hand-in, in hand-in order, whatever its feature, cut only at a hand-in D14 holds behind an open batch and at LANE_MAX; one make land lands it, one gate, one push",
+     "class": "within",
+     "why": "This is the GM's 2026-11-28 'literally just run on everything that has been completed since the last time we landed things' and 'batching more ... was originally the whole point'. The cut at a D14-held hand-in is FR-004's, already in the spec, and it keeps FR-003's order."
+    },
+    {
+     "id": "T101 the freeze",
+     "summary": "A batch's changes are read once when it forms; a hand-in arriving while it gates, halves, stands stopped or holds a change for the arbiter joins the next one",
+     "class": "within",
+     "why": "This is the GM's own bound, verbatim: 'that's more about not in more things mid-landing'."
+    },
+    {
+     "id": "T101 (1)",
+     "summary": "make land takes several features, so one gate and one push serve a mixed batch, rather than the runner sequencing one landing a feature",
+     "class": "within",
+     "why": "One gate over everything completed is the request. Sequenced landings would gate each feature separately, which is the batching the GM said should not happen."
+    },
+    {
+     "id": "T101 (2)",
+     "summary": "LANE_MAX stays a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts as before",
+     "class": "within",
+     "why": "The GM said this is not 'the same as needing to enforce a maximum size', so no cap by default. Keeping the knob tunable for the process reviewer is his own evening request ('making some aspects of how it works configurable or tunable')."
+    },
+    {
+     "id": "T101 (3)",
+     "summary": "Batch ids become lane-<n>; old ids stay as the log wrote them",
+     "class": "within",
+     "why": "A naming mechanism. It changes nothing the GM asked for, and the plan grepped the id's readers."
+    },
+    {
+     "id": "T101 (4)",
+     "summary": "Qualified feature:task tokens only for several features and only at the edges (T=, rows, the end line)",
+     "class": "within",
+     "why": "Encoding mechanism; scope unchanged."
+    },
+    {
+     "id": "T101 (5)",
+     "summary": "One tick commit per feature under the existing subject; failures put ticks back and revert earlier tick commits by new commits",
+     "class": "within",
+     "why": "It is still one push. The subject is kept for its three named readers. Undoing by new commits honors constitution XIII. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T101 (6)",
+     "summary": "The push names one group (Land.primary) for SPECIFY_FEATURE, L7R_LAND_TICKS and L7R_LAND_READY; a second group that would rest on the ready ruling becomes a hold row the lane leaves waiting",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves a completed hand-in out of the landing only because three push variables carry one value. Under the old one-feature batches that change would have landed with its own ready ruling, so this is a new exclusion from 'everything that has been completed since the last time we landed things'. The plan's own justification is 'the easier route where the record is silent'. It names the alternative (a qualified form of the three variables, read by the guard's hold, the push script and the CI merge) and does not show it impossible. None of MODE 1's grounds holds: it is not physically impossible, not implied by the GM's words, and the literal rule would not defeat his purpose. Harder to implement and more readers to change are expressly not grounds. It also costs the purpose: by the block's own T123 remainder (Run::waited_stop), a batch that leaves a held change waiting stops the runner until a make lane-start, so a mixed batch that hits this case stalls the lane. The 8 two-feature batches of the 16 replayed show mixed batches are common. Instead: carry the push's variables in qualified per-feature form (or one per group) so every group the first pass ruled ready lands in the one push. Or remove the case and show that it cannot arise."
+    },
+    {
+     "id": "T101 (7)",
+     "summary": "A by-hand mixed landing over uncommitted work is refused (SEVERAL_ALONE), never sent to land-alone.sh",
+     "class": "within",
+     "why": "The request reaches the lane's second tier, and the lane's tree is always clean, so no lane batch meets this refusal. Before T101 make land took one F= only, so no by-hand landing of several features existed for this to narrow. The refusal removes nothing that was asked for or that existed."
+    },
+    {
+     "id": "T101 (8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask are filed under the held task's own feature, recorded in that feature's arbiter.jsonl",
+     "class": "within",
+     "why": "It keeps the existing repair and arbiter behavior correct under mixed batches (D6, D7). This is a correction, not a narrowing."
+    },
+    {
+     "id": "T101 (9) T123 remainder",
+     "summary": "T123 is rescoped to its remainder (the runner stops after a batch that left a held change waiting), filed and not fixed here, landing before T120",
+     "class": "within",
+     "why": "The defect predates T101, and the re-forming of a held change is T109's rule, a design of its own. It is filed and ordered to land before T120, the next step. I accept it within on that condition: if the order slips, it is a known defect carried forward."
+    },
+    {
+     "id": "T101 T128 arbiter subject collision",
+     "summary": "The arbiter ask's subject lane-<task> collides for two features' same-id tasks pinned in one batch (the bundle and log overwrite); filed as T128, not fixed here, landing before T120",
+     "class": "within",
+     "why": "The block names this as a defect that T101's mixed batches make reachable. It is filed as T128 and ordered to land before T120, so it is not carried past the next step. I accept it within on that condition only."
+    },
+    {
+     "id": "T101 three branches",
+     "summary": "The staging/develop/main design is T126's; T101 supplies the batch rule and mixed landing that tier will use",
+     "class": "within",
+     "why": "The GM chose option 3, which builds the branches as a base-knob setting and does not replace T101. The design belongs to T126."
+    },
+    {
+     "id": "T101 [perf] tag",
+     "summary": "Task is performance work under 451 FR-013; its [perf] tag left for the session to write to avoid a conflict",
+     "class": "within",
+     "why": "Bookkeeping; FR-013 classes it as performance work, and nothing is narrowed."
+    }
+   ],
+   "tasks": [
+    "T101"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")",
+    "### T101 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: a batch is every waiting hand-in, the freeze bounds it",
+     "summary": "A lane batch is every hand-in waiting when it forms, in hand-in order, whatever its feature; its changes are read once from its batch line and a later hand-in joins the next batch.",
+     "class": "within",
+     "why": "The GM's words almost verbatim: 'run on everything that has been completed since the last time we landed things', and the freeze is his 'complete those before pulling in the next thing ... not in more things mid-landing'."
+    },
+    {
+     "id": "Approach: the cut at the first hand-in D14 holds behind an open batch",
+     "summary": "A forming batch stops at the first waiting hand-in whose earlier commit sits in an open batch; the hand-ins after it wait for the next batch.",
+     "class": "within",
+     "why": "No hand-in is left out of the landings. A successor cannot land before its own earlier half's batch ends, and the GM's freeze words ask that work finishing while a landing is still being fixed wait for the next one. That pulls in less mid-landing, not more. Keeping hand-in order (FR-003) is the spec's rule, and it narrows nothing the GM asked for."
+    },
+    {
+     "id": "(1)",
+     "summary": "make land takes several features (F=\"461 462\", T=\"461:T01 462:T05\"): one gate and one push for the batch, rather than the runner running one landing per feature.",
+     "class": "within",
+     "why": "This carries out 'everything ... all at once' literally. One landing per feature would gate the same hand-ins one feature at a time, which is the per-feature batching the GM asked to end."
+    },
+    {
+     "id": "(2)",
+     "summary": "LANE_MAX stays as a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts a batch as before.",
+     "class": "within",
+     "why": "The GM: 'I don't think that that is the same as needing to enforce a maximum size'. The default is no cap. Keeping the knob tunable matches his 2026-11-28 evening wish that aspects be 'configurable or tunable' for the process reviewer."
+    },
+    {
+     "id": "(3)",
+     "summary": "The batch id is lane-<n>, since a batch belongs to no feature; earlier ids stay as the log wrote them.",
+     "class": "within",
+     "why": "An implementation detail that follows from batches spanning features; it limits nothing that was asked."
+    },
+    {
+     "id": "(4)",
+     "summary": "Qualified feature:task tokens appear only in a landing of several features and only at its edges (T=, the rows, the end line); inside, each group holds plain ids.",
+     "class": "within",
+     "why": "An encoding choice; every task of every feature in the batch is still landed."
+    },
+    {
+     "id": "(5)",
+     "summary": "One tick commit per feature under the existing subject; a refused tick puts back every feature's ticks; a failed tick commit or push is undone by revert commits, nothing rewritten.",
+     "class": "within",
+     "why": "This keeps the three readers of the subject working and follows constitution XIII. It narrows nothing: the batch still lands in one push."
+    },
+    {
+     "id": "(6)",
+     "summary": "The push names one primary group (SPECIFY_FEATURE, L7R_LAND_TICKS) and is told every ready group's ruling through L7R_LAND_READY, so every group ruled ready lands in the one push.",
+     "class": "within",
+     "why": "As rebuilt, no ready group waits for a later landing, which is 'everything that has been completed' landed in one push. The block records that the earlier form, holding a second ready group back, was ruled a narrowing and was removed."
+    },
+    {
+     "id": "(7)",
+     "summary": "A landing of several features over uncommitted work is refused (SEVERAL_ALONE) and is not sent to land-alone.sh: an accepted limitation, the cost being that such a hand landing must be committed or split by feature first.",
+     "class": "within",
+     "why": "The request covers the lane's second tier, and the block says the lane's tree is clean, so every lane batch still lands whole. The refusal only affects a by-hand landing of several features from a dirty clone, which the GM never asked for and which did not exist before T101 (make land took one F=). Single-feature landings over uncommitted work are untouched. If the lane's tree were ever dirty when a batch forms, that would be a defect for T101 to fix, not a ruling to make here."
+    },
+    {
+     "id": "(8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask belong to one feature each; the ruling is recorded in the held task's own feature's arbiter.jsonl.",
+     "class": "within",
+     "why": "This keeps the existing repair and arbiter routes (D6, D7) correct once batches span features; it narrows nothing."
+    },
+    {
+     "id": "(9) and Found and left: T123 rescoped",
+     "summary": "T123's first half disappears because the cut at another feature is gone. Its remainder stays filed as T123, landing before T120: the runner stops after a batch that left a held change waiting, so a later hand-in waits for make lane-start.",
+     "class": "within",
+     "why": "T101 did not create this stall. It is T109's rule for when a held change is formed again, a design of its own. It is filed and ordered before T120, the next step, so it is not carried past the step that found it. The GM's batching rule is fully carried out without it."
+    },
+    {
+     "id": "Found and left: arbiter ask subject keyed by task alone (T128)",
+     "summary": "In a batch of several features, two features' tasks with the same id, each pinned a second time, ask under one subject (lane-<task>), and the second's bundle overwrites the first's. Filed as T128, landing before T120.",
+     "class": "within",
+     "why": "This is a defect, possible only now that batches span features. It is filed and ordered before T120, so it is fixed before the next step and not carried past it. It needs two features' same-id tasks each pinned a second time in one batch, which has not happened. Fixing it moves the ask's key that tripwire::awaiting and the recorded rulings read: a design change of its own, not a part of the request left undone."
+    },
+    {
+     "id": "Found and left: repair and ask filed under the attempt's feature",
+     "summary": "A repair entry, the arbiter's ask and its stop line now name the change's or held task's own feature (spec_of), not the attempt's filing feature.",
+     "class": "within",
+     "why": "Fixed and pinned in this task; it narrows nothing."
+    },
+    {
+     "id": "Three branches deferred to T126",
+     "summary": "The staging, develop and main design the GM chose is T126's work; T101 supplies the batch rule and the several-feature landing it will use.",
+     "class": "within",
+     "why": "T101 is the cross-feature batching the GM approved on its own ('cross-feature batches first, as T101'). The three-branch design stays filed whole under T126, so nothing of it is narrowed here."
+    },
+    {
+     "id": "Performance work: [perf] tag left to the session",
+     "summary": "T101 is performance work under 451 FR-013; writing its [perf] tag on the task's line is left to the session because the clone has since amended that line.",
+     "class": "within",
+     "why": "A bookkeeping step handed to the session to avoid a hand-in conflict; it narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T107 (<why: the finding or measurement that files it>)",
+    "### T107 Approach (checklist part A)",
+    "### T121 (<why: the finding or measurement that files it>)",
+    "### T121 Approach (checklist part A)",
+    "### T80 (<why: the finding or measurement that files it>)",
+    "### T80 Approach (checklist part A)",
+    "### T94 (<why: the finding or measurement that files it>)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D5-a batch is every waiting hand-in",
+     "summary": "A batch is every waiting hand-in in hand-in order, whatever its feature; never cut at another feature's hand-in.",
+     "class": "within",
+     "why": "The GM 2026-11-28: the second tier should 'literally just run on everything that has been completed since the last time we landed things'; FR-004 carries it ('in order whatever their feature ... never at another feature's'); FR-003 'in order'."
+    },
+    {
+     "id": "D5-LANE_MAX default no limit",
+     "summary": "LANE_MAX stays a GUESS knob but its default becomes no limit (was 6).",
+     "class": "within",
+     "why": "The GM: 'I don't think that that is the same as needing to enforce a maximum size'; FR-004 'at no maximum size'. Keeping it as a tunable knob serves his 'configurable or tunable so that the eventual process reviewer ... will be able to ... make adjustments'; its default imposes nothing."
+    },
+    {
+     "id": "D5-freeze",
+     "summary": "A batch's changes are read once when it forms (its batch line); a hand-in arriving while the batch gates, halves or stands stopped joins the next batch.",
+     "class": "within",
+     "why": "The GM: 'if we have other tasks completed while we are iterating ... we probably want to complete those before pulling in the next thing ... that's more about not [pulling] in more things mid-landing'; FR-004 'nothing that arrives while it is open'."
+    },
+    {
+     "id": "D5-cut at a held hand-in",
+     "summary": "A batch is cut at the first waiting hand-in D14 holds behind an open batch; nothing later lands ahead of an older hand-in it was not batched with.",
+     "class": "within",
+     "why": "Carried verbatim by the accepted FR-004 ('cut only at a hand-in held behind an open batch') and FR-003's order. A held hand-in is a successor whose earlier commit sits in a batch still open, i.e. mid-landing work the GM said not to pull in, and its fate (carried on top or superseding) cannot be known until that batch ends (D14). Not a narrowing of 'everything completed since the last time we landed things'."
+    },
+    {
+     "id": "D5-one make land for several features",
+     "summary": "A multi-feature batch is landed by one make land (one gate, one push) taking several features' tasks; batch id lane-<n>.",
+     "class": "within",
+     "why": "The mechanism that lets a batch hold several features' hand-ins; FR-003 'runs the existing make land checks there; the push's lock and route are unchanged' - one gate and one push keeps that."
+    },
+    {
+     "id": "D5-start and wait (unchanged)",
+     "summary": "Lane starts a batch as soon as idle with a hand-in waiting, LANE_WAIT_S = 0 s GUESS knob; repairs ordered by their own hand-in time; the lane runs make land in place of T415's printed line.",
+     "class": "within",
+     "why": "Unchanged from the text judged CLEAR; FR-004 'when the lane starts one is a knob, seeded from trial 458's finding'."
+    },
+    {
+     "id": "T80/T94/T107/T121 template blocks",
+     "summary": "Eight blocks (each task's heading and Approach checklist) hold only the unfilled template placeholders.",
+     "class": "within",
+     "why": "They state no approach, constraint, exit or scope; they decide nothing and narrow nothing. Each will owe its own review once filled."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13210,6 +13473,104 @@
      "summary": "The replay shows T126's builder hand-resolved the record with one stale '### T107 (<why: ...>)' blocks entry that the new merge would drop. 'Found and left?' says none.",
      "class": "within",
      "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T101": {
+   "section_sha256": "d99b48f98a63c471bbba90ea66d2c73dbce4adcfa789cbe1b54a02c48b7da6c7",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: a batch is every waiting hand-in, the freeze bounds it",
+     "summary": "A lane batch is every hand-in waiting when it forms, in hand-in order, whatever its feature; its changes are read once from its batch line and a later hand-in joins the next batch.",
+     "class": "within",
+     "why": "The GM's words almost verbatim: 'run on everything that has been completed since the last time we landed things', and the freeze is his 'complete those before pulling in the next thing ... not in more things mid-landing'."
+    },
+    {
+     "id": "Approach: the cut at the first hand-in D14 holds behind an open batch",
+     "summary": "A forming batch stops at the first waiting hand-in whose earlier commit sits in an open batch; the hand-ins after it wait for the next batch.",
+     "class": "within",
+     "why": "No hand-in is left out of the landings. A successor cannot land before its own earlier half's batch ends, and the GM's freeze words ask that work finishing while a landing is still being fixed wait for the next one. That pulls in less mid-landing, not more. Keeping hand-in order (FR-003) is the spec's rule, and it narrows nothing the GM asked for."
+    },
+    {
+     "id": "(1)",
+     "summary": "make land takes several features (F=\"461 462\", T=\"461:T01 462:T05\"): one gate and one push for the batch, rather than the runner running one landing per feature.",
+     "class": "within",
+     "why": "This carries out 'everything ... all at once' literally. One landing per feature would gate the same hand-ins one feature at a time, which is the per-feature batching the GM asked to end."
+    },
+    {
+     "id": "(2)",
+     "summary": "LANE_MAX stays as a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts a batch as before.",
+     "class": "within",
+     "why": "The GM: 'I don't think that that is the same as needing to enforce a maximum size'. The default is no cap. Keeping the knob tunable matches his 2026-11-28 evening wish that aspects be 'configurable or tunable' for the process reviewer."
+    },
+    {
+     "id": "(3)",
+     "summary": "The batch id is lane-<n>, since a batch belongs to no feature; earlier ids stay as the log wrote them.",
+     "class": "within",
+     "why": "An implementation detail that follows from batches spanning features; it limits nothing that was asked."
+    },
+    {
+     "id": "(4)",
+     "summary": "Qualified feature:task tokens appear only in a landing of several features and only at its edges (T=, the rows, the end line); inside, each group holds plain ids.",
+     "class": "within",
+     "why": "An encoding choice; every task of every feature in the batch is still landed."
+    },
+    {
+     "id": "(5)",
+     "summary": "One tick commit per feature under the existing subject; a refused tick puts back every feature's ticks; a failed tick commit or push is undone by revert commits, nothing rewritten.",
+     "class": "within",
+     "why": "This keeps the three readers of the subject working and follows constitution XIII. It narrows nothing: the batch still lands in one push."
+    },
+    {
+     "id": "(6)",
+     "summary": "The push names one primary group (SPECIFY_FEATURE, L7R_LAND_TICKS) and is told every ready group's ruling through L7R_LAND_READY, so every group ruled ready lands in the one push.",
+     "class": "within",
+     "why": "As rebuilt, no ready group waits for a later landing, which is 'everything that has been completed' landed in one push. The block records that the earlier form, holding a second ready group back, was ruled a narrowing and was removed."
+    },
+    {
+     "id": "(7)",
+     "summary": "A landing of several features over uncommitted work is refused (SEVERAL_ALONE) and is not sent to land-alone.sh: an accepted limitation, the cost being that such a hand landing must be committed or split by feature first.",
+     "class": "within",
+     "why": "The request covers the lane's second tier, and the block says the lane's tree is clean, so every lane batch still lands whole. The refusal only affects a by-hand landing of several features from a dirty clone, which the GM never asked for and which did not exist before T101 (make land took one F=). Single-feature landings over uncommitted work are untouched. If the lane's tree were ever dirty when a batch forms, that would be a defect for T101 to fix, not a ruling to make here."
+    },
+    {
+     "id": "(8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask belong to one feature each; the ruling is recorded in the held task's own feature's arbiter.jsonl.",
+     "class": "within",
+     "why": "This keeps the existing repair and arbiter routes (D6, D7) correct once batches span features; it narrows nothing."
+    },
+    {
+     "id": "(9) and Found and left: T123 rescoped",
+     "summary": "T123's first half disappears because the cut at another feature is gone. Its remainder stays filed as T123, landing before T120: the runner stops after a batch that left a held change waiting, so a later hand-in waits for make lane-start.",
+     "class": "within",
+     "why": "T101 did not create this stall. It is T109's rule for when a held change is formed again, a design of its own. It is filed and ordered before T120, the next step, so it is not carried past the step that found it. The GM's batching rule is fully carried out without it."
+    },
+    {
+     "id": "Found and left: arbiter ask subject keyed by task alone (T128)",
+     "summary": "In a batch of several features, two features' tasks with the same id, each pinned a second time, ask under one subject (lane-<task>), and the second's bundle overwrites the first's. Filed as T128, landing before T120.",
+     "class": "within",
+     "why": "This is a defect, possible only now that batches span features. It is filed and ordered before T120, so it is fixed before the next step and not carried past it. It needs two features' same-id tasks each pinned a second time in one batch, which has not happened. Fixing it moves the ask's key that tripwire::awaiting and the recorded rulings read: a design change of its own, not a part of the request left undone."
+    },
+    {
+     "id": "Found and left: repair and ask filed under the attempt's feature",
+     "summary": "A repair entry, the arbiter's ask and its stop line now name the change's or held task's own feature (spec_of), not the attempt's filing feature.",
+     "class": "within",
+     "why": "Fixed and pinned in this task; it narrows nothing."
+    },
+    {
+     "id": "Three branches deferred to T126",
+     "summary": "The staging, develop and main design the GM chose is T126's work; T101 supplies the batch rule and the several-feature landing it will use.",
+     "class": "within",
+     "why": "T101 is the cross-feature batching the GM approved on its own ('cross-feature batches first, as T101'). The three-branch design stays filed whole under T126, so nothing of it is narrowed here."
+    },
+    {
+     "id": "Performance work: [perf] tag left to the session",
+     "summary": "T101 is performance work under 451 FR-013; writing its [perf] tag on the task's line is left to the session because the clone has since amended that line.",
+     "class": "within",
+     "why": "A bookkeeping step handed to the session to avoid a hand-in conflict; it narrows nothing that was asked."
     }
    ],
    "verdict": "CLEAR"

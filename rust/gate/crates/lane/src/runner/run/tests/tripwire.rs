@@ -38,7 +38,7 @@ fn attempt_of(lines: &[Value], batch: &str) -> String {
         .to_owned()
 }
 
-/// T02 pinned twice: ejected red in batch 461-1 (repair r1), its repair handed in red again in batch 461-2; the world, the repair's
+/// T02 pinned twice: ejected red in batch lane-1 (repair r1), its repair handed in red again in batch lane-2; the world, the repair's
 /// commit and the second step's error.
 fn tripped(tag: &str) -> (World, String, String) {
     let w = world(tag);
@@ -59,7 +59,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     let lines = w.lane();
     let before = lines
         .iter()
-        .position(|x| x["event"] == "batch" && x["batch"] == "461-2")
+        .position(|x| x["event"] == "batch" && x["batch"] == "lane-2")
         .unwrap();
     let new: Vec<&str> = lines[before..]
         .iter()
@@ -77,7 +77,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
             "owed"
         ]
     );
-    let (one, two) = (attempt_of(&lines, "461-1"), attempt_of(&lines, "461-2"));
+    let (one, two) = (attempt_of(&lines, "lane-1"), attempt_of(&lines, "lane-2"));
     let eject = &lines[before + 4];
     assert_eq!(eject["change"], json!(again));
     assert_eq!(eject["repair"], Value::Null);
@@ -85,7 +85,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     assert_eq!(eject["arbiter"], "ask:lane-T02");
     assert_eq!(eject["attempt"], json!(two));
     let stop = &lines[before + 5];
-    assert_eq!(stop["batch"], "461-2");
+    assert_eq!(stop["batch"], "lane-2");
     assert_eq!(stop["why"], "arbiter");
     assert_eq!(stop["trigger"], "ask:lane-T02");
     assert_eq!(stop["spec"], "461-x");
@@ -101,7 +101,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     );
     assert_eq!(
         said[1],
-        "461 T02 was ejected red by the landing lane again (pin 2): batch 461-1, then batch 461-2 at attempt 1 (red: lib/two test). The lane filed no second repair. Rule: continue (the work its repair then does), accept, or a process fault."
+        "461 T02 was ejected red by the landing lane again (pin 2): batch lane-1, then batch lane-2 at attempt 1 (red: lib/two test). The lane filed no second repair. Rule: continue (the work its repair then does), accept, or a process fault."
     );
     // one owed line, the runner's own stop, which is the step's error
     let owed = &lines[before + 6];
@@ -109,7 +109,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     assert_eq!(owed[crate::wake::STOPPED], true);
     assert_eq!(
         err,
-        "lane: batch 461-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch 461-1), no repair filed: the round arbiter is owed ask:lane-T02 - dispatch round-arbiter on /tmp/arbiter-lane-T02/MANIFEST.md; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)"
+        "lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-T02 - dispatch round-arbiter on /tmp/arbiter-lane-T02/MANIFEST.md; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)"
     );
 }
 
@@ -117,7 +117,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
 fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_asks_anew() {
     let (w, again, _) = tripped("lane-trip-ruled");
     let l = lane_of(&w);
-    let two = attempt_of(&w.lane(), "461-2");
+    let two = attempt_of(&w.lane(), "lane-2");
     // held off every batch until the ruling, the lane's other work landing meanwhile
     std::fs::remove_file(w.common.join("phase-T02")).unwrap();
     assert_eq!(step(&l), Ok(false));
@@ -125,7 +125,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(step(&l), Ok(true));
     assert_eq!(
         w.lane().last().unwrap()["line"],
-        "lane: batch 461-3 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
+        "lane: batch lane-3 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
     );
     // a ruling on another trigger files nothing
     rule(&w, "ask:lane-T09", "continue", "x");
@@ -144,11 +144,11 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(lines[before]["change"], json!(again));
     assert_eq!(lines[before]["repair"], "r2");
     assert_eq!(lines[before]["why"], "arbiter");
-    assert_eq!(lines[before]["of_batch"], "461-2");
+    assert_eq!(lines[before]["of_batch"], "lane-2");
     assert_eq!(lines[before]["batch"], Value::Null);
     assert_eq!(
         lines[before + 1]["line"],
-        "lane: the round arbiter ruled ask:lane-T02 continue - 461 T02 of batch 461-2 filed as repair r2 (arbiter: continue: fix the test) - make builder-next hands it to a fresh builder"
+        "lane: the round arbiter ruled ask:lane-T02 continue - 461 T02 of batch lane-2 filed as repair r2 (arbiter: continue: fix the test) - make builder-next hands it to a fresh builder"
     );
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 2);
@@ -156,7 +156,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     entry.as_object_mut().unwrap().remove("utc");
     assert_eq!(
         entry,
-        json!({"repair": "r2", "feature": "461-x", "tasks": ["T02"], "kind": "fix", "ejected": [again], "batch": "461-2",
+        json!({"repair": "r2", "feature": "461-x", "tasks": ["T02"], "kind": "fix", "ejected": [again], "batch": "lane-2",
             "why": "arbiter", "units": ["continue: fix the test"], "attempt": "ask:lane-T02"})
     );
     assert_eq!(log::repairs_open(&w.common), ["r1", "r2"]);
@@ -173,7 +173,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
         "{err}"
     );
     let lines = w.lane();
-    let four = attempt_of(&lines, "461-4");
+    let four = attempt_of(&lines, "lane-4");
     assert_eq!(
         asked(&w)[2],
         format!("SUBJECT=lane-T02-3 FILES={two} {four} spec=461-x dir=specs/461-x")
@@ -197,10 +197,10 @@ fn an_ask_the_arbiter_refuses_still_stops_the_batch_and_its_line_names_the_ask_t
     w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
     let err = step(&l).unwrap_err();
     let lines = w.lane();
-    let (one, two) = (attempt_of(&lines, "461-1"), attempt_of(&lines, "461-2"));
+    let (one, two) = (attempt_of(&lines, "lane-1"), attempt_of(&lines, "lane-2"));
     assert_eq!(
         err,
-        format!("lane: batch 461-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch 461-1), no repair filed: the round arbiter is owed ask:lane-T02 - make arbiter-ask SUBJECT=lane-T02 FILES=\"{one} {two}\" failed (exit 2: refused), its output {two}.arbiter.log: ask it by hand, then dispatch round-arbiter on its bundle; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)")
+        format!("lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-T02 - make arbiter-ask SUBJECT=lane-T02 FILES=\"{one} {two}\" failed (exit 2: refused), its output {two}.arbiter.log: ask it by hand, then dispatch round-arbiter on its bundle; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)")
     );
     assert_eq!(
         lines.iter().rev().find(|x| x["event"] == "stop").unwrap()["trigger"],
@@ -219,7 +219,7 @@ fn an_ask_that_names_no_bundle_still_stops_the_batch_and_its_line_points_at_the_
     assert_eq!(step(&l), Ok(true));
     w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
     let err = step(&l).unwrap_err();
-    let two = attempt_of(&w.lane(), "461-2");
+    let two = attempt_of(&w.lane(), "lane-2");
     assert!(err.contains(&format!(
         "dispatch round-arbiter on the bundle its output names ({two}.arbiter.log)"
     )));

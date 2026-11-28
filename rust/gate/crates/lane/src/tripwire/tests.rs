@@ -149,6 +149,16 @@ fn a_hold_awaits_its_ruling_until_the_ruling_s_ejection_names_its_batch() {
     filed.push(json!({"event": "eject", "of_batch": "461-1", "why": "arbiter"}));
     filed.push(json!({"event": "eject", "of_batch": "461-2", "why": "red"}));
     assert_eq!(awaiting(&filed).len(), 1);
+    // another held change's ruling filed leaves this one awaited (461 T101: a batch of two features stops once for each)
+    filed.push(
+        json!({"event": "eject", "of_batch": "461-2", "why": "arbiter", "change": "bbbbbbbb01"}),
+    );
+    assert_eq!(awaiting(&filed).len(), 1);
+    let mut own = filed.clone();
+    own.push(
+        json!({"event": "eject", "of_batch": "461-2", "why": "arbiter", "change": "aaaaaaaa02"}),
+    );
+    assert!(awaiting(&own).is_empty());
     filed.push(json!({"event": "eject", "of_batch": "461-2", "why": "arbiter"}));
     assert!(awaiting(&filed).is_empty());
 }

@@ -64,7 +64,7 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_same_set_runs_ag
     let lines = w.lane();
     assert_eq!(lines[2]["red"], json!(["hooks l7r-guard.sh"]));
     let flaky = &lines[3];
-    assert_eq!(flaky["batch"], "461-1");
+    assert_eq!(flaky["batch"], "lane-1");
     assert_eq!(flaky["n"], 1);
     assert_eq!(flaky["suites"], json!(["l7r-guard.sh"]));
     assert_eq!(
@@ -73,13 +73,13 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_same_set_runs_ag
     );
     assert_eq!(flaky["again"], true);
     let rerun = flaky["rerun"].as_str().unwrap();
-    assert!(rerun.ends_with("l7r-lane/attempts/461-1-1-hooks.log"));
+    assert!(rerun.ends_with("l7r-lane/attempts/lane-1-1-hooks.log"));
     assert!(std::fs::read_to_string(rerun)
         .unwrap()
         .contains("hooks-test: 1 guard suites green"));
     assert_eq!(
         std::fs::read_to_string(w.common.join("hooks-ran")).unwrap(),
-        "batch=461-1 spec=461-x dir=specs/461-x\n"
+        "batch=lane-1 spec=461-x dir=specs/461-x\n"
     );
     assert_eq!(lines[5]["n"], 2);
     assert_eq!(lines[5]["set"], json!([&one[..10]]));
@@ -255,7 +255,7 @@ fn a_rerun_whose_file_cannot_be_written_goes_on_as_the_red_it_was() {
     let w = suites("lane-flaky-file");
     let one = w.hand_in("461", "T01", "tests/hooks/test-l7r-guard.sh", "a\n");
     red_once(&w, RED);
-    std::fs::create_dir_all(w.common.join("l7r-lane/attempts/461-1-1-hooks.log")).unwrap();
+    std::fs::create_dir_all(w.common.join("l7r-lane/attempts/lane-1-1-hooks.log")).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(ran(&w), 0);
@@ -299,5 +299,41 @@ fn the_gate_s_stale_stamp_path_red_in_a_suite_is_read_as_red_in_the_suites_alone
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "flaky").len(), 1);
     assert!(of(&w, "eject").is_empty());
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+}
+
+/// A SET OF SEVERAL FEATURES (461 T101): the re-run is given the batch and the set's filing feature as the landing was, and the red
+/// it narrows is placed among changes named `<feature>:<task>` - so of two features' T01, the one whose suite stayed red is ejected
+/// as a repair of ITS feature and the other lands.
+#[test]
+fn a_mixed_batch_s_rerun_runs_under_the_filing_feature_and_its_narrowed_red_ejects_the_change_s_own_feature(
+) {
+    let w = suites("lane-flaky-mixed");
+    let one = w.hand_in("461", "T01", "scripts/hooks/set-down-hooks.sh", "b\n");
+    let two = w.hand_in("462", "T01", "tests/hooks/test-l7r-guard.sh", "a\n");
+    let shard = "\u{1b}[1mHOOK TESTS FAILED: set-down-hooks.sh.2 (whole log kept: /c/.git/l7r-hooks-failed/x-set-down-hooks.sh.2-p1.log)\u{1b}[0m\n";
+    red_once(&w, &format!("{shard}{RED}"));
+    std::fs::write(w.common.join("hooks-red"), RED).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let flaky = of(&w, "flaky");
+    assert_eq!(flaky.len(), 1);
+    assert_eq!(flaky[0]["batch"], "lane-1");
+    assert_eq!(flaky[0]["suites"], json!(["set-down-hooks.sh"]));
+    assert_eq!(flaky[0]["again"], false);
+    let rerun = flaky[0]["rerun"].as_str().unwrap();
+    assert!(rerun.ends_with("l7r-lane/attempts/lane-1-1-hooks.log"));
+    assert_eq!(
+        std::fs::read_to_string(w.common.join("hooks-ran")).unwrap(),
+        "batch=lane-1 spec=461-x dir=specs/461-x\n"
+    );
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1);
+    assert_eq!(ejects[0]["change"], json!(two));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["feature"], "462-y");
+    assert_eq!(entries[0]["tasks"], json!(["T01"]));
+    assert_eq!(entries[0]["units"], json!(["hooks l7r-guard.sh"]));
     assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
 }

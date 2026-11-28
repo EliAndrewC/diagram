@@ -184,19 +184,31 @@ fn strings(v: &Value) -> Vec<String> {
 }
 
 /// The holds of `lane` whose ruling's repair is not yet filed: a `stop` line naming a batch and a trigger, and no `eject` line of
-/// that batch (`of_batch`) with `why` `arbiter` after it.
+/// that batch (`of_batch`) with `why` `arbiter` naming a change it holds - a batch of several features stops once for each
+/// feature's held task (461 T101), and one's ruling filed leaves the other's awaited; a stop line holding no change, or an `eject`
+/// line naming none, is read by the batch alone, as before.
 #[must_use]
 pub fn awaiting(lane: &[Value]) -> Vec<Held> {
-    let filed: BTreeSet<&str> = lane
+    let filed: BTreeSet<(&str, &str)> = lane
         .iter()
         .filter(|l| l["event"] == "eject" && l["why"] == "arbiter")
-        .filter_map(|l| l["of_batch"].as_str())
+        .filter_map(|l| {
+            Some((
+                l["of_batch"].as_str()?,
+                l["change"].as_str().unwrap_or_default(),
+            ))
+        })
         .collect();
+    let done = |batch: &str, held: &[String]| {
+        filed.iter().any(|(b, c)| {
+            *b == batch && (held.is_empty() || c.is_empty() || held.iter().any(|h| h == c))
+        })
+    };
     lane.iter()
         .filter(|l| l["event"] == "stop" && l["why"] == "arbiter")
         .filter_map(|l| {
             let batch = l["batch"].as_str()?;
-            (!filed.contains(batch)).then(|| Held {
+            (!done(batch, &strings(&l["held"]))).then(|| Held {
                 batch: batch.to_owned(),
                 trigger: l["trigger"].as_str().unwrap_or_default().to_owned(),
                 spec: l["spec"].as_str().unwrap_or_default().to_owned(),

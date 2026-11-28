@@ -209,14 +209,17 @@ impl Stopped {
     /// The lane's log as a runner whose carry stopped leaves it: the batch, its stopped `carry`, the runner's `stop` (no batch).
     fn stopped_carry(&self) {
         let lines = [
-            ("batch", json!({"batch": "461-1", "changes": [self.theirs]})),
+            (
+                "batch",
+                json!({"batch": "lane-1", "changes": [self.theirs]}),
+            ),
             (
                 "carry",
-                json!({"batch": "461-1", "code": 2, "conflict": ["rust/x.rs"]}),
+                json!({"batch": "lane-1", "code": 2, "conflict": ["rust/x.rs"]}),
             ),
             (
                 "stop",
-                json!({"pid": 1, "why": "error: lane: batch 461-1: the carry stopped"}),
+                json!({"pid": 1, "why": "error: lane: batch lane-1: the carry stopped"}),
             ),
         ];
         for (event, fields) in lines {
@@ -244,7 +247,7 @@ fn a_stopped_carry_s_conflict_in_the_lane_s_tree_is_reset_away_before_the_build_
     assert_eq!(
         started.stdout,
         format!(
-            "lane: the lane's tree {} held batch 461-1's stopped carry (a cherry-pick in progress): brought to origin/main before the build, as the runner's resume brings it\nlane: the runner started (pid {})\n",
+            "lane: the lane's tree {} held batch lane-1's stopped carry (a cherry-pick in progress): brought to origin/main before the build, as the runner's resume brings it\nlane: the runner started (pid {})\n",
             w.land.display(),
             pid.unwrap()
         )
@@ -264,14 +267,14 @@ fn a_pick_in_progress_with_no_stopped_carry_open_is_left_as_it_is_and_the_build_
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-1", "changes": [w.theirs]}),
+        &json!({"batch": "lane-1", "changes": [w.theirs]}),
     )
     .unwrap();
     crate::log::append(
         &w.common,
         "t",
         "carry",
-        &json!({"batch": "461-1", "code": 0, "conflict": []}),
+        &json!({"batch": "lane-1", "code": 0, "conflict": []}),
     )
     .unwrap();
     let left = w.start();

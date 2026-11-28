@@ -74,7 +74,7 @@ const PROBE_LINES: &str = concat!(
     "\n"
 );
 
-const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" specs/461-x/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\n";
+const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/arrives\" ]; then mv \"$$c/arrives\" \"$$c/builder-pool.log\"; fi\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do case $$t in *:*) d=$$(ls -d specs/$${t%%:*}-*); t=$${t#*:};; *) d=$$(ls -d specs/$(F)-*);; esac; sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" $$d/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\n";
 
 /// The round arbiter's ask (461 T18), as the lane runs it in its tree: its words kept in the common directory's `asked` file, the
 /// bundle named on stdout; with an `ask-fails` file there, refused; with an `ask-silent` file, done with no bundle named.
@@ -123,6 +123,12 @@ fn world(tag: &str) -> World {
         &clone,
         "specs/461-x/tasks.md",
         "- [ ] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n",
+    );
+    // a second feature, for a batch of several (461 T101): its tasks' ids the first's
+    put(
+        &clone,
+        "specs/462-y/tasks.md",
+        "- [ ] T01 one\n- [ ] T02 two\n",
     );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-qm", "the world"]);
@@ -260,14 +266,14 @@ fn two_hand_ins_land_as_one_batch_one_push_both_ticked_both_refs_deleted_one_owe
     assert_eq!(lines[4]["runs"], 1);
     assert_eq!(
         lines[5]["line"],
-        "lane: batch 461-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes)"
+        "lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes)"
     );
     let attempt = std::fs::read_to_string(lines[2]["attempt"].as_str().unwrap()).unwrap();
-    assert!(attempt.contains("land F=461 T=T01 T02 NOTE=461 T01: work; 461 T02: work - landed by the lane, batch 461-1 batch=461-1 spec=461-x alone=1 backup=off"), "{attempt}");
+    assert!(attempt.contains("land F=461 T=T01 T02 NOTE=461 T01: work; 461 T02: work - landed by the lane, batch lane-1 batch=lane-1 spec=461-x alone=1 backup=off"), "{attempt}");
     assert!(lines[2]["attempt"]
         .as_str()
         .unwrap()
-        .ends_with("l7r-lane/attempts/461-1-1.log"));
+        .ends_with("l7r-lane/attempts/lane-1-1.log"));
     assert_eq!(w.origin_holds("a.txt"), "a");
     assert_eq!(w.origin_holds("b.txt"), "b");
     assert!(w
@@ -306,7 +312,7 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     );
     let lines = w.lane();
     let attempt = lines[2]["attempt"].as_str().unwrap().to_owned();
-    assert!(attempt.ends_with("l7r-lane/attempts/461-1-1.log"));
+    assert!(attempt.ends_with("l7r-lane/attempts/lane-1-1.log"));
     assert_eq!(lines[2]["code"], 2);
     assert_eq!(lines[2]["red"], json!(["lib/two test"]));
     assert_eq!(lines[3]["candidates"], json!([two]));
@@ -316,7 +322,7 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     assert_eq!(lines[4]["why"], "red");
     assert_eq!(
         lines[5]["line"],
-        format!("lane: batch 461-1 red at attempt 1 - 461 T02 ejected as repair r1 (red: lib/two test) - make builder-next hands it to a fresh builder: {attempt}")
+        format!("lane: batch lane-1 red at attempt 1 - 461 T02 ejected as repair r1 (red: lib/two test) - make builder-next hands it to a fresh builder: {attempt}")
     );
     assert_eq!(lines[7]["n"], 2);
     assert_eq!(lines[7]["set"], json!([&one[..10]]));
@@ -326,7 +332,7 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     assert_eq!(lines[9]["runs"], 2);
     assert_eq!(
         lines[10]["line"],
-        "lane: batch 461-1 landed - 461 T01 (1 change(s), 1 ejected, 2 run(s), 0 minutes)"
+        "lane: batch lane-1 landed - 461 T01 (1 change(s), 1 ejected, 2 run(s), 0 minutes)"
     );
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 1);
@@ -334,7 +340,7 @@ fn a_red_the_record_places_ejects_its_change_as_a_repair_entry_and_the_other_lan
     entry.as_object_mut().unwrap().remove("utc");
     assert_eq!(
         entry,
-        json!({"repair": "r1", "feature": "461-x", "tasks": ["T02"], "kind": "fix", "ejected": [two], "batch": "461-1",
+        json!({"repair": "r1", "feature": "461-x", "tasks": ["T02"], "kind": "fix", "ejected": [two], "batch": "lane-1",
             "why": "red", "units": ["lib/two test"], "attempt": attempt})
     );
     assert_eq!(w.origin_holds("a.txt"), "a");
@@ -388,16 +394,16 @@ fn a_red_the_record_cannot_place_is_halved_and_each_change_red_alone_is_ejected_
         assert_eq!(line["why"], "red");
     }
     let attempt = lines[5]["attempt"].as_str().unwrap().to_owned();
-    assert!(attempt.ends_with("461-1-2.log"));
+    assert!(attempt.ends_with("lane-1-2.log"));
     assert_eq!(
         lines[7]["line"],
-        format!("lane: batch 461-1 red at attempt 2 - 461 T01 ejected as repair r1 (red: the record names none) - make builder-next hands it to a fresh builder: {attempt}")
+        format!("lane: batch lane-1 red at attempt 2 - 461 T01 ejected as repair r1 (red: the record names none) - make builder-next hands it to a fresh builder: {attempt}")
     );
     assert_eq!(lines[12]["landed"], json!([]));
     assert_eq!(lines[12]["ejected"], json!([one, two]));
     assert_eq!(
         lines[13]["line"],
-        "lane: batch 461-1 ended - nothing landed, 2 ejected (3 run(s), 0 minutes)"
+        "lane: batch lane-1 ended - nothing landed, 2 ejected (3 run(s), 0 minutes)"
     );
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 2);
@@ -414,7 +420,7 @@ fn a_red_the_record_cannot_place_is_halved_and_each_change_red_alone_is_ejected_
     assert_eq!(step(&l), Ok(true));
     assert_eq!(
         w.lane().last().unwrap()["line"],
-        "lane: batch 461-2 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
+        "lane: batch lane-2 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
     );
     assert_eq!(w.refs(), "refs/l7r/done/461-T02");
 }
@@ -426,7 +432,7 @@ fn a_make_killed_mid_landing_stops_the_runner_with_the_batch_open_and_ejects_not
     std::fs::write(w.common.join("kill"), "").unwrap();
     let l = lane_of(&w);
     let err = step(&l).unwrap_err();
-    let head = "lane: batch 461-1: make land ended with no exit code at attempt 1";
+    let head = "lane: batch lane-1: make land ended with no exit code at attempt 1";
     assert!(err.starts_with(head), "{err}");
     assert_eq!(w.events(), ["batch", "carry", "run", "owed"]);
     assert_eq!(w.lane()[2]["code"], -1);
@@ -457,22 +463,22 @@ fn a_kill_between_a_repair_entry_and_its_eject_lines_resumes_what_the_log_has_no
         tasks: vec!["T01".into(), "T02".into()],
         kind: "fix".into(),
         ejected: vec![one.clone(), two.clone()],
-        batch: "461-1".into(),
+        batch: "lane-1".into(),
         why: "unplaced".into(),
         units: Vec::new(),
         attempt: "a.log".into(),
     };
     assert_eq!(repairs::file(&w.common, "t", &entry), Ok("r1".into()));
     for (event, fields) in [
-        ("batch", json!({"batch": "461-1", "changes": [one, two]})),
-        ("run", json!({"batch": "461-1", "n": 1, "code": 2})),
+        ("batch", json!({"batch": "lane-1", "changes": [one, two]})),
+        ("run", json!({"batch": "lane-1", "n": 1, "code": 2})),
         (
             "attribute",
-            json!({"batch": "461-1", "candidates": [one, two], "how": "none"}),
+            json!({"batch": "lane-1", "candidates": [one, two], "how": "none"}),
         ),
         (
             "eject",
-            json!({"batch": "461-1", "change": one, "repair": "r1", "why": "unplaced"}),
+            json!({"batch": "lane-1", "change": one, "repair": "r1", "why": "unplaced"}),
         ),
     ] {
         log::append(&w.common, "t", event, &fields).unwrap();
@@ -627,10 +633,10 @@ fn a_killed_runner_s_open_batch_resumes_as_its_next_attempt() {
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
     let l = lane_of(&w);
     for (event, fields) in [
-        ("batch", json!({"batch": "461-1", "changes": [one]})),
+        ("batch", json!({"batch": "lane-1", "changes": [one]})),
         (
             "run",
-            json!({"batch": "461-1", "n": 1, "set": [&one[..10]], "code": -1}),
+            json!({"batch": "lane-1", "n": 1, "set": [&one[..10]], "code": -1}),
         ),
     ] {
         log::append(&w.common, "t", event, &fields).unwrap();
@@ -640,7 +646,7 @@ fn a_killed_runner_s_open_batch_resumes_as_its_next_attempt() {
     let lines = w.lane();
     let run = lines.iter().rev().find(|x| x["event"] == "run").unwrap();
     assert_eq!(run["n"], 2);
-    assert!(run["attempt"].as_str().unwrap().ends_with("461-1-2.log"));
+    assert!(run["attempt"].as_str().unwrap().ends_with("lane-1-2.log"));
     assert_eq!(lines.last().unwrap()["event"], "owed");
     assert!(lines
         .iter()
@@ -660,7 +666,7 @@ fn a_resumed_batch_origin_main_already_holds_lands_with_no_run() {
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-2", "changes": [one]}),
+        &json!({"batch": "lane-2", "changes": [one]}),
     )
     .unwrap();
     let b = open(&w);
@@ -695,7 +701,7 @@ fn an_attempt_file_that_cannot_be_written_is_an_error_naming_it() {
     std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
     std::fs::write(w.common.join("l7r-lane/attempts"), "").unwrap();
     let err = step(&lane_of(&w)).unwrap_err();
-    assert!(err.contains("attempts/461-1-1.log"), "{err}");
+    assert!(err.contains("attempts/lane-1-1.log"), "{err}");
 }
 
 #[test]
@@ -762,7 +768,7 @@ fn a_reset_with_nothing_to_carry_leaves_the_lane_tree_s_launcher_built_so_the_ne
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-2", "changes": [one]}),
+        &json!({"batch": "lane-2", "changes": [one]}),
     )
     .unwrap();
     resume(&l, &open(&w), &[one.clone()]).unwrap();
@@ -783,7 +789,7 @@ fn a_reset_with_nothing_to_carry_leaves_the_lane_tree_s_launcher_built_so_the_ne
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-3", "changes": [one]}),
+        &json!({"batch": "lane-3", "changes": [one]}),
     )
     .unwrap();
     resume(&l, &open(&w), &[one]).unwrap();
@@ -817,7 +823,7 @@ fn a_green_batch_whose_push_fails_twice_files_one_integrate_entry_and_one_owed_l
         assert_eq!(push["set"], json!([&one[..10], &two[..10]]));
     }
     let attempt = lines[5]["attempt"].as_str().unwrap().to_owned();
-    assert!(attempt.ends_with("l7r-lane/attempts/461-1-2.log"));
+    assert!(attempt.ends_with("l7r-lane/attempts/lane-1-2.log"));
     for (line, sha) in [(&lines[7], &one), (&lines[8], &two)] {
         assert_eq!(line["change"], json!(sha));
         assert_eq!(line["repair"], "r1");
@@ -828,7 +834,7 @@ fn a_green_batch_whose_push_fails_twice_files_one_integrate_entry_and_one_owed_l
     assert_eq!(owed[0].get(crate::wake::STOPPED), None);
     assert_eq!(
         owed[0]["line"],
-        format!("lane: batch 461-1 green but its push failed twice - 461 T01 T02 filed as repair r1 (integrate, push: {PUSH_FAILED}) - make builder-next hands it to a fresh builder: {attempt}")
+        format!("lane: batch lane-1 green but its push failed twice - 461 T01 T02 filed as repair r1 (integrate, push: {PUSH_FAILED}) - make builder-next hands it to a fresh builder: {attempt}")
     );
     assert_eq!(lines[9]["landed"], json!([]));
     assert_eq!(lines[9]["ejected"], json!([one, two]));
@@ -840,7 +846,7 @@ fn a_green_batch_whose_push_fails_twice_files_one_integrate_entry_and_one_owed_l
     assert_eq!(
         entry,
         json!({"repair": "r1", "feature": "461-x", "tasks": ["T01", "T02"], "kind": "integrate", "ejected": [one, two],
-            "batch": "461-1", "why": "push", "units": [PUSH_FAILED], "attempt": attempt})
+            "batch": "lane-1", "why": "push", "units": [PUSH_FAILED], "attempt": attempt})
     );
     // the batch ended, not stopped: nothing ticked on origin, both refs kept for the repair, no batch formed again
     assert!(w
@@ -870,7 +876,7 @@ fn a_push_that_fails_once_runs_the_batch_again_on_the_new_origin_main_and_lands(
     assert_eq!(lines[7]["landed"], json!([one]));
     assert_eq!(
         lines[8]["line"],
-        "lane: batch 461-1 landed - 461 T01 (1 change(s), 2 run(s), 0 minutes)"
+        "lane: batch lane-1 landed - 461 T01 (1 change(s), 2 run(s), 0 minutes)"
     );
     // another writer's commit, pushed while the first push failed, is under the landing: the tree was brought to the new main
     assert_eq!(w.origin_holds("a.txt"), "a");
@@ -888,14 +894,14 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
     let set = json!([&one[..10]]);
     for (event, fields) in [
-        ("batch", json!({"batch": "461-1", "changes": [one]})),
+        ("batch", json!({"batch": "lane-1", "changes": [one]})),
         (
             "run",
-            json!({"batch": "461-1", "n": 1, "set": set, "code": 2}),
+            json!({"batch": "lane-1", "n": 1, "set": set, "code": 2}),
         ),
         (
             "push",
-            json!({"batch": "461-1", "set": set, "code": 2, "failed": true}),
+            json!({"batch": "lane-1", "set": set, "code": 2, "failed": true}),
         ),
     ] {
         log::append(&w.common, "t", event, &fields).unwrap();
@@ -914,12 +920,14 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
     assert!(entries[0]["attempt"]
         .as_str()
         .unwrap()
-        .ends_with("461-1-2.log"));
+        .ends_with("lane-1-2.log"));
 }
 
 mod conflict;
 mod flaky;
+mod freeze;
 mod halving;
 mod hold;
+mod mixed;
 mod tree_lock;
 mod tripwire;

@@ -1,5 +1,6 @@
 //! `l7r-gate land <feature> "<T1 [T2 ...]>"` (`make land F=<feature> T="<T1 [T2 ...]>" NOTE="<what was verified>"`) - one command lands
-//! one task or several and ticks them (feature 405 T33, D5; it grew from 385 T117's `land-batch`, which `make land-batch` still names).
+//! one task or several and ticks them, of one feature or of several (`make land F="461 462" T="461:T01 462:T01"`, 461 T101, [`groups`]:
+//! one gate and one push, each feature's rows, hold and ticks its own) (feature 405 T33, D5; it grew from 385 T117's `land-batch`, which `make land-batch` still names).
 //! Ported from `scripts/land.py` by feature 449 T121 (`ask:449-T83-scope`, T83's fifth slice), every refusal, check and line as the Python
 //! had them; `land.py` landed its own deletion, the commit that put this behind `make land`.
 //!
@@ -32,6 +33,7 @@ mod carry;
 mod carry_done;
 mod cheap;
 mod claims_wait;
+mod groups;
 mod hand_in;
 pub use hand_in::base as hand_in_base;
 mod inproc;
@@ -43,10 +45,12 @@ mod phase;
 mod ready;
 mod route;
 mod stop;
+mod ticks;
 pub mod unfinished;
 mod writers;
 
 pub use cheap::Pass;
+use groups::Group;
 
 use l7r_shared::env::Rooted;
 use std::cell::RefCell;
@@ -120,7 +124,8 @@ pub struct Land {
     /// `make land ... BOXES=1` (`LAND_BOXES`): the landing ticks a physical task's research boxes, as `make tick BOXES=1` does (410 T01
     /// was refused with a pointer to BOXES=1, which `make land` did not pass on).
     boxes: bool,
-    /// The tasks with a research box still open, as the first pass's tick check read them (`box_open`): the tick's `--boxes` choice under
+    /// The tasks with a research box still open, each keyed by its feature ([`box_key`]: two features of one landing may each hold a
+    /// `T01`, 461 T101), as the first pass's tick check read them (`box_open`): the tick's `--boxes` choice under
     /// `BOXES=1`, `land.py`'s `_box_flag`, made here in the land (feature 449 T121, its plan review: the choice is the land's, the reading
     /// of the boxes the tick's one `boxes_refusal`, in process since T131).
     box_open: RefCell<Vec<String>>,
@@ -135,7 +140,9 @@ pub struct Land {
     /// The make target the landing runs under, which its phase lines name (feature 451 T06, [`phase::run_target`]).
     make_target: String,
     /// The tasks being landed, which each phase line carries the first of, and the feature landed (`d`'s name), whose log every line
-    /// is filed in (feature 451 T06: a task never started in the clone is still its feature's).
+    /// is filed in (feature 451 T06: a task never started in the clone is still its feature's). In a landing of several features
+    /// (461 T101, [`groups`]) the feature is the first group's - the filing feature, whose log the lane's attribution reads - and the
+    /// tasks are its own by their plain ids, then each other group's as `T=` named them (`462:T01`).
     landing_tasks: RefCell<Vec<String>>,
     landing_feature: RefCell<String>,
     /// The push went out (exit 0, or 3 with other sessions' edits merged): the `end` line's `landed`, its code apart (feature 451 T06).
@@ -143,8 +150,12 @@ pub struct Land {
     /// When the landing's arguments were read (the `end` line's `t0`), and whether its `end` is written - at the push, or at its exit.
     began: std::cell::Cell<Option<std::time::SystemTime>>,
     ended: std::cell::Cell<bool>,
-    /// The first pass ruled the landing's tasks ready beside the mark's task (451 T101, [`ready`]): the push is told so.
-    ready: std::cell::Cell<bool>,
+    /// The spec directories of the groups the first pass ruled ready beside the mark's task (451 T101, [`ready`]; a landing of one
+    /// feature has one): the push is told each.
+    ready: RefCell<Vec<PathBuf>>,
+    /// The group the push names (`SPECIFY_FEATURE`, `L7R_LAND_TICKS`, and by plain ids in `L7R_LAND_READY`; [`groups`]): the first
+    /// one ruled ready, else the first.
+    primary: std::cell::Cell<usize>,
     /// The hand-in base while the first pass runs in its hand-in mode ([`Pass::HandIn`], 461 T06): the delta is the working tree
     /// against it, and the records the pass writes are left uncommitted in the tree. `None` outside that pass.
     hand_in: RefCell<Option<String>>,
@@ -184,7 +195,8 @@ impl Land {
             pushed: std::cell::Cell::new(false),
             began: std::cell::Cell::new(None),
             ended: std::cell::Cell::new(false),
-            ready: std::cell::Cell::new(false),
+            ready: RefCell::new(Vec::new()),
+            primary: std::cell::Cell::new(0),
             hand_in: RefCell::new(None),
         }
     }
@@ -341,11 +353,26 @@ impl Land {
         Ok(())
     }
 
+    /// The landing of one feature's tasks: [`Land::land_groups`] over its one group.
+    #[cfg(test)]
+    fn land(&self, d: &Path, tasks: &[String], note: &str) -> Result<i32, String> {
+        self.land_groups(&[Group::one(d, tasks)], note)
+    }
+
     /// The landing, after its arguments: every pass, the ticks and the push; the exit code. Each step writes its phase line at its end
     /// (feature 451 T06, [`phase`]): `cheap`, `gate`, `claims` and `push`, one after another, the cohort's nested in the gate's.
-    fn land(&self, d: &Path, tasks: &[String], note: &str) -> Result<i32, String> {
-        self.landing_tasks.replace(tasks.to_vec());
-        self.landing_feature.replace(name_of(d));
+    /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
+    /// their number, and for each group its own rows, records, hold and ticks.
+    fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
+        let first = &groups[0];
+        let asked: Vec<String> = first
+            .tasks
+            .iter()
+            .cloned()
+            .chain(groups[1..].iter().flat_map(Group::named))
+            .collect();
+        self.landing_tasks.replace(asked);
+        self.landing_feature.replace(name_of(&first.d));
         // AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292, [`unfinished`]): asked before the dirty clone is sent to land alone - which
         // landed T270's HEAD without its staged code - and before the first pass, whose own commits would conclude a stopped pick
         let unfinished = unfinished::refusals(&self.root)?;
@@ -358,17 +385,28 @@ impl Land {
         }
         // THE TASKS' DONE COMMITS CARRIED FIRST (451 T397, [`carry_done`]): before the land-alone choice, the first pass and the gate,
         // so each reads the carried HEAD and no write to the clone lands inside the gate's run
-        let rc = self.carry_done(d, tasks)?;
-        if rc != 0 {
-            return Ok(rc);
+        for g in groups {
+            let rc = self.carry_done(&g.d, &g.tasks)?;
+            if rc != 0 {
+                return Ok(rc);
+            }
         }
         if self.alone_owed()? {
-            return self.alone(d, tasks);
+            // SEVERAL FEATURES LAND FROM A CLEAN TREE (461 T101): `land-alone.sh` takes one feature's commit apart from the clone's
+            // uncommitted work, and the lane's tree, the one place such a landing is formed, is clean (`L7R_LAND_ALONE=1`)
+            if groups.len() > 1 {
+                self.warn(&format!(
+                    "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {}",
+                    rows(&[SEVERAL_ALONE.to_owned()])
+                ));
+                return Ok(2);
+            }
+            return self.alone(&first.d, &first.tasks);
         }
         let mut claims: Vec<String> = Vec::new();
         let mut stops: Vec<String> = Vec::new();
         self.phase("cheap", || {
-            stops = self.cheap_refusals(d, tasks, note, &Pass::Landing, Some(&mut claims))?;
+            stops = self.cheap_groups(groups, note, Some(&mut claims))?;
             Ok(if stops.is_empty() { 0 } else { 2 })
         })?;
         if !stops.is_empty() {
@@ -397,28 +435,31 @@ impl Land {
             return Ok(rc);
         }
         let rc = self.phase("claims", || {
-            let why = self.wait_for_claims(tasks, Some(d))?;
+            let dirs: Vec<&Path> = groups.iter().map(|g| g.d.as_path()).collect();
+            let why = self.wait_for_claims(&groups[self.primary.get()].tasks, &dirs)?;
             if !why.is_empty() {
                 self.warn(&claims_wait::claims_stop_line(&why));
                 return Ok(2);
             }
-            // the passes the claims round made beside the gate (405 T52, D27)
-            self.write_ledger(d, tasks)?;
-            // ...AND A PASS THAT WRITE COULD NOT TAKE IS REFUSED HERE, BEFORE THE TICKS (451 T413): the push's ledger row met it after
-            // the gate, on a check dispatched while the gate ran and traced to no task this landing lands
-            let owed = self.ledger_refusal(d, tasks);
-            if !owed.is_empty() {
-                self.warn(&format!(
-                    "land: refused before the ticks - nothing ticked, nothing pushed: {owed}"
-                ));
-                return Ok(2);
+            for g in groups {
+                // the passes the claims round made beside the gate (405 T52, D27)
+                self.write_ledger(&g.d, &g.tasks)?;
+                // ...AND A PASS THAT WRITE COULD NOT TAKE IS REFUSED HERE, BEFORE THE TICKS (451 T413): the push's ledger row met it
+                // after the gate, on a check dispatched while the gate ran and traced to no task this landing lands
+                let owed = self.ledger_refusal(&g.d, &g.tasks);
+                if !owed.is_empty() {
+                    self.warn(&format!(
+                        "land: refused before the ticks - nothing ticked, nothing pushed: {owed}"
+                    ));
+                    return Ok(2);
+                }
             }
             Ok(0)
         })?;
         if rc != 0 {
             return Ok(rc);
         }
-        let rc = self.phase("push", || self.tick_and_push(d, tasks, note))?;
+        let rc = self.phase("push", || self.tick_and_push(groups, note))?;
         // THE PUSH IS THE LANDING (T06's plan review, T06-stop-after-push): its `end` written the moment the push went out, so no
         // later stop - `make land-stop` in the tail below - leaves a pushed landing reading unlanded
         if self.pushed.get() {
@@ -430,108 +471,6 @@ impl Land {
         self.phase("after-push", || {
             self.after_push(engine_landed, counter_landed).map(|()| 0)
         })
-    }
-
-    /// ONE PUSH, THE TICKS IN IT (405 T51, D24): T13's landing pushed its work, then its ticks - two runs of every push check.
-    fn tick_and_push(&self, d: &Path, tasks: &[String], note: &str) -> Result<i32, String> {
-        let rel = rel_of(&self.root, d);
-        // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is ticked - the push would refuse its dirty
-        // clone, and a tick's put-back would take its edits of the feature's files with the tick's
-        let writer = self.writer_refusal(tasks)?;
-        if !writer.is_empty() {
-            self.warn(&format!(
-                "land: refused before the ticks - nothing ticked, nothing pushed: {writer}"
-            ));
-            return Ok(2);
-        }
-        let how = if tasks.len() > 1 {
-            format!("landed in batch {}", tasks.join("+"))
-        } else {
-            "landed".to_owned()
-        };
-        // the tasks the landing ticks: `--landing` is honored for these alone - AND THE FEATURE BEING LANDED, named to the push: its
-        // gated merge read `.specify/feature.json`, which `make claim` points at a feature filed mid-task - 443 T12's landing ran its
-        // whole gate, then refused as 445's (2026-10-28)
-        self.export("L7R_LAND_TICKS", &tasks.join(" "));
-        self.export("SPECIFY_FEATURE", &name_of(d));
-        // ...AND THE RULING THAT THEY LAND BESIDE ANOTHER STARTED TASK (451 T101): the push and the CI merge ask the mark's hold again
-        self.export_ready(d, tasks)?;
-        // THE FIX THAT LANDS WITH ITS TASK (451 T182): a round-arbiter tooling fix left pending on one of these tasks (`make
-        // arbiter-fix-done ... LANDING=`) gets its done row now, so the tick commit carries it and fix and tick reach main in one push;
-        // before the ticks, because the closing check at a feature's last tick reads the open fixes too
-        let settled = landing::settle_landing(
-            &self.root,
-            d,
-            tasks,
-            &l7r_gate_core::record::repo::utc_now(),
-        )?;
-        let mut failed = Vec::new();
-        for task in tasks {
-            let rc = self.tick(d, task, &format!("{how}: {note}"))?;
-            if rc != 0 {
-                failed.push(task.as_str());
-            }
-        }
-        if !failed.is_empty() {
-            // the ticks already written put back: a landing that does not push ticks nothing - and an archive a tick created, which a
-            // checkout leaves: an earlier task of the batch archived in a new tasks-done.md (or plan-done.md) would read ticked beside
-            // its box put back open (feature 449 T142)
-            self.put_back(d, &[])?;
-            // ...and the fixes' rows, a log in another feature's directory among them: still pending, for the landing that pushes
-            settled.undo()?;
-            self.warn(&format!(
-                "land: {} refused its tick (above) - nothing landed, nothing ticked",
-                failed.join(", ")
-            ));
-            return Ok(2);
-        }
-        // a tick's honored escape writes its record too (feature 408), and a fix's row its home's log (451 T182)
-        let homes: Vec<String> = settled
-            .homes
-            .iter()
-            .map(|(p, _)| rel_of(&self.root, p))
-            .collect();
-        let mut add = vec!["git", "add", "--", &rel, "dev/bypass-log"];
-        add.extend(homes.iter().map(String::as_str));
-        let message = format!("{}: {} ticked (make land)", name_of(d), tasks.join(" "));
-        // THE TICK COMMITTED, OR PUT BACK - NEVER LEFT STAGED (451 T242: T238's tick commit made nothing, unread, and the revert was
-        // aimed at the commit before it)
-        let tick_sha = match self.commit_tick(&add, &message)? {
-            Ok(sha) => sha,
-            Err(why) => {
-                self.put_back(d, &add[3..])?;
-                settled.undo()?;
-                // the tick's own escape record, as the first pass commits one (feature 408)
-                self.commit_escape_records()?;
-                self.warn(&format!("land: the tick's commit failed ({why}) - its ticks put back, nothing staged, nothing landed; land again"));
-                return Ok(2);
-            }
-        };
-        let rc = self.loud(
-            &[&self.script("sync-with-main.sh"), "done"],
-            &[("L7R_LAND_TICKS", &tasks.join(" "))],
-        )?;
-        self.pushed.set(rc == 0 || rc == MERGED);
-        if rc == 0 || rc == MERGED {
-            landing::forget(&self.root, &settled.triggers)?;
-            let said = settled.said();
-            if !said.is_empty() {
-                self.say(said.trim_end());
-            }
-        }
-        if rc == MERGED {
-            // PUSHED, WITH OTHER SESSIONS' EDITS MERGED INTO FILES IT TOUCHED (405 T107: T107's landing pushed its tick, then reverted it
-            // in the clone as if nothing had landed, so the clone's next push would have unticked main): the ticks stand
-            self.warn(&format!("land: {} landed and ticked - but the pull merged other sessions' edits into files it touched: rerun the gate now (MEASURE_OK names it), then scripts/sync-with-main.sh render-sync", tasks.join(" ")));
-            return Ok(rc);
-        }
-        if rc != 0 {
-            let back = self.revert_ticks(&tick_sha)?;
-            self.warn(&format!("land: the push failed (exit {rc}) - {back}"));
-            return Ok(rc);
-        }
-        self.say(&format!("land: {} landed and ticked", tasks.join(" ")));
-        Ok(0)
     }
 
     /// The push's tail, after the landing's `end` (feature 451 T06's `after-push` step): the fresh block after an engine landing and
@@ -554,13 +493,15 @@ impl Land {
     /// open ([`Land::box_open`]), as `land.py`'s `_box_flag` chose (410 T01 was refused with a pointer to BOXES=1, which `make land` did not
     /// pass on). A raise in the tick (exit 1) ends the landing there, as the import's raise ended `land.py`, nothing put back. The tick is
     /// `--landing`'s: the landed check left out, the task one this landing names.
-    fn tick(&self, d: &Path, task: &str, note: &str) -> Result<i32, String> {
-        let boxes = self.boxes && self.box_open.borrow().iter().any(|t| t == task);
+    fn tick(&self, g: &Group, task: &str, note: &str) -> Result<i32, String> {
+        let d = g.d.as_path();
+        let key = box_key(d, task);
+        let boxes = self.boxes && self.box_open.borrow().contains(&key);
         let env = self.tick_env();
         let mut ask = l7r_gate_task::tick::Ask::with_env(&self.root, d, task, note, &env);
-        // the landing's tasks, as the first pass told `tick::checks` them: a task built inside another (451 T307 part 2) ticks first
-        // in `T="B A"` with its host still open in this landing
-        ask.landing.clone_from(&self.landing_tasks.borrow());
+        // the landing's tasks of this feature, as the first pass told `tick::checks` them: a task built inside another (451 T307
+        // part 2) ticks first in `T="B A"` with its host still open in this landing
+        ask.landing.clone_from(&g.tasks);
         let said = l7r_gate_task::tick::tick(&ask, boxes, true);
         self.pass_through(&said);
         match said.code {
@@ -661,6 +602,14 @@ impl Land {
             .map_err(io)?;
         Ok(log)
     }
+}
+
+/// A mixed landing met with other work uncommitted in its tree.
+const SEVERAL_ALONE: &str = "a landing of several features lands only from a clean tree, and this one holds uncommitted work: land-alone takes one feature's commit apart (451 T88) - commit or set the work aside, or land each feature with its own make land (461 T101)";
+
+/// A task's key among the open research boxes: its feature's directory name and its id.
+fn box_key(d: &Path, task: &str) -> String {
+    format!("{} {task}", name_of(d))
 }
 
 /// What `git rev-parse --absolute-git-dir` said (stdout and stderr), stripped - or the root's `.git` where it said nothing.
@@ -878,7 +827,9 @@ fn main(
     let root = base.at(l7r_gate_task::tick::repo_root(cwd));
     let refused = |code: i32| {
         let make = phase::run_target(Path::new("/proc"), std::process::id());
-        phase::end(&root, &args[0], &tasks, began, &Ok(code), &make);
+        // filed in the first feature `F=` names (461 T101: `F=` may name several)
+        let filing = task_ids(&args[0]).into_iter().next().unwrap_or_default();
+        phase::end(&root, &filing, &tasks, began, &Ok(code), &make);
         Ok(code)
     };
     let note = strip(note).to_owned();
@@ -886,18 +837,28 @@ fn main(
         eprintln!("land: refused - NOTE= is empty; say what was verified, as make tick asks");
         return refused(2);
     }
-    let Some(d) =
-        l7r_gate_task::tick::spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file())
-    else {
-        eprintln!(
-            "land: no single specs/{}* directory with a tasks.md under {}",
-            args[0],
-            root.display()
-        );
-        return refused(2);
+    let parsed = match groups::parse(&args[0], &tasks) {
+        Ok(parsed) => parsed,
+        Err(why) => {
+            eprintln!("{why}");
+            return refused(2);
+        }
     };
+    let mut found = Vec::new();
+    for (feature, own) in parsed {
+        let Some(d) =
+            l7r_gate_task::tick::spec_dir(&root, &feature).filter(|d| d.join("tasks.md").is_file())
+        else {
+            eprintln!(
+                "land: no single specs/{feature}* directory with a tasks.md under {}",
+                root.display()
+            );
+            return refused(2);
+        };
+        found.push((feature, own, d));
+    }
     // THE ONE ROUTE (461 T29, [`route`]): only the lane's tree lands, but by the recorded escape
-    match route::rule(&root, &args[0], &tasks) {
+    match route::rule(&root, &found[0].0, &tasks) {
         route::Route::Lane => {}
         route::Route::Escaped(line) => eprintln!("{line}"),
         route::Route::Refused(why) => {
@@ -905,7 +866,7 @@ fn main(
             return refused(2);
         }
     }
-    Land::new_in(&root, &scripts(&root)).landing(&d, &tasks, &note, began)
+    Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began)
 }
 
 #[cfg(test)]

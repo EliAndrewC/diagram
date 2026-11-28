@@ -11,7 +11,7 @@ use l7r_gate_task::tick::Section;
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::splitlines;
 
-use super::{head, name_of, py_read, rel_of, tail, Land};
+use super::{head, name_of, py_read, rel_of, tail, Group, Land};
 use crate::Reply;
 
 const PHASE_TEMPLATE: &str = ".specify/templates/phase-checklist.md";
@@ -272,7 +272,7 @@ impl Land {
             Pass::HandIn { base, section } => (Some(base.clone()), *section),
         };
         let prior = self.hand_in.replace(base);
-        let out = self.first_pass(d, tasks, note, section, deferred);
+        let out = self.first_pass(&[Group::one(d, tasks)], note, section, deferred);
         let hand_in = self.hand_in.replace(prior).is_some();
         // a builder runs `make builder-done` again, never `make land` (each cure's last words)
         Ok(out?
@@ -287,10 +287,22 @@ impl Land {
             .collect())
     }
 
+    /// The landing's first pass over its groups (461 T101, [`super::groups`]): [`Land::cheap_refusals`]'s landing form for several
+    /// features' tasks, or one's.
+    pub(super) fn cheap_groups(
+        &self,
+        groups: &[Group],
+        note: &str,
+        deferred: Option<&mut Vec<String>>,
+    ) -> Result<Vec<String>, String> {
+        self.first_pass(groups, note, Section::Owed, deferred)
+    }
+
+    /// Once for the landing: the history, the records, the writers, the tripwire, the gates and the push's table. For each group:
+    /// its tasks' rows (each task named as `T=` named it), its ledger rows and its hold.
     fn first_pass(
         &self,
-        d: &Path,
-        tasks: &[String],
+        groups: &[Group],
         note: &str,
         section: Section,
         deferred: Option<&mut Vec<String>>,
@@ -302,49 +314,13 @@ impl Land {
         if !unrelated.is_empty() {
             return Ok(vec![unrelated]);
         }
-        let text = py_read(&d.join("tasks.md"))?;
-        // one refusal shared by several tasks (an hour's step-back) is printed once, naming them all
-        let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
-        let mut add = |why: String, task: &str| match by_why.iter_mut().find(|(w, _)| *w == why) {
-            Some((_, ts)) => ts.push(task.to_owned()),
-            None => by_why.push((why, vec![task.to_owned()])),
-        };
         // the landing tree's HEAD, read once for every task's named files (451 T294, [`super::named`])
         let held = self.held()?;
-        // each task's tick refusal and `refusal(..., landed=False)`, in process (feature 449 T131, where this ran `tick-task.py
-        // --land-check` by path): a raise there is the landing's, as the import's was; the plan section owed but at a build half's or a
-        // measurement's hand-in (461 T44)
-        let env = self.tick_env();
-        for checked in
-            l7r_gate_task::tick::checks(&self.root, d, note, tasks, self.boxes, &env, section)?
-        {
-            if checked.box_open {
-                self.box_open.borrow_mut().push(checked.task.clone());
-            }
-            let task = checked.task.as_str();
-            if !checked.tick.is_empty() {
-                add(checked.tick, task);
-                continue;
-            }
-            if !checked.refusal.is_empty() {
-                add(checked.refusal, task);
-            }
-            // each said, as T20 D2 has it - and a file its own words name that HEAD lacks, its code not carried (451 T294)
-            for why in [
-                self.phase_refusal(d, &text, task)?,
-                self.open_claims_refusal(d, &text, task)?,
-                super::named::refused(d, &text, task, &held),
-            ] {
-                if !why.is_empty() {
-                    add(why, task);
-                }
-            }
+        let mut stops: Vec<String> = Vec::new();
+        for g in groups {
+            stops.extend(self.task_rows(g, note, section, &held)?);
         }
-        let mut stops: Vec<String> = by_why
-            .into_iter()
-            .map(|(why, ts)| format!("{}: {why}", ts.join(", ")))
-            .collect();
-        self.records_on_the_way(d, tasks)?;
+        self.records_on_the_way(groups)?;
         let stale = self.stale_exempt_refusal()?;
         if !stale.is_empty() {
             stops.push(stale);
@@ -352,27 +328,35 @@ impl Land {
         // ANOTHER WRITER'S CHANGES, NAMED (451 T242), with an open builder handoff naming the clone; asked again before the ticks -
         // but not at hand-in, where the tree is the builder's own (461 D4's right column, as the mark's hold and the tripwire below)
         if base.is_none() {
-            let writer = self.writer_refusal(tasks)?;
+            let writer = self.writer_refusal(&super::groups::plain(groups))?;
             if !writer.is_empty() {
                 stops.push(writer);
             }
         }
-        let owed = self.ledger_refusal(d, tasks);
-        if !owed.is_empty() {
-            stops.push(owed);
+        for g in groups {
+            // one row, though several features owe it: the refusal names no feature
+            let owed = self.ledger_refusal(&g.d, &g.tasks);
+            if !owed.is_empty() && !stops.contains(&owed) {
+                stops.push(owed);
+            }
         }
-        // the mark's task holds, unless each task landed is ready beside it (451 T101, `ready.rs`); at hand-in the lane's ordering
-        let held = if base.is_none() {
-            self.hold(d, tasks)?
-        } else {
-            String::new()
-        };
-        if !held.is_empty() {
-            stops.push(format!("held by {held}"));
+        // the mark's task holds, unless each task landed is ready beside it (451 T101, `ready.rs`); at hand-in the lane's ordering -
+        // each group asked and ruled by itself, the first ruled ready the one the push names (461 T101, `groups.rs`)
+        let mut first: Option<usize> = None;
+        for (i, g) in groups.iter().enumerate().filter(|_| base.is_none()) {
+            let held = self.hold(g)?;
+            if !held.is_empty() {
+                stops.push(format!("held by {held}"));
+            } else if first.is_none() && self.ready.borrow().contains(&g.d) {
+                first = Some(i);
+                self.primary.set(i);
+            }
         }
         // ...and, as the push asks, every other spec directory the delta touches and the feature pointer (451 T413, `parity.rs`)
-        stops.extend(self.others_in_progress(d)?);
-        let ticks = tasks.join(" ");
+        let dirs: Vec<&Path> = groups.iter().map(|g| g.d.as_path()).collect();
+        stops.extend(self.others_in_progress(&dirs)?);
+        let primary = &groups[self.primary.get()];
+        let (d, ticks) = (primary.d.as_path(), primary.tasks.join(" "));
         // A RED-GATE TRIPWIRE HOLDS THE LANDING'S GATE (feature 405 T44, D18): asked here with the others, on a landing that runs one
         if base.is_none() && !self.arbiter_ok && self.engine_delta()? {
             let (rc, out) = self.run(&[&self.gate(), "arbiter", "gate-held"], &[])?;
@@ -391,6 +375,60 @@ impl Land {
             stops.push(pushed);
         }
         Ok(stops)
+    }
+
+    /// One group's tasks' rows: each task's tick refusal, its phase checklist, its open claims and the files its words name, a
+    /// refusal several tasks share said once, naming them all - each as `T=` named it ([`Group::token`]).
+    fn task_rows(
+        &self,
+        g: &Group,
+        note: &str,
+        section: Section,
+        held: &super::named::Held,
+    ) -> Result<Vec<String>, String> {
+        let (d, tasks) = (g.d.as_path(), g.tasks.as_slice());
+        let text = py_read(&d.join("tasks.md"))?;
+        // one refusal shared by several tasks (an hour's step-back) is printed once, naming them all
+        let mut by_why: Vec<(String, Vec<String>)> = Vec::new();
+        let mut add = |why: String, task: &str| match by_why.iter_mut().find(|(w, _)| *w == why) {
+            Some((_, ts)) => ts.push(g.token(task)),
+            None => by_why.push((why, vec![g.token(task)])),
+        };
+        // each task's tick refusal and `refusal(..., landed=False)`, in process (feature 449 T131, where this ran `tick-task.py
+        // --land-check` by path): a raise there is the landing's, as the import's was; the plan section owed but at a build half's or a
+        // measurement's hand-in (461 T44)
+        let env = self.tick_env();
+        for checked in
+            l7r_gate_task::tick::checks(&self.root, d, note, tasks, self.boxes, &env, section)?
+        {
+            if checked.box_open {
+                self.box_open
+                    .borrow_mut()
+                    .push(super::box_key(d, &checked.task));
+            }
+            let task = checked.task.as_str();
+            if !checked.tick.is_empty() {
+                add(checked.tick, task);
+                continue;
+            }
+            if !checked.refusal.is_empty() {
+                add(checked.refusal, task);
+            }
+            // each said, as T20 D2 has it - and a file its own words name that HEAD lacks, its code not carried (451 T294)
+            for why in [
+                self.phase_refusal(d, &text, task)?,
+                self.open_claims_refusal(d, &text, task)?,
+                super::named::refused(d, &text, task, held),
+            ] {
+                if !why.is_empty() {
+                    add(why, task);
+                }
+            }
+        }
+        Ok(by_why
+            .into_iter()
+            .map(|(why, ts)| format!("{}: {why}", ts.join(", ")))
+            .collect())
     }
 
     /// The four gates of the first pass, each refusal a stop - but the claims gate's that a round in flight may answer, which goes to
@@ -469,8 +507,10 @@ impl Land {
 
     /// The records the first pass writes and commits for itself: the ledger, the make-targets page, the claims' moved rows, the
     /// carries, the known drifts and its own escape records.
-    fn records_on_the_way(&self, d: &Path, tasks: &[String]) -> Result<(), String> {
-        self.write_ledger(d, tasks)?;
+    fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
+        for g in groups {
+            self.write_ledger(&g.d, &g.tasks)?;
+        }
         // ...and the make-targets page, regenerated where the Makefile moved (feature 405 T46, D19): the push's `make-docs` check
         // refused T43's landing after its hooks-test, for a page `make docs` writes in a second
         // asked in process (feature 449 T135, where it ran `scripts/make-docs.py`): a failed write is passed over as the command's
@@ -523,7 +563,9 @@ impl Land {
         }
         // A FINDING OUTSIDE THE CHANGE IS FILED, NOT REFUSED (feature 405 T36, D10): the carry files every carried claims finding as an
         // open task of this feature - what `make claims-carry` does by hand - and the box lands with the work
-        self.file_carries(d)?;
+        for g in groups {
+            self.file_carries(&g.d)?;
+        }
         self.file_known()?;
         self.commit_escape_records()
     }

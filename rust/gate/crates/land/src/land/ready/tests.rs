@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::put;
 
 use super::super::tests::{fx, has, Fx, NOTE};
-use super::{open_tasks, started_tasks};
+use super::{open_tasks, started_tasks, Group};
 use l7r_shared::speckit::touch::{edit_lines, last_changes};
 
 const HELD: &str =
@@ -147,7 +147,13 @@ fn a_task_not_ready_stays_held_and_says_why() {
         .is_empty());
     quiet
         .land
-        .export_ready(&quiet.root.join("specs/449-x"), &["T1".to_owned()])
+        .export_ready(
+            &[Group::one(
+                &quiet.root.join("specs/449-x"),
+                &["T1".to_owned()],
+            )],
+            0,
+        )
         .unwrap();
     // unstarted since (`make task-unstart`, 451 T359): it is no started task, and cannot land beside one
     let log = quiet.root.join(".git/task-starts.jsonl");
@@ -182,7 +188,7 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     let d = fx.root.join("specs/449-x");
     let tasks = ["T1".to_owned()];
     *fx.answers.holding.borrow_mut() = HELD.to_owned();
-    fx.land.export_ready(&d, &tasks).unwrap();
+    fx.land.export_ready(&[Group::one(&d, &tasks)], 0).unwrap();
     assert!(fx
         .land
         .exported
@@ -193,7 +199,7 @@ fn the_push_asks_the_ruling_again_where_the_mark_moved_while_the_gate_ran() {
     let not = super::super::tests::fx("ready-moved-not");
     *not.answers.holding.borrow_mut() = HELD.to_owned();
     not.land
-        .export_ready(&not.root.join("specs/449-x"), &tasks)
+        .export_ready(&[Group::one(&not.root.join("specs/449-x"), &tasks)], 0)
         .unwrap();
     assert!(!not
         .land

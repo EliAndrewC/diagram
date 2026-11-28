@@ -103,7 +103,7 @@ impl Land {
     pub(super) fn wait_for_claims(
         &self,
         tasks: &[String],
-        d: Option<&Path>,
+        dirs: &[&Path],
     ) -> Result<String, String> {
         let ticks = tasks.join(" ");
         let gate = self.script("gates/claims-gate.sh");
@@ -112,15 +112,17 @@ impl Land {
         let mut said = String::new();
         loop {
             let (mut rc, mut out) = self.run(&[&gate], &env)?;
-            if let Some(d) = d {
-                if rc != 0
-                    && (out.contains("carry:") || out.contains("known:"))
-                    && !["owed (", "introduced:"].iter().any(|w| out.contains(w))
-                {
-                    self.file_carries(d)?; // a carry is filed, not waited on (405 T77: batch 5's wait needed `make claims-carry` by hand)
-                    self.file_known()?; // ...and a known drift recorded, not ruled on (feature 430 T06)
-                    (rc, out) = self.run(&[&gate], &env)?;
+            if !dirs.is_empty()
+                && rc != 0
+                && (out.contains("carry:") || out.contains("known:"))
+                && !["owed (", "introduced:"].iter().any(|w| out.contains(w))
+            {
+                // a carry is filed, not waited on (405 T77: batch 5's wait needed `make claims-carry` by hand), in each feature landed
+                for d in dirs {
+                    self.file_carries(d)?;
                 }
+                self.file_known()?; // ...and a known drift recorded, not ruled on (feature 430 T06)
+                (rc, out) = self.run(&[&gate], &env)?;
             }
             self.commit_escape_records()?;
             let dirty = self.dirty(&[])?;

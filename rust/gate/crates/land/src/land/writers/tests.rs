@@ -57,7 +57,11 @@ fn a_writer_arriving_after_the_claims_wait_is_refused_before_the_ticks() {
     let fx = fx("writers-push-step");
     put(&fx.root, "foreign.rs", "x");
     let d = fx.root.join("specs/449-x");
-    assert_eq!(fx.land.tick_and_push(&d, &["T1".to_owned()], NOTE), Ok(2));
+    assert_eq!(
+        fx.land
+            .tick_and_push(&[super::super::Group::one(&d, &["T1".to_owned()])], NOTE),
+        Ok(2)
+    );
     has(&fx.said().1, "land: refused before the ticks - nothing ticked, nothing pushed: uncommitted changes in the clone, not this landing's: ?? foreign.rs");
     let (status, staged, tasks, subjects) = left(&fx);
     assert_eq!(status, "?? foreign.rs");

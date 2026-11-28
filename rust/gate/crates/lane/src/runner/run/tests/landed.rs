@@ -8,7 +8,7 @@ use super::*;
 /// A first-pass refusal naming no change of the batch: the runner stops with the batch open, as 462-2's first attempt did.
 const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  another landing holds the clone's lock (pid 42)\n";
 
-/// Batch 461-1 of `one` formed and left open by a refusal naming no change, the refusal then answered.
+/// Batch lane-1 of `one` formed and left open by a refusal naming no change, the refusal then answered.
 fn stopped_open(w: &World) {
     std::fs::write(w.common.join("refuse"), HOLD).unwrap();
     let err = step(&lane_of(w)).unwrap_err();
@@ -70,17 +70,17 @@ fn a_resumed_batch_drops_a_change_a_later_hand_in_superseded_and_the_next_batch_
     let left = crate::runner::remaining(&b, &std::collections::BTreeSet::new());
     assert_eq!(left, [one.clone()]);
     resume(&l, &b, &left).unwrap();
-    let end = ended(&w, "461-1");
+    let end = ended(&w, "lane-1");
     assert_eq!(end["landed"], json!([]));
     assert_eq!(end["runs"], 1);
     assert_eq!(step(&l), Ok(true));
     let next = w
         .lane()
         .into_iter()
-        .find(|x| x["event"] == "batch" && x["batch"] == "461-2")
+        .find(|x| x["event"] == "batch" && x["batch"] == "lane-2")
         .unwrap();
     assert_eq!(next["changes"], json!([two]));
-    assert_eq!(ended(&w, "461-2")["landed"], json!([two]));
+    assert_eq!(ended(&w, "lane-2")["landed"], json!([two]));
     assert_eq!(w.origin_holds("a2.txt"), "a2");
     let held = git(
         &w.clone,
@@ -112,7 +112,7 @@ fn a_resumed_change_whose_tasks_origin_main_ticks_is_read_as_landed_with_no_run_
         .map(|x| x["event"].as_str().unwrap().to_owned())
         .collect();
     assert_eq!(after, ["landed", "owed"]);
-    assert_eq!(ended(&w, "461-1")["landed"], json!([one]));
+    assert_eq!(ended(&w, "lane-1")["landed"], json!([one]));
     assert!(repairs::read(&w.common).is_empty());
     assert_eq!(w.refs(), "");
     assert_eq!(l7r_shared::lane_wake::holds_at(&w.common, true), None);
@@ -210,7 +210,7 @@ fn a_change_read_landed_beside_a_red_sibling_is_on_the_landed_line_once() {
     std::fs::write(w.common.join("red"), "").unwrap();
     std::fs::write(w.common.join("tick"), "T01").unwrap();
     assert_eq!(bounded_step(&w), Ok(true));
-    let end = ended(&w, "461-1");
+    let end = ended(&w, "lane-1");
     assert_eq!(end["landed"], json!([one]));
     let mut ejected: Vec<String> = serde_json::from_value(end["ejected"].clone()).unwrap();
     ejected.sort();

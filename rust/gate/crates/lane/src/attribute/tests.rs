@@ -496,3 +496,20 @@ fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others()
     assert_eq!(attribute(&r, &batch), Verdict::Candidates(vec![0, 1]));
     assert_eq!(refusal(&r, &batch), Refusal::None);
 }
+
+/// A ROW OF A LANDING OF SEVERAL FEATURES NAMES ITS TASK WITH ITS FEATURE (461 T101): `462:T1`'s row names 462's change and not
+/// 461's task of the same id; a head that is no task - a word before the colon - names none by task.
+#[test]
+fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
+    let batch = [
+        change(&["a.rs"], &["461:T1"]),
+        change(&["b.rs"], &["462:T1"]),
+    ];
+    let out = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  462:T1: tick: refused - its plan section is a stub\n";
+    let r = reds(&[], SPAN, Path::new("/lane"), out);
+    assert!(matches!(refusal(&r, &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1));
+    let out = out.replace("462:T1: tick", "gate:T1: tick");
+    let r = reds(&[], SPAN, Path::new("/lane"), &out);
+    let named_gate = [change(&["a.rs"], &["gate:T1"])];
+    assert!(matches!(refusal(&r, &named_gate), Refusal::Unnamed(rows) if rows.len() == 1));
+}

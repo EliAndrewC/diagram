@@ -1,0 +1,166 @@
+//! THE TICKS AND THE PUSH (405 T51, D24; split from `land.rs` at the 1,000-line bar by 461 T101, which made the ticks each feature's
+//! own): every group's tasks ticked, each group's ticks committed, and the one `scripts/sync-with-main.sh done` that carries the work
+//! and the ticks - or every tick put back.
+
+use std::fmt::Write as _;
+
+use super::{groups, head, landing, name_of, rel_of, Group, Land, MERGED};
+
+impl Land {
+    /// ONE PUSH, THE TICKS IN IT (405 T51, D24): T13's landing pushed its work, then its ticks - two runs of every push check. In a
+    /// landing of several features (461 T101) every group's tasks are ticked, then each group's ticks committed, one commit a
+    /// feature in the subject a landing's commit has always had, and the one push carries them all; a tick refused, or a commit that
+    /// fails, puts every group's ticks back - the commits already made by a revert each, never rewritten.
+    pub(super) fn tick_and_push(&self, groups: &[Group], note: &str) -> Result<i32, String> {
+        let (named, plain) = (groups::named(groups), groups::plain(groups));
+        // A WRITER THAT ARRIVED DURING THE GATE (451 T242): met here, before anything is ticked - the push would refuse its dirty
+        // clone, and a tick's put-back would take its edits of the feature's files with the tick's
+        let writer = self.writer_refusal(&plain)?;
+        if !writer.is_empty() {
+            self.warn(&format!(
+                "land: refused before the ticks - nothing ticked, nothing pushed: {writer}"
+            ));
+            return Ok(2);
+        }
+        let how = if named.len() > 1 {
+            format!("landed in batch {}", named.join("+"))
+        } else {
+            "landed".to_owned()
+        };
+        // the tasks the landing ticks: `--landing` is honored for these alone - AND THE FEATURE BEING LANDED, named to the push: its
+        // gated merge read `.specify/feature.json`, which `make claim` points at a feature filed mid-task - 443 T12's landing ran its
+        // whole gate, then refused as 445's (2026-10-28). Of several features the push names the primary group ([`groups`])
+        let primary = &groups[self.primary.get()];
+        self.export("L7R_LAND_TICKS", &primary.tasks.join(" "));
+        self.export("SPECIFY_FEATURE", &name_of(&primary.d));
+        // ...AND THE RULING THAT THEY LAND BESIDE ANOTHER STARTED TASK (451 T101): the push and the CI merge ask the mark's hold again,
+        // of every feature the delta carries, so each group's ruling is told (461 T101)
+        self.export_ready(groups, self.primary.get())?;
+        // THE FIX THAT LANDS WITH ITS TASK (451 T182): a round-arbiter tooling fix left pending on one of these tasks (`make
+        // arbiter-fix-done ... LANDING=`) gets its done row now, so the tick commit carries it and fix and tick reach main in one push;
+        // before the ticks, because the closing check at a feature's last tick reads the open fixes too
+        let now = l7r_gate_core::record::repo::utc_now();
+        let mut settled = Vec::new();
+        for g in groups {
+            settled.push(landing::settle_landing(&self.root, &g.d, &g.tasks, &now)?);
+        }
+        let mut failed = Vec::new();
+        for g in groups {
+            for task in &g.tasks {
+                let rc = self.tick(g, task, &format!("{how}: {note}"))?;
+                if rc != 0 {
+                    failed.push(g.token(task));
+                }
+            }
+        }
+        if !failed.is_empty() {
+            // the ticks already written put back: a landing that does not push ticks nothing - and an archive a tick created, which a
+            // checkout leaves: an earlier task of the batch archived in a new tasks-done.md (or plan-done.md) would read ticked beside
+            // its box put back open (feature 449 T142)
+            for g in groups {
+                self.put_back(&g.d, &[])?;
+            }
+            // ...and the fixes' rows, a log in another feature's directory among them: still pending, for the landing that pushes
+            for s in &settled {
+                s.undo()?;
+            }
+            self.warn(&format!(
+                "land: {} refused its tick (above) - nothing landed, nothing ticked",
+                failed.join(", ")
+            ));
+            return Ok(2);
+        }
+        let Some(shas) = self.commit_ticks(groups, &settled)? else {
+            return Ok(2);
+        };
+        let rc = self.loud(
+            &[&self.script("sync-with-main.sh"), "done"],
+            &[("L7R_LAND_TICKS", &primary.tasks.join(" "))],
+        )?;
+        self.pushed.set(rc == 0 || rc == MERGED);
+        if rc == 0 || rc == MERGED {
+            for s in &settled {
+                landing::forget(&self.root, &s.triggers)?;
+                let said = s.said();
+                if !said.is_empty() {
+                    self.say(said.trim_end());
+                }
+            }
+        }
+        if rc == MERGED {
+            // PUSHED, WITH OTHER SESSIONS' EDITS MERGED INTO FILES IT TOUCHED (405 T107: T107's landing pushed its tick, then reverted it
+            // in the clone as if nothing had landed, so the clone's next push would have unticked main): the ticks stand
+            self.warn(&format!("land: {} landed and ticked - but the pull merged other sessions' edits into files it touched: rerun the gate now (MEASURE_OK names it), then scripts/sync-with-main.sh render-sync", named.join(" ")));
+            return Ok(rc);
+        }
+        if rc != 0 {
+            let mut back: Vec<String> = Vec::new();
+            for sha in shas.iter().rev() {
+                let said = self.revert_ticks(sha)?;
+                if !back.contains(&said) {
+                    back.push(said);
+                }
+            }
+            self.warn(&format!(
+                "land: the push failed (exit {rc}) - {}",
+                back.join("; ")
+            ));
+            return Ok(rc);
+        }
+        self.say(&format!("land: {} landed and ticked", named.join(" ")));
+        Ok(0)
+    }
+
+    /// Each group's ticks committed, one commit a feature; the commits, or `None` where one failed - said, every tick put back, the
+    /// commits already made reverted.
+    fn commit_ticks(
+        &self,
+        groups: &[Group],
+        settled: &[landing::Settled],
+    ) -> Result<Option<Vec<String>>, String> {
+        let mut shas: Vec<String> = Vec::new();
+        for (i, (g, s)) in groups.iter().zip(settled).enumerate() {
+            let rel = rel_of(&self.root, &g.d);
+            // a tick's honored escape writes its record too (feature 408), and a fix's row its home's log (451 T182)
+            let homes: Vec<String> = s.homes.iter().map(|(p, _)| rel_of(&self.root, p)).collect();
+            let mut add = vec!["git", "add", "--", &rel, "dev/bypass-log"];
+            add.extend(homes.iter().map(String::as_str));
+            let message = format!(
+                "{}: {} ticked (make land)",
+                name_of(&g.d),
+                g.tasks.join(" ")
+            );
+            // THE TICK COMMITTED, OR PUT BACK - NEVER LEFT STAGED (451 T242: T238's tick commit made nothing, unread, and the revert was
+            // aimed at the commit before it)
+            match self.commit_tick(&add, &message)? {
+                Ok(sha) => shas.push(sha),
+                Err(why) => {
+                    self.put_back(&g.d, &add[3..])?;
+                    for later in &groups[i + 1..] {
+                        self.put_back(&later.d, &[])?;
+                    }
+                    let earlier = self.revert_each(&shas)?;
+                    for s in settled {
+                        s.undo()?;
+                    }
+                    // the tick's own escape record, as the first pass commits one (feature 408)
+                    self.commit_escape_records()?;
+                    self.warn(&format!("land: the tick's commit failed ({why}) - its ticks put back, nothing staged, nothing landed{earlier}; land again"));
+                    return Ok(None);
+                }
+            }
+        }
+        Ok(Some(shas))
+    }
+
+    /// The tick commits a later group's failed commit leaves behind, each reverted with a new commit, the last made first; what the
+    /// refusal adds - nothing where there was none.
+    fn revert_each(&self, shas: &[String]) -> Result<String, String> {
+        let mut said = String::new();
+        for sha in shas.iter().rev() {
+            let back = self.revert_ticks(sha)?;
+            let _ = write!(said, "; the tick commit {} before it: {back}", head(sha, 9));
+        }
+        Ok(said)
+    }
+}

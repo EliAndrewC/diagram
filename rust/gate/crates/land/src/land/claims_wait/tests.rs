@@ -41,7 +41,7 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
 #[test]
 fn the_wait_ends_when_the_gate_passes_on_a_clean_tree() {
     let fx = fx("wait-pass");
-    assert_eq!(fx.land.wait_for_claims(&ticks(), None), Ok(String::new()));
+    assert_eq!(fx.land.wait_for_claims(&ticks(), &[]), Ok(String::new()));
 }
 
 #[test]
@@ -51,10 +51,7 @@ fn a_carry_met_while_waiting_is_filed_and_the_gate_asked_again() {
     fx.answer(&gate, "rcs", "1\n0\n");
     fx.answer(&gate, "sh", "[ -s \"$STUB_DIR/$key.rcs\" ] && [ \"$(head -n1 \"$STUB_DIR/$key.rcs\")\" = 1 ] && echo 'carry: a page moved'\n");
     let d = fx.root.join("specs/449-x");
-    assert_eq!(
-        fx.land.wait_for_claims(&ticks(), Some(&d)),
-        Ok(String::new())
-    );
+    assert_eq!(fx.land.wait_for_claims(&ticks(), &[&d]), Ok(String::new()));
     let asked = fx.answers.asked.borrow().join("\n");
     assert!(asked.contains("claims carry") && asked.contains("claims known"));
 }
@@ -67,7 +64,7 @@ fn a_refusal_no_wait_can_cure_ends_the_wait_at_once() {
     fx.answer(&gate, "out", "introduced: a finding\n");
     let why = fx
         .land
-        .wait_for_claims(&ticks(), Some(&fx.root.join("specs/449-x")))
+        .wait_for_claims(&ticks(), &[&fx.root.join("specs/449-x")])
         .unwrap();
     assert!(why.starts_with("claims-gate.sh refuses on a finding"));
 }
@@ -82,7 +79,7 @@ fn the_wait_runs_out_naming_what_still_stands() {
     fx.answer(&gate, "rc", "1");
     fx.answer(&gate, "out", "owed (impl-drift) k\n");
     fx.answers.flight.borrow_mut().push("b".to_owned());
-    let why = fx.land.wait_for_claims(&ticks(), None).unwrap();
+    let why = fx.land.wait_for_claims(&ticks(), &[]).unwrap();
     assert_eq!(why, "claims-gate.sh: owed (impl-drift) k");
     assert!(fx
         .said()
@@ -97,6 +94,6 @@ fn a_passing_gate_over_a_dirty_tree_waits_on_the_tree() {
     let fx = fx("wait-dirty");
     // a passing gate over a dirty tree waits on the tree
     put(&fx.root, "loose.txt", "x");
-    let why = fx.land.wait_for_claims(&ticks(), None).unwrap();
+    let why = fx.land.wait_for_claims(&ticks(), &[]).unwrap();
     assert_eq!(why, "uncommitted changes: ?? loose.txt");
 }

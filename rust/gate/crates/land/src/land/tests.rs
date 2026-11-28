@@ -14,7 +14,7 @@ use l7r_gate_core::write_executable;
 use l7r_shared::tempdir::TempDir;
 
 use super::inproc::Inproc;
-use super::Land;
+use super::{Group, Land};
 use crate::Reply;
 
 /// Every stub: logs `<name> <args>` to `$STUB_DIR/log`, answers from `$STUB_DIR/<key>.{out,err,rcs,rc,sh}` (the key: the line, every
@@ -416,6 +416,7 @@ impl super::Clock for Stepped {
 
 mod bundle;
 mod fix;
+mod mixed;
 
 /// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
 #[test]
@@ -871,11 +872,11 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     put(&d, "tasks.md", "- [ ] T1 one\n      research: physical\n      - [ ] research pass\n- [ ] T2 two\n- [ ] T3 three\n");
     let mut boxed = fx;
     // without BOXES=1 the open box refuses, nor does BOXES=1 tick a box the first pass did not find open
-    assert_eq!(boxed.land.tick(&d, "T1", "n"), Ok(2));
+    assert_eq!(boxed.land.tick(&Group::one(&d, &[]), "T1", "n"), Ok(2));
     boxed.land.boxes = true;
-    assert_eq!(boxed.land.tick(&d, "T1", "n"), Ok(2));
-    boxed.land.box_open.borrow_mut().push("T1".to_owned());
-    assert_eq!(boxed.land.tick(&d, "T1", "n"), Ok(0));
+    assert_eq!(boxed.land.tick(&Group::one(&d, &[]), "T1", "n"), Ok(2));
+    boxed.land.box_open.borrow_mut().push("449-x T1".to_owned());
+    assert_eq!(boxed.land.tick(&Group::one(&d, &[]), "T1", "n"), Ok(0));
     assert!(std::fs::read_to_string(d.join("tasks-done.md"))
         .unwrap()
         .contains("      - [x] research pass\n"));
@@ -883,7 +884,7 @@ fn a_command_that_cannot_start_or_speaks_no_text_is_a_raise() {
     std::fs::write(d.join("tasks.md"), b"- [ ] T2 two\n\xff").unwrap();
     assert!(boxed
         .land
-        .tick(&d, "T2", "n")
+        .tick(&Group::one(&d, &[]), "T2", "n")
         .unwrap_err()
         .contains("the tick raised on T2"));
 }
@@ -919,7 +920,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
         "plan.md",
         "# Plan\n\nThe fixture's plan, changed since its review.\n",
     );
-    let refused = fx.land.tick(&d, "T1", NOTE).unwrap();
+    let refused = fx.land.tick(&Group::one(&d, &[]), "T1", NOTE).unwrap();
     let (_, err) = fx.said();
     assert_ne!(refused, 0, "{err}");
     has(&err, "plan decisions have no current CLEAR review");
@@ -929,7 +930,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     assert_eq!(logged, census);
     let why = "a test's own escape, 451 T94 pin";
     fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[("PLAN_REVIEW_OK", why)]);
-    let ticked = fx.land.tick(&d, "T1", NOTE).unwrap();
+    let ticked = fx.land.tick(&Group::one(&d, &[]), "T1", NOTE).unwrap();
     let (out, _) = fx.said();
     assert_eq!(ticked, 0, "{out}");
     has(&out, &format!("plan gate BYPASSED - {why}"));

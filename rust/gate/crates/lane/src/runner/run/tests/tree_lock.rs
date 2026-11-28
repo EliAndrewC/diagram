@@ -46,7 +46,7 @@ fn a_batch_holds_the_tree_s_lock_while_it_lands_naming_itself_and_lets_it_go() {
     let pid = std::process::id();
     assert_eq!(
         probed,
-        format!("held\nthe lane's batch 461-1 (runner pid {pid})\n")
+        format!("held\nthe lane's batch lane-1 (runner pid {pid})\n")
     );
     // let go after the batch: a hand landing takes it at once
     assert!(tree_lock::take(&w.common, "after").unwrap().is_some());
@@ -60,7 +60,7 @@ fn a_resume_waits_for_a_hand_landing_before_it_brings_the_tree() {
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-1", "changes": [one]}),
+        &json!({"batch": "lane-1", "changes": [one]}),
     )
     .unwrap();
     let b = open(&w);
@@ -95,7 +95,7 @@ fn a_lock_that_cannot_be_opened_stops_the_step_and_the_resume_naming_it() {
         &w.common,
         "t",
         "batch",
-        &json!({"batch": "461-1", "changes": [one]}),
+        &json!({"batch": "lane-1", "changes": [one]}),
     )
     .unwrap();
     let b = open(&w);

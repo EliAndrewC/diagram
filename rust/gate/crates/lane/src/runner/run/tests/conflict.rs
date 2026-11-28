@@ -27,18 +27,21 @@ fn a_hand_in_conflicting_with_a_newer_main_is_one_conflict_entry_and_the_other_c
     let lines = w.lane();
     assert_eq!(
         lines[1],
-        json!({"utc": lines[1]["utc"], "event": "eject", "batch": "461-1", "change": one, "repair": "r1", "why": "conflict"})
+        json!({"utc": lines[1]["utc"], "event": "eject", "batch": "lane-1", "change": one, "repair": "r1", "why": "conflict"})
     );
     let carried = repairs::read(&w.common)[0]["attempt"]
         .as_str()
         .unwrap()
         .to_owned();
-    assert!(carried.ends_with(&format!("l7r-lane/attempts/461-1-carry-{}.log", &one[..10])));
+    assert!(carried.ends_with(&format!(
+        "l7r-lane/attempts/lane-1-carry-{}.log",
+        &one[..10]
+    )));
     assert!(std::fs::read_to_string(&carried).unwrap().contains("a.txt"));
     assert_eq!(lines[2].get(crate::wake::STOPPED), None);
     assert_eq!(
         lines[2]["line"],
-        format!("lane: batch 461-1's carry of {} stopped in conflict - 461 T01 ejected as repair r1 (integrate, conflict: a.txt) - make builder-next hands it to a fresh builder; the rest of the batch goes on: {carried}", &one[..10])
+        format!("lane: batch lane-1's carry of {} stopped in conflict - 461 T01 ejected as repair r1 (integrate, conflict: a.txt) - make builder-next hands it to a fresh builder; the rest of the batch goes on: {carried}", &one[..10])
     );
     assert_eq!(lines[3]["code"], 0);
     assert_eq!(lines[3]["conflict"], json!(["a.txt"]));
@@ -47,14 +50,14 @@ fn a_hand_in_conflicting_with_a_newer_main_is_one_conflict_entry_and_the_other_c
     assert_eq!(lines[6]["ejected"], json!([one]));
     assert_eq!(
         lines[7]["line"],
-        "lane: batch 461-1 landed - 461 T02 (1 change(s), 1 ejected, 1 run(s), 0 minutes)"
+        "lane: batch lane-1 landed - 461 T02 (1 change(s), 1 ejected, 1 run(s), 0 minutes)"
     );
     let mut entry = repairs::read(&w.common)[0].clone();
     entry.as_object_mut().unwrap().remove("utc");
     assert_eq!(
         entry,
         json!({"repair": "r1", "feature": "461-x", "tasks": ["T01"], "kind": "integrate", "ejected": [one],
-            "batch": "461-1", "why": "conflict", "units": ["a.txt"], "attempt": carried})
+            "batch": "lane-1", "why": "conflict", "units": ["a.txt"], "attempt": carried})
     );
     assert_eq!(w.origin_holds("b.txt"), "b");
     assert_eq!(w.origin_holds("a.txt"), "moved");
@@ -91,7 +94,7 @@ fn a_batch_whose_every_change_conflicts_ejects_each_and_runs_no_landing() {
     assert_eq!(lines[6]["runs"], 0);
     assert_eq!(
         lines[7]["line"],
-        "lane: batch 461-1 ended - nothing landed, 2 ejected (0 run(s), 0 minutes)"
+        "lane: batch lane-1 ended - nothing landed, 2 ejected (0 run(s), 0 minutes)"
     );
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
@@ -198,7 +201,7 @@ fn a_carry_of_one_change_that_fails_with_no_conflicting_path_ejects_it_and_the_o
     let attempt = entry["attempt"].as_str().unwrap();
     assert_eq!(
         lines[2]["line"],
-        format!("lane: batch 461-1's carry of {} stopped - 461 T01 ejected as repair r1 (integrate, carry: land: the carry did not end verified) - make builder-next hands it to a fresh builder; the rest of the batch goes on: {attempt}", &one[..10])
+        format!("lane: batch lane-1's carry of {} stopped - 461 T01 ejected as repair r1 (integrate, carry: land: the carry did not end verified) - make builder-next hands it to a fresh builder; the rest of the batch goes on: {attempt}", &one[..10])
     );
     assert_eq!(lines[3]["conflict"], json!([]));
     assert_eq!(lines[6]["landed"], json!([two]));

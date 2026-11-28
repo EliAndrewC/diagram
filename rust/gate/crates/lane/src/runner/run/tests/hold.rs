@@ -64,7 +64,7 @@ fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_stops_rather_t
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
     // the hold still standing, the next start forms T01 alone and stops again - no ejection, no spin
     let err = step(&l).unwrap_err();
-    assert!(err.contains("batch 461-2"), "{err}");
+    assert!(err.contains("batch lane-2"), "{err}");
     assert!(ejects(&w).is_empty());
     // the hold gone (its task landed), T01 lands
     std::fs::remove_file(w.common.join("refuse-T01")).unwrap();

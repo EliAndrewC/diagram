@@ -12,40 +12,45 @@ use crate::log;
 use crate::repairs;
 use crate::tripwire::{self, Trip};
 
-/// A GREEN SET WHOSE PUSH FAILED TWICE (461 T19, D7's table): every change of `todo` filed as ONE repair entry of kind `integrate`,
-/// `why` `push` - `tasks` every change's, `units` the landing's push line, `attempt` the second attempt's file, the push's output -
-/// before its `eject` lines (`repairs`' doc); the batch's one `owed` line, returned for the `landed` line to be followed by. Never
-/// `stopped`: the fresh builder's hand-in supersedes the set (D7), and the lane goes on with the next batch.
+/// A GREEN SET WHOSE PUSH FAILED TWICE (461 T19, D7's table): every change of `todo` filed as ONE repair entry of kind `integrate`
+/// A FEATURE (461 T101: a set may hold several features' changes, and an entry names one feature, whose queue its builder is handed
+/// from), `why` `push` - `tasks` that feature's changes', `units` the landing's push line, `attempt` the second attempt's file, the
+/// push's output - each before its `eject` lines (`repairs`' doc); the batch's one `owed` line, returned for the `landed` line to be
+/// followed by. Never `stopped`: the fresh builder's hand-in supersedes the set (D7), and the lane goes on with the next batch.
 pub(super) fn integrate(
     l: &Lane,
     id: &str,
+    tree: &Path,
     todo: &[&HandIn],
     push: &str,
     attempt: &str,
-    spec: &str,
 ) -> Result<String, String> {
-    let tasks: Vec<String> = todo.iter().flat_map(|h| h.tasks.clone()).collect();
-    let entry = repairs::Entry {
-        feature: spec.to_owned(),
-        tasks: tasks.clone(),
-        kind: "integrate".to_owned(),
-        ejected: todo.iter().map(|h| h.commit.clone()).collect(),
-        batch: id.to_owned(),
-        why: "push".to_owned(),
-        units: vec![push.to_owned()],
-        attempt: attempt.to_owned(),
-    };
-    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
-    for h in todo {
-        l.append(
-            "eject",
-            &json!({"batch": id, "change": h.commit, "repair": r, "why": "push"}),
-        )?;
+    let mut filed: Vec<String> = Vec::new();
+    for feature in super::features(todo) {
+        let own: Vec<&&HandIn> = todo.iter().filter(|h| h.feature == feature).collect();
+        let tasks: Vec<String> = own.iter().flat_map(|h| h.tasks.clone()).collect();
+        let entry = repairs::Entry {
+            feature: spec_of(tree, id, &feature)?,
+            tasks: tasks.clone(),
+            kind: "integrate".to_owned(),
+            ejected: own.iter().map(|h| h.commit.clone()).collect(),
+            batch: id.to_owned(),
+            why: "push".to_owned(),
+            units: vec![push.to_owned()],
+            attempt: attempt.to_owned(),
+        };
+        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+        for h in own {
+            l.append(
+                "eject",
+                &json!({"batch": id, "change": h.commit, "repair": r, "why": "push"}),
+            )?;
+        }
+        filed.push(format!("{feature} {} filed as repair {r}", tasks.join(" ")));
     }
-    let feature = todo.first().map_or("", |h| h.feature.as_str());
     Ok(format!(
-        "lane: batch {id} green but its push failed twice - {feature} {} filed as repair {r} (integrate, push: {push}) - make builder-next hands it to a fresh builder: {attempt}",
-        tasks.join(" ")
+        "lane: batch {id} green but its push failed twice - {} (integrate, push: {push}) - make builder-next hands it to a fresh builder: {attempt}",
+        filed.join(", ")
     ))
 }
 
@@ -117,8 +122,10 @@ pub(super) fn file_groups(
         }
         let (hs, units, why) = group;
         let tasks: Vec<String> = hs.iter().flat_map(|h| h.tasks.clone()).collect();
+        // the entry names ITS change's feature, not the attempt's filing one (461 T101: a batch holds several)
+        let own = hs.first().map_or("", |h| h.feature.as_str());
         let entry = repairs::Entry {
-            feature: red.spec.clone(),
+            feature: spec_of(tree, id, own)?,
             tasks: tasks.clone(),
             kind: "fix".to_owned(),
             ejected: hs.iter().map(|h| h.commit.clone()).collect(),
@@ -243,7 +250,10 @@ pub(super) fn outcome(o: std::io::Result<std::process::Output>) -> (i32, String,
 
 /// THE TRIPWIRE FIRED (461 T18, D6 step 4; `crate::tripwire`'s doc): each held change's `eject` line with no repair and the trigger
 /// it waits on, `make arbiter-ask` in the lane's tree with the two attempt files (its output beside the attempt's, `.arbiter.log`),
-/// the batch's `stop` line, and the runner stopped through [`stopped`] - its one `owed` line.
+/// the batch's `stop` line, and the runner stopped through [`stopped`] - its one `owed` line. A HOLD A FEATURE (461 T101): the ask
+/// and its `stop` line are the held task's own feature's, never the attempt's filing one - the ruling is recorded in that feature's
+/// `arbiter.jsonl`, where the next step reads it (`file_ruled`) and its repair entry is filed - so a batch whose held changes are of
+/// several features asks once for each, and stops once.
 fn trip(
     l: &Lane,
     id: &str,
@@ -251,6 +261,34 @@ fn trip(
     red: &Redden,
     held: &[(&Group, &[Trip])],
 ) -> Result<Vec<String>, String> {
+    let of = |g: &Group| g.0.first().map_or("", |h| h.feature.as_str()).to_owned();
+    let mut features: Vec<String> = Vec::new();
+    for (g, _) in held {
+        if !features.contains(&of(g)) {
+            features.push(of(g));
+        }
+    }
+    let mut lines: Vec<String> = Vec::new();
+    for feature in features {
+        let own: Vec<(&Group, &[Trip])> = held
+            .iter()
+            .filter(|(g, _)| of(g) == feature)
+            .copied()
+            .collect();
+        lines.push(ask(l, id, tree, red, &own, &spec_of(tree, id, &feature)?)?);
+    }
+    stopped(l, id, lines.join(" | "))
+}
+
+/// One feature's hold of [`trip`]: its `eject` lines, its ask under `spec`, its `stop` line; the line the runner stops with.
+fn ask(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    red: &Redden,
+    held: &[(&Group, &[Trip])],
+    spec: &str,
+) -> Result<String, String> {
     let trips: Vec<Trip> = held.iter().flat_map(|(_, t)| t.iter().cloned()).collect();
     let subject = tripwire::subject(&trips);
     let trigger = format!("ask:{subject}");
@@ -277,9 +315,9 @@ fn trip(
         red.n,
         reds.join("; ")
     );
-    let spec_dir = format!("specs/{}", red.spec);
+    let spec_dir = format!("specs/{spec}");
     let env = [
-        ("SPECIFY_FEATURE", red.spec.as_str()),
+        ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
     ];
     let words = [
@@ -296,7 +334,7 @@ fn trip(
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
     l.append(
         "stop",
-        &json!({"batch": id, "why": "arbiter", "trigger": trigger, "spec": red.spec, "tasks": tasks, "held": shas, "attempts": files}),
+        &json!({"batch": id, "why": "arbiter", "trigger": trigger, "spec": spec, "tasks": tasks, "held": shas, "attempts": files}),
     )?;
     let asked = match (code, tripwire::manifest(&out)) {
         (0, Some(m)) => format!("dispatch round-arbiter on {m}"),
@@ -306,15 +344,11 @@ fn trip(
             err.lines().next().unwrap_or_default().trim()
         ),
     };
-    stopped(
-        l,
-        id,
-        format!(
-            "lane: batch {id} stopped at attempt {} - {feature} {} red again ({}; pinned before in batch {}), no repair filed: the round arbiter is owed {trigger} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)",
-            red.n,
-            tasks.join(" "),
-            reds.join("; "),
-            before.join(", ")
-        ),
-    )
+    Ok(format!(
+        "lane: batch {id} stopped at attempt {} - {feature} {} red again ({}; pinned before in batch {}), no repair filed: the round arbiter is owed {trigger} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)",
+        red.n,
+        tasks.join(" "),
+        reds.join("; "),
+        before.join(", ")
+    ))
 }

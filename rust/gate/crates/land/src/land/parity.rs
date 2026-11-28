@@ -49,8 +49,11 @@ impl Land {
     /// The push's in-progress rule over every other spec directory the delta touches and the feature pointer: one refusal for each
     /// held - a landing ruled ready too, since `L7R_LAND_READY` exempts the landed feature's hold alone (451 T432), and one ticking
     /// a task of the same id, since `L7R_LAND_TICKS` are the landed feature's ticks alone (451 T479).
-    pub(super) fn others_in_progress(&self, d: &Path) -> Result<Vec<String>, String> {
-        let own = rel_of(&self.root, d);
+    /// `own` are the landed features' directories, the first the one the refusal names: each is left to its own `hold` (a landing of
+    /// several features asks each group's, 461 T101), which asks it with its ticks and the ready ruling.
+    pub(super) fn others_in_progress(&self, own: &[&Path]) -> Result<Vec<String>, String> {
+        let d = own[0];
+        let own: Vec<String> = own.iter().map(|o| rel_of(&self.root, o)).collect();
         let mut dirs: Vec<String> = self
             .delta_names()?
             .iter()
@@ -68,7 +71,7 @@ impl Land {
         let number = name_of(d);
         let number = number.split('-').next().unwrap_or_default();
         let mut out = Vec::new();
-        for rel in dirs.iter().filter(|r| !r.is_empty() && **r != own) {
+        for rel in dirs.iter().filter(|r| !r.is_empty() && !own.contains(r)) {
             let dir = self.root.join(rel);
             if !dir.join("tasks.md").is_file() {
                 continue;

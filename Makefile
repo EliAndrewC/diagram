@@ -654,15 +654,20 @@ step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REA
 # THE LANDING (feature 449 T121, `ask:449-T83-scope`): `l7r-gate land`, the Rust port of `scripts/land.py`, the same in `make land`,
 # `make land-batch` and `make land-stop`. The commit deleting `land.py` was the last the Python landed, run from its saved copy.
 LAND_RUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" land
+# A LANDING'S STEPS AFTER ITS PUSH, A FEATURE AT A TIME (461 T101): the scratch sweep and the pool trees' release each take one
+# feature and its tasks, and `make land` takes several features' (F="461 462" T="461:T01 462:T05"). `land_features` prints each
+# feature F= names; `land_tasks <feature>` its tasks by their plain ids - of one feature, T= as written, as before.
+LAND_EACH = land_features() { printf '%s' "$(F)" | tr ',' ' '; }; \
+	  land_tasks() { case "$(strip $(F))" in *[\ ,]*) for t in $$(printf '%s' "$(T)" | tr ',' ' '); do case $$t in "$$1":*) printf '%s ' "$${t\#*:}";; esac; done;; *) printf '%s' "$(T)";; esac; }
 land: export LAND_NOTE = $(NOTE)
 land: export LAND_BOXES = $(BOXES)
-land:           ## [project] land one task or several and tick them: each task's done commit carried first (make builder-done's, 451 T397; make carry kept for a carry by hand or a stopped one), then every cheap refusal together, then make done and make cohort-landing where needed (neither cohort on a counter-only delta, feature 446; no coverage run beside them, gone with the Python tests, 449 FR-001b), the push, the ticks (feature 405 T33); T= takes commas or spaces (451 T18); refused before anything runs outside the landing lane's tree (the pool's lane entry), naming make builder-done and make lane-start, escape LAND_HERE_OK="<reason>" for the lane's own failure, recorded (461 T29)   F=405 T="T12 [T13]" (or T=T12,T13) NOTE="what was verified" [BOXES=1 ticks a physical task's research boxes] [LAND_HERE_OK="<why the lane cannot>"]
+land:           ## [project] land one task or several and tick them: each task's done commit carried first (make builder-done's, 451 T397; make carry kept for a carry by hand or a stopped one), then every cheap refusal together, then make done and make cohort-landing where needed (neither cohort on a counter-only delta, feature 446; no coverage run beside them, gone with the Python tests, 449 FR-001b), the push, the ticks (feature 405 T33); T= takes commas or spaces (451 T18); refused before anything runs outside the landing lane's tree (the pool's lane entry), naming make builder-done and make lane-start, escape LAND_HERE_OK="<reason>" for the lane's own failure, recorded (461 T29); several features' tasks land from one gate and one push, each feature's ticks a commit of its own (461 T101)   F=405 T="T12 [T13]" (or T=T12,T13; several features: F="461 462" T="461:T01 462:T05") NOTE="what was verified" [BOXES=1 ticks a physical task's research boxes] [LAND_HERE_OK="<why the lane cannot>"]
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make land: F=<feature> and T="<task ids>" are required\n' >&2; exit 2; fi
 	$(DISK_FLOOR)
-	@$(LAND_RUN) "$(F)" "$(T)"; rc=$$?; \
-	  if [ $$rc = 0 ]; then "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep landed "$(F)" "$$(git rev-parse --path-format=absolute --git-common-dir)/task-starts.jsonl" $(T) </dev/null; fi; \
+	@$(LAND_RUN) "$(F)" "$(T)"; rc=$$?; $(LAND_EACH); \
+	  if [ $$rc = 0 ]; then for f in $$(land_features); do "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --scratch-sweep landed "$$f" "$$(git rev-parse --path-format=absolute --git-common-dir)/task-starts.jsonl" $$(land_tasks "$$f") </dev/null; done; fi; \
 	  if [ $$rc = 0 ] || [ $$rc = 3 ]; then "$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push --detach || :; fi; \
-	  if [ $$rc = 0 ] || [ $$rc = 3 ]; then "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree landed "$(F)" $(T) || printf 'make land: the landed task'"'"'s pool tree was not released (the landing stands) - make builder-tree-release T="$(T)"\n' >&2; fi; \
+	  if [ $$rc = 0 ] || [ $$rc = 3 ]; then for f in $$(land_features); do "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree landed "$$f" $$(land_tasks "$$f") || printf 'make land: the landed task'"'"'s pool tree was not released (the landing stands) - make builder-tree-release T="%s"\n' "$$(land_tasks "$$f")" >&2; done; fi; \
 	  $(SCRATCH_TREES); exit $$rc
 
 # THE BUILDER POOL (feature 451 T285, the GM 2026-11-26: "whatever tooling we use to create worktrees automatically enforces and

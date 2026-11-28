@@ -355,23 +355,23 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
     };
     put(
         "batch",
-        json!({"batch": "461-1", "changes": ["aaaaaaa1", "bbbbbbb2"]}),
+        json!({"batch": "lane-1", "changes": ["aaaaaaa1", "bbbbbbb2"]}),
     );
     put(
         "landed",
-        json!({"batch": "461-1", "landed": ["aaaaaaa1", "bbbbbbb2"], "ejected": [], "runs": 1, "minutes": 3}),
+        json!({"batch": "lane-1", "landed": ["aaaaaaa1", "bbbbbbb2"], "ejected": [], "runs": 1, "minutes": 3}),
     );
     put(
         "batch",
-        json!({"batch": "461-2", "changes": ["ccccccc3", "ddddddd4", "eeeeeee5"]}),
+        json!({"batch": "lane-2", "changes": ["ccccccc3", "ddddddd4", "eeeeeee5"]}),
     );
     put(
         "carry",
-        json!({"batch": "461-2", "code": 0, "conflict": []}),
+        json!({"batch": "lane-2", "code": 0, "conflict": []}),
     );
     put(
         "eject",
-        json!({"batch": "461-2", "change": "ddddddd4", "repair": "r1", "why": "conflict"}),
+        json!({"batch": "lane-2", "change": "ddddddd4", "repair": "r1", "why": "conflict"}),
     );
     // the runner was killed here: no `landed`, no `stop` naming the batch
     let batch = log::batches(&log::read(common)).pop().unwrap();
@@ -391,7 +391,7 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
     assert_eq!(
         resumed,
         [(
-            "461-2".to_owned(),
+            "lane-2".to_owned(),
             vec!["ccccccc3".to_owned(), "eeeeeee5".to_owned()]
         )]
     );
@@ -400,13 +400,13 @@ fn a_killed_runner_s_open_batch_is_resumed_from_the_log_and_a_closed_one_is_not(
         .rev()
         .find(|l| l["event"] == "start")
         .unwrap();
-    assert_eq!(start_line["why"], "resume 461-2");
+    assert_eq!(start_line["why"], "resume lane-2");
     assert!(start_line.get("batch").is_none());
     // the resumed batch is still open (its run is T14's), and a batch closed by a `stop` naming it is never resumed:
     // `refuse_resume` asked would end this run with its error
     put(
         "stop",
-        json!({"batch": "461-2", "pid": 11, "why": "arbiter owed"}),
+        json!({"batch": "lane-2", "pid": 11, "why": "arbiter owed"}),
     );
     assert_eq!(work_on(common, 12, &f, &mut refuse_resume).unwrap(), "idle");
     assert_eq!(log::read(common).pop().unwrap()["pid"], 12);
@@ -464,7 +464,7 @@ fn a_resume_that_fails_ends_the_runner_with_its_line() {
         common,
         "t",
         "batch",
-        &json!({"batch": "461-3", "changes": ["fffffff6"]}),
+        &json!({"batch": "lane-3", "changes": ["fffffff6"]}),
     )
     .unwrap();
     let f = Fake::new(&[&[]]);
@@ -587,7 +587,7 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
         &common,
         "t",
         "batch",
-        &json!({"batch": "461-1", "changes": [sha]}),
+        &json!({"batch": "lane-1", "changes": [sha]}),
     )
     .unwrap();
     let env = quick;
@@ -597,9 +597,9 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     assert!(worked.stderr.contains("no lane's tree is in the pool"));
     let lines = log::read(&common);
     let start_line = lines.iter().find(|l| l["event"] == "start").unwrap();
-    assert_eq!(start_line["why"], "resume 461-1");
+    assert_eq!(start_line["why"], "resume lane-1");
     let why = lines.last().unwrap()["why"].as_str().unwrap();
-    assert!(why.starts_with("error: lane: batch 461-1: builder-tree lane: "));
+    assert!(why.starts_with("error: lane: batch lane-1: builder-tree lane: "));
     assert!(log::batches(&lines).pop().unwrap().open());
 }
 
