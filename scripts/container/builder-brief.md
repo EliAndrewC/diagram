@@ -74,7 +74,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - Tell a builder: an assertion's failure MESSAGE stays on the assertion's own line or is left out - on a line of its own it is
   never reached while the assertion holds, and the batch gate's coverage refuses it (three gates in a row, 2026-11-26; 451 T343).
 - TWO TIERS (a trial from 2026-11-26; `docs/process-decisions.md`, "Two tiers of checking"): a builder's tree runs the FIRST
-  tier only - `make builder-checks CRATE="<the crates it changed>"` (tests, lint, format) and a changed guard's own hook suite
+  tier only - `make builder-checks CRATE="<the crates it changed>"` (format applied, then tests; lint runs at the landing tier, 462 T583) and a changed guard's own hook suite
   - while ITERATING, `make rust-test CRATE=<dir> ONLY="<module::path> ..."` runs only the changed modules' tests, kept as no
   crate's green, and `make builder-checks` still runs each crate whole at the builder's end (451 T435) - and NOT `make closing-checks`, `make static`, `make hooks-test` or a coverage run; the full gate runs once in the clone
   over the batch (`make land T="<tasks>"`, which carries each task's done commit first, 451 T397; `make carry` is kept for a

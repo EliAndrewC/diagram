@@ -1366,7 +1366,8 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - test
 builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then test and lint over each crate, the push's audit-register row over the tree's delta (451 T527) and the 1,000-line bar over the delta's files (file-scale --delta, the hand-in's own check asked early, its refusal naming the file, its lines and the split, 462 T586), all reported, red if any is; no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
 	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
-	for step in "format --changed" test lint; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
+	for step in "format --changed" test $(if $(filter 1,$(BUILDER_LINT)),lint,); do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
+	$(if $(filter 1,$(BUILDER_LINT)),,printf 'builder-checks: lint runs at the landing tier, not here (462 T583, the GM 2026-11-28; BUILDER_LINT=1 runs it here)\n';) \
 	"$$g" check audit-register --delta "$$top" || rc=1; \
 	"$$g" check file-scale --delta "$$top" || rc=1; exit $$rc
 
