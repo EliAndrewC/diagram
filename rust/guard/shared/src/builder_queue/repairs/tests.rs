@@ -358,3 +358,119 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
 }
+
+/// 461 T120: the lane reads a crate's red `format` line as a unit (`attribute::STEPS`), so an entry whose unit is one names its
+/// crate here too - else its offered command would carry no `CRATE=`.
+#[test]
+fn a_format_red_s_unit_names_its_crate() {
+    let r = Repair {
+        why: "red".to_owned(),
+        kind: "fix".to_owned(),
+        units: vec!["rust/x format".to_owned(), "rust/y lint".to_owned()],
+        ..Repair::default()
+    };
+    assert_eq!(r.crates(), ["rust/x", "rust/y"]);
+}
+
+fn sha(at: &Path, rev: &str) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(["rev-parse", rev])
+        .output()
+        .unwrap();
+    String::from_utf8_lossy(&out.stdout).trim().to_owned()
+}
+
+/// 461 T155: a batch's fix-up entry (kind `fixup`, never ejected) is offered while its batch awaits its fix-up and the batch's ref
+/// still stands at the `fixup` line's base - the batch's OWN hand-ins, which rule 3 would read as later ones, closing nothing; it is
+/// closed by its answer, by the fix-up's commit on the ref, and by a batch that moved on. Its tasks are the entry's, a second
+/// feature's qualified, and a file the cover step lists names its crate.
+#[test]
+fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
+    let dir = TempDir::new("builder-queue-repairs-fixup");
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let commit = |m: &str| {
+        git(
+            &clone,
+            &[&who[..], &["commit", "-q", "--allow-empty", "-m", m]].concat(),
+        );
+    };
+    commit("the batch as carried");
+    let base = sha(&clone, "HEAD");
+    let at = "refs/l7r/batch/461-12";
+    git(&clone, &["update-ref", at, &base]);
+    let common = clone.join(".git");
+    let entry = |id: &str, batch: &str| {
+        format!(
+            r#"{{"utc": "2026-11-28T05:00:00Z", "repair": "{id}", "feature": "461-landing-lane", "tasks": ["461:T20", "462:T3"], "kind": "fixup", "ejected": [], "batch": "{batch}", "why": "fixup", "units": ["rust/gate/crates/lane/src/wake.rs cover-run", "rust/x lint", "rust/gate/crates/lane format"], "attempt": "/a7.log"}}"#
+        )
+    };
+    // r8 has no id's fix-up line, r9 no batch, the last no id: none of them is an entry to offer
+    let entries = format!(
+        "{}\n{}\n{}\n{}\n",
+        entry("r7", "461-12"),
+        entry("r8", "461-12"),
+        entry("r9", "461-12").replace(r#""batch": "461-12", "#, ""),
+        entry("", "461-12")
+    );
+    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    let asked = format!(
+        r#"{{"utc": "2026-11-28T05:00:01Z", "event": "fixup", "batch": "461-12", "n": 1, "repair": "r7", "base": "{base}", "ref": "{at}", "units": [], "carried": ["aaa", "bbb"]}}"#
+    );
+    let formed = r#"{"utc": "2026-11-28T04:50:00Z", "event": "batch", "batch": "461-12", "changes": ["aaa", "bbb"]}"#;
+    let lane = common.join("l7r-lane/lane.jsonl");
+    put(&lane, &format!("{formed}\n{asked}\n"));
+    // the batch's own hand-ins: rule 3 would read them as later hand-ins of the entry's tasks
+    let own = concat!(
+        r#"{"utc": "2026-11-28T04:40:00Z", "event": "done", "detail": "461 T20", "commit": "aaa", "handed_in": true}"#,
+        "\n",
+        r#"{"utc": "2026-11-28T04:41:00Z", "event": "done", "detail": "462 T3", "commit": "bbb", "handed_in": true}"#,
+        "\n",
+    );
+    let pool = common.join("builder-pool.log");
+    put(&pool, own);
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r7"]);
+    let r = &all[0];
+    assert_eq!(
+        (r.key.as_str(), r.kind.as_str(), r.batch.as_str()),
+        ("461", "fixup", "461-12")
+    );
+    assert_eq!((r.base.as_str(), r.at.as_str()), (base.as_str(), at));
+    assert_eq!(r.tasks, ["461:T20", "462:T3"]);
+    assert_eq!(r.changes, ["aaa", "bbb"]);
+    assert_eq!(r.crates(), ["rust/gate/crates/lane", "rust/x"]);
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=461:T20,462:T3 F=461 KIND=fixup CRATE=\"rust/gate/crates/lane rust/x\" REPAIR=r7"
+    );
+    assert_eq!(r.read(), "the gate's output /a7.log");
+    // a brief's kind: ready, never passed over
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r7"]);
+    // a fix-up line that names no base is no entry to hand a tree out at
+    put(
+        &lane,
+        &format!("{formed}\n{}\n", asked.replace(r#""base""#, r#""was""#)),
+    );
+    assert!(open(&common).is_empty());
+    put(&lane, &format!("{formed}\n{asked}\n"));
+    // the fix-up's commit on the ref: taken, the entry no longer offered
+    commit("the fix-up");
+    git(&clone, &["update-ref", at, &sha(&clone, "HEAD")]);
+    assert!(open(&common).is_empty());
+    git(&clone, &["update-ref", at, &base]);
+    assert_eq!(ids(&open(&common)), ["r7"]);
+    // the batch moved on (its next attempt's carry): no longer awaiting
+    let carried = r#"{"utc": "2026-11-28T05:10:00Z", "event": "carry", "batch": "461-12", "change": "aaa", "code": 0}"#;
+    put(&lane, &format!("{formed}\n{asked}\n{carried}\n"));
+    assert!(open(&common).is_empty());
+    put(&lane, &format!("{formed}\n{asked}\n"));
+    // answered: its builder's done line names it
+    let answer = r#"{"utc": "2026-11-28T05:20:00Z", "event": "done", "detail": "461 461:T20,462:T3", "commit": "fff", "repair_of": "r7"}"#;
+    put(&pool, &format!("{own}{answer}\n"));
+    assert!(open(&common).is_empty());
+}

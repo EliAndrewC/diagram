@@ -157,6 +157,9 @@ pub enum BatchState {
     /// The gate's attempt under way, from 1.
     Gating(usize),
     Halving,
+    /// Red only in what one pass fixes, nothing ejected: open, its changes carried, waiting for its fix-up builder's commit (461
+    /// T120).
+    Fixing,
     Pushing,
     Landed,
     Stopped,
@@ -168,6 +171,7 @@ impl fmt::Display for BatchState {
             Self::Carrying => f.write_str("carrying"),
             Self::Gating(n) => write!(f, "gating {n}"),
             Self::Halving => f.write_str("halving"),
+            Self::Fixing => f.write_str("awaiting its fix-up"),
             Self::Pushing => f.write_str("pushing"),
             Self::Landed => f.write_str("landed"),
             Self::Stopped => f.write_str("stopped"),
@@ -194,7 +198,8 @@ impl Batch {
 
 /// THE ONE MAPPING of a batch's lines, in order, to its state (the module's doc): `batch` carrying; `carry` (its carries ended)
 /// and `eject` (the rest runs again) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
-/// `push` pushing; `landed` and `stop` end it; `owed` and the runner's own lines change nothing.
+/// `push` pushing; a `fixup` line awaiting its fix-up (461 T120: until the `carry` of the attempt that takes the fix-up's commit);
+/// `landed` and `stop` end it; `owed` and the runner's own lines change nothing.
 #[must_use]
 pub fn state_of(lines: &[Value]) -> BatchState {
     let mut runs = 0;
@@ -211,6 +216,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
                 BatchState::Halving
             }
             "attribute" => BatchState::Halving,
+            "fixup" => BatchState::Fixing,
             "push" => BatchState::Pushing,
             "landed" => BatchState::Landed,
             "stop" => BatchState::Stopped,

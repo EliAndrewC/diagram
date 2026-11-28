@@ -26,13 +26,15 @@ pub const DIR: &str = l7r_shared::lane_wake::DIR;
 /// The log's file, in [`DIR`].
 pub const FILE: &str = l7r_shared::lane_wake::FILE;
 /// The events of data-model.md's table, the only ones [`append`] writes.
-pub const EVENTS: [&str; 14] = [
+pub const EVENTS: [&str; 16] = [
     "start",
     "stop",
     "batch",
     "carry",
     "run",
     "flaky",
+    "fixup",
+    "fixed",
     "attribute",
     "push",
     "eject",

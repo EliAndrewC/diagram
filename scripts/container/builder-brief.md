@@ -39,6 +39,14 @@ builder's brief; `build-half` - builds and tests a new mechanism and ends at
 a handoff file (`<the clone's git dir>/l7r-handoffs/<task>-build.md`) by about 200k; `closing-half` - reads that handoff first, then
 the owed tests, the plan section and the review. Every kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below):
 the closing half too, whose block told it to run `make crate-checks` for real coverage until 451 T308 brought it into line.
+A FIFTH, never chosen by hand: `fixup` (461 T155), a red batch's ONE fix-up builder, briefed only by the command the lane's `owed`
+line and `make builder-next` print (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Its tree stands at the batch as the
+lane carried it (`refs/l7r/batch/<id>`); it fixes every coverage gap, lint and format the entry names and nothing else, runs
+`make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
+commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches. That hand-in
+asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered
+and the hand-in rerun - and refuses a commit that edits engine code (anything the route calls engine but the tooling crates no
+claim walks: `rust/gate`, `rust/guard`, the browser program, the embedder): that red goes back as a repair (461 T168, open).
 
 SIZING, before you write the brief (the GM 2026-11-25, pre-approving the talk's item 12; `docs/process-decisions.md`, "The
 builders' context cap stays at 300k, builders stay, and briefs are sized"; audited as `dev/audits/builder-brief-sizing.md`):

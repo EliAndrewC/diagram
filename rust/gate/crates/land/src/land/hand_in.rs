@@ -57,6 +57,10 @@
 //!    tree released, the next dispatch printed and `handed in to the lane (make lane for its place)` where `make land`'s line stood,
 //!    461 T08), then the scratch refs and this tree's hand-in files deleted.
 //!
+//! A BATCH'S FIX-UP IS ONE STEP OF THIS (461 T155, `hand_in/fixup.rs`): the tree of a builder briefed as `fixup` hands in ONE commit
+//! on the batch as carried, moved onto `refs/l7r/batch/<id>` - no base read, no apply, no done ref; the first pass is asked of it
+//! as of every hand-in (FR-002), in its delta-wide form over the fix-up's own delta ([`pass`], `Land::fixup_refusals`).
+//!
 //! No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again
 //! on the base.
 
@@ -67,6 +71,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
 use l7r_gate_task::tick::Section;
 use l7r_shared::builder_pool::{self, Base};
+use l7r_shared::builder_queue::repairs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use l7r_shared::tiers;
 
@@ -189,6 +194,10 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
 /// needs no `ARBITER_FIX=` again, and it is this tree's hand-in's alone (461 T151: read here until the hand-in ends, then by the
 /// landing that holds its commit; dropped where the tree is released with none).
 pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
+    // a batch's fix-up keeps no done ref a landing reads a pending fix from, and its tasks are the batch's (461 T155)
+    if let Some(f) = fix.filter(|_| asked.kind == repairs::FIXUP) {
+        return vec![format!("ARBITER_FIX={}: a batch's fix-up carries no round arbiter's fix - it fixes the batch's coverage, lint and format and nothing else, and no landing of a task would settle the entry; run make builder-done again without ARBITER_FIX=, and hand the arbiter's fix in from a task's own tree", f.triggers.trim())];
+    }
     if let Some(why) = fix.and_then(|f| pended(land, f, asked).err()) {
         return vec![format!("ARBITER_FIX={}: {why} - mend it, then run make builder-done again with ARBITER_FIX=, NOTE= and TEST=", fix.map_or("", |f| f.triggers.trim()))];
     }
@@ -240,6 +249,12 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // the pass's own Phase lines name the hand-in's first task and feature (462 T586, `Land::pass_step`)
     land.landing_tasks.replace(asked.tasks.to_vec());
     land.landing_feature.replace(super::name_of(&d));
+    // a batch's fix-up: the delta-wide part alone, no task's rows (461 T155)
+    if asked.kind == repairs::FIXUP {
+        return land
+            .fixup_refusals(&d, asked.base)
+            .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
+    }
     let at = Pass::HandIn {
         base: asked.base.to_owned(),
         section: section_of(asked.kind),
@@ -384,7 +399,12 @@ pub(super) fn run(
         Err(refusal) => return refusal,
     };
     stepped(&f, "found", began, 0);
-    let done = handed(&f, base, first);
+    // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
+    let done = if fixup::is(&f) {
+        fixup::handed(&f, first)
+    } else {
+        handed(&f, base, first)
+    };
     let done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     stepped(&f, "end", began, done.code);
     done
@@ -624,6 +644,8 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
     );
     Ok(kept)
 }
+
+mod fixup;
 
 #[cfg(test)]
 mod tests;

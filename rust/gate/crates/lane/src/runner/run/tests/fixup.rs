@@ -1,0 +1,347 @@
+//! A RED BATCH'S FIX-UP, end to end (feature 461 T120; US4, FR-004, FR-005 as amended 2026-11-28): a batch red only in what one
+//! pass fixes ejects nothing, files ONE entry and ONE `owed` line and stays open with its changes kept at its ref; nothing joins it
+//! and neither a step nor a resume runs it while it waits; its fix-up's one commit on that ref is its next attempt, taken by a
+//! live runner's step or by a start's resume, and the batch lands whole. A red of another kind ejects first; a red the fix-up's own
+//! gate shows again, and a fix-up whose carry stops, go on by the rules before it; a red on no change is halved as before.
+
+use super::super::fixup::{self, Fix};
+use super::*;
+
+/// The landing red with the common directory's `gap` file's text while the tree holds no `fixed.txt` - the file a fix-up adds: the
+/// text printed first, so a task's Phase line is written beside it, and the landing ended ([`GAP_ENDS`]) before its own `red` check.
+const GAP: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; fi\n";
+const RED_CHECK: &str = "\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]";
+const GAP_ENDS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then exit 1; fi\n";
+
+/// A world whose `origin/main` holds that landing, its gate red with `gap`: the cover step's own lines.
+fn gapped(tag: &str, gap: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let makefile = makefile.replace("land:\n", GAP);
+    assert!(makefile.contains(RED_CHECK));
+    let ended = format!("{GAP_ENDS}{RED_CHECK}");
+    put(&w.clone, "Makefile", &makefile.replace(RED_CHECK, &ended));
+    git(&w.clone, &["commit", "-qam", "the gap's stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("gap"), gap).unwrap();
+    w
+}
+
+/// A fix-up builder's one commit on top of batch `id` as carried, adding `file`, kept at the batch's ref.
+fn fix(w: &World, id: &str, file: &str) -> String {
+    let name = format!("{}{id}", fixup::REF);
+    let tree = w.dir.path().join(format!("fix-{id}-{file}"));
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
+    put(&tree, file, "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    let sha = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", &name, &sha]);
+    sha
+}
+
+fn of(w: &World, event: &str) -> Vec<Value> {
+    let own = |x: &Value| x["event"] == event;
+    w.lane().into_iter().filter(own).collect()
+}
+
+const BOTH: &str = "a.txt - lines no test reaches: 3-4\nb.txt - lines no test reaches: 9\n";
+
+#[test]
+fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lands_whole_on_its_fix_up(
+) {
+    let w = gapped("lane-fixup-whole", BOTH);
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
+    let lines = w.lane();
+    let attempt = lines[2]["attempt"].as_str().unwrap().to_owned();
+    let units = json!(["a.txt cover-run", "b.txt cover-run"]);
+    assert_eq!(lines[2]["red"], units);
+    let name = "refs/l7r/batch/lane-1";
+    let base = git(&w.clone, &["rev-parse", name]);
+    assert_eq!(
+        lines[3],
+        json!({"utc": lines[3]["utc"], "event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "base": base, "ref": name,
+            "units": units, "carried": [one, two]})
+    );
+    assert_eq!(
+        lines[4]["line"],
+        format!("lane: batch lane-1 red at attempt 1 only in what one pass fixes (a.txt cover-run, b.txt cover-run) - nothing ejected, the batch open with its 2 change(s) carried at {name}: ONE fix-up builder is owed (repair r1, kind fixup), its one commit on top of that ref the batch's next attempt: {attempt} - brief it: make builder-brief T=T01,T02 F=461 KIND=fixup CRATE=\"a.txt b.txt\" REPAIR=r1")
+    );
+    // the batch as carried: both changes, on the base the lane carried them onto
+    assert_eq!(git(&w.clone, &["show", &format!("{name}:a.txt")]), "a");
+    assert_eq!(git(&w.clone, &["show", &format!("{name}:b.txt")]), "b");
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{name}~2")]), main);
+    let mut entry = repairs::read(&w.common)[0].clone();
+    entry.as_object_mut().unwrap().remove("utc");
+    assert_eq!(
+        entry,
+        json!({"repair": "r1", "feature": "461-x", "tasks": ["T01", "T02"], "kind": "fixup", "ejected": [], "batch": "lane-1",
+            "why": "fixup", "units": units, "attempt": attempt})
+    );
+    let b = open(&w);
+    assert_eq!(b.state.to_string(), "awaiting its fix-up");
+    // THE FREEZE: a hand-in that arrives while it waits forms no batch, and neither a step nor a resume runs the batch
+    let late = w.hand_in("462", "T01", "late.txt", "late\n");
+    assert_eq!(step(&l), Ok(false));
+    resume(&l, &b, &b.changes).unwrap();
+    // a ref moved to what is not one commit on the base is no fix-up's commit
+    git(&w.clone, &["update-ref", name, &main]);
+    assert_eq!(step(&l), Ok(false));
+    git(&w.clone, &["update-ref", name, &base]);
+    assert_eq!(w.lane().len(), 5);
+    // THE FIX-UP'S COMMIT IS THE BATCH'S NEXT ATTEMPT: taken by the live runner's step, the batch lands whole
+    let fixed = fix(&w, "lane-1", "fixed.txt");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events()[5..],
+        ["carry", "fixed", "run", "push", "landed", "owed"]
+    );
+    let lines = w.lane();
+    assert_eq!(lines[6]["commit"], json!(fixed));
+    assert_eq!(lines[6]["code"], 0);
+    assert_eq!(lines[7]["n"], 2);
+    assert_eq!(lines[7]["set"], json!([&one[..10], &two[..10]]));
+    assert_eq!(lines[9]["landed"], json!([one, two]));
+    assert_eq!(lines[9]["ejected"], json!([]));
+    assert_eq!(
+        lines[10]["line"],
+        "lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 2 run(s), 0 minutes)"
+    );
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [x] T01 one\n- [x] T02 two\n"));
+    // the batch's ref is gone with it, and the late hand-in is the next batch's
+    assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
+    assert_eq!(step(&l), Ok(true));
+    let batches = log::batches(&w.lane());
+    assert_eq!(batches[1].changes, [late]);
+}
+
+/// The other road to the same attempt: the runner ended while the builder worked, and a start's resume finds the commit - with no
+/// second `owed` line for the wait.
+#[test]
+fn a_start_s_resume_takes_the_fix_up_s_commit_and_a_batch_still_waiting_is_passed_by() {
+    let w = gapped("lane-fixup-resume", "a.txt - lines no test reaches: 3\n");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let b = open(&w);
+    resume(&l, &b, &b.changes).unwrap();
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
+    fix(&w, "lane-1", "fixed.txt");
+    resume(&l, &b, &b.changes).unwrap();
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+    assert_eq!(of(&w, "owed").len(), 2);
+    assert_eq!(of(&w, "eject").len(), 0);
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+}
+
+/// BOTH KINDS: the change holding a failing test is ejected as before, the change red only in a coverage gap STAYS, and the rest's
+/// own run, red in that gap alone, asks the fix-up.
+#[test]
+fn a_batch_red_in_both_kinds_ejects_the_other_kind_s_change_first_then_asks_the_fix_up_for_the_rest(
+) {
+    let w = gapped("lane-fixup-both", "a.txt - lines no test reaches: 3\n");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events(),
+        [
+            "batch",
+            "carry",
+            "run",
+            "attribute",
+            "eject",
+            "owed",
+            "carry",
+            "run",
+            "fixup",
+            "owed"
+        ]
+    );
+    let lines = w.lane();
+    assert_eq!(lines[2]["red"], json!(["lib/two test", "a.txt cover-run"]));
+    assert_eq!(lines[3]["candidates"], json!([two]));
+    assert_eq!(lines[4]["change"], json!(two));
+    assert_eq!(lines[8]["carried"], json!([one]));
+    assert_eq!(lines[8]["repair"], "r2");
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries[0]["kind"], "fix");
+    assert_eq!(entries[1]["kind"], "fixup");
+    assert_eq!(entries[1]["tasks"], json!(["T01"]));
+    assert!(open(&w).open());
+}
+
+/// ONE FIX-UP A BATCH: its commit did not close the gap, so its own gate shows the red again - read by the rules before it, each
+/// placed change ejected - and the batch ends, its ref deleted.
+#[test]
+fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_asks_no_second_fix_up()
+{
+    let w = gapped("lane-fixup-again", BOTH);
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("462", "T01", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    // a batch of several features: the one entry under the filing feature, each task with its feature
+    let entry = &repairs::read(&w.common)[0];
+    assert_eq!(entry["feature"], "461-x");
+    assert_eq!(entry["tasks"], json!(["461:T01", "462:T01"]));
+    fix(&w, "lane-1", "other.txt");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events()[5..],
+        [
+            "carry",
+            "fixed",
+            "run",
+            "attribute",
+            "eject",
+            "owed",
+            "eject",
+            "owed",
+            "landed",
+            "owed"
+        ]
+    );
+    assert_eq!(of(&w, "fixup").len(), 1);
+    let landed = &of(&w, "landed")[0];
+    assert_eq!(landed["landed"], json!([]));
+    assert_eq!(landed["ejected"], json!([one, two]));
+    let kinds: Vec<Value> = repairs::read(&w.common)
+        .iter()
+        .map(|e| e["kind"].clone())
+        .collect();
+    assert_eq!(kinds, ["fixup", "fix", "fix"]);
+    assert!(git(&w.clone, &["for-each-ref", fixup::REF]).is_empty());
+}
+
+/// A fix-up's commit whose carry stops is dropped for the rest of the batch, the tree put back: the set runs without it, and a
+/// resumed batch reads the drop from the log.
+#[test]
+fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
+    let w = gapped("lane-fixup-dropped", "a.txt - lines no test reaches: 3\n");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix(&w, "lane-1", "fixed.txt");
+    assert_eq!(Fix::read(&l, "lane-1").commit, Some(fixed.clone()));
+    std::fs::write(w.common.join(format!("carry-fails-{fixed}")), "").unwrap();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.events()[5..],
+        [
+            "carry",
+            "fixed",
+            "run",
+            "attribute",
+            "eject",
+            "owed",
+            "landed",
+            "owed"
+        ]
+    );
+    let dropped = &of(&w, "fixed")[0];
+    assert_eq!(dropped["code"], 2);
+    assert_eq!(of(&w, "eject")[0]["change"], json!(one));
+    // read again, as a resumed batch reads it: asked, and its commit dropped
+    git(&w.clone, &["update-ref", "refs/l7r/batch/lane-1", &fixed]);
+    let read = Fix::read(&l, "lane-1");
+    assert!(read.spent && !read.waiting);
+    assert_eq!(read.commit, None);
+    // a batch that asked none
+    assert!(!Fix::read(&l, "lane-9").spent);
+}
+
+/// A lint and a format are one pass's too, and a red one line places on SEVERAL changes is still placed: nothing halved.
+#[test]
+fn a_lint_and_a_format_red_naming_several_changes_ask_the_fix_up_and_halve_nothing() {
+    let w = world("lane-fixup-lint");
+    let one = w.hand_in("461", "T01", "lib/two/x.rs", "x\n");
+    let two = w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
+    let lint = PHASE.replace("\"test\"", "\"lint\"") + "\n";
+    let format = PHASE.replace("\"test\"", "\"format\"");
+    std::fs::write(w.common.join("phase-T01"), lint).unwrap();
+    std::fs::write(w.common.join("phase-T02"), format).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let red = json!(["lib/two lint", "lib/two format"]);
+    assert_eq!(w.lane()[2]["red"], red);
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
+    let asked = &of(&w, "fixup")[0];
+    assert_eq!(asked["units"], json!(["lib/two lint", "lib/two format"]));
+    assert_eq!(asked["carried"], json!([one, two]));
+}
+
+/// A gap in a file no change of the batch holds is placed on no change: halved as before, and no fix-up asked inside the halving.
+#[test]
+fn a_one_pass_red_on_no_change_is_halved_as_before() {
+    let w = gapped("lane-fixup-unplaced", "z.txt - lines no test reaches: 3\n");
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "attribute")[0]["how"], "none");
+    assert!(of(&w, "fixup").is_empty());
+    assert_eq!(of(&w, "eject").len(), 2);
+}
+
+/// A mixed red the record places on several changes is halved as before: nothing is narrowed, nothing asked.
+#[test]
+fn a_mixed_red_placed_on_several_changes_is_halved_as_before() {
+    let w = gapped(
+        "lane-fixup-candidates",
+        "a.txt - lines no test reaches: 3\n",
+    );
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
+    let three = w.hand_in("461", "T03", "lib/two/y.rs", "y\n");
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let first = &of(&w, "attribute")[0];
+    assert_eq!(first["how"], "candidates");
+    assert!(first["candidates"]
+        .as_array()
+        .unwrap()
+        .contains(&json!(two)));
+    assert!(first["candidates"]
+        .as_array()
+        .unwrap()
+        .contains(&json!(three)));
+    assert!(of(&w, "fixup").is_empty());
+}
+
+/// A batch whose ref cannot be kept asks no fix-up: its red goes on by the rules before it.
+#[test]
+fn a_batch_whose_ref_cannot_be_kept_goes_on_by_the_rules_before_it() {
+    let w = gapped("lane-fixup-noref", "a.txt - lines no test reaches: 3\n");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    // a ref where the batches' directory would stand
+    git(&w.clone, &["update-ref", "refs/l7r/batch", &one]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(of(&w, "fixup").is_empty());
+    assert_eq!(of(&w, "eject")[0]["why"], "red");
+}
+
+#[test]
+fn the_owed_line_names_five_reds_and_counts_the_rest() {
+    let units: Vec<String> = (1..=7).map(|i| format!("f{i} cover-run")).collect();
+    assert_eq!(fixup::shown(&units[..2]), "f1 cover-run, f2 cover-run");
+    assert_eq!(
+        fixup::shown(&units),
+        "f1 cover-run, f2 cover-run, f3 cover-run, f4 cover-run, f5 cover-run (+2 more)"
+    );
+}

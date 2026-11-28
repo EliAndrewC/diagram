@@ -1,0 +1,241 @@
+//! A RED BATCH'S FIX-UP (feature 461 T120; US4, FR-004 and FR-005 as amended 2026-11-28, the GM: "6 tasks landed, so let's fix all
+//! the coverage issues all at once"): a batch red ONLY in what one pass fixes - lines no test reaches (a file the cover step lists),
+//! a lint, a format ([`crate::attribute::Red::one_pass`]) - every such red naming a change of the set, ejects NOTHING. WHY: before
+//! it each placed coverage red ejected its change to a repair builder and a further gate of its own (batch 461-6, 2026-11-28: one
+//! coverage gap ejected 461 T82/T94 as repair r12).
+//!
+//! THE WAIT ([`owed`], called once a hooks-only red has had its re-run, `flaky`): the lane's tree's HEAD - the batch AS CARRIED,
+//! every change of the set on the base the lane carried them onto - is kept at `refs/l7r/batch/<id>` ([`REF`]; plan D22's candidate
+//! ref, so the staged setting re-points one name); ONE entry of `repairs.jsonl` for the whole batch (kind and `why` `fixup`,
+//! `ejected` empty - so a resumed batch files it once, `repairs::file` - `tasks` every task of the set, `units` the reds, `attempt`
+//! the attempt's file); one `fixup` line (`n`, `repair`, `base`, `ref`, `units`, `carried`), from which the batch reads `awaiting
+//! its fix-up` (`l7r_shared::lane_log::BatchState::Fixing`); ONE `owed` line, FR-005's fix-up wake; and the batch's run ends there,
+//! the batch OPEN, no `landed` line. The `owed` line ends with the command that briefs that builder (461 T155: `make builder-brief
+//! ... KIND=fixup REPAIR=r<n>`, the queue's own wording of it, `l7r_shared::builder_queue::repairs`), whose tree is handed out at
+//! the ref and whose hand-in moves the ref onto its one commit (`land/hand_in/fixup.rs`). Nothing joins it meanwhile (the freeze, 461 T101: a step forms no batch beside an open one).
+//!
+//! THE FIX-UP'S COMMIT IS THE BATCH'S NEXT ATTEMPT, never a hand-in of the queue ([`arrived`]): ONE commit whose parent is the
+//! `fixup` line's `base`, at that same ref. A live runner's step takes it at its next poll ([`poll`]); a start's resume passes a
+//! batch still waiting by ([`waits`]) and runs one whose commit arrived. The attempt is every attempt's: the tree brought to
+//! `origin/main`, each change carried, then the fix-up's commit carried on top by the same `make carry COMMIT=` ([`Fix::top`]; one
+//! `fixed` line, its `code`), then `make land` over the batch's own tasks. WHY re-carried and not the tree set at the commit: a
+//! main that moved meanwhile is met as every other attempt meets it (the easier route, one road for the tree).
+//!
+//! ONE FIX-UP A BATCH ([`Fix::spent`], read from the log so a resumed batch counts it): a red the fix-up's own gate shows again is
+//! read by today's rules - placed ejects, unplaced halves. The commit RIDES every later set of the batch (the rest after an
+//! ejection, a halving's sets), since the changes that stay still need their share of it (US4: "only what one such pass cannot fix
+//! leaves the batch"); where its carry onto such a set stops, it is dropped for the rest of the batch (the `fixed` line's code not
+//! 0, the tree put back), and what is then red is read by today's rules.
+//!
+//! A BATCH RED IN BOTH KINDS (the plan is silent on the order; the brief's: eject first, then fix up what is left): where the
+//! record places every red on one change each, the changes holding a red of another kind are ejected as today and a change red
+//! only in what one pass fixes STAYS - the rest runs again, and where that run is red only in one-pass reds the fix-up follows.
+//! Label: the easier route, at one more gate. A mixed red the record places on several changes, or on none, is halved as today,
+//! and a halving under way is left to its end: no fix-up is asked inside one.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{features, git, in_tree, outcome, spec_of, tokens, HandIn, Lane, Redden, Run};
+use crate::attribute::{Red, Verdict};
+use crate::log::{self, Batch, BatchState};
+use crate::repairs;
+
+/// Where a batch as carried is kept, its id after it (plan D22's candidate ref).
+pub const REF: &str = "refs/l7r/batch/";
+/// The fix-up entry's kind and `why`.
+pub const KIND: &str = "fixup";
+/// The reds the `owed` line names before "(+k more)": the line `make lane-wait` prints stays one line (a GUESS knob, a reading aid).
+const NAMED: usize = 5;
+
+/// The units of `reds` one pass fixes.
+pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
+    let fixed = reds.iter().filter(|r| r.one_pass());
+    fixed.map(|r| r.unit.clone()).collect()
+}
+
+/// A batch's fix-up, as its run holds it.
+#[derive(Debug, Default)]
+pub(super) struct Fix {
+    /// A fix-up was asked for this batch: no second one.
+    pub spent: bool,
+    /// Asked in this run: the run ends, the batch open.
+    pub waiting: bool,
+    /// The fix-up's commit, carried on top of every set from its arrival until a carry of it stops.
+    pub commit: Option<String>,
+}
+
+/// The last `fixup` line of batch `id` among `lines`.
+fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
+    let own = |l: &&Value| l["event"] == KIND && l["batch"] == id;
+    lines.iter().rev().find(own)
+}
+
+/// The fix-up's commit, where it arrived: the commit at the `fixup` line's `ref` whose parent is its `base` (the module's doc).
+fn arrived(l: &Lane, line: &Value) -> Option<String> {
+    let name = line["ref"].as_str()?;
+    let tip = git(l.common, &["rev-parse", "--verify", "-q", name]).1;
+    let parent = git(
+        l.common,
+        &["rev-parse", "--verify", "-q", &format!("{name}^")],
+    )
+    .1;
+    (parent.trim() == line["base"].as_str()? && !tip.trim().is_empty())
+        .then(|| tip.trim().to_owned())
+}
+
+/// Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
+pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
+    let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
+    line.is_some_and(|x| arrived(l, x).is_none())
+}
+
+/// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
+/// changes run as its next attempt, the commit on top; true where it ran.
+///
+/// # Errors
+///
+/// The run's own.
+pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
+    if b.state != BatchState::Fixing || waits(l, b) {
+        return Ok(false);
+    }
+    let left = super::super::remaining(b, &BTreeSet::new());
+    super::again(l, b, &left).map(|()| true)
+}
+
+/// The batch's end: its ref deleted, where it had one.
+pub(super) fn ended(l: &Lane, id: &str) {
+    let _ = git(l.common, &["update-ref", "-d", &format!("{REF}{id}")]);
+}
+
+impl Fix {
+    /// Batch `id`'s fix-up as the log and its ref have it: asked or not, and its commit where it arrived and no carry of it stopped.
+    pub(super) fn read(l: &Lane, id: &str) -> Self {
+        let lines = log::read(l.common);
+        let line = asked(&lines, id);
+        let dropped = |l: &Value| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0;
+        let commit = line
+            .filter(|_| !lines.iter().any(dropped))
+            .and_then(|x| arrived(l, x));
+        Self {
+            spent: line.is_some(),
+            waiting: false,
+            commit,
+        }
+    }
+
+    /// The fix-up's commit carried on top of the set just carried onto `tree`, where the batch has one: one `fixed` line. A carry
+    /// that stops drops the commit for the rest of the batch, the tree put back where the set's carries left it (the module's doc).
+    ///
+    /// # Errors
+    ///
+    /// The line that could not be written.
+    pub(super) fn top(&mut self, l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
+        let Some(commit) = self.commit.clone() else {
+            return Ok(());
+        };
+        let before = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+        let arg = format!("COMMIT={commit}");
+        let carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]).output();
+        let (code, _, _) = outcome(carry);
+        if code != 0 {
+            let _ = git(tree, &["cherry-pick", "--abort"]);
+            let _ = git(tree, &["reset", "-q", "--hard", &before]);
+            self.commit = None;
+        }
+        l.append(
+            "fixed",
+            &json!({"batch": id, "commit": commit, "code": code}),
+        )
+    }
+}
+
+/// The reds as the `owed` line names them: the first [`NAMED`], the rest counted.
+pub(super) fn shown(units: &[String]) -> String {
+    let first = units[..units.len().min(NAMED)].join(", ");
+    if units.len() <= NAMED {
+        return first;
+    }
+    format!("{first} (+{} more)", units.len() - NAMED)
+}
+
+/// THE FIX-UP ASKED (the module's doc): true where the red attempt `out` of `todo` in `tree` is red only in what one pass fixes,
+/// each red naming a change - the batch as carried kept at its ref, the one entry filed, the `fixup` line and the one `owed` line
+/// written, the run told to end with the batch open. False where the red goes on by today's rules: a halving under way, a fix-up
+/// already asked, a red the record places on no change, a ref that cannot be kept, or a red of another kind - where the record
+/// places every red on one change, `out`'s verdict narrowed to the changes holding one (the module's doc, both kinds).
+///
+/// # Errors
+///
+/// The entry or a line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
+pub(super) fn owed(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    todo: &[&HandIn],
+    out: &mut Redden,
+    b: &mut Run,
+) -> Result<bool, String> {
+    let one = out.one_pass.clone();
+    if b.halving.is_some() || b.fix.spent || one.is_empty() || out.verdict == Verdict::Unplaced {
+        return Ok(false);
+    }
+    if out.units.iter().any(|u| !one.contains(u)) {
+        if let Verdict::Placed(placed) = &mut out.verdict {
+            placed.retain(|(_, units)| units.iter().any(|u| !one.contains(u)));
+        }
+        return Ok(false);
+    }
+    let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+    let name = format!("{REF}{id}");
+    if git(l.common, &["update-ref", &name, &base]).0 != Some(0) {
+        return Ok(false);
+    }
+    let features = features(todo);
+    let mixed = features.len() > 1;
+    let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
+    let entry = repairs::Entry {
+        feature: spec_of(tree, id, features.first().map_or("", String::as_str))?,
+        tasks,
+        kind: KIND.to_owned(),
+        ejected: Vec::new(),
+        batch: id.to_owned(),
+        why: KIND.to_owned(),
+        units: out.units.clone(),
+        attempt: out.attempt.clone(),
+    };
+    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    // the brief of its builder, as the queue offers the entry (461 T155: `l7r_shared`'s reader, one wording for both)
+    let brief = l7r_shared::builder_queue::repairs::Repair {
+        id: r.clone(),
+        key: entry
+            .feature
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect(),
+        tasks: entry.tasks.clone(),
+        kind: KIND.to_owned(),
+        units: entry.units.clone(),
+        ..Default::default()
+    }
+    .command();
+    let carried: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+    l.append(
+        KIND,
+        &json!({"batch": id, "n": out.n, "repair": r, "base": base, "ref": name, "units": out.units, "carried": carried}),
+    )?;
+    let line = format!(
+        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}",
+        out.n,
+        shown(&out.units),
+        todo.len(),
+        out.attempt
+    );
+    l.append("owed", &json!({"batch": id, "line": line}))?;
+    b.fix.spent = true;
+    b.fix.waiting = true;
+    Ok(true)
+}

@@ -245,17 +245,73 @@ that main does not, at no maximum size, nothing pulled in while it is open (D22)
 the one that lands the hand-ins still waiting when the setting is switched (D24). `LANE_WAIT_S` is the recorded knob
 `land-tier-wait-s` (D19).
 
+*Amended 2026-11-28 (T120, as built; FR-004 and US4 as amended, the GM: "fix all the coverage issues allat once"):* a batch at
+the `origin` setting also HOLDS ITS FIX-UP. A batch red only in what one pass fixes (D6 step 2a) stays open, `awaiting its fix-up`,
+and the freeze above holds as for any open batch: a step forms no batch beside it, so nothing joins it and no later hand-in lands
+until it ends. While it waits its changes as carried are kept at `refs/l7r/batch/<id>` - D22's candidate ref, taken at `origin` for
+this one use so the staged setting re-points one name - and that ref is deleted when the batch ends. `LANE_MAX` stands as T101 left
+it: a knob still read (`batch.rs`), its default no limit, retired as a cut in practice; the knob table's row said 6 until this
+amendment. Label: the literal thing (US4: "fresh fix-up builder working on top of the whole batch"), the ref's name the easier route.
+
 ### D6 - a red batch: attribute, else halve; eject; land the rest (US4)
 
 **Decision.**
 
 1. **Each attempt's output is its own file** (`l7r-lane/attempts/<batch>-<n>.log`), never overwritten.
-2. **Attribution from the gate's own record**: the red `test`, `lint`, `cover-build`, `cover-run` and `build` Phase lines in the
+2. **Attribution from the gate's own record**: the red `test`, `lint`, `cover-build`, `cover-run`, `build` and (since T120, a
+   labeled DEVIATION from this step as first written, step 2a) `format` Phase lines in the
    attempt's span name their `crates` (R2); a red hook suite is named in the attempt's output (`test-<name>-hooks.sh`); a red
    first-pass row names its file. Each red unit maps to the batch changes whose delta touches it: a crate by its directory, a suite
    by its own file and its guard's sources (`rust/guard/src/guards/<name>_hooks*`), a row by its file. One candidate: it is
-   ejected and the rest runs again. Several: the halving runs over those candidates only, the others riding with the first half.
+   ejected and the rest runs again - unless step 2a keeps it. Several: the halving runs over those candidates only, the others riding with the first half.
    None (a red the record does not place: a test that fails only beside other crates' tests): the halving runs over the batch.
+
+   **2a. The fix-up: a batch red only in what one pass fixes ejects nothing** (T120, as built 2026-11-28 in
+   `rust/gate/crates/lane/src/runner/run/fixup.rs`, called from one arm, `flaky::red`, after a hooks-only red has had its re-run
+   alone and before anything is placed, halved or ejected; FR-004 and US4 as amended 2026-11-28).
+   - *The reds one pass fixes* (`attribute::Red::one_pass`): a file the cover step lists with lines no test reaches
+     (`<file> cover-run`), a crate's red `lint` line, a crate's red `format` line. A crate's own red `cover-run` line is a failed
+     run - a failing test under coverage - and is NOT one, so the reading is by the red's kind, never by its words.
+   - *The trigger* (`fixup::owed`): every red of the attempt is such a red, each names at least one change of the set (the verdict
+     is placed on one change each OR on several - "however many of its changes the reds touch", US4 - never on none), no halving
+     is under way, and the batch has asked no fix-up before.
+   - *What happens*: nothing is ejected. The lane's tree's HEAD, the batch as carried, is kept at `refs/l7r/batch/<id>`; ONE
+     entry of `repairs.jsonl` is filed for the whole batch (kind and `why` `fixup`, `ejected` empty, `tasks` every task of the
+     set, `units` the reds, `attempt` the attempt's file); one `fixup` line and ONE `owed` line are written (D9); the run ends with
+     the batch OPEN, `awaiting its fix-up`. It ends as an ordinary return, not a `stopped` line: a stopped batch would be resumed,
+     and gated again, by every later hand-in's `make lane-start`.
+   - *The fix-up's commit is the batch's next attempt*, never a hand-in of the queue: ONE commit whose parent is the `fixup`
+     line's `base`, on that same ref (`fixup::arrived`). A live runner's step takes it at its next poll; a start's resume passes
+     a batch still waiting by and runs one whose commit arrived. The attempt is every attempt's - the tree brought to
+     `origin/main`, each change carried, then the fix-up's commit carried on top by the same `make carry COMMIT=` (one `fixed`
+     line with its exit), then `make land` over the batch's own tasks. Green, the batch lands whole and its ref is deleted. WHY
+     carried again and not the tree set at the commit: a main that moved meanwhile is met as every attempt meets it, one road for
+     the tree, and D22 has only to re-point the ref. Label: the easier route.
+   - *One fix-up a batch* (read from the log, so a resumed batch counts it): a red the fix-up's own gate shows again is read by
+     the rules of this step and step 3 - placed ejects, unplaced halves (US4: "Only what one such pass cannot fix leaves the batch"). The commit rides every later set of the batch, since the changes that stay still need their share of it; where its
+     carry onto such a set stops it is dropped for the rest of the batch (the `fixed` line's code not 0, the tree put back).
+   - *A batch red in both kinds.* THE RULE is FR-004's, whose list of what a batch may eject is closed ("eject only a conflict, a
+     red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds"): a change whose only reds are
+     placed one-pass reds is NEVER ejected - not by a placement, not by a halving, not by a bisection - and its reds reach the
+     batch's ONE fix-up, asked once every red of another kind has been settled (its change ejected where it is placed on one,
+     found by a bisection over its own candidates where it is placed on several or on none). The order - the other kind first,
+     the fix-up after - is the easier route, at one more gate. BUILT BY T120: the case where the record places every red on one
+     change each - the changes holding a red of another kind are ejected, a change red only in one-pass reds STAYS, the rest runs
+     again and that run's red asks the fix-up. NOT YET BUILT, a known defect against this rule and not a decision: another
+     kind's red placed on several changes or on none beside one-pass reds, a one-pass red placed on several changes beside
+     another kind's placed on one, a one-pass red naming no change beside placed ones, and any red inside a halving - each still
+     halved by step 3, which can eject a change red only in a coverage gap. Filed as T165, which lands in the one landing of
+     T120 and T155, never after.
+   - *A ref that cannot be written*: no fix-up is asked and the red goes on by the rules before it (ejection), never a wait
+     nothing could end.
+   - *`format` read as a unit: a deviation from step 2 as first written*, which left `format` out of the Phase lines that name
+     their crates, so a format red was no unit, the batch red in a format alone was placed on no change, and it was halved. FR-004
+     as amended names "a format" among the reds one pass fixes, and a red must be a unit, placed on its crate's changes, before it
+     can be sent to the fix-up; so `attribute::STEPS` gained it. Its cost: a format red beside another kind's red now places its
+     crate's change where the batch was halved (fewer runs, and the change it names is the change at fault, since `cargo fmt
+     --check` reads a crate's own files). The queue's copy of the list (`l7r_shared::builder_queue::repairs`) gained it with T120
+     too (its section's Decision D11).
+
 3. **The halving, landing as it goes.** The candidates in hand-in order; the first half runs as a batch of its own. A green half
    is pushed at once: it was gated exactly as it lands, on the main it lands on (Zuul's rule, R1). A red half is halved again. When
    every change but one has landed green, the one left is ejected without a run of its own: everything else in the red batch is
@@ -291,12 +347,24 @@ Runs after the batch's first red run, one bad change, the last survivors' gate c
 | 6 | first half [A B C] | 4: [A B C] red, [A] green, [B] green, [D E F] green; C ejected | 4 |
 | 6 | second half [D E F] | 3 or 4: [A B C] green, [D] green, [E] green, F ejected; or [E] red, [F] green | 4 |
 
-**Why.** US4 and FR-004, literally: "first by the gate's own report ... by bisection only where that names none". Label: borrowed
+**Why.** US4 and FR-004, literally, as amended 2026-11-28 (T120; this line quoted the US4 of before it, "by bisection only where that names none"): FR-004 - "attribute; the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the batch, then one more gate; any other placed red ejects the change it is placed on, by bisection over those changes where it is placed on several; bisect a red placed on no change". Label: borrowed
 rule (bors, Gas Town, R1); the attribution map is the easier route. A re-run of a subset costs less than a whole gate because a
 crate's kept result is reused where its key did not move (`rust/gate/CLAUDE.md`); each run's minutes go on the lane log, so the
 cost is measured, not assumed. Alternatives priced: GitHub's remove-and-retest of the one failing PR (needs attribution, which is
 step 2); a separate run of each change (n runs where halving needs about log2 n); the tripwire unchanged (the second step of any
 halving would stop the lane), or an `ARBITER_OK` on every lane run (an escape on every run teaches every run to escape).
+
+*Step 2a's why (T120, 2026-11-28).* Before it each placed coverage red ejected its change to a repair builder and a further gate of
+its own: read that day from `l7r-lane/lane.jsonl`, 29 gate runs had landed 15 changes (the session's count, `request.md`), and
+batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12. The GM, the same day: "I would have expected that we'd be doing
+something like "6 tasks landed, so let's fix all the coverage issues allat once"." (his words as typed, `request.md`) What the fix-up itself saves is NOT measured: no
+fix-up builder has run, and `dev/audits/lane-fixup.md` names its first audit (the first ten batches that ask one). Until 461 T155
+lands (the builder's brief kind, the queue's offer and the hand-in that moves the ref) no tool delivers that commit, and until T156
+and T165 land the fix-up path can still eject a change FR-004 keeps (a red in the fix-up commit's own files; a carry that fails
+for the tree's own reasons; the mixed reds of step 2a's last rule), so T120, T155, T156 and T165 land in ONE landing. Alternatives priced: a second fix-up where the first did not close every gap (unbounded waits behind one batch);
+the fix-up asked BEFORE another kind's red is settled (its builder would work on a tree still red in what it is not sent to fix);
+a fix-up asked mid-halving, while green halves are being pushed (not needed: once the halving ends, what is left unlanded and
+unejected is one tree, and the fix-up is asked then - T165).
 
 **By phase.** Attribution (step 2) and the tripwire by task (step 4) come in phase 2, with the lane itself: in phase 2 an
 attributed red ejects its change and runs the rest, and a red the record cannot place ejects the WHOLE batch as one repair entry
@@ -355,10 +423,24 @@ replayed is not).
 ### D9 - the coordinator's wake-up: one background command, one status line a batch (FR-005)
 
 **Decision.** `make lane-wait`, run by the coordinator with `run_in_background: true`, blocks until the lane writes a line owed
-to the coordinator past its read mark - a batch landed, a repair entry (a push failed twice among them), a US5 stop, an arbiter
-owed, the runner dead - prints those lines and moves the mark; who does each one's work is D7's table, never the coordinator; the session's next prompt carries the notification. A landed batch's line is one line: `lane: 461 (an example line, its figures a GUESS)
+to the coordinator past its read mark - a batch landed, a repair entry (a push failed twice among them), a batch's fix-up owed
+(T120, below), a US5 stop, an arbiter owed, the runner dead - prints those lines and moves the mark; who does each one's work is D7's table, never the coordinator; the session's next prompt carries the notification. A landed batch's line is one line: `lane: 461 (an example line, its figures a GUESS)
 batch 7 landed T12 T14 (2 runs, 11.4 min); T13 ejected -> repair r3 (rust/gate/crates/land test)`. It has no ceiling of its own,
 so it wakes the session only for what FR-005 lists. `make lane` prints the same status on demand.
+
+**The fix-up wake** (T120, as built 2026-11-28; FR-005 as amended). A batch that asks its fix-up (D6 step 2a) writes ONE `owed`
+line - the batch, the attempt, the reds (the first five named, the rest counted, a reading aid), that nothing was ejected, the
+ref its changes are carried at, the repair entry's id and kind, the attempt's file - and that is its whole wake: one coordinator
+wake for one fix-up builder, however many changes the reds touch. The line names no command yet: `make builder-brief`'s fix-up
+kind is 461 T155's, which adds it. While the batch awaits its fix-up it is WAITING, not stalled and not dead: the wait writes no
+death line for it (its runner ends idle on purpose while the builder works) and FR-005's stall bound, `LANE_STALL_S`, never
+fires on it. It has a bound of its own, `LANE_FIXUP_STALL_S` = 3 hours, counted from its `fixup` line and said once (`why`
+`stalled`), a runner alive or not: "has awaited its fix-up builder's commit for N minutes ... is its builder briefed and alive?".
+WHY a bound and not none: the fix-up's wake may be the last line the lane writes until a commit arrives, and every later hand-in
+waits behind the open batch, so a builder never briefed, or one that died, would leave the lane silent for good. WHY three hours:
+nothing - a labeled GUESS, no fix-up builder having run; its audit entry, `dev/audits/lane-fixup.md`, sets it from the first
+fix-up builders' own times. That line is a wake FR-005 does not list by name; it is the stall bound's own case (a batch silent
+past a bound), kept under the same `why`. The Stop rule below holds with no change: the batch is open.
 
 **The re-arm is the tooling's, not a remembered step.** The pool-idle Stop guard (`rust/guard/src/guards/pool_idle_hooks.rs`)
 gains a rule: the main session's stop is refused while the lane holds a waiting hand-in or an open batch and no `make lane-wait`
@@ -601,7 +683,9 @@ No Constitution Check violation; the three XVI readings above go to spec-fidelit
 | knob | value | label |
 |---|---|---|
 | `L7R_LANE_TREE` | `<clone>-land`, adopted | the easier route (D1) |
-| `LANE_MAX` | 6 | GUESS, seeded from the two-tier ceiling; trial 458 resets it (D5) |
+| `LANE_MAX` | no limit (`usize::MAX`; 6 until T101, 2026-11-28) | GUESS; retired as a cut, the knob still read; trial 458 resets it (D5) |
+| `LANE_FIXUP_STALL_S` (new 2026-11-28, T120) | 10800 (3 hours) | GUESS, nothing measured: how long a batch may await its fix-up's commit before the wait says so, once (D9; `dev/audits/lane-fixup.md`) |
+| `fixup::NAMED` (new 2026-11-28, T120; a constant, no environment name) | 5 | GUESS, a reading aid: the reds the fix-up's `owed` line names before "(+k more)" (D9) |
 | `LANE_WAIT_S` (recorded as `land-tier-wait-s`, D19; amended 2026-11-28, T126) | 0 | GUESS (D5) |
 | `LANE_RETRY` | 0 | GUESS (D6) |
 | `LANE_IDLE_S` | 3600 | GUESS (D2) |
@@ -708,6 +792,7 @@ engine speed, so the performance checklist does not apply.
    before starting another landing; 461 T01 and T05 not queued behind an unread red.
 
 <!-- plan-archive: T02 to T02 moved to plan-done.md, 2026-11-27 (feature 375 FR-044) -->
+
 ### T03 (D11: 451 T302 part 1, confirmed by reading before phase 4 retires land-alone)
 
 - **Approach**: nothing changes; a grep over `rust/`, `scripts/` and the Makefile, kept as `dev/measurements/2026-11-27/461-t03-land-alone-callers/callers.sh`, its output `output.txt` beside it and read in `results.md` (read 2026-11-27 at f412c319b7, method: that script). `alone_owed` is asked once, in `Land::land`; `land-alone.sh` is run once, by `alone.rs`'s `SCRIPT`; `Land::land` is reached only by `make land` and `make land-batch` (the same command), the other arms of `land::cli` (`--carry`, `--stop`, `--unfinished`) returning before it; a builder lands nothing (`make builder-done` commits its tree, the session carries it). So only a session's own clone lands alone: T302 part 1 is closed, a pointer written on 451 T302's box, which stays open for parts 2 and 3 (part 4 is T30).
@@ -763,6 +848,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T11 to T22 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T23 to T23 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T30 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -788,7 +874,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T31 (<why: the finding or measurement that files it>)
 
@@ -818,6 +903,7 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T35 to T35 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T83 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -850,6 +936,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T75 to T90 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T78 to T78 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T80 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -879,6 +966,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T87 to T87 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T96 to T96 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T91 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -909,6 +997,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T94 to T94 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T107 to T107 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T97 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -934,7 +1023,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T98 (<why: the finding or measurement that files it>)
 
@@ -988,7 +1076,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T100 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1017,6 +1104,7 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T101 to T101 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T114 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1069,7 +1157,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T106 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1095,7 +1182,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T118 (<why: the finding or measurement that files it>)
 
@@ -1123,7 +1209,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T119 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1150,33 +1235,60 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
+### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: "I would have expected that we'd be doing something like "6 tasks landed, so let's fix all the coverage issues allat once"" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)
 
-### T120 (<why: the finding or measurement that files it>)
+- **Approach**: THE LANE SIDE of the batch fix-up, built by the build half (handoff `l7r-handoffs/T120-build.md`) and closed here; the builder's road to the batch (the brief's kind, the queue's offer, the hand-in that moves the ref) is 461 T155, and T120 LANDS IN ONE LANDING WITH T155, T156 AND T165, never before them: alone, a batch red only in coverage would wait open for a builder no tool can brief and a commit no tool can deliver, the freeze holding every later hand-in behind it; and without T156 and T165 the fix-up path can still eject a change FR-004 keeps (Found and left). One new module, `rust/gate/crates/lane/src/runner/run/fixup.rs`, called from ONE arm of the runner, `flaky::red`, after a hooks-only red has had its re-run alone (T125) and before `Run::red` places, halves or ejects anything; `attribute.rs` gains `Red::one_pass` and `format` among `STEPS`; `rust/guard/shared/src/lane_log.rs` gains the batch state `Fixing` (`awaiting its fix-up`); `wake.rs` keeps the death line and the stall bound off such a batch and gives it a bound of its own; `log.rs` gains the events `fixup` and `fixed`; `rust/guard/shared/src/builder_queue/repairs.rs`'s copy of `STEPS` gains `format` (Decision D11). The rule in full is plan D6 step 2a, its wake D9's "The fix-up wake", its hold D5's amendment of 2026-11-28, its data `data-model.md` (the `fixup` entry, the `fixup` and `fixed` lines, the state, the ref's row). What it answers, read 2026-11-28 from `l7r-lane/lane.jsonl`: 29 gate runs had landed 15 changes, each placed red ejecting its change to a repair builder and a further gate of its own (the session's count, `request.md`). What the fix-up itself saves is NOT MEASURED: no fix-up builder has run and no tool can yet brief one; `dev/audits/lane-fixup.md` names the first audit (the first ten batches that ask one). Measured here, 2026-11-28: the tests of Done, measured, and one coverage run of each changed crate (`make crate-checks CRATE=rust/gate/crates/lane`: 173 passed, `cover clean on 1 crate(s)`; `make crate-checks CRATE=rust/guard/shared`: 662 passed, `cover clean on 1 crate(s)`, run before Decision D11's one-line change and its test, which the first tier then ran).
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
-
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+| the red attempt | before | now |
+|---|---|---|
+| every red a file with lines no test reaches, a crate's `lint` or a crate's `format`, each naming a change (one or several) | each placed change ejected to its own repair builder (`why` `red`, a pin), the rest run again; a red one line places on several changes halved; a `format` red no unit at all, so the batch halved | nothing ejected: the batch as carried kept at `refs/l7r/batch/<id>`, ONE `fixup` entry, one `fixup` line, ONE `owed` line, the batch open `awaiting its fix-up`; its builder's one commit on that ref is the next attempt; green, the batch lands whole |
+| such reds beside a red of another kind, the record placing every red on one change each | every placed change ejected | the changes holding a red of another kind ejected as before; a change red only in one-pass reds stays, the rest runs again, and that run's red asks the fix-up |
+| any red after the batch's one fix-up | placed ejects, unplaced halves | the same (FR-004: "a red the fix-up's gate repeats") |
+| such reds beside another kind's placed on several changes or on none; a one-pass red on several changes beside another kind's on one; a one-pass red naming no change beside placed ones; any red inside a halving | halved, a change red only in a coverage gap ejected | STILL THE SAME, a known defect against FR-004 and not a decision: owed the rule of D6 step 2a, built by T165 in the same landing (Found and left) |
+| a batch awaiting its fix-up, at `make lane-wait` | - | no death line, no `LANE_STALL_S` line; past `LANE_FIXUP_STALL_S` (3 hours, a GUESS) one line, once |
 
 ### T120 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
-8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+1. **The goal, in the world.** A batch whose gate is red only in lines no test reaches, a lint or a format lands WHOLE after one fix-up builder's one commit and one more gate, however many of its changes the reds touch, with one coordinator wake for it; while it waits nothing joins it and nothing says it is dead or stalled.
+2. **The constraints.** US4 and FR-004 as amended 2026-11-28 (the fix-up; what leaves the batch); FR-005 as amended (once for a red batch's fix-up; the stall bound's wake); FR-008 (nothing pushes ungated: the fix-up's attempt is a whole `make land`); D5 (the freeze), D6 (attribution, the halving, the tripwire by task), D8 (the log, an event a transition, states computed), D9 (the wake), D14 (done refs), D22 (the candidate ref's name).
+3. **Where each comes from.** G: his words above, as FR-004 and US4 render them. R: plan D6 step 2 as first written, which left `format` out (Decision D3), and D22, which names `refs/l7r/batch/<id>`; O: the lane's log read 2026-11-28 (the Approach's figures); the plan and spec say nothing of the order where a batch is red in both kinds, of the wait's bound, or of where the batch is kept at the `origin` setting - those choices are this task's (Decisions D2, D5, D8).
+4. **Do they describe the world here?** Yes for the red it answers: batch 461-6's attempt named `<file> cover-run` units placed on one change, which today's rule ejected (read 2026-11-28, the handoff and `dev/audits/lane-fixup.md`). Not yet for the fix-up itself: no fix-up builder has run. The tests' landing is a stand-in Makefile's, so the real `make land`'s first pass over a HEAD holding a commit no task of `T=` owns is NOT tested (Found and left, T155).
+5. **The order.** After T101 (cross-feature batches), T107 (the stall bound) and T125 (the hooks re-run), all on main, each of which edits the runner. In ONE landing with T155, T156 and T165, never before them (the Approach). Before T135, T138 and T139, which wait on it.
+6. **The exits.** Green: the tests of Done, measured green; every suite of Decision D12 shown red on a stub of the code it pins; the first tier green on both crates. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing, shared with T155, T156 and T165.
+9. **Done, measured.** 2026-11-28: `make rust-test CRATE=rust/gate/crates/lane ONLY="fixup awaiting one_pass"` green (the crate's tests unchanged since its whole green run, whose result stands: 173 passed, the fix-up's 13 among them); `make builder-checks CRATE="rust/gate/crates/lane rust/guard/shared"` green (lane 173 passed, guard/shared 663 passed, lint and format clean on both, the audit register naming the new knob). The acceptance of US4 on a real batch (SC-003) is not measurable until T155 lands: the audit entry's first audit.
+10. **Before moving a constant.** Two new, both labeled GUESS and in the knob table: `LANE_FIXUP_STALL_S` = 3 hours (nothing measured; `dev/audits/lane-fixup.md` sets it from the first fix-up builders' own times) and `fixup::NAMED` = 5 (a reading aid). `attribute::STEPS` gains `format` (Decision D3); `LANE_STALL_S`, `LANE_DEAD_GRACE_S` and `LANE_RETRY` are not moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of the lane sees a batch land whole where its changes were ejected one by one, each to a repair builder, a pin and a gate of its own: a wrong outcome by FR-004 as amended, not a difference.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- D1: "placed" means a red names AT LEAST ONE change, so a red one line places on several changes asks the fix-up too rather than being halved. Label: the literal thing - US4, "however many of its changes the reds touch"; FR-004 calls such a red "placed on several".
+- D2: A BATCH RED IN BOTH KINDS settles the other kind first, then asks the fix-up for what is left - and a change whose only reds are placed one-pass reds is never ejected (D6 step 2a's rule, FR-004's closed list). Label: the order is the easier route (the record is silent on it), at the cost of one more gate for such a batch; priced and not taken, asking the fix-up first (its builder would work on a tree still red in what it is not sent to fix). BUILT HERE: the case where the record places every red on one change each - the changes holding a red of another kind are ejected as before, a change red only in one-pass reds STAYS (the verdict narrowed in `fixup::owed`), the rest runs again and that run asks the fix-up. NOT BUILT HERE, and no decision to narrow FR-004: every other mixed red and every red inside a halving is still halved, which can eject a change red only in a coverage gap - a defect, Found and left, T165.
+- D3: `format` IS READ AS A UNIT - a labeled DEVIATION from D6 step 2 as first written, which left it out of the Phase lines that name their crates. Why: FR-004 as amended names "a format" among the reds one pass fixes, and a red must be a unit placed on its crate's changes before it can be sent anywhere; left out, a batch red in a format alone had no unit, was placed on no change and was halved. Its cost outside the fix-up: a format red beside another kind's now places its crate's change where the batch was halved - fewer runs, and the right change, since the format check reads a crate's own files.
+- D4: what one pass fixes is read from the red's KIND, not its unit's words: a crate's own red `cover-run` Phase line (a failed run: a failing test under coverage) ends in the same words as a file the cover step lists (`<file> cover-run`), and only the second is a gap one pass closes.
+- D5: THE CANDIDATE REF at the `origin` setting is `refs/l7r/batch/<id>`, D22's name, written only when a batch asks its fix-up (the lane's tree's HEAD, the batch as carried) and deleted when the batch ends. Label: the easier route - one name, so the staged setting (D22, not built here) re-points it. A ref that cannot be written asks no fix-up: the red goes on by ejection, never a wait nothing could end.
+- D6: THE WAIT IS A STATE READ FROM THE LOG, not a stopped runner: the run returns with the batch open and no `stopped` line. Why: a `stopped` batch is resumed, and gated again, by every later hand-in's `make lane-start`; a batch `awaiting its fix-up` is passed by at a start (`fixup::waits`, writing nothing) until its commit arrived.
+- D7: THE NEXT ATTEMPT CARRIES AGAIN: the tree brought to `origin/main`, each change carried, then the fix-up's commit cherry-picked on top by `make carry COMMIT=` (one `fixed` line). Label: the easier route over setting the tree at the fix-up's commit - a main that moved meanwhile is met as every attempt meets it. The arrival test is literal: ONE commit whose first parent is the `fixup` line's `base` (`fixup::arrived`).
+- D8: ONE FIX-UP A BATCH, counted from the log so a resumed batch counts it (asked today only outside a halving; inside one, T165). Label: the literal thing (FR-004: "eject only ... a red the fix-up's gate repeats"). The commit rides every later set of the batch (the rest after an ejection, a halving's sets), since the changes that stay still need their share of it; a carry of it that stops drops it for the rest of the batch.
+- D9: THE ENTRY has `ejected: []` and no `eject` line. Why: today's queue reader offers an entry only once an `eject` line names it, so nothing briefs the fix-up as an ordinary `fix` before its brief kind exists (T155); and `repairs::file`'s dedup (same batch, same `ejected`) files it once across a kill.
+- D10: THE WAIT'S BOUND is its own, longer one (`LANE_FIXUP_STALL_S`, 3 hours, a labeled GUESS with nothing behind it), not `LANE_STALL_S` and not none: the batch is waiting, not silent, so the 45-minute bound and the death line stay off it; but the fix-up's wake may be the last line the lane writes until a commit arrives, and every later hand-in waits behind the open batch. Its line is written under the stall bound's `why` (`stalled`), FR-005's stall wake, said once.
+- D11: fixed here, the build half's handoff item 11: `l7r_shared::builder_queue::repairs`'s copy of the steps lacked `format`, so from the moment `attribute::STEPS` gained it an ordinary `fix` entry whose unit is `<crate> format` (a format red beside another kind's, its change ejected) would have been offered with no `CRATE=` in its command. The copy gains `format`, with a test line. Label: a defect this task would have caused, fixed where found (constitution XIV).
+- D12: RED-FIRST, as run. The build half wrote its tests after its code and showed the runner's suite red by stubbing `fixup::owed` to return false (its handoff's figures, observed 2026-11-28, method: its run of the fix-up's suite on the stub and after: 13 tests, 6 failed and 7 passed on the stub - those pin what must NOT ask a fix-up and readings the stub does not touch - and 13 pass after). The three it did not run red were each shown red here, 2026-11-28, by a stub of the code they pin, then restored (`git diff --quiet` on each file): the two fix-up tests of `wake::tests` against `wake.rs` with the `Fixing` filters of `dead` and `stalled` removed and `awaiting` returning none, 2 failed; `attribute::tests::what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format` against `one_pass` returning false, 1 failed (one run, `make rust-test CRATE=rust/gate/crates/lane ONLY="wake::tests attribute::tests"`: 26 passed, 3 failed); `lane_log::tests::a_batch_s_state_is_read_from_its_lines_in_order` against `state_of` without its `fixup` arm, 1 failed of 8 (`left: Halving`, `right: Fixing`) - the handoff's "would not compile" holds for the variant removed, not for the arm; D11's new test, written first, 1 failed on the five-step list (`left: ["rust/y"]`) and passes on the six.
 
+**Found and left?**
+
+- The builder's road to the batch does not exist: no tool briefs a fix-up builder, the queue does not offer the `fixup` entry, no hand-in moves `refs/l7r/batch/<id>` or starts the runner after it (`wake::dead` is quiet for an awaiting batch even once the commit is there), the `owed` line names no command, `make lane` lists no fix-up entry as open, and the real `make land`'s first pass is untested over a HEAD holding a commit no task of `T=` owns. Visible effect, were T120 landed alone: a batch red only in coverage waits open until someone writes the ref by hand, every later hand-in behind it. Not fixed here: it is the work of other crates (task, guard/shared, land), a builder's own road and a new brief kind. Filed as T155; lands before T139, in the one landing with T120.
+- A red only in the fix-up commit's OWN files (a lint in a test file it adds, a file it adds with lines no test reaches) is placed on no change - the commit is no change of the set - and is halved with the commit riding every half, so each change of the batch is ejected `red` and pinned for the fix-up's fault. Not fixed here: it needs the commit's delta read as the fix-up's own in the attribution and a drop-and-run-again in the runner, a change to the eject path of its own with its own red-first test. Filed as T156; lands before T139, and in the one landing of T120 and T155, never after it: the defect goes live with the fix-up path.
+- A fix-up's carry that fails for the lane's tree's own reasons (a `make` that cannot start, the carry's refusal of a tree holding unfinished work) drops the fix-up for the rest of the batch (`Fix::top` reads only the exit code), and the ref's deletion at the batch's end then loses the builder's commit - where a change's carry so failing stops the runner with the batch open. Visible effect: a builder's fix lost to a tree fault, its batch's changes ejected one by one. Not fixed here: the same eject path as the item above, built and tested with it. Filed as T156; lands before T139, and in the one landing of T120 and T155, never after it: the defect goes live with the fix-up path.
+- A ref moved to anything but ONE commit on the base (several commits, a rebased one, a merge whose first parent is not the base) reads as not arrived: the batch waits, and the three-hour line then says "none ... yet" though something is there - a wrong word to the coordinator. T155's hand-in writes only the one form, so this is a hand-moved ref's case. Not fixed here: the wait is a reader of the log alone and would have to read the ref, with its own test. Filed as T156; lands before T139, and in the one landing of T120 and T155, never after it: the defect goes live with the fix-up path.
+
+- A change whose only reds are placed one-pass reds is still ejected by a halving in the mixed cases the build half left to step 3: another kind's red placed on several changes or on none beside one-pass reds; a one-pass red placed on several changes beside another kind's placed on one; a one-pass red naming no change beside placed ones; any red inside a halving before the batch has used its fix-up. Visible effect: such a change goes to a repair builder of its own with a pin, the per-change repair FR-004 as amended ends ("eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds"). Not fixed here: it is new runner and halving code (the bisection over the other kind's candidates alone, the fix-up asked once the halving ends), a builder's job with its own red-first tests, past a closing half. Filed as T165; lands before T139, and in the one landing of T120 and T155, never after it.
+- Not a defect: `unserved` (a hand-in waiting with no runner) is quiet behind a batch awaiting its fix-up, as behind any open batch (pinned by the wake test). Cost: a hand-in behind such a batch is told nothing until the batch ends or its three-hour line. Chosen by the build half's builder under D5's freeze; the alternative, a line a hand-in held, is a wake FR-005 does not list.
+- Not a defect: the staged setting's fix-up (the tree started at the candidate, a revert on the candidate and on staging) is not built: D22's, T138 and T139.
+
+**Performance work?** yes in its aim - fewer gate runs and repair builders a landed batch - though its box carries no `[perf]` tag and nothing of the fix-up is measured yet (the Approach: the audit entry's first audit is its measurement). Not an engine-speed task: no answers to `docs/performance-checklist.md` are owed.
 
 ### T121 (<why: the finding or measurement that files it>)
 
@@ -1206,6 +1318,7 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T122 to T122 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T92 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1257,7 +1370,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T112 (<why: the finding or measurement that files it>)
 
@@ -1311,7 +1423,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T116 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1363,8 +1474,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
-
 
 ### T117 (<why: the finding or measurement that files it>)
 
@@ -1423,6 +1532,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T126 to T126 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T129 to T129 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T127 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1455,6 +1565,7 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T149 to T149 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T130 to T130 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T131 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1480,7 +1591,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T132 (<why: the finding or measurement that files it>)
 
@@ -1508,7 +1618,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T133 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1534,7 +1643,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T134 (<why: the finding or measurement that files it>)
 
@@ -1562,7 +1670,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T135 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1588,7 +1695,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T136 (<why: the finding or measurement that files it>)
 
@@ -1616,7 +1722,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T137 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1642,7 +1747,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T138 (<why: the finding or measurement that files it>)
 
@@ -1670,7 +1774,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T139 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1696,7 +1799,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T140 (<why: the finding or measurement that files it>)
 
@@ -1724,7 +1826,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T141 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1751,7 +1852,6 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T142 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1777,7 +1877,6 @@ engine speed, so the performance checklist does not apply.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T145 (<why: the finding or measurement that files it>)
 
@@ -1920,6 +2019,7 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 **Performance work?** no - a `[bugfix]`; what it saves is a landing by hand repeated after a batch landed under its gate.
 
 <!-- plan-archive: T151 to T151 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+
 ### T150 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1946,6 +2046,156 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
+### T155 (T120's build half, 2026-11-28: the lane side of the batch fix-up asks a builder and waits for its commit, and "no tool yet briefs the builder or writes that ref" - handoff `l7r-handoffs/T120-build.md`, LEFT 1-3, 6, 7, 10; the GM's words behind both, `request.md`: "6 tasks landed, so let's fix all the coverage issues allat once")
+
+- **Approach**: THE BUILDER'S ROAD to a batch awaiting its fix-up, in the crates the lane side left: the offer, the brief, the tree, the hand-in. (1) `rust/guard/shared/src/builder_brief.rs`: `KINDS` gains a fifth, `fixup` (`FIXUP`). `rust/guard/shared/src/builder_queue/repairs.rs`: `fixup()` reads a kind-`fixup` entry by rules of its own - open while no done line answers it, its batch reads `awaiting its fix-up` and the batch's ref still stands at the `fixup` line's `base` - where rule 1 never offered it (no `eject` line) and rule 3 would have closed it at once (every hand-in of the batch's own tasks reads as "later"); `Repair` gains `base` and `at`; `offer` asks the brief's kinds; `crates()` reads a file the cover step lists by the path before `/src/` (Decision D5). (2) `rust/gate/crates/task/src/builder_tree.rs` and its new `builder_tree/start.rs`: `take ... at=<ref>` hands a tree out at the commit the ref names and builds on no done commit. `builder_brief.rs`: `KIND=fixup` is taken only with `REPAIR=`, reads no task's line, takes the tree `at=` the entry's ref and prints a block of its own (`fixup_line`, the fix-up's STOP POINT, CHECKS and HAND IN lines). `builder_done.rs`: `unfit` (the tree's own refusals, split from `unready`), `Found::common`, `repair`, `unfit` and `fixed`. (3) `rust/gate/crates/land/src/land/hand_in/fixup.rs` (new), entered from `hand_in.rs`'s `run` right after the tree is found: ONE commit on the batch as carried, the ref moved onto it by compare-and-swap, kept with the entry it answers - no apply onto `origin/main`, no first pass, no done ref, no `handed_in` line. (4) `rust/gate/crates/lane/src/runner/run/fixup.rs`: the `owed` line ends with the brief's command, the queue's own wording of it. The runner's start after the hand-in is the binary's, unchanged: `land_or_hand_in` starts it after every `--hand-in` that exits 0 from phase 2's base (`l7r_gate_lane::runner::on_hand_in`, read 2026-11-28), and the fix-up's hand-in exits 0 through that door. Measured 2026-11-28 in the tree, method `make builder-checks CRATE="rust/gate/crates/task rust/gate/crates/land rust/guard/shared rust/gate/crates/lane"`: task 178 passed, land 264, guard/shared 664, lane 173, lint and format clean on the four, the audit register well formed; coverage, one run a crate (`l7r-gate rust cover --crate <dir>`): `cover clean on 1 crate(s)` for guard/shared, land and lane at their first run and for task at its second (the first named `builder_done.rs` lines 723 to 725, `Found::fixed`, which the crate's own test then called). Nothing of a real fix-up is measured: none has run (the audit entry `dev/audits/lane-fixup.md` names the first audit).
+
+| the step of a fix-up | before | now |
+|---|---|---|
+| the `owed` line | names the ref, the entry and its kind | ends ` - brief it: make builder-brief T=<the batch's tasks> F=<n> KIND=fixup [CRATE=] REPAIR=r<n>` |
+| `make builder-next`, the pool-idle Stop | the entry never offered (no `eject` line) | offered while the batch awaits it and the ref stands at the base; closed by its answer, by a commit on the ref, by a batch that moved on |
+| `make builder-brief KIND=fixup` | `KIND=fixup is none of ...` | with `REPAIR=`: the tree at `refs/l7r/batch/<id>`, the block naming the reds, the coverage run it owes and the one commit its hand-in makes; without: refused |
+| `make builder-done` in that tree | applied onto `origin/main`, a done ref a task, a `handed_in` line - a hand-in the lane would batch, written over the batch's own done refs (or refused: the tasks' done commits "not yet carried") | one commit whose parent is the base, the ref moved onto it, a `done` line with `repair_of`, the tree free, the runner started |
+
+### T155 Approach (checklist part A)
+
+1. **The goal, in the world.** A batch awaiting its fix-up says, in its one wake, the command that briefs its builder; that builder starts in the batch as the lane carried it, fixes what the gate named, and its `make builder-done` is the batch's next attempt - with no hand step between the red gate and the green one.
+2. **The constraints.** US4, FR-004 and FR-005 as amended 2026-11-28; plan D6 step 2a (the fix-up's commit: one commit on the `fixup` line's base, at the batch's ref), D7 (a repair is a fresh builder's, briefed with what it needs whole), D14 (done refs: a batch's own are never written over), D22 (the ref's name); T120's Decisions D6 to D9, which this task builds to; the brief's 2,000-character block (`agent-prefix-hooks`).
+3. **Where each comes from.** G: his words above, as FR-004 and US4 render them. R: T120's plan section and its handoff's LEFT list. O: the code read 2026-11-28 - `repairs::open`'s four rules, `builder_done::build_on` and `waits`, `Found::kept`, `on_hand_in`. The record is silent on who holds the fix-up's tree and on what its hand-in asks: Decisions D1 and D3.
+4. **Do they describe the world here?** Yes, each shown by a test on real git repositories: the offer against a pool log holding the batch's own hand-ins; the handout against a done ref that waits; the hand-in against a ref, a pre-commit hook and a reference-transaction hook. Not shown: a real fix-up builder on a real batch (none has run), and the runner's start after the hand-in, which is the binary's door and has no test of its own here (Found and left).
+5. **The order.** In T120's tree, on its lane side. Lands in the ONE landing of T120, T155, T156 and T165, never apart (T120's Approach). Before T168 and T169, which wait on it, and before T139.
+6. **The exits.** Green: the tests of Done, measured, and the first tier clean on every changed crate. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing, shared with T120, T156 and T165.
+9. **Done, measured.** 2026-11-28, the Approach's first-tier run and coverage runs; the six new tests green in those runs: `builder_queue::repairs::tests::a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base`, `builder_tree::tests::a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit`, `builder_brief::tests::a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref`, `hand_in::tests::fixup` (two) and `cheap::tests::a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says`.
+10. **Before moving a constant.** One new, a labeled GUESS and a reading aid: `builder_brief::REDS` = 4, the reds a fix-up's block names before "(+k more, in the gate's output)" - set so the block stays under 2,000 characters with a real tree's paths (the test counts 6 reds, the block under the cap). Moved: `builder_brief::KINDS` from four kinds to five.
+11. **Before fitting things into room.** `builder_tree.rs` reached 1,019 lines against the 1,000-line bar (measured 2026-11-28 (`wc -l`, and `l7r-gate check file-scale`'s own line)): the handout's start (`Start`, `start_of`, `cold_at`) and `freed_landed` moved to `builder_tree/start.rs`, the file 956 lines - room made by a module, nothing cut.
+12. **Before any fix.** A coordinator reading the lane's wake sees a command where it saw a ref to move by hand; without it a batch red only in coverage waits, open, behind the freeze until someone writes the ref - a wrong outcome by FR-004 as amended, not a difference.
+
+**Decisions.**
+
+- D1: THE BATCH'S TASKS HOLD THE FIX-UP'S TREE, as the entry files them (`<feature>:<task>` in a batch of several features), and `T=` of the brief and of its `make builder-done` names them. Label: the easier route, the record silent - a repair is briefed as filed (D7), no task is the fix-up's own, and a hold under an invented name would need a line in a tasks file no feature has. Its cost: a brief of one of those tasks alone, while the fix-up runs, is handed the fix-up's tree (`settled`'s "already holds it"); priced and not taken, a holder of its own (`fixup-<batch>`), which the brief guard's marker, the pool's freeing step and `make builder-done`'s `T=` would each have to learn. So no task's line is read for a fix-up's brief: another feature's task is in no tasks file of the filing one.
+- D2: THE TREE STARTS AT THE REF AND BUILDS ON NOTHING (`take ... at=<ref>`). Why: the batch's changes stand committed under the ref, and their done refs, which wait on the lane, are what a handout applies onto its tree (`build_on`) - applied here they would stand twice. A ref naming no commit hands nothing out.
+- D3: THE HAND-IN ASKS NO FIRST PASS and applies nothing onto `origin/main`. Label: the literal thing for the apply (D6 step 2a: one commit whose parent is the `fixup` line's base; the lane's next attempt carries the batch again and the commit on top), the easier route for the pass - the fix-up writes no plan section and ticks nothing, and the batch's own `make land` gates its commit with the batch. Its cost: a fix-up that breaks a rule the first pass asks is met at the batch's gate, by today's rules for a red, not in the builder's tree. It keeps the tree's own refusals (`Found::unfit`: an unfinished operation, an unmerged path, a conflict's markers, nothing to commit, a guard file with no `GUARD=`) and drops one, the tasks' done commits "not yet carried": they are the batch's, and would refuse every fix-up.
+- D4: THE REF MOVES BY COMPARE-AND-SWAP, and only from an entry still open as the queue reads it, with the tree's HEAD the base. Why: `fixup::arrived` takes exactly one commit on the base; a hand commit under the builder's, or a ref that moved while it worked, would leave the batch waiting on something it never takes (T156 item 3's case). A refused move puts the work back uncommitted on the base, the commit left unreferenced - no history rewritten.
+- D5: fixed here, found in the work at hand: `Repair::crates()` put a cover unit's FILE into `CRATE=` whole (`rust/gate/crates/lane/src/wake.rs cover-run` gave `CRATE="rust/gate/crates/lane/src/wake.rs"`, a crate no check knows) - for an ordinary `fix` entry too, since the lane's units for a coverage gap are files. It names the path before `/src/`. Label: a defect (a wrong command printed), constitution XIV.
+- D6: THE FIX-UP RUNS COVERAGE (`make crate-checks`), the one builder that does. Label: the literal thing - 451 T308's two tiers keep "the one exception: a brief whose JOB is the coverage repair of a red batch gate".
+- D7: THE REAL `make land` ACCEPTS THE FIX-UP'S COMMIT BY ITS OWNER, and nothing was changed for it. Read from the code 2026-11-28 (a read-only trace of the land crate's first pass, the four gates and the push's table; method: each rule's reader of the delta named, none run): no rule reads who owns a commit of the delta - `carry_done` carries by the tasks' done refs, `named` asks each task's own words, `writers` the working tree, `others_in_progress` the spec directories, the hold another started task's logged edits - and `make carry COMMIT=` needs no done ref for the sha it is given (`carry.rs` `located`; `spent` deletes only a done ref naming it). Pinned at the lowest level that runs the real rules in process, `Land::cheap_refusals` at `Pass::Landing`: what it says of `T=` is the same with such a commit on HEAD as without it. What CAN refuse the commit is what refuses any change by its content, not its owner: Found and left, T168.
+- D8: RED-FIRST, as run 2026-11-28, each test written with its code and shown red on a stub of the code it pins, the stub then removed by the same edit reversed (never by git: the tree holds T120's work uncommitted): the offer's test against `open` skipping its fix-up branch, 1 failed of 10 (`left: []`, `right: ["r7"]`); the handout's and the brief's tests against `start_of` ignoring `at=`, 2 failed of 2; the hand-in's two against `fixup::is` returning false, 2 failed of 2. NOT run red: the lane's pinned `owed` line (its expected text was changed with the code) and the first pass's test of D7, which pins what already held - no code changed for it.
+
+**Note, 2026-11-28 (the batch fix-up builder, after the plan review's round 1 BLOCKED; expedited by the GM's ruling of that night, `docs/gm-rulings.md` "The process fixes themselves bypass the normal procedure" - no decide, no review round).** D3 is REPLACED on its first-pass half: the fix-up's hand-in ASKS the landing's first pass (FR-002), over its own delta against the `fixup` line's base, in a delta-wide form (`Land::fixup_refusals`: the history, the stale coverage-exempt entry, the four gates and the push's table; no task's rows, since a mixed batch's `<feature>:<task>` tokens are in no one tasks file) - a refusal commits nothing and leaves the ref at the base (`hand_in::tests::fixup`, three new tests, one through the real pass). T168, the simplest sound answer for now: the hand-in REFUSES a commit whose delta touches engine code, read as the landing's own engine list (`cohort::is_landing_engine`) less the `rust/` crates the claims walk never reads (`claims::walked`, now exported) - NOT the route's list whole, which holds every `.rs` under `rust/` and would refuse every fix-up's test. Its cost: a batch whose reds sit in an engine crate (`rust/phases`, `rust/mode_a`, their tests too) has a fix-up nobody can hand in, and nothing yet routes it back to a repair - T168 STAYS OPEN for that. A fix-up given `ARBITER_FIX=` is refused by the pass. Not shown red on a stub; `make builder-checks` green on the four crates and claims.
+
+**Found and left?**
+
+- A fix-up commit that edits ENGINE code (`rust/phases`, `rust/mode_a`) owes what no hand-in answered - a claim owed for a new or changed unit, a review-gate declaration for placement code - and its builder runs neither step; the batch's first pass then stops, and the claims row, naming the file, can eject a change of the batch that holds that file for the fix-up's fault. Visible effect: a batch that would land whole after its fix-up is stopped or loses a change. Read from the code, nothing run; tooling crates are walked by no claim. Not fixed here: it is a decision between the fix-up's block gaining those steps and the lane reading such a row as the fix-up's own, with T156's first item. Filed as T168; lands before T139.
+- `make lane` lists no open fix-up entry: the lane's `log::repairs_open` reads `eject` lines alone. Visible effect: the status shows the batch `awaiting its fix-up` and no entry open, where `make builder-next` offers one. Not fixed here: its file, the lane crate's `lane.rs`, was held by another builder (461 T152) while this was built. Filed as T169; lands before T139.
+- Not a defect, said: the runner's start after a fix-up's hand-in has no test of its own - it is `on_hand_in`'s, tested for every hand-in that exits 0, and a start's resume of a batch whose commit arrived is T120's (`fixup::waits`).
+
+**Performance work?** yes in its aim, as T120's: fewer gate runs and repair builders a landed batch; nothing of it is measured until a fix-up runs (`dev/audits/lane-fixup.md`'s first audit). Not an engine-speed task: no answers to `docs/performance-checklist.md` are owed.
+
+### T156 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T156 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T165 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T165 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T168 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T168 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T169 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T169 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 ### T154 (<why: the finding or measurement that files it>)
 
@@ -1973,7 +2223,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T158 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1999,7 +2248,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T160 (<why: the finding or measurement that files it>)
 
@@ -2079,7 +2327,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-
 ### T170 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -2143,7 +2390,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 
-
 ### T159 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -2181,7 +2427,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 
-
 ### T161 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -2207,7 +2452,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
-
 
 ### T162 (<why: the finding or measurement that files it>)
 
@@ -2246,7 +2490,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 
-
 ### T163 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -2283,7 +2526,6 @@ Built here: T158 - a printed line at a prompt said with another guard's notice (
 5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
    time with the host's load - evidence, not a pass>
 6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
-
 
 ### T167 (<why: the finding or measurement that files it>)
 

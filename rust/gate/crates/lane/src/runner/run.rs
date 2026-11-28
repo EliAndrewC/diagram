@@ -36,6 +36,9 @@
 //! The rest runs again as the next attempt on the tree brought to `origin/main` anew; a batch that ejects everything ends with a
 //! `landed` line that lands nothing. An ejected change's done ref is kept: its repair's hand-in supersedes it (D7, D14).
 //!
+//! A BATCH RED ONLY IN WHAT ONE PASS FIXES EJECTS NOTHING (461 T120, [`fixup`]): it waits, open, for its fix-up builder's one commit
+//! on `refs/l7r/batch/<id>`, which is its next attempt; the rules above and below are for every other red.
+//!
 //! A RED THE RECORD CANNOT PLACE IS HALVED (461 T24, D6 step 3; [`crate::halve`]), in place of phase 2's whole-batch ejection: its
 //! `attribute` line (`how` `none`) names every change that ran, and each set the halving names runs as an attempt of its own, its own
 //! `run` line; a green one pushes at once (its `push` line), a red one is halved again with no `attribute` line, and a change is
@@ -85,7 +88,7 @@ use serde_json::{json, Value};
 use crate::attribute::{self, Change, Refusal, Verdict};
 use crate::halve::{self, Halving, Next};
 use crate::log::{self, Batch, HandIn, World};
-use crate::{batch, repairs, tree_lock};
+use crate::{batch, tree_lock};
 use bring::{bring, outrun};
 
 /// What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
@@ -185,8 +188,9 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
-    if batches.iter().any(Batch::open) {
-        return Ok(filed);
+    if let Some(open) = batches.iter().find(|b| b.open()) {
+        // an open batch is run by its resume alone - but one whose fix-up's commit arrived is taken here (461 T120)
+        return Ok(fixup::poll(l, open)? || filed);
     }
     let named = done_refs(l.common);
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
@@ -223,51 +227,6 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     Ok(true)
 }
 
-/// THE RULING'S REPAIR (461 T18, D7's table): each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl`
-/// now records filed as ONE repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line of each
-/// held change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line; true where one was filed. A kill between the entry
-/// and its lines files it again under the same id (`repairs::file`).
-fn file_ruled(l: &Lane) -> Result<bool, String> {
-    let mut filed = false;
-    for h in crate::tripwire::awaiting(&log::read(l.common)) {
-        let dir = l.clone_dir().join("specs").join(&h.spec);
-        let rulings = l7r_shared::checks::arbiter::rulings_of(&dir);
-        let Some(ruling) = rulings.get(&h.trigger) else {
-            continue;
-        };
-        let units = crate::tripwire::units(ruling);
-        let entry = repairs::Entry {
-            feature: h.spec.clone(),
-            tasks: h.tasks.clone(),
-            kind: "fix".to_owned(),
-            ejected: h.changes.clone(),
-            batch: h.batch.clone(),
-            why: "arbiter".to_owned(),
-            units: units.clone(),
-            attempt: h.trigger.clone(),
-        };
-        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
-        for c in &h.changes {
-            l.append(
-                "eject",
-                &json!({"of_batch": h.batch, "change": c, "repair": r, "why": "arbiter"}),
-            )?;
-        }
-        let feature = h.spec.split('-').next().unwrap_or_default();
-        let line = format!(
-            "lane: the round arbiter ruled {} {} - {feature} {} of batch {} filed as repair {r} (arbiter: {}) - make builder-next hands it to a fresh builder",
-            h.trigger,
-            ruling["ruling"].as_str().unwrap_or_default(),
-            h.tasks.join(" "),
-            h.batch,
-            units.join(", ")
-        );
-        l.append("owed", &json!({"batch": h.batch, "line": line}))?;
-        filed = true;
-    }
-    Ok(filed)
-}
-
 /// RECOVERY's run (data-model.md): the open batch `b` of a killed or stopped runner, its `remaining` changes run as a new attempt on
 /// the tree brought to `origin/main` again - once the lane's tree's lock is had (461 T113): WAITED for, not tried, as the batch is
 /// open and only this resume runs it (the step passes an open batch by) - but a change a later hand-in of its task superseded
@@ -284,10 +243,18 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         b.id,
         std::process::id()
     );
+    if fixup::waits(l, b) {
+        return Ok(());
+    }
     let _held = tree_lock::wait(l.common, &who)?;
     if outrun(l, &b.id)? {
         return Ok(());
     }
+    again(l, b, remaining)
+}
+
+/// [`resume`]'s run, the lane's tree's lock the caller's: the batch's `remaining` changes found in the pool's log and run.
+fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
     let all = all_hand_ins(l.common);
     let changes = remaining
         .iter()
@@ -340,6 +307,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         tree: PathBuf::new(),
         waited: Vec::new(),
         holds: (Vec::new(), Vec::new(), String::new()),
+        fix: fixup::Fix::read(l, id),
     };
     let earlier = log::batches(&log::read(l.common))
         .into_iter()
@@ -387,6 +355,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         if todo.is_empty() {
             continue;
         }
+        b.fix.top(l, id, &tree)?;
         runs += 1;
         match land(l, id, &tree, &todo, runs, began)? {
             Attempt::Pushed => b.pushed(&todo, runs),
@@ -410,6 +379,10 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
             Attempt::Red(out) => flaky::red(l, id, &tree, &todo, out, &mut b)?,
         }
     }
+    if b.fix.waiting {
+        return Ok(());
+    }
+    fixup::ended(l, id);
     ended_batch(l, id, changes, &b.landed, said, runs, began)?;
     b.waited_stop(l, id)
 }
@@ -425,12 +398,17 @@ struct Run {
     /// The changes a hold left waiting (461 T109), with the hold's rows, commands and attempt file, said at the batch's end.
     waited: Vec<HandIn>,
     holds: (Vec<String>, Vec<String>, String),
+    /// The batch's fix-up (461 T120, [`fixup`]).
+    fix: fixup::Fix,
 }
 
 impl Run {
     /// The next set to run: the halving's (its ejections made on the way), else every change left; none once all are landed or
     /// ejected.
     fn next_set(&mut self, l: &Lane, id: &str) -> Result<Option<Vec<HandIn>>, String> {
+        if self.fix.waiting {
+            return Ok(None);
+        }
         while let Some((h, pool, reds)) = self.halving.as_mut() {
             match h.advance() {
                 Next::Run(ix) => return Ok(Some(ix.iter().map(|&i| pool[i].clone()).collect())),
@@ -742,6 +720,8 @@ struct Redden {
     n: usize,
     attempt: String,
     units: Vec<String>,
+    /// Those of `units` one pass of a fix-up builder fixes (461 T120, `attribute::Red::one_pass`).
+    one_pass: Vec<String>,
     verdict: Verdict,
 }
 
@@ -835,13 +815,11 @@ fn land(
         let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
         let verdict = attribute::attribute(&reds, &changes);
         let refused = attribute::refusal(&reds, &changes);
-        (
-            reds.into_iter().map(|r| r.unit).collect::<Vec<_>>(),
-            verdict,
-            refused,
-        )
+        let one_pass = fixup::one_pass(&reds);
+        let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
+        ((units, one_pass), verdict, refused)
     });
-    let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.clone());
+    let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
     l.append(
         "run",
         &json!({"batch": id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units}),
@@ -857,7 +835,7 @@ fn land(
         )?;
         return Ok(Attempt::PushFailed { line, attempt: at });
     }
-    let Some((units, verdict, refused)) = red else {
+    let Some(((units, one_pass), verdict, refused)) = red else {
         return stopped(
             l,
             id,
@@ -874,6 +852,7 @@ fn land(
             n,
             attempt: at,
             units,
+            one_pass,
             verdict,
         },
     )
@@ -969,9 +948,11 @@ fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
 
 mod bring;
 mod eject;
+mod fixup;
 mod flaky;
 mod names;
-use eject::{conflicted, eject, file_groups, integrate, outcome, Group, REFUSAL};
+use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
+pub use fixup::REF as BATCH_REF;
 use names::{features, named, tokens};
 
 #[cfg(test)]

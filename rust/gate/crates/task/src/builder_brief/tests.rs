@@ -80,7 +80,7 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
         assert!(r.stderr.starts_with("usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half"), "{}", r.stderr);
     }
     for (a, said) in [
-        (&["T01", "9001", "mechanism-build"][..], "KIND=mechanism-build is none of fix, measurement, build-half, closing-half\nusage: "),
+        (&["T01", "9001", "mechanism-build"][..], "KIND=mechanism-build is none of fix, measurement, build-half, closing-half, fixup\nusage: "),
         (&["T01", "9001", "fix", "0"], "JOBS is a count from 1 to 3\nusage: "),
         (&["T01", "9001", "fix", "many"], "JOBS is a count from 1 to 3\n"),
         (&["T01", "9001", "fix", "4"], "JOBS=4: a brief holds at most 3 jobs"),
@@ -489,4 +489,111 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     );
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     drop(dir);
+}
+
+/// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
+/// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
+/// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with
+/// the entry it answers and no done ref: the tasks' refs are the batch's own changes.
+#[test]
+fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
+    let (dir, root) = world("brief-fixup");
+    let e = env(&dir);
+    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let base = git(
+        &root,
+        &["commit-tree", &tree_of, "-p", "HEAD", "-m", "as carried"],
+    );
+    let at = "refs/l7r/batch/9001-1";
+    git(&root, &["update-ref", at, &base]);
+    let units: Vec<String> = (1..=6)
+        .map(|n| format!("\"rust/x/src/f{n}.rs cover-run\""))
+        .collect();
+    put(
+        &root,
+        ".git/l7r-lane/repairs.jsonl",
+        &format!("{{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"9001:T01\", \"9002:T07\"], \"kind\": \"fixup\", \"ejected\": [], \"batch\": \"9001-1\", \"why\": \"fixup\", \"units\": [{}], \"attempt\": \"/l/9001-1-1.log\"}}\n", units.join(", ")),
+    );
+    put(
+        &root,
+        ".git/l7r-lane/lane.jsonl",
+        &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
+    );
+    let tasks = "9001:T01,9002:T07";
+    let ask = |repair: &str| {
+        let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", repair];
+        run(&words(&a), &root, &e, "")
+    };
+    // no entry named: refused before any tree is taken
+    let unnamed = ask("");
+    assert_eq!(unnamed.code, 2);
+    assert!(
+        unnamed.stderr
+            .starts_with("builder-brief: refused - KIND=fixup is a red batch's one fix-up, briefed only for the lane's entry")
+    );
+    assert!(pool_of(&root).is_empty());
+    let r = ask("r1");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = dir.join("repo-b1");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
+    let marker = parse(&r.stdout).unwrap();
+    assert_eq!(
+        (marker.task.as_str(), marker.kind.as_str()),
+        (tasks, "fixup")
+    );
+    let line = format!("REPAIR r1 (batch 9001-1, fixup): your tree stands AT {at} ({}), the batch's 2 change(s) as the lane carried them, committed. RED: rust/x/src/f1.rs cover-run; rust/x/src/f2.rs cover-run; rust/x/src/f3.rs cover-run; rust/x/src/f4.rs cover-run (+2 more, in the gate's output). Read first: the gate's output /l/9001-1-1.log\n", &base[..10]);
+    assert!(r.stdout.contains(&line), "{}", r.stdout);
+    assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
+    assert!(r.stdout.contains(
+        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - test, lint, format and COVERAGE"
+    ));
+    let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
+    assert!(r.stdout.contains(&hand), "{}", r.stdout);
+    assert!(r.stdout.contains("Prefix scratch files `9001-t01-`."));
+    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
+    let n = r
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+    // few reds: every one named, none counted
+    let few = Repair {
+        kind: "fixup".to_owned(),
+        units: vec!["rust/x lint".to_owned()],
+        ..Repair::default()
+    };
+    assert!(super::repair_line(&few).contains("RED: rust/x lint. Read first: "));
+    // the hold is the entry's tasks, and the brief's line names the entry
+    assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
+    let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\""));
+    // its end, as the hand-in keeps it
+    put(&tree, "notes/a.md", "a test\n");
+    let f = crate::builder_done::found(&words(&[tasks, "9001"]), &root, "the fix-up", "")
+        .ok()
+        .unwrap();
+    assert_eq!(f.repair().as_deref(), Some("r1"));
+    assert_eq!(f.common(), root.join(".git"));
+    assert_eq!(f.unfit(), None);
+    let kept = f.fixed(&"c".repeat(40), at);
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    let said = format!("builder-done: {} committed as cccccccccc (\"the fix-up\"), the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own\n", tree.display());
+    assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
+    let last = log().lines().last().unwrap().to_owned();
+    assert!(last.contains("\"event\":\"release\"") || log().contains("\"repair_of\":\"r1\""));
+    let done = log()
+        .lines()
+        .rfind(|l| l.contains("\"event\":\"done\""))
+        .unwrap()
+        .to_owned();
+    assert!(done.contains("\"repair_of\":\"r1\"") && !done.contains("handed_in"));
+    assert_eq!(
+        git(
+            &root,
+            &["for-each-ref", "--format=%(refname)", "refs/l7r/done"]
+        ),
+        ""
+    );
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }

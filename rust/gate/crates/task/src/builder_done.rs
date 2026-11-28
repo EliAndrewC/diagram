@@ -388,6 +388,15 @@ fn changed(tree: &Path) -> Vec<(String, String)> {
 /// Why `tree` is not committed, nothing done; none where it is ready. `on`: the done commits its handout built on, which wait on no
 /// carry - this commit holds their work and supersedes their refs (461 T09, D14).
 fn unready(p: &Pool, tree: &Path, a: &Ask, dones: &[Done], on: &[String]) -> Option<String> {
+    unfit(tree, a).or_else(|| {
+        waits(p, dones, a.tasks, a.feature, on)
+            .map(|w| format!("builder-done: refused - nothing done: {w}\n"))
+    })
+}
+
+/// What of `tree` itself refuses its commit ([`unready`]'s asks but the last, the tasks' done commits not yet carried - which a
+/// batch's fix-up never asks, 461 T155: its tasks' done commits are the batch's own, waiting on the lane).
+fn unfit(tree: &Path, a: &Ask) -> Option<String> {
     let at = tree.display();
     let git_dir = builder_tree::tree_git_dir(tree);
     if let Some((marker, name)) = OPS.iter().find(|(m, _)| git_dir.join(m).exists()) {
@@ -414,8 +423,7 @@ fn unready(p: &Pool, tree: &Path, a: &Ask, dones: &[Done], on: &[String]) -> Opt
     if a.guard.is_empty() && !guards.is_empty() {
         return Some(format!("builder-done: refused - nothing done: the commit changes a guard file ({}), and its message owes a GUARD_EDIT_OK: line with the reason. Run it again with GUARD=:\n  {} GUARD=\"<what the guard-file edit does, and why it is legitimate>\"\n", guards.join(", "), a.command()));
     }
-    waits(p, dones, a.tasks, a.feature, on)
-        .map(|w| format!("builder-done: refused - nothing done: {w}\n"))
+    None
 }
 
 /// The done commit of one of `tasks` that is not yet carried, in a refusal's words: its ref, its commit and the carry to run first.
@@ -695,6 +703,58 @@ impl Found {
         sweep(&self.tree);
     }
 
+    /// The clone's git common directory: where the lane's files and the batch's ref are.
+    #[must_use]
+    pub fn common(&self) -> &Path {
+        &self.p.common
+    }
+
+    /// The lane's repair entry the tree's builder was briefed for (`make builder-brief REPAIR=`, the last brief line naming one).
+    #[must_use]
+    pub fn repair(&self) -> Option<String> {
+        briefs(&self.p, &self.tree, &self.holder())
+            .iter()
+            .filter_map(|e| e["repair"].as_str().map(str::to_owned))
+            .next_back()
+    }
+
+    /// Why the tree itself is not committed ([`Found::unready`] without its last ask, the tasks' done commits not yet carried): a
+    /// batch's fix-up's refusals (461 T155).
+    #[must_use]
+    pub fn unfit(&self) -> Option<String> {
+        unfit(&self.tree, &self.ask())
+    }
+
+    /// A BATCH'S FIX-UP KEPT (461 T155; the land crate's `hand_in/fixup.rs`, which has moved the batch's ref onto `sha`): its `done`
+    /// line with the entry it answers (`repair_of`) and NO `handed_in` - it is the batch's next attempt, never a hand-in the lane
+    /// would batch - NO done ref (the tasks' refs are the batch's own changes, which this would write over), the tree released
+    /// and the tasks' starts in it ended.
+    #[must_use]
+    pub fn fixed(&self, sha: &str, at: &str) -> Reply {
+        self.fixed_in(sha, at, &Env::live())
+    }
+
+    pub(crate) fn fixed_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
+        let (p, tree, a) = (&self.p, &self.tree, self.ask());
+        let holder = self.holder();
+        let mut line =
+            json!({"utc": env.now, "event": "done", "tree": tree, "detail": holder, "commit": sha});
+        if let Some(r) = self.repair() {
+            line["repair_of"] = json!(r);
+        }
+        builder_tree::log_line(p, &line);
+        let mut freed = builder_tree::release(p, a.tasks, a.feature, env);
+        let _ = l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        freed.stdout = format!(
+            "builder-done: {} committed as {} (\"{}\"), the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own\n{}",
+            tree.display(),
+            sha.get(..10).unwrap_or(sha),
+            a.subject,
+            freed.stdout
+        );
+        freed
+    }
+
     /// `sha`, the tree's commit, kept under the tasks' done refs, its `done` line logged (with `"handed_in": true` for a hand-in),
     /// the tree released and the next two commands printed (steps 4 to 6).
     #[must_use]
@@ -732,11 +792,7 @@ impl Found {
             line["entry"] = json!(k);
         }
         // 461 T16: the lane's repair entry the brief named, which this done answers (the queue's and the lane's `repair_of`)
-        let repair = briefs(p, tree, &holder)
-            .iter()
-            .filter_map(|e| e["repair"].as_str().map(str::to_owned))
-            .next_back();
-        if let Some(r) = repair {
+        if let Some(r) = self.repair() {
             line["repair_of"] = json!(r);
         }
         if handed_in {

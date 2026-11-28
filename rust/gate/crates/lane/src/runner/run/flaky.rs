@@ -105,6 +105,10 @@ pub(super) fn red(
     if alone(l, id, tree, todo, &mut out)? {
         return Ok(());
     }
+    // what is still red after the re-run: a batch red only in what one pass fixes waits for its fix-up (461 T120)
+    if super::fixup::owed(l, id, tree, todo, &mut out, b)? {
+        return Ok(());
+    }
     b.red(l, id, tree, todo, out)
 }
 
@@ -183,6 +187,7 @@ fn alone(
     let mixed = features.len() > 1;
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
     out.verdict = attribute::attribute(&reds, &changes);
+    out.one_pass = super::fixup::one_pass(&reds);
     out.units = still;
     Ok(false)
 }
