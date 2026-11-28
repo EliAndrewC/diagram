@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::json;
 
-use super::{decide, judge, next_performance, open_boxes, performance, verdict, OpenTask};
+use super::{decide, judge, open_boxes, performance, policy_pick, verdict, OpenTask};
 use crate::protocol::{Answer, Event};
 use crate::session::Session;
 use crate::tool::ask;
@@ -408,6 +408,17 @@ fn open(feature: &str, id: &str, title: &str) -> OpenTask {
     }
 }
 
+/// The scheduling policy's class pick ([`policy_pick`], 461 T104) for the clone `c`, `prefer` the feature the turn worked, as an open task.
+fn next(c: &Path, prefer: &str) -> Option<OpenTask> {
+    policy_pick(&c.join(".git"), prefer)
+        .unwrap()
+        .map(|p| OpenTask {
+            feature: p.feature,
+            id: p.tasks.join(","),
+            title: p.title,
+        })
+}
+
 #[test]
 fn the_stop_names_an_open_performance_task_before_any_other() {
     let (_dir, c, tr) = world("perf", "no");
@@ -417,7 +428,7 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
     )
     .unwrap();
     let text = said(&c, &tr).unwrap();
-    assert!(text.contains("(T03 [perf] the faster gate - performance work first, FR-013: make task-start F=385 T=T03)"), "{text}");
+    assert!(text.contains("(T03 [perf] the faster gate - the scheduling policy's pick, class perf first, then feature 385 (share): make task-start F=385 T=T03)"), "{text}");
     assert!(!text.contains("T02 the next thing"), "{text}");
     // PERF=1's checklist marks T02, the first in the list
     std::fs::write(
@@ -442,17 +453,17 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     let git = c.join(".git");
     let text = said(&c, &tr).unwrap();
     assert!(text.contains("feature 385-x has 2 open task(s)"), "{text}");
-    assert!(text.contains("(T04 [perf] split the suite of 386-y - performance work first, FR-013: make task-start F=386 T=T04)"), "{text}");
+    assert!(text.contains("(T04 [perf] split the suite of 386-y - the scheduling policy's pick, class perf first, then feature 386 (share): make task-start F=386 T=T04)"), "{text}");
     assert_eq!(
-        next_performance(&c, &git, "385-x").unwrap(),
+        next(&c, "385-x"),
         Some(open("386-y", "T04", "[perf] split the suite"))
     );
-    // another feature a ruling holds offers none (451 T183), though its own start still finds it
+    // a feature a ruling holds offers none (451 T183), preferred or not: the policy ranks the work a free builder could take, and a hold
+    // holds new work (461 T94's reading; its own start is held by its plan hold first)
     let hold = r#"{"trigger": "ask:set-down-386-talk", "ruling": "continue", "what": "386 starts no new task.", "utc": "2026-11-23T14:42:15Z"}"#;
     std::fs::write(c.join("specs/386-y/arbiter.jsonl"), format!("{hold}\n")).unwrap();
-    assert_eq!(next_performance(&c, &git, "385-x").unwrap(), None);
-    let own = next_performance(&c, &git, "386-y").unwrap().map(|t| t.id);
-    assert_eq!(own.as_deref(), Some("T04"));
+    assert_eq!(next(&c, "385-x"), None);
+    assert_eq!(next(&c, "386-y"), None);
     std::fs::remove_file(c.join("specs/386-y/arbiter.jsonl")).unwrap();
     // the feature preferred first, then the most recent start
     std::fs::write(
@@ -461,7 +472,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
     )
     .unwrap();
     assert_eq!(
-        next_performance(&c, &git, "385-x").unwrap(),
+        next(&c, "385-x"),
         Some(open("385-x", "T02", "[perf] mine first"))
     );
     std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
@@ -471,11 +482,11 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         "{\"feature\": \"386-y\", \"utc\": \"2026-10-18T22:30:00Z\"}\n",
     )
     .unwrap();
-    assert_eq!(next_performance(&c, &git, "385-x").unwrap(), None);
+    assert_eq!(next(&c, "385-x"), None);
     assert!(said(&c, &tr).unwrap().contains("(T02 the next thing)"));
     // ...but the feature being started counts whatever was set down (its start resets it)
     assert_eq!(
-        next_performance(&c, &git, "386-y").unwrap(),
+        next(&c, "386-y"),
         Some(open("386-y", "T04", "[perf] split the suite"))
     );
     // closed by its status line: not active, even preferred
@@ -486,7 +497,7 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         "2026-10-18T22:00:00Z",
         "Done (2026-10-19)",
     );
-    assert_eq!(next_performance(&c, &git, "386-y").unwrap(), None);
+    assert_eq!(next(&c, "386-y"), None);
     // never started in this clone and not preferred: not active
     std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
     second(
@@ -496,11 +507,11 @@ fn another_active_feature_s_performance_task_is_named_until_it_is_set_down_or_cl
         "Draft",
     );
     std::fs::write(c.join(".git/task-starts.jsonl"), START).unwrap();
-    assert_eq!(next_performance(&c, &git, "385-x").unwrap(), None);
+    assert_eq!(next(&c, "385-x"), None);
     // no feature preferred, none started
     std::fs::remove_file(c.join(".git/task-starts.jsonl")).unwrap();
-    assert_eq!(next_performance(&c, &git, "").unwrap(), None);
-    assert_eq!(next_performance(&c, &git, "999-gone").unwrap(), None);
+    assert_eq!(next(&c, ""), None);
+    assert_eq!(next(&c, "999-gone"), None);
 }
 
 /// 451 T313's round-3 ruling (T421): every open performance task of every active feature, the waiting ones too, a held feature and
@@ -551,21 +562,32 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     assert!(super::open_performance(&c, &git, "").is_err());
 }
 
+/// 461 T104 (its plan review, round 1): a log, a tasks.md or a plan.md the walk of the active features cannot read is an error the
+/// pick says - never a pick passed over in silence - and the Stop names it beside the feature's own next box.
 #[test]
-fn the_performance_reader_s_read_errors_are_errors() {
-    let (_dir, c, _tr) = world("perf-error", "no");
+fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
+    let (_dir, c, tr) = world("perf-error", "no");
     let git = c.join(".git");
+    let pick = || policy_pick(&git, "385-x");
+    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
+    assert!(next(&c, "385-x").is_some());
     std::fs::write(c.join("specs/385-x/plan.md"), [0xff_u8]).unwrap();
-    assert!(next_performance(&c, &git, "385-x").is_err());
+    assert!(pick().is_err());
+    let text = said(&c, &tr).unwrap();
+    let ok = text.contains("start the next (the scheduling policy's pick could not be read: ");
+    assert!(ok, "{text}");
+    assert!(text.contains("plan.md: "), "{text}");
+    assert!(text.contains("; T02 [perf] x)"), "{text}");
     std::fs::remove_file(c.join("specs/385-x/plan.md")).unwrap();
     std::fs::write(c.join("specs/385-x/tasks.md"), [0xff_u8]).unwrap();
-    assert!(next_performance(&c, &git, "385-x").is_err());
-    std::fs::write(c.join("specs/385-x/tasks.md"), TASKS).unwrap();
+    assert!(pick().is_err());
+    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
     std::fs::write(git.join("set-downs.jsonl"), [0xff_u8]).unwrap();
-    assert!(next_performance(&c, &git, "385-x").is_err());
+    assert!(pick().is_err());
+    assert!(super::policy_departure(&git, "385-x", &[], "").is_err());
     std::fs::remove_file(git.join("set-downs.jsonl")).unwrap();
     std::fs::write(git.join("task-starts.jsonl"), [0xff_u8]).unwrap();
-    assert!(next_performance(&c, &git, "385-x").is_err());
+    assert!(pick().is_err());
 }
 
 /// A running agent of the session with its meta file, as Claude Code keeps one beside the transcript.
@@ -634,18 +656,17 @@ fn the_next_named_skips_a_task_whose_wait_is_not_met() {
     crate::env::unset("L7R_EVENTS_DIR");
 }
 
-/// 451 T102: ONE RULE, task-start's too. `make task-start`'s performance-first picker ([`next_performance`]) skips a performance task
+/// 451 T102: ONE RULE, task-start's too. `make task-start`'s performance-first picker ([`policy_pick`], 461 T104) skips a performance task
 /// that waits - on a landing (one task, or a range with one open) or on an open task (`after T<n>`) - so the start of other work needs
 /// no `PERF_LATER_OK` for it. A bare date is no wait (T102's plan review, D7e: the clock against a typed date would be an escape with
 /// no reason recorded), and nor is a clause that does not parse, failing toward a start the session sees named.
 #[test]
 fn task_start_s_performance_picker_skips_a_waiting_task() {
     let (_dir, c, _tr) = world("perf-waits", "no");
-    let git = c.join(".git");
     crate::env::set("L7R_EVENTS_DIR", c.join("events"));
     crate::env::unset("L7R_WAITS_NOW");
     let write = |tasks: &str| std::fs::write(c.join("specs/385-x/tasks.md"), tasks).unwrap();
-    let picked = || next_performance(&c, &git, "385-x").unwrap().map(|t| t.id);
+    let picked = || next(&c, "385-x").map(|t| t.id);
     let tasks = |second: &str| {
         format!("- [{second}] T02 the next thing\n- [ ] T04 [perf] (waits: T02 lands) the second's follow-up\n- [ ] T05 [P] [perf] (waits: T01-T03 land) a range with one open\n- [ ] T06 [perf] a faster gate after T02\n- [ ] T08 [perf] a faster check\n")
     };
@@ -663,10 +684,10 @@ fn task_start_s_performance_picker_skips_a_waiting_task() {
         "- [x] T01 done\n- [ ] T04 [perf] (waits: a full day after T01 lands) the measured day\n",
     );
     assert_eq!(picked().as_deref(), Some("T04"));
-    // a full-day wait reads the log, and a log that is not text is an error
+    // a full-day wait reads the log, and a log that is not text counts as no wait, the task named (the policy's reading, 461 T104)
     std::fs::create_dir_all(c.join("events")).unwrap();
     std::fs::write(c.join("events/385-x.jsonl"), b"\xff\xfe\n").unwrap();
-    assert!(next_performance(&c, &git, "385-x").is_err());
+    assert_eq!(picked().as_deref(), Some("T04"));
     crate::env::unset("L7R_EVENTS_DIR");
 }
 
@@ -827,3 +848,64 @@ mod briefs;
 mod idle;
 mod repeats;
 mod stalls;
+
+/// 461 T104 (US6, FR-011): the Stop's start-the-next asks the scheduling policy's one reader - a process bugfix (`[bugfix]`) is named
+/// first as performance work is, with the policy's why.
+#[test]
+fn the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too() {
+    let (_dir, c, tr) = world("sched-bugfix", "no");
+    std::fs::write(
+        c.join("specs/385-x/tasks.md"),
+        "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n",
+    )
+    .unwrap();
+    let text = said(&c, &tr).unwrap();
+    assert!(text.contains("start the next (T03 [bugfix] the wrong count - the scheduling policy's pick, class bugfix first"), "{text}");
+    assert!(text.contains("make task-start F=385 T=T03)"), "{text}");
+}
+
+/// 461 T104: ONE PICK, task-start's too. What the Stop names, `make task-start` takes ([`super::policy_departure`] names no departure
+/// for the pick itself, nor for work of its class and form); a start of no class is a departure naming that pick; and with no class
+/// work that can start there is none to depart from.
+#[test]
+fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_from_it() {
+    let (_dir, c, _tr) = world("sched-one", "no");
+    let git = c.join(".git");
+    let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    let ask = |id: &str, title: &str| vec![(id.to_owned(), title.to_owned())];
+    let p = policy_pick(&git, "385-x").unwrap().unwrap();
+    assert_eq!(
+        (p.key.as_str(), p.tasks.join(",")),
+        ("385", "T03".to_owned())
+    );
+    let departs = |a: &[(String, String)]| super::policy_departure(&git, "385-x", a, "").unwrap();
+    assert_eq!(departs(&ask("T03", "[bugfix] the wrong count")), None);
+    assert_eq!(departs(&ask("T04", "[bugfix] another")), None);
+    // a bundle is asked by each member: one of no class beside a class task departs (the plan review, round 1)
+    let mixed = [ask("T02", "the next thing"), ask("T04", "[bugfix] another")].concat();
+    assert_eq!(departs(&mixed), Some(p.clone()));
+    assert_eq!(departs(&ask("T02", "the next thing")), Some(p));
+    std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
+    assert_eq!(departs(&ask("T02", "the next thing")), None);
+}
+
+/// 461 T104: the landings are read once a ranking - two class tasks waiting a day on one landing are both skipped by one read.
+#[test]
+fn the_policy_pick_reads_a_feature_s_landings_once_for_every_wait() {
+    let (_dir, c, _tr) = world("sched-lands", "no");
+    let events = c.join("events");
+    std::fs::create_dir_all(&events).unwrap();
+    crate::env::set("L7R_EVENTS_DIR", &events);
+    crate::env::set("L7R_WAITS_NOW", "2026-11-21T20:00:00Z");
+    let land = landed(r#""tasks":["T01"]"#, "2026-11-21T10:00:00Z", true);
+    std::fs::write(events.join("385-x.jsonl"), format!("{land}\n")).unwrap();
+    let day = "(waits: a full day after T01 lands)";
+    let boxes = format!(
+        "- [x] T01 done\n- [ ] T04 [perf] {day} a\n- [ ] T05 [perf] {day} b\n- [ ] T06 [perf] c\n"
+    );
+    std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
+    assert_eq!(next(&c, "385-x").map(|t| t.id).as_deref(), Some("T06"));
+    crate::env::unset("L7R_WAITS_NOW");
+    crate::env::unset("L7R_EVENTS_DIR");
+}

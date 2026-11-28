@@ -109,3 +109,7 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T92 make verify's review commit (l7r-gate own-split, rust/gate/crates/task/src/own_split.rs, 461 T36) keeps no put-back rule: a clone file the bundle edited and reverted while another task's change remains is taken whole into the review commit, so the reviewer sees the other task's change (land-alone's Python dropped it by reading each Edit's strings from the transcripts, 451 T202). No case met it: the last 8 review commits held 0-27 files, none since pool trees (2026-11-25); port leaves_change only if a verify bundle meets one
       research: rendering
+- [ ] T111 once T94 is carried, drop set_down_hooks::startable (461 T104), the start-the-next's own skip of an unlisted class task that waits, a ruling holds or a parked stage's - T94's policy::unlisted_of makes the same skip, so it is always true then; and swap policy_departure's own rank of the asked work for T82's policy::asked and policy::departs (rust/guard/shared/src/guards/set_down_hooks.rs); lands after T82 and T104
+      research: rendering
+- [ ] T112 tests/hooks/test-set-down-hooks.sh section 14's 'a prompt while it waited' case is timing-bound (a 0.5 s sleep against L7R_IDLE_CHECK_SECS=2) and failed 1 of 3 runs at load 23-32 on 22 cores, observed 2026-11-28 in T104's tree (rc=2, the block said where silence was owed); 46 of 46 on the other two
+      research: rendering

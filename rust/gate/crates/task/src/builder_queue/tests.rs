@@ -282,8 +282,9 @@ fn an_open_performance_task_with_no_line_is_named_first_and_its_command_runs_as_
 
 /// The reviewer's "not assumed" point (451 T313's round 3): the `make builder-brief` command the queue names for a performance entry,
 /// run as named, takes its tree, and that task's `make task-start` meets no FR-013 refusal - builder-brief itself runs no task-start
-/// (neither it nor builder-tree calls it), and the refusal passes any task FR-013's own test calls performance work. The converse: a
-/// non-performance task started while one is open is refused, `PERF_LATER_OK` its route.
+/// (neither it nor builder-tree calls it), and the refusal passes any task FR-013's own test calls performance work. Since 461 T104
+/// the start asks the scheduling policy, whose pick is work a FREE builder could take: once the brief holds T06's tree, T06 is no
+/// pick, and a start of T02 beside it departs from nothing (the converse, a start below an open pick, is task-start's own test).
 #[test]
 fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
     let (dir, root, mut e) = with_perf(
@@ -323,22 +324,7 @@ fn the_named_brief_for_performance_work_meets_no_performance_first_refusal() {
     let started = crate::task_start::cli_with(&words(&["9001", "T06"]), &root, &env);
     assert_eq!(started.code, 0, "{}", started.stderr);
     let other = crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &env);
-    assert_eq!(other.code, 2);
-    assert!(
-        other
-            .stderr
-            .contains("is not performance work, and 9001-x T06 is"),
-        "{}",
-        other.stderr
-    );
-    let later = crate::tests::env_of(&[
-        ("L7R_GATE_TREE", &tree),
-        ("PERF_LATER_OK", "T06 waits on a landing, a queue test"),
-    ]);
-    assert_eq!(
-        crate::task_start::cli_with(&words(&["9001", "T02"]), &root, &later).code,
-        0
-    );
+    assert_eq!(other.code, 0, "{}", other.stderr);
     drop(dir);
 }
 

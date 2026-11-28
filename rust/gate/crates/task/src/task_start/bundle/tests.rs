@@ -131,12 +131,14 @@ fn a_bundle_with_no_plan_starts_and_one_with_no_performance_work_waits_for_it() 
     let waits = cli_with(&words(&["9001", "T01,T02"]), &root, &env);
     let named = waits
         .stderr
-        .contains("9001-x T01 is not performance work, and 9001-x T03 is");
+        .contains("9001-x T01,T02 ranks below the scheduling policy's pick, 9001 T03");
     assert!(waits.code == 2 && named, "{}", waits.stderr);
     let with_it = cli_with(&words(&["9001", "T01,T03"]), &root, &env);
     assert_eq!(with_it.code, 0, "{}", with_it.stderr);
 }
 
+/// 451 T141, kept by 461 T104's plan review (round 1): the policy is asked of EACH member - a member of no class waits on the pick
+/// though another member is performance work - and a bundle holding the pick starts with it.
 #[test]
 fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_when_it_is_one() {
     let dir = repo("start-bundle-perf-each");
@@ -147,11 +149,17 @@ fn performance_first_is_asked_of_each_member_the_waiting_task_counted_started_wh
         "specs/9001-x/tasks.md",
         "- [ ] T01 a\n- [ ] T02 [perf] the fast gate\n- [ ] T03 [perf] the faster gate\n",
     );
+    // T01 alone, of no class, waits on T02, the pick
+    let none = cli_with(&words(&["9001", "T01"]), &root, &env);
+    let named = none
+        .stderr
+        .contains("ranks below the scheduling policy's pick, 9001 T02");
+    assert!(none.code == 2 && named, "{}", none.stderr);
     // T01 waits on T02, which waits outside the bundle: T03's being performance work does not start T01
     let outside = cli_with(&words(&["9001", "T01,T03"]), &root, &env);
     let named = outside
         .stderr
-        .contains("9001-x T01 is not performance work, and 9001-x T02 is");
+        .contains("9001-x T01,T03 ranks below the scheduling policy's pick, 9001 T02");
     assert!(outside.code == 2 && named, "{}", outside.stderr);
     assert!(!root.join(".git/active-task").exists());
     // the waiting task in the bundle counts as started

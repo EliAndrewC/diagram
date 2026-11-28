@@ -14,6 +14,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use crate::builder_queue::policy::{self, Ranked, Ranking, Source, Work};
 use crate::log::{self, Entry};
 use crate::protocol::{Answer, Event, Guard};
 use crate::session::Session;
@@ -73,7 +74,8 @@ fn rows(path: &Path) -> Result<Vec<Value>, String> {
     if !path.is_file() {
         return Ok(Vec::new());
     }
-    let text = std::fs::read_to_string(path).map_err(|e| e.to_string())?;
+    // the file named, as `read` names it, so a refusal over it says which (461 T104's plan review, round 1)
+    let text = read(path)?;
     // the start log's rows, a start and its `make task-unstart` read as no start (451 T359); no other log holds an `unstart` row
     Ok(crate::speckit::marks::live_starts(&text)
         .lines()
@@ -374,8 +376,8 @@ fn landings(root: &Path, feature: &str) -> Result<HashMap<String, i64>, String> 
 }
 
 /// Can a task not start yet (451 T102)? Its `(waits: ...)` clause is unmet ([`WAITS`]), it comes `after T<n>` an open task (451 T88's
-/// rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and `make
-/// task-start`'s performance-first picker ([`next_performance`]) share - FR-013's "a performance task waiting on another task's
+/// rule), or an open task's line says it `lands before` it. The one reading the nothing-running refusal and the scheduling policy's
+/// class pick ([`policy_pick`], 461 T104) share - FR-013's "a performance task waiting on another task's
 /// landing", read rather than escaped. `boxes` are the feature's open boxes; the log is read only for a day after a landing.
 fn waits(
     root: &Path,
@@ -526,78 +528,156 @@ fn started(git_dir: &Path) -> Result<Vec<(String, String)>, String> {
     Ok(last)
 }
 
-/// The open performance task to start next (feature 451 FR-013): of `prefer` first (the feature whose task is being started, or the
-/// one the turn worked), then of each other ACTIVE feature by its last task-start, the latest first; within a feature, the first in its
-/// tasks.md. Active is [`active`]'s test over the clone's own start and set-down logs, so a feature never started in this clone is not
-/// active unless it is `prefer` (its task being started makes it so). The one picker the Stop hook's "start the next" and `make
-/// task-start`'s refusal share, so the hook never names a task the start refuses. A task that waits ([`waits`], 451 T102) is skipped,
-/// so other work starts with no `PERF_LATER_OK` for it.
+/// THE SCHEDULING POLICY'S CLASS PICK (461 T104, US6, FR-011: the policy replaces "`set_down_hooks`' `next_performance`", none left
+/// as a second rule beside it): the first work of [`crate::builder_queue::policy::ranked`] in a CLASS - performance work or a process
+/// bugfix, of any feature - that can start. The one pick the Stop's "start the next" names ([`policy_pick`]) and `make task-start`'s
+/// refusal asks ([`policy_departure`]), so the hook never names a task the start refuses.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Pick {
+    /// The feature's directory name under `specs/`.
+    pub feature: String,
+    /// The feature's key, the number its name opens with.
+    pub key: String,
+    /// Its tasks: one, or a queue entry's bundle.
+    pub tasks: Vec<String>,
+    /// Its first task's line after the id.
+    pub title: String,
+    /// Why the policy ranks it first ([`crate::builder_queue::policy::Ranked::why`]).
+    pub why: String,
+}
+
+/// A feature directory's key: the number its name opens with.
+fn key_of(name: &str) -> String {
+    name.chars().take_while(char::is_ascii_digit).collect()
+}
+
+/// The clone's feature directory keyed `key` (the first by name) and its open boxes; an empty name where none is.
+fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
+    let mut names: Vec<String> = std::fs::read_dir(clone.join("specs"))
+        .map(|d| {
+            d.filter_map(Result::ok)
+                .map(|e| e.file_name().to_string_lossy().into_owned())
+                .collect()
+        })
+        .unwrap_or_default();
+    names.sort();
+    let name = names
+        .into_iter()
+        .find(|n| key_of(n) == key)
+        .unwrap_or_default();
+    let tasks = clone.join("specs").join(&name).join("tasks.md");
+    let boxes = std::fs::read_to_string(tasks)
+        .map(|t| open_boxes(&t))
+        .unwrap_or_default();
+    (name, boxes)
+}
+
+/// Can ranked work start now? A queue entry or a repair can (its queue's state says so); an unlisted task cannot where its feature or
+/// itself a ruling holds, it is a parked stage's, or it waits ([`waits`], a read error counted as no wait, as the policy's reader
+/// counts one). 461 T94 puts the same skip into the policy's unlisted walk; once it lands this test is always true.
+fn startable(clone: &Path, git_dir: &Path, w: &Ranked, lands: &mut Lands) -> bool {
+    let (name, boxes) = feature_of(clone, &w.work.key);
+    let named = holds::named(clone, &name);
+    let title = |t: &str| {
+        boxes
+            .iter()
+            .find(|(id, _)| id == t)
+            .map_or("", |(_, x)| x.as_str())
+    };
+    let free = |t: &String| {
+        !named.contains(t)
+            && crate::parked::held_task(clone, git_dir, title(t)).is_none()
+            && !waits(clone, &name, &boxes, (t, title(t)), lands).unwrap_or(false)
+    };
+    !matches!(w.work.source, Source::Unlisted(_))
+        || (holds::held(clone, &name).is_none() && w.work.tasks.iter().all(free))
+}
+
+/// The ranking of the clone whose git common directory is `git_dir` - its parent, since a pool tree's top is not the clone - with
+/// `prefer` the feature directory whose key it prefers, and the place of its first class work that can start. The policy's reader
+/// reads a file it cannot read as none, so the logs, tasks.md and plan.md its walk of the active features reads are read here first
+/// and an error said (the plan review of 461 T104, round 1: the enforcement is not turned off where the state is broken).
+fn first_class(git_dir: &Path, prefer: &str) -> Result<(Ranking, Option<usize>), String> {
+    let clone = git_dir.parent().unwrap_or(git_dir);
+    open_performance(clone, git_dir, prefer)?;
+    let r = policy::ranked(clone, &key_of(prefer));
+    let mut lands = Lands::new();
+    let at = r
+        .work
+        .iter()
+        .position(|w| w.class.is_some() && startable(clone, git_dir, w, &mut lands));
+    Ok((r, at))
+}
+
+/// `w` as a [`Pick`], its title read from its feature's boxes.
+fn pick_of(git_dir: &Path, w: &Ranked) -> Pick {
+    let (feature, boxes) = feature_of(git_dir.parent().unwrap_or(git_dir), &w.work.key);
+    let first = w.work.tasks.first().cloned().unwrap_or_default();
+    let title = boxes
+        .into_iter()
+        .find(|(id, _)| *id == first)
+        .map(|(_, t)| t)
+        .unwrap_or_default();
+    Pick {
+        feature,
+        key: w.work.key.clone(),
+        tasks: w.work.tasks.clone(),
+        title,
+        why: w.why.clone(),
+    }
+}
+
+/// THE STOP'S START-THE-NEXT (461 T104): the policy's class pick ([`Pick`]), `prefer` the feature the turn worked; none where no class
+/// work can start, and the Stop names its feature's own first box that can.
 ///
 /// # Errors
-/// A start or set-down log, a tasks.md, a plan.md or an event log a wait reads that cannot be read.
-pub fn next_performance(
-    root: &Path,
-    git_dir: &Path,
-    prefer: &str,
-) -> Result<Option<OpenTask>, String> {
-    next_performance_in(root, git_dir, prefer, false, &mut Lands::new())
+/// A start or set-down log, a tasks.md or a plan.md the walk of the active features reads that cannot be read.
+pub fn policy_pick(git_dir: &Path, prefer: &str) -> Result<Option<Pick>, String> {
+    let (r, at) = first_class(git_dir, prefer)?;
+    Ok(at.map(|i| pick_of(git_dir, &r.work[i])))
 }
 
-/// [`next_performance`] with the landings already read this Stop; `idle`, the idle check's reading, skips a task a ruling holds by name
-/// ([`holds::named`], T183's MODE 4, D6), which `make task-start`'s does not.
-fn next_performance_in(
-    root: &Path,
+/// `MAKE TASK-START`'S DEPARTURE (461 T104): the policy's class pick where the work asked for - `asked`, the open boxes (id, the rest
+/// of the line) of the feature `prefer` being started, `plan` its plan.md - ranks below it by its class or its feature's form, the
+/// test 461 T82's `policy::departs` makes for a brief (its steps 1 and 2; the caller's feature, name order and queue order are
+/// tie-breaks, never a departure); none where the pick shares a task with the work asked (the pick itself, a bundle holding it). A
+/// BUNDLE IS ASKED BY EACH MEMBER (451 T141's ask; the plan review of 461 T104, round 1): any member below the pick departs, so no
+/// task passes the class rule by being bundled with a class task. ONLY A CLASS PICK DEPARTS HERE: a start is no handout - its builder
+/// was briefed past the form's test already - so the one rule a start ever held, performance first, stays the class's.
+///
+/// # Errors
+/// As [`policy_pick`].
+pub fn policy_departure(
     git_dir: &Path,
     prefer: &str,
-    idle: bool,
-    lands: &mut Lands,
-) -> Result<Option<OpenTask>, String> {
-    let downs = rows(&git_dir.join("set-downs.jsonl"))?;
-    let mut order = started(git_dir)?;
-    if !prefer.is_empty() {
-        order.retain(|(f, _)| f != prefer);
-        order.insert(0, (prefer.to_owned(), String::new()));
-    }
-    for (feature, since) in order {
-        // another feature a ruling holds offers no performance work to start (451 T183); the feature being started is never skipped,
-        // so a start the GM approved under a hold is refused only as it was before
-        if feature != prefer && holds::held(root, &feature).is_some() {
-            continue;
-        }
-        let boxes = active(root, &downs, &feature, &since, feature == prefer)?;
-        if boxes.is_empty() {
-            continue;
-        }
-        let plan_path = root.join("specs").join(&feature).join("plan.md");
-        let plan = if plan_path.is_file() {
-            read(&plan_path)?
-        } else {
-            String::new()
+    asked: &[(String, String)],
+    plan: &str,
+) -> Result<Option<Pick>, String> {
+    let (r, at) = first_class(git_dir, prefer)?;
+    let Some(pick) = at.map(|i| &r.work[i]) else {
+        return Ok(None);
+    };
+    let key = key_of(prefer);
+    let ours = pick.work.key == key && asked.iter().any(|(id, _)| pick.work.tasks.contains(id));
+    let held = crate::builder_pool::read(git_dir);
+    let below = |(id, t): &(String, String)| {
+        let w = Work {
+            key: key.clone(),
+            tasks: vec![id.clone()],
+            source: Source::Entry(0),
+            command: String::new(),
+            perf: performance(id, t, plan),
+            bugfix: policy::bugfix(t),
         };
-        let named = if idle {
-            holds::named(root, &feature)
-        } else {
-            Vec::new()
-        };
-        for (id, title) in &boxes {
-            if performance(id, title, &plan)
-                && !named.contains(id)
-                && crate::parked::held_task(root, git_dir, title).is_none()
-                && !waits(root, &feature, &boxes, (id, title), lands)?
-            {
-                return Ok(Some(OpenTask {
-                    feature,
-                    id: id.clone(),
-                    title: title.clone(),
-                }));
-            }
-        }
-    }
-    Ok(None)
+        let me = policy::rank(&r.read.policy, vec![w], &held, "");
+        me.first()
+            .is_some_and(|m| (pick.key.0, pick.key.1) < (m.key.0, m.key.1))
+    };
+    Ok((!ours && asked.iter().any(below)).then(|| pick_of(git_dir, pick)))
 }
 
-/// EVERY OPEN PERFORMANCE TASK OF EVERY ACTIVE FEATURE (451 T313's round-3 ruling, `ask:451-T313-plan-round3`; T421): the walk of
-/// [`next_performance`] - `prefer` first, then each active feature by its last task-start, a held feature (not `prefer`) and a parked
+/// EVERY OPEN PERFORMANCE TASK OF EVERY ACTIVE FEATURE (451 T313's round-3 ruling, `ask:451-T313-plan-round3`; T421): the walk
+/// `next_performance` took until 461 T104 put the policy in its place - `prefer` first, then each active feature by its last task-start, a held feature (not `prefer`) and a parked
 /// stage's task skipped - collecting every [`performance`] box, and WITHOUT its wait skip: the builders' queue names one with no
 /// `queue.txt` line until its line is written, and a line with `waits=` is what quiets a task that waits. The plan is cut once to its
 /// checklist headings, the only lines [`performance`] reads of it, so an open box does not search the whole plan (451's: 140 open boxes, 679,113 bytes, measured 2026-11-27).
@@ -713,13 +793,15 @@ pub(crate) fn verdict(
             crate::parked::RULING
         )));
     }
-    // PERFORMANCE WORK FIRST (feature 451 FR-013): the next named is an open performance task where an active feature holds one; a
-    // reader's error names the feature's first box, as before, rather than let the refusal go
+    // THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011; 451 FR-013 its performance class): the next named is the policy's
+    // pick where class work of any feature can start, else the feature's own first box that can
     let mut lands = Lands::new();
-    let next = match next_performance_in(root, &git_dir, feature, true, &mut lands)
-        .ok()
-        .flatten()
-    {
+    // a pick that cannot be read is said, never passed over in silence (the plan review of 461 T104, round 1)
+    let picked = policy_pick(&git_dir, feature);
+    let unread = picked.as_ref().err().map_or_else(String::new, |e| {
+        format!("the scheduling policy's pick could not be read: {e}; ")
+    });
+    let next = match picked.ok().flatten() {
         Some(p) => {
             let of = if p.feature == feature {
                 String::new()
@@ -727,11 +809,10 @@ pub(crate) fn verdict(
                 format!(" of {}", p.feature)
             };
             let short: String = p.title.chars().take(80).collect();
+            let tasks = p.tasks.join(",");
             format!(
-                "{} {short}{of} - performance work first, FR-013: make task-start F={} T={}",
-                p.id,
-                number(&p.feature),
-                p.id
+                "{tasks} {short}{of} - the scheduling policy's pick, {}: make task-start F={} T={tasks}",
+                p.why, p.key
             )
         }
         // the first task that can start (451 T102), a wait's read error counted as none, a parked stage's never (449 T244)
@@ -745,7 +826,7 @@ pub(crate) fn verdict(
             ),
     };
     Ok(Some(format!(
-        "BLOCKED: feature {feature} has {} open task(s) and nothing is running - start the next ({next}), or set it down: make set-down F={} WHY=\"<why it stops here>\" (feature 385 T70)",
+        "BLOCKED: feature {feature} has {} open task(s) and nothing is running - start the next ({unread}{next}), or set it down: make set-down F={} WHY=\"<why it stops here>\" (feature 385 T70)",
         boxes.len(),
         number(feature)
     )))

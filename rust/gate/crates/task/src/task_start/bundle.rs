@@ -13,13 +13,12 @@ use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::guards::set_down_hooks::{next_performance, performance};
 use l7r_shared::plan_text::task_sections;
 use l7r_shared::pyjson::dumps;
 use l7r_shared::speckit::{py_parent, py_path};
 use serde_json::json;
 
-use super::{perf_first, task_block, write};
+use super::{perf_first, task_block, write, Holds};
 use crate::tick::text::re;
 use crate::tick::Raise;
 use crate::{common_text, now_secs, read_strict, utc_text};
@@ -93,7 +92,7 @@ pub(super) fn start(
     tree: &Path,
     feature: &str,
     tasks: &[String],
-    holds: (&str, &str, &str),
+    holds: Holds,
     out: &mut String,
 ) -> Raise<Option<String>> {
     // a parked stage (449 T244) is named by its task's `phase:` line, so its task is a phase task, refused below with the rest
@@ -148,29 +147,10 @@ pub(super) fn start(
             why.join("\n  ")
         )));
     }
-    // ...PERFORMANCE WORK FIRST (451 FR-013), asked of EACH member as a single start asks it: a member that is not performance work
-    // waits while an open performance task does - unless that task is a member, which starts with it (the review's round-2 note)
-    let title = |t: &str| -> String {
-        let line = re(&format!(
-            r"(?m)^- \[[ xX]\] {} (.*)$",
-            fancy_regex::escape(t)
-        ));
-        line.captures(&text)
-            .ok()
-            .flatten()
-            .and_then(|c| c.get(1))
-            .map_or(String::new(), |m| m.as_str().to_owned())
-    };
-    let next = next_performance(&root, &common, &name)?;
-    let waiting_in = next
-        .as_ref()
-        .is_some_and(|n| n.feature == name && tasks.contains(&n.id));
-    if !waiting_in {
-        for t in tasks.iter().filter(|t| !performance(t, &title(t), &plan)) {
-            if let Some(refused) = perf_first(&root, &common, &d, &name, t, perf_later)? {
-                return Ok(Some(refused));
-            }
-        }
+    // ...THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011), asked of the bundle as ONE piece of work, as 461 T82's brief
+    // asks it: a class any member is in is the bundle's, and a bundle holding the pick starts with it
+    if let Some(refused) = perf_first(&common, &d, &name, tasks, perf_later)? {
+        return Ok(Some(refused));
     }
     let refs: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let top = mark(&common, &d, &name, &refs)?;

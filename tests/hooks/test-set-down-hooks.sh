@@ -63,7 +63,7 @@ jq -nc '{"type": "assistant", "message": {"content": [{"type": "text", "text": "
 echo "4b. the next named: a performance task first, or none where each waits (451 T174: both forms rendered for the budget check)"
 printf -- '- [x] T01 done\n- [ ] T02 the next thing\n- [ ] T03 [perf] a faster loop\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
 rc=$(stop)
-[ "$rc" = 2 ] && grep -q 'start the next (T03 \[perf\] a faster loop - performance work first, FR-013: make task-start F=385 T=T03)' "$T/err" && ok "a performance task is named first" || no "performance first" "rc=$rc $(cat "$T/err")"
+[ "$rc" = 2 ] && grep -q 'start the next (T03 \[perf\] a faster loop - the scheduling policy.s pick, class perf first, then feature 385 (share): make task-start F=385 T=T03)' "$T/err" && ok "a performance task is named first" || no "performance first" "rc=$rc $(cat "$T/err")"
 printf -- '- [x] T01 done\n- [ ] T02 the next thing, after T03\n- [ ] T03 the other thing, after T02\n- [ ] GM review (make gm-reviewed F=385)\n' > "$C/specs/385-x/tasks.md"
 rc=$(stop)
 [ "$rc" = 2 ] && grep -q 'start the next (none can start yet: each waits on a day or a landing' "$T/err" && ok "each waits: none named" || no "none can start" "rc=$rc $(cat "$T/err")"

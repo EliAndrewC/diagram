@@ -183,7 +183,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     assert!(
         refused.stderr.contains(
-            "9001-x T01 is not performance work, and 9001-x T02 is (T02 [perf] the faster gate)"
+            "9001-x T01 ranks below the scheduling policy's pick, 9001 T02 (T02 [perf] the faster gate)"
         ),
         "{}",
         refused.stderr
@@ -196,7 +196,9 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
         refused.stderr
     );
     assert!(
-        refused.stderr.contains("PERF_LATER_OK=\"<reason>\""),
+        refused
+            .stderr
+            .contains("SCHED_OK=\"<why, two words or more>\""),
         "{}",
         refused.stderr
     );
@@ -264,7 +266,7 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     );
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(said.code, 2);
-    assert!(said.stderr.contains("and 9002-y T05 is"), "{}", said.stderr);
+    assert!(said.stderr.contains("pick, 9002 T05"), "{}", said.stderr);
     assert!(
         said.stderr.contains("make task-start F=9002 T=T05"),
         "{}",
@@ -277,9 +279,23 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         "{\"feature\": \"9002-y\", \"why\": \"a b\", \"utc\": \"2026-11-20T11:00:00Z\"}\n",
     );
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
-    // a log that cannot be read raises
+    // a log that cannot be read refuses the start, naming it (461 T104's plan review, round 1); SCHED_OK still passes it
     std::fs::write(root.join(".git/set-downs.jsonl"), [0xff]).unwrap();
-    assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 1);
+    let unread = cli_with(&words(&["9001", "T01"]), &root, &env);
+    assert_eq!(unread.code, 2);
+    let err = unread.stderr.as_str();
+    let named = err.contains("the scheduling policy's pick cannot be read (")
+        && err.contains("set-downs.jsonl");
+    assert!(named, "{err}");
+    let tree = root.to_string_lossy().into_owned();
+    let sched = env_of(&[
+        ("L7R_GATE_TREE", &tree),
+        (
+            "SCHED_OK",
+            "the log is mended after, a start-perf-other test",
+        ),
+    ]);
+    assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &sched).code, 0);
 }
 
 #[test]
@@ -366,4 +382,39 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     assert_ne!(said.code, 0, "{}", said.stdout);
     let err = said.stderr.as_str();
     assert!(err.contains("parked-resumed.jsonl"), "{err}");
+}
+
+/// 461 T104 (US6, FR-011): `make task-start` asks the scheduling policy's one reader (`l7r_shared::builder_queue::policy::ranked`):
+/// a start whose work ranks below the policy's CLASS pick is refused naming it - a process bugfix (`[bugfix]`) as much as performance
+/// work - and `SCHED_OK="<ground>"` passes it, recorded.
+#[test]
+fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
+    let dir = repo("start-sched");
+    let root = root_of(&dir);
+    let tree = root.to_string_lossy().into_owned();
+    let env = env_of(&[("L7R_GATE_TREE", &tree)]);
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n",
+    );
+    let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
+    assert_eq!(refused.code, 2, "{}", refused.stdout);
+    let err = refused.stderr.as_str();
+    let named = err.contains("9001 T02 (T02 [bugfix] the wrong count)");
+    assert!(named, "{err}");
+    assert!(err.contains("class bugfix first"), "{err}");
+    assert!(err.contains("make task-start F=9001 T=T02"), "{err}");
+    assert!(err.contains("SCHED_OK=\"<"), "{err}");
+    assert!(!root.join(".git/task-marks").exists());
+    // the pick itself starts, and SCHED_OK with a ground passes the departure, recorded
+    assert_eq!(cli_with(&words(&["9001", "T02"]), &root, &env).code, 0);
+    let why = format!(
+        "the bugfix waits on the GM (a start-sched test, {:?})",
+        std::time::SystemTime::now()
+    );
+    let escaped = env_of(&[("L7R_GATE_TREE", &tree), ("SCHED_OK", &why)]);
+    let said = cli_with(&words(&["9001", "T01"]), &root, &escaped);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(census_with(&why), 1);
 }

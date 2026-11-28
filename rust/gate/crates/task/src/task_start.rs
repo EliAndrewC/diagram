@@ -10,7 +10,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_shared::escape::enough;
-use l7r_shared::guards::set_down_hooks::{next_performance, performance};
+use l7r_shared::guards::set_down_hooks::policy_departure;
 use l7r_shared::log::Entry;
 use l7r_shared::plan_text::task_sections;
 use l7r_shared::py_text::strip;
@@ -22,6 +22,9 @@ use crate::tick::Raise;
 use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 
 const USAGE: &str = "usage: task_start.py <feature> <task>";
+
+/// A start's escapes: `HOLD_OK`, the policy's escape (its name and value: `SCHED_OK` or `PERF_LATER_OK`, 461 T104) and `GM_RESUMED`.
+type Holds<'a> = (&'a str, (&'a str, &'a str), &'a str);
 
 fn write(path: &Path, text: &str) -> Raise<()> {
     crate::write_file(path, text.as_bytes())
@@ -60,25 +63,30 @@ fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
     });
 }
 
-/// PERFORMANCE WORK FIRST (feature 451 FR-013, the GM 2026-11-20: "can we in general priotitize performance improvements going
-/// forward?"): a task that is not performance work is refused while an active feature holds an open one, naming it and its start - the
-/// set-down guard's own active test and picker ([`next_performance`]), the feature being started counted active. The escape,
-/// `PERF_LATER_OK="<reason>"` (a performance task waiting on another task's landing), is read first and recorded either way.
+/// THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, US6, FR-011; the class rule 451 FR-013 began, the GM 2026-11-20: "can we in
+/// general priotitize performance improvements going forward?"): a start whose work - one task, or a bundle's every member, its
+/// classes read from their boxes - ranks below the policy's class pick (performance work or a process bugfix, of any feature) is
+/// refused naming it and its start, the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK="<reason>"`
+/// (FR-011's: the pick cannot be worked yet for a reason the tool cannot see), or its older name `PERF_LATER_OK`, is read first and
+/// recorded either way.
 fn perf_first(
-    root: &Path,
     common: &Path,
     d: &Path,
     name: &str,
-    task: &str,
-    perf_later: &str,
+    tasks: &[String],
+    escape: (&str, &str),
 ) -> Raise<Option<String>> {
-    let why = strip(perf_later);
+    let (var, why) = (escape.0, strip(escape.1));
     if !why.is_empty() {
         if !enough(why) {
-            record("blocked", why, "PERF_LATER_OK-no-reason");
-            return Ok(Some("task-start: PERF_LATER_OK needs a REASON, not just a value - two words and eight characters; say why this task goes before the open performance work\n".to_owned()));
+            record("blocked", why, &format!("{var}-no-reason"));
+            return Ok(Some(format!("task-start: {var} needs a REASON, not just a value - two words and eight characters; say why the scheduling policy's pick cannot be worked yet\n")));
         }
-        record("escaped", &format!("{name} {task}: {why}"), "perf-later-ok");
+        record(
+            "escaped",
+            &format!("{name} {}: {why}", tasks.join(",")),
+            "sched-ok",
+        );
         return Ok(None);
     }
     let read = |f: &str| -> Raise<String> {
@@ -89,38 +97,49 @@ fn perf_first(
             Ok(String::new())
         }
     };
-    let (tasks, plan) = (read("tasks.md")?, read("plan.md")?);
+    let (text, plan) = (read("tasks.md")?, read("plan.md")?);
+    let asked: Vec<(String, String)> = tasks
+        .iter()
+        .map(|t| (t.clone(), title_of(&text, t)))
+        .collect();
+    let list = tasks.join(",");
+    let number = name.split('-').next().unwrap_or(name);
+    // a pick that cannot be read refuses the start, the file named, the escape still open (the plan review of 461 T104, round 1)
+    let pick = match policy_departure(common, name, &asked, &plan) {
+        Ok(Some(pick)) => pick,
+        Ok(None) => return Ok(None),
+        Err(e) => {
+            record("blocked", &format!("{name} {list}: {e}"), "policy-unread");
+            return Ok(Some(format!("task-start: refused - the scheduling policy's pick cannot be read ({e}): mend the file and start again - or, where the start cannot wait, SCHED_OK=\"<why, two words or more>\" make task-start F={number} T={list}\n")));
+        }
+    };
+    let picked = pick.tasks.join(",");
+    let short: String = pick.title.chars().take(80).collect();
+    record(
+        "blocked",
+        &format!("{name} {list} before {} {picked}", pick.feature),
+        "not-policy-first",
+    );
+    Ok(Some(format!(
+        "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, dev/builder-policy.txt). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, SCHED_OK=\"<why, two words or more>\" make task-start F={} T={list}\n",
+        pick.key,
+        pick.why,
+        pick.key,
+        number
+    )))
+}
+
+/// A task's line in tasks.md after its id, or none.
+fn title_of(tasks: &str, task: &str) -> String {
     let line = re(&format!(
         r"(?m)^- \[[ xX]\] {} (.*)$",
         fancy_regex::escape(task)
     ));
-    let title = line
-        .captures(&tasks)
+    line.captures(tasks)
         .ok()
         .flatten()
         .and_then(|c| c.get(1))
-        .map_or("", |m| m.as_str());
-    if performance(task, title, &plan) {
-        return Ok(None);
-    }
-    let Some(next) = next_performance(root, common, name)? else {
-        return Ok(None);
-    };
-    let number = next.feature.split('-').next().unwrap_or(&next.feature);
-    let short: String = next.title.chars().take(80).collect();
-    record(
-        "blocked",
-        &format!("{name} {task} before {} {}", next.feature, next.id),
-        "not-performance-first",
-    );
-    Ok(Some(format!(
-        "task-start: refused - {name} {task} is not performance work, and {} {} is ({} {short}): performance work goes first (feature 451 FR-013, the GM 2026-11-20). Start it first: make task-start F={number} T={} - or, where it waits on another task's landing, PERF_LATER_OK=\"<reason>\" make task-start F={} T={task}\n",
-        next.feature,
-        next.id,
-        next.id,
-        next.id,
-        name.split('-').next().unwrap_or(name)
-    )))
+        .map_or(String::new(), |m| m.as_str().to_owned())
 }
 
 /// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
@@ -172,7 +191,7 @@ fn start(
     tree: &Path,
     feature: &str,
     task: &str,
-    holds: (&str, &str, &str),
+    holds: Holds,
     out: &mut String,
 ) -> Raise<Option<String>> {
     let (hold_ok, perf_later, gm_resumed) = holds;
@@ -211,7 +230,7 @@ fn start(
         return Ok(Some(why));
     }
     // the specs read where `resolve_feature` found this one, never the gate's own tree: a fixture clone holds its own
-    if let Some(why) = perf_first(&root, &common, &d, &name, task, perf_later)? {
+    if let Some(why) = perf_first(&common, &d, &name, &[task.to_owned()], perf_later)? {
         return Ok(Some(why));
     }
     let top = bundle::mark(&common, &d, &name, &[task])?;
@@ -238,10 +257,19 @@ pub(crate) fn cli_with(args: &[String], cwd: &Path, env: crate::tick::Env) -> Re
     // the engine's modules are read in the gate's own tree, where `plan_hold.py` stood
     let tree = env("L7R_GATE_TREE").map_or_else(|| crate::toplevel_or_dot(cwd), PathBuf::from);
     let hold_ok = env("HOLD_OK").unwrap_or_default();
-    let perf_later = env("PERF_LATER_OK").unwrap_or_default();
+    // FR-011's escape, SCHED_OK, else its older name (461 T104)
+    let sched = env("SCHED_OK").filter(|v| !v.trim().is_empty());
+    let (var, perf_later) = sched.map_or_else(
+        || ("PERF_LATER_OK", env("PERF_LATER_OK").unwrap_or_default()),
+        |v| ("SCHED_OK", v),
+    );
     let gm_resumed = env(l7r_shared::parked::ESCAPE).unwrap_or_default();
     let mut out = String::new();
-    let holds = (hold_ok.as_str(), perf_later.as_str(), gm_resumed.as_str());
+    let holds = (
+        hold_ok.as_str(),
+        (var, perf_later.as_str()),
+        gm_resumed.as_str(),
+    );
     // a bundle, `T=a,b,c` (451 T141): its own start; one task's start as it always was
     let tasks = bundle::members(&args[1]);
     let started = if tasks.len() > 1 {
