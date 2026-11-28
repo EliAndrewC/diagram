@@ -162,3 +162,17 @@ minutes as a rule and up to about 8, develop to main about 3 to 15; a GUESS from
 What it answered (the session's words): the session had said his three-branch description was not its own option 3 (two branches)
 but the better design, written it as US7 and FR-012, and asked him for a plain yes to his own "Do I have that right?" and "Is that
 all correct?".
+
+## The GM, 2026-11-28 (evening): the thin coordinator is to be enforced by tools, not remembered
+
+<!-- SOURCE: GM NOTES -->
+> Potentially silly question here: looks like you, the main orchestrator session, seem to be the one filing all of the features and tasks. Is that right? Should you be? Or should that be handed off to a subagent worker as per our orchestrator design?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Is this change something that can/should be tool-enforced?  Remember that anytime you say you'll do something differently, it should be presumed that you cannot "simply just remember to be correct in the future" without structural tooling-based enforcement.
+<!-- END SOURCE -->
+
+What the session had answered between them (its words): recording his words, one-line filings and dispatch are the coordinator's;
+that day it had also written two spec amendments through ten review rounds itself, and carried, merged and hand-landed five
+changes itself, and it said it would hand those to agents "starting now" - the promise his second message answers.
