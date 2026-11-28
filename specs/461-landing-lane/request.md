@@ -204,3 +204,13 @@ What the session had said between them (its words): under the design as then wri
 local branches of the session's clone, not on GitHub, and the layout was feature 463's, not started; an outside reader would not
 see the branches. It first offered to fold that in, withdrew the offer on the escalation check's ruling (his "don't actually start
 on it until I tell you to" stood), and he then said the words above.
+
+## The GM, 2026-11-28 (evening): the staged branches pushed as backups only when work is stuck, if at all
+
+<!-- SOURCE: GM NOTES -->
+> I also do suspect that pushing the other branches to GitHub as backups makes sense. Though I mean, I don't think that that needs to happen like constantly. I mean, it's unlikely that we would lose any significant amount of work in practice, and so like even if they only pushed once every hour or something, that seems like it would be plenty, and I don't think that we need to do anything silly like push them every time something lands on either one. Because that seems like it's just way more pushes than is actually doing anyone any good. I mean, heck, I don't even know if we need to push them at all, now that I'm thinking about it out loud, because I guess it really just depends on how long it takes for things to land on main. Maybe there's some kind of mechanical check where when something lands on the develop branch or the staging branch then if something has prevented things from progressing for some number of commits or amount of time or whatever, then maybe that does cause us to push something to the remote just out of an abundance of caution, but I don't even know. And I agree that that is a relatively minor decision within this overall framework.
+<!-- END SOURCE -->
+
+What the session took from it (its words): no push while work flows to main; a backup push of `staging` and `develop` only when a
+branch has stood ahead of main past a bound - a time or a count of commits, a GUESS knob seeded at about an hour from his words -
+and a failed push never holding a hand-in or a tier.
