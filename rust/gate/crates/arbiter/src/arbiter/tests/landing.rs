@@ -125,6 +125,10 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     assert_eq!(entry["test"], TEST);
     assert_eq!(entry["files"], json!([FIX]));
     assert_eq!(entry["note"], "the fix built here");
+    // 461 T151: tied to the commit its files stand in, the clone's HEAD - the landing that holds that commit settles it
+    let head = l7r_gate_core::ci::fixtures::git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(entry["commit"], head.trim());
+    assert!(entry.get("tree").is_none());
 }
 
 /// 461 T144: the task's own hand-in pends the fix where it stands uncommitted, the hand-in's commit carrying it.

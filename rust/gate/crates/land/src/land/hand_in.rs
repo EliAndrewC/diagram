@@ -185,7 +185,8 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
 /// (`fix_hold_landing`, 451 T182), and the lane's landing of the task settles it in its tick commit - the entry is the clone's, in
 /// the git directory every tree of it shares. A fix that cannot be kept is the pass's one reason, nothing committed. A decision: a
 /// bundle's fix is pending on its FIRST task (the hand-in's own key), and an entry stays where the pass then refuses - the rerun
-/// needs no `ARBITER_FIX=` again, and only a landing of that task reads it.
+/// needs no `ARBITER_FIX=` again, and it is this tree's hand-in's alone (461 T151: read here until the hand-in ends, then by the
+/// landing that holds its commit; dropped where the tree is released with none).
 pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
     if let Some(why) = fix.and_then(|f| pended(land, f, asked).err()) {
         return vec![format!("ARBITER_FIX={}: {why} - mend it, then run make builder-done again with ARBITER_FIX=, NOTE= and TEST=", fix.map_or("", |f| f.triggers.trim()))];

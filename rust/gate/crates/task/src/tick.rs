@@ -176,9 +176,13 @@ fn close_owed(
     let mut reasons = closing_reasons(&Ask::with_env(root, dir, &last.task, note, env))?;
     // a tooling fix pending on one of these tasks is settled before the ticks and carried by them (451 T182): no reason here
     let landing: Vec<String> = rows.iter().map(|r| r.task.clone()).collect();
-    let carried =
-        l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(dir, root, &landing)
-            .is_empty();
+    let carried = l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(
+        dir,
+        root,
+        &landing,
+        &crate::builder_done::holds,
+    )
+    .is_empty();
     reasons.retain(|r| !(carried && r.contains("tooling fix is open")));
     if let Some(last) = rows
         .iter_mut()

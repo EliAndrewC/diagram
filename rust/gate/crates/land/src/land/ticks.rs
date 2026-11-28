@@ -42,7 +42,11 @@ impl Land {
         let now = l7r_gate_core::record::repo::utc_now();
         let mut settled = Vec::new();
         for g in groups {
-            settled.push(landing::settle_landing(&self.root, &g.d, &g.tasks, &now)?);
+            // ...where this landing carries the work the entry was written for (461 T151: a hand-in's entry names its commit)
+            let held = &l7r_gate_task::builder_done::holds;
+            settled.push(landing::settle_landing(
+                &self.root, &g.d, &g.tasks, &now, held,
+            )?);
         }
         let mut failed = Vec::new();
         for g in groups {
