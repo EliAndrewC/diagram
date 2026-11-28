@@ -196,7 +196,7 @@ pub fn refusal(hit: &Hit) -> String {
         ),
         Move::Checkout => (
             "checks out",
-            format!("No tree checks one out. To stand at it, detach: git switch --detach {b}; to read it: git log {b}."),
+            format!("To stand at it, detach: git switch --detach {b}; to read it: git log {b}."),
         ),
         Move::Push => (
             "pushes",

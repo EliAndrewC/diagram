@@ -125,3 +125,13 @@ fn the_refusal_opens_on_tool_owned_and_carries_no_footer() {
     assert!(refused(&got, "staging and develop are tool-owned"));
     assert!(!refused(&got, "D16") && !refused(&got, "logged") && !refused(&got, "tiers.rs"));
 }
+
+#[test]
+fn the_checkout_route_does_not_repeat_the_opening() {
+    let got = run("git switch develop");
+    assert!(refused(
+        &got,
+        "\n\nTo stand at it, detach: git switch --detach develop; to read it: git log develop."
+    ));
+    assert!(!refused(&got, "No tree checks one out"));
+}
