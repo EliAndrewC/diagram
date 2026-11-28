@@ -187,3 +187,20 @@ What the session answered (its words): build it, narrower than every future tens
 (other hooks hold it); a deferred one-off goes on an owed list a Stop hook reads; a standing change in how it works goes to the
 check, ruled already-enforced, extend-a-guard, file-a-task, or said plainly to be an intention and no guarantee. That day it had
 dropped two such promises (the .gitignore line of land-tooling, T117's bugfix tag) and held a third open.
+
+## The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches
+
+<!-- SOURCE: GM NOTES -->
+> I also have one other question about the design. which is basically whether we are now even going to be working out of a clone of our main checkout, or if we are simply just going to be working out of our main checkout, and that all of the work trees are created off of that. I assume that that is what we will be doing, just since that sounds more standard, but I wanted to sanity check my understanding.
+<!-- END SOURCE -->
+
+(The second paragraph of his message, whole; its first paragraph asked how long each of the three tiers takes.)
+
+<!-- SOURCE: GM NOTES -->
+> Yeah, I think that having all of that happen as part of this build rather than later makes sense. I had asked for it as a separate feature back when we weren't going to be doing any of this. But since we're doing it now, we might as well just do all of it now, right?
+<!-- END SOURCE -->
+
+What the session had said between them (its words): under the design as then written (461 T126, D16) `staging` and `develop` were
+local branches of the session's clone, not on GitHub, and the layout was feature 463's, not started; an outside reader would not
+see the branches. It first offered to fold that in, withdrew the offer on the escalation check's ruling (his "don't actually start
+on it until I tell you to" stood), and he then said the words above.

@@ -44,3 +44,20 @@ clone's HEAD, which held the staged work), a hand-in re-applied onto `origin/mai
 rule of testing "the tip of the branch exactly as it is going to be merged", the lane's tip priced and rejected because "a hand-in
 would build on work the lane may yet eject" (461 plan D3). Its cost, unweighed there: work finished and not landed is invisible to
 other builders - 461 T124 could not be briefed until T122 landed, and six conflicts that day met only at the lane.
+
+## The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches
+
+<!-- SOURCE: GM NOTES -->
+> I also have one other question about the design. which is basically whether we are now even going to be working out of a clone of our main checkout, or if we are simply just going to be working out of our main checkout, and that all of the work trees are created off of that. I assume that that is what we will be doing, just since that sounds more standard, but I wanted to sanity check my understanding.
+<!-- END SOURCE -->
+
+(The second paragraph of his message, whole; its first paragraph asked how long each of the three tiers takes.)
+
+<!-- SOURCE: GM NOTES -->
+> Yeah, I think that having all of that happen as part of this build rather than later makes sense. I had asked for it as a separate feature back when we weren't going to be doing any of this. But since we're doing it now, we might as well just do all of it now, right?
+<!-- END SOURCE -->
+
+What the session had said between them (its words): under the design as then written (461 T126, D16) `staging` and `develop` were
+local branches of the session's clone, not on GitHub, and the layout was feature 463's, not started; an outside reader would not
+see the branches. It first offered to fold that in, withdrew the offer on the escalation check's ruling (his "don't actually start
+on it until I tell you to" stood), and he then said the words above.
