@@ -775,7 +775,9 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     git(&b1, &["add", "-A"]);
     git(&b1, &["commit", "-qm", "the hand-in"]);
     let sha = git(&b1, &["rev-parse", "HEAD"]);
-    let said = f.kept(&sha, true);
+    // 461 T133: a stop on a conflict writes its one line, the tree, the tasks and the paths
+    f.conflicted(&["scripts/a.py (both changed it)".to_owned()]);
+    let said = f.kept(&sha, Some("staged"));
     assert_eq!(said.code, 0);
     // 461 T08: the lane's line where the landing's stood
     assert!(
@@ -793,8 +795,24 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
         .rfind(|l| l["event"] == "done")
         .unwrap();
     assert_eq!(
-        (&done["commit"], &done["handed_in"]),
-        (&serde_json::json!(sha), &serde_json::json!(true))
+        (&done["commit"], &done["handed_in"], &done["base"]),
+        (
+            &serde_json::json!(sha),
+            &serde_json::json!(true),
+            &serde_json::json!("staged")
+        )
+    );
+    let stop = log
+        .lines()
+        .map(|l| serde_json::from_str::<serde_json::Value>(l).unwrap())
+        .find(|l| l["event"] == "hand-in-conflict")
+        .unwrap();
+    assert_eq!(
+        (&stop["tasks"], &stop["paths"]),
+        (
+            &serde_json::json!(["T01"]),
+            &serde_json::json!(["scripts/a.py (both changed it)"])
+        )
     );
     assert!(pool_of(&root)[0].free());
 }

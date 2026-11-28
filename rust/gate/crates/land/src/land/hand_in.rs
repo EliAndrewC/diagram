@@ -10,8 +10,9 @@
 //!    commit, a guard file with no `GUARD=`, the task's earlier done commit not yet carried
 //!    and not built on by the tree's handout, 461 T09), nothing done on any;
 //! 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `dev/audits/hand-in-base.md`, read by [`base`] from the
-//!    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130; `staged` refused until 461 T133 builds it): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
-//!    origin`, `clone` (phase 1) the clone's HEAD - so a fetch that fails refuses with nothing done (the
+//!    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
+//!    origin`, `clone` (phase 1) the clone's HEAD, `staged` `staging`'s tip (461 T133, plan D17: [`staged`], where a build half's
+//!    base is its own tree's HEAD, kept off `staging`) - so a fetch that fails refuses with nothing done (the
 //!    plan's step 3 fetches after the scratch commit; fetching first changes nothing else and leaves no scratch commit to undo). The
 //!    fetch is asked only for `origin`: in phase 1 nothing reads `origin/main`, and the clone's HEAD is in the shared object store;
 //! 3. the work is committed as a SCRATCH commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>` (one ref a task, as
@@ -53,7 +54,9 @@
 //!    first pass writes into the tree go into the commit with the work, D4) and committed with the scratch
 //!    commit's message (`git commit -C`), its parent the base; a base already holding every change hands nothing in, said with the
 //!    release to run, the scratch ref deleted;
-//! 8. the commit kept as `make builder-done` keeps one (`Found::kept`: the done ref, the `done` line with `"handed_in": true`, the
+//!    AT `staged` the commit then moves `staging` by the swap, a lost swap carried onto the new tip ([`staged`], D17 step 4);
+//! 8. the commit kept as `make builder-done` keeps one (`Found::kept`: the done ref, the `done` line with `"handed_in": true` and
+//!    its `base` (461 T133), the
 //!    tree released, the next dispatch printed and `handed in to the lane (make lane for its place)` where `make land`'s line stood,
 //!    461 T08), then the scratch refs and this tree's hand-in files deleted.
 //!
@@ -339,6 +342,12 @@ struct Hand<'a> {
     key: String,
     sha: String,
     base: String,
+    /// The knob's value this hand-in runs under.
+    knob: Base,
+    /// How many times a lost swap of `staging` was carried onto its new tip in this run (461 T133).
+    tries: usize,
+    /// Whether the work standing applied is a carried commit's, its first pass already answered (D17 step 4).
+    carried: bool,
 }
 
 impl Hand<'_> {
@@ -411,8 +420,8 @@ pub(super) fn run(
 }
 
 /// THE HAND-IN BASE AS IT IS NOW (step 2; 461 T146), the one reading a fresh hand-in and a resume share: `origin/main` after `git
-/// fetch origin`, or the clone's HEAD as the tree was just found. A fetch that fails is the refusal to say, nothing done; so is
-/// `staged` (461 T130), a value the knob takes and no hand-in can use until 461 T133 builds its arm here.
+/// fetch origin`, the clone's HEAD as the tree was just found, or (461 T133) `staging`'s tip - a build half's own HEAD
+/// ([`staged::base`]). A fetch that fails is the refusal to say, nothing done; so is a `staging` that does not exist.
 fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>, String> {
     match base {
         Base::Clone => Ok(Ok(f.clone_head().to_owned())),
@@ -432,19 +441,8 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
             }
             must(tree, &["rev-parse", "origin/main"]).map(Ok)
         }
-        // 461 T130, plan D17's table: readable, and refused for use until T133 builds the hand-in onto `staging` - its arm
-        Base::Staged => {
-            let why = tiers::unbuilt(
-                tiers::HAND_IN_BASE,
-                "staged",
-                "the hand-in onto staging's tip",
-                "T133",
-            );
-            Ok(Err(said(
-                format!("hand-in: refused - nothing done: {why}\n"),
-                2,
-            )))
-        }
+        // 461 T133, plan D17 step 2: no fetch - `staging` is the clone's own ref, and nothing here reads `origin/main`
+        Base::Staged => staged::base(f, tree),
     }
 }
 
@@ -461,9 +459,12 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
         key,
         sha: standing.trim().to_owned(),
         base: String::new(),
+        knob: base,
+        tries: 0,
+        carried: false,
     };
     if rc == 0 {
-        return resume(&mut hand, &scratch, base, first);
+        return resume(&mut hand, &scratch, first);
     }
     if let Some(why) = f.unready() {
         return Ok(said(why, 2));
@@ -498,6 +499,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
     let applied = placed(hand);
+    staged::stopped(f, &applied);
     let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
     stepped(f, "apply", began, i32::from(unverified));
     match applied {
@@ -523,7 +525,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
 }
 
 /// Step 5: a standing hand-in resumed in the tree that left it.
-fn resume(hand: &mut Hand, scratch: &str, knob: Base, first: FirstPass) -> Result<Reply, String> {
+fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
     let head = must(&hand.tree, &["rev-parse", "HEAD"])?;
     if base.is_empty() || head != base {
@@ -544,7 +546,7 @@ fn resume(hand: &mut Hand, scratch: &str, knob: Base, first: FirstPass) -> Resul
     }
     // 461 T146: the work stands resolved and verified on the base this hand-in stopped on - and a commit there is stale on arrival
     // where the base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.
-    let now = match base_now(hand.f, &hand.tree, knob)? {
+    let now = match base_now(hand.f, &hand.tree, hand.knob)? {
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
     };
@@ -567,8 +569,11 @@ fn resume(hand: &mut Hand, scratch: &str, knob: Base, first: FirstPass) -> Resul
 }
 
 /// What an apply (or a resume's end) came to, said; a verified one on to the commit.
-fn outcome(hand: &Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
-    let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));
+fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
+    let (tree, base) = (
+        hand.tree.display().to_string(),
+        Hand::short(&hand.base).to_owned(),
+    );
     let again = hand.f.command();
     match applied {
         Applied::Verified { resolved, .. } => {
@@ -589,8 +594,11 @@ fn outcome(hand: &Hand, applied: Applied, first: FirstPass) -> Result<Reply, Str
 }
 
 /// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept.
-fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
-    let (tree, base) = (hand.tree.display(), Hand::short(&hand.base));
+fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
+    let (tree, base) = (
+        hand.tree.display().to_string(),
+        Hand::short(&hand.base).to_owned(),
+    );
     let again = hand.f.command();
     must(&hand.tree, &["add", "-A"])?;
     let staged = lines(&must(
@@ -605,15 +613,22 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
     }
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
     let began = SystemTime::now();
-    let reasons = first(&Asked {
-        tree: &hand.tree,
-        base: &hand.base,
-        feature: hand.f.feature(),
-        tasks: hand.f.tasks(),
-        note: message.lines().next().unwrap_or_default(),
-        kind: &kind,
-    });
-    stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
+    // a carried commit's first pass was answered before its swap was lost: its rows are the builder's own files (D17 step 4)
+    let reasons = if hand.carried {
+        Vec::new()
+    } else {
+        first(&Asked {
+            tree: &hand.tree,
+            base: &hand.base,
+            feature: hand.f.feature(),
+            tasks: hand.f.tasks(),
+            note: message.lines().next().unwrap_or_default(),
+            kind: &kind,
+        })
+    };
+    if !hand.carried {
+        stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
+    }
     if !reasons.is_empty() {
         return Ok(said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2));
     }
@@ -630,22 +645,33 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
     }
     let (rc, out) = git(&hand.tree, &["commit", "-q", "-C", &hand.sha])?;
     stepped(hand.f, "commit", began, rc);
-    let began = SystemTime::now();
     if rc != 0 {
         return Ok(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1));
     }
     let sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
-    let mut kept = hand.f.kept(&sha, true);
+    let onto = staged::onto(hand.f, hand.knob);
+    if onto {
+        let began = SystemTime::now();
+        let lost = staged::moved(hand, &sha)?;
+        stepped(hand.f, "swap", began, i32::from(lost.is_some()));
+        if let Some(tip) = lost {
+            return staged::carried(hand, &sha, tip, first);
+        }
+    }
+    let began = SystemTime::now();
+    let mut kept = hand.f.kept(&sha, Some(staged::word(hand.f, hand.knob)));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
+    let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there\n{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}",
         kept.stdout
     );
     Ok(kept)
 }
 
 mod fixup;
+mod staged;
 
 #[cfg(test)]
 mod tests;

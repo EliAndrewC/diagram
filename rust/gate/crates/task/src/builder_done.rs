@@ -611,7 +611,7 @@ fn commit(f: &Found, env: &Env) -> Reply {
         return reply(String::new(), format!("builder-done: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{why}", tree.display()), 1);
     }
     let sha = text(git(tree, &["rev-parse", "HEAD"]).1.as_bytes());
-    f.kept_in(&sha, false, env)
+    f.kept_in(&sha, None, env)
 }
 
 /// A BUILDER'S TREE FOUND FOR ITS END (feature 461 T07): the arguments checked and the pool tree the tasks hold found, as
@@ -755,14 +755,23 @@ impl Found {
         freed
     }
 
-    /// `sha`, the tree's commit, kept under the tasks' done refs, its `done` line logged (with `"handed_in": true` for a hand-in),
-    /// the tree released and the next two commands printed (steps 4 to 6).
+    /// `sha`, the tree's commit, kept under the tasks' done refs, its `done` line logged (for a hand-in with `"handed_in": true` and
+    /// `"base"`, the word of the base its commit stands on - `handed_in`, 461 T133: `clone`, `origin`, `staged`, or `start` for a
+    /// build half kept off `staging`), the tree released and the next two commands printed (steps 4 to 6).
     #[must_use]
-    pub fn kept(&self, sha: &str, handed_in: bool) -> Reply {
+    pub fn kept(&self, sha: &str, handed_in: Option<&str>) -> Reply {
         self.kept_in(sha, handed_in, &Env::live())
     }
 
-    fn kept_in(&self, sha: &str, handed_in: bool, env: &Env) -> Reply {
+    /// A HAND-IN STOPPED ON A CONFLICT THE BUILDER MUST RESOLVE (461 T133, plan D17 step 2 and D23; data-model.md, "The pool's
+    /// log"): one `hand-in-conflict` line on the pool's log - `tree`, `tasks`, `paths` - written under every setting of the
+    /// hand-in base, so the conflicts met at hand-in can be counted against those returned later (`make tier-counts`, T141).
+    pub fn conflicted(&self, paths: &[String]) {
+        let line = json!({"utc": Env::live().now, "event": "hand-in-conflict", "tree": self.tree, "detail": self.holder(), "tasks": self.tasks, "paths": paths});
+        builder_tree::log_line(&self.p, &line);
+    }
+
+    fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
         // a carried commit's ref has done its job; the refs left are the commits that wait
         let waiting: Vec<&str> = uncarried(&p.clone, &self.dones)
@@ -795,8 +804,9 @@ impl Found {
         if let Some(r) = self.repair() {
             line["repair_of"] = json!(r);
         }
-        if handed_in {
+        if let Some(base) = handed_in {
             line["handed_in"] = json!(true);
+            line["base"] = json!(base);
         }
         builder_tree::log_line(p, &line);
         // 461 T151: the round arbiter's fix this tree's hand-in kept pending (`ARBITER_FIX=`) is this commit's from here - BEFORE
@@ -815,7 +825,7 @@ impl Found {
         let next = crate::builder_queue::dispatch(p, a.feature);
         // a hand-in's commit stands on where work lands, its first pass answered: the lane's to land, not `make land`'s (461 T08, D3
         // step 6, `contracts/lane-cli.md`)
-        let out = if handed_in {
+        let out = if handed_in.is_some() {
             format!(
                 "builder-done: {} committed as {} (\"{}\"), kept at {}\n{}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}handed in to the lane (make lane for its place)\n",
                 tree.display(),
