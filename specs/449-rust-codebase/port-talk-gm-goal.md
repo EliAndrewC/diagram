@@ -665,3 +665,16 @@ For the reviewer, this is the lint trial's failure a fourth time in one day, in 
 valid change down on a wrong reading; here it agreed to stop work on a reading no measurement had yet given. What it must do
 that the session did not: hold the verdict until the measurement is back, and ask of a floor what SHARE of the whole it is before
 calling it the bottleneck.
+
+## His thirty-fifth message (2026-11-28): THE TASK REVIEW LEAVES THE BUILDER TOO - the normal process made efficient, not a route beside it; warm against cold builders a knob
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so it sounds like maybe what we are moving towards is saying that just as we have taken away lengthy checks like our landing gates and linting from the builders that the task review maybe gets taken away from the builders as well. and that also gets batched as part of having something go from the develop branch into main. Does that sound right to you? because we can measure what effect that kind of thing has on landing code and whether we are catching errors too late in the process in the way that in practice interferes with other things. which is one of the things that the process reviewer is meant to catch, right? But in general, what you're basically saying is that the builders will be small and simple and do only a minimum of checks, which is basically the whole design that we've been trying to implement. And I mean, I'm not even sure that the size rule to keep things honest is actually the way to go, nor am I sure that this is a matter of small changes versus big changes. I think that what you're proposing is something that exists between an expedited change and our normal process, but I suspect that what we actually want is for our normal process to be more efficient and to do many of the checks that get performed as part of our later tiered landing rather than within the builder itself. And then at that point, I honestly don't know whether we need to worry about warm builders versus cold builders or not. I mean, that feels like something that we can measure. And the fact that warm builders can make use of cached context maybe does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should be able to affect with a tunable knob and review and so on and so forth. How does all of that sound to you?
+<!-- END SOURCE -->
+
+What it answered: the session, shown that its cuts took a small task from about 18 builder minutes to about 14, had proposed a
+"small-change route" (a warm builder, the touched crate's checks, a direct push, review and the gate after in batches, a size rule
+of about 40 lines) and was timing four small fixes down it (the first three: 3.6, 2.5 and 1.1 builder minutes from start to
+commit, read 2026-11-28 from the trial's own timestamps). For the reviewer: what is its to watch once the review is batched at
+the later tier - errors caught late that in practice interfere with other work (a decision built upon before its review; rework
+landed as fix-forward), and the warm-or-cold builder as a setting it can move and measure.
