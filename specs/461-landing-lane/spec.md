@@ -171,8 +171,8 @@ builder edits, runs the first-tier checks of the crates it touched, and commits.
 it: "I'm not even sure that the size rule to keep things honest is actually the way to go, nor am I sure that this is a matter
 of small changes versus big changes ... I suspect that what we actually want is for our normal process to be more efficient".
 No size rule and no separate small-change route is built - the session's reading of that doubt, the simpler route, not his
-ruling. Warm against cold builders is not decided here: "that feels like something that we can measure", a knob for the process
-reviewer, not built by this amendment. A finding at that tier is counted by its kind, never as one number: "number of code
+ruling. Warm against cold builders is not decided here: "that feels like something that we can measure", "the kind of thing
+that a process reviewer should be able to affect with a tunable knob", filed as 462 T588, not built by this amendment. A finding at that tier is counted by its kind, never as one number: "number of code
 changes is the wrong metric unless we are classifying those code changes ... we will want our process reviewer to have metrics
 available which perform those kinds of classifications".
 
@@ -280,11 +280,17 @@ setting moves only by its record, and the findings by class are counted under ea
     fix; never as a bare count ("number of code changes is the wrong metric unless we are classifying those code changes"). His
     words give the edge case against the redone mechanism and the dependent question ("it depends on whether the change that was
     demanded was addressing an edge case versus fundamentally redoing something about the implementation"); the five class names
-    and the occurred test are the measurement's rubric below, the session's. A finding is fixed forward by a task of its feature
-    (the session's choice); it ejects nothing already on `develop`, EXCEPT a correctness defect - an exception, named for
-    spec-fidelity to rule on - which FR-004's rules handle as any other red.
+    and the occurred test are the measurement's rubric below, the session's. A finding is a RED of the `develop` to `main` tier:
+    the review is "batched as part of having something go from the develop branch into main", beside the "landing gates and
+    linting", to "defer the review until the actual landing" (his words); `main` moves only on a green batch, the review
+    included; a finding is fixed by FR-004's one fix-up builder on top of the batch, as coverage and lint reds are (builders
+    branch from `develop`, so it costs no builder's time). Handling a finding by its class is the process reviewer's to propose
+    from the counts.
+  - Under `hand-in-base` = `origin` there is no `staging` and no `develop` to `main` tier: the lane's one landing (FR-003) is the
+    only tier, and either value but `builder` runs the review at that landing (the session's choice).
   - No size rule and no separate small-change route (his doubt, quoted in US7; the simpler route, not his ruling). Warm against
-    cold builders: not decided, a knob to measure.
+    cold builders: not decided here; "the kind of thing that a process reviewer should be able to affect with a tunable knob"
+    (his words), filed as 462 T588.
   - The measured basis, both in `dev/measurements/2026-11-28/review-blocks-classified/`: (a) the small-route trial, four fixes
     built back to back by one builder, 3.6, 2.5, 1.1 and 0.7 minutes start to commit (measured 2026-11-28, method: the builder's
     own timestamps, `small-route-trial.log`); start to commit only - no hand-in, tier or review timed - and one of the four (T106)
@@ -393,3 +399,4 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 - 2026-11-28 (evening), round 4: CHANGES REQUIRED, 2 items - "both bases" in US7's acceptance, SC-008 and T126 restated as both
   SETTINGS (staged, and `origin/main`), and T126 owing the builder's start base as a second knob; applied.
 - 2026-11-28 (evening), round 5: FAITHFUL.
+- 2026-11-28 (late evening), round 1: CHANGES REQUIRED, 5 items (a finding a tier red; correctness-defect exception struck; one landing under origin; warm builders filed 462 T588; T172 line follows), applied.

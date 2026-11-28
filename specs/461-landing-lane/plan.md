@@ -708,7 +708,7 @@ No Constitution Check violation; the three XVI readings above go to spec-fidelit
 Amended 2026-11-28 (late evening), FR-012 as amended: `review-tier` joins D19's knobs (D19's own table, archived in
 `plan-done.md`, is left as it stood; this row is the live record), set by `make tiers SET=review-tier=<value> REASON=` like the
 others. Its build is T171 (the knob and the hand-in), T172 (the batched review and the classified finding record) and T173
-(`make decide` and the plan gate reading it). Warm against cold builders is no knob yet: undecided, to be measured.
+(`make decide` and the plan gate reading it). Warm against cold builders is no knob yet: undecided, to be measured, filed as 462 T588.
 
 D9's Stop rule (the main session's stop refused while the lane holds a waiting hand-in or an open batch and no `make lane-wait` of this clone runs) lives in the guard's `pool_idle_hooks.rs`, with a case in its suite.
 
