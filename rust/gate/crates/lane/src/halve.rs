@@ -19,6 +19,8 @@
 //!   n = 4 with A bad took 4 runs and n = 6 with B bad took 5, past US4's ceil(log2 n) + 1 (counted by
 //!   `tests::every_single_bad_change_of_n_1_to_8_is_found_within_the_bound`).
 //! - NO RETRY OF A FLAKE: a red set is run again [`LANE_RETRY`] times before it is read red (D6 step 5).
+//!   The one red run again is the runner's, before a halving hears of it: a gate red only in hook suites that pass alone (461 T125,
+//!   `runner/run/flaky.rs`).
 //! - THE RIDERS (461 T78, D6 step 2's "the halving runs over those candidates only, the others riding with the first half"): a
 //!   halving NARROWED to the candidates a red unit names ([`Halving::narrowed`]) halves over them alone; the batch's other changes
 //!   ride with every set it runs, in hand-in order, until a run is green, which lands them. They are presumed innocent of the red
