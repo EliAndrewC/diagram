@@ -266,7 +266,7 @@ setting moves only by its record, and the findings by class are counted under ea
   Amended 2026-11-28 (late evening), the task review (US7 as amended):
   - The builder's tier: a builder edits, runs the first-tier checks of the crates it touched (`make builder-checks`), and commits,
     the commit's message carrying a short `Decisions:` list - each choice the task line and the plan did not dictate, with its
-    why. At `review-tier` = `develop-to-main` it writes no plan section, runs no `make decide` and waits on no plan review. The
+    why. At any `review-tier` but `builder` it writes no plan section, runs no `make decide` and waits on no plan review. The
     `Decisions:` list in the commit, in place of a plan section, is the session's choice of how a builder's decisions reach the
     later review, not his words.
   - The task review runs at the tier `review-tier` names; at `develop-to-main`, his decision ("I agree that develop to main is
@@ -291,7 +291,7 @@ setting moves only by its record, and the findings by class are counted under ea
     prose with no checks run. (b) The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, 26 task episodes (two
     plan-level reviews counted apart): 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have
     changed in 3, a few lines each; of the 17 that changed code, the wrong case occurred in 3, was plausible in a day in 8,
-    dormant in 6 (classified 2026-11-28, method: an agent reading each reviewer's text and the builder's edits, checked against
+    dormant in 6 (observed 2026-11-28, method: classified by an agent reading each reviewer's text and the builder's edits, checked against
     the landed commits, the dependent test a counterfactual; `results.md`). Two tooling features over two days: the sample holds
     no engine or map work.
   - Built by T171 (the knob and the hand-in), T172 (the batched review and the finding record), T173 (`make decide` and the
@@ -361,7 +361,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   at `review-tier` = `develop-to-main` a builder's hand-in carries a `Decisions:` list and no plan section and waits on no
   review; the review runs once over each `develop` to `main` batch; every finding is recorded with its class, its dependent test
   and its occurred test, and the findings by class exist under each `review-tier` setting held. Expected, an ESTIMATE: a small
-  fix's builder minutes, start to commit, a few (the trial's 0.7 to 3.6 over four fixes, FR-012's basis (a)); the GM's bar is
+  fix's builder minutes, start to commit, a few (the trial's 0.7 to 3.6 over four fixes, measured 2026-11-28, method: the builder's own timestamps, FR-012's basis (a)); the GM's bar is
   the whole landing's, "land a small task in minutes instead of tens of minutes" (462's `request.md`, 2026-11-28 late evening),
   which this criterion does not yet time.
 
