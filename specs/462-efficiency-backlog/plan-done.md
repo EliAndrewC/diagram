@@ -1144,3 +1144,73 @@ engine-speed task, so the checklist is answered for the record only.
 6. **Did any map move, and does it still keep the research?** n/a: no engine code.
 
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T568 (462 T563's record left the hook suites untrialled: `tests/hooks/hookrun.sh` set each suite's TMPDIR but not git's `core.fsync=none`, which T563 gave the Rust test runners; hooks-test was 155 s of T562's 25-minute window's test phases, measured 2026-11-28 (T562's `phases.txt`))
+
+- **Approach**: the runner gives every suite git's `core.fsync=none`, and the change was measured on a small sample. The record
+  is `dev/measurements/2026-11-28/t568-hooks-fsync/results.md`, measured 2026-11-28 16:55-17:09 UTC (`t568-trial.sh`).
+  - **Built.** `tests/hooks/hookrun.sh`, the one place every suite's job passes through, builds its entries -
+    `GIT_CONFIG_COUNT=<n+1>`, `GIT_CONFIG_KEY_<n>=core.fsync`, `GIT_CONFIG_VALUE_<n>=none`, where n is the run's own
+    `GIT_CONFIG_COUNT` (none, or no number: 0) - and passes them to the suite's process on both of its command lines, the read
+    recorder's and the plain one. They are APPENDED after any entries the run already carries, never in their place, so a
+    caller's entries and a nesting runner's stay (test-parts runs this runner inside itself).
+  - **Not exported.** The entries reach the suite alone. The runner's own later writes into the common git directory (the
+    stamps, the kept renderings) keep git's default fsync: those are read after a crash.
+  - **No suite sets `GIT_CONFIG_COUNT` itself**, observed 2026-11-28, method: `grep -rln GIT_CONFIG tests/ scripts/ Makefile`,
+    which names `tests/hooks/test-sync-with-main.sh` alone, for `GIT_CONFIG_GLOBAL=/dev/null` on two calls - a different
+    variable, which the appended entries pass over; that suite ran green with the entries set, six runs (`runs.tsv`, the `on`
+    rows). The archive crate's `store.rs` drops every `GIT_CONFIG_*` and writes its own, as before.
+  - **Red first.** `tests/hooks/test-parts.2.sh` gained cases: a fixture suite asks git itself (`git config --get-all
+    core.fsync`) under the plain line, with an entry of the run's own before it, with a `GIT_CONFIG_COUNT` that is no number,
+    and under the read recorder; the last pins that the runner exports none of them. On the old runner 44 passed and 4 failed;
+    after, 48 passed, also when the shard itself runs with the entries already set, observed 2026-11-28, method: the shard run
+    by hand against each runner.
+  - **Measured: no gain this sample can show.** Four git-heavy suites (sync-with-main, review-gate, clone-sync-hooks,
+    land-tooling), each alone, three rounds alternating off and on after a warm-up, at load 16.2-40.3: 309.3 s summed with git's
+    default against 305.6 s with the entries, 1.2% apart, measured 2026-11-28 (`runs.tsv`). Two suites came out faster and two
+    slower, and one suite's runs in one arm spread wider than the arms' gap (review-gate off 17.7-66.2 s), measured 2026-11-28
+    (`runs.tsv`). The journal's commits requested: 930 off, 956 on, measured 2026-11-28 (`runs.tsv`, jbd2 `requested` deltas).
+  - **Why it is built on a null result.** The brief allows it: T563's 8% on the Rust suites was about the noise's size at 16
+    runs an arm, and three runs an arm cannot see that, measured 2026-11-28 (T563's `runs.tsv`). The change removes work (the fsyncs of repositories nobody reads after a
+    crash; T562's 40-fixture loop forced 26-32 journal commits against 2-3, measured 2026-11-28 (T562's record)) and costs nothing.
+  - **Not counted.** The fsync calls themselves: `strace` cannot attach in this container, observed 2026-11-28, method: `strace
+    true` (`PTRACE_TRACEME: Operation not permitted`).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the hook suites' runner gives each suite git's `core.fsync=none`, appended; the sampled suites timed off and on | n/a: tooling, no map | n/a: tooling | none | n/a |
+
+### T568 Approach (checklist part A)
+
+1. **The goal, in the world.** The hook suites' throwaway git repositories cost the disk no fsyncs, as the Rust tests' do since T563.
+2. **The constraints.** T568's line. The brief: the one place the suites all pass through; append, do not clobber; a small
+   sample, not the whole of `make hooks-test`; one build at a time. T569 (the suites' TMPDIR on a tmpfs) is not this task.
+3. **Where each comes from.** G: the GM's measure, time saved (T562's request.md, 2026-11-28). R: git's `core.fsync` (`none`
+   means no fsync) and its `GIT_CONFIG_COUNT` / `GIT_CONFIG_KEY_<n>` / `GIT_CONFIG_VALUE_<n>` environment entries. O: T563's
+   record and this task's `runs.tsv`.
+4. **Do they describe the world here?** Yes: the suites timed are four of the run's own, started as the runner starts them (a
+   fresh TMPDIR, an empty stdin), beside the other sessions' load, measured 2026-11-28 (`runs.tsv`).
+5. **The order.** After T563. Before T569, whose tmpfs would make these entries free of effect, as AB was against B in T563's trial.
+6. **The exits.** Green: test-parts.2's new cases and the sampled suites green with the entries set. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** One case was rewritten: the fixture suite first folded its stderr into its answer, and under the read
+   recorder's stand-in shim the loader's warning landed there; it now drops stderr.
+8. **The budget.** One landing.
+9. **Done, measured.** test-parts.2: 48 passed, 0 failed, and all 24 measured suite runs exited 0, observed 2026-11-28, method: the shard run by hand and `runs.tsv`'s exit column.
+10. **Before moving a constant.** n/a: no constant moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on a map. No defect: no wrong outcome (constitution XIV), a speed lever whose gain this sample does not show.
+
+**Found and left?** none
+
+**Performance work?** yes, a `[perf]` task (451 FR-013): it takes fsyncs out of the hook suites' part of the checks and the landings. It is no engine-speed task, so the checklist is answered for the record only.
+
+### T568 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** hooks-test was 155 s of T562's 25-minute window's test phases, measured 2026-11-28 (T562's `phases.txt`); within a suite, not in fsyncs at this load, by this sample.
+2. **Removes work, or only moves it?** Removes it: the fsyncs of fixture repositories nobody reads after a crash.
+3. **What do you expect it to save, and why?** Little: T563's trial showed about 8% on the Rust suites, near the noise, measured 2026-11-28 (T563's `runs.tsv`).
+4. **How does the work grow with the settlement?** n/a: not engine work.
+5. **What did the before and after show, and under what conditions?** 309.3 s off against 305.6 s on over twelve runs an arm of four suites, load 16.2-40.3, IO pressure 6.4-56.3, measured 2026-11-28 (`runs.tsv`): no difference outside the runs' spread.
+6. **Did any map move, and does it still keep the research?** n/a: no engine code.
+
+
