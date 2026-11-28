@@ -637,7 +637,7 @@ fn a_killed_runner_s_open_batch_resumes_as_its_next_attempt() {
         ("batch", json!({"batch": "lane-1", "changes": [one]})),
         (
             "run",
-            json!({"batch": "lane-1", "n": 1, "set": [&one[..10]], "code": -1}),
+            json!({"batch": "lane-1", "n": 1, "set": [&one[..10]], "code": -1, "minutes": 12.9}),
         ),
     ] {
         log::append(&w.common, "t", event, &fields).unwrap();
@@ -652,6 +652,13 @@ fn a_killed_runner_s_open_batch_resumes_as_its_next_attempt() {
     assert!(lines
         .iter()
         .any(|x| x["event"] == "landed" && x["runs"] == 2));
+    // the landed line's minutes are the batch's run minutes, the killed runner's run among them (461 T99)
+    let landed = lines.iter().find(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["minutes"], 12.9);
+    assert!(lines.last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .ends_with("2 run(s), 12.9 minutes)"));
     assert_eq!(w.origin_holds("a.txt"), "a");
 }
 
