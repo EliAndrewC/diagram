@@ -203,3 +203,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   and `develop` on origin left to 461's backup rule, by his later words. Owes its own review pass.
 - 2026-11-28 (evening), the second amendment's round 1 (spec-fidelity): CHANGES REQUIRED, 2 items (the citation of 461's plan
   D16, not landed; SC-006 missing FR-008's last clause), applied.
+- 2026-11-28 (evening), the started-now amendment's round 2: FAITHFUL.
