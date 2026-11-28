@@ -583,3 +583,29 @@ may be unable to read the code that would show the error, may be able and not do
 fact is "a needle in a haystack". He does not dictate the solution. The failure to design against: a change identified, sent to a
 builder to evaluate, and then dropped because of errors in which numbers were collected, what they meant, and how they relate to
 the change under review.
+
+## His thirty-third message (2026-11-28): THE EXISTING CHECKS TOO - and past failures as test cases, with a caution about overfitting
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah, and then that is a good point, that the task that we were doing itself had reviewers which failed to catch this, which is a good thing to recognize about the existing deficiencies in our current checks. And I expect that some of what I have described is therefore relevant not only for the process reviewer, but for our adversarial checks generally. And when we design the process reviewer, one of the things that we will need to make sure we do is not only ensure that the actions of the process reviewer reviewed in the manner that I have described, but also we should think through the implications for our existing checks and for tasks such as this, which are just normal performance improvement tasks. outside of the context of a process reviewer, then we need to make sure that the adversarial subagent reviewers that are already running are equipped to handle this kind of thing, and they probably need special instructions and processes and maybe even their own checklists for ensuring that proposed are sensible, that they are measuring what task measure in order for the task to make sense, and whether or not The numbers being compared are themselves sensible. Etc.
+>
+> In fact, I imagine that one thing we might be able to do when building all of this is to use some of our past failures, such as this one, as tests. Certainly not in the sense of like unit tests that we run every time or whatever, but if we are building something that we hope will catch this kind of mistake, then we could set up a clone of our project at a point before this was implemented, and then ask a feature reviewer or something to evaluate whether or not our plan was sensible, and then if that is caught, then that means we are probably doing a good job, and if it is not, then we still need to work on things.
+>
+> I am not completely certain that this is a good idea, because of the idea of overfitting. we might end up designing a process that catches all of the test cases that we have specifically identified need to be caught, while failing to catch other things. And that is something that may or may not be a problem in practice, and I know that there are machine learning such as having two different corpuses, where one is the corpus of failures that we design against, and then the other half is kept hidden and then is used to evaluate the first half. But again, that might just be overkill for something like this. I'm really not sure. So I'm throwing it out there as a possibility. That in and of itself is the kind of thing that a process reviewer can consider when it comes to looking at these kinds of failures, because if certain types of failures appear to be persistent even after multiple types of changes, then maybe this is the kind of thing that we do in order to design a robust system, and if manifest in practice once we have a functioning process reviewer, then it's overkill and we shouldn't worry about it because it will only waste time and tokens. Either way, you can probably go ahead and add this message to our ballooning list of things for the process reviewer to consider, which is already quite a doozy, haha.
+<!-- END SOURCE -->
+
+What it answered: the session's remark that 462 T579's plan review had cleared the trial twice (his thirty-second message's
+incident, step 6). For the session that designs the reviewer (the session's reading, no more than his words):
+
+- **The existing checks, not only the reviewer.** The adversarial reviews that run today on ordinary tasks - the plan review of a
+  performance or measurement task above all - are to be equipped for this: special instructions, a process, perhaps a checklist of
+  their own, asking whether the proposed change is sensible, whether the task measures what it must measure for its conclusion to
+  follow, and whether the numbers compared are themselves sensible and comparable.
+- **Past failures as test cases.** Not tests run every time: when a check meant to catch this kind of mistake is built, set the
+  project at a point before the failure (a clone at that commit) and ask the check to judge the plan; caught, it is probably doing
+  its job. The cases recorded so far, each with its commit range and record: 462 T579 (his thirty-second message), the coverage
+  minutes of 462 T572, the builder time on repairs (his twentieth message's note).
+- **His caution, kept as his.** Overfitting: a process tuned to the named cases may miss others. A held-out set (one corpus
+  designed against, one kept hidden to judge by) is the known remedy and may be overkill here; he is not sure. He leaves it to the
+  reviewer to weigh: worth doing if a kind of failure persists after several changes, not worth its time and tokens if it does
+  not appear in practice.
