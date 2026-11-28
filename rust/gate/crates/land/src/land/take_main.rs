@@ -65,7 +65,7 @@ pub enum Took {
 }
 
 /// The git common directory of `tree`'s clone, where the lane's log and its repairs stand.
-fn common_dir(tree: &Path) -> Result<PathBuf, String> {
+pub(super) fn common_dir(tree: &Path) -> Result<PathBuf, String> {
     let (rc, out) = git(
         tree,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],

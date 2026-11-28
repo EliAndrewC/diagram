@@ -19,7 +19,7 @@ use serde_json::{json, Map, Value};
 use crate::lane_wake::{DIR, FILE};
 
 /// The events of data-model.md's tables, the only ones [`append`] writes.
-pub const EVENTS: [&str; 17] = [
+pub const EVENTS: [&str; 18] = [
     "start",
     "stop",
     "batch",
@@ -39,6 +39,9 @@ pub const EVENTS: [&str; 17] = [
     "knob",
     // `staging` took main (461 T131, plan D18): `main`, `to`; or could not: `main`, `conflict` (the files), `repair`
     "take-main",
+    // a change ejected by a revert commit (461 T136, plan D21 step 3): `branch`, `reverted`, `to`, `snapshot`, `with` - written
+    // before its `eject` line and naming the change under `reverted`, never `change`, so the `eject` stays the last line naming it
+    "revert",
 ];
 
 /// The repairs' file, in the lane's directory.
