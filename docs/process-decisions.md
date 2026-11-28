@@ -521,7 +521,7 @@ four days earlier (451 T183)?
 2026-11-26: *"what you are doing sounds like something that we want our tooling to actually enforce. Because otherwise you
 just have to remember to keep our tasks in flight"*. The queue is `specs/<feature>/queue.txt`, one dispatch a line, each
 state computed and never typed (`rust/guard/shared/src/builder_queue.rs`); `make queue` lists it, `make builder-next` and
-`make builder-done`'s first step name the next READY entry (performance work first, FR-013) whose crates and files overlap no task holding a tree, with its
+`make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `dev/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
 `make builder-brief` command; and the coordinating session's Stop is refused while a pool tree stands free, fewer than
 `L7R_BUILDERS` trees are held and such an entry exists (`rust/guard/src/guards/pool_idle_hooks.rs`), its escape a line of the
 final message that starts `POOL_IDLE_OK: <reason>`.

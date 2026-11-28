@@ -209,6 +209,31 @@ fn within_a_feature_its_repair_then_its_queue_then_its_unlisted_tasks_and_a_repa
     );
 }
 
+/// A feature's repairs stand in their filing order, by number: r2 before r10, which text put first (461 T105); an id that is no
+/// `r<n>` after them, and every repair before the queue's entries.
+#[test]
+fn a_features_repairs_rank_by_their_number_never_as_text() {
+    let repair =
+        |task: &str, id: &str| work("461", task, Source::Repair(id.to_owned()), false, false);
+    let w = vec![
+        work("461", "T5", Source::Entry(0), false, false),
+        repair("T4", "odd"),
+        repair("T3", "r10"),
+        repair("T2", "r2"),
+        repair("T1", "r1"),
+    ];
+    let r = rank(&Policy::default(), w, &[], "");
+    assert_eq!(
+        names(&r),
+        vec!["461 T1", "461 T2", "461 T3", "461 T4", "461 T5"]
+    );
+    let two = Source::Repair("r2".to_owned());
+    assert_eq!(
+        two.partial_cmp(&Source::Unlisted(0)),
+        Some(std::cmp::Ordering::Less)
+    );
+}
+
 /// A clone: 461 with a queue whose entries are landed and phase 3 tasks no line names, 462 with READY disk entries, a pool of four
 /// trees with one free, a repair of 462's, and the policy's record as given.
 fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {

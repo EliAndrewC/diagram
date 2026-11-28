@@ -235,14 +235,42 @@ pub fn bugfix(title: &str) -> bool {
 }
 
 /// Where a piece of work comes from, in its rank within one feature (the module's step 5).
-#[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
+// GUARD_EDIT_OK: feature 461 T105 - a repair ranks by its number, so r2 stands before r10
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Source {
-    /// The lane's repair entry `r<n>`.
+    /// The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which put r10 before r2 (461
+    /// T105); an id that is no `r<n>` stands after the numbered ones, by its text.
     Repair(String),
     /// A queue entry, by its line.
     Entry(usize),
     /// An open task no queue line names, by its place among the feature's boxes: named with the `make queue-add` that writes its line.
     Unlisted(usize),
+}
+
+impl Source {
+    /// The rank: the kind, then its number, then a repair's id as written.
+    fn order(&self) -> (u8, usize, &str) {
+        match self {
+            Self::Repair(id) => {
+                let n = id.strip_prefix('r').and_then(|n| n.parse().ok());
+                (0, n.unwrap_or(usize::MAX), id)
+            }
+            Self::Entry(n) => (1, *n, ""),
+            Self::Unlisted(n) => (2, *n, ""),
+        }
+    }
+}
+
+impl Ord for Source {
+    fn cmp(&self, other: &Self) -> std::cmp::Ordering {
+        self.order().cmp(&other.order())
+    }
+}
+
+impl PartialOrd for Source {
+    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+        Some(self.cmp(other))
+    }
 }
 
 /// A piece of work a free builder could take now.

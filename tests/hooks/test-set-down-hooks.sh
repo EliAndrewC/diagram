@@ -173,8 +173,12 @@ printf '{"trigger": "ask:set-down-449-after-talk", "kind": "ask", "ruling": "con
 echo "14. the idle check: silent for what the harness tracks, and for a session that turned while it waited (451 T183)"
 printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": [{"id": "b9", "type": "subagent", "status": "running"}]}' "$L" "$T/trL.jsonl" | SET_DOWN_ROOT="$L" "$HOOK" stop >/dev/null 2>&1
 [ $? = 0 ] && ok "a tracked run: silent" || no "tracked run"
-( sleep 0.5; jq -nc '{"type": "user", "message": {"content": "the GM answers"}}' >> "$T/trL.jsonl" ) &
-rc=$(printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | L7R_IDLE_CHECK_SECS=2 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
+# the prompt lands on the EVENT, never a clock (461 T112: a 0.5 s sleep against a 2 s wait lost 1 run of 3 at load 23-32): the check
+# keeps the Stop's list under the session's id after it has measured the transcript and before it waits, so the answer is appended
+# once that file stands - a line made beforehand, one write. The 3 s wait is all the clock left: one `cat` against it.
+jq -nc '{"type": "user", "message": {"content": "the GM answers"}}' > "$T/answer14"
+( n=0; until [ -e "$L/.git/idle-listed/s14.json" ] || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n + 1)); done; cat "$T/answer14" >> "$T/trL.jsonl" ) &
+rc=$(printf '{"session_id": "s14", "cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | L7R_IDLE_CHECK_SECS=3 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)
 wait
 [ "$rc" = 0 ] && [ ! -s "$T/err" ] && ok "a prompt while it waited: silent, that turn's Stop arms the next" || no "turned" "rc=$rc $(cat "$T/err")"
 rc=$(printf '{"cwd": "%s", "transcript_path": "%s", "background_tasks": []}' "$L" "$T/trL.jsonl" | L7R_IDLE_CHECK_SECS=1 SET_DOWN_ROOT="$L" "$HOOK" stop 2>"$T/err"; echo $?)

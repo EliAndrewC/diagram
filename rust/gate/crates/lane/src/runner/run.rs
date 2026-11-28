@@ -299,7 +299,6 @@ fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
 /// own, a green one pushed at once. Every red ejects a change or narrows a halving - or, once on one content of the tree, runs its
 /// set again for a suite that passed alone ([`flaky`], 461 T125) - so the loop ends.
 fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
-    let began = (l.now)();
     let mut b = Run {
         left: changes.to_vec(),
         landed: Vec::new(),
@@ -357,7 +356,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         }
         b.fix.top(l, id, &tree)?;
         runs += 1;
-        match land(l, id, &tree, &todo, runs, began)? {
+        match land(l, id, &tree, &todo, runs)? {
             Attempt::Pushed => b.pushed(&todo, runs),
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
             // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
@@ -383,7 +382,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         return Ok(());
     }
     fixup::ended(l, id);
-    ended_batch(l, id, changes, &b.landed, said, runs, began)?;
+    ended_batch(l, id, changes, &b.landed, said, runs)?;
     b.waited_stop(l, id)
 }
 
@@ -547,7 +546,8 @@ impl Run {
 }
 
 /// The batch's end: each landed change's done ref deleted, the `landed` line and its one `owed` line (`said`, an `integrate`
-/// repair's, else the landed line's).
+/// repair's, else the landed line's). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
+/// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
 fn ended_batch(
     l: &Lane,
     id: &str,
@@ -555,25 +555,28 @@ fn ended_batch(
     landed: &[String],
     said: Option<String>,
     runs: usize,
-    began: f64,
 ) -> Result<(), String> {
     for (name, sha) in done_refs(l.common) {
         if landed.contains(&sha) {
             let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
         }
     }
-    let ejected: Vec<String> = log::batches(&log::read(l.common))
+    let lines = log::batches(&log::read(l.common))
         .into_iter()
         .rev()
         .find(|b| b.id == id)
-        .map_or(Vec::new(), |b| {
-            b.lines
-                .iter()
-                .filter(|x| x["event"] == "eject")
-                .filter_map(|x| x["change"].as_str().map(str::to_owned))
-                .collect()
-        });
-    let minutes = ((l.now)() - began) / 60.0;
+        .map_or(Vec::new(), |b| b.lines);
+    let ejected: Vec<String> = lines
+        .iter()
+        .filter(|x| x["event"] == "eject")
+        .filter_map(|x| x["change"].as_str().map(str::to_owned))
+        .collect();
+    let minutes: f64 = lines
+        .iter()
+        .filter(|x| x["event"] == "run")
+        .filter_map(|x| x["minutes"].as_f64())
+        // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
+        .fold(0.0, |a, m| a + m);
     let minutes = (minutes * 10.0).round() / 10.0;
     l.append(
         "landed",
@@ -757,14 +760,9 @@ fn attempt_file(
 /// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
 /// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
 /// record (`attribute`, T15) and handed back for its ejection.
-fn land(
-    l: &Lane,
-    id: &str,
-    tree: &Path,
-    todo: &[&HandIn],
-    n: usize,
-    began: f64,
-) -> Result<Attempt, String> {
+fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<Attempt, String> {
+    // the run's own minutes, from here: the batch's are their sum (`ended_batch`, 461 T99)
+    let began = (l.now)();
     // every feature of the set has its spec directory in the tree, asked before anything runs; the first is the filing feature
     let features = features(todo);
     let specs = features
