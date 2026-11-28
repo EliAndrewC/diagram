@@ -1,0 +1,630 @@
+//! The promise check and the owed list's Stop rules, on the words of 2026-11-28 and on fixture transcripts.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{boundary, detect, turn, CHANGE, DEFERRAL};
+use crate::guards::escalation_hooks::{judge, owed};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+
+fn rules(text: &str) -> Vec<&'static str> {
+    detect(text).into_iter().map(|h| h.rule).collect()
+}
+
+/// The four promises of 2026-11-28 the task names, in the session's words, and that day's other deferred one-offs.
+#[test]
+fn the_day_s_promises_are_read() {
+    let deferred = [
+        "`.gitignore` isn't read by any hook, so it was simply never on the list. I'll add it to the list after the restart.",
+        "T117 isn't on main yet. It rides in `r9`'s hand-in, so I'll tag it once that lands. Briefing T107's repair:",
+        "The lane can't land any 461 work without it. I'll file the deadlock as a bug afterwards.",
+        "**When it lands:**\n- 461's ticks reopen.\n- I'll file the deadlock that made this a hand job.",
+        "Neither is a finished record, so `archive-split` leaves them. I\u{2019}ll file a 462 task for them once this landing is done.",
+        "**When the hand landing finishes, I'll file it** as its own feature:",
+        "I'll write that into FR-011 once the T74/T63 landing finishes.",
+        "After report.md is split I will also record the figures.",
+        "FR-011's wording should say so. I'll bring the spec in line once this is landed.",
+        "**Still to do:**\n- I'll file the T82 gap.",
+        "**Still to do:**\n- File the T82 bundle gap.",
+        "Left to do:\n\n1. **Add** `.gitignore` to the list.",
+    ];
+    for text in deferred {
+        assert_eq!(rules(text), [DEFERRAL], "{text}");
+    }
+    let standing = [
+        "**What I'll change, starting now:**",
+        "**What I'll change now.** Every builder that frees up goes to 461:",
+        "One real cost here: the measurement holds build slots. I'll make future briefs measure on a smaller sample.",
+        "From now on, I hand every amendment to an agent.",
+        "Going forward I'll read only the verdicts.",
+        "In future I will brief repairs first.",
+        "I'll make sure to always check the queue before a hand landing.",
+    ];
+    for text in standing {
+        assert_eq!(rules(text), [CHANGE], "{text}");
+    }
+    let hit = &detect("so I'll tag it once that lands")[0];
+    assert_eq!(hit.phrase, "I'll tag it once");
+    let under = &detect("When it lands:\n\n- I'll file the deadlock")[0];
+    assert_eq!(under.phrase, "When ... - I'll file");
+    let bid = &detect("**Still to do:**\n- File the gap.")[0];
+    assert_eq!(bid.phrase, "Still to do ... - File");
+}
+
+/// The next step of the work in hand, and the day's false holds, are not read.
+#[test]
+fn next_steps_and_other_words_are_not_read() {
+    let quiet = [
+        "When T125 lands I'll restart the lane.",
+        "I'll brief T129 next.",
+        "Once it lands, I'll brief T559 and T565 together on the two free trees.",
+        "I'll restart the lane once they're pushed.",
+        "Once it rules, I'll land T74 and T63 and restart the lane.",
+        "I'll write it as an iterator, so every line is part of a closure that runs at least once:",
+        "I'll write the rows once the refusal names them.",
+        "I'll write that ledger row and re-run T122's hand-in myself as soon as the hand landing finishes.",
+        "I'll point the installer at the wheel, so the crate finds the library where it always has.",
+        "From now on the cache lives on the host and survives a rebuild.",
+        "I'll file the gap. Once that is in, the lane restarts.",
+        "> I'll tag it once that lands",
+        "He said \"I'll tag it once that lands\" and `I'll file it later`.",
+        "```\nI'll file it later\n```",
+        "**Still to do:**\n- Land T572's measurement.\n- Re-hand T82 once T125 is in.",
+        "When the gate fails:\n- Record the failure.",
+        "Still to do, later.\n- File the gap.",
+        "I'll bring T125's change into my clone once it lands.",
+        "There's a second piece, and I'll add it to T294: when a landing proceeds, it names them.",
+        "It lands when ready:\n\nThe rest.\n- I'll file the gap.",
+        "- I'll file the gap.",
+    ];
+    for text in quiet {
+        assert_eq!(rules(text), [""; 0], "{text}");
+    }
+    // a line said twice is one hit a rule
+    assert_eq!(detect("I'll file it later.\nI'll file it later.").len(), 1);
+}
+
+fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-promise-{tag}"));
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let held = d.canonicalize().unwrap();
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    d.hold(held)
+}
+
+fn user(at: &str, content: impl Into<Value>) -> Value {
+    json!({"type": "user", "timestamp": at, "message": {"content": content.into()}})
+}
+
+fn says(text: &str) -> Value {
+    json!({"type": "assistant", "message": {"content": [{"type": "text", "text": text}]}})
+}
+
+fn filter() -> Value {
+    json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "escalation-check"}}]}})
+}
+
+fn feedback() -> Value {
+    json!({"type": "user", "isMeta": true, "timestamp": "2099-01-01T00:00:00Z", "message": {"content": "Stop hook feedback:\nheld"}})
+}
+
+/// A Stop of the session whose transcript holds `rows`, its final message `last`.
+fn stop(d: &Path, rows: &[Value], last: &str) -> Vec<Answer> {
+    stop_as(d, rows, last, "")
+}
+
+fn stop_as(d: &Path, rows: &[Value], last: &str, agent: &str) -> Vec<Answer> {
+    let path = d.join("tr.jsonl");
+    let lines: Vec<String> = rows.iter().map(ToString::to_string).collect();
+    std::fs::write(&path, lines.join("\n") + "\n").unwrap();
+    let e = Event {
+        name: "Stop".to_owned(),
+        input: json!({"session_id": "t", "transcript_path": path, "last_assistant_message": last, "agent_id": agent}),
+    };
+    judge(&e, &Session::from_input(&e.input), d)
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+fn run(d: &Path, words: &[&str]) -> crate::protocol::Reply {
+    let mut args = vec![words[0].to_owned(), d.to_string_lossy().into_owned()];
+    args.extend(words[1..].iter().map(|w| (*w).to_owned()));
+    owed::cli(&args).unwrap()
+}
+
+/// A turn starts at the GM's message or a notification, never at a tool result or a hook's feedback.
+#[test]
+fn a_turn_runs_from_the_last_message_that_is_no_feedback() {
+    let result = json!([{"type": "tool_result", "content": "ok"}, {"type": "text", "text": "x"}]);
+    assert!(boundary(&user("t", json!("<task-notification>"))));
+    assert!(boundary(&user(
+        "t",
+        json!([{"type": "text", "text": "hello"}])
+    )));
+    assert!(!boundary(&user("t", result.clone())));
+    assert!(!boundary(&user("t", json!(7))));
+    assert!(!boundary(&feedback()));
+    assert!(!boundary(&says("x")));
+    let d = world("turn");
+    let rows = [
+        says("before the turn"),
+        user("2026-11-28T14:40:00.123Z", json!("go")),
+        says("first"),
+        filter(),
+        user("x", result),
+        feedback(),
+        says("second"),
+    ];
+    stop(&d, &rows, "");
+    let t = turn(&d.join("tr.jsonl").to_string_lossy());
+    assert_eq!(
+        (t.start.as_str(), t.text.as_str()),
+        ("2026-11-28T14:40:00", "first\nsecond")
+    );
+    assert!(t.filtered);
+    // unreadable: no start, nothing said, and the filter taken as run
+    let none = turn("/nonexistent/tr.jsonl");
+    assert!(none.start.is_empty() && none.text.is_empty() && none.filtered);
+    std::fs::write(d.join("empty.jsonl"), "").unwrap();
+    assert!(!turn(&d.join("empty.jsonl").to_string_lossy()).filtered);
+}
+
+/// A deferred one-off said mid-turn is held until it is owed - past a hook's feedback too - and an owed one of an earlier turn does
+/// not answer for it.
+#[test]
+fn a_deferred_one_off_is_held_until_it_is_owed() {
+    let d = world("owed");
+    let mid = "T117 isn't on main yet, so I'll tag it once that lands.";
+    let mut rows = vec![
+        user("1970-01-12T13:46:40Z", json!("<task-notification>")),
+        says(mid),
+    ];
+    let got = stop(&d, &rows, "Briefed.");
+    assert!(refused(&got, "PROMISED FOR LATER, NOT OWED"));
+    assert!(refused(&got, "so I'll tag it once that lands."));
+    assert!(refused(&got, "make owe NOTE="));
+    rows.push(feedback());
+    assert!(refused(&stop(&d, &rows, "Briefed."), "NOT OWED"));
+    // owed before the turn began: not this promise's
+    crate::shared::env::set("L7R_OWED_NOW", "999999");
+    assert_eq!(run(&d, &["owe", "an older thing", "later"]).code, 0);
+    assert!(refused(&stop(&d, &rows, "Briefed."), "NOT OWED"));
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    let said = run(&d, &["owe", "tag T117 [bugfix]", "r9's hand-in lands"]);
+    assert_eq!(said.stdout, "owed #2: tag T117 [bugfix] (when: r9's hand-in lands)\nclose it with: make owed-done ID=2\n");
+    assert!(stop(&d, &rows, "Briefed.").is_empty());
+    // in the final message alone, with no transcript to read: any item answers
+    assert!(stop(&d, &[], "I'll file the gap afterwards.").is_empty());
+    // a subagent's message is never read
+    let e = world("sub");
+    assert!(stop_as(
+        &e,
+        &rows,
+        "I'll file the gap afterwards. From now on, I check.",
+        "a1"
+    )
+    .is_empty());
+    assert!(refused(&stop(&e, &rows, "Briefed."), "NOT OWED"));
+}
+
+/// `OWED_OK` with a reason passes and is recorded; with none it is held.
+#[test]
+fn the_owed_escape_takes_a_reason() {
+    let d = world("owed-ok");
+    let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
+    let last = "I'll file the gap afterwards.";
+    assert!(refused(
+        &stop(&d, &rows, &format!("{last}\nOWED_OK: done")),
+        "OWED_OK WITH NO REASON"
+    ));
+    assert!(stop(
+        &d,
+        &rows,
+        &format!("{last}\n  OWED_OK = \"filed it this turn\"")
+    )
+    .is_empty());
+    assert!(refused(
+        &stop(&d, &rows, &format!("{last}\n- OWED_OK: filed it this turn")),
+        "NOT OWED"
+    ));
+}
+
+/// An open item holds a Stop once an interval, named with the two commands; closed, it holds nothing.
+#[test]
+fn an_open_item_is_named_once_an_interval() {
+    let d = world("late");
+    let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
+    run(&d, &["owe", "file the deadlock", "T125 lands"]);
+    run(&d, &["owe", "add .gitignore", "the restart"]);
+    assert!(stop(&d, &rows, "Waiting.").is_empty());
+    crate::shared::env::set("L7R_OWED_NOW", "1003599");
+    assert!(stop(&d, &rows, "Waiting.").is_empty());
+    crate::shared::env::set("L7R_OWED_NOW", "1003600");
+    assert_eq!(
+        run(&d, &["owed-done", "2", "added"]).stdout,
+        "closed #2: add .gitignore\n"
+    );
+    let got = stop(&d, &rows, "Waiting.");
+    assert!(refused(
+        &got,
+        "OWED, STILL OPEN:\n  #1 file the deadlock (when: T125 lands; owed 1970-01-12T13:46:40Z)\n"
+    ));
+    assert!(refused(&got, "make owed-done ID=<n>"));
+    assert!(refused(&got, "named again in 60 minutes"));
+    assert!(stop(&d, &rows, "Waiting.").is_empty());
+    crate::shared::env::set("L7R_OWED_HOLD_MINUTES", "1");
+    crate::shared::env::set("L7R_OWED_NOW", "1003660");
+    assert!(refused(
+        &stop(&d, &rows, "Waiting."),
+        "named again in 1 minutes"
+    ));
+    run(&d, &["owed-done", "1"]);
+    crate::shared::env::set("L7R_OWED_NOW", "2000000");
+    assert!(stop(&d, &rows, "Waiting.").is_empty());
+}
+
+fn agent_event(name: &str, input: Value, d: &Path) {
+    let e = Event {
+        name: name.to_owned(),
+        input,
+    };
+    judge(&e, &Session::from_input(&e.input), d);
+}
+
+fn dispatch(d: &Path) {
+    agent_event(
+        "PreToolUse",
+        json!({"tool_name": "Agent", "tool_input": {"subagent_type": "escalation-check", "prompt": "MODE: PROMISE"}}),
+        d,
+    );
+}
+
+fn check_returns(d: &Path) {
+    agent_event(
+        "SubagentStop",
+        json!({"agent_id": "c1", "agent_type": "escalation-check"}),
+        d,
+    );
+}
+
+/// The real sequence: the promise is held; the filter is dispatched (async) and the Stop passes while it is out; its return is a
+/// NEW turn, whose plain final message is still held until the ruling is recorded; NOT ENFORCED owes the plain words; then it is closed.
+#[test]
+fn a_standing_change_is_held_across_the_check_s_return() {
+    let d = world("ruled");
+    let last = "**What I'll change, starting now:**\n- amendments go to an agent.";
+    let mut rows = vec![user("1970-01-12T13:46:40Z", "is this right?")];
+    let got = stop(&d, &rows, last);
+    assert!(refused(&got, "STANDING PROMISE, NOT RULED"));
+    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
+    assert!(refused(&got, "make promise-ruled RULING="));
+    // a ruling with no dispatch of the filter is not the filter's
+    run(
+        &d,
+        &[
+            "promise-ruled",
+            "EXTEND",
+            "amendments go to an agent",
+            "set_down_hooks.rs",
+        ],
+    );
+    assert!(refused(&stop(&d, &rows, last), "NOT RULED"));
+    std::fs::remove_file(d.join(".git/l7r-promises.jsonl")).unwrap();
+    dispatch(&d);
+    rows.push(filter());
+    assert!(stop(&d, &rows, last).is_empty());
+    // the check is waited for ten minutes and no longer (killed, it never returns): held again, saying so, until dispatched again
+    crate::shared::env::set("L7R_OWED_NOW", "1000599");
+    assert!(stop(&d, &rows, last).is_empty());
+    crate::shared::env::set("L7R_OWED_NOW", "1000600");
+    let got = stop(&d, &rows, last);
+    assert!(refused(
+        &got,
+        "STANDING PROMISE, ITS CHECK NOT BACK: escalation-check, dispatched over 10 minutes ago"
+    ));
+    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
+    crate::shared::env::set("L7R_PROMISE_WAIT_MINUTES", "11");
+    assert!(stop(&d, &rows, last).is_empty());
+    crate::shared::env::set("L7R_PROMISE_WAIT_MINUTES", "1");
+    assert!(refused(&stop(&d, &rows, last), "over 1 minutes ago"));
+    dispatch(&d);
+    assert!(stop(&d, &rows, last).is_empty());
+    crate::shared::env::set("L7R_OWED_NOW", "1000000");
+    dispatch(&d);
+    // another agent's return starts a turn while the check is still out: passed
+    rows.push(user("1970-01-12T13:46:50Z", "<task-notification>"));
+    agent_event(
+        "SubagentStop",
+        json!({"agent_id": "b1", "agent_type": "general-purpose"}),
+        &d,
+    );
+    assert!(stop(&d, &rows, "Carried T77.").is_empty());
+    // the check returns: a new turn, the promise no longer in its text, and still owed its ruling
+    check_returns(&d);
+    rows.push(user("1970-01-12T13:47:00Z", "<task-notification>"));
+    let got = stop(&d, &rows, "The check is back.");
+    assert!(refused(&got, "NOT RULED"));
+    assert!(refused(&got, "  **What I'll change, starting now:**\n"));
+    crate::shared::env::set("L7R_OWED_NOW", "1000030");
+    run(
+        &d,
+        &["promise-ruled", "NOT-ENFORCED", "amendments go to an agent"],
+    );
+    let got = stop(&d, &rows, "The check is back.");
+    assert!(refused(&got, "PROMISE NOT ENFORCED, AND NOT SAID SO"));
+    assert!(refused(&got, "  amendments go to an agent\n"));
+    assert!(refused(
+        &stop(&d, &rows, "That is my intention."),
+        "NOT SAID SO"
+    ));
+    assert!(stop(
+        &d,
+        &rows,
+        "This is an intention, not a guarantee: no guard holds it."
+    )
+    .is_empty());
+    // closed: the next Stop asks nothing, and a new promise is not answered by the old ruling
+    assert!(stop(&d, &rows, "Carrying on.").is_empty());
+    rows.push(user("1970-01-12T13:48:00Z", "<task-notification>"));
+    assert!(refused(
+        &stop(&d, &rows, "From now on, I check the lane hourly."),
+        "NOT RULED"
+    ));
+    // a reworded promise while one is open keeps the first's start
+    assert!(refused(
+        &stop(&d, &rows, "From now on, I check the lane daily."),
+        "I check the lane daily."
+    ));
+    // dispatched and ruled inside one turn, before any Stop: passes, any other ruling than NOT ENFORCED owing no words
+    let e = world("one-turn");
+    run(
+        &e,
+        &[
+            "promise-ruled",
+            "ALREADY-ENFORCED",
+            "check the lane hourly",
+            "pool_idle_hooks.rs",
+        ],
+    );
+    let rows = [user("1970-01-12T13:46:40Z", "go"), filter()];
+    assert!(stop(&e, &rows, "From now on, I check the lane hourly.").is_empty());
+}
+
+/// `PROMISE_OK` with a reason passes; with none it is held; both rules' refusals come together.
+#[test]
+fn the_promise_escape_takes_a_reason_and_both_rules_answer() {
+    let d = world("promise-ok");
+    let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
+    let last = "From now on, I check the lane hourly.";
+    assert!(refused(
+        &stop(&d, &rows, &format!("{last}\nPROMISE_OK:")),
+        "PROMISE_OK WITH NO REASON"
+    ));
+    assert!(stop(
+        &d,
+        &rows,
+        &format!("{last}\nPROMISE_OK: describes the lane's rule")
+    )
+    .is_empty());
+    let both = stop(&d, &rows, &format!("{last}\nI'll file the gap afterwards."));
+    assert!(
+        matches!(&both[..], [Answer::Refuse(a), Answer::Refuse(b)] if a.contains("NOT OWED") && b.contains("NOT RULED"))
+    );
+}
+
+/// Each promise is recorded as detected once, however often its Stop is held, and each hold, escape and ruling is on the guard log.
+#[test]
+fn detections_holds_and_rulings_are_recorded() {
+    let d = world("log");
+    let log = crate::shared::tempdir::TempDir::new("guard-promise-log-dir");
+    crate::shared::env::set("GUARD_LOG_DIR", &*log);
+    let rows = [user("1970-01-12T13:46:40Z", json!("go"))];
+    let last = "From now on, I check the lane hourly. I'll file the gap afterwards.";
+    stop(&d, &rows, last);
+    stop(&d, &rows, last);
+    stop(
+        &d,
+        &rows,
+        &format!("{last}\nOWED_OK: filed it already\nPROMISE_OK: the lane's own rule"),
+    );
+    run(&d, &["owe", "file the gap", "the landing"]);
+    run(&d, &["owed-done", "1", "filed as T150"]);
+    run(
+        &d,
+        &["promise-ruled", "FILE", "check the lane hourly", "461 T150"],
+    );
+    let mut seen: Vec<String> = std::fs::read_dir(&*log)
+        .unwrap()
+        .map(|f| {
+            serde_json::from_str::<Value>(&std::fs::read_to_string(f.unwrap().path()).unwrap())
+                .unwrap()
+        })
+        .map(|r| {
+            format!(
+                "{} {} {}",
+                r["guard"].as_str().unwrap(),
+                r["event"].as_str().unwrap(),
+                r["rule"].as_str().unwrap()
+            )
+        })
+        .collect();
+    seen.sort();
+    let want = [
+        "owed blocked deferred-one-off",
+        "owed blocked deferred-one-off",
+        "owed detected deferred-one-off",
+        "owed done filed as T150",
+        "owed escaped OWED_OK",
+        "owed owed the landing",
+        "promise blocked promise-unruled",
+        "promise blocked promise-unruled",
+        "promise detected standing-change",
+        "promise escaped PROMISE_OK",
+        "promise ruled-file 461 T150",
+    ];
+    assert_eq!(seen, want);
+}
+
+fn runs(id: &str, command: &str) -> Value {
+    json!({"type": "assistant", "message": {"content": [{"type": "thinking"}, {"type": "tool_use", "name": "Bash", "id": id, "input": {"command": command}}]}})
+}
+
+fn result(id: &str, failed: bool) -> Value {
+    user(
+        "x",
+        json!([{"type": "tool_result", "tool_use_id": id, "is_error": failed}]),
+    )
+}
+
+/// A filing put off and then done in the same turn owes nothing: `I'll file ...` said before a filing command that did not fail,
+/// and not said again after it. A refused filing, another verb, and the promise said again after the filing are all still held.
+#[test]
+fn a_filing_done_in_its_own_turn_is_released() {
+    let d = world("filed");
+    let log = crate::shared::tempdir::TempDir::new("guard-promise-filed-log");
+    crate::shared::env::set("GUARD_LOG_DIR", &*log);
+    let said = says("I'll file the gap afterwards. And I'll tag T117 once that lands.");
+    let start = user("1970-01-12T13:46:40Z", "go");
+    let filed = [
+        start.clone(),
+        says("I'll file the gap afterwards."),
+        runs("a1", "ls"),
+        json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "id": "a2", "input": {"subagent_type": "Explore"}}]}}),
+        runs("f1", "cd x && make task-add F=461 TITLE=\"the gap\""),
+        result("f1", false),
+    ];
+    assert!(refused(&stop(&d, &filed[..5], "Done."), "NOT OWED"));
+    assert!(stop(&d, &filed, "Filed as T150.").is_empty());
+    let rows: Vec<String> = std::fs::read_dir(&*log)
+        .unwrap()
+        .map(|f| std::fs::read_to_string(f.unwrap().path()).unwrap())
+        .collect();
+    assert!(rows.iter().any(|r| r.contains("filed-in-turn")));
+    // said again after the filing: another one, still put off
+    let got = stop(&d, &filed, "I'll file the gap afterwards.");
+    assert!(refused(&got, "NOT OWED"));
+    // the filing was refused (a gate runs): nothing was done
+    let refused_filing = [
+        start.clone(),
+        says("I'll file the gap afterwards."),
+        runs("f1", "make task-add F=461 TITLE=x"),
+        result("f1", true),
+    ];
+    assert!(refused(&stop(&d, &refused_filing, "Done."), "NOT OWED"));
+    // a feature's claim files too; a tag has no command, and is held beside a released filing
+    let mixed = [
+        start,
+        said,
+        runs("f2", "make claim SLUG=gap"),
+        result("f2", false),
+    ];
+    let got = stop(&d, &mixed, "Done.");
+    assert!(refused(&got, "And I'll tag T117 once that lands."));
+    assert!(!refused(&got, "make claims-triage"));
+    let none = [
+        says("I'll file it later."),
+        runs("f3", "make claims-triage"),
+        result("f3", false),
+    ];
+    assert!(refused(&stop(&d, &none, "Done."), "NOT OWED"));
+}
+
+/// Every prompt of the session names the open owed items on one line - three, then a count - and a subagent's none.
+#[test]
+fn a_prompt_names_the_open_items() {
+    let d = world("note");
+    let prompt = |agent: &str| {
+        let e = Event {
+            name: "UserPromptSubmit".to_owned(),
+            input: json!({"session_id": "t", "prompt": "go", "agent_id": agent}),
+        };
+        judge(&e, &Session::from_input(&e.input), &d)
+    };
+    assert!(prompt("").is_empty());
+    run(&d, &["owe", "file the deadlock", "T125 lands"]);
+    run(&d, &["owe", "add .gitignore", "the restart"]);
+    run(&d, &["owed-done", "1"]);
+    let want = "OWED, OPEN - do each whose trigger has come, then `make owed-done ID=<n>`:\n  #2 add .gitignore (when: the restart; owed 1970-01-12T13:46:40Z)";
+    assert_eq!(prompt(""), [Answer::Print(want.to_owned())]);
+    assert!(prompt("a1").is_empty());
+    for n in ["three", "four", "five"] {
+        run(&d, &["owe", n, "later"]);
+    }
+    assert!(
+        matches!(&prompt("")[..], [Answer::Print(t)] if t.contains("#4 four (when: later; owed 1970-01-12T13:46:40Z); and 1 more (`make owed`)") && !t.contains("#5"))
+    );
+}
+
+/// One owed item a deferred line, and one `I'll file` line a filing: neither a single `make owe` nor a single filing answers for
+/// a turn's every promise (the plan review of 2026-11-28: three one-offs, two dropped, was the incident).
+#[test]
+fn each_deferred_line_owes_its_own_answer() {
+    let d = world("each");
+    let start = user("1970-01-12T13:46:40Z", "go");
+    let list = "**Still to do:**\n- File the T82 bundle gap.\n- Add the line to the list.";
+    let got = stop(&d, &[start.clone()], list);
+    assert!(refused(
+        &got,
+        "puts 2 one-off(s) off and the owed list holds 0 written this turn"
+    ));
+    run(&d, &["owe", "file the T82 gap", "the landing"]);
+    let got = stop(&d, &[start.clone()], list);
+    assert!(refused(
+        &got,
+        "puts 2 one-off(s) off and the owed list holds 1 written this turn"
+    ));
+    run(&d, &["owe", "add the line", "the landing"]);
+    assert!(stop(&d, &[start.clone()], list).is_empty());
+    // two filings promised, one made: the older is answered, the later still held
+    let e = world("each-filed");
+    let two = [
+        start,
+        says("I'll file the gap afterwards."),
+        says("I'll file the deadlock once it lands."),
+        runs("f1", "make task-add F=461 TITLE=gap"),
+        result("f1", false),
+    ];
+    let got = stop(&e, &two, "Done.");
+    assert!(refused(&got, "puts 1 one-off(s) off"));
+    assert!(refused(&got, "  I'll file the deadlock once it lands.\n"));
+    let mut both = two.to_vec();
+    both.extend([
+        runs("f2", "make task-add F=461 TITLE=deadlock"),
+        result("f2", false),
+    ]);
+    assert!(stop(&e, &both, "Done.").is_empty());
+}
+
+/// A filing releases only where its exit status is the command's own: piped, followed or backgrounded, a refusal would read as done.
+#[test]
+fn a_filing_whose_status_is_hidden_releases_nothing() {
+    let d = world("hidden");
+    let turn = |command: &str| {
+        let rows = [
+            user("1970-01-12T13:46:40Z", "go"),
+            says("I'll file the gap afterwards."),
+            runs("f1", command),
+            result("f1", false),
+        ];
+        stop(&d, &rows, "Done.")
+    };
+    for hidden in [
+        "make task-add F=461 TITLE=gap 2>&1 | tail -3",
+        "make task-add F=461 TITLE=gap; git status",
+        "make task-add F=461 TITLE=gap &",
+        "make task-add F=461 TITLE=gap\nls",
+    ] {
+        assert!(refused(&turn(hidden), "NOT OWED"), "{hidden}");
+    }
+    for plain in [
+        "export F=461 && make task-add F=461 TITLE=gap 2>&1",
+        "make task-add F=461 TITLE=gap && git status",
+    ] {
+        assert!(turn(plain).is_empty(), "{plain}");
+    }
+}

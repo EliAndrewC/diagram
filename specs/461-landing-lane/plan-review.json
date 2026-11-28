@@ -1488,6 +1488,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T143 (the GM 2026-11-28, request.md \"a promise to do something differently is checked for whether it deserves tooling\": that day the session dropped or left open three one-offs it had put off - the `.gitignore` line for land-tooling, T117's bugfix tag, the hand-in deadlock's filing - and promised a change in how it works that nothing held it to, observed 2026-11-28, method: the session's transcript replayed, `l7r-guard --escalation promise-scan`)": {
+   "sha256": "5722d12b8f916d32f6d5af989382a6775dee7e80493b16fc6d683da720897efa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T143 Approach (checklist part A)": {
+   "sha256": "06d7f44bad26a2a47d5a995125ee133f76354b65afb94bb2090b2f73084a5403",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11314,6 +11326,262 @@
      "why": "Keeps the arbiter's existing rule for LANDING= unchanged; neither loosened nor tightened."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T143 (the GM 2026-11-28, request.md \"a promise to do something differently is checked for whether it deserves tooling\": that day the session dropped or left open three one-offs it had put off - the `.gitignore` line for land-tooling, T117's bugfix tag, the hand-in deadlock's filing - and promised a change in how it works that nothing held it to, observed 2026-11-28, method: the session's transcript replayed, `l7r-guard --escalation promise-scan`)",
+    "### T143 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "scope-next-step",
+     "summary": "The next step of the work in hand is never held (the task's line, restated in Approach goal 1).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that 'any time that you say that you will do something in the future' be asked whether it deserves tooling, but in the same passage: 'I don't want literally every request that I make of you that results in you doing something to come with an associated tooling change.' Next-step lines are exactly that case, so the exclusion is implied by his own words. It does not gut the purpose: the motivating failures (the .gitignore line, T117's tag, the deadlock's filing, the thin coordinator) are deferrals and a standing change, not next steps."
+    },
+    {
+     "id": "scope-two-kinds",
+     "summary": "A deferred one-off goes on an owed list a Stop hook reads; only a standing change goes to escalation-check's tooling question.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM never answered the session's proposal (request.md shows none), so this is ruled on his passage alone. A one-off deferral is not a change in how the session works, so 'does this deserve a tooling change' has no content for it; its failure is being forgotten, and holding it on a list the hook reads until done is structural enforcement, the thing the GM asked for ('you cannot simply just remember to be correct in the future without structural tooling-based enforcement'). Asking the tooling question of every one-off would produce the unnecessary filings he feared. Standing changes still get the question."
+    },
+    {
+     "id": "D1",
+     "summary": "The whole turn is read, not the final message alone.",
+     "class": "within",
+     "why": "Reads more, toward the GM's 'any time that you say'. A departure from the session's task line, not from the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A deferral is 'I'll <bookkeeping verb>' with a trigger in the clause, or a list item under a lead-in with a trigger; work-in-hand verbs never read; a GUESS list.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Detection reach. It applies scope-next-step's exclusion, and it is grounded in both of the fears the GM names: missing things and noise. He also says the hook's behavior 'would be measurable ... in the hours, days, and weeks following their implementation'. All four must-catch promises are caught. A note that changes no ruling: the guard log's detected rows and escapes can show the list is too wide, but they cannot show a promise no pattern matched, so they can never be evidence for widening it."
+    },
+    {
+     "id": "D3",
+     "summary": "Exclusions fitted from real false positives: 'at least once', 'write ... rows', 'always' within three words, a standing phrase needs the session's 'I', a clause ends at a colon.",
+     "class": "within",
+     "why": "Each removes a line that is not a promise to do anything later (each is cited). Precision on non-promises, not a narrowing of what is caught."
+    },
+    {
+     "id": "D4-i",
+     "summary": "Owed is judged by time: one 'make owe' at or after the turn's start answers for every deferred line of that turn; nothing checks the count.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Presumed wrong, and none of the three grounds holds. (1) It is not physically impossible: the hook already holds the turn's detected deferral lines and the turn's owed rows, so a test that covers each deferral is mechanical. The only alternative priced is word matching. (2) It is not implied by the GM's words. They say the opposite: 'it should be presumed that you cannot simply just remember to be correct in the future without structural tooling-based enforcement', and 'if you need me to catch this kind of thing myself, then I'm going to keep missing things'. D4-i leaves covering every item to the session's diligence ('the refusal says write each one down; nothing checks the count'). (3) Following the rule literally does not defeat the purpose. One promise said twice in a turn (17:33Z, mid-turn and again in the final's list) is a cost the existing OWED_OK escape already answers. The seam is concrete: D12 deliberately catches multi-item lists ('Still to do:', two items at 13:31Z), and D4-i then lets one item clear the whole list. That repeats the incident's own shape, three one-offs of which two were dropped, and it is a check that passes bad work, a defect. The reopening condition covers only cost ii. Owed: no detected deferral is released with nothing written or escaped for it. The plan chooses the mechanism and records its measured cost."
+    },
+    {
+     "id": "D4-ii",
+     "summary": "An item already owed and said again in a later turn is held again (OWED_OK or a second item).",
+     "class": "within",
+     "why": "It holds more, not less. Its measured cost (2 of 41 held turns) is noise the GM cares about, and that cost is a design weight, not a fidelity finding."
+    },
+    {
+     "id": "D5",
+     "summary": "The promise rule holds on every Stop until ruled or escaped, across turns, kept in the hook's state.",
+     "class": "within",
+     "why": "Strengthens enforcement, and is needed because escalation-check returns asynchronously (counted)."
+    },
+    {
+     "id": "D6",
+     "summary": "The session records the ruling with 'make promise-ruled', as with 'make gm-escalated'; the agent prints the command.",
+     "class": "within",
+     "why": "The ruling is escalation-check's, as the GM asked ('we ask whether or not that deserves a tooling change'). The recording follows an existing pattern."
+    },
+    {
+     "id": "D7",
+     "summary": "With no readable transcript, any row answers and the filter counts as dispatched.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case. With no transcript, the hook cannot see the turn's start or its tool calls, so it cannot judge them. It follows the existing question rule's 'never refuse on a transcript the hook cannot see'."
+    },
+    {
+     "id": "D8",
+     "summary": "The standing-change phrase list is thin by design (3, 3 and 1 hits on the three days).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Detection reach, on the same grounds as D2: the GM names both fears and says the hook will be measured in the days and weeks after. The motivating standing promise (17:11Z, the thin coordinator, said 'starting now') is caught. The hit counts are dated with their method."
+    },
+    {
+     "id": "D9",
+     "summary": "The check's wait has an age (WAIT_MINUTES 10, a GUESS knob); after it the Stop is held again until it is re-dispatched or ruled; the open promise itself never ages out.",
+     "class": "within",
+     "why": "Closes a gap in which an unreturned check passed every Stop. Strengthens. The knob's seed is measured (76 runs, median 32 s, longest 110 s)."
+    },
+    {
+     "id": "D10-release",
+     "summary": "'I'll file ...' followed in the same turn by a filing command with no error, and not said again after it, is released with no escape.",
+     "class": "within",
+     "why": "The promise is kept in the turn, which is sound mechanically: the tool result is read, and the 12:57Z failed filing is the case that motivates reading it. Holding a promise already kept is noise the GM did not want."
+    },
+    {
+     "id": "D10-loose",
+     "summary": "One successful filing answers for every 'I'll file' line before it in the turn.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The same defect as D4-i, ruled on the same three grounds. A turn that says it will file two things and files one has both released, and the second is dropped with nothing written or escaped. That is a check passing bad work, and it is not implied by the GM's words, which ask for structure in place of memory. Owed: no 'I'll file' line is released by a filing that answers a different one. The plan chooses the mechanism, for example releasing only as many lines as filings succeeded, with OWED_OK for a restatement."
+    },
+    {
+     "id": "D11",
+     "summary": "The open-items notice goes at the prompt (UserPromptSubmit), not at every Stop.",
+     "class": "within",
+     "why": "The GM's request asks for no notice. It is the session's brief's mechanism, and the documented protocol makes a notice at the Stop impossible without holding the Stop (constraint 3). The hourly HOLD_MINUTES refusal still holds at the Stop."
+    },
+    {
+     "id": "D12-caught",
+     "summary": "Three known misses now caught (the bring-in-line form, 'What I'll change now.', an item under a to-do heading), with no new next-step hold on the three days.",
+     "class": "within",
+     "why": "Widens detection toward the request; measured before and after."
+    },
+    {
+     "id": "D12-left",
+     "summary": "LEFT: 16:10Z 'I'll pass that warning into the remaining conflict-repair briefs' (no trigger, a verb of the work in hand).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the GM's noise fear. The line reads as the next step of the work in hand (the remaining briefs of the batch running then), and any pattern that reads it reads every next-step line, which would gut the other half of his request. It is one line in three days and is recorded."
+    },
+    {
+     "id": "D12-trigger-bare-verb",
+     "summary": "A bare verb under a trigger's lead-in ('When the gate fails: - Record the failure') is not read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Detection reach. Such a list describes what a tool does as often as what the session will do, so reading it would hold on descriptions of tooling. On the GM's noise fear and his after-implementation measurement, as for D2. A bare verb under a to-do heading, the form of a promise, is still read (D12-caught)."
+    },
+    {
+     "id": "D13",
+     "summary": "The suite's commands go through the shim.",
+     "class": "within",
+     "why": "Test mechanics; decides nothing about what is asked."
+    },
+    {
+     "id": "escapes",
+     "summary": "OWED_OK and PROMISE_OK escapes, each with a reason, every firing recorded.",
+     "class": "within",
+     "why": "The project's guard rules (a recorded escape with a reason). The GM's request does not exclude them, and they are what keeps restatements and false holds from becoming noise."
+    },
+    {
+     "id": "found-and-left-T150",
+     "summary": "Out of sample, 3 of 2026-11-27's 11 held turns are next-step lines (correct work held); not fixed here, filed as T150, which lands before T31.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a defect (correct work held), so it is ruled, not passed as within. It is legitimate on the GM's own words: he expects these hooks' behavior to be assessed 'in the hours, days, and weeks following their implementation'. The evidence that decides the fix, a week of escapes in the guard log, does not exist yet, and one more exclusion fitted to three days is the search smell. Until then the hold is answered by OWED_OK. It is filed, and ordered before T31."
+    }
+   ],
+   "tasks": [
+    "T143"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T143 (the GM 2026-11-28, request.md \"a promise to do something differently is checked for whether it deserves tooling\": that day the session dropped or left open three one-offs it had put off - the `.gitignore` line for land-tooling, T117's bugfix tag, the hand-in deadlock's filing - and promised a change in how it works that nothing held it to, observed 2026-11-28, method: the session's transcript replayed, `l7r-guard --escalation promise-scan`)",
+    "### T143 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The whole turn is read, not the final message alone (a departure from the task's line).",
+     "class": "within",
+     "why": "The departure widens detection toward the GM's own words ('any time that you say that you will do something in the future'); two of the four must-catch promises were said only mid-turn. It costs holds and narrows nothing."
+    },
+    {
+     "id": "Two-kinds",
+     "summary": "Only two kinds are read: a deferred one-off goes on an owed list a Stop hook reads (not to escalation-check); a standing change in how the session works goes to escalation-check for one of four rulings.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that every said future act be asked 'whether or not that deserves a tooling change'. For a one-off the owed list IS the structural enforcement his 2026-11-28 message demands ('you cannot simply just remember'), so the check would return 'already enforced' each time: the literal reading adds a dispatch a promise and nothing of the purpose. Standing changes, the class his incident was (the 'starting now' promise), still go to the check. Adjudicated as one design because both halves enforce the promise; neither is left to memory."
+    },
+    {
+     "id": "D2",
+     "summary": "A deferral is I'll + a bookkeeping verb with a trigger (or a list item under a trigger lead-in); the verbs of the work in hand are never read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exclusion of the next step of work in hand is implied by the GM's own words in the same message: 'I don't want literally every request that I make of you that results in you doing something to come with an associated tooling change'. Those requests are exactly the work-in-hand lines. The list is labeled a GUESS, and the guard log's detected rows and escapes are named as its data."
+    },
+    {
+     "id": "D3",
+     "summary": "Fitted exclusions from real lines (at least once, write ... rows, always near I'll, the session's I, a clause ends at a colon).",
+     "class": "within",
+     "why": "Detector precision on lines that are not promises; each excluded line is shown not to be a deferral, so no promise the GM asked to catch is excused."
+    },
+    {
+     "id": "D4",
+     "summary": "Owed is judged by time and count: a turn that puts n lines off owes n items written at or after its start, and the refusal names both counts. OWED_OK, with its reason recorded, answers for the turn's lines.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE clause (one make owe answering every line) is gone from D4 and from the table's first row ('as many items ... as the turn puts lines off'): a Still to do list of three now owes three items. Both stated costs (a restatement counted twice, an item already listed held again) err toward holding, never toward release, so no promise escapes the list. OWED_OK is the root CLAUDE.md's ordinary escape with its reason recorded, not a carve-out."
+    },
+    {
+     "id": "D5",
+     "summary": "The standing-promise rule holds on every Stop and across turns, kept in the hook's state, since escalation-check returns async.",
+     "class": "within",
+     "why": "This makes the GM's 'we ask whether or not that deserves a tooling change' actually happen when the check returns in a later turn. It is stricter, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "The session records the ruling with make promise-ruled; the agent prints the command.",
+     "class": "within",
+     "why": "A recording mechanism, as make gm-escalated is; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "With no readable transcript the turn's start is empty: any owed row answers and the filter counts as dispatched.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's tests (items written since the turn's start, a dispatch seen in the turn) cannot physically be applied without a transcript. Refusing on what the hook cannot see would hold Stops on no evidence, against the GM's equal fear of noise, and it is the project's existing question-rule convention. It covers only the case where the hook is blind."
+    },
+    {
+     "id": "D8",
+     "summary": "The standing-change phrase list is thin by design.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Any phrase list is finite. The alternative, every future tense, is what the GM's 'not literally every request' excludes. The incident's own phrase ('starting now') and the 17:11Z thin-coordinator promise are caught, D12 names the one known miss, and the list is a GUESS with its data named. It misses no measured standing promise that it could catch without reading next-step lines."
+    },
+    {
+     "id": "D9",
+     "summary": "The check's wait has an age: past WAIT_MINUTES (10, GUESS) without a ruling or a new dispatch, the Stop is held again; the open promise never ages out.",
+     "class": "within",
+     "why": "Closes the build half's hole, in which a filter that never returned passed every Stop. Stricter; the knob is set from 76 measured runs."
+    },
+    {
+     "id": "D10",
+     "summary": "An I'll file line said before a make task-add, make claim or make trial of the same turn whose result is no error, and not said again after it, is released, one line a filing (the oldest unanswered); other verbs keep OWED_OK.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE clause (one filing answering every earlier I'll file line) is replaced, in D10 and in the table's second row, by one line a filing, so two promised and one made leaves the later line held. What is released is a filing done inside the same turn, which is not 'something in the future' in the GM's words; holding it would be the noise he feared. A failed filing (12:57Z) stays held because the result is read. Which filing answers which line is not matched; that is the same time-and-count approximation D4 uses for make owe, and one filing is still made for each line released. The three commands are ruled alike as the plan's named filing commands: the bundle does not carry their definitions, and a future reader with them should confirm that each records a filing."
+    },
+    {
+     "id": "D11",
+     "summary": "The notice of open owed items is printed at UserPromptSubmit, not at every Stop as the brief said.",
+     "class": "within",
+     "why": "The GM's words set no notice and no place for one; 'every Stop' is the brief's (the session's) word, not his. A Stop cannot carry a notice without holding (additionalContext continues the turn; plain Stop output is not read by the model), and the prompt is where the model reads it. The hourly hold stays on the Stop."
+    },
+    {
+     "id": "D12",
+     "summary": "Three build-half misses are now caught, the to-do heading form is added, a bare verb under a trigger lead-in is not read, and 16:10Z 'I'll pass that warning into the remaining conflict-repair briefs' is left uncaught.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on its own: the one miss left has no trigger and a verb of the work in hand, and any pattern for it holds every next-step line, which the GM's 'not literally every request' excludes. The rest of D12 catches more, not less. The trigger lead-in exclusion is fitted against holds on what a tool does, the same next-step class."
+    },
+    {
+     "id": "D13",
+     "summary": "The suite's commands go through the guard shim.",
+     "class": "within",
+     "why": "Test plumbing; it narrows nothing."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "Out of sample, next-step lines are held (3 of 2026-11-27's 11 held turns). Filed as T150, to land before T31.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaving this is a defect (a hold on correct work, answered by OWED_OK with a recorded reason), not merely a difference, so it is ruled. It is legitimate because the fix the plan could make now, one more fitted exclusion a line, is the search smell the project forbids, and the data that decides whether 'write' leaves the verb list (a week of the guard log's escapes) cannot exist before the hook runs live. It errs toward holding, so nothing the GM asked to have caught goes uncaught, and it is filed and ordered with its data named rather than carried silently."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13877,6 +14145,111 @@
      "summary": "TEST must be a test file in the tree (is_test_file), not required to be in the hand-in's delta",
      "class": "within",
      "why": "Keeps the arbiter's existing rule for LANDING= unchanged; neither loosened nor tightened."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T143": {
+   "section_sha256": "a66d76e74326653fe83017105f0e833f741265287f869c4d2eefd2eb3893e852",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The whole turn is read, not the final message alone (a departure from the task's line).",
+     "class": "within",
+     "why": "The departure widens detection toward the GM's own words ('any time that you say that you will do something in the future'); two of the four must-catch promises were said only mid-turn. It costs holds and narrows nothing."
+    },
+    {
+     "id": "Two-kinds",
+     "summary": "Only two kinds are read: a deferred one-off goes on an owed list a Stop hook reads (not to escalation-check); a standing change in how the session works goes to escalation-check for one of four rulings.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM asked that every said future act be asked 'whether or not that deserves a tooling change'. For a one-off the owed list IS the structural enforcement his 2026-11-28 message demands ('you cannot simply just remember'), so the check would return 'already enforced' each time: the literal reading adds a dispatch a promise and nothing of the purpose. Standing changes, the class his incident was (the 'starting now' promise), still go to the check. Adjudicated as one design because both halves enforce the promise; neither is left to memory."
+    },
+    {
+     "id": "D2",
+     "summary": "A deferral is I'll + a bookkeeping verb with a trigger (or a list item under a trigger lead-in); the verbs of the work in hand are never read.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The exclusion of the next step of work in hand is implied by the GM's own words in the same message: 'I don't want literally every request that I make of you that results in you doing something to come with an associated tooling change'. Those requests are exactly the work-in-hand lines. The list is labeled a GUESS, and the guard log's detected rows and escapes are named as its data."
+    },
+    {
+     "id": "D3",
+     "summary": "Fitted exclusions from real lines (at least once, write ... rows, always near I'll, the session's I, a clause ends at a colon).",
+     "class": "within",
+     "why": "Detector precision on lines that are not promises; each excluded line is shown not to be a deferral, so no promise the GM asked to catch is excused."
+    },
+    {
+     "id": "D4",
+     "summary": "Owed is judged by time and count: a turn that puts n lines off owes n items written at or after its start, and the refusal names both counts. OWED_OK, with its reason recorded, answers for the turn's lines.",
+     "class": "within",
+     "why": "Round 1's NOT LEGITIMATE clause (one make owe answering every line) is gone from D4 and from the table's first row ('as many items ... as the turn puts lines off'): a Still to do list of three now owes three items. Both stated costs (a restatement counted twice, an item already listed held again) err toward holding, never toward release, so no promise escapes the list. OWED_OK is the root CLAUDE.md's ordinary escape with its reason recorded, not a carve-out."
+    },
+    {
+     "id": "D5",
+     "summary": "The standing-promise rule holds on every Stop and across turns, kept in the hook's state, since escalation-check returns async.",
+     "class": "within",
+     "why": "This makes the GM's 'we ask whether or not that deserves a tooling change' actually happen when the check returns in a later turn. It is stricter, not narrower."
+    },
+    {
+     "id": "D6",
+     "summary": "The session records the ruling with make promise-ruled; the agent prints the command.",
+     "class": "within",
+     "why": "A recording mechanism, as make gm-escalated is; it narrows nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "With no readable transcript the turn's start is empty: any owed row answers and the filter counts as dispatched.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The rule's tests (items written since the turn's start, a dispatch seen in the turn) cannot physically be applied without a transcript. Refusing on what the hook cannot see would hold Stops on no evidence, against the GM's equal fear of noise, and it is the project's existing question-rule convention. It covers only the case where the hook is blind."
+    },
+    {
+     "id": "D8",
+     "summary": "The standing-change phrase list is thin by design.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Any phrase list is finite. The alternative, every future tense, is what the GM's 'not literally every request' excludes. The incident's own phrase ('starting now') and the 17:11Z thin-coordinator promise are caught, D12 names the one known miss, and the list is a GUESS with its data named. It misses no measured standing promise that it could catch without reading next-step lines."
+    },
+    {
+     "id": "D9",
+     "summary": "The check's wait has an age: past WAIT_MINUTES (10, GUESS) without a ruling or a new dispatch, the Stop is held again; the open promise never ages out.",
+     "class": "within",
+     "why": "Closes the build half's hole, in which a filter that never returned passed every Stop. Stricter; the knob is set from 76 measured runs."
+    },
+    {
+     "id": "D10",
+     "summary": "An I'll file line said before a make task-add, make claim or make trial of the same turn whose result is no error, and not said again after it, is released, one line a filing (the oldest unanswered); other verbs keep OWED_OK.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Round 1's NOT LEGITIMATE clause (one filing answering every earlier I'll file line) is replaced, in D10 and in the table's second row, by one line a filing, so two promised and one made leaves the later line held. What is released is a filing done inside the same turn, which is not 'something in the future' in the GM's words; holding it would be the noise he feared. A failed filing (12:57Z) stays held because the result is read. Which filing answers which line is not matched; that is the same time-and-count approximation D4 uses for make owe, and one filing is still made for each line released. The three commands are ruled alike as the plan's named filing commands: the bundle does not carry their definitions, and a future reader with them should confirm that each records a filing."
+    },
+    {
+     "id": "D11",
+     "summary": "The notice of open owed items is printed at UserPromptSubmit, not at every Stop as the brief said.",
+     "class": "within",
+     "why": "The GM's words set no notice and no place for one; 'every Stop' is the brief's (the session's) word, not his. A Stop cannot carry a notice without holding (additionalContext continues the turn; plain Stop output is not read by the model), and the prompt is where the model reads it. The hourly hold stays on the Stop."
+    },
+    {
+     "id": "D12",
+     "summary": "Three build-half misses are now caught, the to-do heading form is added, a bare verb under a trigger lead-in is not read, and 16:10Z 'I'll pass that warning into the remaining conflict-repair briefs' is left uncaught.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on its own: the one miss left has no trigger and a verb of the work in hand, and any pattern for it holds every next-step line, which the GM's 'not literally every request' excludes. The rest of D12 catches more, not less. The trigger lead-in exclusion is fitted against holds on what a tool does, the same next-step class."
+    },
+    {
+     "id": "D13",
+     "summary": "The suite's commands go through the guard shim.",
+     "class": "within",
+     "why": "Test plumbing; it narrows nothing."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "Out of sample, next-step lines are held (3 of 2026-11-27's 11 held turns). Filed as T150, to land before T31.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Leaving this is a defect (a hold on correct work, answered by OWED_OK with a recorded reason), not merely a difference, so it is ruled. It is legitimate because the fix the plan could make now, one more fitted exclusion a line, is the search smell the project forbids, and the data that decides whether 'write' leaves the verb list (a week of the guard log's escapes) cannot exist before the hook runs live. It errs toward holding, so nothing the GM asked to have caught goes uncaught, and it is filed and ordered with its data named rather than carried silently."
     }
    ],
    "verdict": "CLEAR"

@@ -99,7 +99,11 @@ impl Masks {
             ),
             // the line of the session's own message that the escalation guard's two refusals quote (451 T282): the message under
             // test, not the guard's wording, so each new case of its suite was a new message owing a review
-            quoted: b(r"^((?:QUESTION|OFFER) UNFILTERED:[^\n]*\n) {2}[^\n]*"),
+            // GUARD_EDIT_OK: feature 461 T143 - the promise rules' refusals quote a line of the turn too, masked in the key as the filter's is
+            // - and each further line they quote, so a refusal naming two put-off lines is the wording that names one
+            quoted: b(
+                r"^((?:(?:QUESTION|OFFER) UNFILTERED|PROMISED FOR LATER, NOT OWED|STANDING PROMISE, NOT RULED|STANDING PROMISE, ITS CHECK NOT BACK|OWED, OPEN|PROMISE NOT ENFORCED, AND NOT SAID SO|OWED, STILL OPEN)[:\s-][^\n]*\n) {2}[^\n]*(?:\n {2}[^\n]*)*",
+            ),
         }
     }
 

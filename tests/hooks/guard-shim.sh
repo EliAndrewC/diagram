@@ -41,7 +41,7 @@ case "$guard:$event" in
   set-down-hooks:Stop) L7R_IDLE_CHECK_SECS=${L7R_IDLE_CHECK_SECS:-0} exec "$tree/scripts/hooks/l7r-guard.sh" --idle-check ;;
   guard-file-hooks:permit|pair-hooks:dropped) exec "$tree/scripts/hooks/l7r-guard.sh" "$@" ;;
   review-round-hooks:state|review-round-hooks:verdict-of) exec "$tree/scripts/hooks/l7r-guard.sh" --review-round "$@" ;;
-  escalation-hooks:state|escalation-hooks:arm|escalation-hooks:disarm) exec "$tree/scripts/hooks/l7r-guard.sh" --escalation "$@" ;;
+  escalation-hooks:state|escalation-hooks:arm|escalation-hooks:disarm|escalation-hooks:owe|escalation-hooks:owed|escalation-hooks:owed-done|escalation-hooks:promise-ruled) exec "$tree/scripts/hooks/l7r-guard.sh" --escalation "$@" ;;
   agent-stall-hooks:check|agent-stall-hooks:watch|agent-stall-hooks:pending|agent-stall-hooks:ack) exec "$tree/scripts/hooks/l7r-guard.sh" --agent-stall "$@" ;;
   stall-watchdog-hooks:run|stall-watchdog-hooks:once) exec "$tree/scripts/hooks/l7r-guard.sh" --stall-watchdog "$@" ;;
   finished-run-hooks:check|finished-run-hooks:seen|finished-run-hooks:live|finished-run-hooks:judge|finished-run-hooks:stale) exec "$tree/scripts/hooks/l7r-guard.sh" --finished-run "$@" ;;

@@ -78,6 +78,32 @@ fn the_line_an_escalation_refusal_quotes_does_not_move_its_key() {
             .wording("QUESTION UNFILTERED: no check has read it:\n  Shall I file 3?\nDispatch it."),
         "QUESTION UNFILTERED: no check has read it: <the line> Dispatch it."
     );
+    // 461 T143: the promise rules' quoted line is masked the same way
+    assert_eq!(
+        masks.wording("OWED, STILL OPEN:\n  #1 tag it (when: r9 lands)\nDo each."),
+        "OWED, STILL OPEN: <the line> Do each."
+    );
+    assert_eq!(
+        masks.wording(
+            "PROMISED FOR LATER, NOT OWED: this turn:\n  I'll tag it once that lands.\nWrite each."
+        ),
+        "PROMISED FOR LATER, NOT OWED: this turn: <the line> Write each."
+    );
+    assert_eq!(
+        masks.wording("OWED, STILL OPEN:\n  #1 tag it\n  #2 file it\nDo each."),
+        "OWED, STILL OPEN: <the line> Do each."
+    );
+    // the prompt's note of the open items and the lost check's refusal quote one too
+    assert_eq!(
+        masks.wording(
+            "OWED, OPEN - do each, then `make owed-done ID=<n>`:\n  #2 add it (when: later)"
+        ),
+        "OWED, OPEN - do each, then `make owed-done ID=<n>`: <the line>"
+    );
+    assert_eq!(
+        masks.wording("STANDING PROMISE, ITS CHECK NOT BACK: no ruling on:\n  From now on, I check.\nDispatch it."),
+        "STANDING PROMISE, ITS CHECK NOT BACK: no ruling on: <the line> Dispatch it."
+    );
 }
 
 #[test]

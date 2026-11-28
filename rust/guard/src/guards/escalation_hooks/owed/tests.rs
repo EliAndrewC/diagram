@@ -1,0 +1,189 @@
+//! The owed list's and the rulings' commands, and the proof's replay over a fixture transcript.
+
+use std::path::PathBuf;
+
+use serde_json::{json, Value};
+
+use super::{cli, hold_minutes, list, now, rulings_since};
+use crate::guards::escalation_hooks::run_cli;
+
+fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-owed-{tag}"));
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let held = d.canonicalize().unwrap();
+    d.hold(held)
+}
+
+fn run(words: &[&str]) -> (String, String, i32) {
+    let args: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
+    let r = cli(&args).unwrap();
+    (r.stdout, r.stderr, r.code)
+}
+
+#[test]
+fn the_clock_and_the_knob_have_their_seams() {
+    assert!(now() > 1_700_000_000);
+    assert_eq!(hold_minutes(), 60);
+    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    crate::shared::env::set("L7R_OWED_HOLD_MINUTES", "5");
+    assert_eq!((now(), hold_minutes()), (86400, 5));
+}
+
+/// The list is written in the clone's git directory, an item's id its line; a wrong call says what it takes.
+#[test]
+fn the_list_s_commands() {
+    let d = world("list");
+    let at = d.to_string_lossy().into_owned();
+    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    assert_eq!(run(&["owed", &at]).0, "nothing is owed\n");
+    let (_, err, code) = run(&["owe", &at, "file it", " "]);
+    assert_eq!((err.as_str(), code), ("make owe: NOTE=\"<what is owed>\" and WHEN=\"<its trigger, in words>\" are both required\n", 2));
+    assert_eq!(run(&["owe", &at, "", "later"]).2, 2);
+    assert_eq!(run(&["owe", &at, "file it", "the landing"]).2, 0);
+    assert_eq!(run(&["owe", &at, "tag T117", "r9 lands"]).2, 0);
+    let text = std::fs::read_to_string(d.join(".git/l7r-owed.jsonl")).unwrap();
+    let first: Value = serde_json::from_str(text.lines().next().unwrap()).unwrap();
+    assert_eq!(
+        first,
+        json!({"utc": "1970-01-02T00:00:00Z", "at": 86400, "note": "file it", "when": "the landing", "state": "open", "reminded": 0})
+    );
+    assert_eq!(run(&["owed", &at]).0, "#1 file it (when: the landing; owed 1970-01-02T00:00:00Z)\n#2 tag T117 (when: r9 lands; owed 1970-01-02T00:00:00Z)\n");
+    for id in ["0", "3", "x", ""] {
+        let (_, err, code) = run(&["owed-done", &at, id]);
+        assert_eq!(
+            (err, code),
+            (
+                format!("make owed-done: no open item ID={id}; `make owed` lists them\n"),
+                2
+            )
+        );
+    }
+    assert_eq!(
+        run(&["owed-done", &at, "1", "filed as T150"]).0,
+        "closed #1: file it\n"
+    );
+    assert_eq!(run(&["owed-done", &at, "1"]).2, 2);
+    assert_eq!(
+        run(&["owed", &at]).0,
+        "#2 tag T117 (when: r9 lands; owed 1970-01-02T00:00:00Z)\n"
+    );
+    let closed = &list(&d)[0];
+    assert_eq!(
+        (closed["state"].as_str(), closed["done_note"].as_str()),
+        (Some("done"), Some("filed as T150"))
+    );
+    // the list cannot be written: said, never silent
+    let e = world("unwritable");
+    std::fs::create_dir_all(e.join(".git/l7r-owed.jsonl.tmp")).unwrap();
+    let (_, err, code) = run(&["owe", &e.to_string_lossy(), "file it", "later"]);
+    assert_eq!(
+        (err.as_str(), code),
+        ("make owe: the owed list could not be written\n", 2)
+    );
+    // a path in no git tree, and a word that is no command of these
+    assert_eq!(run(&["owed", "/"]).1, "owed: / is in no git tree\n");
+    assert!(cli(&["state".to_owned()]).is_none());
+    assert_eq!(
+        run_cli(&["owed".to_owned(), at], &d).stdout,
+        "#2 tag T117 (when: r9 lands; owed 1970-01-02T00:00:00Z)\n"
+    );
+}
+
+#[test]
+fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {
+    let d = world("ruled");
+    let at = d.to_string_lossy().into_owned();
+    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    let (_, err, code) = run(&["promise-ruled", &at, "MAYBE", "check hourly", "x"]);
+    assert_eq!((err.as_str(), code), ("make promise-ruled: RULING= is one of ALREADY-ENFORCED, EXTEND, FILE, NOT-ENFORCED and PROMISE=\"<its words>\" is required\n", 2));
+    assert_eq!(run(&["promise-ruled", &at, "FILE", " ", "T150"]).2, 2);
+    let (_, err, code) = run(&["promise-ruled", &at, "EXTEND", "check hourly"]);
+    assert_eq!((err.as_str(), code), ("make promise-ruled: RULING=EXTEND names its guard or its task: NAMED=\"<the guard file, or the task's id>\"\n", 2));
+    assert_eq!(
+        run(&[
+            "promise-ruled",
+            &at,
+            "ALREADY-ENFORCED",
+            "check hourly",
+            "pool_idle_hooks.rs"
+        ])
+        .0,
+        "promise ruled ALREADY-ENFORCED: check hourly\n"
+    );
+    assert_eq!(run(&["promise-ruled", &at, "NOT-ENFORCED", "read less"]).0, "promise ruled NOT-ENFORCED: read less\nsay in the final message that it is an intention and no guarantee\n");
+    assert_eq!(rulings_since(&d, "1970-01-02T00:00:00").len(), 2);
+    assert_eq!(rulings_since(&d, "1970-01-02T00:00:01").len(), 0);
+    assert_eq!(
+        rulings_since(&d, "")[0],
+        json!({"utc": "1970-01-02T00:00:00Z", "ruling": "ALREADY-ENFORCED", "promise": "check hourly", "named": "pool_idle_hooks.rs"})
+    );
+}
+
+/// The replay reads a day's final messages as the Stop rule would: a hit once a turn, marked by where it was said.
+#[test]
+fn the_replay_counts_a_day_s_final_messages() {
+    let d = world("scan");
+    let rec = |kind: &str, at: &str, stop: &str, text: &str| {
+        json!({"type": kind, "timestamp": at, "message": {"stop_reason": stop, "content": [{"type": "text", "text": text}]}}).to_string()
+    };
+    let rows = [
+        rec(
+            "assistant",
+            "2026-11-27T23:59:00Z",
+            "end_turn",
+            "I'll file it later.",
+        ),
+        rec("user", "2026-11-28T14:40:00Z", "", "go"),
+        rec(
+            "assistant",
+            "2026-11-28T14:41:00Z",
+            "tool_use",
+            "so I'll tag it once that lands.",
+        ),
+        rec("assistant", "2026-11-28T14:44:00Z", "end_turn", "Briefed."),
+        "not json \"timestamp\":\"2026-11-28".to_owned(),
+        rec(
+            "assistant",
+            "2026-11-28T14:45:00Z",
+            "end_turn",
+            "Briefed, still.",
+        ),
+        rec("user", "2026-11-28T17:10:00Z", "", "<task-notification>"),
+        rec(
+            "assistant",
+            "2026-11-28T17:11:00Z",
+            "end_turn",
+            "**What I'll change, starting now:**",
+        ),
+        rec("user", "2026-11-28T17:20:00Z", "", "<task-notification>"),
+        rec(
+            "assistant",
+            "2026-11-28T17:21:00Z",
+            "end_turn",
+            "When T125 lands I'll restart the lane.",
+        ),
+        // a filing put off and then done in its own turn is released, read as the Stop reads it
+        rec("user", "2026-11-28T18:00:00Z", "", "go"),
+        rec(
+            "assistant",
+            "2026-11-28T18:01:00Z",
+            "tool_use",
+            "I'll file the gap afterwards.",
+        ),
+        json!({"type": "assistant", "timestamp": "2026-11-28T18:02:00Z", "message": {"content": [{"type": "tool_use", "name": "Bash", "id": "f1", "input": {"command": "make task-add F=461 TITLE=gap"}}]}}).to_string(),
+        json!({"type": "user", "timestamp": "2026-11-28T18:02:05Z", "message": {"content": [{"type": "tool_result", "tool_use_id": "f1"}]}}).to_string(),
+        rec("assistant", "2026-11-28T18:03:00Z", "end_turn", "Filed."),
+    ];
+    let path = d.join("tr.jsonl");
+    std::fs::write(&path, rows.join("\n")).unwrap();
+    let (out, _, code) = run(&["promise-scan", &path.to_string_lossy(), "2026-11-28"]);
+    let want = "14:44 turn  deferred-one-off | I'll tag it once | so I'll tag it once that lands.\n\
+17:11 final standing-change | What I'll change | **What I'll change, starting now:**\n\
+5 final messages on 2026-11-28: 2 held reading the whole turn, 1 reading the final message alone; 1 deferred one-offs, 1 standing changes; 1 released as filed in their turn\n";
+    assert_eq!((out.as_str(), code), (want, 0));
+    assert_eq!(
+        run(&["promise-scan", "/nonexistent", "2026-11-28"]).1,
+        "promise-scan: /nonexistent cannot be read\n"
+    );
+}

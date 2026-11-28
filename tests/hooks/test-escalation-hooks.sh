@@ -228,6 +228,133 @@ rc=0; final_stop 'If you'"'"'d rather it be plain `diagram-backlog`, that'"'"'s 
 [ "$rc" -eq 2 ] && grep -q "OFFER UNFILTERED" "$HOOK_ERR" && grep -q "say nothing of this to him" "$HOOK_ERR" && ok "an offer, routine or not, owes it as an offer, and is told the same" || no "an offer passed" "(rc=$rc)"
 rm -f "$TR"
 
+echo "14. a DEFERRED ONE-OFF is held until it is on the owed list, and an open item is named once an interval (461 T143: 2026-11-28's dropped promises)"
+# GUARD_EDIT_OK: feature 461 T143 - new cases for the promise check and the owed list
+# through the shim, as every case is: it names this tree's binary by the real home, which a direct call under hooks-test's moved HOME does not
+owe_cmd() { ( cd "$FIX" && "$HOOK" "$@" 2>&1 ); }
+ran() { jq -nc '{type:"assistant",message:{content:[{type:"tool_use",name:"Bash",id:$ARGS.positional[0],input:{command:$ARGS.positional[1]}}]}}' --args -- "$1" "$2" >> "$TR"
+  jq -nc '{type:"user",message:{content:[{type:"tool_result",tool_use_id:$ARGS.positional[0],is_error:($ARGS.positional[1]=="failed")}]}}' --args -- "$1" "$3" >> "$TR"; }
+prompt_call() { printf '{"session_id":"t1","prompt":"go"}' | ( cd "$FIX" && "$HOOK" prompt 2>/dev/null ); }
+turn_starts() { printf '{"type":"user","timestamp":"%s","message":{"content":"<task-notification>"}}\n' "$1" >> "$TR"; }
+said_mid() { jq -nc '{type:"assistant",message:{content:[{type:"text",text:$ARGS.positional[0]}]}}' --args -- "$1" >> "$TR"; }
+export L7R_OWED_NOW=1000000   # 1970-01-12T13:46:40Z
+: > "$TR"; turn_starts "1970-01-12T13:46:40.000Z"
+said_mid "T117 isn't on main yet. It rides in r9's hand-in, so I'll tag it once that lands."
+rc=0; final_stop 'Briefed the repair.' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "PROMISED FOR LATER, NOT OWED" "$HOOK_ERR" && grep -q "I'll tag it once that lands" "$HOOK_ERR" && ok "a one-off put off MID-TURN is held at the Stop, its line quoted" || no "a deferred one-off passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+grep -q 'make owe NOTE=' "$HOOK_ERR" && grep -q 'OWED_OK: <reason>' "$HOOK_ERR" && ok "...naming the command and the escape" || no "the refusal names no command" "$(cat "$HOOK_ERR")"
+printf '{"type":"user","isMeta":true,"timestamp":"1970-01-12T13:50:00.000Z","message":{"content":"Stop hook feedback: held"}}\n' >> "$TR"
+rc=0; final_stop 'Briefed the repair.' || rc=$?
+[ "$rc" -eq 2 ] && ok "held again after the hook's own feedback: the same turn, never once a message" || no "the feedback record hid the promise" "(rc=$rc)"
+out=$(owe_cmd owe "$FIX" "tag T117 [bugfix]" "r9's hand-in lands")
+seen out -q "owed #1: tag T117" && [ -s "$FIX/.git/l7r-owed.jsonl" ] && ok "make owe writes it into the clone's git directory" || no "make owe" "$out"
+rc=0; final_stop 'Briefed the repair.' || rc=$?
+[ "$rc" -eq 0 ] && ok "owed this turn, the Stop passes" || no "an owed promise was still held" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(prompt_call); seen out -q "OWED, OPEN" && seen out -q "#1 tag T117 \[bugfix\] (when: r9's hand-in lands" && ok "every prompt names the open items on one line, holding nothing" || no "the prompt's note" "$out"
+: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"; said_mid "I'll file the deadlock as a bug afterwards."; ran f1 "make task-add F=461 TITLE=deadlock" failed
+rc=0; final_stop 'Carried on.' || rc=$?
+[ "$rc" -eq 2 ] && ok "a filing put off, tried and REFUSED in the same turn is still held" || no "a refused filing released the promise" "(rc=$rc)"
+ran f2 "make task-add F=461 TITLE=deadlock" ok
+rc=0; final_stop 'Filed as T150.' || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "filed-in-turn" "$GUARD_LOG_ROOT" && ok "...and filed in the same turn it owes nothing, no escape needed, recorded" || no "a filing done in its turn was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
+rc=0; final_stop "**Still to do:**
+- File the T82 bundle gap." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "File the T82 bundle gap" "$HOOK_ERR" && ok "a to-do list's bare filing is held: deferred work with no I'll" || no "the Still to do list passed" "(rc=$rc)"
+: > "$TR"; turn_starts "1970-01-12T13:46:39.000Z"   # a turn the one item owed above was written in
+rc=0; final_stop "**Still to do:**
+- File the T82 bundle gap.
+- Add the line to the list." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "puts 2 one-off(s) off and the owed list holds 1 written this turn" "$HOOK_ERR" && ok "one owed item a deferred line: one written this turn does not answer for two put off" || no "the count of owed items" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "**Still to do:**
+- Land T572's measurement.
+- Re-hand T82 once T125 is in." || rc=$?
+[ "$rc" -eq 0 ] && ok "...and a to-do list of next steps passes" || no "a next-step list was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+for s in "When T125 lands I'll restart the lane." "I'll brief T129 next." "Once it lands, I'll brief T559 and T565 together on the two free trees." "I'll write that ledger row and re-run T122's hand-in myself as soon as the hand landing finishes."; do
+  : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
+  rc=0; final_stop "$s" || rc=$?
+  [ "$rc" -eq 0 ] && ok "the next step of the work in hand passes: ${s:0:50}" || no "a next-step line was held" "(rc=$rc) $s"
+done
+: > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
+rc=0; final_stop "**When it lands:**
+- 461's ticks reopen.
+- I'll file the deadlock that made this a hand job." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "NOT OWED" "$HOOK_ERR" && ok "a list item put off by its lead-in is held; an item owed in an EARLIER turn does not answer for it" || no "the lead-in case" "(rc=$rc)"
+rc=0; final_stop "I'll file the deadlock as a bug afterwards.
+OWED_OK: filed it this turn already" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "OWED_OK" "$GUARD_LOG_ROOT" && ok "OWED_OK with a reason passes, recorded" || no "the owed escape" "(rc=$rc)"
+rc=0; final_stop "I'll file the deadlock as a bug afterwards.
+OWED_OK:" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "OWED_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with none is held" || no "a bare OWED_OK passed" "(rc=$rc)"
+rc=0; jq -nc '{"session_id":"t1","agent_id":"a1","transcript_path":$ARGS.positional[0],"last_assistant_message":"I'"'"'ll file the gap afterwards. From now on, I check."}' --args -- "$TR" | ( cd "$FIX" && "$HOOK" stop 2>"$HOOK_ERR" ) || rc=$?
+[ "$rc" -eq 0 ] && ok "a subagent's message is never read" || no "a subagent was held" "(rc=$rc)"
+export L7R_OWED_NOW=1003599
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 0 ] && ok "an open item under an hour old holds no Stop" || no "held before the interval" "(rc=$rc) $(cat "$HOOK_ERR")"
+export L7R_OWED_NOW=1003600
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 2 ] && grep -q "OWED, STILL OPEN" "$HOOK_ERR" && grep -q "#1 tag T117 \[bugfix\] (when: r9's hand-in lands; owed 1970-01-12T13:46:40Z)" "$HOOK_ERR" && ok "past the interval the Stop is held, the item named with its trigger" || no "an hour-old open item passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+grep -q "make owed-done ID=<n>" "$HOOK_ERR" && grep -q "make owed" "$HOOK_ERR" && ok "...with the two commands" || no "the commands" "$(cat "$HOOK_ERR")"
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 0 ] && ok "...and ONCE an interval, never every Stop of a long wait" || no "named twice within the interval" "(rc=$rc)"
+out=$(owe_cmd owed "$FIX"); seen out -q "#1 tag T117" && ok "make owed lists it" || no "make owed" "$out"
+out=$(owe_cmd owed-done "$FIX" 1 "tagged"); seen out -q "closed #1" && ok "make owed-done closes it" || no "make owed-done" "$out"
+export L7R_OWED_NOW=2000000
+rc=0; final_stop 'Waiting on the lane.' || rc=$?
+[ "$rc" -eq 0 ] && ok "a closed item holds nothing" || no "a closed item held" "(rc=$rc)"
+out=$(owe_cmd owed "$FIX"); seen out -q "nothing is owed" && ok "...and the list is empty" || no "make owed after the close" "$out"
+
+echo "15. a STANDING CHANGE in how the session works is held until escalation-check has ruled it (461 T143)"
+export L7R_OWED_NOW=3000000   # 1970-02-04T17:20:00Z
+: > "$TR"; turn_starts "1970-02-04T17:20:00.000Z"
+for s in "From now on the cache lives on the host and survives a rebuild." "I'll point the installer at the wheel, so the crate finds the library where it always has."; do
+  rc=0; final_stop "$s" || rc=$?
+  [ "$rc" -eq 0 ] && ok "no promise of the session's own passes: ${s:0:50}" || no "a statement was held as a promise" "(rc=$rc) $s"
+done
+P="**What I'll change, starting now:**
+- A spec or plan amendment goes to an agent."
+rc=0; final_stop "$P" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "STANDING PROMISE, NOT RULED" "$HOOK_ERR" && grep -q "What I'll change, starting now" "$HOOK_ERR" && ok "a standing change is held, its line quoted" || no "a standing change passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+grep -q "MODE: PROMISE" "$HOOK_ERR" && grep -q "make promise-ruled RULING=" "$HOOK_ERR" && grep -q "PROMISE_OK: <reason>" "$HOOK_ERR" && ok "...naming the mode, the command and the escape" || no "the refusal" "$(cat "$HOOK_ERR")"
+out=$(owe_cmd promise-ruled "$FIX" EXTEND "amendments go to an agent" "set_down_hooks.rs")
+rc=0; final_stop "$P" || rc=$?
+[ "$rc" -eq 2 ] && ok "a ruling with no escalation-check dispatched this turn is not the filter's" || no "a hand ruling passed" "(rc=$rc) $out"
+filtered
+rc=0; final_stop "$P" || rc=$?
+[ "$rc" -eq 0 ] && ok "the filter dispatched and its ruling recorded: the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+out=$(owe_cmd promise-ruled "$FIX" NOT-ENFORCED "amendments go to an agent")
+rc=0; final_stop "$P" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "PROMISE NOT ENFORCED, AND NOT SAID SO" "$HOOK_ERR" && grep -q "an intention and no guarantee" "$HOOK_ERR" && ok "ruled NOT ENFORCED, the message must say so" || no "an unsaid NOT ENFORCED passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; final_stop "$P
+This is an intention and no guarantee: nothing holds me to it." || rc=$?
+[ "$rc" -eq 0 ] && ok "...and saying it is an intention and no guarantee passes" || no "the plain words were refused" "(rc=$rc) $(cat "$HOOK_ERR")"
+: > "$TR"; turn_starts "1970-02-04T17:20:01.000Z"
+rc=0; final_stop "Going forward I'll read only the verdicts.
+PROMISE_OK: the brief's own rule, restated" || rc=$?
+[ "$rc" -eq 0 ] && grep -rlq "PROMISE_OK" "$GUARD_LOG_ROOT" && ok "PROMISE_OK with a reason passes, recorded" || no "the promise escape" "(rc=$rc)"
+rc=0; final_stop "Going forward I'll read only the verdicts.
+PROMISE_OK: no" || rc=$?
+[ "$rc" -eq 2 ] && grep -q "PROMISE_OK WITH NO REASON" "$HOOK_ERR" && ok "...and with one word is held" || no "a one-word PROMISE_OK passed" "(rc=$rc)"
+out=$(owe_cmd promise-ruled "$FIX" FILE "read only the verdicts"); seen out -q "names its guard or its task" && ok "a FILE ruling names its task" || no "an unnamed FILE ruling" "$out"
+grep -rlq '"ruled-extend"' "$GUARD_LOG_ROOT" && grep -rlq '"ruled-not-enforced"' "$GUARD_LOG_ROOT" && grep -rlq '"detected"' "$GUARD_LOG_ROOT" && ok "each detection and each ruling is on the guard log, which make audit counts" || no "the rulings were not recorded"
+echo "15b. the filter runs async: the Stop passes while it is out, and its return - a new turn - still owes the ruling (461 T143)"
+: > "$TR"; turn_starts "1970-02-04T17:30:00.000Z"
+rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
+[ "$rc" -eq 2 ] && ok "the promise is held" || no "a standing change passed" "(rc=$rc)"
+agent escalation-check "MODE: PROMISE" >/dev/null; filtered
+rc=0; final_stop "From now on, I check the lane hourly." || rc=$?
+[ "$rc" -eq 0 ] && ok "the filter dispatched and out: the Stop passes, its return wakes the session" || no "held while the check was out" "(rc=$rc) $(cat "$HOOK_ERR")"
+rc=0; L7R_OWED_NOW=3000600 final_stop "From now on, I check the lane hourly." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "ITS CHECK NOT BACK" "$HOOK_ERR" && grep -q "over 10 minutes ago" "$HOOK_ERR" && ok "a check out past ten minutes is waited for no longer: held, saying it did not return" || no "a lost check passed for ever" "(rc=$rc) $(cat "$HOOK_ERR")"
+returned escalation-check c1; turn_starts "1970-02-04T17:35:00.000Z"
+rc=0; final_stop "The check is back." || rc=$?
+[ "$rc" -eq 2 ] && grep -q "NOT RULED" "$HOOK_ERR" && grep -q "I check the lane hourly" "$HOOK_ERR" && ok "back, in a new turn that no longer says it: held until its ruling is recorded, the promise quoted" || no "the promise was dropped at the check's return" "(rc=$rc)"
+L7R_OWED_NOW=3001000 owe_cmd promise-ruled "$FIX" ALREADY-ENFORCED "check the lane hourly" "pool_idle_hooks.rs" >/dev/null
+rc=0; final_stop "The check is back." || rc=$?
+[ "$rc" -eq 0 ] && ok "ruled, the Stop passes" || no "a ruled promise was held" "(rc=$rc) $(cat "$HOOK_ERR")"
+unset L7R_OWED_NOW
+rm -f "$TR" "$FIX/.git/l7r-owed.jsonl" "$FIX/.git/l7r-promises.jsonl"
+
 echo "8. outside a work tree the hook does nothing"
 OUT=$(mktemp -d)
 rc=0; printf '{"session_id":"t1"}' | ( cd "$OUT" && "$HOOK" stop 2>/dev/null ) || rc=$?

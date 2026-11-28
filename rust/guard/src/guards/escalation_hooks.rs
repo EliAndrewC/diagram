@@ -3,6 +3,9 @@
 //! A question or offer in the final message with no review behind it owes the filter too (feature 429), and a question kept for the GM is named the turn it is kept (feature 432). `ESCALATION_OK` with
 //! a reason in the dispatch prompt is the escape.
 //!
+//! PROMISES (461 T143): a Stop also reads the turn for a deferred one-off, held until it is on the owed list, and a standing change in how
+//! the session works, held until the filter has ruled it - `promise.rs` the detection and the two rules, `owed.rs` the list and its commands.
+//!
 //! THE SESSION'S OWN REVIEWS, ONCE EACH, AFTER THEY RETURN (451 T183; the GM 2026-11-23, request.md "Stop hooks that keep the session
 //! busy"): a sub-agent's dispatch (its payload's `agent_id`) neither arms nor disarms - a builder's own building-review is the builder's
 //! to dispose, and armed the session's turn three times on 2026-11-23 with findings it never relays; a review the session dispatched
@@ -30,7 +33,8 @@ use crate::shared::state::field;
 /// The guard.
 pub const GUARD: Guard = Guard {
     name: "escalation-hooks",
-    events: &["PreToolUse", "SubagentStop", "Stop"],
+    // GUARD_EDIT_OK: feature 461 T143 - a prompt names the open owed items
+    events: &["PreToolUse", "SubagentStop", "Stop", "UserPromptSubmit"],
     matcher: "Agent",
     decide,
 };
@@ -532,6 +536,8 @@ fn pretool(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let fire =
         |what: &str, rule: &str| log::fire("escalation", what, kind, rule, &event.input, session);
     if kind == FILTER {
+        // GUARD_EDIT_OK: feature 461 T143 - the filter is out until it returns, which the promise rule's Stop reads
+        promise::filter_out(clone, true);
         disarm(clone);
         fire("permitted", "filter-ran");
         return Vec::new();
@@ -613,10 +619,22 @@ pub(crate) fn judge(event: &Event, session: &Session, here: &Path) -> Vec<Answer
         return Vec::new();
     };
     if event.name == "Stop" {
-        stop(event, session, &clone)
+        // GUARD_EDIT_OK: feature 461 T143 - the promise rules' refusals beside the filter's own
+        let mut answers = stop(event, session, &clone);
+        answers.extend(promise::stop(event, session, &clone));
+        answers
     } else if event.name == "SubagentStop" {
+        // GUARD_EDIT_OK: feature 461 T143 - the filter's return ends the promise rule's wait
+        if field(&event.input, "agent_type") == FILTER {
+            promise::filter_out(&clone, false);
+        }
         returned(event, &clone);
         Vec::new()
+    } else if event.name == "UserPromptSubmit" {
+        // GUARD_EDIT_OK: feature 461 T143 - the open owed items, one line a prompt; a subagent's prompt is not the session's
+        let mine = field(&event.input, "agent_id").is_empty();
+        let note = mine.then(|| owed::note(&clone)).flatten();
+        note.map(Answer::Print).into_iter().collect()
     } else {
         pretool(event, session, &clone)
     }
@@ -641,6 +659,10 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
         code,
     };
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
+    // GUARD_EDIT_OK: feature 461 T143 - the owed list's and the promise rulings' commands
+    if let Some(reply) = owed::cli(args) {
+        return reply;
+    }
     match arg(0) {
         "state" => {
             let at = if arg(1).is_empty() {
@@ -689,6 +711,10 @@ fn run_cli(args: &[String], here: &Path) -> Reply {
         _ => say(String::new(), String::new(), 0),
     }
 }
+
+// GUARD_EDIT_OK: feature 461 T143 - the promise check and the owed list, two modules of this Stop hook
+pub(crate) mod owed;
+pub(crate) mod promise;
 
 #[cfg(test)]
 mod tests;
