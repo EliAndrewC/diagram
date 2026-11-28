@@ -4168,3 +4168,270 @@ This supersedes T24 Decision 6 and the narrowing half of its Decision 7 (each st
 
 
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T104 (US6, FR-011, part 2b: T82's build half's handoff, NOT DONE item 3 - "the rules it replaces ... `set_down_hooks`' `next_performance`", none left as a second rule beside the policy)
+
+- **Approach**: `rust/guard/shared/src/guards/set_down_hooks.rs`: `next_performance` and `next_performance_in` are deleted; in their
+  place `Pick`, `policy_pick(git_dir, prefer)` - the first work of `policy::ranked` over the clone `git_dir.parent()` (the git common
+  directory's parent, so a pool tree reads its clone) whose `class` is set and that can start (`startable`) - and
+  `policy_departure(git_dir, prefer, asked, plan)`, that pick where the work asked for ranks below it on the rank's steps 1-2 (T82's
+  `departs` test, the asked work ranked by `policy::rank` against `builder_pool::read(git_dir)`), none where the pick shares a task with
+  it. The Stop's start-the-next (`verdict`) names `policy_pick`, with its why and `make task-start F=<key> T=<tasks>`, else the
+  feature's own first box that can start, as before. `rust/gate/crates/task/src/task_start.rs` `perf_first` asks `policy_departure`
+  for a single start and `task_start/bundle.rs` for the bundle's members in one call; the escape is `SCHED_OK="<reason>"` (FR-011's one
+  name), `PERF_LATER_OK` read as its older name; the Makefile's `task-start` exports `SCHED_OK` and its help line says the policy
+  (docs/make-targets.html regenerated). T82 and T94 are on the lane, not in this base: built on `ranked` alone, touching neither
+  `policy.rs` nor T82's two `set_down_hooks.rs` hunks, so the two carry as one design; T111 joins them (below).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: guard and gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Only a CLASS pick departs at a start**, its test T82's steps 1-2: a start is no handout - the free builder was sent by a brief
+   that `make builder-brief` already held to the form's test - and the one rule a start held, performance first, is the class's.
+   Label: FR-011's "every handout path"; the easier route, as T82's handoff planned ("refuse a start where `departs` names a CLASS pick").
+2. **The escape is `SCHED_OK`, `PERF_LATER_OK` its older name**: FR-011 names one escape for a departure and a bugfix is no
+   performance work; the old name kept so no session's habit or document (T106's) breaks. Label: FR-011's words; the easier route.
+3. **A bundle is asked by EACH MEMBER**: any member below the pick departs, unless the bundle holds the pick (451 T141's ask, kept:
+   T01 of no class bundled with T03, performance work, is still refused while T02 is the pick), so no task passes the class rule by
+   being bundled with a class task. Round 1 of the review blocked the bundle asked as one piece (a member's class the bundle's).
+   Label: the GM's "priority over everything else" (2026-11-28) and 451 FR-013; T82's brief asks a bundle as one piece, the
+   question named for the session (T82 is outside this section).
+4. **`startable` skips an unlisted class task that waits, a ruling holds (its feature or itself) or a parked stage's**, the reading
+   `next_performance` made and T94 moves into `policy::unlisted_of`; a queue entry or repair is taken as its queue's state says.
+   Once T94 lands it is always true, and T111 removes it. Label: the easier route that keeps 451 T102's two wait tests on this base.
+5. **A held feature's own work is no pick, preferred or not** (`next_performance` found it when preferred): a hold holds new
+   work, and its start is refused by its plan hold first. Label: T94's Decision 3, from its section in the done commit
+   `refs/l7r/done/461-T94` (not in this base): "The held-feature skip has no `prefer` exception, unlike `next_performance_in`".
+6. **A read error is said, never passed**: `open_performance` is asked first, because `ranked` reads a file it cannot read as
+   none (the files it reads: the start and set-down logs, a tasks.md, a plan.md). A read error there refuses the start naming the
+   file (`task-start: refused - the scheduling policy's pick cannot be read (<e>): ...`, guard-log rule `policy-unread`;
+   `SCHED_OK` still passes it), and the Stop says `the scheduling policy's pick could not be read: <path>: <error>; ` before the
+   feature's own next box. `rows` names its file; a wait's read error still counts as no wait (T94 D1). Round 1 of the review
+   blocked the error passed silently. Label: the GM's "so that you don't need to remember".
+7. **Work a tree holds is no pick**: a start beside a performance task a builder holds is no departure (451 T313's queue test
+   restated). Label: FR-011, the policy ranks the work a free builder could take.
+
+- Red first (2026-11-28): `the_stop_names_the_scheduling_policy_s_class_pick_a_bugfix_too` 0 passed, 1 failed on the old Stop (it
+  named T02, the first box); `a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it` 0 passed, 1 failed on the old
+  start (code 0 where 2 was owed); green after. Not run red: `the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_from_it`
+  (new API) and `the_policy_pick_reads_a_feature_s_landings_once_for_every_wait` (written when the coverage named `waits`' cached
+  read) and `the_policy_pick_s_read_errors_are_errors_the_stop_says` (renamed from `the_performance_reader_s_read_errors_are_errors`).
+  Restated for the new words: six set-down tests, three task-start tests, two bundle tests, one queue test, and
+  `tests/hooks/test-set-down-hooks.sh` section 4b (46 of 46).
+- Changed messages: the Stop's `start the next (<t> <title>[ of <feature>] - the scheduling policy's pick, <why>: make task-start
+  F=<key> T=<t>)` (was `- performance work first, FR-013: make task-start F=<feature number> T=<t>`); task-start's refusal
+  `task-start: refused - <feature> <tasks> ranks below the scheduling policy's pick, <key> <t> (<t> <title>): <why> (FR-011,
+  dev/builder-policy.txt). Start it first: make task-start F=<key> T=<t> - or, where the pick cannot be worked yet for a reason the
+  tool cannot see, SCHED_OK="<why, two words or more>" make task-start F=<n> T=<tasks>` (was `... is not performance work, and ...
+  is ...: performance work goes first ... PERF_LATER_OK="<reason>" ...`); `task-start: <SCHED_OK|PERF_LATER_OK> needs a REASON, not
+  just a value - two words and eight characters; say why the scheduling policy's pick cannot be worked yet`; the read-error refusal `task-start: refused - the scheduling
+  policy's pick cannot be read (<e>): mend the file and start again - or, where the start cannot wait, SCHED_OK="<why, two words
+  or more>" make task-start F=<n> T=<tasks>` (new); the Stop's `the scheduling policy's pick could not be read: <path>: <error>; `
+  prefix (new). Guard-log rules: `not-policy-first` (was `not-performance-first`), `sched-ok` (was `perf-later-ok`),
+  `<var>-no-reason`, `policy-unread` (new).
+
+### T104 Approach (checklist part A)
+
+1. **The goal, in the world.** The Stop's "start the next" and `make task-start` name and hold to the policy's pick, so a process bugfix goes first as performance work does, by one reader (US6).
+2. **The constraints.** FR-011 (the rules it replaces, `next_performance` among them; the departure's escape), T81's rank, T82's `departs` test (steps 1-2), T94's startability reading, 451 FR-013 and T102 (a waiting task skipped).
+3. **Where each comes from.** G: the GM 2026-11-28 (request.md's last section), 2026-11-20. R: spec.md US6, FR-011; T82's handoff (NOT DONE item 3); T81, T82 and T94's sections. O: the red-first counts above.
+4. **Do they describe the world here?** On fixtures (`world` in the set-down tests, `repo` in the gate's), 2026-11-28, and the live clone's ranking 78.5 and 71.5 ms, measured 2026-11-28 (T82's build half, a scratch timing test in a debug build), which the Stop and a start now pay once each.
+5. **The order.** After T82 and T94 (lands after T82, its box); before T111 (the join) and T83 (the replay).
+6. **The exits.** Green: `make builder-checks CRATE="rust/guard/shared rust/gate/crates/task rust/guard"` and the set-down suite. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks` green over the three crates (653, 167 and 638 passed), `tests/hooks/test-set-down-hooks.sh` 46 of 46 and the coverage of `rust/guard/shared` and `rust/gate/crates/task` clean, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The Stop names an open `[bugfix]` task first, and `make task-start` refuses a start below it, where both named and held to performance work alone by a rule of their own.
+
+**Found and left?**
+- `startable` and `policy_departure`'s own rank of the asked work duplicate T94's skip and T82's `asked`/`departs` once those carry. Not fixed here: neither is in this base, and adding the same names here would merge clean and fail to compile. Filed as T111; lands before T83.
+- `tests/hooks/test-set-down-hooks.sh` section 14's "a prompt while it waited" case failed 1 of 3 runs under load (a 0.5 s sleep against a 2 s idle wait), observed 2026-11-28, method: three runs of the suite in this tree at load 23 to 32; a red suite on correct code. Not fixed here: a timing case of 451 T183's, beside this task's one changed line of the suite. Filed as T112; lands before T83.
+
+**Performance work?** no - it moves two readers onto the scheduling policy; it makes nothing faster.
+
+
+<!-- plan-archive: archived 2026-11-28 -->
+### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)
+
+- **Approach**: one lock over the lane's tree, taken by every writer of it: the runner's batch step, its resume, a start's reset and build, and `scripts/land-alone.sh`. It REUSES `land-alone.lock` of the git common directory, the lock the script took since 451 T88 (one landing alone at a time), and not the runner's `l7r-lane/lane.lock`: the runner holds that for its whole life, its idle hour (`LANE_IDLE_S`) included, and `make lane-start` and `make lane-stop` read it as "a runner lives", so a hand landing waiting on it would wait on an idle runner. The new module `rust/gate/crates/lane/src/tree_lock.rs` takes it (`take` tried, `wait` blocking on one `flock -x`, never a poll), names the holder in the file's text for a waiter to say, and lets go by `flock -u` on drop; a test pins the script to the same file. Measured for the knob, 2026-11-28, read from the clone's `l7r-lane/lane.jsonl`: the 13 batches with a `landed` line took 19.9 min at the median, 45.2 min at the 90th percentile and 290.5 min at the most (each line's `minutes`), and its 27 `run` lines took 7.6 min at the median, measured 2026-11-28 (the same read).
+
+| writer of the lane's tree | before | now |
+|---|---|---|
+| the batch step (`run::step`: `bring`, the carry, `make land`) | nothing between it and a hand landing | the lock TRIED first; held by another, the step is put off to the next poll (`Ok(false)`): no batch formed, no `batch` line left open, the tree not brought; held, it names `the lane's batch <id> (runner pid <n>)` |
+| the resume of an open batch (`run::resume`) | nothing | the lock WAITED for: the batch is open, and the step passes an open batch by, so only the resume runs it |
+| a start's reset (`reset_stopped`) and build (`prebuild`), in the starter's process | nothing | under the lock, tried; held by a hand landing, both are left to the runner (which brings the tree itself once it holds the lock) and the start says so, naming the holder; the spawn goes on |
+| `land-alone.sh` step 1 | `flock -n`: refused at once by another landing alone, and nothing against the runner | `flock -n`, else waits up to `LAND_ALONE_WAIT_S` saying on what, then refused naming the holder (exit 6, `REFUSED_FIRST`, so the clone's landing writes its `end` and exits 2); the file opened without truncating (`exec 9<>`), its own words written once held |
+| the landing inside the script (step 6) and what it leaves running | inherited fd 9: a detached child (the fresh block's cohort) kept the lock past the script | `9>&-` on step 6: the lock is the script's alone and ends with it |
+
+### T113 Approach (checklist part A)
+
+1. **The goal, in the world.** A hand landing and a lane batch never write the lane's tree at once: whichever comes second waits for the first, and a hand landing that waits past its bound is refused naming the batch, nothing landed.
+2. **The constraints.** FR-003 (the lane runs in its own worktree), FR-008 (no check dropped: both landings still run the whole `make land`), D1 (the lane's tree is `<clone>-land`, the tree land-alone already used), T29 (`route.rs`: a landing outside the lane is the recorded escape `LAND_HERE_OK`, for the lane's own failure).
+3. **Where each comes from.** O: the observation of 2026-11-28 ~13:30Z (T113's line); O: the batch durations above; R: the spec and plan say nothing of a hand landing beside a batch in flight (FR-001 to FR-011 and D1/D11 name the tree and the escape, not its sharing), so the choice is the session's, made by the easier route the brief allowed: BOTH halves - a bounded wait, then a refusal naming the batch.
+4. **Do they describe the world here?** The collision is the lane's tree shared by two writers with nothing between them: read in `land-alone.sh` (step 4 resets the tree `--hard` and cleans it) and `runner/run.rs` (`bring` resets it, the carry picks onto it, `make land` gates it); and `runner.rs`'s `start`, which resets and builds it in the starter's process.
+5. **The order.** After T29 (the route) and T55/T72 (the start's reset); before the lane runs unattended beside hand landings again.
+6. **The exits.** Green: the nine new tests red on the old code and green on the new (measured 2026-11-28 (make rust-test ONLY= on each crate, before and after the change)), the two crates' first-tier checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the lock's takers are the four writers read above; `make land` in the lane's tree by hand (no script) is the route's own landing and takes no lock - it is the batch's own `make land` too, which must not wait on its parent.
+8. **The budget.** One landing.
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/lane ONLY=tree_lock` (the module's six and the run's four) and `ONLY=runner::start_tests`, and `make rust-test CRATE=rust/gate/crates/land ONLY=land::alone::tests::tree_lock` (three), green.
+10. **Before moving a constant.** `LAND_ALONE_WAIT_S`, new: a GUESS knob of 1800 s, past the median batch (19.9 min) and short of the 90th percentile (45.2 min), recorded beside it in the script; no claim moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of the lane sees no hand landing ejected or exited 2 for a batch carried under it, and no batch carry or build failing for a hand landing's reset: the defect is a wrong outcome (a failed landing and a stamped-failed build), not a difference.
+
+**Decisions.**
+
+- D1: the lock reused is `land-alone.lock`, not `lane.lock` (why: the Approach). GUESS? No - read from the code.
+- D2: the runner's step TRIES the lock and is put off while it is held, rather than blocking: its loop must still reach the stop request (`make lane-stop` waits `STOP_WAIT_S`, a GUESS knob of 10 s) and the idle clock. The resume WAITS, since an open batch is run by the resume alone.
+- D3: a hand landing WAITS, bounded, then is refused naming the holder - both halves of the task's line, as the spec and plan are silent (Approach 3); `LAND_ALONE_WAIT_S` a GUESS knob (Approach 10). The refusal names `make lane` and the knob.
+- D4: a start whose tree is held leaves the reset and the build to the runner and still spawns it: a reset under a hand landing destroys its tree (step 4's tree reset again), where a start that spawns nothing would leave the hand-ins waiting for the next start.
+- D5: the script's fd 9 is closed for step 6 (`9>&-`): the lock is held by the script's shell for its whole run and by nothing it starts.
+
+**Found and left?**
+
+- A start whose tree is held still spawns the runner through the lane tree's launcher, which builds the lane's `l7r-gate` where stale, in that tree, while the hand landing runs there; the start can then say "holds no lock after 5 s" (`START_WAIT_S`, a GUESS knob) of a runner that comes up after its build. Not fixed here: the launcher's build is every `make` of the tree's, the hand landing's own included, and moving the runner's build under the lock is a change to the launcher, not this lock. Filed as T115; lands before T30.
+- While the runner waits on a hand landing, nothing on the lane's log or in `make lane` says so: a hand-in shows `waiting` with no word of why. Not fixed here: it needs a new lane-log event (data-model.md's table). Filed as T116; lands before T30.
+
+**Performance work?** no.
+
+
+<!-- plan-archive: archived 2026-11-28 -->
+### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as "no kind make builder-brief takes yet: brief its builder by hand", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)
+
+- **Approach**: `rust/guard/shared/src/builder_queue/repairs.rs`: `Repair::brief_kind` - `fix` for kind `integrate` (`INTEGRATE`), the kind itself otherwise - is what `command()` prints and what `offer` asks of `KINDS`, so `make builder-next`, `make queue` and `make builder-done`'s step 1 offer an integrate entry READY as `make builder-brief T=<tasks> F=<n> KIND=fix REPAIR=<r>`; `crates()` names no crate from its units (conflicting files, a carry's stop lines, a push line - one ending in `build` or `test` was read as crate directories); `read()` names its push's output (`why` `push`) or its carry's log, with a conflict's files, the first `NAMED` (5) and `(+k more, in the log)`. `rust/gate/crates/task/src/builder_brief.rs`: `repair_of` matches the brief's kind against `brief_kind`; the block's REPAIR line (`repair_line`) names the entry's shas, `integrate: carry in conflict` / `carry failed` / `push failed twice`, and "resolve what stands unmerged, `git add` it, make it green", then the read; its handout asks `take ... conflict-kept`. `builder_tree.rs` threads that word to `build_on` (`builder_done.rs`), which, where the LAST change's apply stops with paths unmerged, leaves them in the tree for the builder, logs its `builds-on` line as for a clean apply and says `IN CONFLICT - left unmerged for the builder: <paths>`; any other handout over a conflict is refused as before. The builder resolves, `git add`s and hands in; its done answers the entry (`repair_of`). Measured 2026-11-28: red first, `make rust-test CRATE=rust/guard/shared ONLY="builder_queue::repairs"` with a `brief_kind` that returned the entry's own kind, 2 of 7 failed (the offer passing r3 over, the reading); the task crate's `an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree` and the queue's `an_open_repair_entry_is_named_before_the_queue_s_next_entry` red among T96's 5 of 35; after, all green. The block with the conflict's line, measured in that test with the lane's real attempt path under the clone's `.git`, stays under the prefix guard's 2,000 characters (2,025 with the first, longer wording).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Briefed as `KIND=fix`, `integrate` added to no `KINDS`.** `KINDS` is read by the brief guard's marker, the queue's parser and the hand-in's section asks; an integrate builder's work is a fix's (bring the change onto main, make it green, its section and review). Label: the algorithmically easier route, the record silent on an integrate builder's kind.
+2. **The conflict left in the tree for an integrate repair's handout.** Its builder's job is the conflict; refusing the handout over it (today's rule for every handout, T09) would offer a command that refuses, which the module forbids. Only the last change's conflict is kept, so nothing is stacked over unmerged paths (git picks nothing over them): every `conflict` and `carry` entry has one change (T25), so each is handed out whole; a `push` entry of several changes whose EARLIER change conflicts on the handout is still refused - a narrowing, filed as T102 below. Label: the easier route; D3 step 3's resolve-and-`git add` for a hand-in's conflict, read for a handout's.
+5. **The shas the REPAIR line names are the entry's `changes`** - its `eject` lines' changes (`repairs::open`, 461 T15's rule), never the entry's `ejected` alone. Label: T15's Decision 7, kept.
+3. **The clone's HEAD as the base, not `origin/main`.** Every handout starts there; phase 2 refuses a handout while the clone holds commits `origin/main` lacks (D13), so the two agree when it is given; where the clone is behind and the change applies clean there, the hand-in's own apply onto `origin/main` meets the conflict and leaves it for the same builder (D3 step 3). Label: the easier route.
+4. **Five conflicting files named, the rest in the log.** Label: GUESS knob (`NAMED`): the block's 2,000-character cap.
+
+### T95 Approach (checklist part A)
+
+1. **The goal, in the world.** A failed push's or a stopped carry's repair entry is handed to a fresh builder by the command `make builder-next` prints, its brief naming the change, its tasks, its conflicting files and its log, the conflict standing in its tree to resolve.
+2. **The constraints.** 461 D7 (each repair to a fresh builder with its attempt file), T16 (the repair offered first), T19 and T25 (the integrate entries), T09 (a handout builds on done commits), the prefix guard's 2,000 characters.
+3. **Where each comes from.** R: plan.md D7; data-model.md, "A repair entry"; tasks.md T95; T25's found-and-left. O: `l7r-lane/repairs.jsonl`'s r4 (462 T321, `integrate`, `conflict`, one file), read 2026-11-28.
+4. **Do they describe the world here?** Yes: the task test files r4's shape - an integrate `conflict` entry whose change no longer applies to a moved clone - and runs `make builder-next`, `make builder-brief` and `make builder-done` on it.
+5. **The order.** After T16, T19, T25; with T96 (one builder: a push entry is a several-change entry); before T29.
+6. **The exits.** Green: the crates' tests and `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The red-first counts above turned green, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome fixed: every integrate repair needed a hand brief, against D7's fresh builder by command.
+
+**Found and left?**
+
+- A `push` integrate entry of several changes whose earlier change conflicts with the clone's HEAD on the handout is refused, the tree put back, so its brief still costs the coordinator a hand brief (D7: "it applies them onto current origin/main ..., resolves what stopped the push, and hands in once"). Not fixed here: it needs the handout to stop at the first conflict and hand the builder the changes not yet applied, each logged `builds-on` so one done supersedes every ref - a new step of the brief's and the hand-in's, past this builder's three jobs; the plan review's round 1 ruled the narrowing (2026-11-28). Filed as T102; lands before T29.
+- Two files passed the 1,000-line bar with this change (`builder_done/tests.rs` 1,143 lines, `builder_tree.rs` 1,012, measured 2026-11-28 (`make quick`'s file-scale check, run by `make task-add`)): fixed here, split - the repair tests to `builder_done/tests/repairs.rs` (the parent 851 lines after, the new file 305, measured 2026-11-28 (`wc -l`)), `Env` and its program words to `builder_tree/env.rs` (933 and 91, measured the same way).
+
+**Performance work?** no
+
+
+<!-- plan-archive: archived 2026-11-28 -->
+### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T="T550 T301"` the same)
+
+- **Approach**: the refusal was the no-commit door's, not the loop's: `build_on` (`rust/gate/crates/task/src/builder_done.rs`) already applied each of `to_carry`'s commits in turn, oldest first, but `carry/apply.rs`'s `apply` opens on `unfinished::refusals`, whose "N staged path(s) stand uncommitted" refusal is exactly what the first apply leaves. Probed 2026-11-28 (method: `git cherry-pick -n` twice in a scratch repository): a `-n` pick picks against the index, so a second stacks over the first's staged paths cleanly, and a conflict between them stands unmerged as in any pick. So: `l7r-gate land --carry --no-commit --stacked "" <sha>` (`carry.rs`'s command line; the flag is the no-commit form's alone, the usage says so) passes over the staged-paths refusal and nothing else - a pick in progress and a path unmerged are refused stacked as unstacked; `apply(root, sha, stacked)` takes it, the hand-in (`hand_in.rs`) asking it unstacked, its base clean. `build_on` asks every commit after the first `--stacked`. The builder hands the changes in as ONE commit: `make builder-done T=<every task of the entry>` commits the tree once (the brief's HAND IN line already names the bundle), and each `builds-on` line's ref is superseded by it - the brief's REPAIR line now says "in order, one over the other, handed in as ONE commit" where it names several. The plain bundle of two tasks each with a done commit runs the same `build_on`, so it is fixed by the same change. Measured 2026-11-28: red first, `make rust-test CRATE=rust/gate/crates/land ONLY="land::carry::tests::no_commit"` 1 of 10 failed (the new stacked test: the flag unknown, the second apply refused); `make rust-test CRATE=rust/gate/crates/task ONLY="builder_done builder_queue"` with the four source files at HEAD, 5 of 35 failed - T96's `a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit` (its stand-in door refuses staged paths without `--stacked`, as the real one does) and the two cold-handout tests below, beside T95's two; after, all green.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **The carry's own stacking (`--stacked`), not a scratch commit between applies.** Label: the algorithmically easier route, the task line offering both. A scratch commit per apply would need `git reset --soft` back to the handout's base to leave the work uncommitted for the hand-in (which applies only its scratch commit's delta over HEAD), and a soft reset dies on unmerged entries, so a conflict mid-stack could not be left; the flag is one filter in `apply` and keeps HEAD at the base throughout.
+2. **A flag, not dropping the refusal.** A hand `make carry` over someone's staged work still refuses as before; only a caller that stacked the paths itself says so. Label: the easier route, the record silent.
+3. **The order of the changes is `to_carry`'s, oldest first by author time** - the carry's order (451 T397), not the `eject` lines' order. Label: the easier route: one order for every apply of done commits.
+4. **A conflict between two stacked changes is refused as any handout's** (the tree put back, the carry named), except T95's kept conflict, which is the last change's alone. Label: the easier route.
+
+### T96 Approach (checklist part A)
+
+1. **The goal, in the world.** `make builder-next`'s repair command for an entry of several changes hands its fresh builder a tree with every change applied, and the builder's one hand-in answers the entry; a bundle whose tasks each have a done commit is handed out the same way.
+2. **The constraints.** 461 D7 (a repair to a fresh builder), D14 (a later hand-in supersedes the done ref), T05's no-commit form and its verified end, T09's handout building on done commits.
+3. **Where each comes from.** R: plan.md D7, D14; tasks.md T96. O: the refusal of 2026-11-28 quoted in the task line; the scratch-repository probe above.
+4. **Do they describe the world here?** Yes: the land test runs the real `apply` and command line on a scratch clone; the task test runs `make builder-brief`'s and `make builder-done`'s own code with a stand-in door holding the real one's contract (staged paths refused unless `--stacked`).
+5. **The order.** After T16 and T09; beside T95 (one builder); before T29.
+6. **The exits.** Green: the crates' tests and `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** The red-first counts above turned green, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome fixed: a repair of several changes, and a bundle of two done tasks, could not be handed out at all, so each cost the coordinator a hand carry.
+
+**Found and left?**
+
+- A COLD handout (no pool tree free, a new one made by `make_cold`) never built on its tasks' done commits: only the warm path called `build_on`, so a repair's or a closing half's builder handed a new tree started without the work its brief said stood applied. Fixed here (`builder_tree.rs`'s `take` asks `build_on` after `make_cold`, releasing the tree on a refusal), pinned by `a_cold_handout_builds_on_its_task_s_done_commit_as_a_warm_one_does` and `a_cold_handout_whose_apply_does_not_end_verified_is_refused_and_released`; observed 2026-11-28, method: every caller of `build_on` and every path of `take` that hands a tree out, read.
+
+**Performance work?** no
+
+<!-- plan-archive: T95 to T95 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-11-28 -->
+### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)
+
+- **Approach**: the lane read a landing refusal as a change's red. Three shapes, measured 2026-11-28 from `.git/l7r-lane/lane.jsonl` and the attempt files: (a) a first-pass HOLD (`held by T107 ... - and T36 cannot land beside it`, 461-5-3.log) placed on T36 by the path `rust/gate/CLAUDE.md` its text names and ejected `red` as r7, and again inside a halving as r8 (461-5-6.log, T87), though it ends when T107 lands; (b) a first-pass row naming its task (`T560: tick: refused - the round arbiter's tooling fix is open`, 462-10-2.log) ejected `red` as r15, a pin; (c) `land: refused before the ticks` after a green gate (461-5-7.log, `red: []`; 462-9) read as unplaced and halved, ejecting T95/T96 `inferred` (T117) and pinning T301 (`ask:lane-T301`). The fix, in `rust/gate/crates/lane`: `attribute::refusal` reads a hold row by the tasks of its ` - and <tasks> cannot land beside it` clause (`land/ready.rs`'s `hold` names every task of the landing), never by a path, as `Refusal::Held` - its changes leave the set, neither landed nor ejected, a halving under way ends, the rest runs again, and once the batch ends (ended, so the holding task's own hand-in is not stuck behind an open batch) the runner stops with one `owed` line naming the waiters and the row's `make land` commands, rather than form them again every poll; a row naming changes (`Refusal::Named`, now with each change's rows whole) routes each as a repair entry `why` `refusal` with the rows for their commands, which `tripwire::PINS` does not hold, so no pin and no trip, and is never halved; a `land: refused before the ticks` line (`run::TICKS`) stops the runner with the batch open, nothing ejected or halved. The ruling's second half: cargo's `thread '<test>' panicked at <path>:` line is a `<file> test` unit (`rust/` + its path); where a change's delta holds that file it stands in for its crate's `test` unit, so the culprit is placed, not halved over the crate's members (461-4-1.log's bundle test); one no change holds is dropped and the crate's unit stands. A row naming no change, a hold naming none of the batch's tasks among them, still stops the batch open (T15). T117's remaining part (a ledger refusal written or recarried and the batch rerun by the lane itself) is left to T117, filed in a hand-in not yet on main: the runner now stops with the batch open and the refusal's own `make ledger-owed` command in its line. Red-first: the three hold.rs tests failed 3 of 3 on the old code (each `step` returned Ok, the batch ended with its ejections), then the refusal and failing-test tests 2 of 2 (`why` `red`; `Candidates([0, 1])`); green after, the T24 two-change test and T15's task-row test restated (`refusal`, the row whole).
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| hold a wait, refusal routed, ticks stop, test placed | `runner::run::tests::hold` (its tests), `attribute::tests::a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others` | n/a (lane crate only) | none | none |
+
+### T109 Approach (checklist part A)
+
+1. **The goal, in the world.** A landing refusal that is bookkeeping - a hold, a first-pass row, a refusal before the ticks - never ejects a change as a red or pins its task; a hold's changes wait for its task to land; a failing test is placed on the change that holds it.
+2. **The constraints.** FR-004 and D6 step 2 (a red placed by the record, else halved), D7 (repairs), 461 T18 (the pin: `red`, `inferred`, `unplaced`), T15's plan review (a row naming no change stops the batch open), the round arbiter's ruling on `ask:lane-T301`.
+3. **Where each comes from.** O: lane.jsonl lines 185-206 and 243-252 (batches 461-5, 461-7, 462-10), attempts 461-5-3..7, 461-7-2, 462-10-2, 461-4-1; R: specs/462-efficiency-backlog/arbiter.jsonl `ask:lane-T301`; G: none beyond the ruling.
+4. **Do they describe the world here?** Yes: the incident rows are the fixtures, cut, in hold.rs and attribute/tests.rs.
+5. **The order.** After T15, T24, T76, T78, T86; before T117's remaining part.
+6. **The exits.** Green: the lane crate's tests and the builder checks. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** The four hold.rs tests and the failing-test attribute test green; `make builder-checks CRATE="rust/gate/crates/lane rust/gate/crates/land"` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The lane's owed lines: a held or refused change no longer reads `ejected -> repair` with a pin toward the arbiter, a green-gate refusal no longer halves the batch, and a test red names its culprit rather than every change of its crate.
+
+**Found and left?**
+- A held change is the oldest waiting hand-in, so `batch::form` forms nothing of another feature behind it until its hold ends (the holding task's hand-in, which forms beside it where it follows it in the same feature): observed 2026-11-28, method: `batch::form`'s rule read (the oldest waiting first, cut at another feature). Not fixed here: changing the batch order is D5's rule, outside this defect. Filed as T123; lands before T110.
+
+**Performance work?** no
+
+
+<!-- plan-archive: archived 2026-11-28 -->
+### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)
+
+- **Approach**: `make builder-done`'s keeping step (`Found::kept_in`, `rust/gate/crates/task/src/builder_done.rs`), which both the plain done and the hand-in (`land/hand_in.rs`, step 8) end in, now ENDS THE TASKS' STARTS IN THEIR TREE after the release: the new `l7r_shared::speckit::marks::end_in(common, tree, feature, tasks)` removes the marks of those tasks of that feature that the pool tree wrote (both mark layouts; a bundle's one mark with its first task; the feature named by number or by directory, as `marks::remove` names it), leaves every other tree's, task's and feature's, and prints one line when it ended any. CHOSEN: the first of the brief's two options, but WITHOUT an `unstart` row - the form the landing's own sweep (`marks::remove`) already takes. Why not an `unstart` row: `marks::live_starts` erases with it every earlier start of the task in that tree, and the start log is read as "was it started" by the landing's ready-beside rule (`land/ready.rs`, `not_ready`: a task with no live start is refused "never started" beside another started task - so the lane's later landing of a handed-in task beside a started one would trade this hold for that refusal), by the time breakdown's first start (`live_starts`' own doc names that cost), and `event_log_hooks/filed.rs`' `pool_task` doc already records "its undo at release would erase the builder's own earlier starts" as the reason a release writes no start row. Why not the readers taking a handed-in task's mark as no hold: the mark would still name the tree's task to `marks::of_tree` (decide, the review-round guard) for the tree's next builder, and every reader of the marks would have to learn the pool's done refs. The holds read the marks alone (`speckit::holding_for` over `marks::all`), so removing the mark ends the hold; the log keeps a start no mark answers, which holds nothing. `marks.rs`' module doc restated to say so. The phase-sources hold (`phase-sources.json`, which `make task-unstart` lifts) is left: it guards the stage's old code until the work LANDS, and the hand-in has not landed it. Out of scope, T109's: how the lane reads a first-pass HOLD row.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| end the tree's marks at hand-in | `builder_done::tests::a_hand_in_ends_its_tasks_marks_in_its_tree_and_nothing_else` (red on the old code: the b1 T01 mark left) and `speckit::marks::tests::a_hand_in_ends_its_tree_s_marks_of_its_tasks_alone` | n/a, tooling | none | `make task-unstart` in the tree, as the session did |
+
+### T110 Approach (checklist part A)
+
+1. **The goal, in the world.** A task handed in from a pool tree holds no landing and names no tree's work: its start ends in that tree the moment its work is the lane's (or `make land`'s).
+2. **The constraints.** 461 US2/D3 (the hand-in, `Found::kept`); 451 T369 (one mark a task a tree: another tree's mark stays); 451 T359 (the start log's filter); 451 T101 (ready-beside reads the start log); T109 owns the lane's reading of a hold.
+3. **Where each comes from.** O: the lane's batch 461-5 attempts (`.git/l7r-lane/attempts/461-5-3.log`), T107's mark and the 12:23Z unstart, as T110's line records them; R: `marks.rs`, `land/ready.rs`, `event_log_hooks/filed.rs` docs.
+4. **Do they describe the world here?** Yes: the red test reproduces it - a mark written by the pool tree, `holding_with` from that tree listing T01 before the hand-in; on the old code the mark stood after `make builder-done` (assertion at the marks left: `b1 9001-x T01` still listed).
+5. **The order.** Independent of T109; lands in any order with it.
+6. **The exits.** Green: both new tests pass and the crates' builder-checks are green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** After a hand-in, `holding_with` from the tree no longer lists the handed-in task, another task's mark there still holds, and `task-starts.jsonl` is byte-for-byte unchanged (the new test).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The finding it breaks: a handed-in task's stale mark held the lane's batch and ejected two changes as reds.
+
+**Found and left?** none - the 451 T104 mark of 2026-11-26 that T110's line names stood in the clone, not a pool tree, and T104 is ticked (`archive/tasks-done/002-T89-T160.md`); a ticked task's mark holds nothing (every hold asks for an open box), so it is no defect and is not filed.
+
+**Performance work?** no
+
