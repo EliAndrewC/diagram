@@ -190,3 +190,17 @@ conditions, and that it would not build one without his word, since it removes a
 
 Filed in 461 as a process bugfix: a recorded expedite escape on the two conditions, the change's own crates' tests required,
 the full gate after and what it finds fixed forward.
+
+### The process fixes themselves bypass the normal procedure (2026-11-28, late evening)
+
+<!-- SOURCE: GM NOTES -->
+> So do I understand correctly that I told you that we should bypass all of our normal procedures in order to fix our processes, and you are now running through the normal processes and running like 3 builders in more or less the normal way in order to try to repair things? Like, is that what's happening right now?
+<!-- END SOURCE -->
+
+It was: the approved escape had been FILED as a task queued behind two others, and the tooling cuts sent to a builder with the
+plan section, the decision record, the plan review and the lane. What the session did on his question: wrote the escape itself
+(`EXPEDITE_OK`, `rust/gate/crates/ci/src/ci/gated.rs`, bc922d6730 - its crate's tests, pushed on its own reason, about five
+minutes), and from then, for the rest of that session, a change that fixes the process is built with no plan section, decision
+record, plan review, claims round or lane: its builder's first-tier checks, one commit, carried and pushed on `EXPEDITE_OK` and
+`GATE_STAMP_OK` with his words, and ONE full `make done` on main after the stretch, a red fixed forward. Its bound is his: that
+session, and changes that fix the process. Feature work keeps the normal procedure.
