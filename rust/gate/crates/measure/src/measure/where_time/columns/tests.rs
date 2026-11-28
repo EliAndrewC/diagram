@@ -261,6 +261,10 @@ fn a_landing_is_booked_land_and_its_gate_split_out() {
         ),
         // a gate phase of no run's: counted loose
         land("gate", "08:20:00", "08:21:00"),
+        // inside the run's span, but another session's line, of a session with no run: loose too (462 T559's index by session)
+        ev(
+            &json!({"ev": "Phase", "src": "land", "sid": "elsewhere", "step": "gate", "make": "land", "task": "T07", "t0": at("08:01:00"), "t1": at("08:02:00")}),
+        ),
     ];
     let (none, no_stops) = (HashMap::new(), HashMap::new());
     let w = Window {
@@ -273,7 +277,7 @@ fn a_landing_is_booked_land_and_its_gate_split_out() {
     let r = runs(&stream, &aside, &[], &w).unwrap();
     let l = &r.runs[0];
     assert_eq!((l.bucket, l.compile_s(), l.gate_s()), ("land", 60.0, 300.0));
-    assert_eq!(r.loose, (1, 60.0));
+    assert_eq!(r.loose, (2, 120.0));
     let rows = by_task(&r);
     let t = &rows[0].1;
     let got: Vec<f64> = ["land", "gate", "compile", "review"]

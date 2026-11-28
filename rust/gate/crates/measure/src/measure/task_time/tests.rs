@@ -397,3 +397,29 @@ fn a_scratch_slot_wait_is_left_out_and_counted_in_the_footnote() {
     }
     assert!(!out.contains("| waiting on a build slot |"), "{out}");
 }
+
+#[test]
+fn a_git_directory_is_read_through_one_tree_however_many_reach_it() {
+    // a clone, two pool trees of it (worktrees: a `.git` file naming the clone's git directory as their common one), another clone
+    let d = crate::checks::scratch("task-time-bases");
+    let clones = d.join("clones");
+    let clone = clones.join("c");
+    std::fs::create_dir_all(clone.join(".git")).unwrap();
+    for w in ["c-b1", "c-b2"] {
+        let own = clone.join(".git/worktrees").join(w);
+        std::fs::create_dir_all(&own).unwrap();
+        std::fs::write(own.join("commondir"), "../..\n").unwrap();
+        std::fs::create_dir_all(clones.join(w)).unwrap();
+        std::fs::write(
+            clones.join(w).join(".git"),
+            format!("gitdir: {}\n", own.display()),
+        )
+        .unwrap();
+    }
+    std::fs::create_dir_all(clones.join("e/.git")).unwrap();
+    // the report run from a pool tree: its clone's directory once, through the tree first named, and the other clone's
+    assert_eq!(
+        bases(&clones.join("c-b1"), &clones),
+        [clones.join("c-b1"), clones.join("e")]
+    );
+}

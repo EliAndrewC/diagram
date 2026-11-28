@@ -35,7 +35,6 @@ use std::path::PathBuf;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::event_log_hooks::common_git_dir;
 use serde_json::Value;
 
 use super::super::events::{is, or_s, re, ts, Event};
@@ -72,16 +71,14 @@ pub type Done = (f64, Vec<String>);
 /// Every `done` row of the pool logs of `bases`, each log read once.
 #[must_use]
 pub fn dones(bases: &[PathBuf]) -> Vec<Done> {
-    let mut seen: Vec<PathBuf> = Vec::new();
+    dones_in(&super::held::logs(bases))
+}
+
+/// Every `done` row of the pool logs `texts` ([`super::held::logs`]).
+#[must_use]
+pub fn dones_in(texts: &[String]) -> Vec<Done> {
     let mut out = Vec::new();
-    for base in bases {
-        let log = common_git_dir(base).join("builder-pool.log");
-        let path = std::fs::canonicalize(&log).unwrap_or(log);
-        if seen.contains(&path) {
-            continue;
-        }
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        seen.push(path);
+    for text in texts {
         for v in text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())

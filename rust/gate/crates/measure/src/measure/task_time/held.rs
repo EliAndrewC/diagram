@@ -70,19 +70,34 @@ pub fn first(detail: &str) -> String {
         .to_owned()
 }
 
-/// Every hold the pool logs of `bases` record, each log read once, in the order written.
+/// The pool logs of `bases`, each file read once (by its real path), in the order `bases` first reaches it: one read a report
+/// hands to [`holds_in`], [`super::tiers::takes_in`] and [`super::cross::dones_in`], where each read every log again (462 T559).
 #[must_use]
-pub fn holds(bases: &[PathBuf]) -> Vec<Hold> {
+pub fn logs(bases: &[PathBuf]) -> Vec<String> {
     let mut seen: Vec<PathBuf> = Vec::new();
-    let mut out: Vec<Hold> = Vec::new();
+    let mut out = Vec::new();
     for base in bases {
         let log = common_git_dir(base).join("builder-pool.log");
         let path = std::fs::canonicalize(&log).unwrap_or(log);
-        if seen.contains(&path) {
-            continue;
+        if !seen.contains(&path) {
+            out.push(std::fs::read_to_string(&path).unwrap_or_default());
+            seen.push(path);
         }
-        let text = std::fs::read_to_string(&path).unwrap_or_default();
-        seen.push(path);
+    }
+    out
+}
+
+/// Every hold the pool logs of `bases` record, each log read once, in the order written.
+#[must_use]
+pub fn holds(bases: &[PathBuf]) -> Vec<Hold> {
+    holds_in(&logs(bases))
+}
+
+/// Every hold the pool logs `texts` ([`logs`]) record, in the order written.
+#[must_use]
+pub fn holds_in(texts: &[String]) -> Vec<Hold> {
+    let mut out: Vec<Hold> = Vec::new();
+    for text in texts {
         let from = out.len();
         for v in text
             .lines()

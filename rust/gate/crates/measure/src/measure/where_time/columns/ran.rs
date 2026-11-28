@@ -23,6 +23,8 @@
 //! builds already read cargo's `--message-format=json`, whose `compiler-artifact` messages carry `fresh`, and a lint's clippy output
 //! names each `Checking` crate - filed as its own task, the field this reader takes first where a line carries it.
 
+use std::collections::HashMap;
+
 use serde_json::Value;
 
 use super::super::super::events::{cmp_f, get, is, or_s, ts, Event, Raised};
@@ -175,6 +177,13 @@ pub(super) fn tie(
 ) -> Result<(), Raised> {
     let mut held: Vec<Parts> = vec![Vec::new(); out.runs.len()];
     let mut rans: Vec<Vec<Ran>> = vec![Vec::new(); out.runs.len()];
+    // each session's runs, in the runs' order, so a line weighs only its own session's runs: every line once weighed every run,
+    // reading its own `sid` again for each (462 T559: 10.2 million reads, 20% of a 3-hour window's instructions, observed
+    // 2026-11-28, method: callgrind over `make task-time`)
+    let mut by_sid: HashMap<&str, Vec<usize>> = HashMap::new();
+    for (i, r) in out.runs.iter().enumerate() {
+        by_sid.entry(r.sid.as_str()).or_default().push(i);
+    }
     for p in aside.iter().filter(|p| is(p, "ev", "Phase")) {
         let scratch = scratch_wait(p);
         let col = if scratch { Some(SCRATCH) } else { category(p) };
@@ -222,17 +231,13 @@ pub(super) fn tie(
                 .as_ref()
                 .is_none_or(|h| h.contains(&r.task.as_str()))
         };
-        let fits = |r: &&Run| {
-            r.sid == or_s(p, "sid")
-                && (same_make(r) || same_task(r))
-                && holder(r)
-                && r.t0 <= a
-                && b <= r.t1
-        };
-        let best = out
-            .runs
+        let fits = |r: &Run| (same_make(r) || same_task(r)) && holder(r) && r.t0 <= a && b <= r.t1;
+        let mine = by_sid
+            .get(or_s(p, "sid").as_str())
+            .map_or(&[][..], Vec::as_slice);
+        let best = mine
             .iter()
-            .enumerate()
+            .map(|&i| (i, &out.runs[i]))
             .filter(|(_, r)| fits(r))
             .max_by(|(_, x), (_, y)| {
                 (same_make(x), same_task(x))

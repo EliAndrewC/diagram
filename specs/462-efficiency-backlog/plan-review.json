@@ -312,6 +312,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T559 (T559's line: `make task-time` spent about 75 s of its 201 s computing after its last read, and read the pool log about 10 times and `task-starts.jsonl` about 8, observed 2026-11-28 by /proc rchar and the T536 read-count shim)": {
+   "sha256": "ca5dc2e671febb28edeae733d1b972e7897ee25a84237b6a414476e6089bde61",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T559 Approach (checklist part A)": {
+   "sha256": "964d1b7c12607cd8e7bca657a8dc533d66ec3d98e93d6e43a9f1db1d8ac9d08b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1548,6 +1560,46 @@
      "why": "FR-013 counts work that makes the checks and landings faster as performance work; the GM's 2026-11-27 orchestration-first order is about which feature's tasks fill builders, not this tag."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T559 (T559's line: `make task-time` spent about 75 s of its 201 s computing after its last read, and read the pool log about 10 times and `task-starts.jsonl` about 8, observed 2026-11-28 by /proc rchar and the T536 read-count shim)",
+    "### T559 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T559-tie",
+     "summary": "ran::tie indexes each session's runs once, in the runs' order, so a Phase line weighs only its own session's runs; max_by keeps the same latest-started tie-break",
+     "class": "within",
+     "why": "Cuts the compute T559's line names without changing what the report says; a perf task moved here under FR-002 and scheduled as performance work under 451 FR-013."
+    },
+    {
+     "id": "T559-class",
+     "summary": "WAIT_LOOP and SCRATCH regexes asked only of a command holding their case-sensitive literal (sleep, run.sh)",
+     "class": "within",
+     "why": "An exact prefilter: no command that could match is skipped, so the classification is unchanged and only its cost falls."
+    },
+    {
+     "id": "T559-reads",
+     "summary": "bases() keeps one tree per git directory; held::logs reads each pool log once and hands the text to holds_in, takes_in and dones_in; the path forms stay for task-progress and where-time",
+     "class": "within",
+     "why": "Carries the line's repeated-read half (pool log about 10 reads, task-starts about 8) to one read per git directory; keeping the path forms preserves the other commands' callers rather than narrowing anything."
+    },
+    {
+     "id": "T559-verify",
+     "summary": "Exits: cmp SAME of old and new stdout on both windows, the measure crate's first tier, a red-first bases test; figures in callgrind instructions and /usr/bin/time CPU, not wall time",
+     "class": "within",
+     "why": "Verification that the speed fix leaves the report working; it is the brief's own check, not an exactness standard imposed on a port (constitution XIII): nothing is refused for differing output beyond confirming the refactor changed no result."
+    },
+    {
+     "id": "T559-left",
+     "summary": "The remaining cost (read_subagents about 20.7 G, task_time::load about 15.7 G, mostly serde_json Value building) left to its own perf task T571",
+     "class": "within",
+     "why": "A slow read is a speed matter, not a wrong outcome (constitution XIV v2.36.0), so no known defect is carried forward; T559's line targets the after-read compute and the repeated reads, both of which this section addresses, and the rest is filed rather than dropped."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2006,6 +2058,44 @@
      "summary": "Tagged [perf] under 451 FR-013, which puts it first in the schedule",
      "class": "within",
      "why": "FR-013 counts work that makes the checks and landings faster as performance work; the GM's 2026-11-27 orchestration-first order is about which feature's tasks fill builders, not this tag."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T559": {
+   "section_sha256": "88f80486f56b8b41d4363fc769ffa129ce01ffb6dd2b40986756c13b239f0d31",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T559-tie",
+     "summary": "ran::tie indexes each session's runs once, in the runs' order, so a Phase line weighs only its own session's runs; max_by keeps the same latest-started tie-break",
+     "class": "within",
+     "why": "Cuts the compute T559's line names without changing what the report says; a perf task moved here under FR-002 and scheduled as performance work under 451 FR-013."
+    },
+    {
+     "id": "T559-class",
+     "summary": "WAIT_LOOP and SCRATCH regexes asked only of a command holding their case-sensitive literal (sleep, run.sh)",
+     "class": "within",
+     "why": "An exact prefilter: no command that could match is skipped, so the classification is unchanged and only its cost falls."
+    },
+    {
+     "id": "T559-reads",
+     "summary": "bases() keeps one tree per git directory; held::logs reads each pool log once and hands the text to holds_in, takes_in and dones_in; the path forms stay for task-progress and where-time",
+     "class": "within",
+     "why": "Carries the line's repeated-read half (pool log about 10 reads, task-starts about 8) to one read per git directory; keeping the path forms preserves the other commands' callers rather than narrowing anything."
+    },
+    {
+     "id": "T559-verify",
+     "summary": "Exits: cmp SAME of old and new stdout on both windows, the measure crate's first tier, a red-first bases test; figures in callgrind instructions and /usr/bin/time CPU, not wall time",
+     "class": "within",
+     "why": "Verification that the speed fix leaves the report working; it is the brief's own check, not an exactness standard imposed on a port (constitution XIII): nothing is refused for differing output beyond confirming the refactor changed no result."
+    },
+    {
+     "id": "T559-left",
+     "summary": "The remaining cost (read_subagents about 20.7 G, task_time::load about 15.7 G, mostly serde_json Value building) left to its own perf task T571",
+     "class": "within",
+     "why": "A slow read is a speed matter, not a wrong outcome (constitution XIV v2.36.0), so no known defect is carried forward; T559's line targets the after-read compute and the repeated reads, both of which this section addresses, and the rest is filed rather than dropped."
     }
    ],
    "verdict": "CLEAR"

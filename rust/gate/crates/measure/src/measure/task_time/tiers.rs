@@ -16,7 +16,6 @@ use std::collections::HashMap;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_shared::guards::event_log_hooks::common_git_dir;
 use serde_json::Value;
 
 use super::super::events::{get, is, or_s, re, t_of, ts, Event, Raised};
@@ -42,10 +41,14 @@ pub(super) fn dir_name(path: &str) -> String {
 /// Every handout of every tree's pool log ([`super::held::opens`]), in time order.
 #[must_use]
 pub fn takes(bases: &[std::path::PathBuf]) -> Vec<Take> {
+    takes_in(&super::held::logs(bases))
+}
+
+/// Every handout of the pool logs `texts` ([`super::held::logs`]), in time order.
+#[must_use]
+pub fn takes_in(texts: &[String]) -> Vec<Take> {
     let mut out: Vec<Take> = Vec::new();
-    for base in bases {
-        let text = std::fs::read_to_string(common_git_dir(base).join("builder-pool.log"))
-            .unwrap_or_default();
+    for text in texts {
         for v in text
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l).ok())

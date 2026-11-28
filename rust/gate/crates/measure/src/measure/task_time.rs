@@ -71,12 +71,21 @@ pub fn all_logs(root: &Path, clones: &Path) -> Vec<(String, PathBuf)> {
     out
 }
 
-/// The trees whose logs are read: `root`, the mirror (the clones' parent, whose own log a session there writes) and every clone.
+/// The trees whose logs are read: `root`, the mirror (the clones' parent, whose own log a session there writes) and every clone -
+/// one a git directory, the first that reaches it: a pool tree is a worktree of its clone, so before this each of a clone's trees read
+/// the clone's pool log and task starts again (462 T559: `builder-pool.log` about 10 times, 1.36 MB for 136 KB, and
+/// `task-starts.jsonl` about 8, 0.90 MB for 113 KB, observed 2026-11-28, method: the T536 read-count shim). Every reader kept a
+/// row once already, so what they return is unchanged.
 fn bases(root: &Path, clones: &Path) -> Vec<PathBuf> {
     let mut bases = vec![root.to_path_buf()];
     bases.extend(clones.parent().map(Path::to_path_buf));
     bases.extend(names(clones).into_iter().map(|n| clones.join(n)));
     bases.retain(|b| b.join(".git").exists());
+    let mut seen = std::collections::HashSet::new();
+    bases.retain(|b| {
+        let dir = common_git_dir(b);
+        seen.insert(std::fs::canonicalize(&dir).unwrap_or(dir))
+    });
     bases
 }
 
@@ -686,7 +695,9 @@ pub fn run(
     let lo = ts(since)?;
     let mut got = load(&logs, &iso_of(lo - back_h * 3600.0), until)?;
     // a pool tree's phases by the task that held the tree, before the runs are tied to them (451 T391)
-    let holds = held::of(root, clones);
+    // the pool's logs read once, for the holds, the handouts and the done rows (462 T559)
+    let pools = held::logs(&bases(root, clones));
+    let holds = held::holds_in(&pools);
     held::retask(&mut got.aside, &holds, "");
     let window = (lo, got.window.1);
     let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
@@ -715,7 +726,7 @@ pub fn run(
     spent::clip(&mut flight.agents, got.window);
     spent::clip(&mut inside, window);
     let pages = pages(&got.aside)?;
-    let takes = tiers::takes(&bases(root, clones));
+    let takes = tiers::takes_in(&pools);
     let carried = tiers::carries(&runs, &subs.commands, &takes);
     let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
     let carry_of: HashMap<String, String> = carried
@@ -735,7 +746,7 @@ pub fn run(
     let whole = book::book(&world(&flight.agents, got.window))?;
     let l = book::book(&world(&inside, window))?;
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
-    let dones = cross::dones(&bases(root, clones));
+    let dones = cross::dones_in(&pools);
     let records = cross::Records {
         runs: &runs,
         stream: &got.stream,

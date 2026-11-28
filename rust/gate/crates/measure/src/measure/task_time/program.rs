@@ -32,14 +32,17 @@ static WORD: LazyLock<Regex> = LazyLock::new(|| {
 /// The class a command's run is booked to when it runs no booked make target, and the label it is listed by in the per-target table.
 #[must_use]
 pub fn class(command: &str) -> (&'static str, String) {
-    if matches!(WAIT_LOOP.is_match(command), Ok(true)) {
+    // each pattern asked only of a command holding the literal it cannot match without, `sleep` or `run.sh` (462 T559): the two
+    // asks cost 5.1 billion instructions over 5,686 commands, 9% of a 3-hour window's (observed 2026-11-28, method: callgrind over
+    // `make task-time`)
+    if command.contains("sleep") && matches!(WAIT_LOOP.is_match(command), Ok(true)) {
         return if command.contains("page-sessions/run-") {
             (PAGE_WAIT, "a wait loop on a page session".to_owned())
         } else {
             (WAIT, "a wait loop (until/while/sleep)".to_owned())
         };
     }
-    if matches!(SCRATCH.is_match(command), Ok(true)) {
+    if command.contains("run.sh") && matches!(SCRATCH.is_match(command), Ok(true)) {
         return (super::book::MAPS, "a scratch run.sh sweep".to_owned());
     }
     let Ok(Some(c)) = WORD.captures(command) else {
@@ -81,6 +84,9 @@ mod tests {
             // a target MENTIONED is no run of it (`shared::make::invoked`): prose in a commit message, a pattern in a grep
             ("git -C /c commit -m \"so we make the plan land\"", "git", "git"),
             ("grep -n 'run make rust-test' Makefile", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
+            // a command holding a pattern's literal and no more is not of its class (462 T559's literal asked first)
+            ("grep -n sleep notes.txt", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
+            ("cat scripts/run.sh", "shell reads and file edits", "shell (grep, sed, cat, ls, ...)"),
         ] {
             assert_eq!(class(cmd), (cat, label.to_owned()), "{cmd}");
         }
