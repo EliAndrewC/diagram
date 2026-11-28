@@ -807,31 +807,42 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T34 to T06 moved to plan-done.md, 2026-11-27 (feature 375 FR-044) -->
 <!-- plan-archive: T37 to T34 moved to plan-done.md, 2026-11-27 (feature 375 FR-044) -->
 <!-- plan-archive: T38 to T34 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T36 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die "scripts/land-alone.sh holds no PYLIB"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)
+
+- **Approach**: a new gate verb, `l7r-gate own-split <root> <events dir> <feature> <tasks>` (`rust/gate/crates/task/src/own_split.rs`, tests `own_split/tests.rs`), prints the lines the Python printed - `own\t<path>`, `unnamed\t<path>`, `other\t<task>: <paths>` - so `review-tree.sh` reads them unchanged (its lines after the call untouched); step 2 now calls `"$GATE" own-split`, its header and its die message say so (the message names the gate's build, not land-alone). It reuses `closing_split::claims` and `dirty_of` (the event-log attribution ported in 451 T311), so the rule keeps one copy: `closing_split::cli`'s git and event-log reading was factored into `read_clone` and `now()`, closing-split's behavior unchanged. Wired into `rust/gate/src/lib.rs`'s verb list and `rust/gate/crates/task/src/lib.rs`'s dispatch; `rust/gate/CLAUDE.md`'s task row given one clause. The split is still needed, though less: measured 2026-11-28 (the build half, method: every `/diagram/.clones/diagram-backlog/.git/review-trees/*.json`), the last 8 review commits held 0, 27, 27, 4, 21, 19, 15 and 0 files over HEAD, all from 2026-11-23 to 11-25 (the shared-clone era), none since pool trees; in phase 2 a builder's work reaches the clone as a hand-in commit, so what is left to split is the session's own uncommitted edits and anything a builder left. Red first (the build half, 2026-11-28): `tests/hooks/test-review-tree.sh`, its fixture no longer copying land-alone.sh and given four new cases (a no-task file stays out, a sectioned file stays out, the own count 2, the left-out count 2), 5 passed and 26 failed on the old script, each dying "scripts/land-alone.sh holds no PYLIB" - T30's failure reproduced; after, 31 of 31. The suite's stub gate forwards `own-split` to the real `scripts/gates/l7r-gate.sh`, so the attribution under test is the real one.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **A verb of its own, not `closing-split` as it is.** `closing-split`'s caller files are "dirty minus others", which takes in a file no task's line names; review-tree's rule keeps those out (a generator's write: the review tree redraws the maps itself) unless `FILES=` names it. Label: the algorithmically easier route that keeps review-tree's rule, the plan silent; the attribution itself shared, not copied.
+2. **A claim is the bundle's where its event log is named `<F>` or `<F>-*` and its task is one of the bundle's** (`T=a,b` or space-separated), as the Python matched; `closing-split` takes the first matching log's stem instead. Label: parity with the rule replaced.
+3. **A SECTIONED file is no one's** (`plan.md`, `tasks.md`, `plan-review.json` under the feature's `specs/` directory, matched for `F=461` and `F=461-landing-lane` alike): it holds every task's sections, so the review commit keeps HEAD's copy, as before. Label: parity; the short-`F` match is a fix over the Python's literal `specs/<F>/`, caught by the unit test `the_bundle_s_own_files_are_named_apart_from_another_task_s_and_no_task_s` on the build's first version.
+4. **The put-back rule (`leaves_change`, 451 T202) is not ported.** It read each Edit's strings from the transcripts, a landing's need. What it costs: a file the bundle edited and reverted while another task's change is still in it goes into the review commit whole, so the reviewer sees the other task's change; nothing of the bundle's is lost. In a pool tree no other task edits, and no review commit since pool trees came in has met one. Alternatives priced: porting the transcript reader (a second transcript parser in the task crate, for a case not met). Label: the algorithmically easier route, the builder's choice, accepted with its cost; filed as T92 (below).
 
 ### T36 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** `make verify T=<tasks>` builds its review commit from HEAD plus the bundle's own uncommitted files with no read of land-alone, so T30 can retire land-alone's step 3 without breaking it.
+2. **The constraints.** The task line (move the split or give review-tree its own rule, before T30); review-tree.sh's own rule (a file no task names stays out; `FILES=` adds); one copy of the attribution (451 T311's port); constitution XIII (no known regression: the 31-case suite and closing-split's 79).
+3. **Where each comes from.** R: tasks.md T36, T30; `scripts/gates/review-tree.sh`'s header. O: 461 T03's caller grep; the red and green runs above; the review-trees records measured above.
+4. **Do they describe the world here?** Yes: the suite runs the real `review-tree.sh` against stub gate tools with the real `own-split`, on a scratch clone holding no land-alone.sh - the task line's "make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh". No real `make verify` over a bundle was run (none has run since pool trees).
+5. **The order.** Before T30 (which removes the PYLIB); after 451 T311 (the claims it reuses).
+6. **The exits.** Green: the measurement in 9. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** 2026-11-28 in the closing half's tree: `bash tests/hooks/test-review-tree.sh` 31 passed, 0 failed; `bash tests/hooks/test-closing-checks.sh` 79 passed, 0 failed; `make builder-checks CRATE="rust/gate/crates/task rust/gate"` clean (167 and 10 tests); `l7r-gate.sh rust cover` over both crates clean. `make hooks-test` whole is the batch gate's (second tier).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome prevented: after T30, every `make verify` would die before building its review commit, so no bundle could be reviewed on a commit.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- A review commit takes whole a file the bundle edited and reverted while another task's change remains, so the reviewer sees that task's change (Decision 4). Not fixed here: no case met it (the review commits measured above, none since pool trees), and the fix is a transcript reader for a case pool trees rule out. Filed as T92; lands before T29.
+
+**Performance work?** no
 
 
 <!-- plan-archive: T38 to T40 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
@@ -1468,6 +1479,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T122 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T92 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T92 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
