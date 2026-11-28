@@ -11,6 +11,18 @@ use serde_json::{json, Value};
 use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, STALL_S};
 use crate::log::{self, HandIn};
 
+/// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
+/// 5 s a poll 83 minutes of the wait's own time, past the stall bound's 45.
+const SLEEPS: usize = 1000;
+
+/// Each fake sleep's first step, its count given: a wait still asleep past [`SLEEPS`] is red here. WHY (461 T108): a fake sleep
+/// returns at once, so a wait whose line never comes - the code under it wrong, or the stub of a red-first run - spins with no end;
+/// one did for 25 minutes (2026-11-28T00:03Z, the T56 builder's stubbed `unserved`, ended by hand). No wall-clock timeout: it counts
+/// the wait's own polls, so the same run is red at the same sleep on any machine under any load.
+fn tick(n: usize) {
+    assert!(n <= SLEEPS, "{n} sleeps and no line came");
+}
+
 fn line(common: &Path, event: &str, fields: &Value) {
     log::append(common, "2026-11-28T03:00:00Z", event, fields).unwrap();
 }
@@ -42,6 +54,7 @@ fn run_on(
     let sleep = |s: f64| {
         clock.set(clock.get() + s);
         sleeps.set(sleeps.get() + 1);
+        tick(sleeps.get());
         at_sleep(sleeps.get());
     };
     let alive = move || alive;
@@ -60,6 +73,23 @@ fn run_on(
 
 /// A sleep that does nothing more: the first test asserts it was never reached, the dead runner's test reaches it.
 fn nothing(_: usize) {}
+
+/// 461 T108: a wait whose line never comes - the code under it wrong, or a stub's - ends red at the fake clock's ceiling, where it
+/// spun on a sleep that returns at once until the run was killed (25 minutes, 2026-11-28T00:03Z).
+#[test]
+#[should_panic(expected = "1001 sleeps and no line came")]
+fn a_wait_whose_line_never_comes_ends_red_at_the_fake_clock_s_ceiling() {
+    let t = TempDir::new("lane-wake-never");
+    let _ = run(t.path(), false, &nothing);
+}
+
+/// The live runner's wait, which reads the log each tick, ends the same way.
+#[test]
+#[should_panic(expected = "1001 sleeps and no line came")]
+fn a_live_wait_whose_line_never_comes_ends_red_too() {
+    let t = TempDir::new("lane-wake-never-live");
+    let _ = run_live_at(t.path(), 0.0, &nothing);
+}
 
 #[test]
 fn owed_lines_past_the_mark_are_printed_once_and_the_wait_blocks_for_the_next() {
@@ -248,6 +278,8 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
     let now = || clock.get();
     let sleep = |s: f64| clock.set(clock.get() + s);
     let alive = || {
+        // one poll a sleep here, so the polls are this wait's count
+        tick(*polls.borrow());
         *polls.borrow_mut() += 1;
         *polls.borrow() == 6
     };
@@ -538,6 +570,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
     let sleep = |s: f64| {
         clock.set(clock.get() + s);
         sleeps.set(sleeps.get() + 1);
+        tick(sleeps.get());
         at_sleep(sleeps.get());
     };
     let alive = || true;
