@@ -478,33 +478,46 @@ pub(crate) fn handout_waits(
 /// [`Found::unready`] reads so the hold's done supersedes those refs. What to say of it; or, where an apply does not end verified,
 /// the refusal: the tree is put back clean at its HEAD for the caller to release, and the carry named as the way on (the record is
 /// silent on a handout's conflict; the easier route, today's wait, is taken).
+///
+/// SEVERAL COMMITS STACK (461 T96): each after the first is applied `--stacked`, over the staged paths the earlier left - a repair
+/// ejecting several changes (`make builder-brief REPAIR=r3`, six, 2026-11-28) and a bundle whose tasks each have a done commit (`T="T550
+/// T301"`, the same day) were refused at the second for them. The builder hands them in as ONE commit: its `make builder-done T=<every
+/// task>` commits the tree once, and each `builds-on` line's ref is superseded by it.
+///
+/// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where the LAST commit's apply stops with paths unmerged, they are left in
+/// the tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply; anywhere else, and
+/// for any other handout, the refusal stands.
 pub(crate) fn build_on(
     p: &Pool,
     tree: &Path,
     tasks: &[String],
     feature: &str,
     holder: &str,
+    kept: bool,
     env: &Env,
 ) -> Result<String, String> {
     let mut said = String::new();
-    for (sha, refs) in to_carry(&p.clone, feature, tasks) {
+    let all = to_carry(&p.clone, feature, tasks);
+    for (i, (sha, refs)) in all.iter().enumerate() {
         let subject = text(
-            git(&p.clone, &["log", "-1", "--format=%s", &sha])
+            git(&p.clone, &["log", "-1", "--format=%s", sha])
                 .1
                 .as_bytes(),
         );
         let named = format!(
             "{} ({}, \"{subject}\"), not yet carried",
             refs.join(", "),
-            sha.get(..10).unwrap_or(&sha)
+            sha.get(..10).unwrap_or(sha)
         );
         // (an empty `apply` never reaches here with a commit: [`handout_waits`] refused the handout first)
         let (program, args) = env
             .apply
             .split_first()
             .map_or(("", &[][..]), |(p, a)| (p.as_str(), a));
+        let stacked: &[&str] = if i == 0 { &[] } else { &["--stacked"] };
         let applied = Command::new(program)
             .args(args)
+            .args(stacked)
             .args(["", sha.as_str()])
             .current_dir(tree)
             // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
@@ -522,16 +535,36 @@ pub(crate) fn build_on(
             )),
             Err(why) => Some(why),
         };
-        if let Some(why) = failed {
+        let unmerged = || {
+            text(
+                git(tree, &["diff", "--name-only", "--diff-filter=U"])
+                    .1
+                    .as_bytes(),
+            )
+        };
+        let left = if kept && i + 1 == all.len() && failed.is_some() {
+            Some(unmerged()).filter(|u| !u.is_empty())
+        } else {
+            None
+        };
+        if let (Some(why), None) = (&failed, &left) {
             git(tree, &["reset", "-q", "--hard"]);
             git(tree, &["clean", "-fdq"]);
-            return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the clone's HEAD did not end verified - {}\n  the tree is put back at the clone's HEAD and free; carry it first: {}\n", why.trim_end(), carry_command(p, &sha)));
+            return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the clone's HEAD did not end verified - {}\n  the tree is put back at the clone's HEAD and free; carry it first: {}\n", why.trim_end(), carry_command(p, sha)));
         }
         builder_tree::log_line(
             p,
             &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
         );
-        let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted - the builder's done supersedes it");
+        match left {
+            Some(paths) => {
+                let paths = paths.replace('\n', " ");
+                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done supersedes it)");
+            }
+            None => {
+                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted - the builder's done supersedes it");
+            }
+        }
     }
     Ok(said)
 }

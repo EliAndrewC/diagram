@@ -950,57 +950,81 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 <!-- plan-archive: T87 to T87 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T96 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T="T550 T301"` the same)
+
+- **Approach**: the refusal was the no-commit door's, not the loop's: `build_on` (`rust/gate/crates/task/src/builder_done.rs`) already applied each of `to_carry`'s commits in turn, oldest first, but `carry/apply.rs`'s `apply` opens on `unfinished::refusals`, whose "N staged path(s) stand uncommitted" refusal is exactly what the first apply leaves. Probed 2026-11-28 (method: `git cherry-pick -n` twice in a scratch repository): a `-n` pick picks against the index, so a second stacks over the first's staged paths cleanly, and a conflict between them stands unmerged as in any pick. So: `l7r-gate land --carry --no-commit --stacked "" <sha>` (`carry.rs`'s command line; the flag is the no-commit form's alone, the usage says so) passes over the staged-paths refusal and nothing else - a pick in progress and a path unmerged are refused stacked as unstacked; `apply(root, sha, stacked)` takes it, the hand-in (`hand_in.rs`) asking it unstacked, its base clean. `build_on` asks every commit after the first `--stacked`. The builder hands the changes in as ONE commit: `make builder-done T=<every task of the entry>` commits the tree once (the brief's HAND IN line already names the bundle), and each `builds-on` line's ref is superseded by it - the brief's REPAIR line now says "in order, one over the other, handed in as ONE commit" where it names several. The plain bundle of two tasks each with a done commit runs the same `build_on`, so it is fixed by the same change. Measured 2026-11-28: red first, `make rust-test CRATE=rust/gate/crates/land ONLY="land::carry::tests::no_commit"` 1 of 10 failed (the new stacked test: the flag unknown, the second apply refused); `make rust-test CRATE=rust/gate/crates/task ONLY="builder_done builder_queue"` with the four source files at HEAD, 5 of 35 failed - T96's `a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit` (its stand-in door refuses staged paths without `--stacked`, as the real one does) and the two cold-handout tests below, beside T95's two; after, all green.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **The carry's own stacking (`--stacked`), not a scratch commit between applies.** Label: the algorithmically easier route, the task line offering both. A scratch commit per apply would need `git reset --soft` back to the handout's base to leave the work uncommitted for the hand-in (which applies only its scratch commit's delta over HEAD), and a soft reset dies on unmerged entries, so a conflict mid-stack could not be left; the flag is one filter in `apply` and keeps HEAD at the base throughout.
+2. **A flag, not dropping the refusal.** A hand `make carry` over someone's staged work still refuses as before; only a caller that stacked the paths itself says so. Label: the easier route, the record silent.
+3. **The order of the changes is `to_carry`'s, oldest first by author time** - the carry's order (451 T397), not the `eject` lines' order. Label: the easier route: one order for every apply of done commits.
+4. **A conflict between two stacked changes is refused as any handout's** (the tree put back, the carry named), except T95's kept conflict, which is the last change's alone. Label: the easier route.
 
 ### T96 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** `make builder-next`'s repair command for an entry of several changes hands its fresh builder a tree with every change applied, and the builder's one hand-in answers the entry; a bundle whose tasks each have a done commit is handed out the same way.
+2. **The constraints.** 461 D7 (a repair to a fresh builder), D14 (a later hand-in supersedes the done ref), T05's no-commit form and its verified end, T09's handout building on done commits.
+3. **Where each comes from.** R: plan.md D7, D14; tasks.md T96. O: the refusal of 2026-11-28 quoted in the task line; the scratch-repository probe above.
+4. **Do they describe the world here?** Yes: the land test runs the real `apply` and command line on a scratch clone; the task test runs `make builder-brief`'s and `make builder-done`'s own code with a stand-in door holding the real one's contract (staged paths refused unless `--stacked`).
+5. **The order.** After T16 and T09; beside T95 (one builder); before T29.
+6. **The exits.** Green: the crates' tests and `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red-first counts above turned green, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome fixed: a repair of several changes, and a bundle of two done tasks, could not be handed out at all, so each cost the coordinator a hand carry.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- A COLD handout (no pool tree free, a new one made by `make_cold`) never built on its tasks' done commits: only the warm path called `build_on`, so a repair's or a closing half's builder handed a new tree started without the work its brief said stood applied. Fixed here (`builder_tree.rs`'s `take` asks `build_on` after `make_cold`, releasing the tree on a refusal), pinned by `a_cold_handout_builds_on_its_task_s_done_commit_as_a_warm_one_does` and `a_cold_handout_whose_apply_does_not_end_verified_is_refused_and_released`; observed 2026-11-28, method: every caller of `build_on` and every path of `take` that hands a tree out, read.
 
-### T95 (<why: the finding or measurement that files it>)
+**Performance work?** no
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as "no kind make builder-brief takes yet: brief its builder by hand", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)
+
+- **Approach**: `rust/guard/shared/src/builder_queue/repairs.rs`: `Repair::brief_kind` - `fix` for kind `integrate` (`INTEGRATE`), the kind itself otherwise - is what `command()` prints and what `offer` asks of `KINDS`, so `make builder-next`, `make queue` and `make builder-done`'s step 1 offer an integrate entry READY as `make builder-brief T=<tasks> F=<n> KIND=fix REPAIR=<r>`; `crates()` names no crate from its units (conflicting files, a carry's stop lines, a push line - one ending in `build` or `test` was read as crate directories); `read()` names its push's output (`why` `push`) or its carry's log, with a conflict's files, the first `NAMED` (5) and `(+k more, in the log)`. `rust/gate/crates/task/src/builder_brief.rs`: `repair_of` matches the brief's kind against `brief_kind`; the block's REPAIR line (`repair_line`) names the entry's shas, `integrate: carry in conflict` / `carry failed` / `push failed twice`, and "resolve what stands unmerged, `git add` it, make it green", then the read; its handout asks `take ... conflict-kept`. `builder_tree.rs` threads that word to `build_on` (`builder_done.rs`), which, where the LAST change's apply stops with paths unmerged, leaves them in the tree for the builder, logs its `builds-on` line as for a clean apply and says `IN CONFLICT - left unmerged for the builder: <paths>`; any other handout over a conflict is refused as before. The builder resolves, `git add`s and hands in; its done answers the entry (`repair_of`). Measured 2026-11-28: red first, `make rust-test CRATE=rust/guard/shared ONLY="builder_queue::repairs"` with a `brief_kind` that returned the entry's own kind, 2 of 7 failed (the offer passing r3 over, the reading); the task crate's `an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree` and the queue's `an_open_repair_entry_is_named_before_the_queue_s_next_entry` red among T96's 5 of 35; after, all green. The block with the conflict's line, measured in that test with the lane's real attempt path under the clone's `.git`, stays under the prefix guard's 2,000 characters (2,025 with the first, longer wording).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Briefed as `KIND=fix`, `integrate` added to no `KINDS`.** `KINDS` is read by the brief guard's marker, the queue's parser and the hand-in's section asks; an integrate builder's work is a fix's (bring the change onto main, make it green, its section and review). Label: the algorithmically easier route, the record silent on an integrate builder's kind.
+2. **The conflict left in the tree for an integrate repair's handout.** Its builder's job is the conflict; refusing the handout over it (today's rule for every handout, T09) would offer a command that refuses, which the module forbids. Only the last change's conflict is kept, so nothing is stacked over unmerged paths (git picks nothing over them): every `conflict` and `carry` entry has one change (T25), so each is handed out whole; a `push` entry of several changes whose EARLIER change conflicts on the handout is still refused - a narrowing, filed as T102 below. Label: the easier route; D3 step 3's resolve-and-`git add` for a hand-in's conflict, read for a handout's.
+5. **The shas the REPAIR line names are the entry's `changes`** - its `eject` lines' changes (`repairs::open`, 461 T15's rule), never the entry's `ejected` alone. Label: T15's Decision 7, kept.
+3. **The clone's HEAD as the base, not `origin/main`.** Every handout starts there; phase 2 refuses a handout while the clone holds commits `origin/main` lacks (D13), so the two agree when it is given; where the clone is behind and the change applies clean there, the hand-in's own apply onto `origin/main` meets the conflict and leaves it for the same builder (D3 step 3). Label: the easier route.
+4. **Five conflicting files named, the rest in the log.** Label: GUESS knob (`NAMED`): the block's 2,000-character cap.
 
 ### T95 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A failed push's or a stopped carry's repair entry is handed to a fresh builder by the command `make builder-next` prints, its brief naming the change, its tasks, its conflicting files and its log, the conflict standing in its tree to resolve.
+2. **The constraints.** 461 D7 (each repair to a fresh builder with its attempt file), T16 (the repair offered first), T19 and T25 (the integrate entries), T09 (a handout builds on done commits), the prefix guard's 2,000 characters.
+3. **Where each comes from.** R: plan.md D7; data-model.md, "A repair entry"; tasks.md T95; T25's found-and-left. O: `l7r-lane/repairs.jsonl`'s r4 (462 T321, `integrate`, `conflict`, one file), read 2026-11-28.
+4. **Do they describe the world here?** Yes: the task test files r4's shape - an integrate `conflict` entry whose change no longer applies to a moved clone - and runs `make builder-next`, `make builder-brief` and `make builder-done` on it.
+5. **The order.** After T16, T19, T25; with T96 (one builder: a push entry is a several-change entry); before T29.
+6. **The exits.** Green: the crates' tests and `make builder-checks` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red-first counts above turned green, 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A wrong outcome fixed: every integrate repair needed a hand brief, against D7's fresh builder by command.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- A `push` integrate entry of several changes whose earlier change conflicts with the clone's HEAD on the handout is refused, the tree put back, so its brief still costs the coordinator a hand brief (D7: "it applies them onto current origin/main ..., resolves what stopped the push, and hands in once"). Not fixed here: it needs the handout to stop at the first conflict and hand the builder the changes not yet applied, each logged `builds-on` so one done supersedes every ref - a new step of the brief's and the hand-in's, past this builder's three jobs; the plan review's round 1 ruled the narrowing (2026-11-28). Filed as T102; lands before T29.
+- Two files passed the 1,000-line bar with this change (`builder_done/tests.rs` 1,143 lines, `builder_tree.rs` 1,012, measured 2026-11-28 (`make quick`'s file-scale check, run by `make task-add`)): fixed here, split - the repair tests to `builder_done/tests/repairs.rs` (the parent 851 lines after, the new file 305, measured 2026-11-28 (`wc -l`)), `Env` and its program words to `builder_tree/env.rs` (933 and 91, measured the same way).
+
+**Performance work?** no
+
 
 ### T91 (<why: the finding or measurement that files it>)
 
@@ -1620,6 +1644,60 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T116 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T102 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T102 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+
+### T117 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T117 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

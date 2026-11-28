@@ -72,7 +72,7 @@ mod sections;
 mod words;
 
 const USAGE: &str =
-    "usage: l7r-gate land --carry [--no-commit] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted)";
+    "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]   (make carry FROM=<builder's worktree> [COMMIT=<sha>]; COMMIT=<sha> alone for a commit this clone's objects hold, as make builder-done keeps one; --no-commit applies it onto HEAD uncommitted; --stacked lays it over the staged paths an earlier no-commit apply left)";
 /// The pick's own continue, its editor answered.
 const CONTINUE: &str = "-c core.editor=true cherry-pick --continue";
 
@@ -737,7 +737,7 @@ fn end(
     Ok(0)
 }
 
-/// `l7r-gate land --carry [--no-commit] <tree> [<commit>]`, run in `root`.
+/// `l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]`, run in `root`.
 pub(super) fn cli(args: &[String], root: &Path) -> Reply {
     let mut said = Said {
         out: String::new(),
@@ -746,6 +746,9 @@ pub(super) fn cli(args: &[String], root: &Path) -> Reply {
     // the no-commit form (461 T05): applied onto HEAD and left uncommitted, its own verified end
     let no_commit = args.first().is_some_and(|a| a == "--no-commit");
     let args = &args[usize::from(no_commit)..];
+    // a repair of several changes stacked onto one tree (461 T96): the earlier applies' staged paths are the stack, never unfinished work
+    let stacked = no_commit && args.first().is_some_and(|a| a == "--stacked");
+    let args = &args[usize::from(stacked)..];
     // no tree named and a commit given: a commit the clone's own objects hold, as `make builder-done` keeps one (451 T397)
     let first = args.first().map_or("", String::as_str);
     let named = args.get(1).filter(|c| !c.is_empty());
@@ -760,7 +763,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Reply {
     };
     let commit = named.map_or("HEAD", String::as_str);
     let run = if no_commit {
-        apply::cli(root, from, commit, &mut said)
+        apply::cli(root, from, commit, stacked, &mut said)
     } else {
         carry(root, from, commit, &mut said)
     };

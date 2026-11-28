@@ -24,8 +24,10 @@
 //! Of the open ones, [`offer`] passes over two kinds with a line, and the rest are READY:
 //! - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
 //!   a fresh builder's;
-//! - NOT A BRIEF'S KIND - `integrate` (T19, a push failed twice) is no kind `make builder-brief` takes yet: never offered as a
-//!   command that refuses.
+//! - NOT A BRIEF'S KIND - a kind `make builder-brief` does not take: never offered as a command that refuses. An `integrate` entry
+//!   (T19, a push failed twice; T25, a carry stopped in conflict or failed) is briefed as a `fix` ([`Repair::brief_kind`], 461 T95),
+//!   read first from its push's output or its carry's log with its conflicting files ([`Repair::read`]), its handout leaving the
+//!   conflict in the tree for its builder (`builder_brief.rs`).
 //!
 //! A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 // GUARD_EDIT_OK: feature 461 T16 - a new operation, the lane's repair entries offered first by the builders' queue and the pool-idle guard
@@ -42,6 +44,10 @@ pub const FILE: &str = "repairs.jsonl";
 pub const KNOB: &str = "LANE_REPAIR_FIRST";
 /// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`).
 const STEPS: [&str; 5] = ["test", "lint", "cover-build", "cover-run", "build"];
+/// The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
+pub const INTEGRATE: &str = "integrate";
+/// The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
+const NAMED: usize = 5;
 
 /// A repair entry the queue may offer.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
@@ -78,8 +84,9 @@ impl Repair {
     #[must_use]
     pub fn crates(&self) -> Vec<String> {
         let mut out: Vec<String> = Vec::new();
-        // an arbiter's units are its ruling's words (`continue: fix the test`), never red units, whatever their last word
-        let units = if self.why == "arbiter" {
+        // an arbiter's units are its ruling's words (`continue: fix the test`), and an integrate entry's its conflicting files, its
+        // carry's stop lines or its push line (461 T95) - never red units, whatever their last word
+        let units = if self.why == "arbiter" || self.kind == INTEGRATE {
             &[][..]
         } else {
             &self.units[..]
@@ -103,6 +110,9 @@ impl Repair {
     /// ruling's row and the two red attempts (its `attempt` is the trigger, no file).
     #[must_use]
     pub fn read(&self) -> String {
+        if self.kind == INTEGRATE {
+            return self.integrate_read();
+        }
         if self.why != "arbiter" {
             return format!("the gate's output {}", self.attempt);
         }
@@ -133,6 +143,38 @@ impl Repair {
         )
     }
 
+    /// The kind its brief takes (461 T95): an `integrate` entry's builder is a fix's - it brings the change onto main and makes it
+    /// green there - and `integrate` is no kind of `KINDS`, which the guard, the queue and the hand-in read; any other, its own.
+    #[must_use]
+    pub fn brief_kind(&self) -> &str {
+        if self.kind == INTEGRATE {
+            "fix"
+        } else {
+            &self.kind
+        }
+    }
+
+    /// An integrate entry's reading (461 T95): its `attempt` is the push's output (`why` `push`, T19) or the carry's own log (T25),
+    /// and a conflict's `units` its conflicting files, the first `NAMED` of them - the rest in the log, so the brief stays under the
+    /// prefix guard's 2,000 characters however many conflict.
+    fn integrate_read(&self) -> String {
+        if self.why == "push" {
+            return format!("the push's output {}", self.attempt);
+        }
+        let log = format!("the carry's log {}", self.attempt);
+        if self.why != "conflict" || self.units.is_empty() {
+            return log;
+        }
+        let shown = self.units.iter().take(NAMED).cloned().collect::<Vec<_>>();
+        let more = self.units.len().saturating_sub(NAMED);
+        let rest = if more == 0 {
+            String::new()
+        } else {
+            format!(" (+{more} more, in the log)")
+        };
+        format!("{log}; in conflict: {}{rest}", shown.join(" "))
+    }
+
     /// The command that briefs its fresh builder.
     #[must_use]
     pub fn command(&self) -> String {
@@ -146,7 +188,7 @@ impl Repair {
             "make builder-brief T={} F={} KIND={}{named} REPAIR={}",
             self.tasks.join(","),
             self.key,
-            self.kind,
+            self.brief_kind(),
             self.id
         )
     }
@@ -316,11 +358,11 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.holder(),
                 t.tree.display()
             ))
-        } else if super::KINDS.contains(&r.kind.as_str()) {
+        } else if super::KINDS.contains(&r.brief_kind()) {
             None
         } else {
             Some(format!(
-                "kind {} is no kind make builder-brief takes yet: brief its builder by hand",
+                "kind {} is no kind make builder-brief takes: brief its builder by hand",
                 r.kind
             ))
         };

@@ -506,7 +506,8 @@ fn an_open_repair_entry_is_named_before_the_queue_s_next_entry() {
     let one = "T03 fix files=docs/a.md\n";
     put(&root, "specs/9001-x/queue.txt", one);
     let r1 = "make builder-brief T=T02 F=9001 KIND=fix REPAIR=r1   (9001 T02 (repair r1): the lane ejected c-r1 from batch 9001-1 (red); the gate's output /a-r1.log - a FRESH builder, never one kept past its report)";
-    let rest = format!("  repair READY after it: make builder-brief T=T05 F=9001 KIND=fix REPAIR=r4   (9001 T05 (repair r4))\n  repair passed over: 9001 T01 (repair r2) - in flight (9001 T01 holds {})\n  repair passed over: 9001 T03 (repair r3) - kind integrate is no kind make builder-brief takes yet: brief its builder by hand\n", tree.display());
+    // an integrate entry is briefed as a fix (461 T95), no longer passed over as no brief's kind
+    let rest = format!("  repair READY after it: make builder-brief T=T03 F=9001 KIND=fix REPAIR=r3   (9001 T03 (repair r3))\n  repair READY after it: make builder-brief T=T05 F=9001 KIND=fix REPAIR=r4   (9001 T05 (repair r4))\n  repair passed over: 9001 T01 (repair r2) - in flight (9001 T01 holds {})\n", tree.display());
     let next = ask("builder-next", &["9001"], &root).stdout;
     assert!(next.starts_with(&format!("builder-next: the lane's open repair entry:\n  {r1}\n{rest}builder-next: 9001 T03 (line 1")), "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;

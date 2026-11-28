@@ -1,0 +1,305 @@
+//! The lane's repair entries at the builders' end (461 T16, T67, T95, T96; moved out of `tests.rs` at the 1,000-line bar): a repair
+//! briefed and answered by its done, an arbiter's repair's reading, an integrate repair's conflict left in the tree, a repair of
+//! several changes stacked and handed in as one, and a cold handout building on its done commits.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+
+use super::{applier, done, held};
+use crate::builder_tree::tests::{pool_of, words};
+use crate::builder_tree::{self, Env};
+
+/// The lane's files for one ejected change of T01: its repair entry and its `eject` line.
+fn ejected(root: &Path, sha: &str) {
+    let lane = root.join(".git/l7r-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"red\", \"units\": [\"rust/x test\"], \"attempt\": \"/c/.git/l7r-lane/attempts/9001-1-1.log\"}}\n"));
+    put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
+}
+
+/// 461 T16 (D7, US4): an ejected change's repair entry is the next dispatch, ahead of a READY queue entry; its brief names the
+/// gate's output and the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and
+/// supersedes the ejected ref - after which no command offers it again.
+#[test]
+fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answered_by_its_done() {
+    let (dir, root, mut e, b1) = held("done-repair", "T01");
+    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
+    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    ejected(&root, &sha);
+    put(
+        &root,
+        "specs/9001-x/queue.txt",
+        "T02 fix files=scripts/a.py\nT03 fix files=scripts/b.py\n",
+    );
+    // another builder's done: its step 1 names the repair before the queue's READY T03
+    builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
+    put(&b1, "scripts/a.py", "a = 1\n");
+    let said = done(&b1, &e, "T02", "9001 T02: two", "");
+    assert_eq!(said.code, 0);
+    let first = format!("  1. make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-1 (red); the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log - a FRESH builder, never one kept past its report)\n", &sha[..10]);
+    assert!(said.stdout.contains(&first), "{}", said.stdout);
+    let brief = |a: &[&str]| crate::builder_brief::run(&words(a), &root, &e, "");
+    // a repair no open entry has, or briefed as another task's, is refused before any tree is taken
+    let none = brief(&["T01", "9001", "fix", "", "", "", "", "", "", "r9"]);
+    assert!(
+        none.stderr
+            .starts_with("builder-brief: refused - REPAIR=r9 is no open repair entry of the lane"),
+        "{}",
+        none.stderr
+    );
+    let other = brief(&["T03", "9001", "fix", "", "", "", "", "", "", "r1"]);
+    assert!(other.stderr.contains("REPAIR=r1 is 9001 T01 (repair r1) of kind fix, not this brief's: brief it as filed\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/x\" REPAIR=r1\n"), "{}", other.stderr);
+    assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 0);
+    // the repair's brief: the gate's output and the change named, the ejected commit applied in the tree uncommitted
+    let r = brief(&["T01", "9001", "fix", "", "", "rust/x", "", "", "", "r1"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let line = format!("REPAIR r1 (batch 9001-1, red): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: the gate's output /c/.git/l7r-lane/attempts/9001-1-1.log\n", &sha[..10]);
+    assert!(r.stdout.contains(&line), "{}", r.stdout);
+    assert!(
+        r.stderr
+            .contains("builder-tree: it builds on refs/l7r/done/9001-T01"),
+        "{}",
+        r.stderr
+    );
+    // still under the prefix guard's 2,000 characters with the repair's line (the fixture's paths read as a real tree's)
+    let n = r
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+    let tree = pool_of(&root)
+        .into_iter()
+        .find(|t| t.tasks == ["T01"])
+        .unwrap()
+        .tree;
+    assert!(git(&tree, &["status", "--porcelain"]).contains("scripts/n.py"));
+    // its done answers the entry and supersedes the ejected ref
+    put(&tree, "scripts/n.py", "n = 2\n");
+    let fixed = done(&root, &e, "T01", "9001 T01: the repair", "");
+    assert_eq!(fixed.code, 0, "{}", fixed.stderr);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let last = log
+        .lines()
+        .rfind(|l| l.contains("\"event\":\"done\""))
+        .unwrap();
+    assert!(last.contains("\"repair_of\":\"r1\""), "{last}");
+    assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
+    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
+}
+
+/// 461 T67 (T18's `file_ruled`): a repair entry of why `arbiter` carries the trigger as its `attempt`, which is no file - its
+/// brief and its offer name the ruling's row in the clone's `specs/<spec>/arbiter.jsonl` and the batch `stop` line's two attempt
+/// files instead.
+#[test]
+fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts() {
+    let (dir, root, mut e, b1) = held("done-arbiter", "T01");
+    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
+    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let lane = root.join(".git/l7r-lane");
+    let (a1, a2) = (
+        lane.join("attempts/9001-1-2.log"),
+        lane.join("attempts/9001-3-1.log"),
+    );
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-3\", \"why\": \"arbiter\", \"units\": [\"continue: fix the test\"], \"attempt\": \"ask:lane-T01\"}}\n"));
+    put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T11:00:00Z\", \"event\": \"stop\", \"batch\": \"9001-3\", \"why\": \"arbiter\", \"trigger\": \"ask:lane-T01\", \"spec\": \"9001-x\", \"tasks\": [\"T01\"], \"held\": [\"{sha}\"], \"attempts\": \"{} {}\"}}\n{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"of_batch\": \"9001-3\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"arbiter\"}}\n", a1.display(), a2.display()));
+    put(&root, "specs/9001-x/arbiter.jsonl", "{\"trigger\": \"ask:other\", \"ruling\": \"accept\"}\n{\"trigger\": \"ask:lane-T01\", \"ruling\": \"continue\", \"what\": \"fix the test\"}\n");
+    // named from the clone, the second attempt by its file name in the first's directory
+    let ruled = format!("the ruling of ask:lane-T01 and the red attempts, in {}: specs/9001-x/arbiter.jsonl line 2, .git/l7r-lane/attempts/9001-1-2.log 9001-3-1.log", root.display());
+    let next = crate::builder_queue::run("builder-next", &words(&["9001"]), &root, "", 3).stdout;
+    // a ruling's unit names no crate, though its last word is a step's (`test`)
+    let offered = format!("make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-3 (arbiter); {ruled} - a FRESH builder", &sha[..10]);
+    assert!(next.contains(&offered), "{next}");
+    let r = crate::builder_brief::run(
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let said = format!("REPAIR r1 (batch 9001-3, arbiter): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: {ruled}\n", &sha[..10]);
+    let out = &r.stdout;
+    assert!(out.contains(&said), "{out}");
+    assert!(!r.stdout.contains("output first: ask:"), "{}", r.stdout);
+    // still under the prefix guard's 2,000 characters with the ruling's and the attempts' paths (read as a real tree's)
+    let n = r
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+}
+
+/// The no-commit carry's door as its contract stands (461 T96): refused where the tree holds staged paths and `--stacked` is not
+/// given, as `land --carry --no-commit` refuses them; then `git cherry-pick -n` of its last word.
+fn stacking(dir: &Path) -> Vec<String> {
+    applier(
+        dir,
+        "eval last=\\${$#}\nif [ \"$4\" != --stacked ] && ! git diff --cached --quiet; then echo 'carry: refused - nothing applied: 1 staged path(s) stand uncommitted' >&2; exit 2; fi\nexec git cherry-pick -n \"$last\"",
+    )
+}
+
+/// T01 and T02 each with a done commit of its own (`scripts/n.py`, `scripts/m.py`), each built in `b1` and handed in apart.
+fn two_dones(root: &Path, e: &Env, b1: &Path) -> (String, String) {
+    put(b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(root, e, "T01", "9001 T01: one", "").code, 0);
+    builder_tree::run(&words(&["take", "T02", "9001"]), root, e);
+    put(b1, "scripts/m.py", "m = 1\n");
+    assert_eq!(done(root, e, "T02", "9001 T02: two", "").code, 0);
+    let rev = |r: &str| git(root, &["rev-parse", r]);
+    (rev("refs/l7r/done/9001-T01"), rev("refs/l7r/done/9001-T02"))
+}
+
+/// 461 T96: a repair ejecting several changes is handed out with each applied in order, one over the other, uncommitted - the second
+/// `--stacked` - and its builder hands all of them in as ONE commit, which supersedes every ejected ref and answers the entry. The
+/// same stacking hands out a plain bundle whose tasks each have a done commit (`make builder-brief T="T550 T301"`, 2026-11-28).
+#[test]
+fn a_repair_of_two_changes_is_handed_out_stacked_and_handed_in_as_one_commit() {
+    let (dir, root, mut e, b1) = held("done-repair-two", "T01");
+    e.apply = stacking(&dir);
+    let (one, two) = two_dones(&root, &e, &b1);
+    let lane = root.join(".git/l7r-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"fix\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"/c/a.log\"}}\n"));
+    put(&lane, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"unplaced\"}}\n")).concat());
+    // RED FIRST: the second apply was refused for the first's staged path, the tree put back and no tree handed out
+    let r = crate::builder_brief::run(
+        &words(&["T01,T02", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let said = format!("REPAIR r1 (batch 9001-1, unplaced): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - fix it on top. Read first: the gate's output /c/a.log\n", &one[..10], &two[..10]);
+    assert!(r.stdout.contains(&said), "{}", r.stdout);
+    for t in ["T01", "T02"] {
+        let built = format!("builder-tree: it builds on refs/l7r/done/9001-{t} (");
+        assert!(r.stderr.contains(&built), "{}", r.stderr);
+    }
+    // the second asked stacked, the first not (oldest first by author time, the sha breaking the fixture's one-second tie)
+    let args = std::fs::read_to_string(dir.join("apply.sh.args")).unwrap();
+    let stacked = |c: &str| args.ends_with(&format!("--no-commit\n--stacked\n\n{c}\n"));
+    assert!(stacked(&one) || stacked(&two), "{args}");
+    assert_eq!(
+        git(&b1, &["status", "--porcelain"]),
+        "A  scripts/m.py\nA  scripts/n.py"
+    );
+    // handed in as one: one commit of both changes and the fix, both refs at it, the entry answered
+    put(&b1, "scripts/n.py", "n = 2\n");
+    let fixed = done(&root, &e, "T01,T02", "9001 T01 T02: the repair", "");
+    assert_eq!(fixed.code, 0, "{}", fixed.stderr);
+    let (a, b) = (
+        git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]),
+        git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]),
+    );
+    assert_eq!(a, b);
+    assert!(a != one && a != two);
+    assert_eq!(
+        git(&root, &["show", "--name-only", "--format=", &a]),
+        "scripts/m.py\nscripts/n.py"
+    );
+    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+}
+
+/// Found by 461 T96: a COLD handout - no pool tree free, a new one made - builds on its tasks' done commits as a warm one does;
+/// it applied none, so its builder started without the work its brief said stood applied.
+#[test]
+fn a_cold_handout_builds_on_its_task_s_done_commit_as_a_warm_one_does() {
+    let (dir, root, mut e, b1) = held("done-cold-builds-on", "T01");
+    e.apply = stacking(&dir);
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01", "9001 T01: one", "").code, 0);
+    builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
+    let cold = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(cold.code, 0, "{}", cold.stderr);
+    let b2 = PathBuf::from(cold.stdout.trim());
+    assert_ne!(b2, b1);
+    assert!(cold.stderr.contains("is NEW and held by 9001 T01: COLD"));
+    assert!(cold
+        .stderr
+        .contains("builder-tree: it builds on refs/l7r/done/9001-T01 ("));
+    assert_eq!(git(&b2, &["status", "--porcelain"]), "A  scripts/n.py");
+}
+
+/// ...and a cold handout whose apply does not end verified hands its new tree out to no one.
+#[test]
+fn a_cold_handout_whose_apply_does_not_end_verified_is_refused_and_released() {
+    let (dir, root, mut e, b1) = held("done-cold-refused", "T01");
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01", "9001 T01: one", "").code, 0);
+    builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
+    e.apply = applier(&dir, "exit 1");
+    let refused = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(refused.code, 2);
+    assert!(
+        refused.stderr.contains("is NEW and held by 9001 T01: COLD"),
+        "{}",
+        refused.stderr
+    );
+    assert!(refused
+        .stderr
+        .contains("the handout could not build on refs/l7r/done/9001-T01"));
+    assert!(!pool_of(&root)
+        .iter()
+        .any(|t| t.tasks.iter().any(|x| x == "T01")));
+}
+
+/// 461 T95: an `integrate` repair (T25's carry stopped in conflict) is offered and briefed as a fix with its carry's log and its
+/// conflicting files; its handout leaves the conflict in the tree, unmerged, for its builder; resolved and added, its done answers
+/// the entry. A plain handout over the same conflict is refused, the tree put back.
+#[test]
+fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
+    let (dir, root, mut e, b1) = held("done-integrate", "T01");
+    e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
+    put(&b1, "scripts/n.py", "n = 1\n");
+    assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
+    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    // main moved under it: the change no longer applies clean
+    commit(&root, "scripts/n.py", "n = 3\n");
+    let lane = root.join(".git/l7r-lane");
+    // the carry's log where the lane keeps it, so the block's length is measured with a real tree's path
+    let log = format!(
+        "{}/l7r-lane/attempts/9001-1-carry-{}.log",
+        root.join(".git").display(),
+        &sha[..10]
+    );
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [\"{sha}\"], \"batch\": \"9001-1\", \"why\": \"conflict\", \"units\": [\"scripts/n.py\"], \"attempt\": \"{log}\"}}\n"));
+    put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"conflict\"}}\n"));
+    let read = format!("the carry's log {log}; in conflict: scripts/n.py");
+    // RED FIRST: passed over as "no kind make builder-brief takes yet: brief its builder by hand"
+    let next = crate::builder_queue::run("builder-next", &words(&["9001"]), &root, "", 3).stdout;
+    let offered = format!("make builder-brief T=T01 F=9001 KIND=fix REPAIR=r1   (9001 T01 (repair r1): the lane ejected {} from batch 9001-1 (conflict); {read} - a FRESH builder", &sha[..10]);
+    assert!(next.contains(&offered), "{next}");
+    // a plain handout over the conflict: refused, the tree put back free
+    let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(plain.code, 2, "{}", plain.stderr);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "");
+    let r = crate::builder_brief::run(
+        &words(&["T01", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let said = format!("REPAIR r1 (batch 9001-1, integrate: carry in conflict): the lane ejected {}, applied in your tree uncommitted - resolve what stands unmerged, `git add` it, make it green. Read first: {read}\n", &sha[..10]);
+    assert!(r.stdout.contains(&said), "{}", r.stdout);
+    assert!(r.stderr.contains("not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n"), "{}", r.stderr);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
+    let n = r
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+    // resolved and added, its done answers the entry and supersedes the ejected ref
+    put(&b1, "scripts/n.py", "n = 4\n");
+    git(&b1, &["add", "--", "scripts/n.py"]);
+    let fixed = done(&root, &e, "T01", "9001 T01: integrated", "");
+    assert_eq!(fixed.code, 0, "{}", fixed.stderr);
+    assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
+    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+}

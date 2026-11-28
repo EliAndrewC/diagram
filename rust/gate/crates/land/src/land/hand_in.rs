@@ -347,7 +347,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     }
     io(std::fs::write(hand.file("base"), &hand.base))?;
     must(&hand.tree, &["checkout", "-q", "--detach", &hand.base])?;
-    apply(&hand.tree, &hand.sha)
+    apply(&hand.tree, &hand.sha, false)
 }
 
 /// Step 5: a standing hand-in resumed in the tree that left it.

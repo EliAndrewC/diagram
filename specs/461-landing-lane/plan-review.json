@@ -1158,6 +1158,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T=\"T550 T301\"` the same)": {
+   "sha256": "aa9fc33669d5fc1dddf7586bcd5812b350c1688acc63922965560c265296be96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "c9d1570b91a6b7c80a8ce01583fbfb058b9d26425b8dd215d8a5ea5fb1f108cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)": {
+   "sha256": "074817bb28f25eab583f92661c98d0ddece15825f5fb2c5d0f10d0c6e9b5d5ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "cb30166ec5797a83e34f9ff9054f1844c514417e506c08ed12d0c25fc1ce7d63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7780,6 +7804,167 @@
      "why": "No approach, constraint, ordering or scope is stated, so nothing the spec or the GM's request leaves open is decided and nothing is narrowed. The boilerplate is the project's standing task procedure, not a choice about feature 461. This CLEAR approves no T79 approach: filling the placeholders changes both blocks' digests and owes a new review."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T=\"T550 T301\"` the same)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1",
+     "summary": "Stack the several changes by a --stacked flag on the no-commit carry (apply passes over the staged-paths refusal only), not by a scratch commit and soft reset between applies",
+     "class": "within",
+     "why": "A mechanism choice for D7/D14's no-commit handout of done commits; every change is still applied onto the base uncommitted, and a pick in progress or an unmerged path is still refused. Nothing asked is narrowed."
+    },
+    {
+     "id": "T96-2",
+     "summary": "A flag rather than dropping the staged-paths refusal: a hand make carry over someone's staged work still refuses; the hand-in asks apply unstacked",
+     "class": "within",
+     "why": "Keeps an existing safety refusal for every caller that did not stack the paths itself; the request and D7/D14 ask for a handout that builds on the done commits, which the flag delivers."
+    },
+    {
+     "id": "T96-3",
+     "summary": "The changes are applied in to_carry's order, oldest first by author time (451 T397's carry order), not the eject lines' order",
+     "class": "within",
+     "why": "Ordering detail the spec leaves open; reuses the carry's one order. No requirement fixes another order."
+    },
+    {
+     "id": "T96-4",
+     "summary": "A conflict between two stacked changes is refused as any handout's conflict (tree put back, the carry named), except T95's kept conflict, which is the last change's alone",
+     "class": "within",
+     "why": "The same treatment every handout conflict already gets; the 'except' widens what a builder may be handed (T95's kept conflict) rather than carving a case out of the rule. D7's carry-conflict repair entry is the lane's, at landing, and is untouched."
+    },
+    {
+     "id": "T96-5",
+     "summary": "The builder hands the entry in as ONE commit (make builder-done T=<every task>), superseding every builds-on ref; the brief's REPAIR line says so",
+     "class": "within",
+     "why": "D7 and D14: the repair's/successor's hand-in supersedes the earlier done ref; with several refs, one hand-in superseding each is that rule applied, and one hand-in per fresh builder is US4's shape."
+    },
+    {
+     "id": "T96-6",
+     "summary": "The plain bundle of two tasks each with a done commit is fixed by the same build_on change",
+     "class": "within",
+     "why": "D14's successor handout building on done commits; the same defect on the same path."
+    },
+    {
+     "id": "T96-7",
+     "summary": "Found and fixed: a cold handout (make_cold) never called build_on; take now builds on the done commits after make_cold and releases the tree on a refusal",
+     "class": "within",
+     "why": "A wrong outcome (a repair or closing half handed a tree without the work its brief says stands applied) fixed in the same step, as D7/D14 require; nothing left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate is added to no KINDS list",
+     "class": "within",
+     "why": "D7 sends every repair entry, the integrate kinds included, to a fresh builder by make builder-next / builder-brief; which brief kind carries it is a mechanism the spec leaves open, and the integrate builder's work (apply, resolve, make green, hand in superseding) is a fix's. Nothing asked is narrowed."
+    },
+    {
+     "id": "2a",
+     "summary": "For a single-change integrate entry (why conflict or carry, T25), the handout leaves the change's unmerged paths in the tree for the builder instead of refusing (T09's rule)",
+     "class": "within",
+     "why": "For these entries the last change is the only change, so keeping its conflict is exactly D7's handout ('applies the ejected commit ... without committing (D3's no-commit carry)') plus D3 step 3 ('the tree is left with it and the refusal names the files; the builder resolves them'), and D7's table row 'a US5 conflict the carry cannot merge -> a fresh builder'. It carries out what was asked."
+    },
+    {
+     "id": "2b",
+     "summary": "For a several-change integrate entry (why push, T19), only the LAST change's conflict is kept; a handout where an earlier change's apply stops in conflict is 'refused as before'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D7's table gives a green batch whose push failed twice to 'a fresh builder on a repair entry of kind integrate ... naming every change of the set ...: it applies them onto current origin/main with the carry's rules, resolves what stopped the push, and hands in once'; T95's own goal (part A item 1) is 'the conflict standing in its tree to resolve'. Under this block, a push entry whose non-last change conflicts is offered READY with a make builder-brief / builder-tree command that refuses - the outcome decision 2 itself says the module forbids - and so falls back to the hand brief T95 exists to remove: a wrong outcome left, not a difference. Not physically forced: not stacking applies over unmerged paths is forced, refusing is not - the handout can stop at the FIRST change that conflicts, leave it unmerged, and name the changes not yet applied (their shas) in the brief's REPAIR line for the builder to apply after resolving, so the superseding hand-in carries the whole set. Nothing in the block carries the case elsewhere: T96 is named only as sharing a builder, and 'Found and left? none'. The block should either keep the first stopped change's conflict and name the unapplied changes in the brief, or name the task that carries this case and file it as found-and-left."
+    },
+    {
+     "id": "3",
+     "summary": "The integrate repair's handout base is the clone's HEAD, not origin/main",
+     "class": "within",
+     "why": "D3's base by phase (HAND_IN_BASE: clone in phase 1, origin from phase 2) and D13 (from phase 2 the handout base is origin/main and the clone's HEAD alike) already settle this; where the clone is behind and the change applies clean there, the hand-in's own apply onto origin/main meets the conflict and D3 step 3 leaves it for the same builder, so the work still reaches origin/main as D7 asks. It departs from D7's wording ('applies ... onto origin/main') in route, not outcome."
+    },
+    {
+     "id": "4",
+     "summary": "The brief names the first five conflicting files (NAMED = 5) and '(+k more, in the log)'",
+     "class": "within",
+     "why": "A labeled GUESS knob for the prefix guard's 2,000-character cap; every file stays reachable through the log the brief names, so nothing asked is dropped."
+    },
+    {
+     "id": "5",
+     "summary": "Repair::crates() names no crate from an integrate entry's units (conflicting files, stop lines, a push line)",
+     "class": "within",
+     "why": "A correctness fix inside the mechanism: such units are not crate directories and reading one ending in build or test as a crate was wrong. Serves D7's brief carrying what the successor needs."
+    },
+    {
+     "id": "6",
+     "summary": "Repair::read() names the push's output (why push) or the carry's log with the conflict's files, and repair_line states the kind's cause and 'resolve what stands unmerged, git add it, make it green'",
+     "class": "within",
+     "why": "D7: the repair's brief carries the ejected commit and the attempt file's path; D7's table: the push builder is given the push's output, the conflict builder the conflict. This is that content."
+    },
+    {
+     "id": "7",
+     "summary": "build_on logs its builds-on line as for a clean apply and prints 'IN CONFLICT - left unmerged for the builder: <paths>'",
+     "class": "within",
+     "why": "The record and message of decision 2a's kept conflict; D3 step 3 asks that the files be named."
+    }
+   ],
+   "tasks": [
+    "T95"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T95-1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate added to no KINDS list.",
+     "class": "within",
+     "why": "D7 asks that every repair entry, integrate ones included, be handed to a fresh builder by the command make builder-next prints; which kind word the brief carries is a mechanism the spec leaves open, and the builder's work (bring the change onto main, make it green) is unchanged."
+    },
+    {
+     "id": "T95-2",
+     "summary": "An integrate repair's handout leaves the LAST change's conflict unmerged in the tree for the builder; a push entry of several changes whose EARLIER change conflicts on the handout is still refused, so it still costs the coordinator a hand brief, filed as T102 to land before T29.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows D7's push row ('applies them onto current origin/main ..., resolves what stopped the push, and hands in once') for one sub-case, for this task only. It does not carve that sub-case out of the feature: T102 is filed and ordered before T29, so the feature still has to deliver D7 as written. The sub-case left behind is a clean refusal with the tree put back, falling back to today's hand brief. That is a cost that lasts until T102, not a wrong outcome: the integration work itself still goes to a fresh builder, so SC-004 and the GM's 'a fresh agent per batch' purpose survive. It would be NOT LEGITIMATE if T102 were dropped, or were let land after T29."
+    },
+    {
+     "id": "T95-5",
+     "summary": "The shas the REPAIR line names are the entry's eject lines' changes, never the entry's ejected list alone.",
+     "class": "within",
+     "why": "This applies 461 T15 Decision 7 and data-model.md's 'An entry is a change's repair only where an eject line names it' as written."
+    },
+    {
+     "id": "T95-3",
+     "summary": "The handout applies onto the clone's HEAD rather than origin/main.",
+     "class": "within",
+     "why": "D13 makes the two the same at handout from phase 2 (a clone ahead of origin/main is refused), and in phase 1 D3 puts the base at the clone. Where the clone is behind, the hand-in's own apply onto origin/main meets the conflict and leaves it for the same builder (D3 step 3). So every conflict still reaches the repair's builder, and the GM's 'builder rebases onto current main' still happens at hand-in. No case of the request is lost."
+    },
+    {
+     "id": "T95-4",
+     "summary": "Five conflicting files are named in the brief, the rest pointed to in the log (NAMED, a GUESS knob).",
+     "class": "within",
+     "why": "This is a presentation knob under the prefix guard's 2,000-character cap. The full list stays in the log the brief names, so nothing the builder needs is withheld."
+    },
+    {
+     "id": "T95-approach",
+     "summary": "crates() names no crate from an integrate entry's units; read() names the push's output or the carry's log; other handouts over a conflict are refused as before (T09); two files over 1,000 lines are split.",
+     "class": "within",
+     "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9354,6 +9539,101 @@
      "summary": "While the runner waits on a hand landing, neither the lane log nor make lane says why a hand-in shows 'waiting'; filed as T116, ordered before T30 (needs a new lane-log event).",
      "class": "within",
      "why": "Not a wrong outcome: the status 'waiting' is true; a missing explanation is a gap, not a defect under XIV v2.36.0, so leaving it narrows nothing and needs no ruling. It is filed regardless."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "89e81819f9d06e7916f7772d92cf09e465762a58e9b2f1f0569656fc0bd4edd3",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T96-1",
+     "summary": "Stack the several changes by a --stacked flag on the no-commit carry (apply passes over the staged-paths refusal only), not by a scratch commit and soft reset between applies",
+     "class": "within",
+     "why": "A mechanism choice for D7/D14's no-commit handout of done commits; every change is still applied onto the base uncommitted, and a pick in progress or an unmerged path is still refused. Nothing asked is narrowed."
+    },
+    {
+     "id": "T96-2",
+     "summary": "A flag rather than dropping the staged-paths refusal: a hand make carry over someone's staged work still refuses; the hand-in asks apply unstacked",
+     "class": "within",
+     "why": "Keeps an existing safety refusal for every caller that did not stack the paths itself; the request and D7/D14 ask for a handout that builds on the done commits, which the flag delivers."
+    },
+    {
+     "id": "T96-3",
+     "summary": "The changes are applied in to_carry's order, oldest first by author time (451 T397's carry order), not the eject lines' order",
+     "class": "within",
+     "why": "Ordering detail the spec leaves open; reuses the carry's one order. No requirement fixes another order."
+    },
+    {
+     "id": "T96-4",
+     "summary": "A conflict between two stacked changes is refused as any handout's conflict (tree put back, the carry named), except T95's kept conflict, which is the last change's alone",
+     "class": "within",
+     "why": "The same treatment every handout conflict already gets; the 'except' widens what a builder may be handed (T95's kept conflict) rather than carving a case out of the rule. D7's carry-conflict repair entry is the lane's, at landing, and is untouched."
+    },
+    {
+     "id": "T96-5",
+     "summary": "The builder hands the entry in as ONE commit (make builder-done T=<every task>), superseding every builds-on ref; the brief's REPAIR line says so",
+     "class": "within",
+     "why": "D7 and D14: the repair's/successor's hand-in supersedes the earlier done ref; with several refs, one hand-in superseding each is that rule applied, and one hand-in per fresh builder is US4's shape."
+    },
+    {
+     "id": "T96-6",
+     "summary": "The plain bundle of two tasks each with a done commit is fixed by the same build_on change",
+     "class": "within",
+     "why": "D14's successor handout building on done commits; the same defect on the same path."
+    },
+    {
+     "id": "T96-7",
+     "summary": "Found and fixed: a cold handout (make_cold) never called build_on; take now builds on the done commits after make_cold and releases the tree on a refusal",
+     "class": "within",
+     "why": "A wrong outcome (a repair or closing half handed a tree without the work its brief says stands applied) fixed in the same step, as D7/D14 require; nothing left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T95": {
+   "section_sha256": "c00c922a5efe8e80bfcf921c9290c9c770f1047847104dfc0ad4172d8c3dfaac",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T95-1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate added to no KINDS list.",
+     "class": "within",
+     "why": "D7 asks that every repair entry, integrate ones included, be handed to a fresh builder by the command make builder-next prints; which kind word the brief carries is a mechanism the spec leaves open, and the builder's work (bring the change onto main, make it green) is unchanged."
+    },
+    {
+     "id": "T95-2",
+     "summary": "An integrate repair's handout leaves the LAST change's conflict unmerged in the tree for the builder; a push entry of several changes whose EARLIER change conflicts on the handout is still refused, so it still costs the coordinator a hand brief, filed as T102 to land before T29.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows D7's push row ('applies them onto current origin/main ..., resolves what stopped the push, and hands in once') for one sub-case, for this task only. It does not carve that sub-case out of the feature: T102 is filed and ordered before T29, so the feature still has to deliver D7 as written. The sub-case left behind is a clean refusal with the tree put back, falling back to today's hand brief. That is a cost that lasts until T102, not a wrong outcome: the integration work itself still goes to a fresh builder, so SC-004 and the GM's 'a fresh agent per batch' purpose survive. It would be NOT LEGITIMATE if T102 were dropped, or were let land after T29."
+    },
+    {
+     "id": "T95-5",
+     "summary": "The shas the REPAIR line names are the entry's eject lines' changes, never the entry's ejected list alone.",
+     "class": "within",
+     "why": "This applies 461 T15 Decision 7 and data-model.md's 'An entry is a change's repair only where an eject line names it' as written."
+    },
+    {
+     "id": "T95-3",
+     "summary": "The handout applies onto the clone's HEAD rather than origin/main.",
+     "class": "within",
+     "why": "D13 makes the two the same at handout from phase 2 (a clone ahead of origin/main is refused), and in phase 1 D3 puts the base at the clone. Where the clone is behind, the hand-in's own apply onto origin/main meets the conflict and leaves it for the same builder (D3 step 3). So every conflict still reaches the repair's builder, and the GM's 'builder rebases onto current main' still happens at hand-in. No case of the request is lost."
+    },
+    {
+     "id": "T95-4",
+     "summary": "Five conflicting files are named in the brief, the rest pointed to in the log (NAMED, a GUESS knob).",
+     "class": "within",
+     "why": "This is a presentation knob under the prefix guard's 2,000-character cap. The full list stays in the log the brief names, so nothing the builder needs is withheld."
+    },
+    {
+     "id": "T95-approach",
+     "summary": "crates() names no crate from an integrate entry's units; read() names the push's output or the carry's log; other handouts over a conflict are refused as before (T09); two files over 1,000 lines are split.",
+     "class": "within",
+     "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
     }
    ],
    "verdict": "CLEAR"

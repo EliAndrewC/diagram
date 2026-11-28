@@ -55,12 +55,9 @@ pub(crate) fn verified(
     let mut every: Vec<String> = refusals(root)?
         .into_iter()
         .filter(|r| {
-            ![
-                " staged path(s) stand uncommitted in ",
-                " path(s) unmerged in ",
-            ]
-            .iter()
-            .any(|w| r.contains(w))
+            ![STAGED, " path(s) unmerged in "]
+                .iter()
+                .any(|w| r.contains(w))
         })
         .collect();
     let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
@@ -82,9 +79,18 @@ pub(crate) fn verified(
     })
 }
 
-/// `sha` applied onto `root`'s HEAD without committing, with the carry's rules, and its end verified.
-pub(crate) fn apply(root: &Path, sha: &str) -> Result<Applied, String> {
-    let stops = refusals(root)?;
+/// The refusal's words for staged paths (`unfinished::refusals`' own), which a stacked apply passes over.
+const STAGED: &str = " staged path(s) stand uncommitted in ";
+
+/// `sha` applied onto `root`'s HEAD without committing, with the carry's rules, and its end verified. `stacked` (461 T96): laid over
+/// the staged paths earlier no-commit applies left - `git cherry-pick -n` picks against the index, so a repair's several changes, or
+/// a bundle's several done commits, stand one over the other uncommitted on the HEAD they were handed out at; only the staged paths
+/// are passed over, a pick in progress or a path unmerged refused as unstacked. The hand-in asks it unstacked: its base is clean.
+pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, String> {
+    let stops: Vec<String> = refusals(root)?
+        .into_iter()
+        .filter(|r| !(stacked && r.contains(STAGED)))
+        .collect();
     if !stops.is_empty() {
         return Ok(Applied::Refused(format!(
             "{} holds unfinished work: {}",
@@ -140,12 +146,18 @@ pub(crate) fn ended(end: Result<usize, Vec<String>>, resolved: Vec<String>) -> A
     }
 }
 
-/// `l7r-gate land --carry --no-commit <tree> [<commit>]`: `commit` of `from` applied onto `root` and said; its exit.
-pub(super) fn cli(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32, String> {
+/// `l7r-gate land --carry --no-commit [--stacked] <tree> [<commit>]`: `commit` of `from` applied onto `root` and said; its exit.
+pub(super) fn cli(
+    root: &Path,
+    from: &Path,
+    commit: &str,
+    stacked: bool,
+    said: &mut Said,
+) -> Result<i32, String> {
     let Some(sha) = super::located(root, from, commit, said)? else {
         return Ok(2);
     };
-    let applied = apply(root, &sha)?;
+    let applied = apply(root, &sha, stacked)?;
     Ok(told(root, &sha, &applied, said))
 }
 

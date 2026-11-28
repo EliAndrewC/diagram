@@ -99,7 +99,8 @@ fn repair_of(
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == a.repair) else {
         return Err(format!("builder-brief: refused - REPAIR={} is no open repair entry of the lane: answered, superseded or never ejected. make builder-next names the open ones\n", a.repair));
     };
-    if r.key != key || r.tasks != tasks || r.kind != a.kind {
+    // an integrate entry is a fix's brief (461 T95): `brief_kind`, as its offer's command names it
+    if r.key != key || r.tasks != tasks || r.brief_kind() != a.kind {
         return Err(format!("builder-brief: refused - REPAIR={} is {} of kind {}, not this brief's: brief it as filed\n  {}\n", r.id, r.name(), r.kind, r.command()));
     }
     Ok(Some(r))
@@ -180,6 +181,50 @@ fn plan_read(task: &str) -> String {
     format!("Read your plan sections with `make plan-section T={task}`, never by grep, sed or a Read over plan.md or plan-done.md.\n")
 }
 
+/// The words that take the brief's tree: an integrate repair's handout leaves its conflict in the tree, resolving it that builder's
+/// job (461 T95).
+fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
+    let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
+    if repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
+        words.push(builder_tree::CONFLICT_KEPT.to_owned());
+    }
+    words
+}
+
+/// The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
+/// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
+/// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
+fn repair_line(r: &Repair) -> String {
+    let shas: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
+    let (what, todo) = if r.kind == repairs::INTEGRATE {
+        // short on purpose: the block stays under the prefix guard's 2,000 characters with a real tree's paths (2,025 with the
+        // longer wording, in the test)
+        let how = match r.why.as_str() {
+            "push" => "push failed twice",
+            "conflict" => "carry in conflict",
+            _ => "carry failed",
+        };
+        (
+            format!("integrate: {how}"),
+            "resolve what stands unmerged, `git add` it, make it green",
+        )
+    } else {
+        (r.why.clone(), "fix it on top")
+    };
+    let one = if shas.len() > 1 {
+        " in order, one over the other, handed in as ONE commit"
+    } else {
+        ""
+    };
+    format!(
+        "REPAIR {} (batch {}, {what}): the lane ejected {}, applied in your tree uncommitted{one} - {todo}. Read first: {}",
+        r.id,
+        r.batch,
+        shas.join(" "),
+        r.read()
+    )
+}
+
 /// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
 fn block(
     a: &Ask,
@@ -252,8 +297,7 @@ fn block(
     }
     // 461 T16 (D7, 451 T308): a repair's builder is FRESH and given what it needs whole - the gate's output and the change
     if let Some(r) = fixing {
-        let shas: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
-        let _ = writeln!(out, "REPAIR {} (batch {}, {}): the lane ejected {}, applied in your tree uncommitted - fix it on top. Read first: {}", r.id, r.batch, r.why, shas.join(" "), r.read());
+        let _ = writeln!(out, "{}", repair_line(r));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
     if a.kind != "measurement" {
@@ -349,11 +393,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Re
         }
         let _ = writeln!(notes, "builder-brief: {task}'s line names a new mechanism ({what}); briefed as one fix on SIZING_OK: {sizing_ok}");
     }
-    let took = builder_tree::run(
-        &["take".to_owned(), a.task.to_owned(), key.clone()],
-        cwd,
-        env,
-    );
+    let took = builder_tree::run(&take(&a, &key, repair.as_ref()), cwd, env);
     if took.code != 0 {
         return took;
     }

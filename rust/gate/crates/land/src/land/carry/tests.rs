@@ -667,9 +667,9 @@ fn the_arguments_are_checked() {
     ] {
         let said = cli(&args, &root);
         assert_eq!(said.code, 2);
-        assert!(said
-            .stderr
-            .starts_with("usage: l7r-gate land --carry [--no-commit] <tree> [<commit>]"));
+        assert!(said.stderr.starts_with(
+            "usage: l7r-gate land --carry [--no-commit [--stacked]] <tree> [<commit>]"
+        ));
     }
     let said = cli(
         &[builder.to_string_lossy().into_owned(), "no-such".to_owned()],

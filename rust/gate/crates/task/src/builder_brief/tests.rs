@@ -7,6 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 use l7r_shared::builder_brief::{parse, Marker};
 use l7r_shared::builder_pool;
+use l7r_shared::builder_queue::repairs::Repair;
 
 use super::{run, task_line};
 use crate::builder_tree::Env;
@@ -372,4 +373,29 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
         .unwrap()
         .to_owned();
     assert!(!last.contains("\"entry\""), "{last}");
+}
+
+/// 461 T95: an integrate entry's REPAIR line says how the lane could not land it - its push, its carry - and its several changes
+/// stand one over the other, handed in as one commit (T96).
+#[test]
+fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
+    let r = Repair {
+        id: "r5".to_owned(),
+        kind: "integrate".to_owned(),
+        batch: "9001-2".to_owned(),
+        why: "push".to_owned(),
+        attempt: "/l/9001-2-2.log".to_owned(),
+        changes: vec!["a".repeat(40), "b".repeat(40)],
+        ..Repair::default()
+    };
+    let said = super::repair_line(&r);
+    let push = format!("REPAIR r5 (batch 9001-2, integrate: push failed twice): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - resolve what stands unmerged, `git add` it, make it green. Read first: the push's output /l/9001-2-2.log", "a".repeat(10), "b".repeat(10));
+    assert_eq!(said, push);
+    let carry = Repair {
+        why: "carry".to_owned(),
+        ..r
+    };
+    let said = super::repair_line(&carry);
+    assert!(said.contains("(batch 9001-2, integrate: carry failed): "));
+    assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
 }

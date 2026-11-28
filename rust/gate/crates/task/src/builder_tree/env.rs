@@ -1,0 +1,91 @@
+//! What a builder-tree run reads of the world outside the repository (`Env`, 451 T285 onward), and the words of the two programs a
+//! handout starts - the clone's memory sampler and the no-commit carry's door - moved out of `builder_tree.rs` at the 1,000-line bar
+//! (461 T95).
+
+use std::path::PathBuf;
+
+use l7r_shared::builder_pool;
+
+/// What a run reads of the world outside the repository.
+pub(crate) struct Env {
+    /// The build cache's root (`~/.cache/l7r-cargo-target`).
+    pub cache: PathBuf,
+    /// The most trees the pool holds.
+    pub cap: usize,
+    /// The time, as the registry writes it.
+    pub now: String,
+    /// The tenths of a second a command waits its turn on the registry before taking a dead holder's.
+    pub lock_tries: u32,
+    /// `DISCARD`: the reason a free tree's uncommitted work may go.
+    pub discard: String,
+    /// `REASON`: why a tree is dropped.
+    pub reason: String,
+    /// The seconds a new tree's guard build may take.
+    pub guard_secs: String,
+    /// A warm handout starts the tree's pre-warm (`L7R_PREWARM` not `0`).
+    pub prewarm: bool,
+    /// The program and arguments that start the clone's memory sampler where none runs; empty for none (`L7R_SAMPLER=0`).
+    pub sampler: Vec<String>,
+    /// `L7R_LANE_TREE`: the lane's tree, a path or a name beside the clone; empty for `<clone>-land` (feature 461 D1).
+    pub lane_tree: String,
+    /// The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
+    /// --no-commit` (461 T05's door), given `""` and the sha, run in the tree; empty where the binary is not known (461 T09, D14).
+    pub apply: Vec<String>,
+    /// Phase 2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22): a handout is refused while the
+    /// clone's HEAD holds commits `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
+    pub origin: bool,
+}
+
+impl Env {
+    pub(crate) fn live() -> Self {
+        let var = |n: &str| std::env::var(n).unwrap_or_default();
+        let or = |n: &str, d: &str| {
+            Some(var(n))
+                .filter(|v| !v.is_empty())
+                .unwrap_or(d.to_owned())
+        };
+        Self {
+            cache: PathBuf::from(or(
+                "L7R_BUILDER_CACHE",
+                &format!("{}/.cache/l7r-cargo-target", var("HOME")),
+            )),
+            cap: var("L7R_BUILDER_POOL").parse().unwrap_or(builder_pool::CAP),
+            now: crate::utc_text(crate::now_secs()),
+            lock_tries: 100,
+            discard: var("DISCARD"),
+            reason: var("REASON"),
+            // GUESS: a cold guard build was 19 s with every core busy (449 T004); thirty minutes is past any load seen
+            guard_secs: or("L7R_BUILDER_GUARD_SECS", "1800"),
+            prewarm: var("L7R_PREWARM") != "0",
+            sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),
+            lane_tree: var("L7R_LANE_TREE"),
+            apply: apply_words(std::env::current_exe().ok()),
+            // a knob the hand-in refuses is no phase 1: the stricter reading, origin's
+            origin: builder_pool::hand_in_base(Some(&var(builder_pool::HAND_IN_BASE)))
+                != Ok(builder_pool::Base::Clone),
+        }
+    }
+}
+
+/// The words that ask for the clone's sampler: the gate binary `exe` with `measure sampler start`; none where the knob
+/// (`L7R_SAMPLER`) is `0` or the binary is not known. Apart from [`Env::live`] so each case is a test's, whatever the
+/// environment a run of the tests has.
+pub(super) fn sampler_words(exe: Option<PathBuf>, knob: &str) -> Vec<String> {
+    let Some(exe) = exe.filter(|_| knob != "0") else {
+        return Vec::new();
+    };
+    [&exe.to_string_lossy(), "measure", "sampler", "start"]
+        .map(str::to_owned)
+        .to_vec()
+}
+
+/// The words that apply a done commit onto a tree uncommitted: the gate binary `exe` with `land --carry --no-commit`; none where
+/// the binary is not known.
+pub(super) fn apply_words(exe: Option<PathBuf>) -> Vec<String> {
+    exe.map(|exe| {
+        [&exe.to_string_lossy(), "land", "--carry", "--no-commit"]
+            .map(str::to_owned)
+            .to_vec()
+    })
+    .unwrap_or_default()
+}

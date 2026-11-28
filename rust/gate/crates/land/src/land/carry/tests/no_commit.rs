@@ -94,7 +94,7 @@ fn a_file_the_commit_deletes_is_held_where_the_working_tree_lacks_it() {
     git(&builder, &["commit", "-qm", "T05: lib.rs gone"]);
     let sha = head(&builder);
     assert_eq!(
-        apply(&root, &sha),
+        apply(&root, &sha, false),
         Ok(Applied::Verified {
             files: 1,
             resolved: Vec::new()
@@ -114,7 +114,7 @@ fn a_file_the_commit_deletes_is_held_where_the_working_tree_lacks_it() {
     git(&root, &["commit", "-qm", "gone here first"]);
     let sha = head(&builder);
     assert_eq!(
-        apply(&root, &sha),
+        apply(&root, &sha, false),
         Ok(Applied::Verified {
             files: 2,
             resolved: Vec::new()
@@ -134,7 +134,7 @@ fn an_empty_apply_verifies_with_nothing_staged() {
     );
     let sha = head(&builder);
     assert_eq!(
-        apply(&root, &sha),
+        apply(&root, &sha, false),
         Ok(Applied::Verified {
             files: 1,
             resolved: Vec::new()
@@ -308,16 +308,19 @@ fn unfinished_work_no_commit_and_a_pick_that_cannot_start_are_refused() {
         said
     };
     has(
-        &refused(apply(&root, "no-such-ref")),
+        &refused(apply(&root, "no-such-ref", false)),
         " holds no commit no-such-ref",
     );
     // an unstaged edit in the pick's way: git refuses to start, nothing unmerged
     std::fs::write(root.join("rust/lib.rs"), "fn local() {}\n").unwrap();
-    has(&refused(apply(&root, &sha)), "git cherry-pick -n said: ");
+    has(
+        &refused(apply(&root, &sha, false)),
+        "git cherry-pick -n said: ",
+    );
     // a staged change is unfinished work
     git(&root, &["add", "--", "rust/lib.rs"]);
     has(
-        &refused(apply(&root, &sha)),
+        &refused(apply(&root, &sha, false)),
         " holds unfinished work: 1 staged path(s)",
     );
     let (code, _, err) = applied(&root, &builder);
@@ -360,5 +363,65 @@ fn a_not_verified_apply_exits_1_and_says_what_failed() {
     assert_eq!(
         Form::NoCommit.then(),
         "nothing to continue (the no-commit form commits nothing)"
+    );
+}
+
+#[test]
+fn a_stacked_apply_lays_a_second_commit_over_the_first_s_staged_paths() {
+    // RED FIRST (461 T96): a repair of several changes, or a bundle whose tasks each have a done commit, is handed out by one
+    // no-commit apply a commit, each onto the last's staged paths - and the apply refused the second for them ("13 staged path(s)
+    // stand uncommitted", `make builder-brief REPAIR=r3`, 2026-11-28); `--stacked` lays it over them, as `git cherry-pick -n` does
+    let (_dir, root, builder) = trees("apply-stacked");
+    commit(&builder, "T01: one", &[("rust/a.rs", "fn a() {}\n")]);
+    let one = head(&builder);
+    commit(
+        &builder,
+        "T02: two",
+        &[
+            ("rust/a.rs", "fn a() {}\nfn b() {}\n"),
+            ("rust/c.rs", "fn c() {}\n"),
+        ],
+    );
+    let two = head(&builder);
+    let base = head(&root);
+    let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let first = cli(&words(&["--no-commit", "", &one]), &root);
+    assert_eq!((first.code, first.stderr.as_str()), (0, ""));
+    // without the flag the second is refused for the first's staged path, nothing applied
+    let plain = cli(&words(&["--no-commit", "", &two]), &root);
+    assert_eq!(plain.code, 2);
+    has(&plain.stderr, "carry: refused - nothing applied: ");
+    has(&plain.stderr, "1 staged path(s) stand uncommitted");
+    let stacked = cli(&words(&["--no-commit", "--stacked", "", &two]), &root);
+    assert_eq!(
+        (stacked.code, stacked.stderr.as_str()),
+        (0, ""),
+        "{}",
+        stacked.stdout
+    );
+    has(
+        &stacked.stdout,
+        "its 2 non-spec file(s) in the working tree",
+    );
+    assert_eq!(head(&root), base);
+    assert_eq!(
+        git(&root, &["status", "--porcelain"]),
+        "A  rust/a.rs\nA  rust/c.rs"
+    );
+    assert_eq!(
+        std::fs::read_to_string(root.join("rust/a.rs")).unwrap(),
+        "fn a() {}\nfn b() {}\n"
+    );
+    // a pick in progress or a path unmerged is refused stacked as plain: only the staged paths are the stack's
+    std::fs::write(root.join(".git/CHERRY_PICK_HEAD"), format!("{two}\n")).unwrap();
+    let held = cli(&words(&["--no-commit", "--stacked", "", &two]), &root);
+    assert_eq!(held.code, 2);
+    has(&held.stderr, "a cherry-pick is in progress in ");
+    // the flag is the no-commit form's alone
+    let alone = cli(&words(&["--stacked", "", &two]), &root);
+    assert_eq!(alone.code, 2);
+    has(
+        &alone.stderr,
+        "usage: l7r-gate land --carry [--no-commit [--stacked]]",
     );
 }

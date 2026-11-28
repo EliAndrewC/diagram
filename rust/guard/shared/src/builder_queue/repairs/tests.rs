@@ -1,5 +1,5 @@
 //! The repair entries the queue offers (461 T16): offered only once an `eject` line names one, its changes those lines', closed by a
-//! done line's `repair_of` or a later hand-in of its task, passed over in flight or of a kind no brief takes, and offered by the
+//! done line's `repair_of` or a later hand-in of its task, passed over in flight, an `integrate` one briefed as a fix (T95), and offered by the
 //! idle rule before a READY queue entry.
 
 use std::path::Path;
@@ -172,7 +172,7 @@ fn an_arbiter_s_repair_reads_its_ruling_s_row_and_the_stop_line_s_attempts() {
 }
 
 #[test]
-fn in_flight_and_a_kind_no_brief_takes_are_passed_over() {
+fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
     let (dir, common) = world("offer");
     let held = vec![Tree {
         tree: dir.join("c-b0"),
@@ -181,28 +181,78 @@ fn in_flight_and_a_kind_no_brief_takes_are_passed_over() {
         since: String::new(),
     }];
     let o = offer(&common, &held);
-    assert_eq!(ids(&o.ready), ["r2"]);
-    let passed: Vec<(&str, &str)> = o
-        .passed
-        .iter()
-        .map(|(r, w)| (r.id.as_str(), w.as_str()))
-        .collect();
-    assert_eq!(passed[0].0, "r1");
-    let why = passed[0].1;
+    // RED FIRST (461 T95): r3 (integrate, a push failed twice) was passed over as "no kind make builder-brief takes yet"
+    assert_eq!(ids(&o.ready), ["r2", "r3"]);
+    assert_eq!(o.passed.len(), 1);
+    let (r1, why) = &o.passed[0];
+    assert_eq!(r1.id, "r1");
     assert!(why.starts_with("in flight (461 T13 holds "), "{why}");
-    assert_eq!(
-        passed[1],
-        (
-            "r3",
-            "kind integrate is no kind make builder-brief takes yet: brief its builder by hand"
-        )
-    );
     // another feature's hold of T13 holds nothing back
     let other = vec![Tree {
         feature: "451".to_owned(),
         ..held[0].clone()
     }];
-    assert_eq!(ids(&offer(&common, &other).ready), ["r1", "r2"]);
+    assert_eq!(ids(&offer(&common, &other).ready), ["r1", "r2", "r3"]);
+}
+
+/// A kind no brief takes - no writer files one today - is passed over with why, never offered as a command that refuses.
+#[test]
+fn a_kind_no_brief_takes_is_passed_over() {
+    let (_dir, common) = world("no-kind");
+    let entry = r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "461-landing-lane", "tasks": ["T18"], "kind": "mystery", "ejected": ["fff"], "batch": "461-9", "why": "red", "units": [], "attempt": "/a5.log"}"#;
+    let eject = r#"{"utc": "2026-11-28T03:00:10Z", "event": "eject", "batch": "461-9", "change": "fff", "repair": "r5", "why": "red"}"#;
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{ENTRIES}{entry}\n"),
+    );
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &format!("{LANE}{eject}\n"),
+    );
+    let o = offer(&common, &[]);
+    let (r5, why) = o.passed.last().unwrap();
+    assert_eq!(r5.id, "r5");
+    assert_eq!(
+        why,
+        "kind mystery is no kind make builder-brief takes: brief its builder by hand"
+    );
+}
+
+/// 461 T95: an `integrate` entry (T19's push, T25's conflict and carry) is a fix's brief - its own kind is no brief's - naming no
+/// crate from its units, which are files or the carry's lines, and read first from the carry's log or the push's output.
+#[test]
+fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files() {
+    let (_dir, common) = world("integrate");
+    let r3 = open(&common).into_iter().find(|r| r.id == "r3").unwrap();
+    assert_eq!((r3.kind.as_str(), r3.brief_kind()), ("integrate", "fix"));
+    assert_eq!(
+        r3.command(),
+        "make builder-brief T=T16 F=461 KIND=fix REPAIR=r3"
+    );
+    assert_eq!(r3.read(), "the push's output /a3.log");
+    let at = |why: &str, units: &[&str]| Repair {
+        why: why.to_owned(),
+        kind: "integrate".to_owned(),
+        units: units.iter().map(|u| (*u).to_owned()).collect(),
+        attempt: "/l/9-carry-abc.log".to_owned(),
+        ..r3.clone()
+    };
+    // a conflicting file whose path ends as a step's word names no crate, nor does a carry's stop line
+    let conflict = at("conflict", &["rust/x/src/a.rs", "rust/y build"]);
+    assert!(conflict.crates().is_empty());
+    assert_eq!(
+        conflict.read(),
+        "the carry's log /l/9-carry-abc.log; in conflict: rust/x/src/a.rs rust/y build"
+    );
+    let many: Vec<String> = (1..=7).map(|i| format!("f{i}")).collect();
+    let refs: Vec<&str> = many.iter().map(String::as_str).collect();
+    assert_eq!(
+        at("conflict", &refs).read(),
+        "the carry's log /l/9-carry-abc.log; in conflict: f1 f2 f3 f4 f5 (+2 more, in the log)"
+    );
+    let carry = at("carry", &["carry: refused - nothing carried: test"]);
+    assert!(carry.crates().is_empty());
+    assert_eq!(carry.read(), "the carry's log /l/9-carry-abc.log");
 }
 
 #[test]
