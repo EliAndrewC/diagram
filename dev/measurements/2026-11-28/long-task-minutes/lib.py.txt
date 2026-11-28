@@ -1,0 +1,61 @@
+#!/usr/bin/env python3
+"""long-task minutes: the small-task-floor walker (analyze.py's load) generalized to any builder transcript.
+Books every wall second of one builder's clock ONCE: pre (model, or wait when the next row is a user row) + tool."""
+import json, re, datetime as dt
+D='/home/agent/.claude/projects/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/subagents/agent-%s.jsonl'
+def ts(s): return dt.datetime.fromisoformat(s.replace('Z','+00:00'))
+def strip_heredoc(c):
+    return re.sub(r"<<-?\s*'?\"?(\w+)'?\"?.*?\n\1\b", '<<HEREDOC', c, flags=re.S)
+MK=re.compile(r'(?:^|&&|;|\(|\|\||\bdo|\bthen|\bnohup|\btimeout \d+)\s*(?:time\s+)?(?:[A-Z_]+=\S+\s+)*make +(?:-\S+ +)*((?:[A-Z_]+=(?:"[^"]*"|\S+) +)*)([a-z][a-z0-9-]+)')
+def load(aid):
+    rows=[]; results={}; out={}; cache={}
+    for line in open(D%aid):
+        try: e=json.loads(line)
+        except Exception: continue
+        t=e.get('timestamp'); m=e.get('message') or {}; c=m.get('content')
+        if e.get('type')=='assistant' and isinstance(c,list):
+            u=m.get('usage') or {}; mid=m.get('id')
+            out[mid]=max(out.get(mid,0),u.get('output_tokens') or 0)
+            cache[mid]=max(cache.get(mid,0),(u.get('cache_read_input_tokens') or 0)+(u.get('cache_creation_input_tokens') or 0)+(u.get('input_tokens') or 0))
+            for b in c:
+                if b.get('type')=='tool_use':
+                    i=b.get('input') or {}; raw=i.get('command') or i.get('file_path') or i.get('prompt') or i.get('query') or json.dumps(i)
+                    mk=[]; body=raw
+                    if b['name']=='Bash':
+                        body=strip_heredoc(raw)
+                        mk=[x[1] for x in MK.findall(body)]
+                        body=re.sub(r'cd /diagram/\S+ *(&&|;) *','',body); body=re.sub(r'export SPECIFY_\S+( SPECIFY_\S+)? *(&&|;) *','',body)
+                        body=body.replace('/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad','$S')
+                    rows.append(dict(t=ts(t),kind='call',name=b['name'],id=b['id'],d=' '.join(str(body).split()),raw=raw,mk=mk,mid=mid,bg=bool(i.get('run_in_background')),
+                                     fp=i.get('file_path') or '',wn=len(i.get('new_string') or i.get('content') or ''),
+                                     wl=(i.get('new_string') or i.get('content') or '').count('\n')+1 if (i.get('new_string') or i.get('content')) else 0))
+                elif b.get('type')=='server_tool_use':
+                    rows.append(dict(t=ts(t),kind='call',name='ADVISOR',id=b['id'],d='advisor()',raw='',mk=[],mid=mid,bg=False,wn=0,fp='',wl=0))
+                elif b.get('type','').endswith('_tool_result'):
+                    results[b.get('tool_use_id')]=(ts(t),json.dumps(b.get('content'))[:6000])
+                elif b.get('type')=='text' and b.get('text','').strip():
+                    rows.append(dict(t=ts(t),kind='text',name='TEXT',d=' '.join(b['text'].split()),mid=mid,mk=[]))
+                elif b.get('type')=='thinking':
+                    rows.append(dict(t=ts(t),kind='think',name='THINK',d='',mid=mid,mk=[]))
+        elif e.get('type')=='user':
+            if isinstance(c,list):
+                for b in c:
+                    if b.get('type')=='tool_result':
+                        rc=b.get('content')
+                        if isinstance(rc,list): rc=' '.join(x.get('text','') for x in rc if isinstance(x,dict))
+                        results[b['tool_use_id']]=(ts(t),str(rc))
+                    elif b.get('type')=='text':
+                        rows.append(dict(t=ts(t),kind='user',name='NOTIF',d=' '.join(b['text'].split()),mid=None,mk=[]))
+            elif isinstance(c,str):
+                rows.append(dict(t=ts(t),kind='user',name='NOTIF',d=' '.join(c.split()),mid=None,mk=[]))
+    rows.sort(key=lambda r:r['t'])
+    t0=rows[0]['t']; cur=t0
+    for r in rows:
+        r['m']=(r['t']-t0).total_seconds()/60
+        r['pre']=max(0.0,(r['t']-cur).total_seconds())
+        r['prekind']='wait' if r['kind']=='user' else 'model'
+        cur=max(cur,r['t']); r['tool']=0.0; r['res']=''
+        if r['kind']=='call' and r['id'] in results:
+            rt,rc=results[r['id']]; r['res']=rc
+            r['tool']=max(0.0,(rt-max(cur,r['t'])).total_seconds()); cur=max(cur,rt)
+    return rows,out,cache,t0,cur

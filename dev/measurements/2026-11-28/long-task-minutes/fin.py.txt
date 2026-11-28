@@ -1,0 +1,8 @@
+import json,sys
+T=json.load(open('tasks.json')); D=json.load(open('data.json'))
+n=int(sys.argv[1]); want=sys.argv[2:]
+for t,bs in T.items():
+    if want and not any(w in t for w in want): continue
+    print('=====',t)
+    for a,lab in bs:
+        s=D[a]; print('  --',lab,s['t0'][11:16],'-',s['t1'][11:16]); print('     BRIEF:',s['brief'][:int(n*0.6)]); print('     FINAL:',s['final'][:n])

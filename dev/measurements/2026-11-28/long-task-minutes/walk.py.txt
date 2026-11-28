@@ -1,0 +1,158 @@
+#!/usr/bin/env python3
+"""long-task minutes: a RULE-BASED step classifier over lib.load()'s rows (no hand bounds), and the events of a builder:
+check runs, plan-review rounds, decide runs, hand-ins, advisor calls. Read-only.
+usage: walk.py rows AID [width] | json AID... > file | sum AID..."""
+import sys, re, json
+from lib import load
+STEPS=['1 read','2 red-first','3 code+tests','4 checks+fix','5 plan section','6 decide+review','7 claims','8 hand-in','9 report']
+CHECK={'builder-checks','crate-checks','closing-checks','hooks-test','quick','guard-messages','docs','done','static'}
+W=re.compile(r'(>\s*[\w$/.~"]|sed -i|perl -\S*i|python3 -|cat >|git checkout|git apply|git merge|git cherry|\bcp |mkdir|\bmv |\brm |tee |patch )')
+def is_test(p): return bool(re.search(r'tests?\.rs|/tests/|test-[\w-]+\.sh|_test',p))
+def is_prose(p): return bool(re.search(r'specs/|plan[\w-]*\.md|tasks\.md|\.md\b',p))
+def tracked_write(raw):
+    """a Bash command that edits a tracked file: sed -i, a git apply/merge/checkout of paths, a `cat >` into the tree, or a Python heredoc that writes"""
+    if re.search(r'sed -i|perl -\S*pi|git (apply |merge (?!-)|cherry-pick|stash pop|checkout \S+ -- |restore )',raw): return True
+    if re.search(r'cat > *(?!\$S|/tmp|"\$S)[\w./-]+\.(rs|sh|md|json|toml|txt|mk)',raw): return True
+    if re.search(r'python3 -? *<<',raw) and re.search(r'\.write\(|write_text\(',raw) and re.search(r'\.rs\b|plan(-done)?\.md|tasks\.md|Makefile|\.sh\b|docs/|dev/',raw): return True
+    return False
+def notif_kind(d):
+    if 'task-notification' in d or d.startswith('[SYSTEM NOTIFICATION') or '<task-id>' in d: return 'bg'
+    return 'coord'
+def classify(rows):
+    mode='1 read'; code=False; anyedit=False; byid={}; bgid={}; waitfor=None; blocked=False; agents=set()
+    for i,r in enumerate(rows):
+        s=None; d=r['d']; mk=set(r.get('mk') or [])
+        if r['kind']=='user':
+            if r['m']<0.01: s='1 read'; r['nk']='brief'
+            else:
+                r['nk']=notif_kind(d)
+                m=re.search(r'<tool-use-id>([\w-]+)</tool-use-id>',d)
+                s=(byid.get(m.group(1)) if m else None) or waitfor or mode
+                if r['nk']=='coord': s=mode
+                if r['nk']=='bg' and re.search(r'\b(CLEAR|BLOCKED)\b',d) and ('MODE 4' in d or 'PLAN REVIEW' in d or 'verdict' in d.lower()):
+                    blocked='BLOCKED' in d.split('</tool-use-id>')[-1][:6000] and not re.search(r'VERDICT[^A-Z]{0,20}CLEAR',d)
+        elif r['kind']=='call':
+            raw=r.get('raw') or ''
+            if r['name']=='Agent': s='6 decide+review'; mode=s
+            elif 'builder-done' in mk: s='8 hand-in'; mode=s
+            elif mk&{'decide','plan-delta'}: s='6 decide+review'; mode=s
+            elif mk=={'claims-triage'}: s='7 claims'
+            elif mk&CHECK or (mk=={'format'}): s='4 checks+fix'; mode=s
+            elif mk&{'plan-section','task-add'}:
+                if not anyedit: s='1 read'
+                elif mode in('6 decide+review','8 hand-in'): s=mode
+                else: s='5 plan section'; mode=s
+            elif 'rust-test' in mk or re.search(r'\bcargo (test|nextest)|tests/hooks/test-',d):
+                if mode in('4 checks+fix','6 decide+review','8 hand-in'): s=mode
+                elif not code and anyedit: s='2 red-first'; mode=s
+                elif not anyedit: s='1 read'
+                else: s='3 code+tests'; mode=s
+            elif r['name'] in('Edit','Write') or (r['name']=='Bash' and tracked_write(raw)):
+                p=r.get('fp') or raw
+                if 'l7r-handoffs' in p or 'handoff' in p[:400]: s='9 report'
+                elif '/scratchpad/' in (r.get('fp') or '') or '/tmp/' in (r.get('fp') or '')[:5]: s=None
+                elif (r.get('fp') and is_prose(r['fp'])) or (not r.get('fp') and re.search(r'plan(-done)?\.md|tasks\.md',raw) and not re.search(r'\w\.rs\b',raw)):
+                    anyedit=True
+                    s=mode if mode in('6 decide+review','8 hand-in') else '5 plan section'; mode=s
+                else:
+                    anyedit=True
+                    if mode in('4 checks+fix','8 hand-in') or (mode=='6 decide+review' and blocked): s=mode
+                    elif not code and r.get('fp') and is_test(r['fp']): s='2 red-first'; mode=s
+                    else:
+                        code=True; s='3 code+tests'; mode=s
+            if r.get('bg') and s: waitfor=s
+            if r['name']=='Agent': waitfor='6 decide+review'
+            r['step0']=s
+            byid[r['id']]=s or mode
+        elif r['kind']=='text' and d.startswith('STATE:'): s='9 report'
+        r['step']=s or mode; r['auto']=s is not None
+    # a thought or a sentence belongs to the call it leads to
+    nxt=None
+    for r in reversed(rows):
+        if r['kind']=='call': nxt=r['step']
+        elif r['kind'] in('think','text') and not r['auto'] and nxt: r['step']=nxt
+        elif r['kind']=='user': nxt=None
+    last=[r for r in rows if r['kind']=='text']
+    if last and last[-1] is rows[-1]: rows[-1]['step']='9 report'
+    return rows
+def red_kinds(txt):
+    k=[]
+    for name,pat in [('format',r'format FAILED|failed format'),('lint',r'lint FAILED|failed lint'),('test',r'test FAILED|failed test|test result: FAILED'),('coverage',r'coverage[^.]{0,40}(FAILED|below|under 100|uncovered)|uncovered line'),
+                     ('static/other',r'audit-register: this delta adds|file-scale|line cap|stale-terms:|house-style:|refused|FAILED|\*\*\* \[Makefile')]:
+        if re.search(pat,txt): k.append(name)
+    if k==['static/other'] : return k
+    return [x for x in k if x!='static/other'] + (['static/other'] if re.search(r'audit-register: this delta adds|past its line cap|file-scale: ',txt) else [])
+def events(rows):
+    ev=[]; bgtask={}
+    for i,r in enumerate(rows):
+        if r['kind']!='call': continue
+        mk=set(r.get('mk') or []); kind=None
+        if r['name']=='Agent': kind='review'
+        elif r['name']=='ADVISOR': kind='advisor'
+        elif 'builder-done' in mk: kind='hand-in'
+        elif 'decide' in mk: kind='decide'
+        elif mk&CHECK or mk=={'format'}: kind='check:'+','.join(sorted(mk&(CHECK|{'format'})))
+        elif 'rust-test' in mk: kind='rust-test'
+        if not kind: continue
+        e=dict(kind=kind,m=r['m'],bg=bool(r.get('bg')),dur=r['tool'],step=r['step'],d=r['d'][:200]); txt=r['res']
+        isbg=r.get('bg') or 'running in background' in r['res'][:300] or 'Async agent launched' in r['res'][:200]
+        e['bg']=bool(isbg)
+        if isbg:
+            m=re.search(r'with ID: (\w+)|agentId: (\w+)',r['res']); tid=m and (m.group(1) or m.group(2))
+            for q in rows[i+1:]:
+                if q['kind']=='user' and tid and tid in q['d']:
+                    e['dur']=(q['t']-r['t']).total_seconds(); txt=q['d']; e['end']=q['m']; break
+            else: e['dur']=None
+        # the rows that read its log: up to the next event of a kind, at most 5 calls
+        n=0; extra=''
+        if kind.startswith('check') or kind=='rust-test':
+            endm=e.get('end',r['m'])
+            for q in rows[i+1:]:
+                if q['kind']!='call' or q['m']<endm: continue
+                if set(q.get('mk') or [])&(CHECK|{'builder-done','decide','rust-test'}) or q['name']=='Agent': break
+                extra+=' '+q['res'][:3000]; n+=1
+                if n>=3: break
+        full=txt+extra
+        if kind.startswith('check') or kind=='rust-test':
+            e['red']=red_kinds(txt) or (red_kinds(extra) if isbg or not txt.strip() or len(txt)<40 else [])
+            e['snip']=' '.join(re.findall(r'(?:rust-checks: \w+ FAILED on \S+|rust-checks: \d+ crate\(s\) failed \w+|audit-register: this delta[^.]{0,80}|[\w-]+: refused[^.]{0,80}|test result: FAILED[^;]*;[^;]*)',full))[:300]
+        elif kind=='review':
+            m=re.search(r'\b(CLEAR|BLOCKED|FAITHFUL|UNFAITHFUL|DRIFTED)\b',txt.split('</tool-use-id>')[-1] if isbg else txt); e['verdict']=m.group(1) if m else '?'
+            e['txt']=' '.join(txt.split())[-2500:] if isbg else txt[:2500]
+        elif kind=='decide':
+            m=re.search(r'decide: refused - (\d+) finding',txt); e['refused']=int(m.group(1)) if m else (0 if 'refused' not in txt else -1)
+        elif kind=='hand-in':
+            e['ok']=bool(re.search(r'committed as|handed in',txt)) and 'refused' not in txt[:600]; e['txt']=' '.join(txt.split())[:500]
+        ev.append(e)
+    return ev
+def summary(aid):
+    rows,out,cache,t0,end=load(aid); classify(rows)
+    S={s:dict(model=0.0,wait=0.0,stopped=0.0,tool=0.0,make=0.0,advisor=0.0) for s in STEPS}
+    seen=set(); first_edit=None; turns=set(); ctx_first=None; turns_first=None
+    for r in rows:
+        x=S[r['step']]
+        if r['prekind']=='wait': x['stopped' if r.get('nk')=='coord' else 'wait']+=r['pre']
+        else: x['model']+=r['pre']
+        if r['mid']: turns.add(r['mid'])
+        if r['kind']=='call':
+            if r['name']=='ADVISOR': x['advisor']+=r['tool']
+            elif r['mk']: x['make']+=r['tool']
+            else: x['tool']+=r['tool']
+            if first_edit is None and r.get('step0') in('2 red-first','3 code+tests','5 plan section','4 checks+fix','6 decide+review','8 hand-in') and (r['name'] in('Edit','Write') or (r['name']=='Bash' and tracked_write(r.get('raw') or ''))) and '/scratchpad/' not in (r.get('fp') or ''):
+                first_edit=r['m']; ctx_first=cache.get(r['mid'],0); turns_first=len(turns)
+    ctxs=[cache[m] for m in cache]
+    return dict(aid=aid,t0=t0.isoformat(),t1=end.isoformat(),wall=(end-t0).total_seconds()/60,steps=S,turns=len(turns),out=sum(out.values()),ctx_max=max(ctxs or [0]),ctx_end=ctxs[-1] if ctxs else 0,ctx_first_turn=ctxs[0] if ctxs else 0,
+                first_edit=first_edit,ctx_first_edit=ctx_first,turns_first_edit=turns_first,events=events(rows),
+                final=[r['d'] for r in rows if r['kind']=='text'][-1][:3000] if any(r['kind']=='text' for r in rows) else '',brief=rows[0]['d'][:3000])
+if __name__=='__main__':
+    mode=sys.argv[1]
+    if mode=='rows':
+        rows,out,cache,t0,end=load(sys.argv[2]); classify(rows); w=int(sys.argv[3]) if len(sys.argv)>3 else 90
+        for r in rows:
+            print('%6.2f pre%6.1f%s tool%6.1f %-16s %-5s %s%s %s'%(r['m'],r['pre'],r['prekind'][0],r['tool'],r['step'],r['name'][:5],'[BG]' if r.get('bg') else '',('{'+','.join(r['mk'])+'}') if r['mk'] else '',r['d'][:w]))
+    elif mode=='json':
+        json.dump({a:summary(a) for a in sys.argv[2:]},sys.stdout)
+    elif mode=='sum':
+        for a in sys.argv[2:]:
+            s=summary(a); tot=lambda x:sum(x.values())/60
+            print(a,'wall %.1f'%s['wall'],' '.join('%s=%.1f'%(k[0],tot(v)) for k,v in s['steps'].items()))

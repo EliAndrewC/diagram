@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+"""tables for long-task-minutes.md from data.json (walk.py json), checks.json (checks.py), reviews.json (reviews.py). Read-only."""
+import json,statistics as st,datetime as dt
+T=json.load(open('tasks.json')); D=json.load(open('data.json')); C=json.load(open('checks.json')); R=json.load(open('reviews.json'))
+STEPS=list(next(iter(D.values()))['steps']); K=['model','advisor','make','tool','wait','stopped']
+tot=lambda x:sum(x[k] for k in K)/60
+def med(v): return '%.1f'%st.median(v)
+print('## A. builder-clock minutes by step, each task (all its builders summed)\n')
+print('| task | builders | '+' | '.join(STEPS)+' | all |\n|---|---|'+'---|'*(len(STEPS)+1))
+cols={s:[] for s in STEPS}; alls=[]
+for t,bs in T.items():
+    v=[sum(tot(D[a]['steps'][s]) for a,_ in bs) for s in STEPS]
+    for s,x in zip(STEPS,v): cols[s].append(x)
+    alls.append(sum(v)); print('| %s | %d | '%(t,len(bs))+' | '.join('%.1f'%x for x in v)+' | %.1f |'%sum(v))
+G=sum(alls)
+print('| median | | '+' | '.join(med(cols[s]) for s in STEPS)+' | %s |'%med(alls))
+print('| range | | '+' | '.join('%.1f-%.1f'%(min(cols[s]),max(cols[s])) for s in STEPS)+' | %.1f-%.1f |'%(min(alls),max(alls)))
+print('| sum (share) | | '+' | '.join('%.1f (%.0f%%)'%(sum(cols[s]),100*sum(cols[s])/G) for s in STEPS)+' | %.1f |'%G)
+print('| largest single task | | '+' | '.join('%.0f%% of row'%(100*max(cols[s])/sum(cols[s])) if sum(cols[s]) else '-' for s in STEPS)+' | |\n')
+print('## A2. the same clock by what it was doing\n')
+print('| task | '+' | '.join(K)+' |\n|---|'+'---|'*len(K))
+kc={k:[] for k in K}
+for t,bs in T.items():
+    v=[sum(D[a]['steps'][s][k] for a,_ in bs for s in STEPS)/60 for k in K]
+    for k,x in zip(K,v): kc[k].append(x)
+    print('| %s | '%t+' | '.join('%.1f'%x for x in v)+' |')
+print('| median | '+' | '.join(med(kc[k]) for k in K)+' |')
+print('| sum (share) | '+' | '.join('%.1f (%.0f%%)'%(sum(kc[k]),100*sum(kc[k])/G) for k in K)+' |\n')
+print('## B. each builder\n')
+print('| task | builder | start-end UTC | clock min | gap before (min) | turns | out tokens | context at its last turn (k) | first tracked edit: min, turns, context k | 1 read | 3 code | 4 checks | 5 plan | 6 review | 8 hand-in |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|')
+for t,bs in T.items():
+    prev=None
+    for a,lab in bs:
+        s=D[a]; t0=dt.datetime.fromisoformat(s['t0']); gap='' if prev is None else '%.1f'%((t0-prev).total_seconds()/60); prev=dt.datetime.fromisoformat(s['t1'])
+        fe='%.1f, %s, %d'%(s['first_edit'],s['turns_first_edit'],(s['ctx_first_edit'] or 0)/1000) if s['first_edit'] is not None else '-'
+        g=lambda k:'%.1f'%sum(tot(s['steps'][x]) for x in STEPS if x[0] in k)
+        print('| %s | %s | %s-%s | %.1f | %s | %d | %dk | %d | %s | %s | %s | %s | %s | %s | %s |'%(t,lab,s['t0'][11:16],s['t1'][11:16],s['wall'],gap,s['turns'],s['out']/1000,s['ctx_end']/1000,fe,g('1'),g('23'),g('4'),g('5'),g('67'),g('8')))
+print('\n## C. first-tier check runs (make builder-checks / crate-checks) and their reds\n')
+print('| task | runs | red | unseen | red kinds (a run may hold several) | minutes from a red result to the next run\'s result: sum; median; largest |\n|---|---|---|---|---|---|')
+allk={}; allc=[]; kcost={}
+for t,bs in T.items():
+    runs=[x for a,_ in bs for x in C[a]]; red=[x for x in runs if x['kinds']]; kk={}
+    for x in red:
+        for k in x['kinds']: kk[k]=kk.get(k,0)+1; allk[k]=allk.get(k,0)+1
+        key='+'.join(x['kinds'])
+        if x['cost']: kcost.setdefault(key,[]).append(x['cost'])
+    cs=[x['cost'] for x in red if x['cost']]; allc+=cs
+    print('| %s | %d | %d | %d | %s | %s |'%(t,len(runs),len(red),sum(1 for x in runs if not x['kinds'] and not x['seen']),', '.join('%s %d'%i for i in sorted(kk.items())),('%.1f; %.1f; %.1f'%(sum(cs),st.median(cs),max(cs))) if cs else '-'))
+print('| all | | | | %s | %.1f; %.1f; %.1f (n=%d) |\n'%(', '.join('%s %d'%i for i in sorted(allk.items())),sum(allc),st.median(allc),max(allc),len(allc)))
+print('by the red run\'s kinds: '+'; '.join('%s: n=%d, sum %.1f, median %.1f, largest %.1f'%(k,len(v),sum(v),st.median(v),max(v)) for k,v in sorted(kcost.items(),key=lambda i:-sum(i[1])))+'\n')
+print('## D. reviews dispatched by the builders\n')
+print('| task | builder | at min | kind | reviewer min | verdict |\n|---|---|---|---|---|---|')
+for t,bs in T.items():
+    for a,lab in bs:
+        seen=set()
+        for r in R.get(a,[]):
+            if r['rid'] in seen: continue
+            seen.add(r['rid'])
+            print('| %s | %s | %.1f | %s: %s | %.1f | %s |'%(t,lab,r['m'],r['type'],r['desc'],r['dur'],r['verdict']))
+print('\n## E. make decide, advisor, hand-in\n')
+print('| task | decide runs | refused runs | findings counted | advisor calls | advisor min | builder-done runs |\n|---|---|---|---|---|---|---|')
+for t,bs in T.items():
+    ev=[e for a,_ in bs for e in D[a]['events']]
+    de=[e for e in ev if e['kind']=='decide']; ad=[e for e in ev if e['kind']=='advisor']; hi=[e for e in ev if e['kind']=='hand-in']
+    print('| %s | %d | %d | %d | %d | %.1f | %d |'%(t,len(de),sum(1 for e in de if e['refused']),sum(e['refused'] for e in de if e['refused']>0),len(ad),sum(e['dur'] or 0 for e in ad)/60,len(hi)))

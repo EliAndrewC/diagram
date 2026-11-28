@@ -1,0 +1,44 @@
+#!/usr/bin/env python3
+"""first-tier check runs (make builder-checks / crate-checks) of each builder: outcome by red kind, and what a red cost
+= minutes from the red run's END to the END of the next first-tier run (the fix and the re-run; an UPPER bound: other work done meanwhile is in it). Read-only."""
+import json,re,sys
+from lib import load
+from walk import classify
+T=json.load(open('tasks.json'))
+K=[('test',r'test FAILED on|failed test\b|test result: FAILED'),('lint',r'lint FAILED on|failed lint'),('format',r'format FAILED on|failed format'),('cover',r'cover FAILED on|failed cover'),('static',r'audit-register: this delta adds|past its line cap|file-scale:|stale-terms: [^0]|make-targets\.html is stale|docs.*stale')]
+out={}
+verbose=len(sys.argv)>1
+for t,bs in T.items():
+    for a,lab in bs:
+        rows,*_=load(a); classify(rows); runs=[]
+        for i,r in enumerate(rows):
+            if r['kind']!='call': continue
+            mk=set(r.get('mk') or [])
+            if not mk&{'builder-checks','crate-checks','closing-checks'}: continue
+            txt=r['res']; end=r['m']+r['tool']/60; bg=r.get('bg') or 'running in background' in txt[:300]
+            m=re.search(r'with ID: (\w+)',txt); tid=m and m.group(1); logm=re.search(r'>\s*(\$S/[\w./-]+\.log|\$L\b|[\w./$-]+\.log)',r['d']); 
+            if bg:
+                for q in rows[i+1:]:
+                    if q['kind']=='user' and tid and tid in q['d']: end=q['m']; break
+            extra=''; n=0
+            lm=re.search(r'make (?:builder|crate|closing)-checks[^;&|]*?>+\s*("?[\w$./-]+)',r['d']); log=lm.group(1).strip('"').split('/')[-1] if lm else None
+            own=bool(re.search(r'rust-checks:|audit-register|test result',txt))
+            if tid: log2=tid
+            else: log2=None
+            if not own or bg:
+                for q in rows[i+1:]:
+                    if q['kind']!='call': continue
+                    if set(q.get('mk') or [])&{'builder-checks','crate-checks','closing-checks','builder-done'}: break
+                    if (log and log in q['d']) or (log2 and log2 in q['d']) or (log is None and log2 is None and re.search(r'\$L\b',q['d'])): extra+=' '+q['res'][:4000]; n+=1
+                    if n>=3: break
+            full=txt+' '+extra
+            kinds=[k for k,p in K if re.search(p,full)]
+            seen=bool(re.search(r'rust-checks:|audit-register|clean on|test result',full))
+            runs.append(dict(m=r['m'],end=end,dur=(end-r['m']),bg=bool(bg),kinds=kinds,seen=seen,mk=sorted(mk),cover='cover' in full and bool(re.search(r'rust-checks: cover',full))))
+        for j,x in enumerate(runs):
+            x['cost']=(runs[j+1]['end']-x['end']) if (x['kinds'] and j+1<len(runs)) else (None if x['kinds'] else 0)
+        out[a]=runs
+        if verbose:
+            print('==',t,lab)
+            for x in runs: print('   %6.2f-%6.2f %4.1fmin %s %-14s %-22s cost %s'%(x['m'],x['end'],x['dur'],'bg' if x['bg'] else 'fg',','.join(x['mk'])[:14],'RED '+','.join(x['kinds']) if x['kinds'] else ('green' if x['seen'] else 'unseen'),'%.1f'%x['cost'] if x['cost'] else '-'))
+json.dump(out,open('checks.json','w'))

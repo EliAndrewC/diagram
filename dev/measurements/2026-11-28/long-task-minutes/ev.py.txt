@@ -1,0 +1,17 @@
+import json,sys
+T=json.load(open('tasks.json')); D=json.load(open('data.json'))
+want=sys.argv[1:] 
+for t,bs in T.items():
+    if want and not any(w in t for w in want): continue
+    print('=====',t)
+    for a,lab in bs:
+        s=D[a]; print('  --',lab,a,'wall %.1f'%s['wall'])
+        for e in s['events']:
+            if e['kind']=='rust-test' : continue
+            dur='%5.0fs'%e['dur'] if e['dur'] is not None else '   ? '
+            x=''
+            if e['kind'].startswith('check'): x='RED '+','.join(e['red'])+' | '+e.get('snip','')[:230] if e['red'] else 'green'
+            elif e['kind']=='review': x=e['verdict']+' | '+e['d'][:90]
+            elif e['kind']=='decide': x='refused %s'%e['refused'] if e['refused'] else 'dispatched/ok'
+            elif e['kind']=='hand-in': x=('OK ' if e['ok'] else 'REFUSED ')+e['txt'][:260]
+            print('     %6.2f %s %s %-22s %s'%(e['m'],dur,'bg' if e['bg'] else 'fg',e['kind'][:22],x))
