@@ -1,0 +1,16 @@
+22:12:48 T105 start
+22:13:48 T105 edit-done
+22:16:24 T105 checks-green (runs=2, reds=run 1 CRATE given as a name not a path)
+22:16:25 T105 commit d1c3c6333b
+22:16:25 T99 start
+22:17:05 T99 edit-done
+22:18:53 T99 checks-green (runs=2, reds=run 1 an empty f64 sum printed -0 minutes)
+22:18:53 T99 commit 13fbbdf1fc
+22:18:53 T112 start
+22:19:19 T112 edit-done
+22:19:56 T112 checks-green (runs=3 of the suite, reds=none)
+22:19:56 T112 commit d537639b2e
+22:19:56 T106 start
+22:20:35 T106 edit-done
+22:20:35 T106 checks-green (runs=0, reds=none: prose only, no Makefile line moved, no test pins the old words)
+22:20:36 T106 commit 0dc0895f98

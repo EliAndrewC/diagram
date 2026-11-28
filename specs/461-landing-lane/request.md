@@ -276,3 +276,8 @@ session adds them here when it has them.
 >
 > based on this, where do you think this belongs? My gut instinct is that it probably does belong in the landing of develop into main, but I have not looked at what the changes actually were, so I might be wrong, and it might be that that will cost us more than it saves us. Can you take a look and weigh in before we move forward?
 <!-- END SOURCE -->
+
+The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from the reviewer's text and the code each forced (26 task
+episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
+of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `dev/measurements/2026-11-28/review-blocks-classified/results.md`
+(classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).

@@ -694,3 +694,8 @@ review to a later tier. For the reviewer: a metric that counts events of unlike 
 with its classes beside it - here an edge case added inside the task, the mechanism redone, an interface others build on changed,
 scope only - because the decision turns on the class, not the count; and the tier a check runs at (the review at
 staging-to-develop or develop-to-main) is one of its settings to move and measure.
+
+The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from the reviewer's text and the code each forced (26 task
+episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
+of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `dev/measurements/2026-11-28/review-blocks-classified/results.md`
+(classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).
