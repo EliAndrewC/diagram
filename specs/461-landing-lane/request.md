@@ -100,3 +100,15 @@ red ejected its change to a repair builder of its own and a further gate run.
 What it answered (the session's words, not his): since the lane's fixes landed, three batches had run with no false ejection, each
 of one or two changes and about ten minutes a gate, the lane landing about one change in ten minutes against four builders handing
 in two to three times that; the session proposed splitting T120 - cross-feature batches first, as T101, the fix-up after.
+
+## The GM, 2026-11-28 (later that afternoon): the second tier runs on everything completed since the last landing
+
+<!-- SOURCE: GM NOTES -->
+> I mean, to be honest, I'm not sure why we wouldn't just do everything all at once. Like, I would expect the second tier of the landing process to literally just run on everything that has been completed since the last time we landed things. Is there any reason not to do that? Is there some best practice about not doing that that I am unaware of? Maybe something that turned up in our research?
+<!-- END SOURCE -->
+
+What the session found in the record (its words, not his): the threshold he agreed on 2026-11-26 (`docs/process-decisions.md`, "The
+second tier's threshold") gates when the pipeline drains, over all that is staged, "about six tasks or ninety minutes" being the
+most that may wait WITHOUT a gate; the lane built that six as `LANE_MAX`, the most a batch may HOLD (`rust/gate/crates/lane/src/batch.rs`),
+its comment citing a 63-task batch that "took 14 attempts". The queues the research read (bors, Zuul, Gas Town's Refinery) batch
+what is waiting; their one cost of size is the bisection of a red no change can be blamed for.
