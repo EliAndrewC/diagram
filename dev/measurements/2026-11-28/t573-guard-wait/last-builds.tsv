@@ -1,0 +1,13 @@
+target	started (UTC)	seconds
+# read 2026-11-28 ~17:00Z
+diagram-backlog-b1	11-28T16:57Z	49.7
+diagram-backlog-land-tooling	11-28T14:06Z	28.3
+diagram-backlog-land	11-28T16:57Z	22.6
+diagram-backlog-t270	11-28T15:05Z	-4.1
+diagram-backlog-t271	11-28T16:59Z	19.9
+diagram-backlog-tooling	11-28T14:10Z	17.5
+diagram-backlog	11-28T15:26Z	21.2
+diagram	11-28T15:47Z	67.7
+# read again ~17:10Z: the rows that moved
+diagram-backlog-land	11-28T17:04Z	12.5
+diagram-backlog-t270	11-28T17:07Z	20.5

@@ -534,6 +534,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T573 (the GM 2026-11-28, his twenty-third message: a hook's call waited out its whole limit on a guard build longer than the limit and then ran the old binary, the limit a kill limit whose meaning 451 T452 changed and nobody re-derived)": {
+   "sha256": "ae43bc3d763dfee064493992f205ef2043e6c0782a4476800554b19f6bf8525d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T573 Approach (checklist part A)": {
+   "sha256": "67e2d810c9970896ffb316487291998cf02bffe96f598cd1d8fdb350c40db207",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2181,6 +2193,207 @@
      "why": "FR-013 defines performance work as making the checks, the gate or the landings faster; this classification follows it as written."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T573 (the GM 2026-11-28, his twenty-third message: a hook's call waited out its whole limit on a guard build longer than the limit and then ran the old binary, the limit a kill limit whose meaning 451 T452 changed and nobody re-derived)",
+    "### T573 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T573-1 short, not long",
+     "summary": "For a hook's call with a good binary, take the GM's 'really short timeout' branch (run the last good binary, build carries on detached) rather than lengthening the wait to cover the build.",
+     "class": "within",
+     "why": "The GM offered exactly two answers: 'a really short timeout if we're not going to bother to wait for compilation to complete, or ... a longer timeout so that the compilation can complete'. This is the first, applied to the case he hit (a good binary run after the wait)."
+    },
+    {
+     "id": "T573-2 the wait is 0 s (L7R_GUARD_STALE_SECS, a GUESS knob)",
+     "summary": "The hook's wait is none rather than a few seconds, with a knob and the condition that would raise it.",
+     "class": "within",
+     "why": "0 s is inside 'really short'. Grounds are measured and labeled. One arithmetic slip that does not move the ruling: the first table row's six values (0.9, 3.1, 3.2, 6.6, 7.0, 7.0) have a median of 4.9 s, not 3.2 s - correct the cell; the twelve-run figures (median 7.0, 1 of 12 under 3 s) are what the choice rests on."
+    },
+    {
+     "id": "T573-3 no good binary: the default wait kept for a hook's call",
+     "summary": "A hook's call with NO good binary still waits L7R_GUARD_BUILD_SECS's default (the 45 s the GM asked about) and then goes through unguarded if the build has not ended, 'its only other answer is unguarded'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The GM asked 'why do we have a 45-second timeout on the hooks?' and named the combination - a wait shorter than the build, then the wait's purpose not served - as 'the worst of both worlds'. This keeps that exact wait on one class of hook call. None of the three grounds holds. Not impossible: either of his two answers can be applied here (go through at once with D7's notice and log line, or a wait long enough for a cold build with the entries' timeouts raised above it per 449 T005). Not implied by his words: his 'not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need' would carry it only if 45 s were shown to be what a no-good-binary build needs, and the block measures no such build while its own table has a hook's build at 67.7 s and other trees' at up to 49.7 s - a build from no good binary is no shorter. Not purpose-defeating: 'its only other answer is unguarded' argues for waiting long enough, not for keeping 45 s. Remedy: measure a no-good-binary guard build (its label beside it) and either set this case's wait to cover it, raising the entries' timeouts with it, or show the default already covers it, or take the short branch here too; whichever, state it in the block. This is ruled apart from T573-4: that one is not a hook's call at all."
+    },
+    {
+     "id": "T573-4 callers that set L7R_GUARD_BUILD_SECS, and every unmarked call, keep their wait",
+     "summary": "The Makefile's hooks-test, land-tooling, builder_tree's handout, the suite's real-build case and every call no hook made wait as before; L7R_GUARD_COLD_SECS untouched.",
+     "class": "within",
+     "why": "The request is about the hooks' timeout. These are not hook calls, and they wait on purpose for the binary they then use, which is the GM's 'longer timeout so that the compilation can complete' branch, not the mismatch he named."
+    },
+    {
+     "id": "T573-5 a print-fresh call excluded",
+     "summary": "A print-fresh call keeps the build wait even when marked.",
+     "class": "within",
+     "why": "A call whose whole job is to print the fresh build waits for that build and uses it - the long branch, no mismatch."
+    },
+    {
+     "id": "T573-6 a hook is told by the launcher's mark",
+     "summary": "l7r-hook exports L7R_GUARD_HOOK=1; the wrapper changes its wait only for marked calls; sessions take it on their next launcher sync.",
+     "class": "within",
+     "why": "Mechanism serving the request: it applies the change to hook calls and keeps suites run by hand from being handed the old binary silently (measured: 61 suites, 22 Makefile lines, one suite calling with a bare PreToolUse). The deviation is from the session's brief, not the GM's words. The rollout lag is transitional and the change reaches every session."
+    },
+    {
+     "id": "T573-7 the mark unset before the binary runs",
+     "summary": "The wrapper unsets L7R_GUARD_HOOK so watchdogs and idle-tests suites the guard starts do not inherit it.",
+     "class": "within",
+     "why": "Keeps the change to hook calls only; no reach beyond the request."
+    },
+    {
+     "id": "T573-8 the suite's two race fixes, and the bounds left",
+     "summary": "await_calls before count reads; the slow, cold and slow-heal fake builds end on a HOLD event and the judgment is read from guard.lock; the cargo-lock cases' elapsed bounds, the 'past the limit' calibrated bound and its sleep-ended fake build left as they are.",
+     "class": "within",
+     "why": "The race fixes make the suite that enforces this change judge it reliably (a check refusing good work under load, observed once) - enforcement of the request, never unrequested scope. What is left was not seen failing: a difference, not a known defect."
+    },
+    {
+     "id": "T573-9 T557's case fixed here",
+     "summary": "await_calls 1 before the second call of 'past the limit, a second call mid-build'.",
+     "class": "within",
+     "why": "The same count race in the same suite, a known defect fixed as found; it serves the suite this task's change is judged by."
+    },
+    {
+     "id": "T573-10 make_only_hooks.rs refusal found and left, filed as T576",
+     "summary": "A guard refusing a read-only stat of a guard binary's path is not fixed here; filed as T576, landing before T568.",
+     "class": "within",
+     "why": "A check refusing correct work is a defect, but it is outside this request (the guard crate's command parser, not the hooks' wait) and is not carried forward unowned: it is filed with an order ahead of the next task in the chain. It narrows nothing the GM asked of T573."
+    },
+    {
+     "id": "T573-11 order and [perf] tag",
+     "summary": "After 451 T452, before T568; tagged [perf] under 451 FR-013.",
+     "class": "within",
+     "why": "Scheduling and tagging per FR-013; taking a hook's wait off is performance work by its definition."
+    }
+   ],
+   "tasks": [
+    "T573"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T573 (the GM 2026-11-28, his twenty-third message: a hook's call waited out its whole limit on a guard build longer than the limit and then ran the old binary, the limit a kill limit whose meaning 451 T452 changed and nobody re-derived)",
+    "### T573 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T573-stale-zero",
+     "summary": "A hook's call (L7R_GUARD_HOOK=1) with a good binary waits L7R_GUARD_STALE_SECS = 0 s, runs the last good binary, and leaves the build detached under guard.lock with the build.log notice; the next call after the build runs the new binary.",
+     "class": "within",
+     "why": "This is the GM's first answer: 'a really short timeout if we're not going to bother to wait for compilation to complete'. 0 s is really short. The figures behind it (twelve warm builds 0.9 to 17.3 s, the mirror's 67.7 s build) carry one-shot labels and reconcile with the table (median 7.0, 1 of 12 under 3 s, 8 of 12 under 8 s)."
+    },
+    {
+     "id": "T573-nobinary-long-answer",
+     "summary": "A hook's call with NO good binary keeps a wait and takes the long answer, because its alternative is no guards at all.",
+     "class": "within",
+     "why": "This is the GM's second answer, 'a longer timeout so that the compilation can complete', and his words allow it: 'it is not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need'. Choosing the long answer for this case is inside the request. Whether the chosen length IS long enough is the next decision."
+    },
+    {
+     "id": "T573-nobinary-loaded-tail",
+     "summary": "The no-binary hook wait stays at L7R_GUARD_BUILD_SECS's unchanged default. The block concedes this does not cover a cold build on a loaded machine (451 T286 saw one pass it); there the call waits out the whole limit and then goes through unguarded. 'A longer wait is not taken here' because it would mean raising the settings' timeouts, 'a change of its own ... that no measurement here asks for'.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves standing, in one case, the incoherence the GM asked about and the block's own heading names: a call that waits its whole limit on a build longer than the limit and then does not use it (here it runs no guards, where his case ran the old ones). D7 accepts the unguarded pass-through when no binary exists. It does not accept the futile wait before it. None of the three grounds is met. (1) Not impossible: the stated obstacle is that the settings' timeouts would have to rise (449 T005), which is a cost and scope ground, and MODE 1 excludes 'would need more changed'. (2) Not implied by his words: '45 seconds ... if that is the amount of time that we need' reaches only the case where the default does cover the build, and the block says it does not under load. (3) Applying his rule here would not defeat his purpose. The plan's premise is also thin. Its 'no measurement asks for it' sits beside its own 'T286 saw one pass it'. The covering figure is one sample (36.7 s at load 1.9 to 9.9) against a default whose value the block never states. The claim that this case comes only 'before any builder runs' is asserted, not measured, while the block's other measurements were taken at load 28 to 37. To clear this, the plan must do one of three things. It can give the no-binary hook call a wait that covers a cold build at the loads that case is MEASURED to occur at, raising the settings' timeouts as 449 T005 requires. It can measure that the default already covers that case at those loads and state the default with its figures. Or it can take a claim that this cannot be done through make arbiter-ask."
+    },
+    {
+     "id": "T573-nonhook-kept",
+     "summary": "L7R_GUARD_COLD_SECS (451 T286) is untouched. A caller that sets L7R_GUARD_BUILD_SECS (Makefile hooks-test, land-tooling.sh, builder_tree.rs's handout, the suite's real-build case), a print-fresh call and every call no hook made keep their current waits.",
+     "class": "within",
+     "why": "The GM asked about 'the hooks' timeout'. A make step, a landing or a handout that waits on purpose for its build is not a hook's call, and keeping its wait changes nothing he asked to change."
+    },
+    {
+     "id": "T573-launcher-mark",
+     "summary": "The launcher scripts/hooks/l7r-hook exports L7R_GUARD_HOOK=1 to say which calls are a hook's, rather than relying on a default in the wrapper or the event's name. The wrapper unsets the mark before it runs the binary. A session takes the change when its project directory's l7r-hook does, so an older launcher calling the new wrapper waits as before until it syncs.",
+     "class": "within",
+     "why": "This is how the change is built, not how far it reaches. The 'deviation' is from the session's own brief, not from the GM's words. Its reason (61 suites and 22 Makefile lines call the wrapper by hand) carries a one-shot label. The lag until a launcher syncs is the rollout, not a narrowing: every hook gets the behavior once its launcher has it."
+    },
+    {
+     "id": "T573-suite-races",
+     "summary": "The suite's timing dependence is fixed in two forms: await_calls <n> before each count of the fake cargo's calls, and fake builds that end on a HOLD file event with the judgment read from guard.lock. The elapsed bounds of the cases that hold cargo's lock of tool/, the calibrated bound of 'past the limit', and that case's sleep are left as they are.",
+     "class": "within",
+     "why": "This is test work that makes the suite enforcing the requested behavior judge it reliably (the slow-case clock failure carries a one-shot label). The bounds left were not seen failing, so no defect is being left."
+    },
+    {
+     "id": "T573-T557-built-here",
+     "summary": "T557's case 'past the limit, a second call mid-build' gets the same await_calls fix here.",
+     "class": "within",
+     "why": "This applies the same test-race fix to an existing task's case in the same suite. It is scheduling and narrows nothing the GM asked."
+    },
+    {
+     "id": "T573-found-T576",
+     "summary": "make_only_hooks.rs refused a read-only stat loop over guard binaries as 'a Rust binary run directly'. It is not fixed here; it is filed as T576 and ordered to land before T568.",
+     "class": "within",
+     "why": "This is a real defect (a check refusing correct work), but it is not part of T573's request. It is filed and ordered ahead of the next dependent task rather than carried silently, which is what fixing as we go asks."
+    },
+    {
+     "id": "T573-order-perf",
+     "summary": "T573 goes after 451 T452 and before T568, and is tagged [perf] under 451 FR-013.",
+     "class": "within",
+     "why": "It takes a hook's wait off the calls that start a build, which is landings and builders' loop speed in FR-013's sense. The order follows its dependencies."
+    }
+   ],
+   "tasks": [
+    "T573"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T573 (the GM 2026-11-28, his twenty-third message: a hook's call waited out its whole limit on a guard build longer than the limit and then ran the old binary, the limit a kill limit whose meaning 451 T452 changed and nobody re-derived)",
+    "### T573 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T573-1 stale-binary hook call waits 0 s",
+     "summary": "A hook's call with a good binary, no L7R_GUARD_BUILD_SECS of its own and not print-fresh waits L7R_GUARD_STALE_SECS (0 s, a GUESS knob), runs the last good binary and leaves the build detached under guard.lock; the next call after the build ends runs the new binary.",
+     "class": "within",
+     "why": "The GM's first option verbatim: 'a really short timeout if we're not going to bother to wait for compilation to complete'. Taking 0 s rather than a few seconds rests on figures that carry labels (warm builds 0.9 to 17.3 s at load 28 to 37; the mirror's hook build 67.7 s). Running the last good binary while a build carries on detached is 451 T452's path, already taken by every call that finds the lock held, put together with the GM's first option. (449 D7 as cited covers the last good binary after a failed build, not one still in progress.)"
+    },
+    {
+     "id": "T573-2 no-good-binary hook call keeps its wait; loaded cold tail deferred to T577",
+     "summary": "A hook's call with NO good binary keeps the L7R_GUARD_BUILD_SECS default wait, on the grounds that one cold build at low load (36.7 s) finished inside it. A cold build on a loaded machine can still run past the default and go through unguarded. The block says that case is still the GM's 'worst of both worlds', leaves it open and files it as T577.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This block leaves open part of what the GM complained about, so it is a narrowing. The GM's own sentence ('not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need') supports a long wait for a cold build with no binary at all. It does not support a wait shorter than the build, which is what the loaded tail is. So the remaining case is legitimate only as a deferral, not as an exception, and it is a deferral for three reasons. The block names the case as unfixed in its own words. It files the case in this feature as T577, so it is not dropped. And the choice between its two fixes (a longer wait, which raises every session's settings timeouts, or no wait, which leaves even quiet cold calls unguarded) depends on a measurement nobody has taken: when such a call happens under load. The session's own task line ('where none was ever built, keep the wait') is not a ground. Under this ruling T577 stays open in 462, and the case is not 'closed' until T577 lands. The block's anchor 'lands before T568' cannot be met: according to the dispatch's git snapshot, T568 is already ticked. That anchor is a scheduling error to correct, not the ground of this ruling."
+    },
+    {
+     "id": "T573-3 hook identity from the launcher's mark",
+     "summary": "Hooks are told apart by L7R_GUARD_HOOK=1, exported by scripts/hooks/l7r-hook (the one door for every settings hook entry), not by a wrapper default or the event's name. The wrapper unsets the mark before running the binary. Sessions take the change when their project directory's l7r-hook has it.",
+     "class": "within",
+     "why": "The GM's words are about 'the timeout on the hooks'. A suite run by hand or a make step is not a hook, and the measured callers (61 suites, 22 Makefile lines, a suite calling with a bare PreToolUse) show a wrapper-only default would hand those callers the old binary without saying so. This departs from the session's brief, not from the GM. The rollout delay until a tree's launcher has the change is deployment, not a reduction of scope."
+    },
+    {
+     "id": "T573-4 callers that ask their own wait are unchanged",
+     "summary": "L7R_GUARD_COLD_SECS (451 T286) is untouched. Callers that set L7R_GUARD_BUILD_SECS (hooks-test, land-tooling.sh, builder_tree.rs's handout, the suite's real-build case), print-fresh calls and every call not made by a hook keep their waits.",
+     "class": "within",
+     "why": "None of these is a hook's call, and each waits on purpose for its build. The GM's message is about hooks only."
+    },
+    {
+     "id": "T573-5 suite timing races fixed (await_calls, HOLD event, lock-based judgment); T557's case built here",
+     "summary": "Counts of the fake cargo's calls wait, within a bound, for the n-th call. The slow, cold and slow-heal fake builds end on an event file, and 'did not wait' is judged from guard.lock still being held. T557's mid-build case gets await_calls 1. Elapsed bounds that were never seen failing are left as they are.",
+     "class": "within",
+     "why": "This is test reliability for the suite that enforces the requested behavior, and it fixes T557, a filed task in this feature. It is enforcement, not unrequested scope. The bounds left unchanged were never seen failing, so they are not defects."
+    },
+    {
+     "id": "T573-6 make_only_hooks.rs false refusal filed as T576",
+     "summary": "The guard refused a read-only stat loop that only named a guard binary's path, which is a refusal of correct work. The block leaves it unfixed and files it as T576 (lands before T568).",
+     "class": "within",
+     "why": "It is a defect found along the way and is not part of the GM's request about hook timeouts. It is filed and ordered before T568 rather than carried silently, so leaving it does not narrow what was asked."
+    },
+    {
+     "id": "T573-7 order, budget and perf tag",
+     "summary": "Placed after 451 T452, in one landing, tagged [perf] under 451 FR-013. The block's 'before T568' is stale: the dispatch's git snapshot shows T568 already ticked.",
+     "class": "within",
+     "why": "It removes a wait from hook calls, which is performance work under FR-013's definition. The order and the budget are scheduling inside the feature, and the stale anchor is a text error rather than a narrowing of the request."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2813,6 +3026,57 @@
      "summary": "T568 is a [perf] task under 451 FR-013 (it speeds the checks and the landings); the engine performance checklist answered for the record only",
      "class": "within",
      "why": "FR-013 defines performance work as making the checks, the gate or the landings faster; this classification follows it as written."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T573": {
+   "section_sha256": "04ec54333fccbd06292c29f09f69bf3075dc3501a83e6f0eaf602fb46a8d7bf0",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T573-1 stale-binary hook call waits 0 s",
+     "summary": "A hook's call with a good binary, no L7R_GUARD_BUILD_SECS of its own and not print-fresh waits L7R_GUARD_STALE_SECS (0 s, a GUESS knob), runs the last good binary and leaves the build detached under guard.lock; the next call after the build ends runs the new binary.",
+     "class": "within",
+     "why": "The GM's first option verbatim: 'a really short timeout if we're not going to bother to wait for compilation to complete'. Taking 0 s rather than a few seconds rests on figures that carry labels (warm builds 0.9 to 17.3 s at load 28 to 37; the mirror's hook build 67.7 s). Running the last good binary while a build carries on detached is 451 T452's path, already taken by every call that finds the lock held, put together with the GM's first option. (449 D7 as cited covers the last good binary after a failed build, not one still in progress.)"
+    },
+    {
+     "id": "T573-2 no-good-binary hook call keeps its wait; loaded cold tail deferred to T577",
+     "summary": "A hook's call with NO good binary keeps the L7R_GUARD_BUILD_SECS default wait, on the grounds that one cold build at low load (36.7 s) finished inside it. A cold build on a loaded machine can still run past the default and go through unguarded. The block says that case is still the GM's 'worst of both worlds', leaves it open and files it as T577.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This block leaves open part of what the GM complained about, so it is a narrowing. The GM's own sentence ('not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need') supports a long wait for a cold build with no binary at all. It does not support a wait shorter than the build, which is what the loaded tail is. So the remaining case is legitimate only as a deferral, not as an exception, and it is a deferral for three reasons. The block names the case as unfixed in its own words. It files the case in this feature as T577, so it is not dropped. And the choice between its two fixes (a longer wait, which raises every session's settings timeouts, or no wait, which leaves even quiet cold calls unguarded) depends on a measurement nobody has taken: when such a call happens under load. The session's own task line ('where none was ever built, keep the wait') is not a ground. Under this ruling T577 stays open in 462, and the case is not 'closed' until T577 lands. The block's anchor 'lands before T568' cannot be met: according to the dispatch's git snapshot, T568 is already ticked. That anchor is a scheduling error to correct, not the ground of this ruling."
+    },
+    {
+     "id": "T573-3 hook identity from the launcher's mark",
+     "summary": "Hooks are told apart by L7R_GUARD_HOOK=1, exported by scripts/hooks/l7r-hook (the one door for every settings hook entry), not by a wrapper default or the event's name. The wrapper unsets the mark before running the binary. Sessions take the change when their project directory's l7r-hook has it.",
+     "class": "within",
+     "why": "The GM's words are about 'the timeout on the hooks'. A suite run by hand or a make step is not a hook, and the measured callers (61 suites, 22 Makefile lines, a suite calling with a bare PreToolUse) show a wrapper-only default would hand those callers the old binary without saying so. This departs from the session's brief, not from the GM. The rollout delay until a tree's launcher has the change is deployment, not a reduction of scope."
+    },
+    {
+     "id": "T573-4 callers that ask their own wait are unchanged",
+     "summary": "L7R_GUARD_COLD_SECS (451 T286) is untouched. Callers that set L7R_GUARD_BUILD_SECS (hooks-test, land-tooling.sh, builder_tree.rs's handout, the suite's real-build case), print-fresh calls and every call not made by a hook keep their waits.",
+     "class": "within",
+     "why": "None of these is a hook's call, and each waits on purpose for its build. The GM's message is about hooks only."
+    },
+    {
+     "id": "T573-5 suite timing races fixed (await_calls, HOLD event, lock-based judgment); T557's case built here",
+     "summary": "Counts of the fake cargo's calls wait, within a bound, for the n-th call. The slow, cold and slow-heal fake builds end on an event file, and 'did not wait' is judged from guard.lock still being held. T557's mid-build case gets await_calls 1. Elapsed bounds that were never seen failing are left as they are.",
+     "class": "within",
+     "why": "This is test reliability for the suite that enforces the requested behavior, and it fixes T557, a filed task in this feature. It is enforcement, not unrequested scope. The bounds left unchanged were never seen failing, so they are not defects."
+    },
+    {
+     "id": "T573-6 make_only_hooks.rs false refusal filed as T576",
+     "summary": "The guard refused a read-only stat loop that only named a guard binary's path, which is a refusal of correct work. The block leaves it unfixed and files it as T576 (lands before T568).",
+     "class": "within",
+     "why": "It is a defect found along the way and is not part of the GM's request about hook timeouts. It is filed and ordered before T568 rather than carried silently, so leaving it does not narrow what was asked."
+    },
+    {
+     "id": "T573-7 order, budget and perf tag",
+     "summary": "Placed after 451 T452, in one landing, tagged [perf] under 451 FR-013. The block's 'before T568' is stale: the dispatch's git snapshot shows T568 already ticked.",
+     "class": "within",
+     "why": "It removes a wait from hook calls, which is performance work under FR-013's definition. The order and the budget are scheduling inside the feature, and the stale anchor is a text error rather than a narrowing of the request."
     }
    ],
    "verdict": "CLEAR"

@@ -1,0 +1,7 @@
+call	seconds	the detached build ended after	load1
+hook	0.20	17.3	29.23
+plain	10.82	10.8	34.08
+hook	0.09	14.7	37.29
+plain	15.37	15.4	35.70
+hook	0.03	6.2	33.48
+plain	6.97	7.0	35.19

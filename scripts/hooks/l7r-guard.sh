@@ -17,9 +17,13 @@
 # for a crashing hook (exit 2 alone blocks).
 #
 # Test seams: L7R_GUARD_TARGET (the cargo target directory), L7R_GUARD_CARGO (the cargo to build with), L7R_GUARD_BUILD_SECS (how
-# long a call waits for its build), L7R_GUARD_DETACHED_SECS (the detached build's own ceiling).
+# long a call waits for its build; set, it is the wait whoever calls), L7R_GUARD_STALE_SECS (how long a HOOK's call waits beside a good
+# binary, 462 T573), L7R_GUARD_DETACHED_SECS (the detached build's own ceiling).
 set -uo pipefail
 EVENT=${1:-}
+# the hook's mark (462 T573, at `build` below) is read here and goes no further: the guard binary and what it starts - a watchdog, the
+# idle tests' suites - are no hook's call, and a suite that inherited it would run the old binary beside a guard just edited
+HOOK=${L7R_GUARD_HOOK:-}; unset L7R_GUARD_HOOK
 # the paths by expansion, not by `$(cd ...)`: each subshell was a fork on every call, 7.7 ms of the wrapper's 8.6 (100 calls, 2026-11-07)
 HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # settings call it by its absolute path; a relative call, or one through `..` (451 T61: writer-alive.sh reached it as lib/../, read `..` as the tree and ran a stale build), resolves
@@ -53,7 +57,8 @@ stale() { newer "$GOOD" && newer "$FAILED"; }
 
 # BOUNDED, AND NEVER WAITED ON (T004, measured 2026-11-07): a clone's first build took 5.7 s idle and 19.1 s with every core busy,
 # past the 10 s most hook entries allow - and a hook killed by its timeout stamps nothing and logs nothing, so every call would go
-# through unguarded with no record. The call waits for its build at most L7R_GUARD_BUILD_SECS, inside the entry's timeout. A call that
+# through unguarded with no record. The call waits for its build at most L7R_GUARD_BUILD_SECS (45 s; a hook's call beside a good binary
+# not at all, 462 T573 below), inside the entry's timeout. A call that
 # finds another building does not wait for the lock either (waiting is the same silent kill): it runs what is there.
 #
 # PAST THE LIMIT THE BUILD IS LEFT TO FINISH, NOT CUT (feature 451 T452): until T452 the limit was `timeout`'s SIGTERM to cargo, and a
@@ -72,8 +77,24 @@ stale() { newer "$GOOD" && newer "$FAILED"; }
 # L7R_GUARD_COLD_SECS, which only such a caller sets (no hook entry: its harness timeout is the bound above), gives a call with NO good
 # binary that bound in seconds for the whole of it - waiting for another call's build, then building - so it builds instead of dying.
 # With a good binary, stale or not, the seam changes nothing: the last good one runs at once as before.
+#
+# A HOOK'S CALL BESIDE A GOOD BINARY DOES NOT WAIT (462 T573; the GM 2026-11-28: "Waiting 45 seconds for a 63-second compilation seems
+# like the worst of both worlds"): the 45 s was a KILL limit under the harness's 60 s, and when T452 made it "stop waiting" nobody
+# re-derived it - a hook's call waited 45 s for a 67.9 s build (the mirror's, 2026-11-28 ~15:47Z, a prompt held that long) and then ran
+# the last good binary, as it could have at once. The wait buys one thing, the new guards on THIS call instead of the next, and every
+# other call made while a build runs already goes without it (the lock is never waited on). So a call that `scripts/hooks/l7r-hook`
+# marks (L7R_GUARD_HOOK=1), with a good binary to run, waits L7R_GUARD_STALE_SECS: 0, a GUESS knob. Its measurement
+# (dev/measurements/2026-11-28/t573-guard-wait/results.md): a warm build after ONE comment line took 0.9 to 17.3 s, median 7.0 (12 runs,
+# load 28-37), four restored files 24.6 s; a hook's build is the mirror's after a fast-forward, a landing's files, and the one on record
+# took 67.7 s (five other trees' last builds 17.5 to 49.7 s) - no wait of a few seconds covers these. Raise it only where most of a hook's
+# builds would end inside it. Kept as it was: a call with NO
+# good binary (the 45 s, as long as the entries' 60 s allows: its only other answer is unguarded, and it covers a build from nothing on a
+# quiet machine - 36.7 s, load 2 to 10, 2026-11-28, the state of a fresh container's first call - though not one under load), a call that sets L7R_GUARD_BUILD_SECS (hooks-test's 600 s, land-tooling's
+# 300 s, the handout's), a print-fresh call, and every call no hook made - a `make` target or a suite run by hand reaches this file
+# unmarked and still waits for the guard it just edited, where a short wait would hand it the old binary without a word.
 build() {
   local secs=${L7R_GUARD_BUILD_SECS:-45} lock=-n began=${EPOCHREALTIME/,/.} wait
+  if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_BUILD_SECS:-}${L7R_GUARD_PRINT_FRESH:-}" ] && [ -x "$GOOD" ]; then secs=${L7R_GUARD_STALE_SECS:-0}; fi
   if [ -n "${L7R_GUARD_COLD_SECS:-}" ] && [ ! -x "$GOOD" ]; then
     secs=$L7R_GUARD_COLD_SECS lock="-w $L7R_GUARD_COLD_SECS"
     echo "l7r-guard: no guard binary has been built in $TREE yet; building it first (up to $secs s; its log $LOG)" >&2

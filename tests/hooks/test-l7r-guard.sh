@@ -33,16 +33,20 @@ cat > "$W/cargo" <<'EOF'
 echo build >> "$CALLS"
 pwd > "$CALLS.dir"
 ps -o sid= -p $$ | tr -d ' ' > "$CALLS.sid"
+# hold <secs>: a slow build's length. Where the test names a file in $HOLD the build ends on an EVENT - that file appearing (60 s at
+# most) - so "the call returned while its build ran" is read from the lock, never from a clock a loaded machine outruns (462 T573:
+# 'slow: the call returns at its limit ... got [waited 2.88696]' on a 0.3 s limit against a 3 s sleep, load 17, 2026-11-28)
+hold() { local n=0; [ -n "${HOLD:-}" ] || { sleep "$1"; return; }; until [ -e "$HOLD" ] || [ "$n" -ge 1200 ]; do sleep 0.05; n=$((n+1)); done; }
 [ "$BUILD" = broken ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
 [ "$BUILD" = slowbroken ] && { sleep "${SLOW_SECS:-1}"; echo "error[E0308]: mismatched types" >&2; exit 101; }
 # slowok: a build that outlasts a short limit, its last line written as it ends
-[ "$BUILD" = slowok ] && { sleep "${SLOW_SECS:-1}"; echo "Finished late" >&2; }
+[ "$BUILD" = slowok ] && { hold "${SLOW_SECS:-1}"; echo "Finished late" >&2; }
 # BUILD=link*: rust-lld's undefined hidden symbol while the stale rlib is there (linkalways: whatever is there); linkslow's rebuild sleeps
 case $BUILD in link*)
   if [ "$BUILD" = linkalways ] || [ -e "$CARGO_TARGET_DIR/tool/deps/libl7r_guard-0bad.rlib" ]; then
     printf 'error: linking with `cc` failed: exit status: 1\n  = note: rust-lld: error: undefined hidden symbol: anon.0b.1.llvm.17\n' >&2; exit 101
   fi
-  [ "$BUILD" = linkslow ] && sleep 3
+  [ "$BUILD" = linkslow ] && hold 3
   # linkloop: the rebuild writes the bad rlib again and is cut at the limit - a heal that never takes
   [ "$BUILD" = linkloop ] && { : > "$CARGO_TARGET_DIR/tool/deps/libl7r_guard-0bad.rlib"; sleep 3; } ;;
 esac
@@ -59,18 +63,25 @@ IN='{"session_id": "s", "cwd": "/c", "tool_name": "Bash", "tool_input": {"comman
 run() { BUILD=$1 VERSION=$2 "$T/scripts/hooks/l7r-guard.sh" PreToolUse < <(printf '%s' "$IN"); }
 calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 touch_sources() { sleep 0.01; touch "$T/rust/guard/src/main.rs"; }
+# await_calls <n>: wait (30 s at most) for the fake cargo's n-th call. A build left detached reaches its cargo some time AFTER the call
+# that started it returned at a short limit, so a count read at once is a race the load decides: 'slow: one build tried: wanted [1],
+# got [0]' and the slow heal's count both failed so under load on 2026-11-28 (462 T573)
+# building <target>: a build still holds that target's guard.lock; H, the file a held build (HOLD=$H) ends on
+building() { ! flock -n "$1/guard.lock" true 2>/dev/null; }
+H="$W/hold"
+await_calls() { local n=0; until [ "$(calls)" -ge "$1" ] 2>/dev/null || [ "$n" -ge 600 ]; do sleep 0.05; n=$((n+1)); done; }
 
 # 0. none built yet and the build is slow or already running elsewhere: through at once, said and logged, nothing stamped failed -
 # and the slow build is NOT CUT (451 T452): left running detached, it finishes, and the next call runs what it built
-t0=${EPOCHREALTIME/,/.}; out=$(SLOW_SECS=3 L7R_GUARD_BUILD_SECS=0.3 run slowok v0 2>/dev/null); rc=$?
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { print (b - a < 2.5) ? "bounded" : "waited " b - a }')
+out=$(HOLD=$H L7R_GUARD_BUILD_SECS=0.3 run slowok v0 2>/dev/null); rc=$?
+building "$W/target" && gone=bounded || gone="waited for its build"
 check "slow: the call returns at its limit, not the build's end" "$gone" bounded
 check "slow: exit" "$rc" 0
 case "$out" in *"went through unguarded"*) ok ;; *) bad "slow: notice [$out]" ;; esac
 grep -q "passed this call's 0.3 s limit; it carries on detached" "$W/target/build.log" && ok || bad "slow: the limit said in build.log [$(cat "$W/target/build.log")]"
 [ ! -e "$W/target/guard.failed" ] && ok || bad "slow: a build past its limit is not stamped failed"
-check "slow: one build tried" "$(calls)" 1
-settle
+await_calls 1; check "slow: one build tried" "$(calls)" 1
+sleep 0.4; touch "$H"; settle; rm -f "$H"  # (held past the 0.3 s limit, so its overrun is recorded below: a floor load only raises)
 check "slow: not cut - it finished, and the next call runs what it built" "$(run broken vx 2>/dev/null)" "v0 PreToolUse"
 check "slow: ...with no second build" "$(calls)" 1
 grep -q "Finished late" "$W/target/build.log" && ok || bad "slow: the detached build's late output in build.log [$(cat "$W/target/build.log")]"
@@ -188,12 +199,12 @@ rm -rf "$CT"; mkdir -p "$CT"
 ( exec 7> "$CT/guard.lock"; flock 7; sleep 1 ) & held=$!; sleep 0.2
 out=$(L7R_GUARD_COLD_SECS=30 cold ok 2>/dev/null); check "cold, another call's build running: waited for, then built" "$out:$?" "vc --scratch-sweep floor:0"
 wait "$held"
-rm -rf "$CT"; mkdir -p "$CT"; t0=${EPOCHREALTIME/,/.}
-SLOW_SECS=3 L7R_GUARD_COLD_SECS=0.5 cold slowok > /dev/null 2>&1; rc=$?
-gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { print (b - a < 2.5) ? "bounded" : "waited" }')
+rm -rf "$CT"; mkdir -p "$CT"
+HOLD=$H L7R_GUARD_COLD_SECS=0.5 cold slowok > /dev/null 2>&1; rc=$?
+building "$CT" && gone=bounded || gone=waited
 check "cold, the bound passed: exit 1, within the bound" "$rc:$gone" "1:bounded"
 [ ! -e "$CT/guard.failed" ] && ok || bad "cold, the bound passed: not stamped failed"
-settle
+touch "$H"; settle; rm -f "$H"
 cold ok > /dev/null 2>&1; touch_sources
 exec 8> "$CT/guard.lock"; flock 8; t0=${EPOCHREALTIME/,/.}
 out=$(L7R_GUARD_COLD_SECS=30 cold ok 2>/dev/null)
@@ -227,14 +238,14 @@ check "link failure twice: two builds, no third" "$(calls)" 4
 touch_sources; run broken v12 >/dev/null 2>&1
 check "compile error: one build, no rebuild" "$(calls)" 5
 # ...the rebuild keeps to the build's limit: cut there, it is not stamped failed and the next call carries it on
-rm -f "$W/target/guard.failed"; seed_bad; touch_sources; t0=${EPOCHREALTIME/,/.}
-out=$(L7R_GUARD_BUILD_SECS=1 run linkslow v13 2>/dev/null)
-took=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { print (b - a < 2.9) ? "bounded" : "waited " b - a }')
+rm -f "$W/target/guard.failed"; seed_bad; touch_sources
+out=$(HOLD=$H L7R_GUARD_BUILD_SECS=1 run linkslow v13 2>/dev/null)
+building "$W/target" && took=bounded || took="waited for its rebuild"
 check "link failure, slow rebuild: inside the limit" "$took" bounded
 check "link failure, slow rebuild: the last good runs" "$out" "v10 PreToolUse"
 [ ! -e "$W/target/guard.failed" ] && ok || bad "link failure, slow rebuild: not stamped failed"
-check "link failure, slow rebuild: two builds" "$(calls)" 7
-settle  # ...and not cut (451 T452): the healed rebuild finished detached, and the next call runs it
+await_calls 7; check "link failure, slow rebuild: two builds" "$(calls)" 7
+touch "$H"; settle; rm -f "$H"  # ...and not cut (451 T452): the healed rebuild finished detached, and the next call runs it
 check "link failure, slow rebuild: finished detached, the next call runs it" "$(run broken v14 2>/dev/null)" "v13 PreToolUse"
 touch_sources
 err=$(SLOW_SECS=3 L7R_GUARD_BUILD_SECS=1 L7R_GUARD_PRINT_FRESH=1 run slowok v13 2>&1 >/dev/null)
@@ -286,6 +297,7 @@ out=$(SLOW_SECS=3 L7R_GUARD_BUILD_SECS=0.3 run slowok v20 2>/dev/null)
 gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < 0.3 + n) ? "bounded" : "waited " b - a }')
 check "past the limit: the call returns at its limit (bound 0.3 + $bound s)" "$gone" bounded
 check "past the limit: the last good runs" "$out" "v19 PreToolUse"
+await_calls 1
 t0=${EPOCHREALTIME/,/.}; out=$(run ok v21 2>/dev/null)
 gone=$(awk -v a="$t0" -v b="${EPOCHREALTIME/,/.}" -v n="$bound" 'BEGIN { print (b - a < n) ? "fast" : "waited " b - a }')
 check "past the limit, a second call mid-build: no wait, no second build, the last good runs" "$out:$gone:$(calls)" "v19 PreToolUse:fast:1"
@@ -300,6 +312,35 @@ check "edited mid-build, the build failed: the next call builds again" "$(run ok
 # ...the ceiling is never under the call's own limit: a caller that waits longer (`make builder-tree`'s 1800 s) is not cut at it
 touch_sources
 check "a ceiling under the call's limit: the call's limit stands" "$(SLOW_SECS=1 L7R_GUARD_BUILD_SECS=5 L7R_GUARD_DETACHED_SECS=0.3 run slowok v27)" "v27 PreToolUse"
+
+# 6h. A HOOK'S CALL BESIDE A GOOD BINARY DOES NOT WAIT FOR ITS BUILD (462 T573; the GM 2026-11-28: "Waiting 45 seconds for a 63-second
+# compilation seems like the worst of both worlds"): a hook's call waited 45 s on a 67.9 s build and then ran the last good binary. A call
+# the launcher marks (L7R_GUARD_HOOK=1) with a good binary runs it at once, the build left detached and said so in build.log by the
+# wait the wrapper names (read from it here, never a second copy of the number); with NO good binary, with L7R_GUARD_BUILD_SECS set, as a
+# print-fresh call, or unmarked (a suite, a make target), it waits as before. Judged by WHICH binary answers, never by the clock.
+settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"
+hook() { L7R_GUARD_HOOK=1 run "$@"; }
+stale_secs=$(grep -o 'L7R_GUARD_STALE_SECS:-[0-9.]*' "$ROOT/scripts/hooks/l7r-guard.sh" | head -1 | cut -d- -f2)
+slow=$(awk -v s="${stale_secs:-0}" 'BEGIN { print s + 1 }')  # a build one second longer than the hook's wait
+touch_sources; check "hook: a good binary first" "$(run ok h0)" "h0 PreToolUse"
+touch_sources; : > "$CALLS"
+check "hook, a good binary, a build longer than its wait: the last good runs (the wrapper's L7R_GUARD_STALE_SECS, not the 45 s)" "$(SLOW_SECS=$slow hook slowok h1 2>/dev/null)" "h0 PreToolUse"
+grep -q "passed this call's ${stale_secs:-?} s limit; it carries on detached" "$W/target/build.log" && ok || bad "hook: the build left detached said, with the hook's wait [$(cat "$W/target/build.log")]"
+await_calls 1; settle
+check "hook: not cut - the next call runs what it built, with no second build" "$(hook broken hx 2>/dev/null):$(calls)" "h1 PreToolUse:1"
+touch_sources
+check "hook, the knob raised past the build: the new build runs on the same call" "$(L7R_GUARD_STALE_SECS=30 hook ok h2)" "h2 PreToolUse"
+touch_sources
+check "hook, L7R_GUARD_BUILD_SECS set: it is the wait" "$(SLOW_SECS=0.5 L7R_GUARD_BUILD_SECS=30 hook slowok h3 2>/dev/null)" "h3 PreToolUse"
+touch_sources
+check "not a hook's call (a suite, a make target): waits as before" "$(SLOW_SECS=0.5 run slowok h4 2>/dev/null)" "h4 PreToolUse"
+touch_sources
+check "hook's mark on a print-fresh call: waits as before, the new build named" "$(SLOW_SECS=0.5 L7R_GUARD_PRINT_FRESH=1 hook slowok h5 2>/dev/null)" "$GOOD"
+HT="$W/hook-none"
+check "hook, none ever built: waits as before, built and run" "$(L7R_GUARD_TARGET="$HT" SLOW_SECS=0.5 hook slowok h6 2>/dev/null)" "h6 PreToolUse"
+# ...and the mark goes no further than the wrapper: the guard binary, and a suite it starts, are no hook's call
+printf '#!/usr/bin/env bash\necho "mark [${L7R_GUARD_HOOK:-}]"\n' > "$HT/l7r-guard.good"
+check "hook: the mark is not handed on to the binary" "$(L7R_GUARD_TARGET="$HT" hook ok h7)" "mark []"
 
 settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"  # (the sections above may leave a stamp or a build in flight)
 # 6g. THE STALENESS WALK IS ONE `find` (451 T439): the bash walk of rust/guard/** (449 paths, 8.8 ms a call in place, 2026-11-27) is
@@ -368,6 +409,10 @@ check "launcher: stderr passed through" "$(lr env CLONE_MAIN="$L/mirror" 2>&1 >/
 sed -i '1s|.*|#!/nonexistent-t456/bash|' "$L/mirror/scripts/hooks/l7r-guard.sh"
 check "launcher: the dispatcher run by bash, not by its shebang (exec bash \"\$h\" in scripts/hooks/l7r-hook)" "$(lr env CLONE_MAIN="$L/mirror" 2>/dev/null)" "mirror PreToolUse|in"
 check "launcher: the Idle check run by bash, not by its shebang" "$(printf '' | CLAUDE_PROJECT_DIR="$L" CLONE_MAIN="$L/mirror" sh -c "$LAUNCH Idle" 2>/dev/null)" "mirror --idle-check|"
+# ...and a hook's call is MARKED for the dispatcher (462 T573): with a good binary it does not wait for a guard build
+printf '#!/usr/bin/env bash\nprintf "%%s" "${L7R_GUARD_HOOK:-unmarked}"\n' > "$L/mirror/scripts/hooks/l7r-guard.sh"
+check "launcher: the call marked a hook's (export L7R_GUARD_HOOK=1 in scripts/hooks/l7r-hook)" "$(lr env CLONE_MAIN="$L/mirror" 2>/dev/null)" "1"
+check "launcher: the Idle check marked too" "$(printf '' | CLAUDE_PROJECT_DIR="$L" CLONE_MAIN="$L/mirror" sh -c "$LAUNCH Idle" 2>/dev/null)" "1"
 chmod -x "$L/mirror/scripts/hooks/l7r-guard.sh"
 check "launcher: a mirror copy not executable, the tree's own" "$(lr env CLONE_MAIN="$L/mirror" 2>/dev/null)" "tree PreToolUse|in"
 check "launcher: the mirror's setup first, by bash with --ensure" "$(printf '' | CLAUDE_PROJECT_DIR="$L" CLONE_MAIN="$L/mirror" sh -c "$LAUNCH setup" 2>/dev/null)" "mirror-setup --ensure|"

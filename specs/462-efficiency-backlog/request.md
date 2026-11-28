@@ -62,3 +62,11 @@ session recorded the GM's message of 2026-11-26 on the host session's disk findi
 > W.r.t. the disk stuff: If things rarely use that one coverage, but then it saves us a ton of time when they do, then we probably don't want to clean it just because it's been idle for a bit, right? I mean, the guiding principle is still time saved is more important than disk usage. So we definitely don't want to clean things up if it is going to cost us time later.
 
 <!-- END SOURCE -->
+
+## 2026-11-28: the 45-second wait of a hook on a guard build it then does not use (462 T573)
+
+His twenty-third message of the talk recorded in `specs/449-rust-codebase/port-talk-gm-goal.md`, whole:
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so why do we have a 45-second timeout on the hooks? I mean, it seems like we should either have a really short timeout if we're not going to bother to wait for compilation to complete, or we should have a longer timeout so that the compilation can complete. Waiting 45 seconds for a 63-second compilation seems like the worst of both worlds to me. This is also a good example of something that I would hope that a process reviewer might flag once we have one, for what it's worth. Because this is arguably its own category of thing. It is not inherently a problem if a hook takes 63 seconds to compile, if that compilation is not something we do very often, and it is not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need, but I guess something for a process reviewer to think about is whether two individual things that both might arguably make sense on their own could be nonsensical when considered together. which I believe is what happened in this case, unless I'm missing something.
+<!-- END SOURCE -->

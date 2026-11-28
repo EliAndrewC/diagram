@@ -1,0 +1,11 @@
+kind	file	seconds	load1
+first	-	0.0	28.05
+noop	-	0.0	28.05
+edit	rust/guard/src/guards/make_only_hooks.rs	3.1	28.05
+edit	rust/guard/shared/src/checks.rs	7.0	27.81
+edit	rust/guard/src/main.rs	0.9	27.81
+edit	rust/guard/shared/src/blocked.rs	7.0	30.23
+edit	rust/guard/src/guards/make_only_hooks.rs	3.2	29.25
+edit	rust/guard/shared/src/checks.rs	6.6	30.11
+restore	-	24.6	28.42
+done

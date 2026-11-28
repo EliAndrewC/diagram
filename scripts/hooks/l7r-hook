@@ -10,8 +10,11 @@
 #   research R6); the copy beside this file only where the mirror has none. This file is the project tree's own, found by
 #   $CLAUDE_PROJECT_DIR, which the harness sets for every hook. CLONE_MAIN is the mirror's test seam, as in scripts/sync-with-main.sh.
 # - <event>: the Rust guards' one dispatcher, scripts/hooks/l7r-guard.sh (feature 449 T005). Each entry's timeout (60 s; PreToolUse
-#   600 s) stays above the wrapper's 45 s build limit (L7R_GUARD_BUILD_SECS), so the wrapper's bounded build ends before the harness
-#   kills the hook; the suite checks it.
+#   600 s) stays above the wrapper's 45 s build limit (L7R_GUARD_BUILD_SECS), the longest a call waits for a build - one with no good
+#   binary yet - so the wait ends before the harness kills the hook; the suite checks it.
+# - L7R_GUARD_HOOK=1: says the call is a hook's, so the wrapper, with a good binary to run, does not wait for a guard build (462 T573:
+#   a prompt waited 45 s for a 67.9 s build and then ran the old binary). Said HERE, the one door a hook comes through, never guessed
+#   from the event's name: a suite or a make target that calls the wrapper itself still waits for the guard it just edited.
 # - setup: scripts/container/setup-dev-env.sh --ensure, SessionStart's other entry - a NEW hook, not a relaxed guard (2026-10-04, the
 #   GM: a fresh container's setup built into our procedures as a quick no-op): it provisions a fresh container once and costs 30 ms
 #   after; its 900 s timeout is a first install's.
@@ -35,6 +38,7 @@ if [ "${1:-}" = setup ]; then
   exec bash "$s" --ensure
 fi
 h=$m/scripts/hooks/l7r-guard.sh; [ -x "$h" ] || h=$d/l7r-guard.sh
+export L7R_GUARD_HOOK=1
 # Idle: the Stop's background idle check (451 T183), an asyncRewake entry - its exit 2 wakes an idle session
 [ "${1:-}" = Idle ] && exec bash "$h" --idle-check
 exec bash "$h" "$@"
