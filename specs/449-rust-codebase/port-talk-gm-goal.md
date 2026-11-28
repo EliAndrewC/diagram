@@ -678,3 +678,19 @@ of about 40 lines) and was timing four small fixes down it (the first three: 3.6
 commit, read 2026-11-28 from the trial's own timestamps). For the reviewer: what is its to watch once the review is batched at
 the later tier - errors caught late that in practice interfere with other work (a decision built upon before its review; rework
 landed as fix-forward), and the warm-or-cold builder as a setting it can move and measure.
+
+## His thirty-sixth message (2026-11-28): A COUNT IS THE WRONG METRIC UNLESS ITS ITEMS ARE CLASSIFIED - and the review's tier is a setting
+
+<!-- SOURCE: GM NOTES -->
+> Sure, so I don't have a really strong feeling about whether this should land in the staging to develop phase versus the develop to main phase. though that does actually seem like a setting that should be tunable and something that the process reviewer should be able to look at.
+>
+> Though with that being said, just because there is a code change needed doesn't mean that anyone who built on something that already made its way into develop would need to go back and change anything, right? I mean, it depends on whether the change that was demanded was addressing an edge case versus fundamentally redoing something about the implementation, right? Because if it's the former, then it seems like it is most appropriate for us to defer the review until the actual landing. But if it's the latter, then that is more of a problem. And so this is something where I think that number of code changes is the wrong metric unless we are classifying those code changes, which, as I am saying this out loud, leads me to appreciate that we will want our process reviewer to have metrics available which perform those kinds of classifications so that it is not considering only a single number, like changes that resulted from the reviewer.
+>
+> based on this, where do you think this belongs? My gut instinct is that it probably does belong in the landing of develop into main, but I have not looked at what the changes actually were, so I might be wrong, and it might be that that will cost us more than it saves us. Can you take a look and weigh in before we move forward?
+<!-- END SOURCE -->
+
+What it answered: the session had given "7 of 10 first reviews blocked, 5 forced code changes" as the risk of moving the task
+review to a later tier. For the reviewer: a metric that counts events of unlike weight (code changes a review forced) is offered
+with its classes beside it - here an edge case added inside the task, the mechanism redone, an interface others build on changed,
+scope only - because the decision turns on the class, not the count; and the tier a check runs at (the review at
+staging-to-develop or develop-to-main) is one of its settings to move and measure.
