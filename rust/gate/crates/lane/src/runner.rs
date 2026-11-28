@@ -23,6 +23,10 @@
 //! the killed runner cannot; its open batch is resumed at the next start. A request no runner read (it was killed) names a pid that is
 //! not the next runner's, which drops it at its start.
 //!
+//! THE HOLD (461 T152, `crate::hold`, `l7r_shared::lane_hold`): while `l7r-lane/hold.json` stands, [`start`] starts no runner and is
+//! refused naming it, a hand-in ([`on_hand_in`]) is told it is queued, a runner coming up leaves before its lock ([`work_cli`]) and
+//! the loop ends between batches, its `stop` line `why` [`HELD`] - the hold asks that stop itself, with no stop request.
+//!
 //! THE RUNNER IS THE BUILD OF THE TREE IT SERVES (461 T153): the lane's tree moves under a live runner - a start that could not
 //! bring it (a hand landing held it), every batch's reset to `origin/main`, a landed batch that changed the lane's own code - and
 //! the launcher then rebuilds the tree's `l7r-gate` while the runner goes on as the binary before it. So before a batch is formed,
@@ -48,6 +52,8 @@ use crate::log::{self, Batch};
 
 pub mod run;
 
+/// The `why` of the `stop` line of a runner a hold ended (461 T152), and of one that left at its start under a hold.
+pub const HELD: &str = "make lane-hold";
 /// The runner's lock, in the lane's directory.
 pub const LOCK: &str = "lane.lock";
 /// The stop request `make lane-stop` leaves for the runner, in the lane's directory.
@@ -180,7 +186,7 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
 }
 
 /// Wait up to `secs` for `done`, asking it every 20 ms and at least once.
-fn within(secs: f64, done: impl Fn() -> bool) -> bool {
+pub(crate) fn within(secs: f64, done: impl Fn() -> bool) -> bool {
     let end = Instant::now() + Duration::from_secs_f64(secs.max(0.0));
     loop {
         if done() {
@@ -506,6 +512,11 @@ fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
 /// stopped carry's tree is reset first ([`reset_stopped`]).
 #[must_use]
 pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
+    // THE HOLD (461 T152, `crate::hold`): asked first, before the runner already running is named - under a hold that one is ending -
+    // and before the reset and the build, which write the lane's tree
+    if let Some(refused) = held_back(common) {
+        return refused;
+    }
     if let Some(pid) = holder(common) {
         return reply(
             format!("lane: the runner already runs (pid {pid})\n"),
@@ -543,12 +554,26 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
         Ok(())
     };
     drop(held);
+    // asked again: the build may have run for minutes (461 T51), and a hold placed meanwhile gets no runner
+    if let Some(refused) = held_back(common) {
+        return refused;
+    }
     let started = start_built(common, exe, launcher, wait_s, built);
     reply(
         reset + &started.stdout,
         reset_err + &started.stderr,
         started.code,
     )
+}
+
+/// A start's refusal under a standing hold (461 T152): exit 1, naming the hold and `make lane-release`; none with no hold.
+fn held_back(common: &Path) -> Option<Reply> {
+    let h = crate::hold::standing(common)?;
+    Some(reply(
+        String::new(),
+        crate::hold::refusal(&h, crate::hold::now()),
+        1,
+    ))
 }
 
 /// [`start`] past its lock, its reset and its build (`built`): the spawn and the wait for the lock.
@@ -759,6 +784,11 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     let mut seen = BTreeSet::new();
     let mut last = (run.now)();
     loop {
+        // THE HOLD (461 T152): read between batches, as the stop request is, so the batch in flight finished first
+        if crate::hold::standing(common).is_some() {
+            end(HELD)?;
+            return Ok(HELD.to_owned());
+        }
         if requested(common).is_some_and(|p| p == pid.to_string()) {
             let _ = std::fs::remove_file(stop_path(common));
             end("make lane-stop")?;
@@ -837,6 +867,14 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
             String::new(),
             format!("lane: {} is no git directory\n", common.display()),
             1,
+        );
+    }
+    // THE HOLD (461 T152): a runner spawned as a hold was placed leaves before its lock, its `start` line and any resume
+    if crate::hold::standing(common).is_some() {
+        return reply(
+            format!("lane: the runner stopped ({HELD})\n"),
+            String::new(),
+            0,
         );
     }
     let taken = match adopt(common, env) {
@@ -945,6 +983,11 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
         );
         return done;
     };
+    // THE HOLD (461 T152): the hand-in is committed and queued already; it starts no runner and is told so in one line
+    if let Some(h) = crate::hold::standing(&common) {
+        done.stdout += &crate::hold::queued(&h, crate::hold::now());
+        return done;
+    }
     let started = start(&common, &runner_exe(&common, exe), "setsid", START_WAIT_S);
     done.stdout += &started.stdout;
     done.stderr += &started.stderr;

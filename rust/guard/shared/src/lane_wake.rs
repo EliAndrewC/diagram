@@ -161,10 +161,26 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
     if !origin && (lane.is_empty() || !runner_lives(common)) {
         return None;
     }
+    waiting(common, &lane).first().map(|h| {
+        let short = h.commit.get(..10).unwrap_or(&h.commit);
+        format!(
+            "hand-in {} {} ({short}) waiting",
+            h.feature,
+            h.tasks.join(",")
+        )
+    })
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - the waiting hand-ins assembled once for the Stop rule and the hold's rule (`lane_hold::standing`)
+/// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`waiting_unasked`], the Stop rule's
+/// reading): the pool's log and the done refs read here. One assembly for [`holds_at`] and the hold's rule
+/// (`crate::lane_hold::standing`, 461 T152).
+#[must_use]
+pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     let all = hand_ins(&lines_of(&common.join(POOL_LOG)));
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
     if all.is_empty() {
-        return None;
+        return all;
     }
     let refs = std::process::Command::new("git")
         .arg("-C")
@@ -174,14 +190,7 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     let refs: BTreeSet<String> = refs.lines().map(str::to_owned).collect();
-    waiting_unasked(&all, &refs, &lane).first().map(|h| {
-        let short = h.commit.get(..10).unwrap_or(&h.commit);
-        format!(
-            "hand-in {} {} ({short}) waiting",
-            h.feature,
-            h.tasks.join(",")
-        )
-    })
+    waiting_unasked(&all, &refs, lane)
 }
 
 #[cfg(test)]

@@ -127,6 +127,34 @@ expect_allow 'the wait runs in the clone'
 rm -r "$P/12"
 printf '{"event": "landed", "batch": "461-1"}\n' >> "$C/.git/l7r-lane/lane.jsonl"
 expect_allow 'the batch landed'
+# --- 461 T152: the lane's hold (make lane-hold). Hand-ins waiting under a hold older than LANE_HOLD_STALE_S (30 minutes) hold the
+# Stop with the release command; the escape LANE_HOLD_OK with its reason passes, recorded; a passing Stop says nothing of a hold
+# (the prompt names it: test-clone-sync-hooks.sh), and another rule's block ends with the hold's one line
+hold() { printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$1" > "$C/.git/l7r-lane/hold.json"; }
+# the hold is placed now in every case, so each rendered message reads the same ("0 min") whenever the suite runs; a stale hold is
+# the bound set to 0 (the knob), a young one the default bound
+hold "$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+expect_allow 'a young hold holds no stop and says nothing at it'
+expect_allow 'a subagent under a hold' 'done' '{"agent_id": "a1b2"}'
+LANE_HOLD_STALE_S=0 expect_allow 'a hold past the bound that nothing waits under holds no stop'
+# a hand-in queued under the hold: its commit on the pool's log and under its done ref
+git -C "$C" -c user.name=t -c user.email=t@t commit -q --allow-empty -m one
+sha=$(git -C "$C" rev-parse HEAD)
+git -C "$C" update-ref refs/l7r/done/461-T12 "$sha"
+printf '{"event": "done", "handed_in": true, "detail": "461 T12", "commit": "%s", "utc": "2026-11-28T19:05:00Z"}\n' "$sha" > "$C/.git/builder-pool.log"
+LW=$'LANE_WAIT_OK: the GM asked to stop'
+LANE_HOLD_STALE_S=0 expect_block 'hand-ins waiting under a hold past the bound' 'and 1 hand-in(s) wait under it. Release it before this turn ends (it starts the runner):' "$LW"
+LANE_HOLD_STALE_S=0 expect_block 'with the release command' "make -C $C lane-release" "$LW"
+LANE_HOLD_STALE_S=0 expect_block 'the escape named' 'LANE_HOLD_OK: <why the lane stays held, two words or more>' "$LW"
+LANE_HOLD_STALE_S=0 expect_block 'the bare hold escape' 'LANE_HOLD_OK with no reason' "$LW"$'\nLANE_HOLD_OK: later'
+LANE_HOLD_STALE_S=0 expect_allow 'the hold escape passes' "$LW"$'\nLANE_HOLD_OK: the hand landing still runs'
+grep -rqs '"rule": *"LANE_HOLD_OK"' "$W/log" && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the hold escape's use is not in the guard log"; }
+expect_allow 'a young hold with a hand-in waiting holds no stop' "$LW"
+# another rule's block ends with the hold's one line
+expect_block 'a young hold ends the lane rule'"'"'s block' 'pool-idle: the lane is HELD ('
+expect_block '...its one line, with the release command' "1 hand-in(s) waiting under it - no runner starts until: make -C $C lane-release"
+rm "$C/.git/l7r-lane/hold.json" "$C/.git/builder-pool.log"; git -C "$C" update-ref -d refs/l7r/done/461-T12
+expect_allow 'released: nothing said'
 unset POOL_IDLE_PROC
 printf '{}' | "$HOOK" stop >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }

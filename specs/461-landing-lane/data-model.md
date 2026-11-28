@@ -107,7 +107,8 @@ is `<file> cover-run` (461 T86).
 | `push` | a set is pushed, or its push failed after a green gate | `set`, `code` (0, 3 merged, other); `failed: true` where the push failed (461 T19: the batch's first runs the set again on the new `origin/main`, its second files the `integrate` entry) |
 | `eject` | a change leaves the batch | `change`, `repair`, `why`; at a second pin (461 T18) `repair` null, `arbiter` (the trigger it waits on) and `attempt`; the ruling's repair's line `of_batch` in place of `batch` (the batch ended at its `stop`), `why` `arbiter` |
 | `landed` | the batch is done | `landed`, `ejected`, `runs`, `minutes` |
-| `owed` | the coordinator is owed a line | `line` (the status `make lane-wait` prints); `stopped: true` on the runner's own line that it stopped with the batch open (461 T15), which no death line follows |
+| `owed` | the coordinator is owed a line | `line` (the status `make lane-wait` prints); `stopped: true` on the runner's own line that it stopped with the batch open (461 T15), which no death line follows; `why` `hold` with `held_since` (the hold's `utc`) on the wait's line for a hold gone stale over waiting work (461 T152), said once a hold |
+| `hold`, `release` (461 T152) | `make lane-hold` places the hold, `make lane-release` lifts it; the hold itself is the file `l7r-lane/hold.json` (one JSON object: `utc`, `reason`, `who`), these lines its history | `reason`, `who`; `held_since` (the hold's `utc`) on `release`; never a `batch` field. A runner the hold ends writes its `stop` line with `why` `make lane-hold` |
 
 `make lane-wait` prints the `line` of every `owed` event past `l7r-lane/read-mark` (a byte offset into the log) and moves the
 mark. `make task-time` keeps reading the landing's own Phase and `end` lines, which `make land` in the lane's tree still writes

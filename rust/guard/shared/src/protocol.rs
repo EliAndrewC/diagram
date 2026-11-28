@@ -70,7 +70,9 @@ pub struct Reply {
 }
 
 /// Run `guards`, in their order, on `event`, merging their answers by the contract: a refusal wins and every refusal is reported;
-/// a rewrite replaces the tool's input before the next guard decides; notices are joined; a stop-block's reasons are joined.
+/// a rewrite replaces the tool's input before the next guard decides; notices are joined; a stop-block's reasons are joined, and
+/// win over a printed text, which they carry; a printed text beside a notice or a rewrite is said with them, first among the
+/// notices (461 T152).
 pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
     let (mut refusals, mut notices, mut held, mut printed) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
@@ -105,20 +107,34 @@ pub fn run(event: &mut Event, guards: &[Guard]) -> Reply {
             code: 2,
         };
     }
-    if !printed.is_empty() {
-        return Reply {
-            stdout: printed.join("\n"),
-            stderr: String::new(),
-            code: 0,
-        };
-    }
+    // GUARD_EDIT_OK: feature 461 T152 - fixing a lost block: a stop-block is asked before the printed text, which it carries
+    // A STOP-BLOCK BEFORE THE PRINTED TEXT (461 T152): a guard that prints at a passing Stop (finished-run's reminder, pool-idle's
+    // standing hold) used to return here first, so another guard's block of the same Stop was dropped unsaid; the block now wins
+    // and carries the printed lines after its reasons (GUARD_EDIT_OK: 461 T152 - fixing a lost block, the red-first stub taken out)
     if !held.is_empty() {
+        held.extend(printed);
         return Reply {
             stdout: json!({"decision": "block", "reason": held.join("\n\n")}).to_string(),
             stderr: String::new(),
             code: 0,
         };
     }
+    // GUARD_EDIT_OK: feature 461 T152 - fixing a lost notice: a printed text beside a notice or a rewrite is said with them
+    // A PRINTED TEXT DROPS NO OTHER ANSWER (461 T152, T158's finding): alone it is the reply as it is, a hand-run mode's and a
+    // prompt's plain text; beside another guard's notice or rewrite it used to return here first and drop them unsaid (clone-sync's
+    // or escalation's printed prompt line over scratch-sweep's disk note - at every prompt once a standing lane hold prints
+    // there), so it now goes first among the notices, in the one `additionalContext`. Not at a Stop, whose `additionalContext`
+    // keeps the turn going (461 T143): there the printed text is the reply as before, and no guard answers a Stop with a notice
+    let stop = ["Stop", "SubagentStop"].contains(&event.name.as_str());
+    if !printed.is_empty() && (stop || (notices.is_empty() && !rewritten)) {
+        return Reply {
+            stdout: printed.join("\n"),
+            stderr: String::new(),
+            code: 0,
+        };
+    }
+    printed.append(&mut notices);
+    let notices = printed;
     let mut out = serde_json::Map::new();
     if rewritten {
         out.insert("updatedInput".to_owned(), event.input["tool_input"].clone());
