@@ -1,10 +1,12 @@
 //! THE BATCH RUN (feature 461 T14, plan D5, D6 step 1, D8, D14; data-model.md): the runner's batch step and its resume, plugged into
 //! T12's loop ([`super::work`]). A step forms D5's batch ([`crate::batch::form`]) where no batch is open, writes its `batch` line
-//! (the changes' full shas, read once, so a later hand-in moves no batch - D14), and runs it:
+//! (the changes' full shas, read once, so a later hand-in moves no running batch - D14; a RESUMED batch drops a change a later
+//! hand-in superseded, [`resume`], 461 T77), and runs it:
 //!
 //! 1. the lane's tree brought to `origin/main` (`builder-tree lane`, T13's call through `builder_tree::cli`), its launcher's
 //!    `l7r-gate` built there where stale (T54: so a batch that carries nothing leaves the next start no build), and the changes
-//!    `origin/main` already holds dropped (a resumed batch whose set was pushed: data-model.md, "Recovery");
+//!    `origin/main` already holds dropped (a resumed batch whose set was pushed: data-model.md, "Recovery"), with those whose every
+//!    task it ticks, read as landed (`log::landed_on`, 461 T79: never run, so never ejected for a first pass's `already ticked`);
 //! 2. each change carried onto the tree, oldest first, by `make carry COMMIT=<sha>` in the tree - the lane carries the batch's OWN
 //!    shas, where `make land`'s own carry (`carry_done`) would read the done refs afresh and take a hand-in that moved one after the
 //!    batch formed; in the lane's linked tree the carry keeps the done refs (451 T404), and the lane deletes them after the push;
@@ -183,11 +185,16 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     if batches.iter().any(Batch::open) {
         return Ok(filed);
     }
-    let refs: BTreeSet<String> = done_refs(l.common).into_iter().map(|(_, s)| s).collect();
+    let named = done_refs(l.common);
+    let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
-    let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let on_main = held_by(&l.clone_dir(), "origin/main", &commits);
+    let on_main = log::landed_on(&l.clone_dir(), "origin/main", &hand_ins);
+    // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
+    // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
+    for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
+        let _ = git(l.common, &["update-ref", "-d", name, sha]);
+    }
     let w = World {
         hand_ins: &hand_ins,
         all: &all,
@@ -255,9 +262,12 @@ fn file_ruled(l: &Lane) -> Result<bool, String> {
     Ok(filed)
 }
 
-/// RECOVERY's run (data-model.md): the open batch `b` of a killed runner, its `remaining` changes run as a new attempt on the tree
-/// brought to `origin/main` again - once the lane's tree's lock is had (461 T113): WAITED for, not tried, as the batch is open and
-/// only this resume runs it (the step passes an open batch by).
+/// RECOVERY's run (data-model.md): the open batch `b` of a killed or stopped runner, its `remaining` changes run as a new attempt on
+/// the tree brought to `origin/main` again - once the lane's tree's lock is had (461 T113): WAITED for, not tried, as the batch is
+/// open and only this resume runs it (the step passes an open batch by) - but a change a later hand-in of its task superseded
+/// (`log::superseded`, 461 T77), dropped from the batch: that hand-in is the fix that answers the stop, and the next batch takes it.
+/// A batch left with none ends with its `landed` line, nothing landed (462-2 ran 0075e5fa37 three times more after cf6a3887ee
+/// superseded it, 2026-11-28).
 ///
 /// # Errors
 ///
@@ -284,6 +294,10 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
                 })
         })
         .collect::<Result<Vec<_>, _>>()?;
+    let changes: Vec<HandIn> = changes
+        .into_iter()
+        .filter(|h| !log::superseded(h, &all))
+        .collect();
     run_batch(l, &b.id, &changes)
 }
 
@@ -354,15 +368,23 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         let tree = bring(l, id)?;
         b.tree.clone_from(&tree);
         let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
-        let on_main = held_by(&tree, "HEAD", &shas);
-        b.landed
-            .extend(shas.iter().filter(|s| on_main.contains(*s)).cloned());
+        let on_main = log::landed_on(&tree, "HEAD", &set);
+        // read landed ONCE: a halving asks again for a change read landed beside a red sibling (repair r11 of 461 T77/T79)
+        let fresh = |s: &&String| on_main.contains(*s) && !b.landed.contains(*s);
+        let fresh: Vec<String> = shas.iter().filter(fresh).cloned().collect();
+        b.landed.extend(fresh);
         b.left.retain(|h| !on_main.contains(&h.commit));
         let todo: Vec<&HandIn> = set
             .iter()
             .filter(|h| !on_main.contains(&h.commit))
             .collect();
         if todo.is_empty() {
+            // a halving's set wholly landed before its run (461 T79): dropped, or the halving answers the same set again forever
+            // (repair r5: told only after a carry, where a lost carry has already ended the halving, it never was - batch 461-4's
+            // coverage run hung 4 h 32 min on this loop)
+            if let Some((h, _, _)) = b.halving.as_mut() {
+                h.landed();
+            }
             continue;
         }
         // a change whose carry stopped in conflict is ejected by the carry (461 T25); the rest goes on, and a halving whose set lost

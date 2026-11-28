@@ -8,7 +8,7 @@ measurement: none yet of the knobs. Live on a scratch repository, 2026-11-27: ma
 command: make rust-test CRATE=rust/gate/crates/lane ONLY="wake"
 falsifier: a dead-runner line written for a runner that was only starting (the grace too short), or an owed line that waited more than a minute to wake the coordinator (the poll too long)
 threshold: either, once in a week of phase 2's landings (GUESS)
-cost: one sleeping process a coordinator while it waits; each poll stats the lane's log and probes the runner's lock (one flock), reading the log only while no runner holds it
+cost: one sleeping process a coordinator while it waits; each poll stats the lane's log, probes the runner's lock (one flock) and reads the log (since 461 T107, for a stalled batch while the runner lives: dev/audits/test-run-ceiling.md)
 last-audited: never
 cadence-days: 30
 covers: WAIT_POLL_S

@@ -20,7 +20,15 @@
 //!    changes' own hand-ins (their done lines; the last `eject` line where none names them), so one made while the batch was still
 //!    open, before the eject, counts (461 T26, plan D14: the later hand-in waits for the open batch, then supersedes the ejected
 //!    one; asked against the eject alone, the entry stayed open, offered to a fresh builder beside the work that replaced it): data-model.md's "the earlier one's repair entry then read as closed (`superseded`)", the work handed in again
-//!    by a builder briefed without `REPAIR=`. The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
+//!    by a builder briefed without `REPAIR=`.
+//! 4. LANDED - every one of its tasks ticked on `origin/main` as the clone last fetched it (461 T79: 462 T278 landed by hand from its
+//!    closing half while its first hand-in's batch ran, its first pass refused `T278 is already ticked`, and the lane ejected it as
+//!    repair r2 - an entry with nothing to repair, offered first to every free builder). Never of an arbiter's entry (`why`
+//!    `arbiter`, T18): its ruling may ask a repair of the process, not of the task's code, which a tick does not answer (461 T79's
+//!    plan review). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
+//!    and a `show` a tasks file a feature (2026-11-28, an entry of 462: three git calls).
+//!
+//! The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
 //!
 //! Of the open ones, [`offer`] passes over two kinds with a line, and the rest are READY:
 //! - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
@@ -272,6 +280,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
     let pool = lines(&common.join(super::LOG));
     let dones: Vec<&Value> = pool.iter().filter(|l| l["event"] == "done").collect();
     let mut out = Vec::new();
+    let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     for e in entries {
         let id = e["repair"].as_str().unwrap_or_default();
         let ejects: Vec<&Value> = lane
@@ -322,6 +331,19 @@ pub fn open(common: &Path) -> Vec<Repair> {
         };
         if dones.iter().any(|d| later(&d)) {
             continue;
+        }
+        // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
+        // git read a feature
+        if e["why"] != "arbiter" && !tasks.is_empty() {
+            let text = ticks
+                .entry(key.clone())
+                .or_insert_with(|| crate::speckit::tasks::all_text_at(common, "origin/main", &key));
+            if tasks
+                .iter()
+                .all(|t| crate::speckit::tasks::archived(text, t))
+            {
+                continue;
+            }
         }
         let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
         let mut r = Repair {

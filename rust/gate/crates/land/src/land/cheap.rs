@@ -139,6 +139,8 @@ impl Land {
     /// (451 T147, `reviews`' `ledger_passes/left.rs`), as the push's `--refuse` leaves it once the landing's tasks are ticked.
     /// A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
     /// session's to the session's own push (461 T122, `left/lane.rs`); the variable reaches the ask in process.
+    /// A hand-in's ask (the root the pool tree the registry holds for `tasks`) counts only those tasks' passes the same way (461 T124,
+    /// `left/hand_in.rs`): no variable, the registry alone.
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
         let ledger = self.root.join("dev/review-ledger.md");
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());

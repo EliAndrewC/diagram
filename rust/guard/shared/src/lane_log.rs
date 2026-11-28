@@ -13,7 +13,13 @@
 //! `superseded` (a later hand-in of its feature shares a task), `ejected -> repair <r>` (the last line of the log naming it is an
 //! `eject`), `waiting on its closing half` (a build half's, [`HandIn::build_half`], 461 T90), else `waiting`. `in batch` is asked before `superseded`, against data-model.md's list (a deliberate deviation, 461 T53):
 //! the open batch's `batch` line names this sha and lands it (D14, T52), so the batch carries it whatever later hand-in of its task
-//! exists, and that later one waits.
+//! exists, and that later one waits - while the batch runs: a batch RESUMED (its runner stopped or killed) drops such a change first
+//! (461 T77, the lane crate's `run::resume`, through [`superseded`]), since the hand-in that superseded it is the fix that answers
+//! the stop; held to the batch, 462-2 ran 0075e5fa37 again after cf6a3887ee replaced it (2026-11-28).
+//!
+//! LANDED BY ITS TICKS (461 T79): the lane's callers put into [`World::on_main`] each hand-in whose every task `origin/main` ticks
+//! (the lane crate's `log::landed_on`), its commit carried or not - a task landed from another commit (462 T278's closing half)
+//! refuses its first pass `already ticked`, which the lane read as a red and filed as a repair with nothing to repair.
 //!
 //! SUPERSEDED BY ANY LATER HAND-IN OF THE POOL'S LOG, the lane's or not ([`World::all`], 461 T63): a done ref is deleted only by a
 //! carry's end, a landing's or a later hand-in of the task overwriting it, so a later hand-in off the lane has landed or been
@@ -275,7 +281,7 @@ pub struct World<'a> {
     pub hand_ins: &'a [HandIn],
     /// Every hand-in of the pool's log, the lane's or not, in its order: what a later hand-in supersedes over (the module's doc).
     pub all: &'a [HandIn],
-    /// The commits of them `origin/main` holds (`builder_done::held_by`).
+    /// The commits of them `origin/main` holds (`builder_done::held_by`), and those whose every task it ticks (461 T79).
     pub on_main: &'a BTreeSet<String>,
     pub log: &'a [Value],
     pub batches: &'a [Batch],
@@ -304,13 +310,7 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
     if let (Some(b), None) = (open, ejected) {
         return HandInState::InBatch(b.id.clone());
     }
-    let later = w
-        .all
-        .iter()
-        .skip_while(|o| o.commit != h.commit)
-        .skip(1)
-        .any(|o| o.feature == h.feature && o.tasks.iter().any(|t| h.tasks.contains(t)));
-    if later {
+    if superseded(h, w.all) {
         return HandInState::Superseded;
     }
     // 461 T90: a build half batched alone was refused at its tick for the plan section its closing half writes, and the refusal,
@@ -334,6 +334,16 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
             .unwrap_or_default()
             .to_owned(),
     )
+}
+
+/// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task of its feature: [`state`]'s `superseded`,
+/// which a resumed batch asks of its own changes too (461 T77, the module's doc).
+#[must_use]
+pub fn superseded(h: &HandIn, all: &[HandIn]) -> bool {
+    all.iter()
+        .skip_while(|o| o.commit != h.commit)
+        .skip(1)
+        .any(|o| o.feature == h.feature && o.tasks.iter().any(|t| h.tasks.contains(t)))
 }
 
 /// The hand-ins of `all` (the pool log's, [`hand_ins`]) on the lane (`refs`, the done refs' commits; `lane`, its log) whose state is

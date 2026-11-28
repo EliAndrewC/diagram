@@ -17,6 +17,7 @@ mod alive;
 mod alone;
 mod assertline;
 mod caller;
+mod ceiling;
 mod compiled;
 mod cover;
 mod drain;

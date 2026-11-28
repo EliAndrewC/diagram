@@ -83,6 +83,35 @@ pub fn all_text(d: &Path) -> Result<String, String> {
     Ok(joined(&text_if_file(&d.join(OPEN))?, &done_text(d)?))
 }
 
+/// Every task of feature `key`'s spec directory (`specs/<key>` or the one `specs/<key>-*`) as `rev` holds it, read from git under
+/// `dir` ([`joined`] of its tasks.md and its archived tasks, parts too): "" where the rev or the directory is missing. For a reader of
+/// a rev no tree has checked out (461 T79: the lane and the repair entries asking what `origin/main` ticks).
+#[must_use]
+pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
+    let git = |args: &[&str]| {
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(dir)
+            .args(args)
+            .output()
+            .ok()
+            .filter(|o| o.status.success())
+            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+    };
+    let listed = git(&["ls-tree", "-d", "--name-only", rev, "specs/"]).unwrap_or_default();
+    let prefix = format!("specs/{key}-");
+    let named: Vec<&str> = listed
+        .lines()
+        .filter(|l| *l == format!("specs/{key}") || l.starts_with(&prefix))
+        .collect();
+    let [spec] = named[..] else {
+        return String::new();
+    };
+    let read = |rel: &str| git(&["show", &format!("{rev}:{spec}/{rel}")]);
+    let done = super::archive::text(&read, DONE);
+    joined(&read(OPEN).unwrap_or_default(), &done)
+}
+
 /// Does the archived text hold `task` ticked?
 #[must_use]
 pub fn archived(done: &str, task: &str) -> bool {

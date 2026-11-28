@@ -21,6 +21,9 @@
 //!                                                      (451 T147, `left.rs`), as `--refuse` alone leaves it at the push
 //! ledger-owed ... --refuse [--landing ... --tasks ...]  the lane's (`L7R_LANE_BATCH`, its tree, its batch open): only the batch's own
 //!                                                      tasks' passes refuse, the session's left to its own push (461 T122, `left/lane.rs`)
+//! ledger-owed ... --refuse --landing ... --tasks ...   a hand-in's (the ledger in the pool tree the registry holds for those tasks):
+//!                                                      only their passes refuse, the session's left to its own push (461 T124,
+//!                                                      `left/hand_in.rs`)
 //! ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
 //!                                                      append the row of each owed plan review that recorded its verdict (385 T72),
 //!                                                      but an open task's, its own landing's (451 T231, `left.rs`)
@@ -363,16 +366,7 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     }
     // every reader leaves an open task's pass to that task's landing or session (451 T147, T157, `left.rs`): the refusals, and since
     // 451 T231 the listing and a commit's notice, which named such rows as owed with "WRITE=", which refuses them
-    let (kept, mut note) = if lane {
-        let (kept, whose, session) = left::split_lane(&owed, &repo, &transcripts, &landing);
-        (
-            kept,
-            left::note(&whose) + &left::lane_note(&env.lane.batch, session),
-        )
-    } else {
-        let (kept, whose) = left::split(&owed, &repo, &transcripts, &landing);
-        (kept, left::note(&whose))
-    };
+    let (kept, mut note) = kept_of(o, env, &owed, (&repo, &transcripts), &landing, lane);
     let owed = if o.refuse {
         kept
     } else {
@@ -413,6 +407,30 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         reply(note + &said, String::new(), 0)
     })
+}
+
+/// The owed passes a reader counts and the note of those it leaves (`left.rs`): a refusal that is the lane's (`lane`) or a hand-in's
+/// leaves the session's own passes to the session's own push too (461 T122, T124).
+fn kept_of(
+    o: &Opts,
+    env: &Env,
+    owed: &[Pass],
+    (repo, transcripts): (&Path, &Path),
+    landing: &left::Landing,
+    lane: bool,
+) -> (Vec<Pass>, String) {
+    let hand_in = o.refuse && !lane && left::hand_in(repo, landing);
+    if !(lane || hand_in) {
+        let (kept, whose) = left::split(owed, repo, transcripts, landing);
+        return (kept, left::note(&whose));
+    }
+    let (kept, whose, session) = left::split_lane(owed, repo, transcripts, landing);
+    let said = if lane {
+        left::lane_note(&env.lane.batch, session)
+    } else {
+        left::hand_in_note(landing, session)
+    };
+    (kept, left::note(&whose) + &said)
 }
 
 /// The landing a run asks as: the one `--landing --tasks` name, else, for a refusal that is the lane's (461 T122, `left/lane.rs`) -

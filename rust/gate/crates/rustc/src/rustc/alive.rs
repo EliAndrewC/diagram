@@ -8,6 +8,16 @@
 //! characters (`land::stop::tes` at best). The file goes beside the event logs, in `alive/`, as the sampler's `samples/` does, and
 //! the run's `test` Phase line names it (`"alive"`); each record written prunes the directory to its newest `KEEP` (451 T473). The run is never signalled, never polled and never waited on for the record: a
 //! run inside its bound joins a thread that ended when the run did.
+//!
+//! THE CEILING (feature 461 T107): batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min (06:42Z to 11:33Z
+//! 2026-11-28), one `batch::tests` thread in `pipe_read` and one `runner::run::tests` thread in `do_poll`, and nothing ended it: this
+//! watch recorded it and went on waiting. So a watched run past `CEILING` is recorded once more and KILLED - the program and every
+//! process under it, by `SIGKILL`, the tree read from `/proc` at that instant - and its run is red, its last stderr line naming the
+//! ceiling, the test threads still running (their names cut to 15 characters by the kernel), the processes and the record. The coverage
+//! run's test binary (`cover.rs`, the incident's path) is watched as the other two are. WHY the tree and not a process group of its own
+//! (the task line's words): the run shares the gate's group today, which `make land-stop`'s TERM to every held group reaches
+//! (`land/stop.rs`); a group of its own would leave a stopped landing's test binary running. A process that left the tree before the
+//! kill (reparented) is the leak pin's (`left.rs`), which ends what holds the run's `TMPDIR`. Label: the algorithmically easier route.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -25,6 +35,20 @@ const AFTER: Duration = Duration::from_secs(30);
 
 /// The variable that moves `AFTER`, in milliseconds (a test's short bound).
 const KNOB: &str = "L7R_RUST_ALIVE_MS";
+
+/// How long a test program runs before it is killed and read red (461 T107): a GUESS knob. WHY 15 minutes: the slowest green crate
+/// test run in the event logs took 757 s (`rust/guard/shared`, 2026-11-27T05:35Z, `make rust-test`) and the slowest green coverage
+/// run 160 s (`rust/gate/crates/land`, 2026-11-25); since 2026-11-27T18Z the slowest were 109 s (test) and 66 s (cover-run), and the two
+/// runs of 24 and 25 minutes in that window were hangs ended by hand (exit 143, their records' threads in `pipe_read`), measured
+/// 2026-11-28 over the clone's `l7r-events/*.jsonl` `test` and `cover-run` Phase lines. A Phase line spans a crate's every binary, so one
+/// program's run is shorter still. 15 minutes is 1.2 times the slowest honest crate and ends a hang 4 h 36 min sooner than batch 461-4.
+const CEILING: Duration = Duration::from_secs(15 * 60);
+
+/// The variable that moves `CEILING`, in milliseconds (a test's short ceiling).
+const CEILING_KNOB: &str = "L7R_RUST_CEILING_MS";
+
+/// SIGKILL: a run past its ceiling is ended outright.
+const SIGKILL: i32 = 9;
 
 /// A record's most bytes: a GUESS knob. A test binary's threads are about a line each, so this holds a run of hundreds of processes.
 const CAP: usize = 64 * 1024;
@@ -44,49 +68,136 @@ const TICKS: f64 = 100.0;
 /// Where a watched run's record goes, and after how long.
 pub(super) struct Bound {
     after: Duration,
+    ceiling: Duration,
     dir: PathBuf,
     name: String,
 }
 
 impl Bound {
-    /// A crate's bound, its record under the tree's event-log directory.
+    /// A crate's bound and ceiling, its record under the tree's event-log directory.
     pub(super) fn of(world: &World, manifest: &Path) -> Bound {
-        let after = world
-            .root
-            .opt(KNOB)
-            .and_then(|v| v.parse().ok())
-            .map_or(AFTER, Duration::from_millis);
+        let ms = |knob: &str, or: Duration| {
+            world
+                .root
+                .opt(knob)
+                .and_then(|v| v.parse().ok())
+                .map_or(or, Duration::from_millis)
+        };
         let log = log_path_in(&world.root, "", world.root.reader());
         let dir = log.parent().unwrap_or(Path::new(".")).join("alive");
         let name = shown(world, manifest).replace('/', "-");
-        Bound { after, dir, name }
+        Bound {
+            after: ms(KNOB, AFTER),
+            ceiling: ms(CEILING_KNOB, CEILING),
+            dir,
+            name,
+        }
     }
 
-    /// The watch on a run just started, `pid` its program.
+    /// The watch on a run just started, `pid` its program: its record past the bound, and past the ceiling its kill.
     pub(super) fn watch(&self, pid: u32, program: &str) -> Watch {
         let (stop, stopped) = mpsc::channel::<()>();
-        let (after, dir, name) = (self.after, self.dir.clone(), self.name.clone());
-        let head = format!("{program} past {} ms", after.as_millis());
+        let (after, ceiling) = (self.after.min(self.ceiling), self.ceiling);
+        let (dir, name, program) = (self.dir.clone(), self.name.clone(), program.to_owned());
         let caught = std::thread::spawn(move || {
-            let timed_out = stopped.recv_timeout(after) == Err(mpsc::RecvTimeoutError::Timeout);
-            timed_out.then(|| write(&dir, &name, pid, &head)).flatten()
+            let waited =
+                |d: Duration| stopped.recv_timeout(d) == Err(mpsc::RecvTimeoutError::Timeout);
+            if !waited(after) {
+                return Caught::default();
+            }
+            let head = format!("{program} past {} ms", after.as_millis());
+            let record = write(&dir, &name, pid, &head);
+            if !waited(ceiling.saturating_sub(after)) {
+                return Caught {
+                    record,
+                    ceiling: None,
+                };
+            }
+            let head = format!(
+                "{program} at its ceiling of {} ms, killed",
+                ceiling.as_millis()
+            );
+            let last = write(&dir, &name, pid, &head);
+            let said = killed(Path::new("/proc"), pid, ceiling, last.as_deref());
+            Caught {
+                record: record.or(last),
+                ceiling: Some(said),
+            }
         });
         Watch { stop, caught }
     }
 }
 
+/// What a watch caught: the record of a run past its bound, and the red line of one killed at its ceiling.
+#[derive(Default)]
+pub(super) struct Caught {
+    pub(super) record: Option<PathBuf>,
+    pub(super) ceiling: Option<String>,
+}
+
 /// A run's watch, ended with the run.
 pub(super) struct Watch {
     stop: mpsc::Sender<()>,
-    caught: std::thread::JoinHandle<Option<PathBuf>>,
+    caught: std::thread::JoinHandle<Caught>,
 }
 
 impl Watch {
-    /// The run has ended: the record's path, where the run went past its bound.
-    pub(super) fn ended(self) -> Option<PathBuf> {
+    /// The run has ended: the record's path, where the run went past its bound, and the kill's line, where past its ceiling.
+    pub(super) fn ended(self) -> Caught {
         drop(self.stop);
-        self.caught.join().ok().flatten()
+        self.caught.join().unwrap_or_default()
     }
+}
+
+/// The run of `root` killed at its `ceiling`, every process under it read from `proc` first: the red line naming the test threads
+/// still running, the processes and the `record` (461 T107).
+fn killed(proc: &Path, root: u32, ceiling: Duration, record: Option<&Path>) -> String {
+    let pids = tree(proc, root);
+    let (threads, procs) = running(proc, &pids);
+    for pid in &pids {
+        // SAFETY: kill(2) with a positive pid signals that one process: the run's own program, or one under it this instant
+        let _ = unsafe { super::left::kill(i32::try_from(*pid).unwrap_or(i32::MAX), SIGKILL) };
+    }
+    let none = || "none named".to_owned();
+    format!(
+        "rust-checks: the test run ran past its ceiling of {} s ({CEILING_KNOB}) and was killed with its {} process(es); still \
+         running: test threads {} (cut to 15 characters by the kernel); processes {}; its record: {}\n  fix: a test that never \
+         ends - find it by these names, bound what it waits on (a child killed and waited, a pipe read with a deadline), run the \
+         crate again\n",
+        ceiling.as_secs_f64(),
+        pids.len(),
+        if threads.is_empty() { none() } else { threads.join(", ") },
+        procs.join("; "),
+        record.map_or("none written".to_owned(), |p| p.display().to_string())
+    )
+}
+
+/// The test threads of `pids` read from `proc` - every thread but a process's first, which libtest names after its test - each name
+/// once, and each process as `<pid> <command line>`, cut at 80 characters.
+pub(super) fn running(proc: &Path, pids: &[u32]) -> (Vec<String>, Vec<String>) {
+    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    let mut threads: Vec<String> = Vec::new();
+    let mut procs = Vec::new();
+    for pid in pids {
+        let at = proc.join(pid.to_string());
+        let args: String = read(&at.join("cmdline"))
+            .split('\0')
+            .filter(|w| !w.is_empty())
+            .collect::<Vec<_>>()
+            .join(" ")
+            .chars()
+            .take(80)
+            .collect();
+        procs.push(format!("{pid} {args}"));
+        for task in entries(&at.join("task")).into_iter().filter(|t| t != pid) {
+            let name = read(&at.join("task").join(task.to_string()).join("comm"));
+            let name = name.trim_end().to_owned();
+            if !threads.contains(&name) {
+                threads.push(name);
+            }
+        }
+    }
+    (threads, procs)
 }
 
 /// The record written, its path; none where it could not be.

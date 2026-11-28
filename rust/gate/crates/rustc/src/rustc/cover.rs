@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use super::{
-    crates, family, lcov_missed, leak_checked, own, re, run_in, stale, tail, tests_tmp, Ran, World,
+    alive, crates, family, lcov_missed, leak_checked, own, re, run_in, run_seen, stale, tail,
+    tests_tmp, Ran, World,
 };
 
 /// The flags `show-env` adds to RUSTFLAGS for coverage, every crate built with them. Only the last run's profiles are cleared and only
@@ -251,12 +252,11 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
         env.insert(k.to_owned(), v);
     }
     let began = Instant::now();
-    let tests = run_in(
-        Some(dir),
-        &job.exe.display().to_string(),
-        &own(&["-q"]),
-        &env,
-    );
+    // watched as a crate's test run is: recorded past its bound, killed and red past its ceiling (`alive.rs`, 461 T107 - batch 461-4's
+    // gate hung here 4 h 51 min); its record is in `alive/`, the `cover-run` line names none
+    let bound = alive::Bound::of(world, &job.manifest);
+    let exe = job.exe.display().to_string();
+    let (tests, _) = run_seen(Some(dir), &exe, &own(&["-q"]), &env, Some(&bound));
     said.push_str(&took(&format!("tests {tag}"), began));
     if tests.code != 0 {
         remove(&view);

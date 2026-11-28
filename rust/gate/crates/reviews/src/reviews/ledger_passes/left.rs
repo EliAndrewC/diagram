@@ -43,10 +43,12 @@ use fancy_regex::Regex;
 
 use super::{text, Pass};
 
+mod hand_in;
 mod lane;
 mod pool;
 mod whose;
 
+pub use hand_in::{held as hand_in, note as hand_in_note};
 pub use lane::{note as lane_note, Lane};
 
 fn re(pattern: &str) -> Regex {
@@ -147,7 +149,8 @@ pub fn split(
     (kept, left)
 }
 
-/// As [`split`], for a refusal that is the lane's (461 T122, `lane.rs`): only the passes of the batch's own tasks are counted, another
+/// As [`split`], for a refusal that is the lane's (461 T122, `lane.rs`) or a hand-in's (461 T124, `hand_in.rs`, the tasks handed in its
+/// batch): only the passes of the batch's own tasks are counted, another
 /// open task's are left as there, and the rest - tied to none of the batch's tasks, the session's own - are counted, left to the
 /// session's own push.
 #[must_use]
