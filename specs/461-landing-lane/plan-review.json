@@ -44,21 +44,21 @@
    "declared": "spec-fidelity"
   },
   "### D3 - the hand-in's \"rebase\": the builder's diff applied onto `origin/main` with the carry's rules, then the first pass, then the commit": {
-   "sha256": "9b0f11c475d137eb2231b3001046018771d6a6b66948f3c78fdfa9b1d8892e1a",
+   "sha256": "8bc8f72b13a1d6437afe651a43a7155c3173712e44ec466689772fca53a92958",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D4 - the first pass at hand-in: what a builder can answer is asked; what is the lane's is not": {
-   "sha256": "f928692e3ed3daf42c7e1e48a0ea5d5e67f10d806e4cd557065c74243c457dee",
+   "sha256": "6abbc0da61c337610c0d3c39bf50325b8c9b28458f9af282f76688e01cffcb3c",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)": {
-   "sha256": "58ba631527f9a3fe047efa6bbb4769c88d375f5cb7033330a7e105acd6216b2a",
+   "sha256": "4366058be3bc6b1683bc80bbd928f7993a57563a77459c8e23721b35f4ece349",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)": {
@@ -104,9 +104,9 @@
    "declared": "spec-fidelity"
   },
   "### D13 - the coordinator's own commits go out before a builder builds on them": {
-   "sha256": "14d64972f4519556f86b0b608bb473f39bf4a26d6b7fab048942e5d5d18624a8",
+   "sha256": "17fb54eebbffd367cacf71e2243e6a5800f857c1a3deb08982252438c5e3a325",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D14 - done refs, successors and repairs": {
@@ -164,9 +164,9 @@
    "declared": "spec-fidelity"
   },
   "## Knobs this plan takes (the record could not settle them)": {
-   "sha256": "44c5f28a35622ea29b6708a66e5c8d6aad828ac4b6cf3f5b58d2d1ce5d45c4a3",
+   "sha256": "3577aff748048b20f0a9074936338792d3faa5f6b26d27281fe46a213fb30792",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### T01 (D12's token figure, taken while the night's transcripts are on disk)": {
@@ -1299,6 +1299,126 @@
   },
   "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)": {
    "sha256": "0c2c70b92d1d7d37e351626060db7cc35c723614ff0e850c9fba115321f409ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "## The three branches (FR-012, US7, SC-008; added 2026-11-28 by T126)": {
+   "sha256": "561803ca1342f523281c4f2cc62dc3a29e18c8378e173c04a607108fafe96f63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward": {
+   "sha256": "a5b445feb794093454095a66fe6969a2d5c8c140fbf21b7b67f912b396044e7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D17 - the hand-in onto `staging` (`HAND_IN_BASE` = `staged`)": {
+   "sha256": "bcf1d547785943e1ab9675e63c721a70aa6663b09ddcdfa3b9a308ece36a6ffa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D18 - main taken into `staging`, and a builder's start base (`START_BASE`, a new knob)": {
+   "sha256": "654586978a33a308e4318c758ee86818ef7769d2fc823e0840967e6fecb326bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D19 - the knobs: one record, read in one place": {
+   "sha256": "9bda2bb97db7093661497cd52d94cf46cca2a5c33d659bbd8380b9c2f7a78558",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D20 - the correctness tier: a tree and a runner of its own": {
+   "sha256": "edc368eb105fdf03a7f897b5927c923feffb6b0226dc9c52e962465ad9c6c101",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`": {
+   "sha256": "602b18480a24d4a9eb703ce119f750774e00fcc3afa5444a8bfa82157132d4c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`": {
+   "sha256": "62fa6e950a1dd084b3e2482a607a7834ba349f56c1f719f42c91da3bef2a8332",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D23 - the counts US7 names, under both settings": {
+   "sha256": "2830fecd360b1a50ce6fa54ce43266d66130c92084cd630bc83ddef9760a32a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D24 - the migration: switching a running system, each step green by itself": {
+   "sha256": "260234d1a51564c30197ff9fb96f05b7d28f3579cef0f89b0231f137bd71e1ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D25 - reuse (FR-009), where the code lives, and the build, split": {
+   "sha256": "82986fb15b5d923e8f1e0c0d360e9e6c631c0ddddc9faf0e54cd51b3ed3be960",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T80 (<why: the finding or measurement that files it>)": {
+   "sha256": "80a7ad083aaf81686b6e5b6438235bb1e2b0aea58fe800a31ffa8b64e33617c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T80 Approach (checklist part A)": {
+   "sha256": "fd4138b65b9c2b85b88ca4a474aaa10d31b94ec068a6141233ea233994930f83",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T107 (<why: the finding or measurement that files it>)": {
+   "sha256": "c4a9099273d11e181224ec1b4c5fd67b4bf47169d9af9acd68866404cc0505d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 (<why: the finding or measurement that files it>)": {
+   "sha256": "585359bf90f3de3094939b934dfde6d4e51ef41319ba48a2fa6faf3736c87e79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 Approach (checklist part A)": {
+   "sha256": "862d79c925247c68e1c6cdf7e9ca9acad30a0e9549fdab190d09945949b41bb5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T121 (<why: the finding or measurement that files it>)": {
+   "sha256": "7794f43b448468fe6ad12b20d4e73c508b35c1e956e91168d7d1bc01d9e5eebc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T121 Approach (checklist part A)": {
+   "sha256": "fc6be30e3edf26bd86cdec53e3c904eb1abd6751368618fc39b70d726090805d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)": {
+   "sha256": "990899f276e1a68d5cdc0919d86fbd188d4672041d0b1ca098f96ebc36089ee1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T126 Approach (checklist part A)": {
+   "sha256": "70a14b313f69dd6fdb2b23e5a0b8013301b55f688bc2f70e669837fa30f0f009",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -9641,6 +9761,968 @@
      "why": "FR-013 counts a task that makes the gate or the landings faster; ending a gate held for hours does. The order follows the dependencies stated."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T126 D1",
+     "summary": "This task's decisions are plan D16 to D25, the build split into T130 to T142; the section adds none of its own.",
+     "class": "within",
+     "why": "A design task the spec asks for (FR-012 sized as several builders). Saying where its decisions are and splitting the build into tasks narrows nothing the GM asked for (his 2026-11-28 'option 3 ... three main branches', 'Yes, that sounds great')."
+    },
+    {
+     "id": "T126 D2",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'its code at no tip of develop' (D21, mechanism A); the commit and its revert stay in develop's ancestry.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The stricter reading (the failing commit is never an ancestor of develop) cannot hold together with FR-012's own clauses: 'staging takes a hand-in after the builder's own checks', 'moves a frozen snapshot of staging to develop', and 'ejected, never rewriting a branch'. A failing hand-in is on staging before the tier sees it, staging is never rewritten, and develop is a snapshot of staging, so the commit ends up in develop's ancestry. Mechanism B gives up the snapshot clause and C gives up the hand-in clause, as the plan's table shows, so the strict reading is impossible here. The purpose holds. The GM wants builders to branch only from work 'already demonstrated to be correct' ('builders branch off of develop'). D20 and D21 move develop only to a commit the tier ran green: a green prefix during the bisection, or the snapshot holding the commit and its revert. So no develop tip holds the failing code, and D21's readers ask 'ejected' before 'on develop', so a task waiting on it is not handed out."
+    },
+    {
+     "id": "T126 D3",
+     "summary": "The correctness tier's revert covers the failing change's code and keeps its files under specs/ (plan section, filed tasks, ledger rows, review verdicts) on staging, so on develop and later main, until the repair hands in.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Part of the failing change (its record) does reach develop, so this narrows 'ejected' and 'never reaches develop' as worded. The block's own reason ('the easier route, the record being silent') is not a ground. A ground does exist in what was asked, scoped to THIS tier. SC-008 states the property as 'a correctness failure never reaches develop'. The GM split the tiers as correctness for develop and project standards for main ('that is not an issue with the correctness ... That is an issue with our project standards not being fully met'). At the correctness tier the checks are every test and every hook suite and nothing else (D19's check-tier-checks), and D6 step 2 places their reds on crates and suites only, which is code. The tier checks no file under specs/ and cannot fail one, so keeping those files puts no correctness failure on develop. D21's readers table keeps a task that waits on the failing one from reading it as on develop. This ruling covers only the correctness tier, as D3 is worded. It does not reach D22's reuse of the same code-only revert at the develop-to-main tier. There the full checks include first-pass rows, and D6 step 2 places such a red on 'its file', which can be under specs/. A code-only revert would leave that red in the candidate, and the change would not be ejected as FR-004 asks. That is D22's (and T139's) to answer; it is not part of this section."
+    },
+    {
+     "id": "T126 D4",
+     "summary": "Under the staged setting a change held by a first-pass row (T109's hold) cuts the snapshot batch at the prefix ahead of it and is not passed over; where it is first, the land tier waits. Stated reason: the easier route, the record silent.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The record is not silent. FR-004 says a batch 'takes every hand-in waiting when it forms ... at no maximum size' and 'is cut ONLY at a hand-in held behind an open batch, never at another feature's'. D14 defines that hold as a task's later hand-in waiting while its earlier commit sits in an open batch. A T109 first-pass hold (a row naming a task to wait for) is a different hold, so a cut there is a cut FR-004 does not allow. Under the origin setting the plan keeps T123 to cure exactly this case, so the same requirement is met at one setting and dropped at the other. None of the three grounds holds. (1) Passing over is not impossible: the plan already adds commits to the batch's candidate without rewriting anything (D22: a revert on the candidate, a fix-up), so a held change can be left out of what is pushed. That is harder, and how the held change comes back once main holds its revert must be said, but harder is not a ground. (2) Nothing in the GM's words implies it. (3) Following FR-004 does not defeat its purpose. The cut does: the GM asked the second tier to 'literally just run on everything that has been completed since the last time we landed', and asked 'why we're not batching more'. Under this rule one held change at the head of develop's chain stops the whole develop-to-main tier. Where the task its row names stands BEHIND it on the chain, the prefix ahead never grows to include that task, and D22 and D23 say nothing about how that wait ends. Counting the minutes (D23) measures that cost but does not make the cut allowed. What the plan should say instead: under the staged setting a held change is passed over. It is left out of the candidate by a commit on refs/l7r/batch/<id>, the rest of the snapshot lands, and the plan states how the held change reaches main once its hold clears. Otherwise, bring the cut to the round arbiter (make arbiter-ask) as a narrowing that carries one of the three grounds."
+    },
+    {
+     "id": "T126 D5",
+     "summary": "No build slot and no priority is added for the correctness tier (D20); its slot waits are booked and counted first.",
+     "class": "within",
+     "why": "FR-012 gives expected times 'to be corrected by the first day's runs' and makes each tier's checks and tempo recorded knobs; it asks for no slot or priority. The GM asked for the system to be built 'taking measurements and making some aspects ... configurable or tunable so that the eventual process reviewer ... will be able to consider it'. His 'moving from staging to develop is the one that really needs to be fast' is answered in the parts that ARE built: a runner of its own, so a landing's gate never holds it (D20's priced alternative), and checks limited to tests and hook suites. D23 counts the slot wait inside the hand-in-to-develop time. A lever left unbuilt until it is measured, with its cost counted, is within what was asked."
+    }
+   ],
+   "tasks": [
+    "T126"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "## The three branches (FR-012, US7, SC-008; added 2026-11-28 by T126)",
+    "### D13 - the coordinator's own commits go out before a builder builds on them",
+    "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward",
+    "### D17 - the hand-in onto `staging` (`HAND_IN_BASE` = `staged`)",
+    "### D18 - main taken into `staging`, and a builder's start base (`START_BASE`, a new knob)",
+    "### D19 - the knobs: one record, read in one place",
+    "### D20 - the correctness tier: a tree and a runner of its own",
+    "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`",
+    "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`",
+    "### D23 - the counts US7 names, under both settings",
+    "### D24 - the migration: switching a running system, each step green by itself",
+    "### D25 - reuse (FR-009), where the code lives, and the build, split",
+    "### D3 - the hand-in's \"rebase\": the builder's diff applied onto `origin/main` with the carry's rules, then the first pass, then the commit",
+    "### D4 - the first pass at hand-in: what a builder can answer is asked; what is the lane's is not",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T101 (<why: the finding or measurement that files it>)",
+    "### T101 Approach (checklist part A)",
+    "### T107 (<why: the finding or measurement that files it>)",
+    "### T107 Approach (checklist part A)",
+    "### T121 (<why: the finding or measurement that files it>)",
+    "### T121 Approach (checklist part A)",
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)",
+    "### T80 (<why: the finding or measurement that files it>)",
+    "### T80 Approach (checklist part A)",
+    "### T94 (<why: the finding or measurement that files it>)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D3-amend",
+     "summary": "HAND_IN_BASE gains a third value `staged` (onto staging's tip); `origin` kept as a value and the setting until D24's switch; the knob read from the clone's switch record, not the environment",
+     "class": "within",
+     "why": "FR-012: two bases, each a recorded knob with origin/main kept as a value; HAND_IN_BASE = staging under US7. The GM: 'staging is the branch that builders merge their work into'; 'configurable or tunable'."
+    },
+    {
+     "id": "D4-amend",
+     "summary": "the hand-in first pass reads its delta against the hand-in's base (staging's tip at `staged`), not origin/main",
+     "class": "within",
+     "why": "FR-002 as amended (rebase onto the current hand-in base, then the first pass); keeps the GM's item 2 purpose - a builder answers only its own refusals."
+    },
+    {
+     "id": "D5-amend",
+     "summary": "under `staged` a batch is a frozen snapshot of develop, everything main lacks, no maximum size, nothing pulled in while open; the `origin` batch kept for hand-ins waiting at the switch; LANE_WAIT_S recorded as land-tier-wait-s",
+     "class": "within",
+     "why": "The GM: 'run on everything that has been completed since the last time we landed things'; 'not [pulling] in more things mid-landing'; 'not the same as needing to enforce a maximum size'. FR-004 and FR-012 as amended."
+    },
+    {
+     "id": "D13-amend",
+     "summary": "handout refusal unchanged; under `staged` the handout base is develop with origin/main merged into the tree's own base; a waits= entry is ready once its task is on develop",
+     "class": "within",
+     "why": "The GM: 'builders branch off of develop rather than main' and his reason, follow-up work built on completed work without waiting on standards. The main merge only brings in the coordinator's filings and landing commits that passed the full gate."
+    },
+    {
+     "id": "three-branches-flow",
+     "summary": "one hand-in commit travels staging -> develop -> main, nothing cherry-picked between branches; 'on develop'/'on main' asked by git ancestry",
+     "class": "within",
+     "why": "FR-012: 'moves a frozen snapshot of staging to develop'; the GM's three branches as described."
+    },
+    {
+     "id": "D16-refs",
+     "summary": "staging and develop are local branches of the clone, never checked out, moved only forward by `git update-ref` compare-and-swap; not on origin; made by `make tiers-init`; staging's tip saved by the existing backup push",
+     "class": "within",
+     "why": "The GM asked for branches; local branches are branches and FR-012 leaves outside naming to feature 463. Forward-only moves are FR-012's 'never rewriting a branch'."
+    },
+    {
+     "id": "D16-guard",
+     "summary": "the no-branch guard gains a refusal of a hand write, delete, rename, push or non-detached checkout of staging or develop, escape NO_BRANCH_OK as today",
+     "class": "within",
+     "why": "Enforcement, not new scope: its only effect is that the two branches are moved only by the tiers' tools and never rewritten (FR-012's 'never rewriting a branch'; SC-008 'a correctness failure never reaches develop', since develop moving only by the tier is how that is held). Remove the requested branches and it has nothing left to check."
+    },
+    {
+     "id": "D17-hand-in",
+     "summary": "the hand-in applies onto staging's tip with the no-commit carry; a conflict there is the builder's, left in its tree; a `hand-in-conflict` line on the pool log; first pass against T; commit (parent T) and compare-and-swap staging",
+     "class": "within",
+     "why": "The GM: 'staging is the branch that builders merge their work into'; his item 2: 'conflicts ... get fixed by the builder that has the context'. FR-002 order kept. The new log line serves US7's count of conflicts met at hand-in."
+    },
+    {
+     "id": "D17-retry",
+     "summary": "where staging moved between step 2 and the swap, the commit is carried onto the new tip (committed carry) and the swap retried up to HAND_IN_TRIES=3 (GUESS); the first pass is not asked again after a clean carry",
+     "class": "within",
+     "why": "FR-002's order is kept: rebase onto the base as it stood, first pass, commit on it. The retry is the compare-and-swap of a commit already checked; a clean carry touches no line of the builder's own files, the pass's rows are about those files, and the landing asks every row again (FR-008), so nothing is dropped. A carry that stops is the builder's conflict, per the GM's item 2. A knob, so it is tunable."
+    },
+    {
+     "id": "D17-build-half",
+     "summary": "a build half's hand-in stays at its done ref and is applied uncommitted into its closing half's tree; only the closing half's commit reaches staging",
+     "class": "within",
+     "why": "'as today' (D14): a build half is not finished work, and staging then never holds a task whose plan section is owed, which a snapshot could not leave out. The GM's flow concerns finished tasks."
+    },
+    {
+     "id": "D17-readers",
+     "summary": "every reader of HAND_IN_BASE listed and given its meaning at `staged` (Base::Staged, the Stop rule's 'lane serves hand-ins', both runners started)",
+     "class": "within",
+     "why": "Mechanics of the knob FR-012 asks; the list carries its search space (T126 item 4: a grep of hand_in_base and HAND_IN_BASE over rust/, scripts/ and the Makefile)."
+    },
+    {
+     "id": "D18-take-main",
+     "summary": "main's commits that bypass staging (coordinator filings, landing ticks, fix-ups) are merged into staging by `take_main` at a handout, before each tier snapshot and after each push; a merge the rules cannot finish is one `integrate` repair (fresh builder)",
+     "class": "within",
+     "why": "Required for the GM's flow to work at all: a builder fills a plan stub on main, so staging must hold main. Everything merged has passed the full gate or is a spec-only filing. A failed merge goes to a fresh agent (US5, FR-005)."
+    },
+    {
+     "id": "D18-start-base",
+     "summary": "START_BASE knob (`origin` kept, `develop`); at develop the tree starts at develop's tip with origin/main merged as the tree's own base ref; develop itself moved only by the correctness tier; registry records start and base sha",
+     "class": "within",
+     "why": "The GM: 'builders branch off of develop rather than main'; FR-012 'two bases, each a recorded knob with origin/main kept as a value'. Keeping develop's writer single keeps 'on develop' meaning 'ran green there'."
+    },
+    {
+     "id": "D18-follow",
+     "summary": "a hand-in follows its tree's start (a tree started at develop hands in onto staging whatever the knob says later); START_BASE=develop with HAND_IN_BASE=origin refused",
+     "class": "within",
+     "why": "Makes the GM's tunable knobs safe to switch: a refusal of an incoherent pair, enforcing that work resting on develop goes through the tiers. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D18-ready",
+     "summary": "a waits=T<n> entry is ready once T<n>'s hand-in is on develop and not ejected",
+     "class": "within",
+     "why": "The GM's purpose, verbatim: completed work usable 'in order to perform a follow-up task' before standards are met; SC-008's first clause."
+    },
+    {
+     "id": "D19-knobs",
+     "summary": "the settings are axes of dev/switches.json set by `make tiers SET= REASON=` (a knob line logged); every tree reads the clone's file; HAND_IN_BASE= on a command line refused; check-tier-checks = rust-test hooks-test; check-tier-wait-s 0; land-tier-checks full, moved only on the GM's words; audit entries",
+     "class": "within",
+     "why": "The GM: 'making some aspects of how it works configurable or tunable so that the eventual process reviewer ... will be able to consider it'; SC-008 'each knob is one recorded setting'. The command-line refusal only enforces the one recorded place. check-tier-checks is FR-012's 'the whole test suite and nothing of the standards'; land-tier-checks full is FR-008."
+    },
+    {
+     "id": "D20-tree-runner",
+     "summary": "the correctness tier runs in its own `<clone>-check` worktree, a reserved pool holder outside the cap, by a second instance of the lane's runner with its own lock, writing the lane's log with tier=check",
+     "class": "within",
+     "why": "FR-012: 'the correctness tier runs in a worktree of its own, never the coordinator's' (FR-001); the GM: 'a correctness check tier that periodically ... on a rapid tempo'. A separate runner keeps a landing's longer gate from holding the tier the GM said 'really needs to be fast'."
+    },
+    {
+     "id": "D20-loop",
+     "summary": "each poll: take main into staging, freeze snapshot S of staging's tip when it differs from develop's and the wait has passed, run the checks on S, green moves develop to S by fast-forward; a hand-in arriving mid-run waits for the next snapshot",
+     "class": "within",
+     "why": "The GM: 'ensures the correctness of tasks that have landed in the staging tier, thus pushing them to develop'; FR-012 'moves a frozen snapshot of staging to develop whenever staging has moved and the tier is free'."
+    },
+    {
+     "id": "D20-wake",
+     "summary": "a green move writes no owed line; the tier wakes the coordinator only for a red's repair entry, an arbiter stop, or a stall; T107's ceiling and silent bound and T125's hook-suite re-run apply to it",
+     "class": "within",
+     "why": "FR-012: 'a green move to develop is no wake'; FR-005's wake list; the GM's 'things look like they've been idle since 3am' (T107's bound) applies to either tier."
+    },
+    {
+     "id": "D20-slots",
+     "summary": "no build slot and no priority added for the correctness tier; its slot waits are booked and counted inside hand-in-to-develop time, a reserved slot priced only once those counts exist (T126 D5)",
+     "class": "within",
+     "why": "Does not narrow a requirement: the GM asked that staging-to-develop be fast and that times be measured and tunable; FR-012's times are expected values 'to be corrected by the first day's runs'. The plan measures the tier's whole time including waits (D23) and names the lever. Caller's watch: if the first day's counts show slot waits dominating, that lever is owed under the GM's 'really needs to be fast'."
+    },
+    {
+     "id": "D21-place-bisect",
+     "summary": "a correctness-tier red is placed from the record (attribute.rs), else bisected by prefix over the snapshot's first-parent chain; every green prefix moves develop at once; a red merge-of-main commit is a US5 integrate entry",
+     "class": "within",
+     "why": "FR-012/FR-004: attribution, bisection of a red placed on no change, US4's bound; green prefixes moving develop serves the GM's purpose that completed correct work is usable at once."
+    },
+    {
+     "id": "D21-revert",
+     "summary": "ejection by a revert commit on staging's tip made in the tier's tree; later hand-ins the revert meets are reverted with it newest first and carried back by the tool, ejected `with` (repair) only where the carry-back conflicts; an unmakeable revert is a US5 integrate entry; repair is D7's fresh builder",
+     "class": "within",
+     "why": "FR-012/FR-004: 'ejected, never rewriting a branch, and returned as a repair'; a carry-back conflict is FR-004's 'eject only a conflict'. Under one chain this is the only no-rewrite ejection that keeps the GM's 'staging is the branch builders merge into' (mechanisms B and C priced and each gives up part of FR-012)."
+    },
+    {
+     "id": "D21-reading",
+     "summary": "FR-012's 'the failing change never reaches develop' read as no tip of develop ever holds the failing change's CODE; its commit and its revert enter develop's ancestry together once the post-revert snapshot moves",
+     "class": "narrowing",
+     "why": "Legitimate on purpose: the GM's reason for develop is that a builder never builds a follow-up on work not shown correct ('using what has already been completed ... in order to perform a follow-up task'); no tree ever starts at a develop tip holding the failing code, so the purpose is whole. The other reading is not required by the GM's words (he said correctness is ensured 'thus pushing them to develop', not that no failing commit is an ancestor), and its mechanism B gives up FR-012's 'moves a frozen snapshot of staging to develop' and returns conflicts later, defeating the GM's item 2 purpose. Readers that would take the ancestor as landed are listed and made to ask ejected first (D21's table), so nothing reads it as done.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D21-spec-files",
+     "summary": "the revert covers the failing change's code and leaves its files under specs/ (plan section, filed tasks, ledger rows, review verdicts) in place on staging, then develop and main, until the repair amends them (T126 D3)",
+     "class": "narrowing",
+     "why": "Adjudicated apart from D21-reading. Legitimate on a ground in the GM's own words, not on the plan's 'easier route': he split correctness from 'our project standards', and the correctness tier is the tier that ensures correctness; the records are not what failed the test suite and passed the hand-in's first pass. Purpose check: no reader takes the surviving record as done or safe to build on - the ticks go only to tasks not ejected (D21 table, D22 step 2), 'ready' is 'on develop and not ejected' (D18), and every 'is it landed' reader asks ejected first (D21). main still moves only on the full gate's green over the candidate (SC-008). The cost (main holding a plan section whose code is reverted) is stated and the repair entry says so.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D21-ejected-first",
+     "summary": "every reader of 'does main/develop hold this hand-in' asks one lane_log function: held by the ref and not the subject of a later eject line",
+     "class": "within",
+     "why": "Required for the chosen ejection to be read correctly; enforces FR-012's 'never reaches' for every reader. The reader list is the plan's own census of the readers named in D21's table."
+    },
+    {
+     "id": "D22-snapshot-batch",
+     "summary": "under staged a lane batch is a frozen snapshot D of develop; the candidate is origin/main with D merged (fast-forward as a rule) at refs/l7r/batch/<id>; gated with `make land` over its features and pushed exactly as gated; main taken into staging after the push; one owed line per landed batch",
+     "class": "within",
+     "why": "The GM: 'a lengthier landing process ... based on the full set of integration and correctness checks before things make their way all the way to main'; 'everything that has been completed since the last time'; 'not ... pulling in more things mid-landing'. FR-003/FR-008 route and lock unchanged; FR-005's per-batch wake."
+    },
+    {
+     "id": "D22-reds",
+     "summary": "placed coverage/lint/format reds to one fix-up builder on the candidate ref, then one gate; any other placed red, a repeated red or a bisected change ejected by D21's revert made on the candidate and on staging's tip; a red placed on no change bisected by prefix with green prefixes pushed at once",
+     "class": "within",
+     "why": "FR-004 as amended, in its snapshot form: the GM's 'fix all the coverage issues all at once'; 'never rewriting a branch'; the second revert on staging keeps the failing code off develop's next move (the GM's correctness purpose)."
+    },
+    {
+     "id": "D22-hold-cut",
+     "summary": "a first-pass hold (T109) inside a snapshot cuts the batch to the prefix ahead of the first held change, rather than passing the held change over (T126 D4, first part)",
+     "class": "narrowing",
+     "why": "Legitimate on the spec's and the GM's own rules, not the plan's label 'easier route': SC-003 cuts a batch 'only at a held hand-in', and on a single chain passing a change over means reverting a change that has failed nothing, which FR-004's closed list ('eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds') forbids. Where the awaited task is ahead in the same snapshot, the cut costs one extra batch and the next lands the held change.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D22-hold-first-waits",
+     "summary": "where the first change of the snapshot is the held one, the batch waits and says so on one owed line, with nothing named that ends the wait (T126 D4, second part)",
+     "class": "narrowing",
+     "why": "Not legitimate as written: no exit is named. Under staged, a change is first-and-held only when the task it waits for is neither on main nor ahead of it in the chain - so that task can reach main only through the chain behind the held change, which the rule refuses to pass. D4's right column also describes a hold keyed on another task's start, whose order need not match hand-in order. The rule therefore stops main for everything behind that change, gutting the GM's 'before things make their way all the way to main' and 'everything that has been completed since the last time we landed things'; D23's 'to its next batch line' presumes an exit the blocks do not state. Nothing makes the wait physically required. Owed: the plan states what ends it - e.g. the hold asked against the candidate so an awaited task later in the snapshot satisfies it, or the case routed as FR-004/US5 work to a fresh agent - and how the minutes are bounded. The 'one owed line' is not ruled against: D23's last row has the origin setting write 'the same lines' for T123's case, so it reads as an existing wake under FR-005, not a new one this plan adds.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D22-kept",
+     "summary": "nothing of today's lane deleted: the origin setting keeps every part; T101, T120 and T123 kept (T120's fix-up based on a ref naming the batch candidate so both kinds use it)",
+     "class": "within",
+     "why": "US7/FR-012: the earlier setting kept as one value of each knob, so the counts can be compared; the GM chose option 3 (a new setting of the knob), not option 2 (replacing T101, T120, T123)."
+    },
+    {
+     "id": "D23-counts",
+     "summary": "`make tier-counts` computes US7's counts under both settings from existing and new log lines, cut at each knob line; tier Phase lines booked as a category of their own, never as blocking; built-on-refused lines",
+     "class": "within",
+     "why": "The GM: 'taking measurements ... so that the eventual process reviewer ... will be able to consider it'; US7's counts and SC-008's 'the counts US7 names exist for both settings'. FR-010's concurrency rule is not displaced. D12's own reopening condition (the process reviewer wanting it standing) is met by US7."
+    },
+    {
+     "id": "D24-migration",
+     "summary": "the knobs stay at origin until the build's last task; `make tiers-staged` (refuses unless branches, tree and runners are ready) and `make tiers-origin`, with stated in-flight rules each way and an end-to-end test each way",
+     "class": "within",
+     "why": "The GM: 'implementing that system now' and making it tunable; switching both ways keeps origin a value for comparison. Note for the caller: T126 item 12 says T142 switches it, but D25's T142 row lists the switch commands and not the act of switching to staged; say in T142 that it switches, so 'implementing that system now and taking measurements' is not left at origin."
+    },
+    {
+     "id": "D25-reuse-split",
+     "summary": "reuse recorded per part before building (bors and Zuul shapes borrowed; git revert and update-ref taken; bisect borrowed not taken, reason given); code locations; the build split into T130-T142 with waits on T101/T120/T125 where runner/run.rs is shared",
+     "class": "within",
+     "why": "FR-009/SC-006 (reuse recorded before each part is built); the GM: 'I don't want to completely reinvent the wheel'. The split serves building what FR-012 asks."
+    },
+    {
+     "id": "knob-table",
+     "summary": "knob table amended: LANE_WAIT_S recorded as land-tier-wait-s; HAND_IN_BASE gains staged with origin kept; new START_BASE, check-tier-checks, check-tier-wait-s, land-tier-checks, HAND_IN_TRIES; the <clone>-check tree",
+     "class": "within",
+     "why": "Restates D17-D20's knobs; the GM's 'configurable or tunable'."
+    },
+    {
+     "id": "T126-section",
+     "summary": "T126 is a design task changing no source: D16-D25 and the dated amendments, data-model's new section, the tasks T130-T142 filed; the hand-in-conflict count's missing baseline found and filed as T133, landing before T141; marked [perf]",
+     "class": "within",
+     "why": "Plans what FR-012/US7 ask. The found-and-left item is a real defect (a count the GM asked to compare has no baseline) and is filed with a landing order, as the checklist requires."
+    },
+    {
+     "id": "templates-T80-T94-T101-T107-T121",
+     "summary": "the T80, T94, T101, T107 and T121 blocks are unfilled checklist templates",
+     "class": "within",
+     "why": "No decision is made in them; nothing to rule. Other tasks' sections, untouched by T126."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T126 D1",
+     "summary": "This task's decisions are plan D16 to D25, the build split into T130 to T142; the section adds none of its own.",
+     "class": "within",
+     "why": "A design task the spec asks for (FR-012 sized as several builders). Saying where its decisions are and splitting the build into tasks narrows nothing the GM asked for (his 2026-11-28 'option 3 ... three main branches', 'Yes, that sounds great')."
+    },
+    {
+     "id": "T126 D2",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'its code at no tip of develop' (D21, mechanism A); the commit and its revert stay in develop's ancestry.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The stricter reading (the failing commit is never an ancestor of develop) cannot hold together with FR-012's own clauses: 'staging takes a hand-in after the builder's own checks', 'moves a frozen snapshot of staging to develop', and 'ejected, never rewriting a branch'. A failing hand-in is on staging before the tier sees it, staging is never rewritten, and develop is a snapshot of staging, so the commit ends up in develop's ancestry. Mechanism B gives up the snapshot clause and C gives up the hand-in clause, as the plan's table shows, so the strict reading is impossible here. The purpose holds. The GM wants builders to branch only from work 'already demonstrated to be correct' ('builders branch off of develop'). D20 and D21 move develop only to a commit the tier ran green: a green prefix during the bisection, or the snapshot holding the commit and its revert. So no develop tip holds the failing code, and D21's readers ask 'ejected' before 'on develop', so a task waiting on it is not handed out."
+    },
+    {
+     "id": "T126 D3 (a): the plan section and the ledger rows",
+     "summary": "The correctness tier's code-only revert (D21 step 3) keeps the failing change's plan section and ledger rows on staging, then on develop and main, until the repair hands in.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of the failing change reaches develop and then main, so this narrows FR-012 ('the failing change never reaches develop'; 'any other placed red's change ejected') and FR-004 ('ejects the change'). It is not within on SC-008's 'a correctness failure never reaches develop' alone: SC-008 measures FR-012, and FR-012's 'the failing change' is the hand-in, which includes these files. The only reason the plan gives is 'the easier route, the record being silent', which is not a ground. The GM's split between the tiers (correctness for develop, 'our project standards' for main) uses coverage as its example, and stretching it to a task's records would be completing his thought. Judged by class, as D21 step 3 bundles four unlike things: the plan section and the ledger rows describe work whose code main does not hold. The bundle shows no harm from that, but it shows no ground either. The revert of the whole change is not impossible: D7 and D21 step 4 have the repair's handout apply the ejected commit uncommitted, so its records come back in the repair's tree either way. A ground the author might show is that reverting a feature's shared plan.md and tasks.md would sweep its later hand-ins into reverts 'with' it (D21 step 3), which would defeat FR-004's 'land the rest'. That is not in the bundle. If measured or shown, it is the kind of ground this needs. What the plan should say instead: the revert covers the whole change, or this class is kept on a stated ground of the three."
+    },
+    {
+     "id": "T126 D3 (b): the tasks its builder filed and the review verdicts",
+     "summary": "The same code-only revert keeps the tasks the failing builder filed and the review verdicts recorded for its work on develop and main while its code is reverted.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of the failing change reaches develop and then main, so this narrows FR-012 ('the failing change never reaches develop'; 'any other placed red's change ejected') and FR-004 ('ejects the change'). It is not within on SC-008's 'a correctness failure never reaches develop' alone: SC-008 measures FR-012, and FR-012's 'the failing change' is the hand-in, which includes these files. The only reason the plan gives is 'the easier route, the record being silent', which is not a ground. The GM's split between the tiers (correctness for develop, 'our project standards' for main) uses coverage as its example, and stretching it to a task's records would be completing his thought. Judged by class, as D21 step 3 bundles four unlike things: the filed tasks and the review verdicts can be ACTED ON from develop as though the code were there. A filed task that does not name the failing task in waits= is not held by D21's 'ejected first' readers, so it can be handed out on a develop that lacks the code it follows up. A review verdict recorded for the reverted code stands on develop and main when the repair's different code hands in. D21 step 4 says the repair's spec files 'are empty hunks', so nothing in the bundle has that code reviewed again. The bundle cannot rule either case out, so the presumption decides. That puts a builder's work on code not shown correct, which is what FR-012's purpose forbids. What the plan should say instead: revert this class with the code, or show (a guard, a test) that a filed task waits on its filer's ejection and that a verdict for ejected code is owed again at the repair."
+    },
+    {
+     "id": "T126 D4",
+     "summary": "Under the staged setting a change held by a first-pass row (T109's hold) cuts the snapshot batch at the prefix ahead of it and is not passed over; where it is first, the land tier waits. Stated reason: the easier route, the record silent.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The record is not silent. FR-004 says a batch 'takes every hand-in waiting when it forms ... at no maximum size' and 'is cut only at a hand-in held behind an open batch, never at another feature's'. D5 ties that cut to D14 ('one D14 holds behind an open batch'), and D14 defines the hold as a task's later hand-in waiting while its earlier commit sits in an open batch. SC-003's shorter 'cut only at a held hand-in' is read through FR-004 and D5: it is the success criterion measuring that requirement. A T109 first-pass hold (a row naming a task to wait for) is a different hold, so a cut there is one FR-004 does not allow. The plan itself calls this 'T123's case' and keeps T123 for the origin setting only. The bundle does not say what T123 builds. None of the three grounds holds. (1) The cut is not shown to be forced: the plan already adds commits to a batch's candidate without rewriting (D22: a revert on the candidate, a fix-up), so the bundle shows nothing that makes leaving a held change out of what is pushed impossible. Designing that is the author's job, including what flows back into staging after the push (D22 step 3), and harder is not a ground. (2) Nothing in the GM's words implies it. (3) Following FR-004 does not defeat its purpose. The cut works against it: the GM asked the second tier to 'literally just run on everything that has been completed since the last time we landed', and asked 'why we're not batching more'. Under this rule one held change at the head of develop's chain stops the whole develop-to-main tier. Where the task its row names stands BEHIND it on that chain, the prefix ahead never grows to include that task, and D22 and D23 say nothing about how that wait ends. Counting the minutes (D23) prices the cost but does not make the cut allowed. What the plan owes: under the staged setting, a held change does not cut the batch. It is passed over and lands once its hold clears, by a mechanism the author designs, and the plan says how it reaches main. Otherwise, bring the cut to the round arbiter (make arbiter-ask) as a narrowing that carries one of the three grounds."
+    },
+    {
+     "id": "T126 D5",
+     "summary": "No build slot and no priority is added for the correctness tier (D20); its slot waits are booked and counted first.",
+     "class": "within",
+     "why": "FR-012 gives expected times 'to be corrected by the first day's runs' and makes each tier's checks and tempo recorded knobs; it asks for no slot or priority. The GM asked for the system to be built 'taking measurements and making some aspects ... configurable or tunable so that the eventual process reviewer ... will be able to consider it'. His 'moving from staging to develop is the one that really needs to be fast' is answered in the parts that ARE built: a runner of its own, so a landing's gate never holds it (D20's priced alternative), and checks limited to tests and hook suites. D23 counts the slot wait inside the hand-in-to-develop time. A lever left unbuilt until it is measured, with its cost counted, is within what was asked."
+    }
+   ],
+   "tasks": [
+    "T126"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "## The three branches (FR-012, US7, SC-008; added 2026-11-28 by T126)",
+    "### D13 - the coordinator's own commits go out before a builder builds on them",
+    "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward",
+    "### D17 - the hand-in onto `staging` (`HAND_IN_BASE` = `staged`)",
+    "### D18 - main taken into `staging`, and a builder's start base (`START_BASE`, a new knob)",
+    "### D19 - the knobs: one record, read in one place",
+    "### D20 - the correctness tier: a tree and a runner of its own",
+    "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`",
+    "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`",
+    "### D23 - the counts US7 names, under both settings",
+    "### D24 - the migration: switching a running system, each step green by itself",
+    "### D25 - reuse (FR-009), where the code lives, and the build, split",
+    "### D3 - the hand-in's \"rebase\": the builder's diff applied onto `origin/main` with the carry's rules, then the first pass, then the commit",
+    "### D4 - the first pass at hand-in: what a builder can answer is asked; what is the lane's is not",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T101 (<why: the finding or measurement that files it>)",
+    "### T101 Approach (checklist part A)",
+    "### T107 (<why: the finding or measurement that files it>)",
+    "### T107 Approach (checklist part A)",
+    "### T121 (<why: the finding or measurement that files it>)",
+    "### T121 Approach (checklist part A)",
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)",
+    "### T80 (<why: the finding or measurement that files it>)",
+    "### T80 Approach (checklist part A)",
+    "### T94 (<why: the finding or measurement that files it>)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D3-amend",
+     "summary": "HAND_IN_BASE gains a third value, staged (onto staging's tip); origin kept as a value and the setting until D24's switch; the knob becomes one recorded setting, not an environment variable",
+     "class": "within",
+     "why": "FR-012/FR-002: the hand-in is applied onto staging under US7, origin/main kept as a value, each base a recorded knob."
+    },
+    {
+     "id": "D4-amend",
+     "summary": "the hand-in first pass reads its delta against the hand-in's base (staging's tip under staged)",
+     "class": "within",
+     "why": "FR-002's first pass at hand-in over the builder's own work; reading against origin/main under staged would refuse a builder on other builders' rows."
+    },
+    {
+     "id": "D5-amend",
+     "summary": "under staged a batch is a frozen snapshot of develop at no maximum size, nothing pulled in while open; the origin batch kept for origin hand-ins; the origin cut and cap left to T101/T120 to restate",
+     "class": "within",
+     "why": "FR-004 as amended and FR-012 ('pulls nothing more in until it is green'); the GM: 'run on everything that has been completed since the last time we landed'. The origin text's restatement is owed by the open tasks that build it, not decided here."
+    },
+    {
+     "id": "D13-amend",
+     "summary": "the handout refusal unchanged; the handout base becomes develop with origin/main merged into the tree's own base; a waits= entry waits until its task is on develop",
+     "class": "within",
+     "why": "FR-012 'builders branch from develop'; the GM's purpose: a follow-up task builds on work the correctness tier has passed."
+    },
+    {
+     "id": "three-branches",
+     "summary": "one commit travels staging -> develop -> main; nothing cherry-picked between branches; on-develop and on-main asked of ancestry; origin setting kept whole as one value of each knob",
+     "class": "within",
+     "why": "The GM's three branches (2026-11-28 evening) and US7's 'keeps its earlier setting ... as one value of its knob'."
+    },
+    {
+     "id": "D16-branches",
+     "summary": "staging and develop are local branches of the clone, never checked out, moved forward only by update-ref compare-and-swap; not pushed to origin (backup only); feature 463 owns outside names",
+     "class": "within",
+     "why": "The GM asked for branches; local branches are branches; FR-012 gives the outside naming to feature 463. No part of the request asks for them on origin."
+    },
+    {
+     "id": "D16-guard",
+     "summary": "the no-branch guard gains a refusal of hand writes, deletes, pushes or checkouts of staging/develop, escape NO_BRANCH_OK",
+     "class": "within",
+     "why": "Enforcement of what was asked: SC-008's 'a correctness failure never reaches develop' and FR-012's develop moved by the correctness tier only; its reach is exactly the two branches the GM asked for."
+    },
+    {
+     "id": "D17",
+     "summary": "hand-in onto staging: detach at staging's tip, no-commit carry, first pass against it, commit and CAS-move staging, carried onto a moved tip up to HAND_IN_TRIES (3, GUESS); a build half kept off staging; every reader of the knob given the third value",
+     "class": "within",
+     "why": "FR-002 and US7: 'staging takes a hand-in after the builder's own checks'; conflicts met at hand-in are the builder's (US2)."
+    },
+    {
+     "id": "D18",
+     "summary": "take_main merges origin/main into staging wherever a tool-owned clean tree is in hand, a failed merge an integrate entry (why main); START_BASE knob (origin or develop), the tree's own base = develop + main merged, develop never moved by it; a hand-in follows its tree's start; START_BASE=develop with HAND_IN_BASE=origin refused; ready = on develop and not ejected",
+     "class": "within",
+     "why": "FR-012: 'builders branch from develop'; 'Two bases, each a recorded knob with origin/main kept as a value'. The refused pairing is an invalid combination, not a narrowing."
+    },
+    {
+     "id": "D19",
+     "summary": "the knobs are axes of dev/switches.json set by make tiers, read from the clone's file; check-tier-checks = rust-test hooks-test; check-tier-wait-s 0; land-tier-checks full (moved only on the GM's words); land-tier-wait-s",
+     "class": "within",
+     "why": "US7/FR-012: each tier's checks and tempo a recorded knob; 'the whole test suite and nothing of the standards' is FR-012's starting setting; FR-008 keeps the land tier's checks."
+    },
+    {
+     "id": "D20",
+     "summary": "the correctness tier in its own worktree <clone>-check with a second runner instance; snapshot, run, fast-forward develop on green; no wake on green, owed lines only for a red's repair, an arbiter stop or a stall; T107 and T125 apply; no build slot or priority added, its waits counted first",
+     "class": "within",
+     "why": "FR-012 literally (own worktree, green move no wake, FR-005's red/stall wakes). No priority is not a narrowing: the GM asked that staging to develop be fast and FR-012's times are a GUESS to be corrected by the first day's runs, which this plan measures, slot-wait included."
+    },
+    {
+     "id": "D21-reading",
+     "summary": "'the failing change never reaches develop' read as 'its code is at no tip of develop'; its commit and its revert in develop's ancestry (mechanism A, a revert on staging), with mechanism B priced",
+     "class": "narrowing",
+     "why": "Tested against purpose: the GM's reason is that a builder should build only on work demonstrated correct ('using what has already been completed in a previous task in order to perform a follow-up task'); no builder can branch from a develop tip holding the failing code under A. The other reading forces cherry-picks between branches (B), which breaks FR-012's 'frozen snapshot of staging' and 'never rewriting a branch' is kept either way. The reading is implied by the request's purpose and the no-rewrite rule.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D21-revert-code-only",
+     "summary": "the ejecting revert covers the code and leaves the change's specs/ files in place; a later hand-in the revert meets is reverted with it and carried back by the tool, ejected why 'with' only where it conflicts",
+     "class": "within",
+     "why": "FR-004/FR-012: ejected, never rewriting a branch, returned as a repair; an ejection 'with' is a conflict, which FR-004's ejection list holds. The record left in place is the easier route for the repair's builder and narrows nothing asked."
+    },
+    {
+     "id": "D21-D22-prefix-bisection",
+     "summary": "a red placed on no change is bisected by PREFIX of the first-parent chain (D21 step 2; D22 'bisected by prefix over the candidate's chain'), the chain holding 'any earlier revert among them', with only the merge-that-took-main case handled",
+     "class": "narrowing",
+     "why": "Unchanged since round 1 but owed on this bundle. Walk it: chain c1..c6, c3 ejected by the correctness tier with its revert R after c6, then a red the record cannot place (a second bad change c5, or a crate-interaction red at the develop->main tier). Every prefix ending at c3..c6 still holds c3's code, so it is red whatever else is true: the search is not monotone and lands on c3 (already ejected) or on the wrong change, never on c5; at D22 a green prefix 'PUSHED at once' and the tripwire's second pin on c3 follow from the wrong placement. main..D holds such a span whenever the correctness tier ejected since the last landing, so this is the ordinary case, not an edge. FR-004/FR-012 ask for 'bisection of a red placed on no change' and 'land the rest'; as written it is delivered only on chains with no earlier ejection - an unlabelled narrowing, neither impossible to avoid nor implied by the GM's words. Cure: a prefix ending between an ejected commit and its revert is never run, moved to or pushed (the span from the ejected commit to its revert is one step of the search, its end state being the revert's), said in D21 step 2 and D22.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D22-snapshot-batch",
+     "summary": "under staged a batch is a frozen snapshot of develop, candidate = origin/main with D merged, kept at refs/l7r/batch/<id>; make land over the batch's features; main taken into staging after the push; one owed line a landed batch",
+     "class": "within",
+     "why": "FR-012: the develop->main tier is FR-003's lane on a frozen snapshot, nothing pulled in, gated exactly as pushed (SC-008); FR-005's once-per-landed-batch wake."
+    },
+    {
+     "id": "D22-reds",
+     "summary": "placed coverage/lint/format reds to one fix-up builder on the candidate; any other placed red, a repeated red or the bisected change ejected by revert made on the candidate AND on staging's tip",
+     "class": "within",
+     "why": "FR-004's rules at develop->main as FR-012 names them; two reverts keep 'nothing pulled in' on the candidate and keep develop from holding the code past the next correctness move."
+    },
+    {
+     "id": "D22-hold-a",
+     "summary": "a first-pass hold (T109's row naming a task to wait for) is asked against the candidate: a waited-for task in the same snapshot, ahead or behind, satisfies it",
+     "class": "within",
+     "why": "Premise: T109's row is not in the bundle, so this rules on the block's description of it (a row that waits for a task to land). Asking it against the candidate, which is exactly what is pushed, answers 'has it landed' for that push; no check of FR-008 is dropped, and it lets more of what was completed land, as the GM asked."
+    },
+    {
+     "id": "D22-hold-b",
+     "summary": "a hold that still stands cuts the snapshot batch at the prefix ahead of the first held change",
+     "class": "narrowing",
+     "why": "Narrows FR-004's 'takes every hand-in waiting when it forms ... cut only at a hand-in held behind an open batch'. The literal rule is impossible here: FR-008's first pass refuses the held change, so it cannot land; nothing may be rewritten, so it cannot leave the snapshot's middle; and FR-004's 'eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds' excludes reverting a change that failed nothing. The prefix is the only batch left that the rules permit.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D22-hold-c",
+     "summary": "where the first change is the held one, the batch ends before any gate with nothing landed; the next snapshot forms as soon as develop has moved or the row no longer refuses",
+     "class": "narrowing",
+     "why": "Ruled on the GM's purpose, not on the block's 'nothing is open' sentence: the GM's 'not pulling in more things mid-landing' exists so that a fix rate slower than arrivals cannot land forever; here no gate has run and no fixing is under way, so re-forming the snapshot over more of develop costs no fix iteration and the held change's wait is what the row itself asks. The ending of the wait is now supplied (HOLD_WAIT_S below). The ending itself is LEGITIMATE; the wakes it writes are ruled separately (D22-hold-wakes).",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D22-hold-wakes",
+     "summary": "each batch a hold ends writes 'one owed line naming the hold', and a fresh batch forms and ends again every time develop moves during the hold (D23: 'the first batch a hold ended')",
+     "class": "narrowing",
+     "why": "As written the owed line is per ENDED BATCH, not per hold: develop moves every few minutes under the correctness tier, so one hold of up to HOLD_WAIT_S (an hour) wakes the coordinator repeatedly. FR-005's list is closed ('once per landed batch ... and otherwise only for US5's cases and once for a red batch's fix-up ... and once for a batch that has written nothing past a bound'); SC-001 counts wakes; FR-006 weighs each wake's context re-read. One line per hold (today's T109 line) is within; a line per re-ended batch is a wake FR-005 does not hold, and nothing makes it necessary. Cure: one owed line when a hold first ends a batch, none for later batches the same hold ends, then the HOLD_WAIT_S line.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D22-hold-bound",
+     "summary": "a hold that has ended batches for longer than HOLD_WAIT_S (3600 s, GUESS) is a US5 case: one integrate repair entry, why 'hold', taken by a fresh agent (D7's table), and the coordinator's one line",
+     "class": "within",
+     "why": "Round 1's finding cured: the wait now has an end. FR-005's 'once for a batch that has written nothing past a bound', so a held chain is never silent; US5/D7 make a fresh agent the terminal route, as for 'a revert that cannot be made'. Passing the held change over by revert is correctly refused (FR-004's ejection list)."
+    },
+    {
+     "id": "D22-kept-retired",
+     "summary": "the origin setting keeps every part; the lane's carry retired for snapshot batches, ejection by revert for snapshots, halving kept for origin batches; integrate gains why main, hold; T101, T120, T123 kept",
+     "class": "within",
+     "why": "US7's earlier setting kept as a value; nothing of FR-008's checks dropped."
+    },
+    {
+     "id": "D23",
+     "summary": "make tier-counts over lines both settings write, cut at each knob line: hand-in to develop, develop to main, tasks that waited, conflicts met at hand-in (new hand-in-conflict line), conflicts returned later, built-on-refused, minutes main waited behind a hold; the tiers' Phase lines booked as their own category",
+     "class": "within",
+     "why": "US7: the counts go to the GM and the process reviewer, for both settings (SC-008); the GM: 'taking measurements ... so that the eventual process reviewer ... will be able to consider it'."
+    },
+    {
+     "id": "D24",
+     "summary": "the migration: knobs stay origin until the last task; make tiers-staged refuses until branches and tier tree exist; origin hand-ins land first; back to origin drains both tiers; end-to-end test each direction",
+     "class": "within",
+     "why": "The GM: 'implementing that system now'; FR-012's origin/main kept as a value requires both directions."
+    },
+    {
+     "id": "D25",
+     "summary": "reuse recorded (bors staging shape, Zuul check/gate, git revert, update-ref TAKE; git bisect BORROW not take); code locations; build split T130-T142, T142 includes running the switch on the live clone",
+     "class": "within",
+     "why": "FR-009/SC-006: reuse recorded before building. T142's switch is within the GM's 'we would be implementing that system now and taking measurements'."
+    },
+    {
+     "id": "knob-table",
+     "summary": "the knob table gains START_BASE, check-tier-checks, check-tier-wait-s, land-tier-checks, HAND_IN_TRIES, HOLD_WAIT_S, the <clone>-check tree; HAND_IN_BASE gains staged; LANE_WAIT_S recorded as land-tier-wait-s",
+     "class": "within",
+     "why": "FR-012: each base, each tier's checks and tempo a recorded knob; GUESS labels where the record is silent."
+    },
+    {
+     "id": "T126-approach",
+     "summary": "T126 is a design task: no source changed; the plan blocks above and tasks T130-T142 filed; its decisions D1-D5 point to D16-D25",
+     "class": "within",
+     "why": "Carries no decision of its own beyond those ruled above. Its own decision 4 and item 10's knob list were not updated for D22's three rules and HOLD_WAIT_S (stale summary, not a ruling)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The section's decisions are plan D16 to D25; the section adds none of its own.",
+     "class": "within",
+     "why": "An index, not a decision. D16-D25's substance is judged here only where D2-D5 make it the section's: D2 (D21's reading), D3 (D21 step 3), D4 (D22's hold rule), D5 (D20's slots)."
+    },
+    {
+     "id": "D2",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'its code at no tip of develop': the failing commit and its revert sit in develop's ancestry (D21 mechanism A).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ancestry part is forced by the accepted spec's own words, not chosen for ease. FR-012 has develop move to 'a frozen snapshot of staging' and bars 'rewriting a branch'. Once a failing hand-in is on staging's chain, that leaves it either in the ancestry with a revert after it (A) or off develop only by a cherry-picked copy (B), and D21's table shows B makes the move a copy, not the snapshot. C gives up FR-012's 'staging takes a hand-in after the builder's own checks'. The purpose holds whole: the GM's reason is that builders branch only from work the correctness check passed, and no tip of develop a builder starts from holds the failing code. This ruling covers only the commit and its revert being in the history. Whether the change's non-code files may stand at develop's tips (and land on main) is D3's question, ruled there."
+    },
+    {
+     "id": "D3",
+     "summary": "A tier's revert covers a failing change's code and leaves its files under specs/ (plan section, filed tasks, ledger rows, review verdicts) on staging, develop and, at the second tier, main.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Part of an ejected change stays on develop and is pushed to main, against FR-012's 'the failing change never reaches develop' and FR-004's 'ejects the change it is placed on ... land the rest'. Exceptions are presumed wrong, and the ground offered does not hold. (1) The ground contradicts its own mechanism. It says 'a change reverted with another returns as a repair (step 3's last sentence), so the whole-commit revert would turn one failure into several repairs'. Step 3's last sentence says the opposite: a change reverted with it is carried back by the tool, 'clean, ... no repair and no pin', and becomes a repair only where that carry conflicts. For a later change whose only meeting with the failing one is spec lines, the carry back is by the carry's own rules (plan.md by section, tasks.md by box, the .jsonl records), the case those rules exist for. (2) The figure is measured one way and stated another. 68 of 130 counts changes that share a FILE under specs/ or the ledger. The text uses it as 'would meet a later hand-in's lines in most ejections' and 'return each as a repair'. Nothing measured how often a whole-change revert stops, or how often the carry back conflicts, under the carry's rules. (3) The plan already reverts spec files without this cost: where the red is the record's own, 'the revert covers that file too, by the carry's rules'. So the literal ejection is neither impossible nor shown to defeat FR-004's 'land the rest'. What remains is implementation preference. (4) The mechanism does not do what the decision says. Only paths 'under specs/' are put back, yet 'the ledger rows ... stay', and the count lists the ledger apart from specs/ ('a file under specs/ or the review ledger'). Either the ledger rows are reverted after all, or the rule's path set is wrong. Also, of the four classes kept (plan section, filed tasks, ledger rows, review verdicts), only the ledger rows have no rule stopping them being read as if the code were there. (5) At the develop-to-main tier the kept record is pushed to main, which SC-008's 'a correctness failure never reaches develop' does not reach. That wording at best speaks to develop. To clear: eject the whole change, spec files and ledger included, by the carry's rules (the plan's own record's-own-red mechanism), keeping D21's rules for what the repair re-applies. Or re-ground the exception on a measurement of what it claims (how often a whole-change revert under the carry's rules stops on a later hand-in, and how often the carry back of a change reverted with it conflicts), and make the kept paths and the ledger rows' rule agree."
+    },
+    {
+     "id": "D4",
+     "summary": "Under the staged setting a first-pass hold (T109's wait row) is first asked against the candidate; a hold that still stands cuts the snapshot batch to the prefix ahead of the held change; where it is first, the batch ends before any gate; past HOLD_WAIT_S (3600 s GUESS) a US5 integrate entry goes to a fresh agent.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows FR-004/FR-012's batch of 'every hand-in ... at no maximum size'. FR-004's own cut is at 'a hand-in held behind an open batch' (D14's hold), not T109's wait row. But the accepted SC-003 says 'cut only at a held hand-in', and a hand-in the first pass holds is one in plain words. The cut is forced by the other requirements, not chosen for ease. A change in the middle of one chain leaves a batch only by a new commit, since the branches are never rewritten. FR-008 keeps the first pass that refuses the held change. FR-004's ejection list ('a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds') does not cover reverting a change that failed nothing and only waits. Rule (a) takes the narrowing back wherever it can: a waited-for task in the same snapshot clears the hold, so both land together. Rule (b) still lands everything ahead of the hold. The purpose survives. The GM's 'run on everything completed' and 'landing forever' concern a batch pulling work in or being cut short by a cap. This cut pulls nothing in, sets no cap, and caps main's wait with a bound and a wake (FR-005's kind). The waiting is on main, which under the GM's three branches holds only the standards, while builders keep working from develop. Rule (c) is rule (b) with an empty prefix; it is bounded, written once a hold, and counted (D23's minutes behind a hold). Its ruling is the same."
+    },
+    {
+     "id": "D5",
+     "summary": "No build slot and no priority is added for the correctness tier (D20); its slot waits are booked and counted first.",
+     "class": "within",
+     "why": "Nothing asked is withheld. FR-012 gives the expected times as 'to be corrected by the first day's runs' and makes each tier's tempo a recorded knob. The GM asked for the system to be measured and tunable, so a slot or priority stays a lever the counts can price. D23 counts the wait inside hand-in-to-develop, so a slow tier is seen, not hidden."
+    },
+    {
+     "id": "found-and-left",
+     "summary": "The pool's log has no line for a conflict met at hand-in, so US7's count has no origin baseline today; filed as T133 (the hand-in-conflict line, written under both settings), landing before T141.",
+     "class": "within",
+     "why": "The gap is fixed inside the feature, not carried forward. D25's table has T141 wait on T133, and T142's switch waits on every task, so the origin-setting windows that log the new line come before the staged counts. SC-008's 'counts ... for both settings' is met."
+    },
+    {
+     "id": "knobs",
+     "summary": "New knobs START_BASE, check-tier-checks, check-tier-wait-s, land-tier-checks, HAND_IN_TRIES, HOLD_WAIT_S; HAND_IN_BASE gains 'staged'; origin kept as a value until the switch (D24).",
+     "class": "within",
+     "why": "FR-012 asks for each base, each tier's checks and each tier's tempo as recorded knobs, with origin/main kept as a value. US7 asks for one record. The extra GUESS knobs are labeled bounds on the requested mechanisms."
+    }
+   ],
+   "tasks": [
+    "T126"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "## The three branches (FR-012, US7, SC-008; added 2026-11-28 by T126)",
+    "### D13 - the coordinator's own commits go out before a builder builds on them",
+    "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward",
+    "### D17 - the hand-in onto `staging` (`HAND_IN_BASE` = `staged`)",
+    "### D18 - main taken into `staging`, and a builder's start base (`START_BASE`, a new knob)",
+    "### D19 - the knobs: one record, read in one place",
+    "### D20 - the correctness tier: a tree and a runner of its own",
+    "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`",
+    "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`",
+    "### D23 - the counts US7 names, under both settings",
+    "### D24 - the migration: switching a running system, each step green by itself",
+    "### D25 - reuse (FR-009), where the code lives, and the build, split",
+    "### D3 - the hand-in's \"rebase\": the builder's diff applied onto `origin/main` with the carry's rules, then the first pass, then the commit",
+    "### D4 - the first pass at hand-in: what a builder can answer is asked; what is the lane's is not",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T101 (<why: the finding or measurement that files it>)",
+    "### T101 Approach (checklist part A)",
+    "### T107 (<why: the finding or measurement that files it>)",
+    "### T107 Approach (checklist part A)",
+    "### T121 (<why: the finding or measurement that files it>)",
+    "### T121 Approach (checklist part A)",
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)",
+    "### T80 (<why: the finding or measurement that files it>)",
+    "### T80 Approach (checklist part A)",
+    "### T94 (<why: the finding or measurement that files it>)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D3-amend",
+     "summary": "HAND_IN_BASE gains `staged` (hand-in onto staging's tip), `origin` kept as a value; the knob becomes one recorded setting",
+     "class": "within",
+     "why": "FR-012: 'Two bases, each a recorded knob with origin/main kept as a value ... HAND_IN_BASE: staging under US7'; FR-002 as amended."
+    },
+    {
+     "id": "D4-amend",
+     "summary": "the hand-in's first pass reads its delta against the hand-in base (staging's tip under staged)",
+     "class": "within",
+     "why": "FR-002: the first pass at hand-in answers the builder's own work; read against origin/main under staged it would refuse a builder for other builders' unlanded rows, defeating FR-002/US2."
+    },
+    {
+     "id": "D5-amend",
+     "summary": "under staged a batch is a frozen snapshot of develop at no maximum size; the origin batch kept for hand-ins waiting at the switch; LANE_WAIT_S recorded as land-tier-wait-s",
+     "class": "within",
+     "why": "FR-012 and FR-004 as amended (no maximum size, nothing pulled in mid-landing). NOTE: the body's LANE_MAX = 6 and cut at another feature's hand-in (also the knob table's LANE_MAX row) contradict FR-004 as amended; the amendment assigns their restatement to T101/T120, in flight. This verdict does not clear the cap or that cut on substance: T101's restatement, which changes these blocks, owes its own review."
+    },
+    {
+     "id": "D13-amend",
+     "summary": "under staged the handout base is develop with origin/main merged into the tree's own base; a waits= entry waits for develop, not main",
+     "class": "within",
+     "why": "FR-012: 'builders branch from develop'; the GM: 'builders branch off of develop rather than main'; SC-008 'a follow-up task is built on work that is on develop and not yet on main'."
+    },
+    {
+     "id": "three-branches-intro",
+     "summary": "the staged flow: one hand-in commit travels staging -> develop -> main by ancestry, origin setting kept whole",
+     "class": "within",
+     "why": "The GM's three branches (2026-11-28 evening) and US7's 'keeps its earlier setting, origin/main, as one value of its knob'."
+    },
+    {
+     "id": "D16-local",
+     "summary": "staging and develop are local branches of the clone, never checked out, moved forward only by compare-and-swap; not pushed to origin (backed up as the clone's unlanded work)",
+     "class": "within",
+     "why": "The GM asked for branches, not for them on origin; FR-012 says 463 keeps the names for an outside reader. A local branch is a branch; nothing the GM asked is narrowed."
+    },
+    {
+     "id": "D16-guard",
+     "summary": "the no-branch guard gains a refusal of hand writes/checkouts/pushes of staging and develop (NO_BRANCH_OK escape)",
+     "class": "within",
+     "why": "Enforcement of the request: 'on develop' must mean ran green (SC-008: 'a correctness failure never reaches develop'; 'main moves only on the full checks' green'); the refusal reaches exactly the two branches and nothing else."
+    },
+    {
+     "id": "D17",
+     "summary": "hand-in applies onto staging's tip by the no-commit carry, first pass against that tip, compare-and-swap move of staging; conflicts are the builder's; a hand-in-conflict line logged",
+     "class": "within",
+     "why": "The GM: 'staging is the branch that builders merge their work into'; FR-012 'staging takes a hand-in after the builder's own checks'; FR-002; US7's 'conflicts met at hand-in' count."
+    },
+    {
+     "id": "D17-step4",
+     "summary": "after a clean carry onto a moved staging tip, the first pass is not asked again (retry up to HAND_IN_TRIES = 3)",
+     "class": "within",
+     "why": "FR-002's order holds (rebase, first pass, commit); the carry is a concurrency retry over files not the builder's, the pass's rows concern the builder's own files, and FR-008's full landing asks every row again. Nothing asked is dropped."
+    },
+    {
+     "id": "D17-build-half",
+     "summary": "a build half stays at its done ref, off staging; its closing half's hand-in is the one commit that reaches staging",
+     "class": "within",
+     "why": "A build half is not a finished task: the GM's subject is 'tasks that have landed' and follow-up tasks building on completed work; the closing half is handed out at once (D14), so no follow-up waits longer, and the snapshot never holds a task whose plan section is owed."
+    },
+    {
+     "id": "D18-take-main",
+     "summary": "main (coordinator filings, landing ticks, fix-ups) is merged into staging by take_main wherever a clean tool tree is in hand; an unmergeable merge is one integrate repair (why main)",
+     "class": "within",
+     "why": "Needed so a builder on develop/staging sees the coordinator's filed stubs; US5 sends what the tools cannot do to a fresh agent."
+    },
+    {
+     "id": "D18-start-base",
+     "summary": "START_BASE (origin | develop) a recorded knob; at develop the tree starts at develop's tip with origin/main merged into its own private base; develop itself never moved but by the tier; a hand-in follows its tree's start; ready means on develop",
+     "class": "within",
+     "why": "FR-012: 'builders branch from develop'; 'Two bases, each a recorded knob'; US7's acceptance (461 T124 red case)."
+    },
+    {
+     "id": "D19",
+     "summary": "the knobs are axes of dev/switches.json set by make tiers with a reason and a knob line on the lane log; every tree reads the clone's record; HAND_IN_BASE= on a command line refused; check-tier-checks = rust-test hooks-test; land-tier-checks = full",
+     "class": "within",
+     "why": "US7/FR-012: each knob one recorded setting changed in one place, for the process reviewer (the GM: 'configurable or tunable'); the command-line refusal enforces 'one place'; the correctness tier's checks are FR-012's 'whole test suite and nothing of the standards'; FR-008 keeps the landing's checks."
+    },
+    {
+     "id": "D20",
+     "summary": "the correctness tier in its own reserved worktree with a second runner instance; frozen snapshot of staging, checks, fast-forward develop on green; no wake on green; T107 and T125 apply",
+     "class": "within",
+     "why": "FR-012 literally: own worktree, snapshot of staging moved to develop whenever staging moved and the tier is free, green move no wake, reds and stalls wake as FR-005."
+    },
+    {
+     "id": "D20-slots",
+     "summary": "no build slot or priority added for the correctness tier; its slot waits are booked and counted in hand-in-to-develop time",
+     "class": "within",
+     "why": "The GM asked that staging-to-develop be fast and that its timings be measured and tunable for the process reviewer; FR-012's times are 'to be corrected by the first day's runs'. Counting the wait first narrows nothing asked; a reserved slot stays a lever the counts price."
+    },
+    {
+     "id": "D21-place-bisect",
+     "summary": "a red at the correctness tier: placed from the record, else bisected by prefix over the first-parent chain, every green prefix moving develop at once; a red merge-of-main is a US5 integrate entry",
+     "class": "within",
+     "why": "FR-012: a red handled by FR-004's rules (attribution, bisection of a red placed on no change); US4's bound ceil(log2 n)."
+    },
+    {
+     "id": "D21-span",
+     "summary": "a SPAN (between an earlier-ejected commit and its revert): no ref moves inside it, and a prefix inside it is tested with that ejection's revert recipe applied uncommitted",
+     "class": "within",
+     "why": "Required by FR-012 'the failing change never reaches develop' and SC-008, and keeps the bisection from re-finding the ejected change (no double pin). Round 2's finding (prefix search broken by an earlier ejection) is answered here and repeated in D22. Read per span, so a prefix inside two spans takes both reverts; the recipe is re-derived for the prefix (D21 step 3), so a change reverted-with that is not yet in the prefix is not reverted there."
+    },
+    {
+     "id": "D21-reading",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'no tip of develop holds its code'; the failing commit and its revert stand in develop's ancestry",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by the request's own words elsewhere: FR-012 has develop move by 'a frozen snapshot of staging', FR-012/FR-004 forbid 'rewriting a branch', and the GM's model is builders merging into staging. A commit on staging that cannot be removed is in the ancestry of every later snapshot; only mechanism B (cherry-picked copies) avoids it, and B gives up the snapshot itself. The purpose - builders branch only from work the test suite passed - is fully served: no develop tip ever holds the code."
+    },
+    {
+     "id": "D21-revert-code-not-record",
+     "summary": "the tier's revert covers the failing change's code and keeps its files under specs/ (plan section, filed task boxes, review ledger rows, verdicts), with rules that keep that record inert",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled separately from the ancestry reading (that one is forced; this one is not). FR-004 says to eject 'only' the failing change; a whole-commit revert meets a later hand-in's lines in shared spec files in most ejections (68 of 130 measured, against 39 for code) and so reverts those hand-ins too, if only until the carry-back. That works against FR-004's 'eject only'. The purpose of ejection is still fully served: the code leaves develop and main, and the change returns as a repair. Each piece of the record is made inert: the task is not ticked and not 'on develop'; the boxes it filed wait on it; the repair's hand-in owes its review again, because an unchanged plan section is refused and a changed one voids its verdict; and a first-pass red placed on a spec file reverts that file too. A review ledger row records a review that did happen. A plan section on main for an unticked task is the ordinary state (D13 files stubs to main). CAVEAT: the ground's sentence 'a change reverted with another returns as a repair' contradicts step 3's own rule (a clean carry-back is no repair). The repairs it claims are unmeasured: 68 of 130 counts meetings, not repairs. The ruling rests on the measured meeting against 'eject only', not on that sentence."
+    },
+    {
+     "id": "D21-readers",
+     "summary": "'ejected' asked before 'landed' by one lane_log function in every reader (state, held_by/on_origin, done-ref deletion, ticks, uncarried)",
+     "class": "within",
+     "why": "Follows from the ancestry reading; keeps an ejected change from being read as landed (FR-004: ejected and returned as a repair)."
+    },
+    {
+     "id": "D21-repair",
+     "summary": "the repair is D7's fix entry for a fresh builder, applied uncommitted onto its base, handed in onto staging; a revert that cannot be made is a US5 integrate entry",
+     "class": "within",
+     "why": "FR-004 'returned as a repair'; US4 fresh builder; US5."
+    },
+    {
+     "id": "D22-snapshot",
+     "summary": "under staged a landing batch is a frozen snapshot of develop at no maximum size, nothing that reaches develop while open; the candidate (origin/main with D merged) is what is gated and pushed; main taken into staging after the push; one owed line per landed batch",
+     "class": "within",
+     "why": "The GM: 'run on everything that has been completed since the last time we landed things'; 'not pulling in more things mid-landing'; FR-012 'FR-003's lane is the develop to main tier'; SC-008 main moves only on the full checks' green; FR-005."
+    },
+    {
+     "id": "D22-reds",
+     "summary": "placed coverage/lint/format reds to one fix-up on the candidate; other placed reds ejected by the revert made on the candidate and on staging; an unplaced red bisected by prefix with green prefixes pushed, span rules held whole",
+     "class": "within",
+     "why": "FR-004 as the GM's 'fix all the coverage issues all at once' amended; FR-012 'a red at either tier handled by FR-004's rules ... never rewriting a branch'. The staging revert serves 'the failing change never reaches develop'."
+    },
+    {
+     "id": "D22-hold-cut",
+     "summary": "a first-pass hold (T109) asked first against the candidate; one that still stands cuts the snapshot batch to the prefix ahead of the first held change",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against the GM's 'everything completed since the last landing'. Not carried by FR-004's 'cut only at a hand-in held behind an open batch', which is D14's hold, not T109's. Ruled on what follows: taking everything is not possible. FR-008's first pass refuses the held change. In a chain every later prefix holds it, and no branch may be rewritten. Passing over it means reverting a change that failed nothing, and it would then come back only as a repair: an ejection FR-004's 'eject only' list does not hold. Rule (a) takes the awaited task along wherever it is in the snapshot. What waits is main alone: develop and the builders are untouched, and the GM placed the standards' tier as the lengthier one. HOLD_WAIT_S bounds it to a US5 entry for a fresh agent."
+    },
+    {
+     "id": "D22-hold-end",
+     "summary": "where the held change is first, the batch ends ungated with nothing landed, one owed line per hold (not per batch), the next snapshot formed when develop moves or the row clears, past HOLD_WAIT_S one integrate entry why hold",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Against FR-012's 'pulls nothing more in until it is green'. That rule's purpose, in the GM's words, is not pulling more in 'mid-landing' so that fixing does not chase arrivals forever. A batch that ends before any gate has run has no fix iteration under way, so re-forming with new arrivals does not lengthen one, and HOLD_WAIT_S ends the case that would otherwise never end. Round 2's finding (an owed line once per ended batch) is answered: one line per hold plus the HOLD_WAIT_S entry, which keeps the T109 line that stands today and FR-005's bound."
+    },
+    {
+     "id": "D22-kept",
+     "summary": "T101, T120, T123 kept (T123's case under staged is the hold rule); halving by subsets kept for origin, snapshot bisected by prefix; the lane carry retired for snapshot batches only",
+     "class": "within",
+     "why": "The GM chose option 3 (a new setting of the knob), not option 2 (replacing T101/T120/T123); the origin setting stays whole (US7)."
+    },
+    {
+     "id": "D23",
+     "summary": "make tier-counts computes US7's counts from lines existing under both settings, cut at each knob line, every column headed by its window's concurrency (trees held, median load); new hand-in-conflict and built-on-refused lines",
+     "class": "within",
+     "why": "US7's counts for both settings; FR-010 (the GM's seventh message: state concurrency beside every compared figure); D12's named reopening condition (the process reviewer)."
+    },
+    {
+     "id": "D24",
+     "summary": "migration: knobs stay origin until the last task; make tiers-staged / tiers-origin each one command; a batch runs by its mode; hand-in follows its tree's start; origin batches land first at the switch; end-to-end tests both ways",
+     "class": "within",
+     "why": "The GM: 'implementing that system now and taking measurements and making some aspects ... configurable'; US7 keeps origin as a value; FR-008 nothing lands ungated."
+    },
+    {
+     "id": "D25",
+     "summary": "reuse recorded per part (bors/Zuul shapes borrowed, git revert/update-ref taken, bisect loop borrowed not taken); code placement; the build split into T130-T142 with waits",
+     "class": "within",
+     "why": "FR-009/SC-006 (reuse recorded before building); builder-sized tasks."
+    },
+    {
+     "id": "knob-table",
+     "summary": "knob table amended: HAND_IN_BASE staged, START_BASE, check-tier-checks, check-tier-wait-s, land-tier-checks, HAND_IN_TRIES, HOLD_WAIT_S, the check tree",
+     "class": "within",
+     "why": "FR-012: bases, each tier's checks and tempo as recorded knobs. The LANE_MAX row is the D5 note's: not cleared on substance here, T101's to restate."
+    },
+    {
+     "id": "T126-section",
+     "summary": "T126's section and Approach: a design with no source changed, its decisions D1 to D5 pointing at D16 to D25; the found-and-left hand-in-conflict line filed as T133, landing before T141",
+     "class": "within",
+     "why": "Restates the decisions ruled above. The one defect found is filed to land before the count that needs it (FIX AS WE GO)."
+    },
+    {
+     "id": "T80-T94-T107-T101-T121-templates",
+     "summary": "the T80, T94, T107, T101 and T121 sections are unfilled templates",
+     "class": "within",
+     "why": "No decision is made in them; they are untouched by this task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the task's decisions are plan D16 to D25; the section adds none of its own",
+     "class": "within",
+     "why": "a pointer to the plan's decisions, which are judged in their own blocks; stands as round 2 left it"
+    },
+    {
+     "id": "D2",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'its code at no tip of develop', mechanism B priced beside it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the round arbiter's binding ruling of 2026-11-28 holds that this reading stands (the record kept, the code reverted); FR-012's purpose - no builder branches from code not shown correct - holds whole; not reopened"
+    },
+    {
+     "id": "D3",
+     "summary": "a tier's revert covers the failing change's code and keeps its record (everything under specs/ and dev/review-ledger.md), on the replay's ground, five inertness rules, the record's-own-red rule, the same at the second tier",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "round 3 is the arbiter's confirmation: (1) the path set is worded 'everything under specs/ and dev/review-ledger.md'; (2) the ground is the replay alone - 50 of 127 vs 22, the other 28 on the record alone, at K=3, with K=1 (24, 6, 18 of 129) and K=5 (57, 31, 26 of 125) beside it, each labeled measured 2026-11-28 (revert-replay.py, section 1c), the replay stated as git's own merge, the measured and not-measured sentences present, the carry's-rules clause dropped; (3) no repair claim for a change reverted with another, and 68 of 130 appears only as context labeled 'files shared, not stops'; (4) a red on a file of the record reverts that file too by git's revert, a stop being D21 step 5's case, no 'carry's rules'; (5) the five inertness rules, each T136's, all present and matching D21 step 3; (6) the second tier with its ground (FR-012's 'a red at either tier handled by FR-004's rules', the same measured cost, D13's stubs, the five rules there too). All present and consistent with D21 step 3 as cited"
+    },
+    {
+     "id": "D4",
+     "summary": "a first-pass hold asked against the candidate; one that stands cuts the snapshot batch at the prefix ahead of the held change; past HOLD_WAIT_S a US5 entry for a fresh agent",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "ruled LEGITIMATE in round 2 and not reopened; edit (7) is present - 'a bound on the silence, not on the wait: main waits until that agent's hand-in' and the fresh agent's work the row's own fixing command - and changes no rule"
+    },
+    {
+     "id": "D5",
+     "summary": "no build slot and no priority added for the correctness tier; its waits counted first",
+     "class": "within",
+     "why": "the spec asks for neither; counting the waits first is FR-010's measurement; stands as round 2 left it"
+    },
+    {
+     "id": "D6",
+     "summary": "staging and develop pushed to origin as backups only: no push while work flows to main, one push when a branch has stood ahead of origin/main past STAGE_BACKUP_S or STAGE_BACKUP_COMMITS (GUESS knobs, the time seeded at an hour), checked at each move with no timer, again only after another bound's worth, a failed push holding nothing (T145); the local refs the truth; the layout feature 463's",
+     "class": "within",
+     "why": "the GM's later word of 2026-11-28 evening: backups 'makes sense' but not 'constantly', 'once every hour or something ... plenty', not 'every time something lands', and his own sketch 'when something lands on the develop branch or the staging branch then if something has prevented things from progressing for some number of commits or amount of time ... push something to the remote just out of an abundance of caution' - D6 is that sketch, its two bounds labeled GUESS, and he called it 'a relatively minor decision'. The local refs as the truth keeps a network round trip off every move, which nothing he said asks for. The layout placed in feature 463, built WITH these branches (D16), honors 'we might as well just do all of it now', which asked that it be done in this build, not that it leave its own feature"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward",
+    "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`",
+    "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`",
+    "### D25 - reuse (FR-009), where the code lives, and the build, split",
+    "### T126 (the GM chose three branches on 2026-11-28 - \"a staging branch, a develop branch, and a main branch\" - and FR-012 was sized as several builders: the plan first)",
+    "### T126 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T126 D3 / D21 step 3 (arbiter edits 1-6)",
+     "summary": "A tier's revert covers the failing change's code and keeps its record (everything under specs/ and dev/review-ledger.md), grounded on the revert replay, inert by five rules of T136, the same at the second tier.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Confirmation round under the arbiter's binding ruling of 2026-11-28, which let the reading stand. (1) One path set, worded identically in D21 step 3, D21's reading paragraph, D22 and T126 D3; no 'specs/' alone where the record is said to stay. (2) Ground on the replay alone: 50/22/28 of 127 at K=3, 24/6/18 of 129 at K=1, 57/31/26 of 125 at K=5, dated, revert-replay.py and section 1c; the replay named as git's own merge; measured and not-measured sentences present; the carry's-rules removal clause dropped. (3) 'returns as a repair' and 'return each as a repair' gone; 68 of 130 only in T126 D3, labeled as context, files shared and not stops; T126 Approach carries the replayed figure. (4) The record's-own-red rule reads 'reverted too, by git's revert, ... step 5's case' in D21, D22 and T126 D3; no 'by the carry's rules'. (5) Five rules (i)-(v), each a rule of T136, in D21 and T126 D3; D25's T136 row names them. (6) Second tier in D22 with FR-012's words, the same measured cost and D13's stubs, the five rules holding there; echoed in D21 and T126 D3. All consistent with one another."
+    },
+    {
+     "id": "T126 D4 / D22 rule (c) (arbiter edit 7)",
+     "summary": "The hold bound ends the silence, not the wait; the fresh agent's work is the row's own fixing command.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Present in D22 rule (c) ('The bound ends the silence, not the wait: main waits until that agent's hand-in'; FR-002's fixing command), in T126 D4 and in the knob table's HOLD_WAIT_S label. A clarification; no rule changed; D4 not reopened."
+    },
+    {
+     "id": "D16 backup push",
+     "summary": "origin/staging and origin/develop written only as backups: nothing pushed while work flows; at each swap, a check whether the branch has stood ahead of origin/main past STAGE_BACKUP_S or STAGE_BACKUP_COMMITS; pushed fast-forward only, again only after another bound; detached child, own lock, never main's; a failed push holds nothing.",
+     "class": "within",
+     "why": "The GM: backups 'makes sense', not 'constantly', 'once every hour or something ... plenty', not 'every time something lands', and 'some kind of mechanical check where when something lands on the develop branch or the staging branch then if something has prevented things from progressing for some number of commits or amount of time ... push something to the remote just out of an abundance of caution'. The check at each move, the time or count bound and no push while flowing are his words; the bounds are labeled GUESS; a failed push holding nothing follows from 'abundance of caution' and 'a relatively minor decision'."
+    },
+    {
+     "id": "D16 the local refs stay the truth; alternatives table",
+     "summary": "Tools read and move the local refs; origin's copies are backups; alternatives priced (origin the truth, a push after every move, no push, private refs, checked-out branches).",
+     "class": "within",
+     "why": "He asked for backups, not for origin to become the working copy; 'a push after every move' is priced against his own words."
+    },
+    {
+     "id": "D16 the layout is feature 463's",
+     "summary": "The no-clone layout with /diagram the checkout of main is built with these branches as feature 463, now; D16 lists what 463's plan moves.",
+     "class": "within",
+     "why": "His word is to do it now rather than later ('we might as well just do all of it now'), and he names it as the feature he asked for separately; doing it now in that feature is not a narrowing of when or what."
+    },
+    {
+     "id": "D16 no-branch guard and the sweep",
+     "summary": "A hand push of either branch refused (the backup push is the tool's child); sync-with-main.sh backup and its sweep unchanged, its backup/-only reach confirmed by a test.",
+     "class": "within",
+     "why": "Keeps the branches the tools' (earlier ruled) and protects the backups he asked for from the sweep."
+    },
+    {
+     "id": "D21 step 2 span clause",
+     "summary": "A backup push of staging is a copy and moves neither develop nor main.",
+     "class": "within",
+     "why": "Follows from backups being copies; changes no rule of the span."
+    },
+    {
+     "id": "D25 T132 and T145; knob table; T126 row, D6, task range",
+     "summary": "T132 loses its backup half; T145 builds the backup push and times it, waiting on T131; STAGE_BACKUP_S 3600 and STAGE_BACKUP_COMMITS 20 as GUESS knobs; T126's table row, D6 and T130-T142 plus T145.",
+     "class": "within",
+     "why": "Bookkeeping of the D16 change, consistent across blocks; the time bound seeded from his 'once every hour'; both bounds labeled GUESS."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11801,6 +12883,53 @@
      "summary": "Tagged [perf] under 451 FR-013; ordered after 451 T463, before T108 and T35.",
      "class": "within",
      "why": "FR-013 counts a task that makes the gate or the landings faster; ending a gate held for hours does. The order follows the dependencies stated."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T126": {
+   "section_sha256": "9be8603731de68d5501c5b209cd86d5d7768394df147d0c5ec6a7922e3dd2fd0",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the task's decisions are plan D16 to D25; the section adds none of its own",
+     "class": "within",
+     "why": "a pointer to the plan's decisions, which are judged in their own blocks; stands as round 2 left it"
+    },
+    {
+     "id": "D2",
+     "summary": "FR-012's 'the failing change never reaches develop' read as 'its code at no tip of develop', mechanism B priced beside it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "the round arbiter's binding ruling of 2026-11-28 holds that this reading stands (the record kept, the code reverted); FR-012's purpose - no builder branches from code not shown correct - holds whole; not reopened"
+    },
+    {
+     "id": "D3",
+     "summary": "a tier's revert covers the failing change's code and keeps its record (everything under specs/ and dev/review-ledger.md), on the replay's ground, five inertness rules, the record's-own-red rule, the same at the second tier",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "round 3 is the arbiter's confirmation: (1) the path set is worded 'everything under specs/ and dev/review-ledger.md'; (2) the ground is the replay alone - 50 of 127 vs 22, the other 28 on the record alone, at K=3, with K=1 (24, 6, 18 of 129) and K=5 (57, 31, 26 of 125) beside it, each labeled measured 2026-11-28 (revert-replay.py, section 1c), the replay stated as git's own merge, the measured and not-measured sentences present, the carry's-rules clause dropped; (3) no repair claim for a change reverted with another, and 68 of 130 appears only as context labeled 'files shared, not stops'; (4) a red on a file of the record reverts that file too by git's revert, a stop being D21 step 5's case, no 'carry's rules'; (5) the five inertness rules, each T136's, all present and matching D21 step 3; (6) the second tier with its ground (FR-012's 'a red at either tier handled by FR-004's rules', the same measured cost, D13's stubs, the five rules there too). All present and consistent with D21 step 3 as cited"
+    },
+    {
+     "id": "D4",
+     "summary": "a first-pass hold asked against the candidate; one that stands cuts the snapshot batch at the prefix ahead of the held change; past HOLD_WAIT_S a US5 entry for a fresh agent",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "ruled LEGITIMATE in round 2 and not reopened; edit (7) is present - 'a bound on the silence, not on the wait: main waits until that agent's hand-in' and the fresh agent's work the row's own fixing command - and changes no rule"
+    },
+    {
+     "id": "D5",
+     "summary": "no build slot and no priority added for the correctness tier; its waits counted first",
+     "class": "within",
+     "why": "the spec asks for neither; counting the waits first is FR-010's measurement; stands as round 2 left it"
+    },
+    {
+     "id": "D6",
+     "summary": "staging and develop pushed to origin as backups only: no push while work flows to main, one push when a branch has stood ahead of origin/main past STAGE_BACKUP_S or STAGE_BACKUP_COMMITS (GUESS knobs, the time seeded at an hour), checked at each move with no timer, again only after another bound's worth, a failed push holding nothing (T145); the local refs the truth; the layout feature 463's",
+     "class": "within",
+     "why": "the GM's later word of 2026-11-28 evening: backups 'makes sense' but not 'constantly', 'once every hour or something ... plenty', not 'every time something lands', and his own sketch 'when something lands on the develop branch or the staging branch then if something has prevented things from progressing for some number of commits or amount of time ... push something to the remote just out of an abundance of caution' - D6 is that sketch, its two bounds labeled GUESS, and he called it 'a relatively minor decision'. The local refs as the truth keeps a network round trip off every move, which nothing he said asks for. The layout placed in feature 463, built WITH these branches (D16), honors 'we might as well just do all of it now', which asked that it be done in this build, not that it leave its own feature"
     }
    ],
    "verdict": "CLEAR"

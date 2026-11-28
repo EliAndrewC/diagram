@@ -1,0 +1,4 @@
+changes with a code path: 130 - of them with a path under specs/ or the review ledger: 78
+a change sharing a specs/ or ledger file with one of the next 1: 48 of 130 (37%)
+a change sharing a specs/ or ledger file with one of the next 3: 68 of 130 (52%)
+a change sharing a specs/ or ledger file with one of the next 5: 75 of 130 (58%)

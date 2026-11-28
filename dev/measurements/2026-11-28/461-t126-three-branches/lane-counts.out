@@ -1,0 +1,7 @@
+lane log: 2026-11-28T02:06:02Z to 2026-11-28T17:18:43Z
+events: {'owed': 76, 'start': 32, 'batch': 27, 'carry': 64, 'stop': 33, 'run': 49, 'attribute': 12, 'eject': 30, 'landed': 25, 'push': 15}
+eject why: {'unplaced': 9, 'red': 9, 'conflict': 6, 'inferred': 1, 'arbiter': 2, 'refusal': 3}
+runs: 49 green: 11 green minutes: [1.5, 4.1, 8.2, 8.5, 8.5, 9.7, 11.0, 25.0, 28.5, 43.5, 45.2] median: 9.7
+batches: 27 changes: 56 mean: 2.07 largest: 6
+pool events: {'adopt': 4, 'release': 301, 'take': 303, 'prewarm': 227, 'make': 1, 'landed': 1, 'done': 246, 'brief': 244, 'discard': 1, 'lane': 75, 'builds-on': 29}
+hand-ins: 126 2026-11-27T19:41:11Z to 2026-11-28T17:14:30Z

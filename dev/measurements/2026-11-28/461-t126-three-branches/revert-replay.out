@@ -1,0 +1,3 @@
+K=1: reverts tried 129; stopped 24; stopped on a code path 6; on a specs/ or ledger path 20; on the record alone 18
+K=3: reverts tried 127; stopped 50; stopped on a code path 22; on a specs/ or ledger path 38; on the record alone 28
+K=5: reverts tried 125; stopped 57; stopped on a code path 31; on a specs/ or ledger path 48; on the record alone 26
