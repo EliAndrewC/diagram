@@ -121,3 +121,34 @@ what is waiting; their one cost of size is the bisection of a red no change can 
 
 What stands today (the session's words): a batch reads its changes when it forms and a later hand-in moves no open batch (plan D14,
 `rust/gate/crates/lane/src/batch.rs`); T101 keeps that with no cap on size, and T120's fix-up works on the batch as formed.
+
+## The GM, 2026-11-28 (evening): more than two tiers - correctness is not the same as project standards
+
+<!-- SOURCE: GM NOTES -->
+> Okay, that makes sense. And I think that something that might genuinely be an option is to have more than two tiers. Because consider that things that can cause something to not land on main is a coverage failure. Now, it is perfectly legitimate to have that be a thing that we gate on because code coverage is important. However, I don't think that having some uncovered code should necessarily be a thing that blocks us from using what has already been completed in a previous task in order to perform a follow-up task. because that is not an issue with the correctness of what we are doing. That is an issue with our project standards not being fully met. So I generally feel like our intuitive multi-tiered system was mostly about ensuring that things were already demonstrated to be correct in order for the builder to close out the feature. And then our second tier would on occasion find correctness issues, because sometimes you do find correctness issues when performing larger integration tests that would be missed by the builder, but that it is mostly about ensuring that things are up to our project standards and finding defects which are unlikely to be blockers for other things doing work on the repository. As it exists after the task or feature has landed.
+>
+> So with that in mind, then does this actually need to be something that branches off of main? And is this kind of efficiency improvement something that actually causes it to make sense, for us to pull in that feature that is about switching to a develop branch now rather than waiting until we are done with the orchestration feature? because we will get huge performance benefits out of changing over to this anyway? I'm genuinely not sure, which is why I'm asking.
+<!-- END SOURCE -->
+
+What the session answered (its words): of the lane's 41 gate runs to that hour none named a failing test of a change's own crate,
+5 named coverage gaps, 1 a flaky hook suite, the rest bookkeeping (method: the `red` lists of the `run` lines of
+`l7r-lane/lane.jsonl`); two real correctness defects were found by the gate that day (462 T301's path-length test, the lane test's
+infinite loop). It put three options: (1) the order as set; (2) the staging core built in 461 in place of T101, T120 and T123;
+(3) the staging branch built in 461 as a new setting of the base knob `HAND_IN_BASE`, the counts deciding - and recommended (3).
+
+## The GM, 2026-11-28 (evening): option 3, as three branches
+
+<!-- SOURCE: GM NOTES -->
+> Okay, sounds good. Yeah, let's go with option 3, which, if I understand you correctly, means that we will now have three main branches. We will have a staging branch, a develop branch, and a main branch. And then staging is the branch that builders merge their work into, and then we will have a correctness check tier that periodically and relatively quickly and on a rapid tempo ensures the correctness of tasks that have landed in the staging tier, thus pushing them to develop, and then builders branch off of develop rather than main, and a lengthier landing process  are needed based on the full set of integration and correctness checks before things make their way all the way to main. Do I have that right?
+>
+> And so basically we would be implementing that system now and taking measurements and making some aspects of how it works configurable or tunable so that the eventual process reviewer, once it exists, will be able to consider it and make adjustments to it when needed. Is that all correct?
+>
+> And then as far as how long each thing should take, ideally none of these stages should be particularly lengthy, but I guess moving from staging to develop is the one that really needs to be fast. So what are the times we expect those tests to take?
+<!-- END SOURCE -->
+
+What the session answered (its words): its option 3 had two branches, staging and main, builders branching from staging; his three
+are the better design - builders branch only from work the whole test suite has passed, and the standards hold nothing but main.
+Times, from the nine lane gates since 15:00Z that day (caches warming, batches of one or two changes; method: the `make=land` Phase
+lines of the lane's tree, each step's wall time inside its gate's span): tests built and run 0 to 4.7 minutes a gate, hook suites 0
+to 3, coverage 1 to 6, lint and format 1 to 9, the whole gate 3 to 17 with a median near 5 - so staging to develop about 2 to 4
+minutes as a rule and up to about 8, develop to main about 3 to 15; a GUESS from a small sample, the knobs to start there.
