@@ -398,3 +398,15 @@ that day) and then runs the old binary, as it could have at once. Filed as a 462
 MEANING a later change moved, never re-derived; and, wider, pairs of settings each defensible alone - a limit and the duration of
 the thing it bounds, a batch cap and the rule that cuts batches short (the lane's cap of 6 against a mean of 2.4, the twentieth
 message) - checked together.
+
+## His twenty-fourth message (2026-11-28): THE BATCH RULE, AND LANDING FOREVER - for the reviewer's periodic look
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah, that sounds good. And this is exactly the kind of thing that a process reviewer should be able to periodically look at and see whether it's an issue. In this case, the only thing that I expect we should keep an eye on is that if we are working on fixing the set of all things that were completed since the last time we did a landing, then we probably want to iterate on fixing one set of things at a time. Such that if we have other tasks completed while we are iterating on fixing the set of things to land which we already began, then we probably want to complete those before pulling in the next thing. because otherwise we could end up in a state where we are just landing forever. Because the rate at which we are fixing things is slower than the rate at which tasks are being completed. But I don't think that that is the same as needing to enforce a maximum size, because that's more about not in more things mid-landing.
+<!-- END SOURCE -->
+
+"This" was the lane's batch size: the threshold he agreed on 2026-11-26 gated everything staged when the pipeline drained, and the
+lane had built its "about six" as the most a batch may hold, with a cut at another feature's hand-in besides, so batches averaged
+2.4 (461's request.md, 2026-11-28; 461 T101 builds the batch as everything waiting). For the reviewer: the size of a batch against
+what was waiting when it formed; how long a batch stays open against the rate hand-ins arrive (his "landing forever": repairs
+slower than completions); and a rule built as the opposite of the one agreed, the same number kept.

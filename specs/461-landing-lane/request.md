@@ -112,3 +112,12 @@ second tier's threshold") gates when the pipeline drains, over all that is stage
 most that may wait WITHOUT a gate; the lane built that six as `LANE_MAX`, the most a batch may HOLD (`rust/gate/crates/lane/src/batch.rs`),
 its comment citing a 63-task batch that "took 14 attempts". The queues the research read (bors, Zuul, Gas Town's Refinery) batch
 what is waiting; their one cost of size is the bisection of a red no change can be blamed for.
+
+## The GM, 2026-11-28 (later that afternoon): a landing under way pulls nothing more in
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah, that sounds good. And this is exactly the kind of thing that a process reviewer should be able to periodically look at and see whether it's an issue. In this case, the only thing that I expect we should keep an eye on is that if we are working on fixing the set of all things that were completed since the last time we did a landing, then we probably want to iterate on fixing one set of things at a time. Such that if we have other tasks completed while we are iterating on fixing the set of things to land which we already began, then we probably want to complete those before pulling in the next thing. because otherwise we could end up in a state where we are just landing forever. Because the rate at which we are fixing things is slower than the rate at which tasks are being completed. But I don't think that that is the same as needing to enforce a maximum size, because that's more about not in more things mid-landing.
+<!-- END SOURCE -->
+
+What stands today (the session's words): a batch reads its changes when it forms and a later hand-in moves no open batch (plan D14,
+`rust/gate/crates/lane/src/batch.rs`); T101 keeps that with no cap on size, and T120's fix-up works on the batch as formed.
