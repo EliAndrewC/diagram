@@ -766,6 +766,22 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
         f.message(),
         format!("the subject\nGUARD_EDIT_OK: the reason given\n\n{TRAILER}\n")
     );
+    // MSG's body after a blank line, the Decisions list (461 T171), kept between the subject and the guard line
+    let listed = super::found(
+        &words(&["T01", "9001"]),
+        &root,
+        "the subject\n\nDecisions:\n- one: its why\n",
+        "",
+    )
+    .unwrap();
+    assert_eq!(
+        listed.message(),
+        format!("the subject\n\nDecisions:\n- one: its why\n\n{TRAILER}\n")
+    );
+    assert_eq!(
+        listed.command(),
+        "make builder-done T=T01 F=9001 MSG='the subject'"
+    );
     assert!(f.unready().unwrap().contains("nothing to commit"));
     put(&b1, "default_3.profraw", "");
     f.sweep();

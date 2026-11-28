@@ -230,6 +230,7 @@ fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
         feature: "449",
         tasks: &tasks,
         note: "449 T1: the fix-up",
+        message: "449 T1: the fix-up",
         kind,
     };
     assert_eq!(pass(&fx.land, &asked("fixup")), Vec::<String>::new());

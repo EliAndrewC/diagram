@@ -97,6 +97,8 @@ pub(super) struct Asked<'a> {
     pub feature: &'a str,
     pub tasks: &'a [String],
     pub note: &'a str,
+    /// The commit's whole message, whose `Decisions:` list a review tier past the builder's asks for ([`decisions`], 461 T171).
+    pub message: &'a str,
     /// The kind the tree's builder was briefed as (`Found::kind`, 461 T44), "" where no brief names one.
     pub kind: &'a str,
 }
@@ -266,6 +268,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         .cheap_refusals(&d, asked.tasks, asked.note, &at, None)
         .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     reasons.extend(record_refusal(asked));
+    // past the builder's review tier the commit's Decisions list stands where the plan section and its review stood (461 T171)
+    reasons.extend(decisions::refusal(asked));
     reasons
 }
 
@@ -623,6 +627,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
             feature: hand.f.feature(),
             tasks: hand.f.tasks(),
             note: message.lines().next().unwrap_or_default(),
+            message: &message,
             kind: &kind,
         })
     };
@@ -643,7 +648,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         hand.spent()?;
         return Ok(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2));
     }
-    let (rc, out) = git(&hand.tree, &["commit", "-q", "-C", &hand.sha])?;
+    let (rc, out) = decisions::commit(hand, &message)?;
     stepped(hand.f, "commit", began, rc);
     if rc != 0 {
         return Ok(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1));
@@ -670,6 +675,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     Ok(kept)
 }
 
+mod decisions;
 mod fixup;
 mod staged;
 

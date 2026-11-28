@@ -656,3 +656,34 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     );
     assert!(asked(Section::Closing).tick.contains("already ticked"));
 }
+
+#[test]
+fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_gate_and_at_builder_is_refused(
+) {
+    let dir = repo("review-tier");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    // T05 has no plan section at all, and no review
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n",
+    );
+    put(&root, "specs/9001-x/plan.md", "# plan\n");
+    let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
+    let asked = || {
+        checks(&root, &d, "n", &words(&["T05"]), false, &env, Section::Owed)
+            .unwrap()
+            .remove(0)
+            .refusal
+    };
+    assert!(asked().contains("plan decisions have no current CLEAR review"));
+    for tier in ["develop-to-main", "staged-to-develop"] {
+        crate::tests::at_tier(&root, tier);
+        let got = asked();
+        assert!(
+            !got.contains("CLEAR review") && !got.contains("Approach"),
+            "{got}"
+        );
+    }
+}

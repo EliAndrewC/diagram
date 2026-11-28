@@ -96,8 +96,17 @@ pub(super) fn git(root: &Path, args: &[&str]) -> String {
 }
 
 pub(super) fn repo() -> l7r_shared::tempdir::TempDir {
+    repo_at("builder")
+}
+
+/// A repository whose clone record sets the review tier to `tier` (461 T173): `repo()` is the builder's, the process these tests
+/// were written for.
+pub(super) fn repo_at(tier: &str) -> l7r_shared::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
+    std::fs::create_dir_all(root.join("dev")).unwrap();
+    let record = serde_json::json!({"review-tier": {"state": tier}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), record.to_string()).unwrap();
     root
 }
 
@@ -154,6 +163,7 @@ mod parse;
 mod shared;
 mod show;
 mod stub;
+mod tier;
 mod withdrawn;
 
 #[test]

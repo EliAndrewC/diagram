@@ -624,6 +624,8 @@ pub struct Found {
     tasks: Vec<String>,
     feature: String,
     subject: String,
+    /// MSG's body after its subject's blank line: the Decisions list (461 T171), "" where none.
+    body: String,
     guard: String,
     dones: Vec<Done>,
 }
@@ -695,7 +697,12 @@ impl Found {
         } else {
             format!("GUARD_EDIT_OK: {}\n", self.guard)
         };
-        format!("{}\n{guard}\n{TRAILER}\n", self.subject)
+        let body = if self.body.is_empty() {
+            String::new()
+        } else {
+            format!("\n{}\n", self.body)
+        };
+        format!("{}\n{body}{guard}\n{TRAILER}\n", self.subject)
     }
 
     /// The stray profile files removed (step 2).
@@ -893,10 +900,20 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
             "builder-done: refused - F=<feature> (or SPECIFY_FEATURE) names the feature whose tasks hold the tree\n{USAGE}"
         )));
     }
-    let subject = msg.trim();
-    if subject.is_empty() || subject.contains('\n') {
+    // MSG's first line is the subject; a body after a blank line is kept - the Decisions list a review tier past the builder's asks
+    // for (461 T171, `land/hand_in/decisions.rs`)
+    let (subject, body) = match msg.trim().split_once('\n') {
+        Some((subject, rest)) => (subject.trim(), Some(rest)),
+        None => (msg.trim(), None),
+    };
+    let body = match body.map(|b| b.strip_prefix('\n').or_else(|| b.strip_prefix("\r\n"))) {
+        None => "",
+        Some(Some(body)) => body.trim(),
+        Some(None) => "\n",
+    };
+    if subject.is_empty() || body == "\n" {
         return Err(refused(format!(
-            "builder-done: refused - MSG is the commit's subject, one line\n{USAGE}"
+            "builder-done: refused - MSG is the commit's subject, one line, then (a body, the Decisions list) a blank line and the body\n{USAGE}"
         )));
     }
     let guard = guard.trim();
@@ -940,6 +957,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         tasks: held.tasks.clone(),
         feature,
         subject: subject.to_owned(),
+        body: body.to_owned(),
         guard: guard.to_owned(),
         dones,
         p,

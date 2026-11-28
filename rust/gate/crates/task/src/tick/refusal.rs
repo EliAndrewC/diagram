@@ -318,8 +318,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     // block of its own asked, and [`inside_refusal`] beside the rest
     let host = l7r_gate_plan::plan::built_inside(dir, task);
     let gated = host.as_ref().map_or(task, |h| h.task.as_str());
-    // the plan gate's ask of the task, and its Approach block's, put off where its section is owed later (461 T44)
-    let later = ask.section != Section::Owed;
+    // the plan gate's ask of the task, and its Approach block's, put off where its section is owed later (461 T44) - and at a review
+    // tier past the builder's (461 T173, FR-012 as amended 2026-11-28), where no task owes a section: the tier's batched review is
+    // asked in their place (`l7r_gate_plan::plan::tier_review_owed`), at a tick, a landing and a hand-in alike
+    let later =
+        ask.section != Section::Owed || !l7r_shared::tiers::review_tier_at(root).at_builder();
     let (permitted, message) = if later {
         (true, String::new())
     } else {

@@ -699,6 +699,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         feature: "9001",
         tasks: &tasks,
         note: "9001 T01: the work",
+        message: "9001 T01: the work",
         kind: "",
     };
     let why = super::first_pass(None, &asked).join("\n");
@@ -719,6 +720,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         feature: "449",
         tasks: &["T1".to_owned()],
         note: "449 T1: the work",
+        message: "449 T1: the work",
         kind: "",
     };
     has(
@@ -858,6 +860,7 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
         feature: "449",
         tasks: &["T1".to_owned()],
         note: "449 T1: the work",
+        message: "449 T1: the work",
         kind: "measurement",
     };
     has(
@@ -904,4 +907,37 @@ fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_env
     assert!(err.contains("git rev-parse --path-format=absolute --git-common-dir failed"));
     // the process's own reading: no variable in a test's environment, the record's value
     assert_eq!(super::base(&tree), Ok(Base::Origin));
+}
+
+/// THE REVIEW TIER AT HAND-IN (461 T171, T173): a fix's hand-in with no plan section reviewed and a Decisions list in its message is
+/// refused at `builder` for the section, and accepted past it; past it a message with no list is refused for the list.
+#[test]
+fn a_decisions_only_hand_in_is_refused_at_builder_and_accepted_at_develop_to_main() {
+    let listed = "449 T1: the work\n\nDecisions:\n- the knob's default: the GM's words\n";
+    let hand = |fx: &Fx, tree: &Path, msg: &str| {
+        let args = ["T1".to_owned(), "449".to_owned()];
+        run(&args, tree, msg, "", &CLONE, &|a| pass(&fx.land, a))
+    };
+    let (fx, tree) = briefed_as("hand-in-tier-builder", "fix");
+    let said = hand(&fx, &tree, listed);
+    refused_by_the_first_pass(&fx, &said, UNREVIEWED);
+    let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
+    put(
+        &fx.root,
+        "dev/switches.json",
+        "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
+    );
+    let said = hand(&fx, &tree, "449 T1: the work");
+    refused_by_the_first_pass(&fx, &said, "review-tier is develop-to-main (make tiers): the commit's message carries no Decisions: list");
+    assert!(
+        !said.stderr.contains(UNREVIEWED) && !said.stderr.contains(NO_APPROACH),
+        "{}",
+        said.stderr
+    );
+    landed(&hand(&fx, &tree, listed));
+    let body = git(
+        &fx.root,
+        &["log", "-1", "--format=%B", &format!("{REFS_DONE}449-T1")],
+    );
+    has(&body, "Decisions:\n- the knob's default: the GM's words");
 }

@@ -370,7 +370,15 @@ fn block(
     } else {
         a.crates
     };
-    let closes = format!("the plan section, `make decide`, the plan review (`make plan-delta F={key}`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.");
+    // THE REVIEW TIER (461 T173, FR-012 as amended 2026-11-28): past the builder's, a builder edits, runs the first tier and commits
+    // with a Decisions list - no plan section, `make decide` or plan review, the tier's batched review reading the list instead
+    let tier = l7r_shared::tiers::review_tier_at(tree);
+    let listed = format!("the commit's Decisions list in MSG's body (`Decisions:`, then each choice the task line and plan did not dictate, with its why). No plan section, `make decide`, plan review or claims step: review-tier is {}, whose review reads the list.", tier.word());
+    let closes = if tier.at_builder() {
+        format!("the plan section, `make decide`, the plan review (`make plan-delta F={key}`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.")
+    } else {
+        listed.clone()
+    };
     // TWO TIERS (451 T308; the GM 2026-11-26, docs/process-decisions.md "Two tiers of checking"): every kind that changes source runs
     // the first tier and no coverage - the closing half too, which ran `make crate-checks` until the GM's ruling that coverage is the
     // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.
@@ -386,7 +394,11 @@ fn block(
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
         "measurement" => (
-            format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures),
+            if tier.at_builder() {
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F={key}`).", a.measures)
+            } else {
+                format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then {listed}", a.measures)
+            },
             "CHECKS: none - you change no source.".to_owned(),
         ),
         "build-half" => (
@@ -435,10 +447,12 @@ fn block(
     // review is CLEAR, a build half once its handoff is written (its section's asks put off at its hand-in, 461 T44: `land/hand_in.rs`'s
     // `section_of`, the kind read from this brief's line of the pool's log) and a measurement once its record is written and its
     // section's review CLEAR (461 T75)
-    let after = match a.kind {
-        "build-half" => "the handoff written",
-        "measurement" => "the record written and review CLEAR",
-        _ => "review CLEAR",
+    let after = match (a.kind, tier.at_builder()) {
+        ("build-half", _) => "the handoff written",
+        ("measurement", true) => "the record written and review CLEAR",
+        ("measurement", false) => "the record written",
+        (_, true) => "review CLEAR",
+        (_, false) => "the checks clean",
     };
     if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
