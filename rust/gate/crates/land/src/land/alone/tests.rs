@@ -15,6 +15,7 @@ mod booked;
 mod filed;
 mod take;
 mod takeback;
+mod tree_lock;
 
 /// The landing's `end` lines in the tree's event logs.
 fn ends(root: &Path) -> Vec<Value> {

@@ -380,3 +380,47 @@ fn a_reset_that_fails_starts_nothing_and_says_both_why() {
     assert!(failed.stderr.contains("could not be built (exit 1)"));
     assert!(w.picking());
 }
+
+/// 461 T113: a hand landing holding the lane's tree (its lock, `crate::tree_lock`) is never reset or built under by a start: both are
+/// left to the runner, whose batch step and resume take the lock first, and the start says so naming the holder.
+#[test]
+fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
+    use l7r_gate_core::ci::fixtures::{git, put};
+    // the lane's tree behind origin/main with the lane's own launcher: a start with the tree free would bring it to origin/main
+    let w = stopped_world("lane-start-tree-held");
+    git(&w.land, &["cherry-pick", "--abort"]);
+    put(&w.clone, "later.txt", "a later landing's\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "a later landing"]);
+    git(&w.clone, &["push", "-q", "origin", "HEAD:main"]);
+    let old = git(&w.land, &["rev-parse", "HEAD"]);
+    let held = crate::tree_lock::take(&w.common, "a hand landing of 462 T563 (pid 1)")
+        .unwrap()
+        .unwrap();
+    let started = w.start();
+    let pid = holder(&w.common);
+    reap(&w.common);
+    drop(held);
+    assert_eq!(started.stderr, "");
+    assert_eq!(started.code, 0);
+    assert_eq!(
+        started.stdout,
+        format!(
+            "lane: the lane's tree is held by a hand landing of 462 T563 (pid 1): its reset and build are left to the runner, which waits for it (461 T113)\nlane: the runner started (pid {})\n",
+            pid.unwrap()
+        )
+    );
+    assert_eq!(git(&w.land, &["rev-parse", "HEAD"]), old);
+}
+
+#[test]
+fn a_tree_lock_that_cannot_be_opened_starts_nothing_and_names_it() {
+    let dir = repo("lane-start-tree-lock-error");
+    let common = dir.path().join(".git");
+    let exe = fake_launcher(dir.path());
+    std::fs::create_dir(crate::tree_lock::path(&common)).unwrap();
+    let failed = start(&common, &exe, "setsid", WAIT_S);
+    assert_eq!(failed.code, 1);
+    assert!(failed.stderr.contains(crate::tree_lock::LOCK));
+    assert!(!super::lock_path(&common).exists());
+}

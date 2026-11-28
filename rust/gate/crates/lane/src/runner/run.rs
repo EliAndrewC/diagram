@@ -75,7 +75,7 @@ use serde_json::{json, Value};
 use crate::attribute::{self, Change, Refusal, Verdict};
 use crate::halve::{self, Halving, Next};
 use crate::log::{self, Batch, HandIn, World};
-use crate::{batch, repairs};
+use crate::{batch, repairs, tree_lock};
 
 /// What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
 pub const STRIPPED: [&str; 10] = [
@@ -159,11 +159,19 @@ fn all_hand_ins(common: &Path) -> Vec<HandIn> {
 }
 
 /// THE BATCH STEP: where no batch is open, D5's batch formed, its `batch` line written and the batch run; true where one ran.
+/// First the lane's tree's lock (461 T113, [`crate::tree_lock`]), tried: a hand landing holding the tree puts the whole step off to
+/// the next poll (false), so no batch is formed, no `batch` line sits open and the tree is not brought under it; held, it names the
+/// batch it runs for a hand landing's wait to say.
 ///
 /// # Errors
 ///
-/// The run's own (the module's doc), or a line that could not be written.
+/// The run's own (the module's doc), a line that could not be written, or the lock's file that cannot be opened.
 pub fn step(l: &Lane) -> Result<bool, String> {
+    let pid = std::process::id();
+    let who = format!("the lane's runner (pid {pid}), forming a batch");
+    let Some(mut held) = tree_lock::take(l.common, &who)? else {
+        return Ok(false);
+    };
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
@@ -192,6 +200,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let id = batch::next_id(&lane, &first.feature);
     let shas: Vec<&str> = picked.iter().map(|h| h.commit.as_str()).collect();
     l.append("batch", &json!({"batch": id, "changes": shas}))?;
+    held.name(&format!("the lane's batch {id} (runner pid {pid})"));
     run_batch(l, &id, &picked)?;
     Ok(true)
 }
@@ -242,12 +251,19 @@ fn file_ruled(l: &Lane) -> Result<bool, String> {
 }
 
 /// RECOVERY's run (data-model.md): the open batch `b` of a killed runner, its `remaining` changes run as a new attempt on the tree
-/// brought to `origin/main` again.
+/// brought to `origin/main` again - once the lane's tree's lock is had (461 T113): WAITED for, not tried, as the batch is open and
+/// only this resume runs it (the step passes an open batch by).
 ///
 /// # Errors
 ///
-/// A remaining change no hand-in of the pool's log names, or the run's own.
+/// A remaining change no hand-in of the pool's log names, the run's own, or the lock's file that cannot be opened.
 pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+    let who = format!(
+        "the lane's batch {}, resumed (runner pid {})",
+        b.id,
+        std::process::id()
+    );
+    let _held = tree_lock::wait(l.common, &who)?;
     let all = all_hand_ins(l.common);
     let changes = remaining
         .iter()

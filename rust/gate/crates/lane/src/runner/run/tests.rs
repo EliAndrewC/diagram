@@ -61,7 +61,15 @@ const CARRY_LINES: &str = concat!(
     "\n"
 );
 
-const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\n@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" specs/461-x/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\n";
+/// A `probe-lock` file in the common directory: the landing writes to `probed` whether the lane's tree's lock is held while it runs
+/// (461 T113), then the holder's words.
+const PROBE_LINES: &str = concat!(
+    "\t",
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/probe-lock" ]; then if flock -n "$$c/land-alone.lock" true; then echo free; else echo held; fi > "$$c/probed"; cat "$$c/land-alone.lock" >> "$$c/probed"; fi"#,
+    "\n"
+);
+
+const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" specs/461-x/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\n";
 
 /// The round arbiter's ask (461 T18), as the lane runs it in its tree: its words kept in the common directory's `asked` file, the
 /// bundle named on stdout; with an `ask-fails` file there, refused; with an `ask-silent` file, done with no bundle named.
@@ -103,6 +111,7 @@ fn world(tag: &str) -> World {
             .replace("@RED@", RED_LINES)
             .replace("@PUSH@", PUSH_LINES)
             .replace("@CARRY@", CARRY_LINES)
+            .replace("@PROBE@", PROBE_LINES)
             + ASK),
     );
     put(
@@ -901,4 +910,5 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
 
 mod conflict;
 mod halving;
+mod tree_lock;
 mod tripwire;

@@ -11,7 +11,7 @@
 # reuses the clone's kept results (the keys are the files' contents: a fresh worktree's `make static` 114 s with them, 2,321 s without),
 # its own target directory (~/.cache/l7r-cargo-target/<clone>-land) built once and kept, and its disk.
 #
-# Steps, each refusing with what to do: (1) one landing alone at a time (a lock); (2) THE TASK'S OWN SECTIONS COMMITTED APART (451 T101):
+# Steps, each refusing with what to do: (1) one landing in the lane's tree at a time, a batch's or one alone (a lock, waited on, 461 T113); (2) THE TASK'S OWN SECTIONS COMMITTED APART (451 T101):
 # the feature's plan.md, tasks.md and plan-review.json hold every open task's section, line and verdict, so the clone's HEAD takes a
 # commit of each built from HEAD's file with only the landing tasks' own pieces replaced (and the tasks.md line of a task their section
 # files, never its section or verdict, 451 T180) - the
@@ -525,9 +525,20 @@ else:
 PY
 py() { python3 -I -c "$PYLIB" "$@"; }
 
-# (1) one landing alone at a time
-exec 9>"$COMMON/land-alone.lock"
-flock -n 9 || die "another landing alone holds $COMMON/land-alone.lock - land this after it"
+# (1) one landing in the lane's tree at a time (461 T113): the tree is the lane's (`<clone>-land`, D1's), and its runner carries and
+# gates batches there, taking this same lock (the lane crate's `tree_lock.rs` says why). Held by a batch or another landing alone, it
+# is waited for up to LAND_ALONE_WAIT_S, saying on what, then refused naming it - a GUESS knob, 1800 s: past the 19.9 min median of
+# the 13 batches the lane's log records landed, short of their 45.2 min 90th percentile (each `landed` line's `minutes`, read
+# 2026-11-28). Opened without truncating, so the holder's words are still there to name; never inherited by step 6's landing
+# (`9>&-`), so nothing that landing leaves running - the fresh block's detached cohort - keeps the lock past this script.
+L="$COMMON/land-alone.lock"
+exec 9<>"$L" || die "the lane's tree's lock $L could not be opened"
+if ! flock -n 9; then
+  wait_s=${LAND_ALONE_WAIT_S:-1800}
+  say "the lane's tree is held by $(cat "$L") - waiting up to $wait_s s for it (make lane shows the batch)"
+  flock -w "$wait_s" 9 || die "the lane's tree is still held by $(cat "$L") after $wait_s s - land this after it (make lane shows the batch; LAND_ALONE_WAIT_S=<s> waits longer)"
+fi
+printf 'a hand landing of %s %s (pid %s)\n' "$F" "$T" "$$" > "$L"
 
 # (2) the landing tasks' own sections of plan.md, tasks.md and plan-review.json committed apart from the other open tasks'
 staged=$(py stage "$ROOT" "$F" "$T") || die "the task's own sections could not be committed apart (above)"
@@ -570,7 +581,7 @@ say "kept results seeded ($(lap) s)"
 
 # (6) the landing, whole, in the worktree
 ( cd "$WT" && L7R_LAND_ALONE=1 SYNC_BACKUP=off $MAKE --no-print-directory land F="$F" T="$T" NOTE="${LAND_NOTE:-}" \
-    BOXES="${LAND_BOXES:-}" COVER_OK="${COVER_OK:-}" )
+    BOXES="${LAND_BOXES:-}" COVER_OK="${COVER_OK:-}" 9>&- )
 rc=$?
 say "the landing in the worktree exited $rc ($(lap) s)"
 [ "$rc" = 0 ] || [ "$rc" = 3 ] || exit "$rc"

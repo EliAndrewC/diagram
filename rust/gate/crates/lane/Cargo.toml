@@ -22,3 +22,7 @@ l7r_gate_research = { path = "../research", features = ["testkit"] }
 
 [lints]
 workspace = true
+
+# the tree lock's test pins `scripts/land-alone.sh` to the same lock file (461 T113)
+[package.metadata.l7r]
+reads = ["scripts/land-alone.sh"]

@@ -1356,31 +1356,47 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T113 (<why: the finding or measurement that files it>)
+### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: one lock over the lane's tree, taken by every writer of it: the runner's batch step, its resume, a start's reset and build, and `scripts/land-alone.sh`. It REUSES `land-alone.lock` of the git common directory, the lock the script took since 451 T88 (one landing alone at a time), and not the runner's `l7r-lane/lane.lock`: the runner holds that for its whole life, its idle hour (`LANE_IDLE_S`) included, and `make lane-start` and `make lane-stop` read it as "a runner lives", so a hand landing waiting on it would wait on an idle runner. The new module `rust/gate/crates/lane/src/tree_lock.rs` takes it (`take` tried, `wait` blocking on one `flock -x`, never a poll), names the holder in the file's text for a waiter to say, and lets go by `flock -u` on drop; a test pins the script to the same file. Measured for the knob, 2026-11-28, read from the clone's `l7r-lane/lane.jsonl`: the 13 batches with a `landed` line took 19.9 min at the median, 45.2 min at the 90th percentile and 290.5 min at the most (each line's `minutes`), and its 27 `run` lines took 7.6 min at the median, measured 2026-11-28 (the same read).
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+| writer of the lane's tree | before | now |
+|---|---|---|
+| the batch step (`run::step`: `bring`, the carry, `make land`) | nothing between it and a hand landing | the lock TRIED first; held by another, the step is put off to the next poll (`Ok(false)`): no batch formed, no `batch` line left open, the tree not brought; held, it names `the lane's batch <id> (runner pid <n>)` |
+| the resume of an open batch (`run::resume`) | nothing | the lock WAITED for: the batch is open, and the step passes an open batch by, so only the resume runs it |
+| a start's reset (`reset_stopped`) and build (`prebuild`), in the starter's process | nothing | under the lock, tried; held by a hand landing, both are left to the runner (which brings the tree itself once it holds the lock) and the start says so, naming the holder; the spawn goes on |
+| `land-alone.sh` step 1 | `flock -n`: refused at once by another landing alone, and nothing against the runner | `flock -n`, else waits up to `LAND_ALONE_WAIT_S` saying on what, then refused naming the holder (exit 6, `REFUSED_FIRST`, so the clone's landing writes its `end` and exits 2); the file opened without truncating (`exec 9<>`), its own words written once held |
+| the landing inside the script (step 6) and what it leaves running | inherited fd 9: a detached child (the fresh block's cohort) kept the lock past the script | `9>&-` on step 6: the lock is the script's alone and ends with it |
 
 ### T113 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A hand landing and a lane batch never write the lane's tree at once: whichever comes second waits for the first, and a hand landing that waits past its bound is refused naming the batch, nothing landed.
+2. **The constraints.** FR-003 (the lane runs in its own worktree), FR-008 (no check dropped: both landings still run the whole `make land`), D1 (the lane's tree is `<clone>-land`, the tree land-alone already used), T29 (`route.rs`: a landing outside the lane is the recorded escape `LAND_HERE_OK`, for the lane's own failure).
+3. **Where each comes from.** O: the observation of 2026-11-28 ~13:30Z (T113's line); O: the batch durations above; R: the spec and plan say nothing of a hand landing beside a batch in flight (FR-001 to FR-011 and D1/D11 name the tree and the escape, not its sharing), so the choice is the session's, made by the easier route the brief allowed: BOTH halves - a bounded wait, then a refusal naming the batch.
+4. **Do they describe the world here?** The collision is the lane's tree shared by two writers with nothing between them: read in `land-alone.sh` (step 4 resets the tree `--hard` and cleans it) and `runner/run.rs` (`bring` resets it, the carry picks onto it, `make land` gates it); and `runner.rs`'s `start`, which resets and builds it in the starter's process.
+5. **The order.** After T29 (the route) and T55/T72 (the start's reset); before the lane runs unattended beside hand landings again.
+6. **The exits.** Green: the nine new tests red on the old code and green on the new (measured 2026-11-28 (make rust-test ONLY= on each crate, before and after the change)), the two crates' first-tier checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the lock's takers are the four writers read above; `make land` in the lane's tree by hand (no script) is the route's own landing and takes no lock - it is the batch's own `make land` too, which must not wait on its parent.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/lane ONLY=tree_lock` (the module's six and the run's four) and `ONLY=runner::start_tests`, and `make rust-test CRATE=rust/gate/crates/land ONLY=land::alone::tests::tree_lock` (three), green.
+10. **Before moving a constant.** `LAND_ALONE_WAIT_S`, new: a GUESS knob of 1800 s, past the median batch (19.9 min) and short of the 90th percentile (45.2 min), recorded beside it in the script; no claim moves.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A reader of the lane sees no hand landing ejected or exited 2 for a batch carried under it, and no batch carry or build failing for a hand landing's reset: the defect is a wrong outcome (a failed landing and a stamped-failed build), not a difference.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+- D1: the lock reused is `land-alone.lock`, not `lane.lock` (why: the Approach). GUESS? No - read from the code.
+- D2: the runner's step TRIES the lock and is put off while it is held, rather than blocking: its loop must still reach the stop request (`make lane-stop` waits `STOP_WAIT_S`, a GUESS knob of 10 s) and the idle clock. The resume WAITS, since an open batch is run by the resume alone.
+- D3: a hand landing WAITS, bounded, then is refused naming the holder - both halves of the task's line, as the spec and plan are silent (Approach 3); `LAND_ALONE_WAIT_S` a GUESS knob (Approach 10). The refusal names `make lane` and the knob.
+- D4: a start whose tree is held leaves the reset and the build to the runner and still spawns it: a reset under a hand landing destroys its tree (step 4's tree reset again), where a start that spawns nothing would leave the hand-ins waiting for the next start.
+- D5: the script's fd 9 is closed for step 6 (`9>&-`): the lock is held by the script's shell for its whole run and by nothing it starts.
+
+**Found and left?**
+
+- A start whose tree is held still spawns the runner through the lane tree's launcher, which builds the lane's `l7r-gate` where stale, in that tree, while the hand landing runs there; the start can then say "holds no lock after 5 s" (`START_WAIT_S`, a GUESS knob) of a runner that comes up after its build. Not fixed here: the launcher's build is every `make` of the tree's, the hand landing's own included, and moving the runner's build under the lock is a change to the launcher, not this lock. Filed as T115; lands before T30.
+- While the runner waits on a hand landing, nothing on the lane's log or in `make lane` says so: a hand-in shows `waiting` with no word of why. Not fixed here: it needs a new lane-log event (data-model.md's table). Filed as T116; lands before T30.
+
+**Performance work?** no.
 
 
 ### T114 (<why: the finding or measurement that files it>)
@@ -1551,6 +1567,59 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T112 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T115 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T115 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T116 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T116 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

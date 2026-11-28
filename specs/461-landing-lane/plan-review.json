@@ -1146,6 +1146,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)": {
+   "sha256": "60b07cb43f006685b1122265464b36f176759c72ba1bf3a3961953b78a1f5695",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T113 Approach (checklist part A)": {
+   "sha256": "3bc181405efb1b1f2106e038a6f85e7040f8f9093d59dcb38166ba03374bf27d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7699,6 +7711,75 @@
      "why": "A placeholder carries no decision about what the GM asked. Its earlier BLOCKED stamp came from the bundle verdict on T104's D3 and D6, not from anything in T79."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)",
+    "### T113 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One lock over the lane's tree, reusing land-alone.lock of the git common directory rather than the runner's lifelong l7r-lane/lane.lock; new module tree_lock.rs (try / blocking flock wait / drop unlock, holder named in the file).",
+     "class": "within",
+     "why": "A mechanism choice for fixing a wrong outcome (a hand landing exited 2 and a stamped-failed build while a batch carried in the same tree). FR-003 keeps the push's lock and route unchanged; this is the landing lock, not the push's, and the route (T29/D11) is untouched. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "D2",
+     "summary": "The runner's batch step TRIES the lock and is put off to the next poll while it is held (no batch formed, tree not brought); the resume of an open batch WAITS on it.",
+     "class": "within",
+     "why": "Ordering inside the lane so its loop still reaches stop and idle; no check dropped (FR-008: the batch still runs the whole make land when it runs), batches still formed in hand-in order (FR-003, D5) - only delayed while a hand landing holds the tree."
+    },
+    {
+     "id": "D3",
+     "summary": "A hand landing (land-alone.sh step 1) waits up to LAND_ALONE_WAIT_S (GUESS knob 1800 s, between the measured median 19.9 min and 90th percentile 45.2 min batch) then is refused naming the holder (exit 6, nothing landed).",
+     "class": "within",
+     "why": "Before this, a second landing alone was refused at once and nothing stood between it and the runner; a bounded wait then a refusal landing nothing drops no check (FR-008) and leaves the route as D11/T29 set it (the hand landing is the recorded escape until phase 4). The knob is labeled a GUESS from a measured distribution; no requested behavior is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "A start whose tree is held by a hand landing skips its reset and prebuild (left to the runner once it holds the lock), says so naming the holder, and still spawns the runner.",
+     "class": "within",
+     "why": "Keeps the start's job (a runner lives, D2) while removing the reset that would destroy a hand landing's tree; the runner brings the tree to origin/main itself at its batch's start (D1's rule kept). Nothing asked is narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "land-alone.sh closes fd 9 for step 6 (9>&-) and opens the lock file without truncating (exec 9<>), so the lock is the script's alone and ends with it.",
+     "class": "within",
+     "why": "Fixes a lock leaking past the script into a detached child - a wrong outcome (a lock held after its holder ended); pure correctness of the mechanism."
+    },
+    {
+     "id": "found-and-left T115",
+     "summary": "A start whose tree is held still spawns through the lane tree's launcher, which may build l7r-gate there first, so the start can report 'holds no lock after 5 s' of a runner that does come up; not fixed here, filed as T115, ordered to land before T30.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tool answering wrongly is a defect (XIV), and D4 is what exposes it, so leaving it is a narrowing of 'fix all known bugs in each step before moving on'. It is legitimate only because it is not carried past the step: it is filed and ordered to land before T30, and the task's Approach 5 also places this work before the lane runs unattended beside hand landings again. The bundle does not show what T30 is; if T30 is not at or before the next step's start, this ruling does not hold. The misreport is a status line, not a tree write, so the collision T113 fixes is closed without it (the launcher's build is cargo's, serialized on its own target lock, as the hand landing's own make builds the same)."
+    },
+    {
+     "id": "found-and-left T116",
+     "summary": "While the runner waits on a hand landing, neither the lane log nor make lane says why a hand-in shows 'waiting'; filed as T116, ordered before T30 (needs a new lane-log event).",
+     "class": "within",
+     "why": "Not a wrong outcome: the status 'waiting' is true; a missing explanation is a gap, not a defect under XIV v2.36.0, so leaving it narrows nothing and needs no ruling. It is filed regardless."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-template-defaults",
+     "summary": "Both T79 blocks are the unfilled task template: every slot is a <placeholder> and the step table has a header but no rows. The only fixed text is the template's own boilerplate - budget 'One landing', the red exit through make arbiter-ask, the Found-and-left and Performance-work prompts - and the generated plan-archive line (FR-044, owes no review).",
+     "class": "within",
+     "why": "No approach, constraint, ordering or scope is stated, so nothing the spec or the GM's request leaves open is decided and nothing is narrowed. The boilerplate is the project's standing task procedure, not a choice about feature 461. This CLEAR approves no T79 approach: filling the placeholders changes both blocks' digests and owes a new review."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9222,6 +9303,57 @@
      "summary": "Use the verb on the real 462-efficiency-backlog T22 row owed by red-gate@2026-11-28T03:47:58Z, before the hand-in releases the tree. Measured 2026-11-28: 318 rows before, 317 after, only that row gone; `approach owed 462 T22` empty; record 20261128T061512Z-66e3f5.json.",
      "class": "within",
      "why": "It is the goal of part A item 1 carried out on the incident that prompted the task. The figures carry a date and a method (make output plus a Python diff of a copy). The bundle rules out re-running them against the repository; they were read as recorded."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T113": {
+   "section_sha256": "843d1d328566ccfd8ad5d8218c93d5e951c7bb8088b329805018bbc838a200c8",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One lock over the lane's tree, reusing land-alone.lock of the git common directory rather than the runner's lifelong l7r-lane/lane.lock; new module tree_lock.rs (try / blocking flock wait / drop unlock, holder named in the file).",
+     "class": "within",
+     "why": "A mechanism choice for fixing a wrong outcome (a hand landing exited 2 and a stamped-failed build while a batch carried in the same tree). FR-003 keeps the push's lock and route unchanged; this is the landing lock, not the push's, and the route (T29/D11) is untouched. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "D2",
+     "summary": "The runner's batch step TRIES the lock and is put off to the next poll while it is held (no batch formed, tree not brought); the resume of an open batch WAITS on it.",
+     "class": "within",
+     "why": "Ordering inside the lane so its loop still reaches stop and idle; no check dropped (FR-008: the batch still runs the whole make land when it runs), batches still formed in hand-in order (FR-003, D5) - only delayed while a hand landing holds the tree."
+    },
+    {
+     "id": "D3",
+     "summary": "A hand landing (land-alone.sh step 1) waits up to LAND_ALONE_WAIT_S (GUESS knob 1800 s, between the measured median 19.9 min and 90th percentile 45.2 min batch) then is refused naming the holder (exit 6, nothing landed).",
+     "class": "within",
+     "why": "Before this, a second landing alone was refused at once and nothing stood between it and the runner; a bounded wait then a refusal landing nothing drops no check (FR-008) and leaves the route as D11/T29 set it (the hand landing is the recorded escape until phase 4). The knob is labeled a GUESS from a measured distribution; no requested behavior is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "A start whose tree is held by a hand landing skips its reset and prebuild (left to the runner once it holds the lock), says so naming the holder, and still spawns the runner.",
+     "class": "within",
+     "why": "Keeps the start's job (a runner lives, D2) while removing the reset that would destroy a hand landing's tree; the runner brings the tree to origin/main itself at its batch's start (D1's rule kept). Nothing asked is narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "land-alone.sh closes fd 9 for step 6 (9>&-) and opens the lock file without truncating (exec 9<>), so the lock is the script's alone and ends with it.",
+     "class": "within",
+     "why": "Fixes a lock leaking past the script into a detached child - a wrong outcome (a lock held after its holder ended); pure correctness of the mechanism."
+    },
+    {
+     "id": "found-and-left T115",
+     "summary": "A start whose tree is held still spawns through the lane tree's launcher, which may build l7r-gate there first, so the start can report 'holds no lock after 5 s' of a runner that does come up; not fixed here, filed as T115, ordered to land before T30.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tool answering wrongly is a defect (XIV), and D4 is what exposes it, so leaving it is a narrowing of 'fix all known bugs in each step before moving on'. It is legitimate only because it is not carried past the step: it is filed and ordered to land before T30, and the task's Approach 5 also places this work before the lane runs unattended beside hand landings again. The bundle does not show what T30 is; if T30 is not at or before the next step's start, this ruling does not hold. The misreport is a status line, not a tree write, so the collision T113 fixes is closed without it (the launcher's build is cargo's, serialized on its own target lock, as the hand landing's own make builds the same)."
+    },
+    {
+     "id": "found-and-left T116",
+     "summary": "While the runner waits on a hand landing, neither the lane log nor make lane says why a hand-in shows 'waiting'; filed as T116, ordered before T30 (needs a new lane-log event).",
+     "class": "within",
+     "why": "Not a wrong outcome: the status 'waiting' is true; a missing explanation is a gap, not a defect under XIV v2.36.0, so leaving it narrows nothing and needs no ruling. It is filed regardless."
     }
    ],
    "verdict": "CLEAR"

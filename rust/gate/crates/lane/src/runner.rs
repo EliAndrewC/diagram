@@ -336,8 +336,34 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
             0,
         );
     }
-    let (reset, reset_err) = reset_stopped(common);
-    let started = start_built(common, exe, launcher, wait_s);
+    // THE LANE'S TREE'S LOCK (461 T113, `crate::tree_lock`): the reset and the build write the lane's tree, so they run only under
+    // it, tried; where a hand landing holds the tree both are left to the runner, whose batch step and resume bring the tree
+    // themselves once they hold the lock, and the spawn goes on
+    let who = format!(
+        "the lane's start (pid {}), resetting and building the lane's tree",
+        std::process::id()
+    );
+    let held = match crate::tree_lock::take(common, &who) {
+        Ok(held) => held,
+        Err(e) => return reply(String::new(), e + "\n", 1),
+    };
+    let (reset, reset_err) = match &held {
+        Some(_) => reset_stopped(common),
+        None => (
+            format!(
+                "lane: the lane's tree is held by {}: its reset and build are left to the runner, which waits for it (461 T113)\n",
+                crate::tree_lock::holder(common)
+            ),
+            String::new(),
+        ),
+    };
+    let built = if held.is_some() {
+        prebuild(exe)
+    } else {
+        Ok(())
+    };
+    drop(held);
+    let started = start_built(common, exe, launcher, wait_s, built);
     reply(
         reset + &started.stdout,
         reset_err + &started.stderr,
@@ -345,9 +371,15 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     )
 }
 
-/// [`start`] past its lock and its reset: the build, the spawn and the wait for the lock.
-fn start_built(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
-    if let Err(e) = prebuild(exe) {
+/// [`start`] past its lock, its reset and its build (`built`): the spawn and the wait for the lock.
+fn start_built(
+    common: &Path,
+    exe: &Path,
+    launcher: &str,
+    wait_s: f64,
+    built: Result<(), String>,
+) -> Reply {
+    if let Err(e) = built {
         return reply(String::new(), e, 1);
     }
     let _ = std::fs::create_dir_all(common.join(log::DIR));

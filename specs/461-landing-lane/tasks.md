@@ -113,3 +113,7 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T112 tests/hooks/test-set-down-hooks.sh section 14's 'a prompt while it waited' case is timing-bound (a 0.5 s sleep against L7R_IDLE_CHECK_SECS=2) and failed 1 of 3 runs at load 23-32 on 22 cores, observed 2026-11-28 in T104's tree (rc=2, the block said where silence was owed); 46 of 46 on the other two
       research: rendering
+- [ ] T115 [bugfix] a lane start whose tree a hand landing holds (461 T113's tree_lock) still spawns the runner through the lane tree's launcher (scripts/gates/l7r-gate.sh), which builds the lane's l7r-gate where stale in that tree while the hand landing runs there, and the start can say 'holds no lock after 5 s' of a runner that comes up after its build (rust/gate/crates/lane/src/runner.rs start, prebuild; the launcher's build is outside the lock)
+      research: rendering
+- [ ] T116 [bugfix] while the lane's runner waits on a hand landing holding the lane's tree (461 T113's tree_lock: the batch step put off each poll), nothing on l7r-lane/lane.jsonl or in make lane says so - a hand-in shows waiting with no word of why; needs a lane-log event (data-model.md's table, rust/gate/crates/lane/src/log.rs EVENTS) and make lane's line (rust/gate/crates/lane/src/runner/run.rs step, lane.rs)
+      research: rendering
