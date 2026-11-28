@@ -776,3 +776,57 @@
 5. **What did the before and after show, and under what conditions?** The table in `results.md`: two windows an arm at load 30-84, four copies.
 6. **Did any map move, and does it still keep the research?** n/a: no engine code.
 
+<!-- plan-archive: archived 2026-11-28 -->
+### T559 (T559's line: `make task-time` spent about 75 s of its 201 s computing after its last read, and read the pool log about 10 times and `task-starts.jsonl` about 8, observed 2026-11-28 by /proc rchar and the T536 read-count shim)
+
+- **Approach**: profiled the old binary under callgrind, cut the two hot spots it named, and read the two logs once. The figures
+  are from the window 2026-11-27T02:00Z-05:00Z with `--back 6h` (callgrind), and from T559's window 02:00Z-14:29Z (native),
+  measured 2026-11-28 08:55-09:55 UTC at load 38-82 on 22 cores.
+  - **The tie** (`where_time/columns/ran.rs`, `tie`). Each `Phase` line weighed every run and read its own `sid` again for each
+    one: 10.2 million `or_s` calls, 12.0 G of the 59.2 G instructions, measured 2026-11-28 (callgrind, `ran::tie` inclusive).
+    Now each session's runs are indexed once, in the runs' order, and a line weighs only its own session's runs. The `max_by`
+    sees the same candidates in the same order, so it keeps the same latest-started tie-break. Measured after: 1.9 G.
+  - **The program class** (`task_time/program.rs`, `class`). `WAIT_LOOP` and `SCRATCH` cost 5.1 G over 11,244 `is_match`
+    calls on 5,686 commands, about 450,000 instructions a call, measured 2026-11-28 (callgrind). Neither pattern can match
+    without its literal (`sleep`, `run.sh`), so each is asked only of a command that holds it. This is exact: both literals
+    are case-sensitive substrings of every match. `class` measured after: 1.6 G of its 6.5 G.
+  - **Instructions, the 3-hour window** (callgrind): old 59.16 G, the tie fix alone 48.91 G, final 44.25 G, of which the reads
+    (`read_subagents` 20.9 G, `load` 15.8 G) are now 83%, measured 2026-11-28.
+  - **The reads.** `bases()` now keeps one tree for each git directory, so a clone's pool trees, which are worktrees, no longer
+    read its logs again. `held::logs` reads each pool log once, and `run` hands that text to `holds_in`, `tiers::takes_in` and
+    `cross::dones_in`. The path forms `holds`, `takes` and `dones` remain for `make task-progress` and `make where-time`.
+    Measured 2026-11-28 (callgrind call counts of `read_to_string` by caller, 3-hour window): `task-starts.jsonl` 12 reads
+    became 4, one for each git directory. The pool log took 19 reads (takes 11, holds 4, dones 4) and now takes 4, one for each.
+  - **Output identical.** `cmp` of the old and new binaries' stdout on both windows is SAME, run back to back on the same
+    logs, observed 2026-11-28, method: `t559-old`, `t559-new1` and `t559-final` in the builder's scratch directory.
+  - **CPU, T559's window**, the three binaries run one after another: old 174.3 s user and 6.0 s sys, the tie fix alone
+    106.9 s and 5.6 s, final 47.8 s and 3.5 s, measured 2026-11-28 09:44-09:52 UTC (`/usr/bin/time`).
+  - An earlier pair, old then final but for its tests, gave 161.9 s and 39.0 s user, measured 2026-11-28 08:55-09:30 UTC (`/usr/bin/time`).
+    Wall time is not compared, because the load swung it.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| tie indexed by session, class literal-gated, the pool log and task starts read once | n/a: tooling, no map | n/a: tooling | none | n/a |
+
+### T559 Approach (checklist part A)
+
+1. **The goal, in the world.** `make task-time` prints the same report with its compute cut. Each clone's pool log and task starts are read once.
+2. **The constraints.** T559's line. The brief requires output identical by `cmp`, and figures in instructions and CPU, not wall time alone.
+3. **Where each comes from.** G: the brief relayed from the session (462 T559). O: the callgrind profiles and the native timings above.
+4. **Do they describe the world here?** Yes. The profiles and timings ran on the live logs of every clone, on T559's own window.
+5. **The order.** After T536 (the read-count shim) and T544. No task waits on this one.
+6. **The exits.** Green: `cmp` SAME on both windows, the measure crate's first tier green, and the red-first `bases` test. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None. The first profile named both hot spots.
+8. **The budget.** One landing.
+9. **Done, measured.** CPU on T559's window was 174.3 s user before and 47.8 s after, with output identical, observed 2026-11-28, method: `/usr/bin/time` and `cmp`.
+10. **Before moving a constant.** n/a: no constant moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing changes on a map or in a report. No defect: a slow command, no wrong outcome (constitution XIV), so this is a speed fix.
+
+**Found and left?** none. What remains is mostly reading, a speed matter and no defect. On the 3-hour window, `columns::read_subagents`
+(the transcripts' token rows) costs 20.7 G instructions and `task_time::load` (the event logs) 15.7 G, mostly `serde_json` building
+`Value` trees, measured 2026-11-28 (callgrind). That is its own perf task, T571.
+
+**Performance work?** yes, a `[perf]` task (451 FR-013): it makes a measuring command faster. It is no engine-speed task, so the checklist is not answered.
+
+
