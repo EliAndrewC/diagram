@@ -43,7 +43,7 @@ doing what its name says.
 **Acceptance**: the documents that describe where work happens (`CLAUDE.md`, `docs/session-clones.md` or what replaces it) name no
 session-named clone and no private ref as a stage of landing; a session needs no particular name to work.
 
-### US2 - the layout is chosen by measurement, not by taste (P1)
+### US2 - the process change and the builders' base are measured before the GM chooses (P1)
 
 Before any guard or script moves, the `develop` layout is run beside feature 461's lane as it stands once its fixes of 2026-11-28
 are in, over the same hand-ins.
@@ -102,11 +102,12 @@ conflicts or fails its own checks never reaches `develop`.
 1. Not before the GM says to begin, and not while feature 461's lane is being repaired.
 2. The trial of US2, once the GM says to begin, run against the lane as it then stands; it holds no task of feature 461, which
    stays the highest priority (the GM, 2026-11-28). Where `develop` is taken, whatever T120 has built is migrated by FR-004.
-3. The migration, only if the trial takes it.
+3. The migration of whatever part the GM takes (FR-002, FR-003, and the base if US2 changed it), only once he has taken it.
 
 ## Decisions and labels
 
-- The layout above is the session's proposal in answer to his question: a GUESS at the better shape until US2 measures it.
+- The layout above is the session's proposal in answer to his question: a GUESS at the better shape until the GM chooses, with
+  US2's comparison of the process change and the base before him.
 - (a) against (b) is not measured by US2. The choice is the GM's, with the session's recommendation and why.
 - What "a stuck tip" costs (a bad change on `develop` holding what is behind it) is the known price of this shape, the reason merge
   queues exist; UNMEASURED here until the trial.
@@ -123,3 +124,5 @@ conflicts or fails its own checks never reaches `develop`.
   layout left to the GM, the process change alone judged by the measures; the builders' base decided on its own counts; FR-006
   and SC-004 (the base a knob the process reviewer can reach); his first variant named; FR-001's trial under the guards' escapes
   or in a scratch clone; FR-004's list walked from the functions the layout passes through.
+- 2026-11-28, round 2 (spec-fidelity-verify, MODE 3): CHANGES REQUIRED, 3 items - three passages that still had the trial or the
+  measures choose (Order of work 3, US2's heading, the first label) restated to the GM choosing.
