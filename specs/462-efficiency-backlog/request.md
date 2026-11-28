@@ -101,3 +101,17 @@ cost: one of the four builders for each fix-up, the two build slots its extra ga
 `main` trails `develop`; and its figure assumed 34 batches a day, each with a fix-up of its own, where a batch is now everything
 waiting. Corrected: lint out of the builder probably pays once the fix-up builder exists (461 T120), settled as a setting and
 measured in tasks an hour reaching `develop`, with the builder capacity and tokens of the fix-ups beside it.
+
+## The GM, 2026-11-28 (evening): a lint error does not cost a full landing - lint runs first
+
+<!-- SOURCE: GM NOTES -->
+> Okay, but also, like, even to the extent that what you're saying is true, you're treating a lint failure as if what it costs is a full run of the landing. Whereas what I would expect to happen is that linting would run first, and that all lint errors would be fixed before we do the more expensive parts. Is that not how the system would work? So like even keeping your concern in mind, I think your conclusion is just flat out wrong, isn't it? Unless I'm missing something here?
+<!-- END SOURCE -->
+
+What the session answered (its words): he is right, and T579's cost was wrong a second way. It priced each lint-red batch at a
+full gate (a median 405 s) and a fresh builder's re-read, 17 to 27 minutes; but the gate keeps every result that passed, so a
+re-run after a fix repeats only what the fix touched - that day's re-runs after a one-line fix took 18, 33 and 95 seconds (the
+landing logs of 461 T101 and T125) - it reports every failure of a run together, so one fix-up takes the lint and the coverage
+gaps at once, and lint can run before the expensive checks. What is left of the concern: a fresh builder's reading, and the
+rare lint that means restructuring. Corrected: move lint out of the builder once 461 T120 lands, lint ordered first at the
+develop-to-main tier; the session's conclusion against it was wrong.
