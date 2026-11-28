@@ -480,6 +480,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T547 (make decide and make task-add read a split archive's parts again and again in one call: 451 T537's AFTER figure)": {
+   "sha256": "8a5a4ba593c5f7bf33fbb74d2ff44430b35392a90635334496b1cacf4f8b1c93",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T547 Approach (checklist part A)": {
+   "sha256": "6239371be709fb381fb82b6bec7dd6e419d64b1a63ce49484d0df07c93821185",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T547 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "7265e374420fe24022896d90c4192b69a1fca23b487a538eccbd3bcafa49df57",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1824,6 +1842,107 @@
      "summary": "Classed [perf] under 451 FR-013 (it makes the gate's make plan-delta and make decide faster); not an engine-speed task.",
      "class": "within",
      "why": "Matches FR-013's own definition of performance work."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T547 (make decide and make task-add read a split archive's parts again and again in one call: 451 T537's AFTER figure)",
+    "### T547 Approach (checklist part A)",
+    "### T547 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T547-a",
+     "summary": "decide and section-sha run inside T543's once::held; plan.md, inside.rs's two readers and approach::refusal's plan.md/plan-done.md reads go through once",
+     "class": "within",
+     "why": "A mechanism choice for removing repeated reads, reusing an existing cache. It serves 451 T537's after figure (FR-004/SC-002, the measurement of the large-record readers the GM's split was for) and narrows nothing asked."
+    },
+    {
+     "id": "T547-b",
+     "summary": "the spec lint reads spec.md and each task file once and hands the texts to checks 1, 3, 4 and 7; no cache in the checks crate",
+     "class": "within",
+     "why": "A mechanism choice inside the same goal. Nothing in the request or spec is given up."
+    },
+    {
+     "id": "T547-c",
+     "summary": "T543's unlanded rust/ changes are carried unchanged into this tree and built on",
+     "class": "within",
+     "why": "Sequencing and lane mechanics only. Scope is unchanged."
+    },
+    {
+     "id": "T547-d",
+     "summary": "Found and left: decide still reads the parts twice (once a crate) and spec.md three times a lint; filed as T564",
+     "class": "within",
+     "why": "Repeated work, not a wrong outcome: outputs are unchanged and no check passes bad or refuses good work. It is not a defect under constitution XIV as the GM defined it (2026-11-19), so leaving it is not a narrowing. It is filed rather than dropped."
+    },
+    {
+     "id": "T547-e",
+     "summary": "T564 ordered to land before T22",
+     "class": "within",
+     "why": "Ordering inside 462. T564 is perf work and 451 FR-013 puts that first. The bundle does not show what T22 is, so nothing here overrides the GM's disk-cleanup or orchestration priority."
+    },
+    {
+     "id": "T547-f",
+     "summary": "T547 classed [perf] under 451 FR-013",
+     "class": "within",
+     "why": "It makes the plan gate's decide and the filing tool faster, which is FR-013's definition of performance work."
+    },
+    {
+     "id": "T547-g",
+     "summary": "Approach item 1 goal 'say exactly what they said before', item 2 constraint 'constitution XIII (no known regressions: every output the same)', item 6 Green exit requiring the copy's before and after outputs to be the same",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "These lines hold the change to output identity with what it replaces and attribute that to constitution XIII. XIII says the opposite: 'A differing output is not a regression.' The GM struck exactness standards (2026-11-18): 'remove any references to things needing to be bitwise identical or anything like that as an exactness standard'. The standard is everything works, and a plan decision that requires identity applies the struck standard. Fix the wording only. (1) State XIII as it reads: no known regressions, and a differing output is not one. (2) Make the goal and the Green exit 'the two read-count tests (red on the old code) pass, and decide and the spec lint still do their job: tests pass, every check's verdicts hold'. (3) Item 9's measured sameness (same output, same 3,379 findings, same bundles) can stay as evidence of how 'everything works' was shown. Nothing needs to differ and nothing needs justifying. The block must not make identity the requirement."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T547 (make decide and make task-add read a split archive's parts again and again in one call: 451 T537's AFTER figure)",
+    "### T547 Approach (checklist part A)",
+    "### T547 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T547-a",
+     "summary": "The plan crate's readers (decide/section-sha held inside once::held, inside.rs's built_inside and decide_findings, approach::refusal's plan.md and plan-done.md) go through 462 T543's per-call cache once.rs",
+     "class": "within",
+     "why": "Uses the existing mechanism, as the brief ordered, to remove repeated reads; performance work under 451 FR-013. Decide writes none of the files it reads, so nothing it serves is stale. Narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T547-b",
+     "summary": "The spec lint (checks crate, which cannot reach once and gets no cache) reads spec.md and each task file once in lint and hands the texts to checks 1, 3, 4 and 7",
+     "class": "within",
+     "why": "Removes repeated reads without a second caching mechanism. Implementation choice inside the performance work; no requested behavior is dropped."
+    },
+    {
+     "id": "T547-c",
+     "summary": "T543's rust/ changes are carried here unchanged because this tree's base lacks once.rs; the task is ordered after T543",
+     "class": "within",
+     "why": "Sequencing and carry mechanics only. Nothing the request or spec settles is touched."
+    },
+    {
+     "id": "T547-d",
+     "summary": "Goal and green exit: read each record once a call and still do their job, with item 9's comparison as the evidence; constitution XIII stated as 'a differing output is not a regression'",
+     "class": "within",
+     "why": "This is what changed since the earlier BLOCKED verdict. 'Say exactly what they said before' and 'every output the same' were an exactness standard the GM struck on 2026-11-18. They are now 'still do their job', which is the standard the GM set. That item 9 found identical outputs is evidence, not a requirement."
+    },
+    {
+     "id": "T547-e",
+     "summary": "Found and left: decide still reads the parts twice (once per crate) and spec.md three times a lint, about 0.6 MB and 57 KB a call. A reader shared by the plan and checks crates is out of this fix's size, so it is filed as T564, landing before T22",
+     "class": "within",
+     "why": "Repeated work with correct outputs is not a defect (constitution XIV; the GM 2026-11-19), so leaving it carries no known defect forward. Neither the GM's request nor the accepted spec asks for one read per call. The block's own goal wording says 'once a call', but perf item 4 and Found-and-left say openly that decide reads twice, and the remainder is filed and ordered. Nothing requested is narrowed."
+    },
+    {
+     "id": "T547-f",
+     "summary": "Tagged [perf] under 451 FR-013",
+     "class": "within",
+     "why": "It makes the plan gate's decide and the filing tool faster, which is FR-013's definition of performance work."
     }
    ]
   }

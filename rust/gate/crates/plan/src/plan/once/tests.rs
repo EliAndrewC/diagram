@@ -88,3 +88,31 @@ fn a_read_outside_a_hold_goes_to_disk_each_time_and_a_hold_ends_with_its_call() 
     assert_eq!(read(&path).as_deref(), Some("two"));
     assert_eq!(reads()[&path], 2);
 }
+
+/// Each file `make decide` read through `once`, read once; the archived tasks among them.
+fn decided_once(root: &Path) {
+    reads();
+    let got = run(root, &["decide", "375", "T05"]);
+    let (out, err) = (&got.stdout, &got.stderr);
+    assert!(out.contains("MODE 4"), "{out}{err}");
+    let counted = reads();
+    let archived = counted
+        .keys()
+        .any(|p| p.to_string_lossy().contains("tasks-done"));
+    assert!(archived, "{counted:?}");
+    assert!(counted.values().all(|n| *n == 1), "{counted:?}");
+}
+
+/// RED FIRST (462 T547): `make decide` reads each file once a call - plan.md, tasks.md, request.md, the review record and the
+/// archived tasks, flat or in parts - where `make decide F=451` read the 10 tasks-done parts three times (twice for the deferral
+/// rule's boxes, once for the `Built here:` rule), `archive/index.json` three times and plan.md three times (observed 2026-11-28, an
+/// `LD_PRELOAD` read counter and a backtrace on each open, on a copy of 451's records).
+#[test]
+fn decide_reads_each_file_once_flat_and_split() {
+    let root = repo();
+    let dir = changed(&root);
+    decided_once(&root);
+    l7r_shared::speckit::archive::fold(&dir, true).unwrap();
+    assert!(dir.join("archive").is_dir());
+    decided_once(&root);
+}

@@ -61,7 +61,21 @@ static TASK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
 
 fn read(path: &Path) -> String {
+    #[cfg(test)]
+    READS.with(|r| *r.borrow_mut().entry(path.to_owned()).or_default() += 1);
     std::fs::read_to_string(path).unwrap_or_default()
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Each path's reads through [`read`] on this thread, for the tests (462 T547).
+    static READS: std::cell::RefCell<BTreeMap<PathBuf, usize>> = const { std::cell::RefCell::new(BTreeMap::new()) };
+}
+
+/// This thread's reads through [`read`], by path, since the last call; the count is cleared.
+#[cfg(test)]
+fn reads() -> BTreeMap<PathBuf, usize> {
+    READS.with(|r| std::mem::take(&mut *r.borrow_mut()))
 }
 
 fn line_at(text: &str, at: usize) -> usize {
@@ -106,11 +120,10 @@ fn sections(text: &str) -> Vec<(String, usize, &str)> {
     out
 }
 
-/// Check 1: a measured figure whose method the reader cannot reach.
-fn check_figures(spec: &Path) -> Vec<String> {
-    let text = read(spec);
+/// Check 1: a measured figure whose method the reader cannot reach; `text` is the spec's.
+fn check_figures(spec: &Path, text: &str) -> Vec<String> {
     let mut bad = Vec::new();
-    for (name, start, body) in sections(&text) {
+    for (name, start, body) in sections(text) {
         if !FIGURE_SECTIONS.iter().any(|s| name.starts_with(s)) {
             continue;
         }
@@ -241,18 +254,17 @@ fn check_withdrawn(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     bad
 }
 
-/// Check 3: a requirement no criterion covers, or a criterion covering nothing.
-fn check_orphans(spec: &Path) -> Vec<String> {
-    let text = read(spec);
+/// Check 3: a requirement no criterion covers, or a criterion covering nothing; `text` is the spec's.
+fn check_orphans(spec: &Path, text: &str) -> Vec<String> {
     let frs: BTreeSet<String> = DEF
-        .captures_iter(&text)
+        .captures_iter(text)
         .map_while(Result::ok)
         .filter(|c| &c[1] == "FR")
         .map(|c| def_id(&c))
         .collect();
     let mut bad = Vec::new();
     let mut covered: BTreeSet<String> = BTreeSet::new();
-    for (name, start, body) in sections(&text) {
+    for (name, start, body) in sections(text) {
         if !name.starts_with("success criteria") {
             continue;
         }
@@ -290,12 +302,12 @@ fn check_orphans(spec: &Path) -> Vec<String> {
             line += para.matches('\n').count() + 2;
         }
     }
-    let defs: BTreeMap<String, usize> = DEF.captures_iter(&text).map_while(Result::ok).rev_first();
+    let defs: BTreeMap<String, usize> = DEF.captures_iter(text).map_while(Result::ok).rev_first();
     for fr in frs.difference(&covered) {
         bad.push(format!(
             "{}:{}: {fr} is named by no success criterion",
             spec.display(),
-            line_at(&text, defs[fr])
+            line_at(text, defs[fr])
         ));
     }
     bad
@@ -327,19 +339,26 @@ fn before(body: &str, at: usize) -> &str {
     &body[from..at]
 }
 
-/// Check 4: a task list citing an id the spec does not have; another feature's requirement, named by its feature, is not this spec's.
-fn check_stale_tasks(spec: &Path, tasks: &Path) -> Vec<String> {
-    let spec_text = read(spec);
-    let have: BTreeSet<String> = DEF
-        .captures_iter(&spec_text)
+/// The ids a spec's text defines, for [`check_stale_tasks`].
+fn defined(spec_text: &str) -> BTreeSet<String> {
+    DEF.captures_iter(spec_text)
         .map_while(Result::ok)
         .map(|c| def_id(&c))
-        .collect();
-    let body = read(tasks);
+        .collect()
+}
+
+/// Check 4: a task list citing an id the spec does not have; another feature's requirement, named by its feature, is not this spec's.
+/// `have` is what the spec defines ([`defined`]), `body` the text of the task file `tasks`.
+fn check_stale_tasks(
+    spec: &Path,
+    have: &BTreeSet<String>,
+    tasks: &Path,
+    body: &str,
+) -> Vec<String> {
     let mut bad = Vec::new();
-    for m in ID.find_iter(&body).map_while(Result::ok) {
+    for m in ID.find_iter(body).map_while(Result::ok) {
         if !NAMED_ELSEWHERE
-            .is_match(before(&body, m.start()))
+            .is_match(before(body, m.start()))
             .unwrap_or(false)
             && !have.contains(m.as_str())
         {
@@ -347,7 +366,7 @@ fn check_stale_tasks(spec: &Path, tasks: &Path) -> Vec<String> {
             bad.push(format!(
                 "{}:{}: cites {}, which {spec_name} does not define",
                 tasks.display(),
-                line_at(&body, m.start()),
+                line_at(body, m.start()),
                 m.as_str()
             ));
         }
@@ -356,13 +375,12 @@ fn check_stale_tasks(spec: &Path, tasks: &Path) -> Vec<String> {
 }
 
 /// Check 7: a task id on two task lines of one feature's tasks - its `tasks.md` and the ticked tasks archived in `tasks-done.md` (feature
-/// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice.
-fn check_duplicate_tasks(files: &[PathBuf]) -> Vec<String> {
+/// 449 T142), read as one list: an id archived and filed again is taken as surely as one filed twice. Each file comes with its text.
+fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut seen: BTreeMap<String, String> = BTreeMap::new();
     let mut bad = Vec::new();
-    for tasks in files {
-        let text = read(tasks);
-        for (n, line) in py_lines(&text).enumerate() {
+    for (tasks, text) in files {
+        for (n, line) in py_lines(text).enumerate() {
             let Ok(Some(m)) = TASK_LINE.captures(line) else {
                 continue;
             };
@@ -411,7 +429,10 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
     vec![format!("{}:1: {CHECK6_MARK} {why} - a feature is filed only with the GM's approval; ask the GM, then add, verbatim: {APPROVAL_FORM}", spec.display())]
 }
 
-/// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans.
+/// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans. Each file of the feature its own checks
+/// ask is read once, here, and its text handed to every check (462 T547: `make decide F=451` read spec.md 15 times a lint, once more
+/// for each task file, and each of the 10 tasks-done parts twice; `make task-add`'s quick ran the lint four times; observed
+/// 2026-11-28, an `LD_PRELOAD` read counter on a copy).
 fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     if !spec.is_file() {
@@ -434,12 +455,21 @@ fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
                 .filter(|p| p.starts_with("archive/tasks-done/"))
                 .map(|p| spec_dir.join(p)),
         );
-        bad.extend(check_figures(&spec));
-        bad.extend(check_orphans(&spec));
-        for f in &files {
-            bad.extend(check_stale_tasks(&spec, f));
+        let spec_text = read(&spec);
+        let texts: Vec<(PathBuf, String)> = files
+            .into_iter()
+            .map(|f| {
+                let text = read(&f);
+                (f, text)
+            })
+            .collect();
+        bad.extend(check_figures(&spec, &spec_text));
+        bad.extend(check_orphans(&spec, &spec_text));
+        let have = defined(&spec_text);
+        for (f, body) in &texts {
+            bad.extend(check_stale_tasks(&spec, &have, f, body));
         }
-        bad.extend(check_duplicate_tasks(&files));
+        bad.extend(check_duplicate_tasks(&texts));
     }
     bad.extend(check_measured_figures(spec_dir));
     bad.extend(check_approval(spec_dir));

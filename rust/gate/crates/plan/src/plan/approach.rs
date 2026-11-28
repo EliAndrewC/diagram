@@ -314,7 +314,7 @@ pub(super) fn apart(plan: &str, tasks: &[String]) -> Option<String> {
 
 /// Why `make tick` may not tick `task` (D8 and D9), or None.
 pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String> {
-    let text = std::fs::read_to_string(spec_dir.join("plan.md")).unwrap_or_default();
+    let text = super::once::text(&spec_dir.join("plan.md"));
     let path = checklist(root)?;
     if let Some(ahead) = future_refusal(&text, None) {
         return Some(ahead);
@@ -333,7 +333,7 @@ pub(super) fn refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<String
         ));
     }
     // a bundle's part B stands with its first task's sections, which that task's tick may archive before the others' (451 T472)
-    let done = l7r_shared::speckit::archive::plan_done(spec_dir);
+    let done = super::once::plan_done(spec_dir);
     let both = format!("{text}\n{done}");
     for row in owed_entries(root) {
         if row["feature"] != *name || row["task"] != task {

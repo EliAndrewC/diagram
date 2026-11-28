@@ -235,7 +235,7 @@ fn decide(
     let dir = resolve(&words[1], root);
     let plan = dir
         .as_ref()
-        .and_then(|d| std::fs::read_to_string(d.join("plan.md")).ok())
+        .and_then(|d| once::read(&d.join("plan.md")))
         .unwrap_or_default();
     // a bundle, `T=a,b,c` (451 T141): its first task's section, which every member must share
     let members = bundle_members(&words[2]);
@@ -645,7 +645,9 @@ fn answer(
                 i32::from(!why.is_empty()),
             )
         }
-        ("decide" | "section-sha", 3) => decide(words, root, out_root, claims, env),
+        // each file read once a call (462 T547): decide writes none of the files it reads - its bundle goes under the bundles root,
+        // its escape to the guard log
+        ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, claims, env)),
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
         ("record-task", 6) if words[4] == "--as" => record_verb(words, root),
         ("section", 3 | 4) => show::cli(words, root),

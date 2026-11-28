@@ -6,8 +6,8 @@ use std::process::Command;
 use super::super::scratch;
 use super::{
     at_base, bare, check_approval, check_duplicate_tasks, check_figures, check_orphans,
-    check_stale_tasks, checks_one_to_four, cli, introduced, lint, touched_spec_dirs, wrong_rows,
-    Row, CHECK6_MARK, GOOD, ID, POINTER, TASK,
+    check_stale_tasks, checks_one_to_four, cli, defined, introduced, lint, read, touched_spec_dirs,
+    wrong_rows, Row, CHECK6_MARK, GOOD, ID, POINTER, TASK,
 };
 
 fn feature(
@@ -31,6 +31,11 @@ fn feature(
 fn found(spec: &str, research: Option<&str>) -> Vec<String> {
     let (_dir, dir) = feature(spec, Some(TASK), research);
     checks_one_to_four(&dir)
+}
+
+/// Each file with its text, as the lint hands them to check 7.
+fn texts(files: &[PathBuf]) -> Vec<(PathBuf, String)> {
+    files.iter().map(|f| (f.clone(), read(f))).collect()
 }
 
 fn owned(args: &[&str]) -> Vec<String> {
@@ -232,13 +237,15 @@ fn check_3_orphans_ranges_letters_and_a_criterion_naming_nothing() {
 fn a_criterion_under_a_sub_heading_counts() {
     let spec = "## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n### Measurable outcomes\n\n**SC-001** (FR-001) It holds.\n";
     let (_dir, dir) = feature(spec, Some(TASK), None);
-    assert_eq!(check_orphans(&dir.join("spec.md")), Vec::<String>::new());
+    let spec = dir.join("spec.md");
+    assert_eq!(check_orphans(&spec, &read(&spec)), Vec::<String>::new());
 }
 
 #[test]
 fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     let (_dir, dir) = feature("## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n", Some("- [ ] T01 carried by the claims gate (385 FR-013) and feature 385's FR-014 (FR-001)\n- [ ] T02 bare (FR-013)\n"), None);
-    let got = check_stale_tasks(&dir.join("spec.md"), &dir.join("tasks.md"));
+    let (spec, tasks) = (dir.join("spec.md"), dir.join("tasks.md"));
+    let got = check_stale_tasks(&spec, &defined(&read(&spec)), &tasks, &read(&tasks));
     assert_eq!(got.len(), 1);
     assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
 }
@@ -252,13 +259,13 @@ fn check_7_a_task_id_taken_twice() {
         ),
         None,
     );
-    let got = check_duplicate_tasks(&[dir.join("tasks.md")]);
+    let got = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(
         got[0].contains(":4: task id T93 is taken (line 1)") && got[0].contains("make task-add")
     );
     // an id archived in tasks-done.md and filed again is taken too, each file named (feature 449 T142)
     std::fs::write(dir.join("tasks-done.md"), "# h\n\n- [x] T94 a page\n").unwrap();
-    let both = check_duplicate_tasks(&[dir.join("tasks.md"), dir.join("tasks-done.md")]);
+    let both = check_duplicate_tasks(&texts(&[dir.join("tasks.md"), dir.join("tasks-done.md")]));
     assert!(both[1].contains("tasks-done.md:3: task id T94 is taken (tasks.md:3)"));
     // the lint reads both: a stale citation in the archive is named there
     std::fs::write(dir.join("tasks-done.md"), "- [x] T95 cites FR-404\n").unwrap();
@@ -287,7 +294,7 @@ fn check_7_a_task_id_taken_twice() {
     )
     .unwrap();
     assert_eq!(
-        check_duplicate_tasks(&[dir.join("tasks.md")]),
+        check_duplicate_tasks(&texts(&[dir.join("tasks.md")])),
         Vec::<String>::new()
     );
 }
@@ -305,8 +312,9 @@ fn a_freshly_claimed_spec_and_an_empty_directory_pass() {
 fn this_feature_s_own_spec_passes_checks_1_and_3() {
     let own = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../../../specs/236-catch-mistakes-early-and-cheaply/spec.md");
-    assert_eq!(check_figures(&own), Vec::<String>::new());
-    assert_eq!(check_orphans(&own), Vec::<String>::new());
+    let text = read(&own);
+    assert_eq!(check_figures(&own, &text), Vec::<String>::new());
+    assert_eq!(check_orphans(&own, &text), Vec::<String>::new());
 }
 
 #[test]
@@ -501,4 +509,36 @@ fn a_clean_directory_says_nothing_and_a_tree_with_no_base_reads_its_worktree() {
         touched_spec_dirs(&root),
         [std::fs::canonicalize(&dir).unwrap()]
     );
+}
+
+/// RED FIRST (462 T547): one lint reads each file of a feature once - its spec, tasks.md and every part of a split archive - where
+/// it read spec.md once more for each task file and each task file twice (`make decide F=451` and the push's spec lint: spec.md 15
+/// times and the 10 tasks-done parts twice a lint, observed 2026-11-28, an `LD_PRELOAD` read counter on a copy of 451's records).
+#[test]
+fn a_lint_reads_each_file_once_flat_and_split() {
+    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    std::fs::write(
+        dir.join("tasks-done.md"),
+        "# Tasks done\n\n- [x] T02 a gate (FR-001)\n- [x] T03 a wall\n",
+    )
+    .unwrap();
+    for split in [false, true] {
+        if split {
+            l7r_shared::speckit::archive::fold(&dir, true).unwrap();
+            assert!(dir.join("archive").is_dir());
+        }
+        super::reads();
+        lint(&dir, &dir);
+        let counted = super::reads();
+        let archived = if split {
+            "archive/tasks-done/"
+        } else {
+            "tasks-done.md"
+        };
+        let named = counted
+            .keys()
+            .any(|p| p.to_string_lossy().contains(archived));
+        assert!(named, "{counted:?}");
+        assert!(counted.values().all(|n| *n == 1), "{counted:?}");
+    }
 }

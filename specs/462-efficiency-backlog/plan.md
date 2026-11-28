@@ -2912,43 +2912,80 @@ parallelizing and is ordered by time saved, never by disk freed.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T547 (<why: the finding or measurement that files it>)
+### T547 (make decide and make task-add read a split archive's parts again and again in one call: 451 T537's AFTER figure)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: each file `make decide` and the spec lint read is read once a call. Two readers, one each: (a) the plan crate's, under
+  462 T543's per-call cache `rust/gate/crates/plan/src/plan/once.rs` - `decide` (and `section-sha`, its other verb) now runs inside
+  `once::held` as `plan delta` does, its own plan.md read, `inside.rs`'s two readers (`built_inside`, `decide_findings`) and
+  `approach::refusal`'s plan.md and plan-done.md going through `once`, beside the lint readers T543 moved; decide writes none of the
+  files it reads (its bundle goes under the bundles root, an escape to the guard log), so nothing it serves is stale. (b) the spec
+  lint's (`rust/gate/crates/checks/src/checks/spec_lint.rs`, the checks crate, where `once` cannot be reached and no cache is wanted):
+  `lint` reads spec.md and each task file once and hands the texts to checks 1, 3, 4 and 7, where check 4 read spec.md once more for
+  every task file and checks 4 and 7 each read every task file. That lint is the one reader of the parts in `make task-add`'s quick
+  (its `check spec-lint --delta` lines) and the second reader in `make decide` (the push's spec lint beside it, 451 T527). This tree's
+  base lacked once.rs (T543 is on the lane, `refs/l7r/done/462-T543`), so T543's `rust/` changes are applied here unchanged and this
+  task's built on them: a carry after T543 lands meets the same lines on both sides.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| decide held, inside.rs and approach.rs through `once` | `plan::once::tests::decide_reads_each_file_once_flat_and_split` | n/a | none (no engine code) | n/a |
+| the spec lint reads each file once | `checks::spec_lint::tests::a_lint_reads_each_file_once_flat_and_split` | n/a | none | n/a |
 
 ### T547 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** `make decide` and `make task-add` read each of a feature's records once a call, and still do their
+   job.
+2. **The constraints.** 451 FR-013 (performance work); constitution XIII (no known regressions; a differing output is not one); the brief's
+   order to reuse T543's `once` for the plan crate's reads rather than a second mechanism.
+3. **Where each comes from.** G: the brief; O: the read counts below.
+4. **Do they describe the world here?** Yes, measured 2026-11-28 (an `LD_PRELOAD` read counter, T536's `t536-readcount.c`, and a
+   backtrace on each open, on a `git clone --shared` of this tree with a stub task T900 added to 451, its records split as on main).
+   `make decide F=451 T=T900` read the 10 tasks-done parts five times before (3,039,620 bytes of 607,924), index.json four times,
+   plan.md three times, spec.md fifteen times and tasks.md six times, measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy).
+   Three of those part reads were the plan crate's (the deferral rule's boxes twice, the `Built here:` rule once) and two the spec
+   lint's, measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy).
+   `make task-add F=451`, its quick red already and so run twice, read the parts eight times (4,863,392 bytes), every read the spec
+   lint's and two a lint, measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy).
+5. **The order.** After 462 T543 (whose cache it extends; its changes are carried in this tree); before nothing.
+6. **The exits.** Green: the two read-count tests, red on the old code, pass, and decide and the spec lint still do their job (item 9's
+   comparison is the evidence).
+   Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** On the same copy, after: `make decide F=451 T=T900` read the parts twice (1,215,848 bytes, once a reader -
+   the plan crate's and the spec lint's), index.json twice, plan.md, tasks.md and request.md once each and spec.md three times, measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy).
+   `make task-add F=451` read the parts four times (2,431,696 bytes, once a lint of its four, against eight) and spec.md 12 times
+   (three a lint, against 60), measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy).
+   Every case printed the same and wrote the same bundle, file by file (`make decide` of 451 T900, 462 T22 and 462 T49,
+   `section-sha` of 462 T22, `make plan-delta F=451`), measured 2026-11-28 (`t547-same.py` on the copy).
+   Wall medians before and after, n=7 each, interleaved: decide 451 T900 218 / 211 ms, decide 462 T22 1,060 / 856 ms, decide 462 T49
+   3,703 / 3,579 ms, measured 2026-11-28 (`t547-same.py` on the copy).
+   `make task-add F=451` took 2,640 / 2,397 ms, n=3 each, one after the other, measured 2026-11-28 (`t547-run.py` on the copy).
+   `check spec-lint` over every feature printed the same 3,379 findings before and after, and `make task-add F=451` the same
+   output, tasks.md and plan.md, measured 2026-11-28 (`cmp` of each output on the copy).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** nothing a reader of a map would see: not a defect but repeated work (constitution XIV), the outputs unchanged.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- `make decide` still reads the parts twice, once a crate (the plan crate's `once` and the checks crate's spec lint, which share no
+  reader), and spec.md three times a lint (`lint`, `spec_figures::check_measured_figures` and `check_approval`, which reads it as
+  bytes): not a defect, repeated work of 0.6 MB and 57 KB a call, measured 2026-11-28 (`t547-run.py`, T536's read counter on a copy). Not fixed here: a reader shared by the plan
+  and checks crates is a new mechanism, outside this fix's size. Filed as T564; lands before T22.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes (a `[perf]` task, 451 FR-013: it makes the plan gate's decide and the filing tool faster).
 
 ### T547 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
-2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
-   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
-3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
-4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
-5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
-   time with the host's load - evidence, not a pass>
-6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
-
+1. **Where does the time go?** Reading and joining the archive's parts: each whole read of 451's tasks-done set is 10 files and
+   607,924 bytes, joined (measured 2026-11-28, the read counter above).
+2. **Removes work, or only moves it?** Removes it: a kept text served from memory, and texts handed to the checks in place of a read each.
+3. **What do you expect it to save, and why?** The repeated reads' share of the call: small against decide's bundle building, and
+   about half of the spec lint's file work.
+4. **How does the work grow with the settlement?** It grows with the feature's archived tasks, now once a call (twice for decide).
+5. **What did the before and after show, and under what conditions?** Item 9's figures, on a copy, the host otherwise loaded by the
+   pool's other builders.
+6. **Did any map move, and does it still keep the research?** No map: no engine code.
 
 ### T548 (<why: the finding or measurement that files it>)
 
@@ -3385,6 +3422,43 @@ parallelizing and is ordered by time saved, never by disk freed.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 ### T566 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+
+### T564 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T564 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T564 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
 1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
 2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
