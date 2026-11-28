@@ -516,6 +516,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T568 (462 T563's record left the hook suites untrialled: `tests/hooks/hookrun.sh` set each suite's TMPDIR but not git's `core.fsync=none`, which T563 gave the Rust test runners; hooks-test was 155 s of T562's 25-minute window's test phases, measured 2026-11-28 (T562's `phases.txt`))": {
+   "sha256": "3ad05a1aa673a3d9d027e668cede7eb3a81371cbb1c7212c3f4be86a696c46bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T568 Approach (checklist part A)": {
+   "sha256": "a5077a77616285edf0504671f8c5caf3fd7f6faf196ecbf7eb6d182f92516637",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T568 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "3475eba66fa96e5c39acc6422f825f1e4d297730551ce9d79d869a62efe7fc72",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2104,6 +2122,65 @@
      "why": "It makes the checks' and the landings' test phases faster, which is FR-013's definition of performance work."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T568 (462 T563's record left the hook suites untrialled: `tests/hooks/hookrun.sh` set each suite's TMPDIR but not git's `core.fsync=none`, which T563 gave the Rust test runners; hooks-test was 155 s of T562's 25-minute window's test phases, measured 2026-11-28 (T562's `phases.txt`))",
+    "### T568 Approach (checklist part A)",
+    "### T568 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T568-built",
+     "summary": "tests/hooks/hookrun.sh, the one runner every hook suite passes through, gives each suite git's core.fsync=none through GIT_CONFIG_COUNT/KEY/VALUE entries on both of its command lines (read recorder's and plain)",
+     "class": "within",
+     "why": "The GM's 2026-11-28 words on the IO contention ('if looking into it speeds up your overnight work then it might be helpful') are what T562/T563's line of work answers; extending T563's fsync lever from the Rust test runners to the hook suites, at the single waist, removes fsync work from the checks and narrows nothing asked."
+    },
+    {
+     "id": "T568-append",
+     "summary": "The entries are appended after any the run already carries (a non-numeric or absent GIT_CONFIG_COUNT read as 0), never replacing them, so a caller's or a nesting runner's entries stay",
+     "class": "within",
+     "why": "A correctness choice inside the change; it preserves every existing configuration and excepts nothing from the change's reach."
+    },
+    {
+     "id": "T568-not-exported",
+     "summary": "The entries reach the suite process only; the runner's own later writes into the common git directory (stamps, kept renderings) keep git's default fsync",
+     "class": "within",
+     "why": "The change's target is the suites' throwaway fixture repositories; the runner's own durable writes were never part of what this task or the request reaches, so keeping their default is not a carve-out from the asked change."
+    },
+    {
+     "id": "T568-red-first",
+     "summary": "test-parts.2.sh gains cases pinning the entries under the plain line, with a prior entry, with a non-numeric count, and under the read recorder (and that none is exported); one fixture rewritten to drop stderr",
+     "class": "within",
+     "why": "Enforcement of the change itself: delete the change and these cases have nothing to check (GM 2026-09-20)."
+    },
+    {
+     "id": "T568-sample",
+     "summary": "The change is measured on a small sample - four git-heavy suites, three rounds an arm alternating, not the whole of make hooks-test - and fsync syscalls are not counted directly (strace cannot attach), journal commit requests taken instead",
+     "class": "within",
+     "why": "The GM's words set no measurement scope for this task; the figures carry dated methods and the record states plainly what the sample cannot show. Not a narrowing of anything requested."
+    },
+    {
+     "id": "T568-land-on-null",
+     "summary": "The change lands although the sample shows no gain outside its spread (309.3 s off vs 305.6 s on), on the grounds that it removes fsync work and shows no cost",
+     "class": "within",
+     "why": "Neither a narrowing nor a defect left: no wrong outcome (constitution XIV), the record says what was and was not shown, and the change stays inside the task's own scope."
+    },
+    {
+     "id": "T568-scope-T569",
+     "summary": "The suites' TMPDIR on a tmpfs is T569's, not this task's; T568 lands after T563 and before T569",
+     "class": "within",
+     "why": "Ordering and division between two filed tasks of the same feature; nothing requested is dropped, T569 carries the tmpfs words of 2026-11-28."
+    },
+    {
+     "id": "T568-perf-tag",
+     "summary": "T568 is a [perf] task under 451 FR-013 (it speeds the checks and the landings); the engine performance checklist answered for the record only",
+     "class": "within",
+     "why": "FR-013 defines performance work as making the checks, the gate or the landings faster; this classification follows it as written."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2680,6 +2757,62 @@
      "summary": "T565 is classed as [perf] work under 451 FR-013",
      "class": "within",
      "why": "It makes the checks' and the landings' test phases faster, which is FR-013's definition of performance work."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T568": {
+   "section_sha256": "b86175fd11b7cdd3a28f3bd75dbd2fa3ce8b952e3dbcf5e0978a7110b64aedd7",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T568-built",
+     "summary": "tests/hooks/hookrun.sh, the one runner every hook suite passes through, gives each suite git's core.fsync=none through GIT_CONFIG_COUNT/KEY/VALUE entries on both of its command lines (read recorder's and plain)",
+     "class": "within",
+     "why": "The GM's 2026-11-28 words on the IO contention ('if looking into it speeds up your overnight work then it might be helpful') are what T562/T563's line of work answers; extending T563's fsync lever from the Rust test runners to the hook suites, at the single waist, removes fsync work from the checks and narrows nothing asked."
+    },
+    {
+     "id": "T568-append",
+     "summary": "The entries are appended after any the run already carries (a non-numeric or absent GIT_CONFIG_COUNT read as 0), never replacing them, so a caller's or a nesting runner's entries stay",
+     "class": "within",
+     "why": "A correctness choice inside the change; it preserves every existing configuration and excepts nothing from the change's reach."
+    },
+    {
+     "id": "T568-not-exported",
+     "summary": "The entries reach the suite process only; the runner's own later writes into the common git directory (stamps, kept renderings) keep git's default fsync",
+     "class": "within",
+     "why": "The change's target is the suites' throwaway fixture repositories; the runner's own durable writes were never part of what this task or the request reaches, so keeping their default is not a carve-out from the asked change."
+    },
+    {
+     "id": "T568-red-first",
+     "summary": "test-parts.2.sh gains cases pinning the entries under the plain line, with a prior entry, with a non-numeric count, and under the read recorder (and that none is exported); one fixture rewritten to drop stderr",
+     "class": "within",
+     "why": "Enforcement of the change itself: delete the change and these cases have nothing to check (GM 2026-09-20)."
+    },
+    {
+     "id": "T568-sample",
+     "summary": "The change is measured on a small sample - four git-heavy suites, three rounds an arm alternating, not the whole of make hooks-test - and fsync syscalls are not counted directly (strace cannot attach), journal commit requests taken instead",
+     "class": "within",
+     "why": "The GM's words set no measurement scope for this task; the figures carry dated methods and the record states plainly what the sample cannot show. Not a narrowing of anything requested."
+    },
+    {
+     "id": "T568-land-on-null",
+     "summary": "The change lands although the sample shows no gain outside its spread (309.3 s off vs 305.6 s on), on the grounds that it removes fsync work and shows no cost",
+     "class": "within",
+     "why": "Neither a narrowing nor a defect left: no wrong outcome (constitution XIV), the record says what was and was not shown, and the change stays inside the task's own scope."
+    },
+    {
+     "id": "T568-scope-T569",
+     "summary": "The suites' TMPDIR on a tmpfs is T569's, not this task's; T568 lands after T563 and before T569",
+     "class": "within",
+     "why": "Ordering and division between two filed tasks of the same feature; nothing requested is dropped, T569 carries the tmpfs words of 2026-11-28."
+    },
+    {
+     "id": "T568-perf-tag",
+     "summary": "T568 is a [perf] task under 451 FR-013 (it speeds the checks and the landings); the engine performance checklist answered for the record only",
+     "class": "within",
+     "why": "FR-013 defines performance work as making the checks, the gate or the landings faster; this classification follows it as written."
     }
    ],
    "verdict": "CLEAR"

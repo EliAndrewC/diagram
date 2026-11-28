@@ -160,12 +160,23 @@ trap 'pkill -P $$ 2>/dev/null; exit 143' TERM
 # the tree's store (below, 451 T281), which `make hooks-test` holds to the budget and the review (`l7r-guard messages check`)
 rm -rf "$WORK/$ID.messages" "$WORK/$ID.kept"
 export L7R_MESSAGE_CORPUS="$WORK/$ID.messages"
+# A SUITE'S GIT DOES NOT FSYNC (feature 462 T568): `core.fsync=none` through GIT_CONFIG_*, as the Rust test runners have it
+# (`tests_tmp`, rust/gate/crates/rustc/src/rustc/run.rs, 462 T563) - the throwaway repositories a suite's fixtures make in its TMPDIR
+# are never read after a crash. APPENDED after the run's own entries (a GIT_CONFIG_COUNT that is no number counts as none), never in
+# their place: a caller's or a nesting runner's entries stay. Given to the suite's process alone, on both command lines below, never
+# exported: this runner's own writes to the common git directory (the stamps) keep git's default. No suite sets GIT_CONFIG_COUNT
+# itself (grep over tests/hooks, 2026-11-28: test-sync-with-main.sh's GIT_CONFIG_GLOBAL=/dev/null alone, which these entries pass over).
+# MEASURED 2026-11-28, four git-heavy suites run alone, three alternating rounds, load 16-40: 309.3 s summed with git's default, 305.6 s
+# with this, one suite's runs in one arm spreading wider than the arms' gap - no gain this sample can show, and none in the journal's
+# commits (930 against 956); kept because it removes work and costs nothing (dev/measurements/2026-11-28/t568-hooks-fsync/results.md).
+GN=${GIT_CONFIG_COUNT:-0}; case $GN in '' | *[!0-9]*) GN=0 ;; esac
+UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GIT_CONFIG_VALUE_$GN=none")
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
-  env TMPDIR="$SUITE_TMP" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
+  env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
     L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1; rc=$?
 else
-  TMPDIR="$SUITE_TMP" "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1; rc=$?
+  env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1; rc=$?
 fi
 # l7r-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
 # SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; l7r-tmp is the TempDirs' own subdirectory

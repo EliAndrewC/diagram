@@ -96,6 +96,22 @@ want=$(printf 'tree.sh\tc-dir\t%s\n' "$S" "$S/sub"; printf 'tree.sh\tc-file\t%s\
 got=$(grep -v "$(printf '\tc-tree\t')" "$H/w/tree.sh.reads" | grep -E "$(printf '\t')($S|$H/gone.toml)" | sort)
 check "a c-tree root expands to every path under it, once" '[ "$got" = "$(printf "%s\n" "$want" | sort)" ]'
 
+# feature 462 T568: A SUITE'S GIT DOES NOT FSYNC - the runner gives each suite `core.fsync=none` through GIT_CONFIG_*, as the Rust
+# test runners have it (462 T563), APPENDED to whatever GIT_CONFIG_* the run already carries, on both of its command lines (the read
+# recorder's and the plain one). Each case pins the runner's own GIT_CONFIG_*: under make hooks-test this shard runs inside a runner
+# that has already set them. Git itself is asked, so an entry written at the wrong index shows.
+printf '#!/bin/sh\n{ git config --get-all core.fsync; git config --get t568.kept; echo "count=$GIT_CONFIG_COUNT"; } > "%s" 2> /dev/null\n' "$H/fs.out" > "$H/fs.sh"; chmod +x "$H/fs.sh"
+fsrun() { rm -f "$H/fs.out"; env -u GIT_CONFIG_COUNT -u GIT_CONFIG_KEY_0 -u GIT_CONFIG_VALUE_0 -u GIT_CONFIG_KEY_1 -u GIT_CONFIG_VALUE_1 -u HOOKS_SHIM TMPDIR="$H/tmp" "$@" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" fs fs.sh sha; }
+fsrun
+check "a suite's git is told not to fsync" '[ "$(tr "\n" " " < "$H/fs.out")" = "none count=1 " ]'
+fsrun GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=t568.kept GIT_CONFIG_VALUE_0=mine
+check "the run's own GIT_CONFIG entries are kept, the fsync entry appended after them" '[ "$(tr "\n" " " < "$H/fs.out")" = "none mine count=2 " ]'
+fsrun GIT_CONFIG_COUNT=junk
+check "a GIT_CONFIG_COUNT that is no number counts as none" '[ "$(tr "\n" " " < "$H/fs.out")" = "none count=1 " ]'
+fsrun HOOKS_SHIM=/dev/null HOOKS_ROOT="$H" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=t568.kept GIT_CONFIG_VALUE_0=mine
+check "under the read recorder too" '[ "$(tr "\n" " " < "$H/fs.out")" = "none mine count=2 " ]'
+check "the runner's own git keeps its fsync: the entries go to the suite alone" '! grep -qE "^[[:space:]]*export[^#]*GIT_CONFIG_" "$H/hookrun.sh"'
+
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
 # outside make hooks-test's read recorder (HOOKS_SHIM unset), whose trace stamp is not what these cases pin
 S="$D/sh"; mkdir -p "$S/w" "$S/g" "$S/tmp"

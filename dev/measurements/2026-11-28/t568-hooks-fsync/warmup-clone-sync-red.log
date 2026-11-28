@@ -1,0 +1,87 @@
+FAIL  non-clone path ignored (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  canonical clone, clean, at tip, unclaimed (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  sid absent from sessions json, transcript names it -> resolves, allowed (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  sid absent from sessions json, transcript names another clone -> routing block (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  transcript outranks the sessions json; LAST rename wins (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  transcript outranks the sessions json (json's own clone now blocked) (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  transcript without a rename record -> sessions json fallback (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  transcript path that does not exist -> sessions json fallback (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+ok    resolve: the claim map answers first (rc=diagram-town)
+ok    resolve: no map entry -> the transcript's rename (rc=diagram-town)
+ok    resolve: a SUBAGENT payload (parent id, own transcript) -> the PARENT's clone (rc=miscellaneous)
+ok    resolve: an unresolvable id names the entry by the id (rc=sid-nobody)
+FAIL  canonical clone claimed by a LIVE other session -> blocked (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  a page session its LIVE claimant dispatched (L7R_DISPATCHER) -> allowed (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  a dispatcher that is NOT the live claimant -> still blocked (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  a background job its LIVE claimant parked (parkedJobId) -> allowed (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  a background job the live claimant did NOT park -> still blocked (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  canonical clone claimed by a DEAD other session -> allowed (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  wrong (but valid) clone, clean -> name-routing block (expected rc=2, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  name-routing message must name the derived main, not a literal: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+FAIL  wrong clone but DIRTY -> grandfathered (expected rc=0, got rc=1)
+      out: l7r-guard: no good guard binary has ever been built from /diagram/.clones/diagram-backlog-b1, so this --only call went through unguarded. The build's output is in /home/agent/.cache/l7r-cargo-target/diagram-backlog-b1/build.log; fix the build and the next call builds it.
+ok    editing forbidden gm-assistant clone -> blocked (rc=2)
+ok    editing in the repository's own name (.clones/main) -> blocked (rc=2)
+ok    unnamed session (resolves to main's own name) -> blocked (rc=2)
+ok    unresolvable sid, clean, at tip, unclaimed -> allowed (fall-through) (rc=0)
+ok    dirty canonical clone -> sacred, allowed (rc=0)
+ok    canonical clone behind main -> synced in, edit allowed (feature 212) (rc=0)
+ok    ...and the session is told main was merged in
+ok    ...and the clone is at main's tip
+ok    a clean clone behind main with a live make -> nothing merged, nothing refused (385 T30) (rc=0)
+ok    ...HEAD and the working tree unchanged under the run
+ok    ...and the session is told the merge waits
+ok    canonical clone AHEAD of main, clean -> allowed (rc=0)
+ok    canonical clone diverged from main -> sync-in block (rc=2)
+ok    procedure refuses to run from .clones/gm-assistant (rc=1)
+ok    procedure push from a bare fixture (no updateInstead, no identity) succeeds (rc=0)
+ok    tracked feature.json -> prompt still exits 0 (warn, never block) (rc=0)
+ok    tracked feature.json is named in the warning
+ok    warning carries the fix command
+ok    a clean clone with a live make -> prompt exits 0 (rc=0)
+ok    a live make in the clone skips the merge
+ok    with the run gone, the clean clone is not held
+ok    a live gate lock holds the prompt path off the merge (385 T30)
+ok    ...HEAD and the working tree unchanged under the lock
+ok    the only session -> prompt exits 0 (rc=0)
+ok    the only session syncs nothing and says nothing (444 T36)
+ok    an unread lane line is printed on the prompt (461 T20)
+ok    ...once: the read mark moved past it
+ok    a mid-task prompt says the notice in full first (451 T170)
+ok    ...and the unchanged notice on the next prompt in one line
+ok    warning is once per session
+ok    silent when the pointer is untracked
+ok    mirror at origin/main, clone at tip -> allowed (rc=0)
+ok    stray commit in the mirror -> blocked (rc=2)
+ok    the refusal names the stray commit rather than blaming the clone
+ok    it says sync-in cannot fix this
+ok    genuinely stale clone against a clean mirror -> still the sync-in block (rc=2)
+ok    a genuinely stale clone still gets the sync-in refusal
+ok    a test invocation on a dirty, behind clone is told
+ok    a TARGETED test is told too - the GM asked for any type of test
+ok    a target past a cd and a variable still counts
+ok    a MENTION is not an invocation
+ok    a non-test target says nothing
+ok    an unrelated command says nothing
+ok    an Edit is not a Bash command
+ok    the notice says whether the gap touches ENGINE paths
+ok    a clone that is UP TO DATE says nothing
+ok    a clone merely AHEAD is not behind - the 2026-07-25 deadlock
+ok    a CLEAN clone is left to the stale-base refusal, not told twice
+-----
+SOME TESTS FAILED
