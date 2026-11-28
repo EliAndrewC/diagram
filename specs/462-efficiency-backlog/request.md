@@ -70,3 +70,19 @@ His twenty-third message of the talk recorded in `specs/449-rust-codebase/port-t
 <!-- SOURCE: GM NOTES -->
 > Okay, so why do we have a 45-second timeout on the hooks? I mean, it seems like we should either have a really short timeout if we're not going to bother to wait for compilation to complete, or we should have a longer timeout so that the compilation can complete. Waiting 45 seconds for a 63-second compilation seems like the worst of both worlds to me. This is also a good example of something that I would hope that a process reviewer might flag once we have one, for what it's worth. Because this is arguably its own category of thing. It is not inherently a problem if a hook takes 63 seconds to compile, if that compilation is not something we do very often, and it is not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need, but I guess something for a process reviewer to think about is whether two individual things that both might arguably make sense on their own could be nonsensical when considered together. which I believe is what happened in this case, unless I'm missing something.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-28 (evening): lint and the test build - one compile, or lint at a later stage (T579)
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah, that sounds good. But just for my own understanding, is there any reason whatsoever why the compiles for linting and the actual compilation wouldn't just use the same compiling result? Like, if we're not doing that, then why wouldn't we? And that seems like a pretty simple change that, if I'm not missing anything, maybe actually is important enough to be worth doing soon-ish, even if it's not literally our highest priority thing right now. because it sounds like it could potentially cut the time that our builders are spending on tests in half, for no downside?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, well, maybe something that we could put into that task is a question of whether linting should be done at a later stage. Like, if the code compiles and the tests run, then linting feels maybe a little bit more like code coverage to me, in the sense of being something that could be done after a task has landed, rather than within each builder, right? Maybe that is the actual change that we should make, which would make our builder tests significantly more streamlined and then allow us to correct any small errors in linting between the develop branch and the main branch, because that feels like the appropriate place for this kind of thing, along with things like code coverage or whatever. Does that seem right to you? If so, then this does seem like a good task to do soon, just because this is very much part of what we are already in the middle of with regards to deciding what goes into which phase of our development and checks.
+<!-- END SOURCE -->
+
+What the session answered (its words): lint is a check-mode compile with its own artifacts, so today each changed crate is parsed
+and type-checked twice; clippy's driver can stand in for the compiler in the test build, saving about a tenth of the builders'
+check time, not a half (lint 120 of about 710 check minutes that day). On the second: yes - lint is a standards check, FR-004
+already groups it with coverage and format - with format left in the builder, the move waiting on the fix-up builder (461 T120),
+and the size of the lint fix-ups measured afterwards.
