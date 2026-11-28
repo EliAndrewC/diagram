@@ -245,6 +245,12 @@ fn decide(
     let section = sections.remove(&lead).filter(|_| missing.is_none());
     let (Some(dir), Some(section)) = (dir, section) else {
         let named = missing.unwrap_or_else(|| words[2].clone());
+        // AT A REVIEW TIER PAST THE BUILDER'S (461 T173) a builder's task owes no plan section and no `make decide`: its commit's
+        // Decisions list is what the tier's batched review reads (`tier_review_owed`)
+        let tier = l7r_shared::tiers::review_tier_at(root);
+        if verb == "decide" && !tier.at_builder() {
+            return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
+        }
         return fail(format!("{verb}: no plan section names {named} in specs/{}* - put the task's decisions under a heading that names it\n", words[1]), 2);
     };
     if let Some(why) = bundle_refusal(&members, &section, &sections, &words[1]) {
@@ -708,7 +714,14 @@ fn answer(
         },
         ("push", 1 | 2) => {
             let range = words.get(1).map_or("origin/main...HEAD", String::as_str);
-            let found = task::push_owed(root, range, "HEAD");
+            // at a review tier past the builder's (461 T173), no builder's plan review is owed at the push: the tier's own
+            // batched review is asked in its place, `tier_review_owed`
+            let tier = l7r_shared::tiers::review_tier_at(root);
+            let found = if tier.at_builder() {
+                task::push_owed(root, range, "HEAD")
+            } else {
+                tier_review_owed(root, range, tier)
+            };
             let lines: Vec<String> = found
                 .iter()
                 .map(|(f, rule, reason)| format!("{f}\t{rule}\t{reason}\n"))
@@ -718,6 +731,19 @@ fn answer(
         }
         _ => fail(USAGE, 2),
     }
+}
+
+/// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening): what the plan gate owes at a review tier past the
+/// builder's - each feature, its rule and its reason, as [`task::push_owed`]'s rows. 461 T172 asks the tier's one plan-review
+/// dispatch over the Decisions lists of the changes the tier lands, and its findings, here; until it lands nothing is owed, so a
+/// builder's task with no plan section passes the push (461 T173).
+#[must_use]
+pub fn tier_review_owed(
+    _root: &Path,
+    _range: &str,
+    _tier: l7r_shared::tiers::ReviewTier,
+) -> Vec<(String, &'static str, String)> {
+    Vec::new()
 }
 
 /// `l7r-gate plan <verb> ...`.

@@ -7,9 +7,10 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    clone_of, describe, env_refusal, hand_in_base, knob, seconds, set, start_base, targets,
-    unbuilt, value, By, Start, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS,
-    LAND_TIER_CHECKS, LAND_TIER_WAIT_S, START_BASE,
+    clone_of, common_of, describe, env_refusal, hand_in_base, knob, review_tier, review_tier_at,
+    seconds, set, start_base, targets, unbuilt, value, By, ReviewTier, Start, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, REVIEW_TIER,
+    START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -44,7 +45,15 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         .collect();
     assert_eq!(
         read,
-        ["origin", "origin", "rust-test hooks-test", "0", "full", "0"]
+        [
+            "origin",
+            "origin",
+            "rust-test hooks-test",
+            "0",
+            "full",
+            "0",
+            "develop-to-main"
+        ]
     );
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
     assert_eq!(start_base(&common), Ok(Start::Origin));
@@ -129,7 +138,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier");
 }
 
 #[test]
@@ -220,7 +229,11 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 13);
+    assert_eq!(lines.len(), 15);
+    assert_eq!(
+        lines[13],
+        "  review-tier        develop-to-main        (default)"
+    );
     assert_eq!(
         lines[0],
         "tiers (the clone's dev/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
@@ -252,4 +265,72 @@ fn a_value_not_yet_built_and_the_old_variable_are_refused_naming_the_fix() {
         said.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
     );
     assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
+}
+
+#[test]
+fn the_review_tier_reads_develop_to_main_by_default_each_value_set_and_builder_where_the_record_does_not_read(
+) {
+    let (t, common) = clone("tiers-review", &json!({}));
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::DevelopToMain);
+    for (word, tier) in [
+        ("builder", ReviewTier::Builder),
+        ("staged-to-develop", ReviewTier::StagedToDevelop),
+        ("develop-to-main", ReviewTier::DevelopToMain),
+    ] {
+        write(t.path(), &json!({REVIEW_TIER: {"state": word}}).to_string());
+        assert_eq!(review_tier(&common), Ok(tier));
+        assert_eq!(review_tier_at(&t.path().join("specs")), tier);
+        assert_eq!(tier.word(), word);
+        assert_eq!(tier.at_builder(), word == "builder");
+    }
+    write(
+        t.path(),
+        &json!({REVIEW_TIER: {"state": "lane"}}).to_string(),
+    );
+    assert!(review_tier(&common)
+        .unwrap_err()
+        .contains("review-tier takes builder, staged-to-develop, develop-to-main"));
+    assert_eq!(review_tier_at(t.path()), ReviewTier::Builder);
+    // no git directory above: the default, as a missing record
+    assert_eq!(review_tier_at(Path::new("/")), ReviewTier::DevelopToMain);
+}
+
+#[test]
+fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
+    let t = TempDir::new("tiers-common");
+    let main = t.path().join("main");
+    let git = main.join(".git");
+    std::fs::create_dir_all(git.join("worktrees/b3")).unwrap();
+    std::fs::write(git.join("worktrees/b3/commondir"), "../..\n").unwrap();
+    let tree = t.path().join("b3");
+    std::fs::create_dir_all(tree.join("src")).unwrap();
+    std::fs::write(
+        tree.join(".git"),
+        format!("gitdir: {}\n", git.join("worktrees/b3").display()),
+    )
+    .unwrap();
+    let common = common_of(&tree.join("src")).unwrap();
+    assert_eq!(clone_of(&common), main.canonicalize().unwrap());
+    assert_eq!(common_of(&main), Some(git.clone()));
+    // a git file naming a directory with no commondir: that directory; a git file of no form: none
+    std::fs::remove_file(git.join("worktrees/b3/commondir")).unwrap();
+    assert_eq!(
+        common_of(&tree),
+        git.join("worktrees/b3").canonicalize().ok()
+    );
+    std::fs::write(tree.join(".git"), "junk").unwrap();
+    assert_eq!(common_of(&tree), None);
+    write(
+        &main,
+        &json!({REVIEW_TIER: {"state": "builder"}}).to_string(),
+    );
+    std::fs::write(git.join("worktrees/b3/commondir"), "../..\n").unwrap();
+    std::fs::write(
+        tree.join(".git"),
+        format!("gitdir: {}\n", git.join("worktrees/b3").display()),
+    )
+    .unwrap();
+    assert_eq!(review_tier_at(&tree), ReviewTier::Builder);
 }

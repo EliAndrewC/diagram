@@ -80,11 +80,22 @@ pub(crate) fn repo(tag: &str) -> TempDir {
         "## A. the approach\n\n1. one\n",
     );
     put(&root, "dev/bypass-log/.keep", "");
+    // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
+    at_tier(&root, "builder");
     put(&root, "scripts/a.py", "x = 1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["push", "-q", "origin", "main"]);
     dir
+}
+
+/// The clone record of `root` with the review tier `tier` (461 T173), uncommitted where the fixture is already committed.
+pub(crate) fn at_tier(root: &Path, tier: &str) {
+    put(
+        root,
+        l7r_shared::switches::FILE,
+        &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
+    );
 }
 
 /// The repository of a [`repo`] fixture.

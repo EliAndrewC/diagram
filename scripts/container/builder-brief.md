@@ -33,6 +33,15 @@ agent, make claims-bundle, impl-drift, make claims-checked) as its own dispatch;
 Past the 300k cap a builder has a WRAP-UP BAND to 340k (451 T417) in which it may still run its stop point's own steps and write
 the handoff file its brief names (451 T352), never new code - so a brief names its handoff file by its full path.
 
+THE REVIEW TIER (461 T171, T173; FR-012 as amended 2026-11-28, late evening; the GM: "I agree that develop to main is the
+correct place to put this"): the knob `review-tier` of `make tiers` (builder | staged-to-develop | develop-to-main, the default
+develop-to-main) says where a task's review is asked. Past `builder` a builder edits, runs the first tier's checks of the crates it
+touched and hands in with a `Decisions:` list in MSG's body - each choice the task line and plan did not dictate, one item a line
+with its why, or `Decisions: none` - and writes no plan section, runs no `make decide` and asks no plan review: the tick's plan ask,
+the push's plan gate and `make decide` owe nothing of it, and the hand-in refuses a message with no list. The tier's own batched
+review reads the lists (461 T172; its seam `tier_review_owed` in the plan crate). At `builder` every step below stands as written.
+The block's STOP POINT and HAND IN lines follow the setting.
+
 THE FOUR KINDS: `fix` - red-first, then its own plan section and review; `measurement` - changes no source, writes the record,
 files the levers it priced, then its own plan section (the record's figures its Approach) and review, and its report is the next
 builder's brief; `build-half` - builds and tests a new mechanism and ends at

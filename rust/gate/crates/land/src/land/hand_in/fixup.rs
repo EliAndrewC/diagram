@@ -88,6 +88,7 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         feature: f.feature(),
         tasks: f.tasks(),
         note: subject.lines().next().unwrap_or_default(),
+        message: &subject,
         kind: repairs::FIXUP,
     });
     if !reasons.is_empty() {

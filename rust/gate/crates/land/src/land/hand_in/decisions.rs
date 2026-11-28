@@ -1,0 +1,67 @@
+//! A HAND-IN'S DECISIONS LIST (feature 461 T171; FR-012 as amended 2026-11-28, late evening): at a review tier past the builder's
+//! (`l7r_shared::tiers::ReviewTier`, the knob `review-tier` of `make tiers`) no builder writes a plan section or has it reviewed,
+//! so the commit's message carries what the batched review reads in its place - a `Decisions:` line, then each choice the task line
+//! and the plan did not dictate, one item a line with its why (`Decisions: none` where there was no such choice). At `builder` the
+//! plan section and its review are owed as before and no list is asked. A fix-up's commit is the batch's, not a task's: none asked.
+
+use l7r_shared::builder_queue::repairs;
+use l7r_shared::tiers;
+
+use super::{git, io, must, Asked, Hand};
+
+/// Does `message` carry a Decisions list: a line `Decisions:` followed by an item (`- ` or `* `), or `Decisions: <words>` on one
+/// line (`Decisions: none`).
+pub(super) fn listed(message: &str) -> bool {
+    let mut lines = message.lines().map(str::trim);
+    while let Some(line) = lines.next() {
+        let Some(rest) = line.strip_prefix("Decisions:") else {
+            continue;
+        };
+        if !rest.trim().is_empty() {
+            return true;
+        }
+        return lines
+            .find(|l| !l.is_empty())
+            .is_some_and(|l| l.starts_with("- ") || l.starts_with("* "));
+    }
+    false
+}
+
+/// The refusal of a hand-in whose commit carries no Decisions list at a review tier past the builder's; none at `builder` or for a
+/// fix-up.
+pub(super) fn refusal(asked: &Asked) -> Option<String> {
+    let tier = tiers::review_tier_at(asked.tree);
+    if tier.at_builder() || asked.kind == repairs::FIXUP || listed(asked.message) {
+        return None;
+    }
+    Some(format!("review-tier is {} (make tiers): the commit's message carries no Decisions: list, which the {} tier's review reads where a plan section stood - give MSG a body: MSG=\"$(printf '{}\\n\\nDecisions:\\n- <each choice the task line did not dictate>: <its why>')\" (or Decisions: none), then run make builder-done again", tier.word(), tier.word(), asked.note))
+}
+
+/// THE HAND-IN'S COMMIT, with the message the first pass was asked of: the scratch commit's (`git commit -C`, its author and time,
+/// which the carried rule keys on) where it is the same, else `message` under the scratch commit's author and time. WHY: a resume
+/// commits the scratch commit the first run made, so a builder refused for its Decisions list who ran again with one had the list
+/// judged and the first run's message committed (461 T171's own test).
+pub(super) fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
+    let had = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;
+    if had.trim() == message.trim() {
+        return git(&hand.tree, &["commit", "-q", "-C", &hand.sha]);
+    }
+    let author = must(
+        &hand.tree,
+        &["log", "-1", "--format=%an <%ae>%n%aI", &hand.sha],
+    )?;
+    let (who, when) = author
+        .trim()
+        .split_once('\n')
+        .unwrap_or((author.trim(), ""));
+    let file = hand.file("message");
+    io(std::fs::write(&file, message))?;
+    let (who, when) = (format!("--author={who}"), format!("--date={when}"));
+    git(
+        &hand.tree,
+        &["commit", "-q", &who, &when, "-F", &file.to_string_lossy()],
+    )
+}
+
+#[cfg(test)]
+mod tests;

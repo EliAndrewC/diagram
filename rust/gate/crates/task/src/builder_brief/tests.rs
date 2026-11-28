@@ -597,3 +597,40 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     );
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
+
+/// THE REVIEW TIER (461 T173): past the builder's, a fix's and a measurement's steps are the first tier and the commit's Decisions
+/// list - no plan section, `make decide` or plan review - and the hand-in waits on the checks, not a review.
+#[test]
+fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
+    let (dir, root) = world("brief-tier");
+    crate::tests::at_tier(&root, "develop-to-main");
+    let e = env(&dir);
+    let ask = |a: &[&str]| {
+        let r = run(&words(a), &root, &e, "");
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        let n = r
+            .stdout
+            .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+            .chars()
+            .count();
+        assert!(n < 2000, "{n}");
+        r.stdout
+    };
+    let listed = "the commit's Decisions list in MSG's body (`Decisions:`, then each choice the task line and plan did not dictate, with its why). No plan section, `make decide`, plan review or claims step: review-tier is develop-to-main, whose review reads the list.";
+    let fix = ask(&["T01", "9001", "fix"]);
+    assert!(fix.contains(&format!("STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then {listed}\n")), "{fix}");
+    assert!(
+        fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done"),
+        "{fix}"
+    );
+    assert!(!fix.contains("make plan-delta"), "{fix}");
+    let measured = ask(&["T01", "9001", "measurement", "1", "2"]);
+    assert!(
+        measured.contains(&format!("file each lever you price; then {listed}\n")),
+        "{measured}"
+    );
+    assert!(
+        measured.contains("HAND IN last, the record written, your one commit"),
+        "{measured}"
+    );
+}

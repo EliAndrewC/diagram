@@ -54,9 +54,11 @@ pub const CHECK_TIER_WAIT_S: &str = "check-tier-wait-s";
 pub const LAND_TIER_CHECKS: &str = "land-tier-checks";
 /// The seconds the lane waits before a batch forms (plan D5's `LANE_WAIT_S`).
 pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
+/// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
+pub const REVIEW_TIER: &str = "review-tier";
 
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 6] = [
+pub const KNOBS: [Knob; 7] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -92,6 +94,13 @@ pub const KNOBS: [Knob; 6] = [
         takes: Takes::Seconds,
         default: "0",
         sets: "the seconds the lane waits, idle with a hand-in waiting, before it forms a batch (LANE_WAIT_S)",
+    },
+    // FR-012 as amended 2026-11-28 (late evening); the GM: "I agree that develop to main is the correct place to put this"
+    Knob {
+        name: REVIEW_TIER,
+        takes: Takes::Words(&["builder", "staged-to-develop", "develop-to-main"]),
+        default: "develop-to-main",
+        sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at that tier's run",
     },
 ];
 
@@ -227,6 +236,81 @@ pub fn start_base(common: &Path) -> Result<Start, String> {
     } else {
         Start::Origin
     })
+}
+
+/// WHERE A TASK'S REVIEW IS ASKED ([`REVIEW_TIER`]; FR-012 as amended 2026-11-28, late evening; 461 T171, T173).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ReviewTier {
+    /// `builder`: each builder writes its plan section, runs `make decide` and has its plan review CLEAR before it hands in - the
+    /// process before the amendment.
+    Builder,
+    /// `staged-to-develop`: nothing of the review is a builder's; it is batched at the correctness tier's run.
+    StagedToDevelop,
+    /// `develop-to-main`, the default: nothing of the review is a builder's; it is batched at the landing tier's run.
+    DevelopToMain,
+}
+
+impl ReviewTier {
+    /// Is the review the builder's own: a plan section, `make decide` and the plan review owed of each task.
+    #[must_use]
+    pub fn at_builder(self) -> bool {
+        self == Self::Builder
+    }
+
+    /// The knob's word for the tier.
+    #[must_use]
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Builder => "builder",
+            Self::StagedToDevelop => "staged-to-develop",
+            Self::DevelopToMain => "develop-to-main",
+        }
+    }
+}
+
+/// The review tier, read as [`hand_in_base`] is.
+///
+/// # Errors
+/// [`value`]'s.
+pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
+    Ok(match value(&clone_of(common), REVIEW_TIER)?.as_str() {
+        "builder" => ReviewTier::Builder,
+        "staged-to-develop" => ReviewTier::StagedToDevelop,
+        _ => ReviewTier::DevelopToMain,
+    })
+}
+
+/// The git common directory of the tree holding `path`, found from the files alone - `.git` a directory, or a worktree's `.git`
+/// file naming its git directory, whose `commondir` names the common one - so a reader on a gate's or a hook's path spawns no git.
+#[must_use]
+pub fn common_of(path: &Path) -> Option<PathBuf> {
+    let found = path
+        .ancestors()
+        .map(|a| a.join(".git"))
+        .find(|g| g.exists())?;
+    if found.is_dir() {
+        return Some(found);
+    }
+    let text = std::fs::read_to_string(&found).ok()?;
+    let named = Path::new(text.trim().strip_prefix("gitdir:")?.trim());
+    let dir = found.parent()?.join(named);
+    // `commondir` is relative (`../..`): resolved, so [`clone_of`]'s parent is the main worktree and not `.git/worktrees`
+    let common = match std::fs::read_to_string(dir.join("commondir")) {
+        Ok(common) => dir.join(common.trim()),
+        Err(_) => dir,
+    };
+    Some(common.canonicalize().unwrap_or(common))
+}
+
+/// THE REVIEW TIER OF THE TREE HOLDING `path`, as every reader of 461 T173 asks it (the plan gate, `make decide`, the tick's plan
+/// ask, the hand-in, the brief). No git directory reads the default, as a missing record does; a record that does not read is
+/// [`ReviewTier::Builder`] - the stricter reading, the review asked as before the amendment.
+#[must_use]
+pub fn review_tier_at(path: &Path) -> ReviewTier {
+    match common_of(path) {
+        Some(common) => review_tier(&common).unwrap_or(ReviewTier::Builder),
+        None => ReviewTier::DevelopToMain,
+    }
 }
 
 /// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
