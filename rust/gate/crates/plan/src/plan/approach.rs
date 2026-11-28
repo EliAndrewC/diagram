@@ -487,5 +487,51 @@ pub(super) fn ruled_for(
     Some(owe_all(root, &name, &own, trigger, "B", now))
 }
 
+/// Whether the ruling of `trigger` still stands for `task` of feature `name` (461 T87): a ruling row of `dir`'s arbiter.jsonl for the
+/// trigger names the task in its `tasks` (461 T84's landing's tasks), or the trigger is an hour ruling of that feature. A red gate's
+/// ruling naming no tasks (one filed before T84) cannot be told to stand for any one task - the pointer's active task was charged -
+/// so only the withdrawal's recorded reason vouches for it.
+fn stands(dir: &Path, name: &str, task: &str, trigger: &str) -> bool {
+    if trigger.starts_with(&format!("hour:{name}@")) {
+        return true;
+    }
+    let log = std::fs::read_to_string(dir.join("arbiter.jsonl")).unwrap_or_default();
+    log.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|r| r["trigger"] == trigger)
+        .any(|r| {
+            r["tasks"]
+                .as_array()
+                .is_some_and(|ts| ts.iter().any(|t| t == task))
+        })
+}
+
+/// Withdraw the part B `task` of `dir`'s feature owes after `trigger` - an owing a misfiled ruling charged (461 T87: red-gate@
+/// 2026-11-28T03:47:58Z, 461's landing, charged 462 T22) - the message naming the row, or why not: no such owing, a trigger no
+/// round arbiter's ruling owes (answered by its part B), or a ruling that still stands for the task ([`stands`]).
+pub(super) fn withdraw(
+    root: &Path,
+    dir: &Path,
+    task: &str,
+    trigger: &str,
+) -> Result<String, String> {
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    if !RULED_PREFIXES.iter().any(|p| trigger.starts_with(p)) {
+        return Err(format!("{trigger} is owed by no round arbiter's ruling - answer it with {task}'s section (feature 385 D9)"));
+    }
+    if stands(dir, &name, task, trigger) {
+        return Err(format!("the ruling of {trigger} still stands for {task} in specs/{name}/arbiter.jsonl - answer its part B (feature 385 D9)"));
+    }
+    let mut rows = owed_entries(root);
+    let same = |r: &Value| r["feature"] == *name && r["task"] == task && r["trigger"] == trigger;
+    let before = rows.len();
+    rows.retain(|r| !same(r));
+    if rows.len() == before {
+        return Err(format!("no owing of {name} {task} by {trigger} in {OWED}"));
+    }
+    let _ = std::fs::write(git_dir(root).join(OWED), super::pretty(&Value::Array(rows)));
+    Ok(format!("withdrawn: {name} {task} part B owed by {trigger}"))
+}
+
 #[cfg(test)]
 mod tests;

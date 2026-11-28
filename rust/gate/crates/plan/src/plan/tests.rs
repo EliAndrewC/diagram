@@ -121,7 +121,7 @@ pub(super) fn run_deferred(root: &Path, words: &[&str], why: &str) -> crate::Rep
 }
 
 /// The claims tools, as a plan test sees them: nothing owed a triage.
-fn no_claims(_: &[String]) -> crate::Reply {
+pub(super) fn no_claims(_: &[String]) -> crate::Reply {
     crate::Reply {
         stdout: String::new(),
         stderr: String::new(),

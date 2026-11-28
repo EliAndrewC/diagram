@@ -987,31 +987,32 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-### T87 (<why: the finding or measurement that files it>)
+### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `l7r-gate plan approach withdraw <feature> <task> <trigger>` (`approach.rs`'s `withdraw`, behind `make approach-withdraw F= T= TRIGGER= WHY=`) removes the one row of the clone's common `.git/approach-owed.json` matching feature, task and trigger (as `owe_all`'s `same` matches), its reason `APPROACH_WHY` held to `escape::enough` and recorded by the tool as `DEFER_FORM_OK` is - the guard log's `escaped` row under rule `approach-withdraw` and a `dev/bypass-log/` record (`defer::record_as`, `record`'s rule made a parameter) - a thin reason logged `blocked`. It refuses a trigger no round arbiter's ruling owes (not `hour:` or `red-gate@`: a cohort's or a re-decision's owing is answered by its section), no matching row, and a ruling that still STANDS for the task (`stands`): a row of the feature's `arbiter.jsonl` for the trigger whose `tasks` (461 T84's landing's tasks) name it, or an hour ruling of that feature (`hour:<feature>@`). Its limit: a red gate's ruling naming no tasks - every one filed before T84, this one among them - cannot be told to stand for any one task, since the pointer's active task was charged, so only the recorded reason vouches for it. Used on the real row from this tree, measured 2026-11-28 (`make approach-withdraw`'s output and a Python diff of the file copied before it): `withdrawn: 462-efficiency-backlog T22 part B owed by red-gate@2026-11-28T03:47:58Z`, the file 318 rows before and 317 after with only that row gone, `l7r-gate plan approach owed 462 T22` then answering nothing (exit 0), its record `dev/bypass-log/2026-11/20261128T061512Z-66e3f5.json`; 462's `arbiter.jsonl` and plan untouched.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| withdraw verb | `plan::approach::tests::a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused` (red: 17 passed, 1 failed - the usage reply, code 2, where the refusal's 1 was wanted) | n/a | none | none |
 
 ### T87 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** An owing a misfiled ruling charged to an unrelated task is dropped by a recorded command, so that task's tick is not held for a part B it never tripped (462 T22), and an owing whose ruling stands cannot be dropped that way.
+2. **The constraints.** T87's line (a withdraw verb, a make target, its reason recorded); T84 (a ruling's `tasks`, the landing it tripped); the escapes' form (`escape::enough`, two words and eight characters; recorded by the tool, no `$(LOGESCAPE)` line, as `DEFER_FORM_OK` and `task-withdraw` are); feature 385 D9 (an owing is answered by a stamped part B).
+3. **Where each comes from.** O: the clone's `.git/approach-owed.json` row `{462-efficiency-backlog, T22, red-gate@2026-11-28T03:47:58Z, B, 2026-11-28T03:51:25Z}`; `specs/462-efficiency-backlog/arbiter.jsonl`'s ruling row, which names no `tasks` or `home`; T84's plan section.
+4. **Do they describe the world here?** Yes: the test's fixture shapes the real ruling (no `tasks`), which withdraws, beside one naming its task, which is refused; and the real row was withdrawn (318 to 317 rows, measured 2026-11-28).
+5. **The order.** The verb and its test, then its use on the real row, before the hand-in releases the tree.
+6. **The exits.** Green: the test passes, `make builder-checks CRATE="rust/gate/crates/plan"` clean and the crate's coverage names no line. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/plan"`: 253 passed, lint and format clean; `scripts/gates/l7r-gate.sh rust cover --crate rust/gate/crates/plan`: cover clean (2026-11-28).
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A session would see 462 T22 refused at its tick for a part B owed by 461's red gate.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no.
 
 
 
