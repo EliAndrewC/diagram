@@ -209,6 +209,7 @@ fn fix_args(rest: &[String]) -> Option<(&str, Option<Landing>)> {
             task,
             feature,
             files,
+            hand_in: false,
         }),
     ))
 }

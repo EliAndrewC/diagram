@@ -30,16 +30,25 @@
 //! 5. (the RESUME, where the scratch ref stands) the paths still unmerged go through the carry's rules (`resolve_all`: after a
 //!    conflict nothing was resolved, all or none, so a path its rule resolves is resolved here, never by hand), what they resolve is
 //!    added to the `.resolved` list, and the no-commit form's end (`verified`) is asked again with that list as `kept` - the list is
-//!    what tells a file a rule resolved back to the base's own text from one missing (T05). The tree's HEAD is the base: a resume
-//!    never reads the clone's HEAD again, which may have moved since the stop. A scratch ref with no base file in this tree, or a
-//!    tree no longer at that base, is another tree's or a stale one, refused with its `git update-ref -d`, never resumed;
+//!    what tells a file a rule resolved back to the base's own text from one missing (T05). The tree's HEAD is the base it stopped
+//!    on, and the stop is finished there. A scratch ref with no base file in this tree, or a tree no longer at that base, is
+//!    another tree's or a stale one, refused with its `git update-ref -d`, never resumed.
+//!    THEN THE BASE IS READ AGAIN (461 T146; [`base_now`], step 2's own reading, so whatever `HAND_IN_BASE` names): a resume that
+//!    ends verified on a base that is no longer the hand-in base - other work landed while the builder resolved - is not committed
+//!    there. The work as it stands resolved is committed as a NEW scratch commit on the old base (the first left unreferenced, as
+//!    step 8 leaves one), the refs and the base file moved to it, and step 4 run again onto the base as it is now: the builder
+//!    resolves only what is new, the reply's first line saying the base moved. A run that still stops (a conflict, an end not
+//!    verified) asks no fetch; a fetch that fails refuses with the stop standing. WHY: before T146 a resume never read the base
+//!    again, so 461 T101 (2026-11-28), resolved on 3a02076f82 while T77/T79, T124 and T107 landed, was handed in on that base
+//!    with `origin/main` at 5fc9ae9bc6, and the lane's carry met three of its files again and a test of T77's;
 //! 6. everything staged, a conflict's markers in a staged file refused; the first pass - T06's hand-in mode ([`Pass::HandIn`], D4),
 //!    wired in at [`FirstPass`] by 461 T08 ([`first_pass`]): a landing rooted at the tree, asked with the tree detached at the base,
 //!    HEAD the base, the work applied, the commit's subject its note - asked, a refusal printing every reason with its fixing command
 //!    and committing nothing - the next run resumes at step 5. The tree's builder's kind, from its brief's line of the pool's log
 //!    (`Found::kind`, 461 T44), says what the plan section owes: a build half's asks of it are put off ([`section_of`]), its
 //!    feature-close check with them (461 T60); a measurement owes its section as a fix does, and its record under
-//!    `dev/measurements/` beside it (461 T75);
+//!    `dev/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
+//!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it;
 //! 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
 //!    first pass writes into the tree go into the commit with the work, D4) and committed with the scratch
 //!    commit's message (`git commit -C`), its parent the base; a base already holding every change hands nothing in, said with the
@@ -126,12 +135,61 @@ fn record_refusal(asked: &Asked) -> Option<String> {
 /// The first pass's seam (D3 step 4): each reason it refuses the applied tree, with its fixing command.
 pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 
-/// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD` and `HAND_IN_BASE` from the environment; the first pass T06's hand-in
-/// mode (461 T08).
+/// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD`, `HAND_IN_BASE` and the arbiter's fix (`ARBITER_FIX`, `NOTE`, `TEST`)
+/// from the environment; the first pass T06's hand-in mode (461 T08).
 pub(super) fn cli(args: &[String], cwd: &Path) -> Reply {
     let var = |n: &str| std::env::var(n).unwrap_or_default();
     let (msg, guard) = (var("MSG"), var("GUARD"));
-    run(args, cwd, &msg, &guard, &base(), &first_pass)
+    run(args, cwd, &msg, &guard, &base(), &asking(fix_of(&var)))
+}
+
+/// The first pass as the process asks it, the fix it was given kept beside it.
+pub(super) fn asking(fix: Option<Fix>) -> impl Fn(&Asked) -> Vec<String> {
+    move |asked| first_pass(fix.as_ref(), asked)
+}
+
+/// THE ROUND ARBITER'S TOOLING FIX A HAND-IN CARRIES (461 T144): `make builder-done ... ARBITER_FIX="<trigger(s)>" NOTE="<what was
+/// built>" TEST=<its test>` - `make arbiter-fix-done`'s own three words.
+pub(super) struct Fix {
+    pub triggers: String,
+    pub note: String,
+    pub test: String,
+}
+
+/// The fix `ARBITER_FIX` names, or none; `NOTE` and `TEST` are read only beside it (a landing's `NOTE` left in the environment is
+/// nothing to a hand-in without one).
+pub(super) fn fix_of(var: &dyn Fn(&str) -> String) -> Option<Fix> {
+    let triggers = var("ARBITER_FIX");
+    (!triggers.trim().is_empty()).then(|| Fix {
+        triggers,
+        note: var("NOTE"),
+        test: var("TEST"),
+    })
+}
+
+/// Each trigger of `fix` kept pending on the hand-in's first task, through the arbiter's own `fix done ... LANDING=` path
+/// (`l7r_gate_arbiter::arbiter::pend_at_hand_in`), its files the hand-in's delta against the base - all of it staged by now.
+fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
+    let diff = ["diff", "--cached", "--name-only", asked.base, "--"];
+    let files = lines(&must(asked.tree, &diff)?);
+    let at = (asked.feature, asked.tasks[0].as_str());
+    fix.triggers.split_whitespace().try_for_each(|trigger| {
+        let said = (fix.note.as_str(), fix.test.as_str());
+        l7r_gate_arbiter::arbiter::pend_at_hand_in(&land.root, trigger, said, at, &files)
+    })
+}
+
+/// THE FIRST PASS OF A HAND-IN THAT CARRIES THE ROUND ARBITER'S TOOLING FIX (461 T144): the fix is kept pending on the hand-in's
+/// task BEFORE the pass is asked, so the tick check's hold of an open fix (feature 379) leaves it out as it does for a landing
+/// (`fix_hold_landing`, 451 T182), and the lane's landing of the task settles it in its tick commit - the entry is the clone's, in
+/// the git directory every tree of it shares. A fix that cannot be kept is the pass's one reason, nothing committed. A decision: a
+/// bundle's fix is pending on its FIRST task (the hand-in's own key), and an entry stays where the pass then refuses - the rerun
+/// needs no `ARBITER_FIX=` again, and only a landing of that task reads it.
+pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
+    if let Some(why) = fix.and_then(|f| pended(land, f, asked).err()) {
+        return vec![format!("ARBITER_FIX={}: {why} - mend it, then run make builder-done again with ARBITER_FIX=, NOTE= and TEST=", fix.map_or("", |f| f.triggers.trim()))];
+    }
+    pass(land, asked)
 }
 
 /// THE BASE A HAND-IN LANDS ON, as this process's environment sets it (`HAND_IN_BASE`; 461 T22): the land crate's one public reading,
@@ -145,11 +203,9 @@ pub fn base() -> Result<Base, String> {
 
 /// The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 /// finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
-pub(super) fn first_pass(asked: &Asked) -> Vec<String> {
-    pass(
-        &Land::new(asked.tree, &super::scripts_of(asked.tree)),
-        asked,
-    )
+pub(super) fn first_pass(fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
+    let land = Land::new(asked.tree, &super::scripts_of(asked.tree));
+    pass_with(&land, fix, asked)
 }
 
 /// T06's hand-in mode ([`Pass::HandIn`], D4) asked of `land` over the applied tree: each reason with its fixing command. A pass that
@@ -263,19 +319,41 @@ pub(super) fn run(
     base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
-    let origin = match base {
-        Ok(b) => *b == Base::Origin,
+    let base = match base {
+        Ok(b) => *b,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
     let f = match builder_done::found(args, cwd, msg, guard) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
-    let done = handed(&f, origin, first);
+    let done = handed(&f, base, first);
     done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2))
 }
 
-fn handed(f: &Found, origin: bool, first: FirstPass) -> Result<Reply, String> {
+/// THE HAND-IN BASE AS IT IS NOW (step 2; 461 T146), the one reading a fresh hand-in and a resume share: `origin/main` after `git
+/// fetch origin`, or the clone's HEAD as the tree was just found. A fetch that fails is the refusal to say, nothing done.
+fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>, String> {
+    match base {
+        Base::Clone => Ok(Ok(f.clone_head().to_owned())),
+        Base::Origin => {
+            let (rc, out) = git(tree, &["fetch", "-q", "origin"])?;
+            if rc != 0 {
+                return Ok(Err(said(
+                    format!(
+                        "hand-in: refused - nothing done: git fetch origin failed in {}: {}\n",
+                        tree.display(),
+                        out.trim()
+                    ),
+                    2,
+                )));
+            }
+            must(tree, &["rev-parse", "origin/main"]).map(Ok)
+        }
+    }
+}
+
+fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree().to_path_buf();
     let key = format!("{}-{}", f.feature(), f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
@@ -290,27 +368,22 @@ fn handed(f: &Found, origin: bool, first: FirstPass) -> Result<Reply, String> {
         base: String::new(),
     };
     if rc == 0 {
-        return resume(&mut hand, &scratch, first);
+        return resume(&mut hand, &scratch, base, first);
     }
     if let Some(why) = f.unready() {
         return Ok(said(why, 2));
     }
-    hand.base = if origin {
-        let (rc, out) = git(&hand.tree, &["fetch", "-q", "origin"])?;
-        if rc != 0 {
-            return Ok(said(
-                format!(
-                    "hand-in: refused - nothing done: git fetch origin failed in {}: {}\n",
-                    hand.tree.display(),
-                    out.trim()
-                ),
-                2,
-            ));
-        }
-        must(&hand.tree, &["rev-parse", "origin/main"])?
-    } else {
-        f.clone_head().to_owned()
+    hand.base = match base_now(f, &hand.tree, base)? {
+        Ok(now) => now,
+        Err(refusal) => return Ok(refusal),
     };
+    scratched(&mut hand, first)
+}
+
+/// Steps 3 and 4: the tree's work, uncommitted on its HEAD, committed as the scratch commit and placed on `hand.base`. A resume
+/// whose base moved comes through here again (461 T146), its HEAD the base it stopped on and its work as the builder resolved it.
+fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
+    let f = hand.f;
     f.sweep();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
@@ -328,8 +401,8 @@ fn handed(f: &Found, origin: bool, first: FirstPass) -> Result<Reply, String> {
     hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
-    match placed(&hand) {
-        Ok(applied) => outcome(&hand, applied, first),
+    match placed(hand) {
+        Ok(applied) => outcome(hand, applied, first),
         Err(why) => {
             hand.undo()?;
             Err(format!(
@@ -351,7 +424,7 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
 }
 
 /// Step 5: a standing hand-in resumed in the tree that left it.
-fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
+fn resume(hand: &mut Hand, scratch: &str, knob: Base, first: FirstPass) -> Result<Reply, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
     let head = must(&hand.tree, &["rev-parse", "HEAD"])?;
     if base.is_empty() || head != base {
@@ -366,8 +439,32 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
             Ok(paths) => kept.extend(paths),
         }
     }
-    let end = verified(&hand.tree, &hand.sha, &kept)?;
-    outcome(hand, ended(end, kept), first)
+    let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
+    if !matches!(end, Applied::Verified { .. }) {
+        return outcome(hand, end, first);
+    }
+    // 461 T146: the work stands resolved and verified on the base this hand-in stopped on - and a commit there is stale on arrival
+    // where the base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.
+    let now = match base_now(hand.f, &hand.tree, knob)? {
+        Ok(now) => now,
+        Err(refusal) => return Ok(refusal),
+    };
+    // a work the old base already holds whole has nothing to move: `committed` says so
+    if now == hand.base || must(&hand.tree, &["status", "--porcelain"])?.is_empty() {
+        return outcome(hand, end, first);
+    }
+    let moved = format!("hand-in: the base moved since this hand-in stopped ({} -> {}): the work as it stands resolved is applied again onto the base as it is now, and only what is new there is left to resolve\n", Hand::short(&hand.base), Hand::short(&now));
+    // the stop's refs and files go, and the tree is as a fresh hand-in finds one: its HEAD the old base, the resolved work uncommitted
+    hand.spent()?;
+    hand.base = now;
+    let mut reply = scratched(hand, first)?;
+    let told = if reply.code == 0 {
+        &mut reply.stdout
+    } else {
+        &mut reply.stderr
+    };
+    told.insert_str(0, &moved);
+    Ok(reply)
 }
 
 /// What an apply (or a resume's end) came to, said; a verified one on to the commit.

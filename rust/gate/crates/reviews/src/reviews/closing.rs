@@ -227,6 +227,7 @@ pub fn fix_hold(d: &Path) -> String {
 
 /// The hold of these open fixes, or "" for none. A fix made in `rust/` inside the task being landed lands with it (451 T182):
 /// `land-tooling` refuses `rust/`, so `LANDING=` leaves it pending for that task's `make land`, whose tick commit carries its done row.
+/// A builder, who commits nothing by hand in its pool tree, is named its own form (461 T144): `make builder-done ... ARBITER_FIX=`.
 fn hold_of(fixes: &[(String, String)]) -> String {
     if fixes.is_empty() {
         return String::new();
@@ -237,7 +238,7 @@ fn hold_of(fixes: &[(String, String)]) -> String {
         .collect::<Vec<_>>()
         .join("\n");
     format!(
-        "the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):\n{listed}\n  made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> LAND=\"<the fix's files>\" F=<feature> TICK=<the task> (lands them, settles the fix, ticks the task)\n  made in rust/, which land-tooling refuses: commit the fix and its test, then the same with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND= and TICK= - make land F=<feature> T=<the task> settles it in its tick commit\n  overhaul: make arbiter-fix-declined ID=\"<trigger>\" REASON=\"<why it overhauls a process>\" (a question for the GM, owed escalation-check)"
+        "the round arbiter's tooling fix is open - make it, with its test, in this feature before going on (feature 379):\n{listed}\n  made:     make arbiter-fix-done ID=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test under tests/> LAND=\"<the fix's files>\" F=<feature> TICK=<the task> (lands them, settles the fix, ticks the task)\n  made in rust/, which land-tooling refuses: commit the fix and its test, then the same with LANDING=<the task> FILES=\"<the fix's files>\" in place of LAND= and TICK= - make land F=<feature> T=<the task> settles it in its tick commit\n  made by a builder in its pool tree, which makes no commit by hand: make builder-done T=<the task> F=<feature> MSG=\"<the commit's subject>\" ARBITER_FIX=\"<trigger>\" NOTE=\"<what was built>\" TEST=<its test> - the hand-in keeps it pending on its task, and the lane's landing settles it in its tick commit\n  overhaul: make arbiter-fix-declined ID=\"<trigger>\" REASON=\"<why it overhauls a process>\" (a question for the GM, owed escalation-check)"
     )
 }
 

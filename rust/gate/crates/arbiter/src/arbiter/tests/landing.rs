@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::verbs::committed;
 use super::{clone_at, open_fixes, run};
@@ -123,6 +123,55 @@ fn a_fix_committed_with_its_task_waits_for_that_landing() {
     assert_eq!(entry["task"], "T01");
     assert_eq!(entry["home"], "999-x");
     assert_eq!(entry["test"], TEST);
-    assert_eq!(entry["files"], serde_json::json!([FIX]));
+    assert_eq!(entry["files"], json!([FIX]));
     assert_eq!(entry["note"], "the fix built here");
+}
+
+/// 461 T144: the task's own hand-in pends the fix where it stands uncommitted, the hand-in's commit carrying it.
+fn at_hand_in(root: &Path, trigger: &str, note: &str, test: &str) -> Result<(), String> {
+    let rooted = l7r_shared::env::Rooted::with(root, &[]);
+    let files = [FIX.to_owned(), TEST.to_owned()];
+    crate::arbiter::pend_at_hand_in(&rooted, trigger, (note, test), ("999", "T01"), &files)
+}
+
+#[test]
+fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
+    let root = fixture("landing-hand-in");
+    // each refusal of the landing form but the committed one, in its words
+    for (trigger, note, test, said) in [
+        (
+            "ask:e9",
+            "the fix built here",
+            TEST,
+            "ask:e9 has no open tooling fix in 999-x",
+        ),
+        (
+            "ask:e1",
+            "short",
+            TEST,
+            "the NOTE (or REASON) needs two words",
+        ),
+        (
+            "ask:e1",
+            "the fix built here",
+            FIX,
+            "is not a file under tests/ or a Rust crate's tests",
+        ),
+    ] {
+        let why = at_hand_in(&root, trigger, note, test).unwrap_err();
+        assert!(why.contains(said), "{why}");
+        assert_eq!(pending(&root), Value::Null);
+    }
+    assert_eq!(
+        at_hand_in(&root, "ask:e1", "the fix built here", TEST),
+        Ok(())
+    );
+    // nothing committed, no done row: the entry as LANDING= keeps one, its files the hand-in's delta
+    assert_eq!(open_fixes(&root.join("specs/999-x")).len(), 1);
+    let got = pending(&root);
+    let entry = &got[0];
+    let read = (&entry["trigger"], &entry["feature"], &entry["task"]);
+    assert_eq!(read, (&json!("ask:e1"), &json!("999-x"), &json!("T01")));
+    assert_eq!(entry["files"], json!([FIX, TEST]));
+    assert_eq!(entry["test"], TEST);
 }

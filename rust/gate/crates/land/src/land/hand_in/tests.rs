@@ -15,6 +15,9 @@ use super::super::tests::{fx, has, key, push_call, tool, Fx};
 use super::super::unfinished::tests::{repo, TASKS};
 use super::{io, must, none as clear, pass, run, Asked, FirstPass};
 
+mod fix;
+mod moved;
+
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
 const DONE: &str = "refs/l7r/done/9001-T01";
@@ -388,21 +391,31 @@ fn an_unset_knob_is_phase_two_s_base_origin_main() {
     lands_on_origin_main("hand-in-unset", "");
 }
 
-/// A hand-in with the base `knob` over a clone one commit ahead of its `origin/main`: it lands on `origin/main`.
-fn lands_on_origin_main(tag: &str, knob: &str) {
-    let (dir, root, tree) = pool(tag);
+/// A bare `origin` beside the clone, holding its HEAD as `main`.
+fn with_origin(dir: &Path, root: &Path) {
     let origin = dir.join("origin.git");
     git(
-        &root,
+        root,
         &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
     );
     git(
-        &root,
+        root,
         &["remote", "add", "origin", &origin.to_string_lossy()],
     );
-    commit(&root, "pushed", &[("rust/pushed.rs", "fn pushed() {}\n")]);
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
-    let main = git(&root, &["rev-parse", "HEAD"]);
+}
+
+/// A commit of `files` in the clone, landed on `origin/main`: its sha.
+fn pushed(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
+    commit(root, subject, files);
+    git(root, &["push", "-q", "origin", "HEAD:main"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+/// A hand-in with the base `knob` over a clone one commit ahead of its `origin/main`: it lands on `origin/main`.
+fn lands_on_origin_main(tag: &str, knob: &str) {
+    let (dir, root, tree) = pool(tag);
+    with_origin(&dir, &root);
+    let main = pushed(&root, "pushed", &[("rust/pushed.rs", "fn pushed() {}\n")]);
     commit(
         &root,
         "staged in the clone",
@@ -677,20 +690,14 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         note: "9001 T01: the work",
         kind: "",
     };
-    let why = super::first_pass(&asked).join("\n");
+    let why = super::first_pass(None, &asked).join("\n");
     has(&why, "no single specs/9001* directory with a tasks.md in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let said = run(
-        &args,
-        &tree,
-        "9001 T01: the work",
-        "",
-        &CLONE,
-        &super::first_pass,
-    );
+    let asking = super::asking(None);
+    let said = run(&args, &tree, "9001 T01: the work", "", &CLONE, &asking);
     nothing_done(&root, &said, 2, "no single specs/9001* directory");
     // a pass that raises: its tasks.md unreadable as text
     let (fx, tree) = at_hand_in("hand-in-raise");

@@ -664,6 +664,7 @@ mod commands;
 mod fixes;
 mod home;
 pub use crate::reviews::closing::{fix_hold, open_fixes};
+pub use fixes::pend_at_hand_in;
 use fixes::{fix_home, nit_answers, settle_fix, Landing};
 
 /// A string as Python's `repr` quotes it (`{old!r}` in `nit_answers`): single quotes unless the text has one and no double quote.

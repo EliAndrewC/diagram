@@ -1464,6 +1464,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T146 (a hand-in resumed after a resolved conflict committed on the base it stopped on, though that base had moved: 461 T101 was resolved on 3a02076f82 and handed in as 8ebe07a70c with `origin/main` at 5fc9ae9bc6, three landings on, and the lane's carry met three of its files again and a test of T77's - observed 2026-11-28, method: the task's line, written by the session from the lane's batch 461-16)": {
+   "sha256": "98bc1600855e92fff049d324f333b18f0896282b638e13462738089a1f89643d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T146 Approach (checklist part A)": {
+   "sha256": "7d82ee28ef874bbdc9608190f79b4ffdf78282faf8474b552327a4e71e413fe6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T144 (a builder could not hand in the round arbiter's tooling fix made in `rust/`: the hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` refused until the fix was committed, and a builder makes no commit by hand in a pool tree - 461 T125 stood built and CLEAR until the session carried it by hand and landed it with `LAND_HERE_OK`, observed 2026-11-28, method: the task's line)": {
+   "sha256": "a3f08ed8f2c756840d87e1c7978f6a195de3cb652d260c4c093dbf672a1478e5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T144 Approach (checklist part A)": {
+   "sha256": "a5938af50461355d1c06c4501b6ea0c22101220643e08cf6b5262dbb7acb4286",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11186,6 +11210,110 @@
      "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T146 (a hand-in resumed after a resolved conflict committed on the base it stopped on, though that base had moved: 461 T101 was resolved on 3a02076f82 and handed in as 8ebe07a70c with `origin/main` at 5fc9ae9bc6, three landings on, and the lane's carry met three of its files again and a test of T77's - observed 2026-11-28, method: the task's line, written by the session from the lane's batch 461-16)",
+    "### T146 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hand-in base is read again only at a verified resume, never while the stop still stands (unmerged paths, end not verified).",
+     "class": "within",
+     "why": "FR-002 asks that the commit be made on the current hand-in base; a run that only repeats a standing stop commits nothing, so not reading the base there leaves nothing of FR-002 or plan D3 undone."
+    },
+    {
+     "id": "D2",
+     "summary": "The resolved work moves as a NEW scratch commit on the old base, applied by the no-commit carry; the first scratch commit is left unreferenced, nothing amended.",
+     "class": "within",
+     "why": "Mechanism for FR-002's rebase onto the current base under plan D3's no-rewrite rule (a scratch commit left unreferenced, as step 8 leaves one); it narrows nothing asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The stop's .base and .resolved files and its refs are dropped before the second placing and written afresh by it.",
+     "class": "within",
+     "why": "Keeps T05's verified end correct on the new base (an old .resolved list would misread the new base); an implementation choice inside plan D3, no narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "The re-read holds under HAND_IN_BASE=clone too, restating step 5's sentence that a resume never reads the clone's HEAD again.",
+     "class": "within",
+     "why": "FR-002 names the current hand-in base by HAND_IN_BASE, and under plan D3 that is the clone's HEAD in phase 1; applying the rule to both knob values is the literal reading. It widens the fix to the case the old wording exempted, and step 5's refusal of a tree not on its recorded base is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "A fetch that fails at the resume refuses with nothing done and the stop standing, in the fresh hand-in's own words, rather than committing on the recorded base.",
+     "class": "within",
+     "why": "The fresh hand-in already refuses on a failed fetch (plan D3 step 3); committing on a base that may be stale is the very defect this task fixes. Holding the resume to FR-002's current base narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "A resume whose tree holds nothing the old base lacks is not re-applied; 'nothing to hand in' as before.",
+     "class": "within",
+     "why": "With no work there is no commit for FR-002 to place; existing behavior kept."
+    },
+    {
+     "id": "D7",
+     "summary": "Every resume asks again, a rerun after a first-pass refusal too, at the cost of one fetch a resume and a possible new conflict met by the builder.",
+     "class": "within",
+     "why": "Broader rather than narrower: FR-002's rebase onto the current base, and the GM's sketch (item 2, conflicts fixed by the builder that has the context), are served on every resume; the alternative (only after a conflict resume) would have left the staleness standing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T144 (a builder could not hand in the round arbiter's tooling fix made in `rust/`: the hand-in's first pass refused the open fix, `make arbiter-fix-done LANDING=` refused until the fix was committed, and a builder makes no commit by hand in a pool tree - 461 T125 stood built and CLEAR until the session carried it by hand and landed it with `LAND_HERE_OK`, observed 2026-11-28, method: the task's line)",
+    "### T144 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "make builder-done takes ARBITER_FIX/NOTE/TEST and keeps each trigger pending on the hand-in's task through the arbiter's existing pend_fix path (a new door arbiter::pend_at_hand_in, same refusals, same entry, no committed check because the hand-in commits the tree whole); the tick hold and the landing's settling unchanged; the builder's refusal names the form",
+     "class": "within",
+     "why": "Serves the request's builders-submit-ready-to-land (sketch item 2, FR-002) and the thin coordinator the GM asked to have enforced by tools (2026-11-28 evening: the session had hand-landed changes itself; T125 took LAND_HERE_OK). No check is dropped (FR-008): the open-fix hold still refuses every other task and is excused only for the task carrying the entry, as 451 T182's LANDING= does; the one step skipped, committed_here, is met by construction since the hand-in commit holds the tree and the settling happens only at that task's landing."
+    },
+    {
+     "id": "D1",
+     "summary": "the pending entry is written inside the first pass's seam, before the pass is asked",
+     "class": "within",
+     "why": "Ordering inside the hand-in; the pass's tick check is what refuses, so the entry must precede it. Leaves FR-002's rebase, first pass, commit order intact."
+    },
+    {
+     "id": "D2",
+     "summary": "in process via a new crate edge land -> arbiter, not by running the gate binary",
+     "class": "within",
+     "why": "Implementation route; nothing asked is changed. Cost (land's test key moves with arbiter edits) is stated."
+    },
+    {
+     "id": "D3",
+     "summary": "the entry stays in the clone's git directory as 451 T182 keeps it, not written into the hand-in's commit, departing from the task line's wording",
+     "class": "within",
+     "why": "The wording departed from is the session's task line, not the GM's request or the spec; the reading reuses the one record the tick gate and the landing read, and every worktree of the clone (builder's, lane's) shares that common directory, so the GM's goal (the fix lands with its task, no hand carry) is met."
+    },
+    {
+     "id": "D4",
+     "summary": "a bundle's fix is pending on the hand-in's first task",
+     "class": "within",
+     "why": "The lane lands a bundle's tasks together, so the excuse on one of them covers the landing; no requested behavior narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "a pending entry is kept when the first pass then refuses for another reason, replaced by a later entry for the trigger, read only by that task's landing",
+     "class": "within",
+     "why": "Mirrors LANDING='s existing keep across a failed landing; nothing the GM asked is narrowed. Aside, not a fidelity finding: the stated cost (a builder that never hands in leaves an entry a later landing of the task settles with that note) could close a fix whose work never landed if the task is re-dispatched to a builder who does not repeat ARBITER_FIX; worth a test or a release-time clear, but it is a design question, not a departure from the request."
+    },
+    {
+     "id": "D6",
+     "summary": "TEST must be a test file in the tree (is_test_file), not required to be in the hand-in's delta",
+     "class": "within",
+     "why": "Keeps the arbiter's existing rule for LANDING= unchanged; neither loosened nor tightened."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13649,6 +13777,106 @@
      "summary": "The real-clock wait_cli tests (three waits in two tests, each ended by a writer thread's line) are left as they are.",
      "class": "within",
      "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T146": {
+   "section_sha256": "8d07f7c430bd84e1501b926e02dbd807ba61ac10d18b05835468f2287c1b565e",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The hand-in base is read again only at a verified resume, never while the stop still stands (unmerged paths, end not verified).",
+     "class": "within",
+     "why": "FR-002 asks that the commit be made on the current hand-in base; a run that only repeats a standing stop commits nothing, so not reading the base there leaves nothing of FR-002 or plan D3 undone."
+    },
+    {
+     "id": "D2",
+     "summary": "The resolved work moves as a NEW scratch commit on the old base, applied by the no-commit carry; the first scratch commit is left unreferenced, nothing amended.",
+     "class": "within",
+     "why": "Mechanism for FR-002's rebase onto the current base under plan D3's no-rewrite rule (a scratch commit left unreferenced, as step 8 leaves one); it narrows nothing asked."
+    },
+    {
+     "id": "D3",
+     "summary": "The stop's .base and .resolved files and its refs are dropped before the second placing and written afresh by it.",
+     "class": "within",
+     "why": "Keeps T05's verified end correct on the new base (an old .resolved list would misread the new base); an implementation choice inside plan D3, no narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "The re-read holds under HAND_IN_BASE=clone too, restating step 5's sentence that a resume never reads the clone's HEAD again.",
+     "class": "within",
+     "why": "FR-002 names the current hand-in base by HAND_IN_BASE, and under plan D3 that is the clone's HEAD in phase 1; applying the rule to both knob values is the literal reading. It widens the fix to the case the old wording exempted, and step 5's refusal of a tree not on its recorded base is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "A fetch that fails at the resume refuses with nothing done and the stop standing, in the fresh hand-in's own words, rather than committing on the recorded base.",
+     "class": "within",
+     "why": "The fresh hand-in already refuses on a failed fetch (plan D3 step 3); committing on a base that may be stale is the very defect this task fixes. Holding the resume to FR-002's current base narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "A resume whose tree holds nothing the old base lacks is not re-applied; 'nothing to hand in' as before.",
+     "class": "within",
+     "why": "With no work there is no commit for FR-002 to place; existing behavior kept."
+    },
+    {
+     "id": "D7",
+     "summary": "Every resume asks again, a rerun after a first-pass refusal too, at the cost of one fetch a resume and a possible new conflict met by the builder.",
+     "class": "within",
+     "why": "Broader rather than narrower: FR-002's rebase onto the current base, and the GM's sketch (item 2, conflicts fixed by the builder that has the context), are served on every resume; the alternative (only after a conflict resume) would have left the staleness standing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T144": {
+   "section_sha256": "9c7c8a7d9b787f6c288ac87cd08c3539cba4ca66eea43178f926ced1c9dce52f",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "make builder-done takes ARBITER_FIX/NOTE/TEST and keeps each trigger pending on the hand-in's task through the arbiter's existing pend_fix path (a new door arbiter::pend_at_hand_in, same refusals, same entry, no committed check because the hand-in commits the tree whole); the tick hold and the landing's settling unchanged; the builder's refusal names the form",
+     "class": "within",
+     "why": "Serves the request's builders-submit-ready-to-land (sketch item 2, FR-002) and the thin coordinator the GM asked to have enforced by tools (2026-11-28 evening: the session had hand-landed changes itself; T125 took LAND_HERE_OK). No check is dropped (FR-008): the open-fix hold still refuses every other task and is excused only for the task carrying the entry, as 451 T182's LANDING= does; the one step skipped, committed_here, is met by construction since the hand-in commit holds the tree and the settling happens only at that task's landing."
+    },
+    {
+     "id": "D1",
+     "summary": "the pending entry is written inside the first pass's seam, before the pass is asked",
+     "class": "within",
+     "why": "Ordering inside the hand-in; the pass's tick check is what refuses, so the entry must precede it. Leaves FR-002's rebase, first pass, commit order intact."
+    },
+    {
+     "id": "D2",
+     "summary": "in process via a new crate edge land -> arbiter, not by running the gate binary",
+     "class": "within",
+     "why": "Implementation route; nothing asked is changed. Cost (land's test key moves with arbiter edits) is stated."
+    },
+    {
+     "id": "D3",
+     "summary": "the entry stays in the clone's git directory as 451 T182 keeps it, not written into the hand-in's commit, departing from the task line's wording",
+     "class": "within",
+     "why": "The wording departed from is the session's task line, not the GM's request or the spec; the reading reuses the one record the tick gate and the landing read, and every worktree of the clone (builder's, lane's) shares that common directory, so the GM's goal (the fix lands with its task, no hand carry) is met."
+    },
+    {
+     "id": "D4",
+     "summary": "a bundle's fix is pending on the hand-in's first task",
+     "class": "within",
+     "why": "The lane lands a bundle's tasks together, so the excuse on one of them covers the landing; no requested behavior narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "a pending entry is kept when the first pass then refuses for another reason, replaced by a later entry for the trigger, read only by that task's landing",
+     "class": "within",
+     "why": "Mirrors LANDING='s existing keep across a failed landing; nothing the GM asked is narrowed. Aside, not a fidelity finding: the stated cost (a builder that never hands in leaves an entry a later landing of the task settles with that note) could close a fix whose work never landed if the task is re-dispatched to a builder who does not repeat ARBITER_FIX; worth a test or a release-time clear, but it is a design question, not a departure from the request."
+    },
+    {
+     "id": "D6",
+     "summary": "TEST must be a test file in the tree (is_test_file), not required to be in the hand-in's delta",
+     "class": "within",
+     "why": "Keeps the arbiter's existing rule for LANDING= unchanged; neither loosened nor tightened."
     }
    ],
    "verdict": "CLEAR"

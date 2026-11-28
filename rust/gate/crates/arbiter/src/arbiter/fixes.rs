@@ -20,6 +20,39 @@ pub(super) struct Landing {
     pub task: String,
     pub feature: String,
     pub files: Vec<String>,
+    /// Asked by the task's own hand-in ([`pend_at_hand_in`], 461 T144): the fix's files and test stand in the builder's tree
+    /// uncommitted, and the hand-in's commit carries them.
+    pub hand_in: bool,
+}
+
+/// THE HAND-IN'S FORM OF `make arbiter-fix-done ... LANDING=` (461 T144; `make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`):
+/// the fix `trigger`, built in the pool tree `root` inside `task` of `feature`, kept pending on that task as [`pend_fix`] keeps
+/// one - the same entry, in the clone's git directory, which the hand-in's first pass excuses and the lane's landing of the task
+/// settles in its tick commit. `files` is the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the
+/// tree whole. WHY: a builder makes no commit by hand in a pool tree, so `LANDING=`, which wants the fix committed first, could not
+/// be answered there, and the hand-in's first pass refused the open fix - 461 T125 (2026-11-28) stood built and CLEAR until the
+/// session carried it by hand and landed it with `LAND_HERE_OK`.
+///
+/// # Errors
+/// Each refusal of `fix done ... --landing` but the committed one, in its words: no such open fix, a short note, a test that is no
+/// test file, a task that is not open.
+pub fn pend_at_hand_in(
+    root: &Rooted,
+    trigger: &str,
+    (note, test): (&str, &str),
+    (feature, task): (&str, &str),
+    files: &[String],
+) -> Result<(), String> {
+    let landing = Landing {
+        task: task.to_owned(),
+        feature: feature.to_owned(),
+        files: files.to_vec(),
+        hand_in: true,
+    };
+    match settle_fix(root, trigger, "done", note, test, Some(&landing)) {
+        Ok(_) => Ok(()),
+        Err(Stop::Declined(why) | Stop::Refused(why)) => Err(why),
+    }
 }
 
 pub(super) fn fix_home(root: &Rooted, trigger: &str) -> Option<PathBuf> {
@@ -204,8 +237,9 @@ fn landing_feature(root: &Path, named: &str, home: &Path, task: &str) -> Result<
     Ok(d)
 }
 
-/// A fix that lands with its task (feature 451 T182): its files and test committed here as they stand, its task open, it is kept
-/// pending in the clone ([`landing::add`]) - no done row yet: `make land` of that task writes it into its own tick commit.
+/// A fix that lands with its task (feature 451 T182): its files and test committed here as they stand - or, asked by the task's
+/// hand-in, standing in its tree for the hand-in's commit (461 T144) - its task open, it is kept pending in the clone
+/// ([`landing::add`]) - no done row yet: `make land` of that task writes it into its own tick commit.
 fn pend_fix(
     root: &Rooted,
     home: &Path,
@@ -221,12 +255,13 @@ fn pend_fix(
     if l.files.is_empty() {
         return Err(Stop::Refused("FILES= names the fix's files - LANDING= settles a fix whose files and test its task's landing carries".to_owned()));
     }
+    let uncommitted = |p: &&str| !l.hand_in && !committed_here(root, p);
     if let Some(p) = l
         .files
         .iter()
         .map(String::as_str)
         .chain([test])
-        .find(|p| !committed_here(root, p))
+        .find(uncommitted)
     {
         return Err(Stop::Refused(format!("{p} is not committed as it stands - commit the fix and its test first, then the same make arbiter-fix-done")));
     }

@@ -88,7 +88,11 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   `refs/l7r/done/<feature>-<task>`, releases the tree and prints the next dispatch and `handed in to the lane`. A conflict no rule
   resolves is left in the tree with its paths named: the builder resolves them, `git add`s those paths - the one hand `git add` in a
   pool tree - and runs it again; a first-pass refusal it answers in its tree (each prints its fixing command) and runs it again; one
-  that is the session's (an owed claims round, which a builder never dispatches) it reports verbatim and stops, the tree held. It
+  that is the session's (an owed claims round, which a builder never dispatches) it reports verbatim and stops, the tree held. A resume
+  whose base moved while it resolved (other work landed) is applied again onto the base as it is now before it commits, and names
+  only what is new to resolve (461 T146). A task that builds the round arbiter's tooling fix hands it in with
+  `ARBITER_FIX="<trigger>" NOTE="<what was built>" TEST=<its test>` on the same command: the fix is kept pending on the task and the
+  lane's landing settles it (461 T144; `make arbiter-fix-done LANDING=` wants a commit a builder never makes). It
   never lands or pushes, touches the tree no more after `handed in`, and reports the outcome, the done ref and the next dispatch the
   command printed. WHY: since T08 the session ran it after the report, so a conflict or a refusal reached the coordinator, who had to
   re-read what the builder already knew (found by T08's builder). Past the context cap the wrap-up band lets `make builder-done`

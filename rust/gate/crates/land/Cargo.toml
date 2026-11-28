@@ -7,6 +7,8 @@ publish = false
 
 [dependencies]
 fancy-regex = { workspace = true }
+# a hand-in pends the round arbiter's tooling fix through the arbiter's own `fix done ... LANDING=` path (461 T144)
+l7r_gate_arbiter = { path = "../arbiter" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }

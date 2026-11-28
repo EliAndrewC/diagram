@@ -864,6 +864,7 @@ name = "l7r_gate_land"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "l7r_gate_arbiter",
  "l7r_gate_claims",
  "l7r_gate_cohort",
  "l7r_gate_core",
