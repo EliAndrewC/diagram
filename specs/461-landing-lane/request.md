@@ -80,3 +80,9 @@ On the session's account of the stall and its filing of T107:
 <!-- SOURCE: GM NOTES -->
 > Okay, sounds like our tooling needs a fix for that!
 <!-- END SOURCE -->
+
+## The GM, 2026-11-28 (afternoon): fix a batch's coverage issues all at once, not one change at a time
+
+<!-- SOURCE: GM NOTES -->
+> Okay... this sounds like the lane is the bottleneck, which doesn't seem like how things were before these recent refactors, nor does it seem like it's what our research into best practices indicated would be the bottleneck.  Are we fixing each task's issues 1 at a time or something?  I would have expected that we'd be doing something like "6 tasks landed, so let's fix all the coverage issues allat once".  Isthat not how this works?
+<!-- END SOURCE -->
