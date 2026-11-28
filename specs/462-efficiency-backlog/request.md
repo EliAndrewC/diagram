@@ -86,3 +86,18 @@ and type-checked twice; clippy's driver can stand in for the compiler in the tes
 check time, not a half (lint 120 of about 710 check minutes that day). On the second: yes - lint is a standards check, FR-004
 already groups it with coverage and format - with format left in the builder, the move waiting on the fix-up builder (461 T120),
 and the size of the lint fix-ups measured afterwards.
+
+## The GM, 2026-11-28 (evening): blocking minutes against non-blocking minutes - the lint trial compared the wrong things
+
+<!-- SOURCE: GM NOTES -->
+> Okay, but just with regards to the linter, stuff. blocking minutes against non-blocking minutes? like any amount of time that we spend fixing lint errors in the builders affects our task throughput for how many tasks are landing per hour on the develop branch. Whereas adding more rounds to the lengthier step of having to land develop branch changes on main is not something that blocks future tasks. And therefore, does not affect our throughput of tasks completed per hour, so your numbers seem irrelevant. You appear to have drawn the wrong conclusion just by looking at which of two numbers is bigger while actually considering the wrong metrics. Am I missing something?
+<!-- END SOURCE -->
+
+What the session answered (its words): he is missing nothing. T579 summed minutes on each side - about 134 saved in the builders
+against 390 to 620 at the develop-to-main tier - and took the smaller, though the first are BLOCKING (they stand between a task
+and `develop`: on its figures about 63 minutes of re-run checks, 40 of fixing and 120 of lint runs a day over 58 tasks, some four
+minutes of a 22-minute median task) and the second are not (under 461 FR-012 nothing waits on that tier). What the later tier does
+cost: one of the four builders for each fix-up, the two build slots its extra gate shares, tokens for a fresh builder, and how far
+`main` trails `develop`; and its figure assumed 34 batches a day, each with a fix-up of its own, where a batch is now everything
+waiting. Corrected: lint out of the builder probably pays once the fix-up builder exists (461 T120), settled as a setting and
+measured in tasks an hour reaching `develop`, with the builder capacity and tokens of the fix-ups beside it.
