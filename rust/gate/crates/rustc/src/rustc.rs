@@ -408,7 +408,9 @@ fn stepped(
     let began = std::time::SystemTime::now();
     if cmd == "lint" {
         let (done, count) = lint::linted(world, manifest, inputs);
-        phase::wrote_compiled(world, "lint", &[manifest], (began, done.code), count);
+        // a red lint names its lints on its line (feature 462 T580, `lint::named`)
+        let lints = (done.code != 0).then(|| lint::named(&done.stderr));
+        phase::wrote_lint(world, manifest, (began, done.code), count, lints.as_ref());
         return done;
     }
     let (done, caught) = match phase::step_of(cmd) {

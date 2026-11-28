@@ -23,13 +23,51 @@
 //! A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.
 //! Each telling writes a `slot-tell` line and each pass in the lane a `slot-small` line, as a test build's do; a lint's are told
 //! from a test build's by the span they lie in - the crate's `lint` line, where a test build's lie in its `build` line.
+//!
+//! A RED LINT NAMES ITS LINTS (feature 462 T580): the crate's `lint` line carries `lints`, each clippy lint the red pass named with
+//! its count ([`named`]), so a red is told mechanical (`similar_names`) from structural (`too_many_lines`, `type_complexity`) by its
+//! line and not by how long its fix took - on 2026-11-28 the builders' 96 red lint lines of 407 kept an exit code alone
+//! (`dev/measurements/2026-11-28/t579-lint-placement/results.md`).
 
+use std::collections::BTreeMap;
 use std::path::Path;
 
 use super::{names_itself, phase, Kept, Ran, Told, World};
 
 /// What every pass denies.
 pub(super) const DENY: [&str; 2] = ["-D", "warnings"];
+
+/// What clippy writes before a diagnostic's link to its lint's page, and what the link's lint follows.
+const LINK: (&str, &str) = ("= help: for further information visit ", "/index.html#");
+
+/// The clippy lints a red pass's stderr names, each with the diagnostics it named it on (feature 462 T580): the lint of every
+/// `= help: for further information visit <clippy's pages>/index.html#<lint>` line, a name as clippy's pages spell it (`similar_names`,
+/// no `clippy::` before it).
+///
+/// WHY THE RENDERED TEXT and not cargo's JSON: a pass asks for `json-render-diagnostics` (`phase::JSON`), under which cargo renders
+/// the diagnostics itself and its JSON holds none (observed 2026-11-28, method: a scratch crate with 12 denied diagnostics, clippy
+/// 0.1.87 - stdout one `build-finished` line, no `compiler-message`). Plain `json` holds each with its lint (`message.code.code`),
+/// but then the gate would have to render them for the builder in cargo's place and drop the copies itself (20 messages for the 12:
+/// `--all-targets` lints the lib twice) - what a builder reads would be the gate's wording of a red lint, for a count the link
+/// gives. The link is on every clippy diagnostic (all 10 of the 12, two lints twice), where the `-D clippy::<lint> implied by`
+/// note is on a lint's first alone.
+///
+/// WHAT IT COSTS: a lint of the compiler's own (`unused_variables`, `dead_code`) and a compile error carry no link and are not
+/// named - the 2 of the 12 - so a red pass of those alone writes an empty list; and the names hang on clippy's wording of that
+/// line. The lints a fix-up is sized by are all clippy's.
+pub(super) fn named(stderr: &str) -> BTreeMap<String, usize> {
+    let mut lints = BTreeMap::new();
+    for lint in stderr
+        .lines()
+        .filter_map(|l| l.trim_start().strip_prefix(LINK.0))
+        .filter_map(|url| url.rsplit_once(LINK.1))
+        .map(|(_, lint)| lint.trim())
+        .filter(|lint| !lint.is_empty())
+    {
+        *lints.entry(lint.to_owned()).or_insert(0) += 1;
+    }
+    lints
+}
 
 /// The clippy calls of `manifest`'s crate, in order.
 ///

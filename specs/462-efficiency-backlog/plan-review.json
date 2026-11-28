@@ -594,6 +594,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)": {
+   "sha256": "8e71dcb72ce9304a2cb90b661836dc448c0312c5eef915db5f1717b44fd89d96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T580 Approach (checklist part A)": {
+   "sha256": "85c34171a6978242de9ae166e394057c39ac5ad2309a7b22e08fa1b2f7c322b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2716,6 +2728,58 @@
      "why": "This is the project's standing tier split, where coverage runs after landing (FR-004 of the lint/coverage grouping). It narrows nothing the GM asked for."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)",
+    "### T580 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T580-a lints field",
+     "summary": "A red lint Phase line carries `lints` (each clippy lint the red pass named, with its count), written by phase::wrote_lint from lint::named in stepped; a green line carries none; a red pass naming no clippy lint carries an empty map so it reads apart from a line written before the field.",
+     "class": "within",
+     "why": "This is the record the task exists to add: the GM's 2026-11-28 message (time spent fixing lint errors in the builders is blocking time) and the session's correction (the rare lint that means restructuring is what remains of the concern) need fix-ups sized by kind, and T579's share was a proxy because the line kept an exit code alone. Measuring where the time goes is in scope under 451 FR-013."
+    },
+    {
+     "id": "T580-b source: rendered stderr, JSON declined",
+     "summary": "Lint names are read from the rendered stderr's `= help: ...#<lint>` line, not from JSON diagnostics (the task line's named source); the compiler's own lints and compile errors are therefore not named.",
+     "class": "within",
+     "why": "What was asked (the GM's words and the accepted spec) names no diagnostic source and no compiler lints: grep -niE 'json|diagnostic|rustc' over the bundle's request.md returns nothing. The JSON source was the session's own task line, so declining it narrows nothing the GM asked. Followed literally on its case, the chosen source does what the task is for: every lint a fix-up is sized by (similar_names, too_many_lines, type_complexity) is clippy's and carries the link. A red with only compiler lints records an empty map, read as no structural lint, which is the right reading for mechanical reds like unused_variables. What goes unnamed is a declared limit, not a wrong outcome (XIV v2.36.0), so even classed narrowing there would be no defect left. The JSON route's cost is functional: the gate would take over rendering and dedup of 20 messages into 12 for the builder. The choice was made on a measured run (one-shot labels, 2026-11-28). Aside: no byte-for-byte agreement of any re-rendering with cargo's is owed (the GM, 2026-11-18)."
+    },
+    {
+     "id": "T580-c bare names",
+     "summary": "Lint names are written bare as clippy's pages spell them, no `clippy::` prefix.",
+     "class": "within",
+     "why": "A naming convention of the field; it changes nothing that was asked."
+    },
+    {
+     "id": "T580-d reader filed as T585",
+     "summary": "The make task-time reader that counts reds by lint is not built here; it is filed as T585 because the measure crate reads no per-step field but `compiled` (grep, 2026-11-28).",
+     "class": "within",
+     "why": "The brief takes the reader only if it is a few lines, and gives a measured reason it is not; the work is filed, not dropped, and nothing in the GM's words or the spec requires the reader inside T580."
+    },
+    {
+     "id": "T580-e unchanged surfaces",
+     "summary": "What the lint prints to the builder, the clippy calls, the passes' keys, cover.rs (T584's) and the Phase-line writers' signatures stay unchanged.",
+     "class": "within",
+     "why": "Scope limits that keep the task to the record it adds. They narrow none of the GM's words."
+    },
+    {
+     "id": "T580-f order",
+     "summary": "After 462 T579, before 462 T583 (lint out of the builder's tier) and T585 (the reader).",
+     "class": "within",
+     "why": "The record has to exist before T583's fix-ups can be sized from it, which is the GM's 2026-11-28 throughput concern. The order serves the request."
+    },
+    {
+     "id": "T580-g perf tag",
+     "summary": "Tagged [perf] under 451 FR-013 as measurement of where the builders' lint fixing time goes.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the time goes, the event log's data among it, as performance work for ordering (the GM 2026-11-20)."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3619,6 +3683,56 @@
      "summary": "Done means red-first tests (3 new tests red on the old code, green after), the crate's builder-checks green, and no coverage run in the builder's tree, with the new lines' reach shown by reading.",
      "class": "within",
      "why": "This is the project's standing tier split, where coverage runs after landing (FR-004 of the lint/coverage grouping). It narrows nothing the GM asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T580": {
+   "section_sha256": "c1a635fc3c0ad29da62267a55f16abbc4888866ddb83ba8dd9efe4f2b6b929b1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T580-a lints field",
+     "summary": "A red lint Phase line carries `lints` (each clippy lint the red pass named, with its count), written by phase::wrote_lint from lint::named in stepped; a green line carries none; a red pass naming no clippy lint carries an empty map so it reads apart from a line written before the field.",
+     "class": "within",
+     "why": "This is the record the task exists to add: the GM's 2026-11-28 message (time spent fixing lint errors in the builders is blocking time) and the session's correction (the rare lint that means restructuring is what remains of the concern) need fix-ups sized by kind, and T579's share was a proxy because the line kept an exit code alone. Measuring where the time goes is in scope under 451 FR-013."
+    },
+    {
+     "id": "T580-b source: rendered stderr, JSON declined",
+     "summary": "Lint names are read from the rendered stderr's `= help: ...#<lint>` line, not from JSON diagnostics (the task line's named source); the compiler's own lints and compile errors are therefore not named.",
+     "class": "within",
+     "why": "What was asked (the GM's words and the accepted spec) names no diagnostic source and no compiler lints: grep -niE 'json|diagnostic|rustc' over the bundle's request.md returns nothing. The JSON source was the session's own task line, so declining it narrows nothing the GM asked. Followed literally on its case, the chosen source does what the task is for: every lint a fix-up is sized by (similar_names, too_many_lines, type_complexity) is clippy's and carries the link. A red with only compiler lints records an empty map, read as no structural lint, which is the right reading for mechanical reds like unused_variables. What goes unnamed is a declared limit, not a wrong outcome (XIV v2.36.0), so even classed narrowing there would be no defect left. The JSON route's cost is functional: the gate would take over rendering and dedup of 20 messages into 12 for the builder. The choice was made on a measured run (one-shot labels, 2026-11-28). Aside: no byte-for-byte agreement of any re-rendering with cargo's is owed (the GM, 2026-11-18)."
+    },
+    {
+     "id": "T580-c bare names",
+     "summary": "Lint names are written bare as clippy's pages spell them, no `clippy::` prefix.",
+     "class": "within",
+     "why": "A naming convention of the field; it changes nothing that was asked."
+    },
+    {
+     "id": "T580-d reader filed as T585",
+     "summary": "The make task-time reader that counts reds by lint is not built here; it is filed as T585 because the measure crate reads no per-step field but `compiled` (grep, 2026-11-28).",
+     "class": "within",
+     "why": "The brief takes the reader only if it is a few lines, and gives a measured reason it is not; the work is filed, not dropped, and nothing in the GM's words or the spec requires the reader inside T580."
+    },
+    {
+     "id": "T580-e unchanged surfaces",
+     "summary": "What the lint prints to the builder, the clippy calls, the passes' keys, cover.rs (T584's) and the Phase-line writers' signatures stay unchanged.",
+     "class": "within",
+     "why": "Scope limits that keep the task to the record it adds. They narrow none of the GM's words."
+    },
+    {
+     "id": "T580-f order",
+     "summary": "After 462 T579, before 462 T583 (lint out of the builder's tier) and T585 (the reader).",
+     "class": "within",
+     "why": "The record has to exist before T583's fix-ups can be sized from it, which is the GM's 2026-11-28 throughput concern. The order serves the request."
+    },
+    {
+     "id": "T580-g perf tag",
+     "summary": "Tagged [perf] under 451 FR-013 as measurement of where the builders' lint fixing time goes.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the time goes, the event log's data among it, as performance work for ordering (the GM 2026-11-20)."
     }
    ],
    "verdict": "CLEAR"

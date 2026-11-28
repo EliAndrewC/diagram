@@ -3355,31 +3355,42 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 
 
 <!-- plan-archive: T579 to T579 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T580 (<why: the finding or measurement that files it>)
+### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a red `lint` Phase line now carries `lints`, each clippy lint its red pass named with its count
+  (`{"must_use_candidate": 2, "similar_names": 1}`), written by `phase::wrote_lint` from `lint::named` over the red pass's
+  stderr in `stepped` (`rust/gate/crates/rustc/src/rustc.rs`, `rustc/lint.rs`, `rustc/phase.rs`). A green line carries no
+  `lints`; a red pass that named no clippy lint carries an empty one, so a reader tells it from a line written before the field.
+  What the lint prints to the builder is unchanged, and so are the clippy calls and the passes' keys.
+  - The pass has no JSON diagnostics to read: under its `--message-format=json-render-diagnostics` cargo's stdout held one `build-finished` line and no `compiler-message`, observed 2026-11-28, method: clippy 0.1.87 with `--quiet --all-targets` and `-D warnings` on a scratch crate of 12 denied diagnostics.
+  - The names are read from the rendered stderr's `= help: for further information visit .../index.html#<lint>` line, which was on all 10 clippy diagnostics of the 12, where the `-D clippy::<lint> implied by` note was on a lint's first diagnostic alone (8 of the 10), observed 2026-11-28, method: the same run's stderr, counted by `grep -c`.
+  - DECLINED, the task line's source (JSON diagnostics, by asking plain `--message-format=json`): it names every diagnostic, the compiler's own lints too, but cargo then renders none, so the gate would print the builder's diagnostics in cargo's place and drop the copies itself - 20 messages for the 12 diagnostics, observed 2026-11-28, method: the same crate under `--message-format=json`, its `compiler-message` lines counted. The brief rules out changing what the builder reads; the gate's own rendering of the 12 was equal to cargo's byte for byte on that one crate, which is one run and no proof. What would reopen it: a need to count the compiler's own lints.
+  - WHAT THE CHOSEN SOURCE COSTS: a lint of the compiler's own (`unused_variables`, `unused_comparisons`: 2 of the 12) and a compile error carry no link and are not named, and the names hang on clippy's wording of that one line (pinned by the test's fixture, the real stderr cut down). The lints a fix-up is sized by (`similar_names`, `too_many_lines`, `type_complexity`) are all clippy's.
+  - The names are bare, as clippy's pages spell them (`similar_names`, no `clippy::` before it): a CONVENTION of the line, the field being clippy's lints alone.
+  - The reader (`make task-time` counting reds by lint) is not a few lines - the measure crate reads no per-step field but `compiled`, observed 2026-11-28, method: `grep -rln compiled rust --include=*.rs` outside the rustc crate naming `where_time/columns/ran.rs` and its tests alone - and is filed as T585.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the `lints` field on a red `lint` line, its test red first | n/a: no lane or key changed | n/a: tooling | none | n/a |
 
 ### T580 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A red lint's line in the event log says which clippy lints fired and how many times each, so 462 T583's fix-ups are sized by kind from the record and not by how long a fix took.
+2. **The constraints.** T580's line; the brief's limits (what the lint prints to the builder stays, `cover.rs` is 462 T584's and is not touched, the reader only if a few lines); the Phase lines' form (451 T05, plan D4) and the `compiled` field's (451 T528), whose writers keep their signatures.
+3. **Where each comes from.** G: the GM's words on T579's verdict, 2026-11-28, in T583's line ("any amount of time that we spend fixing lint errors in the builders affects our task throughput"), which T580 lands before. R: `rust/gate/crates/rustc/src/rustc/lint.rs` and `phase.rs`. O: the scratch crate's two runs above; T579's record (`dev/measurements/2026-11-28/t579-lint-placement/results.md`: 96 red lint lines of 407, measured 2026-11-28 (`t579-runs.py` over the day's Phase lines)).
+4. **Do they describe the world here?** Yes: a pass's stderr reaches `stepped` whole in both lanes (`cargo` and `cargo_small` both end in `run_in`, which captures it), observed 2026-11-28, method: reading `rustc/run.rs`; and the lint stops at its first red pass, so the stderr read is that pass's alone.
+5. **The order.** After 462 T579, which filed it. Before 462 T583 (lint out of the builder's tier) and T585 (the reader).
+6. **The exits.** Green: the new test red on the old code and green after, the crate's first-tier checks green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none: one source was measured against the other on one scratch crate and the choice made on what a builder reads.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count` was 0 passed, 1 failed on the old code (the line's `lints` absent) and passes after, and `make builder-checks CRATE="rust/gate/crates/rustc"` is green at 181 tests, observed 2026-11-28, method: `make rust-test ONLY=` before the change and the first tier after.
+10. **Before moving a constant.** n/a: no constant moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on a map. It breaks no check: T579's measurement could not tell a mechanical red from a structural one, and the line now says.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes, a `[perf]` task (451 FR-013): it measures where the builders' lint fixing goes, by lint. It is no engine-speed task.
 
 
 ### T581 (<why: the finding or measurement that files it>)
@@ -3525,4 +3536,42 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T585 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T585 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T585 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 
