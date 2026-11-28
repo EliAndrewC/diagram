@@ -1883,49 +1883,7 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)
-
-- **Approach**: the entry `make builder-done ... ARBITER_FIX=` writes (`arbiter/fixes.rs` `pend_fix`, the hand-in's form) now names the pool TREE whose hand-in asked it, and is that hand-in's alone. `reviews/closing/landing.rs` reads it by one rule, `carries`, which both the first pass's excuse (`fix_hold_landing`) and the landing's settling (`settle_landing`) ask, so they cannot disagree: an entry naming a tree is carried only by a landing rooted at that tree (the hand-in's own first pass, and its rerun without the form, which T144 D5 kept); once the hand-in ends, `builder_done`'s `kept_in` names its commit on the entry in place of the tree (`landing::kept`, before the release), and it is carried only where the landing's HEAD holds that commit - the one rule of "carried", the author's time and the subject (`builder_done::holds`, a new public door over `held_by`, handed to both as a function; observed 2026-11-28, method: the diff read). A hold that ends without a done commit DROPS its tree's unended entries, one line each (`landing::released`, asked by `builder_tree`'s `release` and by the landed-hold loop of a handout); another tree's hand-in of the task ending drops an unended one too, one line (`landing::kept`'s `same`). A tree handed out to build on a done commit (461 T09) holds that work uncommitted, so the entry names that tree beside its commit (`landing::built_on`) until that tree's hand-in names the new commit. Measured 2026-11-28: the new hand-in test on the old code, red (`make rust-test CRATE=rust/gate/crates/land ONLY=land::hand_in::tests::fix`: 3 ran, 2 passed, 1 failed - the release said nothing and the entry stood); after, `make builder-checks` over the four crates: reviews 229 passed, arbiter 50, land 263, task 176, lint and format clean.
-
-| the entry names | it is | a landing carries it | ended by |
-|---|---|---|---|
-| neither a tree nor a commit | one written before this task | always, as before | its landing's push |
-| a tree | a hand-in not yet ended | only one rooted at that tree | the hand-in's end (to its commit), or the tree's release, which drops it and says so |
-| a commit | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the clone's HEAD its files stand committed in | where the landing's HEAD holds the commit | its landing's push |
-| both | that commit's work applied in a tree built on it | at that tree, or where the commit is held | that tree's hand-in (to the new commit), or its release (the tree alone goes) |
-
-### T151 Approach (checklist part A)
-
-1. **The goal, in the world.** A round arbiter's fix is marked done on main only by the landing that carries the work built for it; a builder that names the fix and never hands in leaves nothing behind, and the next builder of the task meets the open fix.
-2. **The constraints.** Feature 379 FR-004 (no going on while an arbiter tooling fix is open); 451 T182 (`LANDING=`'s entry, its excuse and its settling - kept, the entry now naming its commit, D7); 461 T144 (the hand-in's form, and its D5: the rerun after a refusal needs no form again - kept, in the hand-in's own tree); 461 T09 (a closing half or a repair built on a done commit commits that work again); the brief (`hand_in.rs` kept to the one call site: T130 and T155 change it tonight).
-3. **Where each comes from.** O: the task's line (T144's plan review, 2026-11-28); R: `landing.rs`, `fixes.rs` `pend_fix`, `builder_done.rs` `kept_in`, `build_on` and `held_by`, `builder_tree.rs` `release` and `take`, read 2026-11-28; R: the brief.
-4. **Do they describe the world here?** Yes: on the old code the new test hands in with the form, is refused for another reason, releases the tree, and the entry still stands with the release silent (the red run above).
-5. **The order.** After T144 (on main). Beside T130 and T155, which edit `hand_in.rs`: this task changes one doc line there, at `pass_with`.
-6. **The exits.** Green: the red test green, each path pinned (below), `make builder-checks` over reviews, task, arbiter and land. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/reviews rust/gate/crates/task rust/gate/crates/arbiter rust/gate/crates/land"`: 229, 176, 50 and 263 tests passed, lint and format clean, measured 2026-11-28 (that command's own lines).
-10. **Before moving a constant.** n/a.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** A wrong outcome: a done row on main for a fix whose work never landed, written with a note and a test of a builder whose tree was released - and, before that, a first pass excused of an open fix by it.
-
-**Decisions.**
-
-- D1: the entry is tied to its TREE, then to its COMMIT, rather than forgotten at each refusal (which T144 D5 priced and declined: every rerun would repeat three arguments) or tested only by "the entry's test file is in the landed tree" (the task line's second option): a test file is very often a shared `tests.rs` that stands in every tree, so its presence proves nothing about whose work landed. The tree is known where the entry is written, and the commit where the hand-in ends, with no new argument.
-- D2: one reading rule (`carries`) for the excuse and for the settling. Were the excuse wider than the settling, a landing would pass its first pass, write no done row and tick its task with the fix still open.
-- D3: "carried" is `builder_done`'s one rule (the author's time and the subject, which a cherry-pick keeps), not ancestry - the lane's carry picks the commit. `reviews` cannot build on `task` (`task` builds on it), so the rule is handed to `fix_hold_landing` and `settle_landing` as a function (`Held`, answered by `builder_done::holds`) by their three callers (`tick.rs`, `tick/refusal.rs`, `land/ticks.rs`; observed 2026-11-28, method: grep of both names over `rust/`), rather than written a second time in `landing.rs`, where it would drift.
-- D4: the drop is asked where a hold ends - `release` (which `make builder-tree-release` and a done's keeping both run; the done names its commit first, so its entry stays) and a handout's landed-hold loop. `make builder-tree-drop` asks nothing: it takes only a free tree, and a tree is freed by one of those two.
-- D5: an unended entry of another tree is superseded where a hand-in of the task ENDS (`kept_in`), not where one is asked: a hand-in without `ARBITER_FIX=` never reaches the arbiter's door, and asking it at the first pass would be a second edit of `hand_in.rs`. Until then that entry excuses nothing (D1), so nothing is read wrongly in between. A later hand-in naming the same trigger replaces the entry as `landing::add` always has, silently - the new entry is the truth for that trigger.
-- D6: an entry follows its commit into a tree built on it (`built_on`). Without it a closing half, or a repair, built on a build half that named the fix would be refused at its own first pass - its base does not hold the first commit - and its commit, which holds both halves, is not the one the entry names. Released with no commit of its own, the entry keeps the first commit, whose done ref still stands.
-- D7: `LANDING=`'s entry is tied the same way (the plan review's round 1 ruled leaving it "carried always" a narrowing of this task's own goal): `pend_fix` asks its files committed as they stand, so the entry names the clone's HEAD, and it is read through `holds` like a hand-in's - a landing in that clone holds the commit, the lane's landing holds it where it carried it, and a landing that carries neither meets the open fix. An entry naming neither a tree nor a commit is one written before this task and is carried as before; the clone's file held none on 2026-11-28 (read: the file absent), so that row is for another clone's leftover only.
-- D8: amends T144 D5: the entry still stands across a refusal, and now only for the tree that wrote it; its stated cost is gone.
-
-**Found and left?** none
-
-**Performance work?** no - a `[bugfix]` of the builders' process.
-
-
-<!-- plan-archive: T153 to T153 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: T151 to T151 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T150 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
