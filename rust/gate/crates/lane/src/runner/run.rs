@@ -57,7 +57,12 @@
 //! THE SEAMS LEFT: a carry refused on the lane's own tree ([`CARRY_REFUSED`]) ends the step with an error after its line, and a `make` that cannot
 //! start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review)
 //! after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
-//! next `make lane-start` resumes it as a new attempt.
+//! next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE TICKS ([`TICKS`], after a green gate) stops it the same
+//! way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`).
+//!
+//! A FIRST-PASS HOLD IS A WAIT (461 T109): the changes a hold names by task leave the set, neither landed nor ejected, a halving under
+//! way ends, and the rest run again; at the batch's end, ended so the holding task's own hand-in is not stuck behind it, the runner
+//! stops with one `owed` line naming the waiters and the row's `make land` commands, rather than form them again every poll.
 //!
 //! THE TRIPWIRE BY TASK (461 T18, `crate::tripwire`): an ejection that pins a task a second time files no repair - the change held by
 //! its `eject` line, the arbiter asked, the batch's `stop` line, the runner stopped ([`trip`]) - and each step first files the repair
@@ -328,6 +333,8 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         landed: Vec::new(),
         halving: None,
         tree: PathBuf::new(),
+        waited: Vec::new(),
+        holds: (Vec::new(), Vec::new(), String::new()),
     };
     let earlier = log::batches(&log::read(l.common))
         .into_iter()
@@ -384,10 +391,18 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
                     break;
                 }
             }
+            Attempt::Held {
+                waiting,
+                rows,
+                commands,
+                attempt,
+            } => b.held(&todo, &waiting, rows, commands, attempt),
+            Attempt::Refused(out, named) => b.refused(l, id, &tree, &todo, &out, &named)?,
             Attempt::Red(out) => b.red(l, id, &tree, &todo, out)?,
         }
     }
-    ended_batch(l, id, changes, &b.landed, said, runs, began)
+    ended_batch(l, id, changes, &b.landed, said, runs, began)?;
+    b.waited_stop(l, id)
 }
 
 /// A batch's run in progress: the changes neither landed nor ejected, those landed, and the halving under way.
@@ -398,6 +413,9 @@ struct Run {
     halving: Option<(Halving, Vec<HandIn>, Vec<Redden>)>,
     /// The lane's tree as the last attempt left it, where a halving's ejection asks the round arbiter (461 T18).
     tree: PathBuf,
+    /// The changes a hold left waiting (461 T109), with the hold's rows, commands and attempt file, said at the batch's end.
+    waited: Vec<HandIn>,
+    holds: (Vec<String>, Vec<String>, String),
 }
 
 impl Run {
@@ -430,6 +448,66 @@ impl Run {
         };
         self.left.retain(|h| !gone(h));
         self.halving = None;
+    }
+
+    /// A set a hold refused (461 T109): its held changes leave the batch, neither landed nor ejected, so they read `waiting` once it
+    /// ends; a halving under way ends, as at a conflict (its set no longer runs as asked), and the rest run as one.
+    fn held(
+        &mut self,
+        todo: &[&HandIn],
+        waiting: &[usize],
+        rows: Vec<String>,
+        commands: Vec<String>,
+        attempt: String,
+    ) {
+        let out: Vec<HandIn> = waiting.iter().map(|&i| todo[i].clone()).collect();
+        self.left
+            .retain(|h| !out.iter().any(|o| o.commit == h.commit));
+        self.waited.extend(out);
+        self.holds = (rows, commands, attempt);
+        self.halving = None;
+    }
+
+    /// A set first-pass rows refused, naming changes of it (461 T109): each change named routed as a repair entry of its own, `why`
+    /// `refusal`, its rows whole - no pin - and a halving under way ended, as at a hold.
+    fn refused(
+        &mut self,
+        l: &Lane,
+        id: &str,
+        tree: &Path,
+        todo: &[&HandIn],
+        out: &Redden,
+        named: &[(usize, Vec<String>)],
+    ) -> Result<(), String> {
+        let groups: Vec<Group> = named
+            .iter()
+            .map(|(i, rows)| (vec![todo[*i]], rows.clone(), REFUSAL))
+            .collect();
+        let gone = file_groups(l, id, tree, out, &groups)?;
+        self.left.retain(|h| !gone.contains(&h.commit));
+        self.halving = None;
+        Ok(())
+    }
+
+    /// THE BATCH ENDED, ITS HELD CHANGES WAITING (461 T109): ended, not left open, so the holding task's own hand-in is not stuck
+    /// behind it; the runner stops, as at an unnamed refusal, rather than form the held changes into a batch again every poll - the
+    /// next `make lane-start` (the holding task's hand-in starts one) forms them again, beside it where its hand-in follows them.
+    fn waited_stop(&self, l: &Lane, id: &str) -> Result<(), String> {
+        let Some(first) = self.waited.first() else {
+            return Ok(());
+        };
+        let tasks: Vec<String> = self.waited.iter().flat_map(|h| h.tasks.clone()).collect();
+        let (rows, commands, at) = &self.holds;
+        let land = if commands.is_empty() {
+            String::new()
+        } else {
+            format!(" ({})", commands.join("; "))
+        };
+        stopped(
+            l,
+            id,
+            format!("lane: batch {id}: {} {} left waiting on a hold, not ejected ({}) - the hold ends when the task holding it lands, beside them{land}; the runner stopped, and the next make lane-start forms them again: {at}", first.feature, tasks.join(" "), rows.join("; ")),
+        )
     }
 
     /// A pushed set: landed, and a halving told it was green.
@@ -628,8 +706,20 @@ pub const CARRY_REFUSED: &str = "carry: refused - nothing carried";
 /// from the attempt's output as the suites' and the first pass's lines are (461 T19).
 pub const PUSH_FAILED: &str = "land: the push failed (exit ";
 
+/// The landing's own line for a refusal after a green gate, before anything is ticked (`land.rs`: the ledger refusal and the writer
+/// refusal), read from the attempt's output as [`PUSH_FAILED`] is (461 T109; the round arbiter's ruling on `ask:lane-T301`).
+pub const TICKS: &str = "land: refused before the ticks - ";
+
 /// How an attempt ended (step 3).
 enum Attempt {
+    /// Refused by a first-pass hold (461 T109): the changes held, by their indices in the set, the hold's rows, the `make land`
+    /// commands they name, and the attempt file.
+    Held {
+        waiting: Vec<usize>,
+        rows: Vec<String>,
+        commands: Vec<String>,
+        attempt: String,
+    },
     /// Its push went out.
     Pushed,
     /// Its gate green, its push failed: the landing's [`PUSH_FAILED`] line and the attempt file.
@@ -638,6 +728,8 @@ enum Attempt {
         attempt: String,
         spec: String,
     },
+    /// Refused by first-pass rows each naming changes of the set (461 T109): the attempt, and each change named with its rows whole.
+    Refused(Redden, Vec<(usize, Vec<String>)>),
     /// Red, for its ejection.
     Red(Redden),
 }
@@ -768,10 +860,37 @@ fn land(
             format!("lane: batch {id}: make land ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
         );
     };
-    // A FIRST-PASS REFUSAL NAMING NO CHANGE EJECTS NOTHING (461 T15's plan review, round 1): a hold, a lock or an owed round is no
-    // change's fault and refuses their repairs again - and every half a halving ran, so halving it would eject every change one by
-    // one (461 T24) - so the runner stops with the batch open, as at exit -1; a refusal whose every row names one change of the batch
-    // ejects those changes as any placed red does, and one whose rows name several is halved as any red the record cannot place
+    read_refusal(
+        l,
+        id,
+        n,
+        &output,
+        refused,
+        Redden {
+            n,
+            spec,
+            attempt: at,
+            units,
+            verdict,
+        },
+    )
+}
+
+/// A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the
+/// runner stopped, a hold's wait, a refusal routed, or a red for its ejection.
+fn read_refusal(
+    l: &Lane,
+    id: &str,
+    n: usize,
+    output: &str,
+    refused: Refusal,
+    red: Redden,
+) -> Result<Attempt, String> {
+    let at = red.attempt.clone();
+    // A FIRST-PASS REFUSAL NAMING NO CHANGE EJECTS NOTHING (461 T15's plan review, round 1): a lock or an owed round is no change's
+    // fault and refuses their repairs again - and every half a halving ran, so halving it would eject every change one by one (461
+    // T24) - so the runner stops with the batch open, as at exit -1; a hold waits, and a refusal whose rows name changes routes them
+    // (461 T109, below)
     if let Refusal::Unnamed(rows) = &refused {
         return stopped(
             l,
@@ -779,13 +898,37 @@ fn land(
             format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}) - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
         );
     }
-    Ok(Attempt::Red(Redden {
-        n,
-        spec,
-        attempt: at,
-        units,
-        verdict,
-    }))
+    // A HOLD IS A WAIT (461 T109): the changes it holds wait for the task holding them to land, the rest run again
+    if let Refusal::Held {
+        rows,
+        commands,
+        waiting,
+    } = refused
+    {
+        return Ok(Attempt::Held {
+            waiting,
+            rows,
+            commands,
+            attempt: at,
+        });
+    }
+    // A REFUSAL BEFORE THE TICKS IS BOOKKEEPING (461 T109, T117; the round arbiter's ruling on `ask:lane-T301`): its gate ran green, so
+    // it is no change's red - never halved, ejected or pinned; the runner stops with the batch open, the line's own command its answer
+    if let Some(line) = output.lines().find(|x| x.contains(TICKS)) {
+        return stopped(
+            l,
+            id,
+            format!("lane: batch {id}: make land refused before the ticks at attempt {n}, its gate green - no change's red, nothing ejected ({}) - answer it in the clone, then make lane-start resumes the batch: {at}", line.trim()),
+        );
+    }
+    // A FIRST-PASS ROW NAMING ITS CHANGE IS ROUTED, NOT RED (461 T109; the round arbiter's ruling on `ask:lane-T301`, batch 462-10's
+    // r15): each change any row names ejected `refusal` with those rows whole, their commands its builder's answer - never halved,
+    // never a pin; a row naming several changes routes each (the algorithmically easier route: a refusal is no judgment of the
+    // code, and a change it names wrongly answers it by handing in again, at no pin)
+    if let Refusal::Named(named) = refused {
+        return Ok(Attempt::Refused(red, named));
+    }
+    Ok(Attempt::Red(red))
 }
 
 /// The runner stopped with batch `id` open: its own `owed` line, `"stopped": true` so no death line follows it (`wake::dead`), and
@@ -821,7 +964,7 @@ fn change_of(tree: &Path, h: &HandIn) -> Change {
 }
 
 mod eject;
-use eject::{conflicted, eject, file_groups, integrate, outcome, Group};
+use eject::{conflicted, eject, file_groups, integrate, outcome, Group, REFUSAL};
 
 #[cfg(test)]
 mod tests;

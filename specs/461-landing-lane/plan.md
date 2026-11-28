@@ -1193,31 +1193,33 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T109 (<why: the finding or measurement that files it>)
+### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the lane read a landing refusal as a change's red. Three shapes, measured 2026-11-28 from `.git/l7r-lane/lane.jsonl` and the attempt files: (a) a first-pass HOLD (`held by T107 ... - and T36 cannot land beside it`, 461-5-3.log) placed on T36 by the path `rust/gate/CLAUDE.md` its text names and ejected `red` as r7, and again inside a halving as r8 (461-5-6.log, T87), though it ends when T107 lands; (b) a first-pass row naming its task (`T560: tick: refused - the round arbiter's tooling fix is open`, 462-10-2.log) ejected `red` as r15, a pin; (c) `land: refused before the ticks` after a green gate (461-5-7.log, `red: []`; 462-9) read as unplaced and halved, ejecting T95/T96 `inferred` (T117) and pinning T301 (`ask:lane-T301`). The fix, in `rust/gate/crates/lane`: `attribute::refusal` reads a hold row by the tasks of its ` - and <tasks> cannot land beside it` clause (`land/ready.rs`'s `hold` names every task of the landing), never by a path, as `Refusal::Held` - its changes leave the set, neither landed nor ejected, a halving under way ends, the rest runs again, and once the batch ends (ended, so the holding task's own hand-in is not stuck behind an open batch) the runner stops with one `owed` line naming the waiters and the row's `make land` commands, rather than form them again every poll; a row naming changes (`Refusal::Named`, now with each change's rows whole) routes each as a repair entry `why` `refusal` with the rows for their commands, which `tripwire::PINS` does not hold, so no pin and no trip, and is never halved; a `land: refused before the ticks` line (`run::TICKS`) stops the runner with the batch open, nothing ejected or halved. The ruling's second half: cargo's `thread '<test>' panicked at <path>:` line is a `<file> test` unit (`rust/` + its path); where a change's delta holds that file it stands in for its crate's `test` unit, so the culprit is placed, not halved over the crate's members (461-4-1.log's bundle test); one no change holds is dropped and the crate's unit stands. A row naming no change, a hold naming none of the batch's tasks among them, still stops the batch open (T15). T117's remaining part (a ledger refusal written or recarried and the batch rerun by the lane itself) is left to T117, filed in a hand-in not yet on main: the runner now stops with the batch open and the refusal's own `make ledger-owed` command in its line. Red-first: the three hold.rs tests failed 3 of 3 on the old code (each `step` returned Ok, the batch ended with its ejections), then the refusal and failing-test tests 2 of 2 (`why` `red`; `Candidates([0, 1])`); green after, the T24 two-change test and T15's task-row test restated (`refusal`, the row whole).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| hold a wait, refusal routed, ticks stop, test placed | `runner::run::tests::hold` (its tests), `attribute::tests::a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others` | n/a (lane crate only) | none | none |
 
 ### T109 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A landing refusal that is bookkeeping - a hold, a first-pass row, a refusal before the ticks - never ejects a change as a red or pins its task; a hold's changes wait for its task to land; a failing test is placed on the change that holds it.
+2. **The constraints.** FR-004 and D6 step 2 (a red placed by the record, else halved), D7 (repairs), 461 T18 (the pin: `red`, `inferred`, `unplaced`), T15's plan review (a row naming no change stops the batch open), the round arbiter's ruling on `ask:lane-T301`.
+3. **Where each comes from.** O: lane.jsonl lines 185-206 and 243-252 (batches 461-5, 461-7, 462-10), attempts 461-5-3..7, 461-7-2, 462-10-2, 461-4-1; R: specs/462-efficiency-backlog/arbiter.jsonl `ask:lane-T301`; G: none beyond the ruling.
+4. **Do they describe the world here?** Yes: the incident rows are the fixtures, cut, in hold.rs and attribute/tests.rs.
+5. **The order.** After T15, T24, T76, T78, T86; before T117's remaining part.
+6. **The exits.** Green: the lane crate's tests and the builder checks. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The four hold.rs tests and the failing-test attribute test green; `make builder-checks CRATE="rust/gate/crates/lane rust/gate/crates/land"` green.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** The lane's owed lines: a held or refused change no longer reads `ejected -> repair` with a pin toward the arbiter, a green-gate refusal no longer halves the batch, and a test red names its culprit rather than every change of its crate.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- A held change is the oldest waiting hand-in, so `batch::form` forms nothing of another feature behind it until its hold ends (the holding task's hand-in, which forms beside it where it follows it in the same feature): observed 2026-11-28, method: `batch::form`'s rule read (the oldest waiting first, cut at another feature). Not fixed here: changing the batch order is D5's rule, outside this defect. Filed as T123; lands before T110.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
 
 ### T110 (<why: the finding or measurement that files it>)
@@ -1698,6 +1700,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T117 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T123 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T123 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

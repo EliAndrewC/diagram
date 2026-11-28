@@ -99,8 +99,10 @@ pub(super) fn file_groups(
     );
     let trips: Vec<Vec<Trip>> = groups
         .iter()
-        .map(|(hs, _, _)| {
+        .map(|(hs, _, why)| {
+            // a refusal pins nothing (461 T109): it trips nothing
             hs.iter()
+                .filter(|_| tripwire::PINS.contains(why))
                 .flat_map(|h| {
                     tripwire::trips(&history, &entries, &hand_ins, &h.feature, &h.tasks, id)
                 })
@@ -134,7 +136,8 @@ pub(super) fn file_groups(
         }
         let feature = hs.first().map_or("", |h| h.feature.as_str());
         let line = format!(
-            "lane: batch {id} red at attempt {} - {feature} {} ejected as repair {r} ({}) - make builder-next hands it to a fresh builder: {}",
+            "lane: batch {id} {} at attempt {} - {feature} {} ejected as repair {r} ({}) - make builder-next hands it to a fresh builder: {}",
+            if *why == REFUSAL { "refused" } else { "red" },
             red.n,
             tasks.join(" "),
             said(group),
@@ -147,6 +150,10 @@ pub(super) fn file_groups(
     }
     trip(l, id, tree, red, &held)
 }
+
+/// The `why` of a change a first-pass row names (461 T109): routed to its builder with the row, whole, for its command; not in
+/// [`tripwire::PINS`], so it pins nothing and trips nothing.
+pub(super) const REFUSAL: &str = "refusal";
 
 /// An ejection's group: its changes, its units and its `why`.
 pub(super) type Group<'a> = (Vec<&'a HandIn>, Vec<String>, &'static str);

@@ -309,25 +309,37 @@ fn a_row_s_continuation_lines_are_that_row_so_a_task_s_refusal_over_several_line
     let r = reds(&[], SPAN, Path::new("/lane"), T278);
     assert_eq!(r.len(), 1);
     assert!(r[0].unit.starts_with("first-pass T278: tick: refused - (1) tick: refused - 462-efficiency-backlog's plan decisions"));
-    assert_eq!(refusal(&r, &batch), Refusal::Named(vec![0]));
+    assert!(
+        matches!(refusal(&r, &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 0 && n[0].1[0].ends_with("(feature 385 D8)"))
+    );
     assert_eq!(
         attribute(&r, &batch),
         Verdict::Placed(vec![(0, vec![r[0].unit.clone()])])
     );
-    // a hold after it is a row of its own, and names no change though it names T278: the runner stops, nothing ejected (461 T15)
+    // a hold after it is a row of its own, holding T278 by task: T278's change waits, nothing ejected (461 T109; T15 stopped here)
     let held = T278.replace(
         "make: *** [Makefile:662: land] Error 2\n",
-        "  held by 462 T270 - and T278 cannot land beside it (451 T101): not started\n",
+        "  held by 462 T270 - and T278 cannot land beside it (451 T101): not started (make land F=462 T=\"T278 T270\")\n",
     );
     let r = reds(&[], SPAN, Path::new("/lane"), &held);
     assert_eq!(r.len(), 2);
     assert_eq!(
         refusal(&r, &batch),
-        Refusal::Unnamed(vec![
-            "first-pass held by 462 T270 - and T278 cannot land beside it (451 T101): not started"
-                .to_owned()
-        ])
+        Refusal::Held {
+            rows: vec![r[1].unit.clone()],
+            commands: vec!["make land F=462 T=\"T278 T270\"".to_owned()],
+            waiting: vec![0],
+        }
     );
+    // a hold naming none of the batch's tasks names no change, though its text names a path of one (461 T109)
+    let other = held.replace("and T278 cannot", "and T999 cannot") + "  held by T1 x\n";
+    let r = reds(
+        &[],
+        SPAN,
+        Path::new("/lane"),
+        &other.replace("not started", "specs/462-efficiency-backlog/plan.md"),
+    );
+    assert!(matches!(refusal(&r, &batch), Refusal::Unnamed(rows) if rows.len() == 2));
     // the attempt file as the first pass wrote it before T76, every line two spaces in: four rows of five name no change
     let before = T278.replace("\n      ", "\n  ");
     let r = reds(&[], SPAN, Path::new("/lane"), &before);
@@ -438,4 +450,49 @@ fn a_line_no_test_reaches_names_the_change_that_touches_its_file() {
         attribute(&both, &[change(&["x.rs"], &["T01"])]),
         Verdict::Unplaced
     );
+}
+
+/// Batch 461-4 attempt 1's failing test, as cargo prints it (`l7r-lane/attempts/461-4-1.log`, 2026-11-28): its file from the
+/// workspace's root, `rust/`.
+const PANIC: &str = "---- record::bundle::depiction::tests::a_depiction_bundle_with_its_crop stdout ----
+
+thread 'record::bundle::depiction::tests::a_depiction_bundle_with_its_crop' panicked at gate/crates/bundle/src/record/bundle/depiction/tests.rs:63:5:
+";
+
+/// The round arbiter's ruling on `ask:lane-T301`, its second half (461 T109): a failing test is placed on the change whose delta holds
+/// its file, where its crate's red alone names every change under the crate.
+#[test]
+fn a_failing_test_names_the_change_that_holds_its_file_over_its_crate_s_others() {
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let events = [phase(
+        "test",
+        101,
+        a,
+        b,
+        "/lane",
+        &["rust/gate/crates/bundle"],
+    )];
+    let batch = [
+        change(
+            &["rust/gate/crates/bundle/src/record/bundle/check.rs"],
+            &["T1"],
+        ),
+        change(
+            &["rust/gate/crates/bundle/src/record/bundle/depiction/tests.rs"],
+            &["T2"],
+        ),
+    ];
+    let r = reds(&events, SPAN, Path::new("/lane"), PANIC);
+    assert_eq!(
+        attribute(&r, &batch),
+        Verdict::Placed(vec![(
+            1,
+            vec!["rust/gate/crates/bundle/src/record/bundle/depiction/tests.rs test".to_owned()]
+        )])
+    );
+    // a failing test in a file no change holds leaves the crate's red to name them, as before
+    let elsewhere = PANIC.replace("depiction/tests.rs", "other.rs");
+    let r = reds(&events, SPAN, Path::new("/lane"), &elsewhere);
+    assert_eq!(attribute(&r, &batch), Verdict::Candidates(vec![0, 1]));
+    assert_eq!(refusal(&r, &batch), Refusal::None);
 }

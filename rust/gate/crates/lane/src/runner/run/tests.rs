@@ -525,8 +525,9 @@ fn a_check_s_phase_line_in_the_lane_s_tree_is_filed_where_the_attribution_reads_
     assert_eq!(units, ["lib/two test"]);
 }
 
-/// 461 T15's plan review: a first-pass refusal naming no change of the batch (a hold, a lock) ejects nothing - the runner stops with
-/// the batch open, its line the runner's own `stopped` one; a refusal whose row names a task of the batch ejects that change alone.
+/// 461 T15's plan review: a first-pass refusal naming no change of the batch (a lock) ejects nothing - the runner stops with the
+/// batch open, its line the runner's own `stopped` one; a refusal whose row names a task of the batch routes that change alone
+/// (`why` `refusal` since 461 T109).
 #[test]
 fn a_first_pass_refusal_naming_no_change_ejects_nothing_and_one_naming_a_task_ejects_its_change() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
@@ -556,9 +557,9 @@ fn a_first_pass_refusal_naming_no_change_ejects_nothing_and_one_naming_a_task_ej
     let lines = w.lane();
     let eject = lines.iter().find(|x| x["event"] == "eject").unwrap();
     assert_eq!(eject["change"], json!(two));
-    assert_eq!(eject["why"], "red");
+    assert_eq!(eject["why"], "refusal");
     let units = repairs::read(&w.common)[0]["units"].clone();
-    assert_eq!(units, json!(["first-pass T02: owes its claims round"]));
+    assert_eq!(units, json!(["T02: owes its claims round"]));
     let b = open(&w);
     let left = crate::runner::remaining(&b, &std::collections::BTreeSet::new());
     assert_eq!(left, [one]);
@@ -566,10 +567,10 @@ fn a_first_pass_refusal_naming_no_change_ejects_nothing_and_one_naming_a_task_ej
 
 /// 461 T15's plan review, round 2: a first-pass row naming two changes of the batch ejects those two as one entry and the rest runs
 /// again; a row naming one beside a row naming none stops the batch, nothing ejected.
-/// A first-pass row naming two changes is halved as a red the record cannot place (461 T24's plan review): each named change refused
-/// wherever it runs is ejected `red` after its own one-change run, and the innocent one lands - not ejected beside them as T15 did.
+/// A first-pass row naming two changes routes each as a refusal of its own (461 T109, where 461 T24 halved it and ejected each `red`
+/// after its own one-change run): never a pin, and the change it does not name lands.
 #[test]
-fn a_first_pass_row_naming_two_changes_is_halved_each_ejected_alone_and_the_rest_lands() {
+fn a_first_pass_row_naming_two_changes_routes_each_as_a_refusal_and_the_rest_lands() {
     let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
     let w = world("lane-run-refused-two");
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
@@ -589,7 +590,10 @@ fn a_first_pass_row_naming_two_changes_is_halved_each_ejected_alone_and_the_rest
         .collect();
     assert_eq!(
         ejected,
-        [(&json!(one), &json!("red")), (&json!(two), &json!("red"))]
+        [
+            (&json!(one), &json!("refusal")),
+            (&json!(two), &json!("refusal"))
+        ]
     );
     assert_eq!(repairs::read(&w.common).len(), 2);
     let end = lines.iter().rev().find(|x| x["event"] == "landed").unwrap();
@@ -911,4 +915,5 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
 mod conflict;
 mod halving;
 mod tree_lock;
+mod hold;
 mod tripwire;

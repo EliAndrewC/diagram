@@ -16,6 +16,10 @@
 //!   touched, yet both crates' `cover-run` Phase lines were `code` 0, so the record held no unit and the batch of six was ejected
 //!   unplaced, `l7r-lane/attempts/462-3-1.log`, 2026-11-28); the path is read from the tree's root, a path outside it kept whole;
 //!   a failed cover run names its crate on a red Phase line, never a file, so the two do not meet over one crate;
+//! - a failing test, named in the attempt's output by cargo's `thread '<test>' panicked at <path>:<line>:<col>:` line, its path from
+//!   the workspace's root (`rust/`), one unit a file, `<file> test` (461 T109, the round arbiter's ruling on `ask:lane-T301`): where a
+//!   change's delta holds that file it stands in for its crate's `test` unit, which would name every change under the crate (batch
+//!   461-4's bundle test, `l7r-lane/attempts/461-4-1.log`); one no change holds is dropped and the crate's unit stands;
 //! - a red hook suite, named in the attempt's output by `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, the job its guard's file
 //!   name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`; `tests/hooks/hookrun.sh`'s id); D6's spelling
 //!   `test-<name>-hooks.sh` read too; one unit `hooks <guard file>`;
@@ -53,6 +57,9 @@ pub const STEPS: [&str; 5] = ["test", "lint", "cover-build", "cover-run", "build
 const SUITE: &str = "HOOK TESTS FAILED: ";
 /// The cover step's line for a file with lines no test reaches (`rustc.rs`'s `cover_ran`): `<path> - lines no test reaches: <lines>`.
 const UNREACHED: &str = " - lines no test reaches: ";
+/// cargo's line for a failing test (`thread '<name>' panicked at <path>:<line>:<col>:`), its path from the workspace's root, [`WORKSPACE`].
+const PANICKED: &str = "' panicked at ";
+const WORKSPACE: &str = "rust/";
 /// A file unit's step, as data-model.md's `<dir> <step>` form writes it.
 const COVER_RUN: &str = "cover-run";
 /// `make land`'s first pass, refused before anything ran: its rows follow, [`ROW_INDENT`] in, and a row's own further lines deeper
@@ -60,6 +67,9 @@ const COVER_RUN: &str = "cover-run";
 const ROWS: &str = "Every refusal:";
 /// A first-pass row's indent; a line of the block indented deeper continues the row above it (461 T76).
 const ROW_INDENT: &str = "  ";
+/// A first-pass hold's row (`land/cheap.rs`: `held by <the mark's task>`), and the clause naming the tasks it holds (461 T109).
+const HOLD: &str = "held by ";
+const BESIDE: &str = " cannot land beside it";
 /// A first-pass row's unit is cut to this many characters (the line `make lane-wait` prints stays one line).
 const ROW_CUT: usize = 120;
 /// A several-crate unit names this many of its crates and counts the rest, so the owed line stays one line (GUESS knob, a reading aid).
@@ -79,6 +89,8 @@ enum Kind {
     Crates(Vec<String>),
     /// A file the cover step names, from the tree's root (461 T86).
     File(String),
+    /// A failing test's file, from the tree's root (461 T109).
+    Test(String),
     /// A guard's file name.
     Suite(String),
     /// A first-pass row, whole.
@@ -182,20 +194,7 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
         kind: Kind::Row(text),
     };
     for line in text.lines() {
-        if let Some((path, _)) = line.split_once(UNREACHED) {
-            let file = under(path.trim(), &roots);
-            add(Red {
-                unit: format!("{file} {COVER_RUN}"),
-                kind: Kind::File(file),
-            });
-        }
-        if let Some(job) = line.split_once(SUITE).map(|(_, j)| j) {
-            let guard = suite_of(job.split_whitespace().next().unwrap_or_default());
-            add(Red {
-                unit: format!("hooks {guard}"),
-                kind: Kind::Suite(guard),
-            });
-        }
+        line_units(line, &roots, &mut add);
         if line.contains(ROWS) {
             in_rows = true;
             continue;
@@ -225,6 +224,32 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
     out
 }
 
+/// The units one line of the output names: a file no test reaches, a failing test's file, a red suite (the module's doc).
+fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red)) {
+    if let Some((path, _)) = line.split_once(UNREACHED) {
+        let file = under(path.trim(), roots);
+        add(Red {
+            unit: format!("{file} {COVER_RUN}"),
+            kind: Kind::File(file),
+        });
+    }
+    if let Some((_, at)) = line.split_once(PANICKED) {
+        let path = at.split(':').next().unwrap_or_default().trim();
+        let file = format!("{WORKSPACE}{path}");
+        add(Red {
+            unit: format!("{file} test"),
+            kind: Kind::Test(file),
+        });
+    }
+    if let Some(job) = line.split_once(SUITE).map(|(_, j)| j) {
+        let guard = suite_of(job.split_whitespace().next().unwrap_or_default());
+        add(Red {
+            unit: format!("hooks {guard}"),
+            kind: Kind::Suite(guard),
+        });
+    }
+}
+
 /// `path` from the tree's root where one of `roots` holds it, else whole.
 fn under(path: &str, roots: &[std::path::PathBuf]) -> String {
     roots
@@ -251,7 +276,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             let dir = format!("{d}/");
             change.files.iter().any(|f| f.starts_with(&dir))
         }),
-        Kind::File(file) => change.files.iter().any(|f| f == file),
+        Kind::File(file) | Kind::Test(file) => change.files.iter().any(|f| f == file),
         Kind::Suite(guard) => {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
@@ -288,34 +313,94 @@ fn touches(red: &Red, change: &Change) -> bool {
 pub enum Refusal {
     /// No first-pass row among the units: the first pass did not refuse.
     None,
-    /// The rows naming no change of the batch (a hold, a lock, a round no task of it owes): the runner stops, nothing ejected.
+    /// The rows naming no change of the batch (a hold naming none of its tasks, never read by the paths it names; a lock; a round
+    /// no task of it owes): the runner stops, nothing ejected.
     Unnamed(Vec<String>),
-    /// Every row names one change or more: the changes any row names, by their indices, in order.
-    Named(Vec<usize>),
+    /// A HOLD (461 T109): a started task's mark holds the landing of the changes its rows name by task, until that task lands - a
+    /// wait, no change's red. The rows' units, the `make land` commands they name, and the changes held, by their indices, in order.
+    Held {
+        rows: Vec<String>,
+        commands: Vec<String>,
+        waiting: Vec<usize>,
+    },
+    /// Every row names one change or more: the changes any row names, by their indices, in order, each with the rows naming it,
+    /// whole - a refusal is routed to its builder with its own command, never read as a red (461 T109).
+    Named(Vec<(usize, Vec<String>)>),
+}
+
+/// The tasks a hold row holds: those its ` - and <tasks> cannot land beside it` names (`land/ready.rs`'s `hold`, which names every
+/// task of the landing); none where the row is no hold or names none.
+fn held_tasks(row: &str) -> Vec<&str> {
+    row.strip_prefix(HOLD)
+        .and_then(|r| r.split_once(BESIDE))
+        .and_then(|(head, _)| head.rsplit_once(" - and "))
+        .map_or(Vec::new(), |(_, tasks)| tasks.split_whitespace().collect())
+}
+
+/// The `make land` commands a row names in parentheses (`land them together (make land F=461 T="T36 T107")`), each once.
+fn commands(row: &str, out: &mut Vec<String>) {
+    for (_, rest) in row
+        .match_indices("(make land ")
+        .map(|(i, _)| row.split_at(i + 1))
+    {
+        let cmd = rest.split_once(')').map_or(rest, |(c, _)| c).to_owned();
+        if !out.contains(&cmd) {
+            out.push(cmd);
+        }
+    }
 }
 
 /// The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though
-/// another names one - nothing lands while it stands, and its named change is ejected on the resume once it clears.
+/// another names one - nothing lands while it stands, and its named change is ejected on the resume once it clears; else a hold
+/// naming changes by task leaves them waiting (461 T109: batch 461-5 ejected T36 and T87 on a hold that ended when T107 landed,
+/// read by the paths its text names), whatever the other rows name - the rest runs again and meets its own refusal afresh.
 #[must_use]
 pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
-    let rows: Vec<&Red> = reds
+    let rows: Vec<(&Red, &String)> = reds
         .iter()
-        .filter(|r| matches!(r.kind, Kind::Row(_)))
+        .filter_map(|r| match &r.kind {
+            Kind::Row(text) => Some((r, text)),
+            _ => None,
+        })
         .collect();
     if rows.is_empty() {
         return Refusal::None;
     }
-    let unnamed: Vec<String> = rows
-        .iter()
-        .filter(|r| !changes.iter().any(|c| touches(r, c)))
-        .map(|r| r.unit.clone())
-        .collect();
+    let (mut unnamed, mut held, mut cmds) = (Vec::new(), Vec::new(), Vec::new());
+    let mut waiting: BTreeSet<usize> = BTreeSet::new();
+    for &(r, text) in &rows {
+        let tasks = held_tasks(text);
+        let holds: Vec<usize> = (0..changes.len())
+            .filter(|&i| changes[i].tasks.iter().any(|t| tasks.contains(&t.as_str())))
+            .collect();
+        if !holds.is_empty() {
+            waiting.extend(holds);
+            held.push(r.unit.clone());
+            commands(text, &mut cmds);
+        } else if text.starts_with(HOLD) || !changes.iter().any(|c| touches(r, c)) {
+            unnamed.push(r.unit.clone());
+        }
+    }
     if !unnamed.is_empty() {
         return Refusal::Unnamed(unnamed);
     }
+    if !waiting.is_empty() {
+        return Refusal::Held {
+            rows: held,
+            commands: cmds,
+            waiting: waiting.into_iter().collect(),
+        };
+    }
     Refusal::Named(
         (0..changes.len())
-            .filter(|&i| rows.iter().any(|r| touches(r, &changes[i])))
+            .filter_map(|i| {
+                let texts: Vec<String> = rows
+                    .iter()
+                    .filter(|(r, _)| touches(r, &changes[i]))
+                    .map(|(_, t)| (*t).clone())
+                    .collect();
+                (!texts.is_empty()).then_some((i, texts))
+            })
             .collect(),
     )
 }
@@ -325,7 +410,22 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
 pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
     let mut placed: Vec<(usize, Vec<String>)> = Vec::new();
     let mut several: BTreeSet<usize> = BTreeSet::new();
-    for red in reds {
+    // a failing test's file a change holds stands for its crate's `test` red; one no change holds is dropped, its crate's standing
+    let tests: Vec<&String> = reds
+        .iter()
+        .filter_map(|r| match &r.kind {
+            Kind::Test(f) if changes.iter().any(|c| touches(r, c)) => Some(f),
+            _ => None,
+        })
+        .collect();
+    let stands = |r: &&Red| match &r.kind {
+        Kind::Test(f) => tests.contains(&f),
+        Kind::Crates(dirs) if r.unit.ends_with(" test") => !tests
+            .iter()
+            .any(|f| dirs.iter().any(|d| f.starts_with(&format!("{d}/")))),
+        _ => true,
+    };
+    for red in reds.iter().filter(stands) {
         let names: Vec<usize> = (0..changes.len())
             .filter(|&i| touches(red, &changes[i]))
             .collect();
