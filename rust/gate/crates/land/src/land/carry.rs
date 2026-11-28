@@ -24,7 +24,8 @@
 //!   lacks; one heading over different words on the two sides stops (451 T300).
 //! - `specs/*/plan-review.json`, merged three-way by the record's own merge (`plan merge-record`, 451 T256), always in process: the
 //!   pick runs with the record's git driver failing, so the merge is given the merged plan.md and keeps the verdict on the text
-//!   there (451 T495).
+//!   there (451 T495); and the plan.md of the carried commit and of its parent with the tasks the commit is kept for ([`own_sides`]),
+//!   so an entry that is not the commit's own - its tree's review of another task's stub - takes the clone's side whole (461 T147).
 //!
 //! And outside a feature's spec files (451 T300, part 2 - the four carries of 2026-11-26 that still stopped after the rules above):
 //!
@@ -282,6 +283,47 @@ fn merged_plan(
     }
 }
 
+/// What tells the carried commit's OWN record entries from the rest (461 T147, `plan/merge.rs`): the plan.md beside the record at
+/// `path` as the commit's parent holds it and as the commit does (empty where one holds none), and the tasks of its feature the
+/// commit is kept for - each `refs/l7r/done/<n>-<task>` or `refs/l7r/hand-in/<n>-<task>` at the commit, `<n>` the feature's number
+/// (no ref - a commit carried from a tree by hand - names none, and its own are what its plan changed).
+fn own_sides(root: &Path, path: &str, sha: &str) -> Result<(String, String, Vec<String>), String> {
+    let dir = path.strip_suffix(RECORD).unwrap_or_default();
+    let plan = format!("{dir}plan.md");
+    let at = |rev: String| -> Result<String, String> {
+        let (rc, text) = git(root, &["show", &format!("{rev}:{plan}")])?;
+        Ok(if rc == 0 { text } else { String::new() })
+    };
+    let number = dir
+        .trim_start_matches("specs/")
+        .split('-')
+        .next()
+        .unwrap_or_default();
+    let refs = git(
+        root,
+        &[
+            "for-each-ref",
+            "--points-at",
+            sha,
+            "--format=%(refname)",
+            DONE_REFS,
+            super::hand_in::REFS,
+        ],
+    )?
+    .1;
+    let tasks = lines(&refs)
+        .iter()
+        .filter_map(|name| {
+            name.rsplit('/')
+                .next()?
+                .strip_prefix(number)?
+                .strip_prefix('-')
+        })
+        .map(str::to_owned)
+        .collect();
+    Ok((at(format!("{sha}^"))?, at(sha.to_owned())?, tasks))
+}
+
 /// One unmerged path resolved by its file's rule: its merged text and the rule's name, or why it is left to a hand. Its three
 /// stages are written under `scratch` and merged there.
 fn resolved(
@@ -289,6 +331,7 @@ fn resolved(
     scratch: &Path,
     path: &str,
     plan: Option<&str>,
+    sha: &str,
 ) -> Result<(String, &'static str), String> {
     let spec = |name: &str| spec_file(path, name);
     let named = ["tasks.md", "plan.md", "request.md", "plan-review.json"]
@@ -340,11 +383,19 @@ fn resolved(
     if let Some(kind) = prose {
         return added::merged(&merge_file(root, &files)?, kind);
     }
-    let said = l7r_gate_plan::plan::merge_files(
+    let sides = own_sides(root, path, sha)?;
+    let carried = plan.map(|plan| l7r_gate_plan::plan::Carried {
+        plan,
+        base: &sides.0,
+        theirs: &sides.1,
+        tasks: &sides.2,
+    });
+    let said = l7r_gate_plan::plan::merge_carried(
         Path::new(&files[0]),
         Path::new(&files[1]),
         Path::new(&files[2]),
         plan,
+        carried.as_ref(),
     );
     if said.code != 0 {
         return Err("a side is not JSON".to_owned());
@@ -368,12 +419,12 @@ pub(super) fn resolve_all(
     // each record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote (451 T495)
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
         .iter()
-        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, p, None)))
+        .map(|p| (!spec_file(p, RECORD)).then(|| resolved(root, &scratch, p, None, sha)))
         .collect();
     for i in 0..merged.len() {
         if texts[i].is_none() {
             let plan = merged_plan(root, merged[i], &merged, &texts);
-            texts[i] = Some(resolved(root, &scratch, merged[i], plan.as_deref()));
+            texts[i] = Some(resolved(root, &scratch, merged[i], plan.as_deref(), sha));
         }
     }
     let texts: Vec<Result<(String, &'static str), String>> = texts.into_iter().flatten().collect();

@@ -65,7 +65,7 @@ use super::unfinished::{git, git_dir, lines};
 use super::{Land, Pass};
 
 /// Where a hand-in's scratch commit is kept while it stands (data-model.md, "Refs").
-const REFS: &str = "refs/l7r/hand-in/";
+pub(super) const REFS: &str = "refs/l7r/hand-in/";
 /// The directory of the tree's own git directory holding a standing hand-in's base and its rules' resolved list.
 const FILES: &str = "l7r-hand-in";
 

@@ -17,7 +17,7 @@ pub use inside::{box_suffix, built_inside, built_inside_box, Host};
 mod lint;
 mod merge;
 mod once;
-pub use merge::merge_files;
+pub use merge::{merge_carried, merge_files, Carried};
 mod record;
 pub use record::{feature_task, task_ids, Accepted};
 mod sections;

@@ -96,3 +96,93 @@ fn a_plan_both_sides_changed_is_merged_first_and_its_text_decides_the_record() {
         serde_json::from_str(&std::fs::read_to_string(root.join(REVIEW)).unwrap()).unwrap();
     assert_eq!(got["blocks"][KEY]["verdict"], "CLEAR", "{out}");
 }
+
+/// A task's unfilled template sections, and a section as its task's builder fills it.
+fn stub(task: &str) -> String {
+    format!("### {task} (<why: the finding or measurement that files it>)\n\n- **Approach**: <what changes>.\n\n### {task} Approach (checklist part A)\n\n1. **The goal, in the world.** <the place as it should be>\n\n")
+}
+
+fn section(task: &str) -> String {
+    format!("### {task} (why)\n\n- **Approach**: done.\n\n")
+}
+
+fn verdict(sha: &str, verdict: &str, day: &str) -> Value {
+    json!({"sha256": sha, "section_sha256": sha, "verdict": verdict, "reviewed": day})
+}
+
+#[test]
+fn a_carry_takes_the_clones_side_of_every_entry_that_is_not_the_commits_own() {
+    // RED FIRST (461 T147; batch 461-16 attempt 1 and T126's hand-in, 2026-11-28): before the commit's own entries were told from
+    // the rest, the record kept the tree's verdicts on T94's unfilled stub - the heading the clone had since renamed as the incoming
+    // side's addition, the Approach on the same-day tie - and T9's, and the first pass refused `(removed) ### T94 ...` twice
+    let (_dir, root, builder) = trees("carry-record-own");
+    let (stub_head, approach) = (
+        "### T94 (<why: the finding or measurement that files it>)",
+        "### T94 Approach (checklist part A)",
+    );
+    let rest = format!("{}{}{}", section("T7"), section("T9"), stub("T101"));
+    let was = json!({"blocks": {}, "tasks": {
+        "T7": verdict("t7", "BLOCKED", "2026-11-27"), "T9": verdict("t9", "BLOCKED", "2026-11-27")}});
+    commit(
+        &root,
+        "the stubs",
+        &[
+            (PLAN, &format!("# Plan\n\n{}{rest}", stub("T94"))),
+            (REVIEW, &(was.to_string() + "\n")),
+        ],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    // the tree's review wrote an entry for every block it read, and cleared T7's and T9's sections as they stood
+    let mut theirs = was.clone();
+    theirs["blocks"][stub_head] = verdict("t94-stub-head", "CLEAR", "2026-11-28");
+    theirs["blocks"][approach] = verdict("t94-stub-approach", "CLEAR", "2026-11-28");
+    theirs["blocks"]["### T101 (why)"] = verdict("t101", "CLEAR", "2026-11-28");
+    for t in ["T7", "T9", "T101"] {
+        theirs["tasks"][t] = verdict(&t.to_lowercase(), "CLEAR", "2026-11-28");
+    }
+    let filled = rest.replace(&stub("T101"), &section("T101"));
+    commit(
+        &builder,
+        "T101, T7: code",
+        &[
+            ("rust/lane.rs", "fn lane() {}\n"),
+            (PLAN, &format!("# Plan\n\n{}{filled}", stub("T94"))),
+            (REVIEW, &(theirs.to_string() + "\n")),
+        ],
+    );
+    // the commit is kept for T101 (handed in) and T7 (a hand-in standing); another feature's T9 names nothing here
+    for name in ["done/451-T101", "hand-in/451-T7", "done/462-T9"] {
+        git(
+            &builder,
+            &["update-ref", &format!("refs/l7r/{name}"), "HEAD"],
+        );
+    }
+    // the clone meanwhile filled T94 under a new heading, landed it and archived it out of plan.md
+    let mut ours = was.clone();
+    ours["blocks"]["### T94 (the reader named it)"] = verdict("t94-head", "CLEAR", "2026-11-28");
+    ours["blocks"][approach] = verdict("t94-approach", "CLEAR", "2026-11-28");
+    ours["tasks"]["T94"] = verdict("t94", "CLEAR", "2026-11-28");
+    commit(
+        &root,
+        "T94 landed and archived",
+        &[
+            (PLAN, &format!("# Plan\n\n{rest}")),
+            (REVIEW, &(ours.to_string() + "\n")),
+        ],
+    );
+    let (code, out, err) = carried(&root, &builder);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    let got: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join(REVIEW)).unwrap()).unwrap();
+    assert!(got["blocks"].get(stub_head).is_none(), "{got}");
+    assert_eq!(got["blocks"][approach], ours["blocks"][approach]);
+    assert_eq!(got["tasks"]["T94"], ours["tasks"]["T94"]);
+    assert_eq!(got["blocks"]["### T101 (why)"]["verdict"], "CLEAR");
+    assert_eq!(got["tasks"]["T101"]["verdict"], "CLEAR");
+    assert_eq!(got["tasks"]["T7"]["verdict"], "CLEAR");
+    assert_eq!(got["tasks"]["T9"]["verdict"], "BLOCKED");
+    assert_eq!(
+        std::fs::read_to_string(root.join(PLAN)).unwrap(),
+        format!("# Plan\n\n{filled}")
+    );
+}

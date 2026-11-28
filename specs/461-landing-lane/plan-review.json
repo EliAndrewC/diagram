@@ -1434,6 +1434,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T147 (a hand-in's and the lane's carry of plan-review.json kept the tree's verdicts on other tasks' unfilled stubs over main's: `(removed) ### T94 ...` refused at 461 T126's hand-in and at batch 461-16 attempt 1, 2026-11-28)": {
+   "sha256": "6151a7718c5a6de9be65f870a4a831bc341a3fadb6bfd62a1e5e33cd5c426dbc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T147 Approach (checklist part A)": {
+   "sha256": "2b4742acf34dccb8d7d9ba2b567aced1582c79566963dc764457e4af231fb746",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10813,6 +10825,58 @@
      "why": "Judged by class. (1) What a program writes inside itself, or a path that exists only at run time, cannot be known to a PreToolUse hook before the program runs: physically impossible, and make has to pass anyway because make task-add is on the ALLOWED list. (2) The git forms could be seen at a cost. They are not excepted from the rule: they are deferred to a filed and ordered task (T148, before T30). They do not gut the purpose: the replay measured 1 unseen write of 84 held-file writes that day, and rule (c) refuses the carry such git writes usually follow. A deferral that is filed and scheduled leaves the enforcement the GM asked for intact."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T147 (a hand-in's and the lane's carry of plan-review.json kept the tree's verdicts on other tasks' unfilled stubs over main's: `(removed) ### T94 ...` refused at 461 T126's hand-in and at batch 461-16 attempt 1, 2026-11-28)",
+    "### T147 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: the record's merge, not plan.md's",
+     "summary": "The fix goes in the record's merge (plan/merge.rs). The task line had guessed plan.md's section merge (land/carry/sections.rs). The plan gives the reason: the section rule held in both incidents, measured 2026-11-28 by git show of each case's three sides.",
+     "class": "within",
+     "why": "The goal is the GM's own (FR-002/SC-002: a hand-in the first pass would refuse is refused for the builder's reasons, and no batch stops on bookkeeping no builder can cure). The plan fixes it where the measured cause is. Moving a fix to where measurement puts the cause narrows nothing that was asked."
+    },
+    {
+     "id": "D1",
+     "summary": "What counts as a commit's own is read from the plan TEXT (the commit's plan.md against its parent's) and from the tasks' done and hand-in refs, never from the record. A task a ref names is its own even where its text is unchanged. A ref-less carry owns only what its plan changed.",
+     "class": "within",
+     "why": "This matches the rule the block quotes: own = the tasks named at the hand-in, the stubs it filed, what its commit changed against its base. For a scratch or done commit the parent is that base. Reading own from the record would reproduce the failure, because the stale entries looked exactly like additions."
+    },
+    {
+     "id": "D2",
+     "summary": "Where main has no entry for a key that is not the commit's own, the commit's entry is kept only if the merged plan holds that digest. Otherwise it is dropped.",
+     "class": "within",
+     "why": "This departs from the literal words of the task's brief as quoted in constraint 2 ('main's side whole ... its presence or absence') and slightly overstates goal 1's 'nothing else'. Neither the brief nor that goal is the GM's words or the accepted spec, the brief is not in this bundle, and no clause of request.md or the spec is narrowed. FR-008 is not narrowed either, because no check is dropped. The entry kept is a real review's verdict on the exact text that stands in the merged plan. Purpose test: the incident needed an entry at a digest the merged plan no longer holds, and D2's condition is the complement of that, so no '(removed)' refusal can come from a kept entry. The goal stands. It is pinned by a named test."
+    },
+    {
+     "id": "D3",
+     "summary": "block_reviews, the append-only log of rounds, is merged as before.",
+     "class": "within",
+     "why": "No requirement in the request or spec reaches the round log. The premise that no verdict is read from it is asserted, not measured in the block, and the block says the round guard counts a task's trailing rows. If a pool tree's review writes rows under another task's key, that task's round count could move. That is worth confirming when built, but nothing in the bundle shows it as a wrong outcome: the replayed merge differed from the hand resolution by one blocks key only."
+    },
+    {
+     "id": "D4",
+     "summary": "sections.rs is not changed. A builder's edit of another task's section is its own by D1's reading, and the three-way section rule already gives the clone every section the builder left alone.",
+     "class": "within",
+     "why": "Measured 2026-11-28 in both incidents, and the case is already pinned (carry/tests/spec.rs). Leaving code that works as it is fixes nothing that was not broken, and no defect is left."
+    },
+    {
+     "id": "Unlabelled: git's own merge driver, given no plan, unchanged",
+     "summary": "The new rule applies only where the carry knows the commit's plan, its parent's and its tasks (merge_carried). The plain git driver keeps the old behavior.",
+     "class": "within",
+     "why": "The goal names the hand-in and the lane's carry. Both run through carry.rs (spec D3: the hand-in applies with carry.rs's rules; D1 of this block names the ref-less make carry path), so every route the goal names is covered."
+    },
+    {
+     "id": "Unlabelled: the stale T107 entry the hand resolution kept",
+     "summary": "The replay shows T126's builder hand-resolved the record with one stale '### T107 (<why: ...>)' blocks entry that the new merge would drop. 'Found and left?' says none.",
+     "class": "within",
+     "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13096,6 +13160,56 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Judged by class. (1) What a program writes inside itself, or a path that exists only at run time, cannot be known to a PreToolUse hook before the program runs: physically impossible, and make has to pass anyway because make task-add is on the ALLOWED list. (2) The git forms could be seen at a cost. They are not excepted from the rule: they are deferred to a filed and ordered task (T148, before T30). They do not gut the purpose: the replay measured 1 unseen write of 84 held-file writes that day, and rule (c) refuses the carry such git writes usually follow. A deferral that is filed and scheduled leaves the enforcement the GM asked for intact."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T147": {
+   "section_sha256": "f2470d57fbcf175338e8e40b25a2cae60a7f29bc12d511c00b84b16b676f49a3",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: the record's merge, not plan.md's",
+     "summary": "The fix goes in the record's merge (plan/merge.rs). The task line had guessed plan.md's section merge (land/carry/sections.rs). The plan gives the reason: the section rule held in both incidents, measured 2026-11-28 by git show of each case's three sides.",
+     "class": "within",
+     "why": "The goal is the GM's own (FR-002/SC-002: a hand-in the first pass would refuse is refused for the builder's reasons, and no batch stops on bookkeeping no builder can cure). The plan fixes it where the measured cause is. Moving a fix to where measurement puts the cause narrows nothing that was asked."
+    },
+    {
+     "id": "D1",
+     "summary": "What counts as a commit's own is read from the plan TEXT (the commit's plan.md against its parent's) and from the tasks' done and hand-in refs, never from the record. A task a ref names is its own even where its text is unchanged. A ref-less carry owns only what its plan changed.",
+     "class": "within",
+     "why": "This matches the rule the block quotes: own = the tasks named at the hand-in, the stubs it filed, what its commit changed against its base. For a scratch or done commit the parent is that base. Reading own from the record would reproduce the failure, because the stale entries looked exactly like additions."
+    },
+    {
+     "id": "D2",
+     "summary": "Where main has no entry for a key that is not the commit's own, the commit's entry is kept only if the merged plan holds that digest. Otherwise it is dropped.",
+     "class": "within",
+     "why": "This departs from the literal words of the task's brief as quoted in constraint 2 ('main's side whole ... its presence or absence') and slightly overstates goal 1's 'nothing else'. Neither the brief nor that goal is the GM's words or the accepted spec, the brief is not in this bundle, and no clause of request.md or the spec is narrowed. FR-008 is not narrowed either, because no check is dropped. The entry kept is a real review's verdict on the exact text that stands in the merged plan. Purpose test: the incident needed an entry at a digest the merged plan no longer holds, and D2's condition is the complement of that, so no '(removed)' refusal can come from a kept entry. The goal stands. It is pinned by a named test."
+    },
+    {
+     "id": "D3",
+     "summary": "block_reviews, the append-only log of rounds, is merged as before.",
+     "class": "within",
+     "why": "No requirement in the request or spec reaches the round log. The premise that no verdict is read from it is asserted, not measured in the block, and the block says the round guard counts a task's trailing rows. If a pool tree's review writes rows under another task's key, that task's round count could move. That is worth confirming when built, but nothing in the bundle shows it as a wrong outcome: the replayed merge differed from the hand resolution by one blocks key only."
+    },
+    {
+     "id": "D4",
+     "summary": "sections.rs is not changed. A builder's edit of another task's section is its own by D1's reading, and the three-way section rule already gives the clone every section the builder left alone.",
+     "class": "within",
+     "why": "Measured 2026-11-28 in both incidents, and the case is already pinned (carry/tests/spec.rs). Leaving code that works as it is fixes nothing that was not broken, and no defect is left."
+    },
+    {
+     "id": "Unlabelled: git's own merge driver, given no plan, unchanged",
+     "summary": "The new rule applies only where the carry knows the commit's plan, its parent's and its tasks (merge_carried). The plain git driver keeps the old behavior.",
+     "class": "within",
+     "why": "The goal names the hand-in and the lane's carry. Both run through carry.rs (spec D3: the hand-in applies with carry.rs's rules; D1 of this block names the ref-less make carry path), so every route the goal names is covered."
+    },
+    {
+     "id": "Unlabelled: the stale T107 entry the hand resolution kept",
+     "summary": "The replay shows T126's builder hand-resolved the record with one stale '### T107 (<why: ...>)' blocks entry that the new merge would drop. 'Found and left?' says none.",
+     "class": "within",
+     "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
     }
    ],
    "verdict": "CLEAR"

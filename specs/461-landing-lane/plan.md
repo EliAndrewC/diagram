@@ -1658,14 +1658,48 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T147 (<why: the finding or measurement that files it>)
+### T147 (a hand-in's and the lane's carry of plan-review.json kept the tree's verdicts on other tasks' unfilled stubs over main's: `(removed) ### T94 ...` refused at 461 T126's hand-in and at batch 461-16 attempt 1, 2026-11-28)
+
+- **Approach**: the cause is the RECORD's merge (`rust/gate/crates/plan/src/plan/merge.rs`), not plan.md's (`land/carry/sections.rs`). Reconstructed 2026-11-28 from the three real sides of each case (`git show <rev>:specs/461-landing-lane/plan.md` and `plan-review.json`): T101's done commit 8ebe07a70c, its parent 3a02076f82, carried onto main 5a9b463df7 (the newest `origin/main` commit before the lane's `batch` line of 18:14:48Z); T126's scratch commit 7d2dff5b3f (the tree's reflog), its parent 630074a137, handed in onto 9e9c7051ff. In both, plan.md merged right: main had filled T94 under a new heading, landed it (4a9866ec78) and archived it out of plan.md, the commit held T94's stub unchanged, and the section rule dropped it ("the clone removed it and the builder left its words alone"). What refused was the record: a plan review in a pool tree writes a `blocks` entry for every block it read, other tasks' stubs among them, so the commit's record held `### T94 (<why: ...>)` and `### T94 Approach (checklist part A)` at the stub's digests (and T107's two), which its parent's record lacked. The merge kept the first as the incoming side's addition (base none, ours none) and gave the second to the incoming side on the same-day tie (both sides changed it; the merged plan held neither digest, T94 archived, so 451 T495's text rule decided nothing) - two recorded blocks plan.md no longer holds at digests plan-done.md does not hold, the first pass's `(removed)`. The rule built: where the carry knows the carried commit's plan.md, its parent's and the tasks it is kept for (`Carried`, asked through `merge_carried`), a `blocks` or `tasks` key that is not the commit's OWN takes the clone's side whole - its entry or its having none. Own (`Own::of`): the tasks named at the hand-in, each block their heading leads (`leading_tasks`, the first pass's own reading) or their section holds, and every block and task section whose text the commit's plan changed, added or removed against its parent's - a stub it filled, a stub it filed, a stub it removed, a decision it amended. The carry reads the two plans by `git show <sha>^:` and `<sha>:` and the tasks from the refs at the commit, `refs/l7r/done/<n>-<task>` and `refs/l7r/hand-in/<n>-<task>` (`carry.rs`, `own_sides`); git's own driver, given no plan, is unchanged. Replayed over the real sides (a scratch test, removed): entries that are neither main's nor on a block the merged plan holds, old rule 4 in each case (T94's and T107's stub heading and Approach), new rule 0 of them; the new merge of T126's differs from its builder's hand resolution (ecb1298083) by one `blocks` key, the stale `### T107 (<why: ...>)` entry the hand kept.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the record's merge takes the clone's side of every entry not the carried commit's own | `plan/merge/tests/own.rs`: 4 failed, 15 passed of `plan::merge`'s 19 with the rule switched off; 19 passed with it. `land/carry/tests/record.rs`: 1 failed, 2 passed; 3 passed after | new | none (no engine code) | none |
+
+### T147 Approach (checklist part A)
+
+1. **The goal, in the world.** A hand-in or a lane's carry from a tree cut before main moved brings its own tasks' verdicts and nothing else: no first pass refuses a `(removed)` block that is another task's, and no builder or session resolves plan-review.json by hand for it.
+2. **The constraints.** The task line and the brief's rule (a section or entry not the hand-in's own takes main's side whole: its text, its entry, its presence or absence; own = the tasks named at the hand-in, the stubs it filed, what its commit changed against its base); 451 T256 (an entry merged whole, never field by field); 451 T495 (the verdict on the text the merged plan holds); 451 T300 and T419 (plan.md by section); `plan/inside.rs` (a builder removing a stub of a task built inside its section).
+3. **Where each comes from.** G: none beyond the task line. O: the two reconstructions above, `.git/l7r-lane/attempts/461-16-1.log`, and T126's hand-in logs.
+4. **Do they describe the world here?** Yes for the record; no for the task line's guess about plan.md: the section rule held in both cases, measured 2026-11-28 (each case's three plan.md read by `git show`, the T94 headings compared), so `sections.rs` is unchanged and its case is already pinned (`carry/tests/spec.rs`, the archive-marker fixture: a section the clone archived and the builder left).
+5. **The order.** After 451 T495 (the merged plan given to the record's merge), which this builds on; nothing waits on it.
+6. **The exits.** Green: the new tests and the first tier on `plan` and `land`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/land rust/gate/crates/plan"` green, 2026-11-28: land 240 passed, plan 266 passed, lint and format clean.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** The lane no longer stops a batch, and a hand-in is no longer refused, on `(removed)` blocks of a task the change never touched (batch 461-16 stopped twice so, 18:17Z and 18:25Z; T126's builder hand-resolved the record).
+
+**Decisions.**
+- D1: own is read from the TEXT (the commit's plan against its parent's) and the tasks' refs, never from the record: "the base lacks the entry and theirs has it" is exactly how the stale stub entries looked. A task named by a ref is own with its text unchanged, so a closing half's review of a section its build half wrote keeps its verdicts; a commit no ref names (a hand `make carry FROM=<tree>`) has only what its plan changed.
+- D2: where the clone has no entry for a key that is not the commit's own, the commit's entry is kept only if the merged plan holds its digest - a verdict on text that stands there, which nobody else reviewed, costs nothing and saves a round; on any other text it is dropped. The algorithmically easier route where the brief's rule ("main's absence") and 451 T495's ("the text there") meet; pinned by `an_entry_main_lacks_is_kept_only_on_the_text_the_merged_plan_holds`.
+- D3: `block_reviews`, the append-only log of rounds, is merged as before: no verdict is read from it (the round guard counts a task's trailing rows; `status` reads `blocks` and `tasks`), so the tree's rows of its own rounds are true history.
+- D4: `sections.rs` is not changed to throw away a builder's edit of another task's section: its three-way rule already gives the clone every section the builder did not change, and an edit the builder did make is, by D1's reading, its own.
+
+**Found and left?** none
+
+**Performance work?** no
+
+
+### T149 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T147 Approach (checklist part A)
+### T149 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

@@ -2,7 +2,17 @@
 
 use serde_json::{json, Value};
 
-use super::{merge_files, merge_records};
+use super::{merge_beside, merge_files};
+
+/// The merge as git's driver asks it: no carried commit known.
+fn merge_records(
+    base: &str,
+    ours: &str,
+    theirs: &str,
+    plan: Option<&str>,
+) -> Result<Value, &'static str> {
+    merge_beside(base, ours, theirs, plan, None)
+}
 
 fn entry(sha: &str, verdict: &str, day: &str) -> Value {
     json!({"sha256": sha, "verdict": verdict, "reviewed": day, "declared": "spec-fidelity"})
@@ -304,3 +314,5 @@ fn a_pre_split_side_resurrects_no_archived_entry() {
         assert_eq!(m["block_reviews"], json!([row("### T300 x")]));
     }
 }
+
+mod own;
