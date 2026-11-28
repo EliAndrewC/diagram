@@ -175,3 +175,18 @@ NOW=1`), the change is carried, its own crates' tests are run, and it is pushed 
 (`GATE_STAMP_OK`, these words its reason); the full gate runs on main afterwards and what it finds is fixed forward. Its bound
 is his: that session, and a case of that weight. An officially supported route is the process reviewer's to build (his next
 message, `specs/449-rust-codebase/port-talk-gm-goal.md`, his thirtieth).
+
+### The true bypass, approved (2026-11-28, evening)
+
+What happened when the session tried the ruling above on 461 T130 (2026-11-28, ~21:00Z): `GATE_STAMP_OK` skips only the gate-stamp
+check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit` and `merged-engine-green`
+(`rust/gate/crates/ci/src/ci/gated.rs`) have no escape, so a full `make done` (652 s) still ran in the clone; and three builders'
+hand-ins restarted the lane under the hand landing (461 T152's defect). The session said a true bypass needs an escape on those two
+conditions, and that it would not build one without his word, since it removes a check on `main`. His word:
+
+<!-- SOURCE: GM NOTES -->
+> Yes, go ahead and add the true bypass as you suggest.
+<!-- END SOURCE -->
+
+Filed in 461 as a process bugfix: a recorded expedite escape on the two conditions, the change's own crates' tests required,
+the full gate after and what it finds fixed forward.

@@ -233,3 +233,15 @@ stale merge of the plan's review record, a real conflict with T126's amendment o
 push to a landing a builder's hand-in started behind the hold; it landed at 19:27Z, over two hours from finished code.
 The ruling and the session's reading of it are `docs/gm-rulings.md` ("An expedite, for the rest of the session of 2026-11-28");
 the officially supported route is the process reviewer's to build (his thirtieth message in the port-talk list).
+
+## The GM, 2026-11-28 (evening): the true expedite bypass, approved
+
+What happened when the session tried the ruling above on 461 T130 (2026-11-28, ~21:00Z): `GATE_STAMP_OK` skips only the gate-stamp
+check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit` and `merged-engine-green`
+(`rust/gate/crates/ci/src/ci/gated.rs`) have no escape, so a full `make done` (652 s) still ran in the clone; and three builders'
+hand-ins restarted the lane under the hand landing (461 T152's defect). The session said a true bypass needs an escape on those two
+conditions, and that it would not build one without his word, since it removes a check on `main`. His word:
+
+<!-- SOURCE: GM NOTES -->
+> Yes, go ahead and add the true bypass as you suggest.
+<!-- END SOURCE -->
