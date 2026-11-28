@@ -383,3 +383,18 @@ which its procedure must avoid both of: not noticing (the twenty-first message's
 earlier gates on check time bounced work for changes inside the jitter, and a 20% allowance was wide enough for the time to grow
 anyway). The goal he states for the reviewer: find the system's current bottleneck, then say whether it is unavoidable or what
 change would relieve it.
+
+## His twenty-third message (2026-11-28): TWO THINGS SENSIBLE ALONE, NONSENSICAL TOGETHER - a category for the reviewer
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so why do we have a 45-second timeout on the hooks? I mean, it seems like we should either have a really short timeout if we're not going to bother to wait for compilation to complete, or we should have a longer timeout so that the compilation can complete. Waiting 45 seconds for a 63-second compilation seems like the worst of both worlds to me. This is also a good example of something that I would hope that a process reviewer might flag once we have one, for what it's worth. Because this is arguably its own category of thing. It is not inherently a problem if a hook takes 63 seconds to compile, if that compilation is not something we do very often, and it is not necessarily a problem if we have a 45-second timeout on hooks if that is the amount of time that we need, but I guess something for a process reviewer to think about is whether two individual things that both might arguably make sense on their own could be nonsensical when considered together. which I believe is what happened in this case, unless I'm missing something.
+<!-- END SOURCE -->
+
+What the session found (2026-11-28, `scripts/hooks/l7r-guard.sh`'s own comments): he is missing nothing. The 45 s began as a KILL
+limit on the guard's build, under Claude Code's 60 s hook timeout; 451 T452 then left the build to finish detached, because a build
+cut mid-write broke the next link 16 of 31 times, and the call runs the last good binary - and the number was not looked at again
+when its meaning changed from "cut at" to "stop waiting at". So a call with a good binary waits 45 s for a 67.9 s build (measured
+that day) and then runs the old binary, as it could have at once. Filed as a 462 task. For the reviewer, the category: a knob whose
+MEANING a later change moved, never re-derived; and, wider, pairs of settings each defensible alone - a limit and the duration of
+the thing it bounds, a batch cap and the rule that cuts batches short (the lane's cap of 6 against a mean of 2.4, the twentieth
+message) - checked together.
