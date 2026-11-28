@@ -122,3 +122,4 @@ conflicts or fails its own checks never reaches `develop`.
   FR-012; this feature keeps the names, the documents and the layout choice. Owes its own review pass.
 - 2026-11-28 (evening), the amendment's round 1 (spec-fidelity-verify): CHANGES REQUIRED, 6 items - FR-003 withdrawn; FR-004,
   SC-002 and two labels restated to what 461 carries; the title and US1 naming three branches.
+- 2026-11-28 (evening), the amendment's round 2: FAITHFUL.
