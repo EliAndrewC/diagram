@@ -32,9 +32,16 @@ pub(super) fn taken(env: Env<'_>, verb: &str) -> Result<Option<String>, String> 
 
 /// The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in `dev/bypass-log/`.
 pub(super) fn record(root: &Path, dir: &Path, what: &str, why: &str) {
+    record_as(root, dir, what, why, RULE);
+}
+
+/// [`record`] under `rule` (the guard log's) and its place in `dev/bypass-log/` - `decide-defer` for [`RULE`], else `rule` itself:
+/// `approach-withdraw`'s owing withdrawn records so (461 T87).
+pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &str) {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    guard_log("escaped", &format!("{name} {what}: {why}"), RULE);
-    bypass_record(root, &format!("decide-defer {name} {what}"), why, None);
+    guard_log("escaped", &format!("{name} {what}: {why}"), rule);
+    let place = if rule == RULE { "decide-defer" } else { rule };
+    bypass_record(root, &format!("{place} {name} {what}"), why, None);
 }
 
 /// The tasks of `dir`'s feature decided under the escape, from the guard log: each entry of the plan gate's rule whose detail names

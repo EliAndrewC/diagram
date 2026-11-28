@@ -488,7 +488,34 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
     done.map_or_else(|stop| stop_reply("plan-verdict", stop), said)
 }
 
-fn approach_verb(words: &[String], root: &Path) -> crate::Reply {
+/// `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`, 461 T87): the owing withdrawn, its reason
+/// `APPROACH_WHY` recorded by the tool as `DEFER_FORM_OK` is (the guard log and `dev/bypass-log/`), or the refusal.
+fn approach_withdraw(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
+    let why = env("APPROACH_WHY").unwrap_or_default().trim().to_owned();
+    if !escape::enough(&why) {
+        guard_log("blocked", &why, "APPROACH_WHY-no-reason");
+        return fail("approach-withdraw: APPROACH_WHY needs a REASON, not just a value - two words and eight characters: why this owing was charged in error (461 T87)\n", 2);
+    }
+    let Some(dir) = resolve(&words[1], root) else {
+        return fail(
+            format!("approach-withdraw: no spec directory for {}\n", words[1]),
+            1,
+        );
+    };
+    match approach::withdraw(root, &dir, &words[2], &words[3]) {
+        Ok(said_) => {
+            let what = format!("{} {}", words[2], words[3]);
+            defer::record_as(root, &dir, &what, &why, "approach-withdraw");
+            said(said_ + "\n")
+        }
+        Err(why) => fail(format!("approach-withdraw: refused - {why}\n"), 1),
+    }
+}
+
+fn approach_verb(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
+    if words.first().map(String::as_str) == Some("withdraw") && words.len() == 4 {
+        return approach_withdraw(words, root, env);
+    }
     let answer = match (words.first().map(String::as_str), words.len()) {
         (Some("owed"), 3) => {
             let why = resolve(&words[1], root).and_then(|d| approach::refusal(&d, root, &words[2]));
@@ -498,7 +525,7 @@ fn approach_verb(words: &[String], root: &Path) -> crate::Reply {
         }
         (Some("ruled"), 2) => approach::ruled(root, &words[1], None),
         (Some("owe-in-flight"), 3) => approach::owe_in_flight(root, &words[1], &words[2], None),
-        _ => return fail("usage: l7r-gate plan approach owed <feature> <task> | ruled <trigger> | owe-in-flight <trigger> <part>\n", 2),
+        _ => return fail("usage: l7r-gate plan approach owed <feature> <task> | ruled <trigger> | owe-in-flight <trigger> <part> | withdraw <feature> <task> <trigger> (APPROACH_WHY=\"<reason>\")\n", 2),
     };
     crate::stamp::record_for(root, approach::USAGE_LOG_TOOL, "passed");
     said(answer.map_or(String::new(), |m| m + "\n"))
@@ -580,7 +607,7 @@ fn answer(
     let n = words.len();
     match (verb, n) {
         ("door", _) => door(&words[1..]),
-        ("approach", _) => approach_verb(&words[1..], root),
+        ("approach", _) => approach_verb(&words[1..], root, env),
         ("engine-edit", 1) => engine_edit::cli(stdin),
         ("arbiter-accept", 3) => match dir_of(&words[1], root, "arbiter-accept") {
             Err(r) => r,

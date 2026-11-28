@@ -786,6 +786,11 @@ task-withdraw:  ## [project] close a filed task found to be a duplicate or no de
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-withdraw: F=<feature>, T=<task id(s)> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-withdraw "$(F)" "$(T)"
 
+approach-withdraw: export APPROACH_WHY = $(WHY)
+approach-withdraw: ## [project] withdraw a part B owing a misfiled round arbiter's ruling charged: the one row of the clone's .git/approach-owed.json named by feature, task and trigger removed, the reason recorded in the guard log and dev/bypass-log/; refused for no such row, a trigger no ruling owes, or a ruling that still stands for the task (its tasks name it, or an hour ruling of that feature) (461 T87)   F=462 T=T22 TRIGGER="red-gate@2026-11-28T03:47:58Z" WHY="<two words or more>"
+	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TRIGGER)" ]; then printf 'make approach-withdraw: F=<feature>, T=<task id>, TRIGGER="<trigger>" and WHY="<reason>" are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan approach withdraw "$(F)" "$(T)" "$(TRIGGER)"
+
 decide:         ## [project] the spec-fidelity dispatch that rules on one task's plan section before its checks (feature 375); a found-and-left deferral without its reason, filed task and order, or naming no open task, refused, escape DEFER_FORM_OK="<reason>" (451 T17); T=a,b,c decides a bundle's one section in one dispatch (451 T141); the push's spec lint over the feature's every changed file beside it (451 T527)   F=375 T=T13 (or T=T13,T14,T15)
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make decide: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan decide "$(F)" "$(T)"

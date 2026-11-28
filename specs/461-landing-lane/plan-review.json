@@ -1016,7 +1016,7 @@
    "declared": "spec-fidelity"
   },
   "### T36 Approach (checklist part A)": {
-   "sha256": "1b399375d3c300561756bc4f365b80e1ef0e8dfe328c54e4950452858d32903a",
+   "sha256": "f9d046202bd4bc86b7486154ae32e7a11d8791c87a82cbdcf24746d76b2f0bc8",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -1101,6 +1101,24 @@
   },
   "### T78 Approach (checklist part A)": {
    "sha256": "05bce3bec480affeafd53eaa9d868935bf32a155b15f4fbd2e7559a28253f686",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die \"scripts/land-alone.sh holds no PYLIB\"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)": {
+   "sha256": "abb8af05b3dc4e3d8091adccab554021130570db0d3687ebb5072e40180c7ee3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)": {
+   "sha256": "9def93e19db8bae1a2e635817788ebd7e15ede8c565ea1be4070e9e54f6b8b0d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "950f5d270281ed2501993042abb0bdc26f974e2c603e10d07a877a4acabb34af",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -7279,6 +7297,140 @@
      "why": "The declaration changes nothing that is built: the task builds FR-004's attribution-first rule as written. Its scheduling class under the GM's 2026-11-28 priority words (FR-011) only orders work, and taking this one as an ordinary lane task removes nothing the GM asked to have built."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die \"scripts/land-alone.sh holds no PYLIB\"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36 D1",
+     "summary": "A gate verb of its own (own-split), not closing-split as it is, so review-tree's rule (a file no task names stays out unless FILES= names it) is kept; the attribution (closing_split::claims, dirty_of) shared, not copied.",
+     "class": "within",
+     "why": "Keeps make verify working once T30 retires land-alone's step 3, with review-tree's own rule unchanged: serves FR-008 (a change lands only through the same checks as today) and the lane's own sequencing. A route choice, narrowing nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T36 D2",
+     "summary": "A claim is the bundle's where its event log is <F> or <F>-* and its task is one of the bundle's (T=a,b or space-separated), as the Python matched.",
+     "class": "within",
+     "why": "Keeps the rule being replaced; the printed own/unnamed/other lines are a caller interface review-tree.sh reads, not an exactness standard. Nothing asked is narrowed."
+    },
+    {
+     "id": "T36 D3",
+     "summary": "A SECTIONED file (plan.md, tasks.md, plan-review.json under the feature's specs/ dir) is no one's, the review commit keeping HEAD's copy; matched for the short F and the slug alike, a fix over the Python's literal specs/<F>/.",
+     "class": "within",
+     "why": "Parity plus a bug fixed on purpose as found (fix as we go, constitution XIV): the old literal match missed specs/461-landing-lane for F=461. A fix of a wrong outcome is within, not a narrowing."
+    },
+    {
+     "id": "T36 D4",
+     "summary": "The put-back rule (leaves_change, 451 T202) is not ported: a file the bundle edited and reverted while another task's change remains goes into the review commit whole; filed as T92, to land before T29 (the block's own statement; T92's text and the T29/T30 order are not in the bundle).",
+     "class": "within",
+     "why": "Judged on the outcome, not on how rare it is: the review commit becomes a superset - every one of the bundle's changes is still in it and reviewed, so no bad work passes and nothing of the existing review is dropped (FR-008, the indexed requirement the block should have named, is met: the same review runs over at least the same content). No refusal of good work is shown either; over-inclusion of another task's diff is a difference in what the reviewer is shown, not a wrong outcome measured. The premise 'no review commit since pool trees has met one' is zero trials (the block's own figures show no review commit built since pool trees) and the case stays reachable (the block says the split still serves the session's uncommitted edits and what a builder left), so this ruling does NOT rest on that premise. Should a review ever refuse a bundle for another task's change, that is a defect and T92 is owed at once, not at T29."
+    },
+    {
+     "id": "T36 D5 (unlabeled)",
+     "summary": "closing_split::cli's git and event-log reading factored into read_clone and now(), closing-split's behavior unchanged (79 of 79 in test-closing-checks.sh, 2026-11-28).",
+     "class": "within",
+     "why": "A refactor to keep one copy of the attribution, with the landing check's own suite green; narrows nothing asked."
+    },
+    {
+     "id": "T36 D6 (unlabeled)",
+     "summary": "Verification stops at the 31-case review-tree suite (real review-tree.sh, real own-split, a scratch clone with no land-alone.sh) and the crate tests; no real make verify over a bundle was run; make hooks-test whole left to the batch gate.",
+     "class": "within",
+     "why": "The suite exercises the task line's own named check ('make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh') against the real script and real verb, red first (26 failing on the old script with T30's message) then green; the batch gate still runs the whole suite, so no existing check is dropped (FR-008)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-verb",
+     "summary": "A withdraw verb (l7r-gate plan approach withdraw, make approach-withdraw F= T= TRIGGER= WHY=) removes exactly one row of .git/approach-owed.json matching feature, task and trigger as owe_all's `same` matches.",
+     "class": "within",
+     "why": "It is the task's own line (a withdraw verb and a make target). It removes one matched row and leaves 462's arbiter.jsonl and plan alone, so it undoes only the misfiled owing. A defect fix in 461's own landing tooling: 461's red gate charged 462 T22 a part B it never tripped, which is a check refusing correct work."
+    },
+    {
+     "id": "T87-reason-recorded",
+     "summary": "The reason APPROACH_WHY is held to escape::enough and recorded by the tool as DEFER_FORM_OK is: a guard-log `escaped` row under rule approach-withdraw plus a dev/bypass-log record (defer::record_as, with record's rule made a parameter). A thin reason is logged `blocked`.",
+     "class": "within",
+     "why": "It follows the project's existing escape form and precedent (DEFER_FORM_OK, task-withdraw), so every withdrawal is recorded and auditable. It adds no new allowance."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "The verb refuses a trigger no arbiter ruling owes (anything but hour: or red-gate@, so cohort and re-decision owings stay answered by their section), a trigger with no matching row, and a ruling that still STANDS for the task (an arbiter.jsonl row whose `tasks` name it, or an hour:<feature>@ ruling).",
+     "class": "within",
+     "why": "These refusals keep 385 D9 whole for every owing that was charged correctly, so the escape reaches only the misfiled case. Its mechanism matches the goal it states in part A item 1."
+    },
+    {
+     "id": "T87-limit-untasked-rulings",
+     "summary": "A red-gate ruling that names no `tasks` (every one filed before T84, this one included) cannot be told to stand for any one task, because the pointer's active task was the one charged. For those rulings only the recorded reason vouches for a withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 385 D9's 'an owing is answered by a stamped part B' for one class: pre-T84 red-gate rulings with no tasks field. Telling them apart is physically impossible, since the record that would decide whether the ruling stands for the task does not exist for these rows. Refusing them all would defeat D9's own stated floor ('so it never fires on correct work'), because the misfiled row on 462 T22 is exactly such a ruling and would stay unanswerable. The gap is bounded: rulings filed after T84 name their tasks and are checked mechanically. Every use is logged with a reason that meets escape::enough. One class, one argument; no unlike cases are bundled."
+    },
+    {
+     "id": "T87-applied-to-real-row",
+     "summary": "Use the verb on the real 462-efficiency-backlog T22 row owed by red-gate@2026-11-28T03:47:58Z, before the hand-in releases the tree. Measured 2026-11-28: 318 rows before, 317 after, only that row gone; `approach owed 462 T22` empty; record 20261128T061512Z-66e3f5.json.",
+     "class": "within",
+     "why": "It is the goal of part A item 1 carried out on the incident that prompted the task. The figures carry a date and a method (make output plus a Python diff of a copy). The bundle rules out re-running them against the repository; they were read as recorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-withdraw-verb",
+     "summary": "`l7r-gate plan approach withdraw` behind `make approach-withdraw F= T= TRIGGER= WHY=` removes the one matching row of `.git/approach-owed.json`, its reason held to `escape::enough` and recorded by the tool (guard log `escaped` row under `approach-withdraw`, a `dev/bypass-log/` record), a thin reason logged `blocked`.",
+     "class": "within",
+     "why": "Corrects a misfire of feature 385 D9, whose triggers each carry 'a floor so it never fires on correct work': a red-gate ruling charged by pointer position to an unrelated task (462 T22) owes a part B for work that task never tripped. Reading FR-008 by its index line ('a change lands only through the same gate and push checks as today'), the landing's gate and push are untouched; the tick hold removed is the misfired one, by a recorded escape in the project's existing form (DEFER_FORM_OK, task-withdraw)."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "Refuses a trigger no round arbiter's ruling owes (cohort and re-decision owings answered by their section), a trigger with no matching row, and a ruling that stands for the task: an arbiter.jsonl row for the trigger whose `tasks` name it, or an `hour:<feature>@` ruling of the task's own feature.",
+     "class": "within",
+     "why": "Bounds the escape so D9 stays whole for every owing the data shows correctly charged; it removes nothing D9 requires."
+    },
+    {
+     "id": "T87-reach-other-tasks-and-cross-feature-hour",
+     "summary": "The verb also withdraws an owing whose ruling's `tasks` name other tasks but not this one, and an `hour:` owing whose hour ruling is of a different feature than the task's.",
+     "class": "within",
+     "why": "Both are the same misfile the task names, shown by the data: a ruling recorded (T84) as standing for other tasks, or an hour ruling of another feature, does not owe this task a part B under D9's floor. The withdrawal is still reasoned and recorded."
+    },
+    {
+     "id": "T87-limit-taskless-red-gate-rulings",
+     "summary": "A red-gate ruling naming no `tasks` (which the block says is every one filed before T84, this one among them) cannot be told to stand for any one task, so for that whole class the recorded reason alone vouches for the withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the 'refuse a standing ruling' check over the class of task-less red-gate rulings, and only where the check cannot run: per the block, those rows were charged by the pointer's active task and the ruling names no task (part A item 3: no `tasks` or `home`), so the charge is not evidence the task tripped the ruling, the standing test is undefined there, and the recorded reason is the only evidence that exists. Purpose test against D9 ('never fires on correct work'): refusing the class would hold 462 T22's tick for a part B it never tripped, which defeats D9's floor; permitting it on an escape::enough reason logged to the guard log and bypass log keeps each use auditable. Residual reach stated plainly: the class includes rows whose charge may be right, and the tool cannot tell them apart; the block confines the class to rulings filed before T84."
+    },
+    {
+     "id": "T87-use-on-real-row",
+     "summary": "The verb used on the real 462 T22 row from this tree: 318 rows to 317 with only that row gone, `owed 462 T22` answering nothing, 462's arbiter.jsonl and plan untouched (measured 2026-11-28).",
+     "class": "within",
+     "why": "Fixes the known defect in the step that found it (fix as we go), touching only the misfiled owing."
+    },
+    {
+     "id": "T87-approach-checklist",
+     "summary": "Part A: goal, constraints (T87 line, T84, escape form, 385 D9), order (verb and test, then real row), exits (green: builder-checks and coverage clean; red: recorded, arbiter-ask), budget one landing, done measured (253 passed, cover clean 2026-11-28), found-and-left none.",
+     "class": "within",
+     "why": "Records how the task is done and shown done; decides nothing beyond the decisions above and leaves no known defect."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -8719,6 +8871,89 @@
      "summary": "the task declares 'Performance work? no' (not filed as a [perf] task), though its effect is fewer runs",
      "class": "within",
      "why": "The declaration changes nothing that is built: the task builds FR-004's attribution-first rule as written. Its scheduling class under the GM's 2026-11-28 priority words (FR-011) only orders work, and taking this one as an ordinary lane task removes nothing the GM asked to have built."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "2cfc9423c3629a67372aac5c26840a24d34e2d4e422a91f04e1ab2d96c09733a",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T36 D1",
+     "summary": "A gate verb of its own (own-split), not closing-split as it is, so review-tree's rule (a file no task names stays out unless FILES= names it) is kept; the attribution (closing_split::claims, dirty_of) shared, not copied.",
+     "class": "within",
+     "why": "Keeps make verify working once T30 retires land-alone's step 3, with review-tree's own rule unchanged: serves FR-008 (a change lands only through the same checks as today) and the lane's own sequencing. A route choice, narrowing nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T36 D2",
+     "summary": "A claim is the bundle's where its event log is <F> or <F>-* and its task is one of the bundle's (T=a,b or space-separated), as the Python matched.",
+     "class": "within",
+     "why": "Keeps the rule being replaced; the printed own/unnamed/other lines are a caller interface review-tree.sh reads, not an exactness standard. Nothing asked is narrowed."
+    },
+    {
+     "id": "T36 D3",
+     "summary": "A SECTIONED file (plan.md, tasks.md, plan-review.json under the feature's specs/ dir) is no one's, the review commit keeping HEAD's copy; matched for the short F and the slug alike, a fix over the Python's literal specs/<F>/.",
+     "class": "within",
+     "why": "Parity plus a bug fixed on purpose as found (fix as we go, constitution XIV): the old literal match missed specs/461-landing-lane for F=461. A fix of a wrong outcome is within, not a narrowing."
+    },
+    {
+     "id": "T36 D4",
+     "summary": "The put-back rule (leaves_change, 451 T202) is not ported: a file the bundle edited and reverted while another task's change remains goes into the review commit whole; filed as T92, to land before T29 (the block's own statement; T92's text and the T29/T30 order are not in the bundle).",
+     "class": "within",
+     "why": "Judged on the outcome, not on how rare it is: the review commit becomes a superset - every one of the bundle's changes is still in it and reviewed, so no bad work passes and nothing of the existing review is dropped (FR-008, the indexed requirement the block should have named, is met: the same review runs over at least the same content). No refusal of good work is shown either; over-inclusion of another task's diff is a difference in what the reviewer is shown, not a wrong outcome measured. The premise 'no review commit since pool trees has met one' is zero trials (the block's own figures show no review commit built since pool trees) and the case stays reachable (the block says the split still serves the session's uncommitted edits and what a builder left), so this ruling does NOT rest on that premise. Should a review ever refuse a bundle for another task's change, that is a defect and T92 is owed at once, not at T29."
+    },
+    {
+     "id": "T36 D5 (unlabeled)",
+     "summary": "closing_split::cli's git and event-log reading factored into read_clone and now(), closing-split's behavior unchanged (79 of 79 in test-closing-checks.sh, 2026-11-28).",
+     "class": "within",
+     "why": "A refactor to keep one copy of the attribution, with the landing check's own suite green; narrows nothing asked."
+    },
+    {
+     "id": "T36 D6 (unlabeled)",
+     "summary": "Verification stops at the 31-case review-tree suite (real review-tree.sh, real own-split, a scratch clone with no land-alone.sh) and the crate tests; no real make verify over a bundle was run; make hooks-test whole left to the batch gate.",
+     "class": "within",
+     "why": "The suite exercises the task line's own named check ('make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh') against the real script and real verb, red first (26 failing on the old script with T30's message) then green; the batch gate still runs the whole suite, so no existing check is dropped (FR-008)."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "0624d432d28327897a4d2e85a82ee7f0956b16919873c08a44b8d8c4226de971",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T87-verb",
+     "summary": "A withdraw verb (l7r-gate plan approach withdraw, make approach-withdraw F= T= TRIGGER= WHY=) removes exactly one row of .git/approach-owed.json matching feature, task and trigger as owe_all's `same` matches.",
+     "class": "within",
+     "why": "It is the task's own line (a withdraw verb and a make target). It removes one matched row and leaves 462's arbiter.jsonl and plan alone, so it undoes only the misfiled owing. A defect fix in 461's own landing tooling: 461's red gate charged 462 T22 a part B it never tripped, which is a check refusing correct work."
+    },
+    {
+     "id": "T87-reason-recorded",
+     "summary": "The reason APPROACH_WHY is held to escape::enough and recorded by the tool as DEFER_FORM_OK is: a guard-log `escaped` row under rule approach-withdraw plus a dev/bypass-log record (defer::record_as, with record's rule made a parameter). A thin reason is logged `blocked`.",
+     "class": "within",
+     "why": "It follows the project's existing escape form and precedent (DEFER_FORM_OK, task-withdraw), so every withdrawal is recorded and auditable. It adds no new allowance."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "The verb refuses a trigger no arbiter ruling owes (anything but hour: or red-gate@, so cohort and re-decision owings stay answered by their section), a trigger with no matching row, and a ruling that still STANDS for the task (an arbiter.jsonl row whose `tasks` name it, or an hour:<feature>@ ruling).",
+     "class": "within",
+     "why": "These refusals keep 385 D9 whole for every owing that was charged correctly, so the escape reaches only the misfiled case. Its mechanism matches the goal it states in part A item 1."
+    },
+    {
+     "id": "T87-limit-untasked-rulings",
+     "summary": "A red-gate ruling that names no `tasks` (every one filed before T84, this one included) cannot be told to stand for any one task, because the pointer's active task was the one charged. For those rulings only the recorded reason vouches for a withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 385 D9's 'an owing is answered by a stamped part B' for one class: pre-T84 red-gate rulings with no tasks field. Telling them apart is physically impossible, since the record that would decide whether the ruling stands for the task does not exist for these rows. Refusing them all would defeat D9's own stated floor ('so it never fires on correct work'), because the misfiled row on 462 T22 is exactly such a ruling and would stay unanswerable. The gap is bounded: rulings filed after T84 name their tasks and are checked mechanically. Every use is logged with a reason that meets escape::enough. One class, one argument; no unlike cases are bundled."
+    },
+    {
+     "id": "T87-applied-to-real-row",
+     "summary": "Use the verb on the real 462-efficiency-backlog T22 row owed by red-gate@2026-11-28T03:47:58Z, before the hand-in releases the tree. Measured 2026-11-28: 318 rows before, 317 after, only that row gone; `approach owed 462 T22` empty; record 20261128T061512Z-66e3f5.json.",
+     "class": "within",
+     "why": "It is the goal of part A item 1 carried out on the incident that prompted the task. The figures carry a date and a method (make output plus a Python diff of a copy). The bundle rules out re-running them against the repository; they were read as recorded."
     }
    ],
    "verdict": "CLEAR"

@@ -11,8 +11,8 @@
 # bundle's edit had staled, which also dropped its new-element units. The gate judged the shared working tree; this judges a commit.
 #
 # THE COMMIT: a temporary one of the bundle's files alone, never on a branch, HEAD and the clone's index untouched (commit-on-CLEAR,
-# 451 T152, is not built). Its files: HEAD's tree with each file a line filed under one of the tasks names (land-alone's own `split`,
-# read from its script so the attribution has one copy) taken from the clone's working tree, and any extra path named (`FILES=`). A file
+# 451 T152, is not built). Its files: HEAD's tree with each file a line filed under one of the tasks names (`l7r-gate own-split`,
+# over the closing checks' claims so the attribution has one copy, 461 T36) taken from the clone's working tree, and any extra path named (`FILES=`). A file
 # no task's line names - a make target's write, a generator's - stays out, listed: the review tree redraws the maps itself.
 #
 # Steps, each refusing with what to do: (1) one review tree setup at a time (a lock), and none while the tree's last gate runs or its
@@ -105,10 +105,10 @@ PY
   fi
 fi
 
-# (2) the bundle's own files: land-alone's attribution, read from its script (one copy of the rule)
-lib=$(sed -n "/^read -r -d '' PYLIB <<'PY'\$/,/^PY\$/p" "$ROOT/scripts/land-alone.sh" | sed '1d;$d')
-[ -n "$lib" ] || die "scripts/land-alone.sh holds no PYLIB to read the attribution from"
-split=$(python3 -I -c "$lib" split "$ROOT" "${L7R_EVENTS_DIR:-$COMMON/l7r-events}" "$F" "$T") || die "the event log could not be read (above)"
+# (2) the bundle's own files: the gate's attribution (`rust/gate/crates/task/src/own_split.rs`, 461 T36). It was land-alone's Python,
+# read out of that script's text, until 461 T30 retired land-alone's step 3 - don't read it from land-alone.sh again
+split=$("$GATE" own-split "$ROOT" "${L7R_EVENTS_DIR:-$COMMON/l7r-events}" "$F" "$T") \
+  || die "the clone's uncommitted files could not be split between tasks (above) - run make verify again once scripts/gates/l7r-gate.sh own-split builds"
 own=$(printf '%s\n' "$split" | sed -n 's/^own\t//p')
 for p in "${EXTRA[@]}"; do own=$(printf '%s\n%s' "$own" "${p#./}"); done
 own=$(printf '%s\n' "$own" | sed '/^$/d' | sort -u)

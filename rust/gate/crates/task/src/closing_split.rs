@@ -64,7 +64,7 @@ pub struct Split {
 }
 
 /// One claim on a file: the feature (an event log's stem) and the task.
-type Claim = (String, String);
+pub(crate) type Claim = (String, String);
 
 /// The task's feature and where it came from (451 T303): `F=`, `SPECIFY_FEATURE`, the pool registry's holder of this tree, this tree's
 /// newest start mark naming one of the tasks; none of them, `("", "")`.
@@ -140,7 +140,7 @@ fn truthy(v: &Value) -> bool {
 }
 
 /// Every uncommitted file some task's edit line names since that file's last commit and that task's last landing, with its claims.
-fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
+pub(crate) fn claims(w: &World) -> BTreeMap<String, BTreeSet<Claim>> {
     let (last, landed) = commits(w.log);
     let since = w.now - WINDOW;
     let pre = format!("{}/", w.root.trim_end_matches('/'));
@@ -280,7 +280,7 @@ pub fn split(w: &World) -> Split {
 }
 
 /// The clone's uncommitted files from `git status --porcelain=v1 -z -uall`: a rename's or copy's old path, which follows it, skipped.
-fn dirty_of(status: &str) -> BTreeSet<String> {
+pub(crate) fn dirty_of(status: &str) -> BTreeSet<String> {
     let (mut out, mut recs) = (BTreeSet::new(), status.split('\0'));
     while let Some(r) = recs.next() {
         if r.len() > 3 {
@@ -293,38 +293,31 @@ fn dirty_of(status: &str) -> BTreeSet<String> {
     out
 }
 
-/// `git <args>` in `root` as text, or the failure the script reports.
-fn git_text(root: &Path, args: &[&str]) -> Result<String, String> {
+/// `git <args>` in `root` as text, or the failure `who` reports.
+fn git_text(root: &Path, args: &[&str], who: &str) -> Result<String, String> {
     match git(root, args) {
         (Some(0), out) => Ok(String::from_utf8_lossy(&out).into_owned()),
         _ => Err(format!(
-            "closing-checks: git {} failed in {}\n",
+            "{who}: git {} failed in {}\n",
             args.join(" "),
             root.display()
         )),
     }
 }
 
-/// `l7r-gate closing-split ...` (the module's head): the clone read, the split made and its files written into the run's directory.
-#[must_use]
-pub fn cli(args: &[String]) -> Reply {
-    let [root, events, common, feature, task, out, exported] = args else {
-        return reply(String::new(), USAGE.to_owned(), 2);
-    };
+/// A clone as a split reads it: `git status`, `git log` and the event logs (stem, text).
+pub(crate) type Read = (String, String, Vec<(String, String)>);
+
+/// What a split reads from the clone: its `git status` and `git log` text, and each event log's stem and text in their files' order;
+/// the failure `who` reports where git cannot be read.
+pub(crate) fn read_clone(root: &str, events: &str, who: &str) -> Result<Read, String> {
     let top = Path::new(root);
-    let read = || -> Result<(String, String), String> {
-        Ok((
-            git_text(top, &["status", "--porcelain=v1", "-z", "-uall"])?,
-            git_text(
-                top,
-                &["log", "--since=7.days", "--format=@%ct %s", "--name-only"],
-            )?,
-        ))
-    };
-    let (status, log) = match read() {
-        Ok(read) => read,
-        Err(e) => return reply(e, String::new(), 1),
-    };
+    let status = git_text(top, &["status", "--porcelain=v1", "-z", "-uall"], who)?;
+    let log = git_text(
+        top,
+        &["log", "--since=7.days", "--format=@%ct %s", "--name-only"],
+        who,
+    )?;
     let mut logs: Vec<PathBuf> = std::fs::read_dir(events)
         .into_iter()
         .flatten()
@@ -350,6 +343,26 @@ pub fn cli(args: &[String]) -> Reply {
             (stem, String::from_utf8_lossy(&bytes).into_owned())
         })
         .collect();
+    Ok((status, log, events))
+}
+
+/// The seconds since the epoch.
+pub(crate) fn now() -> f64 {
+    std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0.0, |t| t.as_secs_f64())
+}
+
+/// `l7r-gate closing-split ...` (the module's head): the clone read, the split made and its files written into the run's directory.
+#[must_use]
+pub fn cli(args: &[String]) -> Reply {
+    let [root, events, common, feature, task, out, exported] = args else {
+        return reply(String::new(), USAGE.to_owned(), 2);
+    };
+    let (status, log, events) = match read_clone(root, events, "closing-checks") {
+        Ok(read) => read,
+        Err(e) => return reply(e, String::new(), 1),
+    };
     let common = Path::new(common);
     let world = World {
         root,
@@ -362,9 +375,7 @@ pub fn cli(args: &[String]) -> Reply {
         dirty: dirty_of(&status),
         log: &log,
         events,
-        now: std::time::SystemTime::now()
-            .duration_since(std::time::UNIX_EPOCH)
-            .map_or(0.0, |t| t.as_secs_f64()),
+        now: now(),
     };
     let s = split(&world);
     for (name, text) in &s.files {

@@ -7,8 +7,8 @@
 # Run: tests/hooks/test-review-tree.sh   (exit 0 = all green)
 #
 # The gate tools and make are stubs (REVIEW_TREE_GATE, REVIEW_TREE_MAKE): `reviews owed` answers from the fixture's files, `make done`
-# waits for a release file where the fixture holds one and exits as it says; land-alone's attribution is the real one, read from the
-# real scripts/land-alone.sh the fixture clone carries.
+# waits for a release file where the fixture holds one and exits as it says; the attribution is the real one, the stub passing
+# `own-split` to this tree's own gate (461 T36: it was land-alone's Python, read from the script, until T30 retired it).
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$HERE/../.."
@@ -23,6 +23,8 @@ cat > "$S/gate" <<'EOF'
 #!/usr/bin/env bash
 # the stub l7r-gate.sh: owed from $STUB/owed, $STUB/why, $STUB/undrawn; the key from $STUB/key; the snapshot a line a unit
 d=$STUB
+# the bundle's own files: the real attribution (461 T36)
+[ "$1" = own-split ] && exec "$REAL_GATE" "$@"
 case "$1 $2" in
   "reviews owed")
     case "${5:-}${4:-}" in
@@ -63,7 +65,6 @@ chmod +x "$S/gate" "$S/make"
 C=$T/clone; WT=$T/clone-review; EV=$T/events
 mkdir -p "$C/scripts/gates" "$EV"
 git -C "$C" init -q && git -C "$C" config user.email t@t && git -C "$C" config user.name T
-cp "$REPO/scripts/land-alone.sh" "$C/scripts/land-alone.sh"
 cp "$REPO/scripts/gates/review-tree.sh" "$C/scripts/gates/review-tree.sh"
 printf 'a0\n' > "$C/a.txt"; printf 'b0\n' > "$C/b.txt"; printf 'gone\n' > "$C/c.txt"
 git -C "$C" add -A && git -C "$C" commit -qm base
@@ -72,12 +73,15 @@ sleep 1  # an edit line older than its file's last commit claims nothing: the li
 now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 # the bundle T1 edited a.txt and removed c.txt; another builder's T2 edited b.txt, still half done
 printf 'a1 the bundle\n' > "$C/a.txt"; printf 'b1 half done\n' > "$C/b.txt"; rm "$C/c.txt"
+# a file no task's line names (a make target's write), and the bundle's line in a sectioned file (other tasks' sections beside it)
+printf 'generated\n' > "$C/d.txt"; mkdir -p "$C/specs/900-x"; printf 'plan\n' > "$C/specs/900-x/plan.md"
 {
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/a.txt"}\n' "$now" "$C"
   printf '{"t":"%s","ev":"PostToolUse","task":"T1","writes":["%s/c.txt"]}\n' "$now" "$C"
   printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T2","path":"%s/b.txt"}\n' "$now" "$C"
+  printf '{"t":"%s","ev":"PostToolUse","cat":"edit","task":"T1","path":"%s/specs/900-x/plan.md"}\n' "$now" "$C"
 } > "$EV/900-x.jsonl"
-STUB=$S; export STUB
+STUB=$S; REAL_GATE=$REPO/scripts/gates/l7r-gate.sh; export STUB REAL_GATE
 echo K1 > "$S/key"
 run() { ( cd "$C" && L7R_EVENTS_DIR=$EV REVIEW_TREE=$WT REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make \
   bash scripts/gates/review-tree.sh 900-x "T1" "$@" ) > "$T/out" 2>&1; echo $?; }
@@ -103,7 +107,10 @@ git -C "$C" cat-file -e "$commit:c.txt" 2>/dev/null && no "the bundle's removal 
 [ "$(git -C "$WT" rev-parse HEAD)" = "$commit" ] && [ "$(cat "$WT/a.txt")" = "a1 the bundle" ] && ok "the review tree is at it" || no "the review tree is elsewhere"
 grep -q -- "--state $C --commit $commit --key K1" "$S/snapshot-args" 2>/dev/null && grep -q "building-review--c" "$S/snapshot-args" \
   && ok "the snapshot is read in the review tree and kept in the clone" || no "the snapshot's arguments" "$(cat "$S/snapshot-args" 2>/dev/null)"
-grep -q "other uncommitted files left out" "$T/out" && ok "what it left out is said" || no "no word of what it left out"
+grep -q "the clone's 2 other uncommitted files left out" "$T/out" && ok "what it left out is said" || no "no word of what it left out" "$(cat "$T/out")"
+git -C "$C" cat-file -e "$commit:d.txt" 2>/dev/null && no "a file no task's line names was taken" || ok "a file no task's line names stays out"
+git -C "$C" cat-file -e "$commit:specs/900-x/plan.md" 2>/dev/null && no "a sectioned file was taken whole" || ok "a sectioned file stays out"
+grep -q "T1's own files: 2 " "$T/out" && ok "the bundle's own files counted" || no "the own count" "$(grep 'own files' "$T/out")"
 # 451 T166: the occasions check is told the bundle's own feature and tasks, never left to the clone's one mark (another builder's last
 # task-start or set-down, which named 451 T90, or nothing, under 449 T328's two verify runs, measured 2026-11-23)
 [ "$(cat "$S/started" 2>/dev/null)" = "900-x T1" ] && ok "the occasions check is carried the bundle (451 T166)" \

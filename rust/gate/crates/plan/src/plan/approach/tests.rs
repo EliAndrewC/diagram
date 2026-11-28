@@ -532,3 +532,106 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
         None
     );
 }
+
+/// `l7r-gate plan approach withdraw <feature> <task> <trigger>`, its reason `APPROACH_WHY` from the environment the command reads.
+fn withdraw_cli(root: &Path, words: &[&str], why: &str) -> crate::Reply {
+    let owned: Vec<String> = ["approach", "withdraw"]
+        .iter()
+        .chain(words)
+        .map(|s| (*s).to_owned())
+        .collect();
+    let why = why.to_owned();
+    super::super::answer(
+        &owned,
+        root,
+        &root.join("bundles"),
+        &mut "".as_bytes(),
+        &super::super::tests::no_claims,
+        &move |k| (k == "APPROACH_WHY").then(|| why.clone()),
+    )
+}
+
+/// RED FIRST (461 T87): an owing a misfiled ruling charged is withdrawn by feature, task and trigger, its reason recorded; one whose
+/// ruling still stands for the task - its `tasks` name it, or an hour ruling of that feature - or that no ruling charged is refused.
+/// WHY: red-gate@2026-11-28T03:47:58Z (461's landing) was filed in 462's arbiter.jsonl, naming no tasks, and charged 462 T22 a part B.
+#[test]
+fn a_misfiled_ruling_s_owing_is_withdrawn_and_a_standing_one_is_refused() {
+    let (root, dir) = feature();
+    let rulings = [
+        json!({"trigger": "red-gate@misfiled", "kind": "red-gate", "ruling": "continue"}),
+        json!({"trigger": "red-gate@named", "kind": "red-gate", "ruling": "continue", "tasks": ["T02"]}),
+    ];
+    std::fs::write(
+        dir.join("arbiter.jsonl"),
+        rulings.iter().map(|r| format!("{r}\n")).collect::<String>(),
+    )
+    .unwrap();
+    for (task, trigger) in [
+        ("T01", "red-gate@misfiled"),
+        ("T02", "red-gate@misfiled"),
+        ("T02", "red-gate@named"),
+        ("T01", "hour:999-x@3"),
+        ("T01", "cohort@1: seed(s) 7 newly failing"),
+    ] {
+        owe(
+            &root,
+            "999-x",
+            task,
+            trigger,
+            "B",
+            Some("2026-11-28T03:51:25Z"),
+        );
+    }
+    let rows = |root: &Path| owed_entries(root).len();
+    assert_eq!(rows(&root), 5);
+    let reason = "filed under the wrong feature";
+    for (task, trigger, said) in [
+        ("T02", "red-gate@named", "still stands for T02"),
+        ("T01", "hour:999-x@3", "still stands for T01"),
+        (
+            "T01",
+            "cohort@1: seed(s) 7 newly failing",
+            "no round arbiter's ruling",
+        ),
+        ("T03", "red-gate@misfiled", "no owing"),
+    ] {
+        let got = withdraw_cli(&root, &["999", task, trigger], reason);
+        assert_eq!(got.code, 1, "{trigger}: {}", got.stdout);
+        assert!(got.stderr.contains(said), "{}", got.stderr);
+    }
+    let thin = withdraw_cli(&root, &["999", "T01", "red-gate@misfiled"], "oops");
+    assert_eq!(thin.code, 2);
+    assert!(thin.stderr.contains("APPROACH_WHY needs a REASON"));
+    assert_eq!(withdraw_cli(&root, &["999", "T01"], reason).code, 2);
+    assert_eq!(
+        withdraw_cli(&root, &["000", "T01", "red-gate@misfiled"], reason).code,
+        1
+    );
+    assert_eq!(rows(&root), 5);
+    assert!(why(&dir, &root, "T01").contains("red-gate@misfiled"));
+    let got = withdraw_cli(&root, &["999", "T01", "red-gate@misfiled"], reason);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(got
+        .stdout
+        .contains("withdrawn: 999-x T01 part B owed by red-gate@misfiled"));
+    let left: Vec<String> = owed_entries(&root)
+        .iter()
+        .map(|r| {
+            format!(
+                "{} {}",
+                r["task"].as_str().unwrap(),
+                r["trigger"].as_str().unwrap()
+            )
+        })
+        .collect();
+    assert_eq!(
+        left,
+        [
+            "T02 red-gate@misfiled",
+            "T02 red-gate@named",
+            "T01 hour:999-x@3",
+            "T01 cohort@1: seed(s) 7 newly failing"
+        ]
+    );
+    assert!(!why(&dir, &root, "T01").contains("red-gate@misfiled"));
+}
