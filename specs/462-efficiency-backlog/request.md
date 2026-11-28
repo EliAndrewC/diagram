@@ -131,3 +131,9 @@ The session's figures in reply: 35 hand-ins since 15:44Z, brief to hand-in media
 
 The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `dev/measurements/2026-11-28/small-task-floor/results.md`
 (measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
+
+## The GM, 2026-11-28 (late evening): fourteen minutes instead of twenty is still unacceptable - numbers before moving on
+
+<!-- SOURCE: GM NOTES -->
+> I'm okay with you moving forward on feature work as long as you are being careful to not waste time and tokens with it, which is my main concern. So like, if what you're asking me is whether you are unblocked to move forward in an efficient way, then I am generally okay with that. But if you're asking whether what you have proposed is itself sufficient to be able to do things efficiently, then the answer is that I'm honestly not sure yet. because I'm really not yet seeing numbers that give me confidence that we will be able to land a small task in minutes instead of tens of minutes. Like, you've called out a few things that do seem to be marginal improvements, but I have a sneaking suspicion that if I tell you to resume, then we will find that our median task now takes only 14 minutes instead of 20 minutes for a few lines of code or whatever. And that is still completely unacceptable if so. So what do you recommend for addressing this concern before we move forward?
+<!-- END SOURCE -->
