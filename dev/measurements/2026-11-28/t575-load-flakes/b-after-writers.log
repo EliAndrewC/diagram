@@ -1,0 +1,23 @@
+17.84 33.91 31.24 2/1642 1143266
+run 1: code=0 profraws=20 corrupt=0 
+run 2: code=0 profraws=20 corrupt=0 
+run 3: code=0 profraws=20 corrupt=0 
+run 4: code=0 profraws=20 corrupt=0 
+run 5: code=0 profraws=20 corrupt=0 
+run 6: code=0 profraws=20 corrupt=0 
+run 7: code=0 profraws=20 corrupt=0 
+run 8: code=0 profraws=20 corrupt=0 
+run 9: code=0 profraws=20 corrupt=0 
+run 10: code=0 profraws=20 corrupt=0 
+run 11: code=0 profraws=20 corrupt=0 
+run 12: code=0 profraws=20 corrupt=0 
+run 13: code=0 profraws=20 corrupt=0 
+run 14: code=0 profraws=20 corrupt=0 
+run 15: code=0 profraws=20 corrupt=0 
+run 16: code=0 profraws=20 corrupt=0 
+17.00 26.50 28.80 7/1669 1156078
+TOTAL runs=16 test-red=0 runs-with-corrupt-profraw=0 burners=0
+Dirty:            690972 kB
+Writeback:          3080 kB
+some avg10=48.58 avg60=50.16 avg300=39.44 total=18043237340
+full avg10=45.00 avg60=47.14 avg300=31.65 total=13218982855

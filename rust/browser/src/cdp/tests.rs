@@ -132,3 +132,42 @@ fn a_browser_that_will_not_close_is_killed() {
     still.close_wait = Duration::from_millis(20);
     drop(still);
 }
+
+/// A closing browser is waited for by its exit, never by a short clock (462 T575): the test build's wait is a minute's ceiling, which
+/// a browser that exits pays none of. At the 300 ms it once was, the fake - this test binary under coverage, writing its profile as it
+/// exits - was killed mid-write beside a busy disk, and the report then refused the cut profiles with no test named.
+#[test]
+fn a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches() {
+    let dir = TempDir::new("browser-cdp-late");
+    let left = dir.path().join("left");
+    // it answers its close, then takes its time leaving, as a fake writing its profile does
+    let late = dir.path().join("late");
+    let body =
+        r#"exec 0<&3; read -r -d '' _; printf '{"id":1,"result":{}}\0' >&4; sleep 0.03; : > "#;
+    crate::testkit::executable(&late, &format!("#!/bin/bash\n{body}'{}'\n", left.display()));
+    let mut cdp = Cdp::launch(&late, &[]).unwrap();
+    assert!(cdp.close_wait >= Duration::from_secs(60));
+    cdp.close();
+    assert!(left.exists());
+}
+
+/// A browser that shuts its pipe and lives on: the pipe's end is not its exit, so it is still asked for to the wait's end and killed.
+#[test]
+fn a_browser_that_shuts_its_pipe_and_lives_on_is_killed() {
+    let dir = TempDir::new("browser-cdp-shut");
+    let said = r#"printf '{"method":"E"}\0' >&4"#;
+    let shut = script(
+        dir.path(),
+        "shut",
+        &format!("{said}\nexec 4>&-\nexec sleep 30"),
+    );
+    let mut cdp = Cdp::launch(&shut, &[]).unwrap();
+    // the pipe's end waited for before the close, so the close always finds it ended and the browser alive: closed at once, the
+    // script's start raced the short wait below, and which lines of `close` ran was the host's load's to say
+    let far = Instant::now() + Duration::from_secs(60);
+    assert!(cdp.wait_event(far, |e| e["method"] == "X").is_none());
+    assert!(matches!(cdp.child.try_wait(), Ok(None)));
+    cdp.close_wait = Duration::from_millis(20);
+    cdp.close();
+    assert!(cdp.child.try_wait().is_ok_and(|s| s.is_some()));
+}

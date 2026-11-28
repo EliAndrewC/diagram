@@ -570,6 +570,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T575 (T572's measurement: a guard test and the browser crate's coverage run each went red once under load and green beside it, and the second red a landing's gate the same day, 461 T101's, on `rust-checks: cover FAILED on rust/browser` with no test named)": {
+   "sha256": "13be0bf3822c308280c328e33ad438ee3594c14e54f17209b8a0595fc664dfcd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T575 Approach (checklist part A)": {
+   "sha256": "a0bd7815926542bb44264f2a1189e1bb7f7fa8f8a78a027137f4a411470e5ac3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2570,6 +2582,64 @@
      "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T575 (T572's measurement: a guard test and the browser crate's coverage run each went red once under load and green beside it, and the second red a landing's gate the same day, 461 T101's, on `rust-checks: cover FAILED on rust/browser` with no test named)",
+    "### T575 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "b-close-wait",
+     "summary": "In the test build, Cdp::close waits for the reader thread's hang-up (the browser's exit) and then reaps, polling every REAP_STEP (1 ms, new); the test build's CLOSE_WAIT goes from 300 ms to 60 s, a ceiling named as a GUESS knob, and a browser that never exits is still killed at its end",
+     "class": "within",
+     "why": "This fixes the wrong outcome the task names: a red coverage report with every test green, caused by a kill that cut a profile mid-write. It follows the brief the block quotes, to wait on the event under a stated ceiling. A browser that exits pays none of the ceiling (34 tests in 2.15 s, labeled), and 0 of 16 runs left a cut profile, against 2 of 8 before. The 1 ms reap poll only covers the moment between the pipe closing and the process being ready to reap, so whether to poll or block there is a design choice, not a fidelity matter."
+    },
+    {
+     "id": "b-shipped-wait-unchanged",
+     "summary": "The shipped (non-test) CLOSE_WAIT stays as it is",
+     "class": "within",
+     "why": "The failure is in the test build's coverage profiles. A real Chromium killed while exiting loses nothing the crate reads, so no wrong outcome is left unfixed."
+    },
+    {
+     "id": "a-flock-w60",
+     "summary": "In the guard tests, the run of 500 non-blocking flock -n tries becomes flock -w60, a kernel wait woken by the lock's release under a one-minute ceiling (a GUESS knob), changed in every test file that has the same line (scratch_sweep_hooks/tests.rs, scratch_sweep_hooks/disk/tests.rs, stall_watchdog_hooks/tests.rs and disk/low/tests.rs)",
+     "class": "within",
+     "why": "It replaces a clock with a wait on the lock itself, and it covers every copy of the line in the tests. The list names its search space (grep -rn '0\\.\\.500' rust/). The same grep finds the pages crate's wait, which already sleeps between tries and is left alone: that is not a defect."
+    },
+    {
+     "id": "a-no-flock-u-in-guards",
+     "summary": "T567's fix, releasing the lock with flock -u inside the guards themselves, is not applied",
+     "class": "within",
+     "why": "Outside a test binary a guard's process forks on no other thread and ends at once, so no wrong outcome is on record or expected. Under constitution XIV's definition of a defect, nothing is left unfixed. The copy that does fail, the test binary, is covered by the tests' wait."
+    },
+    {
+     "id": "a-mechanism-not-reproduced",
+     "summary": "(a) lands on the mechanism read in the code, without a red-then-green reproduction; the block says so and records the 0 of 56 runs that tried to reproduce it",
+     "class": "within",
+     "why": "The block measured and reports the failure to reproduce instead of assuming the red. The fix is a wait on the event, and the brief requires that whatever the evidence. Nothing the task asked for is dropped."
+    },
+    {
+     "id": "b-no-tmpfs-for-view",
+     "summary": "The coverage view/ directory is not moved to 462 T565's tmpfs",
+     "class": "within",
+     "why": "Once no fake is killed, nothing requires the move. The block explains why T565 does not bear on the failure: the profiles are written under the build cache, not TMPDIR."
+    },
+    {
+     "id": "found-left-T584",
+     "summary": "The gate's misleading 'fix what it names' message on a failed coverage report is filed as T584 (landing before T579) and not fixed here",
+     "class": "within",
+     "why": "It is a separate defect, in the gate's rustc crate, outside this task's crates and brief. It is filed with an ordering, not dropped. This is not a port step, so the fix-before-the-next-step rule does not hold it here."
+    },
+    {
+     "id": "red-first-tests",
+     "summary": "New cdp tests: one holds CLOSE_WAIT by its value and fails on the old code (6 passed, 1 failed, then 7 passed, labeled), and one covers the reaping loop's step; (a) has no red-first test",
+     "class": "within",
+     "why": "Tests that enforce the fix serve the request. How good they are is not a fidelity question. Note: the block cites 'FR-008's bar for a test', and the bundle reports no FR-008 in feature 462. The citation points nowhere and should name the feature it comes from, but it decides nothing about scope."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3355,6 +3425,62 @@
      "summary": "After 451 T355 and T411; before T580, T581, T582 and before any move of lint between tiers (which waits on 461 T120).",
      "class": "within",
      "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T575": {
+   "section_sha256": "144e2a2ebd0d2e07e47cedb0642808a0b62c2cc76df831f75f9aecf617617a54",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "b-close-wait",
+     "summary": "In the test build, Cdp::close waits for the reader thread's hang-up (the browser's exit) and then reaps, polling every REAP_STEP (1 ms, new); the test build's CLOSE_WAIT goes from 300 ms to 60 s, a ceiling named as a GUESS knob, and a browser that never exits is still killed at its end",
+     "class": "within",
+     "why": "This fixes the wrong outcome the task names: a red coverage report with every test green, caused by a kill that cut a profile mid-write. It follows the brief the block quotes, to wait on the event under a stated ceiling. A browser that exits pays none of the ceiling (34 tests in 2.15 s, labeled), and 0 of 16 runs left a cut profile, against 2 of 8 before. The 1 ms reap poll only covers the moment between the pipe closing and the process being ready to reap, so whether to poll or block there is a design choice, not a fidelity matter."
+    },
+    {
+     "id": "b-shipped-wait-unchanged",
+     "summary": "The shipped (non-test) CLOSE_WAIT stays as it is",
+     "class": "within",
+     "why": "The failure is in the test build's coverage profiles. A real Chromium killed while exiting loses nothing the crate reads, so no wrong outcome is left unfixed."
+    },
+    {
+     "id": "a-flock-w60",
+     "summary": "In the guard tests, the run of 500 non-blocking flock -n tries becomes flock -w60, a kernel wait woken by the lock's release under a one-minute ceiling (a GUESS knob), changed in every test file that has the same line (scratch_sweep_hooks/tests.rs, scratch_sweep_hooks/disk/tests.rs, stall_watchdog_hooks/tests.rs and disk/low/tests.rs)",
+     "class": "within",
+     "why": "It replaces a clock with a wait on the lock itself, and it covers every copy of the line in the tests. The list names its search space (grep -rn '0\\.\\.500' rust/). The same grep finds the pages crate's wait, which already sleeps between tries and is left alone: that is not a defect."
+    },
+    {
+     "id": "a-no-flock-u-in-guards",
+     "summary": "T567's fix, releasing the lock with flock -u inside the guards themselves, is not applied",
+     "class": "within",
+     "why": "Outside a test binary a guard's process forks on no other thread and ends at once, so no wrong outcome is on record or expected. Under constitution XIV's definition of a defect, nothing is left unfixed. The copy that does fail, the test binary, is covered by the tests' wait."
+    },
+    {
+     "id": "a-mechanism-not-reproduced",
+     "summary": "(a) lands on the mechanism read in the code, without a red-then-green reproduction; the block says so and records the 0 of 56 runs that tried to reproduce it",
+     "class": "within",
+     "why": "The block measured and reports the failure to reproduce instead of assuming the red. The fix is a wait on the event, and the brief requires that whatever the evidence. Nothing the task asked for is dropped."
+    },
+    {
+     "id": "b-no-tmpfs-for-view",
+     "summary": "The coverage view/ directory is not moved to 462 T565's tmpfs",
+     "class": "within",
+     "why": "Once no fake is killed, nothing requires the move. The block explains why T565 does not bear on the failure: the profiles are written under the build cache, not TMPDIR."
+    },
+    {
+     "id": "found-left-T584",
+     "summary": "The gate's misleading 'fix what it names' message on a failed coverage report is filed as T584 (landing before T579) and not fixed here",
+     "class": "within",
+     "why": "It is a separate defect, in the gate's rustc crate, outside this task's crates and brief. It is filed with an ordering, not dropped. This is not a port step, so the fix-before-the-next-step rule does not hold it here."
+    },
+    {
+     "id": "red-first-tests",
+     "summary": "New cdp tests: one holds CLOSE_WAIT by its value and fails on the old code (6 passed, 1 failed, then 7 passed, labeled), and one covers the reaping loop's step; (a) has no red-first test",
+     "class": "within",
+     "why": "Tests that enforce the fix serve the request. How good they are is not a fidelity question. Note: the block cites 'FR-008's bar for a test', and the bundle reports no FR-008 in feature 462. The citation points nowhere and should name the feature it comes from, but it decides nothing about scope."
     }
    ],
    "verdict": "CLEAR"
