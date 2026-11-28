@@ -558,6 +558,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T579 (the GM's two questions of 2026-11-28 in request.md - one compile for the test build and the lint, or lint at a later stage - measured: build neither now)": {
+   "sha256": "93a9b911da0ab8cf0370d8ea5081b4a5a84ec0f3899c244b4548d5320868eabe",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T579 Approach (checklist part A)": {
+   "sha256": "db81534491cf4bebc9b1c1e219fa63d437094a340120fc7f24928631007be855",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2452,6 +2464,112 @@
      "why": "An honest statement of what the measurement shows, with one-shot labels (date and method). It is not a narrowing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T579 (the GM's two questions of 2026-11-28 in request.md - one compile for the test build and the lint, or lint at a later stage - measured: build neither now)",
+    "### T579 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1 measurement-only",
+     "summary": "T579 is a measurement (a trial on one crate in a scratch copy with a scratch target, plus a reading of the day's Phase lines); no source file changes.",
+     "class": "within",
+     "why": "The GM's two messages are questions: 'is there any reason whatsoever why the compiles for linting and the actual compilation wouldn't just use the same compiling result?' and 'maybe something that we could put into that task is a question of whether linting should be done at a later stage ... Does that seem right to you? If so...'. Measuring before answering them is what was asked. No defect is left unfixed: the three 'found and left' items are speed levers or a record gap, not wrong outcomes (constitution XIV), and each is filed."
+    },
+    {
+     "id": "D2 shared compile declined",
+     "summary": "Clippy's driver as the test build's compiler is DECLINED: 0.5 of 6.8 CPU s and 2.9 of 21.7 saved on one crate (inside the runs' spread), a finding fails the build unless lints are capped, a second artifact set (628 MB for 14 crates), CLIPPY_ARGS re-keys everything, the coverage build already holds RUSTC_WORKSPACE_WRAPPER; bound about 40 min a day in the builders' trees.",
+     "class": "within",
+     "why": "The GM made the change conditional on its premises: 'if I'm not missing anything' and 'for no downside?'. The plan answers his literal question ('is there any reason whatsoever') with measured reasons, each with a method: downsides exist and the saving is far below the 'in half' he hoped for. Declining a change whose stated conditions are measured false answers the request rather than narrowing it. The spec cited (461 FR-004, FR-012) does not require a shared compile. The priced figures (results.md is NOT FOUND in the bundle, and the bundle forbids reading the repository) were taken on the block's dated, method-labeled words and not re-run. The class rests on the GM's wording, not on those numbers."
+    },
+    {
+     "id": "D3 lint move NOT NOW",
+     "summary": "Moving lint out of the builder to the develop-to-main tier is NOT NOW: about 134 check min a day saved against 390 to 620 min at that tier (about 23 of 34 batches lint-red, each a fix-up builder and one more gate of 405 s), break-even at 5 to 8 lint-red batches a day; any move waits on 461 T120 in any case.",
+     "class": "within",
+     "why": "The GM posed this as a question himself: 'maybe something that we could put into that task is a question of whether linting should be done at a later stage', and then 'Does that seem right to you? If so, then this does seem like a good task to do soon'. The 'this' is the task, which is being done now, so the plan did not recast a change he ordered as a question. The session's 'yes' earlier was the session's words, not his, and it already made the move wait on 461 T120 and on measured fix-up sizes, which this task measures. 461 FR-004/FR-012 put lint reds to a fix-up builder at develop-to-main but do not require taking lint out of the builder's own checks, so leaving it there is inside the accepted spec. The move is left priced with a stated break-even, so the tier knob can be set on figures (Approach item 1). The priced figures (results.md is NOT FOUND in the bundle, and the bundle forbids reading the repository) were taken on the block's dated, method-labeled words and not re-run. The class rests on the GM's wording, not on those numbers. ASIDE, not a ruling: the cost charges each lint-red batch a whole fix-up builder and gate. A batch that already has a coverage red would take lint into the same fix-up at little extra cost. The bundle does not show that overlap was measured, and results.md should state it before the knob is moved after T120."
+    },
+    {
+     "id": "D4 one crate, workspace not tried",
+     "summary": "Part 2's trial runs on rust/gate/crates/lane only, compared by CPU seconds because wall time moved with load 17 to 33; the workspace-wide build is not tried because the one-crate saving is inside the runs' spread.",
+     "class": "within",
+     "why": "This is a method choice inside the brief's own limits (no workspace build unless the one-crate result earns it). It does not shrink the question, because D2's structural reasons (capped lints, the coverage wrapper, the extra artifacts) do not depend on how many crates are measured."
+    },
+    {
+     "id": "D5 levers filed",
+     "summary": "Three levers found are filed as tasks, not done here: T580 (which lint fired; a red keeps no text, so the structural share is a proxy), T581 (the landing tier's own lint, 173.2 min, 828 lines, 0 red), T582 (18.5 min of slot waits inside lint lines).",
+     "class": "within",
+     "why": "They serve the GM's purpose, which is less time spent on lint and tests. They are filed rather than built inside a measurement task, and none of them is a defect (constitution XIV: slower runs and a gap in the record, no wrong outcome). Their scope is reviewed when they are planned, not here."
+    },
+    {
+     "id": "D6 [perf] class",
+     "summary": "T579 is tagged a [perf] measurement under 451 FR-013, not an engine-speed task.",
+     "class": "within",
+     "why": "451 FR-013 counts 'work that measures where the time goes' as performance work for ordering; this task measures where the builders' and landing tier's lint time goes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T579 (the GM's two questions of 2026-11-28 in request.md - one compile for the test build and the lint, or lint at a later stage - measured: build neither now)",
+    "### T579 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T579-measure-only",
+     "summary": "T579 is a measurement (a trial) with no source change; the answers are written to dev/measurements/2026-11-28/t579-lint-placement/results.md.",
+     "class": "within",
+     "why": "The GM's second message asks to 'put into that task ... a question of whether linting should be done at a later stage' and his first is conditioned on 'if I'm not missing anything'; answering both questions with the day's figures before building is what was asked, not less."
+    },
+    {
+     "id": "T579-shared-compile-declined",
+     "summary": "The shared compile (clippy's driver as the test build's compiler) is DECLINED, not built.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM floated it as worth doing soon-ish on two stated premises: 'if I'm not missing anything' and that it 'could potentially cut the time ... in half, for no downside?'. The block's own labeled figures show both premises false: the saving is 0.5 of 6.8 CPU s and 2.9 of 21.7, inside the runs' spread, bounded at about 40 min a day in the builders' trees, not a half; and a lint finding under the wrapper fails the build with no test binary unless lints are capped (a downside to the test build itself), with a CLIPPY_ARGS change rebuilding every crate and the coverage build unable to carry it. The exception is implied by the GM's own conditional words; it is answering his question 'is there any reason whatsoever why', not completing his thought. (The 628 MB second artifact set and the added mechanism are not grounds here - time outranks disk and cost is not a fidelity finding - and the ruling does not rest on them.)"
+    },
+    {
+     "id": "T579-lint-move-not-now",
+     "summary": "Moving lint out of the builders to the develop-to-main tier: NOT NOW, priced at about 134 check min a day saved against 390 to 620 min at the landing tier, break-even at 5 to 8 lint-red batches a day; the move still waits on 461 T120.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM put the move into the task as a question ('a question of whether linting should be done at a later stage', 'Does that seem right to you? If so, then this does seem like a good task to do soon'), so a priced answer is what he asked for; the session's earlier unmeasured 'yes' in request.md is superseded by the figures, and the record tells the GM so (Approach item 1). The purpose argument alone would not carry it - the move would streamline builder tests - but the block defers rather than forecloses: it states the break-even, keeps the move behind 461 T120 (which the session's own answer already made it wait on), and FR-012 leaves each tier's checks a recorded knob for the GM to set on these figures. Were the move foreclosed, the ruling would be NOT LEGITIMATE; as written it is not."
+    },
+    {
+     "id": "T579-one-crate-trial",
+     "summary": "Part 2's trial is one crate (rust/gate/crates/lane) in a git archive copy with a scratch target; the workspace was not tried because the one-crate result was inside the runs' spread.",
+     "class": "within",
+     "why": "Method, not scope: the GM asked whether one compile can serve both; a one-crate result inside noise answers it, and nothing in the request asks for a workspace-wide build."
+    },
+    {
+     "id": "T579-files-T580-T581-T582",
+     "summary": "Files T580 (keep which lint fired), T581 (the landing tier's own 173.2 min lint), T582 (18.5 min of slot waits inside lint lines) as found levers.",
+     "class": "within",
+     "why": "Each is a measured part of 'what lint costs' that the GM's questions are about, filed rather than built in this task; filing found levers widens nothing T579 itself does."
+    },
+    {
+     "id": "T579-found-not-defects",
+     "summary": "Three found items (a red lint keeps no text; the landing tier's 173.2 min lint at 0 red; 18.5 min of slot waits) are classed not defects and filed as tasks.",
+     "class": "within",
+     "why": "Each is slower work or a record that cannot make a measurement, with no wrong outcome (constitution XIV v2.36.0's definition); none is a check passing bad work or refusing good, so leaving them unfixed here and filed is within."
+    },
+    {
+     "id": "T579-perf-class",
+     "summary": "T579 is tagged [perf], a measurement of where lint time goes, under 451 FR-013.",
+     "class": "within",
+     "why": "451 FR-013 counts measurement of where the time goes as performance work for ordering; the GM's 'a good task to do soon' agrees."
+    },
+    {
+     "id": "T579-order",
+     "summary": "After 451 T355 and T411; before T580, T581, T582 and before any move of lint between tiers (which waits on 461 T120).",
+     "class": "within",
+     "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3179,6 +3297,64 @@
      "summary": "The at-load figures are reported as not at matched load and are explicitly not offered as proof of the fix; the every-run red and the mechanism are.",
      "class": "within",
      "why": "An honest statement of what the measurement shows, with one-shot labels (date and method). It is not a narrowing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T579": {
+   "section_sha256": "cd5edf24ccb75055218c0561575b153061df17c1e6c4e08a3fad2a81727fec4d",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T579-measure-only",
+     "summary": "T579 is a measurement (a trial) with no source change; the answers are written to dev/measurements/2026-11-28/t579-lint-placement/results.md.",
+     "class": "within",
+     "why": "The GM's second message asks to 'put into that task ... a question of whether linting should be done at a later stage' and his first is conditioned on 'if I'm not missing anything'; answering both questions with the day's figures before building is what was asked, not less."
+    },
+    {
+     "id": "T579-shared-compile-declined",
+     "summary": "The shared compile (clippy's driver as the test build's compiler) is DECLINED, not built.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM floated it as worth doing soon-ish on two stated premises: 'if I'm not missing anything' and that it 'could potentially cut the time ... in half, for no downside?'. The block's own labeled figures show both premises false: the saving is 0.5 of 6.8 CPU s and 2.9 of 21.7, inside the runs' spread, bounded at about 40 min a day in the builders' trees, not a half; and a lint finding under the wrapper fails the build with no test binary unless lints are capped (a downside to the test build itself), with a CLIPPY_ARGS change rebuilding every crate and the coverage build unable to carry it. The exception is implied by the GM's own conditional words; it is answering his question 'is there any reason whatsoever why', not completing his thought. (The 628 MB second artifact set and the added mechanism are not grounds here - time outranks disk and cost is not a fidelity finding - and the ruling does not rest on them.)"
+    },
+    {
+     "id": "T579-lint-move-not-now",
+     "summary": "Moving lint out of the builders to the develop-to-main tier: NOT NOW, priced at about 134 check min a day saved against 390 to 620 min at the landing tier, break-even at 5 to 8 lint-red batches a day; the move still waits on 461 T120.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM put the move into the task as a question ('a question of whether linting should be done at a later stage', 'Does that seem right to you? If so, then this does seem like a good task to do soon'), so a priced answer is what he asked for; the session's earlier unmeasured 'yes' in request.md is superseded by the figures, and the record tells the GM so (Approach item 1). The purpose argument alone would not carry it - the move would streamline builder tests - but the block defers rather than forecloses: it states the break-even, keeps the move behind 461 T120 (which the session's own answer already made it wait on), and FR-012 leaves each tier's checks a recorded knob for the GM to set on these figures. Were the move foreclosed, the ruling would be NOT LEGITIMATE; as written it is not."
+    },
+    {
+     "id": "T579-one-crate-trial",
+     "summary": "Part 2's trial is one crate (rust/gate/crates/lane) in a git archive copy with a scratch target; the workspace was not tried because the one-crate result was inside the runs' spread.",
+     "class": "within",
+     "why": "Method, not scope: the GM asked whether one compile can serve both; a one-crate result inside noise answers it, and nothing in the request asks for a workspace-wide build."
+    },
+    {
+     "id": "T579-files-T580-T581-T582",
+     "summary": "Files T580 (keep which lint fired), T581 (the landing tier's own 173.2 min lint), T582 (18.5 min of slot waits inside lint lines) as found levers.",
+     "class": "within",
+     "why": "Each is a measured part of 'what lint costs' that the GM's questions are about, filed rather than built in this task; filing found levers widens nothing T579 itself does."
+    },
+    {
+     "id": "T579-found-not-defects",
+     "summary": "Three found items (a red lint keeps no text; the landing tier's 173.2 min lint at 0 red; 18.5 min of slot waits) are classed not defects and filed as tasks.",
+     "class": "within",
+     "why": "Each is slower work or a record that cannot make a measurement, with no wrong outcome (constitution XIV v2.36.0's definition); none is a check passing bad work or refusing good, so leaving them unfixed here and filed is within."
+    },
+    {
+     "id": "T579-perf-class",
+     "summary": "T579 is tagged [perf], a measurement of where lint time goes, under 451 FR-013.",
+     "class": "within",
+     "why": "451 FR-013 counts measurement of where the time goes as performance work for ordering; the GM's 'a good task to do soon' agrees."
+    },
+    {
+     "id": "T579-order",
+     "summary": "After 451 T355 and T411; before T580, T581, T582 and before any move of lint between tiers (which waits on 461 T120).",
+     "class": "within",
+     "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
     }
    ],
    "verdict": "CLEAR"

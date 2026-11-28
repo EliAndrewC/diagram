@@ -1,0 +1,49 @@
+lint-red streaks (a task red on lint until its next lint-green run): 39 closed 39
+red runs per streak [(1, 25), (2, 9), (3, 4), (4, 1)]
+crates red per streak [(1, 26), (2, 7), (3, 1), (4, 3), (6, 2)]
+rust writes (Edit/Write calls + shell-written .rs) per streak [(0, 13), (1, 9), (2, 6), (3, 2), (4, 4), (5, 3), (11, 1), (14, 1)]
+rust files per streak [(0, 13), (1, 14), (2, 3), (3, 4), (4, 3), (5, 1), (6, 1)]
+first red end -> green run end, s: median 116 p75 186 p90 314 max 835 sum 103.2 min
+rerun wall inside streaks: 63.1 min; think/fix time (span - rerun wall): 40.1 min
+small 17 red runs 17 red lines 21 span sum 28.5 min median 80 s
+middle 11 red runs 19 red lines 36 span sum 27.2 min median 98 s
+large 11 red runs 23 red lines 39 span sum 47.4 min median 164 s
+462 T549 runs 2 lines 4 span 835 fix 276 writes 1 files 1 onlylint1st True otherred 0 task,shared | builder_queue.rs
+461 T95 runs 3 lines 6 span 699 fix 286 writes 4 files 3 onlylint1st True otherred 0 land,task | builder_brief.rs;tests.rs;builder_tree.rs
+462 T560 runs 1 lines 6 span 324 fix 37 writes 1 files 1 onlylint1st True otherred 0 gate,arbiter,checks,claims,land,task | units.rs
+461 T124 runs 2 lines 4 span 314 fix 33 writes 0 files 0 onlylint1st True otherred 0 land,reviews | 
+461 T109 runs 3 lines 3 span 283 fix 235 writes 14 files 6 onlylint1st True otherred 0 lane | attribute.rs;tests.rs;run.rs;eject.rs;tests.rs;hold.rs
+461 T94 runs 1 lines 4 span 240 fix 47 writes 2 files 1 onlylint1st True otherred 0 lane,task,guard,shared | policy.rs
+461 T107 runs 1 lines 1 span 239 fix 75 writes 0 files 0 onlylint1st True otherred 0 lane | 
+461 T81 runs 1 lines 1 span 232 fix 38 writes 1 files 1 onlylint1st True otherred 0 shared | tests.rs
+461 T22 runs 2 lines 8 span 214 fix 64 writes 2 files 1 onlylint1st True otherred 0 gate,land,lane,task | builder_tree.rs
+462 T545 runs 1 lines 6 span 186 fix 35 writes 5 files 5 onlylint1st False otherred 1 checks,measure,plan,record,reviews,shared | split.rs;tests.rs;task.rs;rows.rs;tests.rs
+461 T122 runs 3 lines 8 span 178 fix 54 writes 3 files 3 onlylint1st False otherred 1 land,measure,pages,reviews | work.rs;ledger_passes.rs;tests.rs
+461 T101 runs 2 lines 4 span 177 fix 83 writes 5 files 2 onlylint1st True otherred 0 land,lane,shared | speckit.rs;tests.rs
+461 T75 runs 3 lines 3 span 164 fix 99 writes 5 files 3 onlylint1st False otherred 1 task,guard | tests.rs;gate_write_hooks.rs;tests.rs
+461 T129 runs 1 lines 1 span 158 fix 78 writes 11 files 3 onlylint1st False otherred 1 guard | coordinator_hooks.rs;tests.rs;lib.rs
+461 T90 runs 1 lines 1 span 137 fix 59 writes 0 files 0 onlylint1st True otherred 0 lane | 
+462 T565 runs 1 lines 1 span 137 fix 50 writes 1 files 1 onlylint1st False otherred 1 rustc | run.rs
+461 T93 runs 4 lines 4 span 133 fix 89 writes 3 files 1 onlylint1st True otherred 2 lane | tests.rs
+461 T82 runs 1 lines 2 span 129 fix 99 writes 4 files 4 onlylint1st False otherred 1 lane,task | builder_brief.rs;builder_queue.rs;tests.rs;tests.rs
+461 T36 runs 2 lines 4 span 122 fix 68 writes 0 files 0 onlylint1st True otherred 0 gate,task | 
+461 T67 runs 1 lines 1 span 116 fix 36 writes 1 files 1 onlylint1st True otherred 0 task | tests.rs
+461 T104 runs 1 lines 1 span 99 fix 40 writes 1 files 1 onlylint1st False otherred 1 shared | tests.rs
+461 T143 runs 2 lines 2 span 98 fix 29 writes 0 files 0 onlylint1st True otherred 0 guard | 
+461 T40 runs 2 lines 2 span 95 fix 49 writes 2 files 1 onlylint1st True otherred 0 claims | tests.rs
+462 T321 runs 1 lines 1 span 94 fix 67 writes 2 files 2 onlylint1st True otherred 0 rustc | under_load.rs;warden.rs
+461 T101 runs 1 lines 1 span 85 fix 41 writes 1 files 1 onlylint1st True otherred 0 lane | tests.rs
+461 T82 runs 1 lines 1 span 80 fix 39 writes 1 files 1 onlylint1st True otherred 0 guard | pool_idle_hooks.rs
+462 T545 runs 1 lines 1 span 71 fix 26 writes 0 files 0 onlylint1st True otherred 0 shared | 
+461 T82 runs 2 lines 2 span 69 fix 57 writes 2 files 1 onlylint1st False otherred 2 task | builder_queue.rs
+462 T543 runs 2 lines 2 span 65 fix 25 writes 0 files 0 onlylint1st True otherred 0 plan | 
+461 T69 runs 1 lines 1 span 63 fix 52 writes 2 files 2 onlylint1st True otherred 0 plan | forms.rs;tests.rs
+461 T101 runs 1 lines 1 span 57 fix 24 writes 4 files 4 onlylint1st True otherred 0 land | land.rs;mixed.rs;ticks.rs;run.rs
+461 T143 runs 1 lines 1 span 54 fix 10 writes 0 files 0 onlylint1st False otherred 1 guard | 
+462 T544 runs 1 lines 1 span 46 fix 12 writes 0 files 0 onlylint1st True otherred 0 measure | 
+461 T147 runs 1 lines 2 span 43 fix 12 writes 0 files 0 onlylint1st True otherred 0 land,plan | 
+461 T24 runs 1 lines 1 span 41 fix 23 writes 0 files 0 onlylint1st True otherred 0 lane | 
+461 T24 runs 1 lines 1 span 40 fix 24 writes 0 files 0 onlylint1st True otherred 0 lane | 
+461 T61 runs 1 lines 1 span 35 fix 17 writes 1 files 1 onlylint1st True otherred 0 measure | sampler.rs
+461 T125 runs 1 lines 1 span 22 fix 9 writes 4 files 4 onlylint1st True otherred 0 lane | halve.rs;run.rs;flaky.rs;flaky.rs
+461 T95 runs 1 lines 1 span 19 fix 13 writes 0 files 0 onlylint1st True otherred 0 task | 

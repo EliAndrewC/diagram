@@ -3379,14 +3379,115 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T579 (<why: the finding or measurement that files it>)
+### T579 (the GM's two questions of 2026-11-28 in request.md - one compile for the test build and the lint, or lint at a later stage - measured: build neither now)
+
+- **Approach**: a MEASUREMENT (a trial); no source file changes. The record is
+  `dev/measurements/2026-11-28/t579-lint-placement/results.md`. Part 1 reads the day's `Phase` lines (2026-11-28T00:00Z to
+  18:50Z, the four pool trees) from the clone's event log; part 2 is a trial on `rust/gate/crates/lane` in a `git archive` copy
+  of HEAD with a scratch target, at load 17 to 33, measured 2026-11-28 (`t579-trial.log`'s load column).
+  - The session's figures hold: the builders' lint was 407 lines, 96 red, 122.1 min and their check's format 357 lines, 91 red, 4.5 min, measured 2026-11-28 (`t579-runs.py` over the Phase lines).
+  - 18.5 of the lint's 122.1 min are slot waits inside a lint line, measured 2026-11-28 (`t579-runs.py`, time overlap by tree): filed as T582.
+  - 31 of 58 builder tasks had a lint red, in 59 of 226 check runs and 39 streaks, measured 2026-11-28 (`t579-runs.py`, `t579-streaks.py`).
+  - Each lint-red run cost one rerun, 59 reruns and 63.1 min wall, 26 of them (20.5 min) after a run whose only red was lint, measured 2026-11-28 (`t579-runs.py`).
+  - The builders fixed a streak in 41 s at the median and 40.1 min in all, measured 2026-11-28 (`t579-streaks.py`: first red to green, less the reruns' wall).
+  - The structural share is 3 of 39 streaks by a fixing time of 200 s or more and at most 11 of 39 by the widest mark, measured 2026-11-28 (`t579-streaks.py`): a proxy, for no line keeps which lint fired - filed as T580.
+  - Lint out of the builder would save about 134 check min a day and cost 390 to 620 min at the develop-to-main tier, measured 2026-11-28 (results.md, "The move, priced": about 23 of the day's 34 batches lint-red, each a fix-up builder and one more gate of 405 s at the median): NOT NOW, break-even at 5 to 8 lint-red batches a day.
+  - Clippy's driver as the test build's compiler saved 0.5 CPU s of 6.8 on a body edit of `lane`, 2.9 of 21.7 on its dependency's and nothing on `task`'s own test target, measured 2026-11-28 (`t579-cycle.sh`, three rounds, the order rotating): inside the runs' spread, so the workspace was not tried.
+  - A finding under the wrapper is a failed build with no test binary unless lints are capped to warnings, and capped it reports the same 4 messages as clippy and replays them from a fresh unit, measured 2026-11-28 (`t579-step.sh`, two lints injected in the scratch copy).
+  - A wrapped and a plain build do not re-key each other (0 units rebuilt) and keep two sets of artifacts, 628 MB more for 14 crates, while a change of `CLIPPY_ARGS` rebuilt all 14, measured 2026-11-28 (`t579-trial.log`).
+  - The coverage build cannot carry it: `rustc/cover.rs` already sets `RUSTC_WORKSPACE_WRAPPER` and compiles `cfg(coverage)`, observed 2026-11-28, method: reading `cover.rs`'s `workspace_only`.
+  - The shared compile is DECLINED: its bound is about 40 min a day in the builders' trees and under 87 at the landing tier, measured 2026-11-28 (results.md, part 3), against findings collected from build JSON, a keyed `CLIPPY_ARGS`, a second artifact set and a wrapped pre-warm.
+  - The landing tier's own lint was 173.2 min, 828 lines, 0 red, 826 of them compiling a crate, measured 2026-11-28 (the Phase lines of `make land`, step lint): the larger lever, filed as T581.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+| the three things measured and written up; the trial on a scratch copy with a scratch target, both removed | n/a: a measurement, no source changed | n/a: tooling | none | n/a |
+
+### T579 Approach (checklist part A)
+
+1. **The goal, in the world.** The GM and the session know what lint costs the builders, what moving it to the develop-to-main tier would cost there, and whether one compile can serve the test build and the lint - each with the day's minutes, so the tier knob is set on figures.
+2. **The constraints.** T579's line and its FIRST QUESTION; 461 FR-004 and FR-012 (the fix-up builder, the three tiers) and 461 T120 as open; the brief's limits (no source change, one crate, a scratch target, no workspace-wide build unless the one-crate result earns it).
+3. **Where each comes from.** G: the GM's two messages of 2026-11-28 (request.md, "lint and the test build - one compile, or lint at a later stage (T579)"). R: `rust/gate/crates/rustc/src/rustc/lint.rs` (the passes), `cover.rs` (the coverage wrapper), `scripts/container/builder-brief.md` (a fresh builder's re-reading after a handoff, its own figure). O: the Phase lines and the trial above.
+4. **Do they describe the world here?** Yes for part 1: it is the day's own record, every builder's check run in the four pool trees. Part 2 is one crate at load 17 to 33, measured 2026-11-28 (`t579-trial.log`), three runs a case, compared by CPU seconds because wall moved with the load.
+5. **The order.** After 451 T355 and T411 (the lint's lanes and keys, which the figures include). Before T580, T581 and T582, which it files, and before any move of lint between tiers, which waits on 461 T120.
+6. **The exits.** Green: the record with the three answers and each lever priced and filed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** Two regroupings of part 1. The first split of runs, by a gap alone, merged a red run with its quick rerun and left 6 of the streaks open, where splitting at each restart of the step order closed all 39, observed 2026-11-28, method: `t579-streaks.py` run on both splits. Task ids alone merged 461 and 462's T107 and T146; the key is feature and task. The Edit lines alone showed no write in 55 of 67 red crates, the builders writing by shell, so the `PostToolUse` lines' `writes` were added, observed 2026-11-28, method: the event log's Edit lines between each red and its green.
+8. **The budget.** One landing.
+9. **Done, measured.** `results.md` answers (1), (2) and (3) with its tables, observed 2026-11-28, method: the scripts named beside each.
+10. **Before moving a constant.** n/a: no constant moved.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on a map; no defect is fixed in a measurement. The levers found are filed below.
+
+**Found and left?**
+- A red lint keeps no text: its Phase line holds the exit code alone, so which lint fired on 2026-11-28 is named in 4 of the day's 10 handoffs and known by proxy for the rest, observed 2026-11-28, method: `grep -rlaI 'clippy::'` over the clone's git directory and its worktrees'; not a defect (constitution XIV): no wrong outcome, a measurement the record cannot make (its task is in the Approach above).
+- The landing tier's lint ran 173.2 min for 0 red of 828 lines, observed 2026-11-28, method: the Phase lines of `make land`, step lint; not a defect (constitution XIV): slower landings, no wrong outcome - a speed lever (its task is in the Approach above).
+- 18.5 of the builders' 122.1 lint minutes are slot waits, observed 2026-11-28, method: `t579-runs.py`'s overlap of slot-wait and lint lines; not a defect (constitution XIV): slower checks, no wrong outcome - a speed lever (its task is in the Approach above).
+
+**Performance work?** yes, a `[perf]` measurement (451 FR-013): it measures where the builders' and the landing tier's lint time goes and prices two levers. It is no engine-speed task.
+
+
+### T580 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
-### T579 Approach (checklist part A)
+### T580 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T581 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T581 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T582 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T582 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

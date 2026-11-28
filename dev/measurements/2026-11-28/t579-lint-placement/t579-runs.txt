@@ -1,0 +1,99 @@
+window 2026-11-28T00:00Z .. 2026-11-28T18:50:00 Z; pool trees; make=builder-checks
+  build lines 442 red 18 min 117.0
+  test lines 384 red 9 min 71.3
+  lint lines 407 red 96 min 122.1
+  format lines 357 red 91 min 4.5
+  slot-wait lines 63 red 0 min 32.7
+  slot-small lines 536 red 50 min 2.3
+  slot-tell lines 1207 red 674 min 0.8
+  make format format lines 225 red 20 min 1.8
+  make crate-checks lint lines 8 red 2 min 2.7
+  make crate-checks format lines 8 red 1 min 0.2
+  make crate-checks build lines 8 red 0 min 1.8
+  make crate-checks test lines 6 red 0 min 1.2
+  make crate-checks cover-build lines 9 red 0 min 9.2
+  make crate-checks cover-run lines 10 red 0 min 3.6
+  make crate-checks slot-wait lines 5 red 0 min 2.3
+  make rust-test build lines 545 red 36 min 190.7
+  make rust-test test lines 479 red 203 min 65.5
+  make rust-test slot-wait lines 48 red 0 min 16.4
+  make rust-cover cover-build lines 80 red 1 min 70.9
+  make rust-cover cover-run lines 197 red 10 min 42.3
+  make rust-cover slot-wait lines 16 red 0 min 9.7
+  make prewarm prewarm lines 735 red 4 min 195.8
+slot-wait lines inside a lint span: 36 of 63, 18.5 of 32.7 min
+slot-wait inside a build span: 12.8 min
+check runs: 226 tasks: 58
+runs with a lint red: 59 ; lint-only red (build,test green): 47
+runs with build red 8 test red 9 format red 61 any red 96
+runs red on lint and/or format only: 79
+runs whose ONLY red is lint: 26
+does format run after a red lint? runs with lint red that hold a format line: 58
+
+task runs lintred_runs lintred_lines lint_min checks_wall_min
+ 461 T82 13 4 5 4.5 10.1
+ 461 T93 5 4 4 0.8 1.5
+ 461 T95 10 4 7 8.3 23.9
+ 461 T101 13 4 6 3.8 14.3
+ 461 T109 4 3 3 0.9 2.2
+ 461 T143 6 3 3 0.9 3.1
+ 461 T122 5 3 8 1.4 6.7
+ 461 T75 4 3 3 1.1 2.7
+ 461 T24 6 2 2 0.3 1.7
+ 461 T22 4 2 8 3.1 6.3
+ 462 T549 3 2 4 3.9 10.5
+ 462 T545 7 2 7 3.0 9.3
+ 461 T40 3 2 2 0.4 1.3
+ 461 T36 5 2 4 1.2 4.1
+ 462 T543 3 2 2 0.6 1.0
+ 461 T124 3 2 4 1.0 7.4
+ 461 T90 2 1 1 1.7 4.5
+ 461 T94 2 1 4 3.5 8.9
+ 462 T560 3 1 6 3.0 11.4
+ 461 T147 3 1 2 0.6 3.0
+ 461 T69 2 1 1 0.6 1.0
+ 462 T321 6 1 1 3.6 10.5
+ 461 T81 10 1 1 5.5 15.4
+ 461 T107 6 1 1 5.8 10.6
+ 461 T125 5 1 1 0.4 2.1
+ 461 T67 2 1 1 1.4 2.6
+ 461 T104 5 1 1 6.1 11.5
+ 461 T129 5 1 1 1.8 4.5
+ 461 T61 2 1 1 0.5 1.1
+ 462 T544 2 1 1 0.8 1.4
+ 462 T565 4 1 1 10.8 13.8
+ 461 T56 2 0 0 1.2 3.1
+ 462 T301 4 0 0 3.6 7.6
+ 461 T63 1 0 0 1.3 3.1
+ 461 T73 2 0 0 0.9 1.6
+ 461 T84 5 0 0 2.3 5.7
+ 461 T77 9 0 0 6.3 17.7
+ 461 T87 3 0 0 1.2 1.8
+ 462 T559 2 0 0 1.6 3.6
+ 461 T70 2 0 0 1.6 2.8
+ 462 T146 1 0 0 0.1 0.4
+ 462 T547 4 0 0 4.1 6.2
+ 461 T113 4 0 0 5.3 9.5
+ 462 T567 1 0 0 0.5 0.8
+ 461 T65 2 0 0 0.5 1.0
+ 461 T32 2 0 0 0.6 1.5
+ 462 T107 1 0 0 0.4 0.7
+ 462 T120 2 0 0 0.7 1.1
+ 461 T74 2 0 0 0.3 0.6
+ 461 T76 2 0 0 0.7 3.0
+ 461 T29 4 0 0 0.4 1.4
+ 461 T78 3 0 0 2.4 3.8
+ 461 T110 2 0 0 0.6 2.2
+ 461 T68 4 0 0 0.4 0.8
+ 462 T550 3 0 0 1.8 4.7
+ 461 T71 1 0 0 0.6 0.8
+ 461 T25 4 0 0 0.8 2.1
+ 462 T563 1 0 0 0.6 0.9
+tasks with >=1 lint red: 31 of 58
+
+lint-red episodes (a crate red until its next green, per task): 67 closed 67 never green in window 0
+red lines per episode: Counter({1: 44, 2: 18, 3: 4, 4: 1})
+reruns per closed episode: [(1, 44), (2, 18), (3, 4), (4, 1)]
+red->green seconds: median 166 p75 244 p90 315 max 834; under 60s 10, 60-180 30, 180-600 23, over 600 4
+the run after each lint-red run: 59 runs, 63.1 min wall; after a run red on lint (build and test green): 47 runs, 53.8 min
+all builder-checks runs wall: 296.8 min; median run 48 s

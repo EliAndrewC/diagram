@@ -1,0 +1,4 @@
+CARGO_PKG_NAME=l7r_shared
+CLIPPY_ARGS=-D__CLIPPY_HACKERY__warnings__CLIPPY_HACKERY__
+CLIPPY_TERMINAL_WIDTH=0
+RUSTC_WORKSPACE_WRAPPER=/home/agent/.rustup/toolchains/1.87.0-x86_64-unknown-linux-gnu/bin/clippy-driver
