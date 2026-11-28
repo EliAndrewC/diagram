@@ -3097,42 +3097,90 @@ parallelizing and is ordered by time saved, never by disk freed.
 <!-- plan-archive: T563 to T563 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T560 to T560 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T565 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T565 (462 T563's trial: a tmpfs TMPDIR cut the shared, guard, lane and task suites' summed wall time 56.8 s to 33.8 s, -40%, at load 30-84, four copies, measured 2026-11-28, `dev/measurements/2026-11-28/t563-fsync-tmpfs/results.md`; a new mechanism, built in two halves)
+
+- **Approach**: every test run the Rust checks start goes on a tmpfs in a user and mount namespace of its own, built in
+  `rust/gate/crates/rustc/src/rustc/tmpfs.rs` (the build half's handoff, `T565-build.md`).
+  - **The wrap.** `Tmpfs` (a `World` field, read from `L7R_TESTS_TMPFS`, `0` off, on by default) probes once a process:
+    `unshare -Urm sh -c 'mount -t tmpfs ... && unshare --map-user=<uid> --map-group=<gid> -U true'`. Where the probe fails it says so
+    once on stderr with a `fix:` line, and every run keeps the on-disk TMPDIR. `Tmpfs::dir` writes the empty listing
+    `<base>.tmpfs-left` beside the run's directory, which marks it a mount point; `tests_tmp` (`run.rs`) then sets the internal entry
+    `L7R_TESTS_TMPFS_WRAP=1`, and `run_seen`, the one spawn of every runner, starts the program through `tmpfs::wrapped` and removes
+    the entry. So `tested`, `side.rs`'s binaries and its doc tests, `cover.rs`'s run and report, and `times.rs` all wrap with no change
+    at their calls. The tmpfs is mounted over the run's own directory, so TMPDIR is exactly as long as on the disk (a `tmpfs`
+    subdirectory, six characters more, turned up T570). The tests run as the caller's uid and gid in the nested namespace, so a
+    read-only file still refuses a write, pinned by `tests/tmpfs.rs`.
+  - **The leak pin inside.** From outside, the mount point reads empty. Each wrapped run, still inside, appends its tmpfs's entries
+    (two levels, `find -printf '%P'`) to the listing, and `leak_checked` reads it through `tmpfs::left` with the same SHARED and
+    SUBDIR filter as before. The process half (`left::ended`) is unchanged: a process in the nested namespace runs as the caller's
+    uid globally, so `/proc/<pid>/environ` reads and SIGKILL lands, pinned by a test.
+  - **`size=2g` is a GUESS knob** (`tmpfs.rs` `SIZE`): set far above T563's measured peak of 4.9 MB a suite, measured 2026-11-28
+    (`runs.tsv`), so no test meets ENOSPC. A tmpfs's pages cost memory only as written, so the cap costs nothing unused. A suite that
+    writes gigabytes would fail on it, and the knob moves.
+  - **`make test-times` subtracts the wrap's cost** (the closing half's decision). Each test there runs alone, so it starts its own
+    namespaces, where a crate's run starts them once a binary. The wrap costs about 16 ms a run, measured 2026-11-28 (20 wrapped
+    `true`s, load 19-35, the build half), which against FR-008's 0.1 s bar would flag tests the checks run well under it. Running
+    `times.rs` unwrapped was priced and declined: it would time each test with its fsyncs on the disk's journal, not as the checks
+    run it. So `wrap_cost` times `CALIBRATE` (15, a GUESS knob) wrapped `true`s, keeps the best, takes it off each test's best
+    (never below 0), and the report says how much. 15 and not `RUNS`' 3: under load a best of three sits high, and taking that off
+    would hide a test over the bar.
+  - **The two tests that failed on every T563 B run**, each fixed at its assumption, directory order, not skipped: shared's
+    `session::tests::the_name_sources_read_as_the_python_read_them` (tmpfs readdir lists newest first) and guard's
+    `scratch_sweep_hooks::disk::audit::tests::the_audit_names_every_place_...` (five entries tied at 8,000 bytes once a tmpfs
+    directory holds 0 blocks), observed 2026-11-28, method: T563's `B-*-red.log` and the build half's red-first runs, red first under a tmpfs and green after.
+  - **Every other crate under the wrap** (the closing half): `make rust-test FRESH=1` a crate, wrapped, over all 32 crates the build half had not run: every one green, none fell back to the disk (no `stays on the disk` or `did not mount` line), 1,022 s summed at load 11-61, observed 2026-11-28, method: `t565-sweep.sh`, its `dev/measurements/2026-11-28/t565-tmpfs-wrap/sweep-summary.txt`. No further readdir-order, EXDEV, statfs or block-count assumption showed.
+  - **Before and after** (the closing half): `make rust-test FRESH=1` over T563's four suites through the real runner, the wrap off and on interleaved (off, on, on, off, off, on; the last run wrapped so the kept green ran on the tmpfs), one copy, load 13-28, measured 2026-11-28 (`dev/measurements/2026-11-28/t565-tmpfs-wrap/ab-runs.tsv`, `t565-ab.sh`). The tests' own time (cargo's `finished in`), the median of three a crate, summed, went off 20.5 s to on 15.2 s (-26%), shared 5.44 to 3.13 s, guard 3.59 to 2.38 s, lane 8.47 to 6.77 s, task 2.95 to 2.89 s, measured 2026-11-28 (`ab-runs.tsv`). Every run green. It is lower than T563's -40% at load 30-84 and four copies, measured 2026-11-28 (T563's `runs.tsv`), as expected, since the journal's contention is what the tmpfs removes, and there was less of it.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the Rust test runners' TMPDIR on a tmpfs in namespaces, the leak pin inside, the fallback, test-times' subtraction | n/a: tooling, no map | n/a: tooling | none | n/a |
 
 ### T565 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The tests' TMPDIR writes, fixture git and the browser test's Chromium profile among them, never reach
+   the disk's journal. A host that cannot make the namespaces runs as before and says so once.
+2. **The constraints.** T565's line: the runners' wrap, the leak pin inside, a fallback, the tests that failed under it fixed. FR-008's bar for
+   `make test-times` (`times.rs` `BAR`). The sizing rules of `scripts/container/builder-brief.md`: a new mechanism is two builders. Constitution XIV:
+   a test fixed at its wrong assumption, not skipped.
+3. **Where each comes from.** G: the GM's measure, time saved (T562's request, 2026-11-28). R: T563's record. O: T563's windows, the
+   build half's wrap cost, this half's sweep and before-and-after runs.
+4. **Do they describe the world here?** Yes: the wrap runs through the real `l7r-rust` runner. The build half proved it end to end
+   (the audit test red wrapped, green with `L7R_TESTS_TMPFS=0`), and every crate of the workspace ran under it here, observed
+   2026-11-28, method: the sweep's `make rust-test FRESH=1` a crate.
+5. **The order.** After T563 (lever A, git's fsyncs off, kept: harmless under B). Before T569 (the hooks suites) and T568, which
+   T569 makes moot.
+6. **The exits.** Green: the rustc, guard and shared first tier, and every other crate's tests under the wrap. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** One redesign. The first build mounted a `tmpfs` subdirectory, and the TMPDIR's six extra characters
+   turned the make-only test red on every wrapped run (T570). Mounting over the run's own directory fixed it.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/rustc rust/guard rust/guard/shared"` green, and the sweep
+   green on every crate, observed 2026-11-28, method: those commands.
+10. **Before moving a constant.** n/a: no research claim. `SIZE` and `CALIBRATE` are new GUESS knobs, labeled at their definitions.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Nothing on a map. The two fixed tests were wrong outcomes under a tmpfs (constitution XIV): each assumed
+    the disk's directory order.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- `tests/hooks/hookrun.sh` sets the hooks suites' TMPDIR and runs its own leak pin from outside, so they stay on the disk, untrialled
+  by T563. The task's line names it. Not fixed here: a fourth runner in shell with its own leak pin, a job past this brief's one.
+  Filed as T569; lands before T568.
+- The make-only guard refuses a scratch write of a guard file's name in a statement past 120 characters, because
+  `shared::tree`'s `Target.segment` is cut at 120 and `make_only_hooks::scratch_hits_placed` pairs against the cut. Its test failed
+  for every TMPDIR of 49 characters or more, on the disk too, measured 2026-11-28 by hand (44-48 pass, 49-59 fail).
+  Not fixed here: a guard defect outside the runners, its own job. Filed as T570; lands before T569.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes, a `[perf]` task (451 FR-013): it makes the checks' and the landings' test phases faster. It is no
+engine-speed task, so the checklist is answered for the record only.
 
 ### T565 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
-2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
-   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
-3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
-4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
-5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
-   time with the host's load - evidence, not a pass>
-6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
+1. **Where does the time go?** IO waits in the test phases: T562 measured `land suite` at 1,077 s of its window, measured 2026-11-28 (T562's `phases.txt`), and git in the tests' TMPDIRs at 67% of the IO-wait time.
+2. **Removes work, or only moves it?** Moves it into memory: the tests' writes and fsyncs land on a tmpfs, not the journal.
+3. **What do you expect it to save, and why?** About 40% of the four suites' time at load, T563's B arm, measured 2026-11-28 (`runs.tsv`).
+4. **How does the work grow with the settlement?** n/a: not engine work.
+5. **What did the before and after show, and under what conditions?** Off 20.5 s, on 15.2 s (-26%), the four suites' summed median test time, three runs an arm interleaved, one copy, load 13-28, measured 2026-11-28 (`dev/measurements/2026-11-28/t565-tmpfs-wrap/ab-runs.tsv`).
+6. **Did any map move, and does it still keep the research?** n/a: no engine code.
 
 
 ### T567 (<why: the finding or measurement that files it>)
@@ -3467,6 +3515,59 @@ parallelizing and is ordered by time saved, never by disk freed.
 |---|---|---|---|---|
 
 ### T552 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T569 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T569 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+### T570 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T570 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

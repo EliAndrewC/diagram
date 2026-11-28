@@ -63,7 +63,9 @@ fn the_audit_names_every_place_its_size_owner_age_and_budget_and_the_disk_s_tota
         format!("{}/.git\n", wt.display()),
     )
     .unwrap();
-    put(&c.cargo.join("wt/debug/x"), 8_000);
+    // the smallest of the cache's five, so the four the audit names (`LARGEST`) are the four this test asks for by size, never by the
+    // directory's order: on a tmpfs (462 T565) the five tied at 8,000 and the worktree's came before the mirror's
+    put(&c.cargo.join("wt/debug/x"), 1_000);
     let out = audit(&c, SystemTime::now()).stdout;
     for want in [
         "OVER by ",

@@ -16,6 +16,7 @@ use l7r_shared::tempdir::TempDir;
 
 use super::cover::package_name;
 use super::kept::test_targets;
+use super::tmpfs::Tmpfs;
 use super::{cargo_in, crates, own, run_in, rust_sources, tests_tmp, Ran, World};
 use crate::Reply;
 
@@ -81,8 +82,53 @@ fn test_env(world: &World, manifest: &Path) -> BTreeMap<String, String> {
     ])
 }
 
-/// Each test of one binary, timed alone `runs` times, the best kept.
-fn time_binary(dir: &Path, exe: &str, env: &BTreeMap<String, String>, runs: usize) -> Vec<Timed> {
+/// One timed run of `exe` with `args`: a fresh TMPDIR (T99's method), on a tmpfs where the runs wrap as every test runner's (`tmpfs.rs`,
+/// 462 T565), removed after it however the run ended; its seconds and whether it passed.
+fn timed_run(
+    tmpfs: &Tmpfs,
+    dir: Option<&Path>,
+    exe: &str,
+    args: &[String],
+    env: &BTreeMap<String, String>,
+) -> (f64, bool) {
+    let tmp = TempDir::new("test-times");
+    let mut env = env.clone();
+    let at = tmpfs.dir(&tmp);
+    tests_tmp(&mut env, &at);
+    let start = Instant::now();
+    let ran = run_in(dir, exe, args, &env);
+    let took = start.elapsed().as_secs_f64();
+    let _ = super::tmpfs::left(&at);
+    (took, ran.code == 0)
+}
+
+/// How many wrapped `true`s time the wrap's cost, the best kept: a GUESS knob, more than `RUNS` because under load a best of three sits
+/// high and taking that off would hide a test over the bar, and a `true` costs a run about 16 ms.
+pub(super) const CALIBRATE: usize = 15;
+
+/// What the tmpfs wrap alone costs a run, best of `CALIBRATE` (a wrapped `true`), 0 where the runs do not wrap: taken off each test's
+/// best.
+/// WHY (462 T565): a test timed alone starts its own namespaces, where a crate's run starts them once a binary for all its tests; at
+/// about 16 ms a run (20 wrapped `true`s, load 19-35, 2026-11-28) against FR-008's 0.1 s bar, left in it would flag tests the checks
+/// run well under the bar. Subtracted rather than timed on the disk, so the time is still the one the checks' runs see (fsync on a
+/// tmpfs, not the journal).
+fn wrap_cost(tmpfs: &Tmpfs, env: &BTreeMap<String, String>) -> f64 {
+    if !tmpfs.on() {
+        return 0.0;
+    }
+    (0..CALIBRATE)
+        .map(|_| timed_run(tmpfs, None, "true", &[], env).0)
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// Each test of one binary, timed alone `runs` times, the best kept less the wrap's `cost`.
+fn time_binary(
+    tmpfs: &Tmpfs,
+    dir: &Path,
+    exe: &str,
+    env: &BTreeMap<String, String>,
+    (runs, cost): (usize, f64),
+) -> Vec<Timed> {
     let listed = run_in(Some(dir), exe, &own(&["--list", "--format", "terse"]), env);
     let names: Vec<String> = listed
         .stdout
@@ -94,24 +140,19 @@ fn time_binary(dir: &Path, exe: &str, env: &BTreeMap<String, String>, runs: usiz
         .into_iter()
         .map(|name| {
             let (mut best, mut passed) = (f64::INFINITY, false);
+            let args = own(&["--exact", &name, "-q", "--test-threads=1"]);
             for _ in 0..runs.max(1) {
-                // a fresh TMPDIR each run (T99's method), removed after it however the test ended
-                let tmp = TempDir::new("test-times");
-                let mut env = env.clone();
-                tests_tmp(&mut env, &tmp);
-                let args = own(&["--exact", &name, "-q", "--test-threads=1"]);
-                let start = Instant::now();
-                let ran = run_in(Some(dir), exe, &args, &env);
-                best = best.min(start.elapsed().as_secs_f64());
-                passed = ran.code == 0;
+                let (took, ok) = timed_run(tmpfs, Some(dir), exe, &args, env);
+                (best, passed) = (best.min(took), ok);
             }
+            let best = (best - cost).max(0.0);
             Timed { name, best, passed }
         })
         .collect()
 }
 
-/// One crate: its tests built, listed and timed; the build's failure as a `Ran`.
-fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<Vec<Timed>, Ran> {
+/// One crate: its tests built, listed and timed, with the wrap's cost taken off each; the build's failure as a `Ran`.
+fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<(Vec<Timed>, f64), Ran> {
     let args = ["test", "--no-run", "--message-format=json", "--quiet"];
     let built = cargo_in(world, &args, manifest, &[], None);
     if built.code != 0 {
@@ -119,10 +160,12 @@ fn time_crate(world: &World, manifest: &Path, runs: usize) -> Result<Vec<Timed>,
     }
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let env = test_env(world, manifest);
-    Ok(test_targets(&built.stdout)
+    let cost = wrap_cost(&world.tmpfs, &env);
+    let timed = test_targets(&built.stdout)
         .iter()
-        .flat_map(|exe| time_binary(dir, exe, &env, runs))
-        .collect())
+        .flat_map(|exe| time_binary(&world.tmpfs, dir, exe, &env, (runs, cost)))
+        .collect();
+    Ok((timed, cost))
 }
 
 fn shown(root: &Path, manifest: &Path) -> String {
@@ -136,7 +179,7 @@ fn report(
     crate_dir: &str,
     mut timed: Vec<Timed>,
     e2e: &BTreeSet<String>,
-    (bar, runs): (f64, usize),
+    (bar, runs, cost): (f64, usize, f64),
 ) {
     // slowest first, a tie in name order (the sort is stable)
     timed.sort_by(|a, b| a.name.cmp(&b.name));
@@ -148,6 +191,9 @@ fn report(
         "test-times: {crate_dir}: {} test(s), each alone (--exact), best of {runs}, a fresh TMPDIR each run, timed around the process; FR-008's bar {bar:.3} s",
         timed.len()
     );
+    if cost > 0.0 {
+        let _ = writeln!(out, "  each on its tmpfs, the wrap's own {cost:.3} s (a wrapped `true`, best of {CALIBRATE}) taken off");
+    }
     for t in &over {
         let mark = if is_e2e(t) {
             "  (declared end-to-end, ask:449-T167-realtree - FR-008 exempts it)"
@@ -189,9 +235,9 @@ pub(super) fn test_times(world: &World, named: &[String], bar: f64, runs: usize)
     for manifest in crates(&world.root, named) {
         let crate_dir = shown(&world.root, &manifest);
         match time_crate(world, &manifest, runs) {
-            Ok(timed) => {
+            Ok((timed, cost)) => {
                 let e2e = end_to_end(manifest.parent().unwrap_or(Path::new(".")));
-                report(&mut stdout, &crate_dir, timed, &e2e, (bar, runs));
+                report(&mut stdout, &crate_dir, timed, &e2e, (bar, runs, cost));
             }
             Err(built) => {
                 code = 1;

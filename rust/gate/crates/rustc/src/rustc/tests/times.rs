@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 
 use super::*;
-use crate::rustc::times::{test_times, BAR, END_TO_END};
+use crate::rustc::times::{test_times, BAR, CALIBRATE, END_TO_END};
 
 /// A fake cargo whose `--no-run` build names one test binary, `<target>/a-lib`, and fails for a crate whose manifest says `broken`.
 const ONE_BINARY: &str = r#"d="$(dirname "$0")"; for m in "$@"; do :; done
@@ -119,4 +119,22 @@ fn a_build_that_fails_times_nothing_and_no_crate_is_a_usage_error() {
         ],
     );
     assert_eq!(named.code, 1);
+}
+
+/// On the tmpfs (462 T565), each run wraps and the wrap's own cost is measured, said and taken off: no time goes below zero, and a
+/// test well under the bar stays under it.
+#[test]
+fn on_the_tmpfs_the_wrap_s_own_cost_is_said_and_taken_off_each_time() {
+    let (_root, world) = timed_world();
+    let tmpfs = crate::rustc::tmpfs::Tmpfs::probed_by("unshare");
+    let world = world.map(|w| World { tmpfs, ..w });
+    assert!(world.tmpfs.on(), "{:?}", world.tmpfs.probed.get());
+    let done = test_times(&world, &["rust/a".to_owned()], 1000.0, 1);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert_eq!(runs(&world).len(), 3);
+    let out = &done.stdout;
+    let said = out.lines().find(|l| l.contains("the wrap's own"));
+    let line = format!("s (a wrapped `true`, best of {CALIBRATE}) taken off");
+    assert!(said.unwrap_or_default().ends_with(&line), "{out}");
+    assert!(!out.contains(" -0.") && !out.contains("OVER"), "{out}");
 }

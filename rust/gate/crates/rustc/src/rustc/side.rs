@@ -58,7 +58,7 @@ fn run_built(world: &World, cmd: &str, manifest: &Path, exes: &[String]) -> Ran 
     // each binary watched: one run past its bound recorded alive, the first record named on the line (`alive.rs`, feature 451 T463)
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
-    let ran = leak_checked(manifest, |tmp| {
+    let ran = leak_checked(&world.tmpfs, manifest, |tmp| {
         let target = world
             .target_override
             .clone()

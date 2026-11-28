@@ -249,6 +249,9 @@ fn the_name_sources_read_as_the_python_read_them() {
         "",
         // a list ends the lookup
     );
+    // the list gone before the next lookup: the files are read in the directory's order, which on a tmpfs (newest first, 462 T565)
+    // puts `z.json` before `n.json` and ends the lookup there, where the disk's hash order happened to put it after
+    std::fs::remove_file(sd.join("z.json")).unwrap();
     std::fs::create_dir(d.join("dir.jsonl")).unwrap();
     assert_eq!(
         session(&d, &sd, &d.join("dir.jsonl").to_string_lossy(), "sid-n").name(),

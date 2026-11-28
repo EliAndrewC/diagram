@@ -387,7 +387,7 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
             let lcov = job.work.join(format!("lcov-{}.info", tag(&job.manifest)));
             let mut said = String::new();
             let began = std::time::SystemTime::now();
-            let done = leak_checked(&job.manifest, |tmp| {
+            let done = leak_checked(&world.tmpfs, &job.manifest, |tmp| {
                 run_one(world, &job, &lcov, tmp, &mut said)
             });
             super::phase::wrote(world, "cover-run", &[&job.manifest], began, done.code);

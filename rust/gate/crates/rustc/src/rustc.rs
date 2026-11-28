@@ -36,6 +36,7 @@ mod side;
 mod slot;
 mod stale;
 mod times;
+mod tmpfs;
 mod under_load;
 use cover::uncovered_each;
 #[cfg(test)]
@@ -83,6 +84,8 @@ pub struct World {
     /// A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
     /// run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
+    /// Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
+    tmpfs: tmpfs::Tmpfs,
 }
 
 fn own(words: &[&str]) -> Vec<String> {
@@ -767,6 +770,7 @@ fn world_here(make: String) -> World {
         hamlet_spec: var("HAMLET_SPEC"),
         cover_work: std::env::var_os("L7R_RUST_COVER_WORK").map(PathBuf::from),
         make,
+        tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
     }

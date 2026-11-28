@@ -10,6 +10,7 @@ use std::process::{Command, Stdio};
 
 use l7r_shared::tempdir::TempDir;
 
+use super::tmpfs::{self, Tmpfs};
 use super::{alive, drain, left, own, slot, test_args, World};
 
 pub(super) struct Ran {
@@ -41,16 +42,26 @@ pub(super) fn run_seen(
     env: &BTreeMap<String, String>,
     bound: Option<&alive::Bound>,
 ) -> (Ran, Option<PathBuf>) {
-    let mut command = Command::new(program);
+    // a run whose TMPDIR is a tmpfs mount point starts through the namespaces' wrap (`tmpfs.rs`, 462 T565)
+    let at = env
+        .get(tmpfs::WRAP)
+        .and(env.get("TMPDIR"))
+        .map(PathBuf::from);
+    let (exe, words) = match &at {
+        Some(at) => tmpfs::wrapped(at, program, args),
+        None => (program.to_owned(), args.to_vec()),
+    };
+    let mut command = Command::new(exe);
     if let Some(dir) = dir {
         command.current_dir(dir);
     }
     // a crate's own tests read this tree-from-wrapper variable, and it is this run's, not theirs; the run ends at the program's exit,
     // not at its pipes' end, which a process it left behind can hold (451 T364, `drain.rs`)
     let started = command
-        .args(args)
+        .args(words)
         .envs(env)
         .env_remove("L7R_GATE_TREE")
+        .env_remove(tmpfs::WRAP)
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -123,9 +134,13 @@ pub(super) fn cargo_call(
 /// in the tests' TMPDIRs was 67% of the container's IO-wait time though it wrote 0.06 GB (462 T562's record); at load 30-84 with four
 /// copies of the shared, guard, lane and task suites at once their summed wall time went 56.8 s to 52.2 s, two windows each, a gain
 /// about the noise's size, and a 40-fixture loop alone forced 2-3 journal commits against 26-32 (T562), measured 2026-11-28 (`dev/measurements/2026-11-28/t563-fsync-tmpfs/`). Every test runner sets it (`cargo_call`, `side.rs`,
-/// `cover.rs`, `times.rs`); a test of git's own durability would set its own.
+/// `cover.rs`, `times.rs`); a test of git's own durability would set its own. A `tmp` that is a tmpfs mount point (`Tmpfs::dir`) marks
+/// the run for the namespaces' wrap, which `run_seen` takes (462 T565).
 pub(super) fn tests_tmp(env: &mut BTreeMap<String, String>, tmp: &Path) {
     env.insert("TMPDIR".to_owned(), tmp.display().to_string());
+    if tmpfs::listing(tmp).exists() {
+        env.insert(tmpfs::WRAP.to_owned(), "1".to_owned());
+    }
     for (k, v) in UNSYNCED_GIT {
         env.insert(k.to_owned(), v.to_owned());
     }
@@ -172,7 +187,7 @@ pub(super) fn tested(world: &World, cmd: &str, manifest: &Path) -> (Ran, Option<
     let only: Vec<&str> = world.only.iter().map(String::as_str).collect();
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
-    let ran = leak_checked(manifest, |tmp| {
+    let ran = leak_checked(&world.tmpfs, manifest, |tmp| {
         let (ran, got) = cargo_seen(world, &args, manifest, &only, Some(tmp), Some(&bound));
         caught = got;
         ran
@@ -189,6 +204,19 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
     run_in(Some(&world.root), &world.cargo, &all, &env)
 }
 
+/// Whether the entry `n` of the tests' TMPDIR is one they left: not the one directory a whole test process shares (`beside_binary`),
+/// which nothing in the process outlives to remove, nor the tests' `TempDir`s' own subdirectory (462 T371), each named by what is
+/// inside it - both go with the run's directory. A function, not a closure of `leak_checked`: that is generic over its run, so a
+/// closure in it is one function a caller, and coverage counts each caller whose run left nothing as a line no test reaches
+/// (462 T565, batch 462-12's gate).
+fn leaked(n: &String) -> bool {
+    let subdir = l7r_shared::tempdir::SUBDIR;
+    match n.split_once('/') {
+        None => n != l7r_shared::tempdir::SHARED && n != subdir,
+        Some((first, _)) => first == subdir,
+    }
+}
+
 /// THE LEAK PIN (feature 449 T101): a crate's tests run with their own `TMPDIR`, a fresh directory of this run, and anything a test
 /// leaves in it fails the crate, by name, with the fix. The checks and tests that never removed their scratch directories left about
 /// 329,000 of them, roughly 126 GB, in the GM's `/tmp` (2026-11-11).
@@ -198,35 +226,18 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
 /// `TempDir` and removes it whole after
 /// every run, so a killed test's leftovers go too (only a SIGKILL of the runner itself leaves its one directory). A process the tests
 /// left running, found by that `TMPDIR` in its environment, fails the crate too, named, and is ended (`left.rs`, 451 T363).
-pub(super) fn leak_checked(manifest: &Path, go: impl FnOnce(&Path) -> Ran) -> Ran {
+pub(super) fn leak_checked(tmpfs: &Tmpfs, manifest: &Path, go: impl FnOnce(&Path) -> Ran) -> Ran {
     let name = manifest
         .parent()
         .and_then(Path::file_name)
         .unwrap_or_default();
     let tmp = TempDir::new(&format!("rust-tests-{}", name.to_string_lossy()));
-    let mut done = go(&tmp);
-    let names = |dir: &Path| -> Vec<String> {
-        std::fs::read_dir(dir)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .collect()
-    };
-    let subdir = l7r_shared::tempdir::SUBDIR;
-    let mut left: Vec<String> = names(&tmp)
-        .into_iter()
-        // the one directory a whole test process shares (`beside_binary`), which nothing in the process outlives to remove, and the
-        // tests' `TempDir`s' own subdirectory (462 T371), each named by what is inside it: both go with this run's directory below
-        .filter(|n| n != l7r_shared::tempdir::SHARED && n != subdir)
-        .chain(
-            names(&tmp.join(subdir))
-                .into_iter()
-                .map(|n| format!("{subdir}/{n}")),
-        )
-        .collect();
+    // the tests' TMPDIR: the run's directory, a tmpfs's mount point where the runs wrap, read through their listing (462 T565)
+    let tests = tmpfs.dir(&tmp);
+    let mut done = go(&tests);
+    let left: Vec<String> = tmpfs::left(&tests).into_iter().filter(leaked).collect();
     // a process the tests left running, found by this run's TMPDIR in its environment, named and ended (`left.rs`, 451 T363)
-    let procs = left::ended(&tmp);
+    let procs = left::ended(&tests);
     drop(tmp);
     if !procs.is_empty() {
         done.code = 1;
@@ -241,7 +252,6 @@ pub(super) fn leak_checked(manifest: &Path, go: impl FnOnce(&Path) -> Ran) -> Ra
         );
     }
     if !left.is_empty() {
-        left.sort();
         done.code = 1;
         let _ = writeln!(
             done.stderr,

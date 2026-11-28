@@ -498,6 +498,24 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T565 (462 T563's trial: a tmpfs TMPDIR cut the shared, guard, lane and task suites' summed wall time 56.8 s to 33.8 s, -40%, at load 30-84, four copies, measured 2026-11-28, `dev/measurements/2026-11-28/t563-fsync-tmpfs/results.md`; a new mechanism, built in two halves)": {
+   "sha256": "d4b824133c8a71cad88f91ae1f854e6f804dce5d3e2350c445f4506f23bcf7d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T565 Approach (checklist part A)": {
+   "sha256": "cccdb865a4cb00a2682228bfa71ac1533bdc82c4925a25b95abafc451d9ac15d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T565 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)": {
+   "sha256": "91f95fda19c91b88e8944cd8724a1f78ae84f331071b0175794e90badc1d8bc6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2003,6 +2021,89 @@
      "why": "This only orders T301's own parts. Part 2 (what to evict from the cargo caches) still follows part 1's measurement and T325, as the GM's principle needs, because evicting a live configuration costs time."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T565 (462 T563's trial: a tmpfs TMPDIR cut the shared, guard, lane and task suites' summed wall time 56.8 s to 33.8 s, -40%, at load 30-84, four copies, measured 2026-11-28, `dev/measurements/2026-11-28/t563-fsync-tmpfs/results.md`; a new mechanism, built in two halves)",
+    "### T565 Approach (checklist part A)",
+    "### T565 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T565-wrap",
+     "summary": "Every test run the Rust checks start gets its TMPDIR on a per-run tmpfs in its own user and mount namespace, on by default, off with L7R_TESTS_TMPFS=0, applied at run_seen so every runner wraps without changes at the call sites; /tmp itself is not made a tmpfs",
+     "class": "within",
+     "why": "The GM's 2026-11-28 words ask whether much-written Rust/cargo temporary files could go on a tmpfs to cut journal writes, and say only that /tmp as a whole cannot be one. T562 measured git in the tests' TMPDIRs as 67% of the IO-wait, so targeting the tests' TMPDIR is the measured form of what he suggested, and a per-run mount respects his /tmp limit."
+    },
+    {
+     "id": "T565-fallback",
+     "summary": "Where the namespace probe fails, the plan says so once on stderr with a fix: line, and every run keeps the on-disk TMPDIR",
+     "class": "within",
+     "why": "A host that cannot create the namespaces cannot have the tmpfs at all. Falling back to the old behavior, and saying so, drops nothing the GM asked for."
+    },
+    {
+     "id": "T565-mount-over-run-dir",
+     "summary": "The tmpfs is mounted over the run's own directory, not a tmpfs subdirectory, so TMPDIR is as long as it is on disk",
+     "class": "within",
+     "why": "An implementation choice that keeps the TMPDIR length unchanged. It narrows nothing."
+    },
+    {
+     "id": "T565-nested-uid",
+     "summary": "Tests run as the caller's uid and gid in a nested namespace, so a read-only file still refuses a write and /proc environ reads and SIGKILL still work for the leak pin's process half",
+     "class": "within",
+     "why": "Keeps the tests' permission behavior and the existing leak pin the same as on disk. It is pinned by tests and narrows nothing."
+    },
+    {
+     "id": "T565-leak-pin-inside",
+     "summary": "Each wrapped run lists its tmpfs's entries from inside into <base>.tmpfs-left, and leak_checked reads that list with the same SHARED/SUBDIR filter",
+     "class": "within",
+     "why": "Moves the existing leak check inside the mount so it keeps its job. Its reach is neither widened nor narrowed."
+    },
+    {
+     "id": "T565-size-2g",
+     "summary": "size=2g tmpfs cap, labeled as a GUESS knob, set far above the measured 4.9 MB peak a suite",
+     "class": "within",
+     "why": "Speaks to the GM's memory worry ('whether that would eat up so much memory that the cure would be worse than the disease'): tmpfs pages cost memory only as they are written, and the cap is set far above T563's measured 4.9 MB peak a suite. That peak covers only T563's four suites. The bundle shows no peak for the other 32 crates the wrap now covers, nor for the browser test's Chromium profile. The knob is labeled a GUESS and would move if a suite hit it. It stays within, with the unmeasured peak noted."
+    },
+    {
+     "id": "T565-test-times-subtraction",
+     "summary": "make test-times subtracts a calibrated wrap cost (best of CALIBRATE=15 wrapped trues, never below 0) from each test's best time and reports how much it took off; running times.rs unwrapped was declined",
+     "class": "within",
+     "why": "Nothing in 462's request or spec mentions make test-times, so this narrows nothing that was asked. It keeps the existing per-test timing bar measuring tests as the checks run them, rather than charging every test a namespace start-up that the checks pay once a binary. Taking off the best (lowest) of 15 calibration runs is conservative and will not hide a test that is over the bar. Bundle gap: the block cites FR-008 without a feature number, and spec-cited.md records it as NOT FOUND in 462, so its text was not judged here."
+    },
+    {
+     "id": "T565-two-tests-fixed",
+     "summary": "The two tests that failed under the tmpfs (readdir order; a tie when blocks are 0) are fixed at their wrong assumption, not skipped",
+     "class": "within",
+     "why": "Constitution XIV: a test that assumed the disk's directory order is fixed, not skipped. No coverage is given up."
+    },
+    {
+     "id": "T565-hookrun-deferred-T569",
+     "summary": "tests/hooks/hookrun.sh's hooks suites stay on disk in this task; they are filed as T569, ordered before T568",
+     "class": "within",
+     "why": "The block says of hookrun.sh 'The task's line names it. Not fixed here.', so the plan admits it does less than T565's line. That is weighed here. The GM's request does not set the line's scope, and none of his words is narrowed. The hooks suites keep running correctly on the disk, only slower, so no defect is left. Their wrap is a fourth runner, written in shell with its own leak pin, and it is filed as T569 and placed in the order (before T568). This is a split of the task into a filed one, not an exception to the request."
+    },
+    {
+     "id": "T565-make-only-defect-T570",
+     "summary": "The make-only guard defect (a statement's Target.segment is cut at 120 characters, so a guard file's name past that is refused for TMPDIRs of 49 characters or more, on disk too) is not fixed here; it is filed as T570, landing before T569",
+     "class": "within",
+     "why": "A real defect, but one that already existed on disk. It is outside this task's runners and outside what the GM asked for here. It is not carried forward silently: it is filed, and it lands before the next task in this chain. Mounting over the run's own directory keeps this task's runs clear of it."
+    },
+    {
+     "id": "T565-order-and-lever-A",
+     "summary": "T563's lever A (git's fsyncs off) is kept under the wrap, and T565 is ordered after T563 and before T569 and T568, with T568 called moot once T569 lands",
+     "class": "within",
+     "why": "Sequencing and keeping an earlier lever narrow nothing in 462's request or spec. The claim that T569 makes T568 moot could not be judged: T568's content is not in the bundle. This is noted, not ruled."
+    },
+    {
+     "id": "T565-perf-tag",
+     "summary": "T565 is classed as [perf] work under 451 FR-013",
+     "class": "within",
+     "why": "It makes the checks' and the landings' test phases faster, which is FR-013's definition of performance work."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -2499,6 +2600,86 @@
      "summary": "The remaining cost (read_subagents about 20.7 G, task_time::load about 15.7 G, mostly serde_json Value building) left to its own perf task T571",
      "class": "within",
      "why": "A slow read is a speed matter, not a wrong outcome (constitution XIV v2.36.0), so no known defect is carried forward; T559's line targets the after-read compute and the repeated reads, both of which this section addresses, and the rest is filed rather than dropped."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T565": {
+   "section_sha256": "767de56e4f4847b779a2e20be0137af72e671b09257bdb58b79617ff84a0f645",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T565-wrap",
+     "summary": "Every test run the Rust checks start gets its TMPDIR on a per-run tmpfs in its own user and mount namespace, on by default, off with L7R_TESTS_TMPFS=0, applied at run_seen so every runner wraps without changes at the call sites; /tmp itself is not made a tmpfs",
+     "class": "within",
+     "why": "The GM's 2026-11-28 words ask whether much-written Rust/cargo temporary files could go on a tmpfs to cut journal writes, and say only that /tmp as a whole cannot be one. T562 measured git in the tests' TMPDIRs as 67% of the IO-wait, so targeting the tests' TMPDIR is the measured form of what he suggested, and a per-run mount respects his /tmp limit."
+    },
+    {
+     "id": "T565-fallback",
+     "summary": "Where the namespace probe fails, the plan says so once on stderr with a fix: line, and every run keeps the on-disk TMPDIR",
+     "class": "within",
+     "why": "A host that cannot create the namespaces cannot have the tmpfs at all. Falling back to the old behavior, and saying so, drops nothing the GM asked for."
+    },
+    {
+     "id": "T565-mount-over-run-dir",
+     "summary": "The tmpfs is mounted over the run's own directory, not a tmpfs subdirectory, so TMPDIR is as long as it is on disk",
+     "class": "within",
+     "why": "An implementation choice that keeps the TMPDIR length unchanged. It narrows nothing."
+    },
+    {
+     "id": "T565-nested-uid",
+     "summary": "Tests run as the caller's uid and gid in a nested namespace, so a read-only file still refuses a write and /proc environ reads and SIGKILL still work for the leak pin's process half",
+     "class": "within",
+     "why": "Keeps the tests' permission behavior and the existing leak pin the same as on disk. It is pinned by tests and narrows nothing."
+    },
+    {
+     "id": "T565-leak-pin-inside",
+     "summary": "Each wrapped run lists its tmpfs's entries from inside into <base>.tmpfs-left, and leak_checked reads that list with the same SHARED/SUBDIR filter",
+     "class": "within",
+     "why": "Moves the existing leak check inside the mount so it keeps its job. Its reach is neither widened nor narrowed."
+    },
+    {
+     "id": "T565-size-2g",
+     "summary": "size=2g tmpfs cap, labeled as a GUESS knob, set far above the measured 4.9 MB peak a suite",
+     "class": "within",
+     "why": "Speaks to the GM's memory worry ('whether that would eat up so much memory that the cure would be worse than the disease'): tmpfs pages cost memory only as they are written, and the cap is set far above T563's measured 4.9 MB peak a suite. That peak covers only T563's four suites. The bundle shows no peak for the other 32 crates the wrap now covers, nor for the browser test's Chromium profile. The knob is labeled a GUESS and would move if a suite hit it. It stays within, with the unmeasured peak noted."
+    },
+    {
+     "id": "T565-test-times-subtraction",
+     "summary": "make test-times subtracts a calibrated wrap cost (best of CALIBRATE=15 wrapped trues, never below 0) from each test's best time and reports how much it took off; running times.rs unwrapped was declined",
+     "class": "within",
+     "why": "Nothing in 462's request or spec mentions make test-times, so this narrows nothing that was asked. It keeps the existing per-test timing bar measuring tests as the checks run them, rather than charging every test a namespace start-up that the checks pay once a binary. Taking off the best (lowest) of 15 calibration runs is conservative and will not hide a test that is over the bar. Bundle gap: the block cites FR-008 without a feature number, and spec-cited.md records it as NOT FOUND in 462, so its text was not judged here."
+    },
+    {
+     "id": "T565-two-tests-fixed",
+     "summary": "The two tests that failed under the tmpfs (readdir order; a tie when blocks are 0) are fixed at their wrong assumption, not skipped",
+     "class": "within",
+     "why": "Constitution XIV: a test that assumed the disk's directory order is fixed, not skipped. No coverage is given up."
+    },
+    {
+     "id": "T565-hookrun-deferred-T569",
+     "summary": "tests/hooks/hookrun.sh's hooks suites stay on disk in this task; they are filed as T569, ordered before T568",
+     "class": "within",
+     "why": "The block says of hookrun.sh 'The task's line names it. Not fixed here.', so the plan admits it does less than T565's line. That is weighed here. The GM's request does not set the line's scope, and none of his words is narrowed. The hooks suites keep running correctly on the disk, only slower, so no defect is left. Their wrap is a fourth runner, written in shell with its own leak pin, and it is filed as T569 and placed in the order (before T568). This is a split of the task into a filed one, not an exception to the request."
+    },
+    {
+     "id": "T565-make-only-defect-T570",
+     "summary": "The make-only guard defect (a statement's Target.segment is cut at 120 characters, so a guard file's name past that is refused for TMPDIRs of 49 characters or more, on disk too) is not fixed here; it is filed as T570, landing before T569",
+     "class": "within",
+     "why": "A real defect, but one that already existed on disk. It is outside this task's runners and outside what the GM asked for here. It is not carried forward silently: it is filed, and it lands before the next task in this chain. Mounting over the run's own directory keeps this task's runs clear of it."
+    },
+    {
+     "id": "T565-order-and-lever-A",
+     "summary": "T563's lever A (git's fsyncs off) is kept under the wrap, and T565 is ordered after T563 and before T569 and T568, with T568 called moot once T569 lands",
+     "class": "within",
+     "why": "Sequencing and keeping an earlier lever narrow nothing in 462's request or spec. The claim that T569 makes T568 moot could not be judged: T568's content is not in the bundle. This is noted, not ruled."
+    },
+    {
+     "id": "T565-perf-tag",
+     "summary": "T565 is classed as [perf] work under 451 FR-013",
+     "class": "within",
+     "why": "It makes the checks' and the landings' test phases faster, which is FR-013's definition of performance work."
     }
    ],
    "verdict": "CLEAR"

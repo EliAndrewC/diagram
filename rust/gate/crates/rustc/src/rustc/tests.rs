@@ -33,6 +33,7 @@ mod side;
 mod slot;
 mod stale;
 mod times;
+mod tmpfs;
 mod under_load;
 
 /// `dirname` and `basename` as the shell's own functions: a fake's every `$(dirname "$0")` started the program, about a millisecond each,
@@ -71,6 +72,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         small: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        tmpfs: super::tmpfs::Tmpfs::off(),
     };
     target.hold(world)
 }
@@ -610,6 +612,7 @@ fn the_real_cargo_tests_a_real_crate() {
         small: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        tmpfs: super::tmpfs::Tmpfs::off(),
     };
     let got = answer(&world, "test", &[], false);
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
