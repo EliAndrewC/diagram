@@ -1,5 +1,6 @@
 //! A batch's fix-up handed in (461 T155): one commit on the batch as carried, the batch's ref moved onto it - no done ref, no
-//! hand-in line, no first pass - and each way it refuses with the work left in the tree.
+//! hand-in line - the first pass asked over its delta, an engine edit refused, and each way it refuses with the work left in the
+//! tree.
 
 use std::path::{Path, PathBuf};
 
@@ -8,7 +9,10 @@ use l7r_gate_core::{write_executable, Reply};
 use l7r_shared::builder_queue::repairs;
 use l7r_shared::tempdir::TempDir;
 
-use super::{commit, handed, has, held, holds, pool, Asked, DONE, SCRATCH};
+use super::{
+    at_hand_in, clear, commit, handed, has, held, holds, key, pass, pool, tool, Asked, DONE,
+    SCRATCH,
+};
 
 const AT: &str = "refs/l7r/batch/9001-1";
 
@@ -43,10 +47,8 @@ fn awaiting(tag: &str) -> (TempDir, PathBuf, PathBuf, String) {
     (dir, root, tree, base)
 }
 
-/// A first pass that refuses everything: a fix-up never asks it.
-fn never(_: &Asked) -> Vec<String> {
-    vec!["the first pass was asked of a fix-up".to_owned()]
-}
+/// The fix-up's test file: tooling, which no claim walks.
+const REACH: &str = "rust/gate/crates/x/tests/reach.rs";
 
 /// A refusal with nothing handed in: the ref still at the base, no done ref, the tree held, its work uncommitted there.
 fn refused(root: &Path, tree: &Path, base: &str, said: &Reply, code: i32, why: &str) {
@@ -60,9 +62,23 @@ fn refused(root: &Path, tree: &Path, base: &str, said: &Reply, code: i32, why: &
 #[test]
 fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-hand-in");
-    put(&tree, "rust/x/tests/reach.rs", "fn reach() {}\n");
-    let said = handed(&tree, "origin", &never);
+    put(&tree, REACH, "fn reach() {}\n");
+    // the first pass is asked once, of the fix-up's delta against the batch's base, as a fix-up
+    let asked = std::cell::RefCell::new(Vec::new());
+    let said = handed(&tree, "origin", &|a: &Asked| {
+        let staged = git(a.tree, &["diff", "--cached", "--name-only", a.base]);
+        let (base, kind, note) = (a.base.to_owned(), a.kind.to_owned(), a.note.to_owned());
+        asked.borrow_mut().push((base, kind, note, staged));
+        Vec::new()
+    });
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let once = (
+        base.clone(),
+        "fixup".to_owned(),
+        "9001 T01: the work".to_owned(),
+        REACH.to_owned(),
+    );
+    assert_eq!(*asked.borrow(), [once]);
     // exactly what the lane's `fixup::arrived` reads: ONE commit on the ref whose first parent is the base
     let tip = git(&root, &["rev-parse", AT]);
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
@@ -70,10 +86,7 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
         git(&root, &["log", "-1", "--format=%s", AT]),
         "9001 T01: the work"
     );
-    assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", AT]),
-        "rust/x/tests/reach.rs"
-    );
+    assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
     let first = format!("hand-in: the batch's fix-up (repair r1, batch 9001-1) committed as ONE commit on the batch as carried, {}\nbuilder-done: {} committed as {} (\"9001 T01: the work\"), the batch's ONE fix-up: {AT} moved onto it", &base[..10], tree.display(), &tip[..10]);
     assert!(said.stdout.starts_with(&first), "{}", said.stdout);
     // no hand-in of the queue: no done ref, no scratch ref, no `handed_in` line - and the entry is answered, the tree free
@@ -93,14 +106,14 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
 fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     let (_dir, root, tree, base) = awaiting("fixup-refused");
     // nothing to commit: the tree's own refusal
-    let empty = handed(&tree, "origin", &never);
+    let empty = handed(&tree, "origin", &clear);
     assert_eq!(empty.code, 2);
     has(&empty.stderr, "refused - nothing to commit in ");
-    put(&tree, "rust/x/tests/reach.rs", "fn reach() {}\n");
+    put(&tree, REACH, "fn reach() {}\n");
     // a commit git refuses: nothing committed, nothing left staged
     let hook = root.join(".git/hooks/pre-commit");
     write_executable(&hook, "#!/bin/sh\necho no >&2\nexit 1\n");
-    let said = handed(&tree, "origin", &never);
+    let said = handed(&tree, "origin", &clear);
     refused(
         &root,
         &tree,
@@ -117,7 +130,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         &hook,
         "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/l7r/batch/*) exit 1 ;; esac; done\nexit 0\n",
     );
-    let said = handed(&tree, "origin", &never);
+    let said = handed(&tree, "origin", &clear);
     let why = format!(
         "hand-in: refused - nothing handed in: {AT} could not be moved from the batch's base "
     );
@@ -131,14 +144,14 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         &[("rust/x/tests/hand.rs", "fn hand() {}\n")],
     );
     put(&tree, "rust/x/tests/more.rs", "fn more() {}\n");
-    let said = handed(&tree, "origin", &never);
+    let said = handed(&tree, "origin", &clear);
     let why = format!("a commit made by hand stands there. Put its work back uncommitted on the base (git -C {} reset -q --soft {base})", tree.display());
     refused(&root, &tree, &base, &said, 2, &why);
     // the batch's ref moved off its base: the entry is no longer open
     git(&tree, &["reset", "-q", "--soft", &base]);
     let other = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", AT, &other]);
-    let said = handed(&tree, "origin", &never);
+    let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(
         &said.stderr,
@@ -149,4 +162,98 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         "make builder-tree-release T=T01 F=9001 frees it",
     );
     assert!(held(&root) && !holds(&root, DONE));
+}
+
+/// FR-002: the fix-up's hand-in asks the first pass, and a commit it refuses is not moved onto the ref; answered, it is.
+#[test]
+fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
+    let (_dir, root, tree, base) = awaiting("fixup-first-pass");
+    put(&tree, REACH, "fn reach() {}\n");
+    let said = handed(&tree, "origin", &|_: &Asked| {
+        vec!["push-checks: file-scale: a file past the bar".to_owned()]
+    });
+    let why = format!("hand-in: refused by the first pass - nothing committed, {AT} still at the batch's base {}, the work left in {} uncommitted; answer each, then run it again (", &base[..10], tree.display());
+    refused(&root, &tree, &base, &said, 2, &why);
+    has(
+        &said.stderr,
+        "):\n  push-checks: file-scale: a file past the bar\n",
+    );
+    // nothing committed, nothing left staged, the entry still open
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), base);
+    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
+    assert_eq!(repairs::open(&root.join(".git")).len(), 1);
+    // a pass that clears moves it
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
+    assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
+}
+
+/// 461 T168's answer for now: a fix-up whose delta touches engine code - a crate the claims walk reads, the pool - is refused
+/// before the first pass is asked, the ref unmoved; the tooling crates are not engine code to it.
+#[test]
+fn a_fix_up_that_edits_engine_code_is_refused_and_goes_back_as_a_repair() {
+    let (_dir, root, tree, base) = awaiting("fixup-engine");
+    let never = |_: &Asked| -> Vec<String> { panic!("the first pass was asked of an engine edit") };
+    for path in [
+        "rust/phases/src/seat.rs",
+        "rust/mode_a/tests/plan.rs",
+        "pool/x.json",
+    ] {
+        put(&tree, REACH, "fn reach() {}\n");
+        put(&tree, path, "fn moved() {}\n");
+        let said = handed(&tree, "origin", &never);
+        let why = format!("hand-in: refused - nothing committed: a fix-up fixes coverage, lint and format in the batch's own tests and tooling; an engine edit ({path}) goes back as a repair - put each back as the batch has it (git -C {} restore --source {base} -- <path>; a file of your own: remove it)", tree.display());
+        refused(&root, &tree, &base, &said, 2, &why);
+        assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
+        std::fs::remove_file(tree.join(path)).unwrap();
+    }
+    // the tooling crates' sources and tests are the fix-up's to edit
+    put(&tree, "rust/gate/crates/x/src/lib.rs", "fn lint() {}\n");
+    let said = handed(&tree, "origin", &clear);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    let names = git(&root, &["show", "--name-only", "--format=", AT]);
+    assert_eq!(names, format!("rust/gate/crates/x/src/lib.rs\n{REACH}"));
+}
+
+/// The REAL first pass asked as a fix-up (`pass`, `Land::fixup_refusals`): the delta-wide part alone - a task token no tasks file
+/// of the feature holds (a mixed batch's) refuses nothing, where a hand-in of that token cannot be asked at all; a gate's refusal
+/// over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's.
+#[test]
+fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
+    let (fx, tree) = at_hand_in("fixup-real-pass");
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    let tasks = ["T1".to_owned(), "462:T99".to_owned()];
+    let asked = |kind: &'static str| Asked {
+        tree: &tree,
+        base: &base,
+        feature: "449",
+        tasks: &tasks,
+        note: "449 T1: the fix-up",
+        kind,
+    };
+    assert_eq!(pass(&fx.land, &asked("fixup")), Vec::<String>::new());
+    assert!(!pass(&fx.land, &asked("")).is_empty());
+    // the gates and the push's table were asked, each over the delta against the base
+    let log = fx.log();
+    has(&log, &format!("{} {base}", tool("gates/plan-gate.sh")));
+    has(&log, "push-checks");
+    let line = format!("{} {base}", tool("gates/plan-gate.sh"));
+    fx.answer(&line, "rc", "1");
+    fx.answer(&line, "out", "a plan section moved - run make land again\n");
+    assert_eq!(
+        pass(&fx.land, &asked("fixup")),
+        ["plan-gate.sh: a plan section moved - run make builder-done again"]
+    );
+    std::fs::remove_file(fx.stub.join(format!("{}.rc", key(&line)))).unwrap();
+    let fix = super::super::Fix {
+        triggers: " cap-3 ".to_owned(),
+        note: "n".to_owned(),
+        test: "t".to_owned(),
+    };
+    let why = super::super::pass_with(&fx.land, Some(&fix), &asked("fixup")).join("\n");
+    has(
+        &why,
+        "ARBITER_FIX=cap-3: a batch's fix-up carries no round arbiter's fix",
+    );
 }

@@ -39,6 +39,9 @@ mod stale;
 mod triage;
 mod tunables;
 mod units;
+/// The claims walk's own test of a `.rs` path under `rust/`, for a reader outside the crate: a batch fix-up's hand-in refuses a
+/// commit that edits a walked crate (461 T155, T168; the land crate's `hand_in/fixup.rs`).
+pub use units::walked;
 
 /// Every path the claims tools read at a tree: the base read's (the engine, the procedures, the questions) and the records (the push
 /// gate's test holds each judged).

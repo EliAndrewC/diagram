@@ -588,6 +588,7 @@ pub fn rel(path: &Path, root: &Path) -> String {
 /// `rust/phases` and their claims are tracked from their first commit (feature 449 T165) - and every unit of it owes a claim from that
 /// commit: its own `Research:` line, or a module-level one its units inherit (`- NONE` where the file decides nothing physical), which
 /// `make static`'s form check names (`claims coverage --rust`, feature 449 T169). The stale-figure check asks this same test.
+#[must_use]
 pub fn walked(inner: &str) -> bool {
     let parts: Vec<&str> = inner.split('/').collect();
     !(parts.contains(&"target")

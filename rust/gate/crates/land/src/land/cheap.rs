@@ -287,6 +287,42 @@ impl Land {
             .collect())
     }
 
+    /// THE FIRST PASS OF A BATCH'S FIX-UP (461 T155; FR-002: every hand-in asks the first pass before it commits), over the fix-up's
+    /// own delta - the tree against `base`, the batch as carried: THE DELTA-WIDE PART ONLY, the history, the stale coverage-exempt
+    /// entry, the four gates and the push's table, each told the base as a hand-in's is. No task's rows, ledger rows or hold: a
+    /// fix-up ticks nothing and writes no plan section, its tasks are the BATCH's - in a batch of several features `<feature>:<task>`
+    /// tokens no one spec directory holds - and their rows were asked at each one's own hand-in and are asked again by the batch's
+    /// landing. No record is written on the way (the ledger, the make-targets page, the claims' carries): they are the batch's
+    /// landing's. `d` is the filing feature's directory, which the push's table is told as a hand-in's is.
+    pub(super) fn fixup_refusals(&self, d: &Path, base: &str) -> Result<Vec<String>, String> {
+        let prior = self.hand_in.replace(Some(base.to_owned()));
+        let out = self.delta_wide(d, base);
+        self.hand_in.replace(prior);
+        Ok(out?
+            .into_iter()
+            .map(|s| s.replace("run make land again", "run make builder-done again"))
+            .collect())
+    }
+
+    /// [`Land::fixup_refusals`]'s asks, the hand-in base set.
+    fn delta_wide(&self, d: &Path, base: &str) -> Result<Vec<String>, String> {
+        let unrelated = self.unrelated_history()?;
+        if !unrelated.is_empty() {
+            return Ok(vec![unrelated]);
+        }
+        let mut stops: Vec<String> = Vec::new();
+        let stale = self.stale_exempt_refusal()?;
+        if !stale.is_empty() {
+            stops.push(stale);
+        }
+        self.gate_refusals(Some(base), "", None, &mut stops)?;
+        let pushed = self.push_refusal(d, "")?;
+        if !pushed.is_empty() {
+            stops.push(pushed);
+        }
+        Ok(stops)
+    }
+
     /// The landing's first pass over its groups (461 T101, [`super::groups`]): [`Land::cheap_refusals`]'s landing form for several
     /// features' tasks, or one's.
     pub(super) fn cheap_groups(

@@ -12,6 +12,8 @@ cost: one more gate a batch red in both kinds (the other kind's change ejected f
 last-audited: never
 cadence-days: 30
 covers: FIXUP_STALL_S
+covers: landing refusal land/cheap.rs #8
+covers: landing refusal land/cheap.rs #9
 ---
 
 461 T120's build half (`rust/gate/crates/lane/src/runner/run/fixup.rs`, `rust/gate/crates/lane/src/wake.rs`,

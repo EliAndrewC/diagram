@@ -20,7 +20,8 @@ fix-up`; `make lane-start` over it starts a runner that passes it by until its c
 whose parent is the `fixup` line's `base` - and then runs it. The commit's road there is the builders' (461 T155), no command
 of this table: the batch's `owed` line ends with its builder's brief (`make builder-brief T=<the batch's tasks> F=<feature>
 KIND=fixup [CRATE=] REPAIR=r<n>`, which `make builder-next` offers too while the batch waits and the ref stands at the base),
-the tree is handed out AT the ref, and that builder's `make builder-done` makes the one commit on the base, moves the ref onto
+the tree is handed out AT the ref, and that builder's `make builder-done` asks the first pass over the fix-up's delta (its
+delta-wide form; an engine edit is refused before it, 461 T168), makes the one commit on the base, moves the ref onto
 it (compare-and-swap) and starts the runner as every hand-in does - no done ref and no `handed_in` line, so the lane never
 batches it. By hand, where that road fails: `git update-ref refs/l7r/batch/<id> <the commit> <the base>`, then `make lane-start`.
 
