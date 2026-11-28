@@ -28,7 +28,8 @@ pub(super) struct Landing {
 /// THE HAND-IN'S FORM OF `make arbiter-fix-done ... LANDING=` (461 T144; `make builder-done ... ARBITER_FIX=<trigger> NOTE= TEST=`):
 /// the fix `trigger`, built in the pool tree `root` inside `task` of `feature`, kept pending on that task as [`pend_fix`] keeps
 /// one - the same entry, in the clone's git directory, which the hand-in's first pass excuses and the lane's landing of the task
-/// settles in its tick commit. `files` is the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the
+/// settles in its tick commit; the entry names `root`, the hand-in's tree, and is that hand-in's alone (461 T151: dropped where the
+/// tree is released with no done commit, settled only by a landing that carries the hand-in's commit). `files` is the hand-in's own delta: nothing is asked committed, since the hand-in's commit holds the
 /// tree whole. WHY: a builder makes no commit by hand in a pool tree, so `LANDING=`, which wants the fix committed first, could not
 /// be answered there, and the hand-in's first pass refused the open fix - 461 T125 (2026-11-28) stood built and CLEAR until the
 /// session carried it by hand and landed it with `LAND_HERE_OK`.
@@ -266,7 +267,7 @@ fn pend_fix(
         return Err(Stop::Refused(format!("{p} is not committed as it stands - commit the fix and its test first, then the same make arbiter-fix-done")));
     }
     let d = landing_feature(root, &l.feature, home, &l.task)?;
-    let entry = json!({
+    let mut entry = json!({
         "trigger": trigger,
         "feature": super::home::name_of(&d),
         "task": l.task,
@@ -276,6 +277,14 @@ fn pend_fix(
         "files": l.files,
         "utc": utc_now(),
     });
+    // TIED TO THE HAND-IN THAT ASKED IT (461 T151): its tree, until the hand-in ends in a commit (`landing::kept`) - so a landing
+    // of the task that does not carry this builder's work never settles the fix with this note (`landing`'s module doc)
+    // `LANDING=`'s is tied the same way, to the commit its files stand committed in - the clone's HEAD, asked above
+    if l.hand_in {
+        entry["tree"] = json!(root.to_string_lossy());
+    } else {
+        entry["commit"] = json!(git_output(root, &["rev-parse", "HEAD"]).unwrap_or_default());
+    }
     landing::add(root, entry.clone()).map_err(Stop::Refused)?;
     Ok(entry)
 }

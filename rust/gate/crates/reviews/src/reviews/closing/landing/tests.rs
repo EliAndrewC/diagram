@@ -7,10 +7,22 @@ use serde_json::{json, Value};
 
 use super::super::super::tests::{dir, put};
 use super::super::open_fixes;
-use super::{add, fix_hold_landing, forget, pending, settle_landing, PENDING};
+use super::{
+    add, built_on, fix_hold_landing, forget, kept, pending, released, settle_landing, PENDING,
+};
 
 fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
+}
+
+/// A landing whose HEAD holds no commit asked of it.
+fn none(_: &Path, _: &str) -> bool {
+    false
+}
+
+/// Every task is the one a hand-in hands in.
+fn any(_: &str, _: &str) -> bool {
+    true
 }
 
 /// A clone with open fixes `t1` and `t2` in 200-a, its log's last line unterminated.
@@ -42,7 +54,7 @@ fn a_pending_fix_lifts_its_landing_s_hold_and_settles_as_it_lands() {
     let root = clone("landing-hold");
     let a = root.join("specs/200-a");
     assert!(pending(&root).is_empty());
-    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]));
+    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]), &none);
     let both = hold.contains("    t1: one\n") && hold.contains("    t2: two\n");
     assert!(both, "{hold}");
     assert!(hold.contains("LANDING=<the task>"), "{hold}");
@@ -50,14 +62,15 @@ fn a_pending_fix_lifts_its_landing_s_hold_and_settles_as_it_lands() {
     add(&root, entry("t1", "T1", "200-a")).unwrap();
     add(&root, entry("t9", "T1", "201-gone")).unwrap();
     assert_eq!(pending(&root).len(), 2);
-    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]));
+    let hold = fix_hold_landing(&a, &root, &tasks(&["T1"]), &none);
     let t2_alone = !hold.contains("t1:") && hold.contains("    t2: two\n");
     assert!(t2_alone, "{hold}");
-    assert!(fix_hold_landing(&a, &root, &tasks(&["T2"])).contains("    t1: one\n"));
+    assert!(fix_hold_landing(&a, &root, &tasks(&["T2"]), &none).contains("    t1: one\n"));
     add(&root, entry("t2", "T1", "200-a")).unwrap();
-    assert_eq!(fix_hold_landing(&a, &root, &tasks(&["T1"])), "");
+    assert_eq!(fix_hold_landing(&a, &root, &tasks(&["T1"]), &none), "");
     let before = log(&root);
-    let settled = settle_landing(&root, &a, &tasks(&["T1"]), "2026-11-23T00:00:00Z").unwrap();
+    let settled =
+        settle_landing(&root, &a, &tasks(&["T1"]), "2026-11-23T00:00:00Z", &none).unwrap();
     assert_eq!(settled.triggers, ["t1", "t9", "t2"]);
     assert_eq!(
         settled.rows,
@@ -99,8 +112,130 @@ fn a_pending_file_unread_or_unwritten_is_said() {
     std::fs::remove_dir(root.join(".git").join(PENDING)).unwrap();
     add(&root, entry("t1", "T1", "200-a")).unwrap();
     let a = root.join("specs/200-a");
-    let settled = settle_landing(&root, &a, &tasks(&["T1"]), "now").unwrap();
+    let settled = settle_landing(&root, &a, &tasks(&["T1"]), "now", &none).unwrap();
     std::fs::remove_file(a.join("arbiter.jsonl")).unwrap();
     std::fs::create_dir(a.join("arbiter.jsonl")).unwrap();
     assert!(settled.undo().unwrap_err().starts_with(PENDING));
+}
+
+/// A pool tree of `root`: a directory whose `.git` file names a worktree of the clone's git directory.
+fn tree_of(root: &Path, name: &str) -> PathBuf {
+    let tree = root.join(name);
+    put(root, &format!(".git/worktrees/{name}/commondir"), "../..\n");
+    let gitdir = root.join(".git/worktrees").join(name);
+    put(&tree, ".git", &format!("gitdir: {}\n", gitdir.display()));
+    tree
+}
+
+/// `entry` as a hand-in writes it: naming its tree.
+fn of_tree(trigger: &str, task: &str, tree: &Path) -> Value {
+    let mut e = entry(trigger, task, "200-a");
+    e["tree"] = json!(tree.to_string_lossy());
+    e
+}
+
+fn rows(root: &Path, at: &Path, held: &str) -> Vec<(String, String)> {
+    let a = root.join("specs/200-a");
+    let settled = settle_landing(at, &a, &tasks(&["T1"]), "now", &|_, c| c == held).unwrap();
+    settled.undo().unwrap();
+    settled.rows
+}
+
+/// 461 T151: the entry a hand-in wrote is that hand-in's - read in its own tree until it ends, then only where its commit is held.
+#[test]
+fn a_hand_in_s_entry_is_carried_by_its_own_tree_then_by_the_landing_that_holds_its_commit() {
+    let root = clone("landing-tied");
+    let a = root.join("specs/200-a");
+    let (b1, b2) = (tree_of(&root, "b1"), tree_of(&root, "b2"));
+    add(&root, of_tree("t1", "T1", &b1)).unwrap();
+    // unended: its own tree's first pass is excused, no other landing is, and none settles it
+    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &tasks(&["T1"]), &|_, c| c == held);
+    assert!(!hold(&b1, "").contains("t1:"));
+    assert!(hold(&root, "").contains("    t1: one\n"));
+    assert!(hold(&b2, "c1").contains("    t1: one\n"));
+    assert!(rows(&root, &root, "c1").is_empty());
+    // ended in c1: the tree named no longer, the landing that holds c1 settles it and no other does
+    assert_eq!(kept(&root, &b1, "c1", &any).unwrap(), "");
+    assert_eq!(pending(&root)[0]["commit"], "c1");
+    assert!(pending(&root)[0].get("tree").is_none());
+    assert!(fix_hold_landing(&a, &root, &tasks(&["T1"]), &none).contains("    t1: one\n"));
+    assert!(hold(&b1, "").contains("    t1: one\n"));
+    assert!(!hold(&root, "c1").contains("t1:"));
+    assert_eq!(rows(&root, &root, "c0"), []);
+    assert_eq!(
+        rows(&root, &root, "c1"),
+        [("t1".to_owned(), "T1".to_owned())]
+    );
+    // a hold's end leaves an ended entry be, and a hand-in ending with nothing of its tree's writes nothing
+    assert_eq!(released(&root, &b1).unwrap(), "");
+    assert_eq!(kept(&root, &b2, "c2", &any).unwrap(), "");
+    assert_eq!(pending(&root)[0]["commit"], "c1");
+}
+
+/// 461 T151: a hand-in that never ended leaves nothing - its entry goes at the tree's release, or as another tree hands the task in.
+#[test]
+fn an_unended_hand_in_s_entry_is_dropped_at_its_tree_s_release_or_superseded_and_said() {
+    let root = clone("landing-unended");
+    let (b1, b2) = (tree_of(&root, "b1"), tree_of(&root, "b2"));
+    add(&root, of_tree("t1", "T1", &b1)).unwrap();
+    add(&root, of_tree("t2", "T2", &b1)).unwrap();
+    add(&root, entry("t3", "T1", "200-a")).unwrap();
+    // b2 hands T1 in: b1's unended entry on T1 goes; its entry on T2, and LANDING='s on T1, stay
+    let said = kept(&root, &b2, "c2", &|f, t| f == "200-a" && t == "T1").unwrap();
+    assert_eq!(
+        said,
+        format!("arbiter-fix: t1 is no longer pending on 200-a T1 - {} hands the task in, and the hand-in that asked it in another tree never ended; the hand-in that carries the fix names it again (ARBITER_FIX=, NOTE=, TEST=)\n", b2.display())
+    );
+    let left: Vec<String> = pending(&root)
+        .iter()
+        .map(|e| super::text(e, "trigger"))
+        .collect();
+    assert_eq!(left, ["t2", "t3"]);
+    // b1 released: its unended entry goes, said; LANDING='s names no tree and is no pool tree's to drop
+    let said = released(&root, &b1).unwrap();
+    assert_eq!(
+        said,
+        format!("arbiter-fix: t2 is no longer pending on 200-a T2 - {} was released with the hand-in that asked it never ended; the hand-in that carries the fix names it again (ARBITER_FIX=, NOTE=, TEST=)\n", b1.display())
+    );
+    assert_eq!(pending(&root), [entry("t3", "T1", "200-a")]);
+    assert_eq!(released(&root, &b1).unwrap(), "");
+    // a file that cannot be written is said
+    add(&root, of_tree("t1", "T1", &b1)).unwrap();
+    let file = root.join(".git").join(PENDING);
+    let mut perms = std::fs::metadata(&file).unwrap().permissions();
+    perms.set_readonly(true);
+    std::fs::set_permissions(&file, perms).unwrap();
+    assert!(released(&root, &b1).unwrap_err().starts_with(PENDING));
+    assert!(kept(&root, &b1, "c1", &any)
+        .unwrap_err()
+        .starts_with(PENDING));
+    assert!(kept(&root, &b2, "c1", &any)
+        .unwrap_err()
+        .starts_with(PENDING));
+}
+
+/// 461 T151: a tree handed out to build on a hand-in's commit (461 T09) holds that work uncommitted, so the entry is read there
+/// too; its own hand-in ties the entry to the new commit, and its release with none leaves the first commit's entry as it was.
+#[test]
+fn an_entry_follows_its_commit_into_the_tree_built_on_it() {
+    let root = clone("landing-built-on");
+    let a = root.join("specs/200-a");
+    let (b1, b2) = (tree_of(&root, "b1"), tree_of(&root, "b2"));
+    add(&root, of_tree("t1", "T1", &b1)).unwrap();
+    kept(&root, &b1, "c1", &any).unwrap();
+    built_on(&root, &b2, "c0").unwrap();
+    assert!(pending(&root)[0].get("tree").is_none());
+    built_on(&root, &b2, "c1").unwrap();
+    let hold = |at: &Path, held: &str| fix_hold_landing(&a, at, &tasks(&["T1"]), &|_, c| c == held);
+    assert!(!hold(&b2, "").contains("t1:"));
+    assert!(!hold(&root, "c1").contains("t1:"));
+    // released with no commit of its own: the first commit's entry stands, the tree named no longer
+    assert_eq!(released(&root, &b2).unwrap(), "");
+    assert_eq!(pending(&root)[0]["commit"], "c1");
+    assert!(hold(&b2, "").contains("    t1: one\n"));
+    // built on again and handed in: the entry is the new commit's
+    built_on(&root, &b2, "c1").unwrap();
+    assert_eq!(kept(&root, &b2, "c2", &any).unwrap(), "");
+    assert_eq!(pending(&root)[0]["commit"], "c2");
+    assert!(pending(&root)[0].get("tree").is_none());
 }

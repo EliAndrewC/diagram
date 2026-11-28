@@ -407,8 +407,21 @@ fn a_tree_whose_tasks_landed_by_any_route_is_free_at_the_next_handout() {
     // 451 T537: the archive split into parts, T08 is read there
     l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
+    // (461 T151) the round arbiter's fix its builder's hand-in kept pending and never carried goes with the hold, said
+    let pending = root.join(".git/arbiter-fix-landing.json");
+    let entry = serde_json::json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T09", "tree": first.stdout.trim()}]);
+    std::fs::write(&pending, entry.to_string()).unwrap();
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.stdout, first.stdout);
+    assert!(
+        again.stderr.contains(&format!(
+            "arbiter-fix: ask:f is no longer pending on 9001-x T09 - {} was released with the hand-in that asked it never ended; ",
+            first.stdout.trim()
+        )),
+        "{}",
+        again.stderr
+    );
+    assert!(!pending.exists());
     assert!(
         again
             .stderr

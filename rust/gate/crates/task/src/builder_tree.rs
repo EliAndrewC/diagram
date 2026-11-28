@@ -57,6 +57,8 @@ use l7r_shared::builder_pool::{self, Tree};
 use l7r_shared::speckit::marks;
 use serde_json::json;
 
+use l7r_gate_reviews::reviews::closing::landing;
+
 use crate::{git, reply};
 
 const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane\n";
@@ -406,6 +408,7 @@ fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Rep
                 t.holder()
             );
             note(p, env, "landed", &t.tree, &t.holder());
+            notes.push_str(&unended_fixes(p, &t.tree));
             t.feature.clear();
             t.tasks.clear();
             t.since.clone_from(&env.now);
@@ -555,6 +558,16 @@ fn make_cold(
     reply(format!("{tree_text}\n"), notes, 0)
 }
 
+/// A HOLD'S END DROPS THE ARBITER FIX ITS HAND-IN NEVER CARRIED (461 T151): `make builder-done ... ARBITER_FIX=` keeps the fix
+/// pending before the hand-in's first pass and across a refusal (461 T144), so a tree released with no done commit left an entry
+/// the task's later landing settled with that builder's note and test, for work that never landed. Each entry so dropped is a line
+/// here; a hand-in that ended named its commit first (`builder_done`'s `kept_in`), and its entry stays. `make builder-tree-drop`
+/// asks nothing more: it takes only a free tree, and a tree is freed here or at a landed hold's handout, both of which ask this.
+fn unended_fixes(p: &Pool, tree: &Path) -> String {
+    let (Ok(said) | Err(said)) = landing::released(&p.clone, tree);
+    said
+}
+
 pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
@@ -585,6 +598,7 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
             )
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
+        said.push_str(&unended_fixes(p, &t.tree));
     }
     if said.is_empty() {
         return reply(

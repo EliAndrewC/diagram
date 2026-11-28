@@ -9,6 +9,8 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use l7r_gate_core::write_executable;
 use l7r_gate_core::Reply;
 
+use serde_json::{json, Value};
+
 use super::{guard_file, quoted, run, TRAILER};
 use crate::builder_tree::tests::{env, pool_of, words, world};
 use crate::builder_tree::{self, Env};
@@ -469,6 +471,12 @@ fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_
         0
     );
     let first = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    // (461 T151) the round arbiter's fix the build half's hand-in kept pending names that commit
+    let pending = root.join(".git/arbiter-fix-landing.json");
+    let entry = |commit: &str| json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T01", "commit": commit}]);
+    std::fs::write(&pending, entry(&first).to_string()).unwrap();
+    let kept =
+        || -> Value { serde_json::from_str(&std::fs::read_to_string(&pending).unwrap()).unwrap() };
     // the clone moves on before the closing half's handout: its base is the clone's HEAD, the build half applied on it
     commit(&root, "scripts/m.py", "m = 1\n");
     let head = git(&root, &["rev-parse", "HEAD"]);
@@ -482,6 +490,8 @@ fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "A  scripts/n.py");
     assert!(b1.join("scripts/m.py").exists());
+    // (461 T151) ...and is read in the tree built on it, whose hand-in commits that work again
+    assert_eq!(kept()[0]["tree"], json!(b1.to_string_lossy()));
     // the door as T05 built it: run in the tree, the commit by its sha alone
     let args = std::fs::read_to_string(dir.join("apply.sh.args")).unwrap();
     let at = b1.canonicalize().unwrap();
@@ -491,17 +501,34 @@ fn a_closing_half_handed_out_before_its_build_half_s_carry_builds_on_it_and_its_
     );
     // the closing half's done: one commit of both halves on the handout's base, the one ref moved to it
     put(&b1, "scripts/o.py", "o = 1\n");
+    // (461 T151) an entry another tree's hand-in of T01 wrote and never ended is superseded as this one ends, said
+    let mut both = kept();
+    let stale = json!({"trigger": "ask:g", "feature": "9001-x", "task": "T01", "tree": "/gone/b9"});
+    both.as_array_mut().unwrap().push(stale);
+    std::fs::write(&pending, both.to_string()).unwrap();
     let said = done(&root, &e, "T01", "9001 T01: the closing half", "");
     assert_eq!(said.code, 0);
+    assert!(
+        said.stdout
+            .contains("arbiter-fix: ask:g is no longer pending on 9001-x T01 - "),
+        "{}",
+        said.stdout
+    );
     assert_eq!(refs(&root), "refs/l7r/done/9001-T01");
     let second = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     assert_ne!(second, first);
+    // (461 T151) the entry is the closing half's commit's, no tree's: the landing whose HEAD holds that commit settles it
+    assert_eq!(kept(), entry(&second));
+    assert!(!super::holds(&root, &second) && super::holds(&root, &head));
     assert_eq!(git(&root, &["log", "-1", "--format=%P", &second]), head);
     assert_eq!(
         git(&root, &["show", "--name-only", "--format=", &second]),
         "scripts/n.py\nscripts/o.py"
     );
     assert!(!list(&root, &e).contains(&first[..10]));
+    // (461 T151) a carry's pick of the commit is held too: the author's time and the subject are what a pick keeps
+    git(&root, &["cherry-pick", &second]);
+    assert!(super::holds(&root, &second));
 }
 
 /// 461 T09: an apply that does not end verified (its conflict, its failed end, a program that does not start) hands no tree out -

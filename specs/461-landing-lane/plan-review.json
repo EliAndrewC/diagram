@@ -1578,6 +1578,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)": {
+   "sha256": "dcf4c17bf7c249ba9bc39e66bf27a722577c93ea9f209217d29976912c46abf7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T151 Approach (checklist part A)": {
+   "sha256": "de01473dc0fe349ade431ca2b4ba0883fb0dece758d00614f9a48ee6fdb05a30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -12285,6 +12297,151 @@
      "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "a hand-in's ARBITER_FIX= entry names its pool tree, then the hand-in's commit when it ends; the test-file-presence option and forgetting the entry at each refusal are declined",
+     "class": "within",
+     "why": "Tightens when an entry is carried toward the task's goal (a fix marked done only by the landing carrying its work); declines nothing the request or spec asked for. The rejected test-file option is priced on a stated reason (a shared tests.rs stands in every tree)."
+    },
+    {
+     "id": "D2",
+     "summary": "one reading rule, carries, for both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing)",
+     "class": "within",
+     "why": "Removes a disagreement between excuse and settling that would let a landing tick a task with a fix open; serves the goal, narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "carried is builder_done's one rule (author time and subject, kept by a cherry-pick), handed to both readers as a function from their three callers (search space stated: grep of both names over rust/)",
+     "class": "within",
+     "why": "A mechanism choice; the enumeration of callers carries its search space and its date. Not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "a tree's unended entries are dropped where a hold ends (release, and a handout's landed-hold loop), one line each; make builder-tree-drop asks nothing because it takes only a free tree",
+     "class": "within",
+     "why": "Closes the very gap the task names (a released tree's entry stood silent; the red run measured 2026-11-28). builder-tree-drop is left out on a stated reason (a tree is freed only by the two paths that drop), not as a carve-out of the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "an unended entry of another tree is superseded where a hand-in of the task ENDS (kept_in), not where one is asked",
+     "class": "within",
+     "why": "Until supersession the entry excuses nothing (D1's tree rule), so no landing is excused or settled wrongly in between; the timing is a mechanism choice under the brief's one-call-site constraint on hand_in.rs."
+    },
+    {
+     "id": "D5-tail",
+     "summary": "a later hand-in naming the same trigger replaces the entry silently, as landing::add always has",
+     "class": "within",
+     "why": "Existing behavior kept; the replacing entry is the live one for the trigger and is itself bound to its own tree or commit, so the replacement leaves no wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "an entry follows its commit into a tree built on it (built_on), naming that tree beside the commit until that tree's hand-in names the new commit",
+     "class": "within",
+     "why": "Without it a closing half or repair built on a done commit (461 T09) would be refused at its own first pass for work it carries; extends the goal to a case it already covers."
+    },
+    {
+     "id": "D6-tail",
+     "summary": "a built-on tree released with no commit of its own: the entry keeps the first commit",
+     "class": "within",
+     "why": "The first commit's done ref still stands, so the entry stays bound to work that exists; no carve-out of the carried rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "LANDING= entries (451 T182) left as they are: no tree, no commit, carried by every landing always; label: a limitation accepted, its cost an entry whose clone commit is reverted by hand would still settle",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an exception to the task's own goal (checklist item 1: a fix is marked done only by the landing that carries the work) and its stated cost is the wrong outcome of item 12 itself (a done row for a fix whose work never landed), while 'Found and left?' says none. The presumption is not overcome on the block's own text. (1) The defense covers 'a later landing from that clone', but the table row says such an entry is carried 'always, as before' - by ANY landing; the block does not say what a landing rooted elsewhere (the lane's tree, a builder's hand-in) does with a pending LANDING= entry whose clone commit it does not hold, so the hand revert is not shown to be the whole cost. (2) The price - naming the clone's HEAD and asking holds 'would refuse a landing rooted elsewhere than the clone for a session that did what the refusal's text told it' - carries no date or method, and on D3's own description holds follows a commit through a cherry-pick: a landing elsewhere that holds the clone's commit is not refused, and one that does not hold it does not carry the fix, which is the refusal FR-004 wants. The task's own line names LANDING= as keeping an entry the same way, so this is a known defect left (FIX AS WE GO). Cure: either LANDING= entries name the clone's HEAD commit and are read through holds like the others, or the price is established with a dated method showing a concrete correct landing that holds would refuse - and then the gap is recorded under 'Found and left?' rather than 'none'."
+    },
+    {
+     "id": "D7b",
+     "summary": "an entry T144's code wrote before this lands names no tree and reads as a LANDING= entry",
+     "class": "within",
+     "why": "Rests on a measured premise: the clone's file held none on 2026-11-28 (read: absent), so the reading touches no live entry."
+    },
+    {
+     "id": "D8",
+     "summary": "amends T144 D5: the entry still stands across a refusal, now only for the tree that wrote it",
+     "class": "within",
+     "why": "Keeps T144 D5's rerun-without-the-form behavior and removes its stated cost; a tightening of a plan decision, narrowing nothing the request or spec asked."
+    }
+   ],
+   "tasks": [
+    "T151"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -15221,6 +15378,69 @@
      "summary": "T115 (a start's 'holds no lock' message beside a hand landing) left as filed",
      "class": "within",
      "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T151": {
+   "section_sha256": "a86a8a981566034845e10a712f419136d089b34067c9dc0944163148a93b52fd",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
     }
    ],
    "verdict": "CLEAR"

@@ -77,6 +77,35 @@ fn a_fix_whose_home_is_another_feature_lands_its_row_there_and_one_the_landing_d
     assert!(other.root.join(PENDING).exists());
 }
 
+/// 461 T151: an entry a hand-in wrote names the commit that hand-in ended in, and only the landing whose HEAD holds that commit
+/// (`builder_done::holds`: the author's time and the subject, which a carry keeps) is excused by it and settles it - a landing of
+/// the task that carries other work meets the open fix.
+#[test]
+fn a_hand_in_s_fix_settles_only_in_the_landing_that_holds_its_commit() {
+    let tied = |fx: &Fx, commit: &str| {
+        let text = std::fs::read_to_string(fx.root.join(PENDING)).unwrap();
+        let mut all: serde_json::Value = serde_json::from_str(&text).unwrap();
+        all[0]["commit"] = json!(commit);
+        put(&fx.root, PENDING, &all.to_string());
+    };
+    let other = fx("land-fix-uncarried");
+    pending_fix(&other, "449-x", "T1");
+    tied(&other, "0123456789012345678901234567890123456789");
+    assert_eq!(land(&other), Ok(2));
+    assert!(
+        other.said().1.contains("tooling fix is open"),
+        "{:?}",
+        other.said()
+    );
+    assert!(!done_at_head(&other, "449-x"));
+    let one = fx("land-fix-carried");
+    pending_fix(&one, "449-x", "T1");
+    tied(&one, git(&one.root, &["rev-parse", "HEAD"]).trim());
+    assert_eq!(land(&one), Ok(0), "{:?}", one.said());
+    assert!(done_at_head(&one, "449-x"));
+    assert!(!one.root.join(PENDING).exists());
+}
+
 /// The closing check at the feature's last tick reads the open fixes too: the rows are written before the ticks, so a landing that
 /// closes its feature is not refused by the fix it carries.
 #[test]
