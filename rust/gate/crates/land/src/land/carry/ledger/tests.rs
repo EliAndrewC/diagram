@@ -2,10 +2,10 @@
 
 use super::merged;
 
-pub(in super::super) const BASE: &str = include_str!("../fixtures/t101-ledger/ledger.md.base");
-pub(in super::super) const OURS: &str = include_str!("../fixtures/t101-ledger/ledger.md.ours");
-pub(in super::super) const THEIRS: &str = include_str!("../fixtures/t101-ledger/ledger.md.theirs");
-pub(in super::super) const RESOLVED: &str =
+pub(in crate::land) const BASE: &str = include_str!("../fixtures/t101-ledger/ledger.md.base");
+pub(in crate::land) const OURS: &str = include_str!("../fixtures/t101-ledger/ledger.md.ours");
+pub(in crate::land) const THEIRS: &str = include_str!("../fixtures/t101-ledger/ledger.md.theirs");
+pub(in crate::land) const RESOLVED: &str =
     include_str!("../fixtures/t101-ledger/ledger.md.resolved");
 
 /// A whole measured row: its subject, its `acted on` cell and its wall cell.

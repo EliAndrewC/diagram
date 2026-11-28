@@ -18,7 +18,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
-	 switches _switch research-deferred research-open tiers \
+	 switches _switch research-deferred research-open tiers tiers-init \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
@@ -774,6 +774,11 @@ lane-release:   ## [project] lift make lane-hold's hold (a release line of the l
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 
+
+# THE TWO BRANCHES OF THE TOOLS (461 T131, plan D16): refs/heads/staging and refs/heads/develop, never checked out, moved only forward
+# and only by the tools' compare-and-swap (rust/gate/crates/land/src/land/branches.rs); the local refs are the truth.
+tiers-init:      ## [project] make the two branches of the tools, refs/heads/staging and refs/heads/develop, at origin/main after a fetch - a no-op where they stand, one line a ref saying which (feature 461 T131, FR-012); refused where the fetch fails or origin holds no main
+	@$(LAND_RUN) --tiers-init
 
 # A BUILDER'S WORK REACHES THE CLONE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a
 # conflict (451 T235, T262, T270), which `make land` now refuses; this carries the commit, keeps both sides of the conflicts every

@@ -8,81 +8,24 @@
 //! THE STATES ARE READ IN `l7r_shared::lane_log` (461 T63), re-exported here under their old names (`log::state`, `log::batches`,
 //! `log::HandIn`, ...): the Stop rule (`l7r_shared::lane_wake::holds`) reads the same functions, where the guard reaches no gate
 //! crate, so a change to a batch's or a hand-in's state moves it too. Its module doc holds the states' rules and their labels; this
-//! module keeps the log's path, its writer and the repairs open.
+//! module keeps the repairs open, and re-exports the log's path and its writer, `l7r_shared::lane_log::write`'s since 461 T131 (the
+//! land crate's taking of main writes the log too, and cannot build on this crate).
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 pub use l7r_shared::lane_log::{
     batches, hand_ins, lines_of, names, on_lane, state, state_of, superseded, Batch, BatchState,
     HandIn, HandInState, World,
 };
-use serde_json::{Map, Value};
+use serde_json::Value;
 
 /// The lane's directory, in the git common directory: the read mark's (`l7r_shared::lane_wake`, 461 T20), so the prompt hook and
 /// `make lane-wait` read the log this writes.
 pub const DIR: &str = l7r_shared::lane_wake::DIR;
 /// The log's file, in [`DIR`].
 pub const FILE: &str = l7r_shared::lane_wake::FILE;
-/// The events of data-model.md's table, the only ones [`append`] writes.
-pub const EVENTS: [&str; 16] = [
-    "start",
-    "stop",
-    "batch",
-    "carry",
-    "run",
-    "flaky",
-    "fixup",
-    "fixed",
-    "attribute",
-    "push",
-    "eject",
-    "landed",
-    "owed",
-    "hold",
-    "release",
-    // a setting of the switch record changed (461 T130, plan D19): `knob`, `from`, `to`, `why`, `who`
-    "knob",
-];
-
-/// The log's path under the git common directory `common`.
-#[must_use]
-pub fn path(common: &Path) -> PathBuf {
-    common.join(DIR).join(FILE)
-}
-
-/// One transition appended: `utc` and `event`, then `fields`' own, written with one `write_all` of the whole line, its newline
-/// included, so two writers never interleave inside a line.
-///
-/// # Errors
-///
-/// An event data-model.md does not name, or the directory or file that cannot be written, as a line naming it.
-pub fn append(common: &Path, now: &str, event: &str, fields: &Value) -> Result<(), String> {
-    if !EVENTS.contains(&event) {
-        return Err(format!(
-            "lane: no event {event} (data-model.md's are {})",
-            EVENTS.join(", ")
-        ));
-    }
-    let mut line = Map::new();
-    line.insert("utc".to_owned(), Value::from(now));
-    line.insert("event".to_owned(), Value::from(event));
-    for (k, v) in fields.as_object().into_iter().flatten() {
-        line.insert(k.clone(), v.clone());
-    }
-    let file = path(common);
-    let text = format!("{}\n", Value::Object(line));
-    std::fs::create_dir_all(common.join(DIR))
-        .and_then(|()| {
-            std::fs::OpenOptions::new()
-                .create(true)
-                .append(true)
-                .open(&file)
-        })
-        .and_then(|mut f| f.write_all(text.as_bytes()))
-        .map_err(|e| format!("lane: {}: {e}", file.display()))
-}
+pub use l7r_shared::lane_log::write::{append, path, EVENTS};
 
 /// The lane's log under `common`, read.
 #[must_use]
