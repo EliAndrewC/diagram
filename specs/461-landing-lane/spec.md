@@ -134,6 +134,28 @@ rust`, tests aside (17 files, 2026-11-28), each file that hands out or names wor
 departs from it is refused with the policy's own pick. The case this story was filed on - 462 disk tasks handed builders while
 461's phase 3 tasks stood ready, 2026-11-28 - is the red-first case.
 
+### US7 - three branches: staging, develop, main - correctness checked fast, standards checked before main (P1)
+
+A builder merges its finished work into `staging` after its own checks. A CORRECTNESS tier, quick and on a rapid tempo, checks
+what has reached `staging` - the whole test suite, not the standards - and moves it to `develop`. Builders branch from `develop`,
+so a follow-up task builds on finished work as soon as it is shown correct, whatever standards it still owes. The lengthier
+landing - the full set of checks, the project's standards (coverage and the rest) among them - moves `develop` to `main`. An
+uncovered line is "an issue with our project standards not being fully met", not a reason another task cannot build on the work
+(the GM, 2026-11-28, both evening messages in `request.md`).
+
+It is built now, measured, and adjustable: the base builders branch from, what each tier checks and how often each runs are
+recorded knobs, "so that the eventual process reviewer, once it exists, will be able to consider it and make adjustments to it
+when needed" (the GM, the same message). The base keeps its earlier setting, `origin/main`, as one value of its knob, so the two
+can be run and their counts compared.
+
+**Acceptance**: a task whose work another's unlanded work is needed for is briefed and built once that work is on `develop`,
+without waiting for `main` (the red case: 461 T124, briefable only after T122 landed, 2026-11-28); a change with only a standards
+gap (lines no test reaches, a lint, a format) reaches `develop` and holds no other task; a change that fails the correctness tier
+does not reach `develop`; `main` still moves only on a green run of the full set of checks over exactly what lands; each of the
+knobs is one recorded setting with its reason, changed in one place; the time from a hand-in to `develop` and from `develop` to
+`main`, the tasks that waited on a landing, the conflicts met at hand-in against those returned later, and what broke for building
+on work a later tier refused are each counted, under the staged base and under the `origin/main` base.
+
 ## Requirements
 
 - **FR-001** The coordinator's tree is never the tree a gate checks; the gate-write guard holds only writes to the tree being gated
@@ -213,6 +235,17 @@ moved when this feature's tasks are written, each closed in 451 with a pointer h
 
 T321 (a reproduction helper), T354 (brief sizing) and T401 (the tree-idle re-measure) are not the lane's and stay in 451.
 
+- **FR-012** Three branches and three tiers (US7): `staging` takes a hand-in after the builder's own checks; the correctness
+  tier - the whole test suite and nothing of the standards - moves a frozen snapshot of `staging` to `develop` whenever `staging`
+  has moved and the tier is free; builders branch from `develop`; the full set of checks moves `develop` to `main`, a red there
+  fixed forward (US4's fix-up) and gated again, pulling nothing more in while it is repaired (the GM, 2026-11-28: "more about not
+  [pulling] in more things mid-landing"). The base (`HAND_IN_BASE`, with `origin/main` kept as a value), each tier's checks and
+  each tier's tempo are recorded knobs. Times expected, to be corrected by the first day's runs: `staging` to `develop` about 2 to
+  4 minutes as a rule and up to about 8, `develop` to `main` about 3 to 15 (a GUESS from nine gates, measured 2026-11-28, method:
+  the `make=land` Phase lines of the lane's tree since 15:00Z, each step's wall time inside its gate's span - tests 0 to 4.7
+  minutes, hook suites 0 to 3, coverage 1 to 6, lint and format 1 to 9). Feature 463 keeps the names for an outside reader, the
+  documents and the GM's choice between his two layouts.
+
 ## Decisions the plan makes (the record is silent; each a knob or the easier route, said which)
 
 - The lane's tree: b1 (idle since 10:20Z on 2026-11-27 at `L7R_BUILDERS` = 3) or a tree of its own.
@@ -251,6 +284,10 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   path names a ready 461 task wherever one stood ready, and a performance or process-bugfix task of any feature ahead of both;
   over the first like window after US6 lands, no free tree goes to a task the policy ranks below a ready one but by a recorded
   escape, and the escapes are counted with their grounds beside the figure.
+
+- **SC-008** (FR-012): a follow-up task is built on work that is on `develop` and not yet on `main`; a standards gap holds only
+  `main`; a correctness failure never reaches `develop`; `main` moves only on the full checks' green; each knob is one recorded
+  setting; and the counts US7 names exist for both bases (US7).
 
 ## Review history
 
