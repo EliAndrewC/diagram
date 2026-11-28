@@ -29,6 +29,7 @@
 //! ([`l7r_gate_cohort::cohort::is_landing_engine`]).
 
 mod alone;
+pub mod backup;
 pub mod branches;
 mod carry;
 mod carry_done;

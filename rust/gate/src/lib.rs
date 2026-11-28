@@ -222,6 +222,8 @@ pub fn cli(args: &[String]) -> Reply {
             &std::env::current_dir().unwrap_or_default(),
         ),
         Some("land") => land_or_hand_in(&args[1..]),
+        // the detached backup push of staging or develop (461 T145, plan D16), started by the swap of either ref
+        Some("backup-push") => land::backup::cli(&args[1..], &here()),
         Some("lane") => l7r_gate_lane::cli(&args[1..], &here(), &exe(), &|k| std::env::var(k).ok()),
         Some("tunables") => claims::tunables_cli(&args[1..]),
         Some("research-backlog") => claims::backlog::backlog_cli(&args[1..]),
