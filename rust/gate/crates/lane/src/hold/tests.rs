@@ -373,6 +373,8 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         "WHO" => Some("the coordinator".to_owned()),
         _ => None,
     };
+    // the stand-in answers nothing else: since 461 T130 the verbs read the hand-in base from the clone's record, not from it
+    assert!(env("HAND_IN_BASE").is_none());
     assert_eq!(ask("hold", &none).code, 2);
     assert_eq!(ask("hold", &env).code, 0);
     let h = standing(&common).unwrap();
