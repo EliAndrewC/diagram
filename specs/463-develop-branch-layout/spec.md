@@ -126,3 +126,4 @@ conflicts or fails its own checks never reaches `develop`.
   or in a scratch clone; FR-004's list walked from the functions the layout passes through.
 - 2026-11-28, round 2 (spec-fidelity-verify, MODE 3): CHANGES REQUIRED, 3 items - three passages that still had the trial or the
   measures choose (Order of work 3, US2's heading, the first label) restated to the GM choosing.
+- 2026-11-28, round 3 (spec-fidelity-verify, MODE 3): FAITHFUL.
