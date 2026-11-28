@@ -1486,53 +1486,7 @@ engine speed, so the performance checklist does not apply.
 
 <!-- plan-archive: T149 to T149 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
-### T130 (plan D19 and D17's table: the knobs of the three branches had no record - the one that existed, `HAND_IN_BASE`, was read by each process from its own environment, with two values)
-
-- **Approach**: the knob record and its one reader, and every reader of the hand-in base moved to it; no branch, tier or runner is built (T131 to T142). `l7r_shared::tiers` (`rust/guard/shared/src/tiers.rs`) holds D19's six knobs as axes of `dev/switches.json` - `hand-in-base` (`clone`, `origin`, `staged`), `start-base` (`origin`, `develop`), `check-tier-checks`, `check-tier-wait-s`, `land-tier-checks`, `land-tier-wait-s` - and reads each from the CLONE'S file, the parent of the git common directory, with no git spawned (the Stop hook reads it every turn). A missing file or entry reads the default, which is today's behavior; a record or entry that does not parse and a value the knob does not take are refused with the knob's values. `make tiers` shows the record and `make tiers SET=<knob>=<value> REASON=` sets one knob in the clone (`rust/gate/crates/lane/src/tiers.rs`), writes the `knob` line of `data-model.md` on the lane's log and commits the file. `builder_pool::Base` gains `Staged`. Measured by the tests alone (no timing asked): red first, 2 of the Stop rule's 10 tests failed with the old environment reading under the new tests (measured 2026-11-28 (`make rust-test CRATE=rust/guard/shared ONLY=lane_wake`, the old `holds` body put back for one run)).
-
-| reader (D17's table) | what it reads now | at `staged` |
-|---|---|---|
-| `builder_pool::hand_in_base` | the value's words, three of them | `Base::Staged`; the refusal names all three |
-| `land/hand_in.rs` (`base`, `run`) | the clone's record, by `cwd`'s common directory | refused first, nothing done, naming 461 T133 and `make tiers SET=hand-in-base=origin` |
-| `lane_wake::serves_hand_ins` (was `origin_base`) | the base as read | true, as at `origin` |
-| `lane_wake::holds` (the Stop rule) | the clone's record, from the common directory it is given | a waiting hand-in holds with or without a runner, as at `origin` |
-| `builder_tree/env.rs` (`knobs`) | the clone's record | D13 on, as at `origin` (pinned); `start-base` `develop` refused at the handout, naming 461 T134 |
-| `runner::on_hand_in` | the caller's `serves` | the lane's runner started (the correctness tier's is T135's) |
-| `lane/wake.rs` (`make lane-wait`) | the clone's record | the unserved hand-in is said, as at `origin` |
-| the binary's `land_or_hand_in` | the land crate's reading through `serves_hand_ins` | follows it |
-
-### T130 Approach (checklist part A)
-
-1. **The goal, in the world.** Each setting FR-012 names is one recorded entry with its reason, who and when, changed by one command and read the same by every tree and every process of the clone; a session running today sees no change until a knob is set.
-2. **The constraints.** FR-012, US7 ("each of the knobs is one recorded setting with its reason, changed in one place"); plan D19 (the record, the clone's file, never the environment, `HAND_IN_BASE=` refused), D17's table (each reader at `staged`), D18 (`start-base`), D23 (the `knob` line), `data-model.md`'s `knob` row; T130's line: "staged is readable and refused for use until the branches exist".
-3. **Where each comes from.** G: the GM 2026-11-28, "a staging branch, a develop branch, and a main branch" (`request.md`). R: plan D17, D19 as T126 landed them; `data-model.md`. O: the readers found by a grep of `hand_in_base`, `HAND_IN_BASE` and `origin_base` over `rust/`, `scripts/`, `.claude/` and the Makefile (read 2026-11-28).
-4. **Do they describe the world here?** Read 2026-11-28: every reader D17's table names exists as named; nothing under `scripts/` or `.claude/` exports `HAND_IN_BASE`, so refusing it breaks no running command; the pool's trees and the lane's tree are worktrees of the clone, so the common directory's parent is the clone.
-5. **The order.** First of the three branches' build tasks; T131 to T142 wait on it. 461 T146, in the lane when this was built, rewrote `hand_in.rs`'s base reading as a match over `Base`: this task's `Staged` meets it as one arm, added at the hand-in.
-6. **The exits.** Green: `make builder-checks` over every crate changed. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: nothing was searched for.
-8. **The budget.** One landing.
-9. **Done, measured.** The tests of each knob's reading, default and refusal, of each D17 reader at each value, and of `make tiers` on a scratch repository, green in `make builder-checks`.
-10. **Before moving a constant.** None moved: every knob starts at D19's value, which is today's behavior.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** Not a defect of the landed code but a setting with no record: a session that gave `HAND_IN_BASE=clone` on `make builder-done` moved the hand-in alone, the Stop rule, `make lane-wait` and the handout staying at `origin` (D19's reason). What a session sees differently: `make tiers`, and `HAND_IN_BASE=` on a command refused with the command that sets the knob.
-
-**Decisions.**
-
-- D1: the reader lives in `l7r_shared` (the guard's library), beside the research switch's, because the Stop rule reads the base and the guard builds on no gate crate; it takes the git common directory its callers already hold and spawns nothing. The record: D19. GUESS? No.
-- D2: a record or an entry that does not parse is REFUSED, not read as the default. The record is silent; the research switch reads a malformed entry as its binding state, and a knob has no binding state - `origin` for a clone set to `staged` would hand work in past both tiers. Each caller keeps its stricter reading of a refusal: the hand-in stops, the handout keeps D13 on, the Stop rule and the runner start read "does not serve" as they did for an unknown word. GUESS? No - the easier safe route, named.
-- D3: at `staged` only the USES are refused - the hand-in (T133 builds it) and a handout at `start-base` `develop` (T134) - each with `tiers::unbuilt`'s one sentence naming the task and the setting that works today. The readers D17's table gives an answer at `staged` (the Stop rule, `make lane-wait`, the runner start, D13) give that answer now, so T133 changes the hand-in alone. A `SET` of `staged` or `develop` is taken and says the value is unbuilt. GUESS? No: T130's line.
-- D4: `HAND_IN_BASE=` in the environment is refused by the three commands that read the base for themselves - `make builder-done`, `make builder-tree`, `make lane-wait` - and ignored by the Stop hook, which is no command anyone gives a variable to and must not go quiet on a stray export. GUESS? No: D19's "refused, naming `make tiers`", the hook's case the easier route.
-- D5: `make tiers SET=` is refused outside the clone (a pool tree, the lane's tree): it writes the clone's file and the recipe commits it where it runs, and a commit in a tree would record a copy no reader reads. The record is silent on where it runs; this is the route with one writer. GUESS? No.
-- D6: `ci::switches::write` (the claims, port and research throws) now keeps the tiers' knobs as they stand. It wrote its three axes alone, so the first `make research-open` after a knob was set would have reset every knob to its default with no line anywhere. Other unknown keys are still dropped (feature 185's rule, pinned). fixed here.
-- D7: `make switches` lists the knobs after the three switches (D19: "`make switches` shows it"), from the clone's file.
-- D8: `start-base` `develop` with `hand-in-base` `origin` is NOT refused at the set here: T134's line builds that refusal with the start base itself, and until then the handout refuses `develop` outright. The `tiers-staged` and `tiers-origin` pair, the audit register's entries (`dev/audits/hand-in-base.md` still names the variable) and the documents are T142's line.
-- D9: the four tier knobs (`check-tier-checks`, `check-tier-wait-s`, `land-tier-checks`, `land-tier-wait-s`) have their rows, their typed readers (`tiers::targets`, `tiers::seconds`) and no caller yet: T135 and T138 build the tiers that read them. `land-tier-wait-s` is D5's `LANE_WAIT_S`, which has no constant today (a batch forms at once), so no reader is moved. GUESS? The two waits are D19's GUESS knobs, labeled there.
-
-**Found and left?** none - the three things this task leaves are each in an open task's own line already (D8: T134, T142; D9: T135, T138).
-
-**Performance work?** yes: a `[perf]` task (the first build task of FR-012's change to the landings' and the builders' loop). No engine-speed checklist: no engine code.
-
-
+<!-- plan-archive: T130 to T130 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T131 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
