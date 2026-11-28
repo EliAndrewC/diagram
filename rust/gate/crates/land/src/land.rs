@@ -34,6 +34,7 @@ mod carry;
 mod carry_done;
 mod cheap;
 mod claims_wait;
+pub mod eject_revert;
 mod groups;
 mod hand_in;
 pub use hand_in::base as hand_in_base;

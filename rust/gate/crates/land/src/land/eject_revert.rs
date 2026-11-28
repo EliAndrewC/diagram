@@ -1,0 +1,560 @@
+//! EJECTION BY A REVERT (feature 461 T136, plan D21 steps 3 to 5): a change ejected from a shared branch - `staging`, `develop`, or a
+//! batch's candidate ref (D22) - is taken out by a REVERT COMMIT on that branch's tip, which moves it forward by the swap
+//! ([`branches::advance`]); no branch is rewritten.
+//!
+//! - `git revert --no-commit` of the failing commit in a clean tool-owned tree detached at the tip; then THE RECORD - everything
+//!   under `specs/` and `dev/review-ledger.md` - put back as the tip has it ([`kept`]), so the revert covers the code and not the
+//!   record (the round arbiter's ruling of 2026-11-28, D21 step 3's measured ground). A file of the record a first-pass red was
+//!   placed on ([`Ejection::record_red`]) is not put back: git's revert reverts it too.
+//! - A revert that stops on a path (a code path, or such a record file) a LATER hand-in of the chain also changed reverts that hand-in
+//!   with it, newest first ([`stops`]): the newest not yet taken that touches a stopping path, one at a time, until the reverts apply.
+//!   A merge that took main is never reverted with it.
+//! - ONE commit, naming the task, the snapshot and each change reverted with it, moves the branch; a lost swap builds the revert again
+//!   on the tip that stands, at most [`TAKE_TRIES`] times (the taking of main's bound and reading).
+//! - Each change reverted with it is then CARRIED BACK onto the new tip by the carry's no-commit form and its rules
+//!   ([`carry::apply`]), oldest first: clean, it is committed there again under its own message (`git commit -C`), moved on by the
+//!   swap and its done ref moved to the new commit, no repair and no pin; stopped, it truly rests on the failing change's lines, and
+//!   is ejected `why` `with` - an `integrate` entry whose `attempt` names the failing change's repair.
+//! - The failing change is filed as D7's repair, unchanged: a `fix` entry (`why` the caller's, `red` at the tiers - an `eject` line
+//!   with that `why` is a pin, `crate::tripwire`'s count), filed before its `eject` line; before both, ONE `revert` line (`branch`,
+//!   `reverted`, `to`, `snapshot`, `with`), which names the change under `reverted` so the `eject` stays the last line naming it.
+//! - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
+//!   `integrate` entry (`why` `revert`, its units the stopping paths, its `attempt` the revert's output) and its `eject` line.
+//!
+//! Its failing change's done ref is left for the repair to supersede (D21's table).
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_task::builder_done::REFS as DONE_REFS;
+use l7r_shared::builder_queue::repairs::INTEGRATE;
+use l7r_shared::lane_log::write;
+use serde_json::json;
+
+use super::branches::{self, short, Swap};
+use super::carry::apply::{apply, Applied};
+use super::carry::ledger::NO_UNION;
+use super::take_main::{common_dir, TAKE_TRIES};
+use super::unfinished::{git, lines, refusals};
+
+/// The review ledger, the record's one file outside `specs/`.
+pub const LEDGER: &str = "dev/review-ledger.md";
+
+/// Whether `path` is of the record (D21 step 3): under `specs/`, or the review ledger.
+#[must_use]
+pub fn of_record(path: &str) -> bool {
+    path.starts_with("specs/") || path == LEDGER
+}
+
+/// Whose a hand-in of the chain is: its feature (the spec directory's name) and tasks, for a `with` entry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Owner {
+    pub commit: String,
+    pub feature: String,
+    pub tasks: Vec<String>,
+}
+
+/// One ejection to make.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Ejection {
+    /// The ref reverted on: `refs/heads/staging`, `refs/heads/develop` or a batch's candidate.
+    pub branch: String,
+    /// The failing change: a commit of the branch's first-parent chain.
+    pub change: String,
+    /// Its feature's spec directory and its tasks.
+    pub feature: String,
+    pub tasks: Vec<String>,
+    /// The snapshot (or batch candidate) the red was found on, and the batch the entries name.
+    pub snapshot: String,
+    pub batch: String,
+    /// The repair's `why` (`red`, `inferred`, ...), its units and attempt file.
+    pub why: String,
+    pub units: Vec<String>,
+    pub attempt: String,
+    /// The record's files a first-pass red was placed on: reverted with the code, not put back.
+    pub record_red: Vec<String>,
+    /// The chain's other hand-ins' owners, for a `with` entry (one not named: its tasks read from its done refs).
+    pub owners: Vec<Owner>,
+}
+
+/// A change reverted with the failing one, and what its carrying back came to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Back {
+    /// On the branch again as `new`, its done refs moved there.
+    Carried { old: String, new: String },
+    /// Its carry stopped: ejected `why` `with` as `repair`, the paths that stop.
+    With {
+        old: String,
+        repair: String,
+        stops: Vec<String>,
+    },
+}
+
+/// What the ejection came to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Ejected {
+    /// The revert commit `revert` moved the branch; the change filed as `repair`; each change reverted with it, carried back or not.
+    Reverted {
+        revert: String,
+        repair: String,
+        with: Vec<Back>,
+    },
+    /// The revert could not be made: the branch unmoved, an `integrate` entry `repair` filed for `stops`.
+    Cannot { repair: String, stops: Vec<String> },
+}
+
+/// A git call that must succeed: its output.
+fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
+    let (rc, out) = git(tree, args)?;
+    if rc != 0 {
+        return Err(format!("git {} failed: {}", args.join(" "), out.trim()));
+    }
+    Ok(out)
+}
+
+/// The tree back at `tip`, nothing of a revert or a pick standing.
+fn back_to(tree: &Path, tip: &str) -> Result<(), String> {
+    git(tree, &["revert", "--quit"])?;
+    must(tree, &["reset", "-q", "--hard"])?;
+    must(tree, &["checkout", "-q", "--detach", tip])?;
+    Ok(())
+}
+
+/// The paths `sha` changes against its first parent.
+fn touched(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
+    Ok(lines(&must(
+        tree,
+        &["diff", "--name-only", &format!("{sha}^1"), sha],
+    )?))
+}
+
+fn is_merge(tree: &Path, sha: &str) -> Result<bool, String> {
+    Ok(branches::tip(tree, &format!("{sha}^2"))?.is_some())
+}
+
+/// `path` as `tip` has it, in the index and the working tree: checked out, or removed where `tip` lacks it.
+fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
+    let spec = format!("{tip}:{path}");
+    if git(tree, &["cat-file", "-e", &spec])?.0 == 0 {
+        must(tree, &["checkout", tip, "--", path])?;
+    } else {
+        must(tree, &["rm", "-q", "-f", "--ignore-unmatch", "--", path])?;
+    }
+    Ok(())
+}
+
+/// The record put back as `tip` has it (D21 step 3), but the files a first-pass red was placed on.
+fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
+    for path in lines(&must(tree, &["diff", "--cached", "--name-only", tip])?) {
+        if of_record(&path) && !red.contains(&path) {
+            as_at(tree, tip, &path)?;
+        }
+    }
+    Ok(())
+}
+
+/// One revert of the stack: applied (its record conflicts taken as the tip has them), or the paths that stop.
+fn one(
+    tree: &Path,
+    tip: &str,
+    sha: &str,
+    red: &[String],
+) -> Result<Result<(), Vec<String>>, String> {
+    let (rc, out) = git(tree, &["-c", NO_UNION, "revert", "--no-commit", sha])?;
+    if rc == 0 {
+        return Ok(Ok(()));
+    }
+    let unmerged = lines(&git(tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
+    if unmerged.is_empty() {
+        return Err(format!(
+            "git revert --no-commit {} said: {}",
+            short(sha),
+            lines(&out).join(" | ")
+        ));
+    }
+    let mut stops = Vec::new();
+    for path in unmerged {
+        if of_record(&path) && !red.contains(&path) {
+            as_at(tree, tip, &path)?;
+        } else {
+            stops.push(path);
+        }
+    }
+    Ok(if stops.is_empty() { Ok(()) } else { Err(stops) })
+}
+
+/// Where a stack of reverts stopped: the later hand-in whose revert stopped (none, the failing change's), and the paths.
+type Stop = (Option<usize>, Vec<String>);
+
+/// The revert made and its changes reverted with it (oldest first), or the paths that stop.
+type Made = Result<(String, Vec<String>), Vec<String>>;
+
+/// The reverts of `change` and of `with` (chain indexes), newest first, made uncommitted on `tip`: none stopping, or the reverted
+/// commit and the paths that stop.
+fn stack(
+    tree: &Path,
+    tip: &str,
+    change: &str,
+    later: &[String],
+    with: &[usize],
+    red: &[String],
+) -> Result<Result<(), Stop>, String> {
+    back_to(tree, tip)?;
+    let mut order: Vec<usize> = with.to_vec();
+    order.sort_unstable_by(|a, b| b.cmp(a));
+    for i in order {
+        if let Err(stops) = one(tree, tip, &later[i], red)? {
+            return Ok(Err((Some(i), stops)));
+        }
+    }
+    Ok(one(tree, tip, change, red)?.map_err(|stops| (None, stops)))
+}
+
+/// The newest later hand-in, newer than the revert that stopped (`at`, none the failing change) and not yet taken, that changed a
+/// stopping path - never a merge (D21: newest first, until it applies).
+fn stops(
+    tree: &Path,
+    later: &[String],
+    with: &[usize],
+    at: Option<usize>,
+    paths: &[String],
+) -> Result<Option<usize>, String> {
+    let from = at.map_or(0, |i| i + 1);
+    for i in (from..later.len()).rev() {
+        if with.contains(&i) || is_merge(tree, &later[i])? {
+            continue;
+        }
+        if touched(tree, &later[i])?.iter().any(|p| paths.contains(p)) {
+            return Ok(Some(i));
+        }
+    }
+    Ok(None)
+}
+
+/// The revert made and committed on `tip`: the commit and the changes reverted with it (oldest first), or the paths that stop with
+/// the revert's words (the tree back at `tip`).
+fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
+    if git(tree, &["merge-base", "--is-ancestor", &e.change, tip])?.0 != 0 {
+        return Err(format!(
+            "{} is not on {}'s chain at {} - nothing to revert",
+            short(&e.change),
+            e.branch,
+            short(tip)
+        ));
+    }
+    let range = format!("{}..{tip}", e.change);
+    let later = lines(&must(
+        tree,
+        &["rev-list", "--first-parent", "--reverse", &range],
+    )?);
+    let mut with: Vec<usize> = Vec::new();
+    loop {
+        match stack(tree, tip, &e.change, &later, &with, &e.record_red)? {
+            Ok(()) => break,
+            Err((at, paths)) => {
+                if let Some(i) = stops(tree, &later, &with, at, &paths)? {
+                    with.push(i);
+                    continue;
+                }
+                back_to(tree, tip)?;
+                let whose = at.map_or_else(|| short(&e.change), |i| short(&later[i]));
+                return Ok(Err(paths
+                    .iter()
+                    .map(|p| {
+                        format!(
+                            "{p} (the revert of {whose} stops; no later hand-in to revert with it)"
+                        )
+                    })
+                    .collect()));
+            }
+        }
+    }
+    kept(tree, tip, &e.record_red)?;
+    if git(tree, &["diff", "--cached", "--quiet", tip])?.0 == 0 {
+        back_to(tree, tip)?;
+        return Err(format!(
+            "{} changes nothing outside the record - nothing to revert",
+            short(&e.change)
+        ));
+    }
+    with.sort_unstable();
+    let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
+    let named: Vec<String> = withs.iter().map(|s| short(s)).collect();
+    let mut msg = format!(
+        "eject: revert {} {} ({}) of snapshot {} - {}\n\nThe record (specs/, {LEDGER}) kept as {} has it",
+        e.feature,
+        e.tasks.join(" "),
+        short(&e.change),
+        short(&e.snapshot),
+        e.why,
+        short(tip)
+    );
+    if !e.record_red.is_empty() {
+        let _ = write!(msg, ", but {}, reverted", e.record_red.join(", "));
+    }
+    if !named.is_empty() {
+        let _ = write!(
+            msg,
+            ".\nReverted with it, to be carried back: {}",
+            named.join(", ")
+        );
+    }
+    msg.push_str(".\n");
+    must(
+        tree,
+        &["-c", "core.editor=true", "commit", "-q", "-m", &msg],
+    )?;
+    git(tree, &["revert", "--quit"])?;
+    let left = refusals(tree)?;
+    if !left.is_empty() || branches::tip(tree, "HEAD^1")?.as_deref() != Some(tip) {
+        back_to(tree, tip)?;
+        return Err(format!(
+            "NOT VERIFIED - the revert of {} on {}: {}",
+            short(&e.change),
+            short(tip),
+            left.join("; ")
+        ));
+    }
+    let to = branches::tip(tree, "HEAD")?.unwrap_or_default();
+    Ok(Ok((to, withs)))
+}
+
+/// The done refs naming `sha`.
+fn done_refs(tree: &Path, sha: &str) -> Result<Vec<String>, String> {
+    Ok(lines(&must(
+        tree,
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            "--points-at",
+            sha,
+            DONE_REFS,
+        ],
+    )?))
+}
+
+/// `sha`'s feature and tasks: its owner's, else its done refs' tasks.
+fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), String> {
+    if let Some(o) = e.owners.iter().find(|o| o.commit == sha) {
+        return Ok((o.feature.clone(), o.tasks.clone()));
+    }
+    let tasks = done_refs(tree, sha)?
+        .iter()
+        .filter_map(|r| r.rsplit('-').next().map(str::to_owned))
+        .collect();
+    Ok((String::new(), tasks))
+}
+
+/// One change reverted with the failing one carried back onto the branch's tip (the module's doc).
+fn carried_back(
+    tree: &Path,
+    common: &Path,
+    now: &str,
+    e: &Ejection,
+    sha: &str,
+    repair: &str,
+) -> Result<Back, String> {
+    for _ in 0..TAKE_TRIES {
+        let tip = branches::tip(tree, &e.branch)?
+            .ok_or_else(|| format!("{} names no commit", e.branch))?;
+        back_to(tree, &tip)?;
+        let stops = match apply(tree, sha, false)? {
+            Applied::Verified { .. } => {
+                must(tree, &["-c", "core.editor=true", "commit", "-q", "-C", sha])?;
+                let moved_to = branches::tip(tree, "HEAD")?.unwrap_or_default();
+                between();
+                match branches::advance(tree, &e.branch, &moved_to, &tip)? {
+                    Swap::Moved => {
+                        for name in done_refs(tree, sha)? {
+                            must(tree, &["update-ref", &name, &moved_to, sha])?;
+                        }
+                        return Ok(Back::Carried {
+                            old: sha.to_owned(),
+                            new: moved_to,
+                        });
+                    }
+                    Swap::Lost(_) => continue,
+                }
+            }
+            Applied::Conflict(stops) => stops,
+            Applied::NotVerified { fails, .. } => fails,
+            Applied::Refused(why) => {
+                back_to(tree, &tip)?;
+                return Err(format!(
+                    "the carry back of {} was refused: {why}",
+                    short(sha)
+                ));
+            }
+        };
+        back_to(tree, &tip)?;
+        let (feature, tasks) = owner(tree, e, sha)?;
+        let r = write::file(
+            common,
+            now,
+            &write::Entry {
+                feature,
+                tasks,
+                kind: INTEGRATE.to_owned(),
+                ejected: vec![sha.to_owned()],
+                batch: e.batch.clone(),
+                why: "with".to_owned(),
+                units: stops.clone(),
+                attempt: format!(
+                    "reverted with {} (repair {repair}) and carried back onto {} {}, it stops - it rests on that change's lines",
+                    short(&e.change),
+                    e.branch,
+                    short(&tip)
+                ),
+            },
+        )?;
+        write::append(
+            common,
+            now,
+            "eject",
+            &json!({"batch": e.batch, "change": sha, "repair": r, "why": "with", "with": repair}),
+        )?;
+        return Ok(Back::With {
+            old: sha.to_owned(),
+            repair: r,
+            stops,
+        });
+    }
+    Err(format!(
+        "the swap of {} was lost {TAKE_TRIES} times running while {} was carried back",
+        e.branch,
+        short(sha)
+    ))
+}
+
+/// The revert that could not be made, filed (D21 step 5).
+fn cannot(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<Ejected, String> {
+    let repair = write::file(
+        common,
+        now,
+        &write::Entry {
+            feature: e.feature.clone(),
+            tasks: e.tasks.clone(),
+            kind: INTEGRATE.to_owned(),
+            ejected: vec![e.change.clone()],
+            batch: e.batch.clone(),
+            why: "revert".to_owned(),
+            units: stops.clone(),
+            attempt: format!(
+                "git revert --no-commit of {} on {}, newest first with the later hand-ins it stops on: {}",
+                short(&e.change),
+                e.branch,
+                stops.join("; ")
+            ),
+        },
+    )?;
+    write::append(
+        common,
+        now,
+        "eject",
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": "revert"}),
+    )?;
+    Ok(Ejected::Cannot { repair, stops })
+}
+
+/// `e`'s change ejected from its branch by a revert, in the clean tool-owned tree `tree`, at `now` (the module's doc). The tree is
+/// left detached at the branch's tip.
+///
+/// # Errors
+///
+/// A tree that is not clean, a branch that names nothing, a change not on its chain or holding nothing outside the record, a revert
+/// whose end did not verify, the swap lost [`TAKE_TRIES`] times, or the log or the repairs' file unwritable - each a line saying
+/// which.
+pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
+    let common = common_dir(tree)?;
+    let stops = refusals(tree)?;
+    let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
+    if !stops.is_empty() || !dirty.trim().is_empty() {
+        return Err(format!(
+            "{} is not clean - a change is reverted only in a clean tool-owned tree: {}",
+            tree.display(),
+            [stops, lines(&dirty)].concat().join("; ")
+        ));
+    }
+    let mut old =
+        branches::tip(tree, &e.branch)?.ok_or_else(|| format!("{} names no commit", e.branch))?;
+    let mut tries = 0;
+    let (revert, withs) = loop {
+        if tries == TAKE_TRIES {
+            back_to(tree, &old)?;
+            return Err(format!(
+                "the swap of {} was lost {TAKE_TRIES} times running - {} not reverted, the branch stands at {}",
+                e.branch,
+                short(&e.change),
+                short(&old)
+            ));
+        }
+        tries += 1;
+        let (to, withs) = match made(tree, e, &old)? {
+            Ok(made) => made,
+            Err(stops) => return cannot(&common, now, e, stops),
+        };
+        between();
+        match branches::advance(tree, &e.branch, &to, &old)? {
+            Swap::Moved => break (to, withs),
+            Swap::Lost(now_at) => old = now_at,
+        }
+    };
+    write::append(
+        &common,
+        now,
+        "revert",
+        &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
+    )?;
+    let repair = write::file(
+        &common,
+        now,
+        &write::Entry {
+            feature: e.feature.clone(),
+            tasks: e.tasks.clone(),
+            kind: "fix".to_owned(),
+            ejected: vec![e.change.clone()],
+            batch: e.batch.clone(),
+            why: e.why.clone(),
+            units: e.units.clone(),
+            attempt: e.attempt.clone(),
+        },
+    )?;
+    write::append(
+        &common,
+        now,
+        "eject",
+        &json!({"batch": e.batch, "change": e.change, "repair": repair, "why": e.why, "revert": revert}),
+    )?;
+    let mut with = Vec::new();
+    for sha in &withs {
+        with.push(carried_back(tree, &common, now, e, sha, &repair)?);
+    }
+    let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
+    back_to(tree, &tip)?;
+    Ok(Ejected::Reverted {
+        revert,
+        repair,
+        with,
+    })
+}
+
+// The test seam between a commit and its swap: a second writer moving the branch first.
+#[cfg(test)]
+thread_local! {
+    static BETWEEN: std::cell::RefCell<Option<Box<dyn Fn()>>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn between() {
+    let seam = BETWEEN.with(|b| b.borrow_mut().take());
+    if let Some(seam) = seam {
+        seam();
+        BETWEEN.with(|b| *b.borrow_mut() = Some(seam));
+    }
+}
+
+#[cfg(not(test))]
+fn between() {}
+
+#[cfg(test)]
+mod tests;
