@@ -8,7 +8,7 @@
 //! stand. The local refs are the truth: nothing here reads origin's copies of them.
 //!
 //! [`advance`] is THE ONE FUNCTION that moves either ref: the taking of main ([`super::take_main`]) calls it, and the hand-in
-//! onto staging (T133), the correctness tier (T135), the ejection (T136) and the backup push's check (T145) are to.
+//! onto staging (T133), the correctness tier (T135), the ejection (T136) are to; after each swap it asks the backup push's check ([`super::backup`], T145).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -62,6 +62,7 @@ pub fn advance(root: &Path, name: &str, new: &str, old: &str) -> Result<Swap, St
     }
     let (rc, out) = git(root, &["update-ref", name, new, old])?;
     if rc == 0 {
+        super::backup::after_swap(root, name); // stood past its bound: a detached backup push (461 T145)
         return Ok(Swap::Moved);
     }
     match tip(root, name)? {

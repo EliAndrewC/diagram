@@ -1,0 +1,283 @@
+//! The backup push (461 T145), on a scratch repository with a bare origin: no push under the bound, one past it, none again until
+//! another bound's worth, a failing origin holding nothing, the entry cleared once main holds the branch.
+
+use std::cell::RefCell;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_shared::tempdir::TempDir;
+
+use super::super::branches::{advance, Swap, STAGING};
+use super::super::unfinished::tests::repo;
+use super::{
+    after_swap, after_swap_with, cli, common, due, push, start_from, try_lock, Pushed, LOCK,
+    STAGE_BACKUP_COMMITS, STAGE_BACKUP_S, STATE,
+};
+use l7r_shared::lane_wake::DIR;
+
+/// A clone with a bare `origin` holding its `main`, `origin/main` fetched, and `staging` at it.
+fn with_origin(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+    let (dir, root) = repo(tag);
+    let origin = dir.join("origin.git");
+    git(
+        &root,
+        &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
+    );
+    git(
+        &root,
+        &["remote", "add", "origin", &origin.to_string_lossy()],
+    );
+    git(&root, &["fetch", "-q", "origin"]);
+    let main = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", STAGING, &main]);
+    (dir, root, origin)
+}
+
+/// `n` commits on the clone's `main`, `staging` moved to the last by the swap: its tip.
+fn ahead(root: &Path, n: usize) -> String {
+    let old = git(root, &["rev-parse", STAGING]);
+    for i in 0..n {
+        put(root, "rust/lib.rs", &format!("// {old} {i}\nfn a() {{}}\n"));
+        git(root, &["commit", "-qam", &format!("c{i}")]);
+    }
+    let new = git(root, &["rev-parse", "HEAD"]);
+    assert_eq!(advance(root, STAGING, &new, &old), Ok(Swap::Moved));
+    new
+}
+
+/// A tried push's commit and whether origin took it; anything else as its debug text.
+fn tried(got: Result<Pushed, String>) -> (String, bool) {
+    match got {
+        Ok(Pushed::Tried {
+            commit,
+            ok,
+            seconds,
+        }) if seconds >= 0.0 => (commit, ok),
+        other => (format!("{other:?}"), false),
+    }
+}
+
+#[test]
+fn a_run_that_tried_no_push_is_told_apart() {
+    assert_eq!(tried(Ok(Pushed::Busy)), ("Ok(Busy)".to_owned(), false));
+}
+
+fn now_s() -> u64 {
+    super::unix_now()
+}
+
+fn origin_has(origin: &Path) -> Option<String> {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(origin)
+        .args(["rev-parse", "-q", "--verify", "refs/heads/staging"])
+        .output()
+        .unwrap();
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).trim().to_owned())
+}
+
+fn log_lines(root: &Path) -> Vec<serde_json::Value> {
+    let c = common(root).unwrap();
+    l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&c))
+        .into_iter()
+        .filter(|l| l["event"] == "backup-push")
+        .collect()
+}
+
+#[test]
+fn no_push_under_the_bound_one_past_it_and_none_again_until_another_bound_s_worth() {
+    let (_dir, root, origin) = with_origin("backup-time");
+    let t = now_s();
+    // main holds staging: nothing to back up
+    assert_eq!(due(&root, "staging", t + 10 * STAGE_BACKUP_S), Ok(None));
+    let tip = ahead(&root, 1);
+    assert_eq!(due(&root, STAGING, t + 10), Ok(None), "under the bound");
+    assert_eq!(push(&root, "staging", t + 10, "u0"), Ok(Pushed::NotDue));
+    assert_eq!(origin_has(&origin), None);
+    let late = t + STAGE_BACKUP_S + 10;
+    assert_eq!(due(&root, "staging", late), Ok(Some(tip.clone())));
+    assert_eq!(
+        tried(push(&root, "staging", late, "u1")),
+        (tip.clone(), true)
+    );
+    assert_eq!(origin_has(&origin), Some(tip.clone()));
+    let lines = log_lines(&root);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    assert_eq!(lines[0]["ok"], true);
+    assert_eq!(lines[0]["branch"], "staging");
+    assert!(lines[0]["seconds"].is_number());
+    // pushed: none again while the bound since the push has not passed, a commit added or not
+    let two = ahead(&root, 1);
+    assert_eq!(due(&root, "staging", late + 60), Ok(None));
+    assert_eq!(push(&root, "staging", late + 60, "u2"), Ok(Pushed::NotDue));
+    let again = late + STAGE_BACKUP_S;
+    assert_eq!(due(&root, "staging", again), Ok(Some(two.clone())));
+    assert!(matches!(
+        push(&root, "staging", again, "u3"),
+        Ok(Pushed::Tried { ok: true, .. })
+    ));
+    // fast-forward: origin's copy moved on, never forced
+    assert_eq!(origin_has(&origin), Some(two));
+    assert_eq!(log_lines(&root).len(), 2);
+}
+
+#[test]
+fn the_count_bound_fires_first_in_a_burst_and_counts_from_the_kept_push() {
+    let (_dir, root, _origin) = with_origin("backup-count");
+    let t = now_s();
+    ahead(&root, STAGE_BACKUP_COMMITS);
+    // exactly the bound is under it
+    assert_eq!(due(&root, "staging", t), Ok(None));
+    let tip = ahead(&root, 1);
+    assert_eq!(due(&root, "staging", t), Ok(Some(tip)));
+    assert!(matches!(
+        push(&root, "staging", t, "u"),
+        Ok(Pushed::Tried { ok: true, .. })
+    ));
+    ahead(&root, STAGE_BACKUP_COMMITS);
+    assert_eq!(due(&root, "staging", t + 1), Ok(None));
+    let more = ahead(&root, 1);
+    assert_eq!(due(&root, "staging", t + 1), Ok(Some(more)));
+    // a kept commit git does not know counts the whole range
+    let c = common(&root).unwrap();
+    let file = c.join(DIR).join(STATE);
+    std::fs::write(
+        &file,
+        format!(
+            "{{\"staging\":{{\"at\":{t},\"commit\":\"{}\"}}}}",
+            "f".repeat(40)
+        ),
+    )
+    .unwrap();
+    assert!(due(&root, "staging", t + 1).unwrap().is_some());
+}
+
+#[test]
+fn a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push() {
+    let (_dir, root, origin) = with_origin("backup-fail");
+    let hook = origin.join("hooks/pre-receive");
+    l7r_gate_core::write_executable(
+        &hook,
+        "#!/bin/sh\necho 'backups refused here' >&2\nexit 1\n",
+    );
+    let t = now_s();
+    let tip = ahead(&root, 1);
+    let late = t + STAGE_BACKUP_S + 5;
+    assert_eq!(
+        tried(push(&root, "staging", late, "u")),
+        (tip.clone(), false)
+    );
+    assert_eq!(origin_has(&origin), None);
+    let lines = log_lines(&root);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["ok"], false);
+    let last = lines[0]["last"].as_str().unwrap_or_default().to_owned();
+    assert!(last.contains("failed to push"), "{last}");
+    // that bound's push: no retry until another bound's worth
+    assert_eq!(push(&root, "staging", late + 60, "u"), Ok(Pushed::NotDue));
+    assert_eq!(log_lines(&root).len(), 1);
+    // and it holds no swap: staging still moves
+    let next = ahead(&root, 1);
+    assert_ne!(next, tip);
+}
+
+#[test]
+fn the_entry_is_cleared_once_main_holds_the_branch() {
+    let (_dir, root, _origin) = with_origin("backup-clear");
+    let t = now_s() + STAGE_BACKUP_S + 5;
+    ahead(&root, 1);
+    assert!(matches!(
+        push(&root, "staging", t, "u"),
+        Ok(Pushed::Tried { ok: true, .. })
+    ));
+    let file = common(&root).unwrap().join(DIR).join(STATE);
+    assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
+    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["fetch", "-q", "origin"]);
+    assert_eq!(due(&root, "staging", t), Ok(None));
+    assert!(!std::fs::read_to_string(&file).unwrap().contains("staging"));
+    // under a held lock the entry stays for a later swap to clear
+    ahead(&root, 1);
+    assert!(matches!(
+        push(&root, "staging", t + 2 * STAGE_BACKUP_S, "u"),
+        Ok(Pushed::Tried { .. })
+    ));
+    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["fetch", "-q", "origin"]);
+    let held = try_lock(&common(&root).unwrap()).unwrap();
+    assert_eq!(due(&root, "staging", t), Ok(None));
+    assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
+    drop(held);
+}
+
+#[test]
+fn a_second_child_that_finds_the_lock_held_exits() {
+    let (_dir, root, _origin) = with_origin("backup-busy");
+    ahead(&root, 1);
+    let c = common(&root).unwrap();
+    let held = l7r_shared::tool::flock_within(&c.join(DIR).join(LOCK), 0.0)
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u"),
+        Ok(Pushed::Busy)
+    );
+    let r = cli(&["staging".to_owned()], &root);
+    assert!(r.stdout.contains("holds the lock"), "{}", r.stdout);
+    drop(held);
+}
+
+#[test]
+fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
+    let (dir, root, _origin) = with_origin("backup-swap");
+    let started = RefCell::new(Vec::new());
+    let start = |_: &Path, b: &str| started.borrow_mut().push(b.to_owned());
+    ahead(&root, 1);
+    let t = now_s();
+    assert_eq!(after_swap_with(&root, STAGING, t, &start), None);
+    assert!(started.borrow().is_empty());
+    assert!(after_swap_with(&root, STAGING, t + STAGE_BACKUP_S, &start).is_some());
+    assert_eq!(*started.borrow(), ["staging"]);
+    // the live form from a test binary starts nothing
+    after_swap(&root, STAGING);
+    // a stand-in l7r-gate is started detached with the branch
+    let bin = dir.join("bin");
+    std::fs::create_dir_all(&bin).unwrap();
+    let mark = dir.join("started");
+    let exe = bin.join("l7r-gate");
+    l7r_gate_core::write_executable(
+        &exe,
+        &format!("#!/bin/sh\necho \"$@\" > {}\n", mark.display()),
+    );
+    assert!(!start_from(&bin.join("other"), &root, "staging"));
+    assert!(start_from(&exe, &root, "develop"));
+    for _ in 0..250 {
+        if std::fs::read_to_string(&mark).is_ok_and(|t| t.contains("develop")) {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(20));
+    }
+    assert_eq!(
+        std::fs::read_to_string(&mark).unwrap().trim(),
+        "backup-push develop"
+    );
+}
+
+#[test]
+fn the_command_line_takes_one_branch_of_the_two() {
+    let (dir, root, _origin) = with_origin("backup-cli");
+    assert_eq!(cli(&[], &root).code, 2);
+    assert_eq!(cli(&["main".to_owned()], &root).code, 2);
+    let r = cli(&["develop".to_owned()], &root);
+    assert_eq!(r.code, 0);
+    assert!(r.stdout.contains("under the bound"), "{}", r.stdout);
+    // the live clock: a branch 21 commits ahead is pushed at once
+    ahead(&root, STAGE_BACKUP_COMMITS + 1);
+    let r = cli(&["staging".to_owned()], &root);
+    assert!(r.stdout.contains(" pushed in "), "{}", r.stdout);
+    let gone = dir.join("nowhere");
+    std::fs::create_dir_all(&gone).unwrap();
+    assert_eq!(cli(&["staging".to_owned()], &gone).code, 2);
+}

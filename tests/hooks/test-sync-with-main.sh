@@ -506,12 +506,14 @@ D=$(topology bl)
 ( cd "$D/main/.clones/c" && echo docs > note.md && git add -A && git commit -qm docs )
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW=false syncmain "$D" done); check "a refused stop (work budget review) backs up" 1 $?
 [ -n "$(rref "$D" backup/c)" ] && yes_ || no_ "no backup after the refused stop"
-( cd "$D/seed" && git push -q "$D/github.git" HEAD:refs/heads/backup/old && echo ahead > ahead && git add -A && git commit -qm ahead && git push -q "$D/github.git" HEAD:refs/heads/backup/ahead )
+( cd "$D/seed" && git push -q "$D/github.git" HEAD:refs/heads/backup/old HEAD:refs/heads/staging HEAD:refs/heads/develop && echo ahead > ahead && git add -A && git commit -qm ahead && git push -q "$D/github.git" HEAD:refs/heads/backup/ahead )
 OUT=$(CI_ROUTE=DIRECT syncmain "$D" done); check "the stop that lands" 0 $?
 expect_out "deleted backup/c on GitHub"
 [ -z "$(rref "$D" backup/c)" ] && yes_ || no_ "the landed clone's backup is still there"
 [ -z "$(rref "$D" backup/old)" ] && yes_ || no_ "the sweep kept a backup main contains"
 [ -n "$(rref "$D" backup/ahead)" ] && yes_ || no_ "the sweep deleted a backup ahead of main"
+# the sweep reaches backup/ names only: the tools' staging and develop backups (461 T145), main holding both, are left standing
+[ -n "$(rref "$D" staging)" ] && [ -n "$(rref "$D" develop)" ] && yes_ || no_ "the sweep deleted origin's staging or develop"
 ( cd "$D/main/.clones/c" && echo more > note.md && git add -A && git commit -qm more && git push -q origin HEAD:refs/heads/backup/c )
 OUT=$(CI_ROUTE=DIRECT CI_WORK_BUDGET_REVIEW=false syncmain "$D" done); check "a stop with the backup already at HEAD" 1 $?
 case "$OUT" in *"backed up HEAD"*) no_ "pushed a backup that was already at HEAD" ;; *) yes_ ;; esac
