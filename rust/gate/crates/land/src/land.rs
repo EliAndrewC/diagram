@@ -36,6 +36,7 @@ mod claims_wait;
 mod groups;
 mod hand_in;
 pub use hand_in::base as hand_in_base;
+pub use hand_in::lane_started as hand_in_lane_started;
 mod inproc;
 mod long_runs;
 mod memory;

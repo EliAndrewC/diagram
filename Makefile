@@ -1352,11 +1352,18 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - test
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
 # runs 19.8 against lint 33.2 and test builds 6.2, and every memory and compiler peak fell where three trees were in a coverage build
 # at once. The second tier is the landing's gate (make land), once over the batch carried into the clone.
-builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - test, lint and format --check over every crate CRATE= names, and the push's audit-register row over the tree's delta (451 T527), all reported, red if any is; no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
+# IT FORMATS BEFORE IT CHECKS, AND ASKS THE LINE BAR (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
+# is unacceptable"; dev/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
+# and the re-run it forced, and 461 T110 and T153 first met the 1,000-line bar at make builder-done. So its first step rewrites the
+# changed Rust files of the crates named (format --changed, one line naming them; first, so the tests and lint are kept on the
+# formatted text) and it runs no format --check - that stays the landing tier's, make static's - and its last asks the push's
+# file-scale bar of the delta's files, the one check the hand-in's first pass asks of the whole tree.
+builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then test and lint over each crate, the push's audit-register row over the tree's delta (451 T527) and the 1,000-line bar over the delta's files (file-scale --delta, the hand-in's own check asked early, its refusal naming the file, its lines and the split, 462 T586), all reported, red if any is; no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
 	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
-	for step in test lint "format --check"; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
-	"$$g" check audit-register --delta "$$top" || rc=1; exit $$rc
+	for step in "format --changed" test lint; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
+	"$$g" check audit-register --delta "$$top" || rc=1; \
+	"$$g" check file-scale --delta "$$top" || rc=1; exit $$rc
 
 # FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, timed around the process - which
 # T160, T164, T167 and T168 each ran by hand. It reports and never refuses: time is never a gate (the GM's performance rule).

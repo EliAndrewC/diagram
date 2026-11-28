@@ -61,6 +61,7 @@
 //! on the base.
 
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
@@ -236,6 +237,9 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let Some(d) = found else {
         return vec![format!("no single specs/{}* directory with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
+    // the pass's own Phase lines name the hand-in's first task and feature (462 T586, `Land::pass_step`)
+    land.landing_tasks.replace(asked.tasks.to_vec());
+    land.landing_feature.replace(super::name_of(&d));
     let at = Pass::HandIn {
         base: asked.base.to_owned(),
         section: section_of(asked.kind),
@@ -278,6 +282,38 @@ pub(super) fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
         ));
     }
     Ok(out.trim().to_owned())
+}
+
+/// The feature a hand-in's Phase lines are filed under: its spec directory's name where the tree holds one, else its key as given.
+fn log_feature(tree: &Path, feature: &str) -> String {
+    l7r_gate_task::tick::spec_dir(tree, feature)
+        .map_or_else(|| feature.to_owned(), |d| super::name_of(&d))
+}
+
+/// One step of a hand-in's, written as its Phase line at its end (feature 462 T586; the steps and the why: `phase.rs`,
+/// [`super::phase::HAND_IN`]).
+fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
+    let root = l7r_shared::env::Rooted::process(f.tree());
+    let feature = log_feature(f.tree(), f.feature());
+    super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
+}
+
+/// The `lane-start` line (feature 462 T586), written by the binary once the lane's runner start returned: `args` the hand-in's
+/// (`--hand-in <tasks> <feature>`), `started` whether a hand-in ended with its commit where the lane serves hand-ins - nothing
+/// written otherwise, nor for a landing's arguments.
+pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: bool) {
+    if let (true, [flag, tasks, feature, ..]) = (started, args) {
+        if flag == "--hand-in" {
+            let tasks: Vec<String> = tasks
+                .split([',', ' '])
+                .filter(|t| !t.is_empty())
+                .map(str::to_owned)
+                .collect();
+            let root = l7r_shared::env::Rooted::process(cwd);
+            let feature = log_feature(cwd, feature);
+            super::phase::hand_in_line(&root, (&feature, &tasks), "lane-start", began, 0);
+        }
+    }
 }
 
 /// A hand-in under way: the tree found, its scratch commit and its base, and where its files are.
@@ -342,12 +378,16 @@ pub(super) fn run(
         Ok(b) => *b,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
+    let began = SystemTime::now();
     let f = match builder_done::found(args, cwd, msg, guard) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
+    stepped(&f, "found", began, 0);
     let done = handed(&f, base, first);
-    done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2))
+    let done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
+    stepped(&f, "end", began, done.code);
+    done
 }
 
 /// THE HAND-IN BASE AS IT IS NOW (step 2; 461 T146), the one reading a fresh hand-in and a resume share: `origin/main` after `git
@@ -357,7 +397,9 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
     match base {
         Base::Clone => Ok(Ok(f.clone_head().to_owned())),
         Base::Origin => {
+            let began = SystemTime::now();
             let (rc, out) = git(tree, &["fetch", "-q", "origin"])?;
+            stepped(f, "fetch", began, rc);
             if rc != 0 {
                 return Ok(Err(said(
                     format!(
@@ -417,6 +459,7 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
 /// whose base moved comes through here again (461 T146), its HEAD the base it stopped on and its work as the builder resolved it.
 fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     let f = hand.f;
+    let began = SystemTime::now();
     f.sweep();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
@@ -434,7 +477,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
-    match placed(hand) {
+    let applied = placed(hand);
+    let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
+    stepped(f, "apply", began, i32::from(unverified));
+    match applied {
         Ok(applied) => outcome(hand, applied, first),
         Err(why) => {
             hand.undo()?;
@@ -538,6 +584,7 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2));
     }
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
+    let began = SystemTime::now();
     let reasons = first(&Asked {
         tree: &hand.tree,
         base: &hand.base,
@@ -546,10 +593,12 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         note: message.lines().next().unwrap_or_default(),
         kind: &kind,
     });
+    stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
     if !reasons.is_empty() {
         return Ok(said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2));
     }
     // the records a clear first pass wrote into the tree go into the commit with the work (D4)
+    let began = SystemTime::now();
     must(&hand.tree, &["add", "-A"])?;
     let staged = lines(&must(
         &hand.tree,
@@ -560,12 +609,15 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2));
     }
     let (rc, out) = git(&hand.tree, &["commit", "-q", "-C", &hand.sha])?;
+    stepped(hand.f, "commit", began, rc);
+    let began = SystemTime::now();
     if rc != 0 {
         return Ok(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1));
     }
     let sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     let mut kept = hand.f.kept(&sha, true);
     hand.spent()?;
+    stepped(hand.f, "keep", began, kept.code);
     kept.stdout = format!(
         "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there\n{}",
         kept.stdout

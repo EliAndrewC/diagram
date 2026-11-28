@@ -780,6 +780,10 @@ fn world_here(make: String) -> World {
 }
 
 fn dispatch(world: &World, args: &[String]) -> Reply {
+    // the builder tier's format (feature 462 T586): the changed files of the crates named, before its checks
+    if args.iter().any(|a| a == fmtfile::CHANGED) {
+        return fmtfile::format_changed(world, args);
+    }
     // `make format FILE=<path>` (feature 451 T34, `fmtfile.rs`): the files named, alone
     if args.iter().any(|a| a == "--file") {
         return fmtfile::format_files(world, args);

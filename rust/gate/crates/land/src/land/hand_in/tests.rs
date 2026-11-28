@@ -17,6 +17,7 @@ use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod fix;
 mod moved;
+mod phases;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";

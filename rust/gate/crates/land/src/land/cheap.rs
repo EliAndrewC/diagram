@@ -310,7 +310,8 @@ impl Land {
         let base = self.hand_in.borrow().clone();
         // A CLONE ON A HISTORY MAIN NO LONGER SHARES (the push's `refuse_unrelated_history`, 451 T413, [`super::parity`]): said alone,
         // before the pass commits anything - every other answer reads a delta that has no merge base, and the cure is a re-clone
-        let unrelated = self.unrelated_history()?;
+        // (each check below timed as a hand-in's `pass:<name>` Phase line, 462 T586: [`Land::pass_step`], `phase.rs`)
+        let unrelated = self.pass_step("history", || self.unrelated_history())?;
         if !unrelated.is_empty() {
             return Ok(vec![unrelated]);
         }
@@ -318,10 +319,10 @@ impl Land {
         let held = self.held()?;
         let mut stops: Vec<String> = Vec::new();
         for g in groups {
-            stops.extend(self.task_rows(g, note, section, &held)?);
+            stops.extend(self.pass_step("task-rows", || self.task_rows(g, note, section, &held))?);
         }
-        self.records_on_the_way(groups)?;
-        let stale = self.stale_exempt_refusal()?;
+        self.pass_step("records", || self.records_on_the_way(groups))?;
+        let stale = self.pass_step("coverage-exempt", || self.stale_exempt_refusal())?;
         if !stale.is_empty() {
             stops.push(stale);
         }
@@ -335,7 +336,9 @@ impl Land {
         }
         for g in groups {
             // one row, though several features owe it: the refusal names no feature
+            let began = std::time::SystemTime::now();
             let owed = self.ledger_refusal(&g.d, &g.tasks);
+            self.pass_line("ledger", began, 0);
             if !owed.is_empty() && !stops.contains(&owed) {
                 stops.push(owed);
             }
@@ -354,7 +357,7 @@ impl Land {
         }
         // ...and, as the push asks, every other spec directory the delta touches and the feature pointer (451 T413, `parity.rs`)
         let dirs: Vec<&Path> = groups.iter().map(|g| g.d.as_path()).collect();
-        stops.extend(self.others_in_progress(&dirs)?);
+        stops.extend(self.pass_step("others", || self.others_in_progress(&dirs))?);
         let primary = &groups[self.primary.get()];
         let (d, ticks) = (primary.d.as_path(), primary.tasks.join(" "));
         // A RED-GATE TRIPWIRE HOLDS THE LANDING'S GATE (feature 405 T44, D18): asked here with the others, on a landing that runs one
@@ -370,7 +373,7 @@ impl Land {
             }
         }
         self.gate_refusals(base.as_deref(), &ticks, deferred, &mut stops)?;
-        let pushed = self.push_refusal(d, &ticks)?;
+        let pushed = self.pass_step("push-checks", || self.push_refusal(d, &ticks))?;
         if !pushed.is_empty() {
             stops.push(pushed);
         }
@@ -449,7 +452,9 @@ impl Land {
             }
             // ...and every gate the base its own delta is read from: the hand-in's, else none, so an export never narrows a landing (461 T34)
             let told = [("L7R_LAND_TICKS", ticks), (DELTA_BASE, base.unwrap_or(""))];
+            let began = std::time::SystemTime::now();
             let (rc, out) = self.run(&cmd, &told)?;
+            self.pass_line(gate, began, rc);
             if rc == 0 {
                 continue;
             }

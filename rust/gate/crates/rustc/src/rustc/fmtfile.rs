@@ -188,3 +188,74 @@ pub(super) fn format_files(world: &World, args: &[String]) -> Reply {
         code: i32::from(bad > 0),
     }
 }
+
+/// The flag of the builder tier's format (feature 462 T586).
+pub(super) const CHANGED: &str = "--changed";
+
+/// The Rust files of `crates` the tree changed against its HEAD - edited, added or not yet tracked - that still stand.
+fn changed_files(root: &Path, crates: &[String]) -> Vec<String> {
+    let mut files = Vec::new();
+    for list in [
+        &["diff", "-z", "--name-only", "HEAD", "--"][..],
+        &["ls-files", "-z", "--others", "--exclude-standard", "--"][..],
+    ] {
+        let args: Vec<&str> = list
+            .iter()
+            .copied()
+            .chain(crates.iter().map(String::as_str))
+            .collect();
+        files.extend(
+            super::kept::git_z(root, &args)
+                .into_iter()
+                .filter(|f| crate::checks::has_ext(f, "rs") && root.join(f).is_file()),
+        );
+    }
+    files.sort();
+    files.dedup();
+    files
+}
+
+/// `l7r-gate rust format --changed --crate DIR...` (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
+/// is unacceptable"): THE BUILDER'S TIER FORMATS BEFORE IT CHECKS. `make builder-checks` ran `format --check`, and 3 of the six
+/// smallest tasks of 2026-11-28 paid a format-only red and the re-run it forced (`dev/measurements/2026-11-28/small-task-floor/
+/// results.md`, cut 5). So its first step is this: each Rust file the tree changed under the crates named (against HEAD, the
+/// untracked too) through the one-file format above - never the crate whole, so another's file keeps its bytes and an unchanged
+/// file's kept results stand - and ONE line naming what it rewrote. What stays red is what a format cannot mend: a file rustfmt
+/// cannot read, and an assert's message it put on a line of its own (451 T114). `format --check` stays the landing tier's.
+pub(super) fn format_changed(world: &World, args: &[String]) -> Reply {
+    let mut crates: Vec<String> = Vec::new();
+    let mut rest = args.iter().skip(1).filter(|a| *a != CHANGED);
+    while let Some(word) = rest.next() {
+        match (word.as_str(), rest.next()) {
+            ("--crate", Some(dirs)) => crates.extend(dirs.split_whitespace().map(str::to_owned)),
+            _ => return usage("--changed takes --crate <dir> and nothing else"),
+        }
+    }
+    if args.first().map(String::as_str) != Some("format") || crates.is_empty() {
+        return usage("--changed is a format's, of the crates --crate names");
+    }
+    let files = changed_files(&world.root, &crates);
+    let (mut rewrote, mut stderr) = (Vec::new(), String::new());
+    for named in &files {
+        match one(world, named, false) {
+            Err(why) => stderr.push_str(&["rust-checks: format FAILED on ", &why, "\n"].concat()),
+            Ok((line, true)) => stderr.push_str(&line),
+            Ok((line, false)) if line.ends_with(": formatted\n") => rewrote.push(named.as_str()),
+            Ok(_) => {}
+        }
+    }
+    let said = if rewrote.is_empty() {
+        "nothing to rewrite".to_owned()
+    } else {
+        format!("rewrote {}", rewrote.join(", "))
+    };
+    Reply {
+        stdout: format!(
+            "rust-checks: format --changed over {}: {} changed Rust file(s), {said}\n",
+            crates.join(" "),
+            files.len()
+        ),
+        code: i32::from(!stderr.is_empty()),
+        stderr,
+    }
+}
