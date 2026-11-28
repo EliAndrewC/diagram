@@ -1206,6 +1206,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T122 (batch 461-7 stopped at attempts 2 and 3 and batch 462-10 at attempt 1, 2026-11-28, on the coordinator's own check passes with no ledger row)": {
+   "sha256": "fe7554879d5c94ecc81a1127d60016a480ec4f26f30db8c23380989e1b84fc4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T122 Approach (checklist part A)": {
+   "sha256": "8b190b7962600d547b0ea0d15a5fd8b864765761d56d639af2d4b1f571467b26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -8098,6 +8110,65 @@
      "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T122 (batch 461-7 stopped at attempts 2 and 3 and batch 462-10 at attempt 1, 2026-11-28, on the coordinator's own check passes with no ledger row)",
+    "### T122 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-scope",
+     "summary": "The one rule reaches all three ledger asks under the lane: land's first pass, its ask after the claims wait, and the push's ledger-owed --refuse row (cohort push.rs, run from sync-with-main.sh done), not the first pass alone.",
+     "class": "within",
+     "why": "The goal is that a lane batch is not stopped on passes none of its tasks owes. Narrowing only the first pass would move the same refusal to the push, and the batch would still stop with a coordinator turn between hand-in and push, which SC-001 and FR-005 forbid (index lines). Covering every ask the lane makes is what the task needs to do its job, not added scope."
+    },
+    {
+     "id": "Approach-identity",
+     "summary": "At the push, which names no landing, the batch's feature and tasks are read from the inherited SPECIFY_FEATURE and L7R_LAND_TICKS.",
+     "class": "within",
+     "why": "This is how the rule finds the batch's tasks in a subprocess. It changes nothing about what is checked."
+    },
+    {
+     "id": "Approach-other",
+     "summary": "Passes tied to another open task (Side::Other) are treated as before.",
+     "class": "within",
+     "why": "Read as unchanged: whatever today's ledger_passes does with another open task's passes (451 T147/T157/T305, which the block cites but the bundle does not carry), it keeps doing. Nothing is relaxed for this side, so nothing is narrowed."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews' ledger_passes, not in land or behind a --lane flag passed by land and cohort.",
+     "class": "within",
+     "why": "Where the code goes is a design choice. It stays out of rust/gate/crates/lane, as the brief asks, and asks for nothing the spec did not."
+    },
+    {
+     "id": "D2",
+     "summary": "A run counts as the lane's only when L7R_LANE_BATCH is set, the ledger's repository is the registry's lane tree, and that batch is open in lane.jsonl (the tripwire's stand-down reading).",
+     "class": "within",
+     "why": "This tightens the rule: an environment variable alone cannot switch it on. So the narrower counting reaches only real lane runs, and every other run, the session's push included, keeps today's full refusal. That supports FR-008."
+    },
+    {
+     "id": "D3a",
+     "summary": "Under the lane, an Unowned pass with no task readable (the coordinator's own escalation-check and verify rounds) is left by the lane's asks and still refused at the session's own push.",
+     "class": "within",
+     "why": "These passes are not part of any change in the batch. The batch cannot write their rows, and no builder holds them. FR-008's index line (not cut) asks that a change land only through the same gate and push checks as today. The changes in the batch still meet every check that bears on them. The coordinator's rows are still refused, unchanged, at the push that carries the coordinator's own work, so no check is dropped. It is asked at the push of the work that owes it. Holding the batch on them is the stop SC-001 and FR-005 rule out ('no coordinator turn between the hand-ins and the push')."
+    },
+    {
+     "id": "D3b",
+     "summary": "At the lane's push, a pass of a batch task already ticked reads Unowned and is left too; the session's push refuses it as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from D3a. This IS the batch's own task's pass. Today the lane's push row would refuse it, and now it lands without that refusal at that push. So it narrows FR-008's 'same gate and push checks' at the lane's push. It stands on the purpose test, using only request.md and the index lines. (1) The check is not dropped: the session's push, which D2 keeps at full refusal, still refuses the row, so the row cannot go missing. That is what the ledger check is for. (2) The batch's own passes were already asked as Own at the first pass and again after the claims wait, so only a pass raised after the last pre-gate ask reaches this case. (3) Applying the rule literally at the lane's push would stop the lane after its gate, once every task is ticked and no builder holds the batch. The only one who can write the row then is the coordinator, which is the coordinator turn between hand-in and push that SC-001 and FR-005 forbid. Literal application would defeat the lane's stated purpose. 451 T413 (no ledger refusal after the gate) points the same way, but this ruling does not rest on it, since the bundle does not carry it. The ruling holds only if the session's push really does refuse such a pass. The task's tests should pin that case."
+    },
+    {
+     "id": "D4",
+     "summary": "Env gains a lane field (Lane, of_process); the two struct literals outside reviews (pages runner/work.rs, measure feature_report tests) name its default, no lane.",
+     "class": "within",
+     "why": "A mechanical result of D1. The no-lane default keeps those callers' behavior unchanged."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9811,6 +9882,63 @@
      "summary": "the 451 T104 mark of 2026-11-26 that stood in the clone is not filed, its task being ticked",
      "class": "within",
      "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T122": {
+   "section_sha256": "1db4f4b24843c2b2c83b29a0fa4c7fd36bd0e29b726c6bc3cea616ce91a36de6",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-scope",
+     "summary": "The one rule reaches all three ledger asks under the lane: land's first pass, its ask after the claims wait, and the push's ledger-owed --refuse row (cohort push.rs, run from sync-with-main.sh done), not the first pass alone.",
+     "class": "within",
+     "why": "The goal is that a lane batch is not stopped on passes none of its tasks owes. Narrowing only the first pass would move the same refusal to the push, and the batch would still stop with a coordinator turn between hand-in and push, which SC-001 and FR-005 forbid (index lines). Covering every ask the lane makes is what the task needs to do its job, not added scope."
+    },
+    {
+     "id": "Approach-identity",
+     "summary": "At the push, which names no landing, the batch's feature and tasks are read from the inherited SPECIFY_FEATURE and L7R_LAND_TICKS.",
+     "class": "within",
+     "why": "This is how the rule finds the batch's tasks in a subprocess. It changes nothing about what is checked."
+    },
+    {
+     "id": "Approach-other",
+     "summary": "Passes tied to another open task (Side::Other) are treated as before.",
+     "class": "within",
+     "why": "Read as unchanged: whatever today's ledger_passes does with another open task's passes (451 T147/T157/T305, which the block cites but the bundle does not carry), it keeps doing. Nothing is relaxed for this side, so nothing is narrowed."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews' ledger_passes, not in land or behind a --lane flag passed by land and cohort.",
+     "class": "within",
+     "why": "Where the code goes is a design choice. It stays out of rust/gate/crates/lane, as the brief asks, and asks for nothing the spec did not."
+    },
+    {
+     "id": "D2",
+     "summary": "A run counts as the lane's only when L7R_LANE_BATCH is set, the ledger's repository is the registry's lane tree, and that batch is open in lane.jsonl (the tripwire's stand-down reading).",
+     "class": "within",
+     "why": "This tightens the rule: an environment variable alone cannot switch it on. So the narrower counting reaches only real lane runs, and every other run, the session's push included, keeps today's full refusal. That supports FR-008."
+    },
+    {
+     "id": "D3a",
+     "summary": "Under the lane, an Unowned pass with no task readable (the coordinator's own escalation-check and verify rounds) is left by the lane's asks and still refused at the session's own push.",
+     "class": "within",
+     "why": "These passes are not part of any change in the batch. The batch cannot write their rows, and no builder holds them. FR-008's index line (not cut) asks that a change land only through the same gate and push checks as today. The changes in the batch still meet every check that bears on them. The coordinator's rows are still refused, unchanged, at the push that carries the coordinator's own work, so no check is dropped. It is asked at the push of the work that owes it. Holding the batch on them is the stop SC-001 and FR-005 rule out ('no coordinator turn between the hand-ins and the push')."
+    },
+    {
+     "id": "D3b",
+     "summary": "At the lane's push, a pass of a batch task already ticked reads Unowned and is left too; the session's push refuses it as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from D3a. This IS the batch's own task's pass. Today the lane's push row would refuse it, and now it lands without that refusal at that push. So it narrows FR-008's 'same gate and push checks' at the lane's push. It stands on the purpose test, using only request.md and the index lines. (1) The check is not dropped: the session's push, which D2 keeps at full refusal, still refuses the row, so the row cannot go missing. That is what the ledger check is for. (2) The batch's own passes were already asked as Own at the first pass and again after the claims wait, so only a pass raised after the last pre-gate ask reaches this case. (3) Applying the rule literally at the lane's push would stop the lane after its gate, once every task is ticked and no builder holds the batch. The only one who can write the row then is the coordinator, which is the coordinator turn between hand-in and push that SC-001 and FR-005 forbid. Literal application would defeat the lane's stated purpose. 451 T413 (no ledger refusal after the gate) points the same way, but this ruling does not rest on it, since the bundle does not carry it. The ruling holds only if the session's push really does refuse such a pass. The task's tests should pin that case."
+    },
+    {
+     "id": "D4",
+     "summary": "Env gains a lane field (Lane, of_process); the two struct literals outside reviews (pages runner/work.rs, measure feature_report tests) name its default, no lane.",
+     "class": "within",
+     "why": "A mechanical result of D1. The no-lane default keeps those callers' behavior unchanged."
     }
    ],
    "verdict": "CLEAR"

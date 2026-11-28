@@ -112,6 +112,7 @@ pub(super) fn world(tag: &str, log: &[String]) -> (l7r_shared::tempdir::Held<Pat
         home: d.join("home").to_string_lossy().into_owned(),
         cache_off: false,
         claims_sheet: Some("sheet.md".to_owned()),
+        lane: super::Lane::default(),
     };
     (d, env)
 }

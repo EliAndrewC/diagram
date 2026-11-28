@@ -1252,31 +1252,38 @@ engine speed, so the performance checklist does not apply.
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
 
-### T122 (<why: the finding or measurement that files it>)
+### T122 (batch 461-7 stopped at attempts 2 and 3 and batch 462-10 at attempt 1, 2026-11-28, on the coordinator's own check passes with no ledger row)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: under the lane a `ledger-owed --refuse` counts only the passes tied to the batch's own tasks (`Side::Own`), leaves another open task's as before, and leaves the rest - the session's own - to the session's own push, said on a note line. One rule in `reviews`' `ledger_passes` (`left/lane.rs`, `left::split_lane`, `landing_of`), so all three asks change together: `land`'s first pass and its ask after the claims wait (`cheap.rs` `ledger_refusal`, in process through `Env::of_process`) and the push's `ledger-owed --refuse` row (`cohort`'s `push.rs`, a subprocess of `sync-with-main.sh done`, which inherits the lane's variables). At the push, which names no landing, the batch's feature and tasks come from `SPECIFY_FEATURE` (the runner's) and `L7R_LAND_TICKS` (the landing's). A run is the lane's only where `L7R_LANE_BATCH` is set, the ledger's repository is the registry's lane tree, and that batch is open in `l7r-lane/lane.jsonl` - the tripwire's stand-down reading (`tree`'s `state.rs` `lane_run`). Measured 2026-11-28 (replay: the clone's pass log, the ledger as it stood before each hand-written row - `6d0bf905af^` and `7a6a643eb4` - and `--refuse --landing --tasks` as the first pass asks): 461-7 (T36 T87) was refused on 5 passes - its two own plan reviews (Own, the landing's own write takes them), an escalation-check and two spec-fidelity-verify rounds (each Unowned: no task named, no pool tree held); 462-10 (462 T560) on 1, the round-2 verify (Unowned). Each would be left under the rule.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| the lane's refusal counts only its batch's own tasks' passes | `left/lane/tests.rs`: 1 failed, 2 passed on the old code; 3 passed after | new | none (no engine code) | none |
 
 ### T122 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A lane batch stops only on passes its own tasks owe; the coordinator's own passes never stop a batch, and are still refused at the coordinator's own push.
+2. **The constraints.** The task line (the lane's first pass judges only the batch's tasks' passes, the session's left to its own push); the brief (a hand landing unchanged; stay out of `rust/gate/crates/lane`); 451 T147, T157, T305 (who owes a pass); 451 T413 (no ledger refusal after the gate).
+3. **Where each comes from.** G: none beyond the task line. O: the replay above and the attempt logs `.git/l7r-lane/attempts/461-7-2.log`, `-3.log`, `462-10-1.log`.
+4. **Do they describe the world here?** Yes: the replay reproduced each refusal and read each offending pass's side.
+5. **The order.** After 451 T305 (pool holds); beside T109 (how the lane classifies a first-pass refusal), which this does not touch.
+6. **The exits.** Green: the lane tests (`left/lane/tests.rs`) and the crates' first tier green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make rust-test CRATE=rust/gate/crates/reviews ONLY=reviews::ledger_passes::left::lane`: 3 passed (1 failed on the old code); `make builder-checks` green on land, reviews, measure and pages.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A lane batch is no longer stopped (its runner halted, the session interrupted to write rows) on passes none of its tasks owes; the session's push still refuses them.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
+- D1: the rule lives in `reviews`, not `land`: narrowing only `cheap.rs`'s ask would move the refusal past the gate to the push's row (451 T413's failure, a gate run lost), and the push's row is a fixed table row in `cohort`. Chosen over a `--lane` flag passed by `land` and `cohort`, which would need both crates and still miss the push's inherited environment.
+- D2: the variable alone does not make a run the lane's (an unrecorded escape otherwise); the lane's tree and the open batch are asked as the tripwire's stand-down asks them.
+- D3: under the lane an Unowned pass (no task readable) is left, never refused: the batch cannot write it, and the session's push - not the lane's - refuses it as before. A pass of a batch task already ticked at the push reads Unowned too and goes the same way.
+- D4: `Env` gains a `lane` field (`Lane`, `of_process`), so the two struct literals outside `reviews` (`pages`' `runner/work.rs`, a page session's write, and `measure`'s `feature_report` tests) name it - its default, no lane.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Found and left?** none
+
+**Performance work?** no
 
 ### T92 (<why: the finding or measurement that files it>)
 
@@ -1472,6 +1479,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T123 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T124 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T124 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

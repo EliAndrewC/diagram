@@ -137,6 +137,8 @@ impl Land {
     /// `make ledger-owed WRITE=`. Asked in the first pass and again after the claims wait's write (451 T413). The landing owes the rows
     /// of its own tasks' passes and every pass no other landing writes; another open task's plan review is left to that task's landing
     /// (451 T147, `reviews`' `ledger_passes/left.rs`), as the push's `--refuse` leaves it once the landing's tasks are ticked.
+    /// A lane batch's ask (`L7R_LANE_BATCH`, in the lane's tree) counts only its own tasks' passes and leaves the coordinating
+    /// session's to the session's own push (461 T122, `left/lane.rs`); the variable reaches the ask in process.
     pub(super) fn ledger_refusal(&self, d: &Path, tasks: &[String]) -> String {
         let ledger = self.root.join("dev/review-ledger.md");
         let (name, ticks, at) = (name_of(d), tasks.join(" "), ledger.to_string_lossy());

@@ -181,6 +181,7 @@ pub fn env(dir: &Path) -> Env {
         home: dir.join("home").display().to_string(),
         cache_off: true,
         claims_sheet: None,
+        lane: l7r_gate_reviews::reviews::ledger_passes::Lane::default(),
     }
 }
 

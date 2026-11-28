@@ -43,8 +43,11 @@ use fancy_regex::Regex;
 
 use super::{text, Pass};
 
+mod lane;
 mod pool;
 mod whose;
+
+pub use lane::{note as lane_note, Lane};
 
 fn re(pattern: &str) -> Regex {
     l7r_shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -142,6 +145,28 @@ pub fn split(
         }
     }
     (kept, left)
+}
+
+/// As [`split`], for a refusal that is the lane's (461 T122, `lane.rs`): only the passes of the batch's own tasks are counted, another
+/// open task's are left as there, and the rest - tied to none of the batch's tasks, the session's own - are counted, left to the
+/// session's own push.
+#[must_use]
+pub fn split_lane(
+    owed: &[Pass],
+    repo: &Path,
+    transcripts: &Path,
+    landing: &Landing,
+) -> (Vec<Pass>, Vec<String>, usize) {
+    let (mut kept, mut left, mut session) = (Vec::new(), Vec::new(), 0);
+    for (p, side) in sides(owed, repo, transcripts, landing) {
+        match side {
+            Side::Left(whose) if !left.contains(&whose) => left.push(whose),
+            Side::Left(_) => {}
+            Side::Own => kept.push(p),
+            Side::Unowned => session += 1,
+        }
+    }
+    (kept, left, session)
 }
 
 /// The line saying which passes were left, and to whom; "" where none was.

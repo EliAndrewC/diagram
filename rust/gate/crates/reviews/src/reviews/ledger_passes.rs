@@ -19,6 +19,8 @@
 //! ledger-owed ... --refuse --landing <feature dir> --tasks "<ids>"
 //!                                                      `make land`'s first pass: an open task's plan review left to its landing
 //!                                                      (451 T147, `left.rs`), as `--refuse` alone leaves it at the push
+//! ledger-owed ... --refuse [--landing ... --tasks ...]  the lane's (`L7R_LANE_BATCH`, its tree, its batch open): only the batch's own
+//!                                                      tasks' passes refuse, the session's left to its own push (461 T122, `left/lane.rs`)
 //! ledger-owed --write-plan-reviews [--landing <feature dir> --tasks "<ids>"]
 //!                                                      append the row of each owed plan review that recorded its verdict (385 T72),
 //!                                                      but an open task's, its own landing's (451 T231, `left.rs`)
@@ -35,6 +37,8 @@ mod left;
 mod rows;
 mod settle;
 mod trace;
+
+pub use left::Lane;
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -67,6 +71,8 @@ pub struct Env {
     pub cache_off: bool,
     /// `L7R_CLAIMS_SHEET`, unset by default.
     pub claims_sheet: Option<String>,
+    /// The lane's batch, feature and tasks (`L7R_LANE_BATCH`, `SPECIFY_FEATURE`, `L7R_LAND_TICKS`; 461 T122, `left/lane.rs`).
+    pub lane: Lane,
 }
 
 impl Env {
@@ -80,6 +86,7 @@ impl Env {
             home: std::env::var("HOME").unwrap_or_default(),
             cache_off: cache_off(std::env::var("L7R_CACHE_OFF").ok().as_deref()),
             claims_sheet: std::env::var("L7R_CLAIMS_SHEET").ok(),
+            lane: Lane::of_process(),
         }
     }
 
@@ -322,10 +329,8 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
         .and_then(Path::parent)
         .map(Path::to_path_buf)
         .unwrap_or_default();
-    let landing = left::Landing {
-        feature: o.landing,
-        tasks: o.tasks.split_whitespace().collect(),
-    };
+    let lane = o.refuse && env.lane.runs(&repo);
+    let landing = landing_of(o, env, lane);
     if o.plan_reviews {
         // an open task's plan review is its own landing's row (451 T231, `left.rs`): the push's write leaves it, the landing's
         // (`--landing --tasks`) writes its own tasks'; the note names only the plan reviews left, the check's own note the rest
@@ -358,8 +363,16 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     }
     // every reader leaves an open task's pass to that task's landing or session (451 T147, T157, `left.rs`): the refusals, and since
     // 451 T231 the listing and a commit's notice, which named such rows as owed with "WRITE=", which refuses them
-    let (kept, whose) = left::split(&owed, &repo, &transcripts, &landing);
-    let mut note = left::note(&whose);
+    let (kept, mut note) = if lane {
+        let (kept, whose, session) = left::split_lane(&owed, &repo, &transcripts, &landing);
+        (
+            kept,
+            left::note(&whose) + &left::lane_note(&env.lane.batch, session),
+        )
+    } else {
+        let (kept, whose) = left::split(&owed, &repo, &transcripts, &landing);
+        (kept, left::note(&whose))
+    };
     let owed = if o.refuse {
         kept
     } else {
@@ -400,6 +413,21 @@ fn run(o: &Opts, env: &Env) -> Result<Reply, String> {
     } else {
         reply(note + &said, String::new(), 0)
     })
+}
+
+/// The landing a run asks as: the one `--landing --tasks` name, else, for a refusal that is the lane's (461 T122, `left/lane.rs`) -
+/// the push, which names none - the batch's feature and tasks, as the lane's runner and the landing export them.
+fn landing_of<'a>(o: &Opts<'a>, env: &'a Env, lane: bool) -> left::Landing<'a> {
+    if lane && o.landing.is_empty() {
+        return left::Landing {
+            feature: &env.lane.feature,
+            tasks: env.lane.ticks.split_whitespace().collect(),
+        };
+    }
+    left::Landing {
+        feature: o.landing,
+        tasks: o.tasks.split_whitespace().collect(),
+    }
 }
 
 /// The usage log's outcome of a write: `unchanged` where it wrote nothing.

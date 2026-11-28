@@ -175,6 +175,8 @@ pub fn ledger_rows(run: &Run, item: &Value) {
         home: run.home.clone(),
         cache_off: get("L7R_CACHE_OFF").is_some_and(|v| !v.is_empty() && v != "0"),
         claims_sheet: get("L7R_CLAIMS_SHEET"),
+        // a page session's write is no lane's refusal (461 T122)
+        lane: l7r_gate_reviews::reviews::ledger_passes::Lane::default(),
     };
     let _ = l7r_gate_reviews::reviews::ledger_passes::cli(&args, &env);
 }
