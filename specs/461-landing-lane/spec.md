@@ -320,3 +320,6 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 - 2026-11-28, FR-005's stall wake added (the GM on the 4 h 51 min stall): one NOT-REVIEWABLE round (a figure's label, no round used),
   then CHANGES REQUIRED, 2 items (a success criterion in US3 and SC-001; T107's line separating the gate's span from the test
   binary's), both applied; the round arbiter ruled `accept` on round:spec-fidelity|461-landing-lane#1@6 as the review's verdict.
+- 2026-11-28 (evening), US7 / FR-012 / SC-008 added (the GM's three branches): spec-fidelity CHANGES REQUIRED, 6 items (no batch
+  cap; reds at either tier by FR-004's rules; the hand-in base; the tiers' wakes; who has the counts; FR-012's place, the fast
+  tier's label and the build task), then CHANGES REQUIRED, 1 item (T120's and T101's lines still cutting at `LANE_MAX`), applied.
