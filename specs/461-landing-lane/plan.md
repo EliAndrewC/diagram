@@ -976,35 +976,40 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T94 to T94 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T107 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)
+
+- **Approach**: two halves. (1) A TEST RUN'S CEILING. `rust/gate/crates/rustc/src/rustc/alive.rs`: `Bound` takes `CEILING`, 15 minutes, a GUESS knob moved by `L7R_RUST_CEILING_MS` (why beside it, and in `dev/audits/test-run-ceiling.md`); its watch thread, after the record at `AFTER`, waits to the ceiling and there writes a second record, reads the run's process tree from `/proc` (`tree`), names each thread but a process's first (`running`: libtest names a test's thread after the test, cut to 15 characters by the kernel, observed 2026-11-27, method: 451 T463's records) and each process by its command line, and sends every pid of the tree `SIGKILL` (left.rs's `kill`, now `pub(super)`). `Watch::ended` returns `Caught { record, ceiling }`; `run.rs`'s `run_seen` makes a run with a ceiling line red (code 1) and puts that line LAST on its stderr, where the coverage run's shown tail (`tail`, 4,000 characters, a CONVENTION of `rustc.rs`) keeps it. The coverage run's test binary (`cover.rs`'s `run_one`, which ran through `run_in` UNWATCHED - the incident's path) now runs through `run_seen` with a `Bound`, so it is recorded past `AFTER` and killed at the ceiling as a built binary and a `cargo test` are. The ceiling's value: the slowest green crate test run took 757 s (`rust/guard/shared`, 2026-11-27T05:35Z, `make rust-test`) and the slowest green cover-run 160 s (`rust/gate/crates/land`, 2026-11-25), measured 2026-11-28 (jq over the clone's `l7r-events/*.jsonl` `test` and `cover-run` Phase lines, t1 less t0, code 0). Since 2026-11-27T18Z the slowest were 109 s and 66 s, measured 2026-11-28 (the same read). The two test runs of 24 and 25 minutes in that window (measure at 23:34Z, lane at 00:03Z) were hangs killed by hand, measured 2026-11-28 (their Phase lines' exit 143, their alive records' threads in `pipe_read`). A Phase line spans a crate's every binary, so one program is shorter still; the GUESS of 15 minutes is 1.2x the slowest honest crate, measured 2026-11-28 (757 s above). (2) THE COORDINATOR TOLD OF A STALLED BATCH. `rust/gate/crates/lane/src/wake.rs`: with the runner alive, each poll reads the lane's log, 56,221 bytes measured 2026-11-28 (`wc -c`), against the 5 s period (`WAIT_POLL_S`, a GUESS knob). `stalled` finds the open batch whose last line that is not `owed` is `STALL_S` old, a GUESS knob of 45 minutes moved by `LANE_STALL_S`, with no `stalled` line since. Its why: the lane's honest attempts ran 0.3 to 28.5 minutes, measured 2026-11-28 (the 15 `run` lines of `l7r-lane/lane.jsonl`, 02Z to 11Z), and the 16th, batch 461-4's, 290.5 minutes. The wait writes one `owed` line itself (`"why": "stalled"`, the batch, its silence, its state and its newest `attempts/<batch>-*.log`, `stalled_line`) and returns it - said once a silence, a re-armed wait quiet until the batch writes again. No new `Wait` seam but `stall_s`; the line carries `batch` and `why` only, keys `dead`, `unserved` and `mentions` do not read as theirs. The hangs of batch 461-4 themselves (`batch::tests` in `pipe_read`, `runner::run::tests` in `do_poll`) are in T77/T79's change, ejected as repair r5, which `make builder-next` hands out. Red first on the old code: `make rust-test CRATE=rust/gate/crates/rustc ONLY=rustc::tests::ceiling` 2 failed of 2, measured 2026-11-28 (each stand-in ran to 20.9 s, past the 15 s the tests allow, code 0); `make rust-test CRATE=rust/gate/crates/lane ONLY=wake::tests::a_batch_gating` 1 failed of 1, measured 2026-11-28 (the wait returned only its sentinel). Green: `make builder-checks CRATE="rust/gate/crates/rustc rust/gate/crates/lane"` 173 and 105 passed, lint and format clean, and `scripts/gates/l7r-gate.sh rust cover` over both named no line, measured 2026-11-28.
+  - Deviation, labeled (the easier route): the task line's "the run's process group killed" is done as the process TREE read from `/proc` and killed. The run shares the gate's process group, which `make land-stop`'s TERM to every held group reaches (`land/stop.rs`); a group of its own would leave a stopped landing's test binary running. What escaped the tree first (reparented) is the leak pin's (`left.rs`), which kills what holds the run's `TMPDIR`. Cost: a process that left both the tree and the run's `TMPDIR` lives on, as before this task.
+  - Deviation, labeled (the easier route): the stall is said by `make lane-wait`, not the stall watchdog: the wait is the coordinator's armed wake (the Stop rule keeps it armed over an open batch), the watchdog reads a session's processes, not the lane's log.
+  - The repair of 2026-11-28 (the lane ejected the hand-in at a carry conflict; main had moved under it): a RESUMED batch's silence counts from its runner's last `start` line where that is later than the batch's last line, and a stall said before that start is not this one's (`wake.rs`'s `stalled`). A batch a stopped or killed runner left open - 461 T109 stops the runner so at a refusal before the ticks after a green gate - is resumed by a runner that writes no line of the batch until its carries end (`runner/run.rs`'s `resume`, read 2026-11-28), so a batch that lay stopped past `STALL_S` read as stalled at the resume's first tick and its line told the coordinator to end a healthy run. Red first 1 of 1 (`a_resumed_batch_counts_its_silence_from_the_runners_start`), measured 2026-11-28; the lane's states (`lane_log.rs`'s `state_of`) are unchanged since the hand-in, observed 2026-11-28, method: `git diff` of the file from the hand-in's parent to main, empty.
+  - The red names threads as the kernel cuts them, not full test names: a full name would need the binary's `--list` run again at the kill (an instrumented binary writes a profile where it runs). The record beside it holds every thread's state and wait channel.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| a test run past its ceiling killed and red, the coverage run's binary watched (`rustc/alive.rs`, `run.rs`, `cover.rs`, `left.rs`), red first 2 of 2, measured 2026-11-28 | n/a: tooling, no map drawn | n/a: tooling | none | n/a |
+| a live runner's batch silent past `STALL_S` said once by `make lane-wait` (`lane/wake.rs`), red first 1 of 1, measured 2026-11-28 | n/a: tooling, no map drawn | n/a: tooling | none | n/a |
 
 ### T107 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A test that never ends is ended at the ceiling (`CEILING`, a GUESS knob) and its run is red, naming what still ran; a lane batch that goes silent past `STALL_S` (a GUESS knob) with its runner alive wakes the coordinator once, naming the batch and its attempt file. Neither waits for the GM to notice.
+2. **The constraints.** T107's line and its brief (a GUESS knob recorded with its reason and in `dev/audits/`, long enough for tonight's slowest honest runs; `make lane-wait` or the watchdog says the stall once); 461 FR-005 (the wait's wakes; this one added at the GM's ask); the two tiers (first-tier checks, the brief's coverage run); constitution X clause 13 (each changed file under the 1,000-line bar).
+3. **Where each comes from.** G: the GM's ask of 2026-11-28, quoted in T107's brief. O: the Phase-line spans and the lane's `run` minutes (the Approach); the alive record of T77's tree at 06:59Z (`l7r-events/alive/1795849220-rust-gate-crates-lane-1390460.txt`: `batch::tests::a` in `pipe_read`, `runner::run::te` in `do_poll`).
+4. **Do they describe the world here?** Yes, observed 2026-11-28, method: the tests read - they drive the real paths, `answer` over a built binary and `uncovered_each` over the coverage run, each with a stand-in that would pass slowly, and the real `wait` over a lane log with an attempt file.
+5. **The order.** After 451 T463 (the record this extends); before T108 (the found hang, which the ceiling makes red) and T35. It was to block 461 T23, which landed on 2026-11-28 while this change was ejected and repaired.
+6. **The exits.** Green: the red-first tests pass, both crates' tests, lint, format and coverage clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None: the incident's alive record named the threads; the path with no watch (`cover.rs`) was read, not searched for.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red-first tests fail 2 of 2 and 1 of 1 on the old code and pass on the new; `make builder-checks` 173 and 105 passed, lint and format clean, coverage clean, measured 2026-11-28.
+10. **Before moving a constant.** n/a: `CEILING` and `STALL_S` are new GUESS knobs, each with its why beside it.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A hung test run was a gate that never ended and a lane that never said so (batch 461-4, the Approach's figure); now it is a red at `CEILING` and a wake at `STALL_S`. No map changes.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- A `wake::tests` thread of the lane crate hung in `pipe_read` for 25 minutes, measured 2026-11-28 (diagram-backlog-b1's `make rust-test` Phase line, 00:03Z to 00:28Z, exit 143; its record `l7r-events/alive/1795824254-rust-gate-crates-lane-1852193.txt`). Not fixed here: the brief's one job is the ceiling and the wake, and that test is found by name only from that tree's code. Filed as T108; lands before T35.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes: a `[perf]` task (451 FR-013): it ends a hung gate that held the landing lane for hours and wakes the coordinator over a stall, so the landings go faster. It is not engine speed, so the performance checklist does not apply.
 
-
-<!-- plan-archive: T109 to T109 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-<!-- plan-archive: T110 to T110 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T97 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -1711,3 +1716,32 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
+### T108 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T108 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+
+<!-- plan-archive: T109 to T109 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
+<!-- plan-archive: T110 to T110 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->

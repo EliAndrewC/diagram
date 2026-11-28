@@ -231,6 +231,22 @@ fn the_record_reads_a_process_s_tree_from_proc_and_is_cut_at_its_cap() {
     assert!(text.contains(&detail), "{text}");
     assert!(text.contains("    thread t-11 R do_wait\n"), "{text}");
     assert!(!text.contains("pid 20 "), "{text}");
+    // the ceiling's names (461 T107): each thread but a process's first, once, and each process by its command line
+    for (tid, comm) in [
+        ("15", "batch::tests::a"),
+        ("16", "batch::tests::a"),
+        ("17", "run::tests::b"),
+    ] {
+        std::fs::create_dir_all(proc.join(format!("10/task/{tid}"))).unwrap();
+        std::fs::write(
+            proc.join(format!("10/task/{tid}/comm")),
+            format!("{comm}\n"),
+        )
+        .unwrap();
+    }
+    let (threads, procs) = super::super::alive::running(&proc, &[10, 11]);
+    assert_eq!(threads, ["batch::tests::a", "run::tests::b"]);
+    assert_eq!(procs, ["10 prog --10", "11 prog --11"]);
     // a root already gone is its head line alone
     assert_eq!(record(&proc, 12, "y"), "=== y: pid 12, load 1.5 2.5 3.5\n");
     assert_eq!(bounded("short".to_owned(), 10), "short");

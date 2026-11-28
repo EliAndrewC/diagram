@@ -23,6 +23,15 @@
 //! the last start is quiet: the coordinator stopped the runner over it on purpose (a decision, the easier route; one handed in after
 //! the stop starts a runner, and its failure is said).
 //!
+//! A BATCH STALLED (461 T107): batch 461-4's gate ran 4 h 51 min (06:42Z to 11:33Z 2026-11-28), a test binary hung, the runner alive
+//! and the log silent, and nothing above wakes for that, so the coordinator learned of it only when the GM asked. So with the runner
+//! alive the wait reads the log each tick (about 56 KB that day, against a 5 s period) and, once the open batch has written no line
+//! but an `owed` one for [`STALL_S`] - nor its runner started within it, a resume counting from its `start` line - writes one `owed` line itself ([`stalled`]): the batch, its silence, its state and its newest
+//! attempt file, `"why": "stalled"` - said once a silence, so a re-armed wait is quiet until the batch writes again. It is a wake
+//! FR-005 does not list: the GM's words of 2026-11-28 ("things look like they've been idle since 3am ... sounds like our tooling needs
+//! a fix for that!") ask it. Label: the easier route - the wait, which the Stop rule keeps armed over an open batch, rather than the
+//! stall watchdog, which reads a session's processes and not the lane's log.
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -45,8 +54,16 @@ pub const WAIT_POLL_S: f64 = 5.0;
 /// GUESS knob (`LANE_DEAD_GRACE_S`): how long no runner must hold the lock over an open batch before the wait calls it dead - past a
 /// start's `START_WAIT_S` (5 s) and a short rebuild of the lane tree's `l7r-gate` (461 T51), short against a gate's minutes.
 pub const DEAD_GRACE_S: f64 = 30.0;
+/// GUESS knob (`LANE_STALL_S`, 461 T107): how long a live runner's open batch may write no line before the wait says it stalled. WHY
+/// 45 minutes: the lane's honest attempts ran 0.3 to 28.5 minutes (15 `run` lines of `l7r-lane/lane.jsonl`, 2026-11-28T02Z to 11Z,
+/// read 2026-11-28; the 16th was batch 461-4's 290.5-minute hang), so 45 is 1.6 times the slowest; a test hung past the checks'
+/// ceiling (`L7R_RUST_CEILING_MS`, 15 minutes) is ended before it, and this says what the ceiling does not end - a build, a claims
+/// round, a push.
+pub const STALL_S: f64 = 45.0 * 60.0;
 /// The `why` of the `owed` line the wait writes for a dead runner, the key of "said once a death".
 pub const DEAD: &str = "runner";
+/// The `why` of the `owed` line the wait writes for a stalled batch (461 T107), the key of "said once a silence".
+pub const STALLED: &str = "stalled";
 /// The field of the runner's own `owed` line that says it stopped with its batch open (461 T15), so no death line follows it.
 pub const STOPPED: &str = "stopped";
 
@@ -55,6 +72,8 @@ pub struct Wait<'a> {
     pub common: &'a Path,
     pub poll_s: f64,
     pub grace_s: f64,
+    /// [`STALL_S`], or its knob.
+    pub stall_s: f64,
     /// Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
@@ -82,6 +101,48 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
             && (l["why"] == DEAD || (l["batch"] == open.id.as_str() && l[STOPPED] == true))
     });
     (!told).then_some(open)
+}
+
+/// The open batch of a live runner that has written no line for `bound` seconds at `now`, and its silence in seconds, where the wait
+/// owes the coordinator that line (461 T107): silence counted from the batch's last line that is not an `owed` one, or from the
+/// runner's last `start` where that is later, and said once - no [`STALLED`] line of the batch since. A line whose `utc` does not
+/// parse, or a clock behind it, is quiet. WHY the `start`: a batch left open by a runner that stopped or died (a refusal before the
+/// ticks after a green gate stops it so, 461 T109) is resumed by the next runner, which writes no line of the batch until its carries
+/// end, so a batch that lay stopped past the bound read as stalled at the resume's first tick, and the line told the coordinator to
+/// end a healthy run (found at T107's repair, 2026-11-28, read from `runner/run.rs`'s `resume`).
+#[must_use]
+pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
+    let at = |l: &serde_json::Value| l7r_shared::iso::parse(l["utc"].as_str()?);
+    let open = log::batches(lane).pop().filter(Batch::open)?;
+    let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
+    let started = lane.iter().rev().find(|l| l["event"] == "start");
+    let from = at(&open.lines[last])?.max(started.and_then(at).unwrap_or(f64::MIN));
+    let told = open.lines[last..]
+        .iter()
+        .any(|l| l["why"] == STALLED && !at(l).is_some_and(|t| t < from));
+    (now - from >= bound && !told).then_some((open, now - from))
+}
+
+/// The line a stalled batch owes: the batch, its silence, its state and its newest attempt file under `common` (by name: an attempt's
+/// is `<batch>-<n>.log`, a carry's `<batch>-carry-<sha>.log`), and what to do.
+#[must_use]
+pub fn stalled_line(common: &Path, b: &Batch, quiet: f64) -> String {
+    let prefix = format!("{}-", b.id);
+    let newest = std::fs::read_dir(common.join(log::DIR).join(runner::run::ATTEMPTS))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_name().to_string_lossy().starts_with(&prefix))
+        .filter_map(|e| Some((e.metadata().ok()?.modified().ok()?, e.path())))
+        .max();
+    let file = newest.map_or("none yet".to_owned(), |(_, p)| p.display().to_string());
+    format!(
+        "lane: batch {} has written no line for {:.0} minutes ({}) with the runner alive - its attempt file: {file}; read its tail \
+         for the step that hangs, and make lane-stop NOW=1 ends the batch (resumed at the next make lane-start)",
+        b.id,
+        quiet / 60.0,
+        b.state
+    )
 }
 
 /// The line a dead runner's batch owes: the batch, its changes, the runner's last stop (none where it was killed) and the command.
@@ -216,6 +277,19 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             return Ok(lines);
         }
         let stranded = if (w.alive)() {
+            // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
+            let lane = log::read(w.common);
+            if let Some((b, quiet)) = stalled(&lane, (w.now)(), w.stall_s) {
+                let said = stalled_line(w.common, &b, quiet);
+                let fields = json!({"batch": b.id, "why": STALLED, "line": said});
+                log::append(
+                    w.common,
+                    &l7r_gate_core::record::repo::utc_now(),
+                    "owed",
+                    &fields,
+                )?;
+                continue;
+            }
             None
         } else {
             let lane = log::read(w.common);
@@ -252,9 +326,14 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
 /// its lines printed, exit 0; a knob that is no number refused (exit 2), a line it could not write an error (exit 1).
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    let knobs = runner::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S)
-        .and_then(|poll| Ok((poll, runner::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?)));
-    let (poll_s, grace_s) = match knobs {
+    let knobs = runner::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
+        Ok((
+            poll,
+            runner::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?,
+            runner::knob(env, "LANE_STALL_S", STALL_S)?,
+        ))
+    });
+    let (poll_s, grace_s, stall_s) = match knobs {
         Ok(k) => k,
         Err(stderr) => {
             return Reply {
@@ -278,6 +357,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         common,
         poll_s,
         grace_s,
+        stall_s,
         now: &now,
         sleep: &sleep,
         alive: &alive,

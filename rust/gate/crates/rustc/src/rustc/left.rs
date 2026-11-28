@@ -23,7 +23,8 @@ const GRACE: Duration = Duration::from_secs(1);
 const SIGKILL: i32 = 9;
 
 extern "C" {
-    fn kill(pid: i32, sig: i32) -> i32;
+    /// kill(2), which the ceiling's kill shares (`alive.rs`, 461 T107).
+    pub(super) fn kill(pid: i32, sig: i32) -> i32;
 }
 
 /// Each process of `proc` but `me`, alive and not a zombie, whose environment holds `TMPDIR=<tmp>` exactly, as its pid and

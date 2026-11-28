@@ -34,7 +34,8 @@ pub(super) fn run_in(
     run_seen(dir, program, args, env, None).0
 }
 
-/// `run_in`, watched where a `bound` is given (a test run, `alive.rs`, feature 451 T463): the record of a run past its bound, its path.
+/// `run_in`, watched where a `bound` is given (a test run, `alive.rs`, feature 451 T463): the record of a run past its bound, its path;
+/// a run past its ceiling killed and red (461 T107).
 pub(super) fn run_seen(
     dir: Option<&Path>,
     program: &str,
@@ -74,16 +75,21 @@ pub(super) fn run_seen(
                 drain::Reader::start(child.stderr.take().unwrap_or_else(|| unreachable!("piped")));
             let watch = bound.map(|b| b.watch(child.id(), program));
             let status = child.wait();
-            let caught = watch.and_then(alive::Watch::ended);
-            let (stdout, stderr) = drain::ended(program, &out, &err);
-            let code = status.ok().and_then(|s| s.code()).unwrap_or(1);
+            let caught = watch.map(alive::Watch::ended).unwrap_or_default();
+            let (stdout, mut stderr) = drain::ended(program, &out, &err);
+            let mut code = status.ok().and_then(|s| s.code()).unwrap_or(1);
+            // a run killed at its ceiling is red, its line last, where a shown tail keeps it (461 T107)
+            if let Some(line) = caught.ceiling {
+                code = 1;
+                stderr.push_str(&line);
+            }
             (
                 Ran {
                     code,
                     stdout,
                     stderr,
                 },
-                caught,
+                caught.record,
             )
         }
         Err(e) => (

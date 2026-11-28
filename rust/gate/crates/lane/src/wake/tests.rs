@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD};
+use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, STALL_S};
 use crate::log::{self, HandIn};
 
 fn line(common: &Path, event: &str, fields: &Value) {
@@ -49,6 +49,7 @@ fn run_on(
         common,
         poll_s: 5.0,
         grace_s: 30.0,
+        stall_s: STALL_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -254,6 +255,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         common: c,
         poll_s: 5.0,
         grace_s: 30.0,
+        stall_s: STALL_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -526,4 +528,98 @@ fn a_later_hand_in_off_the_lane_still_supersedes_an_earlier_one_on_it() {
     // carried by hand, its ref gone: off the lane, and the earlier one still superseded by it
     git(t.path(), &["update-ref", "-d", "refs/l7r/done/461-T12"]);
     assert!(waiting_on(&common).is_empty());
+}
+
+/// A wait with a live runner on a clock that starts at `start` (epoch seconds) and each sleep moves on, `at_sleep` run at each sleep.
+fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Vec<String>, String> {
+    let clock = Cell::new(start);
+    let sleeps = Cell::new(0);
+    let now = || clock.get();
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        sleeps.set(sleeps.get() + 1);
+        at_sleep(sleeps.get());
+    };
+    let alive = || true;
+    let w = Wait {
+        common,
+        poll_s: 5.0,
+        grace_s: 30.0,
+        stall_s: STALL_S,
+        now: &now,
+        sleep: &sleep,
+        alive: &alive,
+        waiting: None,
+    };
+    wait(&w)
+}
+
+/// 461 T107: batch 461-4's gate hung 4 h 51 min with the runner alive and no line written, and `make lane-wait` woke no one. A live
+/// runner's open batch with no line past the stall bound (`STALL_S`, 45 minutes) is said once - the batch, its state and its attempt
+/// file - and a re-armed wait is quiet over it until the batch writes again; a batch inside the bound is quiet.
+#[test]
+fn a_batch_gating_past_the_stall_bound_with_no_line_is_said_once() {
+    let t = TempDir::new("lane-wake-stall");
+    let c = t.path();
+    line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
+    line(
+        c,
+        "batch",
+        &json!({"batch": "461-4", "changes": ["bf68e5b8d8"]}),
+    );
+    line(
+        c,
+        "carry",
+        &json!({"batch": "461-4", "code": 0, "conflict": []}),
+    );
+    let attempts = c.join(log::DIR).join("attempts");
+    std::fs::create_dir_all(&attempts).unwrap();
+    std::fs::write(attempts.join("461-4-1.log"), "gate\n").unwrap();
+    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let sentinel = |n: usize| {
+        if n == 3 {
+            owed(c, "lane: sentinel");
+        }
+    };
+    // inside the bound (40 minutes of silence): quiet
+    assert_eq!(
+        run_live_at(c, at + 2400.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+    // past it (50 minutes): said, naming the batch, its state and its attempt file
+    let got = run_live_at(c, at + 3000.0, &sentinel).unwrap();
+    let file = attempts.join("461-4-1.log").display().to_string();
+    let said = format!(
+        "lane: batch 461-4 has written no line for 50 minutes (gating 1) with the runner alive - its attempt file: {file}"
+    );
+    assert_eq!(got.len(), 1);
+    assert!(got[0].starts_with(&said), "{}", got[0]);
+    // once: the re-armed wait is quiet over the same silence
+    assert_eq!(
+        run_live_at(c, at + 3600.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
+}
+
+/// 461 T107 (its repair): a batch a stopped runner left open (461 T109: a refusal before the ticks after a green gate) lies silent
+/// past the bound, and the next runner resumes it, writing no line of the batch until its carries end. The resume is no stall: the
+/// silence counts from the runner's `start` line, a stall said before that start does not count as this one's, and a resume silent
+/// past the bound is said.
+#[test]
+fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
+    let said = |utc: &str| json!({"utc": utc, "event": "owed", "batch": "461-6", "why": "stalled"});
+    let mut lane = vec![
+        json!({"utc": "2026-11-28T00:00:00Z", "event": "batch", "batch": "461-6", "changes": ["7072da6aee"]}),
+        json!({"utc": "2026-11-28T03:00:00Z", "event": "start", "pid": 9, "why": "resume 461-6"}),
+    ];
+    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    // the batch's own line is three hours old, the runner started a minute ago: no stall
+    assert_eq!(super::stalled(&lane, at + 60.0, STALL_S), None);
+    // the resume silent past the bound is one, the stall said before its start not this one's
+    lane.insert(1, said("2026-11-28T01:00:00Z"));
+    let (b, quiet) = super::stalled(&lane, at + 3000.0, STALL_S).unwrap();
+    assert_eq!((b.id.as_str(), quiet), ("461-6", 3000.0));
+    // said since the start: quiet again
+    lane.push(said("2026-11-28T03:50:00Z"));
+    assert_eq!(super::stalled(&lane, at + 3600.0, STALL_S), None);
 }

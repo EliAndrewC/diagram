@@ -124,3 +124,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T119 T104 (set-down Stop hook and make task-start onto the policy) must land before T83: SC-007's replay needs every handout path; the T82 plan section says only that T104 lands after T82 (specs/461-landing-lane/plan.md, tasks.md ordering)
       research: rendering
+- [ ] T108 [bugfix] a lane wake::tests thread hung 25 min in pipe_read: diagram-backlog-b1's make rust-test of rust/gate/crates/lane (451/461 T56, 2026-11-28T00:03Z-00:28Z, exit 143 by hand), its record l7r-events/alive/1795824254-rust-gate-crates-lane-1852193.txt (threads wake::tests::a_ pipe_read and R); find the test by --list, bound its read (rust/gate/crates/lane/src/wake/tests.rs); since 461 T107 such a run is red at 15 minutes
+      research: rendering
