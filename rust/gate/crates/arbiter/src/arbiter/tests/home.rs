@@ -379,7 +379,10 @@ fn a_red_gate_ruling_is_filed_under_the_landing_that_tripped_it() {
     );
     let owed = std::fs::read_to_string(root.join(".git/approach-owed.json")).unwrap();
     assert!(owed.contains("\"feature\": \"461-x\"") && owed.contains("\"task\": \"T74\""));
-    assert!(!owed.contains("T22") && !owed.contains("T63") && !owed.contains("T81"));
+    // by its `"task"` field, never the bare id: the file's `utc` reads `...T22:...` for an hour a day (seen red 2026-11-28 22:07Z)
+    for other in ["T22", "T63", "T81"] {
+        assert!(!owed.contains(&format!("\"task\": \"{other}\"")), "{owed}");
+    }
     assert!(r.stdout.contains("T74 owes the checklist's"));
     // a landing whose tasks have all landed owes no part B, and charges no other task
     owe(
