@@ -155,7 +155,8 @@ gap (lines no test reaches, a lint, a format) reaches `develop` and holds no oth
 does not reach `develop`; `main` still moves only on a green run of the full set of checks over exactly what lands; each of the
 knobs is one recorded setting with its reason, changed in one place; the time from a hand-in to `develop` and from `develop` to
 `main`, the tasks that waited on a landing, the conflicts met at hand-in against those returned later, and what broke for building
-on work a later tier refused are each counted, under the staged base and under the `origin/main` base.
+on work a later tier refused are each counted, under the staged setting (builders from `develop`, hand-ins onto `staging`) and under the `origin/main`
+setting (both bases `origin/main`).
 
 ## Requirements
 
@@ -299,7 +300,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 
 - **SC-008** (FR-012): a follow-up task is built on work that is on `develop` and not yet on `main`; a standards gap holds only
   `main`; a correctness failure never reaches `develop`; `main` moves only on the full checks' green; each knob is one recorded
-  setting; and the counts US7 names exist for both bases (US7).
+  setting; and the counts US7 names exist for both settings, staged and `origin/main` (US7).
 
 ## Review history
 
@@ -326,3 +327,5 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   cap; reds at either tier by FR-004's rules; the hand-in base; the tiers' wakes; who has the counts; FR-012's place, the fast
   tier's label and the build task), then CHANGES REQUIRED, 1 item (T120's and T101's lines still cutting at `LANE_MAX`), applied.
 - 2026-11-28 (evening), round 3: FAITHFUL; then the two bases told apart (a builder's start, a hand-in's base), after feature 463's reviewer's aside.
+- 2026-11-28 (evening), round 4: CHANGES REQUIRED, 2 items - "both bases" in US7's acceptance, SC-008 and T126 restated as both
+  SETTINGS (staged, and `origin/main`), and T126 owing the builder's start base as a second knob; applied.
