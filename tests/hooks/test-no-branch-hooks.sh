@@ -46,6 +46,16 @@ expect_allow 'git -C /diagram/.clones/x push origin HEAD:refs/heads/backup/x'
 expect_allow 'git -C /diagram/.clones/x push origin --delete backup/x'
 expect_allow 'git -C /diagram/.clones/x push origin :refs/heads/backup/x'
 
+# --- the lane's two branches are the tools' (feature 461 T132): a hand move refused, a mention, a read and a detached checkout not
+expect_block 'git branch -D staging'
+expect_block 'git -C /diagram/.clones/x update-ref refs/heads/develop abc123'
+expect_block 'git switch develop'
+expect_block 'git push origin HEAD:refs/heads/staging'
+expect_allow 'git log --oneline staging'
+expect_allow 'git checkout --detach develop'
+expect_allow 'git commit -m "never git branch -D staging by hand"'
+expect_allow 'make tiers-init'
+
 # --- allowed: the visible escape hatch, and other repos
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'
 expect_allow 'git -C /host-l7r-repo checkout -b whatever'

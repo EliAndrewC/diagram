@@ -2,6 +2,7 @@
 //! work included (GM 2026-07-27). Isolation already comes from the session clone, so a branch is a second axis that buys nothing, and
 //! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
 //! escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
+//! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]).
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
@@ -78,6 +79,17 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         }
         Escape::None => {}
     }
+    if let Some(hit) = tiers::hit(cmd) {
+        log::fire(
+            "no-branch",
+            "blocked",
+            &shown,
+            hit.what.key(),
+            &event.input,
+            session,
+        );
+        return vec![Answer::Refuse(tiers::refusal(&hit))];
+    }
     if !CREATES.iter().any(|c| cmd.contains(c)) || cmd.contains("/host-l7r-repo") {
         return Vec::new();
     }
@@ -91,6 +103,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     );
     vec![Answer::Refuse(REFUSAL.to_owned())]
 }
+
+pub mod tiers;
 
 #[cfg(test)]
 mod tests;

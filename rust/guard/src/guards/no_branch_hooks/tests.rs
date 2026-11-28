@@ -51,3 +51,70 @@ fn the_escape_needs_a_reason() {
         "with no reason"
     ));
 }
+
+#[test]
+fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
+    for (cmd, words) in [
+        ("git branch -f staging HEAD", "make tiers-init"),
+        ("git branch -D develop", "make builder-done"),
+        ("git branch -df staging", "writes `staging`"),
+        ("git branch -m develop old-develop", "make lane-start"),
+        ("git branch staging origin/main", "writes `staging`"),
+        (
+            "git update-ref refs/heads/staging abc123",
+            "update-ref <ref> <new> <old>",
+        ),
+        (
+            "git -C /diagram/.clones/x update-ref -d refs/heads/develop",
+            "writes `develop`",
+        ),
+        ("git checkout staging", "git switch --detach staging"),
+        (
+            "cd /tmp && git switch develop && git log",
+            "checks out `develop`",
+        ),
+        ("git worktree add /tmp/w staging", "checks out `staging`"),
+        ("git push origin HEAD:staging", "l7r-gate backup-push"),
+        (
+            "git push origin +abc:refs/heads/develop",
+            "pushes `develop`",
+        ),
+        ("git push origin --delete staging", "make land"),
+        ("git push --all origin", "pushes"),
+        ("env GIT_TRACE=1 git branch -D staging", "writes `staging`"),
+    ] {
+        let got = run(cmd);
+        assert!(refused(&got, words), "{cmd}: {got:?}");
+        assert!(refused(&got, "NO_BRANCH_OK"), "{cmd}");
+    }
+}
+
+#[test]
+fn a_mention_a_read_a_detached_checkout_and_the_tools_pass() {
+    for cmd in [
+        "git log staging",
+        "git show develop:Makefile",
+        "git diff origin/main..staging",
+        "git branch --contains staging",
+        "git branch --list develop",
+        "git checkout --detach staging",
+        "git switch --detach develop",
+        "git switch -d staging",
+        "git checkout staging -- Makefile",
+        "git worktree add --detach /tmp/w develop",
+        "git push origin main",
+        "git push origin staging:refs/heads/backup/x",
+        "echo git branch -D staging",
+        "git commit -m \"git branch -D staging\"",
+        "grep -n 'git update-ref refs/heads/develop' rust/gate/crates/land/src/take_main.rs",
+        "make tiers-init",
+        "git -C /host-l7r-repo checkout develop",
+    ] {
+        assert!(run(cmd).is_empty(), "{cmd}");
+    }
+}
+
+#[test]
+fn the_escape_lets_a_repair_through() {
+    assert!(run("git update-ref refs/heads/staging abc  # NO_BRANCH_OK: repairing a ref the runner left wrong").is_empty());
+}
