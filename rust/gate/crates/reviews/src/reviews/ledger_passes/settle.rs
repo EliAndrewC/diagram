@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use l7r_shared::checks::falsy;
 use l7r_shared::checks::reply::{py_lines, read_lossy};
 use l7r_shared::ledger::cost::{cells, cost, py_mtime, segments, subagent_files};
-use l7r_shared::ledger::{cell, measured_rows, COLUMNS};
+use l7r_shared::ledger::{cell, measured_rows, COLUMNS, MEASURED_HEADING};
 use serde_json::{json, Map, Value};
 
 use super::{field, norm, py_path, required, text, Pass};
@@ -262,6 +262,32 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
     out
 }
 
+/// The pass a measured row records: its check and its two cost cells, each normalized.
+pub type RowKey = (String, String, String);
+
+/// THE PASS A ROW RECORDS, the one identity of a ledger row (461 T149): a whole row's check, wall and tokens - the table copies its
+/// cost from `make review-cost`, so the cells identify the pass (this module's parent, its opening) - and none for a row short of a
+/// cell or long of one, which answers no pass. [`unanswered`] asks it of every row; the carry's merge of the ledger asks it by line
+/// ([`line_key`]), so a row is one pass to the writer and to the merge alike.
+fn row_key(cells: &[String]) -> Option<RowKey> {
+    (cells.len() == COLUMNS.len()).then(|| {
+        (
+            norm(cell(cells, "check")),
+            norm(cell(cells, "wall")),
+            norm(cell(cells, "tokens")),
+        )
+    })
+}
+
+/// [`row_key`] of one line of the ledger, read as the measured table's own reader reads a row (`measured_rows`); none where the line
+/// is no whole row of it (a heading, the table's head or rule, prose, a row short of a cell).
+#[must_use]
+pub fn line_key(line: &str) -> Option<RowKey> {
+    measured_rows(&format!("{MEASURED_HEADING}\n{line}\n"))
+        .into_iter()
+        .find_map(|(_, cells)| row_key(&cells))
+}
+
 /// The passes no measured row answers - a row of the same check carrying the pass's wall and tokens cells, or the cells it logged
 /// (`unanswered`).
 ///
@@ -269,16 +295,9 @@ pub fn distinct(passes: &[Pass]) -> Vec<Pass> {
 ///
 /// Where a pass has no tokens cell (the Python's `KeyError`).
 pub fn unanswered(passes: &[Pass], ledger_text: &str) -> Result<Vec<Pass>, String> {
-    let keys: HashSet<(String, String, String)> = measured_rows(ledger_text)
+    let keys: HashSet<RowKey> = measured_rows(ledger_text)
         .into_iter()
-        .filter(|(_, cells)| cells.len() == COLUMNS.len())
-        .map(|(_, c)| {
-            (
-                norm(cell(&c, "check")),
-                norm(cell(&c, "wall")),
-                norm(cell(&c, "tokens")),
-            )
-        })
+        .filter_map(|(_, c)| row_key(&c))
         .collect();
     let mut out = Vec::new();
     for p in passes {

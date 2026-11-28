@@ -1483,31 +1483,42 @@ engine speed, so the performance checklist does not apply.
 
 
 <!-- plan-archive: T143 to T143 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T149 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T149 (a carry of 461 T101's done commit 8ebe07a70c onto main re-added five review-ledger rows main held; main's ledger held the 9-block and 28-block plan review rows twice each - found by T101's re-applying builder and T147, 2026-11-28)
+
+- **Approach**: the cause is GIT'S OWN `union` MERGE (`.gitattributes`: `dev/review-ledger.md merge=union`), not a rule of the carry: a union file never conflicts, so `carry.rs`, `added.rs` and `words.rs` never saw the ledger. Where both sides changed one place union writes ours' lines and then theirs', a line both hold among them twice. Measured 2026-11-28 (`wc -l` and `git merge-file` over the pair's three real files, each `git show <rev>:dev/review-ledger.md`): base 3a02076f82, the commit's parent, 10,686 lines; ours 2388e7c4ba, 10,713; theirs 8ebe07a70c, 10,691; the re-application 2b28bbcc72, 10,715; `git merge-file --union -p ours base theirs` gives 10,720 lines, the re-application's file and five rows a second time - the three the commit's tree had written that main's landing wrote too (the second 28-block BLOCKED, the 28-block CLEAR, an escalation-check) and two BASE rows that stood between the commit's additions (the 9-block CLEAR, the first 28-block BLOCKED). The rule built, in T147's and 451 T495's shape (the driver failed, the file merged in process): both picks (`carry.rs`, `carry/apply.rs`) run with `-c merge.union.driver=false`, so a union file both sides changed stops unmerged with its three stages (git asks a driver its config names before its built-in of that name; probed 2026-11-28 on git 2.53 in a scratch repository, `cherry-pick` and `cherry-pick -n`), and `resolved` merges it (`carry/ledger.rs`): the LEDGER by row - the clone's text whole, less the rows the commit removed (as many of the clone's first copies kept as the commit kept), then at the table's end the rows the commit added that the clone did not gain since the base; every other union file, and the ledger where the row rule does not apply (the commit changed a line that is no row; the clone's text does not end in a row), by `git merge-file --union` of the stages - the text the pick gave before, so nothing new stops. A row's identity is the writer's own, exported once: `ledger_passes::line_key` (`reviews/ledger_passes/settle.rs`, `row_key`, which `unanswered` now calls) - a whole row's check, wall and tokens cells; a line that is no whole row is itself. Replayed over the real sides whole, measured 2026-11-28 (a scratch test of `ledger::merged`, removed): the rule's result is 2b28bbcc72's file byte for byte, 10,715 lines.
+- THE ROWS ALREADY DOUBLED are cut in this hand-in (`dev/review-ledger.md`, a tracked-file edit): 55 whole-line copies of 43 rows removed, the first of each kept, 10,738 lines to 10,683 (counted 2026-11-28 by a script over the measured table's ten-cell rows; `sort | uniq -d` over its rows then lists none). They were counted twice: `make review-yield` (`measure/review_yield.rs`, `rows()`) counts every row - spec-fidelity 2,535 passes and 108.16 hours before, 2,485 and 105.86 after; escalation-check 247 and 243 (`l7r-gate measure review-yield --ledger <file>` over HEAD's file and the cut one) - and `make review-census` (`reviews/census.rs`) adds a row's class and author-missed before its `seen` gate (its runs, wall and tokens once, by date, check, subject and wall). `ledger-owed`'s `unanswered` reads a set and is indifferent. 36 of the doubled rows were in the base before T101's carry.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| a union file both sides changed stops at the pick and is merged in process: the ledger by row, any other by git's union | `land/carry/tests/union.rs` with `NO_UNION` naming no driver: 4 failed, 8 passed of the 12 of `carry::tests::union`, `carry::ledger` and `carry::tests::held`; 12 passed with it (the real pair's fixture: 42 lines by union, 37 by the rule); measured 2026-11-28 (`make rust-test CRATE=rust/gate/crates/land ONLY=` those three, and `git merge-file --union` over the fixture) | new | none (no engine code) | none |
 
 ### T149 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A hand-in or a lane's carry leaves the review ledger with each pass's row once: what main held is not added again, and `make review-yield` and `make review-census` count a pass once.
+2. **The constraints.** The task line ("keep a row once, and pin it with the pair"); the ledger's writer's identity of a pass (feature 371, `ledger_passes`: the check and the two cost cells); 461 T73 (a change held is read by counts against the commit's parent); 451 T495 and 461 T147 (a driver failed at the pick, the file merged in process); 451 T215 and feature 271 (the other union files, which stay git's union); no history rewritten (a clean pick is never amended).
+3. **Where each comes from.** G: none beyond the task line. O: the reconstruction above, the probe of git 2.53, and the counts over the tree's ledger.
+4. **Do they describe the world here?** Yes for the pair (the replay, byte for byte). No for the task line's guess that a carry rule merged the ledger: none did, measured 2026-11-28 (the same replay: `git merge-file --union` alone reproduces the 10,720 lines).
+5. **The order.** After 461 T73 and T147, whose shapes it follows; T166 (the same pass under another acted-on cell) after it.
+6. **The exits.** Green: the new tests and the first tier on `land` and `reviews`. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/land rust/gate/crates/reviews"` green, 2026-11-28: land 270 passed, reviews 227 passed, lint and format clean.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** `make review-yield`'s passes and hours no longer count a row twice (spec-fidelity 50 passes and 2.30 hours fewer), and a carried commit no longer grows the ledger by rows main holds (five at T101's carry).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
+- D1: the hook is the pick's driver, failed (`merge.union.driver=false`), not a named driver in `.gitattributes` and not a step after the pick. A named driver needs a command in every clone's git config (a new command, and a text merge wherever it is not defined); a step after a clean pick would have to amend its commit. The override reaches every union file of `.gitattributes`, so each is given git's own union in process (pinned against a plain `git cherry-pick` of the same commit, `another_union_file_is_carried_as_gits_union_gave_it`).
+- D2: a row the commit adds is compared with what the clone GAINED since the base, not with all it holds, the same line first and then the same pass, one of the clone's for one of the commit's. Two passes can share a key - 16 rows of the tree's ledger hold the key of an earlier row of another subject (short units of one wave, `5 s | 14k in (10k cached) / 0.6k out`; counted 2026-11-28 by awk over the measured rows) - so a key the base already held says nothing about a row the commit adds. Label: the easier route; the record is silent.
+- D3: where the row rule does not apply the ledger takes git's union, as before, rather than stopping: a stop would hold a lane's batch on a file that never stopped one.
+- D4: merged by counts against the base (461 T73's reading), so a removal is carried too: this hand-in's own cut of the doubled rows reaches a clone that appended since, where an append-only rule would put them back (`a_row_the_commit_removed_stays_removed_though_the_clone_appended`).
+- D5: only whole-line copies are cut from the ledger. The 58 rows that repeat a pass under another `acted on` cell (451 T105's kind; measured 2026-11-28 (awk over the cut ledger's measured rows: the same key and subject as an earlier row)) are two writers' words for one pass, and which stands is a choice: filed as T166.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Found and left?**
+- `dev/review-ledger.md` holds 58 rows (measured 2026-11-28 (awk over the cut ledger's measured rows)) that repeat an earlier row's pass under another `acted on` cell, which `make review-yield` counts twice; and a merge outside the carry (`scripts/sync-with-main.sh`'s pull) still merges the ledger by git's union. Not fixed here: which of two writers' rows stands is a choice the task line does not make, and no pull was observed doubling a row. Filed as T166; lands before T106.
+
+**Performance work?** no
 
 ### T130 (<why: the finding or measurement that files it>)
 
@@ -2052,6 +2063,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T164 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T166 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T166 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

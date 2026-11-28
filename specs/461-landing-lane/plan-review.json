@@ -1500,6 +1500,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T149 (a carry of 461 T101's done commit 8ebe07a70c onto main re-added five review-ledger rows main held; main's ledger held the 9-block and 28-block plan review rows twice each - found by T101's re-applying builder and T147, 2026-11-28)": {
+   "sha256": "29ef640106332e5ef1f2d0d202ce9d6f2dc7e2f00e5ba9cd3bb6c792bfc61e21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T149 Approach (checklist part A)": {
+   "sha256": "d4dfa6c86caf187c410586ff882a215cb63e9fd0264b09afc56598195f69ca36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -11582,6 +11594,59 @@
      "why": "Leaving this is a defect (a hold on correct work, answered by OWED_OK with a recorded reason), not merely a difference, so it is ruled. It is legitimate because the fix the plan could make now, one more fitted exclusion a line, is the search smell the project forbids, and the data that decides whether 'write' leaves the verb list (a week of the guard log's escapes) cannot exist before the hook runs live. It errs toward holding, so nothing the GM asked to have caught goes uncaught, and it is filed and ordered with its data named rather than carried silently."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T149 (a carry of 461 T101's done commit 8ebe07a70c onto main re-added five review-ledger rows main held; main's ledger held the 9-block and 28-block plan review rows twice each - found by T101's re-applying builder and T147, 2026-11-28)",
+    "### T149 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Catch the ledger at the pick by turning off git's union driver (-c merge.union.driver=false) so a union file both sides changed stops unmerged and is merged in process; every other union file gets git's own union in process, pinned against a plain cherry-pick.",
+     "class": "within",
+     "why": "This is the mechanism for 'keep a row once'. The other union files get the text the pick gave before (451 T215, feature 271), so nothing else changes. FR-008 is untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "A row the commit adds is compared with what the clone GAINED since the base, not with everything it holds, first by the same line and then by the same pass, one for one.",
+     "class": "within",
+     "why": "This is how a row is kept once. It is justified by the 16 measured rows whose key is shared by passes of different subjects. The replay matched the real re-application."
+    },
+    {
+     "id": "D3",
+     "summary": "Where the row rule cannot apply (the commit changed a line that is no row, or the clone's text does not end in a row), the ledger falls back to git's union as before rather than stopping.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This carves out a case where a row could still be doubled, so it narrows 'keep a row once'. But the row rule cannot physically act there: a change that is not a row has no row identity to merge by, and a text that does not end in a row has no table end to append to. The fallback is the same union every carry got before, so it leaves the task's case (rows appended to the table, the T101 pair) fully covered. Stopping instead would hold a lane batch on a file that never held one, which defeats the lane's purpose (FR-003, FR-004). It does not gut the rule's purpose: neither case has been seen, and the case that was seen is fixed and pinned."
+    },
+    {
+     "id": "D4",
+     "summary": "Merge by counts against the base (461 T73's reading), so a removal the commit made is carried too, not just appends.",
+     "class": "within",
+     "why": "Without it, this hand-in's own cut of the doubled rows would be put back by any clone that appended since, which would undo 'keep a row once'. It follows a rule that already exists."
+    },
+    {
+     "id": "D5",
+     "summary": "Only whole-line copies are cut. The 58 rows that repeat a pass under a different 'acted on' cell are left and filed as T166, landing before T106.",
+     "class": "within",
+     "why": "T149's task is the carry re-adding rows main already held, which are whole-line copies. The 58 rows come from another cause (two writers' words for one pass, 451 T105's kind), and deciding which writer's row stands is a judgment the task line does not make. They are filed with an ordering, not dropped, so this is not a narrowing of what T149 was asked to do."
+    },
+    {
+     "id": "C1",
+     "summary": "Cut the 55 whole-line copies of 43 rows already doubled in dev/review-ledger.md in this hand-in, keeping the first copy of each.",
+     "class": "within",
+     "why": "This repairs the damage the task names, so review-yield and review-census count each pass once. It serves 'keep a row once'."
+    },
+    {
+     "id": "L1",
+     "summary": "A merge outside the carry (scripts/sync-with-main.sh's pull) still merges the ledger by git's union. It is not fixed here and is filed in T166.",
+     "class": "within",
+     "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -14250,6 +14315,57 @@
      "class": "narrowing",
      "ruling": "LEGITIMATE",
      "why": "Leaving this is a defect (a hold on correct work, answered by OWED_OK with a recorded reason), not merely a difference, so it is ruled. It is legitimate because the fix the plan could make now, one more fitted exclusion a line, is the search smell the project forbids, and the data that decides whether 'write' leaves the verb list (a week of the guard log's escapes) cannot exist before the hook runs live. It errs toward holding, so nothing the GM asked to have caught goes uncaught, and it is filed and ordered with its data named rather than carried silently."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T149": {
+   "section_sha256": "210cf0446db7acc096e7b85ed9c69090aeef8cac81645d2a8bd7a2898514b197",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Catch the ledger at the pick by turning off git's union driver (-c merge.union.driver=false) so a union file both sides changed stops unmerged and is merged in process; every other union file gets git's own union in process, pinned against a plain cherry-pick.",
+     "class": "within",
+     "why": "This is the mechanism for 'keep a row once'. The other union files get the text the pick gave before (451 T215, feature 271), so nothing else changes. FR-008 is untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "A row the commit adds is compared with what the clone GAINED since the base, not with everything it holds, first by the same line and then by the same pass, one for one.",
+     "class": "within",
+     "why": "This is how a row is kept once. It is justified by the 16 measured rows whose key is shared by passes of different subjects. The replay matched the real re-application."
+    },
+    {
+     "id": "D3",
+     "summary": "Where the row rule cannot apply (the commit changed a line that is no row, or the clone's text does not end in a row), the ledger falls back to git's union as before rather than stopping.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This carves out a case where a row could still be doubled, so it narrows 'keep a row once'. But the row rule cannot physically act there: a change that is not a row has no row identity to merge by, and a text that does not end in a row has no table end to append to. The fallback is the same union every carry got before, so it leaves the task's case (rows appended to the table, the T101 pair) fully covered. Stopping instead would hold a lane batch on a file that never held one, which defeats the lane's purpose (FR-003, FR-004). It does not gut the rule's purpose: neither case has been seen, and the case that was seen is fixed and pinned."
+    },
+    {
+     "id": "D4",
+     "summary": "Merge by counts against the base (461 T73's reading), so a removal the commit made is carried too, not just appends.",
+     "class": "within",
+     "why": "Without it, this hand-in's own cut of the doubled rows would be put back by any clone that appended since, which would undo 'keep a row once'. It follows a rule that already exists."
+    },
+    {
+     "id": "D5",
+     "summary": "Only whole-line copies are cut. The 58 rows that repeat a pass under a different 'acted on' cell are left and filed as T166, landing before T106.",
+     "class": "within",
+     "why": "T149's task is the carry re-adding rows main already held, which are whole-line copies. The 58 rows come from another cause (two writers' words for one pass, 451 T105's kind), and deciding which writer's row stands is a judgment the task line does not make. They are filed with an ordering, not dropped, so this is not a narrowing of what T149 was asked to do."
+    },
+    {
+     "id": "C1",
+     "summary": "Cut the 55 whole-line copies of 43 rows already doubled in dev/review-ledger.md in this hand-in, keeping the first copy of each.",
+     "class": "within",
+     "why": "This repairs the damage the task names, so review-yield and review-census count each pass once. It serves 'keep a row once'."
+    },
+    {
+     "id": "L1",
+     "summary": "A merge outside the carry (scripts/sync-with-main.sh's pull) still merges the ledger by git's union. It is not fixed here and is filed in T166.",
+     "class": "within",
+     "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
     }
    ],
    "verdict": "CLEAR"

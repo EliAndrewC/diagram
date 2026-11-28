@@ -42,6 +42,7 @@ mod settle;
 mod trace;
 
 pub use left::Lane;
+pub use settle::{line_key, RowKey};
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
