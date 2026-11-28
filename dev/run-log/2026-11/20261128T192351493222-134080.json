@@ -1,0 +1,43 @@
+{
+  "utc": "2026-11-28T19:23:51Z",
+  "target": "done",
+  "scope": "reference",
+  "seconds": 702,
+  "result": "failed: static",
+  "commit": "fd39a51a11",
+  "first_failure_s": 691.5,
+  "last_failure_s": 691.5,
+  "host": {
+    "load": [
+      17.54,
+      19.34
+    ],
+    "mem_avail_mb": [
+      6189,
+      7063
+    ],
+    "cpu_temp_c": [
+      82.0,
+      88.0
+    ],
+    "stall_s": {
+      "cpu": 60.3,
+      "io": 128.9,
+      "io_full": 94.7,
+      "memory": 12.1
+    },
+    "throttle_ms": {
+      "core": 0,
+      "package": 0
+    }
+  },
+  "phases": {
+    "preflight": 17.0,
+    "reference": 0.0,
+    "hooks-test": 211.0,
+    "counters-inert": 99.0,
+    "static": 692.0,
+    "format": 0.0,
+    "seeds": 10.0
+  }
+}
