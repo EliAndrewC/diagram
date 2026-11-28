@@ -139,15 +139,97 @@ pub fn read_all(common: &Path) -> Vec<Tree> {
         .unwrap_or_default()
 }
 
-/// The pool written whole, through a file beside it, so a reader never sees half of one.
+/// WHERE A HELD TREE STARTED (feature 461 T134, plan D18): the registry's entry for a held tree records its `start` - `develop` or
+/// `origin`, the clone's `start-base` at the handout - and its base's sha, so a hand-in follows the tree's start whatever the
+/// knob says later. Kept on the entry beside [`Tree`]'s fields rather than in it (the easier route: [`Tree`] is built by name at
+/// some forty sites across the crates); [`write`] keeps them while the entry's hold is the same, and drops them at its release.
+// GUARD_EDIT_OK: feature 461 T134 - a new operation, the registry's record of a held tree's start and base
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Started {
+    pub start: String,
+    pub base: String,
+}
+
+/// The ref a tree's own base is kept at until its release (plan D18): `refs/l7r/base/<feature>-<tasks>`, the tasks joined by `-`.
+#[must_use]
+pub fn base_ref(feature: &str, tasks: &[String]) -> String {
+    format!("refs/l7r/base/{feature}-{}", tasks.join("-"))
+}
+
+/// The registry's entries as written.
+fn entries(common: &Path) -> Vec<Value> {
+    let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
+    let value: Value = serde_json::from_str(&text).unwrap_or(Value::Null);
+    value["trees"].as_array().cloned().unwrap_or_default()
+}
+
+/// The entry `e` is the tree `tree`'s.
+fn is_of(e: &Value, tree: &Path) -> bool {
+    e["tree"].as_str().map(Path::new) == Some(tree)
+}
+
+/// The start the registry records for the held tree `tree`, none where it records none.
+#[must_use]
+pub fn started(common: &Path, tree: &Path) -> Option<Started> {
+    let entry = entries(common).into_iter().find(|e| is_of(e, tree))?;
+    Some(Started {
+        start: entry["start"].as_str()?.to_owned(),
+        base: entry["base"].as_str()?.to_owned(),
+    })
+}
+
+/// `started` recorded on the registry's entry for the held tree `tree`, the rest of the pool as it stands. The caller holds the
+/// registry's turn.
+///
+/// # Errors
+/// No held entry for `tree`; the file cannot be written.
+pub fn set_started(common: &Path, tree: &Path, started: &Started) -> Result<(), String> {
+    let mut list = entries(common);
+    let held =
+        |e: &&mut Value| is_of(e, tree) && e["tasks"].as_array().is_some_and(|t| !t.is_empty());
+    let Some(entry) = list.iter_mut().find(held) else {
+        return Err(format!(
+            "{} is held in no entry of the pool",
+            tree.display()
+        ));
+    };
+    entry["start"] = json!(started.start);
+    entry["base"] = json!(started.base);
+    put(common, &list)
+}
+
+/// The pool written whole, through a file beside it, so a reader never sees half of one; a held entry's [`Started`] kept while its
+/// hold is the one it was recorded for.
 ///
 /// # Errors
 /// The file cannot be written or moved into place.
 pub fn write(common: &Path, trees: &[Tree]) -> Result<(), String> {
+    let was = entries(common);
     let list: Vec<Value> = trees
         .iter()
-        .map(|t| json!({"tree": t.tree, "feature": t.feature, "tasks": t.tasks, "since": t.since}))
+        .map(|t| {
+            let mut entry =
+                json!({"tree": t.tree, "feature": t.feature, "tasks": t.tasks, "since": t.since});
+            let same = was.iter().find(|e| {
+                is_of(e, &t.tree)
+                    && e["feature"] == t.feature.as_str()
+                    && e["tasks"] == json!(t.tasks)
+            });
+            if let Some(e) = same.filter(|_| !t.free()) {
+                for key in ["start", "base"] {
+                    if e[key].is_string() {
+                        entry[key] = e[key].clone();
+                    }
+                }
+            }
+            entry
+        })
         .collect();
+    put(common, &list)
+}
+
+/// The registry's entries written whole, through a file beside it.
+fn put(common: &Path, list: &[Value]) -> Result<(), String> {
     let text = format!("{:#}\n", json!({ "trees": list }));
     let path = common.join(FILE);
     let tmp = common.join(format!("{FILE}.tmp"));
@@ -244,6 +326,28 @@ mod tests {
         assert_eq!(pools(&dir), vec![held.clone()]);
         assert_eq!(pools_all(&dir), vec![lane.clone(), held.clone()]);
         assert!(lane.lane() && !held.lane() && !free.lane() && lane.holder() == "lane");
+        // 461 T134: a held tree's start, kept while the hold is the same, dropped once it is another's or free
+        write(&common, &[held.clone(), free.clone()]).unwrap();
+        let at = Started {
+            start: "develop".to_owned(),
+            base: "abc".to_owned(),
+        };
+        assert!(set_started(&common, &free.tree, &at).is_err());
+        assert_eq!(started(&common, &held.tree), None);
+        set_started(&common, &held.tree, &at).unwrap();
+        assert_eq!(started(&common, &held.tree), Some(at.clone()));
+        write(&common, &[held.clone(), free.clone()]).unwrap();
+        assert_eq!(started(&common, &held.tree), Some(at.clone()));
+        let other = Tree {
+            tasks: vec!["T9".to_owned()],
+            ..held.clone()
+        };
+        write(&common, &[other, free.clone()]).unwrap();
+        assert_eq!(started(&common, &held.tree), None);
+        assert_eq!(
+            base_ref("461", &["T1".to_owned(), "T2".to_owned()]),
+            "refs/l7r/base/461-T1-T2"
+        );
         // a registry that cannot be written says where
         let err = write(&dir.join("gone"), &[]).unwrap_err();
         assert!(err.contains("builder-pool.json"), "{err}");

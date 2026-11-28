@@ -165,9 +165,9 @@ fn verified(tree: &Path, main: &str, old: &str, kept: &[String]) -> Result<Vec<S
     Ok(every)
 }
 
-/// One merge of `main` onto `old`, `staging`'s tip, in `tree`: the merge commit and what was resolved, or the files that stop
-/// (the merge aborted, the tree at `old`).
-fn merge(tree: &Path, main: &str, old: &str) -> Result<Merged, String> {
+/// One merge of `main` onto `old` - `staging`'s tip, or for a builder's own base `develop`'s ([`base`]), `into` naming which - in
+/// `tree`: the merge commit and what was resolved, or the files that stop (the merge aborted, the tree at `old`).
+fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, String> {
     let (rc, out) = git(tree, &["checkout", "-q", "--detach", old])?;
     if rc != 0 {
         return Err(format!(
@@ -178,7 +178,7 @@ fn merge(tree: &Path, main: &str, old: &str) -> Result<Merged, String> {
         ));
     }
     let subject = format!(
-        "take main: {MAIN} {} merged into staging {}",
+        "take main: {MAIN} {} merged into {into} {}",
         short(main),
         short(old)
     );
@@ -297,7 +297,7 @@ fn take(tree: &Path, now: &str, between: &dyn Fn()) -> Result<Took, String> {
         if git(tree, &["merge-base", "--is-ancestor", &main, &old])?.0 == 0 {
             return Ok(Took::Held);
         }
-        let (to, resolved) = match merge(tree, &main, &old)? {
+        let (to, resolved) = match merge(tree, &main, &old, "staging")? {
             Ok(merged) => merged,
             Err(files) => {
                 let repair = filed(&common, now, &main, &old, &files)?;
@@ -379,6 +379,8 @@ pub(super) fn cli(tree: &Path, now: &str) -> Reply {
         code,
     }
 }
+
+pub mod base;
 
 #[cfg(test)]
 mod tests;

@@ -30,6 +30,8 @@ pub(crate) fn env(dir: &Path) -> Env {
         apply: Vec::new(),
         // phase 1's base: these worlds have no origin (461 T22's tests set it)
         origin: false,
+        develop: false,
+        land: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
     }
@@ -602,6 +604,9 @@ fn a_handout_asks_for_the_clone_s_sampler_and_never_fails_on_it() {
         words(&["/x/l7r-gate", "land", "--carry", "--no-commit"])
     );
     assert!(super::apply_words(None).is_empty());
+    // the land doors' words (461 T134)
+    assert_eq!(super::land_words(gate()), words(&["/x/l7r-gate", "land"]));
+    assert!(super::land_words(None).is_empty());
 }
 
 #[test]
@@ -664,9 +669,9 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
 }
 
 /// 461 T130, plan D19 and D17's table: the handout reads the CLONE'S switch record - D13 on at every hand-in base but `clone`
-/// (so at `staged`), a start base of `develop` refused until T134 builds it, the old variable refused naming `make tiers`.
+/// (so at `staged`), a start base of `develop` read (built by T134), the old variable refused naming `make tiers`.
 #[test]
-fn the_handout_reads_the_clone_s_knobs_and_refuses_a_start_base_not_yet_built() {
+fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     let (dir, root) = world("pool-knobs");
     let common = root.join(".git").to_string_lossy().into_owned();
     let record = |body: &str| {
@@ -674,8 +679,8 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_a_start_base_not_yet_built() 
         std::fs::write(root.join("dev/switches.json"), body).unwrap();
     };
     // no record, and outside a repository: today's - D13 on, a tree handed out
-    assert_eq!(super::knobs(&common, ""), (true, String::new()));
-    assert_eq!(super::knobs("", ""), (true, String::new()));
+    assert_eq!(super::knobs(&common, ""), (true, false, String::new()));
+    assert_eq!(super::knobs("", ""), (true, false, String::new()));
     for (base, origin) in [
         ("clone", false),
         ("origin", true),
@@ -683,27 +688,26 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_a_start_base_not_yet_built() 
         ("soon", true),
     ] {
         record(&format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"));
-        assert_eq!(super::knobs(&common, ""), (origin, String::new()));
+        assert_eq!(super::knobs(&common, ""), (origin, false, String::new()));
     }
-    let given = super::knobs(&common, "clone").1;
+    let given = super::knobs(&common, "clone").2;
     assert!(
         given.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
     );
     record("{\"start-base\": {\"state\": \"develop\"}}");
-    let develop = super::knobs(&common, "").1;
-    assert_eq!(develop, "start-base is develop, and the staged setting is not built yet (461 T134 builds the handout at develop's tip) - until it lands: make tiers SET=start-base=origin REASON=\"<why>\"");
+    assert_eq!(super::knobs(&common, ""), (true, true, String::new()));
     record("{\"start-base\": {\"state\": \"staging\"}}");
     assert!(super::knobs(&common, "")
-        .1
+        .2
         .starts_with("start-base takes origin, develop, not \"staging\""));
     // the handout says it and hands nothing out; with the knob back, it hands a tree out
     let mut e = env(&dir);
-    e.knobs = develop.clone();
+    e.knobs = given.clone();
     let said = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     assert_eq!(
         said.stderr,
-        format!("builder-tree: refused - no tree handed out: {develop}\n")
+        format!("builder-tree: refused - no tree handed out: {given}\n")
     );
     assert!(pool_of(&root).is_empty());
     e.knobs = String::new();
@@ -713,6 +717,7 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_a_start_base_not_yet_built() 
     assert!(live.knobs.is_empty() || live.knobs.contains("make tiers SET="));
 }
 
+mod develop;
 mod lane;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
