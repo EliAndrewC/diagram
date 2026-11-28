@@ -512,3 +512,17 @@ push on the gate guard's recorded escape, the full gate afterwards and fix forwa
 build owes, by his third: an officially supported expedited route - a small change set cherry-picked straight to `develop`
 and/or `main` as needed - with its own record; and for the reviewer to watch: how often it is used, whether each use was a good
 idea, and whether cases where it was NOT used would have gained much from it.
+
+## His thirty-first message (2026-11-28): BLOCKING MINUTES AGAINST NON-BLOCKING MINUTES - a sum of minutes is not the measure
+
+<!-- SOURCE: GM NOTES -->
+> Okay, but just with regards to the linter, stuff. blocking minutes against non-blocking minutes? like any amount of time that we spend fixing lint errors in the builders affects our task throughput for how many tasks are landing per hour on the develop branch. Whereas adding more rounds to the lengthier step of having to land develop branch changes on main is not something that blocks future tasks. And therefore, does not affect our throughput of tasks completed per hour, so your numbers seem irrelevant. You appear to have drawn the wrong conclusion just by looking at which of two numbers is bigger while actually considering the wrong metrics. Am I missing something?
+<!-- END SOURCE -->
+
+The case: 462 T579 priced moving lint out of the builder by summing minutes - about 134 saved a day in the builders against 390 to
+620 spent at the develop-to-main tier - and concluded against it; the session repeated the conclusion. The first minutes block (a
+task waits on them before it reaches `develop`), the second do not (under 461 FR-012 nothing waits on that tier); what the second
+do cost is builder capacity, build slots, tokens and how far `main` trails. For the reviewer: every cost is read with WHAT IT
+BLOCKS - time on the path to the next task, against time beside it - before two costs are compared; the measure for a change to
+a tier is tasks an hour through the tier that gates the next task, with the resources the change spends elsewhere beside it; and a
+smaller total is no verdict (his fourth message: no single metric is the target).
