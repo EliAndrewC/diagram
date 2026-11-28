@@ -144,7 +144,8 @@ uncovered line is "an issue with our project standards not being fully met", not
 
 It is built now, measured, and adjustable: the base builders branch from, what each tier checks and how often each runs are
 recorded knobs, "so that the eventual process reviewer, once it exists, will be able to consider it and make adjustments to it
-when needed" (the GM, the same message). The base keeps its earlier setting, `origin/main`, as one value of its knob, so the two
+when needed" (the GM, the same message). Each of the two bases - what a builder's tree starts from, and what a hand-in is applied onto -
+keeps its earlier setting, `origin/main`, as one value of its knob, so the two
 can be run and their counts compared; the counts go to the GM and the process reviewer, and the setting changes only by the
 knob's record.
 
@@ -229,8 +230,9 @@ on work a later tier refused are each counted, under the staged base and under t
   2026-11-28: "more about not [pulling] in more things mid-landing"). Under the staged setting, FR-003's lane is the `develop` to
   `main` tier; the correctness tier runs in a worktree of its own, never the coordinator's (FR-001); the route to `main` and its
   push lock are unchanged. The correctness tier wakes the coordinator only as FR-005 wakes it for a red or a stall; a green move
-  to `develop` is no wake. FR-005's once-per-landed-batch wake is the `develop` to `main` tier's. The base (`HAND_IN_BASE`, with
-  `origin/main` kept as a value), each tier's checks and each tier's tempo are recorded knobs. Times expected, to be corrected by
+  to `develop` is no wake. FR-005's once-per-landed-batch wake is the `develop` to `main` tier's. Two bases, each a recorded knob with
+  `origin/main` kept as a value: what a builder's tree starts from (`develop` under US7) and what a hand-in is applied onto
+  (`HAND_IN_BASE`: `staging` under US7); each tier's checks and each tier's tempo are recorded knobs too. Times expected, to be corrected by
   the first day's runs: `staging` to `develop` about 2 to 4 minutes (observed 2026-11-28, method: the `make=land` Phase lines of
   the lane's tree since 15:00Z, nine gates, each step's wall time inside its gate's span - tests 0 to 4.7 minutes, hook suites 0
   to 3; a GUESS from that sample) as a rule and up to about 8 minutes (observed 2026-11-28, method: the same nine gates, the tests'

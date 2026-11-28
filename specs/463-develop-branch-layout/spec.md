@@ -1,4 +1,4 @@
-# Feature 463: a develop branch - the standard two-tier layout in place of the session-named clone
+# Feature 463: a develop branch - a standard layout in place of the session-named clone
 
 **Feature Branch**: none (main, in a session clone) - what this feature proposes to change
 
@@ -12,7 +12,7 @@
 
 ## Why
 
-The GM's words are `request.md`, whole. In short: a clone named after its session is "a weird historical artifact of how we got
+The GM's words are `request.md`, whole, and for his later decision the last blocks of feature 461's `request.md`. In short: a clone named after its session is "a weird historical artifact of how we got
 here"; it dates from several sessions working at once (GM 2026-09-07, feature 197), and one coordinating session a container needs
 none of it. He may point other people, or his day-job sessions, at this repository, and a standard, idiomatic layout serves them
 where a one-off does not. He asked whether a `develop` branch - builders landing into it, it performing the second tier of landing
@@ -41,8 +41,8 @@ them are feature 461's FR-012:
 
 ### US1 - a reader from outside recognizes the layout (P1)
 
-Someone who knows git but not this project opens the repository and finds `main`, `develop`, task branches and worktrees, each
-doing what its name says.
+Someone who knows git but not this project opens the repository and finds `main`, `develop`, `staging`, task branches and
+worktrees, each doing what its name says.
 
 **Acceptance**: the documents that describe where work happens (`CLAUDE.md`, `docs/session-clones.md` or what replaces it) name no
 session-named clone and no private ref as a stage of landing; a session needs no particular name to work.
@@ -68,10 +68,9 @@ conflicts or fails its own checks never reaches `develop`.
   both bases; this feature changes no guard, script or document of the layout before the GM says to begin it.
 - **FR-002** If the GM takes the layout: the coordinating session works in a worktree of a fixed, standard name; builders in
   worktrees on task branches off the base feature 461's knob sets; `/diagram` remains the checkout of `main`.
-- **FR-003** Carried by feature 461 (FR-012): a hand-in merges into `staging`, a correctness tier moves it to `develop`, the full
-  checks move `develop` to `main`.
-- **FR-004** If either is taken: every guard, script and document that names a session clone or forbids a branch - and the base, if US2
-  changed it - is migrated together, each guard's suite proving its new rule. Its list, made at plan time, names the command that
+- **FR-003** - withdrawn by the 2026-11-28 evening amendment (the process change is feature 461's FR-012).
+- **FR-004** If the GM takes the layout: every guard, script and document that names a session clone or forbids a branch is
+  migrated together, each guard's suite proving its new rule. Its list, made at plan time, names the command that
   produced it. It is walked outward from the functions the layout passes through: `l7r_shared::builder_pool::hand_in_base`, the
   session clone's path resolver, `no_branch_hooks.rs`, `main_tree_hooks.rs`. Makefiles, shell scripts and registries that hold a
   name as a string are included, and no list is cut short by `| head`.
@@ -83,10 +82,10 @@ conflicts or fails its own checks never reaches `develop`.
 
 ## Success criteria
 
-- **SC-001** (FR-001): feature 461's counts under both bases exist and have gone to the GM with the session's recommendation on
-  the layout (US2).
-- **SC-002** (FR-002, FR-003, FR-004): if the GM takes them, a session with any name lands work through feature 461's branches to `main` end to end, and no
-  document names the old layout as current (US1).
+- **SC-001** (FR-001): no guard, script or document of the layout has changed before the GM's word, and the session's
+  recommendation on the layout has gone to him with feature 461's counts (US2).
+- **SC-002** (FR-002, FR-004): if the GM takes the layout, a session with any name lands work through feature 461's branches to
+  `main` end to end, and no document names the old layout as current (US1).
 - **SC-003** (FR-005): no landing reaches `main` without a green gate over it, before, during and after (US3).
 - **SC-004** (FR-006): the base can be changed with one knob and is recorded with why (US2).
 
@@ -99,10 +98,10 @@ conflicts or fails its own checks never reaches `develop`.
 ## Decisions and labels
 
 - The layout above is the session's proposal in answer to his question: a GUESS at the better shape until the GM chooses, with
-  US2's comparison of the process change and the base before him.
+  feature 461's US7 counts before him.
 - (a) against (b) is not measured by US2. The choice is the GM's, with the session's recommendation and why.
-- What "a stuck tip" costs (a bad change on `develop` holding what is behind it) is the known price of this shape, the reason merge
-  queues exist; UNMEASURED here until the trial.
+- What a held tier costs (work behind a red at either of 461's tiers) is the known price of this shape, the reason merge queues
+  exist; it is counted by feature 461's US7, not here.
 
 ## Out of scope
 
@@ -121,3 +120,5 @@ conflicts or fails its own checks never reaches `develop`.
 - 2026-11-28, round 3 (spec-fidelity-verify, MODE 3): FAITHFUL.
 - 2026-11-28 (evening): amended after the GM's "let's go with option 3" - the process change and the base carried by 461's
   FR-012; this feature keeps the names, the documents and the layout choice. Owes its own review pass.
+- 2026-11-28 (evening), the amendment's round 1 (spec-fidelity-verify): CHANGES REQUIRED, 6 items - FR-003 withdrawn; FR-004,
+  SC-002 and two labels restated to what 461 carries; the title and US1 naming three branches.
