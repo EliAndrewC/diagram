@@ -73,7 +73,7 @@ session's tree during a gate is never held.
 ### US2 - builders hand in work that is ready to land (P1)
 
 Before a builder's hand-in (`make builder-done`), its tree is rebased onto the current hand-in base (`HAND_IN_BASE`: `staging` under US7, or `origin/main`) with its conflicts resolved by the builder,
-and the landing's cheap first pass (audit entries, ledger rows, plan review owed, file size, pointers) runs green there. A refusal
+and the landing's cheap first pass (audit entries, ledger rows, plan review owed - only at `review-tier` = `builder`, FR-012 as amended 2026-11-28 (late evening) - file size, pointers) runs green there. A refusal
 a builder can answer is answered by the builder that has the context. Coverage stays in the landing's gate only
 (`docs/process-decisions.md`, "REVERSED the same night - coverage stays in the second tier only", the GM 2026-11-26).
 
@@ -158,13 +158,37 @@ knobs is one recorded setting with its reason, changed in one place; the time fr
 on work a later tier refused are each counted, under the staged setting (builders from `develop`, hand-ins onto `staging`) and under the `origin/main`
 setting (both bases `origin/main`).
 
+**Amended 2026-11-28 (late evening): the task review leaves the builder.** The GM: "just as we have taken away lengthy checks
+like our landing gates and linting from the builders that the task review maybe gets taken away from the builders as well. and
+that also gets batched as part of having something go from the develop branch into main"; and, on the classified findings, "I
+agree that develop to main is the correct place to put this because, as you say, the number of defects which ended up landing on
+develop was relatively low, and the cost of preventing them would be disproportionately high" (both `request.md`). So the task
+review - the plan review of a task's decisions - runs at the `develop` to `main` tier, batched over the changes that tier lands,
+beside lint, coverage and the other standards checks (FR-012 as amended). Which tier it runs at is a recorded setting: "that does
+actually seem like a setting that should be tunable and something that the process reviewer should be able to look at" (the
+same evening). The builders "will be small and simple and do only a minimum of checks" (his restatement of the proposal): a
+builder edits, runs the first-tier checks of the crates it touched, and commits. It is the normal process, not a route beside
+it: "I'm not even sure that the size rule to keep things honest is actually the way to go, nor am I sure that this is a matter
+of small changes versus big changes ... I suspect that what we actually want is for our normal process to be more efficient".
+No size rule and no separate small-change route is built - the session's reading of that doubt, the simpler route, not his
+ruling. Warm against cold builders is not decided here: "that feels like something that we can measure", a knob for the process
+reviewer, not built by this amendment. A finding at that tier is counted by its kind, never as one number: "number of code
+changes is the wrong metric unless we are classifying those code changes ... we will want our process reviewer to have metrics
+available which perform those kinds of classifications".
+
+**Acceptance (amended 2026-11-28, late evening)**: at the `develop-to-main` setting a builder hands in a commit carrying its
+`Decisions:` list and no plan section, and waits on no review; the review runs once over each `develop` to `main` batch; each
+finding is recorded with its class, whether a dependent had to change and whether the wrong case had occurred (FR-012); the
+setting moves only by its record, and the findings by class are counted under each setting it has held.
+
 ## Requirements
 
 - **FR-001** The coordinator's tree is never the tree a gate checks; the gate-write guard holds only writes to the tree being gated
   (451 T307 part 1, taken over).
 - **FR-002** `make builder-done` rebases the builder's tree onto the current hand-in base (`HAND_IN_BASE`: `staging` under US7, or
   `origin/main`) and runs the landing's cheap first pass before it
-  commits; a refusal names the fixing command. It runs no coverage.
+  commits; a refusal names the fixing command. It runs no coverage. Amended 2026-11-28 (late evening): the first pass asks the
+  plan review only at `review-tier` = `builder`; at any other setting it asks none, the rest of the pass kept (FR-012 as amended).
 - **FR-003** The landing lane runs in its own worktree, takes hand-ins from the done refs in order, and runs the existing
   `make land` checks there; the push's lock and route are unchanged.
 - **FR-004** A red batch: attribute; the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the
@@ -239,6 +263,39 @@ setting (both bases `origin/main`).
   to 3; a GUESS from that sample) as a rule and up to about 8 minutes (observed 2026-11-28, method: the same nine gates, the tests'
   and hook suites' largest together), `develop` to `main` about 3 to 15 minutes (observed 2026-11-28, method: the same nine gates
   - coverage 1 to 6 minutes, lint and format 1 to 9; a GUESS from that sample).
+  Amended 2026-11-28 (late evening), the task review (US7 as amended):
+  - The builder's tier: a builder edits, runs the first-tier checks of the crates it touched (`make builder-checks`), and commits,
+    the commit's message carrying a short `Decisions:` list - each choice the task line and the plan did not dictate, with its
+    why. At `review-tier` = `develop-to-main` it writes no plan section, runs no `make decide` and waits on no plan review. The
+    `Decisions:` list in the commit, in place of a plan section, is the session's choice of how a builder's decisions reach the
+    later review, not his words.
+  - The task review runs at the tier `review-tier` names; at `develop-to-main`, his decision ("I agree that develop to main is
+    the correct place to put this"), one review over the `Decisions:` lists and the code of the changes the tier lands, batched
+    with lint, coverage and the other standards checks. `review-tier` is a recorded setting of the tiers record (T130's
+    `make tiers`), values `builder` (the review in the builder, as before), `staged-to-develop` and `develop-to-main`, starting at
+    `develop-to-main`, for the process reviewer to move and measure ("a setting that should be tunable"). Keeping `builder` as a
+    value, as the two bases keep `origin/main`, is the session's choice.
+  - A finding at that tier is recorded with its class - edge case inside the task, the mechanism redone, an interface others use
+    changed, scope only, prose only - with whether any dependent had to change and whether the wrong case had occurred before the
+    fix; never as a bare count ("number of code changes is the wrong metric unless we are classifying those code changes"). His
+    words give the edge case against the redone mechanism and the dependent question ("it depends on whether the change that was
+    demanded was addressing an edge case versus fundamentally redoing something about the implementation"); the five class names
+    and the occurred test are the measurement's rubric below, the session's. A finding is fixed forward by a task of its feature
+    (the session's choice); it ejects nothing already on `develop`, EXCEPT a correctness defect - an exception, named for
+    spec-fidelity to rule on - which FR-004's rules handle as any other red.
+  - No size rule and no separate small-change route (his doubt, quoted in US7; the simpler route, not his ruling). Warm against
+    cold builders: not decided, a knob to measure.
+  - The measured basis, both in `dev/measurements/2026-11-28/review-blocks-classified/`: (a) the small-route trial, four fixes
+    built back to back by one builder, 3.6, 2.5, 1.1 and 0.7 minutes start to commit (measured 2026-11-28, method: the builder's
+    own timestamps, `small-route-trial.log`); start to commit only - no hand-in, tier or review timed - and one of the four (T106)
+    prose with no checks run. (b) The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, 26 task episodes (two
+    plan-level reviews counted apart): 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have
+    changed in 3, a few lines each; of the 17 that changed code, the wrong case occurred in 3, was plausible in a day in 8,
+    dormant in 6 (classified 2026-11-28, method: an agent reading each reviewer's text and the builder's edits, checked against
+    the landed commits, the dependent test a counterfactual; `results.md`). Two tooling features over two days: the sample holds
+    no engine or map work.
+  - Built by T171 (the knob and the hand-in), T172 (the batched review and the finding record), T173 (`make decide` and the
+    plan gate reading the setting).
   Feature 463 keeps the names for an outside reader, the documents and the GM's choice between his two layouts.
 
 ## Taken over from feature 451
@@ -281,7 +338,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   landed batch; a batch that writes nothing past the bound while its runner lives wakes the coordinator once, and never silently
   holds the lane (the red case: batch 461-4's gate, 2026-11-28); a filing or a note in the session's tree during a gate is never
   held (US1, US3).
-- **SC-002** (FR-002): a hand-in the landing's first pass would refuse is refused at hand-in with its fixing command, and runs no
+- **SC-002** (FR-002): a hand-in the landing's first pass would refuse is refused at hand-in with its fixing command (that pass as FR-002, amended 2026-11-28, sets it), and runs no
   coverage; landings refused before a gate are well under the night's 19 of 50 (US2).
 - **SC-003** (FR-004): a batch red only with placed coverage, lint or format reds lands whole after one fix-up builder and one more
   gate run; any other red batch lands its other changes as US4 bounds it, the failing change returned as a repair for a fresh
@@ -300,7 +357,13 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 
 - **SC-008** (FR-012): a follow-up task is built on work that is on `develop` and not yet on `main`; a standards gap holds only
   `main`; a correctness failure never reaches `develop`; `main` moves only on the full checks' green; each knob is one recorded
-  setting; and the counts US7 names exist for both settings, staged and `origin/main` (US7).
+  setting; and the counts US7 names exist for both settings, staged and `origin/main` (US7). Amended 2026-11-28 (late evening):
+  at `review-tier` = `develop-to-main` a builder's hand-in carries a `Decisions:` list and no plan section and waits on no
+  review; the review runs once over each `develop` to `main` batch; every finding is recorded with its class, its dependent test
+  and its occurred test, and the findings by class exist under each `review-tier` setting held. Expected, an ESTIMATE: a small
+  fix's builder minutes, start to commit, a few (the trial's 0.7 to 3.6 over four fixes, FR-012's basis (a)); the GM's bar is
+  the whole landing's, "land a small task in minutes instead of tens of minutes" (462's `request.md`, 2026-11-28 late evening),
+  which this criterion does not yet time.
 
 ## Review history
 
