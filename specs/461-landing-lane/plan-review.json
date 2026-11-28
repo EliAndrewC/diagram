@@ -1182,6 +1182,30 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)": {
+   "sha256": "6a7322b023855ddcee1210860b5830dc61fea31836aa0959d8cf75056ffefcc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T109 Approach (checklist part A)": {
+   "sha256": "c171a795fa8639fb2d2fd00a68519b912cb2bb4f5cdfd81e2da740a17d384deb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)": {
+   "sha256": "1bb39d4a945dd2bbcc858a7c4b0960b79863c35120a6eddff313c01729839274",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T110 Approach (checklist part A)": {
+   "sha256": "592006ce86833ba11489d096ab15abe876d5d62bead18d31b1c929abd306ad9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -7965,6 +7989,115 @@
      "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)",
+    "### T109 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T109-hold-by-tasks",
+     "summary": "### T109: a first-pass hold row is attributed by the tasks of its '- and <tasks> cannot land beside it' clause, never by a path, as Refusal::Held; its changes leave the set neither landed nor ejected, a halving under way ends, the rest runs again",
+     "class": "within",
+     "why": "A hold is not a red of the change: FR-004 ejects only a conflict, a repeated red or the change bisection finds, and D6 step 4 pins only on reds. The ruling on ask:lane-T301 says a bookkeeping refusal is not to be counted as a red ejection toward the pin. Reading the hold by the tasks it names, not by a path, makes the attribution say what the row says."
+    },
+    {
+     "id": "T109-hold-stop-owed",
+     "summary": "### T109: once the batch with a held change ends, the runner stops with one owed line naming the waiters and the row's make land commands, rather than form them again every poll",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows FR-003/FR-005 and sketch item 3 (the lane runs batches with no coordinator turn) by adding a stop that wakes the coordinator. It is legitimate here because the lane may not land past a held oldest hand-in: D5 says no hand-in lands ahead of an older one it was not batched with, and batch::form still cuts at another feature (the block's own Found-and-left). So continuing would mean re-running a refused landing every poll or breaking the order. A stop that names the commands is the only outcome that is not silent, which FR-005 requires ('never silently holds the lane'). The stop stands only until T123 (lands before T110) lets the waiting hand-ins form past the hold."
+    },
+    {
+     "id": "T109-named-row-refusal",
+     "summary": "### T109: a first-pass row naming changes (Refusal::Named, its rows whole) becomes a repair entry with why 'refusal' and the rows for their commands; tripwire::PINS does not hold it, so there is no pin and no trip, and it is never halved",
+     "class": "within",
+     "why": "D7 files a repair for a fresh builder. The ruling's tooling fix routes a bookkeeping refusal to the builder with its named command instead of counting it toward the pin and the tripwire, and sketch item 2 gives bookkeeping refusals to the builder that has the context. This does all three."
+    },
+    {
+     "id": "T109-ticks-refusal-stop",
+     "summary": "### T109: 'land: refused before the ticks' (run::TICKS) after a green gate stops the runner with the batch open, ejecting and halving nothing; its line carries the refusal's own make ledger-owed command; the ledger row being written and the batch rerun by the lane itself are left to T117",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ruling's tooling fix asks that this exit be routed to the builder with the refusal's named make command. Its core demand is not to count it as a red ejection toward the pin and tripwire, and that is met in full. The builder route is narrowed to an owed line carrying the command. D7's only builder route is a repair entry that carries an EJECTED done commit, whose hand-in supersedes it. Using it here would eject a batch whose gate was green (red: []) over a ledger row, and that misreading is exactly what the ruling condemns. The line carries the named command, so the coordinator's one act is a command or a dispatch, as D7's table allows. The ruling rests on that, not on T117: T117's filing is not shown in the bundle and carries no lands-before."
+    },
+    {
+     "id": "T109-failing-test-unit",
+     "summary": "### T109: cargo's \"thread '<test>' panicked at <path>:\" line becomes a '<file> test' unit; where a change's delta holds that file it stands in for the crate's test unit, so the culprit is placed rather than halved over the crate; one no change holds is dropped and the crate unit stands",
+     "class": "within",
+     "why": "This is the second half of the ruling's tooling fix verbatim ('place the red on the batch member whose changed files contain the failing test'), and D6 step 2's rule (attribute from the record, halve only what it does not place). When no change holds the file, the crate unit is kept, so the existing attribution stays as a fallback."
+    },
+    {
+     "id": "T109-cover-lines-limb",
+     "summary": "### T109 says nothing of the ruling's other limb, placing a gate red on the member whose changed files contain 'the uncovered lines llvm-cov names'",
+     "class": "within",
+     "why": "FR-004 settles this limb (the GM 2026-11-28 afternoon, 'fix all the coverage issues all at once'). A placed coverage red goes to ONE fix-up builder on top of the batch, not to a single change, and D6 step 2 already places a red cover-run by its crates. Placing coverage line by line on one member would add nothing to that route. Whether FR-004's fix-up route is built is not shown in the bundle. The block should say this limb rests on FR-004 rather than leave it unmentioned; that note does not block."
+    },
+    {
+     "id": "T109-found-left-T123",
+     "summary": "### T109 Approach, Found and left: a held change is the oldest waiting hand-in, so batch::form forms nothing of another feature behind it until its hold ends; not fixed here, filed as T123, lands before T110",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This stall is a defect (the lane idles behind a hold), and T109's own change exposes it, because a held change now waits where it used to be ejected. So 'outside this defect' does not justify it on its own. The cause, though, is batch::form's cut at another feature. FR-004 (never cut at another feature's) and SC-003 (cut only at the cap or a held hand-in) already forbid that cut, and changing it is a change to D5's formation rule, not to attribution. The deferral has the template's form: filed as T123, it lands before T110, and T109's stop with an owed line (above) keeps the stall from going silent in the meantime."
+    },
+    {
+     "id": "T79-template",
+     "summary": "### T79 and ### T79 Approach (checklist part A) are the unfilled task template (placeholders only)",
+     "class": "within",
+     "why": "No decision is made: every field is still a placeholder. A filled section will owe its own review."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)",
+    "### T110 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T110-1 end marks at the keeping step",
+     "summary": "builder-done's keeping step (Found::kept_in), which both the plain done and the hand-in end in, removes after the release the start marks of that feature's handed-in tasks that the pool tree wrote (both layouts, a bundle's mark by its first task, feature by number or directory), leaving every other tree's, task's and feature's marks",
+     "class": "within",
+     "why": "Fixes a wrong outcome the lane itself produced: a handed-in task's stale mark held batch 461-5 and ejected T36 and T87 as reds. The hand-in (FR-002, D3) and the lane taking hand-ins (FR-003) are what was asked; a hand-in whose own mark holds the lane against it defeats both. Covering the plain done too follows from both paths ending in the same keeping step and the work being make land's from then, the same point the landing's own sweep (marks::remove) already ends the mark; it removes nothing the request or spec asks to keep."
+    },
+    {
+     "id": "T110-2 no unstart row",
+     "summary": "the marks are removed without writing an unstart row to task-starts.jsonl, which stays unchanged",
+     "class": "within",
+     "why": "A mechanism choice the spec leaves open. It keeps the start log that ready-beside (land/ready.rs) and the time breakdown read, so the fix does not swap this hold for a 'never started' refusal; it narrows nothing asked."
+    },
+    {
+     "id": "T110-3 readers not taught to ignore handed-in marks",
+     "summary": "the alternative of every mark reader treating a handed-in task's mark as no hold is rejected; removing the mark ends the hold because the holds read the marks alone; marks.rs module doc restated",
+     "class": "within",
+     "why": "Design alternative priced and rejected; the outcome (no hold by a handed-in task) is the same, and the doc restatement records it."
+    },
+    {
+     "id": "T110-4 phase-sources hold left",
+     "summary": "the phase-sources.json hold that make task-unstart also lifts is not lifted at hand-in",
+     "class": "within",
+     "why": "Not a defect left: that hold guards the stage's old code until the work lands, and a hand-in has not landed it; the lane's ejections came from the start mark, not this hold. Leaving correct behavior as it is needs no ruling."
+    },
+    {
+     "id": "T110-5 first-pass HOLD row is T109's",
+     "summary": "how the lane reads a first-pass HOLD row is left to T109",
+     "class": "within",
+     "why": "Scope assignment to a sibling task of the same feature, not a narrowing of what was asked; the block states it lands in either order with T109."
+    },
+    {
+     "id": "T110-6 T104 mark not filed",
+     "summary": "the 451 T104 mark of 2026-11-26 that stood in the clone is not filed, its task being ticked",
+     "class": "within",
+     "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -9634,6 +9767,50 @@
      "summary": "crates() names no crate from an integrate entry's units; read() names the push's output or the carry's log; other handouts over a conflict are refused as before (T09); two files over 1,000 lines are split.",
      "class": "within",
      "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T110": {
+   "section_sha256": "d852222ae46439c485d30ef372c1f4ba9b1339c5a68d8d39f03c834eb7d20eca",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T110-1 end marks at the keeping step",
+     "summary": "builder-done's keeping step (Found::kept_in), which both the plain done and the hand-in end in, removes after the release the start marks of that feature's handed-in tasks that the pool tree wrote (both layouts, a bundle's mark by its first task, feature by number or directory), leaving every other tree's, task's and feature's marks",
+     "class": "within",
+     "why": "Fixes a wrong outcome the lane itself produced: a handed-in task's stale mark held batch 461-5 and ejected T36 and T87 as reds. The hand-in (FR-002, D3) and the lane taking hand-ins (FR-003) are what was asked; a hand-in whose own mark holds the lane against it defeats both. Covering the plain done too follows from both paths ending in the same keeping step and the work being make land's from then, the same point the landing's own sweep (marks::remove) already ends the mark; it removes nothing the request or spec asks to keep."
+    },
+    {
+     "id": "T110-2 no unstart row",
+     "summary": "the marks are removed without writing an unstart row to task-starts.jsonl, which stays unchanged",
+     "class": "within",
+     "why": "A mechanism choice the spec leaves open. It keeps the start log that ready-beside (land/ready.rs) and the time breakdown read, so the fix does not swap this hold for a 'never started' refusal; it narrows nothing asked."
+    },
+    {
+     "id": "T110-3 readers not taught to ignore handed-in marks",
+     "summary": "the alternative of every mark reader treating a handed-in task's mark as no hold is rejected; removing the mark ends the hold because the holds read the marks alone; marks.rs module doc restated",
+     "class": "within",
+     "why": "Design alternative priced and rejected; the outcome (no hold by a handed-in task) is the same, and the doc restatement records it."
+    },
+    {
+     "id": "T110-4 phase-sources hold left",
+     "summary": "the phase-sources.json hold that make task-unstart also lifts is not lifted at hand-in",
+     "class": "within",
+     "why": "Not a defect left: that hold guards the stage's old code until the work lands, and a hand-in has not landed it; the lane's ejections came from the start mark, not this hold. Leaving correct behavior as it is needs no ruling."
+    },
+    {
+     "id": "T110-5 first-pass HOLD row is T109's",
+     "summary": "how the lane reads a first-pass HOLD row is left to T109",
+     "class": "within",
+     "why": "Scope assignment to a sibling task of the same feature, not a narrowing of what was asked; the block states it lands in either order with T109."
+    },
+    {
+     "id": "T110-6 T104 mark not filed",
+     "summary": "the 451 T104 mark of 2026-11-26 that stood in the clone is not filed, its task being ticked",
+     "class": "within",
+     "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
     }
    ],
    "verdict": "CLEAR"

@@ -358,3 +358,28 @@ gate step was 470 of 520 landing minutes; its coverage runs 317 min over 329 run
 batch touching `l7r_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. Nothing watched the
 trend; the session did not notice or raise it. For the reviewer: each landing's gate time by step, against its own history and
 with how much was going on (his seventh message), raised when it climbs - and a fix measured afterwards (his nineteenth).
+
+## His twenty-second message (2026-11-28, in two parts): THE REVIEWER FINDS THE CURRENT BOTTLENECK - noticing without being hostage to the metric
+
+<!-- SOURCE: GM NOTES -->
+> Okay, sounds good. I will leave it to you to do this stuff in the correct order, and then I'll check in again in a little while to see how it's going. I would say that a general note for the process reviewer that is worth adding, which I think is something that we have talked about generally, but I want to make sure that it is an explicit is that to a large extent the goal of the process reviewer is to identify whatever the current bottleneck in the system is. And then from there, it should be able to identify whether or not that bottleneck is unavoidable, or if there are changes that we could make that would alleviate the bottleneck.
+>
+> At one time earlier in this project, I had some actual hard gates that were on things like the length of our tooling checks increasing. Because I found that our tests would just take longer and longer to run over time, left to their own devices. I eventually dropped this because Things were getting bounced back and taking significantly longer because of very small changes that were within the jitter of the amount of normal variance even when things were not truly taking longer. And then when I tried increasing of extra time that something was allowed to take, like saying that something could take 20% longer than last time, then that was large enough that it did not stop things from growing over time. Until we would hit exactly the kind of situation that we are dealing with right now. So I think that the process reviewer needs to have a checklist-based procedure that uses these kinds of metrics, which we should make sure to collect. Like, I don't know off the top of my head whether we are saving off the amount of time that a landing takes. In a way that it is easy to query all landings over some time period in order to
+<!-- END SOURCE -->
+
+(He wrote that the message was cut off, and finished the thought in the next.)
+
+<!-- SOURCE: GM NOTES -->
+> ...query all landings over some period of time in order to look at the change and whether or not it is a problem, but that should be something that the process reviewer should be able to cheaply do and should do in some kind of periodic way. because the two problems that we have seen that we need to make sure the process reviewer avoids are, firstly, just not noticing this kind of thing, and secondarily, being so aggressive about keeping it under control that the work to prevent very small and acceptable increases in things like unit test time end up themselves being the thing that causes everything to take a lot longer than it should. I have seen both of those things happen, and I think we can have some kind of periodic review process that avoids both of them. If we can put together a sensible set of checklists and guardrails and metrics which give us the information that we need without being hostage to the metrics in a Goodhart's Law kind of way, or just failing to notice them when things suddenly get a lot worse in a way that something becomes a bottleneck. So that previous message combined with this one should probably be a note for the process reviewer, work added to the others for when we begin that, which I'm hoping will be later today. hoping that we do not actually have 10 more hours of work on the orchestrator, and that estimate was only because of the inefficiencies that we are now addressing as a high priority.
+<!-- END SOURCE -->
+
+What the session can say today (2026-11-28) to his question whether a landing's time is saved in a way that is easy to query: it
+is saved, and it is not yet easy. Every landing writes a `Phase` line a step (`carry`, `cheap`, `gate`, `static`, `cover-run`,
+`push`, and an `end` line with its tasks and whether it landed) to the clone's `.git/l7r-events/*.jsonl`, each with its start, its
+end, its make target and its tree; `make task-time` and `make where-time` read them, by task. What is missing is the one cheap
+query he describes - every landing over a period, by step, against its own history: the twenty-first message's table was two
+scripts the session wrote on being asked. That query, run on a period, is the reviewer's first tool. The two failures he names,
+which its procedure must avoid both of: not noticing (the twenty-first message's case), and a hard gate on a noisy number (his
+earlier gates on check time bounced work for changes inside the jitter, and a 20% allowance was wide enough for the time to grow
+anyway). The goal he states for the reviewer: find the system's current bottleneck, then say whether it is unavoidable or what
+change would relieve it.
