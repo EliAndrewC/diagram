@@ -149,3 +149,29 @@ is a castle seat built for siege on the Crab clan's border, whose wall exists to
 Japan's enclosed castle towns. The GM, 2026-11-26: *"yes I accept the 2.8% figure as canon for the reasons explained"*. The
 capital's samurai on country estates along the approaches (about 47 households, 15% of its samurai) are a separate line and
 are not part of this figure.
+
+## An expedite, for the rest of the session of 2026-11-28, does not wait on the full gate (2026-11-28)
+
+The case was 461 T101 on 2026-11-28 - the task that removes the landing lane's batch limit, that day's largest bottleneck. Its
+code was finished about 17:15Z; it was ejected three times by landings ahead of it on shared files (a hand-in on a stale base, a
+stale merge of the plan's review record, a real conflict with T126's amendment of the same plan decision); the session then
+"expedited" it - a hand landing with the lane held - which skipped the queue and a builder's pass but not the full gate, waited
+9 minutes for another batch's gate first, lost one gate to a flaky coverage run in a crate T101 does not touch (462 T575) and one
+push to a landing a builder's hand-in started behind the hold; it landed at 19:27Z, over two hours from finished code.
+
+The GM, 2026-11-28:
+
+<!-- SOURCE: GM NOTES -->
+> Okay, I mean, I guess I'm glad that we're close to the end, but you're saying that our expedited process in order to get something deployed as quickly as possible took a really long time, and it's now in what you describe as its last gate 15 minutes in. And I think my basic question is why there had to be so many gates for something that we specifically said we were skipping past the normal procedures in order to deploy quickly, because it is our biggest bottleneck in productivity for the things that we're trying to get done today.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, well, it sounds like this was just kind of a weird one-time thing that is not likely to repeat in the future, so what I am taking away from this is that there are no larger process changes that we need to make above and beyond what we are already in the middle of doing. But I guess at least for the rest of this session that we find ourselves it seems pretty important that if we have something that is an incredibly serious bug that has cost us the majority of wall clock time and is slowing us to a crawl relative to how fast we should be going, and then we say we it in an expedited way that bypasses our normal procedures that we do that in a way that does not go through like an hour worth of checks or whatever it is that it's been. I think it might genuinely be more than that.
+<!-- END SOURCE -->
+
+The session's reading, said to him in reply and not contradicted: for the rest of THAT SESSION, where he or the session calls
+something an expedite - the top bottleneck, normal procedure bypassed by name - the lane is stopped at once (`make lane-stop
+NOW=1`), the change is carried, its own crates' tests are run, and it is pushed on the gate guard's recorded escape
+(`GATE_STAMP_OK`, these words its reason); the full gate runs on main afterwards and what it finds is fixed forward. Its bound
+is his: that session, and a case of that weight. An officially supported route is the process reviewer's to build (his next
+message, `specs/449-rust-codebase/port-talk-gm-goal.md`, his thirtieth).

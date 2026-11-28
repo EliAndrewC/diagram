@@ -214,3 +214,22 @@ on it until I tell you to" stood), and he then said the words above.
 What the session took from it (its words): no push while work flows to main; a backup push of `staging` and `develop` only when a
 branch has stood ahead of main past a bound - a time or a count of commits, a GUESS knob seeded at about an hour from his words -
 and a failed push never holding a hand-in or a tier.
+
+## The GM, 2026-11-28 (evening): an expedite does not go through an hour of checks
+
+<!-- SOURCE: GM NOTES -->
+> Okay, I mean, I guess I'm glad that we're close to the end, but you're saying that our expedited process in order to get something deployed as quickly as possible took a really long time, and it's now in what you describe as its last gate 15 minutes in. And I think my basic question is why there had to be so many gates for something that we specifically said we were skipping past the normal procedures in order to deploy quickly, because it is our biggest bottleneck in productivity for the things that we're trying to get done today.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, well, it sounds like this was just kind of a weird one-time thing that is not likely to repeat in the future, so what I am taking away from this is that there are no larger process changes that we need to make above and beyond what we are already in the middle of doing. But I guess at least for the rest of this session that we find ourselves it seems pretty important that if we have something that is an incredibly serious bug that has cost us the majority of wall clock time and is slowing us to a crawl relative to how fast we should be going, and then we say we it in an expedited way that bypasses our normal procedures that we do that in a way that does not go through like an hour worth of checks or whatever it is that it's been. I think it might genuinely be more than that.
+<!-- END SOURCE -->
+
+The case was 461 T101 on 2026-11-28 - the task that removes the landing lane's batch limit, that day's largest bottleneck. Its
+code was finished about 17:15Z; it was ejected three times by landings ahead of it on shared files (a hand-in on a stale base, a
+stale merge of the plan's review record, a real conflict with T126's amendment of the same plan decision); the session then
+"expedited" it - a hand landing with the lane held - which skipped the queue and a builder's pass but not the full gate, waited
+9 minutes for another batch's gate first, lost one gate to a flaky coverage run in a crate T101 does not touch (462 T575) and one
+push to a landing a builder's hand-in started behind the hold; it landed at 19:27Z, over two hours from finished code.
+The ruling and the session's reading of it are `docs/gm-rulings.md` ("An expedite, for the rest of the session of 2026-11-28");
+the officially supported route is the process reviewer's to build (his thirtieth message in the port-talk list).
