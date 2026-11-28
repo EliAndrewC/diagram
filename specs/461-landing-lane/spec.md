@@ -325,3 +325,4 @@ The acceptance of each user story, gathered by requirement (the measures themsel
 - 2026-11-28 (evening), US7 / FR-012 / SC-008 added (the GM's three branches): spec-fidelity CHANGES REQUIRED, 6 items (no batch
   cap; reds at either tier by FR-004's rules; the hand-in base; the tiers' wakes; who has the counts; FR-012's place, the fast
   tier's label and the build task), then CHANGES REQUIRED, 1 item (T120's and T101's lines still cutting at `LANE_MAX`), applied.
+- 2026-11-28 (evening), round 3: FAITHFUL; then the two bases told apart (a builder's start, a hand-in's base), after feature 463's reviewer's aside.
