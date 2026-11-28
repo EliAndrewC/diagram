@@ -281,3 +281,9 @@ The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from 
 episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
 of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `dev/measurements/2026-11-28/review-blocks-classified/results.md`
 (classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).
+
+## The GM, 2026-11-28 (late evening): the task review at develop-to-main, decided on the classified findings
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah. Given that set of findings, then I agree that develop to main is the correct place to put this because, as you say, the number of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately high. So It sounds like you are currently building the staging versus develop branch thing and that you are doing so, I hope, bypassing our normal procedures rather than just falling back into the exact pattern that I called out a little while ago, where you just hand things off to builders and then have them do the normal thing, even though we have just said that that's not what we want for right now?
+<!-- END SOURCE -->
