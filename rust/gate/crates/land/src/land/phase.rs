@@ -112,7 +112,8 @@ impl Land {
 /// `end` line) - with the make target it ran under (`builder-done`), its first task and its feature:
 /// - `found` (the pool tree found and its refusals asked), `fetch` (`git fetch origin`), `apply` (the scratch commit, the tree
 ///   detached at the base, the work applied there), `first-pass` (the landing's first pass whole, its code 1 where it refused),
-///   `commit` (the work staged and committed on the base), `keep` (the commit kept, the tree released, the next dispatch printed),
+///   `commit` (the work staged and committed on the base), `swap` (at `staged`, 461 T133: `staging` moved to the commit, its code
+///   1 where the swap was lost and the commit carried onto the new tip), `keep` (the commit kept, the tree released, the next dispatch printed),
 ///   `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its exit code);
 /// - inside `first-pass`'s span, one line a check, `pass:<name>` ([`Land::pass_step`]): `history`, `task-rows`, `records`,
 ///   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`.

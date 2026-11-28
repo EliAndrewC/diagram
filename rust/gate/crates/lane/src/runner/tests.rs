@@ -10,8 +10,8 @@ use l7r_gate_core::ci::fixtures::repo;
 use serde_json::json;
 
 use super::{
-    argv, built_from, built_line, free, held, holder, lock_path, on_hand_in, release, remaining,
-    start, stop, stop_path, work, work_cli, Resume, Run, STOP,
+    argv, built_from, built_line, free, held, holder, lock_path, on_hand_in, on_hand_in_check_tier,
+    release, remaining, start, stop, stop_path, work, work_cli, Resume, Run, STOP,
 };
 use crate::log::{self, BatchState};
 
@@ -529,6 +529,20 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
     let failed = work_cli(&unlogged, &env);
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.starts_with("lane: the runner failed: lane: "));
+}
+
+#[test]
+fn the_check_tier_s_runner_start_is_a_seam_that_passes_the_hand_in_s_reply_through() {
+    // 461 T133: the correctness tier's runner is 461 T135's; until then nothing is started, at either setting
+    let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];
+    let done = || l7r_gate_core::Reply {
+        stdout: "handed in\n".to_owned(),
+        stderr: String::new(),
+        code: 0,
+    };
+    for staged in [true, false] {
+        assert_eq!(on_hand_in_check_tier(&hand_in, done(), staged), done());
+    }
 }
 
 #[test]

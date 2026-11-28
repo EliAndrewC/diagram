@@ -1,0 +1,147 @@
+//! THE HAND-IN ONTO `staging` (feature 461 T133, plan D17; D4 as amended 2026-11-28), the knob `hand-in-base` at `staged`:
+//!
+//! - the base is `staging`'s tip T ([`base`]; no fetch: `staging` is the clone's own ref and nothing here reads `origin/main`),
+//!   the tree detached there and the scratch commit applied as at every base; a conflict there is with another builder's hand-in
+//!   since this tree started, the BUILDER'S: left in the tree, its paths named, as at every base;
+//! - the first pass is asked against T (D4 as amended: the builder's own work, not every other builder's unlanded hand-in), the work
+//!   committed on T, and `staging` moved from T to the commit by the swap ([`moved`], `branches::advance`, the one function that
+//!   moves it);
+//! - a LOST swap (another hand-in, or main taken, moved `staging` first) is carried ([`carried`]): the commit applied onto the tip
+//!   that stands by the same no-commit carry, committed there and the swap tried again - its first pass not asked again (its rows
+//!   are the builder's own files, and the landing asks them all again, FR-008) - at most [`HAND_IN_TRIES`] times; a carry that
+//!   stops in conflict is the conflict above, the builder's; past the bound the work is left as a stop the next run resumes;
+//! - A BUILD HALF STAYS OFF `staging` ([`onto`]): its base is its own tree's HEAD, the base it started at, its commit kept at its
+//!   done ref only and applied onto its closing half's tree (D14), whose hand-in is the one commit that reaches `staging` - so
+//!   `staging` never holds a task whose plan section is still owed;
+//! - the `done` line's `base` ([`word`]) says which: `staged`, `start` for a build half, `origin` or `clone` under the others.
+//!
+//! Under every setting a stop on a conflict writes ONE `hand-in-conflict` line on the pool's log ([`stopped`], D23), so the conflicts
+//! met at hand-in can be counted against those returned later (`make tier-counts`, 461 T141).
+
+use l7r_gate_core::Reply;
+use l7r_gate_task::builder_done::Found;
+use l7r_shared::builder_pool::Base;
+
+use super::super::branches::{self, short, Swap, STAGING};
+use super::super::carry::apply::Applied;
+use super::{io, must, outcome, placed, said, FirstPass, Hand, REFS};
+
+/// A lost swap of `staging` is carried onto the tip that stands and tried again at most this many times before the hand-in stops (a
+/// GUESS knob, `dev/audits/hand-in-tries.md`: a swap is lost only to another hand-in or a tier's move during one commit's span,
+/// seconds; three in a row is a writer in a loop, which a fourth carry would not outlast - the same reading as `TAKE_TRIES`).
+pub const HAND_IN_TRIES: usize = 3;
+
+/// The kind a build half's brief names (`builder_brief.rs`).
+const BUILD_HALF: &str = "build-half";
+
+fn build_half(f: &Found) -> bool {
+    f.kind().as_deref() == Some(BUILD_HALF)
+}
+
+/// Whether this hand-in's commit moves `staging`: at `staged`, and not a build half's.
+pub(super) fn onto(f: &Found, knob: Base) -> bool {
+    knob == Base::Staged && !build_half(f)
+}
+
+/// The `done` line's `base`: the word of the base the commit stands on.
+pub(super) fn word(f: &Found, knob: Base) -> &'static str {
+    match knob {
+        Base::Clone => "clone",
+        Base::Origin => "origin",
+        Base::Staged if build_half(f) => "start",
+        Base::Staged => "staged",
+    }
+}
+
+/// The base at `staged` (D17 step 2): `staging`'s tip - or, for a build half, its own tree's HEAD as found - a `staging` that does
+/// not exist the refusal to say, nothing done.
+pub(super) fn base(f: &Found, tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
+    if build_half(f) {
+        return must(tree, &["rev-parse", "HEAD"]).map(Ok);
+    }
+    Ok(branches::tip(tree, STAGING)?.ok_or_else(|| {
+        said(format!("hand-in: refused - nothing done: hand-in-base is staged and {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n"), 2)
+    }))
+}
+
+/// One `hand-in-conflict` line where an apply stopped in a conflict no rule resolves (every setting; a resume still stopped on the
+/// same conflict writes none).
+pub(super) fn stopped(f: &Found, applied: &Result<Applied, String>) {
+    if let Ok(Applied::Conflict(stops)) = applied {
+        f.conflicted(stops);
+    }
+}
+
+/// D17 step 4's move: `staging` from the base the commit `sha` stands on to it - the tip that stands where the swap was lost.
+pub(super) fn moved(hand: &Hand, sha: &str) -> Result<Option<String>, String> {
+    between();
+    match branches::advance(&hand.tree, STAGING, sha, &hand.base)? {
+        Swap::Moved => Ok(None),
+        Swap::Lost(tip) => Ok(Some(tip)),
+    }
+}
+
+/// A lost swap carried: the commit `sha` (parent the old base) applied onto `tip` uncommitted and on to the commit and the swap
+/// again, its first pass answered; past [`HAND_IN_TRIES`] carries, the work left uncommitted on the old base, kept at the scratch
+/// refs - the state a stop leaves - for the next run, which reads the base again (461 T146) and applies it onto the tip as it is then.
+pub(super) fn carried(
+    hand: &mut Hand,
+    sha: &str,
+    tip: String,
+    first: FirstPass,
+) -> Result<Reply, String> {
+    sha.clone_into(&mut hand.sha);
+    if hand.tries == HAND_IN_TRIES {
+        for task in hand.f.tasks() {
+            let name = format!("{REFS}{}-{task}", hand.f.feature());
+            must(&hand.tree, &["update-ref", &name, sha])?;
+        }
+        io(std::fs::write(hand.file("base"), &hand.base))?;
+        must(&hand.tree, &["reset", "-q", &hand.base])?;
+        return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, hand.f.command()), 1));
+    }
+    hand.tries += 1;
+    hand.base = tip;
+    hand.carried = true;
+    let applied = placed(hand);
+    stopped(hand.f, &applied);
+    match applied {
+        Ok(applied) => outcome(hand, applied, first),
+        Err(why) => {
+            hand.undo()?;
+            Err(format!(
+                "{why} - the work is back in the tree uncommitted, on its old base"
+            ))
+        }
+    }
+}
+
+/// What the kept line adds at `staged`: `staging` moved, and how many lost swaps were carried first.
+pub(super) fn said_moved(onto: bool, tries: usize) -> String {
+    match (onto, tries) {
+        (false, _) => String::new(),
+        (true, 0) => format!(", {STAGING} moved to it"),
+        (true, n) => format!(
+            ", {STAGING} moved to it (carried onto its new tip {n} time(s) after a lost swap)"
+        ),
+    }
+}
+
+// The test seam between a commit and its swap: a second writer moving `staging` first.
+#[cfg(test)]
+thread_local! {
+    pub(super) static BETWEEN: std::cell::RefCell<Option<Box<dyn Fn()>>> = const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn between() {
+    // taken out while it runs, so a hand-in it runs itself meets no seam
+    let seam = BETWEEN.with(|b| b.borrow_mut().take());
+    if let Some(seam) = seam {
+        seam();
+        BETWEEN.with(|b| *b.borrow_mut() = Some(seam));
+    }
+}
+
+#[cfg(not(test))]
+fn between() {}

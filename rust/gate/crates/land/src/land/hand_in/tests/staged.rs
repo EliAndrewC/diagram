@@ -1,0 +1,237 @@
+//! RED FIRST (461 T133, plan D17): the hand-in onto `staging` - two hand-ins racing one tip (the loser carried and landed on the new
+//! tip), a conflict with another builder's hand-in (left in the tree, its line written, `staging` unmoved), a build half kept off
+//! `staging`, and the bound on lost swaps - on scratch clones whose `staging` stands at the clone's HEAD.
+
+use std::cell::Cell;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::Reply;
+use l7r_shared::builder_pool::{self, Base};
+use l7r_shared::tempdir::TempDir;
+use serde_json::Value;
+
+use super::super::super::tests::has;
+use super::super::staged::{BETWEEN, HAND_IN_TRIES};
+use super::super::{none as clear, run};
+use super::{done, handed, holds, landed, nothing_done, pool, DONE, SCRATCH};
+
+const STAGING: &str = "refs/heads/staging";
+
+/// [`pool`]'s world with a second tree held by 9001 T02 and `staging` made at the clone's HEAD, as `make tiers-init` makes it.
+fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
+    let (dir, root, t01) = pool(tag);
+    let t02 = dir.join("t02");
+    git(
+        &root,
+        &["worktree", "add", "-q", "--detach", &t02.to_string_lossy()],
+    );
+    let mut trees = builder_pool::read(&root.join(".git"));
+    trees.push(builder_pool::Tree {
+        tree: t02.clone(),
+        feature: "9001".to_owned(),
+        tasks: vec!["T02".to_owned()],
+        since: String::new(),
+    });
+    builder_pool::write(&root.join(".git"), &trees).unwrap();
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    (dir, root, t01, t02)
+}
+
+/// T02's hand-in at `staged`.
+fn second(t02: &Path) -> Reply {
+    let args = ["T02".to_owned(), "9001".to_owned()];
+    run(&args, t02, "9001 T02: b", "", &Ok(Base::Staged), &clear)
+}
+
+fn tip(root: &Path) -> String {
+    git(root, &["rev-parse", STAGING])
+}
+
+/// The pool's log lines of `event`.
+fn events(root: &Path, event: &str) -> Vec<Value> {
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
+    log.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|l| l["event"] == event)
+        .collect()
+}
+
+/// The seam between a commit and its swap set to `seam` for the test's thread, cleared at the end.
+struct Seam;
+
+impl Seam {
+    fn set(seam: impl Fn() + 'static) -> Self {
+        BETWEEN.with(|b| *b.borrow_mut() = Some(Box::new(seam)));
+        Self
+    }
+}
+
+impl Drop for Seam {
+    fn drop(&mut self) {
+        BETWEEN.with(|b| *b.borrow_mut() = None);
+    }
+}
+
+#[test]
+fn a_hand_in_lands_on_staging_s_tip_and_moves_staging_to_it() {
+    let (_dir, root, t01, _t02) = two("staged-plain");
+    let was = tip(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    has(&said.stdout, ", refs/heads/staging moved to it\n");
+    assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+    let line = events(&root, "done").pop().unwrap();
+    assert_eq!(
+        (&line["handed_in"], &line["base"]),
+        (&Value::Bool(true), &Value::from("staged"))
+    );
+}
+
+#[test]
+fn two_hand_ins_racing_one_tip_the_loser_is_carried_and_landed_on_the_new_tip() {
+    let (_dir, root, t01, t02) = two("staged-race");
+    let base = tip(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    put(&t02, "rust/b.rs", "fn b() {}\n");
+    // T02 hands in between T01's commit and its swap: T01's swap is lost
+    let once = Rc::new(Cell::new(false));
+    let (t02_, once_) = (t02.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            landed(&second(&t02_));
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    has(
+        &said.stdout,
+        "(carried onto its new tip 1 time(s) after a lost swap)",
+    );
+    let b = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
+    assert_eq!(git(&root, &["rev-parse", &format!("{b}^")]), base);
+    // T01's commit stands on T02's, holds its own work alone, and staging names it
+    assert_eq!(done(&root), (b, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+    assert!(!holds(&root, SCRATCH));
+}
+
+#[test]
+fn a_conflict_with_another_builder_s_hand_in_is_left_in_the_tree_with_its_line() {
+    let (_dir, root, t01, t02) = two("staged-conflict");
+    put(&t02, "rust/lib.rs", "fn theirs() {}\n");
+    landed(&second(&t02));
+    let b = tip(&root);
+    put(&t01, "rust/lib.rs", "fn ours() {}\n");
+    let said = handed(&t01, "staged", &clear);
+    nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
+    has(&said.stderr, "rust/lib.rs (");
+    // left in the tree on T02's hand-in, staging unmoved, one line on the pool's log
+    assert_eq!(
+        (git(&t01, &["rev-parse", "HEAD"]), tip(&root)),
+        (b.clone(), b)
+    );
+    assert!(holds(&root, SCRATCH));
+    let stop = events(&root, "hand-in-conflict");
+    assert_eq!(stop.len(), 1);
+    assert_eq!(stop[0]["tasks"], serde_json::json!(["T01"]));
+    has(stop[0]["paths"][0].as_str().unwrap(), "rust/lib.rs (");
+    // a re-run still stopped writes no second line; resolved, it lands on staging
+    nothing_done(&root, &handed(&t01, "staged", &clear), 2, "STOPPED");
+    assert_eq!(events(&root, "hand-in-conflict").len(), 1);
+    put(&t01, "rust/lib.rs", "fn ours() {}\nfn theirs() {}\n");
+    git(&t01, &["add", "--", "rust/lib.rs"]);
+    landed(&handed(&t01, "staged", &clear));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+}
+
+#[test]
+fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
+    let (_dir, root, t01, t02) = two("staged-race-conflict");
+    put(&t01, "rust/lib.rs", "fn ours() {}\n");
+    put(&t02, "rust/lib.rs", "fn theirs() {}\n");
+    let t02_ = t02.clone();
+    let once = Rc::new(Cell::new(false));
+    let once_ = Rc::clone(&once);
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            landed(&second(&t02_));
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
+    let b = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
+    assert_eq!(
+        (git(&t01, &["rev-parse", "HEAD"]), tip(&root)),
+        (b.clone(), b)
+    );
+    assert_eq!(events(&root, "hand-in-conflict").len(), 1);
+}
+
+#[test]
+fn a_build_half_s_hand_in_stays_off_staging_at_its_done_ref() {
+    let (_dir, root, t01, _t02) = two("staged-build-half");
+    let start = git(&t01, &["rev-parse", "HEAD"]);
+    // staging moves on: a build half still stands on the base its tree started at
+    let files = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let later = git(
+        &root,
+        &["commit-tree", &files, "-p", STAGING, "-m", "later"],
+    );
+    git(&root, &["update-ref", STAGING, &later]);
+    let mut log = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(root.join(".git/builder-pool.log"))
+        .unwrap();
+    let brief = serde_json::json!({"event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
+    writeln!(log, "{brief}").unwrap();
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    assert!(!said.stdout.contains("staging moved"));
+    assert_eq!(done(&root), (start, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), later);
+    let line = events(&root, "done").pop().unwrap();
+    assert_eq!(line["base"], Value::from("start"));
+}
+
+#[test]
+fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
+    let (_dir, root, t01, _t02) = two("staged-bound");
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    // a writer in a loop: staging moved before every swap
+    let calls = Rc::new(Cell::new(0));
+    let (root_, calls_) = (root.clone(), Rc::clone(&calls));
+    let seam = Seam::set(move || {
+        calls_.set(calls_.get() + 1);
+        let files = git(&root_, &["rev-parse", "HEAD^{tree}"]);
+        let on = git(
+            &root_,
+            &["commit-tree", &files, "-p", STAGING, "-m", "moved"],
+        );
+        git(&root_, &["update-ref", STAGING, &on]);
+    });
+    let said = handed(&t01, "staged", &clear);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    has(
+        &said.stderr,
+        &format!(
+            "the swap of refs/heads/staging was lost {} times running",
+            HAND_IN_TRIES + 1
+        ),
+    );
+    assert_eq!(calls.get(), HAND_IN_TRIES + 1);
+    assert!(!holds(&root, DONE) && holds(&root, SCRATCH));
+    // the writer stops: the next run resumes, applies the work onto the tip as it is now and lands
+    drop(seam);
+    let now = tip(&root);
+    let resumed = handed(&t01, "staged", &clear);
+    landed(&resumed);
+    assert_eq!(done(&root), (now, "rust/a.rs".to_owned()));
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+}

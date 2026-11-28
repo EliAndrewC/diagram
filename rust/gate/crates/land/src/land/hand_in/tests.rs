@@ -19,6 +19,7 @@ mod fix;
 mod fixup;
 mod moved;
 mod phases;
+mod staged;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
@@ -508,13 +509,13 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
         2,
         "the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone",
     );
-    // 461 T130, plan D17's table: staged is readable and not built - refused where the base is found, naming the task that builds it
+    // 461 T133, plan D17 step 2: staged with no staging branch - refused where the base is found, naming the command that makes it
     let staged = handed(&tree, "staged", &clear);
     nothing_done(
         &root,
         &staged,
         2,
-        "hand-in: refused - nothing done: hand-in-base is staged, and the staged setting is not built yet (461 T133 builds the hand-in onto staging's tip) - until it lands: make tiers SET=hand-in-base=origin",
+        "hand-in: refused - nothing done: hand-in-base is staged and refs/heads/staging does not exist - make tiers-init in the clone makes it",
     );
     // the arm in land.rs: the arguments checked as make builder-done checks them
     let usage = super::super::cli(&["--hand-in".to_owned()], &tree);

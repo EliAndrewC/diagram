@@ -127,10 +127,14 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     let done = land::cli(args, &here());
     // the land crate's one reading of the hand-in base (461 T22; the clone's switch record since T130), so the hand-in and its
     // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
-    let serves = l7r_shared::lane_wake::serves_hand_ins(&land::hand_in_base(&here()));
+    let base = land::hand_in_base(&here());
+    let serves = l7r_shared::lane_wake::serves_hand_ins(&base);
+    let staged = matches!(base, Ok(l7r_shared::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
     let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
     let reply = l7r_gate_lane::runner::on_hand_in(args, done, serves, &here(), &exe());
+    // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135 builds it)
+    let reply = l7r_gate_lane::runner::on_hand_in_check_tier(args, reply, staged);
     land::hand_in_lane_started(args, &here(), began, started);
     reply
 }

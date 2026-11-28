@@ -851,8 +851,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: Exec
 /// Every hand-in starts the runner, idempotently (plan D2) - where the lane serves hand-ins (`serves`, the caller's reading:
 /// `l7r_shared::lane_wake::serves_hand_ins` over the clone's `hand-in-base`, 461 T22, T130): at `origin` and at `staged`. In phase
 /// 1 (`clone`) the coordinator still lands by hand, and a runner batching the same hand-ins would race it. At `staged` plan D17
-/// has a hand-in start BOTH tiers' runners; the correctness tier's is 461 T135's, and until T133 no hand-in succeeds there, so
-/// this start is the lane's alone. A refused hand-in starts nothing; the start's line is added after the hand-in's, and its
+/// has a hand-in start BOTH tiers' runners: this is the lane's, and [`on_hand_in_check_tier`] the correctness tier's. A refused hand-in starts nothing; the start's line is added after the hand-in's, and its
 /// failure never changes the hand-in's exit. `land` is `l7r-gate land`'s arguments: any verb but `--hand-in` passes through
 /// untouched.
 #[must_use]
@@ -876,6 +875,16 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
     let started = start(&common, &runner_exe(&common, exe), "setsid", START_WAIT_S);
     done.stdout += &started.stdout;
     done.stderr += &started.stderr;
+    done
+}
+
+/// THE CORRECTNESS TIER'S RUNNER START AT HAND-IN (461 T133, plan D17 step 5, D20): at `staged` (`staged`, the caller's reading of
+/// the clone's `hand-in-base`) a hand-in that succeeded starts both tiers' runners - the lane's by [`on_hand_in`], the correctness
+/// tier's here. THE SEAM 461 T135 FILLS: that runner is T135's to build, and until it lands there is none to start, so the hand-in's
+/// reply passes through unchanged.
+#[must_use]
+pub fn on_hand_in_check_tier(land: &[String], done: Reply, staged: bool) -> Reply {
+    let _ = (land, staged);
     done
 }
 
