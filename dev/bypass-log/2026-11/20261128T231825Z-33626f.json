@@ -1,0 +1,15 @@
+{
+  "utc": "2026-11-28T23:18:25Z",
+  "target": "plan-gate push",
+  "commit": "c764ac37aa",
+  "why": "the GM 2026-11-28: the task review runs at the develop-to-main tier - the plan's knob row was reviewed with the amendment by spec-fidelity, FAITHFUL round 2",
+  "held": [
+    {
+      "feature": "specs/461-landing-lane",
+      "rule": "plan-review-stale",
+      "blocks": [
+        "## Knobs this plan takes (the record could not settle them)"
+      ]
+    }
+  ]
+}
