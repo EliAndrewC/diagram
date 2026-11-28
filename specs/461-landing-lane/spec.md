@@ -91,13 +91,19 @@ lives wakes the coordinator once, and never silently holds the lane (the red cas
 
 ### US4 - a red batch lands its good changes (P2)
 
-When a batch's gate is red, the lane finds the change that made it red - first by the gate's own report (the failing crate, suite
-or check, and the batch change that touched it), by bisection only where that names none - lands the rest, and returns the
-failing change to the queue as a repair entry. The repair goes to a FRESH builder given the gate's output; no builder is kept past
-its report (451 T308, the GM).
+When a batch's gate is red, the lane reads the gate's own report (the failing crate, suite or check, and the batch change that
+touched it). Every red it places that one pass can fix - lines no test reaches, a lint, a format - goes, ALL TOGETHER, to ONE
+fresh fix-up builder working on top of the whole batch, and the batch is gated once more with that fix and lands whole: "6 tasks
+landed, so let's fix all the coverage issues all at once" (the GM, 2026-11-28). Only what one such pass cannot fix leaves the
+batch: a carry conflict, a red the fix-up's own gate shows again, and a red the report places on no change (that one by bisection,
+ejecting the change it finds). An ejected change returns to the queue as a repair entry for a FRESH builder given the gate's
+output; no builder is kept past its report (451 T308, the GM).
 
-**Acceptance**: where the gate's report attributes the red, the batch's other changes land on the next gate run; where it does not,
-in at most ceil(log2 n) + 1 further runs for a batch of n changes with one bad change (more bad changes, one bisection each); no batch is repaired whole by the coordinator.
+**Acceptance**: a batch whose gate is red only with placed reds of those kinds lands whole after one fix-up builder and one more
+gate run, however many of its changes the reds touch (the red case: batch 461-6, 2026-11-28, whose one coverage gap ejected two
+changes to a repair of their own); where the report places a red on no change, the other changes land in at most ceil(log2 n) + 1
+further runs for a batch of n changes with one bad change (more bad changes, one bisection each); no batch is repaired whole by the
+coordinator.
 
 ### US5 - judgment at integration goes to a fresh agent (P3)
 
@@ -132,8 +138,13 @@ departs from it is refused with the policy's own pick. The case this story was f
   commits; a refusal names the fixing command. It runs no coverage.
 - **FR-003** The landing lane runs in its own worktree, takes hand-ins from the done refs in order, and runs the existing
   `make land` checks there; the push's lock and route are unchanged.
-- **FR-004** A red batch: attribute, else bisect; eject; land the rest; file the repair as a queue entry (US4). How many changes a
-  batch holds and when the lane starts one is a knob, seeded from trial 458's finding (451 T415).
+- **FR-004** A red batch: attribute; the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the
+  batch, then one more gate; bisect only a red placed on no change; eject only a conflict, a red the fix-up's gate repeats, or the
+  change bisection finds; land the rest; file each ejection's repair as a queue entry (US4; the GM 2026-11-28, "fix all the
+  coverage issues all at once"). A batch takes the waiting hand-ins in order whatever their feature, never cut at another
+  feature's (batches cut there averaged 2.4 changes against a cap of 6, measured 2026-11-28, method: the `batch` lines of
+  `l7r-lane/lane.jsonl`, 16 batches); how many changes a batch holds and when the lane starts one is a knob, seeded from trial
+  458's finding (451 T415).
 - **FR-005** The lane wakes the coordinator once per landed batch with a short status, and otherwise only for US5's cases - and
   once for a batch that has written nothing past a bound while its runner lives, so a gate that hangs is never silent (the GM,
   2026-11-28, after a hung test held batch 461-4's gate 4 h 51 min (290.5 minutes, measured 2026-11-28, method: batch 461-4's `run` line in `l7r-lane/lane.jsonl`, 06:42:52Z to 11:33:17Z) with nothing woken: "things look like they've been idle since
@@ -219,8 +230,10 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   held (US1, US3).
 - **SC-002** (FR-002): a hand-in the landing's first pass would refuse is refused at hand-in with its fixing command, and runs no
   coverage; landings refused before a gate are well under the night's 19 of 50 (US2).
-- **SC-003** (FR-004): a red batch lands its other changes as US4 bounds it, the failing change returned as a repair for a fresh
-  builder; no batch is repaired whole by the coordinator (US4).
+- **SC-003** (FR-004): a batch red only with placed coverage, lint or format reds lands whole after one fix-up builder and one more
+  gate run; any other red batch lands its other changes as US4 bounds it, the failing change returned as a repair for a fresh
+  builder; batches are cut only at the cap or a held hand-in, never at another feature's; no batch is repaired whole by the
+  coordinator (US4).
 - **SC-004** (FR-005, FR-008): every integration wake's work goes to a fresh agent, never the coordinator's context, and a change
   lands only through the same gate and push checks as today (US5).
 - **SC-005** (FR-006, FR-007, FR-010): over a like window after the feature lands, against the night of 2026-11-27: landed tasks
