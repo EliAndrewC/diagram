@@ -45,6 +45,7 @@ pub mod spelled;
 pub mod state;
 pub mod switches;
 pub mod tempdir;
+pub mod tiers;
 pub mod tool;
 pub mod transcript;
 pub mod tree;

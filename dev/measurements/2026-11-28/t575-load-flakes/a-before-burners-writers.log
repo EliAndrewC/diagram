@@ -1,0 +1,7 @@
+under-load: group 974822, bound 2026-11-28T19:55:57.595Z (all killed by 2026-11-28T19:56:17.595Z), logs in /tmp/l7r-under-load-2026-11-28T195157595Z-974818
+under-load: `make rust-test CRATE=rust/guard ONLY="guards::scratch_sweep_hooks"` - 4 copies x 8 loops beside 30 burners, bound 4.0 min, group 974822
+  ran 32 of 32: 0 red, 0 cut, 32 green
+  load (1-min, 22 cores): 26.89 at the start 2026-11-28T19:51:57.595Z, peak 71.94, 71.94 at the end 2026-11-28T19:55:14.901Z
+  ended: every loop ran
+  logs: /tmp/l7r-under-load-2026-11-28T195157595Z-974818 (the red and cut runs' output)
+writers=3 Dirty: 619380 kB io-pressure: some avg10=42.28 avg60=37.18 avg300=30.96 total=17871065294

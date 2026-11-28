@@ -609,3 +609,59 @@ incident, step 6). For the session that designs the reviewer (the session's read
   designed against, one kept hidden to judge by) is the known remedy and may be overkill here; he is not sure. He leaves it to the
   reviewer to weigh: worth doing if a kind of failure persists after several changes, not worth its time and tokens if it does
   not appear in practice.
+
+## His thirty-fourth message (2026-11-28): THE FLOOR OF A SMALL TASK - a bottleneck the reviewer must notice unasked
+
+<!-- SOURCE: GM NOTES -->
+> So as far as the overhead that you're describing, can we agree that 20 minutes as a minimum amount of time to make a tiny change is unacceptable? Like, this is something that we keep going over and I keep bringing up, and then we keep making remediations, and then they sort of just go away, and then we revert back to the bad version of what we're doing that makes things take, like, an order of magnitude longer than they should. I realize that this is in large part because we don't yet have a process And hopefully the process reviewer will stop this in the future, but this kind of overhead today is why I thought that we were bundling together tasks. And then not doing really tiny things with a huge amount of overhead. But it sounds like you're saying that even a few lines of code will take 20 minutes. Is that what I'm hearing? And if so, then should we just stop moving forward until we address that? Because that is now the thing that is fundamentally bottlenecking us. Like, if it's going to take hours of work to have us use 3 branches instead of 2, then that makes me believe that what we are doing is so fundamentally broken that we should hit the pause button and fix what we are doing before we move forward. Does that ring true to you? Or am I missing something?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay. Sounds good. Keep running those measurements and let me know when you're ready to discuss what you think we should do and how you think we should measure it and what your plan is for getting that implemented quickly. And I suppose this exchange is a good thing to save to our running notes for a process reviewer, because it is exactly the kind of thing that a process reviewer must be able to notice without me having to point it out. I remain uncertain whether we will be able to build a process reviewer that is capable of doing that, but I sure would like to try, and I think it will be a very interesting undertaking, and it is certainly worth the attempt. And we certainly will not succeed if we do not try. So let's go ahead and capture this exchange and its context for when we eventually pick that up. And then in the meantime, you can let me know when you are ready to resume our discussion. Thank you.
+<!-- END SOURCE -->
+
+### The exchange and its context
+
+His earlier question that opened it (~20:50Z): "Okay, and how long are these kinds of tasks taking to complete, as defined by landing into the staging branch?  For example, \" the guards still read the count as four, because the hooks' environment has no setting for it\" sounds like a small task which I would hope would be a matter of no more than a few minutes at most.  Is that what we expect it to be?"
+The session's figures in reply: 35 hand-ins since 15:44Z, brief to hand-in median 20.2 min (9 under 10 - six of them re-hand-ins under 2 min - 8 at 10-20, 14 at 20-40, 4 at 40+); make task-time SINCE=6h over 31 landed tasks: median 175 non-test code lines, 317 prose lines, 23 make runs, 95 builder turns; 23 of 31 wrote more prose than code; the smallest code task, 461 T110, 47 lines in 18.8 min (8.8 builder thinking, 3.6 compile, 1.8 tests, 1.3 review; 63 turns, 21 make runs); no task of a few lines in the window; "builder thinking" 40-59% of the small tasks. What the session did: paused new feature dispatches, started the step timeline of the six smallest tasks (scratchpad small-task-floor.md). What the session had NOT noticed unasked: it reported a 22-minute median twice that day as a plain fact, and dispatched 30+ single small tasks without bundling.
+
+For the reviewer: the figure was in the session's own reports all day (a 22-minute median task, given twice as a description)
+and in `make task-time`'s tables, and nobody read it as a defect until he asked what a few-line change costs. What it must
+notice unasked: a fixed cost per unit of work that does not scale with the work (minutes, turns and prose lines a task against
+its code lines), a remediation that lapsed (bundling small tasks, 451's rule, unused through 30-odd single dispatches), and a
+larger lever standing before the one being worked (the builder's floor, on every task's path, against the staging branch, which
+shortens a wait the lane fixes had already cut to about five minutes). The step timeline of the six smallest tasks and the
+ranked cuts: the measurement's record, pointed to from 462's request when it lands.
+
+### Added to his thirtieth message (the expedited route): what the first attempt met
+
+What happened when the session tried the ruling above on 461 T130 (2026-11-28, ~21:00Z): `GATE_STAMP_OK` skips only the gate-stamp
+check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit` and `merged-engine-green`
+(`rust/gate/crates/ci/src/ci/gated.rs`) have no escape, so a full `make done` (652 s) still ran in the clone; and three builders'
+hand-ins restarted the lane under the hand landing (461 T152's defect). The session said a true bypass needs an escape on those two
+conditions, and that it would not build one without his word, since it removes a check on `main`.
+He then approved the escape ("Yes, go ahead and add the true bypass as you suggest.", `docs/gm-rulings.md`).
+
+The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `dev/measurements/2026-11-28/small-task-floor/results.md`
+(measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
+
+### CORRECTION to the thirty-fourth entry (2026-11-28, ~22:00Z): the session's claims in that exchange, against the measurement
+
+The session agreed with him BEFORE the measurement came back, and four of its statements did not survive it
+(`dev/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
+per-task table, 30 tasks of more than five working minutes):
+
+- "the fixed cost per task, not the code, sets the time" - the fixed steps (plan section, decide and plan review, claims triage,
+  hand-in, report) were a median 5.6 builder minutes of 18.0 in the six smallest tasks, about 9 composed with one check run, the
+  builder's consult call and the first plan-section call; the work itself (reading, reproducing, code and tests) was 5.5 to 13.1.
+- "nothing in the process would make a five-line change cheaper" - the record's own estimate for a trivial, fully specified change
+  is 11 to 13 minutes, labeled an estimate: no such task landed.
+- "bundling has mostly lapsed ... 30-odd single dispatches" (also written in this entry above) - 5 bundles over 10 of 34 landed rows.
+- "this is now the larger lever", the session's ground for pausing other work - a floor of 6 to 9 minutes a task is 11 to 16% of
+  the window's 1,699 working minutes; 15 of the 30 tasks took 50 working minutes or more and hold about 75% of them, the six
+  longest 42%. The floor is real and cheap to trim; it is not where the evening's minutes went.
+
+For the reviewer, this is the lint trial's failure a fourth time in one day, in the other direction: there the session turned a
+valid change down on a wrong reading; here it agreed to stop work on a reading no measurement had yet given. What it must do
+that the session did not: hold the verdict until the measurement is back, and ask of a floor what SHARE of the whole it is before
+calling it the bottleneck.

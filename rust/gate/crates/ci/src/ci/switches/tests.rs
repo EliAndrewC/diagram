@@ -221,3 +221,39 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     let bad = read(&dir);
     assert!(bad.research.state == "open" && bad.research.why.contains("MALFORMED"));
 }
+
+/// 461 T130: the tiers' knobs are axes of the same file, set by `make tiers` - a throw of a switch keeps each as it stands (it
+/// wrote the three axes alone, and would have reset every knob), and `make switches` shows them from the clone's file.
+#[test]
+fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
+    let dir = repo("tiers-kept");
+    let knob = "{\"state\":\"clone\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
+    put(
+        &dir,
+        "dev/switches.json",
+        &format!("{{\"hand-in-base\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
+    );
+    sets(&dir, "research", "deferred");
+    let text = std::fs::read_to_string(dir.join("dev/switches.json")).unwrap();
+    let now: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(
+        now["hand-in-base"],
+        serde_json::from_str::<serde_json::Value>(knob).unwrap()
+    );
+    assert_eq!(now["research"]["state"], "deferred");
+    // a key no reader names is still dropped (feature 185)
+    assert!(now.get("scope").is_none());
+    let shown = ask(&dir, &["show"]).stdout;
+    assert!(shown.contains("\ntiers (the clone's dev/switches.json;"));
+    assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));
+    // outside a repository the directory's own file is read; a malformed file is replaced whole, as before
+    let bare = scratch("tiers-kept-bare");
+    assert!(ask(&bare, &["show"])
+        .stdout
+        .contains("  hand-in-base       origin                 (default)\n"));
+    put(&dir, "dev/switches.json", "{");
+    sets(&dir, "claims", "report");
+    assert!(std::fs::read_to_string(dir.join("dev/switches.json"))
+        .unwrap()
+        .starts_with("{\n  \"claims\""));
+}

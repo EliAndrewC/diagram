@@ -27,8 +27,15 @@ const KEPT_EVENTS: usize = 2;
 /// How long a closing browser has to answer and then to exit before it is killed.
 #[cfg(not(test))]
 const CLOSE_WAIT: Duration = Duration::from_secs(5);
+/// The test build's, a minute as `lit`'s `READY_WAIT` (462 T575): the wait ends at the browser's exit, so one that closes pays nothing
+/// for the ceiling, and no load reaches it. It was 300 ms: the fake is this test binary, which under coverage writes its profile as it
+/// exits, and beside a busy disk (the kernel holding writers back) that write outlasted the wait - the fake was killed mid-write, and
+/// the report refused the cut profiles (`file header is corrupt`, `no profile can be merged`) with every test green and none named:
+/// 1 of T572's 4 coverage runs and a landing's gate on 2026-11-28, and 2 of 8 runs beside three disk writers.
 #[cfg(test)]
-const CLOSE_WAIT: Duration = Duration::from_millis(300);
+const CLOSE_WAIT: Duration = Duration::from_secs(60);
+/// How often a browser whose pipe has ended is asked for: the pipe's end comes an instant before the process is there to reap.
+const REAP_STEP: Duration = Duration::from_millis(1);
 
 /// Moves fd 0 to 3 and fd 1 to 4, then execs the browser with its arguments (`$0` and `$@`).
 const EXEC_ON_PIPES: &str = "exec 3<&0 4>&1 </dev/null >/dev/null; exec \"$0\" \"$@\"";
@@ -211,13 +218,21 @@ impl Cdp {
         let _ = self.call_within("Browser.close", &json!({}), None, self.close_wait);
         self.to = None;
         let deadline = Instant::now() + self.close_wait;
+        // its exit ends its pipe, which the reader thread tells by hanging up: waited ON, where a step of the wait was slept toward
+        // it (462 T575; 20 ms of the real 5 s, and a 250th of any other wait)
+        while let Some(left) = deadline.checked_duration_since(Instant::now()) {
+            if matches!(
+                self.from.recv_timeout(left),
+                Err(RecvTimeoutError::Disconnected)
+            ) {
+                break;
+            }
+        }
         while Instant::now() < deadline {
             if !matches!(self.child.try_wait(), Ok(None)) {
                 return;
             }
-            // a 250th of the wait a step: 20 ms of the real 5 s, as it always was, and of the tests' 300 ms 1.2 ms, where a fixed 20 ms
-            // was most of a fake browser's close and the tests close one in each (feature 449 T167)
-            std::thread::sleep(self.close_wait / 250);
+            std::thread::sleep(REAP_STEP);
         }
         let _ = self.child.kill();
         let _ = self.child.wait();

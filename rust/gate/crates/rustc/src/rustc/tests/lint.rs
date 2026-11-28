@@ -1,6 +1,7 @@
 //! The lint's passes (feature 451 T325): a crate that names itself in its `[dev-dependencies]` is linted a third time with none read.
 //! And their lanes (feature 451 T355): a pass told to compile its crate alone - its own key standing in the target directory and no
 //! input newer than it - takes the small lane and never waits for a wide build slot; anything else a wide slot.
+//! And the lints a red pass named (feature 462 T580): its `lint` line carries each clippy lint that fired with its count.
 
 use std::path::Path;
 
@@ -8,7 +9,7 @@ use super::super::{check, names_itself};
 use super::alone::{fixture, lane_world, put, since, A_BUILDS_FROM_B};
 use super::phases::phases;
 use super::slot::{quick, quiet};
-use super::{answer, calls, two_crates, world_with};
+use super::{answer, calls, kept_crates, two_crates, world_with};
 use crate::checks::scratch;
 use crate::rustc::kept::alone::DIR;
 use crate::rustc::slot::{take, Taken};
@@ -196,4 +197,74 @@ fn a_lint_outside_a_repository_is_told_nothing_and_takes_a_wide_slot() {
     assert_eq!(lint(&world, &root, "one"), (0, wide.clone()));
     assert_eq!(lint(&world, &root, "two"), (0, wide));
     assert!(!world.target.join(DIR).exists());
+}
+
+/// A fake cargo whose clippy calls print the file `said` beside it on stderr and fail.
+const SAYS: &str =
+    "[ \"$1\" = clippy ] && { cat \"$(dirname \"$0\")/said\" >&2; exit 101; }\nexit 0";
+
+/// A red pass's stderr as clippy 0.1.87 rendered it under `--quiet --message-format=json-render-diagnostics` (observed 2026-11-28 on a
+/// scratch crate, cut to the lines that matter): five clippy diagnostics of three lints, each with its link; a lint of the compiler's
+/// own, which has none. Put in by hand: one link under a release's path where clippy wrote `master`, and three lines that are no
+/// clippy link - a source line quoting one, a help line with no anchor, an anchor with no name.
+const RED: &str = r"error: binding's name is too similar to existing binding
+ --> src/lib.rs:6:23
+  |
+6 |     let coat = 1; let cost = 2; // https://rust-lang.github.io/rust-clippy/master/index.html#quoted
+  |                       ^^^^
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#similar_names
+  = note: `-D clippy::similar-names` implied by `-D clippy::pedantic`
+  = help: to override `-D clippy::pedantic` add `#[allow(clippy::similar_names)]`
+
+error: unused variable: `unused`
+ --> src/lib.rs:5:9
+  = note: `-D unused-variables` implied by `-D warnings`
+  = help: for further information visit https://doc.rust-lang.org/no-anchor
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#
+
+error: this function could have a `#[must_use]` attribute
+ --> src/lib.rs:2:1
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#must_use_candidate
+  = note: `-D clippy::must-use-candidate` implied by `-D clippy::pedantic`
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+ --> src/lib.rs:7:5
+   = help: for further information visit https://rust-lang.github.io/rust-clippy/rust-1.87.0/index.html#unnecessary_cast
+
+error: casting to the same type is unnecessary (`u32` -> `u32`)
+ --> src/lib.rs:7:5
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#unnecessary_cast
+
+error: this function could have a `#[must_use]` attribute
+ --> src/lib.rs:9:1
+  = help: for further information visit https://rust-lang.github.io/rust-clippy/master/index.html#must_use_candidate
+
+error: could not compile `a` (lib) due to 6 previous errors
+";
+
+#[test]
+fn a_red_lints_line_names_each_clippy_lint_that_fired_with_its_count() {
+    let (root, ..) = kept_crates();
+    let world = world_with(&root, SAYS);
+    let line = |text: &str| {
+        let code = lint(&world, &root, text).0;
+        let last = phases(&root).pop().unwrap();
+        assert_eq!(last["step"], "lint");
+        (code, last["lints"].clone())
+    };
+    std::fs::write(world.target.join("said"), RED).unwrap();
+    let named =
+        serde_json::json!({"must_use_candidate": 2, "similar_names": 1, "unnecessary_cast": 2});
+    assert_eq!(line("one"), (1, named));
+    // a red pass that names no clippy lint - a compile error, a lint of the compiler's own - says so with an empty list
+    let hard = "error[E0308]: mismatched types\nerror: could not compile `a` (lib) due to 1 previous error\n";
+    std::fs::write(world.target.join("said"), hard).unwrap();
+    assert_eq!(line("two"), (1, serde_json::json!({})));
+    // a green lint's line carries no list
+    let green = world_with(&root, "exit 0");
+    assert_eq!(lint(&green, &root, "three").0, 0);
+    assert_eq!(
+        phases(&root).pop().unwrap()["lints"],
+        serde_json::Value::Null
+    );
 }

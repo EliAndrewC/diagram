@@ -38,6 +38,10 @@
 //!   Markdown bullets, kept both, the clone's first.
 //! - a `.jsonl`, by record ([`records`], 451 T399): each side's appended records kept, what either pruned dropped.
 //!
+//! - a file `.gitattributes` gives git's `union` merge ([`ledger`], 461 T149): the pick runs with that driver failing too, so the
+//!   file stops where both sides changed it - `dev/review-ledger.md` merged by its rows, a row the clone gained since the base
+//!   never added again; any other, and the ledger where that rule does not apply, git's own union of its three stages.
+//!
 //! Any other conflict - another file, code, or words both sides changed - stops: nothing is resolved, the files and the next command are
 //! printed, the pick is left standing, and `make land` refuses until it is finished. The carry ENDS by verifying: nothing in
 //! progress, nothing unmerged, nothing staged, and each non-spec file of the carried commit in HEAD - changed by the carry (HEAD
@@ -68,6 +72,7 @@ use super::unfinished::{git, git_dir, lines, refusals};
 mod added;
 pub(super) mod apply;
 mod boxes;
+mod ledger;
 mod records;
 mod sections;
 mod words;
@@ -341,7 +346,9 @@ fn resolved(
     let records = Path::new(path)
         .extension()
         .is_some_and(|ext| ext == "jsonl");
-    if !named && !records && prose.is_none() {
+    // a file of git's union merge stopped by the pick's failing driver (461 T149): never left to a hand, whatever its kind
+    let union = ledger::is_union(root, path)?;
+    if !named && !records && prose.is_none() && !union {
         return Err("a file the carry has no rule for".to_owned());
     }
     let mut files = Vec::new();
@@ -355,6 +362,15 @@ fn resolved(
         std::fs::write(&file, &text).map_err(super::io)?;
         files.push(file.to_string_lossy().into_owned());
         sides.push(text);
+    }
+    if union {
+        let by_row = Some(path)
+            .filter(|p| *p == ledger::LEDGER)
+            .and_then(|_| ledger::merged(&sides[0], &sides[1], &sides[2]).ok());
+        return Ok(match by_row {
+            Some(text) => (text, ledger::BY_ROW),
+            None => (ledger::union(root, &files)?, ledger::UNION),
+        });
     }
     if spec("plan.md") {
         return Ok((
@@ -698,6 +714,8 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
             "core.editor=true",
             "-c",
             NO_DRIVER,
+            "-c",
+            ledger::NO_UNION,
             "cherry-pick",
             &sha,
         ],

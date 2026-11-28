@@ -1,0 +1,22 @@
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/browser" --only "$ONLY"
+rust-checks: test FAILED on rust/browser
+
+running 7 tests
+
+failures:
+
+---- cdp::tests::a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches stdout ----
+
+thread 'cdp::tests::a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches' panicked at browser/src/cdp/tests.rs:148:5:
+assertion failed: cdp.close_wait >= Duration::from_secs(60)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    cdp::tests::a_closing_browser_is_waited_for_by_its_exit_under_a_ceiling_no_load_reaches
+
+test result: FAILED. 6 passed; 1 failed; 0 ignored; 0 measured; 27 filtered out; finished in 0.09s
+
+
+rust-checks: 1 crate(s) failed test - fix the failing test cargo names
+make: *** [Makefile:1310: rust-test] Error 1

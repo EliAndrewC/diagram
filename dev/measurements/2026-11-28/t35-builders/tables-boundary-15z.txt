@@ -1,0 +1,256 @@
+== 0. what is read ==
+samples: 15937, 2026-11-26T20:52:11Z to 2026-11-28T20:19:04Z; memory.max values [10.0, 12.0] GiB; oom_kill values [0]
+holdings of a pool tree: 329 (Counter({'fix': 196, None: 75, 'closing-half': 28, 'measurement': 16, 'build-half': 14})); Phase lines: 102067
+the pool log's lane events: 93, the first 11-28T02:07Z; inside regime A 37, from 11-28T02:07Z to 11-28T06:42Z
+the sampler's held (less the lane's) agrees with the pool log's take/release at 15847 of 15937 samples
+
+== 1. the cold/warm boundary: a builder tree's test-build and lint steps by hour, 2026-11-28 (seconds; A's medians first) ==
+  regime A build: n 1229, median 4.2, 25th-75th 1.6-12.1, 90th 22.7, largest 172.4, sum 11376.0 s
+  regime A lint: n 1162, median 6.1, 25th-75th 2.8-12.4, 90th 22.7, largest 127.6, sum 11801.7 s
+  11-28T11Z  build: n 8 median 7.9 90th 118.2 max 118; lint: n 8 median 42.9 90th 132.8 max 133
+  11-28T12Z  build: n 31 median 16.5 90th 32.8 max 114; lint: n 30 median 12.8 90th 53.0 max 65
+  11-28T14Z  build: n 18 median 8.4 90th 73.5 max 219; lint: n 16 median 27.9 90th 226.6 max 406
+  11-28T15Z  build: n 22 median 5.3 90th 34.5 max 129; lint: n 23 median 5.5 90th 12.2 max 43
+  11-28T16Z  build: n 20 median 23.9 90th 84.4 max 85; lint: n 21 median 18.8 90th 43.1 max 95
+  11-28T17Z  build: n 23 median 7.4 90th 37.3 max 63; lint: n 21 median 4.4 90th 23.0 max 37
+  11-28T18Z  build: n 27 median 9.4 90th 26.3 max 63; lint: n 24 median 7.5 90th 27.9 max 44
+  11-28T19Z  build: n 31 median 8.6 90th 63.9 max 159; lint: n 34 median 15.2 90th 79.3 max 232
+  11-28T20Z  build: n 13 median 14.4 90th 34.3 max 53; lint: n 13 median 8.7 90th 38.9 max 44
+  anonymous memory's floor by hour (min / 10th percentile GiB), 2026-11-28 from 11Z: the rust-analyzer's growth
+  11Z 0.86/1.11; 12Z 0.74/1.08; 13Z 0.01/0.74; 14Z 1.36/2.98; 15Z 2.20/2.53; 16Z 2.75/3.11; 17Z 2.80/2.93; 18Z 3.19/3.40; 19Z 3.32/3.76; 20Z 3.82/4.03
+
+== 2. the sampler by pool trees held, each regime (a held tree's builder may be idle or a measurement: at most that many compile) ==
+ A pre-rebuild, warm: 13016 samples, 36.2 h
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      0 |   2.6 | 0.84 / 1.03 / 3.02 | 0 | 0 | 1.4 / 9.8 / 28.7 | 0 / 0 / 22 | 3 | 0.0 | 85%
+      1 |   4.5 | 0.87 / 1.60 / 4.46 | 0 | 0 | 5.5 / 16.7 / 41.2 | 0 / 2 / 22 | 9 | 0.0 | 35%
+      2 |   3.3 | 1.27 / 2.37 / 5.52 | 0 | 0 | 10.6 / 25.0 / 54.3 | 1 / 6 / 32 | 19 | 0.2 | 35%
+      3 |  11.6 | 1.14 / 2.23 / 5.91 | 0 | 0 | 10.2 / 25.0 / 606.9 | 1 / 4 / 31 | 22 | 0.2 | 22%
+      4 |  14.2 | 1.36 / 2.70 / 8.43 | 0 | 5 | 16.8 / 37.1 / 340.9 | 1 / 10 / 49 | 29 | 0.4 | 26%
+ A2 11:34-13:14Z, pre-rebuild: 598 samples, 1.7 h
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      1 |   0.5 | 1.38 / 2.78 / 4.99 | 0 | 0 | 17.1 / 29.9 / 54.9 | 1 / 12 / 20 | 27 | 0.2 | 52%
+      2 |   0.4 | 1.59 / 2.38 / 2.95 | 0 | 0 | 19.0 / 36.8 / 49.1 | 1 / 7 / 13 | 67 | 0.5 | 76%
+      3 |   0.2 | 1.77 / 2.20 / 3.46 | 0 | 0 | 23.3 / 41.5 / 93.9 | 3 / 9 / 18 | 164 | 0.5 | 72%
+      4 |   0.6 | 1.75 / 2.55 / 3.23 | 0 | 0 | 46.3 / 78.1 / 88.5 | 2 / 8 / 16 | 58 | 1.9 | 50%
+ B post-rebuild, cold: 452 samples, 1.3 h
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      1 |   0.0 | 0.74 / 0.74 / 0.74 | 0 | 0 | 10.8 / 10.8 / 10.8 | 1 / 1 / 1 | 0 | 0.0 | 0%
+      2 |   0.1 | 4.11 / 4.59 / 5.59 | 0 | 0 | 35.4 / 51.0 / 56.7 | 3 / 13 / 24 | 7 | 2.6 | 22%
+      3 |   0.4 | 4.51 / 6.36 / 7.20 | 0 | 2 | 41.8 / 56.7 / 70.9 | 5 / 16 / 25 | 4 | 4.0 | 88%
+      4 |   0.8 | 4.49 / 7.10 / 8.97 | 0 | 33 | 45.4 / 97.0 / 105.0 | 9 / 37 / 60 | 3 | 4.5 | 81%
+ C post-rebuild, warm: 1871 samples, 5.2 h
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      0 |   0.1 | 3.00 / 3.68 / 3.78 | 0 | 0 | 18.8 / 29.4 / 30.5 | 1 / 1 / 1 | 9 | 0.4 | 100%
+      1 |   0.1 | 3.58 / 4.21 / 4.96 | 0 | 0 | 17.9 / 21.5 / 23.2 | 3 / 19 / 22 | 22 | 0.8 | 100%
+      2 |   0.4 | 3.67 / 5.05 / 6.69 | 0 | 0 | 21.4 / 45.3 / 55.6 | 2 / 16 / 26 | 67 | 0.4 | 62%
+      3 |   1.4 | 3.75 / 5.00 / 7.61 | 0 | 3 | 20.0 / 38.0 / 90.1 | 2 / 12 / 28 | 63 | 0.6 | 61%
+      4 |   3.0 | 3.83 / 5.06 / 7.02 | 0 | 1 | 23.9 / 43.5 / 186.2 | 2 / 11 / 31 | 51 | 0.7 | 50%
+      5 |   0.2 | 4.74 / 6.63 / 7.18 | 0 | 3 | 28.0 / 43.9 / 48.5 | 4 / 16 / 35 | 24 | 1.6 | 24%
+
+== 2b. the same by CODE builders held (trees whose brief is not a measurement) ==
+ A pre-rebuild, warm
+   code | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      0 |   3.4 | 0.84 / 1.39 / 3.58 | 0 | 0 | 1.6 / 14.2 / 33.5 | 0 / 2 / 22 | 3 | 0.0 | 75%
+      1 |   4.6 | 0.89 / 1.68 / 4.46 | 0 | 0 | 5.9 / 18.9 / 41.2 | 0 / 2 / 23 | 15 | 0.0 | 33%
+      2 |   4.3 | 1.21 / 2.27 / 5.52 | 0 | 0 | 10.1 / 26.4 / 64.0 | 1 / 5 / 32 | 23 | 0.2 | 29%
+      3 |  12.3 | 1.29 / 2.57 / 6.41 | 0 | 0 | 12.8 / 33.1 / 606.9 | 1 / 8 / 34 | 26 | 0.3 | 27%
+      4 |  11.6 | 1.27 / 2.43 / 8.43 | 0 | 5 | 15.1 / 33.2 / 340.9 | 1 / 8 / 49 | 24 | 0.3 | 23%
+ A2 11:34-13:14Z, pre-rebuild
+   code | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      1 |   0.5 | 1.38 / 2.78 / 4.99 | 0 | 0 | 17.1 / 29.9 / 54.9 | 1 / 12 / 20 | 27 | 0.2 | 52%
+      2 |   0.4 | 1.60 / 2.38 / 2.95 | 0 | 0 | 19.0 / 36.8 / 49.1 | 1 / 7 / 13 | 63 | 0.5 | 76%
+      3 |   0.2 | 1.77 / 2.20 / 3.46 | 0 | 0 | 22.7 / 39.5 / 93.9 | 2 / 9 / 18 | 165 | 0.4 | 72%
+      4 |   0.6 | 1.73 / 2.55 / 3.23 | 0 | 0 | 46.6 / 78.8 / 91.9 | 2 / 8 / 16 | 61 | 1.9 | 50%
+ B post-rebuild, cold
+   code | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      2 |   0.1 | 4.11 / 4.59 / 5.59 | 0 | 0 | 35.4 / 51.0 / 56.7 | 3 / 13 / 24 | 7 | 2.5 | 22%
+      3 |   0.4 | 4.51 / 6.36 / 7.20 | 0 | 2 | 41.8 / 56.7 / 70.9 | 5 / 16 / 25 | 4 | 4.1 | 87%
+      4 |   0.8 | 4.49 / 7.09 / 8.97 | 0 | 33 | 45.1 / 96.2 / 105.0 | 9 / 36 / 60 | 3 | 4.5 | 81%
+ C post-rebuild, warm
+   code | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      0 |   0.1 | 3.00 / 3.68 / 3.78 | 0 | 0 | 18.8 / 29.4 / 30.5 | 1 / 1 / 1 | 9 | 0.4 | 100%
+      1 |   0.1 | 3.77 / 5.17 / 6.69 | 0 | 0 | 17.1 / 20.9 / 23.0 | 2 / 16 / 22 | 17 | 0.6 | 100%
+      2 |   0.5 | 3.73 / 5.01 / 5.89 | 0 | 0 | 22.6 / 42.9 / 55.6 | 2 / 12 / 26 | 81 | 0.5 | 65%
+      3 |   1.7 | 3.83 / 5.06 / 7.61 | 0 | 3 | 20.1 / 36.9 / 90.1 | 2 / 12 / 31 | 67 | 0.6 | 57%
+      4 |   2.9 | 3.84 / 5.15 / 7.18 | 0 | 4 | 24.9 / 45.1 / 186.2 | 2 / 11 / 35 | 44 | 0.8 | 48%
+
+== 2c. regime C, by trees held and whether the landing's gate was at work ==
+ gate running: False
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      2 |   0.1 | 3.40 / 4.40 / 4.66 | 0 | 0 | 19.6 / 28.9 / 33.4 | 2 / 10 / 26 | 72 | 0.3 | 0%
+      3 |   0.6 | 3.62 / 4.63 / 5.80 | 0 | 0 | 20.6 / 51.9 / 90.1 | 3 / 11 / 21 | 95 | 0.5 | 0%
+      4 |   1.5 | 3.76 / 4.83 / 6.62 | 0 | 0 | 20.8 / 40.3 / 71.9 | 2 / 10 / 31 | 55 | 0.6 | 0%
+      5 |   0.1 | 4.82 / 6.70 / 7.18 | 0 | 3 | 28.2 / 45.5 / 48.5 | 4 / 17 / 35 | 26 | 1.7 | 0%
+ gate running: True
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      0 |   0.1 | 3.00 / 3.68 / 3.78 | 0 | 0 | 18.8 / 29.4 / 30.5 | 1 / 1 / 1 | 9 | 0.4 | 100%
+      1 |   0.1 | 3.58 / 4.21 / 4.96 | 0 | 0 | 17.9 / 21.5 / 23.2 | 3 / 19 / 22 | 22 | 0.8 | 100%
+      2 |   0.2 | 3.86 / 5.52 / 6.69 | 0 | 0 | 23.0 / 50.2 / 55.6 | 2 / 16 / 26 | 63 | 0.6 | 100%
+      3 |   0.9 | 3.83 / 5.31 / 7.61 | 0 | 3 | 19.9 / 32.1 / 61.9 | 1 / 14 / 28 | 43 | 0.7 | 100%
+      4 |   1.5 | 3.93 / 5.26 / 7.02 | 0 | 1 | 26.7 / 47.8 / 186.2 | 2 / 12 / 26 | 47 | 0.9 | 100%
+      5 |   0.0 | 4.59 / 5.31 / 5.35 | 0 | 0 | 22.3 / 30.1 / 30.4 | 2 / 7 / 7 | 21 | 1.3 | 100%
+
+== 2d. since 461 T101 landed (19:27Z): the lane a batch of every waiting hand-in ==
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      3 |   0.1 | 4.04 / 4.92 / 5.45 | 0 | 0 | 18.5 / 30.9 / 36.5 | 1 / 2 / 3 | 55 | 0.4 | 44%
+      4 |   0.6 | 4.48 / 5.41 / 6.21 | 0 | 0 | 25.4 / 47.6 / 71.9 | 2 / 9 / 22 | 78 | 0.7 | 43%
+      5 |   0.2 | 4.74 / 6.63 / 7.18 | 0 | 3 | 28.0 / 43.9 / 48.5 | 4 / 16 / 35 | 24 | 1.6 | 24%
+
+== 3. is the memory tail the trees' or the slots'? anon (GiB) by rustc processes at the sample, regimes A and C ==
+ A pre-rebuild, warm
+  rustc 0-0: n 5837, anon median 0.83, 90th 1.36, max 3.62
+  rustc 1-4: n 5460, anon median 1.36, 90th 2.04, max 3.90
+  rustc 5-12: n 1135, anon median 2.15, 90th 2.97, max 4.51
+  rustc 13-24: n 521, anon median 3.23, 90th 4.53, max 5.93
+  rustc 25-99: n 63, anon median 5.17, 90th 6.80, max 8.43
+  trees 2, rustc 0-0: n 526, anon median 0.87, 90th 1.81, max 3.62
+  trees 2, rustc 5-12: n 114, anon median 2.19, 90th 2.82, max 3.34
+  trees 2, rustc 13-24: n 38, anon median 2.87, 90th 3.49, max 3.83
+  trees 3, rustc 0-0: n 1827, anon median 0.80, 90th 1.60, max 3.47
+  trees 3, rustc 5-12: n 302, anon median 2.06, 90th 2.86, max 4.19
+  trees 3, rustc 13-24: n 105, anon median 3.12, 90th 4.63, max 5.91
+  trees 4, rustc 0-0: n 1560, anon median 0.79, 90th 1.32, max 3.05
+  trees 4, rustc 5-12: n 653, anon median 2.21, 90th 3.08, max 4.51
+  trees 4, rustc 13-24: n 352, anon median 3.36, 90th 4.60, max 5.93
+ C post-rebuild, warm
+  rustc 0-0: n 323, anon median 3.09, 90th 3.98, max 5.89
+  rustc 1-4: n 1023, anon median 3.74, 90th 4.61, max 5.93
+  rustc 5-12: n 366, anon median 4.40, 90th 5.30, max 6.66
+  rustc 13-24: n 148, anon median 5.39, 90th 6.71, max 7.61
+  rustc 25-99: n 11, anon median 5.90, 90th 6.62, max 7.06
+  trees 2, rustc 0-0: n 28, anon median 3.34, 90th 3.89, max 4.02
+  trees 2, rustc 5-12: n 29, anon median 3.94, 90th 5.14, max 5.90
+  trees 3, rustc 0-0: n 123, anon median 2.95, 90th 4.17, max 5.89
+  trees 3, rustc 5-12: n 96, anon median 4.21, 90th 4.88, max 5.68
+  trees 3, rustc 13-24: n 49, anon median 5.33, 90th 6.73, max 7.61
+  trees 4, rustc 0-0: n 160, anon median 3.12, 90th 4.02, max 5.66
+  trees 4, rustc 5-12: n 215, anon median 4.55, 90th 5.33, max 6.51
+  trees 4, rustc 13-24: n 67, anon median 5.42, 90th 6.29, max 7.02
+  trees 5, rustc 5-12: n 21, anon median 5.07, 90th 5.72, max 6.66
+ the 40 highest anon samples, grouped into episodes (samples within 5 min of each other)
+  11-28T03:59Z: 5 of the 40, max 8.43 GiB, trees 4 (code 4), rustc 46, load 85, gate False, regime A pre-rebuild, warm, held ['461 T81', '461 T77,T79', '461 T25', '461 T84']
+  11-28T13:48Z: 13 of the 40, max 8.08 GiB, trees 4 (code 4), rustc 50, load 100, gate True, regime B post-rebuild, cold, held ['461 T113', '461 T104', '462 T565', '462 T559']
+  11-28T14:06Z: 17 of the 40, max 8.97 GiB, trees 4 (code 4), rustc 60, load 88, gate True, regime B post-rebuild, cold, held ['461 T113', '461 T104', '462 T565', '462 T559']
+  11-28T14:21Z: 1 of the 40, max 7.20 GiB, trees 3 (code 3), rustc 16, load 52, gate False, regime B post-rebuild, cold, held ['461 T113', '462 T565', '462 T559']
+  11-28T16:10Z: 3 of the 40, max 7.61 GiB, trees 3 (code 3), rustc 21, load 42, gate True, regime C post-rebuild, warm, held ['462 T572', '461 T107', '461 T82,T94']
+  11-28T20:16Z: 1 of the 40, max 7.18 GiB, trees 5 (code 4), rustc 19, load 46, gate False, regime C post-rebuild, warm, held ['461 T153', '461 T130', '461 T35', '461 T152', '461 T120']
+ the load maxima: the 5 highest load1 episodes
+  11-28T02:20Z: load1 max 607, 48 of the top 60 samples, trees 3, rustc 5, anon 2.20, gate False, held ['462 T146,T206', '462 T107,T173', '462 T544']
+  11-28T17:54Z: load1 max 186, 12 of the top 60 samples, trees 4, rustc 1, anon 3.83, gate True, held ['462 T567', '461 T101', '461 T129', '461 T126']
+
+== 4. throughput by trees held ==
+  regime | trees | hours at that count | hand-ins (done lines) | per wall hour | per tree-hour | of them measurement / halves
+  A pre-rebuild, warm | 0 | 4.30 | 0 | 0.00 | 0.00 | {}
+  A pre-rebuild, warm | 1 | 4.48 | 12 | 2.68 | 2.68 | {'fix': 7, 'measurement': 2, None: 2, 'closing-half': 1}
+  A pre-rebuild, warm | 2 | 3.41 | 21 | 6.15 | 3.08 | {'fix': 14, 'closing-half': 4, 'measurement': 1, None: 2}
+  A pre-rebuild, warm | 3 | 11.64 | 74 | 6.36 | 2.12 | {None: 2, 'fix': 57, 'closing-half': 7, 'measurement': 5, 'build-half': 3}
+  A pre-rebuild, warm | 4 | 14.49 | 113 | 7.80 | 1.95 | {None: 20, 'measurement': 6, 'fix': 76, 'closing-half': 6, 'build-half': 5}
+  A2 11:34-13:14Z, pre-rebuild | 1 | 1.04 | 0 | 0.00 | 0.00 | {}
+  A2 11:34-13:14Z, pre-rebuild | 2 | 0.36 | 1 | 2.81 | 1.41 | {'fix': 1}
+  A2 11:34-13:14Z, pre-rebuild | 3 | 0.23 | 1 | 4.37 | 1.46 | {'fix': 1}
+  A2 11:34-13:14Z, pre-rebuild | 4 | 0.56 | 5 | 8.96 | 2.24 | {'fix': 3, None: 2}
+  B post-rebuild, cold | 2 | 0.06 | 0 | 0.00 | 0.00 | {}
+  B post-rebuild, cold | 3 | 0.38 | 2 | 5.24 | 1.75 | {'fix': 2}
+  B post-rebuild, cold | 4 | 1.02 | 3 | 2.93 | 0.73 | {'closing-half': 1, 'build-half': 1, 'fix': 1}
+  C post-rebuild, warm | 1 | 0.07 | 2 | 29.75 | 29.75 | {'fix': 2}
+  C post-rebuild, warm | 2 | 0.50 | 2 | 4.00 | 2.00 | {'closing-half': 1, 'fix': 1}
+  C post-rebuild, warm | 3 | 1.45 | 12 | 8.26 | 2.75 | {'fix': 8, 'build-half': 2, 'closing-half': 2}
+  C post-rebuild, warm | 4 | 2.83 | 19 | 6.70 | 1.68 | {'fix': 12, 'closing-half': 4, 'measurement': 1, 'build-half': 2}
+  C post-rebuild, warm | 5 | 0.20 | 1 | 5.01 | 1.00 | {'fix': 1}
+  since T101 (19:27Z) | 4 | 0.60 | 4 | 6.69 | 1.67 | {'closing-half': 1, 'measurement': 1, 'build-half': 2}
+  since T101 (19:27Z) | 5 | 0.20 | 1 | 5.01 | 1.00 | {'fix': 1}
+  a task's brief-to-hand-in minutes (take to done), by the mean count of trees held over its span, code kinds only
+  A pre-rebuild, warm, mean trees <=2.5: n 17, median 24.2, 25th-75th 18.8-31.1, 90th 39.5, largest 66.6, sum 443.3 min
+  A pre-rebuild, warm, mean trees 2.5-3.5: n 67, median 19.7, 25th-75th 13.5-25.7, 90th 36.4, largest 85.5, sum 1521.6 min
+  A pre-rebuild, warm, mean trees >3.5: n 96, median 19.5, 25th-75th 13.8-28.7, 90th 40.1, largest 66.6, sum 2137.5 min
+  A2 11:34-13:14Z, pre-rebuild, mean trees <=2.5: n 2, median 78.8, 25th-75th 20.7-136.8, 90th 136.8, largest 136.8, sum 157.5 min
+  A2 11:34-13:14Z, pre-rebuild, mean trees 2.5-3.5: n 2, median 43.0, 25th-75th 39.0-46.9, 90th 46.9, largest 46.9, sum 85.9 min
+  A2 11:34-13:14Z, pre-rebuild, mean trees >3.5: n 2, median 30.3, 25th-75th 13.3-47.2, 90th 47.2, largest 47.2, sum 60.5 min
+  B post-rebuild, cold, mean trees 2.5-3.5: n 3, median 78.1, 25th-75th 29.1-126.6, 90th 126.6, largest 126.6, sum 233.9 min
+  B post-rebuild, cold, mean trees >3.5: n 5, median 25.6, 25th-75th 17.4-37.8, 90th 50.4, largest 50.4, sum 148.1 min
+  C post-rebuild, warm, mean trees <=2.5: n 1, median 1.8, 25th-75th 1.8-1.8, 90th 1.8, largest 1.8, sum 1.8 min
+  C post-rebuild, warm, mean trees 2.5-3.5: n 9, median 4.5, 25th-75th 1.8-14.3, 90th 56.1, largest 56.1, sum 132.1 min
+  C post-rebuild, warm, mean trees >3.5: n 21, median 24.6, 25th-75th 17.9-29.0, 90th 48.9, largest 105.1, sum 606.3 min
+  the gap from a tree's release to its next handout (min): the coordinator's turnaround, by trees held at the release
+  A pre-rebuild, warm, 0 still held: n 15, median 2.5, 25th-75th 0.8-18.2, 90th 214.7, largest 233.7, sum 608.0 min
+  A pre-rebuild, warm, 1 still held: n 22, median 8.3, 25th-75th 0.6-19.4, 90th 41.0, largest 278.1, sum 707.5 min
+  A pre-rebuild, warm, 2 still held: n 85, median 0.6, 25th-75th 0.1-2.1, 90th 9.8, largest 279.1, sum 537.4 min
+  A pre-rebuild, warm, 3 still held: n 132, median 0.5, 25th-75th 0.1-0.9, 90th 4.4, largest 519.0, sum 1123.4 min
+  A pre-rebuild, warm, 4 still held: n 2, median 0.0, 25th-75th 0.0-0.0, 90th 0.0, largest 0.0, sum 0.0 min
+  A2 11:34-13:14Z, pre-rebuild, 1 still held: n 1, median 62.1, 25th-75th 62.1-62.1, 90th 62.1, largest 62.1, sum 62.1 min
+  A2 11:34-13:14Z, pre-rebuild, 2 still held: n 1, median 68.9, 25th-75th 68.9-68.9, 90th 68.9, largest 68.9, sum 68.9 min
+  A2 11:34-13:14Z, pre-rebuild, 3 still held: n 5, median 1.0, 25th-75th 0.7-4.7, 90th 75.3, largest 75.3, sum 81.6 min
+  B post-rebuild, cold, 2 still held: n 2, median 1.9, 25th-75th 1.2-2.6, 90th 2.6, largest 2.6, sum 3.8 min
+  B post-rebuild, cold, 3 still held: n 4, median 6.0, 25th-75th 0.7-14.1, 90th 14.1, largest 14.1, sum 26.7 min
+  C post-rebuild, warm, 0 still held: n 2, median 3.2, 25th-75th 1.7-4.7, 90th 4.7, largest 4.7, sum 6.4 min
+  C post-rebuild, warm, 1 still held: n 2, median 3.7, 25th-75th 1.4-6.1, 90th 6.1, largest 6.1, sum 7.5 min
+  C post-rebuild, warm, 2 still held: n 12, median 1.3, 25th-75th 0.5-8.8, 90th 9.6, largest 10.2, sum 36.9 min
+  C post-rebuild, warm, 3 still held: n 21, median 1.4, 25th-75th 0.7-6.4, 90th 12.6, largest 35.4, sum 120.2 min
+  C post-rebuild, warm, 4 still held: n 1, median 0.4, 25th-75th 0.4-0.4, 90th 0.4, largest 0.4, sum 0.4 min
+
+== 5. the build slots: slot-wait Phase lines written from a builder's tree (scratch waits left out) ==
+  regime | trees held at the wait's start | tree-hours at that count | waits | minutes waited | per tree-hour (min) | one wait (s): median / 90th / largest
+  A pre-rebuild, warm | 1 | 4.5 | 0 | 0.0 | 0.00 | -
+  A pre-rebuild, warm | 2 | 6.8 | 7 | 1.3 | 0.20 | 5.6 / 52.5 / 52.5
+  A pre-rebuild, warm | 3 | 34.9 | 35 | 11.7 | 0.34 | 10.0 / 60.0 / 70.4
+  A pre-rebuild, warm | 4 | 58.0 | 105 | 32.3 | 0.56 | 9.6 / 49.5 / 141.3
+  A2 11:34-13:14Z, pre-rebuild | 1 | 1.0 | 0 | 0.0 | 0.00 | -
+  A2 11:34-13:14Z, pre-rebuild | 2 | 0.7 | 5 | 1.4 | 1.93 | 15.6 / 28.7 / 28.7
+  A2 11:34-13:14Z, pre-rebuild | 3 | 0.7 | 12 | 4.7 | 6.88 | 13.5 / 54.4 / 74.0
+  A2 11:34-13:14Z, pre-rebuild | 4 | 2.2 | 13 | 7.1 | 3.18 | 27.2 / 72.4 / 102.4
+  B post-rebuild, cold | 3 | 1.1 | 0 | 0.0 | 0.00 | -
+  B post-rebuild, cold | 4 | 4.1 | 12 | 15.2 | 3.72 | 42.6 / 241.0 / 272.5
+  C post-rebuild, warm | 2 | 1.0 | 4 | 0.6 | 0.56 | 4.6 / 20.9 / 20.9
+  C post-rebuild, warm | 3 | 4.4 | 4 | 2.5 | 0.58 | 13.4 / 119.3 / 119.3
+  C post-rebuild, warm | 4 | 11.3 | 90 | 22.7 | 2.00 | 3.0 / 57.9 / 103.7
+  C post-rebuild, warm | 5 | 1.0 | 4 | 0.2 | 0.19 | 1.0 / 9.1 / 9.1
+  since T101 (19:27Z) | 4 | 2.4 | 30 | 10.0 | 4.18 | 2.5 / 102.6 / 103.7
+  since T101 (19:27Z) | 5 | 1.0 | 4 | 0.2 | 0.19 | 1.0 / 9.1 / 9.1
+  the builders' check minutes (builder-checks, rust-test, hooks-test, crate-checks lines from pool trees: build, lint, test, suite, format, cover-*) against their slot waits
+  A pre-rebuild, warm, 2 held: check steps 69.7 min (10.2 a tree-hour), slot waits 1.3 min = 1.9% of checks+waits
+  A pre-rebuild, warm, 3 held: check steps 282.0 min (8.1 a tree-hour), slot waits 11.7 min = 4.0% of checks+waits
+  A pre-rebuild, warm, 4 held: check steps 607.4 min (10.5 a tree-hour), slot waits 32.3 min = 5.1% of checks+waits
+  A2 11:34-13:14Z, pre-rebuild, 2 held: check steps 18.6 min (26.1 a tree-hour), slot waits 1.4 min = 6.9% of checks+waits
+  A2 11:34-13:14Z, pre-rebuild, 3 held: check steps 17.7 min (25.8 a tree-hour), slot waits 4.7 min = 21.0% of checks+waits
+  A2 11:34-13:14Z, pre-rebuild, 4 held: check steps 24.8 min (11.1 a tree-hour), slot waits 7.1 min = 22.2% of checks+waits
+  B post-rebuild, cold, 3 held: check steps 24.9 min (21.7 a tree-hour), slot waits 0.0 min = 0.0% of checks+waits
+  B post-rebuild, cold, 4 held: check steps 52.9 min (12.9 a tree-hour), slot waits 15.2 min = 22.4% of checks+waits
+  C post-rebuild, warm, 2 held: check steps 13.4 min (13.4 a tree-hour), slot waits 0.6 min = 4.0% of checks+waits
+  C post-rebuild, warm, 3 held: check steps 56.1 min (12.9 a tree-hour), slot waits 2.5 min = 4.3% of checks+waits
+  C post-rebuild, warm, 4 held: check steps 195.1 min (17.2 a tree-hour), slot waits 22.7 min = 10.4% of checks+waits
+  C post-rebuild, warm, 5 held: check steps 15.7 min (15.8 a tree-hour), slot waits 0.2 min = 1.2% of checks+waits
+  the landing's own slot waits (lines from the clone or the lane's tree), by regime
+  A pre-rebuild, warm: n 73, median 4.5, 25th-75th 1.0-12.2, 90th 37.3, largest 132.8, sum 922.0 s
+  A2 11:34-13:14Z, pre-rebuild: n 17, median 28.9, 25th-75th 4.5-52.6, 90th 87.8, largest 90.4, sum 542.6 s
+  B post-rebuild, cold: n 6, median 31.1, 25th-75th 4.1-80.6, 90th 104.2, largest 104.2, sum 251.5 s
+  C post-rebuild, warm: n 30, median 8.1, 25th-75th 2.0-19.9, 90th 53.9, largest 91.1, sum 464.5 s
+  how often both wide slots could be busy: share of samples with rustc > 0, and with rustc >= 13 (more than one wide build's 12), by trees held, regime C
+  2 held: rustc>0 81%, rustc>=13 15%, load1 > 22 cores 44%, load1 > 44 12%
+  3 held: rustc>0 76%, rustc>=13 10%, load1 > 22 cores 42%, load1 > 44 7%
+  4 held: rustc>0 85%, rustc>=13 7%, load1 > 22 cores 57%, load1 > 44 10%
+  5 held: rustc>0 97%, rustc>=13 17%, load1 > 22 cores 79%, load1 > 44 10%
+
+== 6. the fifth tree, live: samples with five pool trees held ==
+  2026-11-28T20:06:53Z to 2026-11-28T20:19:04Z, 71 samples (12 min); code builders [4]
+  trees | hours | anon GiB median / 90th / max | within 1 GiB of cap (anon>9) | over 7 GiB | load1 median / 90th / max | rustc median / 90th / max | mem stall (full) s per hour | cpu stall s per sample, median | gate running, share
+      5 |   0.2 | 4.74 / 6.63 / 7.18 | 0 | 3 | 28.0 / 43.9 / 48.5 | 4 / 16 / 35 | 24 | 1.6 | 24%
+
+== 7. the builders' slot waits by the command that waited (make under-load is a LOAD=1 task's own run, several waits at once) ==
+  A pre-rebuild, warm, 3 held: builder-checks n 18 4.2 min; rust-test n 17 7.5 min | without under-load: 11.7 min, 0.34 a tree-hour, largest 70 s
+  A pre-rebuild, warm, 4 held: builder-checks n 50 19.1 min; rust-cover n 4 1.0 min; rust-test n 51 12.2 min | without under-load: 32.3 min, 0.56 a tree-hour, largest 141 s
+  A2 11:34-13:14Z, pre-rebuild, 3 held: builder-checks n 6 2.4 min; rust-cover n 4 1.4 min; rust-test n 2 0.9 min | without under-load: 4.7 min, 6.88 a tree-hour, largest 74 s
+  A2 11:34-13:14Z, pre-rebuild, 4 held: builder-checks n 7 4.0 min; rust-cover n 3 2.4 min; rust-test n 3 0.7 min | without under-load: 7.1 min, 3.18 a tree-hour, largest 102 s
+  B post-rebuild, cold, 4 held: builder-checks n 5 6.2 min; crate-checks n 1 1.2 min; rust-cover n 1 4.0 min; rust-test n 5 3.8 min | without under-load: 15.2 min, 3.72 a tree-hour, largest 273 s
+  C post-rebuild, warm, 3 held: builder-checks n 2 2.2 min; crate-checks n 2 0.3 min | without under-load: 2.5 min, 0.58 a tree-hour, largest 119 s
+  C post-rebuild, warm, 4 held: builder-checks n 21 7.3 min; crate-checks n 2 0.8 min; rust-cover n 2 0.4 min; rust-test n 14 5.3 min; under-load n 51 8.9 min | without under-load: 13.7 min, 1.21 a tree-hour, largest 81 s
+  C post-rebuild, warm, 5 held: builder-checks n 1 0.2 min; crate-checks n 1 0.0 min; rust-test n 2 0.0 min | without under-load: 0.2 min, 0.19 a tree-hour, largest 9 s
+
+== 8. hand-ins per hour in whole clock hours, by the hour's mean trees held (the pool log; an hour needs 55 min inside one regime) ==
+  A pre-rebuild, warm, mean trees 1.5-2.5: hours 5, hand-ins an hour: median 9.0, 25th-75th 6-9, least 4, most 11, mean 7.80
+  A pre-rebuild, warm, mean trees 2.5-3.5: hours 12, hand-ins an hour: median 7.0, 25th-75th 5-10, least 0, most 11, mean 6.17
+  A pre-rebuild, warm, mean trees 3.5-4.5: hours 14, hand-ins an hour: median 8.0, 25th-75th 6-10, least 0, most 10, mean 6.71
+  A2 11:34-13:14Z, pre-rebuild, mean trees 2.5-3.5: hours 1, hand-ins an hour: median 6.0, 25th-75th 6-6, least 6, most 6, mean 6.00
+  B post-rebuild, cold, mean trees 2.5-3.5: hours 1, hand-ins an hour: median 5.0, 25th-75th 5-5, least 5, most 5, mean 5.00
+  C post-rebuild, warm, mean trees 2.5-3.5: hours 4, hand-ins an hour: median 6.5, 25th-75th 6-9, least 5, most 9, mean 6.75
+  C post-rebuild, warm, mean trees 3.5-4.5: hours 1, hand-ins an hour: median 7.0, 25th-75th 7-7, least 7, most 7, mean 7.00

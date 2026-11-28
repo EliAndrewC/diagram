@@ -116,8 +116,9 @@ fn the_loop_passes_each_period_and_holds_the_host_to_one() {
         std::process::id().to_string()
     );
     let held = std::fs::File::create(c.state.join("lock")).unwrap();
-    // a child forked on another test's thread can hold the just-closed lock for an instant, so this waits for it
-    assert!((0..500).any(|_| flock(&held, "-n")));
+    // a child forked on another test's thread can hold the just-closed lock until its exec, so this waits for it - on the lock, under
+    // a ceiling, where 500 tries were a clock of about 0.6 s (462 T575, `scratch_sweep_hooks/disk/low/tests.rs`)
+    assert!(flock(&held, "-w60"));
     assert_eq!(run(&c), 0);
     assert_eq!(lines(&root.join("passes")), 2);
     assert!(flock(&held, "-u"));

@@ -133,7 +133,8 @@ fn the_cleanup_takes_the_idle_dead_targets_alone_and_never_while_a_build_runs_or
     // another sweep holds the lock
     std::fs::create_dir_all(&c.state).unwrap();
     let held = File::create(c.state.join("lock")).unwrap();
-    assert!((0..500).any(|_| flock(&held, "-n")));
+    // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
+    assert!(flock(&held, "-w60"));
     let busy = cache(&c, now(), false);
     assert!(
         busy.code == 1 && busy.stderr.contains("holds the lock") && !removed(&c, "t42-scratch")

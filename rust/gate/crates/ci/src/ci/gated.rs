@@ -51,6 +51,24 @@ fn merged_engine_green(st: Option<&State>, key: &str) -> Condition {
     }
 }
 
+/// The GM's expedite (`docs/gm-rulings.md`, 2026-11-28: "Yes, go ahead and add the true bypass as you suggest."): a failed
+/// condition passes on `EXPEDITE_OK="<reason>"` of two words or more, its line saying so and keeping what it would have refused
+/// for - the change's own crates' tests are the caller's to have run, and the full `make done` is owed on main afterwards. A knob
+/// of the process reviewer's (his thirtieth message): how often it is used and whether each use was right is its to watch.
+fn excused(c: Condition, expedite: Option<&str>) -> Condition {
+    match expedite {
+        Some(reason) if !c.passed && reason.split_whitespace().count() >= 2 => Condition {
+            name: c.name,
+            passed: true,
+            why: format!(
+                "EXPEDITED - {reason}; the full `make done` is owed on main afterwards (unexcused: {})",
+                c.why
+            ),
+        },
+        _ => c,
+    }
+}
+
 fn feature_complete(f: &FeatureStatus) -> Condition {
     Condition {
         name: "feature-complete",
@@ -111,10 +129,11 @@ fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), Strin
         }
     };
     let key = delta::engine_key(root, &tree)?;
+    let expedite = std::env::var("EXPEDITE_OK").ok();
     let conditions = [
         feature_complete(&feature),
-        green_since_edit(st.as_ref(), &now),
-        merged_engine_green(st.as_ref(), &key),
+        excused(green_since_edit(st.as_ref(), &now), expedite.as_deref()),
+        excused(merged_engine_green(st.as_ref(), &key), expedite.as_deref()),
     ];
     for c in &conditions {
         let _ = writeln!(

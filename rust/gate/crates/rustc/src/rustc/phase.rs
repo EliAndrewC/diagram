@@ -20,11 +20,16 @@
 //! failed): the reader's span decides those. WHY JSON and not the `Checking` lines: every pass runs `--quiet`, which prints none
 //! (observed 2026-11-27, method: `cargo clippy --quiet --all-targets` on a scratch crate, stderr empty); the JSON build leaves the
 //! run after it fresh (the same crate's `cargo test -v` read `Fresh`), and a red pass's diagnostics stay rendered on stderr.
+//!
+//! WHICH LINTS A RED LINT NAMED (feature 462 T580): a `lint` line whose code is not 0 carries `lints`, the clippy lints its red pass
+//! named, each with its count (`{"similar_names": 2}`; read from those rendered diagnostics, `lint::named`, which says why and what it
+//! misses) - empty where the pass named none (a compile error, a lint of the compiler's own), and left out of a green line, so a
+//! reader tells a red with no clippy lint from a line written before the field.
 
 use std::path::Path;
 use std::time::SystemTime;
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use l7r_shared::guards::event_log_hooks::{append_row_with, phase_row};
 use serde_json::{json, Value};
@@ -113,6 +118,25 @@ pub(super) fn wrote_compiled<P: AsRef<Path>>(
     compiled: Option<usize>,
 ) {
     write(world, step, manifests, (began, code), None, compiled);
+}
+
+/// A crate's `lint` line: `wrote_compiled`, with the lints a red pass named (feature 462 T580, `lint::named`), none on a green one.
+pub(super) fn wrote_lint(
+    world: &World,
+    manifest: &Path,
+    (began, code): (SystemTime, i32),
+    compiled: Option<usize>,
+    lints: Option<&BTreeMap<String, usize>>,
+) {
+    let mut fields = serde_json::Map::new();
+    fields.insert("crates".into(), json!([shown(world, manifest)]));
+    if let Some(n) = compiled {
+        fields.insert("compiled".into(), json!(n));
+    }
+    if let Some(lints) = lints {
+        fields.insert("lints".into(), json!(lints));
+    }
+    wrote_with(world, "lint", (began, code), fields);
 }
 
 /// `wrote`, naming the record of a test run caught past its bound (`alive`, feature 451 T463, `alive.rs`) where there is one.

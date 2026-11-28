@@ -48,7 +48,7 @@
 //! carried by that command; the second test covers a commit that reached HEAD another way (a carry stopped on a conflict and
 //! finished by hand): a carry is a cherry-pick, so the carried commit has another id and `git branch --contains` never names it,
 //! while a cherry-pick keeps the author's time and the subject. A carry that kept both sides of a conflict is still found, where a
-//! patch-id comparison (`git cherry`) would miss it. From phase 2's base (`HAND_IN_BASE` unset or `origin`, 461 T22, plan D8)
+//! patch-id comparison (`git cherry`) would miss it. From phase 2's base (the clone's `hand-in-base` not `clone`, 461 T22, T130, plan D8)
 //! `make builder-trees` asks it of `origin/main` instead ([`listed`]): the lane lands there and deletes the ref after its push, so
 //! what it lists waits on the lane; the hand-in's and the handout's own asks stay on the clone's HEAD, which D13 keeps at
 //! `origin/main` from then on.
@@ -626,7 +626,7 @@ impl Found {
         &self.tree
     }
 
-    /// The clone's HEAD when the tree was found: where a hand-in applies the work in phase 1 (`HAND_IN_BASE` = `clone`).
+    /// The clone's HEAD when the tree was found: where a hand-in applies the work in phase 1 (`hand-in-base` = `clone`).
     #[must_use]
     pub fn clone_head(&self) -> &str {
         &self.p.head

@@ -318,6 +318,8 @@ fn a_runner_reads_the_hold_between_batches_and_one_coming_up_under_it_leaves() {
         hand_ins: &hand_ins,
         resume: &mut resume,
         step: &mut step,
+        built: "",
+        moved: &|| None,
     };
     assert_eq!(runner::work(&mut run).unwrap(), HELD);
     assert!((clock.get() - 1010.0).abs() < 1e-9);

@@ -1,0 +1,17 @@
+2026-11-28T16:05:55Z
+rust-checks: the coverage run failed on browser - fix what it names (a failing test), then ask again:
+warning: cover-browser/view/browser/rust-3077229-17576447610726479430_1.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077195-17576447610726479430_11.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077234-17576447610726479430_6.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077190-17576447610726479430_6.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077231-17576447610726479430_3.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077193-17576447610726479430_9.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077206-17576447610726479430_0.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077192-17576447610726479430_8.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077232-17576447610726479430_4.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077199-17576447610726479430_15.profraw: invalid instrumentation profile data (file header is corrupt)
+error: no profile can be merged
+error: failed to merge profile data: process didn't exit successfully: `/home/agent/.rustup/toolchains/1.87.0-x86_64-unknown-linux-gnu/lib/rustlib/x86_64-unknown-linux-gnu/bin/llvm-profdata merge -sparse -f cover-browser/view/browser/rust-profraw-list -o cover-browser/view/browser/rust.profdata` (exit status: 1)
+
+rust-checks: cover tests browser 12.1 s
+rust-checks: cover report browser 0.3 s

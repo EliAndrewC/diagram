@@ -7,9 +7,12 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use super::{
-    alive, crates, family, lcov_missed, leak_checked, own, re, run_in, run_seen, stale, tail,
+    alive, crates, family, lcov_missed, leak_checked, own, re, run_in, run_seen, shown, stale,
     tests_tmp, Ran, World,
 };
+
+mod red;
+use red::Step;
 
 /// The flags `show-env` adds to RUSTFLAGS for coverage, every crate built with them. Only the last run's profiles are cleared and only
 /// the tests' binary is built: `llvm-cov clean` rebuilt the crate from scratch on every run (the GM 2026-11-07: "Are we recompiling
@@ -225,7 +228,9 @@ fn build(
 /// `make static`, one crate 8.9 s of it (2026-11-11). Each in its own, the runs share nothing. The tests run as `cargo test` runs them,
 /// from the crate's directory with cargo's variables, but directly. (`cargo test` was said to hold the build directory's lock while they
 /// run; two `cargo test`s' tests were seen to overlap, 19.4 s of crates' tests in an 11.1 s run - feature 449 T160, 2026-11-17.)
-fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> Ran {
+///
+/// The run and the step it ended at ([`Step`], 462 T584): the tests where they are red, else the report.
+fn run_once(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
     let dir = job.manifest.parent().unwrap_or(Path::new("."));
     let tag = dir.file_name().unwrap_or_default().to_string_lossy();
     let view = job.work.join("view").join(&*tag);
@@ -260,7 +265,7 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
     said.push_str(&took(&format!("tests {tag}"), began));
     if tests.code != 0 {
         remove(&view);
-        return tests;
+        return (tests, Step::Tests);
     }
     for k in ["CARGO_TARGET_DIR", "CARGO_LLVM_COV_TARGET_DIR"] {
         env.insert(k.to_owned(), view.display().to_string());
@@ -278,7 +283,21 @@ fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String)
     let done = run_in(Some(&world.root), &world.cargo, &report, &env);
     said.push_str(&took(&format!("report {tag}"), began));
     remove(&view);
-    done
+    (done, Step::Report)
+}
+
+/// One crate's tests and report (`run_once`) - and both once more where every test passed and the report refused a profile cut short
+/// (462 T584, T575's case; why the whole run and not a report over the profiles left: `red.rs`). Inside the one `cover-run` span and
+/// the one leak pin of `run_job`, so the record holds one line for the crate, with the code it ended at: a red line beside a crate
+/// that passed would be a red unit for the landing lane to place.
+fn run_one(world: &World, job: &Job, lcov: &Path, tmp: &Path, said: &mut String) -> (Ran, Step) {
+    let (done, step) = run_once(world, job, lcov, tmp, said);
+    let cut = red::cut_profiles(&done.stderr);
+    if step != Step::Report || done.code == 0 || cut.is_empty() {
+        return (done, step);
+    }
+    said.push_str(&red::again(&tag(&job.manifest), &cut));
+    run_once(world, job, lcov, tmp, said)
 }
 
 /// A crate whose test binary is built: where, its family's directory and environment.
@@ -289,12 +308,30 @@ struct Job {
     env: BTreeMap<String, String>,
 }
 
-/// Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
-/// every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0.
+/// A crate's files with the lines no test reaches.
+pub(super) type Missed = BTreeMap<String, Vec<u32>>;
+
+/// `covered_each` for a caller with no verdict to carry a red run's words in (`uncovered --crate`, the tests): they go to stderr.
 pub(super) fn uncovered_each(
     world: &World,
     owed: &[&PathBuf],
-) -> (BTreeMap<PathBuf, BTreeMap<String, Vec<u32>>>, String) {
+) -> (BTreeMap<PathBuf, Missed>, String) {
+    let (got, said) = covered_each(world, owed);
+    let mut each = BTreeMap::new();
+    for (manifest, (missed, why)) in got {
+        eprint!("{why}");
+        each.insert(manifest, missed);
+    }
+    (each, said)
+}
+
+/// Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
+/// every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0, and what its
+/// red run says (`red::said`, 462 T584), empty for a run that passed.
+pub(super) fn covered_each(
+    world: &World,
+    owed: &[&PathBuf],
+) -> (BTreeMap<PathBuf, (Missed, String)>, String) {
     let mut families: BTreeMap<PathBuf, Vec<&PathBuf>> = BTreeMap::new();
     for manifest in owed {
         families
@@ -344,9 +381,9 @@ pub(super) fn uncovered_each(
         began,
     ));
     let mut got = BTreeMap::new();
-    for (manifest, lcov, done, own_said) in ran {
+    for (manifest, lcov, done, own_said, step) in ran {
         said.push_str(&own_said);
-        let missed = missed(world, &manifest, &lcov, &done);
+        let missed = missed(world, &manifest, &lcov, (&done, step));
         got.insert(manifest, missed);
     }
     (got, said)
@@ -377,8 +414,8 @@ fn tag(manifest: &Path) -> String {
     dir.to_string_lossy().into_owned()
 }
 
-/// What one crate's run gave: the manifest, its report, how the run went and its timing lines.
-type Done = (PathBuf, PathBuf, Ran, String);
+/// What one crate's run gave: the manifest, its report, how the run went, its timing lines and the step a red one failed at.
+type Done = (PathBuf, PathBuf, Ran, String, Step);
 
 /// One crate's run, or its failed build.
 fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
@@ -387,25 +424,43 @@ fn run_job(world: &World, job: Result<Job, (PathBuf, Ran)>) -> Done {
             let lcov = job.work.join(format!("lcov-{}.info", tag(&job.manifest)));
             let mut said = String::new();
             let began = std::time::SystemTime::now();
+            // a run green at its report and red after it is red by the leak pin alone
+            let mut step = Step::Left;
             let done = leak_checked(&world.tmpfs, &job.manifest, |tmp| {
-                run_one(world, &job, &lcov, tmp, &mut said)
+                let (done, at) = run_one(world, &job, &lcov, tmp, &mut said);
+                if done.code != 0 {
+                    step = at;
+                }
+                done
             });
             super::phase::wrote(world, "cover-run", &[&job.manifest], began, done.code);
-            (job.manifest, lcov, done, said)
+            (job.manifest, lcov, done, said, step)
         }
-        Err((manifest, why)) => (manifest, PathBuf::new(), why, String::new()),
+        Err((manifest, why)) => (manifest, PathBuf::new(), why, String::new(), Step::Build),
     }
 }
 
-/// One crate's lines no test reaches, from its report; a failed run names the crate, not a line.
-fn missed(world: &World, manifest: &Path, lcov: &Path, done: &Ran) -> BTreeMap<String, Vec<u32>> {
+/// One crate's lines no test reaches, from its report; a failed run names the crate, not a line, and says which step failed, with
+/// its whole output kept beside the family's reports (`red.rs`, 462 T584). A report that exited 0 and left nothing to read is the
+/// report's failure.
+fn missed(
+    world: &World,
+    manifest: &Path,
+    lcov: &Path,
+    (done, step): (&Ran, Step),
+) -> (Missed, String) {
     let parent = manifest.parent().unwrap_or(Path::new("."));
+    let kept = cover_dir(world, manifest).join(format!("red-{}.log", tag(manifest)));
     let text = std::fs::read_to_string(lcov);
     let (Ok(text), 0) = (text, done.code) else {
-        let (out, err) = (tail(&done.stdout), tail(&done.stderr));
-        eprintln!("rust-checks: the coverage run failed on {} - fix what it names (a failing test), then ask again:\n{out}{err}", parent.file_name().unwrap_or_default().to_string_lossy());
-        return BTreeMap::from([(parent.display().to_string(), vec![0])]);
+        let step = if done.code == 0 { Step::Report } else { step };
+        red::keep(&kept, Some(done));
+        let names = (&*tag(manifest), &*shown(world, manifest));
+        let why = red::said(step, names, done, &kept);
+        let nothing = BTreeMap::from([(parent.display().to_string(), vec![0])]);
+        return (nothing, why);
     };
+    red::keep(&kept, None);
     let canon_dir = |p: &Path| format!("{}/", canon(p).display());
     let mine = canon_dir(parent);
     // a crate nested in this one's directory (the gate's `crates/*` under the binary's) owns its own lines: 100% of a crate's lines by
@@ -416,11 +471,12 @@ fn missed(world: &World, manifest: &Path, lcov: &Path, done: &Ran) -> BTreeMap<S
         .map(canon_dir)
         .filter(|d| d != &mine && d.starts_with(&mine))
         .collect();
-    lcov_missed(&text)
+    let missed = lcov_missed(&text)
         .into_iter()
         .filter(|(p, _)| {
             let at = canon(Path::new(p)).display().to_string();
             at.starts_with(&mine) && !nested.iter().any(|n| at.starts_with(n.as_str()))
         })
-        .collect()
+        .collect();
+    (missed, String::new())
 }

@@ -1,0 +1,9 @@
+the lane running, before T101 (2026-11-28T02:07Z, its first batch, to 19:27Z): hand-ins 87; taken into a batch 64; landed as handed in 36; in no batch by 2026-11-28T20:19:10Z: 23
+  hand-in to its first batch's start (the queue wait): n 64, median 44.7, 25th-75th 10.2-294.6, 90th 336.2, largest 374.0, sum 7183.4 min
+  hand-in to landed, where that commit landed: n 36, median 50.2, 25th-75th 20.2-341.3, 90th 347.9, largest 379.1, sum 4619.9 min
+  batches formed: 37, changes a batch: n 37, median 1.0, 25th-75th 1.0-2.0, 90th 4.0, largest 6.0, sum 71.0
+since T101 (19:27Z): hand-ins 5; taken into a batch 3; landed as handed in 3; in no batch by 2026-11-28T20:19:10Z: 2
+  hand-in to its first batch's start (the queue wait): n 3, median 5.2, 25th-75th 0.1-11.2, 90th 11.2, largest 11.2, sum 16.5 min
+  hand-in to landed, where that commit landed: n 3, median 12.5, 25th-75th 5.0-15.9, 90th 15.9, largest 15.9, sum 33.4 min
+  batches formed: 3, changes a batch: n 3, median 1.0, 25th-75th 1.0-1.0, 90th 1.0, largest 1.0, sum 3.0
+a hand-in blocks no builder while it waits: its tree is released at the done line. These minutes are the landing tier's.

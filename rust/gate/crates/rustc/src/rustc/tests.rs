@@ -275,7 +275,7 @@ case "$1 $2" in
   "llvm-cov report") ls "$CARGO_TARGET_DIR/debug/deps" > "$d/report-saw"; out=""; while [ $# -gt 0 ]; do [ "$1" = "--output-path" ] && out="$2"; shift; done; [ -n "$out" ] && cat "$d/lcov" > "$out";;
   "test --no-run") m=""; prev=""; for a in "$@"; do [ "$prev" = --manifest-path ] && m="$a"; prev="$a"; done
     exe="$CARGO_TARGET_DIR/debug/deps/l7r_x-keep"; mkdir -p "${exe%/*}"
-    printf '#!/bin/sh\npwd > "%s/ran-in"\necho "$CARGO_MANIFEST_DIR $LLVM_PROFILE_FILE $*" >> "%s/ran-in"\necho "$CARGO_MANIFEST_DIR" >> "%s/runs"\n[ -f "%s/failtest" ] && { echo boom; exit 1; }\nexit 0\n' "$d" "$d" "$d" "$d" > "$exe"; chmod +x "$exe"
+    printf '#!/bin/sh\npwd > "%s/ran-in"\necho "$CARGO_MANIFEST_DIR $LLVM_PROFILE_FILE $*" >> "%s/ran-in"\necho "$CARGO_MANIFEST_DIR" >> "%s/runs"\n[ -f "%s/failtest" ] && { cat "%s/failtest"; echo boom; exit 1; }\nexit 0\n' "$d" "$d" "$d" "$d" "$d" > "$exe"; chmod +x "$exe"
     echo '{"reason":"compiler-artifact","package_id":"x","fresh":false,"executable":"'"$exe"'","manifest_path":"'"$m"'"}'; echo 'not json'; echo '{"reason":"x"}';;
 esac
 exit 0"#;

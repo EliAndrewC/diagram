@@ -1,0 +1,8 @@
+{
+ "T110":{"bounds":{"0":"1 read","4.95":"2 red-first/repro","6.58":"3 code+tests","11.05":"5 plan section","12.05":"6 decide+review","14.2":"8 builder-done","16.9":"9 report"},"force":[[15.3,16.5,"8 builder-done"]]},
+ "T567":{"bounds":{"0":"1 read","1.5":"2 red-first/repro","8.6":"3 code+tests","12.0":"5 plan section","12.65":"6 decide+review","17.4":"9 report"},"force":[[10.5,10.86,"5 plan section"]]},
+ "T124":{"bounds":{"0":"1 read","3.3":"2 red-first/repro","4.75":"3 code+tests","5.5":"4 checks","13.5":"5 plan section","14.66":"6 decide+review","18.0":"9 report"}},
+ "T108":{"bounds":{"0":"1 read","4.6":"2 red-first/repro","11.0":"3 code+tests","11.7":"5 plan section","12.9":"4 checks","13.12":"6 decide+review","17.6":"9 report"},"force":[[5.0,5.58,"5 plan section"],[9.98,10.1,"5 plan section"]]},
+ "T147":{"bounds":{"0":"1 read","4.5":"3 code+tests","9.5":"4 checks","12.2":"5 plan section","13.1":"6 decide+review","16.95":"5 plan section","17.5":"3 code+tests","24.3":"9 report"},"force":[[7.3,7.5,"2 red-first/repro"],[8.5,8.6,"2 red-first/repro"],[13.0,13.05,"5 plan section"]]},
+ "T149":{"bounds":{"0":"1 read","8.2":"3 code+tests","12.7":"4 checks","15.5":"5 plan section","17.95":"6 decide+review","19.5":"3 code+tests","20.9":"8 builder-done","21.2":"9 report"},"force":[[10.9,11.0,"2 red-first/repro"]]}
+}

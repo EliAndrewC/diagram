@@ -570,6 +570,42 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T575 (T572's measurement: a guard test and the browser crate's coverage run each went red once under load and green beside it, and the second red a landing's gate the same day, 461 T101's, on `rust-checks: cover FAILED on rust/browser` with no test named)": {
+   "sha256": "13be0bf3822c308280c328e33ad438ee3594c14e54f17209b8a0595fc664dfcd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T575 Approach (checklist part A)": {
+   "sha256": "a0bd7815926542bb44264f2a1189e1bb7f7fa8f8a78a027137f4a411470e5ac3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T584 (462 T575's finding: a landing's gate went red on `rust-checks: cover FAILED on rust/browser` and `lines no test reaches: 0` with every test green, because one line stood for every failure of a coverage run and the report's own failure was not kept)": {
+   "sha256": "9c311ef9dfd63c5d5d25a753833c25688f4d0d0d5a88f5db05b537fc40295e77",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T584 Approach (checklist part A)": {
+   "sha256": "b47ac6a31ec0b8a04a5243cca181ac3c6faf1d59c8c5e952e6f0c2b8cbadc944",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)": {
+   "sha256": "8e71dcb72ce9304a2cb90b661836dc448c0312c5eef915db5f1717b44fd89d96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T580 Approach (checklist part A)": {
+   "sha256": "85c34171a6978242de9ae166e394057c39ac5ad2309a7b22e08fa1b2f7c322b9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2570,6 +2606,180 @@
      "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T575 (T572's measurement: a guard test and the browser crate's coverage run each went red once under load and green beside it, and the second red a landing's gate the same day, 461 T101's, on `rust-checks: cover FAILED on rust/browser` with no test named)",
+    "### T575 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "b-close-wait",
+     "summary": "In the test build, Cdp::close waits for the reader thread's hang-up (the browser's exit) and then reaps, polling every REAP_STEP (1 ms, new); the test build's CLOSE_WAIT goes from 300 ms to 60 s, a ceiling named as a GUESS knob, and a browser that never exits is still killed at its end",
+     "class": "within",
+     "why": "This fixes the wrong outcome the task names: a red coverage report with every test green, caused by a kill that cut a profile mid-write. It follows the brief the block quotes, to wait on the event under a stated ceiling. A browser that exits pays none of the ceiling (34 tests in 2.15 s, labeled), and 0 of 16 runs left a cut profile, against 2 of 8 before. The 1 ms reap poll only covers the moment between the pipe closing and the process being ready to reap, so whether to poll or block there is a design choice, not a fidelity matter."
+    },
+    {
+     "id": "b-shipped-wait-unchanged",
+     "summary": "The shipped (non-test) CLOSE_WAIT stays as it is",
+     "class": "within",
+     "why": "The failure is in the test build's coverage profiles. A real Chromium killed while exiting loses nothing the crate reads, so no wrong outcome is left unfixed."
+    },
+    {
+     "id": "a-flock-w60",
+     "summary": "In the guard tests, the run of 500 non-blocking flock -n tries becomes flock -w60, a kernel wait woken by the lock's release under a one-minute ceiling (a GUESS knob), changed in every test file that has the same line (scratch_sweep_hooks/tests.rs, scratch_sweep_hooks/disk/tests.rs, stall_watchdog_hooks/tests.rs and disk/low/tests.rs)",
+     "class": "within",
+     "why": "It replaces a clock with a wait on the lock itself, and it covers every copy of the line in the tests. The list names its search space (grep -rn '0\\.\\.500' rust/). The same grep finds the pages crate's wait, which already sleeps between tries and is left alone: that is not a defect."
+    },
+    {
+     "id": "a-no-flock-u-in-guards",
+     "summary": "T567's fix, releasing the lock with flock -u inside the guards themselves, is not applied",
+     "class": "within",
+     "why": "Outside a test binary a guard's process forks on no other thread and ends at once, so no wrong outcome is on record or expected. Under constitution XIV's definition of a defect, nothing is left unfixed. The copy that does fail, the test binary, is covered by the tests' wait."
+    },
+    {
+     "id": "a-mechanism-not-reproduced",
+     "summary": "(a) lands on the mechanism read in the code, without a red-then-green reproduction; the block says so and records the 0 of 56 runs that tried to reproduce it",
+     "class": "within",
+     "why": "The block measured and reports the failure to reproduce instead of assuming the red. The fix is a wait on the event, and the brief requires that whatever the evidence. Nothing the task asked for is dropped."
+    },
+    {
+     "id": "b-no-tmpfs-for-view",
+     "summary": "The coverage view/ directory is not moved to 462 T565's tmpfs",
+     "class": "within",
+     "why": "Once no fake is killed, nothing requires the move. The block explains why T565 does not bear on the failure: the profiles are written under the build cache, not TMPDIR."
+    },
+    {
+     "id": "found-left-T584",
+     "summary": "The gate's misleading 'fix what it names' message on a failed coverage report is filed as T584 (landing before T579) and not fixed here",
+     "class": "within",
+     "why": "It is a separate defect, in the gate's rustc crate, outside this task's crates and brief. It is filed with an ordering, not dropped. This is not a port step, so the fix-before-the-next-step rule does not hold it here."
+    },
+    {
+     "id": "red-first-tests",
+     "summary": "New cdp tests: one holds CLOSE_WAIT by its value and fails on the old code (6 passed, 1 failed, then 7 passed, labeled), and one covers the reaping loop's step; (a) has no red-first test",
+     "class": "within",
+     "why": "Tests that enforce the fix serve the request. How good they are is not a fidelity question. Note: the block cites 'FR-008's bar for a test', and the bundle reports no FR-008 in feature 462. The citation points nowhere and should name the feature it comes from, but it decides nothing about scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T584 (462 T575's finding: a landing's gate went red on `rust-checks: cover FAILED on rust/browser` and `lines no test reaches: 0` with every test green, because one line stood for every failure of a coverage run and the report's own failure was not kept)",
+    "### T584 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T584-1 step-named red",
+     "summary": "A red coverage run names which step failed (build, tests, report, or left-behind after a green report), with that step's own words and fix, in the check's verdict beside the unchanged `cover FAILED on <crate>` and `lines no test reaches` lines.",
+     "class": "within",
+     "why": "This is the task's own brief: tell tests, report and unreached lines apart, and keep the line forms the lane reads unchanged. It fixes a wrong outcome (a red line telling the reader to fix a test when none failed), a [bugfix] under XIV."
+    },
+    {
+     "id": "T584-2 step tagged at source",
+     "summary": "The step is tagged where the code knows it (Step: Build/Tests/Report/Left in run_once/run_job/missed), never guessed from the output text; a report that exits 0 with nothing readable counts as the report's failure.",
+     "class": "within",
+     "why": "This is how the step-naming in T584-1 is done. It does not narrow which failures get told apart."
+    },
+    {
+     "id": "T584-3 wordings and NAMED",
+     "summary": "There is one pinned wording per step: failing tests named from libtest's `----` lines, report error lines and refused profiles, the leak pin's lines. NAMED caps how many are shown before the rest are counted. Each wording is pinned whole by a test.",
+     "class": "within",
+     "why": "The brief asks for the report's own last error lines and the step's fix. Pinning the wording by test follows 'tips live in error output'. NAMED is a display cap, the rest are counted, and no failure goes unreported."
+    },
+    {
+     "id": "T584-4 red-<crate>.log",
+     "summary": "Every red run writes its whole output to <cover dir>/red-<crate>.log, one per crate, and the next green run removes it. Every line names the file.",
+     "class": "within",
+     "why": "The brief asks that the report's own failure be kept. Keeping one file per crate and deleting it on green keeps a later run from overwriting it, and it never describes a passing run."
+    },
+    {
+     "id": "T584-5 closing line",
+     "summary": "The closing `N crate(s) failed cover` line gains a clause pointing to each crate's own fix above it.",
+     "class": "within",
+     "why": "The line keeps its leading form. The added clause only stops it reading as 'test the lines' for a build, test or report failure, which is the task's purpose."
+    },
+    {
+     "id": "T584-6 one re-run on a cut profile",
+     "summary": "Where every test passed and the report refused a .profraw it names, the crate's whole coverage run (tests and report) is run once more inside the same cover-run span and leak pin, and the re-run is said on the timing line. If it is red again, the REPORT line says so and names T575's fix. Any other report failure is not re-run. The first run's whole output is not kept when the second run is green, but its count and profile names are.",
+     "class": "within",
+     "why": "This does not narrow the brief. It cures the same wrong outcome T584 exists for: a gate red on good work, with every test green and a profile cut by disk contention, which is a check refusing good work (XIV). It cannot pass a crate falsely, because the second run must be green on its own full profiles. The plan rejects the alternative of dropping the profile because that would list reached lines as unreached. The cause is not hidden: the timing line reports the refused profiles, and a repeat red names the fix. 'Once' is a labeled guess knob, not a figure. The GM's principle 'time saved is more important' points the same way."
+    },
+    {
+     "id": "T584-7 callers",
+     "summary": "covered_each returns each crate's words; check and owed_coverage put them in the verdict's stderr via cover_ran; uncovered_each (for `uncovered --crate` JSON) writes them to stderr as before; each cause is printed once.",
+     "class": "within",
+     "why": "This is plumbing that gets the words to every reader of the check. No caller loses output."
+    },
+    {
+     "id": "T584-8 lane crate untouched",
+     "summary": "Only rustc's cover.rs, a new cover/red.rs and their calls in rustc.rs change. The landing lane's crate and its parsed line forms do not.",
+     "class": "within",
+     "why": "The brief states this constraint (the lane's run/ files belong to another builder)."
+    },
+    {
+     "id": "T584-9 verification tier",
+     "summary": "Done means red-first tests (3 new tests red on the old code, green after), the crate's builder-checks green, and no coverage run in the builder's tree, with the new lines' reach shown by reading.",
+     "class": "within",
+     "why": "This is the project's standing tier split, where coverage runs after landing (FR-004 of the lint/coverage grouping). It narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T580 (462 T579's structural share of the lint reds was a proxy, 3 to 11 of 39 streaks, because a red lint's Phase line kept an exit code alone)",
+    "### T580 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T580-a lints field",
+     "summary": "A red lint Phase line carries `lints` (each clippy lint the red pass named, with its count), written by phase::wrote_lint from lint::named in stepped; a green line carries none; a red pass naming no clippy lint carries an empty map so it reads apart from a line written before the field.",
+     "class": "within",
+     "why": "This is the record the task exists to add: the GM's 2026-11-28 message (time spent fixing lint errors in the builders is blocking time) and the session's correction (the rare lint that means restructuring is what remains of the concern) need fix-ups sized by kind, and T579's share was a proxy because the line kept an exit code alone. Measuring where the time goes is in scope under 451 FR-013."
+    },
+    {
+     "id": "T580-b source: rendered stderr, JSON declined",
+     "summary": "Lint names are read from the rendered stderr's `= help: ...#<lint>` line, not from JSON diagnostics (the task line's named source); the compiler's own lints and compile errors are therefore not named.",
+     "class": "within",
+     "why": "What was asked (the GM's words and the accepted spec) names no diagnostic source and no compiler lints: grep -niE 'json|diagnostic|rustc' over the bundle's request.md returns nothing. The JSON source was the session's own task line, so declining it narrows nothing the GM asked. Followed literally on its case, the chosen source does what the task is for: every lint a fix-up is sized by (similar_names, too_many_lines, type_complexity) is clippy's and carries the link. A red with only compiler lints records an empty map, read as no structural lint, which is the right reading for mechanical reds like unused_variables. What goes unnamed is a declared limit, not a wrong outcome (XIV v2.36.0), so even classed narrowing there would be no defect left. The JSON route's cost is functional: the gate would take over rendering and dedup of 20 messages into 12 for the builder. The choice was made on a measured run (one-shot labels, 2026-11-28). Aside: no byte-for-byte agreement of any re-rendering with cargo's is owed (the GM, 2026-11-18)."
+    },
+    {
+     "id": "T580-c bare names",
+     "summary": "Lint names are written bare as clippy's pages spell them, no `clippy::` prefix.",
+     "class": "within",
+     "why": "A naming convention of the field; it changes nothing that was asked."
+    },
+    {
+     "id": "T580-d reader filed as T585",
+     "summary": "The make task-time reader that counts reds by lint is not built here; it is filed as T585 because the measure crate reads no per-step field but `compiled` (grep, 2026-11-28).",
+     "class": "within",
+     "why": "The brief takes the reader only if it is a few lines, and gives a measured reason it is not; the work is filed, not dropped, and nothing in the GM's words or the spec requires the reader inside T580."
+    },
+    {
+     "id": "T580-e unchanged surfaces",
+     "summary": "What the lint prints to the builder, the clippy calls, the passes' keys, cover.rs (T584's) and the Phase-line writers' signatures stay unchanged.",
+     "class": "within",
+     "why": "Scope limits that keep the task to the record it adds. They narrow none of the GM's words."
+    },
+    {
+     "id": "T580-f order",
+     "summary": "After 462 T579, before 462 T583 (lint out of the builder's tier) and T585 (the reader).",
+     "class": "within",
+     "why": "The record has to exist before T583's fix-ups can be sized from it, which is the GM's 2026-11-28 throughput concern. The order serves the request."
+    },
+    {
+     "id": "T580-g perf tag",
+     "summary": "Tagged [perf] under 451 FR-013 as measurement of where the builders' lint fixing time goes.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the time goes, the event log's data among it, as performance work for ordering (the GM 2026-11-20)."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3355,6 +3565,174 @@
      "summary": "After 451 T355 and T411; before T580, T581, T582 and before any move of lint between tiers (which waits on 461 T120).",
      "class": "within",
      "why": "Sequencing only; it matches the session's recorded answer that the move waits on 461 T120."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T575": {
+   "section_sha256": "144e2a2ebd0d2e07e47cedb0642808a0b62c2cc76df831f75f9aecf617617a54",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "b-close-wait",
+     "summary": "In the test build, Cdp::close waits for the reader thread's hang-up (the browser's exit) and then reaps, polling every REAP_STEP (1 ms, new); the test build's CLOSE_WAIT goes from 300 ms to 60 s, a ceiling named as a GUESS knob, and a browser that never exits is still killed at its end",
+     "class": "within",
+     "why": "This fixes the wrong outcome the task names: a red coverage report with every test green, caused by a kill that cut a profile mid-write. It follows the brief the block quotes, to wait on the event under a stated ceiling. A browser that exits pays none of the ceiling (34 tests in 2.15 s, labeled), and 0 of 16 runs left a cut profile, against 2 of 8 before. The 1 ms reap poll only covers the moment between the pipe closing and the process being ready to reap, so whether to poll or block there is a design choice, not a fidelity matter."
+    },
+    {
+     "id": "b-shipped-wait-unchanged",
+     "summary": "The shipped (non-test) CLOSE_WAIT stays as it is",
+     "class": "within",
+     "why": "The failure is in the test build's coverage profiles. A real Chromium killed while exiting loses nothing the crate reads, so no wrong outcome is left unfixed."
+    },
+    {
+     "id": "a-flock-w60",
+     "summary": "In the guard tests, the run of 500 non-blocking flock -n tries becomes flock -w60, a kernel wait woken by the lock's release under a one-minute ceiling (a GUESS knob), changed in every test file that has the same line (scratch_sweep_hooks/tests.rs, scratch_sweep_hooks/disk/tests.rs, stall_watchdog_hooks/tests.rs and disk/low/tests.rs)",
+     "class": "within",
+     "why": "It replaces a clock with a wait on the lock itself, and it covers every copy of the line in the tests. The list names its search space (grep -rn '0\\.\\.500' rust/). The same grep finds the pages crate's wait, which already sleeps between tries and is left alone: that is not a defect."
+    },
+    {
+     "id": "a-no-flock-u-in-guards",
+     "summary": "T567's fix, releasing the lock with flock -u inside the guards themselves, is not applied",
+     "class": "within",
+     "why": "Outside a test binary a guard's process forks on no other thread and ends at once, so no wrong outcome is on record or expected. Under constitution XIV's definition of a defect, nothing is left unfixed. The copy that does fail, the test binary, is covered by the tests' wait."
+    },
+    {
+     "id": "a-mechanism-not-reproduced",
+     "summary": "(a) lands on the mechanism read in the code, without a red-then-green reproduction; the block says so and records the 0 of 56 runs that tried to reproduce it",
+     "class": "within",
+     "why": "The block measured and reports the failure to reproduce instead of assuming the red. The fix is a wait on the event, and the brief requires that whatever the evidence. Nothing the task asked for is dropped."
+    },
+    {
+     "id": "b-no-tmpfs-for-view",
+     "summary": "The coverage view/ directory is not moved to 462 T565's tmpfs",
+     "class": "within",
+     "why": "Once no fake is killed, nothing requires the move. The block explains why T565 does not bear on the failure: the profiles are written under the build cache, not TMPDIR."
+    },
+    {
+     "id": "found-left-T584",
+     "summary": "The gate's misleading 'fix what it names' message on a failed coverage report is filed as T584 (landing before T579) and not fixed here",
+     "class": "within",
+     "why": "It is a separate defect, in the gate's rustc crate, outside this task's crates and brief. It is filed with an ordering, not dropped. This is not a port step, so the fix-before-the-next-step rule does not hold it here."
+    },
+    {
+     "id": "red-first-tests",
+     "summary": "New cdp tests: one holds CLOSE_WAIT by its value and fails on the old code (6 passed, 1 failed, then 7 passed, labeled), and one covers the reaping loop's step; (a) has no red-first test",
+     "class": "within",
+     "why": "Tests that enforce the fix serve the request. How good they are is not a fidelity question. Note: the block cites 'FR-008's bar for a test', and the bundle reports no FR-008 in feature 462. The citation points nowhere and should name the feature it comes from, but it decides nothing about scope."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T584": {
+   "section_sha256": "bdba25c41bf673baddb31637f40981fcd2e078a44add7896ee94186dabdd3327",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T584-1 step-named red",
+     "summary": "A red coverage run names which step failed (build, tests, report, or left-behind after a green report), with that step's own words and fix, in the check's verdict beside the unchanged `cover FAILED on <crate>` and `lines no test reaches` lines.",
+     "class": "within",
+     "why": "This is the task's own brief: tell tests, report and unreached lines apart, and keep the line forms the lane reads unchanged. It fixes a wrong outcome (a red line telling the reader to fix a test when none failed), a [bugfix] under XIV."
+    },
+    {
+     "id": "T584-2 step tagged at source",
+     "summary": "The step is tagged where the code knows it (Step: Build/Tests/Report/Left in run_once/run_job/missed), never guessed from the output text; a report that exits 0 with nothing readable counts as the report's failure.",
+     "class": "within",
+     "why": "This is how the step-naming in T584-1 is done. It does not narrow which failures get told apart."
+    },
+    {
+     "id": "T584-3 wordings and NAMED",
+     "summary": "There is one pinned wording per step: failing tests named from libtest's `----` lines, report error lines and refused profiles, the leak pin's lines. NAMED caps how many are shown before the rest are counted. Each wording is pinned whole by a test.",
+     "class": "within",
+     "why": "The brief asks for the report's own last error lines and the step's fix. Pinning the wording by test follows 'tips live in error output'. NAMED is a display cap, the rest are counted, and no failure goes unreported."
+    },
+    {
+     "id": "T584-4 red-<crate>.log",
+     "summary": "Every red run writes its whole output to <cover dir>/red-<crate>.log, one per crate, and the next green run removes it. Every line names the file.",
+     "class": "within",
+     "why": "The brief asks that the report's own failure be kept. Keeping one file per crate and deleting it on green keeps a later run from overwriting it, and it never describes a passing run."
+    },
+    {
+     "id": "T584-5 closing line",
+     "summary": "The closing `N crate(s) failed cover` line gains a clause pointing to each crate's own fix above it.",
+     "class": "within",
+     "why": "The line keeps its leading form. The added clause only stops it reading as 'test the lines' for a build, test or report failure, which is the task's purpose."
+    },
+    {
+     "id": "T584-6 one re-run on a cut profile",
+     "summary": "Where every test passed and the report refused a .profraw it names, the crate's whole coverage run (tests and report) is run once more inside the same cover-run span and leak pin, and the re-run is said on the timing line. If it is red again, the REPORT line says so and names T575's fix. Any other report failure is not re-run. The first run's whole output is not kept when the second run is green, but its count and profile names are.",
+     "class": "within",
+     "why": "This does not narrow the brief. It cures the same wrong outcome T584 exists for: a gate red on good work, with every test green and a profile cut by disk contention, which is a check refusing good work (XIV). It cannot pass a crate falsely, because the second run must be green on its own full profiles. The plan rejects the alternative of dropping the profile because that would list reached lines as unreached. The cause is not hidden: the timing line reports the refused profiles, and a repeat red names the fix. 'Once' is a labeled guess knob, not a figure. The GM's principle 'time saved is more important' points the same way."
+    },
+    {
+     "id": "T584-7 callers",
+     "summary": "covered_each returns each crate's words; check and owed_coverage put them in the verdict's stderr via cover_ran; uncovered_each (for `uncovered --crate` JSON) writes them to stderr as before; each cause is printed once.",
+     "class": "within",
+     "why": "This is plumbing that gets the words to every reader of the check. No caller loses output."
+    },
+    {
+     "id": "T584-8 lane crate untouched",
+     "summary": "Only rustc's cover.rs, a new cover/red.rs and their calls in rustc.rs change. The landing lane's crate and its parsed line forms do not.",
+     "class": "within",
+     "why": "The brief states this constraint (the lane's run/ files belong to another builder)."
+    },
+    {
+     "id": "T584-9 verification tier",
+     "summary": "Done means red-first tests (3 new tests red on the old code, green after), the crate's builder-checks green, and no coverage run in the builder's tree, with the new lines' reach shown by reading.",
+     "class": "within",
+     "why": "This is the project's standing tier split, where coverage runs after landing (FR-004 of the lint/coverage grouping). It narrows nothing the GM asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T580": {
+   "section_sha256": "c1a635fc3c0ad29da62267a55f16abbc4888866ddb83ba8dd9efe4f2b6b929b1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T580-a lints field",
+     "summary": "A red lint Phase line carries `lints` (each clippy lint the red pass named, with its count), written by phase::wrote_lint from lint::named in stepped; a green line carries none; a red pass naming no clippy lint carries an empty map so it reads apart from a line written before the field.",
+     "class": "within",
+     "why": "This is the record the task exists to add: the GM's 2026-11-28 message (time spent fixing lint errors in the builders is blocking time) and the session's correction (the rare lint that means restructuring is what remains of the concern) need fix-ups sized by kind, and T579's share was a proxy because the line kept an exit code alone. Measuring where the time goes is in scope under 451 FR-013."
+    },
+    {
+     "id": "T580-b source: rendered stderr, JSON declined",
+     "summary": "Lint names are read from the rendered stderr's `= help: ...#<lint>` line, not from JSON diagnostics (the task line's named source); the compiler's own lints and compile errors are therefore not named.",
+     "class": "within",
+     "why": "What was asked (the GM's words and the accepted spec) names no diagnostic source and no compiler lints: grep -niE 'json|diagnostic|rustc' over the bundle's request.md returns nothing. The JSON source was the session's own task line, so declining it narrows nothing the GM asked. Followed literally on its case, the chosen source does what the task is for: every lint a fix-up is sized by (similar_names, too_many_lines, type_complexity) is clippy's and carries the link. A red with only compiler lints records an empty map, read as no structural lint, which is the right reading for mechanical reds like unused_variables. What goes unnamed is a declared limit, not a wrong outcome (XIV v2.36.0), so even classed narrowing there would be no defect left. The JSON route's cost is functional: the gate would take over rendering and dedup of 20 messages into 12 for the builder. The choice was made on a measured run (one-shot labels, 2026-11-28). Aside: no byte-for-byte agreement of any re-rendering with cargo's is owed (the GM, 2026-11-18)."
+    },
+    {
+     "id": "T580-c bare names",
+     "summary": "Lint names are written bare as clippy's pages spell them, no `clippy::` prefix.",
+     "class": "within",
+     "why": "A naming convention of the field; it changes nothing that was asked."
+    },
+    {
+     "id": "T580-d reader filed as T585",
+     "summary": "The make task-time reader that counts reds by lint is not built here; it is filed as T585 because the measure crate reads no per-step field but `compiled` (grep, 2026-11-28).",
+     "class": "within",
+     "why": "The brief takes the reader only if it is a few lines, and gives a measured reason it is not; the work is filed, not dropped, and nothing in the GM's words or the spec requires the reader inside T580."
+    },
+    {
+     "id": "T580-e unchanged surfaces",
+     "summary": "What the lint prints to the builder, the clippy calls, the passes' keys, cover.rs (T584's) and the Phase-line writers' signatures stay unchanged.",
+     "class": "within",
+     "why": "Scope limits that keep the task to the record it adds. They narrow none of the GM's words."
+    },
+    {
+     "id": "T580-f order",
+     "summary": "After 462 T579, before 462 T583 (lint out of the builder's tier) and T585 (the reader).",
+     "class": "within",
+     "why": "The record has to exist before T583's fix-ups can be sized from it, which is the GM's 2026-11-28 throughput concern. The order serves the request."
+    },
+    {
+     "id": "T580-g perf tag",
+     "summary": "Tagged [perf] under 451 FR-013 as measurement of where the builders' lint fixing time goes.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the time goes, the event log's data among it, as performance work for ordering (the GM 2026-11-20)."
     }
    ],
    "verdict": "CLEAR"

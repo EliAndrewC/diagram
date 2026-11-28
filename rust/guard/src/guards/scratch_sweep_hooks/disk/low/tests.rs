@@ -135,7 +135,11 @@ fn a_build_holds_the_eviction_s_cache_share_but_not_its_age_shares_or_the_prune(
     // another sweep holds the lock
     std::fs::remove_dir_all(c.proc.join("8")).unwrap();
     let lock = File::create(c.state.join("lock")).unwrap();
-    assert!((0..500).any(|_| crate::shared::tool::flock(&lock, "-n")));
+    // WAITED for (`flock -w`: the kernel wakes it as the lock frees), under a minute's ceiling a free lock pays none of (462 T575). The
+    // lock the eviction above let go can still be held by a child another test's thread forked meanwhile, until that child's exec
+    // - and beside a busy disk an exec waits on its program's pages. 500 tries with no wait between were a clock of about 0.6 s
+    // (641 ms timed 2026-11-28 at load 25), which that outlasted in 1 of T572's 4 coverage runs.
+    assert!(crate::shared::tool::flock(&lock, "-w60"));
     assert!(evict(&c, now, false).stdout.contains("holds the lock"));
     // a disk df cannot read is never short
     c.space = None;

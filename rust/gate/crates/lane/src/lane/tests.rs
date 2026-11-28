@@ -16,7 +16,8 @@ fn no_env(_: &str) -> Option<String> {
 }
 
 /// The command line from `cwd`, with no binary to start (a test binary run as the runner would run the tests again) and no knobs.
-fn ask(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
+/// The tiers' tests ask through it too (461 T130): a reader of the environment of their own is one no tiers verb calls.
+pub(crate) fn ask(args: &[&str], cwd: &std::path::Path) -> l7r_gate_core::Reply {
     cli(
         &words(args),
         cwd,

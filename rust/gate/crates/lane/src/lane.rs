@@ -4,7 +4,8 @@
 //! `origin/main` the clone last fetched), nothing created, and an empty lane ends 0. T12 adds the runner's verbs (`runner.rs`):
 //! `start` (`make lane-start`), `stop [--now]` (`make lane-stop`, `NOW=1`) and the runner's own `--work <common>`; T20 `wait`
 //! (`make lane-wait`, `wake.rs`), the coordinator's wake-up; T152 `hold` and `release` (`make lane-hold REASON=`, `make lane-release`,
-//! `hold.rs`), and the standing hold on `status`'s first line.
+//! `hold.rs`), and the standing hold on `status`'s first line; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
+//! branches shown and set.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -19,7 +20,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason>] (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=])\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -54,7 +55,8 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             )
         }),
         ["release"] => in_clone(&|c| {
-            let origin = l7r_shared::lane_wake::origin_base(env("HAND_IN_BASE").as_deref());
+            let origin =
+                l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(c));
             hold::release(c, origin, &|| {
                 runner::start(
                     c,
@@ -63,6 +65,10 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                     runner::START_WAIT_S,
                 )
             })
+        }),
+        ["tiers"] => in_clone(&crate::tiers::show),
+        ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
+            crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
         }),
         ["--work", common] => runner::work_cli(Path::new(common), env),
         _ => reply(String::new(), USAGE.to_owned(), 2),
@@ -137,8 +143,10 @@ fn status(cwd: &Path) -> Reply {
     let repairs = log::repairs_open(&common);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
+    let main = git(cwd, &["rev-parse", "origin/main"]);
+    let built = runner::built_line(&common, &lane, main.as_deref().map(str::trim));
     reply(
-        held + &report(&world, &subjects, &repairs),
+        held + &report(&world, &subjects, &repairs) + &built,
         String::new(),
         0,
     )
@@ -211,4 +219,4 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[String]
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;

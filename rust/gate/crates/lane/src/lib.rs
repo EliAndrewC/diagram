@@ -13,6 +13,7 @@ pub mod lane;
 pub mod log;
 pub mod repairs;
 pub mod runner;
+pub mod tiers;
 pub mod tree_lock;
 pub mod tripwire;
 pub mod wake;
