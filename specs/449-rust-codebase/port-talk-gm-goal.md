@@ -343,3 +343,18 @@ two kinds of dead time: a hung test held the lane 4 h 51 min with nothing woken 
 collided with a batch in the lane's own tree (461 T113). For the reviewer: the ejection rate and its causes, the share of builder
 tokens spent on repairs against new work, how often an inferred red proves no defect, and time the lane held work with nothing
 moving - each weighed with how much was going on (his seventh message), none a target alone (his fourth).
+
+## His twenty-first message (2026-11-28): A LANDING'S TIME CREPT UP AND NOTHING NOTICED - the reviewer watches it
+
+<!-- SOURCE: GM NOTES -->
+> I don't care whether this is on main so long as it is in use by this session. And as for the landing time, you're telling me that it takes between 8 and 36 minutes to do a landing?! That seems insanely long. Where does that time go? This feels like one of the things that we are in the process of building a process reviewer to address, because I stopped paying attention to the landing time for like a day or two, and then it went from taking a few minutes to taking over half an hour without you noticing or escalating it to me or doing anything about it. Unless I'm misunderstanding something.
+<!-- END SOURCE -->
+
+What the session measured on being asked (observed 2026-11-28, method: the `make=land` Phase lines of the clone's `.git/l7r-events`,
+step `gate`, split by the tree, `diagram-backlog-land` against the rest): gate medians 0.5-1.0 min outside the lane and 1.2-6.3 min
+in the lane's tree Nov 20-25; 2.0-2.2 min outside it Nov 26-27; 4.2 min outside and 13.2 min in the lane's tree on the 28th (its
+worst 15-27 min, beside a 287 min hang), part of the 28th a cold cache after a container rebuild. In the lane's tree that day the
+gate step was 470 of 520 landing minutes; its coverage runs 317 min over 329 runs (about 20 crates re-covered a gate, because a
+batch touching `l7r_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. Nothing watched the
+trend; the session did not notice or raise it. For the reviewer: each landing's gate time by step, against its own history and
+with how much was going on (his seventh message), raised when it climbs - and a fix measured afterwards (his nineteenth).
