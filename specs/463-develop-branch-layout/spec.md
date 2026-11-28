@@ -31,8 +31,8 @@ right?"
 
 Feature 461 (FR-012, US7, its task T126) builds the process: `staging` and `develop`, the correctness tier between
 them, the `develop` to `main` tier, the two base knobs and the tiers' knobs, the counts under both settings, and - by the GM's
-words after that, the same evening (the last section of 461's request file; 461's plan, D16) - a backup push of `staging` and `develop` to
-origin only when work has stood without reaching `main`, if at all. This feature designs none of that.
+words after that, the same evening (the last section of 461's request file) - a backup push of `staging` and `develop` to
+origin only when work has stood without reaching `main`, if at all; 461 owes it in T126's plan, which has not landed. This feature designs none of that.
 
 This feature builds the layout those branches live in: where the repository is checked out, where each worktree hangs, what the
 coordinating session's workspace is, and every guard, script and document that names the old layout (FR-002, FR-004), with the
@@ -51,7 +51,7 @@ main checkout. He chose (b), in the words quoted under Why. The layout:
 - A builder's worktree is on an ordinary task branch off the base 461's knob sets (`develop` under its staged setting), in place
   of a detached tree and a private done ref (`refs/l7r/done/<feature>-<task>`).
 - The branch names a reader meets in the checkout and the documents are `main`, `develop` and `staging`, each doing what feature
-  461's FR-012 says of it. On origin a reader sees `main`; `staging` and `develop` appear there only as 461's backup pushes when
+  461's FR-012 says of it. On origin a reader sees `main`; `staging` and `develop` appear there only as the pushes 461 makes for safekeeping when
   work has stood (the GM, 2026-11-28 evening: "I don't think that we need to do anything silly like push them every time
   something lands on either one ... heck, I don't even know if we need to push them at all"). This feature requires nothing more
   of them on origin.
@@ -140,7 +140,8 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   holds it, each hand-in in flight has reached `main` or gone back as a repair, and the caches are warm or their cold rebuilds
   are counted in the migration's record (US3).
 - **SC-006** (FR-008): the first step of the migration lands after a hand-in has gone through all three of feature 461's
-  branches, and each step's landing is green by itself (US3).
+  branches, each step's landing is green by itself, and between any two steps a hand-in lands through the route to `main` then
+  in force (US3).
 
 ## Order of work
 
@@ -163,7 +164,9 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - The coordinating session in a WORKTREE off `/diagram`, with `/diagram` itself kept clean on `main`, is the session's reading of
   his "working out of our main checkout, and that all of the work trees are created off of that": the checkout is the repository
   every tree hangs off, and the session edits in a tree, since the host reads rendered maps from `/diagram` and a landing must
-  find it on `main`. A reading in which the session edits in `/diagram` directly is not built. The worktree's name is the plan's
+  find it on `main`. Its ground in `request.md`: the session's answer to his question ("`/diagram` stays the clean `main` checkout ...
+  one worktree ... is the coordinator's workspace") and his reply, "Okay, that sounds good". A reading in which the session edits
+  in `/diagram` directly is not built. The worktree's name is the plan's
   to give: a CONVENTION, a knob.
 - The migration going last (FR-008) is the session's ordering, a CONVENTION: his words set that it is built with this build, not
   where in it. The reason: the three branches are proven in the layout the tools know before the ground under them moves.
@@ -175,8 +178,8 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 
 - Several coordinating sessions at once in one container (the case the session-named clone was built for).
 - Feature 461's own tasks, T120 and FR-012's among them, which 461 builds; this feature changes none of them.
-- Whether and when `staging` and `develop` are pushed to origin: feature 461's backup rule (its plan, D16), by the GM's words
-  quoted under The layout.
+- Whether and when `staging` and `develop` are pushed to origin: feature 461's, owed by its T126 plan (not yet landed), by the GM's words
+  in the last section of 461's request file, quoted under The layout.
 
 ## Review history
 
@@ -198,3 +201,5 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   met; US2, SC-001, SC-002, the order and the labels restated with nothing waiting on his word or on 461's counts; US3 extended
   to a running session's work through the migration (FR-007, SC-005) and the migration ordered last (FR-008, SC-006); `staging`
   and `develop` on origin left to 461's backup rule, by his later words. Owes its own review pass.
+- 2026-11-28 (evening), the second amendment's round 1 (spec-fidelity): CHANGES REQUIRED, 2 items (the citation of 461's plan
+  D16, not landed; SC-006 missing FR-008's last clause), applied.
