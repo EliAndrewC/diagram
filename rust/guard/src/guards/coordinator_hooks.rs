@@ -1,0 +1,283 @@
+//! `coordinator-hooks` (feature 461 T129; the GM 2026-11-28: "anytime you say you'll do something differently, it should be presumed
+//! that you cannot \"simply just remember to be correct in the future\" without structural tooling-based enforcement"): THE THIN
+//! COORDINATOR, HELD BY A GUARD. That day the coordinating session wrote two spec amendments through ten review rounds itself and
+//! carried, merged and hand-landed five changes itself, then promised to hand such work to agents "starting now". Three rules, each
+//! on the MAIN session alone:
+//!
+//! - (a) `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the dispatch of
+//!   the `spec-amend` agent (`.claude/agents/spec-amend.md`) with the feature;
+//! - (b) `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
+//!   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
+//! - (c) `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
+//!   needs `LAND_HERE_OK` (`rust/gate/crates/land/src/land/route.rs`). WHY here and not in the gate: only a hook's payload says
+//!   whether a call is the main session's.
+//!
+//! WHO IS THE COORDINATOR: a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), in a clone
+//! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). A subagent's every call, a session whose clone does
+//! not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
+//!
+//! WHAT A WRITE IS: an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
+//! event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals). NOT SEEN: what a
+//! program writes inside itself - `make` and its recipes (`make task-add`, `make use-feature`), `git` (`apply`, `checkout`,
+//! `cherry-pick`, `stash pop`, `merge`), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed
+//! Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
+//! scratch match no rule.
+//!
+//! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
+//! `COORDINATOR_EDIT_OK="<reason>"` for (a) and (b) - in the Bash command that writes, or, for the Edit and Write tools (which
+//! carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
+//! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`); `CARRY_HERE_OK="<reason>"` for (c).
+
+use std::path::Path;
+use std::time::{SystemTime, UNIX_EPOCH};
+
+use serde_json::{json, Value};
+
+use crate::protocol::{Answer, Event, Guard};
+use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::log;
+use crate::shared::session::Session;
+use crate::shared::state::field;
+use crate::shared::tree::realpath;
+
+/// The guard.
+pub const GUARD: Guard = Guard {
+    name: "coordinator-hooks",
+    events: &["PreToolUse"],
+    matcher: "Bash|Edit|Write|NotebookEdit",
+    decide,
+};
+
+const EDIT_TOKEN: &str = "COORDINATOR_EDIT_OK";
+const CARRY_TOKEN: &str = "CARRY_HERE_OK";
+/// How long a stated reason lets the session's Edit and Write calls through. A GUESS knob (ten minutes, `make phase-read`'s
+/// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
+const PERMIT_SECONDS: f64 = 600.0;
+const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
+
+/// Which rule holds a file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Rule {
+    Spec,
+    Code,
+}
+
+impl Rule {
+    fn name(self) -> &'static str {
+        match self {
+            Self::Spec => "spec",
+            Self::Code => "code",
+        }
+    }
+}
+
+/// The rule that holds `path` in the clone, with the path as the clone names it; None for a file no rule holds or outside it. By
+/// whole components: `<clone>-t271` is another tree, `plan-done.md` and `contracts/x.md` are other files.
+pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
+    let real = realpath(Path::new(path));
+    let inside = real.strip_prefix(realpath(clone)).ok()?;
+    let parts: Vec<String> = inside
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    let rule = match parts.iter().map(String::as_str).collect::<Vec<_>>()[..] {
+        ["specs", _, "spec.md" | "plan.md"] => Rule::Spec,
+        ["rust" | "scripts", _, ..] => Rule::Code,
+        _ => return None,
+    };
+    Some((rule, parts.join("/")))
+}
+
+/// Whether the command runs `make carry` in the clone: each make of the walk that names the target, where it runs; a make the walk
+/// cannot place runs where the call stands.
+fn carries_here(cmd: &str, standing: &str, clone: &Path) -> bool {
+    if !cmd.contains("carry") || !crate::shared::make::targets(cmd).contains("carry") {
+        return false;
+    }
+    let home = crate::shared::env::opt("HOME").unwrap_or_default();
+    let start = Some(standing).filter(|c| !c.is_empty());
+    let walk = crate::shared::tree::walk_judged(cmd, start, "", &home);
+    let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
+    let mut placed = walk
+        .targets
+        .iter()
+        .filter(|t| crate::shared::make::targets(&t.head).contains("carry"))
+        .filter_map(|t| t.path.as_deref())
+        .peekable();
+    if placed.peek().is_none() {
+        return inside(standing);
+    }
+    placed.any(inside)
+}
+
+/// The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
+fn now(seam: Option<String>) -> f64 {
+    let clock = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0.0, |d| d.as_secs_f64());
+    seam.and_then(|n| n.parse().ok()).unwrap_or(clock)
+}
+
+/// The reason of the clone's live permit, or None.
+fn permit(clone: &Path, at: f64) -> Option<String> {
+    let store = crate::shared::checks::common_dir(clone).join(PERMIT_FILE);
+    let row: Value = serde_json::from_str(&std::fs::read_to_string(store).ok()?).ok()?;
+    let age = at - row["at"].as_f64()?;
+    (0.0..PERMIT_SECONDS)
+        .contains(&age)
+        .then(|| field(&row, "reason").to_owned())
+}
+
+fn grant(clone: &Path, at: f64, why: &str) {
+    let store = crate::shared::checks::common_dir(clone).join(PERMIT_FILE);
+    let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
+}
+
+fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    // a suite names its clone; a session's is the one it resolves to (said eagerly, as pool-idle's)
+    let root = crate::shared::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);
+    let clone = root.as_deref().or(session.clone_dir());
+    judge(
+        event,
+        session,
+        clone,
+        now(crate::shared::env::opt("L7R_PERMIT_NOW")),
+    )
+}
+
+pub(crate) fn judge(
+    event: &Event,
+    session: &Session,
+    clone: Option<&Path>,
+    at: f64,
+) -> Vec<Answer> {
+    // a builder or any subagent is not the coordinator
+    if !field(&event.input, "agent_id").is_empty() {
+        return Vec::new();
+    }
+    let Some(clone) = clone else {
+        return Vec::new();
+    };
+    let null = Value::Null;
+    let input = event.input.get("tool_input").unwrap_or(&null);
+    let cmd = field(input, "command");
+    let standing = field(&event.input, "cwd");
+    let file = Some(field(input, "file_path"))
+        .filter(|p| !p.is_empty())
+        .unwrap_or(field(input, "notebook_path"));
+    // the cheap screen, before the pool's registry is read or a command walked: no rule can hold a call naming none of these
+    let all = format!("{cmd} {standing} {file}");
+    if !["spec.md", "plan.md", "rust", "scripts", "carry", EDIT_TOKEN]
+        .iter()
+        .any(|w| all.contains(w))
+    {
+        return Vec::new();
+    }
+    // a clone with no builder pool has no builder to hand the work to
+    if crate::shared::builder_pool::read_all(&crate::shared::checks::common_dir(clone)).is_empty() {
+        return Vec::new();
+    }
+    let record = |what: &str, detail: &str, rule: &str| {
+        let detail: String = detail.chars().take(400).collect();
+        log::fire("coordinator", what, &detail, rule, &event.input, session);
+    };
+    if event.tool() != "Bash" {
+        let Some((rule, rel)) = Some(file)
+            .filter(|f| f.starts_with('/'))
+            .and_then(|f| held(f, clone))
+        else {
+            return Vec::new();
+        };
+        if let Some(why) = permit(clone, at) {
+            record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
+            return Vec::new();
+        }
+        record("blocked", &rel, rule.name());
+        return vec![Answer::Refuse(refusal(rule, &rel, false, clone))];
+    }
+    match escape_or_refuse(cmd, EDIT_TOKEN) {
+        Escape::Escaped(why) => {
+            grant(clone, at, &why);
+            record("escaped", &why, "coordinator-edit-ok");
+        }
+        Escape::Refused(text) => {
+            record("blocked", cmd, "COORDINATOR_EDIT_OK-no-reason");
+            return vec![Answer::Refuse(text)];
+        }
+        Escape::None => {
+            let home = crate::shared::env::opt("HOME").unwrap_or_default();
+            let hit = crate::shared::tree::written::written(cmd, standing, &home)
+                .into_iter()
+                .find_map(|p| held(&p, clone));
+            if let Some((rule, rel)) = hit {
+                record("blocked", &rel, rule.name());
+                return vec![Answer::Refuse(refusal(rule, &rel, true, clone))];
+            }
+        }
+    }
+    if !carries_here(cmd, standing, clone) {
+        return Vec::new();
+    }
+    match escape_or_refuse(cmd, CARRY_TOKEN) {
+        Escape::Escaped(why) => {
+            record("escaped", &why, "carry-here-ok");
+            Vec::new()
+        }
+        Escape::Refused(text) => {
+            record("blocked", cmd, "CARRY_HERE_OK-no-reason");
+            vec![Answer::Refuse(text)]
+        }
+        Escape::None => {
+            record("blocked", cmd, "carry");
+            vec![Answer::Refuse(format!(
+                "BLOCKED: make carry in the coordinating session's clone ({}). A carry is a builder's hand-in \
+                 (make builder-done) or the landing lane's, not the coordinator's.\n\
+                 Only where neither can:  {CARRY_TOKEN}=\"<why, two words or more>\" make carry ...  (recorded)\n",
+                clone.display()
+            ))]
+        }
+    }
+}
+
+/// The refusal of a write of `rel` under `rule` in `clone`, the escape as the call can give it: in the command (`shell`), or a
+/// permit first. WHAT EACH NAMES, from the replay of 2026-11-28 (461 T129's plan section): the escape line names the REPAIR OF A
+/// CARRY'S CONFLICT, since all 10 of that day's plan.md refusals and 2 of its code ones were such repairs after a carry in the
+/// clone, for which the agent or a builder is the wrong route - a carry taken with `CARRY_HERE_OK` owes this second reason for
+/// its repair (one reason for both was weighed and left: the repairs were shell writes, which no permit covers, so it would need
+/// a second permit store); the spec refusal names a first spec and the `## Review history` line as the agent's, the 8 calls of
+/// that day the session made by hand, and gives the dispatch the clone, which the agent's file says the dispatch names.
+pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> String {
+    let own =
+        "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";
+    let escape = if shell {
+        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command (recorded)")
+    } else {
+        format!(
+            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes (recorded)",
+            PERMIT_SECONDS / 60.0
+        )
+    };
+    match rule {
+        Rule::Spec => {
+            let dir = rel.split('/').nth(1).unwrap_or_default();
+            let feature = dir.split('-').next().unwrap_or_default();
+            format!(
+                "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \
+                 amendment, a new feature's first spec and each Review history line.\n\
+                 Dispatch it:  Agent(subagent_type: \"spec-amend\", prompt: \"Feature {feature} in {}: <what to draft, and the \
+                 heading of the request.md section it comes from>\")  then spec-fidelity on its commit, the verdict sent back to \
+                 the same agent, which writes its Review history line.\n\
+                 {escape}\n",
+                clone.display()
+            )
+        }
+        Rule::Code => format!(
+            "BLOCKED: {rel} - the coordinating session's own code changes go to a builder.\n\
+             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
+             {escape}\n"
+        ),
+    }
+}
+
+#[cfg(test)]
+mod tests;

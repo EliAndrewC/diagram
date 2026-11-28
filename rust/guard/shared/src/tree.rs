@@ -22,6 +22,8 @@ mod quoted;
 mod redirect;
 mod split;
 mod verdict;
+// GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
+pub mod written;
 
 use python::{
     carry_heredocs, program_of, program_reads, python_c, stdin_program, Program, Stdin,

@@ -4,7 +4,6 @@
 //! call's write targets, `writes` on its end's line (451 T93, [`bash_writes`]).
 
 use std::collections::HashMap;
-use std::path::Path;
 use std::sync::LazyLock;
 use std::time::{Duration, Instant};
 
@@ -287,31 +286,8 @@ fn bash_writes(out: &mut Map<String, Value>, payload: &Value) {
     }
     let cwd = text_of(payload.get("cwd"));
     let home = crate::env::opt("HOME").unwrap_or_default();
-    let walk = crate::tree::walk_judged(
-        &command,
-        Some(cwd.as_str()).filter(|c| !c.is_empty()),
-        "",
-        &home,
-    );
-    let mut paths: Vec<String> = Vec::new();
-    for t in walk.targets.into_iter().filter(|t| t.how != "read") {
-        // a Python program's own files after where it stands (451 T96): its literals, resolved where it runs, each a file on disk
-        let named = t
-            .program
-            .as_deref()
-            .zip(t.path.as_deref().filter(|d| d.starts_with('/')))
-            .map(|(body, dir)| {
-                crate::tree::program::all_program_names(body, Some(dir), true, true, &|p| {
-                    Path::new(p).is_file()
-                })
-            })
-            .unwrap_or_default();
-        for path in t.path.into_iter().chain(named) {
-            if path.starts_with('/') && !paths.contains(&path) && !Path::new(&path).is_dir() {
-                paths.push(path);
-            }
-        }
-    }
+    // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the walk's reading moved to `tree::written`, shared with it
+    let paths = crate::tree::written::written(&command, &cwd, &home);
     if !paths.is_empty() {
         out.insert("writes".into(), Value::from(paths));
     }

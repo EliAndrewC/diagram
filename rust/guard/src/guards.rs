@@ -127,6 +127,8 @@ pub mod claims_file_hooks;
 pub mod clone_sync_hooks;
 pub use l7r_shared::guards::conflict_marker_hooks;
 pub mod context_cap_hooks;
+// GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
+pub mod coordinator_hooks;
 pub mod discard_hooks;
 pub mod download_copy_hooks;
 pub mod engine_freeze_hooks;

@@ -1422,6 +1422,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T129 (the GM 2026-11-28: a promise to work differently is kept by tooling - the thin coordinator held by a guard; US1, plan D13)": {
+   "sha256": "4b2647f96a7e30a3c3a44c88b39cf2ae86b1d1b23e26a2c967a6a7ed7f6be4ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T129 Approach (checklist part A)": {
+   "sha256": "84bc27a7b8a50de989a1ab0d200e618232cc212aeb240db65d401550753480a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10723,6 +10735,84 @@
      "why": "Bookkeeping of the D16 change, consistent across blocks; the time bound seeded from his 'once every hour'; both bounds labeled GUESS."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T129 (the GM 2026-11-28: a promise to work differently is kept by tooling - the thin coordinator held by a guard; US1, plan D13)",
+    "### T129 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T129-guard",
+     "summary": "A PreToolUse guard (coordinator_hooks.rs) on Bash|Edit|Write|NotebookEdit, holding only the main session (no agent_id) in its own clone, with a suite, an audit entry and a docs/guards.md row",
+     "class": "within",
+     "why": "The GM asked whether the change could and should be tool-enforced, and said a promise to work differently needs 'structural tooling-based enforcement'. A guard on the main session's own tool calls is that enforcement in its most direct form."
+    },
+    {
+     "id": "T129-rule-a",
+     "summary": "Writes of <clone>/specs/<dir>/spec.md or plan.md refused, routed to a new spec-amend agent; the refusal also covers Review-history lines and a new feature's first spec.md",
+     "class": "within",
+     "why": "This is the GM's 'should that be handed off to a subagent worker as per our orchestrator design?' together with the session's promise he answered: the two spec amendments and ten review rounds it had written itself go to agents."
+    },
+    {
+     "id": "T129-rule-b",
+     "summary": "Writes under <clone>/rust/ or <clone>/scripts/ (their docs included) refused, routed to make builder-brief",
+     "class": "within",
+     "why": "D13 says 'the coordinator's own code changes go to a builder', and request item 3 says the coordinator dispatches. Holding these trees whole is the task line's literal rule."
+    },
+    {
+     "id": "T129-rule-c",
+     "summary": "make carry in the clone needs CARRY_HERE_OK=<reason>; enforced in the hook, not in the gate beside LAND_HERE_OK",
+     "class": "within",
+     "why": "The session promised to hand over the carries, merges and hand-landings it had done itself. The hook is the only place where the payload tells the main session from a subagent, so the choice of place is mechanism, not scope."
+    },
+    {
+     "id": "T129-allowed",
+     "summary": "request.md appends, make task-add, port-talk notes, tasks.md, the review ledger and dispatches pass",
+     "class": "within",
+     "why": "The session's answer, which the GM's 'Is this change something that can/should be tool-enforced?' took up, said one-line filings and dispatch are the coordinator's. Item 3 of the sketch ('I'd dispatch ... talk with you') says the same. The replay found 0 of 55 such calls refused."
+    },
+    {
+     "id": "T129-escapes",
+     "summary": "COORDINATOR_EDIT_OK=<reason> in the writing Bash command; for Edit/Write a permit opened by that token in a Bash command, valid PERMIT_SECONDS=600 (a GUESS knob) per clone for any held file, each Edit recorded with its file and reason; CARRY_HERE_OK for (c); all through escape_or_refuse, logged as coordinator, counted in make guard-log",
+     "class": "within",
+     "why": "The task line's own constraint is one escape a rule, with a reason, recorded and counted. The Edit and Write tools carry no command, so a token in a prior command is the only way they can carry the escape. Every call made under the permit is still recorded and counted, and the window is a named knob in the audit's covers: for the process reviewer to tune. A mention of the token opens no permit (tested)."
+    },
+    {
+     "id": "T129-conflict-repair-message",
+     "summary": "The repair of a conflict that a CARRY_HERE_OK carry left is not exempted; the refusal message names it and asks for a second stated reason, a second permit store having been weighed and left",
+     "class": "within",
+     "why": "Nothing is carved out: the write stays refused unless a reason is stated, and the only change is to the message's wording."
+    },
+    {
+     "id": "T129-drafter",
+     "summary": "spec-amend drafts; the session dispatches the spec-fidelity rounds and sends each verdict back to the same agent (task line amended to say so)",
+     "class": "within",
+     "why": "A subagent cannot dispatch, so the rounds have to be dispatched by the session, and the sketch's item 3 already makes dispatch the coordinator's job. The drafting itself goes to the agent as asked."
+    },
+    {
+     "id": "T129-shared-reader",
+     "summary": "bash_writes moved to shared::tree::written so the event log's writes field and the guard are one reader",
+     "class": "within",
+     "why": "A refactor of where the code lives, with no change to scope."
+    },
+    {
+     "id": "T129-no-pool",
+     "summary": "A clone whose git common dir holds no builder pool passes every rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words scope the request to 'you, the main orchestrator session' working 'as per our orchestrator design'. A clone with no builder pool has no orchestrator design in force and no builder to route rule (b)'s work to, so for rule (b) the route is impossible. For rules (a) and (c) it is the same scope boundary: the thing being enforced is the coordinator's role, and that role does not exist without a pool. This does not reach any session the GM's question was about, because the orchestrating clone always holds the pool."
+    },
+    {
+     "id": "T129-unseen-writes",
+     "summary": "Writes made inside programs are not seen (make recipes, scripts run by name, formatters, paths in shell variables or computed Python, Python literals naming files not yet on disk); neither are git writes (apply, checkout <rev> -- <path>, restore, cherry-pick, merge, stash pop). Recorded in docs/guards.md and the audit entry; the git forms are filed as T148, to land before T30",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged by class. (1) What a program writes inside itself, or a path that exists only at run time, cannot be known to a PreToolUse hook before the program runs: physically impossible, and make has to pass anyway because make task-add is on the ALLOWED list. (2) The git forms could be seen at a cost. They are not excepted from the rule: they are deferred to a filed and ordered task (T148, before T30). They do not gut the purpose: the replay measured 1 unseen write of 84 held-file writes that day, and rule (c) refuses the carry such git writes usually follow. A deferral that is filed and scheduled leaves the enforcement the GM asked for intact."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -12930,6 +13020,82 @@
      "summary": "staging and develop pushed to origin as backups only: no push while work flows to main, one push when a branch has stood ahead of origin/main past STAGE_BACKUP_S or STAGE_BACKUP_COMMITS (GUESS knobs, the time seeded at an hour), checked at each move with no timer, again only after another bound's worth, a failed push holding nothing (T145); the local refs the truth; the layout feature 463's",
      "class": "within",
      "why": "the GM's later word of 2026-11-28 evening: backups 'makes sense' but not 'constantly', 'once every hour or something ... plenty', not 'every time something lands', and his own sketch 'when something lands on the develop branch or the staging branch then if something has prevented things from progressing for some number of commits or amount of time ... push something to the remote just out of an abundance of caution' - D6 is that sketch, its two bounds labeled GUESS, and he called it 'a relatively minor decision'. The local refs as the truth keeps a network round trip off every move, which nothing he said asks for. The layout placed in feature 463, built WITH these branches (D16), honors 'we might as well just do all of it now', which asked that it be done in this build, not that it leave its own feature"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T129": {
+   "section_sha256": "6e4726312543a15d87c73a7e4aad210ef760e41851ee682c4292116fee2146b9",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T129-guard",
+     "summary": "A PreToolUse guard (coordinator_hooks.rs) on Bash|Edit|Write|NotebookEdit, holding only the main session (no agent_id) in its own clone, with a suite, an audit entry and a docs/guards.md row",
+     "class": "within",
+     "why": "The GM asked whether the change could and should be tool-enforced, and said a promise to work differently needs 'structural tooling-based enforcement'. A guard on the main session's own tool calls is that enforcement in its most direct form."
+    },
+    {
+     "id": "T129-rule-a",
+     "summary": "Writes of <clone>/specs/<dir>/spec.md or plan.md refused, routed to a new spec-amend agent; the refusal also covers Review-history lines and a new feature's first spec.md",
+     "class": "within",
+     "why": "This is the GM's 'should that be handed off to a subagent worker as per our orchestrator design?' together with the session's promise he answered: the two spec amendments and ten review rounds it had written itself go to agents."
+    },
+    {
+     "id": "T129-rule-b",
+     "summary": "Writes under <clone>/rust/ or <clone>/scripts/ (their docs included) refused, routed to make builder-brief",
+     "class": "within",
+     "why": "D13 says 'the coordinator's own code changes go to a builder', and request item 3 says the coordinator dispatches. Holding these trees whole is the task line's literal rule."
+    },
+    {
+     "id": "T129-rule-c",
+     "summary": "make carry in the clone needs CARRY_HERE_OK=<reason>; enforced in the hook, not in the gate beside LAND_HERE_OK",
+     "class": "within",
+     "why": "The session promised to hand over the carries, merges and hand-landings it had done itself. The hook is the only place where the payload tells the main session from a subagent, so the choice of place is mechanism, not scope."
+    },
+    {
+     "id": "T129-allowed",
+     "summary": "request.md appends, make task-add, port-talk notes, tasks.md, the review ledger and dispatches pass",
+     "class": "within",
+     "why": "The session's answer, which the GM's 'Is this change something that can/should be tool-enforced?' took up, said one-line filings and dispatch are the coordinator's. Item 3 of the sketch ('I'd dispatch ... talk with you') says the same. The replay found 0 of 55 such calls refused."
+    },
+    {
+     "id": "T129-escapes",
+     "summary": "COORDINATOR_EDIT_OK=<reason> in the writing Bash command; for Edit/Write a permit opened by that token in a Bash command, valid PERMIT_SECONDS=600 (a GUESS knob) per clone for any held file, each Edit recorded with its file and reason; CARRY_HERE_OK for (c); all through escape_or_refuse, logged as coordinator, counted in make guard-log",
+     "class": "within",
+     "why": "The task line's own constraint is one escape a rule, with a reason, recorded and counted. The Edit and Write tools carry no command, so a token in a prior command is the only way they can carry the escape. Every call made under the permit is still recorded and counted, and the window is a named knob in the audit's covers: for the process reviewer to tune. A mention of the token opens no permit (tested)."
+    },
+    {
+     "id": "T129-conflict-repair-message",
+     "summary": "The repair of a conflict that a CARRY_HERE_OK carry left is not exempted; the refusal message names it and asks for a second stated reason, a second permit store having been weighed and left",
+     "class": "within",
+     "why": "Nothing is carved out: the write stays refused unless a reason is stated, and the only change is to the message's wording."
+    },
+    {
+     "id": "T129-drafter",
+     "summary": "spec-amend drafts; the session dispatches the spec-fidelity rounds and sends each verdict back to the same agent (task line amended to say so)",
+     "class": "within",
+     "why": "A subagent cannot dispatch, so the rounds have to be dispatched by the session, and the sketch's item 3 already makes dispatch the coordinator's job. The drafting itself goes to the agent as asked."
+    },
+    {
+     "id": "T129-shared-reader",
+     "summary": "bash_writes moved to shared::tree::written so the event log's writes field and the guard are one reader",
+     "class": "within",
+     "why": "A refactor of where the code lives, with no change to scope."
+    },
+    {
+     "id": "T129-no-pool",
+     "summary": "A clone whose git common dir holds no builder pool passes every rule",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The GM's words scope the request to 'you, the main orchestrator session' working 'as per our orchestrator design'. A clone with no builder pool has no orchestrator design in force and no builder to route rule (b)'s work to, so for rule (b) the route is impossible. For rules (a) and (c) it is the same scope boundary: the thing being enforced is the coordinator's role, and that role does not exist without a pool. This does not reach any session the GM's question was about, because the orchestrating clone always holds the pool."
+    },
+    {
+     "id": "T129-unseen-writes",
+     "summary": "Writes made inside programs are not seen (make recipes, scripts run by name, formatters, paths in shell variables or computed Python, Python literals naming files not yet on disk); neither are git writes (apply, checkout <rev> -- <path>, restore, cherry-pick, merge, stash pop). Recorded in docs/guards.md and the audit entry; the git forms are filed as T148, to land before T30",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged by class. (1) What a program writes inside itself, or a path that exists only at run time, cannot be known to a PreToolUse hook before the program runs: physically impossible, and make has to pass anyway because make task-add is on the ALLOWED list. (2) The git forms could be seen at a cost. They are not excepted from the rule: they are deferred to a filed and ordered task (T148, before T30). They do not gut the purpose: the replay measured 1 unseen write of 84 held-file writes that day, and rule (c) refuses the carry such git writes usually follow. A deferral that is filed and scheduled leaves the enforcement the GM asked for intact."
     }
    ],
    "verdict": "CLEAR"

@@ -1,0 +1,372 @@
+//! `coordinator-hooks` (feature 461 T129) on a fixture clone with a pool: each rule refuses the main session's write and names its
+//! route, each escape passes with a reason and is refused bare, and what must never be refused - request.md, tasks.md, the
+//! port-talk notes, the ledger, scratch, a pool tree's files, a subagent's every call, a clone with no pool - passes.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::{json, Value};
+
+use super::{held, judge, now, permit, refusal, Rule, GUARD, PERMIT_FILE};
+use crate::protocol::{Answer, Event};
+use crate::shared::session::Session;
+use crate::shared::tempdir::TempDir;
+
+fn put(path: &Path, text: &str) {
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(path, text).unwrap();
+}
+
+/// A clone `c` with a pool of one tree, `c-t1`, and the files the cases name.
+fn world(tag: &str) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(&format!("guard-coordinator-{tag}"));
+    let base = dir.path().canonicalize().unwrap();
+    let clone = base.join("c");
+    let pool = json!({"trees": [{"tree": base.join("c-t1"), "feature": "461", "tasks": ["T1"], "since": ""}]});
+    put(&clone.join(".git/builder-pool.json"), &pool.to_string());
+    for f in [
+        "specs/461-lane/spec.md",
+        "specs/461-lane/plan.md",
+        "specs/461-lane/request.md",
+        "specs/461-lane/tasks.md",
+        "rust/guard/src/lib.rs",
+        "scripts/x.sh",
+    ] {
+        put(&clone.join(f), "x\n");
+    }
+    put(&base.join("c-t1/rust/guard/src/lib.rs"), "x\n");
+    (dir, clone)
+}
+
+fn event(tool: &str, input: &Value, cwd: &Path) -> Event {
+    Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": tool, "tool_input": input, "cwd": cwd}),
+    }
+}
+
+fn ask(e: &Event, clone: &Path, at: f64) -> Vec<Answer> {
+    crate::shared::log::quiet();
+    judge(e, &Session::from_input(&e.input), Some(clone), at)
+}
+
+fn edit(clone: &Path, file: &str) -> Vec<Answer> {
+    let input = json!({"file_path": clone.join(file), "old_string": "x", "new_string": "y"});
+    ask(&event("Edit", &input, clone), clone, 1000.0)
+}
+
+fn bash_at(clone: &Path, dir: &Path, cmd: &str, at: f64) -> Vec<Answer> {
+    ask(&event("Bash", &json!({ "command": cmd }), dir), clone, at)
+}
+
+fn bash(clone: &Path, cmd: &str) -> Vec<Answer> {
+    bash_at(clone, clone, cmd, 1000.0)
+}
+
+fn refused(got: &[Answer], words: &str) -> bool {
+    matches!(got, [Answer::Refuse(t)] if t.contains(words))
+}
+
+#[test]
+fn a_file_is_held_by_whole_components_of_its_path_in_the_clone() {
+    let (_dir, clone) = world("held");
+    let at = |f: &str| held(&clone.join(f).to_string_lossy(), &clone).map(|(r, _)| r);
+    assert_eq!(at("specs/461-lane/spec.md"), Some(Rule::Spec));
+    assert_eq!(at("specs/461-lane/plan.md"), Some(Rule::Spec));
+    assert_eq!(at("rust/guard/src/lib.rs"), Some(Rule::Code));
+    assert_eq!(at("scripts/new/file.sh"), Some(Rule::Code));
+    for free in [
+        "specs/461-lane/request.md",
+        "specs/461-lane/tasks.md",
+        "specs/461-lane/plan-done.md",
+        "specs/461-lane/contracts/plan.md",
+        "specs/449-rust-codebase/port-talk-handoff.md",
+        "specs/spec.md",
+        "dev/review-ledger.md",
+        "docs/rust/x.md",
+        "rust",
+        "Makefile",
+    ] {
+        assert_eq!(at(free), None, "{free}");
+    }
+    // another tree whose name the clone's begins, and a file outside every tree
+    let tree = format!("{}-t1/rust/guard/src/lib.rs", clone.display());
+    assert_eq!(held(&tree, &clone), None);
+    assert_eq!(held("/tmp/scratchpad/rust/x.rs", &clone), None);
+    let named = held(&clone.join("rust/a/../b.rs").to_string_lossy(), &clone);
+    assert_eq!(named, Some((Rule::Code, "rust/b.rs".to_owned())));
+}
+
+#[test]
+fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route() {
+    let (_dir, clone) = world("edit");
+    let spec = edit(&clone, "specs/461-lane/spec.md");
+    assert!(refused(
+        &spec,
+        "BLOCKED: specs/461-lane/spec.md - a spec or plan is drafted by an agent"
+    ));
+    assert!(refused(
+        &spec,
+        "subagent_type: \"spec-amend\", prompt: \"Feature 461 in "
+    ));
+    assert!(refused(
+        &spec,
+        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" true  then edit within 10 minutes"
+    ));
+    assert!(refused(
+        &edit(&clone, "specs/461-lane/plan.md"),
+        "BLOCKED: specs/461-lane/plan.md"
+    ));
+    let code = edit(&clone, "rust/guard/src/lib.rs");
+    assert!(refused(&code, "BLOCKED: rust/guard/src/lib.rs - the coordinating session's own code changes go to a builder"));
+    assert!(refused(
+        &code,
+        "make builder-brief T=<task> F=<feature> KIND=fix"
+    ));
+    assert!(refused(
+        &edit(&clone, "scripts/x.sh"),
+        "BLOCKED: scripts/x.sh"
+    ));
+    // a Write of a new file and a notebook's edit are writes too
+    let write = json!({"file_path": clone.join("specs/463-new/spec.md"), "content": "x"});
+    assert!(refused(
+        &ask(&event("Write", &write, &clone), &clone, 0.0),
+        "a new feature's first spec and each Review history line"
+    ));
+    assert!(refused(
+        &ask(&event("Write", &write, &clone), &clone, 0.0),
+        &format!("Feature 463 in {}: ", clone.display())
+    ));
+    let book = json!({"notebook_path": clone.join("scripts/n.ipynb")});
+    assert!(refused(
+        &ask(&event("NotebookEdit", &book, &clone), &clone, 0.0),
+        "scripts/n.ipynb"
+    ));
+}
+
+#[test]
+fn what_the_coordinator_records_and_files_is_never_refused() {
+    let (dir, clone) = world("free");
+    for free in [
+        "specs/461-lane/request.md",
+        "specs/461-lane/tasks.md",
+        "specs/449-rust-codebase/port-talk-handoff.md",
+        "dev/review-ledger.md",
+        "specs/461-lane/plan-done.md",
+    ] {
+        assert!(edit(&clone, free).is_empty(), "{free}");
+    }
+    // scratch, a pool tree's file, a relative path and a call naming no file
+    let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/rust/x.rs", "content": ""});
+    assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
+    let tree =
+        json!({"file_path": dir.path().canonicalize().unwrap().join("c-t1/rust/guard/src/lib.rs")});
+    assert!(ask(&event("Edit", &tree, &clone), &clone, 0.0).is_empty());
+    let relative = json!({"file_path": "rust/guard/src/lib.rs"});
+    assert!(ask(&event("Edit", &relative, &clone), &clone, 0.0).is_empty());
+    assert!(ask(&event("Edit", &json!({}), &clone), &clone, 0.0).is_empty());
+    let none = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Edit", "cwd": clone.join("rust")}),
+    };
+    assert!(ask(&none, &clone, 0.0).is_empty());
+    // the shell's appends and filings
+    let request =
+        "cat >> specs/461-lane/request.md <<'EOF'\n## The GM\n> edit rust/x.rs and plan.md\nEOF";
+    assert!(bash(&clone, request).is_empty());
+    assert!(bash(
+        &clone,
+        "make task-add F=461 TITLE=\"a guard, rust/guard/src\""
+    )
+    .is_empty());
+    assert!(bash(
+        &clone,
+        "echo note >> specs/449-rust-codebase/port-talk-handoff.md"
+    )
+    .is_empty());
+    assert!(bash(&clone, "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md").is_empty());
+    assert!(bash(
+        &clone,
+        "cd rust && cargo build 2> /tmp/build.log; cat scripts/x.sh"
+    )
+    .is_empty());
+    assert!(bash(&clone, "ls").is_empty());
+    // the cheap screen: a call that names no held word is answered before the pool is read (here from a place naming none)
+    let plain = event("Bash", &json!({"command": "ls"}), Path::new("/nowhere"));
+    assert!(ask(&plain, &clone, 0.0).is_empty());
+}
+
+#[test]
+fn a_subagent_a_session_with_no_clone_and_a_clone_with_no_pool_pass() {
+    let (_dir, clone) = world("who");
+    let input = json!({"file_path": clone.join("rust/guard/src/lib.rs")});
+    let mut sub = event("Edit", &input, &clone);
+    sub.input["agent_id"] = json!("a5dd43c87068bca07");
+    assert!(ask(&sub, &clone, 0.0).is_empty());
+    let mut carry = event("Bash", &json!({"command": "make carry FROM=/x"}), &clone);
+    carry.input["agent_id"] = json!("a5dd43c87068bca07");
+    assert!(ask(&carry, &clone, 0.0).is_empty());
+    let main = event("Edit", &input, &clone);
+    assert!(judge(&main, &Session::from_input(&main.input), None, 0.0).is_empty());
+    assert!(refused(&ask(&main, &clone, 0.0), "BLOCKED"));
+    std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
+    assert!(ask(&main, &clone, 0.0).is_empty());
+    assert!(bash(&clone, "make carry FROM=/x").is_empty());
+}
+
+#[test]
+fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
+    let (_dir, clone) = world("shell");
+    let plan = bash(&clone, "sed -i 's/a/b/' specs/461-lane/plan.md");
+    assert!(refused(&plan, "BLOCKED: specs/461-lane/plan.md"));
+    assert!(refused(
+        &plan,
+        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
+    ));
+    let heredoc = "cat >> specs/461-lane/spec.md <<'EOF'\n## Amendment 3\nEOF";
+    assert!(refused(&bash(&clone, heredoc), "spec-amend"));
+    let program =
+        "python3 - <<'PY'\np='rust/guard/src/lib.rs'\ns=open(p).read()\nopen(p,'w').write(s)\nPY";
+    assert!(refused(
+        &bash(&clone, program),
+        "BLOCKED: rust/guard/src/lib.rs"
+    ));
+    let moved = bash_at(
+        &clone,
+        &clone.join("rust/guard"),
+        "echo x > src/lib.rs",
+        0.0,
+    );
+    assert!(refused(&moved, "rust/guard/src/lib.rs"));
+    assert!(refused(
+        &bash(&clone, "cp /tmp/x.sh scripts/x.sh"),
+        "scripts/x.sh"
+    ));
+    // a read of a held file, and a write beside one, are no write of it
+    assert!(bash(&clone, "grep -n D13 specs/461-lane/plan.md > /tmp/d13.txt").is_empty());
+}
+
+#[test]
+fn the_edit_escape_passes_its_command_and_opens_ten_minutes_for_edits_and_bare_it_is_refused() {
+    let (_dir, clone) = world("escape");
+    let bare = bash(
+        &clone,
+        "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/461-lane/plan.md",
+    );
+    assert!(refused(&bare, "COORDINATOR_EDIT_OK with no reason given"));
+    assert_eq!(permit(&clone, 1000.0), None);
+    let why = "COORDINATOR_EDIT_OK=\"the lane is down\" sed -i 's/a/b/' specs/461-lane/plan.md";
+    assert!(bash(&clone, why).is_empty());
+    // the permit: the reason stated once, the session's edits for ten minutes, then refused again
+    assert_eq!(permit(&clone, 1599.0), Some("the lane is down".to_owned()));
+    assert!(edit(&clone, "rust/guard/src/lib.rs").is_empty());
+    let input = json!({"file_path": clone.join("specs/461-lane/spec.md")});
+    let late = ask(&event("Edit", &input, &clone), &clone, 1600.0);
+    assert!(refused(&late, "BLOCKED: specs/461-lane/spec.md"));
+    assert_eq!(permit(&clone, 999.0), None);
+    // a command that only states the reason opens it too; a mention of the token is no escape
+    assert!(bash_at(
+        &clone,
+        &clone,
+        "COORDINATOR_EDIT_OK=\"a guard locked me out\" true",
+        5000.0
+    )
+    .is_empty());
+    assert!(ask(&event("Edit", &input, &clone), &clone, 5001.0).is_empty());
+    assert!(bash(&clone, "grep -rn COORDINATOR_EDIT_OK docs/guards.md").is_empty());
+    // a store that is no JSON, or holds no time, permits nothing
+    put(&clone.join(".git").join(PERMIT_FILE), "not json");
+    assert_eq!(permit(&clone, 5001.0), None);
+    put(
+        &clone.join(".git").join(PERMIT_FILE),
+        "{\"reason\": \"two words\"}",
+    );
+    assert_eq!(permit(&clone, 5001.0), None);
+}
+
+#[test]
+fn make_carry_in_the_clone_needs_its_recorded_reason() {
+    let (dir, clone) = world("carry");
+    let tree = dir.path().canonicalize().unwrap().join("c-t1");
+    let carry = bash(&clone, "make carry FROM=/x COMMIT=abc");
+    assert!(refused(
+        &carry,
+        "BLOCKED: make carry in the coordinating session's clone"
+    ));
+    assert!(refused(
+        &carry,
+        "CARRY_HERE_OK=\"<why, two words or more>\" make carry"
+    ));
+    let named = format!("make -C {} carry FROM=/x", clone.display());
+    assert!(refused(&bash_at(&clone, &tree, &named, 0.0), "make carry"));
+    let both = format!(
+        "cd {} && make carry COMMIT=a; cd {} && make carry COMMIT=b",
+        tree.display(),
+        clone.display()
+    );
+    assert!(refused(&bash_at(&clone, &tree, &both, 0.0), "make carry"));
+    // in a pool tree, by a mention, by another target, or from nowhere known
+    let there = format!("cd {} && make carry FROM=/x", tree.display());
+    assert!(bash(&clone, &there).is_empty());
+    assert!(bash(&clone, "grep -n carry Makefile").is_empty());
+    assert!(bash(&clone, "make builder-done T=T1 F=461 MSG=\"carry it\"").is_empty());
+    let nowhere = event(
+        "Bash",
+        &json!({"command": "make carry FROM=/x"}),
+        Path::new(""),
+    );
+    assert!(ask(&nowhere, &clone, 0.0).is_empty());
+    // the escape
+    assert!(bash(
+        &clone,
+        "CARRY_HERE_OK=\"the lane stopped on it\" make carry FROM=/x"
+    )
+    .is_empty());
+    let bare = bash(&clone, "CARRY_HERE_OK=1 make carry FROM=/x");
+    assert!(refused(&bare, "CARRY_HERE_OK with no reason given"));
+    // both tokens: the edit's reason does not carry
+    let edit_only = bash(
+        &clone,
+        "COORDINATOR_EDIT_OK=\"two words\" make carry FROM=/x",
+    );
+    assert!(refused(&edit_only, "BLOCKED: make carry"));
+}
+
+#[test]
+fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
+    let clone = Path::new("/clones/c");
+    let spec = refusal(Rule::Spec, "specs/461-landing-lane/plan.md", true, clone);
+    assert!(spec.contains("Feature 461 in /clones/c: ") && spec.contains("before the command"));
+    assert!(spec.contains("the same agent, which writes its Review history line"));
+    let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
+    assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
+    // both forms of both rules name the repair of a carry's conflict as the escape's case
+    for said in [
+        &spec,
+        &code,
+        &refusal(Rule::Spec, "specs/1-x/spec.md", false, clone),
+        &refusal(Rule::Code, "rust/x.rs", true, clone),
+    ] {
+        assert!(said.contains("(the repair of a conflict its own CARRY_HERE_OK carry left is)"));
+    }
+}
+
+#[test]
+fn the_guard_reads_its_clone_and_its_clock_from_their_seams() {
+    let (_dir, clone) = world("decide");
+    assert!((now(Some("12.5".to_owned())) - 12.5).abs() < f64::EPSILON);
+    assert!(now(None) > 1.7e9 && now(Some("soon".to_owned())) > 1.7e9);
+    crate::shared::log::quiet();
+    crate::shared::env::set("COORDINATOR_ROOT", &clone);
+    crate::shared::env::set("L7R_PERMIT_NOW", "1000");
+    let e = event(
+        "Edit",
+        &json!({"file_path": clone.join("scripts/x.sh")}),
+        &clone,
+    );
+    let got = (GUARD.decide)(&e, &Session::from_input(&e.input));
+    assert!(refused(&got, "BLOCKED: scripts/x.sh"));
+    assert_eq!(
+        (GUARD.name, GUARD.matcher),
+        ("coordinator-hooks", "Bash|Edit|Write|NotebookEdit")
+    );
+}

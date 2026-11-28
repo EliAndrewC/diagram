@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# test-coordinator-hooks.sh - prove coordinator-hooks still bites (feature 461 T129): the MAIN session, in a clone with a builder
+# pool, is refused (a) a write of specs/<feature>/spec.md or plan.md, naming the spec-amend dispatch, (b) a write under rust/ or
+# scripts/, naming make builder-brief, and (c) make carry in its clone without CARRY_HERE_OK; a shell write is judged as an Edit
+# is. Never refused: request.md, tasks.md, the port-talk notes, the review ledger, scratch, a pool tree's files, every call of a
+# subagent, a clone with no pool. Each escape passes with a reason of two words, is refused bare, and is in the guard log.
+# Red when the guard's refusals are removed: every `blocked` case then exits 0.
+# Run: tests/hooks/test-coordinator-hooks.sh   (exit 0 = all green)
+set -uo pipefail
+HOOK="$(cd "$(dirname "$0")" && pwd)/coordinator-hooks.sh"
+W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
+W=$(cd "$W" && pwd -P)
+export GUARD_LOG_DIR="$W/log" L7R_PERMIT_NOW=1000
+C="$W/c"; T="$W/c-t1"
+mkdir -p "$C/.git" "$C/specs/461-lane" "$C/specs/449-rust-codebase" "$C/rust/guard/src" "$C/scripts" "$C/dev" "$T/rust/guard/src" "$W/scratch"
+export COORDINATOR_ROOT="$C"
+for f in specs/461-lane/spec.md specs/461-lane/plan.md specs/461-lane/request.md specs/461-lane/tasks.md rust/guard/src/lib.rs scripts/x.sh; do echo x > "$C/$f"; done
+pool() { printf '{"trees": [{"tree": "%s", "feature": "461", "tasks": ["T1"], "since": ""}]}\n' "$T" > "$C/.git/builder-pool.json"; }
+pool
+ERR="$W/err"; PASS=0; FAIL=0
+
+edit_ev() { jq -nc --arg t "${2:-Edit}" --arg f "$1" --arg c "$C" --arg a "${3:-}" '{tool_name: $t, cwd: $c, tool_input: {file_path: $f, old_string: "x", new_string: "y", content: "y"}} + (if $a == "" then {} else {agent_id: $a} end)'; }
+bash_ev() { jq -nc --arg x "$1" --arg c "${2:-$C}" --arg a "${3:-}" '{tool_name: "Bash", cwd: $c, tool_input: {command: $x}} + (if $a == "" then {} else {agent_id: $a} end)'; }
+check() { # label expected payload [words the refusal holds]
+  local rc; printf '%s' "$3" | "$HOOK" pretool >/dev/null 2>"$ERR"; rc=$?
+  if [ "$2" = ok ] && [ "$rc" -eq 0 ]; then echo "  ok      $1"; PASS=$((PASS+1))
+  elif [ "$2" = blocked ] && [ "$rc" -ne 0 ] && grep -qF -- "${4:-BLOCKED}" "$ERR"; then echo "  ok      $1"; PASS=$((PASS+1))
+  else echo "  FAIL    $1 (expected $2${4:+ naming '$4'}, rc=$rc): $(head -c 300 "$ERR")"; FAIL=$((FAIL+1)); fi
+}
+
+echo "1. (a) THE MAIN SESSION'S WRITE OF A SPEC OR A PLAN"
+check "Edit of spec.md"                  blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'subagent_type: "spec-amend", prompt: "Feature 461 in '
+check "Edit of plan.md"                  blocked "$(edit_ev "$C/specs/461-lane/plan.md")" 'BLOCKED: specs/461-lane/plan.md'
+check "Write of a new feature's spec.md" blocked "$(edit_ev "$C/specs/463-new/spec.md" Write)" 'Feature 463'
+check "the Edit refusal names the permit" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+check "sed -i on plan.md"                blocked "$(bash_ev "sed -i 's/a/b/' specs/461-lane/plan.md")" 'before the command'
+check "a heredoc append to spec.md"      blocked "$(bash_ev $'cat >> specs/461-lane/spec.md <<\'EOF\'\n## Amendment\nEOF')" 'spec-amend'
+check "a python edit of plan.md"         blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read()\nopen(p,\'w\').write(s)\nPY')" 'specs/461-lane/plan.md'
+check "the refusal names a first spec and the Review history line as the agent's" blocked "$(bash_ev "echo '- 2026-11-28, round 2: FAITHFUL.' >> specs/461-lane/spec.md")" "a new feature's first spec and each Review history line"
+check "the dispatch it names carries the clone" blocked "$(edit_ev "$C/specs/461-lane/spec.md")" "prompt: \"Feature 461 in $C: "
+check "a conflict's repair is named as the escape's case" blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/plan.md\'\ns=open(p).read().replace(\'=======\',\'\')\nopen(p,\'w\').write(s)\nPY')" 'the repair of a conflict its own CARRY_HERE_OK carry left is'
+
+echo
+echo "2. (b) THE MAIN SESSION'S WRITE OF CODE"
+check "Edit under rust/"                 blocked "$(edit_ev "$C/rust/guard/src/lib.rs")" 'make builder-brief T=<task> F=<feature> KIND=fix'
+check "Write under scripts/"             blocked "$(edit_ev "$C/scripts/new.sh" Write)" "the coordinating session's own code changes go to a builder"
+check "a redirect under rust/, after a cd" blocked "$(bash_ev 'cd rust/guard && echo x > src/lib.rs')" 'BLOCKED: rust/guard/src/lib.rs'
+check "cp into scripts/"                 blocked "$(bash_ev "cp $W/scratch/x.sh scripts/x.sh")" 'BLOCKED: scripts/x.sh'
+check "a python edit of a rust file"     blocked "$(bash_ev $'python3 - <<\'PY\'\np=\'rust/guard/src/lib.rs\'\nopen(p,\'w\').write(\'y\')\nPY')" 'rust/guard/src/lib.rs'
+
+echo
+echo "3. (c) make carry IN THE CLONE"
+check "make carry"                       blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" 'CARRY_HERE_OK="<why, two words or more>" make carry'
+check "make -C <clone> carry from a tree" blocked "$(bash_ev "make -C $C carry FROM=/x" "$T")" 'BLOCKED: make carry'
+check "make carry in a pool tree"        ok "$(bash_ev "cd $T && make carry FROM=/x")"
+check "a mention of carry"               ok "$(bash_ev 'grep -n carry Makefile')"
+check "make builder-done"                ok "$(bash_ev 'make builder-done T=T1 F=461 MSG="carry it"')"
+
+echo
+echo "4. NEVER REFUSED"
+check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
+check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
+check "Edit of a port-talk note"         ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")"
+check "Edit of the review ledger"        ok "$(edit_ev "$C/dev/review-ledger.md")"
+check "Edit of plan-done.md"             ok "$(edit_ev "$C/specs/461-lane/plan-done.md")"
+check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
+check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
+check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
+check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
+check "an append to a port-talk note"    ok "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')"
+check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
+check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
+check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"
+check "a read of plan.md"                ok "$(bash_ev 'grep -n D13 specs/461-lane/plan.md')"
+
+echo
+echo "5. A SUBAGENT'S EVERY CALL PASSES"
+check "a builder's Edit under rust/"     ok "$(edit_ev "$C/rust/guard/src/lib.rs" Edit a5dd43c87068bca07)"
+check "an agent's Edit of spec.md"       ok "$(edit_ev "$C/specs/461-lane/spec.md" Edit a5dd43c87068bca07)"
+check "an agent's sed on plan.md"        ok "$(bash_ev "sed -i 's/a/b/' specs/461-lane/plan.md" "$C" a5dd43c87068bca07)"
+check "an agent's make carry"            ok "$(bash_ev 'make carry FROM=/x' "$C" a5dd43c87068bca07)"
+
+echo
+echo "6. THE ESCAPES: a reason of two words passes and is recorded, a bare token is refused"
+check "CARRY_HERE_OK bare"               blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
+check "CARRY_HERE_OK with a reason"      ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
+check "COORDINATOR_EDIT_OK bare"         blocked "$(bash_ev "COORDINATOR_EDIT_OK=x sed -i 's/a/b/' specs/461-lane/plan.md")" 'COORDINATOR_EDIT_OK with no reason given'
+check "no permit yet: the Edit is refused" blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
+check "COORDINATOR_EDIT_OK in the command" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md")"
+check "the permit: an Edit within ten minutes" ok "$(edit_ev "$C/rust/guard/src/lib.rs")"
+L7R_PERMIT_NOW=1600 check "the permit ended: refused again" blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
+L7R_PERMIT_NOW=5000 check "the reason stated alone" ok "$(bash_ev 'COORDINATOR_EDIT_OK="a guard locked me out" true')"
+L7R_PERMIT_NOW=5001 check "the permit it opened" ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+L7R_PERMIT_NOW=5001 check "the edit's reason does not carry" blocked "$(bash_ev 'COORDINATOR_EDIT_OK="two words" make carry FROM=/x')" 'BLOCKED: make carry'
+logged() { cat "$GUARD_LOG_DIR"/*.json | jq -es --arg e "$1" --arg r "$2" --arg d "$3" 'any(.[]; .guard == "coordinator" and .event == $e and .rule == $r and (.detail | contains($d)))' >/dev/null; }
+while IFS='|' read -r ev rule detail; do
+  if logged "$ev" "$rule" "$detail"; then echo "  ok      the guard log holds $ev $rule ($detail)"; PASS=$((PASS+1))
+  else echo "  FAIL    the guard log holds no $ev $rule ($detail)"; FAIL=$((FAIL+1)); fi
+done <<'ROWS'
+escaped|carry-here-ok|the lane stopped on it
+escaped|coordinator-edit-ok|one typo fixed
+escaped|coordinator-permit|rust/guard/src/lib.rs: one typo fixed
+blocked|CARRY_HERE_OK-no-reason|make carry
+blocked|COORDINATOR_EDIT_OK-no-reason|sed -i
+blocked|spec|specs/461-lane/spec.md
+blocked|code|rust/guard/src/lib.rs
+blocked|carry|make carry FROM=/x
+ROWS
+
+echo
+echo "7. A CLONE WITH NO POOL: nobody to hand the work to"
+rm -f "$C/.git/builder-pool.json"
+check "Edit under rust/"                 ok "$(edit_ev "$C/rust/guard/src/lib.rs")"
+check "Edit of spec.md"                  ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+check "make carry"                       ok "$(bash_ev 'make carry FROM=/x')"
+pool
+check "the pool back: refused again"     blocked "$(edit_ev "$C/rust/guard/src/lib.rs")"
+
+echo
+echo "8. LIVE IN THE FULL CHAIN: every guard of the dispatcher on the same call (l7r-guard PreToolUse, no --only)"
+CHAIN="$(dirname "$HOOK")/../../scripts/hooks/l7r-guard.sh"
+PERMIT="$C/.git/l7r-coordinator-permit.json"
+chain() { # label expected payload [words the refusal holds]
+  local rc; printf '%s' "$3" | "$CHAIN" PreToolUse >/dev/null 2>"$ERR"; rc=$?
+  if [ "$2" = ok ] && [ "$rc" -eq 0 ] && ! grep -qF BLOCKED "$ERR"; then echo "  ok      $1"; PASS=$((PASS+1))
+  elif [ "$2" = blocked ] && [ "$rc" -eq 2 ] && grep -qF -- "$4" "$ERR"; then echo "  ok      $1"; PASS=$((PASS+1))
+  else echo "  FAIL    $1 (expected $2${4:+ naming '$4'}, rc=$rc): $(head -c 300 "$ERR")"; FAIL=$((FAIL+1)); fi
+}
+: > "$PERMIT"
+chain "(a) an Edit of spec.md"             blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'BLOCKED: specs/461-lane/spec.md - a spec or plan is drafted by an agent'
+chain "(a) a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/461-lane/plan.md'
+chain "(b) an Edit under scripts/"         blocked "$(edit_ev "$C/scripts/x.sh")" "BLOCKED: scripts/x.sh - the coordinating session's own code changes go to a builder"
+chain "(b) sed -i under scripts/"          blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'BLOCKED: scripts/x.sh'
+chain "(c) make carry"                     blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" "BLOCKED: make carry in the coordinating session's clone"
+chain "CARRY_HERE_OK with a reason"        ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
+chain "CARRY_HERE_OK bare"                 blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
+chain "COORDINATOR_EDIT_OK in the command, a spec" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' specs/461-lane/plan.md")"
+chain "COORDINATOR_EDIT_OK in the command, code" ok "$(bash_ev "COORDINATOR_EDIT_OK=\"one typo fixed\" sed -i 's/a/b/' scripts/x.sh")"
+chain "COORDINATOR_EDIT_OK bare"           blocked "$(bash_ev 'COORDINATOR_EDIT_OK=x true')" 'COORDINATOR_EDIT_OK with no reason given'
+# a MENTION of the permit command opens no permit - a note quoting it, a search for it: the one escape that outlives its command
+: > "$PERMIT"
+chain "a request.md note quoting the permit command" ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\nrun COORDINATOR_EDIT_OK="two words here" true\nEOF')"
+chain "a search for the permit command"    ok "$(bash_ev 'grep -rn "COORDINATOR_EDIT_OK=\"two words here\" true" specs')"
+chain "an echo of it in quotes"            ok "$(bash_ev "echo 'COORDINATOR_EDIT_OK=\"two words here\" true'")"
+if [ -s "$PERMIT" ]; then echo "  FAIL    a mention opened a permit"; FAIL=$((FAIL+1)); else echo "  ok      no mention opened a permit"; PASS=$((PASS+1)); fi
+chain "so the Edit is still refused"       blocked "$(edit_ev "$C/specs/461-lane/spec.md")" 'COORDINATOR_EDIT_OK="<why, two words or more>" true'
+# the permit command as the refusal prints it: through make-only, shell-check and the rest, and the permit open after it
+L7R_PERMIT_NOW=9000 chain "the permit command"             ok "$(bash_ev 'COORDINATOR_EDIT_OK="a conflict to repair" true')"
+L7R_PERMIT_NOW=9001 chain "the permit: an Edit of spec.md"  ok "$(edit_ev "$C/specs/461-lane/spec.md")"
+L7R_PERMIT_NOW=9001 chain "the permit: an Edit under scripts/" ok "$(edit_ev "$C/scripts/x.sh")"
+L7R_PERMIT_NOW=9001 chain "the permit is the Edit tool's: a shell write states its own reason" blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'before the command'
+L7R_PERMIT_NOW=9600 chain "the permit ended"               blocked "$(edit_ev "$C/scripts/x.sh")" 'BLOCKED: scripts/x.sh'
+if logged escaped coordinator-permit "specs/461-lane/spec.md: a conflict to repair"; then echo "  ok      the chain's permit is in the guard log"; PASS=$((PASS+1)); else echo "  FAIL    the chain's permit is not in the guard log"; FAIL=$((FAIL+1)); fi
+
+echo
+echo "passed $PASS, failed $FAIL"
+[ "$FAIL" -eq 0 ]

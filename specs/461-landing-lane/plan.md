@@ -1471,31 +1471,55 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T124 to T124 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T126 to T126 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T129 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T129 (the GM 2026-11-28: a promise to work differently is kept by tooling - the thin coordinator held by a guard; US1, plan D13)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
-|---|---|---|---|---|
+- **Approach**: a new guard, `rust/guard/src/guards/coordinator_hooks.rs` (PreToolUse on `Bash|Edit|Write|NotebookEdit`, in `lib.rs`'s order after `pool_idle_hooks` and before `shell_check_hooks`), its suite `tests/hooks/test-coordinator-hooks.sh`, the agent `.claude/agents/spec-amend.md` (its tier row in `agent_models.rs`, its name in `scripts/container/append-system-prompt.md`), the audit entry `dev/audits/coordinator-guard.md` and the row in `docs/guards.md`. WHO: a payload with no `agent_id` (pool-idle's and context-cap's test), in a clone that resolves and whose common git directory holds a builder pool. THE RULES: (a) `spec` - a write of exactly `<clone>/specs/<one dir>/spec.md` or `plan.md` is refused, naming `Agent(subagent_type: "spec-amend", prompt: "Feature <n> in <clone>: ...")`; (b) `code` - a write of a file under `<clone>/rust/` or `<clone>/scripts/` is refused, naming `make builder-brief`; (c) `carry` - `make carry` that runs in the clone needs `CARRY_HERE_OK="<reason>"`. Paths compare by whole components of real paths, so `<clone>-t271`, `plan-done.md`, `tasks.md` and `request.md` match no rule. A Bash command's writes are read by `shared::tree::written` - the body of the event log's `bash_writes` moved to `rust/guard/shared/src/tree/written.rs`, so the log's `writes` field and this guard are one reader. THE ESCAPES, each through `escape_or_refuse` (the shared reason floor), each recorded as `coordinator` in the guard log: `COORDINATOR_EDIT_OK="<reason>"` in the Bash command that writes; for the Edit and Write tools, which carry no command, the same token in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`) writes `<git common dir>/l7r-coordinator-permit.json` and the session's Edit and Write calls pass for `PERMIT_SECONDS`, each recorded with its file and the reason; `CARRY_HERE_OK="<reason>"` for (c).
+
+  THE PROOF, the replay of 2026-11-28, measured 2026-11-28 by the build half, method: every main-session (`by` absent) PreToolUse line of tool Bash, Edit or Write dated that day in the five event-log files with lines that day; each call's `tool_input` and cwd taken from the session transcript by its tool_use id (817 of 817 found) and piped to the built binary (`l7r-guard --only coordinator-hooks PreToolUse`, `COORDINATOR_ROOT` the session's clone, no permit); a call classed by the event log's own `writes` on its end line. Caveat: the Python-literal and directory tests read the disk of the replay, not of the call.
+
+| | calls | refused | passed |
+|---|---|---|---|
+| Bash | 777 | 77 (spec 30, code 23, carry 24) | 700 |
+| Edit | 35 | 33 (spec 19, code 14) | 2 |
+| Write | 5 | 0 | 5 |
+| all | 817 | 110 (spec 49, code 37, carry 24) | 707 |
+
+  Of the calls that wrote no held file, refused 0 of each: 11 that wrote request.md, 27 that ran `make task-add`, 12 that wrote a port-talk note, 5 that wrote tasks.md. Every one of the 83 Bash and Edit calls whose logged write is a held file was refused; no pass wrote a held file by the log; one write was MISSED (17:03:53Z, a `git apply` of a patch of 462's plan.md).
+
+  WHAT THE CLOSING HALF SETTLED, each from that replay (the messages re-rendered and the suite rerun 2026-11-28, method: `bash tests/hooks/test-coordinator-hooks.sh`):
+  - (a) All 10 plan.md refusals and 2 of the code ones (15:25:37Z, 15:25:43Z) were REPAIRS OF A CONFLICT after a carry in the clone, for which the agent and a builder are the wrong route. Settled in the MESSAGE: both write refusals' escape line now names that case ("the repair of a conflict its own CARRY_HERE_OK carry left is"), and `docs/guards.md` says the two escapes do not cover each other. One reason for both was weighed and left: the 12 repairs were shell writes (Python that strips the markers), which the permit - the Edit tool's - does not cover, so it would need a second permit store read on every shell write; the stated second reason is the simpler sound form and is counted on its own in `make guard-log GUARD=coordinator`.
+  - (b) 7 Review-history appends to a spec.md and 1 new feature's first spec.md were refused. The agent's file says both are its work; the spec refusal now says so ("an amendment, a new feature's first spec and each Review history line ... the same agent, which writes its Review history line"), and its dispatch line carries the clone, which the agent's file says the dispatch names (the build half's line gave the feature alone).
+  - (c) The miss is RECORDED, not closed: `docs/guards.md` and the audit entry list every form not seen with its why. See the deviations.
+  - The guard LIVE in the dispatcher, measured 2026-11-28 (the suite's section 8, run in the builder's tree): 21 suite cases send each rule, both escapes (with a reason, bare) and the permit command through `scripts/hooks/l7r-guard.sh PreToolUse` with every guard - the permit command `COORDINATOR_EDIT_OK="<reason>" true` passes make-only and shell-check and opens the permit; a MENTION of it (a request.md note quoting it, a search, a quoted echo) opens none, checked because this is the one escape that outlives its command.
+
+  DEVIATIONS from the task line, each with its reason:
+  - A clone with NO BUILDER POOL passes (not in the line): a session with no builders has nobody to hand the work to ("a one-turn edit is the session's own"); pool-idle draws the same line.
+  - `PERMIT_SECONDS` = 600 is a GUESS knob (`make phase-read`'s window; in the audit entry's `covers:`), per clone and any held file, not per file.
+  - The agent is the DRAFTER: it cannot run the spec-fidelity rounds (a subagent cannot dispatch), so the session dispatches spec-fidelity and sends each verdict back to the same agent. The task line is amended to say so.
+  - Rule (c) is in the hook, not in the gate's carry beside `LAND_HERE_OK`: only a hook's payload tells the main session from a subagent.
+  - `rust/` and `scripts/` are held whole, their docs included (2 of the 37 code refusals were such files): the line's literal rule.
+  - BASH WRITES SEEN: a redirect (`>`, `>>`, a heredoc's), `sed -i`, `perl -pi`, `tee`, `cp`, `mv`, `touch`, `rm`, `dd of=`, and a Python program's string literals that name a file on disk it does not only read. NOT SEEN: what a program writes inside itself - `make` and its recipes, `git apply`, `git checkout <rev> -- <path>`, `git restore`, `git cherry-pick`, `git merge`, `git stash pop`, a formatter, a script run by name; a path only a shell variable or a computed Python expression names; a Python literal naming a file not yet on disk. Label: a limitation ACCEPTED by the builder under the brief's choice ("either see ... or record plainly"). It costs: a coordinator can write a held file through git unseen (1 of the day's 84 held-file writes). Priced: seeing `git apply <file>` and `git checkout <rev> -- <path>` alone (their paths are in the command or a patch file) - left, because cherry-pick, merge and stash pop name their paths only in git's objects (git run inside the hook on each such call), and a reader that sees two git forms of six reads as one that sees them all; the reader is also the event log's `writes`, which `make closing-checks T=` attributes files by. Rule (c) holds the carry those git writes follow.
 
 ### T129 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** The coordinating session's context goes to dispatching and to the GM: its own spec and plan writing, code edits and carries stop at a refusal that names the agent, the builder or the lane that does them.
+2. **The constraints.** US1 and plan D13 (the coordinator's code changes go to a builder); the task line's ALLOWED list (request.md appends, `make task-add`, the port-talk notes, the review ledger, dispatches); one escape a rule, a reason of two words or more, recorded and counted; the proof before landing.
+3. **Where each comes from.** G: the GM 2026-11-28, "anytime you say you'll do something differently, it should be presumed that you cannot simply just remember"; R: plan D13; O: the replay of 2026-11-28 above.
+4. **Do they describe the world here?** Yes, measured 2026-11-28 (the replay, its method above): the rules refuse 110 of that day's 817 main-session calls and none of the 55 that the ALLOWED list covers.
+5. **The order.** After the build half (`refs/l7r/done/461-T129`); before T148, which would see the git forms.
+6. **The exits.** Green: the suite, the crate's tests and coverage, the replay's zeros. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none - a tooling rule, no research question.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** measured 2026-11-28 in the builder's tree: `bash tests/hooks/test-coordinator-hooks.sh` 81 passed (the build half's 57, 3 on the wordings, 21 through the whole dispatcher); `make crate-checks CRATE=rust/guard` 651 tests passed and coverage clean, after its first run named one line no test reached (the cheap screen's return; the fixture's own path held a screened word) and a test was added; `make builder-checks` over the three crates green; `make guard-messages`: the suite renders 13 wordings of the guard, the longest 666 characters of the 1,800 budget, each owed its message-check verdict (the session's dispatch). Red first, by the build half, measured 2026-11-28 (its handoff's record of both runs): against a guard that refuses nothing 28 of its 57 cases fail; with `judge` stubbed 6 of 9 unit tests fail. The 24 cases added here, measured 2026-11-28 (the suite's count, 81 less 57), were not run red.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A coordinating session that edits a spec, a plan or code in its clone, or carries there, is stopped with the route; nothing else it does changes: 707 of the day's 817 calls pass, measured 2026-11-28 (the replay above).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- The guard does not see a git write of a held file (`git apply`, `git checkout <rev> -- <path>`, `git restore`, `cherry-pick`, `merge`, `stash pop`): a coordinator's write of a spec, a plan or code through git is not refused - 1 of 817 calls, measured 2026-11-28 (the replay above). Not fixed here: seeing all six means running git inside the hook, a mechanism of its own, and seeing two of six was priced and left (above). Filed as T148; lands before T30.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
 ### T127 (<why: the finding or measurement that files it>)
 
@@ -2019,6 +2043,32 @@ engine speed, so the performance checklist does not apply.
 |---|---|---|---|---|
 
 ### T145 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T148 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T148 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

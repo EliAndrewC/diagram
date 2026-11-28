@@ -67,6 +67,8 @@ pub fn guards() -> Vec<Guard> {
         guards::research_switch_hooks::GUARD,
         // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check
         guards::pool_idle_hooks::GUARD,
+        // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
+        guards::coordinator_hooks::GUARD,
         // last, so no guard reads its rewrite of a commit message (T035 decision (d)): a guard ported later goes before it
         guards::shell_check_hooks::GUARD,
     ]
@@ -309,6 +311,8 @@ mod tests {
         "research-switch-hooks",
         // GUARD_EDIT_OK: feature 451 T313 - adding a guard, the pool-idle Stop check
         "pool-idle-hooks",
+        // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the thin coordinator's
+        "coordinator-hooks",
         "shell-check-hooks",
     ];
 
