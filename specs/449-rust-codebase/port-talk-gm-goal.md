@@ -641,3 +641,6 @@ check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit`
 hand-ins restarted the lane under the hand landing (461 T152's defect). The session said a true bypass needs an escape on those two
 conditions, and that it would not build one without his word, since it removes a check on `main`.
 He then approved the escape ("Yes, go ahead and add the true bypass as you suggest.", `docs/gm-rulings.md`).
+
+The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `dev/measurements/2026-11-28/small-task-floor/results.md`
+(measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
