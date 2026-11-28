@@ -1278,6 +1278,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T124 (461 T122's own hand-in refused, 2026-11-28 about 15:30Z, on the coordinating session's escalation-check with no ledger row)": {
+   "sha256": "42eed1420168d1940051db8647ad396d15b2152fa44d04baa935a546d2213faf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T124 Approach (checklist part A)": {
+   "sha256": "c90806ca73124b702b5a64a4e81741165f9cfd86b6d7ee48d4d5b5655dc340a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -9256,6 +9268,58 @@
      "why": "A defect fix in the lane's own report (a duplicate entry); it serves FR-005's short status and narrows nothing."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T124 (461 T122's own hand-in refused, 2026-11-28 about 15:30Z, on the coordinating session's escalation-check with no ledger row)",
+    "### T124 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A hand-in's ledger-owed refusal counts only the passes tied to the tasks handed in (Side::Own); another open task's left as before; the coordinating session's own passes left to the session's own push, said on a note line.",
+     "class": "within",
+     "why": "Spec D4 splits the hand-in's first pass by who can answer: the ledger rows owed are the builder's to answer, and a pass the coordinating session owes (its escalation-checks) is not the builder's. The request's item 2 has bookkeeping refusals fixed by the builder that has the context; the session's rows are not in that context. Nothing is dropped (FR-008): the passes are still refused at the session's push (D3), as T122 already does for a lane batch."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews beside T122's, not in land; land's ask unchanged; a --hand-in flag from cheap.rs rejected.",
+     "class": "within",
+     "why": "Where the rule is coded; settles nothing the request or spec asked about."
+    },
+    {
+     "id": "D2",
+     "summary": "No variable or flag marks a hand-in; the pool registry does: the ask names its landing and the ledger's repository is a tree the registry holds for that feature and every task named (lane tree excluded).",
+     "class": "within",
+     "why": "Mechanism choice that keeps the narrowed refusal from becoming an escape a caller can set, which serves FR-008 (a change lands only through the same checks) rather than narrowing anything."
+    },
+    {
+     "id": "D3",
+     "summary": "The push is unchanged from every tree: it names no landing, so a by-hand make land in a pool tree is still refused on every pass at its push.",
+     "class": "within",
+     "why": "Keeps the existing push checks whole (FR-008)."
+    },
+    {
+     "id": "D4",
+     "summary": "The tasks named are a subset of the tree's hold: a bundle's tree handing in one of its tasks is that task's hand-in; the other task's passes are left as another open task's already are; a task the tree does not hold is not a hand-in.",
+     "class": "within",
+     "why": "Applies the same who-can-answer split to a bundle tree; the other task's passes keep the existing treatment, and a task outside the hold refuses as before."
+    },
+    {
+     "id": "D5",
+     "summary": "An Unowned pass (including a plan review of a task ticked since) is left at hand-in, never refused there, as under the lane (T122 D3); the session's push refuses it.",
+     "class": "within",
+     "why": "The builder cannot write such a row, so under spec D4 it is not the hand-in's to ask; it is still refused at the session's push, so no check is dropped (FR-008)."
+    },
+    {
+     "id": "D6",
+     "summary": "Env is unchanged; the registry is read from the ledger's repository, so no crate outside reviews changes but land's comment.",
+     "class": "within",
+     "why": "Implementation scope only."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -11310,6 +11374,56 @@
      "summary": "A change read landed is added to its batch's landed line once",
      "class": "within",
      "why": "A defect fix in the lane's own report (a duplicate entry); it serves FR-005's short status and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T124": {
+   "section_sha256": "37531b77ba1f9f34ba5e08a17a513e9d0aa560075278654b2f195a16a42019b5",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A hand-in's ledger-owed refusal counts only the passes tied to the tasks handed in (Side::Own); another open task's left as before; the coordinating session's own passes left to the session's own push, said on a note line.",
+     "class": "within",
+     "why": "Spec D4 splits the hand-in's first pass by who can answer: the ledger rows owed are the builder's to answer, and a pass the coordinating session owes (its escalation-checks) is not the builder's. The request's item 2 has bookkeeping refusals fixed by the builder that has the context; the session's rows are not in that context. Nothing is dropped (FR-008): the passes are still refused at the session's push (D3), as T122 already does for a lane batch."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews beside T122's, not in land; land's ask unchanged; a --hand-in flag from cheap.rs rejected.",
+     "class": "within",
+     "why": "Where the rule is coded; settles nothing the request or spec asked about."
+    },
+    {
+     "id": "D2",
+     "summary": "No variable or flag marks a hand-in; the pool registry does: the ask names its landing and the ledger's repository is a tree the registry holds for that feature and every task named (lane tree excluded).",
+     "class": "within",
+     "why": "Mechanism choice that keeps the narrowed refusal from becoming an escape a caller can set, which serves FR-008 (a change lands only through the same checks) rather than narrowing anything."
+    },
+    {
+     "id": "D3",
+     "summary": "The push is unchanged from every tree: it names no landing, so a by-hand make land in a pool tree is still refused on every pass at its push.",
+     "class": "within",
+     "why": "Keeps the existing push checks whole (FR-008)."
+    },
+    {
+     "id": "D4",
+     "summary": "The tasks named are a subset of the tree's hold: a bundle's tree handing in one of its tasks is that task's hand-in; the other task's passes are left as another open task's already are; a task the tree does not hold is not a hand-in.",
+     "class": "within",
+     "why": "Applies the same who-can-answer split to a bundle tree; the other task's passes keep the existing treatment, and a task outside the hold refuses as before."
+    },
+    {
+     "id": "D5",
+     "summary": "An Unowned pass (including a plan review of a task ticked since) is left at hand-in, never refused there, as under the lane (T122 D3); the session's push refuses it.",
+     "class": "within",
+     "why": "The builder cannot write such a row, so under spec D4 it is not the hand-in's to ask; it is still refused at the session's push, so no check is dropped (FR-008)."
+    },
+    {
+     "id": "D6",
+     "summary": "Env is unchanged; the registry is read from the ledger's repository, so no crate outside reviews changes but land's comment.",
+     "class": "within",
+     "why": "Implementation scope only."
     }
    ],
    "verdict": "CLEAR"

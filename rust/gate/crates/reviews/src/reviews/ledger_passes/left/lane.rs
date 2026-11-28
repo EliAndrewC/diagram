@@ -13,8 +13,8 @@
 //! pass whose words, builder or pool-tree hold - 451 T305 - name one); another open task's are left as before (451 T147, T157), and
 //! the rest - the session's own - are left to the session's own push, which refuses them as it always did, and the note line says
 //! how many. At the push, which names no landing, the batch's feature and tasks are read from `SPECIFY_FEATURE` (the lane's runner
-//! sets it) and `L7R_LAND_TICKS` (the landing sets it for its push). A hand landing, the hand-in and every push not the lane's are
-//! unchanged.
+//! sets it) and `L7R_LAND_TICKS` (the landing sets it for its push). A hand landing and every push not the lane's are
+//! unchanged; a hand-in has the same rule over its own pool tree (461 T124, `hand_in.rs`).
 //!
 //! WHAT MAKES A RUN THE LANE'S: `L7R_LANE_BATCH` set, the ledger's repository the lane's tree (the one the pool's registry holds
 //! under `builder_pool::LANE`, matched by its canonical path), and that batch open in `l7r-lane/lane.jsonl` - the reading of the

@@ -1541,31 +1541,40 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-### T124 (<why: the finding or measurement that files it>)
+### T124 (461 T122's own hand-in refused, 2026-11-28 about 15:30Z, on the coordinating session's escalation-check with no ledger row)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a `ledger-owed --refuse` that is a hand-in's counts only the passes tied to the tasks handed in (`Side::Own`), leaves another open task's as before, and leaves the rest - the session's own - to the session's own push, said on a note line: T122's rule for a lane batch, extended. One rule in `reviews`' `ledger_passes` (`left/hand_in.rs`, `left::hand_in`, asked by `kept_of` in `ledger_passes.rs`, which reuses `left::split_lane`); `land` changes in a doc comment only, its ask (`cheap.rs` `ledger_refusal`, in process, the root the builder's tree) unchanged. A run is a hand-in's where it names its landing (`--landing --tasks`) and the ledger's repository is a builder's tree the pool's registry holds (canonical path, the lane's tree left out) for that feature's number and every task named; no variable is read. Measured 2026-11-28 (replay in this pool tree, held for 461 T124: the clone's pass log, the ledger as it stood at `0fe28d816c^` - before the session's hand-written rows - and `--refuse --landing 461-landing-lane --tasks <task>` as the first pass asks): asked as T124, exit 0, 3 passes left to the session's push (the two escalation-checks, and T122's plan review, its task since ticked); asked as T122, a task this tree is not held for, exit 1 on the same 3 - the refusal as it was.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| a hand-in's refusal counts only its own tasks' passes | `left/hand_in/tests.rs`: 1 failed, 1 passed on the old code; 3 passed after | new | none (no engine code) | none |
 
 ### T124 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A builder's hand-in stops only on passes its own tasks owe; the coordinating session's own passes never stop a hand-in, and are still refused at the session's own push.
+2. **The constraints.** The task line (only the handed-in task's passes refuse, the session's left to its own push); the brief (a hand landing in the session's clone unchanged; the variable alone counts for nothing - the tree must be the registry's for that task); T122's decisions D1 to D3; 451 T147, T157, T305 (who owes a pass).
+3. **Where each comes from.** G: none beyond the task line. O: the replay above, and the session's report of T122's refused hand-in in the task line.
+4. **Do they describe the world here?** Yes: the replay reproduced the refusal on the session's passes and read it lifted for the tree's own task alone.
+5. **The order.** After T122 (the lane's rule, whose split it reuses) and 451 T305 (pool holds).
+6. **The exits.** Green: the hand-in tests (`left/hand_in/tests.rs`) and the first tier of `reviews` and `land` green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** Measured 2026-11-28 (the commands' own result lines): `make rust-test CRATE=rust/gate/crates/reviews ONLY=reviews::ledger_passes::left::hand_in`: 3 passed (1 failed, 1 passed on the old code, the third test's functions not yet written); `make builder-checks` green on reviews (226 tests) and land (239).
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A builder is no longer refused at `make builder-done` (its turn spent, the session interrupted to write rows, the hand-in rerun) on passes none of its tasks owes; the session's push still refuses them.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
+- D1: the rule lives in `reviews` beside T122's, not in `land`: one reading of whose a pass is (451 T231), and `land`'s ask is unchanged. Chosen over a `--hand-in` flag passed by `cheap.rs`, which would thread the pass's mode into `ledger_refusal` and be a second thing a run could claim.
+- D2: no variable and no flag marks a hand-in; the registry does. The ask must name its landing, and the ledger's repository must be a tree the registry holds for that feature's number and every task named. So the property T122 pinned holds by construction: nothing a caller sets changes the refusal, and a tree held for another task, another feature, nobody or the lane refuses as before (each pinned).
+- D3: the push is unchanged from every tree. It names no landing, so it is no hand-in: a `make land` run by hand inside a pool tree would have its first pass narrowed and still be refused on every pass at its push, so the rule opens no escape there.
+- D4: the tasks named are a SUBSET of the tree's hold, not its equal: a bundle's tree (`T=a,b`) handing in one of its tasks is that task's hand-in; the bundle's other task's passes are left to it as another open task's already. A landing naming a task the tree does not hold is not a hand-in (pinned).
+- D5: an Unowned pass is left, never refused, as under the lane (T122 D3): the builder cannot write it, and the session's push refuses it. A plan review of a task ticked since reads Unowned and goes the same way (the replay's third pass).
+- D6: `Env` is unchanged (T122's D4 gave it the lane's field, touching `pages` and `measure`): the registry is read from the ledger's repository, so no crate outside `reviews` changes but `land`'s comment.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Found and left?** none
+
+**Performance work?** no
 
 
 <!-- plan-archive: T125 to T125 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
