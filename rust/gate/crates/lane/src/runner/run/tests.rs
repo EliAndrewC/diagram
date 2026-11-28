@@ -18,15 +18,20 @@ use super::{resume, step, Lane};
 use crate::log::{self, Batch};
 use crate::repairs;
 
+mod landed;
+
 /// The gate's red test of the crate `lib/two`, as `make done` writes it in the lane's tree (`@T@` and `@TREE@` the stand-in's).
 const PHASE: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#;
 
 /// A task's `phase-<task>` file in the common directory: its line written to the feature's event log as the checks write theirs,
 /// stamped now and in the tree the landing runs in, and the landing red; a `kill` file: `make` itself killed, so no exit code; a
 /// `refuse` file: the first pass's refusal, its text printed and the landing red (with `refuse-once`, at the first attempt alone); a
-/// `refuse-<task>` file: that refusal wherever the set holds the task.
+/// `refuse-<task>` file: that refusal wherever the set holds the task; a `tick` file: the task it names ticked on `origin/main` by
+/// hand from the clone, once, as the attempt runs (461 T79: a task landed from another commit mid-batch).
 const RED_LINES: &str = concat!(
     "\t",
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/tick" ]; then t=$$(cat "$$c/tick"); rm "$$c/tick"; sed -i "s/^- \[ \] $$t /- [x] $$t /" "$$c/../specs/461-x/tasks.md"; git -C "$$c/.." commit -qam "461-x: $$t ticked by hand"; git -C "$$c/.." push -q origin HEAD:main; fi"#,
+    "\n\t",
     r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); fail=; for t in $(T); do if [ -f "$$c/phase-$$t" ]; then mkdir -p "$$c/l7r-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" "$$c/phase-$$t" >> "$$c/l7r-events/$$SPECIFY_FEATURE.jsonl"; fail=1; fi; done; [ -z "$$fail" ]"#,
     "\n\t",
     r#"@if [ -f "$$(git rev-parse --git-common-dir)/kill" ]; then kill -9 $$PPID; fi"#,

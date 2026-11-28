@@ -204,3 +204,82 @@ fn a_lone_candidate_red_beside_its_riders_is_ejected_red_and_they_ride_on() {
     h.record(true, 3);
     assert_eq!(h.advance(), Next::Done);
 }
+
+/// 461 T79: a set that landed before its run (its tasks ticked on `origin/main` mid-halving) is dropped with no result - its
+/// sibling then runs, never inferred red - and a landed set with no sibling beside it ends the halving.
+#[test]
+fn a_set_landed_before_its_run_is_dropped_and_its_sibling_runs() {
+    let mut h = Halving::new(vec![0, 1], 1, 0);
+    assert_eq!(h.advance(), Next::Run(vec![0]));
+    h.landed();
+    assert_eq!(h.advance(), Next::Run(vec![1]));
+    h.record(false, 2);
+    let red = Next::Eject {
+        change: 1,
+        why: Why::Red,
+        at: 2,
+    };
+    assert_eq!(h.advance(), red);
+    assert_eq!(h.advance(), Next::Done);
+    let mut h = Halving::new(vec![0, 1], 1, 0);
+    assert_eq!(h.advance(), Next::Run(vec![0]));
+    h.record(true, 2);
+    h.landed();
+    assert_eq!(h.advance(), Next::Done);
+}
+
+/// 461 T79 on T78's narrowed halving: the riders rode with the set that landed before its run, so they landed with it and ride with
+/// no later set - the sibling runs alone.
+#[test]
+fn a_narrowed_set_landed_before_its_run_takes_its_riders_with_it() {
+    let mut h = Halving::narrowed(vec![1, 3], vec![0, 2], 1, 0);
+    assert_eq!(h.advance(), Next::Run(vec![0, 1, 2]));
+    h.landed();
+    assert_eq!(h.advance(), Next::Run(vec![3]));
+    h.record(true, 2);
+    assert_eq!(h.advance(), Next::Done);
+}
+
+/// THE HALVING ENDS WHATEVER ITS RUNS ANSWER (repair r11 of 461 T77/T79, on T78's riders): every candidate set of n = 1 to 5 changes,
+/// each run answered landed, green or red by every script of six answers (repeated) - done within 4 n + 2 steps, each ejection a
+/// candidate's and its own once, and no change of a set that landed or ran green asked for again.
+#[test]
+fn every_script_of_landed_green_and_red_answers_ends_the_halving() {
+    for n in 1..=5_usize {
+        for cands in 1..(1_u32 << n) {
+            let candidates: Vec<usize> = (0..n).filter(|&c| cands & (1 << c) != 0).collect();
+            let riders: Vec<usize> = (0..n).filter(|c| !candidates.contains(c)).collect();
+            for script in 0..729_usize {
+                let mut h = Halving::narrowed(candidates.clone(), riders.clone(), 1, 0);
+                let (mut gone, mut out) = (Vec::new(), Vec::new());
+                let mut steps = 0;
+                let mut runs = 0_u32;
+                loop {
+                    steps += 1;
+                    assert!(steps <= 4 * n + 2, "{candidates:?} script {script}");
+                    match h.advance() {
+                        Next::Run(set) => {
+                            assert!(!set.iter().any(|c| gone.contains(c)), "{set:?}");
+                            let answer = script / 3_usize.pow(runs % 6) % 3;
+                            runs += 1;
+                            match answer {
+                                0 => h.landed(),
+                                1 => h.record(true, steps),
+                                _ => h.record(false, steps),
+                            }
+                            if answer < 2 {
+                                gone.extend(set);
+                            }
+                        }
+                        Next::Eject { change, .. } => {
+                            assert!(candidates.contains(&change) && !out.contains(&change));
+                            assert!(!gone.contains(&change), "{change} of {candidates:?}");
+                            out.push(change);
+                        }
+                        Next::Done => break,
+                    }
+                }
+            }
+        }
+    }
+}

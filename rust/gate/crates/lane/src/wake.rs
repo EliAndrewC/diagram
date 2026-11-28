@@ -32,7 +32,7 @@ use std::path::Path;
 use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_done::{held_by, REFS};
+use l7r_gate_task::builder_done::REFS;
 use l7r_shared::lane_wake::take_unread;
 use serde_json::json;
 
@@ -174,7 +174,8 @@ pub fn unserved_line(lane: &[serde_json::Value], hs: &[HandIn]) -> String {
 }
 
 /// The hand-ins on the lane of `common` that wait, read as `make lane` reads them (`lane.rs`'s `status`): the pool's log, the done
-/// refs and the lane's log, then `origin/main` asked only of the waiting ones (a hand-in it holds has landed), so a poll with
+/// refs and the lane's log, then `origin/main` asked only of the waiting ones (a hand-in it holds, or whose every task it ticks, has landed:
+/// `log::landed_on`, 461 T79), so a poll with
 /// nothing waiting walks no history.
 #[must_use]
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
@@ -194,8 +195,7 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     if waiting.is_empty() {
         return waiting;
     }
-    let commits: Vec<String> = waiting.iter().map(|h| h.commit.clone()).collect();
-    let on_main = held_by(common, "origin/main", &commits);
+    let on_main = log::landed_on(common, "origin/main", &waiting);
     waiting
         .into_iter()
         .filter(|h| !on_main.contains(&h.commit))

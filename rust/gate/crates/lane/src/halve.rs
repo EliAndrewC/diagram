@@ -174,6 +174,19 @@ impl Halving {
             };
         }
     }
+
+    /// The [`Next::Run`] set dropped with no run: every change of it landed before it ran (461 T79: its tasks ticked on `origin/main`
+    /// mid-halving, or its commits held there), so nothing is known of it, and a sibling waiting on it is untested on the main it now
+    /// lands on and runs - never inferred red from a run that never was. Unrecorded, the set was answered again forever. The riders of
+    /// a narrowed halving (461 T78) rode with that set, so they landed with it and ride with no later one - as after a green run.
+    pub fn landed(&mut self) {
+        self.tries = 0;
+        self.riders.clear();
+        self.sets.pop_front();
+        if let Some((_, k @ Known::Sibling(_))) = self.sets.front_mut() {
+            *k = Known::Unknown;
+        }
+    }
 }
 
 #[cfg(test)]

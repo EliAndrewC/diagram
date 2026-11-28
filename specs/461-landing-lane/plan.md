@@ -809,58 +809,79 @@ engine speed, so the performance checklist does not apply.
 <!-- plan-archive: T38 to T34 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 
 <!-- plan-archive: T36 to T36 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T77 (<why: the finding or measurement that files it>)
+### T77 (an open batch kept a change a later hand-in superseded: 462 T278's closing half handed in cf6a3887ee over batch 462-2, stopped open holding 0075e5fa37, and the resumes at 03:12, 03:13 and 03:14Z, 2026-11-28, ran 0075e5fa37 again - `.git/l7r-lane/lane.jsonl` lines 37-49)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: `run::resume` (`rust/gate/crates/lane/src/runner/run.rs`) drops from the resumed batch each remaining change a later hand-in of its feature sharing a task supersedes - `l7r_shared::lane_log::superseded`, the predicate `state()`'s `superseded` already asked, factored out so the resume and the state read one rule - and hands the rest to `run_batch`; a batch left with none ends with its `landed` line, nothing landed (T24's `Run` starts with no `left`, so `next_set` names no set), and the next step forms the next batch, whose waiting hand-in is the newer one. `state()`'s order (`in batch` before `superseded`, 461 T53's labeled deviation) is unchanged: while a batch runs, a later hand-in still waits for it (D14); only a resume, the runner having stopped or died, drops it. No new log line: the dropped change reads `superseded` from the pool's log as before, and the `landed` line lists it neither as landed nor as ejected. A build half (461 T90) its closing half superseded is dropped the same way: the closing half's hand-in carries both halves (D14's one ref). REBUILT 2026-11-28 on T24's `Run` (the first build, 54c2711219, conflicted with it); the decisions are the first build's, unchanged. Red first: `runner::run::tests::landed::a_resumed_batch_drops_a_change_a_later_hand_in_superseded_and_the_next_batch_takes_the_newer` (the 462-2 shape: one change, the batch stopped open by a first-pass row naming no change, the same task handed in again, the batch resumed) failed on today's main - the resume landed the first change, `landed` `[one]` - measured 2026-11-28 by `make rust-test CRATE=rust/gate/crates/lane ONLY=runner::run::tests::landed` with the tests alone applied (3 of 3 new `landed` tests red, this one for T77); after, all 3 pass and `make builder-checks CRATE="rust/gate/crates/lane rust/guard/shared rust/gate/crates/task"` clean (test, lint, format).
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Dropped at the resume, not at every attempt**: the task line names the resume, the one place the incident ran; a batch whose runner lives runs its own changes (D14, the `batch` line read once). Label: the literal route, the record silent on a live batch.
+2. **No line for the drop**: the hand-in's state is computed (D8), `superseded` from the pool's log, so a line would record what the log already says. Label: the algorithmically easier route.
+3. **Restated claims**: the lane_log module doc's `in batch` paragraph and run.rs's module doc ("a later hand-in moves no batch") now say a resumed batch drops a superseded change. Label: a claim restated to match the code (constitution XIV), data-model.md's Recovery silent on supersession, so unchanged.
 
 ### T77 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A batch the runner stopped open clears by the hand-in that answers it: the resume drops the superseded change and the next batch lands the newer one.
+2. **The constraints.** T77's line in tasks.md; D14 (a running batch's changes fixed at its `batch` line), D8 (states computed), 461 T53's `in batch` before `superseded`, kept.
+3. **Where each comes from.** O: batch 462-2's lines 32-49 of `.git/l7r-lane/lane.jsonl` (2026-11-28) and the red test reduced from them.
+4. **Do they describe the world here?** Yes: the test is the 462-2 shape - one change, stopped open by a row naming no change, its task handed in again, then resumed.
+5. **The order.** After T63 (the states in `lane_log`) and T24 (the halving's `Run`, on main); before T23, which it blocks. The edit here is `resume`'s filter alone; `state()` asks the factored predicate.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane rust/guard/shared rust/gate/crates/task"` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The red test passes and the three crates' first tier is clean (test, lint, format), 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** A stopped batch never cleared by the fix that answered it: 462-2 ran its superseded change three more times (2026-11-28).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
 
-### T79 (<why: the finding or measurement that files it>)
+### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: a hand-in whose every task `origin/main` ticks is read as LANDED, its commit carried or not: `log::landed_on` (`rust/gate/crates/lane/src/log.rs`) is `builder_done::held_by` plus those hand-ins, the ticks read by `l7r_shared::speckit::tasks::all_text_at` (new: tasks.md and the archived tasks, parts too, at a rev, by `git ls-tree` and `git show`, the one tasks reader `joined`/`archive::text`/`archived` over them) once a feature; every `World::on_main` the lane builds asks it (`run::step`, `wake::waiting_on`, `lane.rs`'s status), and `run_batch`'s drop of what the tree's HEAD (`origin/main`) holds asks it of HEAD for each set it runs - T24's halving sets too - so such a change is never carried or run, goes to the `Run`'s `landed` and the batch's `landed` line, and has its done ref deleted as a landed change's is; a hand-in `run::step` reads landed with no batch has its done ref deleted there too, so the Stop rule (`lane_wake::holds`, which asks no rev) never holds a waiting hand-in no batch will take. The repair entries (`l7r_shared::builder_queue::repairs::open`) gain rule 4, LANDED: an entry whose every task `origin/main` ticks closes - asked last, after T76's SUPERSEDED (a hand-in later than the ejected changes' own), of the entries rules 1-3 leave open, so a Stop with no open entry runs no git, and never of an arbiter's entry (`why` `arbiter`), whose ruling may ask a repair of the process that no tick answers. REBUILT 2026-11-28 on T24's `Run` and T76's rule 3 (the first build, 54c2711219, conflicted with both); the decisions are the first build's, unchanged. Red first, measured 2026-11-28 with the tests alone applied to today's main: `runner::run::tests::landed::a_resumed_change_whose_tasks_origin_main_ticks_is_read_as_landed_with_no_run_and_no_repair` (the old code carried, ran, attributed and ejected it: events `carry, run, attribute, eject, owed, landed, owed`) and `a_waiting_hand_in_whose_tasks_origin_main_ticks_forms_no_batch` (the old code formed a batch, `Ok(true)`) failed, 2 of the 3 new `landed` tests; `builder_queue::repairs::tests::a_repair_whose_tasks_origin_main_all_ticks_is_closed` failed on the old `repairs.rs` (open `r1..r5`, expected `r2, r3, r5`), 1 of 7 `builder_queue::repairs`; decision 8's `runner::run::tests::landed::a_halving_s_set_whose_tasks_were_ticked_mid_batch_is_dropped_and_its_sibling_runs` (a two-change batch red where the record places nothing, T01 ticked on `origin/main` during the first attempt) hung on the code without `Halving::landed` - killed by `timeout 150`, 2026-11-28 - and `halve::tests::a_set_landed_before_its_run_is_dropped_and_its_sibling_runs` pins the rule on indices; after, all pass and `make builder-checks` over the three crates clean (test, lint, format). The live case read 2026-11-28 from the tree: `origin/main` holds one `specs/462*` directory, its tasks.md ticks `- [x] T321 ` as `archived` reads it, and batch 462-4's one change 06520f6b3f is 462 T321's hand-in (its carry stopping on `under_load.rs` since 05:04Z), so the resume reads it landed with no carry.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| n/a: gate tooling, no map drawn | - | - | none | - |
+
+**Decisions** (each labeled):
+
+1. **Fed through `on_main`, `state()` unchanged**: `lane_log` does no git (the Stop rule asks it every turn); the callers widen what they hand it, the doc of `World::on_main` and the module saying so. Label: the algorithmically easier route.
+2. **Every task of a bundle ticked, or not landed**: one task still open keeps the change on the lane (pinned in the step test). Label: a convention, the record silent.
+3. **A ticked task's hand-in is read as landed even where its commit never reached `origin/main`**: the first pass refuses such a task (`already ticked`) whatever its code, so it can never land through the lane; its work, where any, landed under the commit that ticked it (462 T278's closing half). Cost: a hand-in of a task ticked by hand without its code is dropped - listed as landed on its batch's `landed` line where a batch held it, else shown `landed` by `make lane`. Label: a deliberate deviation from data-model.md's `landed` (its commit held), labeled at `log::landed_on`.
+4. **The step deletes the done ref of a hand-in it reads landed**: `lane_wake::holds` asks no rev, so a hand-in landed by its ticks (or held by `origin/main`) whose done ref stood read as waiting to the Stop rule with no batch ever to take it - a hold with no end (confirmed by reading `holds_at`: it returns the first waiting hand-in in phase 2). The step now deletes that ref, as a batch's step 4 deletes a landed change's, and the Stop rule holds nothing (both pinned: the step test and the resume test). Label: a defect fixed (constitution XIV), the same deletion the landing makes.
+5. **Rule 4 is never asked of an arbiter's entry**: its ruling may ask a repair of the process, not the task's code; pinned (`r5` in the repairs test). Label: the record (D7's `why` `arbiter`).
+6. **Rule 4 reads `origin/main` as the clone last fetched it**: no fetch in a reader the Stop guard asks. Label: the algorithmically easier route, as `make lane` reads it.
+7. **The HEAD check asked of each set, not once a batch**: T24's `run_batch` brings the tree to `origin/main` before every set (a halving's included), so a task ticked between sets is read landed at the next. Label: the algorithmically easier route, the check sitting where T24 put `held_by`.
+8. **A halving's set wholly landed before its run is dropped, its sibling run** (found building decision 7, fixed here): `run_batch` skipped such a set without telling the halving, which answers an unrecorded set again (`halve.rs`'s `advance`), so the batch looped on `bring` forever - a defect `held_by` already had where `origin/main` came to hold a halving's set, made likelier by the ticks. `Halving::landed` now drops the set with no result and turns a waiting sibling `Unknown`, so it runs on the main it lands on, never inferred red from a run that never was. Label: a defect fixed (constitution XIV); `Unknown` over `Inferred` is D6's own reading of an untested half.
+9. **The riders of a narrowed halving land with the set that landed** (repair r11, 2026-11-28, integrating onto 461 T78's riders, which landed after decision 8 was built): `Halving::landed` clears the riders, as a green run does - they rode with the dropped set, so `origin/main` holds them. Left set, they rode with every later set: `halve::tests::a_narrowed_set_landed_before_its_run_takes_its_riders_with_it` failed on the code without it (the sibling's run asked `[0, 2, 3]`, expected `[3]`). That decision 8's loop cannot come back on T78's and T109's code is pinned by `halve::tests::every_script_of_landed_green_and_red_answers_ends_the_halving` - every candidate set of 1 to 5 changes, each run answered landed, green or red by each of 729 scripts, done within 4 n + 2 steps (a bound read off the sweep, no claim's figure) with no change of a landed or green set asked for again; it failed on the code without the clearing (a landed rider asked for again) - and by reading `run_batch`'s loop arm by arm on today's `run.rs`: a set wholly landed tells the halving or empties `left`; a lost carry, a hold (T109) and a named refusal (T109) each end the halving and take changes from `left`; a red records or ejects; a green records; a failed push breaks at its second; an unnamed refusal is an error out of the loop. Label: a defect fixed (constitution XIV), the same reading as a green run's.
+10. **A change is on its batch's `landed` line once** (repair r11, found reading the loop for decision 9): `run_batch` added a change read landed to the `Run`'s `landed` at every set holding it, and a halving asks again for a change read landed beside a sibling whose run was red (the set, red, is halved, and the landed change's half asked alone). It now adds a change once. Red first, 2026-11-28: `runner::run::tests::landed::a_change_read_landed_beside_a_red_sibling_is_on_the_landed_line_once` (four changes red where the record places nothing, T01 ticked during the first attempt) read `landed` as the one sha twice on the code without it; with decision 9's two, `make rust-test CRATE=rust/gate/crates/lane ONLY="halve::tests runner::run::tests::landed"` gave 14 passed, 3 failed with the tests alone, and all 17 pass after. Label: a defect fixed (constitution XIV).
 
 ### T79 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A change whose tasks are already ticked on `origin/main` is read as landed - never run, never ejected - and a repair entry whose tasks all landed is offered to no builder.
+2. **The constraints.** T79's line in tasks.md; D7 (repair entries), D8 (states computed), the Stop rule's cost in `lane_wake.rs`, kept; 461 T76's supersession rule in `repairs.rs` untouched - rule 4 is placed after it.
+3. **Where each comes from.** O: attempt 4 of batch 462-2 (`.git/l7r-lane/attempts/462-2-4.log`, `repairs.jsonl`'s r2, 2026-11-28) and the red tests reduced from it.
+4. **Do they describe the world here?** Yes: the resume test is the shape of 462-2's fourth attempt (and of 462-4's: a change whose task another commit ticked) - the change's task ticked on `origin/main` by another commit; the repairs test reads tasks.md and an archived part at `origin/main`, not the clone's HEAD.
+5. **The order.** After T63, T24, T76 and T77 (the same resume); before T23, which it blocks.
+6. **The exits.** Green: `make builder-checks CRATE="rust/gate/crates/lane rust/guard/shared rust/gate/crates/task"` clean. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** None.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The three red tests pass and the three crates' first tier is clean (test, lint, format), 2026-11-28.
+10. **Before moving a constant.** n/a.
+11. **Before fitting things into room.** n/a.
+12. **Before any fix.** Repair r2 was an open entry with nothing to repair, offered first to every free builder (2026-11-28T03:15Z), and its batch spent an attempt on a refusal; batch 462-4 stood stuck on the same case.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?** none
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** no
 
 
 <!-- plan-archive: T81 to T81 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->

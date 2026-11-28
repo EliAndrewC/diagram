@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
-use l7r_gate_task::builder_done::{held_by, REFS};
+use l7r_gate_task::builder_done::REFS;
 
 use crate::log::{self, HandInState, World};
 use crate::runner;
@@ -93,7 +93,7 @@ fn status(cwd: &Path) -> Reply {
     let all = log::hand_ins(&pool);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
-    let on_main = held_by(cwd, "origin/main", &commits);
+    let on_main = log::landed_on(cwd, "origin/main", &hand_ins);
     let mut args = vec!["log", "--no-walk", "--ignore-missing", "--format=%H%x09%s"];
     args.extend(commits.iter().map(String::as_str));
     let subjects: BTreeMap<String, String> = git(cwd, &args)

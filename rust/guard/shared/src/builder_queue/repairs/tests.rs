@@ -123,6 +123,72 @@ fn a_repair_is_closed_by_its_answer_or_a_later_hand_in_of_its_task() {
     assert_eq!(ids(&open(&common)), ["r3"]);
 }
 
+fn git(at: &Path, args: &[&str]) {
+    let ok = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(ok.status.success());
+}
+
+/// 461 T79: an entry whose every task `origin/main` ticks - in tasks.md, or archived in a part of tasks-done.md - is landed, closed;
+/// one task of a bundle still open there, the ticks of the clone's own HEAD alone, and an arbiter's entry close nothing (462 T278's repair r2,
+/// 2026-11-28: its task landed by hand, the entry offered first to every free builder).
+#[test]
+fn a_repair_whose_tasks_origin_main_all_ticks_is_closed() {
+    let (dir, common) = world("landed");
+    let clone = dir.join("c");
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    let spec = clone.join("specs/461-landing-lane");
+    put(
+        &spec.join("tasks.md"),
+        "- [x] T13 one\n- [x] T14 two\n- [ ] T15 three\n- [ ] T16 four\n",
+    );
+    put(
+        &spec.join("archive/index.json"),
+        r#"{"parts": {"tasks-done.md": ["tasks-done/001.md"]}}"#,
+    );
+    put(
+        &spec.join("archive/tasks-done/001.md"),
+        "# part\n\n- [x] T17 five\n",
+    );
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-qm", "ticks"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    // r4 ejected too, its T17 archived in a part; r2 is T14 and T15, one still open
+    // r5, an arbiter's repair of T13, whose ruling may ask a repair of the process: never closed by the ticks
+    let lane = format!(
+        "{LANE}{}\n{}\n",
+        r#"{"utc": "2026-11-28T03:00:08Z", "event": "eject", "batch": "461-9", "change": "eee", "repair": "r4", "why": "red"}"#,
+        r#"{"utc": "2026-11-28T03:00:09Z", "event": "eject", "of_batch": "461-10", "change": "kkk", "repair": "r5", "why": "arbiter"}"#
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    let entries = ENTRIES.replace(
+        r#""tasks": ["T14", "T15"], "kind": "fix", "ejected": ["bbb", "ccc"]"#,
+        r#""tasks": ["T14", "T15"], "kind": "fix", "ejected": ["bbb"]"#,
+    ) + r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "461-landing-lane", "tasks": ["T13"], "kind": "fix", "ejected": ["kkk"], "batch": "461-10", "why": "arbiter", "units": ["continue: fix the hook"], "attempt": "ask:lane-T13"}"#
+        + "\n";
+    put(&common.join("l7r-lane/repairs.jsonl"), &entries);
+    put(
+        &common.join("builder-pool.log"),
+        &DONES.replace(r#""detail": "461 T14""#, r#""detail": "461 T14,T15""#),
+    );
+    assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
+    // ticked on the clone's HEAD alone: still open
+    put(
+        &spec.join("tasks.md"),
+        "- [x] T13 one\n- [x] T14 two\n- [x] T15 three\n- [x] T16 four\n",
+    );
+    git(&clone, &["commit", "-qam", "ticked here"]);
+    assert_eq!(ids(&open(&common)), ["r2", "r3", "r5"]);
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert_eq!(ids(&open(&common)), ["r5"]);
+}
+
 /// 461 T67: an arbiter's repair (T18's `file_ruled`: `attempt` the trigger, `units` the ruling's words) reads the ruling's row in
 /// the clone's `specs/<spec>/arbiter.jsonl` - the last holding its trigger - and the batch `stop` line's attempts, and names no crate.
 #[test]
