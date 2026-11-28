@@ -233,3 +233,30 @@ stale merge of the plan's review record, a real conflict with T126's amendment o
 push to a landing a builder's hand-in started behind the hold; it landed at 19:27Z, over two hours from finished code.
 The ruling and the session's reading of it are `docs/gm-rulings.md` ("An expedite, for the rest of the session of 2026-11-28");
 the officially supported route is the process reviewer's to build (his thirtieth message in the port-talk list).
+
+## The GM, 2026-11-28 (evening): the true expedite bypass, approved
+
+What happened when the session tried the ruling above on 461 T130 (2026-11-28, ~21:00Z): `GATE_STAMP_OK` skips only the gate-stamp
+check of `scripts/sync-with-main.sh`; the gated route's `green-local-since-edit` and `merged-engine-green`
+(`rust/gate/crates/ci/src/ci/gated.rs`) have no escape, so a full `make done` (652 s) still ran in the clone; and three builders'
+hand-ins restarted the lane under the hand landing (461 T152's defect). The session said a true bypass needs an escape on those two
+conditions, and that it would not build one without his word, since it removes a check on `main`. His word:
+
+<!-- SOURCE: GM NOTES -->
+> Yes, go ahead and add the true bypass as you suggest.
+<!-- END SOURCE -->
+
+## The GM, 2026-11-27 (afternoon): the number of builders - measure it and settle on something for now
+
+His sixteenth process-reviewer message, copied whole from `specs/449-rust-codebase/port-talk-gm-goal.md`, where it was first
+recorded; it is the ground of T35 (added 2026-11-28 by T35's builder, whose plan review found his words absent from this file).
+
+<!-- SOURCE: GM NOTES -->
+> Yeah, what did our measurements show about the number of builders? Like, is it correct for it to be 4 on this host? I know we tried 3 and then said we'd move to 4 if 3 seemed to have slack, and I don't know where we actually settled on that, but I guess that's the kind of thing that should be handled by the process reviewer in the long run, right?
+>
+> Okay, well, go ahead and add this to the growing list of notes for the process reviewer, since we will want it to be generally monitoring this as one of its things, or more generally as an example of a category of things that we want it to be monitoring. Though to be honest, this one is such a big performance deal that we probably want to also do those measurements and then settle on something for now in advance of letting the process reviewer handle it, because this reflects a huge impact to our throughput where we don't want to wait until later to make it. So I think that as soon as the orchestrator feature is in a place to handle this, then we should probably add those measurements and decisions to the orchestrator feature in the appropriate place rather than keeping them as part of the long-running feature that we have been working.
+<!-- END SOURCE -->
+
+His question of 2026-11-28 (evening), whether to add a fifth builder now that the lane is no longer the limit, reached T35's
+builder only as the coordinating session's brief relays it; his words are not on any file T35's builder could read, and the
+session adds them here when it has them.

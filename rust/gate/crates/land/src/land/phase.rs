@@ -105,6 +105,65 @@ impl Land {
     }
 }
 
+/// THE HAND-IN'S PHASE LINES (feature 462 T586; the GM 2026-11-28: "twenty minutes as the floor of a tiny change is unacceptable").
+/// WHY: `make builder-done` held a builder 39 to 157 foreground seconds in the six smallest tasks of 2026-11-28 and the record could
+/// not say on what - no cargo line lies under it (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step of a
+/// hand-in now writes one line, `src` [`HAND_IN`] - never `land`, whose lines the readers count as landings (`task_time.rs`, the
+/// `end` line) - with the make target it ran under (`builder-done`), its first task and its feature:
+/// - `found` (the pool tree found and its refusals asked), `fetch` (`git fetch origin`), `apply` (the scratch commit, the tree
+///   detached at the base, the work applied there), `first-pass` (the landing's first pass whole, its code 1 where it refused),
+///   `commit` (the work staged and committed on the base), `keep` (the commit kept, the tree released, the next dispatch printed),
+///   `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its exit code);
+/// - inside `first-pass`'s span, one line a check, `pass:<name>` ([`Land::pass_step`]): `history`, `task-rows`, `records`,
+///   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`.
+///
+/// A step that did not run writes none; a landing's own first pass writes none of these.
+pub(super) const HAND_IN: &str = "hand-in";
+
+/// One line of a hand-in's, filed in `feature`'s log from `root`, the builder's tree.
+pub(super) fn hand_in_line(
+    root: &Rooted,
+    (feature, tasks): (&str, &[String]),
+    step: &str,
+    began: SystemTime,
+    code: i32,
+) {
+    let make = run_target(Path::new("/proc"), std::process::id());
+    let mut row = phase_row(HAND_IN, step, (began, SystemTime::now()), code, &make, root);
+    row.insert("task".into(), json!(tasks.first()));
+    row.insert("feature".into(), Value::from(feature));
+    let _ = append_row_with(root, Some(feature), row, root.reader());
+}
+
+impl Land {
+    /// One check of the first pass timed where the pass is a hand-in's: its `pass:<name>` line, code 1 where it raised.
+    pub(super) fn pass_step<T>(
+        &self,
+        name: &str,
+        go: impl FnOnce() -> Result<T, String>,
+    ) -> Result<T, String> {
+        let began = SystemTime::now();
+        let done = go();
+        self.pass_line(name, began, i32::from(done.is_err()));
+        done
+    }
+
+    /// A first-pass check's line, where the pass is a hand-in's.
+    pub(super) fn pass_line(&self, name: &str, began: SystemTime, code: i32) {
+        if self.hand_in.borrow().is_some() {
+            let tasks = self.landing_tasks.borrow();
+            let feature = self.landing_feature.borrow();
+            hand_in_line(
+                &self.root,
+                (&feature, &tasks),
+                &format!("pass:{name}"),
+                began,
+                code,
+            );
+        }
+    }
+}
+
 /// The `end` line of a landing refused before it began (`main`'s refusals: no note, no feature directory), filed in the feature its
 /// `F=` names where it names one.
 pub(super) fn end(

@@ -146,8 +146,80 @@ fn a_guard_decides_only_its_events_and_its_tools() {
     assert!(g.takes(&stop));
 }
 
+// GUARD_EDIT_OK: feature 461 T152 - fixing a lost block: RED FIRST, a guard's printed line at a Stop no longer drops another's block
+/// RED FIRST (461 T152): a guard that prints at a Stop (finished-run's reminder, pool-idle's standing hold) no longer drops
+/// another guard's block of the same Stop: the block is the reply, the printed line after its reason.
+#[test]
+fn a_stop_block_wins_over_a_printed_line_and_carries_it() {
+    let mut e = Event {
+        name: "Stop".to_owned(),
+        input: json!({}),
+    };
+    let prints = Guard {
+        name: "p",
+        events: &["Stop"],
+        matcher: "*",
+        decide: say,
+    };
+    let holds = Guard {
+        name: "s",
+        events: &["Stop"],
+        matcher: "*",
+        decide: hold,
+    };
+    let r = run(&mut e, &[prints, holds]);
+    assert_eq!(
+        out(&r),
+        json!({"decision": "block", "reason": "held\n\nsubset_pending=0"})
+    );
+}
+
 fn say(_: &Event, _: &Session) -> Vec<Answer> {
     vec![Answer::Print("subset_pending=0".to_owned())]
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - fixing a lost notice: RED FIRST, a guard's printed line at a prompt no longer drops another's notice
+/// RED FIRST (461 T152): a guard that prints at a prompt (clone-sync's lines, a standing lane hold's among them) no longer drops
+/// another guard's notice of the same prompt, nor a rewrite: the printed line is first among the notices. At a Stop, where a
+/// notice would keep the turn going, the printed line is the reply as it was.
+#[test]
+fn a_printed_line_is_said_with_another_guard_s_notice_and_rewrite() {
+    let guards = |event: &'static str| {
+        [
+            Guard {
+                name: "n",
+                events: &["UserPromptSubmit", "Stop", "PreToolUse"],
+                matcher: "*",
+                decide: if event == "PreToolUse" { to_b } else { note },
+            },
+            Guard {
+                name: "p",
+                events: &["UserPromptSubmit", "Stop", "PreToolUse"],
+                matcher: "*",
+                decide: say,
+            },
+        ]
+    };
+    let ask = |name: &'static str| {
+        let mut e = Event {
+            name: name.to_owned(),
+            input: json!({"tool_input": {"command": "a"}}),
+        };
+        run(&mut e, &guards(name))
+    };
+    assert_eq!(
+        out(&ask("UserPromptSubmit")),
+        json!({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": "subset_pending=0\n\na notice"}})
+    );
+    assert_eq!(
+        out(&ask("PreToolUse")),
+        json!({"hookSpecificOutput": {"hookEventName": "PreToolUse", "updatedInput": {"command": "b"}, "additionalContext": "subset_pending=0"}})
+    );
+    assert_eq!(ask("Stop").stdout, "subset_pending=0");
+}
+
+fn to_b(_: &Event, _: &Session) -> Vec<Answer> {
+    vec![Answer::Rewrite(json!({"command": "b"}))]
 }
 
 #[test]

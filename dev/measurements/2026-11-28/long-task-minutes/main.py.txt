@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""the coordinator's transcript: every Agent dispatch (time, description, brief head), every task-notification, every user (GM) message. Read-only."""
+import json,re,sys
+F='/home/agent/.claude/projects/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51.jsonl'
+pat=re.compile(sys.argv[1]) if len(sys.argv)>1 else None
+n=int(sys.argv[2]) if len(sys.argv)>2 else 200
+for line in open(F):
+    try: e=json.loads(line)
+    except Exception: continue
+    t=e.get('timestamp') or ''
+    if t<'2026-11-28T11': continue
+    m=e.get('message') or {}; c=m.get('content')
+    rows=[]
+    if e.get('type')=='assistant' and isinstance(c,list):
+        for b in c:
+            if b.get('type')=='tool_use':
+                i=b.get('input') or {}
+                if b['name']=='Agent': rows.append('AGENT %s | %s | %s'%(i.get('subagent_type'),i.get('description'),' '.join((i.get('prompt') or '').split())))
+                elif b['name']=='Bash': rows.append('BASH '+' '.join((i.get('command') or '').split()))
+                else: rows.append(b['name']+' '+json.dumps(i)[:400])
+            elif b.get('type')=='text': rows.append('TEXT '+' '.join(b['text'].split()))
+    elif e.get('type')=='user':
+        if isinstance(c,str): rows.append('USER '+' '.join(c.split()))
+        elif isinstance(c,list):
+            for b in c:
+                if b.get('type')=='text': rows.append('USER '+' '.join(b['text'].split()))
+                elif b.get('type')=='tool_result':
+                    rc=b.get('content')
+                    if isinstance(rc,list): rc=' '.join(x.get('text','') for x in rc if isinstance(x,dict))
+                    rows.append('RESULT '+' '.join(str(rc).split()))
+    for r in rows:
+        if pat is None or pat.search(r): print(t[11:19],r[:n])

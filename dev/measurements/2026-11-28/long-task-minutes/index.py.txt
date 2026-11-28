@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""index every subagent transcript of the session: first line of its brief, start, end, max context, agent type. Read-only."""
+import json,glob,os,re,sys
+D='/home/agent/.claude/projects/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/subagents/'
+out=[]
+for f in glob.glob(D+'agent-*.jsonl'):
+    aid=os.path.basename(f)[6:-6]; first=None; t0=None; t1=None; ctx=0; outtok={}; brief=''
+    meta={}
+    mf=f[:-6]+'.meta.json'
+    if os.path.exists(mf):
+        try: meta=json.load(open(mf))
+        except Exception: pass
+    for line in open(f):
+        try: e=json.loads(line)
+        except Exception: continue
+        t=e.get('timestamp')
+        if t:
+            t0=t0 or t; t1=t
+        m=e.get('message') or {}
+        if first is None and e.get('type')=='user':
+            c=m.get('content'); first=c if isinstance(c,str) else ' '.join(b.get('text','') for b in c if isinstance(b,dict))
+        if e.get('type')=='assistant':
+            u=m.get('usage') or {}
+            ctx=max(ctx,(u.get('cache_read_input_tokens') or 0)+(u.get('cache_creation_input_tokens') or 0)+(u.get('input_tokens') or 0))
+            outtok[m.get('id')]=max(outtok.get(m.get('id'),0),u.get('output_tokens') or 0)
+    mm=re.search(r'BUILDER-BRIEF[^\n]{0,80}',first or '')
+    out.append(dict(id=aid,t0=t0,t1=t1,ctx=ctx,out=sum(outtok.values()),type=meta.get('agentType'),desc=meta.get('description'),bb=mm.group(0) if mm else '',first=(first or '')[:8000]))
+out.sort(key=lambda x:x['t0'] or '')
+json.dump(out,open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'index.json'),'w'))
+for o in out:
+    if o['bb'] or (len(sys.argv)>1):
+        print(o['t0'][11:19],o['t1'][11:19],'%4dk'%(o['ctx']/1000),'%3dk'%(o['out']/1000),o['id'],o['type'],'|',o['desc'],'|',o['bb'])

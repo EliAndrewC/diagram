@@ -33,6 +33,7 @@ fn env(dir: &Path) -> Env {
         lane_tree: String::new(),
         apply: Vec::new(),
         origin: false,
+        knobs: String::new(),
         sched: String::new(),
     }
 }

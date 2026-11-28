@@ -121,15 +121,18 @@ fn exe() -> PathBuf {
     std::env::current_exe().unwrap_or_default()
 }
 
-/// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner from phase 2's base (feature 461 T12, plan D2).
+/// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
+/// D2; T130, plan D17).
 fn land_or_hand_in(args: &[String]) -> Reply {
     let done = land::cli(args, &here());
-    // the land crate's one reading of HAND_IN_BASE (461 T22): unset is `origin`, so the hand-in and its runner start agree
-    let origin = matches!(
-        land::hand_in_base(),
-        Ok(l7r_shared::builder_pool::Base::Origin)
-    );
-    l7r_gate_lane::runner::on_hand_in(args, done, origin, &here(), &exe())
+    // the land crate's one reading of the hand-in base (461 T22; the clone's switch record since T130), so the hand-in and its
+    // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
+    let serves = l7r_shared::lane_wake::serves_hand_ins(&land::hand_in_base(&here()));
+    // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
+    let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
+    let reply = l7r_gate_lane::runner::on_hand_in(args, done, serves, &here(), &exe());
+    land::hand_in_lane_started(args, &here(), began, started);
+    reply
 }
 
 fn cache_off(value: Option<&str>) -> bool {

@@ -23,6 +23,7 @@
 use std::path::Path;
 
 use super::super::unfinished::{git, lines, refusals};
+use super::ledger::NO_UNION;
 use super::{resolve_all, Form, Said, NO_DRIVER};
 
 /// What a no-commit apply came to.
@@ -109,7 +110,10 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
         )));
     }
     let sha = out.trim().to_owned();
-    let (rc, out) = git(root, &["-c", NO_DRIVER, "cherry-pick", "-n", &sha])?;
+    let (rc, out) = git(
+        root,
+        &["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", &sha],
+    )?;
     let mut kept = Vec::new();
     if rc != 0 {
         let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);

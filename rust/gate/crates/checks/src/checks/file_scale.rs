@@ -183,6 +183,82 @@ fn signed(n: usize, limit: usize) -> String {
     )
 }
 
+/// The files past the bar, said: largest first, the procedure, and LAST one line a file naming it, its lines and the fix - the
+/// landing's first pass shows a row's last 600 characters (`land/cheap.rs`, `every_row_said`), which the procedure alone filled, so a
+/// hand-in was refused for a file its refusal did not name (feature 462 T586). Nothing where none is past it.
+fn over_said(over: &[(String, usize)], shown: &dyn Fn(&str) -> String) -> String {
+    let mut err = String::new();
+    if over.is_empty() {
+        return err;
+    }
+    let mut over = over.to_vec();
+    over.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
+    let _ = writeln!(
+        err,
+        "\ncheck-file-scale: {} file(s) past the {}-line bar\n",
+        over.len(),
+        thousands(MAX_LINES)
+    );
+    for (p, n) in &over {
+        let _ = writeln!(
+            err,
+            "  {n:5} lines ({})  {}",
+            signed(*n, MAX_LINES),
+            shown(p)
+        );
+    }
+    err += GUIDANCE;
+    err.push('\n');
+    for (p, n) in &over {
+        let _ = writeln!(
+            err,
+            "check-file-scale: {} is {n} lines ({} past the bar) - split it into a directory-module of files of about 666 lines (the procedure above), never trim it",
+            shown(p),
+            signed(*n, MAX_LINES)
+        );
+    }
+    err
+}
+
+/// The files the tree's delta names: changed against the base its landing is judged from (a hand-in's named base, else the merge
+/// base with origin/main, else HEAD), and those not yet tracked.
+fn delta_files(root: &Path) -> Vec<String> {
+    let merge = || git_z(root, &["merge-base", "HEAD", "origin/main"]).map(|v| v.concat());
+    let base = l7r_gate_core::delta_base::named(root)
+        .or_else(merge)
+        .map_or_else(|| "HEAD".to_owned(), |b| b.trim().to_owned());
+    let mut files = git_z(root, &["diff", "-z", "--name-only", &base]).unwrap_or_default();
+    files.extend(listed_others(root));
+    files
+}
+
+fn listed_others(root: &Path) -> Vec<String> {
+    git_z(root, &["ls-files", "-z", "--others", "--exclude-standard"]).unwrap_or_default()
+}
+
+/// `--delta ROOT` (feature 462 T586, `make builder-checks`): THE SAME BAR, ASKED BEFORE THE HAND-IN. The push's table asks the bar of
+/// the whole tree, and a builder first met it at `make builder-done` - 461 T110's test file at 1,037 lines and T153's `run.rs` at
+/// 1,018 each refused a first hand-in, about 1.8 minutes of split, format, check and re-run
+/// (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 5). The first tier asks it of the files the tree's delta names -
+/// the one scan, the one refusal ([`over_said`]) - so another task's file is never this tree's red; the directory ceiling stays the
+/// push's.
+fn delta(root: &Path, shown: &dyn Fn(&str) -> String) -> Outcome {
+    let named = delta_files(root);
+    let over: Vec<(String, usize)> = run(root)
+        .over
+        .into_iter()
+        .filter(|(p, _)| named.contains(p))
+        .collect();
+    if over.is_empty() {
+        return Outcome::out(format!(
+            "check-file-scale: no file of the delta ({} named) is past the {}-line bar\n",
+            named.len(),
+            thousands(MAX_LINES)
+        ));
+    }
+    Outcome::refuse(over_said(&over, shown))
+}
+
 fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
     let scan = run(root);
     if scan.scanned == 0 && listed(root, &["*"]).is_empty() {
@@ -190,27 +266,8 @@ fn check(root: &Path, label: &str, shown: &dyn Fn(&str) -> String) -> Outcome {
             "check-file-scale: scanned ZERO files under '{label}' - wrong root? failing loudly\n"
         ));
     }
-    let mut err = String::new();
-    let mut over = scan.over;
-    if !over.is_empty() {
-        over.sort_by_key(|(_, n)| std::cmp::Reverse(*n));
-        let _ = writeln!(
-            err,
-            "\ncheck-file-scale: {} file(s) past the {}-line bar\n",
-            over.len(),
-            thousands(MAX_LINES)
-        );
-        for (p, n) in &over {
-            let _ = writeln!(
-                err,
-                "  {n:5} lines ({})  {}",
-                signed(*n, MAX_LINES),
-                shown(p)
-            );
-        }
-        err += GUIDANCE;
-        err.push('\n');
-    }
+    let over = scan.over;
+    let mut err = over_said(&over, shown);
     let dirs = crowded(root, MAX_DIR_FILES);
     if !dirs.is_empty() {
         let _ = writeln!(
@@ -284,7 +341,7 @@ fn shown_path(label: &str, rel: &str) -> String {
     }
 }
 
-/// `l7r-gate check file-scale [ROOT] | --list [ROOT] | --selftest`.
+/// `l7r-gate check file-scale [ROOT] | --list [ROOT] | --delta [ROOT] | --selftest`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let (list, rest): (bool, &[&str]) = if words.first() == Some(&"--list") {
@@ -295,10 +352,13 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     if words.first() == Some(&"--selftest") {
         return selftest();
     }
-    let label = rest.first().copied().unwrap_or(".");
+    let by_delta = words.first() == Some(&"--delta");
+    let label = rest.get(usize::from(by_delta)).copied().unwrap_or(".");
     let root = Path::new(label);
     let shown = |rel: &str| shown_path(label, rel);
-    if list {
+    if by_delta {
+        delta(root, &shown)
+    } else if list {
         listing(root, label, &shown)
     } else {
         check(root, label, &shown)

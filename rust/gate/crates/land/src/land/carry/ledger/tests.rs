@@ -1,0 +1,97 @@
+//! The ledger's merge by row (461 T149), on its three sides alone; the carry's and the hand-in's runs of it are `carry/tests/union.rs`.
+
+use super::merged;
+
+pub(in super::super) const BASE: &str = include_str!("../fixtures/t101-ledger/ledger.md.base");
+pub(in super::super) const OURS: &str = include_str!("../fixtures/t101-ledger/ledger.md.ours");
+pub(in super::super) const THEIRS: &str = include_str!("../fixtures/t101-ledger/ledger.md.theirs");
+pub(in super::super) const RESOLVED: &str =
+    include_str!("../fixtures/t101-ledger/ledger.md.resolved");
+
+/// A whole measured row: its subject, its `acted on` cell and its wall cell.
+fn row(subject: &str, acted: &str, wall: &str) -> String {
+    format!("| 2026-11-28 | message-check | {subject} | PASS | - | nothing | - | {acted} | {wall} | 14k in (10k cached) / 0.6k out |\n")
+}
+
+#[test]
+fn the_real_pair_merges_to_its_reapplication() {
+    // 461 T101's done commit 8ebe07a70c onto 2388e7c4ba, each side its heading and its rows from the line before the first the
+    // clone added: the re-application 2b28bbcc72's file, the clone's rows and the commit's own two after them
+    assert_eq!(merged(BASE, OURS, THEIRS).as_deref(), Ok(RESOLVED));
+    assert_eq!(RESOLVED.lines().count(), OURS.lines().count() + 2);
+}
+
+#[test]
+fn a_row_the_commit_removed_stays_removed_though_the_clone_appended() {
+    // the doubled rows' cleanup carried: the commit cuts `d` to one copy and adds `z`; the clone, which appended `w` and by a union
+    // merge a third `d`, keeps as many `d` as the commit kept - its first
+    let got = merged(
+        "| a |\n| d |\n| d |\n",
+        "| a |\n| d |\n| d |\n| w |\n| d |\n",
+        "| a |\n| d |\n| z |\n",
+    );
+    assert_eq!(got.as_deref(), Ok("| a |\n| d |\n| w |\n| z |\n"));
+    // and a row the commit removed whole is gone from the clone's
+    let got = merged("| a |\n| d |\n", "| a |\n| d |\n| w |\n", "| a |\n");
+    assert_eq!(got.as_deref(), Ok("| a |\n| w |\n"));
+}
+
+#[test]
+fn a_pass_the_clone_gained_is_not_added_again_under_other_words() {
+    // 451 T105's kind: one pass written on each side with another `acted on` cell is that pass, kept once, the clone's
+    let base = row("old", "applied", "9 s");
+    let ours = format!("{base}{}", row("one", "the landing's", "5 s"));
+    let theirs = format!("{base}{}", row("one", "the push's", "5 s"));
+    assert_eq!(merged(&base, &ours, &theirs), Ok(ours.clone()));
+    // the same line twice on the commit's side, once on the clone's: one of the clone's for one of the commit's
+    let twice = format!("{theirs}{}", row("one", "the push's", "5 s"));
+    let both = format!("{ours}{}", row("one", "the push's", "5 s"));
+    assert_eq!(merged(&base, &ours, &twice), Ok(both));
+}
+
+#[test]
+fn two_passes_of_one_key_are_paired_line_first_and_only_with_what_the_clone_gained() {
+    // two short units of one wave share their check and cost cells (16 such rows in the ledger, 2026-11-28): the commit adds unit
+    // two then unit one, the clone gained unit one - unit one is the clone's, unit two is added, whatever their order
+    let base = row("unit zero", "applied", "5 s");
+    let ours = format!("{base}{}", row("unit one", "applied", "5 s"));
+    let theirs = format!(
+        "{base}{}{}",
+        row("unit two", "applied", "5 s"),
+        row("unit one", "applied", "5 s")
+    );
+    let want = format!("{ours}{}", row("unit two", "applied", "5 s"));
+    assert_eq!(merged(&base, &ours, &theirs), Ok(want));
+    // a row whose key only a BASE row holds is the commit's own addition: the clone gained nothing, so it is added
+    let clone = format!("{base}| w |\n");
+    let adds = format!("{base}{}", row("unit three", "applied", "5 s"));
+    let want = format!("{clone}{}", row("unit three", "applied", "5 s"));
+    assert_eq!(merged(&base, &clone, &adds), Ok(want));
+}
+
+#[test]
+fn the_rule_applies_only_to_rows_added_at_a_table_the_clones_text_ends_in() {
+    let no_row = Err("the commit changed a line of the ledger that is no row".to_owned());
+    assert_eq!(
+        merged(
+            "words\n| a |\n",
+            "words\n| a |\n| w |\n",
+            "other words\n| a |\n"
+        ),
+        no_row
+    );
+    let no_end = Err("the clone's ledger does not end in a row".to_owned());
+    assert_eq!(
+        merged("| a |\n", "| a |\n## After\n", "| a |\n| z |\n"),
+        no_end
+    );
+    assert_eq!(merged("| a |\n", "| a |\n| w |", "| a |\n| z |\n"), no_end);
+    assert_eq!(merged("", "", "| z |\n"), no_end);
+    // the clone's own words are its own: kept as it has them
+    let got = merged(
+        "words\n| a |\n",
+        "its words\n| a |\n| w |\n",
+        "words\n| a |\n| z |\n",
+    );
+    assert_eq!(got.as_deref(), Ok("its words\n| a |\n| w |\n| z |\n"));
+}

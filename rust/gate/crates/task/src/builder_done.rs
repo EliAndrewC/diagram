@@ -48,7 +48,7 @@
 //! carried by that command; the second test covers a commit that reached HEAD another way (a carry stopped on a conflict and
 //! finished by hand): a carry is a cherry-pick, so the carried commit has another id and `git branch --contains` never names it,
 //! while a cherry-pick keeps the author's time and the subject. A carry that kept both sides of a conflict is still found, where a
-//! patch-id comparison (`git cherry`) would miss it. From phase 2's base (`HAND_IN_BASE` unset or `origin`, 461 T22, plan D8)
+//! patch-id comparison (`git cherry`) would miss it. From phase 2's base (the clone's `hand-in-base` not `clone`, 461 T22, T130, plan D8)
 //! `make builder-trees` asks it of `origin/main` instead ([`listed`]): the lane lands there and deletes the ref after its push, so
 //! what it lists waits on the lane; the hand-in's and the handout's own asks stay on the clone's HEAD, which D13 keeps at
 //! `origin/main` from then on.
@@ -59,6 +59,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
+use l7r_gate_reviews::reviews::closing::landing;
 use l7r_shared::builder_pool;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
 use serde_json::{json, Value};
@@ -216,6 +217,13 @@ pub fn held_by(clone: &Path, rev: &str, commits: &[String]) -> BTreeSet<String> 
                 .cloned()
         })
         .collect()
+}
+
+/// Does `tree`'s HEAD hold `commit` by that rule ([`held_by`])? What a landing asks of the commit a hand-in's pending arbiter fix
+/// names (461 T151, `reviews::closing::landing`'s `Held`).
+#[must_use]
+pub fn holds(tree: &Path, commit: &str) -> bool {
+    !held_by(tree, "HEAD", &[commit.to_owned()]).is_empty()
 }
 
 /// The tree the pool's log says a done commit was made in; the clone where it names none (every worktree shares its objects, so
@@ -564,6 +572,8 @@ pub(crate) fn build_on(
             p,
             &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
         );
+        // 461 T151: an arbiter fix pending on that commit is read in this tree too, whose hand-in commits the work again
+        let _ = landing::built_on(&p.clone, tree, sha);
         match left {
             Some(paths) => {
                 let paths = paths.replace('\n', " ");
@@ -634,7 +644,7 @@ impl Found {
         &self.tree
     }
 
-    /// The clone's HEAD when the tree was found: where a hand-in applies the work in phase 1 (`HAND_IN_BASE` = `clone`).
+    /// The clone's HEAD when the tree was found: where a hand-in applies the work in phase 1 (`hand-in-base` = `clone`).
     #[must_use]
     pub fn clone_head(&self) -> &str {
         &self.p.head
@@ -789,7 +799,15 @@ impl Found {
             line["handed_in"] = json!(true);
         }
         builder_tree::log_line(p, &line);
+        // 461 T151: the round arbiter's fix this tree's hand-in kept pending (`ARBITER_FIX=`) is this commit's from here - BEFORE
+        // the release, which drops an entry whose hand-in never ended; and an unended one of these tasks from another tree goes
+        let key = builder_tree::feature_key(a.feature);
+        let same = |f: &str, t: &str| {
+            builder_tree::feature_key(f) == key && a.tasks.iter().any(|x| x == t)
+        };
+        let (Ok(superseded) | Err(superseded)) = landing::kept(&p.clone, tree, sha, &same);
         let mut freed = builder_tree::release(p, a.tasks, a.feature, env);
+        freed.stdout.insert_str(0, &superseded);
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
         if l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());

@@ -20,9 +20,9 @@ pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(&p.clone, &["rev-list", "--count", "origin/main..HEAD"]);
     let n = text(&out);
     if rc != Some(0) {
-        return Some(format!("builder-tree: refused - no tree handed out: origin/main cannot be read in {} (git rev-list origin/main..HEAD failed), and from phase 2's base (HAND_IN_BASE origin, 461 D13) a handout waits until the clone's HEAD holds nothing origin/main lacks: git -C {} fetch origin, then make builder-tree again\n", p.clone.display(), p.clone.display()));
+        return Some(format!("builder-tree: refused - no tree handed out: origin/main cannot be read in {} (git rev-list origin/main..HEAD failed), and from phase 2's base (hand-in-base origin or staged, 461 D13) a handout waits until the clone's HEAD holds nothing origin/main lacks: git -C {} fetch origin, then make builder-tree again\n", p.clone.display(), p.clone.display()));
     }
-    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) origin/main lacks, and from phase 2's base (HAND_IN_BASE origin, 461 D13) a builder's hand-in applies onto origin/main, which would lack them - push them first: {}/scripts/sync-with-main.sh done, then make builder-tree again\n", p.clone.display()))
+    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) origin/main lacks, and from phase 2's base (hand-in-base origin or staged, 461 D13) a builder's hand-in applies onto origin/main, which would lack them - push them first: {}/scripts/sync-with-main.sh done, then make builder-tree again\n", p.clone.display()))
 }
 
 /// What a take answers before any tree is touched: the tree the tasks already hold, or why none is handed out yet.
@@ -47,8 +47,16 @@ pub(super) fn settled(
     // the clone's own commits unpushed from phase 2's base (461 D13); the task's own done commit not yet carried: the handout
     // builds on it (461 T09, D14, `builder_done::build_on`), or with no apply program known its next builder would start without
     // it, and waits (451 T398)
-    if let Some(why) =
-        unpushed(p, env).or_else(|| crate::builder_done::handout_waits(p, tasks, feature, env))
+    // first, what the clone's knobs refuse (461 T130): the old variable given, a start base not yet built
+    let knobs = (!env.knobs.is_empty()).then(|| {
+        format!(
+            "builder-tree: refused - no tree handed out: {}\n",
+            env.knobs
+        )
+    });
+    if let Some(why) = knobs
+        .or_else(|| unpushed(p, env))
+        .or_else(|| crate::builder_done::handout_waits(p, tasks, feature, env))
     {
         return Some(refused(why));
     }

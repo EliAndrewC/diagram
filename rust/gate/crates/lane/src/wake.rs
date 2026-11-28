@@ -14,7 +14,7 @@
 //! waiting hand-ins with no runner (the coordinator lands them by hand), wake no one. Label: the easier route (D9's "the runner dead",
 //! read as a stranded batch, the one case in which no other line will come).
 //!
-//! FROM PHASE 2'S BASE (`l7r_shared::lane_wake::origin_base`, 461 T56) every hand-in starts the runner, so a WAITING hand-in no runner
+//! FROM PHASE 2'S BASE (`l7r_shared::lane_wake::serves_hand_ins`, 461 T56, T130: `origin` and `staged`) every hand-in starts the runner, so a WAITING hand-in no runner
 //! serves past the grace is a runner that died or never started (its start's `START_WAIT_S` passed, T51), and nothing else will
 //! come - while the Stop rule keeps this wait armed over it (`lane_wake::holds`, 461 T64). So with no batch open the wait says it
 //! once ([`unserved`]): one `owed` line, `"why": "runner"`, the hand-ins' commits under `unserved` (a key `log::mentions` does not
@@ -32,6 +32,16 @@
 //! a fix for that!") ask it. Label: the easier route - the wait, which the Stop rule keeps armed over an open batch, rather than the
 //! stall watchdog, which reads a session's processes and not the lane's log.
 //!
+//! UNDER A HOLD (461 T152, `crate::hold`) no runner is no fault: with `l7r-lane/hold.json` standing the wait writes neither the
+//! death line nor the unserved one - both would say `make lane-start`, which the hold refuses - and blocks on, its grace started
+//! again at the release. A live runner's stalled batch is still said: a hold leaves the batch in flight to finish. A HOLD GONE STALE
+//! WAKES IT ONCE ([`held_stale`], the plan review of T152): once the hold is `LANE_HOLD_STALE_S` old (`lane_hold::STALE_S`, the Stop
+//! rule's bound) with a batch open or a hand-in waiting under it, the wait writes one `owed` line - the hold's age, holder and
+//! reason, what waits, `make lane-release` - `"why": "hold"`, `held_since` the hold's time, the key of "said once a hold". WHY:
+//! the Stop rule and the prompt's line reach the coordinator only when it takes a turn, and a hold forgotten right after a
+//! landing by hand (younger than the bound at that turn's Stop) would otherwise leave the hand-ins waiting with nothing to wake
+//! the session - the "idle since 3am" failure the stall line above was built for.
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -42,6 +52,7 @@ use std::time::{Duration, SystemTime};
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
+use l7r_shared::lane_hold::Hold;
 use l7r_shared::lane_wake::take_unread;
 use serde_json::json;
 
@@ -71,6 +82,9 @@ pub const FIXUP_STALL_S: f64 = 3.0 * 60.0 * 60.0;
 pub const DEAD: &str = "runner";
 /// The `why` of the `owed` line the wait writes for a stalled batch (461 T107), the key of "said once a silence".
 pub const STALLED: &str = "stalled";
+/// The `why` of the `owed` line the wait writes for a hold gone stale over waiting work (461 T152), the key - with the line's
+/// `held_since` - of "said once a hold".
+pub const HOLD: &str = "hold";
 /// The field of the runner's own `owed` line that says it stopped with its batch open (461 T15), so no death line follows it.
 pub const STOPPED: &str = "stopped";
 
@@ -83,6 +97,8 @@ pub struct Wait<'a> {
     pub stall_s: f64,
     /// [`FIXUP_STALL_S`], or its knob.
     pub fixup_stall_s: f64,
+    /// `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the wait.
+    pub hold_s: f64,
     /// Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
@@ -302,6 +318,38 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
         .collect()
 }
 
+/// The line a hold gone stale owes (461 T152): `h`, `bound` seconds old at `now` or of no readable age, with a batch of `lane` open
+/// or one of `waiting` under it, and no [`HOLD`] line of `lane` yet for this hold (its `held_since`). None where the hold is young,
+/// nothing waits under it (it delays no one's work, the Stop rule's reading), or it was said.
+#[must_use]
+pub fn held_stale(
+    lane: &[serde_json::Value],
+    h: &Hold,
+    now: f64,
+    bound: f64,
+    waiting: &[HandIn],
+) -> Option<String> {
+    let said = |l: &serde_json::Value| l["why"] == HOLD && l["held_since"] == h.utc.as_str();
+    if h.age_s(now).is_some_and(|s| s < bound) || lane.iter().any(said) {
+        return None;
+    }
+    let mut under: Vec<String> = log::batches(lane)
+        .iter()
+        .filter(|b| b.open())
+        .map(|b| format!("batch {} is open", b.id))
+        .collect();
+    if !waiting.is_empty() {
+        under.push(format!("{} hand-in(s) wait", waiting.len()));
+    }
+    (!under.is_empty()).then(|| {
+        format!(
+            "lane: the lane is still HELD ({}) and {} under it, which no runner serves until it is released - make lane-release lifts the hold and starts the runner",
+            h.said(now),
+            under.join(" and ")
+        )
+    })
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -338,6 +386,26 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                 continue;
             }
             None
+        } else if let Some(h) = crate::hold::standing(w.common) {
+            // A HELD LANE IS A STATED STATE (461 T152): no runner is the hold's doing, so neither a batch it left open nor the
+            // hand-ins queued under it are said as a death; `make lane` and the prompt name the hold, and its release starts the
+            // runner, whose lines wake this wait. A hold gone STALE over waiting work is said once ([`held_stale`]): the log and
+            // the hand-ins are read only past the bound
+            if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
+                let lane = log::read(w.common);
+                let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
+                if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
+                    let fields = json!({"why": HOLD, "held_since": h.utc, "line": line});
+                    log::append(
+                        w.common,
+                        &l7r_gate_core::record::repo::utc_now(),
+                        "owed",
+                        &fields,
+                    )?;
+                    continue;
+                }
+            }
+            None
         } else {
             dead(&all)
                 .map(|b| (json!({"batch": b.id}), dead_line(&all, &b)))
@@ -368,19 +436,29 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     }
 }
 
-/// `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where `HAND_IN_BASE` is phase 2's (461 T56) -
+/// `l7r-gate lane wait`: [`wait`] with the standing seams - the hand-ins waiting asked where the lane serves hand-ins (the clone's
+/// `hand-in-base` at `origin` or `staged`, 461 T56, T130; a `HAND_IN_BASE=` in the environment refused, exit 2) -
 /// its lines printed, exit 0; a knob that is no number refused (exit 2), a line it could not write an error (exit 1).
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    // 461 T130: the base is the clone's switch record's, and the variable that was the knob is refused where it is given
+    if let Some(why) = l7r_shared::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
+        return Reply {
+            stdout: String::new(),
+            stderr: format!("lane: {why}\n"),
+            code: 2,
+        };
+    }
     let knobs = runner::knob(env, "LANE_WAIT_POLL_S", WAIT_POLL_S).and_then(|poll| {
         Ok((
             poll,
             runner::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?,
             runner::knob(env, "LANE_STALL_S", STALL_S)?,
             runner::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
+            runner::knob(env, "LANE_HOLD_STALE_S", l7r_shared::lane_hold::STALE_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s, fixup_stall_s) = match knobs {
+    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s) = match knobs {
         Ok(k) => k,
         Err(stderr) => {
             return Reply {
@@ -399,13 +477,14 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let sleep = |s: f64| std::thread::sleep(Duration::from_secs_f64(s.max(0.0)));
     let alive = || runner::held(common);
     let waiting = || waiting_on(common);
-    let origin = l7r_shared::lane_wake::origin_base(env("HAND_IN_BASE").as_deref());
+    let origin = l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(common));
     let w = Wait {
         common,
         poll_s,
         grace_s,
         stall_s,
         fixup_stall_s,
+        hold_s,
         now: &now,
         sleep: &sleep,
         alive: &alive,

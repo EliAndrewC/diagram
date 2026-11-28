@@ -30,6 +30,7 @@ pub(crate) fn env(dir: &Path) -> Env {
         apply: Vec::new(),
         // phase 1's base: these worlds have no origin (461 T22's tests set it)
         origin: false,
+        knobs: String::new(),
         sched: String::new(),
     }
 }
@@ -406,8 +407,21 @@ fn a_tree_whose_tasks_landed_by_any_route_is_free_at_the_next_handout() {
     // 451 T537: the archive split into parts, T08 is read there
     l7r_shared::speckit::archive::fold(&root.join("specs/9001-x"), true).unwrap();
     assert!(!root.join("specs/9001-x/tasks-done.md").exists());
+    // (461 T151) the round arbiter's fix its builder's hand-in kept pending and never carried goes with the hold, said
+    let pending = root.join(".git/arbiter-fix-landing.json");
+    let entry = serde_json::json!([{"trigger": "ask:f", "feature": "9001-x", "task": "T09", "tree": first.stdout.trim()}]);
+    std::fs::write(&pending, entry.to_string()).unwrap();
     let again = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(again.stdout, first.stdout);
+    assert!(
+        again.stderr.contains(&format!(
+            "arbiter-fix: ask:f is no longer pending on 9001-x T09 - {} was released with the hand-in that asked it never ended; ",
+            first.stdout.trim()
+        )),
+        "{}",
+        again.stderr
+    );
+    assert!(!pending.exists());
     assert!(
         again
             .stderr
@@ -647,6 +661,56 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
                 .stderr
                 .contains(&format!("git -C {} fetch origin", root.display()))
     );
+}
+
+/// 461 T130, plan D19 and D17's table: the handout reads the CLONE'S switch record - D13 on at every hand-in base but `clone`
+/// (so at `staged`), a start base of `develop` refused until T134 builds it, the old variable refused naming `make tiers`.
+#[test]
+fn the_handout_reads_the_clone_s_knobs_and_refuses_a_start_base_not_yet_built() {
+    let (dir, root) = world("pool-knobs");
+    let common = root.join(".git").to_string_lossy().into_owned();
+    let record = |body: &str| {
+        std::fs::create_dir_all(root.join("dev")).unwrap();
+        std::fs::write(root.join("dev/switches.json"), body).unwrap();
+    };
+    // no record, and outside a repository: today's - D13 on, a tree handed out
+    assert_eq!(super::knobs(&common, ""), (true, String::new()));
+    assert_eq!(super::knobs("", ""), (true, String::new()));
+    for (base, origin) in [
+        ("clone", false),
+        ("origin", true),
+        ("staged", true),
+        ("soon", true),
+    ] {
+        record(&format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"));
+        assert_eq!(super::knobs(&common, ""), (origin, String::new()));
+    }
+    let given = super::knobs(&common, "clone").1;
+    assert!(
+        given.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
+    );
+    record("{\"start-base\": {\"state\": \"develop\"}}");
+    let develop = super::knobs(&common, "").1;
+    assert_eq!(develop, "start-base is develop, and the staged setting is not built yet (461 T134 builds the handout at develop's tip) - until it lands: make tiers SET=start-base=origin REASON=\"<why>\"");
+    record("{\"start-base\": {\"state\": \"staging\"}}");
+    assert!(super::knobs(&common, "")
+        .1
+        .starts_with("start-base takes origin, develop, not \"staging\""));
+    // the handout says it and hands nothing out; with the knob back, it hands a tree out
+    let mut e = env(&dir);
+    e.knobs = develop.clone();
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
+    assert_eq!(
+        said.stderr,
+        format!("builder-tree: refused - no tree handed out: {develop}\n")
+    );
+    assert!(pool_of(&root).is_empty());
+    e.knobs = String::new();
+    assert_eq!(run(&words(&["take", "T01", "9001"]), &root, &e).code, 0);
+    // the process's own reading: this test's working directory is a tree of some clone or none, and either way it reads
+    let live = Env::live();
+    assert!(live.knobs.is_empty() || live.knobs.contains("make tiers SET="));
 }
 
 mod lane;

@@ -36,31 +36,38 @@ pub const LANE: &str = "lane";
 
 /// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
 /// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
-/// clone's HEAD, phase 1's. Read HERE ONLY ([`hand_in_base`], the value given by each caller from its own environment), so the
+/// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
+/// refused where it is used until T131 to T142 build it. Its WORDS are read HERE ONLY ([`hand_in_base`]) and its VALUE from the
+/// clone's switch record only (`crate::tiers::hand_in_base`, plan D19: the knob `hand-in-base`), so the
 /// hand-in (`land/hand_in.rs`), its runner start (the binary's `land_or_hand_in`), the handout's D13 refusal and what counts as
-/// carried (`builder_tree.rs`, `builder_done.rs`), the lane's wake (T56) and the Stop rule (`lane_wake`, T64) never disagree on an
-/// unset knob: before T22 the land crate's unset was `clone` and the binary's was "not origin", one flip away from a hand-in on
-/// `origin/main` that started no runner (T12, "For T22"). In the gate and the guard alike: the guard reaches no gate crate.
+/// carried (`builder_tree.rs`, `builder_done.rs`), the lane's wake (T56) and the Stop rule (`lane_wake`, T64) never disagree:
+/// before T22 the land crate's unset was `clone` and the binary's was "not origin", one flip away from a hand-in on
+/// `origin/main` that started no runner (T12, "For T22"); until T130 each process read its own environment, where this name was
+/// the variable - now refused where a command is given it (`crate::tiers::env_refusal`). In the gate and the guard alike: the
+/// guard reaches no gate crate.
 pub const HAND_IN_BASE: &str = "HAND_IN_BASE";
 
-/// Where a hand-in applies the work ([`HAND_IN_BASE`]).
+/// Where a hand-in applies the work (the knob `hand-in-base`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Base {
     /// `clone`: the clone's HEAD (phase 1: the coordinator carries and lands in its clone).
     Clone,
     /// `origin`, or unset: `origin/main` after a fetch (phase 2: the lane lands).
     Origin,
+    /// `staged`: `staging`'s tip (461 plan D17; the hand-in onto it is built by T133).
+    Staged,
 }
 
-/// [`HAND_IN_BASE`]'s value read: unset or empty is `origin` (461 T22); any word but the two is refused, naming both.
+/// The hand-in base's value read: unset or empty is `origin` (461 T22); any word but the three is refused, naming them.
 ///
 /// # Errors
-/// A value that is neither `origin` nor `clone`, in words that name both.
+/// A value that is none of `origin`, `clone` and `staged`, in words that name all three.
 pub fn hand_in_base(value: Option<&str>) -> Result<Base, String> {
     match value.unwrap_or_default() {
         "" | "origin" => Ok(Base::Origin),
         "clone" => Ok(Base::Clone),
-        other => Err(format!("{HAND_IN_BASE} is origin (origin/main after a fetch, phase 2, the default) or clone (the clone's HEAD, phase 1), not {other:?}")),
+        "staged" => Ok(Base::Staged),
+        other => Err(format!("the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone (the clone's HEAD, phase 1) or staged (staging's tip, the three branches), not {other:?}")),
     }
 }
 
@@ -253,10 +260,13 @@ mod tests {
             assert_eq!(hand_in_base(unset), Ok(Base::Origin));
         }
         assert_eq!(hand_in_base(Some("clone")), Ok(Base::Clone));
+        // 461 T130: the third value, and a refusal that names all three
+        assert_eq!(hand_in_base(Some("staged")), Ok(Base::Staged));
         let err = hand_in_base(Some("elsewhere")).unwrap_err();
         assert!(
             err.contains("origin (origin/main")
-                && err.contains("or clone")
+                && err.contains("clone (the clone's HEAD")
+                && err.contains("or staged (staging's tip")
                 && err.contains("\"elsewhere\"")
         );
     }

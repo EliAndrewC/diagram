@@ -1,0 +1,8 @@
+import sys,re
+from lib import *
+aid=sys.argv[1]; w=int(sys.argv[2]) if len(sys.argv)>2 else 110
+rows,out,cache,t0,end=load(aid); seen=set()
+for r in rows:
+    o=''
+    if r['mid'] and r['mid'] not in seen: seen.add(r['mid']); o=out[r['mid']]
+    print('%5.2f pre%6.1f%s tool%6.1f out%5s %-5s %s%s %s'%(r['m'],r['pre'],r['prekind'][0],r['tool'],o,r['name'][:5],'[BG]' if r.get('bg') else '',('{'+','.join(r['mk'])+'}') if r['mk'] else '',r['d'][:w]))

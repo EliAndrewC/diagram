@@ -5,7 +5,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{judge, judge_lane, lane_refusal, refusal, Lane, Said, GUARD};
+use super::{
+    hold_refusal, judge, judge_hold, judge_lane, lane_refusal, refusal, Hold, Lane, Said, GUARD,
+};
 use crate::protocol::{run, Event};
 use crate::shared::builder_queue::Idle;
 use crate::shared::tempdir::TempDir;
@@ -385,5 +387,158 @@ fn the_guard_records_a_sched_ok_ground_and_holds_one_with_none() {
     assert_eq!(ask("SCHED_OK: 451 T3 waits on the GM's word"), "");
     let held = ask("SCHED_OK: later");
     assert!(held.contains("\"decision\":\"block\"") && held.contains("SCHED_OK with no ground"));
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+}
+
+/// 2026-11-28T19:00:00Z, the hold's time in these tests, in seconds since the epoch.
+const HELD_AT: f64 = 1_795_892_400.0;
+
+/// A real repository (no pool) whose lane is held since [`HELD_AT`], with `waiting` hand-ins queued under the hold.
+fn hold_world(tag: &str, waiting: bool) -> (TempDir, PathBuf) {
+    let dir = TempDir::new(&format!("guard-pool-idle-hold-{tag}"));
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(args)
+            .output()
+            .unwrap();
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    let who = ["-c", "user.name=t", "-c", "user.email=t@t"];
+    let what = ["commit", "-q", "--allow-empty", "-m", "one"];
+    git(&[&who[..], &what[..]].concat());
+    let sha = git(&["rev-parse", "HEAD"]);
+    if waiting {
+        git(&["update-ref", "refs/l7r/done/461-T12", &sha]);
+        let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
+        put(&clone.join(".git/builder-pool.log"), &format!("{done}\n"));
+    }
+    let hold = json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T101", "who": "the tree c"});
+    put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    (dir, clone)
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the hold rule: RED FIRST, a standing hold's one line, no stop held while young or idle
+/// RED FIRST (461 T152): a standing hold carries ONE line - its age, holder, reason, the hand-ins waiting and the release command -
+/// for another rule's block, and holds no stop while it is young or nothing waits under it.
+#[test]
+fn a_standing_hold_is_named_in_one_line_and_holds_no_stop_while_young_or_idle() {
+    let (_dir, clone) = hold_world("named", true);
+    let said = judge_hold(&stop("done"), Some(&clone), HELD_AT + 754.0, 1800.0);
+    let line = format!("pool-idle: the lane is HELD (12 min, by the tree c: the hand landing of T101), 1 hand-in(s) waiting under it - no runner starts until: make -C {} lane-release", clone.display());
+    assert_eq!(said, Hold::Named(line.clone()));
+    assert_eq!(line.lines().count(), 1);
+    assert_eq!(hold_refusal(&said), None);
+    // an old hold nothing waits under delays no one: named, never held
+    let (_dir, idle) = hold_world("idle", false);
+    let said = judge_hold(&stop("done"), Some(&idle), HELD_AT + 86_400.0, 1800.0);
+    assert!(
+        matches!(&said, Hold::Named(l) if l.contains("(1440 min, ") && l.contains("0 hand-in(s) waiting"))
+    );
+    // a subagent, no clone, and a lane with no hold: nothing said
+    let mut sub = stop("done");
+    sub["agent_id"] = json!("a1");
+    assert_eq!(judge_hold(&sub, Some(&clone), HELD_AT, 1800.0), Hold::Quiet);
+    assert_eq!(
+        judge_hold(&stop("done"), None, HELD_AT, 1800.0),
+        Hold::Quiet
+    );
+    std::fs::remove_file(clone.join(".git/l7r-lane/hold.json")).unwrap();
+    assert_eq!(
+        judge_hold(&stop("done"), Some(&clone), HELD_AT + 7200.0, 1800.0),
+        Hold::Quiet
+    );
+    assert_eq!(hold_refusal(&Hold::Quiet), None);
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the hold rule: RED FIRST, hand-ins waiting under an old hold hold the stop
+/// RED FIRST (461 T152): hand-ins waiting under a hold past the bound hold the stop with the release command; the escape with its
+/// reason passes it, the hold still named, and the escape bare is held with its form.
+#[test]
+fn hand_ins_waiting_under_a_hold_past_the_bound_hold_the_stop_with_the_release_command() {
+    let (_dir, clone) = hold_world("stale", true);
+    let said = judge_hold(&stop("done"), Some(&clone), HELD_AT + 2700.0, 1800.0);
+    assert_eq!(
+        said,
+        Hold::Held {
+            said: "45 min, by the tree c: the hand landing of T101".to_owned(),
+            waiting: 1,
+            clone: clone.clone()
+        }
+    );
+    let want = format!("pool-idle: the lane is HELD (45 min, by the tree c: the hand landing of T101) and 1 hand-in(s) wait under it. Release it before this turn ends (it starts the runner):\n  make -C {} lane-release\nOr start a line of your final message with: LANE_HOLD_OK: <why the lane stays held, two words or more>\n", clone.display());
+    assert_eq!(hold_refusal(&said), Some(want));
+    let escaped = judge_hold(
+        &stop("Stopping.\nLANE_HOLD_OK: the hand landing's gate still runs"),
+        Some(&clone),
+        HELD_AT + 2700.0,
+        1800.0,
+    );
+    assert!(
+        matches!(&escaped, Hold::Escaped { why, line } if why == "the hand landing's gate still runs" && line.contains("the lane is HELD (45 min"))
+    );
+    assert_eq!(hold_refusal(&escaped), None);
+    let bare = judge_hold(
+        &stop("LANE_HOLD_OK: later"),
+        Some(&clone),
+        HELD_AT + 2700.0,
+        1800.0,
+    );
+    assert_eq!(bare, Hold::NoReason);
+    assert_eq!(
+        hold_refusal(&bare).unwrap(),
+        "pool-idle: LANE_HOLD_OK with no reason. Start a line with: LANE_HOLD_OK: <why the lane stays held, two words or more>\n"
+    );
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the hold rule through the guard's own run: blocked, escaped, quiet at a passing stop
+#[test]
+fn the_guard_blocks_over_a_stale_hold_ends_another_rule_s_block_with_it_and_says_nothing_at_a_passing_stop(
+) {
+    crate::shared::log::quiet();
+    // the hold is months old by the real clock: stale by the default bound, young by a knob of a century
+    let (_dir, clone) = hold_world("run", true);
+    let hold = json!({"utc": "2026-01-01T00:00:00Z", "reason": "the hand landing of T101", "who": "the tree c"});
+    put(&clone.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    let proc = clone.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    let ask = |message: &str| {
+        let mut event = Event {
+            name: "Stop".to_owned(),
+            input: stop(message),
+        };
+        run(&mut event, &[GUARD]).stdout
+    };
+    // the lane rule holds this stop too (a hand-in waits, no make lane-wait runs): one block, both rules
+    let both = ask("done");
+    assert!(both.contains("\"decision\":\"block\""));
+    assert!(both.contains("lane-wait") && both.contains("Release it before this turn ends"));
+    // the lane rule escaped, the hold's bare: its form
+    let bare = ask("LANE_WAIT_OK: the GM asked to stop\nLANE_HOLD_OK:");
+    assert!(bare.contains("LANE_HOLD_OK with no reason"));
+    // both escaped: the stop passes and says nothing (the prompt names a standing hold, clone-sync's)
+    let passed =
+        ask("LANE_WAIT_OK: the GM asked to stop\nLANE_HOLD_OK: the hand landing still runs");
+    assert_eq!(passed, "");
+    // a young hold (the knob): nothing where the stop passes, the last line of the block where another rule holds it
+    crate::shared::env::set("LANE_HOLD_STALE_S", "4e9");
+    assert_eq!(ask("LANE_WAIT_OK: the GM asked to stop"), "");
+    let blocked = ask("done");
+    assert!(
+        blocked.contains("\"decision\":\"block\"")
+            && blocked.contains("no make lane-wait of this clone runs")
+    );
+    assert!(blocked.contains("lane-wait\\nOr start a line of your final message with: LANE_WAIT_OK: <why not, two words or more>\\npool-idle: the lane is HELD ("));
+    // a knob that is no number is the default's: stale again
+    crate::shared::env::set("LANE_HOLD_STALE_S", "soon");
+    assert!(ask("LANE_WAIT_OK: the GM asked to stop").contains("Release it before this turn ends"));
+    crate::shared::env::unset("LANE_HOLD_STALE_S");
+    crate::shared::env::unset("POOL_IDLE_PROC");
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }

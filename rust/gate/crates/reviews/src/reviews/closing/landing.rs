@@ -10,6 +10,20 @@
 //!
 //! The pending entries live in the clone's git directory (`arbiter-fix-landing.json`), never in the tree: they are the clone's
 //! landing's, and the done row that ends them is what main reads.
+//!
+//! AN ENTRY A HAND-IN WROTE IS TIED TO THAT HAND-IN (461 T151; `make builder-done ... ARBITER_FIX=`, 461 T144): it names the pool
+//! `tree` whose hand-in asked it, then the `commit` that hand-in ended in, and only a landing that carries that work reads it
+//! ([`carries`]). WHY: T144 wrote the entry before the hand-in's first pass and kept it across a refusal, tied to the task alone,
+//! so a builder that gave the form and never handed in (its tree released) left an entry the task's LATER landing - another
+//! builder's work - would settle with the first builder's note and test, a done row for work that never landed (T144's plan
+//! review, 2026-11-28). An entry's four states, each with what ends it:
+//!
+//! | the entry names | it is | a landing carries it | ended by |
+//! |---|---|---|---|
+//! | neither | one written before 461 T151 (none stood when it landed) | always, as before | its landing's push |
+//! | `tree` | a hand-in not yet ended | only one rooted at that tree: the hand-in's own first pass, and its rerun | [`kept`] (to `commit`), or [`released`], which DROPS it |
+//! | `commit` | a hand-in ended in that commit, or `make arbiter-fix-done LANDING=`'s (451 T182), naming the clone's HEAD its files stand committed in | where the landing's HEAD holds the commit (the callers' [`Held`]) | its landing's push |
+//! | both | that commit's work applied in a tree handed out to build on it ([`built_on`]) | at that tree, or where the commit is held | [`kept`] (to the new commit), or [`released`] (the `tree` alone goes) |
 
 #[cfg(test)]
 mod tests;
@@ -18,6 +32,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_shared::checks;
+use l7r_shared::speckit::marks::same_tree;
 use serde_json::{Map, Value};
 
 use super::super::gm_review::name;
@@ -75,18 +90,138 @@ pub fn add(root: &Path, entry: Value) -> Result<(), String> {
     save(root, &all)
 }
 
-/// The pending entries that land with one of `tasks` of the feature named `feature`.
-fn landing<'a>(all: &'a [Value], feature: &str, tasks: &[String]) -> Vec<&'a Value> {
+/// Does the HEAD of the landing's tree (its root, the first word) hold the commit named - the one rule of "carried", the author's
+/// time and the subject, which a cherry-pick keeps (`l7r_gate_task::builder_done::holds`, which each caller hands in)? `task`
+/// builds on this crate, so the rule cannot be asked from here, and a second copy of it would drift.
+pub type Held<'a> = &'a dyn Fn(&Path, &str) -> bool;
+
+/// Does a landing rooted at `root` carry the work `e` was written for (461 T151, the module's table)? An entry naming neither a
+/// tree nor a commit was written before 461 T151 and is carried as it always was.
+fn carries(e: &Value, root: &Path, held: Held) -> bool {
+    let (tree, commit) = (text(e, "tree"), text(e, "commit"));
+    (tree.is_empty() && commit.is_empty())
+        || (!tree.is_empty() && same_tree(Path::new(&tree), root))
+        || (!commit.is_empty() && held(root, &commit))
+}
+
+/// The pending entries that land with one of `tasks` of the feature named `feature`, in a landing rooted at `root` that carries
+/// their work ([`carries`]).
+fn landing<'a>(
+    all: &'a [Value],
+    feature: &str,
+    tasks: &[String],
+    (root, held): (&Path, Held),
+) -> Vec<&'a Value> {
     all.iter()
         .filter(|e| text(e, "feature") == feature && tasks.contains(&text(e, "task")))
+        .filter(|e| carries(e, root, held))
         .collect()
 }
 
-/// [`super::fix_hold`] of `d`, the fixes pending on one of `tasks` (the landing's) left out: the landing carries them.
+/// The entries `gone` names, taken out of the file; those taken.
+fn drop_where(root: &Path, gone: &dyn Fn(&Value) -> bool) -> Result<Vec<Value>, String> {
+    let (out, all): (Vec<Value>, Vec<Value>) = pending(root).into_iter().partition(gone);
+    if !out.is_empty() {
+        save(root, &all)?;
+    }
+    Ok(out)
+}
+
+/// Each entry `of` names changed by `to`, the file written where one was.
+fn change(
+    root: &Path,
+    of: &dyn Fn(&Value) -> bool,
+    to: &dyn Fn(&mut Map<String, Value>),
+) -> Result<(), String> {
+    let mut all = pending(root);
+    let before = all.clone();
+    all.iter_mut()
+        .filter(|e| of(e))
+        .filter_map(Value::as_object_mut)
+        .for_each(to);
+    if all == before {
+        return Ok(());
+    }
+    save(root, &all)
+}
+
+/// The one line each dropped entry is said in.
+fn dropped(out: &[Value], why: &str) -> String {
+    out.iter().fold(String::new(), |mut said, e| {
+        let _ = writeln!(said, "arbiter-fix: {} is no longer pending on {} {} - {why}; the hand-in that carries the fix names it again (ARBITER_FIX=, NOTE=, TEST=)", text(e, "trigger"), text(e, "feature"), text(e, "task"));
+        said
+    })
+}
+
+fn in_tree(e: &Value, tree: &Path) -> bool {
+    same_tree(Path::new(&text(e, "tree")), tree)
+}
+
+/// A HAND-IN ENDED (461 T151; `builder_done`'s `Found::kept`, before it releases the tree): each entry of `tree` now names
+/// `commit`, the hand-in's, and no tree - so the landing that holds that commit settles it, and no other. ANOTHER HAND-IN OF THE
+/// TASK SUPERSEDES AN UNENDED ONE: an entry another tree's hand-in wrote and never ended, on a task `same` says is this hand-in's
+/// (asked the entry's feature and task), is dropped, a line each returned.
+///
+/// # Errors
+/// The file cannot be written.
+pub fn kept(
+    root: &Path,
+    tree: &Path,
+    commit: &str,
+    same: &dyn Fn(&str, &str) -> bool,
+) -> Result<String, String> {
+    let unended = |e: &Value| !text(e, "tree").is_empty() && text(e, "commit").is_empty();
+    let out = drop_where(root, &|e| {
+        unended(e) && !in_tree(e, tree) && same(&text(e, "feature"), &text(e, "task"))
+    })?;
+    change(root, &|e| in_tree(e, tree), &|o| {
+        o.remove("tree");
+        o.insert("commit".to_owned(), Value::from(commit));
+    })?;
+    let why = format!(
+        "{} hands the task in, and the hand-in that asked it in another tree never ended",
+        tree.display()
+    );
+    Ok(dropped(&out, &why))
+}
+
+/// A TREE HANDED OUT TO BUILD ON `commit` (461 T09's `builds-on`; 461 T151): the commit's work stands in `tree` uncommitted, and
+/// the tree's own hand-in will commit it again - so each entry naming `commit` names `tree` too, and that hand-in's first pass
+/// reads it there.
+///
+/// # Errors
+/// The file cannot be written.
+pub fn built_on(root: &Path, tree: &Path, commit: &str) -> Result<(), String> {
+    let at = tree.to_string_lossy().into_owned();
+    change(root, &|e| text(e, "commit") == commit, &|o| {
+        o.insert("tree".to_owned(), Value::from(at.as_str()));
+    })
+}
+
+/// A POOL TREE'S HOLD ENDED (461 T151; `make builder-tree-release`, a hold found landed at the next handout): an entry its
+/// hand-in wrote and never ended is DROPPED, a line each returned - that work was never committed, and no landing may settle it;
+/// an entry whose commit stands keeps the commit and names the tree no longer.
+///
+/// # Errors
+/// The file cannot be written.
+pub fn released(root: &Path, tree: &Path) -> Result<String, String> {
+    let out = drop_where(root, &|e| in_tree(e, tree) && text(e, "commit").is_empty())?;
+    change(root, &|e| in_tree(e, tree), &|o| {
+        o.remove("tree");
+    })?;
+    let why = format!(
+        "{} was released with the hand-in that asked it never ended",
+        tree.display()
+    );
+    Ok(dropped(&out, &why))
+}
+
+/// [`super::fix_hold`] of `d`, the fixes pending on one of `tasks` (the landing's) left out: the landing, rooted at `root`,
+/// carries them ([`carries`], `held` its HEAD's answer).
 #[must_use]
-pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[String]) -> String {
+pub fn fix_hold_landing(d: &Path, root: &Path, tasks: &[String], held: Held) -> String {
     let all = pending(root);
-    let carried: Vec<String> = landing(&all, &name(d), tasks)
+    let carried: Vec<String> = landing(&all, &name(d), tasks, (root, held))
         .iter()
         .map(|e| text(e, "trigger"))
         .collect();
@@ -127,7 +262,7 @@ impl Settled {
     }
 }
 
-/// The done row of each fix pending on one of `tasks` of feature `d`, appended to its home's `arbiter.jsonl` where it is still open
+/// The done row of each fix pending on one of `tasks` of feature `d` whose work this landing carries ([`carries`]), appended to its home's `arbiter.jsonl` where it is still open
 /// there (one settled meanwhile by hand is only forgotten).
 ///
 /// # Errors
@@ -137,6 +272,7 @@ pub fn settle_landing(
     d: &Path,
     tasks: &[String],
     when: &str,
+    held: Held,
 ) -> Result<Settled, String> {
     let feature = name(d);
     let all = pending(root);
@@ -145,7 +281,7 @@ pub fn settle_landing(
         rows: Vec::new(),
         homes: Vec::new(),
     };
-    for e in landing(&all, &feature, tasks) {
+    for e in landing(&all, &feature, tasks, (root, held)) {
         let (trigger, task) = (text(e, "trigger"), text(e, "task"));
         out.triggers.push(trigger.clone());
         let home = root.join("specs").join(text(e, "home"));

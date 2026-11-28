@@ -464,6 +464,19 @@ fn a_fix_landing_with_its_task_holds_that_landing_s_first_pass_no_longer() {
     );
     assert!(!held("T01"));
     assert!(held("T02"));
+    // 461 T151: an entry a hand-in wrote names its commit, and excuses only the landing whose HEAD holds that commit
+    let tied = |commit: &str| {
+        put(
+            &root,
+            ".git/arbiter-fix-landing.json",
+            &serde_json::json!([{"trigger": "ask:9001-f", "feature": "9001-x", "task": "T01", "home": "9001-x", "commit": commit}]).to_string(),
+        );
+    };
+    tied("0123456789012345678901234567890123456789");
+    assert!(held("T01"));
+    tied(&git(&root, &["rev-parse", "HEAD"]));
+    assert!(!held("T01"));
+    tied("");
     let plain = tick(&ask(&root, &d, "T01", "n"), false, false);
     assert_eq!(plain.code, 2);
     assert!(

@@ -332,9 +332,9 @@
    "declared": "spec-fidelity"
   },
   "### T35 Approach (checklist part A)": {
-   "sha256": "f95493848832aab6969e83b920b4da262700293b0bc6e25273f9943e5b09acc1",
+   "sha256": "1fc333141f1a11fa50525d58055d2a8132c51d52d0df828c2062f3eedfb6cab3",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### T40 Approach (checklist part A)": {
@@ -1557,6 +1557,72 @@
   },
   "### T127 Approach (checklist part A)": {
    "sha256": "daddd6a0a567e8fc4e2fdfd6d4e13a4aa039e689f602dec7fb22d30aecf235c1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)": {
+   "sha256": "0daf0184398f27a304fff724e4fab9b298c1e092a4f0627c7b899fffa292cc07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T152 Approach (checklist part A)": {
+   "sha256": "239513277c758ff9d813be0830cd10e806cda802d90e7c64c6318cdf63ef2749",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T149 (a carry of 461 T101's done commit 8ebe07a70c onto main re-added five review-ledger rows main held; main's ledger held the 9-block and 28-block plan review rows twice each - found by T101's re-applying builder and T147, 2026-11-28)": {
+   "sha256": "29ef640106332e5ef1f2d0d202ce9d6f2dc7e2f00e5ba9cd3bb6c792bfc61e21",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T149 Approach (checklist part A)": {
+   "sha256": "d4dfa6c86caf187c410586ff882a215cb63e9fd0264b09afc56598195f69ca36",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T130 (plan D19 and D17's table: the knobs of the three branches had no record - the one that existed, `HAND_IN_BASE`, was read by each process from its own environment, with two values)": {
+   "sha256": "cb5f21b3bf82913fb619cf273b546fed4193874cd180b435dae5cb9024158a50",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T130 Approach (checklist part A)": {
+   "sha256": "09a32ead278bd025e199e649e9523e9c8eab4b040f470c0a18b3c9cd22f11659",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)": {
+   "sha256": "c39c3a72019bacb9339a2382b16940cecebe34a79b196f72b87670761766d77b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)": {
+   "sha256": "3a76f7652a4124dacb2e5e703d619cbeed84e2a54fbec421dd144b6d33931375",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T153 Approach (checklist part A)": {
+   "sha256": "c90bbb8bef2f09eea0f9bb6c3d810e01f24b5ed00e8b0d139500b2659f1ecc18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)": {
+   "sha256": "dcf4c17bf7c249ba9bc39e66bf27a722577c93ea9f209217d29976912c46abf7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T151 Approach (checklist part A)": {
+   "sha256": "de01473dc0fe349ade431ca2b4ba0883fb0dece758d00614f9a48ee6fdb05a30",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -12785,6 +12851,1058 @@
    "tasks": [
     "T155"
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)",
+    "### T152 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the hold itself ends a running runner at its next tick between batches (not the one-pid stop-request file); make lane-hold waits STOP_WAIT_S and reports whether the runner ended or ends after its batch in flight",
+     "class": "within",
+     "why": "A mechanism for the task's own goal (no hand-in restarts a lane held for a hand landing); the stop-request file is the restart it exists to prevent. The in-flight batch keeps make lane-stop's existing semantics and is reported to the coordinator at the moment it holds the lane."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again in start after the minutes-long prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Widens enforcement of the hold; narrows nothing. T51's prebuild duration is cited but not in the bundle; the decision stands either way."
+    },
+    {
+     "id": "D3",
+     "summary": "make lane-release starts the runner from phase 2's base where a hand-in waits or a batch is open, its exit that start's; in phase 1 it starts nothing",
+     "class": "within",
+     "why": "Restores T12 Decision 6 (every hand-in from phase 2's base starts the runner, not in the bundle, read from the blocks' own statement of it) for the hand-ins queued under the hold; phase 1 keeps today's behavior."
+    },
+    {
+     "id": "D4a",
+     "summary": "under a hold younger than LANE_HOLD_STALE_S, make lane-wait says neither the unserved-hand-ins line (T56) nor the dead-runner line (T15)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows spec D9's wake list ('the runner dead') and T56's unserved wake. Applying them literally to a fresh hold would defeat their purpose: hand-ins queuing under a deliberate hold are the designed state, not a fault, and the wake would name make lane-start, which the hold refuses. Each such wake costs a full coordinator context (D9: 540k to 966k tokens a call, FR-006) during the very landing the hold protects."
+    },
+    {
+     "id": "D4b",
+     "summary": "under a hold past LANE_HOLD_STALE_S with hand-ins waiting or a batch open, make lane-wait stays quiet until the release; nothing but a Stop or a prompt reaches the coordinator",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The blocks' only backstops for a forgotten hold are the Stop rule (table row 'a Stop of the coordinator', D9, D12) and the prompt line (D10), and both fire only when the session takes a turn. The lane-wait row is quiet until the release. So a coordinator whose Stop passes while the hold is younger than 30 minutes, and nothing wakes it after, is never woken. That is the likeliest moment to forget: right after its hand landing, whose gate runs 3 to 17 minutes (the request's timing paragraph). The hand-ins then lie unserved without bound. That is the GM's 'things look like they've been idle since 3am' outcome, and his 'cannot simply just remember to be correct in the future without structural tooling-based enforcement'. Approach item 1 ('stops its turn once work has waited half an hour under it') and Found-and-left item 2 ('unserved up to LANE_HOLD_STALE_S ... before the Stop rule holds a turn') rest on an unmeasured premise: they assume a Stop occurs after the bound. A dead runner's open batch under a hold with no hand-in waiting gets no Stop at all (D9: 'a hold nothing waits under holds no Stop'); D4's own cost line says only make lane reports it. The fix: make lane-wait (wake.rs) wakes once when a hold passes LANE_HOLD_STALE_S while a hand-in waits or a batch is open, its line naming make lane-release and the hold's reason, by_who and age, with a test that a stale hold over a waiting hand-in wakes the wait and a fresh one does not."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "A fail-safe reading for the task's own goal; narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a second make lane-hold is refused and the first stands",
+     "class": "within",
+     "why": "Protects the first holder's landing; within the task."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= else the tree's top directory name",
+     "class": "within",
+     "why": "A naming detail; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK: <reason>, in the guards' usual form",
+     "class": "within",
+     "why": "The project's standard escape form; neither existing token says 'the lane stays held'."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop, however old; still named at every prompt",
+     "class": "within",
+     "why": "Nothing is delayed with no hand-in waiting, and the hold is still shown. The case of an open batch with no waiting hand-in is ruled under D4b."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every coordinator prompt as a printed prompt line (clone_sync_hooks::prompt), never at a passing Stop; a subagent's prompt says nothing",
+     "class": "within",
+     "why": "A mechanism choice for making the hold visible: a Stop's plain output is not read. T143's D11, the premise for that, is NOT FOUND in the bundle; the decision is read from the blocks' own words of it. The silent subagent prompt matches T143's note. Its side effect on other guards' notices is ruled under FL1."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane-wait Stop rule (LANE_WAIT_OK) is left as it is under a hold",
+     "class": "within",
+     "why": "Keeps the existing wake that serves the release."
+    },
+    {
+     "id": "D12",
+     "summary": "LANE_HOLD_STALE_S = 1800 s, a labeled GUESS knob with its audit entry",
+     "class": "within",
+     "why": "A tunable bound, labeled as a guess with a falsifier, as the GM's tunable-knobs words ask."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run returns a Stop block before a printed text and carries the printed lines in the block",
+     "class": "within",
+     "why": "Fixes a found wrong outcome: a held turn ended unheld because another guard printed at the same Stop. It narrows nothing, and its test pins the new order."
+    },
+    {
+     "id": "D14",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "Refusing the hand landing would refuse the landing the hold protects."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, as under make lane-stop",
+     "class": "within",
+     "why": "Same semantics as make lane-stop. make lane-hold reports the batch in flight when the hold is placed (D1), and make lane-stop NOW=1 still ends it at once. The task's defect is a hand-in restarting a stopped lane, which this does not touch."
+    },
+    {
+     "id": "U1",
+     "summary": "unlabeled: a hand-in under a hold commits and queues as before, its exit untouched; runner/run.rs untouched; dev/audits/lane-runner.md and lane-wake.md not amended",
+     "class": "within",
+     "why": "These keep existing behavior where the hold has nothing to change."
+    },
+    {
+     "id": "FL1",
+     "summary": "Found and left 1: a guard's printed prompt line drops every other guard's Notice of that prompt (scratch-sweep's disk note), and D10 makes that constant under a standing hold; left to T158",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a known wrong outcome, a guard's disk warning silently lost, and this task's D10 turns it from occasional into every prompt for as long as a hold stands. A hold stands during hand landings, whose gates are when disk use peaks. The plan's own D13 fixes the Stop-side twin of this merge on exactly that test ('the lost block is a wrong outcome'), even though D10 means this task no longer needs it. The reasons given for leaving the prompt side are cost ('a second change to protocol::run with its own tests') and value ('worth more than the note it displaces'). Neither is a ground for leaving a defect this task worsens. Fix the prompt merge here, carrying the Notices alongside the printed text as D13 carries the printed lines in the block, or else do not ship a line that displaces another guard's Notice at every prompt."
+    },
+    {
+     "id": "FL2",
+     "summary": "Found and left 2: a hand landing does not place or lift the hold itself; left to T160",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Having the hand landing hold and release the lane itself is an improvement beyond this task. The task's defect, a hand-in restarting a stopped lane, is cured without it. The ruling depends on the forgotten-hold backstop actually reaching an idle coordinator, so it holds only with D4b fixed: the 'up to LANE_HOLD_STALE_S' bound this item states is false until then."
+    }
+   ],
+   "tasks": [
+    "T152"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)",
+    "### T152 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: the hold suspends plan D2's 'every hand-in starts the runner' and SC-001's 'no coordinator turn between the hand-ins and the push' while it stands",
+     "summary": "make lane-hold / lane-release; under a hold a hand-in queues and starts no runner, make lane-start is refused, a running runner ends between batches; the release serves what queued",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec keeps a landing by hand. Plan D11 refuses make land outside the lane tree only in phase 4, and even then with the escape LAND_HERE_OK. The GM ruled, in his own words, that for the rest of 2026-11-28 an expedite of a serious bug must not 'go through like an hour worth of checks', which is a hand landing past the lane. When a hand-in starts the runner under that landing, a lane batch lands under the hand landing's gate and the hand landing's push is refused. That is the wrong outcome the task records from the lane's log (batch 461-17, three restarts of a lane stopped by make lane-stop). So applying D2 and SC-001 literally while a hand landing runs defeats both the GM's expedite ruling and the existing route D11 keeps. The suspension lasts only while a hold stands. It is not the 'larger process change' the GM said was not needed: it fixes make lane-stop, an existing command that did not hold. It adds no integration work for the coordinator (the thin-coordinator messages), since the hand landing is a route the spec already keeps. The release restores D2 (block D3), and no gate or push check is dropped (FR-008). Noted: the request's sentence 'one push to a landing a builder's hand-in started behind the hold' is the session's account, not the GM's. The ruling rests on his expedite words and on D11."
+    },
+    {
+     "id": "D1",
+     "summary": "the hold file itself asks the runner to stop at its next tick; not the stop-request file; lane-hold waits STOP_WAIT_S and says whether the runner ended",
+     "class": "within",
+     "why": "The mechanism of the hold. The stop-request file is dropped by the next runner, which is the restart being fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again after start's prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Makes the hold reach every runner that comes up. work_cli is the narrowest point every start passes through, so a hold placed during a long prebuild, or by any other route that spawns a runner, is not missed."
+    },
+    {
+     "id": "D3",
+     "summary": "lane-release starts the runner where a hand-in waits or a batch is open (phase 2's base); its exit is that start's; phase 1 starts nothing",
+     "class": "within",
+     "why": "Restores plan D2's 'a hand-in starts the runner' for the hand-ins the hold queued, so the tooling-driven lane of US3/FR-005 resumes without waiting for the next hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "under a hold younger than the bound, make lane-wait is quiet for the unserved-hand-ins line and for the dead-runner open-batch line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two cases, ruled separately. (a) Unserved hand-ins: queuing them is what the hold is for, placed on purpose by the coordinator, and the line's fix, make lane-start, is one the hold refuses. Waking the coordinator to report its own state with a refused command does nothing for the purpose of FR-005's wakes, which is that work no one knows has stalled is never silent, and the wake costs a read of its whole context, which works against the GM's token goal (FR-006). (b) A batch a killed runner left open: under a hold a runner ends between batches (D1), so this needs a kill or a crash. Its only cure is the release, which would start the lane under the hand landing the hold protects. The information is delayed, not lost: the prompt names the hold at every turn (D10), the release serves the batch (D3), and D16 says it once the hold goes stale. A live runner's stalled batch is still said. So the lines stay quiet only while the coordinator is known to be mid-landing, and they come back before anything sits unseen past the bound."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "Fails safe toward the landing the hold protects, while the staleness wake still fires at once."
+    },
+    {
+     "id": "D6",
+     "summary": "a second lane-hold is refused; the first stands",
+     "class": "within",
+     "why": "Detail of the hold's own verbs; the spec leaves it open."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= or the tree's name",
+     "class": "within",
+     "why": "Detail of the record; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK",
+     "class": "within",
+     "why": "Same escape form as every other guard; the existing tokens mean something else."
+    },
+    {
+     "id": "Stop rule (table row; pool_idle_hooks)",
+     "summary": "a coordinator's Stop is held, naming make lane-release, where hand-ins wait under a hold of LANE_HOLD_STALE_S or more; escape LANE_HOLD_OK",
+     "class": "within",
+     "why": "It enforces only that a hold left standing does not leave the lane's work unserved. That keeps plan D9's wake-up working, and it is the tool enforcement the GM asked for in place of the coordinator remembering ('it should be presumed that you cannot simply just remember to be correct in the future'). It refuses nothing beyond that case: it is quiet with nothing waiting (D9), it has an escape, and a passing Stop says nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop and wakes no wait, however old; it is still named at every prompt",
+     "class": "within",
+     "why": "No work is delayed, so no FR-005 wake is owed; the prompt line keeps the hold in view."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every prompt by clone_sync_hooks, not at a passing Stop; one wording function shared with pool-idle's blocks",
+     "class": "within",
+     "why": "Uses the prompt's existing printed-text channel and adds no new mechanism. It costs one line a prompt while a hold stands. The premise that the model does not read a Stop's plain output is T143 D11's, which the bundle does not contain (marked NOT FOUND); the premise is the block's own, not checked here, and the class does not depend on it."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane rule (LANE_WAIT_OK, no lane-wait runs) is unchanged under a hold",
+     "class": "within",
+     "why": "Keeps plan D9's wake-up as it is, so the wait is running when the release comes."
+    },
+    {
+     "id": "D12",
+     "summary": "the stale bound is 30 min, a labeled GUESS knob LANE_HOLD_STALE_S with its audit entry",
+     "class": "within",
+     "why": "A tunable setting, labeled and auditable, as the GM asked of the lane's knobs (the 2026-11-28 three-branch message)."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run asks a stop-block before a printed text and carries the printed lines after its reasons",
+     "class": "within",
+     "why": "Fixes a wrong outcome found on the way: a held Stop that ended unheld because another guard printed at the same Stop (finished-run's reminder, by the block's own account). The Stop rule this task adds depends on that block being kept. It changes no behavior anyone asked to keep."
+    },
+    {
+     "id": "D14a",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "The hold exists for the landing by hand that plan D11 keeps; refusing that landing under its own hold would defeat it."
+    },
+    {
+     "id": "D14b / Found and left (T160)",
+     "summary": "a landing by hand does not place or lift the hold itself; filed as T160, which lands before T30",
+     "class": "within",
+     "why": "This is the gap the GM's 'cannot simply remember' message reaches: the coordinator must remember to place the hold. It is not dropped. The structural fix is filed as its own task with a stated order (before T30), which is the session's own 'file a task' answer to that message. Until then a hold left standing is caught by the Stop rule and by D16. Nothing T152 builds stands in T160's way, and nothing the spec requires is narrowed by deferring it."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, make lane-stop NOW=1 still ends it at once",
+     "class": "within",
+     "why": "The defect being fixed is a restart by a hand-in, which the hold now refuses. A batch in flight behaves as it did under make lane-stop, D1 has lane-hold tell the coordinator so, and NOW=1 is still there for a landing that cannot wait. This leaves T120's file to T120."
+    },
+    {
+     "id": "D16",
+     "summary": "with no runner and a hold of LANE_HOLD_STALE_S or more over waiting work, make lane-wait writes one owed line (why hold), said once a hold",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wake that FR-005's 'otherwise only for' list may not name; FR-005's full text is cut in the bundle, so this is ruled as an addition to that list. What the GM said of the 4 h 51 min stall, 'things look like they've been idle since 3am' and 'sounds like our tooling needs a fix for that', is the purpose of FR-005's stall wake: work that nothing serves is never silent. A hold forgotten after a hand landing leaves hand-ins unserved with no other wake, because the Stop rule fires only at a turn, so without D16 the literal list would bring back the silent idle the GM asked to be fixed. It is the same class as the no-runner lines D4 quiets, brought back past the bound rather than added as a new kind. It is said once a hold, so it adds one wake at most, against FR-006's token cost."
+    },
+    {
+     "id": "D17",
+     "summary": "a printed prompt text is said with another guard's Notice or rewrite in one additionalContext; at a Stop/SubagentStop the printed text stays the reply",
+     "class": "within",
+     "why": "Fixes a wrong outcome: scratch-sweep's disk note was lost when clone-sync or escalation printed. Without the fix, D10's line would cause that loss at every prompt under a hold. The Stop case is left alone, and the grep the block records shows no guard answers a Stop with a Notice. The premise about additionalContext at a Stop is T143 D11's, not in the bundle, and not checked here."
+    },
+    {
+     "id": "Built here: T154 and T158",
+     "summary": "T154 (the standing hold at the prompt) and T158 (a printed prompt line said with another guard's notice) are built and land with T152",
+     "class": "within",
+     "why": "These are D10 and D17, the parts that close this task; they are already filed tasks, so folding them in adds no scope."
+    },
+    {
+     "id": "Not exercised: the real lane",
+     "summary": "every test is on a scratch repository with a stand-in runner; the real runner under a hold is first met at the next hand landing",
+     "class": "within",
+     "why": "A stated limit on what was verified, not a narrowing of anything asked. The red-first runs show that the tests fail without the behavior."
+    },
+    {
+     "id": "Audits: lane-hold.md new; lane-runner.md and lane-wake.md not amended",
+     "summary": "the knob's audit entry is its own file; the two existing audits do not name the hold",
+     "class": "within",
+     "why": "Where the record is kept; it narrows nothing the request or spec asks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T149 (a carry of 461 T101's done commit 8ebe07a70c onto main re-added five review-ledger rows main held; main's ledger held the 9-block and 28-block plan review rows twice each - found by T101's re-applying builder and T147, 2026-11-28)",
+    "### T149 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Catch the ledger at the pick by turning off git's union driver (-c merge.union.driver=false) so a union file both sides changed stops unmerged and is merged in process; every other union file gets git's own union in process, pinned against a plain cherry-pick.",
+     "class": "within",
+     "why": "This is the mechanism for 'keep a row once'. The other union files get the text the pick gave before (451 T215, feature 271), so nothing else changes. FR-008 is untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "A row the commit adds is compared with what the clone GAINED since the base, not with everything it holds, first by the same line and then by the same pass, one for one.",
+     "class": "within",
+     "why": "This is how a row is kept once. It is justified by the 16 measured rows whose key is shared by passes of different subjects. The replay matched the real re-application."
+    },
+    {
+     "id": "D3",
+     "summary": "Where the row rule cannot apply (the commit changed a line that is no row, or the clone's text does not end in a row), the ledger falls back to git's union as before rather than stopping.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This carves out a case where a row could still be doubled, so it narrows 'keep a row once'. But the row rule cannot physically act there: a change that is not a row has no row identity to merge by, and a text that does not end in a row has no table end to append to. The fallback is the same union every carry got before, so it leaves the task's case (rows appended to the table, the T101 pair) fully covered. Stopping instead would hold a lane batch on a file that never held one, which defeats the lane's purpose (FR-003, FR-004). It does not gut the rule's purpose: neither case has been seen, and the case that was seen is fixed and pinned."
+    },
+    {
+     "id": "D4",
+     "summary": "Merge by counts against the base (461 T73's reading), so a removal the commit made is carried too, not just appends.",
+     "class": "within",
+     "why": "Without it, this hand-in's own cut of the doubled rows would be put back by any clone that appended since, which would undo 'keep a row once'. It follows a rule that already exists."
+    },
+    {
+     "id": "D5",
+     "summary": "Only whole-line copies are cut. The 58 rows that repeat a pass under a different 'acted on' cell are left and filed as T166, landing before T106.",
+     "class": "within",
+     "why": "T149's task is the carry re-adding rows main already held, which are whole-line copies. The 58 rows come from another cause (two writers' words for one pass, 451 T105's kind), and deciding which writer's row stands is a judgment the task line does not make. They are filed with an ordering, not dropped, so this is not a narrowing of what T149 was asked to do."
+    },
+    {
+     "id": "C1",
+     "summary": "Cut the 55 whole-line copies of 43 rows already doubled in dev/review-ledger.md in this hand-in, keeping the first copy of each.",
+     "class": "within",
+     "why": "This repairs the damage the task names, so review-yield and review-census count each pass once. It serves 'keep a row once'."
+    },
+    {
+     "id": "L1",
+     "summary": "A merge outside the carry (scripts/sync-with-main.sh's pull) still merges the ledger by git's union. It is not fixed here and is filed in T166.",
+     "class": "within",
+     "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T130 (plan D19 and D17's table: the knobs of the three branches had no record - the one that existed, `HAND_IN_BASE`, was read by each process from its own environment, with two values)",
+    "### T130 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-record",
+     "summary": "The six D19 knobs are axes of dev/switches.json read from the clone's file (the parent of the git common directory), no git spawned; a missing file or entry reads the D19 default (today's behavior); make tiers shows and sets a knob, writes the knob line on the lane's log and commits the file; builder_pool::Base gains Staged.",
+     "class": "within",
+     "why": "FR-012: 'Two bases, each a recorded knob with origin/main kept as a value ... each tier's checks and each tier's tempo are recorded knobs too', under the GM's 'making some aspects of how it works configurable or tunable' (2026-11-28); D19 gives the record and its reader. Defaults are D19's 'starts at' column, and D3's amendment keeps origin 'the setting until D24's switch'. Nothing asked is dropped."
+    },
+    {
+     "id": "Approach-measure",
+     "summary": "The task is measured by its tests alone, no timing, though tagged [perf].",
+     "class": "within",
+     "why": "The record and its readers change no gate or tier time; FR-006, FR-007 and FR-010 measure throughput and tokens over like windows, not one task's build of a settings record. No measurement the request asks for is dropped."
+    },
+    {
+     "id": "D17-table",
+     "summary": "Each D17 reader moved to the record, with its answer at staged: hand-in refused naming T133; serves_hand_ins true; Stop rule holds a waiting hand-in; D13 on; start-base develop refused at handout naming T134; runner::on_hand_in starts the lane's runner (correctness tier's runner is T135's); lane-wait says the unserved hand-in; land_or_hand_in follows.",
+     "class": "within",
+     "why": "Matches D17's table reader by reader. The uses that need branches not yet built are refused, which the block quotes as T130's line ('staged is readable and refused for use until the branches exist'); in-bundle, FR-012 keeps origin/main as a value and D3's amendment keeps origin the setting until D24's switch, so nothing that runs today is narrowed, and the parts left (both runners, the staged hand-in) are named to open tasks."
+    },
+    {
+     "id": "D1",
+     "summary": "The reader lives in l7r_shared beside the research switch's, taking the common directory its callers hold.",
+     "class": "within",
+     "why": "Placement only; the Stop rule needs it and the guard builds on no gate crate. Decides nothing the request or spec constrains."
+    },
+    {
+     "id": "D2",
+     "summary": "A record or entry that does not parse is refused, not read as the default; each caller keeps its stricter reading of a refusal (hand-in stops, handout keeps D13 on, Stop rule and runner start read 'does not serve' as they did for an unknown word).",
+     "class": "within",
+     "why": "D19, FR-012 and the request are silent on a malformed record. Refusing protects US7's purpose (origin read for a clone set to staged would hand work past both tiers). The callers' readings are carried unchanged from today's handling of an unknown word, so no behavior the GM asked for is removed; the Stop rule's quiet reading of a broken record is not FR-005's stall bound, which is the runner's and is untouched."
+    },
+    {
+     "id": "D3",
+     "summary": "At staged only the uses are refused (the hand-in, a handout at start-base develop), each naming its task and the setting that works today; readers with an answer at staged give it now; SET of staged or develop is accepted with a note that it is unbuilt.",
+     "class": "within",
+     "why": "The block quotes it as T130's line, and the build order (T131-T142) carries the uses. In-bundle, origin stays the setting until D24's switch (D3's amendment), so the staged setting is sequenced, not narrowed, with the refusal naming the task that lifts it."
+    },
+    {
+     "id": "D4",
+     "summary": "HAND_IN_BASE= in the environment is refused by the three commands that read the base for themselves (builder-done, builder-tree, lane-wait) and ignored by the Stop hook.",
+     "class": "within",
+     "why": "D19: 'never the environment' and 'HAND_IN_BASE= on a command line is refused, naming make tiers'. The hook is given no command line and reads the record, never the environment, so ignoring a stray export there is the rule itself; commands that never read the base cannot be split by the variable, which is D19's stated reason for refusing it. Serves US7's 'changed in one place'."
+    },
+    {
+     "id": "D5",
+     "summary": "make tiers SET= is refused outside the clone (pool trees, the lane's tree).",
+     "class": "within",
+     "why": "US7 'changed in one place' and D19's clone's file; a set in a worktree would commit a copy no reader reads. The knob stays settable by the one command, in the one place."
+    },
+    {
+     "id": "D6",
+     "summary": "ci::switches::write keeps the tiers' knob keys when it writes its three axes; other unknown keys still dropped.",
+     "class": "within",
+     "why": "Without it the first research-open would reset every knob silently, defeating US7's one recorded setting. It enforces the requested record; it changes no requested behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "make switches lists the knobs after the three switches.",
+     "class": "within",
+     "why": "US7's recorded setting with its reason, made readable to the GM and the process reviewer; D19: 'make switches shows it'."
+    },
+    {
+     "id": "D8",
+     "summary": "Three things left to open tasks: (a) start-base develop with hand-in-base origin not refused at the set (T134 builds it with the start base; the handout refuses develop outright meanwhile); (b) make tiers-staged / tiers-origin (T142); (c) the audit register entries and documents (T142).",
+     "class": "within",
+     "why": "Each judged apart. (a) develop cannot be used in the meantime, since the handout refuses it, so the unrefused pair can do nothing. (b) the paired switch is D24's, after its checks, and origin stays the setting until then. (c) a register entry naming the variable is documentation owed, not behavior. All three remain owed inside the feature; that T134's and T142's lines carry them is taken on the block's word (the bundle has no tasks.md)."
+    },
+    {
+     "id": "D9",
+     "summary": "The four tier knobs get their rows and typed readers (tiers::targets, tiers::seconds) with no caller yet; land-tier-wait-s is D5's LANE_WAIT_S, which has no constant to move.",
+     "class": "within",
+     "why": "FR-012: 'each tier's checks and each tier's tempo are recorded knobs too'. Their callers are the tiers T135 and T138 build (on the block's word); starting values are D19's, labeled GUESS there."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### T100 (<why: the finding or measurement that files it>)",
+    "### T100 Approach (checklist part A)",
+    "### T123 (<why: the finding or measurement that files it>)",
+    "### T123 Approach (checklist part A)",
+    "### T144 (<why: the finding or measurement that files it>)",
+    "### T144 Approach (checklist part A)",
+    "### T146 (<why: the finding or measurement that files it>)",
+    "### T146 Approach (checklist part A)",
+    "### T91 (<why: the finding or measurement that files it>)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D5 (T126 amendment): the staged setting's batch",
+     "summary": "Under the staged setting a batch is not formed from waiting hand-ins: it is a frozen snapshot of develop - every hand-in develop holds that main does not, at no maximum size, nothing pulled in while it is open (D22).",
+     "class": "within",
+     "why": "Carries FR-012 ('the tier pulls nothing more in until it is green') and FR-004 as amended ('every hand-in waiting when it forms ... at no maximum size, and nothing that arrives while it is open'), which carry the GM's 'run on everything that has been completed since the last time we landed things', 'not [pulling] in more things mid-landing' and 'I don't think that that is the same as needing to enforce a maximum size'. Develop-to-main as the lengthier full-checks tier is his three-branch description. D22's hold cut, which the paragraph defers to, is FR-004's 'cut only at a hand-in held behind an open batch'."
+    },
+    {
+     "id": "D5 (T126 amendment): the origin batch kept",
+     "summary": "The hand-in batch above stays as the origin setting's, and lands the hand-ins still waiting at the switch to staged (D24).",
+     "class": "within",
+     "why": "The GM asked for the tiers to be 'configurable or tunable' and FR-012 keeps origin/main as a value of the base knob; keeping the origin batch for that value, and draining the hand-ins made onto origin/main through it at the switch, narrows nothing he asked for: both forms take everything waiting at no maximum size."
+    },
+    {
+     "id": "D5 (T126 amendment): LANE_WAIT_S is a recorded knob",
+     "summary": "LANE_WAIT_S is the recorded knob land-tier-wait-s (D19), still 0 s, a GUESS.",
+     "class": "within",
+     "why": "FR-012: each tier's tempo is a recorded knob; the GM's 'making some aspects of how it works configurable or tunable so that the eventual process reviewer ... will be able to consider it'. The value is unchanged."
+    },
+    {
+     "id": "D5 (standing, judged CLEAR before): every waiting hand-in, cut only at a held hand-in, no cap",
+     "summary": "An origin batch is every waiting hand-in in order, whatever its feature, cut only at a hand-in D14 holds behind an open batch and at LANE_MAX, default no limit; frozen when it forms; started as soon as the lane is idle.",
+     "class": "within",
+     "why": "Unchanged since its CLEAR verdict; restated FR-004 and the GM's 2026-11-28 words on batching everything completed and freezing rather than capping. The Why paragraph's 'both are GUESS knobs, seeded: 6 is ...' reads as stale beside the no-limit default, but it is a wording point, decides nothing and narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Answer the fifth-builder question with a trial at five (a like window, read against section 7), not a count; the rust-analyzer dealt with first (T157)",
+     "class": "within",
+     "why": "A recommendation answering the question the heading relays (whether to add a fifth builder). The GM's own words for T35 are not in the bundle's request.md, so this is classed against the task line and FR-010 only."
+    },
+    {
+     "id": "D2",
+     "summary": "Section 7's back-off thresholds for the trial, each a GUESS knob",
+     "class": "within",
+     "why": "Knobs labeled GUESS for a trial the plan runs; FR-010's concurrency rule is kept. Note: no threshold reads hand-ins outrunning landings or tokens per landed task (see lane-queue-wait and D5)."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary at 16:00Z 2026-11-28, read from the build step by hour",
+     "class": "within",
+     "why": "Read from the logs rather than picked, which is how FR-010 says a window's conditions are to be stated."
+    },
+    {
+     "id": "D4a",
+     "summary": "The builder count knobs (builder_queue::BUILDERS, builder_pool::CAP) are not set by T35; deferred to T159 after the trial",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for the knob set by the result. The result is 'trial at five', which can be set (to five, as a GUESS for the trial), so setting it is not impossible. The authority given, 'the brief's rule that a measurement changes no source', is not the GM's anywhere in request.md or the spec, and a dispatcher's brief cannot carry an exception. The block's own T161 finding shows the cost: the session already runs a fifth tree while the hooks read four, so the trial runs unguarded. Its scope is also decided by an unmeasured premise: the GM's 'settled for now', as relayed, asks for a provisional number, and none is set."
+    },
+    {
+     "id": "D4b",
+     "summary": "No dev/audits/ entry for the count, though the count was raised to five in practice (b2 made 20:06:40Z)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The count was changed in operation, so 'nothing is set' is false in fact, and the change has no audit record. The task line's audit entry exists to record exactly such a change."
+    },
+    {
+     "id": "D5a",
+     "summary": "Total tokens per landed task by model (451 T532) left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "At five it cannot be measured yet, and that part is legitimately deferred. At three against four the record holds regime A's windows (11.6 h and 14.2 h), and the block reports throughput from them, so 'windows the record does not yet hold' is false for that comparison. FR-006 and the GM's fifth message ('just as important as task throughput') give tokens throughput's standing, and 'does the machine carry a fifth' narrows the relayed question, 'whether to add a fifth builder'. If A's coordinator integration makes tokens there not carry past the lane, state the figure with that caveat, as the block does for hand-ins. Do not drop it."
+    },
+    {
+     "id": "D5b",
+     "summary": "Cross-blocking row left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-005 names the cross-blocking row as no higher. Whether more builders block each other more is directly on the question of adding a builder, and the claim that it does not bear on it is asserted rather than measured. At three against four it is readable from A as the hand-ins are; at five it is deferred legitimately."
+    },
+    {
+     "id": "lane-queue-wait",
+     "summary": "The task line's lane queue wait row dropped as 'not a builder's blocking time'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The relayed question's premise is that the lane is no longer the limit, and the lane's queue wait is the measure of that premise. SC-005 counts landed tasks, not hand-ins. With D6 counting hand-ins and no D2 threshold reading the lane, nothing in the trial would show a fifth builder's hand-ins piling up unlanded. The post-T101 record (0.60 h at four, 0.20 h at five) is short, but can be stated with its window, as FR-010 asks."
+    },
+    {
+     "id": "D6",
+     "summary": "Throughput counted in hand-ins, not landings",
+     "class": "within",
+     "why": "The task line itself asks for hand-ins per wall hour and per tree-hour. That landings are not read is ruled under lane-queue-wait."
+    },
+    {
+     "id": "trial-started",
+     "summary": "A fifth tree b2 made at 20:06:40Z so the trial runs now",
+     "class": "within",
+     "why": "Running the trial D1 recommends is within the question. Note that it contradicts D1's own order (T157 first) and runs with the hooks blind to the fifth tree (T161 not landed). That bears on D4a and D4b and is not a separate ruling."
+    },
+    {
+     "id": "perf-class",
+     "summary": "Classed [perf] under FR-013",
+     "class": "within",
+     "why": "Classing a measurement task as performance work narrows nothing. The citation dangles: spec-cited.md records that feature 461 holds no FR-013."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The recommendation is four with a trial at five, read against the record's section 7 thresholds, the rust-analyzer dealt with first (T157); not a settled count of five.",
+     "class": "within",
+     "why": "The GM's sixteenth message (verbatim in request.md) asks that the builder count be measured and that the session 'settle on something for now'. Four, with five on trial and stated fall-back thresholds, is a settled answer. Declining to settle on five follows FR-010: a minutes-long window at five is not a like window to hours at four. The 2026-11-28 fifth-builder question is on file only as the brief relays it, so it is not relied on here."
+    },
+    {
+     "id": "D1b",
+     "summary": "The trial was started out of D1's own order: the fifth tree was made at 20:06:40Z on 2026-11-28 with the analyzer running and the hooks reading four, and it keeps running so until T159 lands. The record and the audit entry state this.",
+     "class": "within",
+     "why": "This is an operating state that is disclosed, and it narrows nothing the GM asked: the count is still measured and settled, and the trial is still read later by T159. Whether it is wise to run five while the analyzer holds 3.0 GiB is a design and safety question, not a fidelity one. FR-010 still binds T159: its reading of the trial must say the analyzer ran during the window, since a section-7 fall-back caused by the analyzer is not evidence against five."
+    },
+    {
+     "id": "D2",
+     "summary": "Every threshold of the record's section 7 is a GUESS knob seeded from the four-tree rows and to be moved by the trial.",
+     "class": "within",
+     "why": "Recorded, tunable thresholds serve the sixteenth message's 'handled by the process reviewer in the long run' and 'generally monitoring this'. Nothing asked is dropped. The fix-median threshold is a per-task figure, and FR-007 binds it (see FR007)."
+    },
+    {
+     "id": "D3",
+     "summary": "The cold/warm regime boundary is put at 16:00Z as a judgment, and the tables are printed again at 15:00Z to show that no reading turns on it.",
+     "class": "within",
+     "why": "A method choice inside the measurement. It is made visible and checked for sensitivity, which serves FR-010's 'say what was going on'."
+    },
+    {
+     "id": "D4",
+     "summary": "The count is recorded as four with five on trial in dev/audits/builder-count.md. The source constants builder_queue::BUILDERS and builder_pool::CAP are not edited by this measurement task, and T159 moves them to five as its first step. Until then the session runs five trees while the hooks read four, which is stated in the audit entry and filed as T161 to land before T159.",
+     "class": "within",
+     "why": "The constants are left at four, which is the count the record settles. So the knob stands as the result gives it, and the brief's rule that a measurement changes no source decides who moves it. The gap is the five trees running under four-tree hooks: the pool-idle guard is silent with a fifth tree free, and the sweep keeps four caches. That gap is a defect and is disclosed, and it is filed as T161 to land before T159, the next step. It is not left in place and does not narrow the GM's request."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows, each with its time-weighted trees held, and reported as not comparable across counts, with the reason. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "FR-010 requires figures read with their concurrency, and reporting that the windows are not like windows applies it. SC-005 and FR-006's before/after reading are the feature's criteria over a like window after it lands. That window does not exist yet, so they are not T35's to discharge. FR-006's 'by kind' split belongs to that before/after reading, so it is not owed by this count reading. The GM's words ask for no per-model figure."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, and the lane's queue wait is read beside it with a section-7 threshold of its own.",
+     "class": "within",
+     "why": "The landing side is guarded rather than dropped, so the throughput purpose is kept. That the rate is read without task size is ruled under FR007."
+    },
+    {
+     "id": "FR007",
+     "summary": "Approach item 2 states that 'no per-task figure is compared across counts here', so FR-007's task size is not given. Yet the block compares per-task figures and task rates across counts with no size beside them. These are hand-ins per wall hour and per tree-hour (6.36 vs 7.80, 2.12 vs 1.95), a code task's brief-to-hand-in median (19.7 vs 19.5 minutes), and tokens per landed task over three windows (260.7M / 25.2M / 140.9M). D2 also sets a fall-back trigger on 'a fix's median over 30 minutes' with no size.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 says every per-task figure is read beside the task's size and 'never alone', and SC-005 reads landed tasks per hour beside size. The block's own text contradicts the plan's statement that no per-task figure is compared across counts. Nothing makes size impossible to give: 451 T512's lines exist, and `make task-time` was already run over these windows. The GM's words imply no such exception. Applying FR-007 defeats no stated purpose; it is the guard for exactly this comparison. The fix-median trigger is a decision rule that would send the count back on tasks that were merely larger. The fix: state task size (451 T512's test and non-test lines) beside each of these figures, or say where the record gives it, and correct approach item 2. Alternatively, drop the cross-count framing of the figures that cannot be read beside size, and give the fix-median threshold a size condition."
+    },
+    {
+     "id": "T157",
+     "summary": "The rust-analyzer started by the session's LSP plugin (3.0 GiB) is left unfixed here and filed as T157, to land before T159.",
+     "class": "within",
+     "why": "It is a defect: it raises the memory floor so that the worst coincidences would pass the cap. It is filed to be fixed before the next step reads the trial. A measurement changes no source, and the plugin is the GM's setting."
+    },
+    {
+     "id": "T162",
+     "summary": "Builds the slots do not bound (the 8.43 GiB warm peak with only prewarm lines) are left untraced here and filed as T162, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step. It is outside a measurement's remit to fix."
+    },
+    {
+     "id": "T163",
+     "summary": "make sampler-report does not give the rows this question needs and does not show a process outside the builds. It is left as is here and filed as T163, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step, and a measurement changes no source."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The answer to the fifth-builder question is a trial at five read against the record's section 7, the analyzer (T157) first; the trial the session already started out of that order is recorded as such.",
+     "class": "within",
+     "why": "Ruled on the GM's sixteenth message as written in request.md: 'is it correct for it to be 4 on this host?' and 'do those measurements and then settle on something for now'. The fifth-builder question is not verbatim in request.md and is not counted. Settling on four (D4) and trialling five with stated back-to-four conditions measures and settles, and drops nothing he asked for. The record says plainly that it cannot yet tell whether five adds hand-ins, which is an honest reading of a 0.2 h window, not a carve-out."
+    },
+    {
+     "id": "D2",
+     "summary": "Every section-7 threshold of the trial (OOM, memory sample/minute, memory stall, CPU stall, load, fix minutes by size band, slot wait, release-to-handout) is a GUESS knob seeded from the four-tree rows.",
+     "class": "within",
+     "why": "How the trial is read and when it falls back is the plan's to set. The fix-minute thresholds are set by size band, which FR-007 asks for, and the GUESS labels keep them tunable, which matches what the GM said on 2026-11-28 about knobs the process reviewer can adjust."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary set by judgment at 16:00Z, with the tables printed again at 15:00Z to show no reading turns on it.",
+     "class": "within",
+     "why": "This is a choice of method inside the measurement, and the sensitivity re-run is FR-010's spirit of saying what was running when a figure was taken. Nothing asked for is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "The settled count is four with five on trial, written as dev/audits/builder-count.md; the source constants builder_queue::BUILDERS and builder_pool::CAP move to five as T159's first step, since a measurement changes no source.",
+     "class": "within",
+     "why": "'Settle on something for now' is met: four is settled and recorded, and it is already the constants' value, so nothing the GM asked to happen now is put off. Only the move to five waits for T159, and five is the trial's, not the settled count. The hooks reading four while five trees run is stated, and that gap is filed (T161) to land before T159."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows with their trees held, and no comparison is made across the builder count. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "Tokens are not dropped. They are read with each window's concurrency stated, which FR-010 requires, and SC-005's before-and-after comparison is assigned to T159's second step. No like window after the lane exists yet to compare against. Holding the comparison until that window exists is a choice of timing inside FR-006, FR-010 and SC-005. The missing size beside these figures is judged separately as D7."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, with the lane's queue wait read beside it and given its own fall-back threshold.",
+     "class": "within",
+     "why": "The GM's question is how many builders the host should run, and a builder's output is its hand-in. The landing side is not dropped: hand-ins piling up unlanded send the count back to four, so throughput to main still governs."
+    },
+    {
+     "id": "F1",
+     "summary": "Found and left: the rust-analyzer's 3.0 GiB (T157), the hooks reading four with five trees (T161), builds the slots do not bound (T162), and sampler-report's missing rows (T163) are filed, not fixed, each landing before T159.",
+     "class": "within",
+     "why": "A measurement task changes no source. Each defect is filed to land before the step that depends on it (T159 reads the trial and moves the knob), so no known defect is carried past that step."
+    },
+    {
+     "id": "D7",
+     "summary": "FR-007 left out for tokens: the tokens-per-landed-task figures (260.7M / 25.2M / 140.9M) are reported with no task size, on the stated ground that 'no size is set beside a comparison that is not made' (Approach item 2 says the same), and the tenfold swing is put down to when the landings fell and not the trees held.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 as accepted reads: 'Every per-task figure is read beside the task's size ... never alone.' Tokens a landed task is a per-task figure. Size is not impossible to give: t35-size.py already derives sizes from the done commits for these windows' other figures, and the block itself shows regime C's tasks are about twice A's (224/352 lines against 94-110/108-118). Nothing in the GM's words implies the exception. Applying the rule would serve its purpose, not defeat it. The figure is not only reported but read: the swing is put down to landing timing 'and not the trees held', a conclusion about the builder count drawn from a per-task figure with size unstated, which is the reading FR-007 exists to stop. Fix: state each window's task size (non-test and test lines, from t35-size.py over the same three windows) beside the three token figures in the bullet and the record's section 3c, and say whether size accounts for any of the swing. Drop the 'no size is set' sentence."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)",
+    "### T153 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Fix the defect that the lane runner keeps running its first build after the lane tree's tool moves (the incident: 462-18 formed on the rule before T101). Three parts: outrun compares the build id before each batch or resume, behind gains the open-batch finished-carry case, and the start line carries built.",
+     "class": "within",
+     "why": "A wrong outcome under the request: batches formed by a rule origin/main no longer holds defeat the GM's 'run on everything that has been completed since the last time we landed things' (FR-004/D5 as amended by T101). Fixing it serves the lane the GM asked for and adds no unrequested scope."
+    },
+    {
+     "id": "D1",
+     "summary": "The runner is compared by the build's id (L7R_GATE_BUILD against <binary>.build.json), not by inode or mtime. A rebuild at a later commit with the same lane code restarts the runner, which does no harm (table row 5).",
+     "class": "within",
+     "why": "This is a mechanism choice. The only cost is an extra restart whose result is still the tree's build. Nothing the request or spec asks for is left out."
+    },
+    {
+     "id": "D2-restart",
+     "summary": "The runner restarts through the start's own spawn (start_built) after its stop line and the release of its lock, rather than exec in place. A restart that fails to come up writes a second stop line. A stop request naming the runner that was left during the build is read at the move (moved_stop), and the runner then starts none.",
+     "class": "within",
+     "why": "This is design for how the restart happens. Spec D2's single detached runner holding the lock is kept, and so is its restartability from the log. A changing pid is recorded by the stop and start lines."
+    },
+    {
+     "id": "D2-accepted-limit",
+     "summary": "An accepted limit: between moved_stop's read and the spawn, and for a make lane-stop NOW=1 whose kill lands after the spawn, the stop can miss the next runner. The cost is a second make lane-stop.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a carve-out from accepted spec D2 ('It stops ... on make lane-stop'), and this task introduces it: before T153 one runner held the lock, so a stop reached it. The ruling rests on the block's own text, read against the three tests. (1) It is not physically impossible to close: the block prices an exec in place with 'same pid, no gap'. Other routes exist too, such as lane-stop following the lock to its next holder or the new runner reading a pending stop at its start. (2) No words of the GM imply it. (3) Applying the rule literally does not defeat the task's purpose. The reasons given are 'the tested path every start takes' and the exec's inherited descriptors and environment. Those are consistency with existing code and implementation cost, which do not make an exception legitimate. How rare the window is does not count either. It is also a defect rather than a difference: a stop that does not stop is a wrong outcome, and the window falls exactly when a stop is likely, just after a landing of the lane's own code (the incident was a lane-stop NOW=1 at such a time). The block never says the first lane-stop reports the miss. It only says a second one 'names the new pid', so the operator is not told the lane is still running. Fix: close both windows (exec in place, a stop that follows the lock to the restarted runner, or a stop request the new runner honors at start), and test each window."
+    },
+    {
+     "id": "D3",
+     "summary": "The comparison is made once a batch, before its batch line or resumed attempt, never at a later attempt inside run_batch. A tool that moves mid-batch is found before the next batch.",
+     "class": "within",
+     "why": "The task's stated goal is that new lane code is in force at the next batch. This matches the batch freeze (D5/D14: a batch is read once and served whole). Nothing the GM asked for is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "A runner handed no id (a test's, or a binary no launcher started) is never compared and builds nothing in outrun.",
+     "class": "within",
+     "why": "Every runner the launcher starts carries an id (451 T197), so no production runner is exempt. The exemption only avoids a restart loop with nothing to compare."
+    },
+    {
+     "id": "D5",
+     "summary": "A build that fails at the comparison stops the runner with the error, before any batch line, and names l7r-lane/tool-build.log. T54's 'a failure stops nothing' is kept at bring.",
+     "class": "within",
+     "why": "Going on as the stale build is the defect this task fixes. A stopped runner is covered by spec D7's 'the runner dead' wake (make lane-start), so no landing is lost silently."
+    },
+    {
+     "id": "D6",
+     "summary": "The start's new reset covers only a clean tree off origin/main whose log has its last batch open. With no batch open, or with a pick or changes in the tree, the existing T72 and T55 rules apply.",
+     "class": "within",
+     "why": "It covers the incident's case. Other states are left to their existing tested rules, and the runner's own check in outrun still corrects any of them (table row 2). Nothing is narrowed."
+    },
+    {
+     "id": "D7",
+     "summary": "make lane's built-versus-origin/main line is added in lane.rs status only (runner::built_line). report and its tests are untouched, to keep the merge with 461 T152 to a single hunk.",
+     "class": "within",
+     "why": "This is placement only, and it serves the coordinator's status line (spec D9)."
+    },
+    {
+     "id": "start-line-built",
+     "summary": "The runner's start line carries built, the commit of its build's id.",
+     "class": "within",
+     "why": "It records which build ran, as spec D8 requires the log to record each transition. The behavior is unchanged."
+    },
+    {
+     "id": "found-and-left-T115",
+     "summary": "T115 (a start beside a hand landing reporting 'holds no lock' for a runner that comes up after its build) is left as filed.",
+     "class": "within",
+     "why": "It is filed and tracked, not dropped. Its stale-runner half is now corrected by this task's first-step check (table row 2)."
+    }
+   ],
+   "tasks": [
+    "T153"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)",
+    "### T153 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T153-fix",
+     "summary": "The runner, before forming a batch and before resuming an open one, brings the tree to origin/main, builds its tool (waited for) and, where the build's id differs from its own, re-execs as the tree's build",
+     "class": "within",
+     "why": "The incident is a defect against the GM's own request: after T101 (the GM's 'run on everything that has been completed since the last time we landed things') reached main, a live runner formed 462-18 one feature a batch by the old rule. Making a landed rule actually be the one in force serves FR-004/SC-003 and spec D2's restartable runner; it narrows nothing."
+    },
+    {
+     "id": "T153-D1",
+     "summary": "Compare by the build id (L7R_GATE_BUILD vs <binary>.build.json), not inode or mtime; a later commit with the same lane code restarts harmlessly",
+     "class": "within",
+     "why": "Mechanism choice; the only cost is an extra restart, no requested behavior lost."
+    },
+    {
+     "id": "T153-D2",
+     "summary": "Replace in place by exec(3), keeping pid, process group and the lock fd; a stop read at the move ends the runner; a failed exec writes a stop line",
+     "class": "within",
+     "why": "Keeps spec D2's one runner a clone, its lock the truth, and make lane-stop reaching the runner at every instant; chosen over a spawn precisely because the spawn left a window spec D2 does not allow."
+    },
+    {
+     "id": "T153-D3",
+     "summary": "The comparison is asked once a batch (before its batch line or resumed attempt), never at a later attempt inside run_batch; a tool moved mid-batch is found before the next batch",
+     "class": "within",
+     "why": "Not a narrowing of anything the GM asked: his words reach what a batch holds and when it forms (frozen at formation, D14), and the comparison sits before every batch line and every resume, so every batch is formed by the rule on main. The only exposure is the rest of one batch after a halving's green half lands lane code - bounded and found at the next batch, not a wrong outcome any clause or FR covers. Note for the caller: the block's stated reason ('a halving's state lives in the runner') sits beside spec D2's 'its state is the refs and its log, never a memory'; the ruling rests on the bounded exposure, not on that reason."
+    },
+    {
+     "id": "T153-D4",
+     "summary": "A runner handed no build id is never compared and builds nothing in outrun",
+     "class": "within",
+     "why": "A test's or hand-started binary; a restart would itself carry no id (a loop). Coverage of the start cases D6 leaves alone rests on the runner's comparison, which holds only because the launcher hands every runner it starts an id (451 T197) - the block's own claim, stated."
+    },
+    {
+     "id": "T153-D5",
+     "summary": "A build that fails at the comparison stops the runner with the error before any batch line, its stop line naming l7r-lane/tool-build.log; T54's 'a failure stops nothing' kept at bring only (unstamped runner, later attempts)",
+     "class": "within",
+     "why": "Going on as the old build is the defect this task fixes; carries on a broken launcher would eject changes for no fault of theirs. Not silent: the stop line names the log, make lane-wait's dead-runner line quotes it, and spec D7's 'the runner dead' row wakes the coordinator (FR-005). Confining T54's rule to bring is the corresponding narrowing of an earlier task's mechanism, not of the GM's request."
+    },
+    {
+     "id": "T153-D6",
+     "summary": "The start's new reset case is only a clean tree off origin/main with the log's last batch open; other trees left to T55/T72",
+     "class": "within",
+     "why": "Covers the incident; every case left to T55/T72 is caught by the runner's own first-step comparison (the table's second row), so nothing the request asks goes uncovered."
+    },
+    {
+     "id": "T153-D7",
+     "summary": "The runner's start line carries built, and make lane prints runner::built_line beside origin/main where they differ, added in lane.rs's status after report's text",
+     "class": "within",
+     "why": "A status line serving FR-005's short status and the fix's visibility; placement is a merge-convenience choice."
+    },
+    {
+     "id": "T153-left-T115",
+     "summary": "T115 (a start's 'holds no lock' message beside a hand landing) left as filed",
+     "class": "within",
+     "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "a hand-in's ARBITER_FIX= entry names its pool tree, then the hand-in's commit when it ends; the test-file-presence option and forgetting the entry at each refusal are declined",
+     "class": "within",
+     "why": "Tightens when an entry is carried toward the task's goal (a fix marked done only by the landing carrying its work); declines nothing the request or spec asked for. The rejected test-file option is priced on a stated reason (a shared tests.rs stands in every tree)."
+    },
+    {
+     "id": "D2",
+     "summary": "one reading rule, carries, for both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing)",
+     "class": "within",
+     "why": "Removes a disagreement between excuse and settling that would let a landing tick a task with a fix open; serves the goal, narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "carried is builder_done's one rule (author time and subject, kept by a cherry-pick), handed to both readers as a function from their three callers (search space stated: grep of both names over rust/)",
+     "class": "within",
+     "why": "A mechanism choice; the enumeration of callers carries its search space and its date. Not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "a tree's unended entries are dropped where a hold ends (release, and a handout's landed-hold loop), one line each; make builder-tree-drop asks nothing because it takes only a free tree",
+     "class": "within",
+     "why": "Closes the very gap the task names (a released tree's entry stood silent; the red run measured 2026-11-28). builder-tree-drop is left out on a stated reason (a tree is freed only by the two paths that drop), not as a carve-out of the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "an unended entry of another tree is superseded where a hand-in of the task ENDS (kept_in), not where one is asked",
+     "class": "within",
+     "why": "Until supersession the entry excuses nothing (D1's tree rule), so no landing is excused or settled wrongly in between; the timing is a mechanism choice under the brief's one-call-site constraint on hand_in.rs."
+    },
+    {
+     "id": "D5-tail",
+     "summary": "a later hand-in naming the same trigger replaces the entry silently, as landing::add always has",
+     "class": "within",
+     "why": "Existing behavior kept; the replacing entry is the live one for the trigger and is itself bound to its own tree or commit, so the replacement leaves no wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "an entry follows its commit into a tree built on it (built_on), naming that tree beside the commit until that tree's hand-in names the new commit",
+     "class": "within",
+     "why": "Without it a closing half or repair built on a done commit (461 T09) would be refused at its own first pass for work it carries; extends the goal to a case it already covers."
+    },
+    {
+     "id": "D6-tail",
+     "summary": "a built-on tree released with no commit of its own: the entry keeps the first commit",
+     "class": "within",
+     "why": "The first commit's done ref still stands, so the entry stays bound to work that exists; no carve-out of the carried rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "LANDING= entries (451 T182) left as they are: no tree, no commit, carried by every landing always; label: a limitation accepted, its cost an entry whose clone commit is reverted by hand would still settle",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an exception to the task's own goal (checklist item 1: a fix is marked done only by the landing that carries the work) and its stated cost is the wrong outcome of item 12 itself (a done row for a fix whose work never landed), while 'Found and left?' says none. The presumption is not overcome on the block's own text. (1) The defense covers 'a later landing from that clone', but the table row says such an entry is carried 'always, as before' - by ANY landing; the block does not say what a landing rooted elsewhere (the lane's tree, a builder's hand-in) does with a pending LANDING= entry whose clone commit it does not hold, so the hand revert is not shown to be the whole cost. (2) The price - naming the clone's HEAD and asking holds 'would refuse a landing rooted elsewhere than the clone for a session that did what the refusal's text told it' - carries no date or method, and on D3's own description holds follows a commit through a cherry-pick: a landing elsewhere that holds the clone's commit is not refused, and one that does not hold it does not carry the fix, which is the refusal FR-004 wants. The task's own line names LANDING= as keeping an entry the same way, so this is a known defect left (FIX AS WE GO). Cure: either LANDING= entries name the clone's HEAD commit and are read through holds like the others, or the price is established with a dated method showing a concrete correct landing that holds would refuse - and then the gap is recorded under 'Found and left?' rather than 'none'."
+    },
+    {
+     "id": "D7b",
+     "summary": "an entry T144's code wrote before this lands names no tree and reads as a LANDING= entry",
+     "class": "within",
+     "why": "Rests on a measured premise: the clone's file held none on 2026-11-28 (read: absent), so the reading touches no live entry."
+    },
+    {
+     "id": "D8",
+     "summary": "amends T144 D5: the entry still stands across a refusal, now only for the tree that wrote it",
+     "class": "within",
+     "why": "Keeps T144 D5's rerun-without-the-form behavior and removes its stated cost; a tightening of a plan decision, narrowing nothing the request or spec asked."
+    }
+   ],
+   "tasks": [
+    "T151"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -15686,6 +16804,486 @@
     }
    ],
    "verdict": "BLOCKED"
+  },
+  "T152": {
+   "section_sha256": "35ff74669887087073850642ac4479cc24881922fd33d16f542ab88f6bfd9d5d",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: the hold suspends plan D2's 'every hand-in starts the runner' and SC-001's 'no coordinator turn between the hand-ins and the push' while it stands",
+     "summary": "make lane-hold / lane-release; under a hold a hand-in queues and starts no runner, make lane-start is refused, a running runner ends between batches; the release serves what queued",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec keeps a landing by hand. Plan D11 refuses make land outside the lane tree only in phase 4, and even then with the escape LAND_HERE_OK. The GM ruled, in his own words, that for the rest of 2026-11-28 an expedite of a serious bug must not 'go through like an hour worth of checks', which is a hand landing past the lane. When a hand-in starts the runner under that landing, a lane batch lands under the hand landing's gate and the hand landing's push is refused. That is the wrong outcome the task records from the lane's log (batch 461-17, three restarts of a lane stopped by make lane-stop). So applying D2 and SC-001 literally while a hand landing runs defeats both the GM's expedite ruling and the existing route D11 keeps. The suspension lasts only while a hold stands. It is not the 'larger process change' the GM said was not needed: it fixes make lane-stop, an existing command that did not hold. It adds no integration work for the coordinator (the thin-coordinator messages), since the hand landing is a route the spec already keeps. The release restores D2 (block D3), and no gate or push check is dropped (FR-008). Noted: the request's sentence 'one push to a landing a builder's hand-in started behind the hold' is the session's account, not the GM's. The ruling rests on his expedite words and on D11."
+    },
+    {
+     "id": "D1",
+     "summary": "the hold file itself asks the runner to stop at its next tick; not the stop-request file; lane-hold waits STOP_WAIT_S and says whether the runner ended",
+     "class": "within",
+     "why": "The mechanism of the hold. The stop-request file is dropped by the next runner, which is the restart being fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again after start's prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Makes the hold reach every runner that comes up. work_cli is the narrowest point every start passes through, so a hold placed during a long prebuild, or by any other route that spawns a runner, is not missed."
+    },
+    {
+     "id": "D3",
+     "summary": "lane-release starts the runner where a hand-in waits or a batch is open (phase 2's base); its exit is that start's; phase 1 starts nothing",
+     "class": "within",
+     "why": "Restores plan D2's 'a hand-in starts the runner' for the hand-ins the hold queued, so the tooling-driven lane of US3/FR-005 resumes without waiting for the next hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "under a hold younger than the bound, make lane-wait is quiet for the unserved-hand-ins line and for the dead-runner open-batch line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two cases, ruled separately. (a) Unserved hand-ins: queuing them is what the hold is for, placed on purpose by the coordinator, and the line's fix, make lane-start, is one the hold refuses. Waking the coordinator to report its own state with a refused command does nothing for the purpose of FR-005's wakes, which is that work no one knows has stalled is never silent, and the wake costs a read of its whole context, which works against the GM's token goal (FR-006). (b) A batch a killed runner left open: under a hold a runner ends between batches (D1), so this needs a kill or a crash. Its only cure is the release, which would start the lane under the hand landing the hold protects. The information is delayed, not lost: the prompt names the hold at every turn (D10), the release serves the batch (D3), and D16 says it once the hold goes stale. A live runner's stalled batch is still said. So the lines stay quiet only while the coordinator is known to be mid-landing, and they come back before anything sits unseen past the bound."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "Fails safe toward the landing the hold protects, while the staleness wake still fires at once."
+    },
+    {
+     "id": "D6",
+     "summary": "a second lane-hold is refused; the first stands",
+     "class": "within",
+     "why": "Detail of the hold's own verbs; the spec leaves it open."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= or the tree's name",
+     "class": "within",
+     "why": "Detail of the record; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK",
+     "class": "within",
+     "why": "Same escape form as every other guard; the existing tokens mean something else."
+    },
+    {
+     "id": "Stop rule (table row; pool_idle_hooks)",
+     "summary": "a coordinator's Stop is held, naming make lane-release, where hand-ins wait under a hold of LANE_HOLD_STALE_S or more; escape LANE_HOLD_OK",
+     "class": "within",
+     "why": "It enforces only that a hold left standing does not leave the lane's work unserved. That keeps plan D9's wake-up working, and it is the tool enforcement the GM asked for in place of the coordinator remembering ('it should be presumed that you cannot simply just remember to be correct in the future'). It refuses nothing beyond that case: it is quiet with nothing waiting (D9), it has an escape, and a passing Stop says nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop and wakes no wait, however old; it is still named at every prompt",
+     "class": "within",
+     "why": "No work is delayed, so no FR-005 wake is owed; the prompt line keeps the hold in view."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every prompt by clone_sync_hooks, not at a passing Stop; one wording function shared with pool-idle's blocks",
+     "class": "within",
+     "why": "Uses the prompt's existing printed-text channel and adds no new mechanism. It costs one line a prompt while a hold stands. The premise that the model does not read a Stop's plain output is T143 D11's, which the bundle does not contain (marked NOT FOUND); the premise is the block's own, not checked here, and the class does not depend on it."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane rule (LANE_WAIT_OK, no lane-wait runs) is unchanged under a hold",
+     "class": "within",
+     "why": "Keeps plan D9's wake-up as it is, so the wait is running when the release comes."
+    },
+    {
+     "id": "D12",
+     "summary": "the stale bound is 30 min, a labeled GUESS knob LANE_HOLD_STALE_S with its audit entry",
+     "class": "within",
+     "why": "A tunable setting, labeled and auditable, as the GM asked of the lane's knobs (the 2026-11-28 three-branch message)."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run asks a stop-block before a printed text and carries the printed lines after its reasons",
+     "class": "within",
+     "why": "Fixes a wrong outcome found on the way: a held Stop that ended unheld because another guard printed at the same Stop (finished-run's reminder, by the block's own account). The Stop rule this task adds depends on that block being kept. It changes no behavior anyone asked to keep."
+    },
+    {
+     "id": "D14a",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "The hold exists for the landing by hand that plan D11 keeps; refusing that landing under its own hold would defeat it."
+    },
+    {
+     "id": "D14b / Found and left (T160)",
+     "summary": "a landing by hand does not place or lift the hold itself; filed as T160, which lands before T30",
+     "class": "within",
+     "why": "This is the gap the GM's 'cannot simply remember' message reaches: the coordinator must remember to place the hold. It is not dropped. The structural fix is filed as its own task with a stated order (before T30), which is the session's own 'file a task' answer to that message. Until then a hold left standing is caught by the Stop rule and by D16. Nothing T152 builds stands in T160's way, and nothing the spec requires is narrowed by deferring it."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, make lane-stop NOW=1 still ends it at once",
+     "class": "within",
+     "why": "The defect being fixed is a restart by a hand-in, which the hold now refuses. A batch in flight behaves as it did under make lane-stop, D1 has lane-hold tell the coordinator so, and NOW=1 is still there for a landing that cannot wait. This leaves T120's file to T120."
+    },
+    {
+     "id": "D16",
+     "summary": "with no runner and a hold of LANE_HOLD_STALE_S or more over waiting work, make lane-wait writes one owed line (why hold), said once a hold",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wake that FR-005's 'otherwise only for' list may not name; FR-005's full text is cut in the bundle, so this is ruled as an addition to that list. What the GM said of the 4 h 51 min stall, 'things look like they've been idle since 3am' and 'sounds like our tooling needs a fix for that', is the purpose of FR-005's stall wake: work that nothing serves is never silent. A hold forgotten after a hand landing leaves hand-ins unserved with no other wake, because the Stop rule fires only at a turn, so without D16 the literal list would bring back the silent idle the GM asked to be fixed. It is the same class as the no-runner lines D4 quiets, brought back past the bound rather than added as a new kind. It is said once a hold, so it adds one wake at most, against FR-006's token cost."
+    },
+    {
+     "id": "D17",
+     "summary": "a printed prompt text is said with another guard's Notice or rewrite in one additionalContext; at a Stop/SubagentStop the printed text stays the reply",
+     "class": "within",
+     "why": "Fixes a wrong outcome: scratch-sweep's disk note was lost when clone-sync or escalation printed. Without the fix, D10's line would cause that loss at every prompt under a hold. The Stop case is left alone, and the grep the block records shows no guard answers a Stop with a Notice. The premise about additionalContext at a Stop is T143 D11's, not in the bundle, and not checked here."
+    },
+    {
+     "id": "Built here: T154 and T158",
+     "summary": "T154 (the standing hold at the prompt) and T158 (a printed prompt line said with another guard's notice) are built and land with T152",
+     "class": "within",
+     "why": "These are D10 and D17, the parts that close this task; they are already filed tasks, so folding them in adds no scope."
+    },
+    {
+     "id": "Not exercised: the real lane",
+     "summary": "every test is on a scratch repository with a stand-in runner; the real runner under a hold is first met at the next hand landing",
+     "class": "within",
+     "why": "A stated limit on what was verified, not a narrowing of anything asked. The red-first runs show that the tests fail without the behavior."
+    },
+    {
+     "id": "Audits: lane-hold.md new; lane-runner.md and lane-wake.md not amended",
+     "summary": "the knob's audit entry is its own file; the two existing audits do not name the hold",
+     "class": "within",
+     "why": "Where the record is kept; it narrows nothing the request or spec asks."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T149": {
+   "section_sha256": "210cf0446db7acc096e7b85ed9c69090aeef8cac81645d2a8bd7a2898514b197",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Catch the ledger at the pick by turning off git's union driver (-c merge.union.driver=false) so a union file both sides changed stops unmerged and is merged in process; every other union file gets git's own union in process, pinned against a plain cherry-pick.",
+     "class": "within",
+     "why": "This is the mechanism for 'keep a row once'. The other union files get the text the pick gave before (451 T215, feature 271), so nothing else changes. FR-008 is untouched."
+    },
+    {
+     "id": "D2",
+     "summary": "A row the commit adds is compared with what the clone GAINED since the base, not with everything it holds, first by the same line and then by the same pass, one for one.",
+     "class": "within",
+     "why": "This is how a row is kept once. It is justified by the 16 measured rows whose key is shared by passes of different subjects. The replay matched the real re-application."
+    },
+    {
+     "id": "D3",
+     "summary": "Where the row rule cannot apply (the commit changed a line that is no row, or the clone's text does not end in a row), the ledger falls back to git's union as before rather than stopping.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This carves out a case where a row could still be doubled, so it narrows 'keep a row once'. But the row rule cannot physically act there: a change that is not a row has no row identity to merge by, and a text that does not end in a row has no table end to append to. The fallback is the same union every carry got before, so it leaves the task's case (rows appended to the table, the T101 pair) fully covered. Stopping instead would hold a lane batch on a file that never held one, which defeats the lane's purpose (FR-003, FR-004). It does not gut the rule's purpose: neither case has been seen, and the case that was seen is fixed and pinned."
+    },
+    {
+     "id": "D4",
+     "summary": "Merge by counts against the base (461 T73's reading), so a removal the commit made is carried too, not just appends.",
+     "class": "within",
+     "why": "Without it, this hand-in's own cut of the doubled rows would be put back by any clone that appended since, which would undo 'keep a row once'. It follows a rule that already exists."
+    },
+    {
+     "id": "D5",
+     "summary": "Only whole-line copies are cut. The 58 rows that repeat a pass under a different 'acted on' cell are left and filed as T166, landing before T106.",
+     "class": "within",
+     "why": "T149's task is the carry re-adding rows main already held, which are whole-line copies. The 58 rows come from another cause (two writers' words for one pass, 451 T105's kind), and deciding which writer's row stands is a judgment the task line does not make. They are filed with an ordering, not dropped, so this is not a narrowing of what T149 was asked to do."
+    },
+    {
+     "id": "C1",
+     "summary": "Cut the 55 whole-line copies of 43 rows already doubled in dev/review-ledger.md in this hand-in, keeping the first copy of each.",
+     "class": "within",
+     "why": "This repairs the damage the task names, so review-yield and review-census count each pass once. It serves 'keep a row once'."
+    },
+    {
+     "id": "L1",
+     "summary": "A merge outside the carry (scripts/sync-with-main.sh's pull) still merges the ledger by git's union. It is not fixed here and is filed in T166.",
+     "class": "within",
+     "why": "The task and its goal name the carry and the hand-in. No pull has been observed doubling a row. It is recorded and filed, not hidden."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T130": {
+   "section_sha256": "07f56262f2b2a444821d6b86fa3e7b3c5633c7d0672206e1a3bd07e34d0bd44d",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-record",
+     "summary": "The six D19 knobs are axes of dev/switches.json read from the clone's file (the parent of the git common directory), no git spawned; a missing file or entry reads the D19 default (today's behavior); make tiers shows and sets a knob, writes the knob line on the lane's log and commits the file; builder_pool::Base gains Staged.",
+     "class": "within",
+     "why": "FR-012: 'Two bases, each a recorded knob with origin/main kept as a value ... each tier's checks and each tier's tempo are recorded knobs too', under the GM's 'making some aspects of how it works configurable or tunable' (2026-11-28); D19 gives the record and its reader. Defaults are D19's 'starts at' column, and D3's amendment keeps origin 'the setting until D24's switch'. Nothing asked is dropped."
+    },
+    {
+     "id": "Approach-measure",
+     "summary": "The task is measured by its tests alone, no timing, though tagged [perf].",
+     "class": "within",
+     "why": "The record and its readers change no gate or tier time; FR-006, FR-007 and FR-010 measure throughput and tokens over like windows, not one task's build of a settings record. No measurement the request asks for is dropped."
+    },
+    {
+     "id": "D17-table",
+     "summary": "Each D17 reader moved to the record, with its answer at staged: hand-in refused naming T133; serves_hand_ins true; Stop rule holds a waiting hand-in; D13 on; start-base develop refused at handout naming T134; runner::on_hand_in starts the lane's runner (correctness tier's runner is T135's); lane-wait says the unserved hand-in; land_or_hand_in follows.",
+     "class": "within",
+     "why": "Matches D17's table reader by reader. The uses that need branches not yet built are refused, which the block quotes as T130's line ('staged is readable and refused for use until the branches exist'); in-bundle, FR-012 keeps origin/main as a value and D3's amendment keeps origin the setting until D24's switch, so nothing that runs today is narrowed, and the parts left (both runners, the staged hand-in) are named to open tasks."
+    },
+    {
+     "id": "D1",
+     "summary": "The reader lives in l7r_shared beside the research switch's, taking the common directory its callers hold.",
+     "class": "within",
+     "why": "Placement only; the Stop rule needs it and the guard builds on no gate crate. Decides nothing the request or spec constrains."
+    },
+    {
+     "id": "D2",
+     "summary": "A record or entry that does not parse is refused, not read as the default; each caller keeps its stricter reading of a refusal (hand-in stops, handout keeps D13 on, Stop rule and runner start read 'does not serve' as they did for an unknown word).",
+     "class": "within",
+     "why": "D19, FR-012 and the request are silent on a malformed record. Refusing protects US7's purpose (origin read for a clone set to staged would hand work past both tiers). The callers' readings are carried unchanged from today's handling of an unknown word, so no behavior the GM asked for is removed; the Stop rule's quiet reading of a broken record is not FR-005's stall bound, which is the runner's and is untouched."
+    },
+    {
+     "id": "D3",
+     "summary": "At staged only the uses are refused (the hand-in, a handout at start-base develop), each naming its task and the setting that works today; readers with an answer at staged give it now; SET of staged or develop is accepted with a note that it is unbuilt.",
+     "class": "within",
+     "why": "The block quotes it as T130's line, and the build order (T131-T142) carries the uses. In-bundle, origin stays the setting until D24's switch (D3's amendment), so the staged setting is sequenced, not narrowed, with the refusal naming the task that lifts it."
+    },
+    {
+     "id": "D4",
+     "summary": "HAND_IN_BASE= in the environment is refused by the three commands that read the base for themselves (builder-done, builder-tree, lane-wait) and ignored by the Stop hook.",
+     "class": "within",
+     "why": "D19: 'never the environment' and 'HAND_IN_BASE= on a command line is refused, naming make tiers'. The hook is given no command line and reads the record, never the environment, so ignoring a stray export there is the rule itself; commands that never read the base cannot be split by the variable, which is D19's stated reason for refusing it. Serves US7's 'changed in one place'."
+    },
+    {
+     "id": "D5",
+     "summary": "make tiers SET= is refused outside the clone (pool trees, the lane's tree).",
+     "class": "within",
+     "why": "US7 'changed in one place' and D19's clone's file; a set in a worktree would commit a copy no reader reads. The knob stays settable by the one command, in the one place."
+    },
+    {
+     "id": "D6",
+     "summary": "ci::switches::write keeps the tiers' knob keys when it writes its three axes; other unknown keys still dropped.",
+     "class": "within",
+     "why": "Without it the first research-open would reset every knob silently, defeating US7's one recorded setting. It enforces the requested record; it changes no requested behavior."
+    },
+    {
+     "id": "D7",
+     "summary": "make switches lists the knobs after the three switches.",
+     "class": "within",
+     "why": "US7's recorded setting with its reason, made readable to the GM and the process reviewer; D19: 'make switches shows it'."
+    },
+    {
+     "id": "D8",
+     "summary": "Three things left to open tasks: (a) start-base develop with hand-in-base origin not refused at the set (T134 builds it with the start base; the handout refuses develop outright meanwhile); (b) make tiers-staged / tiers-origin (T142); (c) the audit register entries and documents (T142).",
+     "class": "within",
+     "why": "Each judged apart. (a) develop cannot be used in the meantime, since the handout refuses it, so the unrefused pair can do nothing. (b) the paired switch is D24's, after its checks, and origin stays the setting until then. (c) a register entry naming the variable is documentation owed, not behavior. All three remain owed inside the feature; that T134's and T142's lines carry them is taken on the block's word (the bundle has no tasks.md)."
+    },
+    {
+     "id": "D9",
+     "summary": "The four tier knobs get their rows and typed readers (tiers::targets, tiers::seconds) with no caller yet; land-tier-wait-s is D5's LANE_WAIT_S, which has no constant to move.",
+     "class": "within",
+     "why": "FR-012: 'each tier's checks and each tier's tempo are recorded knobs too'. Their callers are the tiers T135 and T138 build (on the block's word); starting values are D19's, labeled GUESS there."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T35": {
+   "section_sha256": "cc117c0dfb4186f6ec4950586a0f2c1a467f19ed36c144d62e0a28ca00d34af1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T153": {
+   "section_sha256": "5d3e4e51ba86d291035039879b1bf0bdc09acbbb7fa5eb5c473e0757b97f9067",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T153-fix",
+     "summary": "The runner, before forming a batch and before resuming an open one, brings the tree to origin/main, builds its tool (waited for) and, where the build's id differs from its own, re-execs as the tree's build",
+     "class": "within",
+     "why": "The incident is a defect against the GM's own request: after T101 (the GM's 'run on everything that has been completed since the last time we landed things') reached main, a live runner formed 462-18 one feature a batch by the old rule. Making a landed rule actually be the one in force serves FR-004/SC-003 and spec D2's restartable runner; it narrows nothing."
+    },
+    {
+     "id": "T153-D1",
+     "summary": "Compare by the build id (L7R_GATE_BUILD vs <binary>.build.json), not inode or mtime; a later commit with the same lane code restarts harmlessly",
+     "class": "within",
+     "why": "Mechanism choice; the only cost is an extra restart, no requested behavior lost."
+    },
+    {
+     "id": "T153-D2",
+     "summary": "Replace in place by exec(3), keeping pid, process group and the lock fd; a stop read at the move ends the runner; a failed exec writes a stop line",
+     "class": "within",
+     "why": "Keeps spec D2's one runner a clone, its lock the truth, and make lane-stop reaching the runner at every instant; chosen over a spawn precisely because the spawn left a window spec D2 does not allow."
+    },
+    {
+     "id": "T153-D3",
+     "summary": "The comparison is asked once a batch (before its batch line or resumed attempt), never at a later attempt inside run_batch; a tool moved mid-batch is found before the next batch",
+     "class": "within",
+     "why": "Not a narrowing of anything the GM asked: his words reach what a batch holds and when it forms (frozen at formation, D14), and the comparison sits before every batch line and every resume, so every batch is formed by the rule on main. The only exposure is the rest of one batch after a halving's green half lands lane code - bounded and found at the next batch, not a wrong outcome any clause or FR covers. Note for the caller: the block's stated reason ('a halving's state lives in the runner') sits beside spec D2's 'its state is the refs and its log, never a memory'; the ruling rests on the bounded exposure, not on that reason."
+    },
+    {
+     "id": "T153-D4",
+     "summary": "A runner handed no build id is never compared and builds nothing in outrun",
+     "class": "within",
+     "why": "A test's or hand-started binary; a restart would itself carry no id (a loop). Coverage of the start cases D6 leaves alone rests on the runner's comparison, which holds only because the launcher hands every runner it starts an id (451 T197) - the block's own claim, stated."
+    },
+    {
+     "id": "T153-D5",
+     "summary": "A build that fails at the comparison stops the runner with the error before any batch line, its stop line naming l7r-lane/tool-build.log; T54's 'a failure stops nothing' kept at bring only (unstamped runner, later attempts)",
+     "class": "within",
+     "why": "Going on as the old build is the defect this task fixes; carries on a broken launcher would eject changes for no fault of theirs. Not silent: the stop line names the log, make lane-wait's dead-runner line quotes it, and spec D7's 'the runner dead' row wakes the coordinator (FR-005). Confining T54's rule to bring is the corresponding narrowing of an earlier task's mechanism, not of the GM's request."
+    },
+    {
+     "id": "T153-D6",
+     "summary": "The start's new reset case is only a clean tree off origin/main with the log's last batch open; other trees left to T55/T72",
+     "class": "within",
+     "why": "Covers the incident; every case left to T55/T72 is caught by the runner's own first-step comparison (the table's second row), so nothing the request asks goes uncovered."
+    },
+    {
+     "id": "T153-D7",
+     "summary": "The runner's start line carries built, and make lane prints runner::built_line beside origin/main where they differ, added in lane.rs's status after report's text",
+     "class": "within",
+     "why": "A status line serving FR-005's short status and the fix's visibility; placement is a merge-convenience choice."
+    },
+    {
+     "id": "T153-left-T115",
+     "summary": "T115 (a start's 'holds no lock' message beside a hand landing) left as filed",
+     "class": "within",
+     "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T151": {
+   "section_sha256": "a86a8a981566034845e10a712f419136d089b34067c9dc0944163148a93b52fd",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
+    }
+   ],
+   "verdict": "CLEAR"
   }
  }
 }

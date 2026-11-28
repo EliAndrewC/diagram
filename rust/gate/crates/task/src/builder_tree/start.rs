@@ -53,6 +53,7 @@ pub(super) fn freed_landed(p: &Pool, trees: &mut [Tree], env: &Env) -> String {
                 t.holder()
             );
             note(p, env, "landed", &t.tree, &t.holder());
+            notes.push_str(&super::unended_fixes(p, &t.tree));
             t.feature.clear();
             t.tasks.clear();
             t.since.clone_from(&env.now);

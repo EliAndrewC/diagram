@@ -1,0 +1,3 @@
+t35-tt-four.txt: landed rows 10; non-test lines median 122, 25th-75th 0-409, largest 690, sum 2332; test lines median 145, 25th-75th 12-179, largest 556, sum 1641
+t35-tt-three.txt: landed rows 111; non-test lines median 130, 25th-75th 66-275, largest 12768, sum 37515; test lines median 96, 25th-75th 34-148, largest 1555, sum 15560
+t35-tt-c.txt: landed rows 27; non-test lines median 148, 25th-75th 92-228, largest 1200, sum 5690; test lines median 86, 25th-75th 0-352, largest 1063, sum 5600

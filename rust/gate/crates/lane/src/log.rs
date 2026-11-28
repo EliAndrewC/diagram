@@ -26,7 +26,7 @@ pub const DIR: &str = l7r_shared::lane_wake::DIR;
 /// The log's file, in [`DIR`].
 pub const FILE: &str = l7r_shared::lane_wake::FILE;
 /// The events of data-model.md's table, the only ones [`append`] writes.
-pub const EVENTS: [&str; 13] = [
+pub const EVENTS: [&str; 16] = [
     "start",
     "stop",
     "batch",
@@ -40,6 +40,10 @@ pub const EVENTS: [&str; 13] = [
     "eject",
     "landed",
     "owed",
+    "hold",
+    "release",
+    // a setting of the switch record changed (461 T130, plan D19): `knob`, `from`, `to`, `why`, `who`
+    "knob",
 ];
 
 /// The log's path under the git common directory `common`.

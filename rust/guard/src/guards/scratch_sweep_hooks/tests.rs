@@ -284,7 +284,8 @@ fn a_day_passes_between_sweeps_and_one_sweep_holds_the_lock() {
     assert!(!marker.exists(), "a prompt within the day starts nothing");
     let tomorrow = now() + Duration::from_secs(DAY + 1);
     let held = File::create(c.state.join("lock")).unwrap();
-    assert!((0..500).any(|_| flock(&held, "-n")));
+    // waited for under a ceiling, never tried against a clock (462 T575, `disk/low/tests.rs`)
+    assert!(flock(&held, "-w60"));
     let busy = with(&args(&["now"]), &mut c, tomorrow);
     // one sweep at a time
     assert!(busy.stdout.contains("holds the lock") && c.root.join("old.log").exists());

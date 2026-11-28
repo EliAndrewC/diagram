@@ -352,7 +352,12 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         ),
         waits(root, dir)?,
         // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
-        l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(dir, root, &ask.landing),
+        l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(
+            dir,
+            root,
+            &ask.landing,
+            &crate::builder_done::holds,
+        ),
         l7r_gate_reviews::reviews::checkpoint::hold(root, None),
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,

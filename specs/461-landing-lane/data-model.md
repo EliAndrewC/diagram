@@ -115,7 +115,7 @@ so a batch red in a format alone had no unit, was placed on no change and was ha
 
 | `event` | written when | its own fields |
 |---|---|---|
-| `start`, `stop` | the runner starts or ends | `pid`, `why` |
+| `start`, `stop` | the runner starts or ends | `pid`, `why`; a `start` also `built`, the commit the runner's tool was built from, where the launcher handed its build's id (T153) |
 | `stop` (of a batch) | the tripwire by task fires (461 T18) | `batch`, `why` `arbiter`, `trigger` (`ask:lane-<task>`, `-<n>` from a third pin), `spec`, `tasks`, `held` (the changes it holds), `attempts` |
 | `batch` | a batch is formed | `batch`, `changes` |
 | `carry` | the batch's carries end | `code`, `conflict` (files): code 0 with files where a change's carry conflicted and it was ejected (461 T25, its `eject` line before), not 0 where a carry stopped on the lane's own tree (a `make` that could not start, or the carry's refusal of a tree holding unfinished work) and the batch stays open; a change's carry that failed otherwise is ejected `why` `carry` as a conflict is |
@@ -127,7 +127,8 @@ so a batch red in a format alone had no unit, was placed on no change and was ha
 | `push` | a set is pushed, or its push failed after a green gate | `set`, `code` (0, 3 merged, other); `failed: true` where the push failed (461 T19: the batch's first runs the set again on the new `origin/main`, its second files the `integrate` entry) |
 | `eject` | a change leaves the batch | `change`, `repair`, `why`; at a second pin (461 T18) `repair` null, `arbiter` (the trigger it waits on) and `attempt`; the ruling's repair's line `of_batch` in place of `batch` (the batch ended at its `stop`), `why` `arbiter` |
 | `landed` | the batch is done | `landed`, `ejected`, `runs`, `minutes` |
-| `owed` | the coordinator is owed a line | `line` (the status `make lane-wait` prints); `stopped: true` on the runner's own line that it stopped with the batch open (461 T15), which no death line follows; `why` on a line the WAIT writes itself: `runner` (a death), `stalled` (a silence past `LANE_STALL_S`, or a batch awaiting its fix-up past `LANE_FIXUP_STALL_S`, 461 T120) |
+| `owed` | the coordinator is owed a line | `line` (the status `make lane-wait` prints); `stopped: true` on the runner's own line that it stopped with the batch open (461 T15), which no death line follows; `why` on a line the WAIT writes itself: `runner` (a death), `stalled` (a silence past `LANE_STALL_S`, or a batch awaiting its fix-up past `LANE_FIXUP_STALL_S`, 461 T120), `hold` with `held_since` (the hold's `utc`) for a hold gone stale over waiting work (461 T152), said once a hold |
+| `hold`, `release` (461 T152) | `make lane-hold` places the hold, `make lane-release` lifts it; the hold itself is the file `l7r-lane/hold.json` (one JSON object: `utc`, `reason`, `who`), these lines its history | `reason`, `who`; `held_since` (the hold's `utc`) on `release`; never a `batch` field. A runner the hold ends writes its `stop` line with `why` `make lane-hold` |
 
 `make lane-wait` prints the `line` of every `owed` event past `l7r-lane/read-mark` (a byte offset into the log) and moves the
 mark. `make task-time` keeps reading the landing's own Phase and `end` lines, which `make land` in the lane's tree still writes

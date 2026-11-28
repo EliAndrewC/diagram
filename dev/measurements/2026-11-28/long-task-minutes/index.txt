@@ -1,0 +1,317 @@
+21:19:44 21:44:21  584k 103k a24291eaba3536083 general-purpose | Build half: 451 T334 dispatch tooling | BUILDER-BRIEF <feature> <task> KIND=<kind> JOBS=<n> TREE=<path>`, the tree and its exports, "
+21:51:26 21:51:36    9k   1k a557cb52cdb56de63 message-check | Message-check reworded wordings | BUILDER-BRIEF line" units (one template, two renderings):
+22:29:15 23:02:41  493k  85k a90ff30a9b125e41f general-purpose | Build half: 451 T347 small-build lane | BUILDER-BRIEF 451 T347 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+22:29:23 22:50:23  257k  33k ad35f18b53d67c88a general-purpose | Fix: 451 T340 orphaned sleeps | BUILDER-BRIEF 451 T340 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:29:45 22:53:02  512k  72k a224927e1b5286578 general-purpose | Build half: 451 T359 task-withdraw | BUILDER-BRIEF 451 T359 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+22:53:33 23:28:57  575k  82k ae861075c54e4033b general-purpose | Closing half: 451 T359 withdraw/unstart | BUILDER-BRIEF 451 T359 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+22:53:47 23:23:06  377k  81k ade68ee3bf2490085 general-purpose | Measure: 451 T365 temp directory cost | BUILDER-BRIEF 451 T365 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+23:03:00 23:27:43  384k  49k a25f78ab6e91ea847 general-purpose | Closing half: 451 T347 small-build lane | BUILDER-BRIEF 451 T347 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+23:23:48 00:13:33  540k  93k acb46278ce627b0be general-purpose | Measure: 451 T373 Edit hook latency | BUILDER-BRIEF 451 T373 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+23:24:00 23:39:45  186k  48k a9091232cf0fbb513 general-purpose | Fix: 451 T370 T372 temp directory listings | BUILDER-BRIEF 451 T370,T372 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+23:29:18 23:44:39  224k  35k a334fd82f5801a60e general-purpose | Fix: 451 T359 two review objections | BUILDER-BRIEF 451 T359 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+23:32:27 23:40:53  143k  18k a5d7450210f807487 general-purpose | Fix: 451 T381 coverage in the brief block | BUILDER-BRIEF 451 T381 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+23:41:30 00:18:11  489k  82k a689b8bf879b25f35 general-purpose | Fix: 451 T324 T345 resumed agents' time | BUILDER-BRIEF 451 T324,T345 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+23:41:46 00:29:09  521k 114k a60f86a2b2198d30b general-purpose | Fix: 451 T325 one feature set | BUILDER-BRIEF 451 T325 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+00:15:00 00:40:25  397k  66k a77dccef3e6c10f5e general-purpose | Fix: 451 T383 T385 edit hook reads | BUILDER-BRIEF 451 T383,T385 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+00:24:18 01:05:04  416k  70k a6ee3e67ad36330bd general-purpose | Fix: 451 T346 T382 time-report bookings | BUILDER-BRIEF 451 T346,T382 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+00:24:28 00:37:36  163k  26k a7da703dea72b63d2 general-purpose | Fix: 451 T332 T344 phase lines' task | BUILDER-BRIEF 451 T332,T344 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+00:49:46 01:06:41  426k  62k a0f76779b7e2b197f general-purpose | Build half: 451 T394 builder-done | BUILDER-BRIEF 451 T394 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+00:50:10 01:20:38  484k  78k a8c9a444bc82bcd91 general-purpose | Fix: 451 T300 carry resolves by itself | BUILDER-BRIEF 451 T300 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+01:05:38 01:34:55  232k  55k a84cc84efc8510ec1 general-purpose | Fix: 451 T391 old phase lines re-tasked | BUILDER-BRIEF 451 T391 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+01:07:03 01:32:00  445k  60k aa10236f91282b1f5 general-purpose | Closing half: 451 T394 builder-done | BUILDER-BRIEF 451 T394 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+01:21:29 01:43:37  347k  67k aa326dd9957673561 general-purpose | Fix: 451 T300 carry, generated and one-line files | BUILDER-BRIEF 451 T300 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+01:32:45 03:10:58  524k  74k a6fb8b55a12c1b27e general-purpose | Fix: 451 T355 lint in the small lane | BUILDER-BRIEF 451 T355 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+01:35:53 03:10:01  555k 114k a09656496b983a830 general-purpose | Build half: 451 T313 queue and pool kept full | BUILDER-BRIEF 451 T313 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+01:43:17 01:59:04  272k  30k a8cc9edf4533b366f general-purpose | Fix: gate's two uncovered lines and T139 flake | BUILDER-BRIEF 451 T139 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+01:44:19 02:04:21  392k  40k a376b492ea784b017 general-purpose | Fix: 451 T307 what a landing waits on | BUILDER-BRIEF 451 T307 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+01:59:34 03:43:31  303k  39k a53f07e4e95e2d6b3 general-purpose | Fix: 451 T314 state-sync suite flake | BUILDER-BRIEF 451 T314 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+02:05:08 03:29:37  482k  63k abb7d2581b6334efa general-purpose | Fix: 451 T308 two tiers in the tooling | BUILDER-BRIEF 451 T308 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+03:10:44 03:35:59  534k  72k ad21d5b4593330ef5 general-purpose | Closing half: 451 T313 queue and pool | BUILDER-BRIEF 451 T313 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+03:11:31 03:22:59  416k  37k a6b2e74e582293bc3 general-purpose | Fix: 451 T307 part two | BUILDER-BRIEF 451 T307 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+03:23:34 03:44:31  273k  67k a5b03fe73a35c3709 general-purpose | Closing half: 451 T307 part two | BUILDER-BRIEF 451 T307 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+03:30:21 03:50:30  259k  63k a464c63e8c2166af6 general-purpose | Fix: 451 T367 T411 pre-warm keeps alone keys | BUILDER-BRIEF 451 T367,T411 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+03:36:31 04:07:20  268k  79k aa9fa78ca67629ea9 general-purpose | Fix: 451 T313 two review objections | BUILDER-BRIEF 451 T313 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+03:44:13 04:19:36  551k  86k a56b9b95966216e22 general-purpose | Fix: 451 T417 T352 context cap wrap-up band | BUILDER-BRIEF 451 T417,T352 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+03:45:28 03:56:07  170k  31k ab7d82d203d479d96 general-purpose | Fix: 451 T414 keep a failed suite's log | BUILDER-BRIEF 451 T414 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+03:51:14 04:15:59  250k  61k a919ba33f238d03b3 general-purpose | Fix: 451 T419 T404 carry by heading, done refs | BUILDER-BRIEF 451 T419,T404 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+03:57:08 04:12:48  317k  50k a711af47023a0fcb1 general-purpose | Measure: 451 T420 remaining wide slot waits | BUILDER-BRIEF 451 T420 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+04:11:50 04:47:55  299k  80k a4df3777a065754ec general-purpose | Fix: 451 T313 round 3 per arbiter | BUILDER-BRIEF 451 T313 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+04:13:23 04:24:39  164k  23k addb63709b309d156 general-purpose | Fix: 451 T403 second-tier row books GM waits | BUILDER-BRIEF 451 T403 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+04:14:49 04:26:36  189k  25k a9f874d10323ac3e4 general-purpose | Fix: 451 T424 pre-warm test flake | BUILDER-BRIEF 451 T424 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+04:20:11 04:42:23  276k  48k a1432522d691d3425 general-purpose | Fix: 451 T409 T406 tree walk and gate-write | BUILDER-BRIEF 451 T409,T406 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+04:29:10 05:10:25  373k  60k add09796f5399f0b3 general-purpose | Fix: 451 T427 T428 wrap-up band follow-ups | BUILDER-BRIEF 451 T427,T428 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+04:29:14 04:50:51  298k  52k a6714d8d562a66a4b general-purpose | Fix: 451 T413 first pass's missing checks | BUILDER-BRIEF 451 T413 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+04:43:31 05:13:31  420k  47k a982ff407ca39a64e general-purpose | Fix: 451 T369 a task's start mark per tree | BUILDER-BRIEF 451 T369 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+04:44:37 05:22:00  415k  67k a2de5b375994cadaa general-purpose | Fix: 451 T364 T341 the checks' own waits | BUILDER-BRIEF 451 T364,T341 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+04:53:13 05:11:45  268k  47k a6ffa20e5eaf36b45 general-purpose | Measure: 451 T342 test selection's worth | BUILDER-BRIEF 451 T342 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+05:11:11 05:23:16  288k  35k afaff8f65608b9bfd general-purpose | Measure: 451 T297 message delivery to a builder | BUILDER-BRIEF 451 T297 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+05:12:29 05:25:20  241k  34k a40179f9dacac83a9 general-purpose | Close: 451 T365 T373 T420 measurements | BUILDER-BRIEF 451 T365,T373,T420 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+05:14:11 05:57:26  228k  63k a971c2f01efbdb490 general-purpose | Fix: 451 T392 the Edit hook's whole-log read | BUILDER-BRIEF 451 T392 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+05:24:52 05:39:15  167k  29k ab6887ef06332f5ae general-purpose | Fix: 451 T425 small build takes a free wide slot | BUILDER-BRIEF 451 T425 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+05:28:06 05:50:52  196k  49k ac29a6c9ee48c1f3e general-purpose | Fix: 451 T275 state paths in a worktree | BUILDER-BRIEF 451 T275 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+05:28:08 05:45:19  260k  37k afebe168f8355594a general-purpose | Fix: 451 T312 tests reading live state | BUILDER-BRIEF 451 T312 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+05:39:51 06:00:39  234k  45k a26de0df4dbe75a4f general-purpose | Fix: 451 T426 scratch slot waits booked as real | BUILDER-BRIEF 451 T426 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+05:45:49 06:05:44  265k  55k a0f59736770e460af general-purpose | Fix: 451 T311 closing-checks Python and withdrawn passes | BUILDER-BRIEF 451 T311 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+05:51:51 06:09:09  294k  45k aa6cb23e379c545f9 general-purpose | Fix: 451 T143 tests on the live guard log, T342 close | BUILDER-BRIEF 451 T143,T342 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+05:58:02 06:28:39  484k  65k a2d0bf313ccdd8b94 general-purpose | Fix: 451 T304 remainder, shared stamps and index locks | BUILDER-BRIEF 451 T304 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+06:01:13 06:13:34  158k  22k a2d9dbe1d9938000e general-purpose | Fix: 451 T288 shared plan bundle path | BUILDER-BRIEF 451 T288 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:06:21 06:21:20  221k  20k a35aad4b257ef4efc general-purpose | Build half: 451 T296 pool follow-ups | BUILDER-BRIEF 451 T296 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+06:09:58 06:54:13  285k  83k ab4a8e9fb1cec2a2a general-purpose | Fix: 451 T286 a fresh tree's first closing checks | BUILDER-BRIEF 451 T286 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+06:14:12 06:32:22  280k  47k aa360a6ff10ec8d89 general-purpose | Fix: 451 T294 a landing names files HEAD lacks | BUILDER-BRIEF 451 T294 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:21:51 06:31:33  205k  15k a1b429aa847d9ddeb general-purpose | Close: 451 T296 T297 sections | BUILDER-BRIEF 451 T296,T297 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+06:29:11 07:04:40  236k  55k a12b3bb5669180a45 general-purpose | Fix: 451 T306 program spellings the guards miss | BUILDER-BRIEF 451 T306 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+06:32:25 06:38:03  156k  17k a3b67300be96d4d32 general-purpose | Fix: 451 T408 overlap notice at a hand handout | BUILDER-BRIEF 451 T408 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+06:33:04 06:47:10  245k  41k a8a5e4575fe3b25bb general-purpose | Fix: 451 T397(c) make land carries its done commits | BUILDER-BRIEF 451 T397 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:42:51 07:10:45  391k  61k a317b5d61ddec9465 general-purpose | Fix: 451 T449 guard link failure is silent | BUILDER-BRIEF 451 T449 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+06:47:47 07:08:50  341k  43k a6e65bda9b821f51d general-purpose | Measure: 451 T445 three hung rustc test runs | BUILDER-BRIEF 451 T445 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:57:00 07:30:34  230k  64k a117249c3c7b7becc general-purpose | Fix: 451 T446 guards' git calls take the index lock | BUILDER-BRIEF 451 T446 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+07:05:11 07:25:09  384k  58k abacd1e3c0ed80a60 general-purpose | Fix: 451 T434 views cache keyed by its code | BUILDER-BRIEF 451 T434 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+07:09:19 07:47:19  399k  81k aee7ed9aeba5192b5 general-purpose | Build half: 451 T443 reversal index | BUILDER-BRIEF 451 T443 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+07:11:20 07:22:29  188k  35k aa236e82c940df6c4 general-purpose | Fix: 451 T439 the hook launcher's floor | BUILDER-BRIEF 451 T439 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+07:23:42 07:36:11  269k  38k a265b4deb46c71e77 general-purpose | Build half: 451 T435 filtered test runs | BUILDER-BRIEF 451 T435 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+07:27:31 07:37:13  130k  23k a2723b122880d0b1e general-purpose | Fix: 451 T454 a red pre-warm test fails at once | BUILDER-BRIEF 451 T454 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+07:31:07 07:32:22   98k   2k af7611903df6616b4 general-purpose | Fix: 451 T433 T436 walk redirect gaps | BUILDER-BRIEF 451 T433,T436 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+07:36:39 07:42:56  125k  15k a0b87b93f759c68bf general-purpose | Closing half: 451 T435 filtered test runs | BUILDER-BRIEF 451 T435 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+07:37:47 08:40:29  267k  61k a32aca488a9d8b861 general-purpose | Measure: 451 T455 the land crate's slow green runs | BUILDER-BRIEF 451 T455 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+07:43:40 08:05:26  208k  45k aa95616bbceb3cdbc general-purpose | Fix: 451 T433 T436 walk redirect gaps | BUILDER-BRIEF 451 T433,T436 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+07:47:42 08:04:17  122k  23k aef91547e6f35c97b general-purpose | Closing half: 451 T443 reversal index | BUILDER-BRIEF 451 T443 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+08:04:56 08:24:50  308k  48k ab76cf4a56c957eb6 general-purpose | Fix: 451 T462 blank stubs count review rounds | BUILDER-BRIEF 451 T462 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+08:07:14 08:26:22  177k  38k aa44e8c2c64ee32f3 general-purpose | Fix: 451 T458 the reversal index's cold rebuild | BUILDER-BRIEF 451 T458 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+08:09:37 08:19:56  325k  30k afd3de3eaa1d797c2 general-purpose | Fix: 451 T460 T450 band stopgaps and carry wording | BUILDER-BRIEF 451 T460,T450 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+08:20:36 08:39:09  277k  40k ab14df5eb35e05885 general-purpose | Fix: 451 T437 T440 dead-tree marks, run lock path | BUILDER-BRIEF 451 T437,T440 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+08:22:36 08:40:05  206k  43k a72d79d8d771912db general-purpose | Fix: 451 T464 the tick checks' per-task cost | BUILDER-BRIEF 451 T464 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+08:25:23 08:44:46  185k  42k aab21269f14961117 general-purpose | Fix: 451 T441 guard state in a linked worktree | BUILDER-BRIEF 451 T441 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+08:27:39 08:46:22  198k  40k a6f14a2c5e2dcaa60 general-purpose | Fix: 451 T442 review verdicts read in a worktree | BUILDER-BRIEF 451 T442 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+08:39:39 09:03:07  366k  52k a367e93ec06446669 general-purpose | Fix: 451 T438 T459 bundle D-ids, stale temp files | BUILDER-BRIEF 451 T438,T459 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+08:43:48 09:03:58  151k  29k a68107df1b1827e23 general-purpose | Fix: 451 T466 task sections parsed per task | BUILDER-BRIEF 451 T466 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+08:45:22 09:16:48  174k  35k a95c7c7399046bb0d general-purpose | Fix: 451 T444 audit counts fixture rows | BUILDER-BRIEF 451 T444 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+08:47:08 09:13:36  216k  52k a5308b712ce3a177f general-purpose | Fix: 451 T453 spellings left unread | BUILDER-BRIEF 451 T453 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+09:04:20 09:43:15  384k  84k a215792560b5500c6 general-purpose | Build half: 451 T465 history index on disk | BUILDER-BRIEF 451 T465 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+09:04:30 09:32:39  398k  59k a637315dd8310267d general-purpose | Fix: 451 T463 catch a slow land test run alive | BUILDER-BRIEF 451 T463 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+09:20:22 09:46:02  203k  58k a889fc11806009913 general-purpose | Fix: 451 T452 the guard build's own cut | BUILDER-BRIEF 451 T452 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+09:20:23 09:59:23  260k  64k afe5f41cb38e7b3b7 general-purpose | Fix: 451 T448 T451 closing-checks residue | BUILDER-BRIEF 451 T448,T451 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+09:33:21 10:04:30  428k  69k a903e68974dcf9dc7 general-purpose | Fix: 451 T467 T468 possessive ids, closing-owes rows | BUILDER-BRIEF 451 T467,T468 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+09:44:19 10:00:15  204k  48k a05a5d6ea4e48f55d general-purpose | Closing half: 451 T465 with T474 | BUILDER-BRIEF 451 T465 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+09:47:37 10:19:42  183k  37k a2f33f76b173c0774 general-purpose | Fix: 451 T431 T432 brief misread, ready-hold scope | BUILDER-BRIEF 451 T431,T432 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+10:00:04 10:20:05  280k  24k aa543e9478922ccac general-purpose | Fix: 451 T430 writes into a gated tree | BUILDER-BRIEF 451 T430 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+10:01:18 10:17:42  222k  32k a77d806a92509d516 general-purpose | Fix: 451 T412 T418 queue flags and boards | BUILDER-BRIEF 451 T412,T418 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+10:05:16 10:20:26  172k  24k a52de18d65efcdc76 general-purpose | Fix: 451 T384 clone-sync reads the transcript early | BUILDER-BRIEF 451 T384 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+10:18:22 10:53:53  237k  64k ab32babfca8a02903 general-purpose | Fix: 451 T353 T360 builder-brief guard gaps | BUILDER-BRIEF 451 T353,T360 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+10:20:23 10:34:29  152k  28k ad7228468f8c78d1a general-purpose | Fix: 451 T469 T456 land test wait, env hop | BUILDER-BRIEF 451 T469,T456 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+10:21:04 10:41:37  268k  39k a1554b6cf3595b4c9 general-purpose | Fix: 451 T477 T472 arbiter trigger, part B scope | BUILDER-BRIEF 451 T477,T472 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+10:35:17 10:52:51  316k  36k a5410e48d29eca3a2 general-purpose | Fix: 451 T478 T473 prune kept texts and records | BUILDER-BRIEF 451 T478,T473 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+10:42:08 11:09:44  502k  61k aaca8eeae0e192a7b general-purpose | Fix: 451 T479 T481 tick scope, idle flag | BUILDER-BRIEF 451 T479,T481 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+10:53:53 11:07:03  180k  35k afd4bf970784534d8 general-purpose | Fix: 451 T482 T475 unowed ruling, escape wording | BUILDER-BRIEF 451 T482,T475 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+10:55:12 11:14:06  216k  31k ac6cb057cac8b5a8b general-purpose | Fix: 451 T310 pool builders' dispatches booked | BUILDER-BRIEF 451 T310 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+11:07:33 11:24:33  313k  28k ac463093240777678 general-purpose | Fix: 451 T483 T480 gate-write wording, audit rate | BUILDER-BRIEF 451 T483,T480 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+11:14:26 11:43:50  257k  80k a606570a984c250eb general-purpose | Fix: 451 T387 the plan hold's save on every Bash | BUILDER-BRIEF 451 T387 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+11:14:56 11:28:20  272k  35k a3d7770d2bd3063f8 general-purpose | Fix: 451 T386 clone-sync's clean-path session reads | BUILDER-BRIEF 451 T386 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+11:25:16 11:36:33  201k  26k a97f22e86dcb2a7e8 general-purpose | Fix: 451 T485 T447 two verdicts, a superseded close | BUILDER-BRIEF 451 T485,T447 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+11:28:49 11:55:21  233k  69k acd337295a3f400f1 general-purpose | Measure: 451 T388 the Agent call's hooks | BUILDER-BRIEF 451 T388 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+11:42:17 12:03:54  263k  56k aa6412b1b935c3529 general-purpose | Fix: 451 T487 T486 review readers, stale message store | BUILDER-BRIEF 451 T487,T486 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+11:44:51 12:22:21  325k  69k a588e7cd553d0b63b general-purpose | Fix: 451 T489 T488 stale holds, wave marks | BUILDER-BRIEF 451 T489,T488 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+11:56:02 12:18:57  388k  53k a210defb8d09fc5e5 general-purpose | Fix: 451 T491 T493 two reads an Agent hook skips | BUILDER-BRIEF 451 T491,T493 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+12:05:03 12:24:40  210k  58k a2202399c5b0500a2 general-purpose | Fix: 451 T495 T492 review merge tie, cascade diff | BUILDER-BRIEF 451 T495,T492 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+12:19:40 12:44:38  261k  65k a94d0b21900400a62 general-purpose | Fix: 451 T497 T494 one parse a dispatch, the gate launcher's walk | BUILDER-BRIEF 451 T497,T494 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+12:35:55 12:41:43   91k  14k a0779a80817ba58c9 general-purpose | Measure: 451 T499 plan bytes builders read | BUILDER-BRIEF 451 T499 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+12:36:06 12:52:14  171k  29k a5d6c66ba77072dce general-purpose | Fix: 451 T496 T498 vestigial escape, double log read | BUILDER-BRIEF 451 T496,T498 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+12:43:12 12:55:43  281k  34k a5437bf4fef449aae general-purpose | Build half: 451 T501 a task's plan sections | BUILDER-BRIEF 451 T501 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+12:45:32 13:17:41  438k  82k a6b70f65b692c749e general-purpose | Fix: 451 T490 the check state's parse floor | BUILDER-BRIEF 451 T490 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+12:49:54 13:06:06  196k  40k a5d8e03cb0fcd3d4c general-purpose | Fix: 451 T500 five guards' launcher starts | BUILDER-BRIEF 451 T500 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+12:56:10 13:08:26  143k  26k a390abfd4f4ab11a7 general-purpose | Closing half: 451 T501 with T502 | BUILDER-BRIEF 451 T501 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+13:06:46 13:19:17  166k  42k ac9a7ece7156991a1 general-purpose | Fix: 451 T504 three more guards onto the asker | BUILDER-BRIEF 451 T504 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+13:09:59 13:39:30  447k  78k ac9b78f908df806cf general-purpose | Fix: 451 T470 T363 per-test times, leaked processes | BUILDER-BRIEF 451 T470,T363 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+13:26:56 13:47:00  351k  51k a4de704cf7858a986 general-purpose | Fix: 451 T505 T506 stale wave rows, the scan | BUILDER-BRIEF 451 T505,T506 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+13:47:57 14:03:57  212k  60k a160aab3fd80f62c8 general-purpose | Measure: 451 T507 what the partial read still costs | BUILDER-BRIEF 451 T507 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+14:04:25 14:36:25  340k  93k affc9df2469df4042 general-purpose | Fix: 451 T508 the Bash hooks' prefilter reads | BUILDER-BRIEF 451 T508 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+14:44:25 15:05:59  435k  67k af27afd90d92ab8b4 general-purpose | Fix: 451 T510 the second tier's own denominator | BUILDER-BRIEF 451 T510 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+14:48:37 14:55:06  160k  38k a3c83ac6b93b10296 general-purpose | Orchestrator research: tonight's integration measured | BUILDER-BRIEF` line - say which you read).
+15:08:25 15:35:49  516k  92k ad3d600f395119104 general-purpose | Build half: 451 T512 task size and counts | BUILDER-BRIEF 451 T512 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+15:40:31 16:19:36  487k 111k a579319179c9c9099 general-purpose | Fix: 451 T515 pruning inside live build dirs | BUILDER-BRIEF 451 T515 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+15:40:40 16:14:20  396k  60k acac7140da4af0e11 general-purpose | Closing half: 451 T512 task size and counts | BUILDER-BRIEF 451 T512 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+16:16:11 16:20:45  112k  11k a31031f5e2f059017 general-purpose | Repair: 451 T512 coverage, four lines | BUILDER-BRIEF 451 T512 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+16:30:10 17:09:55  356k  83k a24607d072eed2445 general-purpose | Measure: 451 T520 the cache's per-tree working set | BUILDER-BRIEF 451 T520 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+16:32:16 16:50:38  165k  34k ab46027578351655c general-purpose | Fix: 451 T521 no percentages beside counts | BUILDER-BRIEF 451 T521 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+17:01:33 17:32:09  278k  73k a78f4ae95619939d6 general-purpose | Fix: 451 T522 compiles and test runs counted truly | BUILDER-BRIEF 451 T522 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+17:32:08 17:47:23  385k  59k ae5fa1714c20e443a general-purpose | Build: 461 T05 the hand-in's baseline and carry | BUILDER-BRIEF 461 T05 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+17:32:15 17:47:54  258k  47k ae07c36d06a7bc265 general-purpose | Measure: 461 T01 the night's tokens by actor | BUILDER-BRIEF 461 T01 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+17:37:51 17:59:59  276k  45k a0619a449a292a026 general-purpose | Fix: 451 T530 the gate-write guard's newline miss | BUILDER-BRIEF 451 T530 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+17:47:39 17:56:44  268k  22k a35d9a96ccc21d5e0 general-purpose | Closing half: 461 T05 the hand-in's carry | BUILDER-BRIEF 461 T05 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+17:48:15 18:01:41  285k  41k a4449e1b49373d40d general-purpose | Measure: 461 T02 the rest of the baseline | BUILDER-BRIEF 461 T02 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+17:57:18 18:09:51  254k  51k a5aad871a6d454b27 general-purpose | Build: 461 T06 the first pass's hand-in mode | BUILDER-BRIEF 461 T06 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:10:21 18:28:41  411k  69k a57396344f5c7aa3c general-purpose | Build: 461 T07 the hand-in's apply | BUILDER-BRIEF 461 T07 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+18:12:50 18:27:44  200k  44k a6c6d1e01c76fe3a5 general-purpose | Fix: 461 T34 the hand-in checks' base | BUILDER-BRIEF 461 T34 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:12:57 18:18:28  129k  20k a97b20308b08a7871 general-purpose | Fix: 461 T03 and T04, phase 0's last two | BUILDER-BRIEF 461 T03,T04 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+18:18:57 18:32:02  174k  24k abd7cdbdfeee7fac5 general-purpose | Fix: 451 T526 evict a tree past the builder count | BUILDER-BRIEF 451 T526 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:28:28 18:39:37  163k  33k aa11fab6330995f29 general-purpose | Fix: 461 T37 the push table's rows at hand-in | BUILDER-BRIEF 461 T37 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:29:01 18:39:48  307k  34k a68ed8fa932af266b general-purpose | Closing half: 461 T07 the hand-in's apply | BUILDER-BRIEF 461 T07 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+18:32:35 18:52:18  232k  45k a44771a8f0081ab8c general-purpose | Fix: 461 T38 and T40, the claims calls at hand-in | BUILDER-BRIEF 461 T38 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:40:41 18:54:34  291k  33k ad36d6e4a24a52b6c general-purpose | Fix: 461 T41 and T42, the last bases at hand-in | BUILDER-BRIEF 461 T41,T42 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+18:49:43 18:54:49  110k   7k adfb07627633b2a8a general-purpose | Repair: the red gate's coverage lines | BUILDER-BRIEF 461 T07 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:52:58 19:09:08  196k  34k a6655c79132d67255 general-purpose | Fix: 451 T517 a landed task's scratch worlds | BUILDER-BRIEF 451 T517 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:57:17 19:14:19  223k  45k acf965fff8e9e13d9 general-purpose | Fix: 451 T519 and T527, refusals said early | BUILDER-BRIEF 451 T519,T527 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+18:57:25 19:21:00  388k  47k aefaf0d4dcde0581b general-purpose | Fix: 451 T523 the trial arms' shared target | BUILDER-BRIEF 451 T523 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+19:00:01 19:05:12   96k   5k af74a1bec249c3018 general-purpose | Repair: T40's uncovered engine check | BUILDER-BRIEF 461 T38 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+19:14:31 19:25:28  233k  25k a2d57783f172e6868 general-purpose | Fix: 451 T535 the drain test's race | BUILDER-BRIEF 451 T535 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+19:18:00 19:29:09  282k  38k ac817c759b9b11bed general-purpose | Build: 461 T08 the hand-in wired in | BUILDER-BRIEF 461 T08 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+19:21:28 19:52:30  343k  88k a09ea5f15282dfe6b general-purpose | Fix: 451 T513 and T514, turns booked right | BUILDER-BRIEF 451 T513,T514 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+19:26:03 19:44:08  249k  52k a8b1a31d25905096e general-purpose | Fix: 451 T528 and T529, the phase lines told true | BUILDER-BRIEF 451 T528,T529 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+19:30:57 19:40:29  191k  32k a7c96482f5bea4a92 general-purpose | Fix: 461 T43 builders hand in their own work | BUILDER-BRIEF 461 T43 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+19:59:01 20:18:35  252k  68k acf6bddecf14f7d59 general-purpose | Fix: 461 T44 build halves and measurements hand in | BUILDER-BRIEF 461 T44 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+19:59:10 21:23:59  472k  99k aef9c1cd9a47dc214 general-purpose | Measure: 451 T536 the big records' readers | BUILDER-BRIEF 451 T536 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+19:59:18 20:30:30  307k  98k aed816cf344ac18e4 general-purpose | Fix: 451 T531 and T532 | BUILDER-BRIEF 451 T531,T532 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+20:19:21 20:35:23  249k  59k a5af2694ef9978574 general-purpose | Build: 461 T11 the lane crate and its log | BUILDER-BRIEF 461 T11 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+20:30:50 20:37:28   83k  13k a4d3b33b59cd0f57a general-purpose | Closing half: 451 T531 and T532 hand-in | BUILDER-BRIEF 451 T531,T532 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t2
+20:36:02 20:59:06  476k  79k a243c774fc18c55ad general-purpose | Build half: 461 T12 the lane's runner | BUILDER-BRIEF 461 T12 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+20:38:20 20:52:22  246k  43k a7ec85d8b886ac4d2 general-purpose | Fix: 461 T13 the lane's tree adopted | BUILDER-BRIEF 461 T13 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+20:52:56 21:08:17  229k  38k a1574ee8e891a0587 general-purpose | Fix: 461 T09 a successor's handout | BUILDER-BRIEF 461 T09 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+21:08:48 21:27:46  161k  44k a5070889f896f6aa4 general-purpose | Closing half: 461 T12 the lane's runner | BUILDER-BRIEF 461 T12 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+21:08:53 21:16:19  194k  15k a7610cda980cf0b8e general-purpose | Fix: 461 T48 the queue offers a closing half | BUILDER-BRIEF 461 T48 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+21:16:57 21:37:00  124k  24k a204b8e914d9888ed general-purpose | Fix: 461 T17 the tripwire's stand-down | BUILDER-BRIEF 461 T17 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+21:24:24 21:32:16  198k  18k a6daf554be1ef293e general-purpose | Fix: 461 T45 guard the lane's tree | BUILDER-BRIEF 461 T45 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+21:24:33 22:20:15  512k  94k a95f7064584c657ca general-purpose | Build half: 451 T537 split the large records | BUILDER-BRIEF 451 T537 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+21:28:12 21:53:27  468k  68k a0f585d739500c9a1 general-purpose | Build half: 461 T14 a batch run through the lane | BUILDER-BRIEF 461 T14 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+21:30:19 21:38:27  117k  17k aa50b558b913b7ac9 general-purpose | Repair: the lane crate's test coverage | BUILDER-BRIEF 461 T12 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+21:32:59 21:51:24  163k  23k a29284702e713bbd7 general-purpose | Fix: 461 T49 retiring the lane's tree | BUILDER-BRIEF 461 T49 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+21:53:05 21:58:59  199k  13k ac3b7787cf7dbee83 general-purpose | Fix: 461 T50 a lane tree gone mid-batch | BUILDER-BRIEF 461 T50 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+21:53:58 22:08:55  342k  42k acc7e872f5892ce4c general-purpose | Closing half: 461 T14 the lane's batch | BUILDER-BRIEF 461 T14 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+21:54:17 22:05:28  262k  26k a1227d5357ed8bd33 general-purpose | Fix: 461 T52 a batch carries only what it named | BUILDER-BRIEF 461 T52 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+21:59:18 22:13:10  226k  29k a0ade064665d8e549 general-purpose | Fix: 461 T51 a runner start that rebuilds first | BUILDER-BRIEF 461 T51 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:05:59 22:09:01   78k   6k a77ad5aa69a482210 general-purpose | Fix: 461 T46 the lane tree's help text | BUILDER-BRIEF 461 T46 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+22:08:31 22:44:35  290k  77k a18fec7bd3b454dcf general-purpose | Closing half: 451 T537 and 451's close | BUILDER-BRIEF 451 T537 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+22:09:18 22:37:25  548k  90k a98b6a798526c51ad general-purpose | Build half: 461 T15 attribution and ejection | BUILDER-BRIEF 461 T15 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+22:09:33 22:25:37  277k  55k ab6c288db6f1a7398 general-purpose | Build half: 461 T20 make lane-wait | BUILDER-BRIEF 461 T20 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+22:13:30 22:22:00  252k  28k af12ca5b9e8fd04ed general-purpose | Fix: 461 T54 a hand-in never waits on the rebuild | BUILDER-BRIEF 461 T54 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:22:20 22:29:50  204k  25k a512fae3010669365 general-purpose | Fix: 461 T55 a stopped carry's markers | BUILDER-BRIEF 461 T55 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:26:10 22:41:36  162k  30k a360b8465cd8b6dd0 general-purpose | Closing half: 461 T20 make lane-wait | BUILDER-BRIEF 461 T20 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+22:30:13 22:35:20  125k  14k a9cd29ec8f55b55be general-purpose | Fix: 461 T53 the lane status of a re-handed task | BUILDER-BRIEF 461 T53 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:36:28 23:01:49  239k  55k a393b439ee8e811ed general-purpose | Fix: 462 T371 TempDir's own subdirectory | BUILDER-BRIEF 462 T371 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+22:53:21 23:23:06  269k  67k a6a1062282969d57b general-purpose | Closing half: 461 T15 the red path | BUILDER-BRIEF 461 T15 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+22:57:15 23:03:21   75k   5k ac7203da5ae68906d general-purpose | Repair: 451 T537's coverage lines | BUILDER-BRIEF 451 T537 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+23:03:40 23:14:55  172k  40k a3278abc08b5866a5 general-purpose | Measure: 461 T10 phase 1 on real work | BUILDER-BRIEF 461 T10 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+23:12:21 23:40:39  446k  64k a04ce27919fea8f1a general-purpose | Fix: 461 T21 and T47, the Stop rule and the long-run warning | BUILDER-BRIEF 461 T21,T47 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+23:12:42 23:28:50  196k  29k a032be8f9d9ebeebf general-purpose | Fix: 461 T58 the start test under load | BUILDER-BRIEF 461 T58 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+23:15:17 23:30:41  175k  35k abd219f51e28bef8f general-purpose | Fix: 461 T60 and T59 | BUILDER-BRIEF 461 T60,T59 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+23:23:37 23:55:46  269k  66k a9dc99983fdcccc71 general-purpose | Fix: 461 T16 repairs taken by fresh builders | BUILDER-BRIEF 461 T16 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+23:28:06 23:39:34  197k  33k af8005e3c04d38ac1 general-purpose | Fix: 461 T62 a dead runner's pid, plus coverage | BUILDER-BRIEF 461 T62 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+23:31:18 00:06:19  230k  28k a3ef6f469ca1b5750 general-purpose | Fix: 461 T61 a sampler on an old binary | BUILDER-BRIEF 461 T61 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+23:40:01 00:01:46  328k  77k aa28bfe928e44ec1e general-purpose | Fix: 461 T18 the tripwire by task | BUILDER-BRIEF 461 T18 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+23:42:57 23:54:05  181k  37k a3bbb8209eb8f1bc3 general-purpose | Fix: 461 T19 a green batch whose push fails | BUILDER-BRIEF 461 T19 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+23:54:38 00:38:08  205k  58k aba3ee00b21d5849a general-purpose | Fix: 461 T56 and T64, a hand-in no runner serves | BUILDER-BRIEF 461 T56,T64 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+23:56:46 00:08:32  156k  19k a5dd43c87068bca07 general-purpose | Fix: 461 T65 a superseded repair listed open | BUILDER-BRIEF 461 T65,T63 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+00:02:18 00:26:56  270k  59k ac3f77e8cc9dd0470 general-purpose | Fix: 461 T22 phase 2's base moves to origin | BUILDER-BRIEF 461 T22 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+00:10:39 00:34:51  345k  62k ad6e28fe06678c2cc general-purpose | Fix: 461 T68 plan bundle cites another feature's decisions | BUILDER-BRIEF 461 T68 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+00:10:52 00:25:06  175k  35k ad546c41bc011fd7f general-purpose | Fix: 461 T67 an arbiter repair briefed with its ruling | BUILDER-BRIEF 461 T67 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+00:26:43 00:43:12  157k  28k aac3dfe5c7bde0b55 general-purpose | Fix: 461 T32 and T33 | BUILDER-BRIEF 461 T32,T33 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+00:38:40 00:50:11  143k  25k a2c1afeb580df9520 general-purpose | Fix: 461 T69 bundle cites non-FR/SC/D forms | BUILDER-BRIEF 461 T69 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+00:39:13 01:01:43  116k  30k a0a7a78cd483d4478 general-purpose | Fix: 462 T533 the landed tasks' old scratch | BUILDER-BRIEF 462 T533 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+00:40:06 01:42:55  266k  81k ad2559b967340432d general-purpose | Fix: 462 T301 parts 3 and 4, sweep patterns and profraw | BUILDER-BRIEF 462 T301 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+00:44:43 01:52:15  245k  46k a09b3d8b91bf2c43b general-purpose | Measure: 462 T278 coverage build keep and prune | BUILDER-BRIEF 462 T278 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+00:50:51 01:09:48  162k  25k ab8df7b0975aa2009 general-purpose | Fix: 461 T70 escaped quotes in a block's key | BUILDER-BRIEF 461 T70 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+01:08:26 01:36:30  162k  34k a610bfee245257631 general-purpose | Fix: 462 T550 the at-landing scratch rule by number | BUILDER-BRIEF 462 T550 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+01:10:48 01:46:07  218k  36k a2910fa4ac3dfb0ae general-purpose | Fix: 462 T549 the queue's order over performance-first | BUILDER-BRIEF 462 T549 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+01:36:55 01:48:09  109k  10k a96111cef0d603262 general-purpose | Fix: 461 T71 a placeholder quote read as a citation | BUILDER-BRIEF 461 T71 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+01:43:24 02:04:20  268k  36k a03e8f1ba231cd8fa general-purpose | Fix: 461 T63 one reading of the lane's states | BUILDER-BRIEF 461 T63 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+01:47:12 02:31:11  294k 105k a6a1e7dd404692d60 general-purpose | Fix: 462 T545 and T555, 451's other large records | BUILDER-BRIEF 462 T545,T555 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+01:49:06 03:05:27  365k  45k a5fc544016adf3fd2 general-purpose | Fix: 462 T544 make task-time's re-reads | BUILDER-BRIEF 462 T544 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+01:52:42 02:17:08  243k  59k a64a40deecd9cf812 general-purpose | Fix: 462 T543 make plan-delta's repeated reads | BUILDER-BRIEF 462 T543 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+02:09:39 02:29:39  249k  43k a03a83a62ab8a3b9c general-purpose | Fix: 461 T73 and T72, the lane's first-batch stops | BUILDER-BRIEF 461 T73,T72 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+02:17:50 02:52:58  477k  64k a4e88de50362d7e89 general-purpose | Fix: 462 T107 and T173, two flakes under load | BUILDER-BRIEF 462 T107,T173 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+02:32:52 02:46:59  234k  33k a901cf98303ea00d2 general-purpose | Fix: 462 T146 and T206, stale link healing | BUILDER-BRIEF 462 T146,T206 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+02:47:36 03:13:38  254k  74k a956d743d2693a315 general-purpose | Build half: 462 T321 make under-load | BUILDER-BRIEF 462 T321 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+02:53:27 03:01:44  123k  19k a877b6e00d39a651e general-purpose | Fix: 462 T120 the plan hold's joined-text refusal | BUILDER-BRIEF 462 T120 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+03:02:47 03:17:27  164k  32k af266cb661b575e4a general-purpose | Fix: 461 T74 the carry over archived sections | BUILDER-BRIEF 461 T74 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+03:03:20 03:31:18  300k  69k a550e8591189795ba general-purpose | Fix: 461 T24 the lane's halving | BUILDER-BRIEF 461 T24 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+03:05:54 03:12:29  101k  14k a9acdd6a92c229cec general-purpose | Closing half: 462 T278's plan section | BUILDER-BRIEF 462 T278 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+03:13:01 03:33:28  437k  48k a36fd93afbf126799 general-purpose | Fix: 461 T75 and T27 | BUILDER-BRIEF 461 T75,T27 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+03:14:51 03:32:23  234k  40k a3a688ae0ea14d5b1 general-purpose | Fix: 461 T40 and T28 | BUILDER-BRIEF 461 T40,T28 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+03:17:58 03:40:36  213k  54k a310237a92b1d4fd6 general-purpose | Fix: 461 T76 and T26 | BUILDER-BRIEF 461 T76,T26 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+03:30:32 03:31:23  462k   3k ad57456ea6062fef6 spec-fidelity-verify | spec-fidelity round 2: 461's US6 and FR-011 | BUILDER-BRIEF, their dispatched agents by parentAgentId, other agents only where the descript
+03:57:58 04:37:54  476k  69k a877b8e066f024630 general-purpose | Build half: 461 T81 the scheduling policy | BUILDER-BRIEF 461 T81 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+03:58:07 04:39:24  273k  69k a5be97c0d860b5634 general-purpose | Fix: 461 T77 and T79, superseded and ticked changes | BUILDER-BRIEF 461 T77,T79 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+03:58:19 04:14:21  268k  29k a6ed89cdb6f16b1e6 general-purpose | Fix: 461 T25 a carry conflict becomes a repair | BUILDER-BRIEF 461 T25 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+03:58:26 04:28:51  229k  46k a2c289b0275b5d83e general-purpose | Fix: 461 T84 a ruling filed under the wrong feature | BUILDER-BRIEF 461 T84 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+04:14:49 04:26:30  187k  26k a8e4831bfa4901247 general-purpose | Build half: 461 T36 review-tree's attribution | BUILDER-BRIEF 461 T36 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+04:26:52 04:40:45  106k  18k af7ff75ce9b36969c general-purpose | Closing half: 462 T321 make under-load | BUILDER-BRIEF 462 T321 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+04:29:36 04:48:02  320k  31k a9c6e8a6346dfc1ab general-purpose | Fix: 461 T90 a build half kept out of batches | BUILDER-BRIEF 461 T90 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+04:40:34 05:58:17  381k 101k afb9570e4978d6030 general-purpose | Measure: 462 T562 IO contention | BUILDER-BRIEF 462 T562 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+04:40:43 05:04:23  170k  34k af8397d036cbf798d general-purpose | Closing half: 461 T81 the scheduling policy | BUILDER-BRIEF 461 T81 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+05:24:19 05:46:30  278k  62k a3cd319959075a7bd general-purpose | Fix: 461 T25 rebuilt on top of T24 | BUILDER-BRIEF 461 T25 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+05:24:30 05:52:43  319k  45k a275cfe0770d113e9 general-purpose | Fix: 461 T77 and T79 rebuilt on top of T24 | BUILDER-BRIEF 461 T77,T79 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+05:24:38 05:38:35  200k  25k ab6ec5120dc2ba16b general-purpose | Fix: 461 T93's section and T86 coverage by file | BUILDER-BRIEF 461 T93,T86 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+05:39:54 05:47:24  108k  11k ae3b8509a26b7f63f general-purpose | Fix: 462 T545 and T555's coverage repair | BUILDER-BRIEF 462 T545,T555 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t269
+05:50:06 06:02:34   85k  11k a4b6a579bdad63a6b general-purpose | Fix: 462 T301 repair, its failing sweep test | BUILDER-BRIEF 462 T301 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+05:50:15 05:57:27   66k   3k a5da097c1f3ceddfc general-purpose | Fix: 462 T550 repair, its coverage | BUILDER-BRIEF 462 T550 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+06:04:06 06:14:40  165k  13k a9bd1f65221efb9ff general-purpose | Closing half: 461 T36 review-tree's own split | BUILDER-BRIEF 461 T36 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:04:15 06:31:34  229k  50k a194ad5243edc8eb8 general-purpose | Fix: 461 T29 the one route to land | BUILDER-BRIEF 461 T29 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+06:04:25 07:11:04  295k  83k af5e860e1e39c92c0 general-purpose | Fix: 461 T95 and T96, repairs that can be briefed | BUILDER-BRIEF 461 T95,T96 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t271
+06:04:34 06:27:04  226k  24k a08b984ca9f19ec4b general-purpose | Fix: 461 T87 withdraw a misfiled part-B owing | BUILDER-BRIEF 461 T87 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+06:15:14 06:41:22  345k  55k a94d4465658b6156c general-purpose | Measure: 461 T23 the lane's first real batches | BUILDER-BRIEF 461 T23 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+06:30:49 07:10:53  336k  60k ac12294225b058bf2 general-purpose | Build half: 461 T94 and T82, the scheduler wired in | BUILDER-BRIEF 461 T94,T82 KIND=build-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-b1
+06:32:10 07:02:45  274k  34k acebf3630997da6b9 general-purpose | Fix: 461 T78 halving over the named candidates | BUILDER-BRIEF 461 T78 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+06:42:01 07:17:30  254k  56k a6e21d28aa1cb0171 general-purpose | Fix: 462 T547 a split archive's repeated reads | BUILDER-BRIEF 462 T547 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+07:12:22 07:40:40  362k  82k a9e3ce0bc961abfc1 general-purpose | Closing half: 461 T82 and T94, the gate commands onto the policy | BUILDER-BRIEF 461 T82,T94 KIND=closing-half JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+07:46:05 07:59:30  164k  24k a844ba613f51e17cd general-purpose | Fix: 461 T82's pool-idle messages, reworded | BUILDER-BRIEF 461 T82,T94 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+11:34:29 12:21:44  286k  68k aa6b698ac274fa5a4 general-purpose | Fix: 461 T107 a test run's ceiling and a stalled batch's wake | BUILDER-BRIEF 461 T107 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+11:34:40 11:55:02  228k  14k ab329e5285bbc387d general-purpose | Repair r5: 461 T77 and T79's hanging tests | BUILDER-BRIEF 461 T77,T79 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+11:49:09 12:36:14  176k  45k a49e2534767a73a69 general-purpose | Fix: 462 T563 the tests' fsyncs, two levers trialled | BUILDER-BRIEF 462 T563 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+11:49:57 12:03:10   85k   9k a1f2cd064495a9ba0 general-purpose | Repair r6: 462 T301 carried onto today's main | BUILDER-BRIEF 462 T301,T374 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+11:56:10 12:57:32  307k  91k a4dac5b32a717056d general-purpose | Fix: 461 T104 set-down and task-start onto the policy | BUILDER-BRIEF 461 T104 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+12:03:58 12:43:04  241k  66k a6ad67b231652e344 general-purpose | Fix: 462 T560 plan-delta's claims hint and spec lint | BUILDER-BRIEF 462 T560 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+13:45:17 14:12:58   85k   9k a150edde5ca56d60d general-purpose | Close: 461 T104 policy-wired set-down | BUILDER-BRIEF 461 T104 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+13:45:26 14:22:50  508k  74k abe435cceaea50086 general-purpose | Fix: 461 T113 lane tree lock | BUILDER-BRIEF 461 T113 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+13:45:39 14:35:31  375k  91k ae251cd5f8be6bc21 general-purpose | Build: 462 T565 tests' tmpfs TMPDIR | BUILDER-BRIEF 462 T565 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+13:45:46 15:00:40  370k  51k ab05685cf7d9ce2da general-purpose | Fix: 462 T559 task-time's compute | BUILDER-BRIEF 462 T559 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+14:23:58 14:53:07  181k  15k ad05676afd8031a40 general-purpose | Repair r12: 461 T82/T94 coverage | BUILDER-BRIEF 461 T82,T94 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+14:24:07 14:40:59  219k  25k ad2eb0df542ed384c general-purpose | Repair r9: 461 T95/T96 inferred red | BUILDER-BRIEF 461 T95,T96 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+14:35:55 15:09:15  188k  32k ae335840bb1a8b552 general-purpose | Close: 462 T565 tests' tmpfs TMPDIR | BUILDER-BRIEF 462 T565 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+14:55:52 15:21:33  232k  63k afdbf2d4de6a8c114 general-purpose | Fix: 461 T109 hold read as red | BUILDER-BRIEF 461 T109 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+14:56:01 15:13:06  205k  34k a2931934b43690862 general-purpose | Fix: 461 T110 stale started mark | BUILDER-BRIEF 461 T110 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+15:13:29 15:35:36  391k  46k aec087e6fb005b816 general-purpose | Fix: 461 T122 coordinator passes hold lane | BUILDER-BRIEF 461 T122 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+16:00:18 17:03:17  401k  53k ae10bc295e1b63e79 general-purpose | Fix: 462 T572 coverage kept across dep change | BUILDER-BRIEF 462 T572 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+16:00:25 16:09:53   84k  14k a4bf0867501636c2d general-purpose | Repair r10: 462 T547 carry conflict | BUILDER-BRIEF 462 T547 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+16:00:34 16:17:54  268k  28k a87e632d2b55af3d4 general-purpose | Repair r13: 461 T107 carry conflict | BUILDER-BRIEF 461 T107 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+16:00:45 16:15:20  191k  21k a9f92f2b1bef136ce general-purpose | Repair r16: 461 T82/T94 carry conflict | BUILDER-BRIEF 461 T82,T94 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+16:10:49 16:25:16  101k  14k a4aab1ff4aea0393c general-purpose | Repair r17: 462 T565 one uncovered line | BUILDER-BRIEF 462 T565 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+16:21:46 16:39:56  176k  23k af60418a39c8baf69 general-purpose | Fix: 461 T124 hand-in refuses on coordinator passes | BUILDER-BRIEF 461 T124 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+16:21:57 16:37:00  178k  24k ac7c5f197f1fc1f3f general-purpose | Repair r11: 461 T77/T79 carry conflict | BUILDER-BRIEF 461 T77,T79 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+16:28:42 16:48:45  398k  46k a715c57a50cb24878 general-purpose | Build: 461 T101 batch everything waiting | BUILDER-BRIEF 461 T101 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+16:49:33 17:16:25  319k  97k a8748957089342adc general-purpose | Close: 461 T101 several-feature landing | BUILDER-BRIEF 461 T101 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+16:49:42 17:38:35  352k  69k a3d07f341b286527f general-purpose | Fix: 462 T573 hook's 45 s build wait | BUILDER-BRIEF 462 T573 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+16:49:52 17:14:48  154k  24k ac63e004a18e63154 general-purpose | Fix: 462 T568 hook suites' git fsync | BUILDER-BRIEF 462 T568 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+17:06:18 17:32:05  366k  63k a8496cc1089dc9176 general-purpose | Fix: 461 T125 hooks-only red re-run alone | BUILDER-BRIEF 461 T125 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+17:15:39 18:03:23  369k 115k a47bc0f8a3dfa45f2 general-purpose | Plan: 461 T126 three-branch design | BUILDER-BRIEF 461 T126 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+17:16:54 17:44:22  477k  63k af98b11d3282bf214 general-purpose | Close: 461 T101 paperwork and hand-in | BUILDER-BRIEF 461 T101 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+17:48:19 18:15:00  259k  21k aa39b932e8eb0dcb9 general-purpose | Integrate: 461 T101 onto T125 in run.rs | BUILDER-BRIEF 461 T101 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+17:48:29 18:06:07  174k  26k a583ec7eff54ec3b3 general-purpose | Fix: 462 T567 flaky lane-tree test | BUILDER-BRIEF 462 T567 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+17:52:05 18:17:39  255k  77k a9e2c72f9ffdd7992 general-purpose | Build: 461 T129 thin-coordinator guard | BUILDER-BRIEF 461 T129 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:09:37 18:24:25  164k  41k ac02011832f44f81e general-purpose | Close: 461 T126 design - arbiter's edits | BUILDER-BRIEF 461 T126 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+18:13:03 18:41:31  480k  88k a71dccba8203faeaa general-purpose | Build: 461 T143 promise check and owed list | BUILDER-BRIEF 461 T143 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+18:19:42 18:42:15  228k  23k a28daa2e47ef8abf1 general-purpose | Re-apply: 461 T101 onto current main | BUILDER-BRIEF 461 T101 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:19:59 18:39:55  339k  38k a02ed3866cba1288c general-purpose | Close: 461 T129 coordinator guard | BUILDER-BRIEF 461 T129 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:25:42 18:50:22  395k  52k ac5a225c193808fc8 general-purpose | Fix: 461 T147 hand-in merge reads as removals | BUILDER-BRIEF 461 T147 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+18:41:06 18:47:37   66k   4k a293cd5ad2c16bfc2 general-purpose | Fix: 461 T129 message wordings | BUILDER-BRIEF 461 T129 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+18:41:57 19:25:04  530k  89k a91023ffd2c2e4a52 general-purpose | Close: 461 T143 promise check and owed list | BUILDER-BRIEF 461 T143 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+18:51:38 19:18:43  442k  64k a7fcbef484c83040f general-purpose | Fix: 461 T146+T144 hand-in defects | BUILDER-BRIEF 461 T146,T144 KIND=fix JOBS=2 TREE=/diagram/.clones/diagram-backlog-t270
+18:51:49 19:09:39  257k  39k a8e5fb36ad0c27f29 general-purpose | Fix: 461 T108 lane wake test hang | BUILDER-BRIEF 461 T108 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+18:52:18 19:30:25  408k  69k a0f63cf9dea35584e general-purpose | Trial: 462 T579 lint placement and shared compile | BUILDER-BRIEF 462 T579 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+19:28:44 20:23:53  554k 103k a1265aaf2b28f5239 general-purpose | Build: 461 T130 the knob record | BUILDER-BRIEF 461 T130 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+19:29:02 20:05:51  578k  84k ac49c7d24a8048600 general-purpose | Build: 461 T120 the batch fix-up | BUILDER-BRIEF 461 T120 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+19:29:18 19:33:14   73k   4k ace0a7a76f54d6900 general-purpose | Fix: 461 T143 one message wording | BUILDER-BRIEF 461 T143 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+19:31:07 19:59:52  326k  93k a4e1880ab6376a29f general-purpose | Build: 461 T152 the lane hold | BUILDER-BRIEF 461 T152 KIND=build-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+19:38:33 20:12:10  375k  67k a06cadfd092ce08b6 general-purpose | Fix: 462 T575 flaky coverage runs | BUILDER-BRIEF 462 T575 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+20:01:23 20:49:31  498k  84k a5d91e296f5d37066 general-purpose | Close: 461 T152 the lane hold | BUILDER-BRIEF 461 T152 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+20:06:00 20:50:03  428k 109k a44f2bdfb70a17784 general-purpose | Measure: 461 T35 the builder count | BUILDER-BRIEF 461 T35 KIND=measurement JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+20:08:08 20:45:14  441k  54k acb744117dec97fc8 general-purpose | Close: 461 T120 the batch fix-up | BUILDER-BRIEF 461 T120 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b2
+20:12:35 20:49:50  385k  94k ac13d834acfa2074a general-purpose | Fix: 461 T153 stale-build lane start | BUILDER-BRIEF 461 T153 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+20:24:53 20:46:18  287k  54k ad7e3e66e6e56d090 general-purpose | Fix: 461 T149 ledger rows re-added | BUILDER-BRIEF 461 T149 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+20:41:03 20:56:36  106k  10k a2f4e2c9d115d1b4d general-purpose | Repair: 461 T130 coverage red r26 | BUILDER-BRIEF 461 T130 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-b3
+20:45:54 21:24:33  303k  90k a4175ee5e5d58ab8e general-purpose | Build: 461 T155 fix-up builder's road | BUILDER-BRIEF 461 T120 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b2
+20:47:05 21:02:02  192k  42k ae4297c9c616e7476 general-purpose | Fix: 462 T584 coverage report failure named | BUILDER-BRIEF 462 T584 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+20:51:19 20:57:48  187k   9k af2405dba288bd3af general-purpose | Fix: 461 T152 one message wording | BUILDER-BRIEF 461 T152 KIND=closing-half JOBS=1 TREE=/diagram/.clones/diagram-backlog-b1
+20:51:27 21:17:38  370k  58k a0cefd0f6230d97ec general-purpose | Fix: 461 T151 stale pending arbiter fix | BUILDER-BRIEF 461 T151 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+20:54:03 21:06:47  165k  26k afdd96fcb466a7c46 general-purpose | Fix: 462 T580 red lint names its lints | BUILDER-BRIEF 462 T580 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t271
+21:17:04 21:31:09  461k  52k a4dada342453987bf general-purpose | Measure: where a small task's 20 minutes go | BUILDER-BRIEF line, `grep -l "BUILDER-BRIEF 461 T110"`; they are large: read them with a scri
+21:29:32 21:37:55  121k   8k a2d906091029f95a6 general-purpose | Repair: 461 T153 coverage red r27 | BUILDER-BRIEF 461 T153 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t269
+21:35:07 21:36:21   61k   3k ae35c325b12a052f3 general-purpose | Repair: 461 T151 coverage red r28 | BUILDER-BRIEF 461 T151 KIND=fix JOBS=1 TREE=/diagram/.clones/diagram-backlog-t270
+21:35:25 21:37:53   78k   2k a34348ff9d24a9b97 general-purpose | Measure: where the long tasks' minutes go | BUILDER-BRIEF <feature> <task>"`; a task may have SEVERAL builders - a build half, a closing 

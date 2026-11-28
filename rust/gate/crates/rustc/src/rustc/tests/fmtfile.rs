@@ -263,3 +263,105 @@ fn the_toolchains_rustfmt_is_the_one_run_and_the_paths_where_there_is_none() {
         "rustfmt"
     );
 }
+
+fn git(root: &Path, args: &[&str]) {
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(done.status.success(), "{args:?}");
+}
+
+/// Feature 462 T586: the builder tier's format rewrites the changed files of the crates named - edited and untracked - and no other,
+/// and says so in one line.
+#[test]
+fn a_changed_run_formats_the_tree_s_changed_files_of_the_crates_named_and_names_them_in_one_line() {
+    let (root, ..) = two_crates();
+    unformatted(&root);
+    std::fs::write(root.join("rust/a/src/gone.rs"), "fn  gone( ) {}\n").unwrap();
+    std::fs::write(root.join("rust/a/notes.md"), "a  note\n").unwrap();
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    // the delta: `a`'s lib edited, a new file untracked, one deleted, a file that is no Rust, and `b`'s lib edited too
+    std::fs::write(root.join("rust/a/src/lib.rs"), "mod k;\nfn  f2( ) {}\n").unwrap();
+    std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
+    std::fs::write(root.join("rust/a/src/tidy.rs"), "fn t() {}\n").unwrap();
+    std::fs::write(root.join("rust/a/notes.md"), "a  second  note\n").unwrap();
+    std::fs::remove_file(root.join("rust/a/src/gone.rs")).unwrap();
+    std::fs::write(root.join("rust/b/src/lib.rs"), "fn  h2( ) {}\n").unwrap();
+    let world = world_with(&root, "exit 0");
+    fake_rustfmt(&world);
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a"]),
+    );
+    assert_eq!((done.code, done.stderr.as_str()), (0, ""));
+    assert_eq!(
+        done.stdout,
+        "rust-checks: format --changed over rust/a: 3 changed Rust file(s), rewrote rust/a/src/lib.rs, rust/a/src/new.rs\n"
+    );
+    assert_eq!(read(&root, "rust/a/src/lib.rs"), "mod k;\nfn f2( ) {}\n");
+    assert_eq!(read(&root, "rust/a/src/new.rs"), "fn n( ) {}\n");
+    // an unchanged file of the crate, another crate's changed file and a file that is no Rust keep their bytes
+    assert_eq!(read(&root, "rust/a/src/k.rs"), "fn  g( ) {}\n");
+    assert_eq!(read(&root, "rust/b/src/lib.rs"), "fn  h2( ) {}\n");
+    assert_eq!(read(&root, "rust/a/notes.md"), "a  second  note\n");
+    // a second run, both crates in one value: `a` has nothing left, `b`'s file is rewritten
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a rust/b"]),
+    );
+    assert_eq!(
+        (done.code, done.stdout.as_str()),
+        (0, "rust-checks: format --changed over rust/a rust/b: 4 changed Rust file(s), rewrote rust/b/src/lib.rs\n")
+    );
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/b"]),
+    );
+    assert_eq!(
+        done.stdout,
+        "rust-checks: format --changed over rust/b: 1 changed Rust file(s), nothing to rewrite\n"
+    );
+}
+
+/// What a format cannot mend stays red, each file said, the rest still formatted; and the words it does not take are refused.
+#[test]
+fn a_changed_run_is_red_on_a_file_rustfmt_cannot_read_and_refuses_other_words() {
+    let (root, ..) = two_crates();
+    unformatted(&root);
+    git(&root, &["init", "-q"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    std::fs::write(root.join("rust/a/src/lib.rs"), "fn  BROKEN( {\n").unwrap();
+    std::fs::write(root.join("rust/a/src/bin.rs"), [0xff, 0xfe]).unwrap();
+    std::fs::write(root.join("rust/a/src/new.rs"), "fn  n( ) {}\n").unwrap();
+    let world = world_with(&root, "exit 0");
+    fake_rustfmt(&world);
+    let done = dispatch(
+        &world,
+        &words(&["format", "--changed", "--crate", "rust/a"]),
+    );
+    assert_eq!(done.code, 1);
+    assert!(done
+        .stderr
+        .contains("rust-checks: format FAILED on rust/a/src/lib.rs\nerror: this file"));
+    assert!(done
+        .stderr
+        .contains("rust-checks: format FAILED on rust/a/src/bin.rs: "));
+    assert!(done.stdout.ends_with("rewrote rust/a/src/new.rs\n"));
+    for args in [
+        &["format", "--changed"][..],
+        &["format", "--changed", "--crate"][..],
+        &["format", "--changed", "--check", "--crate", "rust/a"][..],
+        &["lint", "--changed", "--crate", "rust/a"][..],
+    ] {
+        let done = dispatch(&world, &words(args));
+        assert_eq!(done.code, 2, "{args:?}");
+        assert!(done.stderr.contains("--changed"));
+    }
+}

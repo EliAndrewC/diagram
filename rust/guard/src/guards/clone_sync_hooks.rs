@@ -600,6 +600,14 @@ sessions')",
     // moved (`shared::lane_wake`, which `make lane-wait` reads too), before the only-session return: a coordinator whose builders
     // are subagents is the only session
     lines.extend(crate::shared::lane_wake::take_unread(&clone.join(".git")));
+    // GUARD_EDIT_OK: feature 461 T152 - adding an operation: a standing hold on the lane (`make lane-hold`) named in one line at
+    // EVERY prompt of the coordinator until `make lane-release`, beside the lane's own lines and by their mechanism - at the prompt
+    // because a Stop hook's plain output is not read by the model (461 T143's finding); a subagent's prompt is not the session's
+    if cx.input("agent_id").is_empty() {
+        let standing =
+            crate::shared::lane_hold::standing(&clone.join(".git"), crate::shared::checks::now());
+        lines.extend(standing.map(|s| format!("lane: {}", s.line(&clone))));
+    }
     if solo::alone(
         cx.solo_forced.as_deref(),
         Path::new("/proc"),

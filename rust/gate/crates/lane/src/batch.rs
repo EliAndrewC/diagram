@@ -48,7 +48,7 @@ pub const LANE_MAX: usize = usize::MAX;
 // added here adds the `forming` event that shows it (`log.rs`). Trial 458's verdict resets it with `LANE_MAX`; each batch's size
 // is its `batch` line's `changes` and its runs the `landed` line's `runs`, what the trial reads from `lane.jsonl`.
 // The phase-3 batch's other knobs, each beside its rule: `LANE_RETRY` = 0 (D6 step 5, `halve.rs`), `LANE_IDLE_S` (`runner.rs`),
-// `LANE_REPAIR_FIRST` (`l7r_shared::builder_queue::repairs::KNOB`), `HAND_IN_BASE` (`l7r_shared::builder_pool::HAND_IN_BASE`).
+// `LANE_REPAIR_FIRST` (`l7r_shared::builder_queue::repairs::KNOB`), `hand-in-base` and the tiers' knobs (`l7r_shared::tiers`, the switch record, 461 T130).
 
 /// Whether `h` is held behind an open batch (D14): an open batch carries a change of `h`'s feature that shares one of its tasks.
 fn held(h: &HandIn, w: &World) -> bool {

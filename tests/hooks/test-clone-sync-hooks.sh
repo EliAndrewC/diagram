@@ -320,6 +320,22 @@ OUT=$(printf '{"session_id":"sid-run"}' \
       | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in *"lane:"*) printf 'FAIL  the lane line was printed twice\n      out: %s\n' "$OUT"; FAILED=1 ;;
              *) printf 'ok    ...once: the read mark moved past it\n' ;; esac
+# 461 T152: a standing hold on the lane (make lane-hold) is named in one line at EVERY prompt until make lane-release - the only
+# session's too; a subagent's prompt, and a lane with no hold, say nothing of it
+printf '{"utc": "%s", "reason": "the hand landing of T101", "who": "the tree c"}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$RUNC/.git/l7r-lane/hold.json"
+HELD="lane: the lane is HELD (0 min, by the tree c: the hand landing of T101), 0 hand-in(s) waiting under it - no runner starts until: make -C $RUNC lane-release"
+for n in first next; do
+  OUT=$(printf '{"session_id":"sid-run"}' \
+        | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+  check "a standing lane hold is named on the $n prompt (461 T152)" "$HELD" "$OUT"
+done
+OUT=$(printf '{"session_id":"sid-run","agent_id":"a1b2"}' \
+      | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+check "...and not on a subagent's prompt" "" "$OUT"
+rm "$RUNC/.git/l7r-lane/hold.json"
+OUT=$(printf '{"session_id":"sid-run"}' \
+      | L7R_SOLO=1 CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+check "...nor once the hold is released" "" "$OUT"
 rm -rf "$RUNC/.git/l7r-lane"
 
 # 451 T170: an unchanged mid-task notice is said in full once, then in one line - rendered here so the message budget check holds

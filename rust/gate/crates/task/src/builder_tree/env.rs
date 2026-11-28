@@ -5,6 +5,7 @@
 use std::path::PathBuf;
 
 use l7r_shared::builder_pool;
+use l7r_shared::tiers;
 
 /// What a run reads of the world outside the repository.
 pub(crate) struct Env {
@@ -31,9 +32,12 @@ pub(crate) struct Env {
     /// The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
     /// --no-commit` (461 T05's door), given `""` and the sha, run in the tree; empty where the binary is not known (461 T09, D14).
     pub apply: Vec<String>,
-    /// Phase 2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22): a handout is refused while the
-    /// clone's HEAD holds commits `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
+    /// Phase 2's base and the staged setting's (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers::hand_in_base`, 461
+    /// T22, T130; plan D17's table: D13 is on at `staged` too): a handout is refused while the clone's HEAD holds commits
+    /// `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
     pub origin: bool,
+    /// Why the clone's knobs hand no tree out ([`knobs`], 461 T130), a line; empty where they hand one out.
+    pub knobs: String,
     /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
     pub sched: String,
 }
@@ -41,6 +45,8 @@ pub(crate) struct Env {
 impl Env {
     pub(crate) fn live() -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
+        let cwd = std::env::current_dir().unwrap_or_default();
+        let (origin, knobs) = knobs(&crate::common_text(&cwd), &var(builder_pool::HAND_IN_BASE));
         let or = |n: &str, d: &str| {
             Some(var(n))
                 .filter(|v| !v.is_empty())
@@ -62,12 +68,35 @@ impl Env {
             sampler: sampler_words(std::env::current_exe().ok(), &var("L7R_SAMPLER")),
             lane_tree: var("L7R_LANE_TREE"),
             apply: apply_words(std::env::current_exe().ok()),
-            // a knob the hand-in refuses is no phase 1: the stricter reading, origin's
-            origin: builder_pool::hand_in_base(Some(&var(builder_pool::HAND_IN_BASE)))
-                != Ok(builder_pool::Base::Clone),
+            origin,
+            knobs,
             sched: var("SCHED_OK"),
         }
     }
+}
+
+/// WHAT THE CLONE'S KNOBS SAY TO A HANDOUT (461 T130, plan D19, D17's table), read from the switch record of the clone whose git
+/// common directory is `common` ("" outside a repository: the defaults): whether D13 is on - at every hand-in base but `clone`,
+/// so at `staged` too, and at a value the reader refuses (no phase 1: the stricter reading, origin's) - and why no tree is
+/// handed out, empty where one is: `var`, a `HAND_IN_BASE=` still given in the environment, refused naming `make tiers`; a
+/// start base of `develop`, readable and not built until 461 T134; a start base the reader refuses.
+pub(super) fn knobs(common: &str, var: &str) -> (bool, String) {
+    if common.is_empty() {
+        return (true, String::new());
+    }
+    let common = std::path::Path::new(common);
+    let origin = tiers::hand_in_base(common) != Ok(builder_pool::Base::Clone);
+    let held = tiers::env_refusal(Some(var)).or_else(|| match tiers::start_base(common) {
+        Ok(tiers::Start::Origin) => None,
+        Ok(tiers::Start::Develop) => Some(tiers::unbuilt(
+            tiers::START_BASE,
+            "develop",
+            "the handout at develop's tip",
+            "T134",
+        )),
+        Err(why) => Some(why),
+    });
+    (origin, held.unwrap_or_default())
 }
 
 /// The words that ask for the clone's sampler: the gate binary `exe` with `measure sampler start`; none where the knob

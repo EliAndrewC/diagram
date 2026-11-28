@@ -8,7 +8,7 @@
 //!   clone's HEAD (detached) and marked held, its path on stdout; with none free, ONE more made (`<clone>-b<N>`) up to the cap
 //!   (`L7R_BUILDER_POOL`, `builder_pool::CAP`), said to be cold, its guard binary built before it is handed out (451 T286: a fresh
 //!   tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
-//!   2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22) a handout is refused while the clone's HEAD
+//!   2's base (the clone's `hand-in-base` not `clone`, `l7r_shared::tiers`, 461 T22, T130) a handout is refused while the clone's HEAD
 //!   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
 //!   A BATCH'S FIX-UP IS HANDED OUT AT THE BATCH (`take <tasks> <feature> at=<ref>`, 461 T155; `make builder-brief KIND=fixup`
 //!   alone asks it): the tree is brought to the commit `<ref>` names - `refs/l7r/batch/<id>`, the batch as the lane carried it -
@@ -60,6 +60,8 @@ use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::{self, Tree};
 use l7r_shared::speckit::marks;
 use serde_json::json;
+
+use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
@@ -573,6 +575,16 @@ fn make_cold(
     reply(format!("{tree_text}\n"), notes, 0)
 }
 
+/// A HOLD'S END DROPS THE ARBITER FIX ITS HAND-IN NEVER CARRIED (461 T151): `make builder-done ... ARBITER_FIX=` keeps the fix
+/// pending before the hand-in's first pass and across a refusal (461 T144), so a tree released with no done commit left an entry
+/// the task's later landing settled with that builder's note and test, for work that never landed. Each entry so dropped is a line
+/// here; a hand-in that ended named its commit first (`builder_done`'s `kept_in`), and its entry stays. `make builder-tree-drop`
+/// asks nothing more: it takes only a free tree, and a tree is freed here or at a landed hold's handout, both of which ask this.
+fn unended_fixes(p: &Pool, tree: &Path) -> String {
+    let (Ok(said) | Err(said)) = landing::released(&p.clone, tree);
+    said
+}
+
 pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Reply {
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
@@ -603,6 +615,7 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
             )
         };
         let _ = writeln!(said, "builder-tree: {} is free ({was} released), the tree and its build cache left in place, {state}", t.tree.display());
+        said.push_str(&unended_fixes(p, &t.tree));
     }
     if said.is_empty() {
         return reply(
@@ -950,7 +963,7 @@ use start::{cold_at, freed_landed, start_of};
 
 pub(crate) use env::Env;
 #[cfg(test)]
-use env::{apply_words, sampler_words};
+use env::{apply_words, knobs, sampler_words};
 
 #[cfg(test)]
 pub(crate) mod tests;

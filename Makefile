@@ -18,7 +18,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
-	 switches _switch research-deferred research-open \
+	 switches _switch research-deferred research-open tiers \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
@@ -129,7 +129,7 @@ COHORT_FRESH = 4
 # ---- iteration switches (dev/switches.json) ----
 SWITCH = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" switches
 
-switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244)
+switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
 	@$(SWITCH) show
 claims-report-only: ## [project] CLAIMS AT REPORT - a claims finding refuses no landing and files no task; it is checked and listed by make claims-report (feature 445; the shipped state)   REASON="..."
 ##  REASON=<text>  why claims go to report - recorded with who and when
@@ -149,6 +149,17 @@ research-deferred: ## [project] RESEARCH DEFERRED - no research-pass dispatch an
 research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass runs when a decision needs it, and each port stage's end searches the backlog it touched (feature 451 T244)   REASON="..."
 ##  REASON=<text>  why research reopens - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
+# THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
+# recorded setting with its reason, changed in one place"): read from the CLONE'S dev/switches.json by every tree
+# (rust/guard/shared/src/tiers.rs, the one reader), never from the environment - a variable on one make line reached one process.
+tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-checks and land-tier-wait-s, each with its value, reason, who and when, what it takes and what it sets, read from the clone's dev/switches.json by every tree of the clone; with SET= one knob is set in the clone (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed - an unknown knob or value refused with the list; staged and develop are set like any value and refused by make builder-done and make builder-tree until 461 T133 and T134 build them   [SET=<knob>=<value> REASON="<why>"]
+##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
+##  REASON=<text>       why - recorded with who and when
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	  if [ -z "$$SET" ]; then "$$gate" lane tiers; exit $$?; fi; \
+	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  git add dev/switches.json && git commit -q -m "chore: tiers $$SET - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$$SET" "$$REASON" || exit 1; \
+	  exit $$rc
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
@@ -725,7 +736,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 # check, land and only then the next brief (dev/measurements/2026-11-27/tree-idle/results.md). MSG and GUARD are free text: the
 # binary reads them from the environment, never from the recipe. `rust/gate/crates/task/src/builder_done.rs`.
 .PHONY: builder-done
-builder-done:   ## [project] a builder's end in one command, the HAND-IN (feature 461 T08, l7r-gate land --hand-in): the task's pool tree (found in the registry) applied onto where work lands (HAND_IN_BASE: origin, origin/main after a fetch, phase 2 and the default since 461 T22; clone, the clone's HEAD, phase 1) by the carry's rules, uncommitted - a conflict no rule resolves left in the tree with its files named, resolved and resumed by running this again, a resume whose base moved meanwhile (other work landed) applied again onto the base as it is now before anything is committed, only what is new left to resolve (461 T146) - then the landing's first pass in its hand-in mode (each refusal printed with its fixing command, nothing committed; no coverage, no gate), then committed on that base - MSG the subject, the guard-edit reason's line from GUARD=, the co-author trailer - kept under refs/l7r/done/<feature>-<task> and on the pool's log, the tree released, the next dispatch printed and "handed in to the lane"; refused with nothing done on an unfinished cherry-pick or merge, an unmerged path, a conflict's markers, nothing to commit, a guard file changed with no GUARD= (the re-run printed), or the task's earlier done commit not yet carried; it never lands or pushes (feature 451 T394, 461 T07); ARBITER_FIX= hands in the round arbiter's tooling fix made inside the task - kept pending on the task as make arbiter-fix-done LANDING= keeps one, nothing asked committed, the lane's landing settling it in its tick commit (461 T144)   T=<task(s)> MSG="<the commit's subject>" [F=<feature>] [GUARD="<guard-edit reason>"] [HAND_IN_BASE=clone|origin] [ARBITER_FIX="<trigger(s)>" NOTE="<what was built>" TEST=<its test>]
+builder-done:   ## [project] a builder's end in one command, the HAND-IN (feature 461 T08, l7r-gate land --hand-in): the task's pool tree (found in the registry) applied onto where work lands (the knob hand-in-base of make tiers, read from the clone's dev/switches.json by every tree since 461 T130 - origin, origin/main after a fetch, phase 2 and the default since 461 T22; clone, the clone's HEAD, phase 1; staged, staging's tip, refused until 461 T133 builds it; a HAND_IN_BASE= given here is refused, naming make tiers) by the carry's rules, uncommitted - a conflict no rule resolves left in the tree with its files named, resolved and resumed by running this again, a resume whose base moved meanwhile (other work landed) applied again onto the base as it is now before anything is committed, only what is new left to resolve (461 T146) - then the landing's first pass in its hand-in mode (each refusal printed with its fixing command, nothing committed; no coverage, no gate), then committed on that base - MSG the subject, the guard-edit reason's line from GUARD=, the co-author trailer - kept under refs/l7r/done/<feature>-<task> and on the pool's log, the tree released, the next dispatch printed and "handed in to the lane"; refused with nothing done on an unfinished cherry-pick or merge, an unmerged path, a conflict's markers, nothing to commit, a guard file changed with no GUARD= (the re-run printed), or the task's earlier done commit not yet carried; it never lands or pushes (feature 451 T394, 461 T07); ARBITER_FIX= hands in the round arbiter's tooling fix made inside the task - kept pending on the task as make arbiter-fix-done LANDING= keeps one, nothing asked committed, the lane's landing settling it in its tick commit (461 T144)   T=<task(s)> MSG="<the commit's subject>" [F=<feature>] [GUARD="<guard-edit reason>"] [ARBITER_FIX="<trigger(s)>" NOTE="<what was built>" TEST=<its test>]
 	@if [ -z "$(T)" ] || [ -z "$$MSG" ]; then printf 'make builder-done: T=<task(s)> and MSG="<the commit'"'"'s subject>" are required   [F=<feature>] [GUARD="<guard-edit reason>"]\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" land --hand-in "$(T)" "$(or $(F),$(SPECIFY_FEATURE))"
 
@@ -742,7 +753,7 @@ queue-add:      ## [project] append one entry to the feature's queue, read back 
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" queue-add "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$$CRATE" "$$FILES" "$$WAITS" "$(LOAD)"
 builder-next:   ## [project] the next task to hand a pool tree, the scheduling policy's pick (dev/builder-policy.txt, 461 T82: its classes, then each feature's form, over every queue, lane repair and unlisted task) among the queues' READY entries whose crates and files overlap no task holding a tree, the work no queue line names that it ranks first named before it with its make queue-add (a shared crate or path, or one under the other by whole path components; waits=alone only with no tree held), with its exact make builder-brief command (its ENTRY=, which names the entry on the done line), each READY entry passed over and why, and the pool's count against L7R_BUILDERS (3); with none, why - what make builder-done prints as its first step and the pool-idle Stop guard refuses a turn's end over (feature 451 T313, T297)   [F=<feature>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-next "$(or $(F),$(SPECIFY_FEATURE))"
-lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11)
+lane:           ## [project] the landing lane as it stands, computed from the pool's log, the done refs, origin/main and the lane's log (l7r-lane/lane.jsonl in the git common directory): each hand-in on the lane with its state (waiting, in batch, ejected -> repair), each open batch with its state, the last landed batch and the repairs open; reads only, no fetch (feature 461 T11); and, where they differ, the commit the running runner was built from beside origin/main's - a runner whose tree's tool moved starts again on that build before its next batch (461 T153)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane status
 
 lane-start:     ## [project] start the landing lane's runner, detached (l7r-gate lane --work, a session and process group of its own), one a clone by its flock on l7r-lane/lane.lock in the git common directory - a second start says the first's pid; it resumes the log's last open batch, and ends after LANE_IDLE_S (3600, a GUESS knob) with no hand-in; every hand-in starts it from phase 2's base (HAND_IN_BASE=origin) (feature 461 T12)   [LANE_IDLE_S=<seconds>] [LANE_POLL_S=<seconds>]
@@ -753,6 +764,12 @@ lane-stop:      ## [project] stop the landing lane's runner: after the batch in 
 
 lane-wait:      ## [project] the coordinator's wake-up, run with run_in_background: true: blocks until the lane owes a line past l7r-lane/read-mark (a landed batch's status, a repair entry naming the agent to dispatch, an arbiter owed, the runner dead over an open batch - said once a death, after LANE_DEAD_GRACE_S, 30, a GUESS knob), prints those lines, moves the mark and exits 0; no ceiling of its own; the prompt hook prints and marks any unread line too (feature 461 T20, D9)   [LANE_WAIT_POLL_S=<seconds>] [LANE_DEAD_GRACE_S=<seconds>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane wait
+
+lane-hold:      ## [project] HOLD the landing lane for a landing by hand, recorded (l7r-lane/hold.json in the git common directory: utc, reason, who; a hold line of the lane's log): while it stands a builder's hand-in still commits and queues but starts no runner (it prints one line saying so), make lane-start is refused naming it, a running runner ends after its batch in flight - the hold asks that stop itself, no make lane-stop beside it (NOW=1 there still ends the batch at once) - make lane shows it first, make lane-wait calls nothing of it a fault and wakes once where a hand-in or an open batch has waited under it LANE_HOLD_STALE_S, every prompt of the coordinator names it in one line (clone-sync) and the pool-idle Stop guard holds the Stop once hand-ins have waited under it LANE_HOLD_STALE_S (1800, a GUESS knob); a second hold is refused and the first stands (feature 461 T152)   REASON="<why, two words or more>" [WHO="<who holds it; default the tree it is run in>"]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane hold
+
+lane-release:   ## [project] lift make lane-hold's hold (a release line of the lane's log) and, from phase 2's base, start the runner where a hand-in waits or a batch is open - the hand-ins queued under the hold started none; with no hold it says so (feature 461 T152)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane release
 
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
@@ -1335,11 +1352,18 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - test
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
 # runs 19.8 against lint 33.2 and test builds 6.2, and every memory and compiler peak fell where three trees were in a coverage build
 # at once. The second tier is the landing's gate (make land), once over the batch carried into the clone.
-builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - test, lint and format --check over every crate CRATE= names, and the push's audit-register row over the tree's delta (451 T527), all reported, red if any is; no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
+# IT FORMATS BEFORE IT CHECKS, AND ASKS THE LINE BAR (feature 462 T586, the GM 2026-11-28: "twenty minutes as the floor of a tiny change
+# is unacceptable"; dev/measurements/2026-11-28/small-task-floor/results.md, cut 5): 3 of the six smallest tasks paid a format-only red
+# and the re-run it forced, and 461 T110 and T153 first met the 1,000-line bar at make builder-done. So its first step rewrites the
+# changed Rust files of the crates named (format --changed, one line naming them; first, so the tests and lint are kept on the
+# formatted text) and it runs no format --check - that stays the landing tier's, make static's - and its last asks the push's
+# file-scale bar of the delta's files, the one check the hand-in's first pass asks of the whole tree.
+builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then test and lint over each crate, the push's audit-register row over the tree's delta (451 T527) and the 1,000-line bar over the delta's files (file-scale --delta, the hand-in's own check asked early, its refusal naming the file, its lines and the split, 462 T586), all reported, red if any is; no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
 	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
-	for step in test lint "format --check"; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
-	"$$g" check audit-register --delta "$$top" || rc=1; exit $$rc
+	for step in "format --changed" test lint; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
+	"$$g" check audit-register --delta "$$top" || rc=1; \
+	"$$g" check file-scale --delta "$$top" || rc=1; exit $$rc
 
 # FR-008's timer (feature 449 T169): T99's method - each test alone, best of three, a fresh TMPDIR, timed around the process - which
 # T160, T164, T167 and T168 each ran by hand. It reports and never refuses: time is never a gate (the GM's performance rule).

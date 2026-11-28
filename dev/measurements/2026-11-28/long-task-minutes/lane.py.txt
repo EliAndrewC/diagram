@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""the lane log's lines that name one of the tasks: batches, runs, ejects, landings (owed lines carry the words). Read-only."""
+import json,re,sys
+L='/diagram/.clones/diagram-backlog/.git/l7r-lane/lane.jsonl'
+pat=re.compile(sys.argv[1]); n=int(sys.argv[2]) if len(sys.argv)>2 else 330
+for line in open(L):
+    try: e=json.loads(line)
+    except Exception: continue
+    if e['utc']<'2026-11-28T11': continue
+    s=json.dumps(e)
+    if e['event'] in('eject','landed','run','batch','carry') or pat.search(s):
+        if pat.search(s) or e['event'] in ('landed','eject'):
+            x={k:v for k,v in e.items() if k not in('utc','event','unserved','changes','set','landed')}
+            if pat.search(s): print(e['utc'][11:19],e['event'],json.dumps(x)[:n])

@@ -1,0 +1,21 @@
+before run1: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before run2: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before run3: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before run4: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before run5: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before run6: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run1: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run2: tests test result: ok. 32 passed; 0 failed profiles=20 cut=3
+  cut: rust-860309-17576447610726479430_21.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+  cut: rust-860364-17576447610726479430_10.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+  cut: rust-860365-17576447610726479430_11.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+before-io run3: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run4: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run5: tests test result: ok. 32 passed; 0 failed profiles=20 cut=4
+  cut: rust-862929-17576447610726479430_1.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+  cut: rust-862967-17576447610726479430_17.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+  cut: rust-862968-17576447610726479430_18.profraw 68072 bytes - invalid instrumentation profile data (file header is corrupt)
+  cut: rust-863020-17576447610726479430_4.profraw 0 bytes - empty raw profile file
+before-io run6: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run7: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0
+before-io run8: tests test result: ok. 32 passed; 0 failed profiles=20 cut=0

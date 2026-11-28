@@ -13,11 +13,12 @@ use serde_json::Value;
 
 use super::super::tests::{fx, has, key, push_call, tool, Fx};
 use super::super::unfinished::tests::{repo, TASKS};
-use super::{io, must, none as clear, pass, run, Asked, FirstPass};
+use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod fix;
 mod fixup;
 mod moved;
+mod phases;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
@@ -505,7 +506,15 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
         &root,
         &knob,
         2,
-        "HAND_IN_BASE is origin (origin/main after a fetch, phase 2, the default) or clone",
+        "the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone",
+    );
+    // 461 T130, plan D17's table: staged is readable and not built - refused where the base is found, naming the task that builds it
+    let staged = handed(&tree, "staged", &clear);
+    nothing_done(
+        &root,
+        &staged,
+        2,
+        "hand-in: refused - nothing done: hand-in-base is staged, and the staged setting is not built yet (461 T133 builds the hand-in onto staging's tip) - until it lands: make tiers SET=hand-in-base=origin",
     );
     // the arm in land.rs: the arguments checked as make builder-done checks them
     let usage = super::super::cli(&["--hand-in".to_owned()], &tree);
@@ -854,4 +863,44 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
         &pass(&fx.land, &asked).join("\n"),
         "a measurement's record could not be looked for: git diff --cached --name-only no-such-base -- failed",
     );
+}
+
+/// 461 T130, plan D19: the base is the CLONE'S switch record's - not the tree's own checkout's copy, and not the environment's,
+/// where a `HAND_IN_BASE=` is refused naming `make tiers`.
+#[test]
+fn the_base_is_read_from_the_clone_s_record_by_every_tree_and_never_from_the_environment() {
+    use l7r_shared::builder_pool::Base;
+    let (dir, root, tree) = pool("hand-in-knob");
+    let record = |at: &Path, base: &str| {
+        let entry = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
+        put(at, "dev/switches.json", &entry);
+    };
+    // no record: today's base, from the clone and from its tree
+    assert_eq!(base_of(&root, None), Ok(Base::Origin));
+    assert_eq!(base_of(&tree, None), Ok(Base::Origin));
+    // the tree's own copy says nothing
+    record(&tree, "clone");
+    assert_eq!(base_of(&tree, None), Ok(Base::Origin));
+    for (word, base) in [
+        ("clone", Base::Clone),
+        ("origin", Base::Origin),
+        ("staged", Base::Staged),
+    ] {
+        record(&root, word);
+        assert_eq!(base_of(&tree, None), Ok(base));
+        assert_eq!(base_of(&root, Some("")), Ok(base));
+    }
+    record(&root, "soon");
+    let err = base_of(&tree, None).unwrap_err();
+    assert!(err.starts_with("hand-in-base takes clone, origin, staged, not \"soon\""));
+    // the variable, on any record: refused, and the hand-in with it
+    record(&root, "origin");
+    let err = base_of(&tree, Some("clone")).unwrap_err();
+    assert!(err.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
+    assert!(err.contains("make tiers SET=hand-in-base=clone REASON="));
+    // outside a repository there is no clone to read
+    let err = base_of(&dir.join("nowhere"), None).unwrap_err();
+    assert!(err.contains("git rev-parse --path-format=absolute --git-common-dir failed"));
+    // the process's own reading: no variable in a test's environment, the record's value
+    assert_eq!(super::base(&tree), Ok(Base::Origin));
 }

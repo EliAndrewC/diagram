@@ -7,7 +7,8 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{dir, holds, holds_at, origin_base, FILE, RUNNER_LOCK};
+use super::{dir, holds, holds_at, serves_hand_ins, FILE, RUNNER_LOCK};
+use crate::builder_pool::Base;
 use crate::tempdir::TempDir;
 use crate::tool::flock;
 
@@ -15,6 +16,13 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::create_dir_all(dir(common)).unwrap();
     let text: String = lines.iter().map(|l| l.to_string() + "\n").collect();
     std::fs::write(dir(common).join(FILE), text).unwrap();
+}
+
+/// The clone's record says the hand-in base (461 T130: the knob is the clone's `dev/switches.json`, never the environment).
+fn knob(clone: &Path, base: &str) {
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    let record = json!({"hand-in-base": {"state": base}});
+    std::fs::write(clone.join(crate::switches::FILE), record.to_string()).unwrap();
 }
 
 fn git(repo: &Path, args: &[&str]) -> String {
@@ -72,8 +80,8 @@ fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
 #[test]
 fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     // phase 1's base, named (461 T64: unset is phase 2's)
-    crate::env::set("HAND_IN_BASE", "clone");
     let t = TempDir::new("lane-holds-hand-in");
+    knob(t.path(), "clone");
     let shas = repo(&t, &["one", "two"]);
     let common = t.path().join(".git");
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
@@ -135,10 +143,18 @@ fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() 
     assert_eq!(holds_at(&common, true), None);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
-    crate::env::set("HAND_IN_BASE", "origin");
-    assert_eq!(holds(&common), Some(want.clone()));
+    // no entry in the clone's record is origin, and the environment says nothing any more (461 T130)
     crate::env::set("HAND_IN_BASE", "clone");
-    assert_eq!(holds(&common), None);
+    assert_eq!(holds(&common), Some(want.clone()));
+    for serves in ["origin", "staged"] {
+        knob(t.path(), serves);
+        assert_eq!(holds(&common), Some(want.clone()));
+    }
+    crate::env::set("HAND_IN_BASE", "origin");
+    for quiet in ["clone", "soon"] {
+        knob(t.path(), quiet);
+        assert_eq!(holds(&common), None);
+    }
     assert_eq!(holds_at(&common, true), Some(want.clone()));
     assert_eq!(holds_at(&common, false), None);
     // with the lane's log, a runner that idled out: the same
@@ -155,11 +171,24 @@ fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() 
     assert_eq!(holds_at(&common, true), None);
 }
 
+/// Plan D17's table: the lane serves hand-ins at `origin` and at `staged`; `clone` and a refused value start nothing.
 #[test]
-fn the_phase_2_base_is_unset_empty_or_origin_as_t22_reads_it() {
-    assert!(origin_base(Some("origin")));
-    assert!(origin_base(Some("")));
-    assert!(origin_base(None));
-    assert!(!origin_base(Some("clone")));
-    assert!(!origin_base(Some("soon")));
+fn the_lane_serves_hand_ins_at_origin_and_staged_alone() {
+    assert!(serves_hand_ins(&Ok(Base::Origin)));
+    assert!(serves_hand_ins(&Ok(Base::Staged)));
+    assert!(!serves_hand_ins(&Ok(Base::Clone)));
+    assert!(!serves_hand_ins(&Err("soon".to_owned())));
+}
+
+/// A `knob` line (461 T130, data-model.md's row) is no batch's and no hand-in's: inside an open batch it changes nothing held.
+#[test]
+fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
+    let t = TempDir::new("lane-holds-knob");
+    let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
+    let knob = json!({"event": "knob", "knob": "hand-in-base", "from": "origin", "to": "staged", "why": "w", "who": "E"});
+    lane(t.path(), &[batch.clone(), knob.clone()]);
+    assert_eq!(holds(t.path()).as_deref(), Some("batch 461-1 is open"));
+    let landed = json!({"event": "landed", "batch": "461-1"});
+    lane(t.path(), &[batch, landed, knob]);
+    assert_eq!(holds(t.path()), None);
 }

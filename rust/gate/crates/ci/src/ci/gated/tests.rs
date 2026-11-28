@@ -1,7 +1,7 @@
 //! The route and a gated push's conditions, on a real repository with a stand-in Python.
 
 use super::super::fixtures::{commit, git, put, repo, scratch};
-use super::{cli, entry};
+use super::{cli, entry, excused, green_since_edit, merged_engine_green};
 use crate::state;
 
 fn ask(dir: &std::path::Path, args: &[&str]) -> crate::Reply {
@@ -150,4 +150,20 @@ fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
     let here = Under(Some(dir.display().to_string()));
     let got = super::guarded(&["nonsense".to_owned()], &dir, &here, None);
     assert!(!got.stderr.contains("make ci-status"));
+}
+
+/// The GM's expedite (2026-11-28): a failed condition passes on a reason of two words or more and says what it excused; one word, no
+/// reason, or a condition that already holds changes nothing.
+#[test]
+fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {
+    let refused = excused(green_since_edit(None, "h"), Some("the staging chain"));
+    assert!(refused.passed);
+    assert_eq!(
+        refused.why,
+        "EXPEDITED - the staging chain; the full `make done` is owed on main afterwards (unexcused: no local check recorded - run \
+         `make done` first)"
+    );
+    assert!(excused(merged_engine_green(None, "k"), Some("the staging chain")).passed);
+    assert!(!excused(green_since_edit(None, "h"), Some("hurry")).passed);
+    assert!(!excused(green_since_edit(None, "h"), None).passed);
 }

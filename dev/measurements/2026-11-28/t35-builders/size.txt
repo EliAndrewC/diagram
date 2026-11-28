@@ -1,0 +1,11 @@
+regime | mean trees over the task's span | code tasks with a done commit readable | brief-to-hand-in min, median | non-test code lines | test lines | prose lines (specs, dev, docs)
+A | <=2.5 | 17 | 24.2 | median 210, 25th-75th 123-523, largest 1015 | median 149, 25th-75th 78-331, largest 468 | median 280, 25th-75th 188-412, largest 821
+A | 2.5-3.5 | 67 | 19.7 | median 94, 25th-75th 38-188, largest 976 | median 108, 25th-75th 44-221, largest 651 | median 217, 25th-75th 168-310, largest 22293
+A | >3.5 | 96 | 19.5 | median 110, 25th-75th 42-211, largest 976 | median 118, 25th-75th 62-199, largest 673 | median 185, 25th-75th 138-277, largest 178430
+C | 2.5-3.5 | 8 | 3.2 | median 312, 25th-75th 178-724, largest 898 | median 285, 25th-75th 186-530, largest 974 | median 442, 25th-75th 354-728, largest 732
+C | >3.5 | 19 | 25.2 | median 224, 25th-75th 23-621, largest 1198 | median 352, 25th-75th 56-530, largest 1063 | median 369, 25th-75th 116-554, largest 2721
+fix tasks only, every regime's warm hours (A and C): brief-to-hand-in minutes by non-test code lines of the hand-in
+  code + test lines 0-50: n 21, median 12.8 min, 25th-75th 10.4-17.9, largest 85.5
+  code + test lines 50-200: n 56, median 16.9 min, 25th-75th 11.3-22.1, largest 48.9
+  code + test lines 200-600: n 73, median 21.2 min, 25th-75th 15.0-30.0, largest 76.4
+  code + test lines 600-up: n 21, median 27.5 min, 25th-75th 20.8-31.9, largest 66.6

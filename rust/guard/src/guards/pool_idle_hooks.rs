@@ -21,6 +21,14 @@
 //! `BUILDER_BRIEF_OK` is: a message that mentions the token in a sentence, after a bullet or in backticks has not taken it, and
 //! the block says "start a line".
 //!
+//! THE LANE'S HOLD (461 T152; `shared::lane_hold`): where hand-ins wait under a `make lane-hold` older than `LANE_HOLD_STALE_S` (30
+//! minutes, a GUESS knob) the coordinator's Stop is HELD with `make lane-release`, so a hold placed for a hand landing is not
+//! forgotten once the landing ends; a line that starts `LANE_HOLD_OK: <reason>` escapes, recorded. A hold with nothing waiting
+//! under it holds no Stop however old: it delays no one's work. A PASSING Stop says nothing of a hold - a Stop hook's plain output
+//! is not read by the model, so the standing hold is named at every PROMPT instead (`clone-sync-hooks`, the lane's lines there) -
+//! and where another rule of this guard holds the Stop, its block ends with the hold's ONE line (`lane_hold::Standing::line`: its
+//! age, holder and reason, the hand-ins waiting under it and the release command).
+//!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
 //! GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
 //! is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
@@ -37,6 +45,7 @@ use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_queue::{self, Idle, Verdict};
 use crate::shared::escape::enough;
+use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::log::fire;
 use crate::shared::session::Session;
@@ -167,6 +176,82 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
     }
 }
 
+// GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's hold: the Stop held once hand-ins wait under an old one, its line ending any block
+/// The hold rule's escape, which starts its line as [`ESCAPE`] does.
+static HOLD_ESCAPE: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?m)^[ \t]*LANE_HOLD_OK[ \t]*[=:][ \t]*(.*)$"));
+
+const HOLD_TOKEN: &str = "LANE_HOLD_OK";
+
+/// What the hold rule (461 T152) says of one stop.
+#[derive(Debug, PartialEq, Eq)]
+pub(crate) enum Hold {
+    /// No hold stands (or the stop is a subagent's, or of no clone): nothing said.
+    Quiet,
+    /// A hold stands and this rule passes the stop: its one line, said only as the last line of another rule's block.
+    Named(String),
+    /// A stale hold's escape with its reason: this rule passes the stop, recorded; its line as [`Hold::Named`]'s.
+    Escaped { why: String, line: String },
+    /// The escape with no reason: held.
+    NoReason,
+    /// Held: hand-ins wait under a hold past the bound - what it is, how many wait, and the clone whose `make lane-release` lifts it.
+    Held {
+        said: String,
+        waiting: usize,
+        clone: PathBuf,
+    },
+}
+
+/// The bound a hold with hand-ins waiting may reach before the stop is held: `LANE_HOLD_STALE_S`, else [`lane_hold::STALE_S`] (a
+/// GUESS knob); a value that is no number is the default's.
+fn stale_s() -> f64 {
+    crate::shared::env::opt("LANE_HOLD_STALE_S")
+        .and_then(|v| v.trim().parse().ok())
+        .unwrap_or(lane_hold::STALE_S)
+}
+
+/// The verdict of the hold rule on one stop of the session whose clone is `clone`, at `now` (seconds since the epoch), the bound
+/// `bound` seconds: a standing hold (`shared::lane_hold::standing`, one read of a missing file where none stands) carries its one
+/// line for another rule's block, and where hand-ins wait under one past the bound the stop is held with the release command.
+pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f64) -> Hold {
+    if !field(input, "agent_id").is_empty() {
+        return Hold::Quiet;
+    }
+    let Some(clone) = clone else {
+        return Hold::Quiet;
+    };
+    let Some(s) = lane_hold::standing(&clone.join(".git"), now) else {
+        return Hold::Quiet;
+    };
+    let line = format!("pool-idle: {}", s.line(clone));
+    if !s.stale(bound) {
+        return Hold::Named(line);
+    }
+    match reason(&HOLD_ESCAPE, field(input, "last_assistant_message")) {
+        Some(why) if enough(&why) => Hold::Escaped { why, line },
+        Some(_) => Hold::NoReason,
+        None => Hold::Held {
+            said: s.said,
+            waiting: s.waiting,
+            clone: clone.to_path_buf(),
+        },
+    }
+}
+
+/// The hold rule's block; none where the stop passes.
+pub(crate) fn hold_refusal(hold: &Hold) -> Option<String> {
+    match hold {
+        Hold::Quiet | Hold::Named(_) | Hold::Escaped { .. } => None,
+        Hold::NoReason => Some(format!(
+            "pool-idle: {HOLD_TOKEN} with no reason. Start a line with: {HOLD_TOKEN}: <why the lane stays held, two words or more>\n"
+        )),
+        Hold::Held { said, waiting, clone } => Some(format!(
+            "pool-idle: the lane is HELD ({said}) and {waiting} hand-in(s) wait under it. Release it before this turn ends (it starts the runner):\n  make -C {} lane-release\nOr start a line of your final message with: {HOLD_TOKEN}: <why the lane stays held, two words or more>\n",
+            clone.display()
+        )),
+    }
+}
+
 /// The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
 fn reason(escape: &Regex, message: &str) -> Option<String> {
     let m = escape.captures(message).ok().flatten()?;
@@ -217,11 +302,36 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
     }
-    // ONE block for both rules: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
-    let block: String = [refusal(&said), lane_refusal(&lane)]
-        .into_iter()
-        .flatten()
-        .collect();
+    // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
+    let hold_said = judge_hold(&event.input, clone, crate::shared::checks::now(), stale_s());
+    let named = match &hold_said {
+        Hold::Quiet | Hold::NoReason | Hold::Held { .. } => None,
+        Hold::Named(one) | Hold::Escaped { line: one, .. } => Some(one),
+    };
+    match &hold_said {
+        Hold::Quiet | Hold::Named(_) => {}
+        Hold::Escaped { why, .. } => log("escaped", why, HOLD_TOKEN),
+        Hold::NoReason => log(
+            "blocked",
+            "LANE_HOLD_OK with no reason",
+            "LANE_HOLD_OK-no-reason",
+        ),
+        Hold::Held { said, .. } => log("blocked", said, "lane-held-stale"),
+    }
+    // ONE block for every rule: each refused stop is a wake of the coordinator's whole context (540k-966k tokens, D9)
+    let mut block: String = [
+        refusal(&said),
+        lane_refusal(&lane),
+        hold_refusal(&hold_said),
+    ]
+    .into_iter()
+    .flatten()
+    .collect();
+    // the hold's one line ends the block where another rule holds the stop; a passing stop says nothing of it (a Stop's plain
+    // output is not read by the model: the prompt names a standing hold, `clone-sync-hooks`)
+    if let Some(one) = named.filter(|_| !block.is_empty()) {
+        let _ = writeln!(block, "{one}");
+    }
     (!block.is_empty())
         .then_some(Answer::StopBlock(block))
         .into_iter()

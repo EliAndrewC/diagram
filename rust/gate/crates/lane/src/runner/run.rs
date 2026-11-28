@@ -89,9 +89,10 @@ use crate::attribute::{self, Change, Refusal, Verdict};
 use crate::halve::{self, Halving, Next};
 use crate::log::{self, Batch, HandIn, World};
 use crate::{batch, tree_lock};
+use bring::{bring, outrun};
 
 /// What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
-pub const STRIPPED: [&str; 10] = [
+pub const STRIPPED: [&str; 11] = [
     "MSG",
     "GUARD",
     "T",
@@ -102,6 +103,7 @@ pub const STRIPPED: [&str; 10] = [
     "MFLAGS",
     "MAKELEVEL",
     "L7R_FEATURE_DIRECTORY",
+    super::LOCK_FD,
 ];
 /// The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";
@@ -110,15 +112,13 @@ pub const ATTEMPTS: &str = "attempts";
 pub struct Lane<'a> {
     pub common: &'a Path,
     pub now: &'a dyn Fn() -> f64,
-    /// The environment the gate's event log is found by (`L7R_EVENTS_DIR`), as the landing's own `make` inherits it: the process's
-    /// ([`process_env`]) in the runner, a test's own (451 T38: no session's export reaches a test).
+    /// The environment the gate's event log is found by (`L7R_EVENTS_DIR`), as the landing's own `make` inherits it, and the runner's
+    /// build's id is read from (`L7R_GATE_BUILD`, 461 T153): the process's in the runner (`work_cli`'s `env`), a test's own (451
+    /// T38: no session's export reaches a test).
     pub env: &'a dyn Fn(&str) -> Option<String>,
-}
-
-/// The process's environment, the runner's [`Lane::env`].
-#[must_use]
-pub fn process_env(name: &str) -> Option<String> {
-    std::env::var(name).ok()
+    /// Set by a step or a resume that found the tree's tool no longer this runner's build (461 T153, [`outrun`]); the runner's
+    /// loop reads it and ends, and the runner replaces itself with the tree's.
+    pub moved: &'a std::cell::RefCell<Option<super::Moved>>,
 }
 
 impl Lane<'_> {
@@ -217,6 +217,9 @@ pub fn step(l: &Lane) -> Result<bool, String> {
         return Ok(filed);
     }
     let id = batch::next_id(&lane);
+    if outrun(l, &id)? {
+        return Ok(filed);
+    }
     let shas: Vec<&str> = picked.iter().map(|h| h.commit.as_str()).collect();
     l.append("batch", &json!({"batch": id, "changes": shas}))?;
     held.name(&format!("the lane's batch {id} (runner pid {pid})"));
@@ -244,6 +247,9 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         return Ok(());
     }
     let _held = tree_lock::wait(l.common, &who)?;
+    if outrun(l, &b.id)? {
+        return Ok(());
+    }
     again(l, b, remaining)
 }
 
@@ -285,25 +291,6 @@ fn in_tree(tree: &Path, args: &[&str], env: &[(&str, &str)]) -> Command {
     }
     c.envs(env.iter().copied());
     c
-}
-
-/// The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`).
-fn bring(l: &Lane, id: &str) -> Result<PathBuf, String> {
-    let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &l.clone_dir());
-    if brought.code != 0 {
-        return Err(format!("lane: batch {id}: {}", brought.stderr.trim()));
-    }
-    let tree = PathBuf::from(brought.stdout.trim());
-    // THE BUILD AT THE RESET (461 T54): the reset moved the tree's sources; where nothing is carried after it, no `make` of the
-    // batch runs the launcher, and the next start's build (T51) waited out the whole move in a hand-in's foreground - up to 112 s
-    // measured 2026-11-27 (T51's scratch timing). With a carry it is the build `make carry`'s launcher would make; a failure stops
-    // nothing here: the carry's launcher, or the next start, says why. Every reset of a batch builds (461 T15: a red attempt's
-    // rest runs again on the tree reset anew).
-    let launcher = tree.join("scripts/gates").join(super::LAUNCHER);
-    if launcher.is_file() {
-        let _ = super::prebuild(&launcher);
-    }
-    Ok(tree)
 }
 
 /// The batch `id` of `changes` (of any features, 461 T101) run on the lane's tree (the module's doc, steps 1-4): attempts until every change is
@@ -959,6 +946,7 @@ fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
     }
 }
 
+mod bring;
 mod eject;
 mod fixup;
 mod flaky;

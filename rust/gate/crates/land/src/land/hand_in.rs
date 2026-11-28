@@ -9,8 +9,8 @@
 //! 1. today's refusals are asked (`Found::unready`: an unfinished operation, an unmerged path, a conflict's markers, nothing to
 //!    commit, a guard file with no `GUARD=`, the task's earlier done commit not yet carried
 //!    and not built on by the tree's handout, 461 T09), nothing done on any;
-//! 2. the base is found FIRST - `HAND_IN_BASE` (a GUESS knob, `dev/audits/hand-in-base.md`, read by [`base`], the one reading in
-//!    `l7r_shared::builder_pool::hand_in_base`, 461 T22): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
+//! 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `dev/audits/hand-in-base.md`, read by [`base`] from the
+//!    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130; `staged` refused until 461 T133 builds it): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
 //!    origin`, `clone` (phase 1) the clone's HEAD - so a fetch that fails refuses with nothing done (the
 //!    plan's step 3 fetches after the scratch commit; fetching first changes nothing else and leaves no scratch commit to undo). The
 //!    fetch is asked only for `origin`: in phase 1 nothing reads `origin/main`, and the clone's HEAD is in the shared object store;
@@ -33,7 +33,7 @@
 //!    what tells a file a rule resolved back to the base's own text from one missing (T05). The tree's HEAD is the base it stopped
 //!    on, and the stop is finished there. A scratch ref with no base file in this tree, or a tree no longer at that base, is
 //!    another tree's or a stale one, refused with its `git update-ref -d`, never resumed.
-//!    THEN THE BASE IS READ AGAIN (461 T146; [`base_now`], step 2's own reading, so whatever `HAND_IN_BASE` names): a resume that
+//!    THEN THE BASE IS READ AGAIN (461 T146; [`base_now`], step 2's own reading, so whatever the knob `hand-in-base` names): a resume that
 //!    ends verified on a base that is no longer the hand-in base - other work landed while the builder resolved - is not committed
 //!    there. The work as it stands resolved is committed as a NEW scratch commit on the old base (the first left unreferenced, as
 //!    step 8 leaves one), the refs and the base file moved to it, and step 4 run again onto the base as it is now: the builder
@@ -65,6 +65,7 @@
 //! on the base.
 
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
@@ -72,6 +73,7 @@ use l7r_gate_task::tick::Section;
 use l7r_shared::builder_pool::{self, Base};
 use l7r_shared::builder_queue::repairs;
 use l7r_shared::guards::conflict_marker_hooks::has_conflict;
+use l7r_shared::tiers;
 
 use super::carry::apply::{apply, ended, verified, Applied};
 use super::carry::{resolve_all, Form};
@@ -140,12 +142,12 @@ fn record_refusal(asked: &Asked) -> Option<String> {
 /// The first pass's seam (D3 step 4): each reason it refuses the applied tree, with its fixing command.
 pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 
-/// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD`, `HAND_IN_BASE` and the arbiter's fix (`ARBITER_FIX`, `NOTE`, `TEST`)
-/// from the environment; the first pass T06's hand-in mode (461 T08).
+/// `l7r-gate land --hand-in <tasks> <feature>`, `MSG`, `GUARD` and the arbiter's fix (`ARBITER_FIX`, `NOTE`, `TEST`) from the
+/// environment, the base from the clone's switch record ([`base`], 461 T130); the first pass T06's hand-in mode (461 T08).
 pub(super) fn cli(args: &[String], cwd: &Path) -> Reply {
     let var = |n: &str| std::env::var(n).unwrap_or_default();
     let (msg, guard) = (var("MSG"), var("GUARD"));
-    run(args, cwd, &msg, &guard, &base(), &asking(fix_of(&var)))
+    run(args, cwd, &msg, &guard, &base(cwd), &asking(fix_of(&var)))
 }
 
 /// The first pass as the process asks it, the fix it was given kept beside it.
@@ -189,7 +191,8 @@ fn pended(land: &Land, fix: &Fix, asked: &Asked) -> Result<(), String> {
 /// (`fix_hold_landing`, 451 T182), and the lane's landing of the task settles it in its tick commit - the entry is the clone's, in
 /// the git directory every tree of it shares. A fix that cannot be kept is the pass's one reason, nothing committed. A decision: a
 /// bundle's fix is pending on its FIRST task (the hand-in's own key), and an entry stays where the pass then refuses - the rerun
-/// needs no `ARBITER_FIX=` again, and only a landing of that task reads it.
+/// needs no `ARBITER_FIX=` again, and it is this tree's hand-in's alone (461 T151: read here until the hand-in ends, then by the
+/// landing that holds its commit; dropped where the tree is released with none).
 pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<String> {
     // a batch's fix-up keeps no done ref a landing reads a pending fix from, and its tasks are the batch's (461 T155)
     if let Some(f) = fix.filter(|_| asked.kind == repairs::FIXUP) {
@@ -201,13 +204,30 @@ pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<St
     pass(land, asked)
 }
 
-/// THE BASE A HAND-IN LANDS ON, as this process's environment sets it (`HAND_IN_BASE`; 461 T22): the land crate's one public reading,
-/// which the binary's runner start (`land_or_hand_in`) asks too, so an unset knob is `origin` for both.
+/// THE BASE A HAND-IN LANDS ON (the knob `hand-in-base`; 461 T22, T130, plan D19): the land crate's one public reading, which the
+/// binary's runner start (`land_or_hand_in`) asks too. It is the CLONE'S switch record's value (`l7r_shared::tiers::hand_in_base`,
+/// found from the git common directory of `cwd`, so a builder's tree at an older commit reads what the coordinator set), an unset
+/// knob `origin`; a `HAND_IN_BASE=` in the environment, the knob until T130, is refused naming `make tiers`.
 ///
 /// # Errors
-/// A value that is neither `origin` nor `clone`, in words that name both.
-pub fn base() -> Result<Base, String> {
-    builder_pool::hand_in_base(std::env::var(builder_pool::HAND_IN_BASE).ok().as_deref())
+/// The variable given; `cwd` in no repository; a record or a value the reader refuses, in words that name the knob's values.
+pub fn base(cwd: &Path) -> Result<Base, String> {
+    base_of(
+        cwd,
+        std::env::var(builder_pool::HAND_IN_BASE).ok().as_deref(),
+    )
+}
+
+/// [`base`] with the variable's value given.
+pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
+    if let Some(why) = tiers::env_refusal(var) {
+        return Err(why);
+    }
+    let common = must(
+        cwd,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    )?;
+    tiers::hand_in_base(Path::new(&common))
 }
 
 /// The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
@@ -226,6 +246,9 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     let Some(d) = found else {
         return vec![format!("no single specs/{}* directory with a tasks.md in {} - the first pass cannot be asked; name the feature as F= names it (make builder-done T={} F=<feature>)", asked.feature, asked.tree.display(), asked.tasks.join(","))];
     };
+    // the pass's own Phase lines name the hand-in's first task and feature (462 T586, `Land::pass_step`)
+    land.landing_tasks.replace(asked.tasks.to_vec());
+    land.landing_feature.replace(super::name_of(&d));
     // a batch's fix-up: the delta-wide part alone, no task's rows (461 T155)
     if asked.kind == repairs::FIXUP {
         return land
@@ -274,6 +297,38 @@ pub(super) fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
         ));
     }
     Ok(out.trim().to_owned())
+}
+
+/// The feature a hand-in's Phase lines are filed under: its spec directory's name where the tree holds one, else its key as given.
+fn log_feature(tree: &Path, feature: &str) -> String {
+    l7r_gate_task::tick::spec_dir(tree, feature)
+        .map_or_else(|| feature.to_owned(), |d| super::name_of(&d))
+}
+
+/// One step of a hand-in's, written as its Phase line at its end (feature 462 T586; the steps and the why: `phase.rs`,
+/// [`super::phase::HAND_IN`]).
+fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
+    let root = l7r_shared::env::Rooted::process(f.tree());
+    let feature = log_feature(f.tree(), f.feature());
+    super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
+}
+
+/// The `lane-start` line (feature 462 T586), written by the binary once the lane's runner start returned: `args` the hand-in's
+/// (`--hand-in <tasks> <feature>`), `started` whether a hand-in ended with its commit where the lane serves hand-ins - nothing
+/// written otherwise, nor for a landing's arguments.
+pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: bool) {
+    if let (true, [flag, tasks, feature, ..]) = (started, args) {
+        if flag == "--hand-in" {
+            let tasks: Vec<String> = tasks
+                .split([',', ' '])
+                .filter(|t| !t.is_empty())
+                .map(str::to_owned)
+                .collect();
+            let root = l7r_shared::env::Rooted::process(cwd);
+            let feature = log_feature(cwd, feature);
+            super::phase::hand_in_line(&root, (&feature, &tasks), "lane-start", began, 0);
+        }
+    }
 }
 
 /// A hand-in under way: the tree found, its scratch commit and its base, and where its files are.
@@ -338,26 +393,33 @@ pub(super) fn run(
         Ok(b) => *b,
         Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
     };
+    let began = SystemTime::now();
     let f = match builder_done::found(args, cwd, msg, guard) {
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
+    stepped(&f, "found", began, 0);
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
     let done = if fixup::is(&f) {
         fixup::handed(&f, first)
     } else {
         handed(&f, base, first)
     };
-    done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2))
+    let done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
+    stepped(&f, "end", began, done.code);
+    done
 }
 
 /// THE HAND-IN BASE AS IT IS NOW (step 2; 461 T146), the one reading a fresh hand-in and a resume share: `origin/main` after `git
-/// fetch origin`, or the clone's HEAD as the tree was just found. A fetch that fails is the refusal to say, nothing done.
+/// fetch origin`, or the clone's HEAD as the tree was just found. A fetch that fails is the refusal to say, nothing done; so is
+/// `staged` (461 T130), a value the knob takes and no hand-in can use until 461 T133 builds its arm here.
 fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>, String> {
     match base {
         Base::Clone => Ok(Ok(f.clone_head().to_owned())),
         Base::Origin => {
+            let began = SystemTime::now();
             let (rc, out) = git(tree, &["fetch", "-q", "origin"])?;
+            stepped(f, "fetch", began, rc);
             if rc != 0 {
                 return Ok(Err(said(
                     format!(
@@ -369,6 +431,19 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
                 )));
             }
             must(tree, &["rev-parse", "origin/main"]).map(Ok)
+        }
+        // 461 T130, plan D17's table: readable, and refused for use until T133 builds the hand-in onto `staging` - its arm
+        Base::Staged => {
+            let why = tiers::unbuilt(
+                tiers::HAND_IN_BASE,
+                "staged",
+                "the hand-in onto staging's tip",
+                "T133",
+            );
+            Ok(Err(said(
+                format!("hand-in: refused - nothing done: {why}\n"),
+                2,
+            )))
         }
     }
 }
@@ -404,6 +479,7 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
 /// whose base moved comes through here again (461 T146), its HEAD the base it stopped on and its work as the builder resolved it.
 fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     let f = hand.f;
+    let began = SystemTime::now();
     f.sweep();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
@@ -421,7 +497,10 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
-    match placed(hand) {
+    let applied = placed(hand);
+    let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
+    stepped(f, "apply", began, i32::from(unverified));
+    match applied {
         Ok(applied) => outcome(hand, applied, first),
         Err(why) => {
             hand.undo()?;
@@ -525,6 +604,7 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2));
     }
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
+    let began = SystemTime::now();
     let reasons = first(&Asked {
         tree: &hand.tree,
         base: &hand.base,
@@ -533,10 +613,12 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         note: message.lines().next().unwrap_or_default(),
         kind: &kind,
     });
+    stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
     if !reasons.is_empty() {
         return Ok(said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2));
     }
     // the records a clear first pass wrote into the tree go into the commit with the work (D4)
+    let began = SystemTime::now();
     must(&hand.tree, &["add", "-A"])?;
     let staged = lines(&must(
         &hand.tree,
@@ -547,12 +629,15 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: nothing to hand in - the base {base} already holds every change of the work (its scratch commit {}); make builder-tree-release T={} F={} frees the tree\n", Hand::short(&hand.sha), hand.f.tasks().join(","), hand.f.feature()), 2));
     }
     let (rc, out) = git(&hand.tree, &["commit", "-q", "-C", &hand.sha])?;
+    stepped(hand.f, "commit", began, rc);
+    let began = SystemTime::now();
     if rc != 0 {
         return Ok(said(format!("hand-in: git commit failed in {tree} - nothing committed; the work stands applied, uncommitted; run it again: {again}\n{}\n", out.trim()), 1));
     }
     let sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
     let mut kept = hand.f.kept(&sha, true);
     hand.spent()?;
+    stepped(hand.f, "keep", began, kept.code);
     kept.stdout = format!(
         "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there\n{}",
         kept.stdout

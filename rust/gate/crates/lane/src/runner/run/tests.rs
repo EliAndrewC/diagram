@@ -232,11 +232,17 @@ fn now() -> f64 {
     1000.0
 }
 
+/// A [`Lane::moved`] of its own for a lane no test reads it of: nothing is handed a build's id (`no_env`), so nothing sets it.
+fn unmoved() -> &'static std::cell::RefCell<Option<crate::runner::Moved>> {
+    Box::leak(Box::default())
+}
+
 fn lane_of(w: &World) -> Lane<'_> {
     Lane {
         common: &w.common,
         now: &now,
         env: &no_env,
+        moved: unmoved(),
     }
 }
 
@@ -623,11 +629,6 @@ fn a_first_pass_row_naming_two_changes_routes_each_as_a_refusal_and_the_rest_lan
 }
 
 #[test]
-fn the_runner_s_environment_is_the_process_s() {
-    assert_eq!(super::process_env("PATH"), std::env::var("PATH").ok());
-}
-
-#[test]
 fn a_killed_runner_s_open_batch_resumes_as_its_next_attempt() {
     let w = world("lane-run-resume-two");
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
@@ -930,5 +931,6 @@ mod freeze;
 mod halving;
 mod hold;
 mod mixed;
+mod outrun;
 mod tree_lock;
 mod tripwire;

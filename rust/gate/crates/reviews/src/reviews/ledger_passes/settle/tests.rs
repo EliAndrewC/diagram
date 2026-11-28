@@ -151,3 +151,33 @@ fn a_repeat_is_one_pass_and_a_row_answers_by_its_cells() {
     assert!(unanswered(&[logged], &text).unwrap().is_empty());
     assert_eq!(unanswered(&ps[..1], &text).unwrap().len(), 1);
 }
+
+#[test]
+fn a_line_is_its_pass_by_check_and_cost_whatever_its_other_cells() {
+    // 461 T149: the carry's merge of the ledger asks the writer's own identity of a row, line by line
+    let row = |acted: &str, cost: &str| {
+        format!("| 2026-11-28 | spec-fidelity | a plan | CLEAR | words | judgment | - | {acted} | {cost} |")
+    };
+    let key = super::line_key(&row("applied", "67 s | 115k in (95k cached) /  5.9k out"));
+    let cells = ["spec-fidelity", "67 s", "115k in (95k cached) / 5.9k out"];
+    assert_eq!(key, Some(cells.map(str::to_owned).into()));
+    // the same pass written with another `acted on` cell is that pass; another cost is another
+    assert_eq!(
+        super::line_key(&row("filed", "67 s | 115k in (95k cached) / 5.9k out")),
+        key
+    );
+    assert_ne!(
+        super::line_key(&row("applied", "68 s | 115k in (95k cached) / 5.9k out")),
+        key
+    );
+    // no whole row: one short of a cell, the table's head and rule, a heading, prose
+    for line in [
+        "| 2026-11-28 | spec-fidelity | a plan | CLEAR | 67 s | 1k in / 1k out |",
+        "| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+        "## Another heading",
+        "words",
+    ] {
+        assert_eq!(super::line_key(line), None, "{line}");
+    }
+}

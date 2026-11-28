@@ -1,0 +1,60 @@
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/gate/crates/rustc" --only "$ONLY"
+rust-checks: test FAILED on rust/gate/crates/rustc
+
+running 6 tests
+
+failures:
+
+---- rustc::tests::cover::a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed stdout ----
+rust-checks: the coverage run failed on a - fix what it names (a failing test), then ask again:
+---- x::one stdout ----
+thread 'x::one' panicked at a/src/lib.rs:3:5:
+---- y::two stdout ----
+boom
+
+rust-checks: cover build of 1 crate(s) 0.0 s
+rust-checks: cover tests and reports of 1 crate(s), 1 at a time 0.0 s
+rust-checks: cover tests a 0.0 s
+
+thread 'rustc::tests::cover::a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed' panicked at gate/crates/rustc/src/rustc/tests/cover.rs:267:44:
+called `Result::unwrap()` on an `Err` value: Os { code: 2, kind: NotFound, message: "No such file or directory" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+---- rustc::tests::cover::a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report stdout ----
+rust-checks: the coverage run failed on a - fix what it names (a failing test), then ask again:
+warning: cover-browser/view/browser/rust-3077229-17576447610726479430_1.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: cover-browser/view/browser/rust-3077195-17576447610726479430_11.profraw: invalid instrumentation profile data (file header is corrupt)
+warning: rust-863020-17576447610726479430_4.profraw: empty raw profile file
+error: no profile can be merged
+error: failed to merge profile data: process didn't exit successfully: `llvm-profdata merge` (exit status: 1)
+
+
+thread 'rustc::tests::cover::a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report' panicked at gate/crates/rustc/src/rustc/tests/cover.rs:177:5:
+assertion failed: got[&a].is_empty()
+
+---- rustc::tests::cover::a_report_s_other_failures_say_report_and_are_not_run_again stdout ----
+rust-checks: the coverage run failed on a - fix what it names (a failing test), then ask again:
+note: one
+the tool is missing
+
+rust-checks: cover build of 1 crate(s) 0.0 s
+rust-checks: cover tests and reports of 1 crate(s), 1 at a time 0.0 s
+rust-checks: cover tests a 0.0 s
+rust-checks: cover report a 0.0 s
+
+thread 'rustc::tests::cover::a_report_s_other_failures_say_report_and_are_not_run_again' panicked at gate/crates/rustc/src/rustc/tests/cover.rs:233:5:
+assertion `left == right` failed
+  left: ""
+ right: "rust-checks: the coverage REPORT failed on a - every test passed; `cargo llvm-cov report` itself failed, so no line is judged and no test is to fix:\nnote: one\nthe tool is missing\n  fix: what `cargo llvm-cov report` names above - its own failure, not a test's - then ask again\n  the red run's whole output: /tmp/l7r-tmp/l7r-rust-tests-rustc-p2597919-0/l7r-tmp/l7r-gate-check-rustc-target-p2603826-8/cover-a/red-a.log\n"
+
+
+failures:
+    rustc::tests::cover::a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed
+    rustc::tests::cover::a_report_s_other_failures_say_report_and_are_not_run_again
+    rustc::tests::cover::a_report_that_refuses_a_cut_profile_is_run_again_once_and_says_report
+
+test result: FAILED. 3 passed; 3 failed; 0 ignored; 0 measured; 177 filtered out; finished in 0.32s
+
+
+rust-checks: 1 crate(s) failed test - fix the failing test cargo names
+make: *** [Makefile:1319: rust-test] Error 1

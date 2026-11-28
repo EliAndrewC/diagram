@@ -1,0 +1,4 @@
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/gate/crates/rustc" --only "$ONLY"
+rust-checks: test ONLY "rustc::tests::cover" on rust/gate/crates/rustc: 6 ran, 177 filtered out - a part, not kept as the crate's green
+rust-checks: test clean on 1 crate(s)
+rust-checks: ONLY "rustc::tests::cover" ran a part of each crate's tests, NOT kept as its green - `make builder-checks` runs the whole crate

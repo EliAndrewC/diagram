@@ -247,3 +247,75 @@ fn several_over_the_bar_list_largest_first_and_a_path_is_shown_from_its_root() {
     }
     assert_eq!(crowded(&dir, 3).len(), 3);
 }
+
+fn git(dir: &Path, args: &[&str]) {
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(done.status.success(), "{args:?}");
+}
+
+/// Feature 462 T586: the first tier asks the bar of the delta's files - an untracked one and an edited one - and never of a file the
+/// base already held; its last lines name each file, its lines and the fix.
+#[test]
+fn the_delta_form_refuses_a_new_or_edited_file_past_the_bar_and_names_the_file_its_lines_and_the_split(
+) {
+    let dir = repo("delta");
+    put(&dir, "old.rs", &lines(MAX_LINES + 9));
+    put(&dir, "edit.rs", &lines(3));
+    commit(&dir);
+    let root = dir.display().to_string();
+    let clear = ask(&["--delta", &root]);
+    assert_eq!(
+        (clear.code, clear.stdout.as_str()),
+        (
+            0,
+            "check-file-scale: no file of the delta (0 named) is past the 1,000-line bar\n"
+        )
+    );
+    put(&dir, "edit.rs", &lines(MAX_LINES + 18));
+    put(&dir, "new.rs", &lines(MAX_LINES + 37));
+    put(&dir, "small.rs", &lines(2));
+    let refused = ask(&["--delta", &root]);
+    assert_eq!((refused.code, refused.stdout.as_str()), (1, ""));
+    assert!(
+        refused.stderr.contains("2 file(s) past the 1,000-line bar")
+            && !refused.stderr.contains("old.rs")
+    );
+    let fix = " lines (+37 past the bar) - split it into a directory-module of files of about 666 lines (the procedure above), never trim it\n";
+    assert!(refused.stderr.ends_with(&format!(
+        "check-file-scale: {root}/new.rs is 1037{fix}check-file-scale: {root}/edit.rs is 1018{}",
+        fix.replace("+37", "+18")
+    )));
+    // the whole tree's form ends the same way, so the last 600 characters a landing's first pass shows name the file
+    let whole = ask(&[&root]).stderr;
+    let tail: String = whole.chars().skip(whole.chars().count() - 600).collect();
+    assert!(tail.contains("old.rs is 1009 lines (+9 past the bar) - split it"));
+}
+
+/// The delta's base: the merge base with origin/main where there is one, a hand-in's named base over it; outside a repository
+/// no file is named.
+#[test]
+fn the_delta_is_read_from_the_merge_base_or_the_base_a_hand_in_names() {
+    let dir = repo("delta-base");
+    put(&dir, "a.rs", "x = 1\n");
+    commit(&dir);
+    git(&dir, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    put(&dir, "mine.rs", &lines(MAX_LINES + 1));
+    commit(&dir);
+    put(&dir, "later.rs", &lines(MAX_LINES + 2));
+    commit(&dir);
+    let root = dir.display().to_string();
+    let refused = ask(&["--delta", &root]).stderr;
+    assert!(
+        refused.contains("mine.rs is 1001 lines") && refused.contains("later.rs is 1002 lines")
+    );
+    let named = l7r_gate_core::delta_base::with("HEAD~1", || ask(&["--delta", &root]).stderr);
+    assert!(!named.contains("mine.rs") && named.contains("later.rs is 1002 lines"));
+    let bare = scratch("delta-bare");
+    put(&bare, "big.rs", &lines(MAX_LINES + 1));
+    assert_eq!(ask(&["--delta", &bare.display().to_string()]).code, 0);
+}

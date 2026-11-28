@@ -108,7 +108,7 @@ fn owed(bytes: &[u8]) -> Vec<String> {
 //   stands reads as waiting - which `make carry` (the ref deleted at its end) does not leave.
 // - in PHASE 1 a waiting hand-in counts ONLY WHILE THE RUNNER LIVES (a deliberate deviation from D9's literal "a waiting hand-in"):
 //   before T22 flips `HAND_IN_BASE` no hand-in starts the runner (T12 Decision 6), the coordinator lands each by hand, and a wait
-//   over it could never wake (`wake::unserved` is quiet there on purpose). From PHASE 2'S BASE ([`origin_base`], 461 T64) it counts
+//   over it could never wake (`wake::unserved` is quiet there on purpose). From PHASE 2'S BASE ([`serves_hand_ins`], 461 T64, T130) it counts
 //   whether the runner lives or not: every hand-in starts the runner there, so one no runner serves is a start that failed, and the
 //   wait this rule keeps armed says that death once (`wake::unserved`, 461 T56).
 
@@ -126,27 +126,27 @@ pub fn runner_lives(common: &Path) -> bool {
     })
 }
 
-/// THE PHASE-2 BASE, ASKED IN ONE PLACE (461 T56, T64): whether `knob`, `HAND_IN_BASE`'s value, puts hand-ins on `origin/main`,
-/// where every hand-in starts the runner (T12 Decision 6). T22's meaning: unset, empty or `origin` is phase 2; `clone` (and any word
-/// T22's `l7r_shared::builder_pool::hand_in_base` refuses, whose hand-in starts nothing) is not. The Stop rule ([`holds`]) and
-/// `make lane-wait` (the lane crate's `wake.rs`) both ask it, here because the guard reaches no gate crate; it asks T22's reader,
-/// so one reading says the base everywhere. In code, not a make default: the Stop hook and `make lane-wait` never see a
-/// `HAND_IN_BASE=` given on `make builder-done`'s command line.
+/// WHETHER THE LANE SERVES HAND-INS, ASKED IN ONE PLACE (461 T56, T64; named for what it asks by T130, plan D17 - it was
+/// `origin_base`, and a reader that asks "is it `origin`" would read the third value as phase 1: no runner started, a quiet Stop
+/// rule): whether `base`, the hand-in base as `crate::tiers::hand_in_base` read it, has every hand-in start the runner (T12
+/// Decision 6). `origin` and `staged` do; `clone` (phase 1: the coordinator lands by hand) and a value the reader refuses, whose
+/// hand-in starts nothing, do not. The Stop rule ([`holds`]), `make lane-wait` (the lane crate's `wake.rs`) and the hand-in's
+/// runner start (the binary's `land_or_hand_in`) all ask it, here because the guard reaches no gate crate. The value is the
+/// clone's switch record's, never the environment's: the Stop hook and `make lane-wait` never saw a `HAND_IN_BASE=` given on
+/// `make builder-done`'s command line.
 #[must_use]
-pub fn origin_base(knob: Option<&str>) -> bool {
-    use crate::builder_pool::{hand_in_base, Base};
-    matches!(hand_in_base(knob), Ok(Base::Origin))
+pub fn serves_hand_ins(base: &Result<crate::builder_pool::Base, String>) -> bool {
+    use crate::builder_pool::Base;
+    matches!(base, Ok(Base::Origin | Base::Staged))
 }
 
 /// What the lane under the git common directory `common` holds for its coordinator, said in a few words: its first open batch, else
-/// its first waiting hand-in - in phase 1 only while the runner lives, from phase 2's base whether it lives or not ([`holds_at`]);
-/// none where it holds neither. The base is this process's `HAND_IN_BASE`, read by [`origin_base`].
+/// its first waiting hand-in - in phase 1 only while the runner lives, where the lane serves hand-ins whether it lives or not
+/// ([`holds_at`]); none where it holds neither. The base is the clone's record's (`crate::tiers::hand_in_base`), asked by
+/// [`serves_hand_ins`].
 #[must_use]
 pub fn holds(common: &Path) -> Option<String> {
-    holds_at(
-        common,
-        origin_base(crate::env::opt("HAND_IN_BASE").as_deref()),
-    )
+    holds_at(common, serves_hand_ins(&crate::tiers::hand_in_base(common)))
 }
 
 /// [`holds`] on the base given, `origin` true from phase 2's base. In phase 1 a lane with no log holds nothing; from phase 2's a
@@ -161,10 +161,26 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
     if !origin && (lane.is_empty() || !runner_lives(common)) {
         return None;
     }
+    waiting(common, &lane).first().map(|h| {
+        let short = h.commit.get(..10).unwrap_or(&h.commit);
+        format!(
+            "hand-in {} {} ({short}) waiting",
+            h.feature,
+            h.tasks.join(",")
+        )
+    })
+}
+
+// GUARD_EDIT_OK: feature 461 T152 - the waiting hand-ins assembled once for the Stop rule and the hold's rule (`lane_hold::standing`)
+/// The hand-ins waiting on the lane under `common` (`lane`, its log), `origin/main` not asked ([`waiting_unasked`], the Stop rule's
+/// reading): the pool's log and the done refs read here. One assembly for [`holds_at`] and the hold's rule
+/// (`crate::lane_hold::standing`, 461 T152).
+#[must_use]
+pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     let all = hand_ins(&lines_of(&common.join(POOL_LOG)));
     // no hand-in ever: no git spawned, a Stop of every phase-2 coordinator asks this
     if all.is_empty() {
-        return None;
+        return all;
     }
     let refs = std::process::Command::new("git")
         .arg("-C")
@@ -174,14 +190,7 @@ pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
     let refs: BTreeSet<String> = refs.lines().map(str::to_owned).collect();
-    waiting_unasked(&all, &refs, &lane).first().map(|h| {
-        let short = h.commit.get(..10).unwrap_or(&h.commit);
-        format!(
-            "hand-in {} {} ({short}) waiting",
-            h.feature,
-            h.tasks.join(",")
-        )
-    })
+    waiting_unasked(&all, &refs, lane)
 }
 
 #[cfg(test)]
