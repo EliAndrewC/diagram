@@ -1553,31 +1553,38 @@ engine speed, so the performance checklist does not apply.
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
 
-### T108 (<why: the finding or measurement that files it>)
+### T108 (a `wake::tests` run of the lane crate hung in a builder's tree until ended by hand, observed 2026-11-28, method: its alive record and the task line, 00:03Z to 00:28Z)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+- **Approach**: the hang was no pipe held open: it was a wait with no end on the tests' fake clock, and the tests' fake clock now has a ceiling (`rust/gate/crates/lane/src/wake/tests.rs` alone; `wake.rs` is unchanged). THE CAUSE, read 2026-11-28 from the 461 T56 builder's own transcript (its commands at 00:03:17Z and 00:28:40Z): the run was its red-first run, `wake::unserved` a stub that returned nothing, and `a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base` waited with the sleep `nothing` for a line only `unserved` could bring. A fake sleep returns at once, so `wait` looped with no end - the record's thread in state `R`. The record's other thread, `wake::tests::a_` in `pipe_read`, is not the hang: it is `l7r_shared::tempdir::signals`' standing watcher on its own pipe, started by the first `TempDir::new` and so named after that test's thread. REPRODUCED, measured 2026-11-28 (in this tree, the stub put back, the two sleeps `nothing` again, `L7R_RUST_CEILING_MS=45000 make rust-test CRATE=rust/gate/crates/lane ONLY=wake::tests`), 1 run of 1 hung and was killed at the ceiling, its five thread samples over 8 s each the record's two threads (`pipe_read`, `R`), every pipe of the binary shared only with its launcher (`l7r-rust`, the `sh` under it), no child alive. THE RULE: every fake sleep of these tests first calls `tick`, which is red once a wait has slept more than `SLEEPS` (1,000) times - in `run_on` and `run_live_at`, and through the poll count of the one test that builds its `Wait` inline. With the same stub the run then ended, measured 2026-11-28 (the same command's result line), in 2.35 s, 13 passed and 3 failed, the test that hung failing on `1001 sleeps and no line came`. `make under-load` was not run: the hang needs no load (1 of 1 without any) and the landing lane needed the build slots.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
+| a wait of the wake tests whose line never comes is red at its 1,001st fake sleep | `wake::tests`' two new tests: measured 2026-11-28 (`make rust-test ... ONLY=wake::tests`, the ceiling knob at 45 s), on the old helper the run hung and was killed at that ceiling with no result line, and 16 passed after | new | none (no engine code of a map) | none |
 
 ### T108 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** A wake test whose awaited line never comes ends red in seconds, naming the wait, on any machine; no builder's red-first run of `wake.rs` can hold a tree's build slot for minutes.
+2. **The constraints.** The task line (find the test, bound what it waits on); the brief (the test ends on the event it waits for, never by a timeout that hides it; stay within `wake.rs` and its tests, 461 T101 holding the rest of the crate; check whether production's wait has the same hold); 461 T107's 15-minute ceiling, which stays the last resort.
+3. **Where each comes from.** G: none beyond the task line. O: the alive record `1795824254-rust-gate-crates-lane-1852193.txt`, the T56 builder's transcript, and the reproduction above.
+4. **Do they describe the world here?** In part: the task line's and the brief's lead, a pipe whose write end something holds, is not what happened - the reproduction shows the `pipe_read` thread is a standing one and the hang is the `R` thread.
+5. **The order.** After 461 T107 (its stall tests' helper `run_live_at` is bounded here too); beside 461 T101, which edits neither file.
+6. **The exits.** Green: the two new tests and the lane crate's first tier green. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none.
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** Measured 2026-11-28 (the commands' own result lines): the stubbed run killed at its 45 s ceiling before, FAILED in 2.35 s after; `make builder-checks CRATE="rust/gate/crates/lane"` green.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** A builder whose change to `wake.rs` is wrong, or stubbed for a red-first run, reads a red naming the wait at once, where one read nothing until it ended the run by hand (since T107, until the test ceiling ends it).
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Decisions.**
+- D1: the bound is a count of the wait's own fake sleeps, not a wall-clock timeout, so it hides nothing the brief's rule guards: the run is red at the same sleep under any load, and it is red, never green. Chosen over leaving each test to guard itself (observed 2026-11-28, method: every `wait` call of `wake/tests.rs` counted by its sleep argument - three call sites did, `assert!(n < 50)`, since 461 T62 and T56; eighteen did not - six through `nothing`, eleven ended by a sentinel line, one built inline - and the one that hung was of the first kind, as first written).
+- D2: `SLEEPS` is 1,000, a GUESS knob: 20 times the 50 of the longest guarded wait here, and at the tests' 5 s poll 83 minutes of the wait's own clock, past `STALL_S`'s 45, so no test of a stall is cut short. The three `n < 50` guards stay: they are those tests' own tighter reds.
+- D3: `wake.rs` is unchanged, and production's `make lane-wait` has no such hold, observed 2026-11-28, method: `wake.rs` and what it calls read whole - its sleep is real (`WAIT_POLL_S`), so it cannot spin, each tick opens no pipe but git's output in `waiting_on` (`lane::git`, `builder_done::held_by`, `speckit::tasks::all_text_at` - read-only commands that leave no child behind to hold the pipe), asked only with no runner from phase 2's base, its `flock` children take the lock file as stdin with stdout and stderr null, the mark's lock and the runner's probe are let go by `flock -u`, 462 T567's form, already, and a mark lock another reader holds costs a tick at most `LOCK_S` and is asked again at the next. A line is late by at most one poll plus that.
+- D4: the real-clock tests of `wait_cli` (observed 2026-11-28, method: the file's `thread::spawn` calls counted - three waits in two tests, each ended by a line a writer thread appends) are left as they are: they end on that line, no run has hung there, and a writer that could not append is ended red by T107's ceiling. No defect seen, none filed.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Found and left?** none
+
+**Performance work?** no
 
 
 <!-- plan-archive: T109 to T109 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->

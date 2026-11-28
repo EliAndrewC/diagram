@@ -1446,6 +1446,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T108 (a `wake::tests` run of the lane crate hung in a builder's tree until ended by hand, observed 2026-11-28, method: its alive record and the task line, 00:03Z to 00:28Z)": {
+   "sha256": "feaa46bb059c71d7841fc0ce92454843b665a8bb1cc567b44b1dae1e6e18c7c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T108 Approach (checklist part A)": {
+   "sha256": "121ed0bcc1d04145d9ed18dd7c02ceba343a83ce405926aa99523692fd8947e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -10877,6 +10889,40 @@
      "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T108 (a `wake::tests` run of the lane crate hung in a builder's tree until ended by hand, observed 2026-11-28, method: its alive record and the task line, 00:03Z to 00:28Z)",
+    "### T108 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T108 D1",
+     "summary": "The hang is bounded by a count of a wait's own fake sleeps (red at the 1,001st), applied in run_on, run_live_at and the one inline Wait, not by a wall-clock timeout; chosen over each test guarding itself.",
+     "class": "within",
+     "why": "It fixes a defect, a lane-crate test that hung and held a builder's build slot. That serves the GM's 'our tooling needs a fix for that' on hung gates and FR-005's 'a gate that hangs is never silent'. The bound makes a missing line fail red, and it can never pass one, so it hides nothing. T107's ceiling stays the last resort. Nothing asked is narrowed."
+    },
+    {
+     "id": "T108 D2",
+     "summary": "SLEEPS = 1,000, a GUESS knob (20x the longest guarded wait, 83 minutes of fake clock, past STALL_S's 45); the three existing n < 50 guards stay.",
+     "class": "within",
+     "why": "It sets the value of the D1 bound and is chosen so that no stall test is cut short. The existing tighter guards are kept. It is a tuning choice inside the fix and drops nothing."
+    },
+    {
+     "id": "T108 D3",
+     "summary": "wake.rs is unchanged: production's make lane-wait was read whole and has no such hold (real sleep, read-only git children, flock children with null stdio, locks released by flock -u).",
+     "class": "within",
+     "why": "The brief asked to check whether production's wait has the same hold. It was checked, by a stated method, and no defect was found. Leaving behavior that works as it is leaves no defect (constitution XIV v2.36.0), so this is not a narrowing."
+    },
+    {
+     "id": "T108 D4",
+     "summary": "The real-clock wait_cli tests (three waits in two tests, each ended by a writer thread's line) are left as they are.",
+     "class": "within",
+     "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -13210,6 +13256,38 @@
      "summary": "The replay shows T126's builder hand-resolved the record with one stale '### T107 (<why: ...>)' blocks entry that the new merge would drop. 'Found and left?' says none.",
      "class": "within",
      "why": "This is a difference between the new merge and a hand resolution already on main. The bundle shows no refusal or wrong outcome from that entry, so it is not a defect carried forward."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T108": {
+   "section_sha256": "bb3af0d16f2b64ef8e5dca3c4a85e32767d1113a0bb1466ad074d26a36b8fdec",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T108 D1",
+     "summary": "The hang is bounded by a count of a wait's own fake sleeps (red at the 1,001st), applied in run_on, run_live_at and the one inline Wait, not by a wall-clock timeout; chosen over each test guarding itself.",
+     "class": "within",
+     "why": "It fixes a defect, a lane-crate test that hung and held a builder's build slot. That serves the GM's 'our tooling needs a fix for that' on hung gates and FR-005's 'a gate that hangs is never silent'. The bound makes a missing line fail red, and it can never pass one, so it hides nothing. T107's ceiling stays the last resort. Nothing asked is narrowed."
+    },
+    {
+     "id": "T108 D2",
+     "summary": "SLEEPS = 1,000, a GUESS knob (20x the longest guarded wait, 83 minutes of fake clock, past STALL_S's 45); the three existing n < 50 guards stay.",
+     "class": "within",
+     "why": "It sets the value of the D1 bound and is chosen so that no stall test is cut short. The existing tighter guards are kept. It is a tuning choice inside the fix and drops nothing."
+    },
+    {
+     "id": "T108 D3",
+     "summary": "wake.rs is unchanged: production's make lane-wait was read whole and has no such hold (real sleep, read-only git children, flock children with null stdio, locks released by flock -u).",
+     "class": "within",
+     "why": "The brief asked to check whether production's wait has the same hold. It was checked, by a stated method, and no defect was found. Leaving behavior that works as it is leaves no defect (constitution XIV v2.36.0), so this is not a narrowing."
+    },
+    {
+     "id": "T108 D4",
+     "summary": "The real-clock wait_cli tests (three waits in two tests, each ended by a writer thread's line) are left as they are.",
+     "class": "within",
+     "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
     }
    ],
    "verdict": "CLEAR"
