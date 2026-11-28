@@ -644,3 +644,24 @@ He then approved the escape ("Yes, go ahead and add the true bypass as you sugge
 
 The step timeline of the six smallest tasks, what each fixed step bought and the ranked cuts: `dev/measurements/2026-11-28/small-task-floor/results.md`
 (measured 2026-11-28 from the builders' transcripts and `make task-time SINCE=6h`; its scripts beside it).
+
+### CORRECTION to the thirty-fourth entry (2026-11-28, ~22:00Z): the session's claims in that exchange, against the measurement
+
+The session agreed with him BEFORE the measurement came back, and four of its statements did not survive it
+(`dev/measurements/2026-11-28/small-task-floor/results.md`; the shares below computed 2026-11-28 from `make task-time SINCE=6h`'s
+per-task table, 30 tasks of more than five working minutes):
+
+- "the fixed cost per task, not the code, sets the time" - the fixed steps (plan section, decide and plan review, claims triage,
+  hand-in, report) were a median 5.6 builder minutes of 18.0 in the six smallest tasks, about 9 composed with one check run, the
+  builder's consult call and the first plan-section call; the work itself (reading, reproducing, code and tests) was 5.5 to 13.1.
+- "nothing in the process would make a five-line change cheaper" - the record's own estimate for a trivial, fully specified change
+  is 11 to 13 minutes, labeled an estimate: no such task landed.
+- "bundling has mostly lapsed ... 30-odd single dispatches" (also written in this entry above) - 5 bundles over 10 of 34 landed rows.
+- "this is now the larger lever", the session's ground for pausing other work - a floor of 6 to 9 minutes a task is 11 to 16% of
+  the window's 1,699 working minutes; 15 of the 30 tasks took 50 working minutes or more and hold about 75% of them, the six
+  longest 42%. The floor is real and cheap to trim; it is not where the evening's minutes went.
+
+For the reviewer, this is the lint trial's failure a fourth time in one day, in the other direction: there the session turned a
+valid change down on a wrong reading; here it agreed to stop work on a reading no measurement had yet given. What it must do
+that the session did not: hold the verdict until the measurement is back, and ask of a floor what SHARE of the whole it is before
+calling it the bottleneck.
