@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, STALL_S};
+use super::{dead, unserved, wait, wait_cli, waiting_on, Wait, DEAD, FIXUP_STALL_S, STALL_S};
 use crate::log::{self, HandIn};
 
 /// The most sleeps a wait of these tests may take on its fake clock (461 T108): 20 times the 50 of the longest wait here, and at
@@ -63,6 +63,7 @@ fn run_on(
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        fixup_stall_s: FIXUP_STALL_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -288,6 +289,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        fixup_stall_s: FIXUP_STALL_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -579,6 +581,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
         poll_s: 5.0,
         grace_s: 30.0,
         stall_s: STALL_S,
+        fixup_stall_s: FIXUP_STALL_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -655,4 +658,110 @@ fn a_resumed_batch_counts_its_silence_from_the_runners_start() {
     // said since the start: quiet again
     lane.push(said("2026-11-28T03:50:00Z"));
     assert_eq!(super::stalled(&lane, at + 3600.0, STALL_S), None);
+}
+
+/// 461 T120: a batch awaiting its fix-up builder's commit is WAITING. Its runner ended idle on purpose, so no death line; it writes
+/// no line while the builder works, so the stall bound never fires on it; past its own longer bound (`FIXUP_STALL_S`) it is said
+/// once, the runner alive or not; and a batch whose fix-up was taken is an ordinary batch again.
+#[test]
+fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past_its_own_bound() {
+    let ev = |utc: &str, event: &str, more: Value| {
+        let mut l = json!({"utc": utc, "event": event, "batch": "lane-3"});
+        for (k, v) in more.as_object().unwrap() {
+            l[k] = v.clone();
+        }
+        l
+    };
+    let asked = "2026-11-28T03:00:00Z";
+    let mut lane = vec![
+        ev(
+            "2026-11-28T02:00:00Z",
+            "batch",
+            json!({"changes": ["7072da6aee"]}),
+        ),
+        ev("2026-11-28T02:50:00Z", "run", json!({"n": 1, "code": 2})),
+    ];
+    let at = l7r_shared::iso::parse(asked).unwrap();
+    // no fix-up asked: nothing awaited
+    assert_eq!(super::awaiting(&lane, at + 1e6, FIXUP_STALL_S), None);
+    lane.push(ev(asked, "fixup", json!({"n": 1, "repair": "r3"})));
+    lane.push(ev(
+        asked,
+        "owed",
+        json!({"line": "lane: one fix-up builder is owed"}),
+    ));
+    assert_eq!(dead(&lane), None);
+    // nor a line for a hand-in waiting behind it: the batch is open
+    let behind = hand_in("T14", "f6e5d4c3b2a1", "2026-11-28T03:30:00Z");
+    assert!(unserved(&lane, &[behind]).is_empty());
+    assert_eq!(super::stalled(&lane, at + 1e6, STALL_S), None);
+    assert_eq!(super::awaiting(&lane, at + 60.0, FIXUP_STALL_S), None);
+    let (b, waited, repair) = super::awaiting(&lane, at + 12000.0, FIXUP_STALL_S).unwrap();
+    assert_eq!(
+        (b.id.as_str(), waited, repair.as_str()),
+        ("lane-3", 12000.0, "r3")
+    );
+    assert_eq!(
+        super::awaiting_line(&b, waited, &repair),
+        "lane: batch lane-3 has awaited its fix-up builder's commit for 200 minutes (repair r3, kind fixup): none on refs/l7r/batch/lane-3 yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives"
+    );
+    // said once
+    let mut told = lane.clone();
+    told.push(ev(
+        "2026-11-28T06:20:00Z",
+        "owed",
+        json!({"why": "stalled"}),
+    ));
+    assert_eq!(super::awaiting(&told, at + 20000.0, FIXUP_STALL_S), None);
+    // a `fixup` line with no time is quiet
+    let mut timeless = lane.clone();
+    timeless[2]["utc"] = json!("when");
+    assert_eq!(
+        super::awaiting(&timeless, at + 20000.0, FIXUP_STALL_S),
+        None
+    );
+    // the fix-up taken: its attempt's `carry` line makes the batch an ordinary one, stalled like any other
+    lane.push(ev("2026-11-28T04:00:00Z", "carry", json!({"code": 0})));
+    assert_eq!(super::awaiting(&lane, at + 20000.0, FIXUP_STALL_S), None);
+    assert!(super::stalled(&lane, at + 20000.0, STALL_S).is_some());
+    assert!(dead(&lane).is_some());
+}
+
+/// 461 T120, the wait itself: over a batch awaiting its fix-up a dead runner is quiet, and past the fix-up's bound the wait writes
+/// its one line, a live runner or none.
+#[test]
+fn the_wait_is_quiet_over_a_batch_awaiting_its_fix_up_and_says_it_once_past_the_bound() {
+    let t = TempDir::new("lane-wake-fixup");
+    let c = t.path();
+    line(
+        c,
+        "batch",
+        &json!({"batch": "lane-3", "changes": ["7072da6aee"]}),
+    );
+    line(
+        c,
+        "fixup",
+        &json!({"batch": "lane-3", "n": 1, "repair": "r3"}),
+    );
+    let sentinel = |n: usize| {
+        if n == 8 {
+            owed(c, "lane: sentinel");
+        }
+    };
+    // no runner, past the dead runner's grace: nothing but the sentinel
+    let (got, sleeps) = run(c, false, &sentinel);
+    assert_eq!(
+        (got.unwrap(), sleeps),
+        (vec!["lane: sentinel".to_owned()], 8)
+    );
+    let at = l7r_shared::iso::parse("2026-11-28T03:00:00Z").unwrap();
+    let got = run_live_at(c, at + FIXUP_STALL_S, &sentinel).unwrap();
+    assert_eq!(got.len(), 1);
+    assert!(got[0].starts_with(
+        "lane: batch lane-3 has awaited its fix-up builder's commit for 180 minutes (repair r3"
+    ));
+    assert_eq!(
+        run_live_at(c, at + FIXUP_STALL_S + 60.0, &sentinel).unwrap(),
+        ["lane: sentinel"]
+    );
 }

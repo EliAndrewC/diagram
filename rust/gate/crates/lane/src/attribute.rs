@@ -3,7 +3,7 @@
 //! the attempt's span and tree, its output and each change's delta, and gets the red units and the verdict back.
 //!
 //! THE RED UNITS, read from the record of the attempt alone:
-//! - a red `test`, `lint`, `cover-build`, `cover-run` or `build` Phase line ([`STEPS`]) whose span lies inside the attempt's and whose
+//! - a red `test`, `lint`, `cover-build`, `cover-run`, `build` or `format` Phase line ([`STEPS`]; `format` since 461 T120) whose span lies inside the attempt's and whose
 //!   `clone` is the lane's tree (other trees' builders write to the same feature's log at the same time), ONE UNIT A LINE,
 //!   `<crate dir> <step>` (data-model.md's form) - a line naming several crates one unit over all of them (`<dir> <dir> <step>`, the
 //!   first [`NAMED`] dirs and `(+<k> more)`), which names every change under any of them. WHY a line and not a crate: a `cover-build`
@@ -51,8 +51,18 @@ use std::path::Path;
 
 use serde_json::Value;
 
-/// The Phase steps whose red names its crates (D6 step 2; R2): `format` is left out, as the plan leaves it.
-pub const STEPS: [&str; 5] = ["test", "lint", "cover-build", "cover-run", "build"];
+/// The Phase steps whose red names its crates (D6 step 2; R2), and `format` (461 T120: the plan left it out, so a batch red only in a
+/// format was read as no unit and halved; FR-004 as amended names it among the reds one pass fixes, [`Red::one_pass`]).
+pub const STEPS: [&str; 6] = [
+    "test",
+    "lint",
+    "cover-build",
+    "cover-run",
+    "build",
+    "format",
+];
+/// The steps whose crate red one pass of a fix-up builder fixes (FR-004 as amended 2026-11-28).
+const ONE_PASS: [&str; 2] = ["lint", "format"];
 /// `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
 const SUITE: &str = "HOOK TESTS FAILED: ";
 /// The cover step's line for a file with lines no test reaches (`rustc.rs`'s `cover_ran`): `<path> - lines no test reaches: <lines>`.
@@ -81,6 +91,22 @@ pub struct Red {
     /// As the `run` line's `red` and a repair entry's `units` write it.
     pub unit: String,
     kind: Kind,
+}
+
+impl Red {
+    /// Whether one pass of a fix-up builder fixes it (461 T120; US4, FR-004 as amended 2026-11-28: "lines no test reaches, a lint,
+    /// a format"): a file the cover step lists, or a crate's red `lint` or `format` line. Read from the KIND, not the unit's words:
+    /// a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red.
+    #[must_use]
+    pub fn one_pass(&self) -> bool {
+        match &self.kind {
+            Kind::File(_) => true,
+            Kind::Crates(_) => ONE_PASS
+                .iter()
+                .any(|s| self.unit.strip_suffix(s).is_some_and(|u| u.ends_with(' '))),
+            _ => false,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

@@ -16,7 +16,11 @@ use std::path::PathBuf;
 /// The marker line's first word.
 pub const MARKER: &str = "BUILDER-BRIEF";
 /// The kinds of builder a brief is made for.
-pub const KINDS: [&str; 4] = ["fix", "measurement", "build-half", "closing-half"];
+pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", FIXUP];
+/// The kind of a red batch's ONE fix-up builder (feature 461 T155; US4, FR-004 as amended 2026-11-28): briefed only for the lane's
+/// `fixup` repair entry (`make builder-brief ... KIND=fixup REPAIR=r<n>`), its tree handed out at the batch as carried
+/// (`refs/l7r/batch/<id>`), its hand-in one commit moved onto that ref. No line of a queue names it (`builder_queue::KINDS`).
+pub const FIXUP: &str = "fixup";
 /// The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING: a GUESS knob set where the measured hand-off rate
 /// steps up - 52% at four or more jobs against 16-22% at one to three, 97 builders, 2026-11-24/25).
 pub const JOBS_MAX: usize = 3;

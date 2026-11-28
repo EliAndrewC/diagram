@@ -10,6 +10,10 @@
 //!   tree's first closing checks died on the hook wrapper's 45 s build limit under load); at the cap, who holds each. From phase
 //!   2's base (`HAND_IN_BASE` unset or `origin`, `builder_pool::hand_in_base`, 461 T22) a handout is refused while the clone's HEAD
 //!   holds commits `origin/main` lacks, naming `scripts/sync-with-main.sh done` (plan D13, `settled.rs`).
+//!   A BATCH'S FIX-UP IS HANDED OUT AT THE BATCH (`take <tasks> <feature> at=<ref>`, 461 T155; `make builder-brief KIND=fixup`
+//!   alone asks it): the tree is brought to the commit `<ref>` names - `refs/l7r/batch/<id>`, the batch as the lane carried it -
+//!   instead of the clone's HEAD, and builds on NO done commit: the batch's changes stand committed under that ref already, and
+//!   their done refs, which wait on the lane, would be applied over them a second time. A ref naming no commit hands nothing out.
 //! - THE PRE-WARM (451 T316; the GM, 2026-11-26: "would it make sense to begin compiling immediately within a work tree builder?"):
 //!   a warm handout starts, detached, the tree's own `scripts/gates/l7r-gate.sh rust prewarm --since <commit>` - the test builds of
 //!   the crates the commits since the tree's LAST HANDOUT moved, built while the builder reads (`rustc/prewarm.rs`: it starts a
@@ -59,7 +63,7 @@ use serde_json::json;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref>] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane\n";
 const RESERVED: &str = "builder-tree: refused - `lane` is the landing lane's reserved holder (feature 461 D1): no task takes, frees or adopts a tree by it; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -67,6 +71,9 @@ const LOCK: &str = "builder-pool.lock";
 /// `take`'s last word for an integrate repair's handout (461 T95): an apply of its last change that stops in conflict is left in the
 /// tree, its paths unmerged, for the builder whose job is that conflict - any other handout's is refused, the tree put back.
 pub(crate) const CONFLICT_KEPT: &str = "conflict-kept";
+/// `take`'s last word for a batch's fix-up handout (461 T155), the ref after it: the tree is handed out at that ref's commit and
+/// builds on no done commit (the module's doc).
+pub(crate) const AT: &str = "at=";
 
 /// The clone a command runs in: its git common directory, its main worktree and that tree's HEAD.
 pub(crate) struct Pool {
@@ -384,10 +391,21 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     clones.join(&env.lane_tree)
 }
 
-fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Reply {
+fn take(
+    p: &Pool,
+    tasks: &[String],
+    feature: &str,
+    kept: bool,
+    at: Option<&str>,
+    env: &Env,
+) -> Reply {
     if reserved(tasks) {
         return refused(RESERVED.to_owned());
     }
+    let start = match start_of(p, at) {
+        Ok(s) => s,
+        Err(refusal) => return refusal,
+    };
     if !env.discard.is_empty() && !l7r_shared::escape::enough(&env.discard) {
         return refused("builder-tree: DISCARD needs a reason of two words or more: it throws away a free tree's uncommitted work\n".to_owned());
     }
@@ -396,21 +414,7 @@ fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Rep
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
-    let mut notes = String::new();
-    for t in &mut trees {
-        if landed(p, t) {
-            let _ = writeln!(
-                notes,
-                "builder-tree: {} was held by {}, which has landed: free",
-                t.tree.display(),
-                t.holder()
-            );
-            note(p, env, "landed", &t.tree, &t.holder());
-            t.feature.clear();
-            t.tasks.clear();
-            t.since.clone_from(&env.now);
-        }
-    }
+    let mut notes = freed_landed(p, &mut trees, env);
     let mut blocked = false;
     for i in 0..trees.len() {
         let tree = trees[i].tree.clone();
@@ -422,10 +426,16 @@ fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Rep
             continue;
         }
         let was = text(&git(&tree, &["rev-parse", "HEAD"]).1);
-        let lost = bring(&tree, &p.head, !env.discard.is_empty());
+        let lost = bring(&tree, &start.sha, !env.discard.is_empty());
         if !lost.is_empty() {
             blocked = true;
-            let _ = writeln!(notes, "builder-tree: {} is free and held by uncommitted work that is not in the clone's HEAD: {}", tree.display(), some(&lost));
+            let _ = writeln!(
+                notes,
+                "builder-tree: {} is free and held by uncommitted work that is not in {}: {}",
+                tree.display(),
+                start.name,
+                some(&lost)
+            );
             continue;
         }
         if !env.discard.is_empty() {
@@ -440,21 +450,26 @@ fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Rep
         note(p, env, "take", &tree, &trees[i].holder());
         let _ = writeln!(
             notes,
-            "builder-tree: {} is held by {}, at the clone's HEAD ({}), its build cache kept: warm",
+            "builder-tree: {} is held by {}, at {} ({}), its build cache kept: warm",
             tree.display(),
             trees[i].holder(),
-            p.head.get(..10).unwrap_or(&p.head)
+            start.name,
+            start.sha.get(..10).unwrap_or(&start.sha)
         );
         notes.push_str(&save(p, &trees));
         let holder = trees[i].holder();
         drop(turn);
         // outside the registry's turn (an apply can take longer than a waiting command's), before the pre-warm reads the tree
-        let built = crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env);
+        let built = if start.builds {
+            crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
+        } else {
+            Ok(String::new())
+        };
         if let Err(why) = built.map(|said| notes.push_str(&said)) {
             let _ = release(p, tasks, feature, env);
             return refused(format!("{notes}{why}"));
         }
-        let base = last_handout(&tree, &was, &p.head);
+        let base = last_handout(&tree, &was, &start.sha);
         notes.push_str(&prewarm(p, &tree, &base, env));
         return reply(format!("{}\n", tree.display()), notes, 0);
     }
@@ -477,7 +492,10 @@ fn take(p: &Pool, tasks: &[String], feature: &str, kept: bool, env: &Env) -> Rep
         return refused(notes);
     }
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
-    built_cold(p, cold, tasks, feature, kept, env)
+    if start.builds {
+        return built_cold(p, cold, tasks, feature, kept, env);
+    }
+    cold_at(cold, &start)
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
@@ -892,7 +910,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     match (arg(0), arg(1)) {
         ("take", t) if !t.is_empty() => {
             let (tasks, feature) = (task_list(t), feature_key(arg(2)));
-            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, env);
+            let at = arg(3).strip_prefix(AT);
+            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, env);
             if r.code == 0 {
                 // the tasks in flight its queue entry overlaps, said and never refused (451 T408)
                 r.stderr
@@ -925,6 +944,9 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod env;
 mod settled;
+mod start;
+
+use start::{cold_at, freed_landed, start_of};
 
 pub(crate) use env::Env;
 #[cfg(test)]

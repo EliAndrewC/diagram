@@ -49,7 +49,7 @@ use crate::log::{self, Batch, HandIn};
 use crate::runner;
 
 /// GUESS knob (`LANE_WAIT_POLL_S`): the wait's period. A line waits at most this long to wake the coordinator, against a gate of
-/// minutes; each tick stats the log and probes the runner's lock, and reads the log only where the runner is gone.
+/// minutes; each tick probes the runner's lock and reads the log (461 T107, T120).
 pub const WAIT_POLL_S: f64 = 5.0;
 /// GUESS knob (`LANE_DEAD_GRACE_S`): how long no runner must hold the lock over an open batch before the wait calls it dead - past a
 /// start's `START_WAIT_S` (5 s) and a short rebuild of the lane tree's `l7r-gate` (461 T51), short against a gate's minutes.
@@ -60,6 +60,13 @@ pub const DEAD_GRACE_S: f64 = 30.0;
 /// ceiling (`L7R_RUST_CEILING_MS`, 15 minutes) is ended before it, and this says what the ceiling does not end - a build, a claims
 /// round, a push.
 pub const STALL_S: f64 = 45.0 * 60.0;
+/// GUESS knob (`LANE_FIXUP_STALL_S`, 461 T120): how long an open batch may await its fix-up builder's commit before the wait says
+/// so, once. A batch in that state is WAITING, not stalled: [`STALL_S`] never fires on it, nor a death line, its runner alive or
+/// ended (it ends idle while the builder works). WHY a bound at all, and not none: the fix-up's one wake may be the last line the
+/// lane writes until a commit arrives, so a builder never briefed, or one that died, would leave the batch open - and every later
+/// hand-in behind it (the freeze) - with nothing said. WHY three hours: nothing - no fix-up builder has run yet, so no time of one
+/// is measured; a GUESS to be set from the first fix-up builders' own times (their `fixup` line to the next `carry`).
+pub const FIXUP_STALL_S: f64 = 3.0 * 60.0 * 60.0;
 /// The `why` of the `owed` line the wait writes for a dead runner, the key of "said once a death".
 pub const DEAD: &str = "runner";
 /// The `why` of the `owed` line the wait writes for a stalled batch (461 T107), the key of "said once a silence".
@@ -74,6 +81,8 @@ pub struct Wait<'a> {
     pub grace_s: f64,
     /// [`STALL_S`], or its knob.
     pub stall_s: f64,
+    /// [`FIXUP_STALL_S`], or its knob.
+    pub fixup_stall_s: f64,
     /// Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
@@ -95,7 +104,9 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
         .iter()
         .rposition(|l| l["event"] == "start")
         .map_or(0, |i| i + 1);
+    // a batch awaiting its fix-up is left by a runner that ended idle, on purpose (461 T120): no death
     let open = log::batches(lane).pop().filter(Batch::open)?;
+    let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
     let told = lane[since..].iter().any(|l| {
         l["event"] == "owed"
             && (l["why"] == DEAD || (l["batch"] == open.id.as_str() && l[STOPPED] == true))
@@ -114,6 +125,8 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
 pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64)> {
     let at = |l: &serde_json::Value| l7r_shared::iso::parse(l["utc"].as_str()?);
     let open = log::batches(lane).pop().filter(Batch::open)?;
+    // a batch awaiting its fix-up is waiting, not silent (461 T120): its own bound, [`awaiting`]
+    let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
     let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
     let started = lane.iter().rev().find(|l| l["event"] == "start");
     let from = at(&open.lines[last])?.max(started.and_then(at).unwrap_or(f64::MIN));
@@ -121,6 +134,32 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
         .iter()
         .any(|l| l["why"] == STALLED && !at(l).is_some_and(|t| t < from));
     (now - from >= bound && !told).then_some((open, now - from))
+}
+
+/// The open batch that has awaited its fix-up's commit for `bound` seconds at `now` (461 T120, [`FIXUP_STALL_S`]), with its wait in
+/// seconds and its repair entry's id: counted from its `fixup` line, said once - no [`STALLED`] line of the batch after that line -
+/// and asked whether or not a runner lives. A `fixup` line whose `utc` does not parse is quiet.
+#[must_use]
+pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batch, f64, String)> {
+    let open = log::batches(lane).pop()?;
+    let asked = open.lines.iter().rposition(|l| l["event"] == "fixup")?;
+    let from = l7r_shared::iso::parse(open.lines[asked]["utc"].as_str()?)?;
+    let told = open.lines[asked..].iter().any(|l| l["why"] == STALLED);
+    let repair = open.lines[asked]["repair"].as_str().unwrap_or_default();
+    (open.state == log::BatchState::Fixing && now - from >= bound && !told)
+        .then(|| (open.clone(), now - from, repair.to_owned()))
+}
+
+/// The line a batch long awaiting its fix-up owes: the batch, its wait, its entry and its ref, and what to look for.
+#[must_use]
+pub fn awaiting_line(b: &Batch, waited: f64, repair: &str) -> String {
+    format!(
+        "lane: batch {} has awaited its fix-up builder's commit for {:.0} minutes (repair {repair}, kind fixup): none on {}{} yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives",
+        b.id,
+        waited / 60.0,
+        runner::run::BATCH_REF,
+        b.id
+    )
 }
 
 /// The line a stalled batch owes: the batch, its silence, its state and its newest attempt file under `common` (by name: an attempt's
@@ -276,10 +315,18 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         if !lines.is_empty() {
             return Ok(lines);
         }
+        // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
+        let all = log::read(w.common);
+        if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
+            let said = awaiting_line(&b, waited, &repair);
+            let fields = json!({"batch": b.id, "why": STALLED, "line": said});
+            let now = l7r_gate_core::record::repo::utc_now();
+            log::append(w.common, &now, "owed", &fields)?;
+            continue;
+        }
         let stranded = if (w.alive)() {
             // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
-            let lane = log::read(w.common);
-            if let Some((b, quiet)) = stalled(&lane, (w.now)(), w.stall_s) {
+            if let Some((b, quiet)) = stalled(&all, (w.now)(), w.stall_s) {
                 let said = stalled_line(w.common, &b, quiet);
                 let fields = json!({"batch": b.id, "why": STALLED, "line": said});
                 log::append(
@@ -292,13 +339,12 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             }
             None
         } else {
-            let lane = log::read(w.common);
-            dead(&lane)
-                .map(|b| (json!({"batch": b.id}), dead_line(&lane, &b)))
+            dead(&all)
+                .map(|b| (json!({"batch": b.id}), dead_line(&all, &b)))
                 .or_else(|| {
-                    let hs = unserved(&lane, &(w.waiting?)());
+                    let hs = unserved(&all, &(w.waiting?)());
                     let shas: Vec<&str> = hs.iter().map(|h| h.commit.as_str()).collect();
-                    (!hs.is_empty()).then(|| (json!({"unserved": shas}), unserved_line(&lane, &hs)))
+                    (!hs.is_empty()).then(|| (json!({"unserved": shas}), unserved_line(&all, &hs)))
                 })
         };
         match stranded {
@@ -331,9 +377,10 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             poll,
             runner::knob(env, "LANE_DEAD_GRACE_S", DEAD_GRACE_S)?,
             runner::knob(env, "LANE_STALL_S", STALL_S)?,
+            runner::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s) = match knobs {
+    let (poll_s, grace_s, stall_s, fixup_stall_s) = match knobs {
         Ok(k) => k,
         Err(stderr) => {
             return Reply {
@@ -358,6 +405,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         poll_s,
         grace_s,
         stall_s,
+        fixup_stall_s,
         now: &now,
         sleep: &sleep,
         alive: &alive,

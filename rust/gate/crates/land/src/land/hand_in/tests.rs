@@ -16,6 +16,7 @@ use super::super::unfinished::tests::{repo, TASKS};
 use super::{io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod fix;
+mod fixup;
 mod moved;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";

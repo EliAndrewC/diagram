@@ -57,6 +57,9 @@
 //!    tree released, the next dispatch printed and `handed in to the lane (make lane for its place)` where `make land`'s line stood,
 //!    461 T08), then the scratch refs and this tree's hand-in files deleted.
 //!
+//! A BATCH'S FIX-UP IS NONE OF THIS (461 T155, `hand_in/fixup.rs`): the tree of a builder briefed as `fixup` hands in ONE commit
+//! on the batch as carried, moved onto `refs/l7r/batch/<id>` - no base read, no apply, no first pass, no done ref.
+//!
 //! No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again
 //! on the base.
 
@@ -327,7 +330,12 @@ pub(super) fn run(
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
-    let done = handed(&f, base, first);
+    // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref (461 T155, `fixup.rs`)
+    let done = if fixup::is(&f) {
+        fixup::handed(&f)
+    } else {
+        handed(&f, base, first)
+    };
     done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2))
 }
 
@@ -539,6 +547,8 @@ fn committed(hand: &Hand, first: FirstPass) -> Result<Reply, String> {
     );
     Ok(kept)
 }
+
+mod fixup;
 
 #[cfg(test)]
 mod tests;

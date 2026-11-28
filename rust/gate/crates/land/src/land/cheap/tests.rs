@@ -503,3 +503,30 @@ fn every_refusing_row_of_the_push_s_table_is_said_whole() {
 
 mod hand_in;
 mod push_parity;
+
+/// 461 T155: a batch's fix-up commit rides the landing's HEAD owned by no task of `T=` - no done ref, no start, a free subject,
+/// files under `rust/` no task's words name. The first pass reads the delta and the tasks, never a commit's owner: what it says of
+/// `T=` is the same with the commit as without it.
+#[test]
+fn a_commit_on_head_no_task_owns_changes_nothing_the_first_pass_says() {
+    let fx = fx("cheap-fixup-commit");
+    let d = fx.root.join("specs/449-x");
+    let ask = || {
+        let landing = crate::land::Pass::Landing;
+        let all = tasks(&["T1"]);
+        fx.land.cheap_refusals(&d, &all, NOTE, &landing, None)
+    };
+    let before = ask().unwrap();
+    put(
+        &fx.root,
+        "rust/gate/crates/x/tests/reach.rs",
+        "fn reach() {}\n",
+    );
+    put(&fx.root, "rust/gate/crates/x/src/lib.rs", "fn tidy() {}\n");
+    git(&fx.root, &["add", "-A"]);
+    git(
+        &fx.root,
+        &["commit", "-qm", "the batch's fix-up: a test and a lint"],
+    );
+    assert_eq!(ask().unwrap(), before);
+}

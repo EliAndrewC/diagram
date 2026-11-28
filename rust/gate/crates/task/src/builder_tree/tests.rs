@@ -650,3 +650,55 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
 }
 
 mod lane;
+
+/// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
+/// builds on no done commit: the batch's tasks' done refs wait on the lane, and applied over the batch they would stand twice. A
+/// ref naming no commit hands nothing out.
+#[test]
+fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit() {
+    let (dir, root) = world("at-batch");
+    let mut e = env(&dir);
+    // an apply program that never ends verified: any handout that builds on a done commit is refused
+    e.apply = vec!["false".to_owned()];
+    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let made = |m: &str| git(&root, &["commit-tree", &tree_of, "-p", "HEAD", "-m", m]);
+    let done = made("9001 T01: its change");
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &done]);
+    let batch = made("the batch as carried");
+    let at = "refs/l7r/batch/9001-1";
+    git(&root, &["update-ref", at, &batch]);
+    let take = |last: &str| run(&words(&["take", "T01", "9001", last]), &root, &e);
+    // no such ref: refused, nothing held
+    let none = take("at=refs/l7r/batch/9001-9");
+    assert_eq!(none.code, 2);
+    assert!(none
+        .stderr
+        .contains("refs/l7r/batch/9001-9 names no commit in"));
+    assert!(pool_of(&root).is_empty());
+    // cold, at the ref: the new tree stands at the batch's commit
+    let cold = take("at=refs/l7r/batch/9001-1");
+    assert_eq!(cold.code, 0, "{}", cold.stderr);
+    let tree = PathBuf::from(cold.stdout.trim());
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), batch);
+    let stands = format!(
+        "builder-tree: it stands at {at}, the batch as the lane carried it ({})\n",
+        &batch[..10]
+    );
+    assert!(cold.stderr.contains(&stands), "{}", cold.stderr);
+    // warm, at the ref: brought there from the clone's HEAD its release left it at
+    run(&words(&["release", "T01", "9001"]), &root, &e);
+    assert_ne!(git(&tree, &["rev-parse", "HEAD"]), batch);
+    // the same take at the clone's HEAD builds on T01's done commit, and is refused where that apply fails
+    let plain = take("");
+    assert_eq!(plain.code, 2, "{}", plain.stderr);
+    assert!(plain.stderr.contains("could not build on"));
+    let warm = take("at=refs/l7r/batch/9001-1");
+    assert_eq!(warm.code, 0, "{}", warm.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), batch);
+    let held = format!(
+        "is held by 9001 T01, at {at}, the batch as the lane carried it ({}), its build cache kept: warm",
+        &batch[..10]
+    );
+    assert!(warm.stderr.contains(&held), "{}", warm.stderr);
+    assert!(!warm.stderr.contains("builds on"), "{}", warm.stderr);
+}

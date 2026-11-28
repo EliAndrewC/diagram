@@ -56,15 +56,15 @@
    "declared": "spec-fidelity"
   },
   "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)": {
-   "sha256": "551cd73e2772ece955b8621659f10859ea470d56d4679aa347e5f76124f1f745",
+   "sha256": "f20b352dfbd2f111cec4f563324fb2d6504be945f44166e4e417bc6b7c53996d",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)": {
-   "sha256": "55904958dde13cbdd9886cb9b7cd5ec44eaa2e4d3c566111c3ba168bf6dd5d93",
+   "sha256": "9ef2b7029ef3e0c5d57ebf46f19b18ffbaafb794d4d14cc2d5f47e54714035c2",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D7 - the repair: a queue entry a fresh builder takes (US4, US5)": {
@@ -80,9 +80,9 @@
    "declared": "spec-fidelity"
   },
   "### D9 - the coordinator's wake-up: one background command, one status line a batch (FR-005)": {
-   "sha256": "702d5c8fbeb8c7f07d4116c04ab369e7bfacb517532d25d1f129b824d4d364d8",
+   "sha256": "78d061121008a315ef6ec61ed858b0d5a2c52ee0fcbf46f8e27ec67e7213430b",
    "verdict": "CLEAR",
-   "reviewed": "2026-11-27",
+   "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
   },
   "### D10 - FR-001's gate-write guard and 451 T405's tree check, by construction plus a fixture": {
@@ -164,7 +164,7 @@
    "declared": "spec-fidelity"
   },
   "## Knobs this plan takes (the record could not settle them)": {
-   "sha256": "3577aff748048b20f0a9074936338792d3faa5f6b26d27281fe46a213fb30792",
+   "sha256": "9aed5a96c25112589da3318df52a17a013460b5c672ed66789cb619341535d24",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -1497,6 +1497,66 @@
   },
   "### T143 Approach (checklist part A)": {
    "sha256": "06d7f44bad26a2a47d5a995125ee133f76354b65afb94bb2090b2f73084a5403",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T91 (<why: the finding or measurement that files it>)": {
+   "sha256": "8cb1d90a4c3864a74e895d6b518cd81db010dc2871a52edb0100aed0eba88fdf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T91 Approach (checklist part A)": {
+   "sha256": "c4e209f9a62168b5674f7405f4bc74a77d8d180f5bc32aaad8e608ce89261f4a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T100 (<why: the finding or measurement that files it>)": {
+   "sha256": "1ee0c3bd7e2e555bd0a9450992a32b8092e119fef3dffdb8be1388ace729f970",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T100 Approach (checklist part A)": {
+   "sha256": "9b61ef3e8a8d8c8730949497becf9fca8a0a56e98a3ad9bc88aed122d7391288",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)": {
+   "sha256": "f4f90861e7ef777d2bdad80e3ffeb6e27af209e3545692b1de96a1f3474ee921",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T120 Approach (checklist part A)": {
+   "sha256": "2f7baa5db413c2c73a8ffe30b00b58226bc6628c062c1715d2477ff1e7b816a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T123 (<why: the finding or measurement that files it>)": {
+   "sha256": "08bdb285b6d8fc6221d387c91a73aad41b988e7e7f3de099150975a4c8c9d670",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T123 Approach (checklist part A)": {
+   "sha256": "d9909ba50e6f28bcaa95b51a0bc19ea19bdf4ca501ef6e5fb7d17a42363c8584",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T127 (<why: the finding or measurement that files it>)": {
+   "sha256": "9abd7d6b2f77ebf1d5587850ebad623c53fbe60f9be3f4356e334df9809d51d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T127 Approach (checklist part A)": {
+   "sha256": "daddd6a0a567e8fc4e2fdfd6d4e13a4aa039e689f602dec7fb22d30aecf235c1",
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
@@ -11582,6 +11642,1149 @@
      "why": "Leaving this is a defect (a hold on correct work, answered by OWED_OK with a recorded reason), not merely a difference, so it is ruled. It is legitimate because the fix the plan could make now, one more fitted exclusion a line, is the search smell the project forbids, and the data that decides whether 'write' leaves the verb list (a week of the guard log's escapes) cannot exist before the hook runs live. It errs toward holding, so nothing the GM asked to have caught goes uncaught, and it is filed and ordered with its data named rather than carried silently."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)",
+    "### D9 - the coordinator's wake-up: one background command, one status line a batch (FR-005)",
+    "### T100 (<why: the finding or measurement that files it>)",
+    "### T100 Approach (checklist part A)",
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)",
+    "### T123 (<why: the finding or measurement that files it>)",
+    "### T123 Approach (checklist part A)",
+    "### T127 (<why: the finding or measurement that files it>)",
+    "### T127 Approach (checklist part A)",
+    "### T91 (<why: the finding or measurement that files it>)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T91/T100/T123/T127 stubs",
+     "summary": "Four task sections left as the empty template (why and Approach placeholders).",
+     "class": "within",
+     "why": "They decide nothing: no approach, constraint or exception is written in them."
+    },
+    {
+     "id": "D5 amendment (T120): the batch holds its fix-up under the freeze",
+     "summary": "An origin-setting batch red only in one-pass reds stays open awaiting its fix-up; nothing joins it and no later hand-in lands until it ends; its changes are kept at refs/l7r/batch/<id>, deleted when it ends.",
+     "class": "within",
+     "why": "FR-004: 'nothing that arrives while it is open'; the GM: 'complete those before pulling in the next thing'. The ref name is D22's, so one name serves both settings."
+    },
+    {
+     "id": "Knobs: LANE_MAX no limit, LANE_FIXUP_STALL_S 3 h, fixup::NAMED 5",
+     "summary": "LANE_MAX row restated as no limit (retired as a cut, still read); two new GUESS knobs.",
+     "class": "within",
+     "why": "FR-004 'at no maximum size'; the new knobs are labeled GUESSes with an audit that resets them."
+    },
+    {
+     "id": "D6 step 2 / T120 D3: format read as a unit",
+     "summary": "attribute::STEPS gains format, so a format red is placed on its crate's changes (labeled deviation from D6 as first written).",
+     "class": "within",
+     "why": "FR-004 as amended names format among the reds one pass fixes; a red must be placed before it can go to the fix-up. The deviation is from the plan's own earlier text, toward the request."
+    },
+    {
+     "id": "T120 D4: one-pass read by the red's kind",
+     "summary": "A crate's own red cover-run line (a failing test under coverage) is not a one-pass red; a listed file with unreached lines is.",
+     "class": "within",
+     "why": "FR-004's one-pass class is coverage gaps, lint, format; a failing test is another kind."
+    },
+    {
+     "id": "T120 D1: placed means at least one change",
+     "summary": "A one-pass red one line places on several changes asks the fix-up rather than being halved.",
+     "class": "within",
+     "why": "FR-004 'placed on several'; US4 as quoted 'however many of its changes the reds touch'."
+    },
+    {
+     "id": "T120 D2 (first half): every red on one change each, mixed kinds",
+     "summary": "Changes holding another kind's red are ejected, changes red only in one-pass reds stay, the rest runs again and that run asks the fix-up.",
+     "class": "within",
+     "why": "FR-004 names both rules and no order; each change ends where FR-004 puts it (the other kind ejected, the one-pass ones fixed up), at the cost of one gate."
+    },
+    {
+     "id": "T120 D2 / D6 2a (a): another kind's red placed on SEVERAL changes beside one-pass reds -> halved, no fix-up",
+     "summary": "A mixed red whose other-kind red the record places on several changes is halved over those candidates, the rest riding the first half; no fix-up is asked inside the halving, so a change whose only red is coverage, lint or format is ejected 'red' and pinned when a half places it.",
+     "class": "narrowing",
+     "why": "FR-004's ejection list is exclusive: 'eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'. A change red only in coverage/lint/format is none of those - the bisection here is over the other-kind candidates, so it does not 'find' that change - and FR-004 sends its red 'to one fix-up builder'. This is the per-change repair builder and gate the GM asked to end ('fix all the coverage issues allat once'). The reason priced (a fix-up asked first would hold the other kind's red behind a builder) argues only against fix-up FIRST; D2's own order - settle the other kind first, then ask the fix-up over what is left - reaches this case: bisect over the other-kind candidates only, the one-pass-only changes kept out of the ejection, then ask the one fix-up over the changes still unlanded. Cost, not impossibility. The plan should say that instead.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 D2 / D6 2a (b): a red placed on NO change beside one-pass reds -> whole batch halved, no fix-up",
+     "summary": "An unplaced red beside placed coverage/lint/format reds halves the whole batch with no fix-up inside the halving; changes whose only red is one-pass are ejected and pinned as halves place them.",
+     "class": "narrowing",
+     "why": "FR-004: 'bisect a red placed on no change' and 'eject only ... the change bisection finds' - bisection finds the culprit of the unplaced red, not the changes the record already places with a one-pass red, which FR-004 sends to the fix-up. The reason given ('the halving pushes green halves as it goes, so the batch as carried names no one tree') is not an impossibility: once the bisection has found and ejected the unplaced red's change, what is left unlanded is one definite tree on the main it lands on, and the fix-up can be asked on top of it (D22 already builds the fix-up on a ref naming 'the batch's candidate'). A change found by the bisection is still ejected (its one-change run red in the unplaced red's kind); a change whose one-change red is only one-pass should be held for the one fix-up. The plan should say so.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 D2 / D6 2a (c): one-pass red placed on several changes beside another kind's red placed on one -> halved",
+     "summary": "Line 83's condition requires EVERY red on one change each, so a coverage/lint/format red placed on several changes beside another kind's red placed on a single change is halved, no fix-up.",
+     "class": "narrowing",
+     "why": "Neither priced reason reaches this case: the other-kind red is placed on ONE change, so FR-004 ejects that change directly ('a placed red of another kind') with no bisection, and the one-pass red placed on several goes to the fix-up (FR-004; the plan's own D1: placed on several still asks the fix-up). D2's own pattern - eject the other kind's change, run the rest, ask the fix-up - applies unchanged. Halving here ejects changes FR-004 does not let it eject. The condition should read: the other-kind reds each placed on one change (the one-pass reds placed on one or several).",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D6 2a / T120 D8: one fix-up a batch; a red after it ejects or halves",
+     "summary": "At most one fix-up per batch, counted from the log; a red the fix-up's gate shows again is placed-ejects / unplaced-halves.",
+     "class": "within",
+     "why": "FR-004: 'one fix-up builder ... then one more gate; eject only ... a red the fix-up's gate repeats'. A second fix-up would contradict 'one'."
+    },
+    {
+     "id": "T120 D5 (second half): a ref that cannot be written asks no fix-up and ejects",
+     "summary": "If refs/l7r/batch/<id> cannot be written, the red proceeds by ejection rather than a wait nothing could end.",
+     "class": "narrowing",
+     "why": "Physically impossible case: with no ref there is no place for the fix-up's commit to arrive, and waiting would hold the lane forever behind the freeze. Narrow, a failure path, does not gut the rule.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T120 D6, D7, D9: wait as a log state; re-carry onto origin/main; entry with ejected []",
+     "summary": "The batch awaits as an open state (no stopped line); the next attempt re-carries each change and the fix-up commit onto origin/main; the fixup entry names no ejection.",
+     "class": "within",
+     "why": "Mechanism for FR-004's 'one fix-up builder on top of the batch, then one more gate' and FR-008 (the attempt is a whole make land)."
+    },
+    {
+     "id": "D9 / T120 D10: the fix-up wake and its own 3 h bound",
+     "summary": "One owed line per fix-up; no death line or LANE_STALL_S line on an awaiting batch; LANE_FIXUP_STALL_S (3 h GUESS) says once that it has waited, runner alive or not.",
+     "class": "within",
+     "why": "FR-005 'once for a red batch's fix-up (US4)' and its stall bound so the lane is never silent (the GM, 'idle since 3am'); the runner ending on purpose is not a death. The bound extends the stall wake to a deliberately idle runner, serving the same purpose; no narrowing."
+    },
+    {
+     "id": "T120 order: lands with or after T155",
+     "summary": "T120 never lands before the builder's road to the batch (T155) exists.",
+     "class": "within",
+     "why": "Prevents a batch awaiting a fix-up no tool can deliver; ordering, not a narrowing."
+    },
+    {
+     "id": "T120 D11, D12: repairs copy gains format; red-first record",
+     "summary": "The queue's STEPS copy gains format with a test; the suites shown red on stubs.",
+     "class": "within",
+     "why": "Enforcement and a defect this task would cause, fixed where found."
+    },
+    {
+     "id": "T120 Found and left 1 (T156): a red only in the fix-up commit's own files ejects and pins every change",
+     "summary": "Deferred to T156, 'lands before T139'.",
+     "class": "narrowing",
+     "why": "A wrong outcome against FR-004 (every change of the batch ejected 'red' and pinned - pins feed the tripwire - for the fix-up builder's own lint or unreached lines, none of them in FR-004's 'eject only' list), reachable from the moment T120 and T155 land, since T155 is exactly what delivers fix-up commits. 'Lands before T139' leaves that window open; nothing in the blocks closes it. The reason is cost (its own eject path and red-first test), which does not make a defect left legitimate (fix known defects before moving on, the GM 2026-11-18). Should read: lands with or before the landing of T120 and T155 that opens the fix-up road.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 Found and left 2 (T156): a fix-up carry failing for the tree's own reasons drops the fix-up and loses its commit",
+     "summary": "Deferred to T156, 'lands before T139'.",
+     "class": "narrowing",
+     "why": "Same window and same class as item 1: a builder's fix lost to a tree fault and the batch's changes ejected one by one - the per-change ejection FR-004 as amended removes - reachable once T120 and T155 land. Cost is the only reason given. Should land with or before the T120/T155 landing.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 Found and left 3 (T156): a hand-moved ref of several commits reads as not arrived",
+     "summary": "Deferred to T156.",
+     "class": "within",
+     "why": "No tool writes that form (T155 writes one commit); a hand-moved ref is outside the lane's ordinary road, and the effect is a wording in the 3 h line, not a lost or misplaced change."
+    },
+    {
+     "id": "T120 not-a-defect: unserved quiet behind an awaiting batch; staged fix-up not built here",
+     "summary": "A hand-in behind an awaiting batch is told nothing until the batch ends or its 3 h line; the staged setting's fix-up is D22's tasks.",
+     "class": "within",
+     "why": "The freeze is the GM's ('complete those before pulling in the next thing'); the staged fix-up is filed to T138/T139."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach-order",
+     "summary": "T120 lands with or after T155 (the builder's road to the batch), never before",
+     "class": "within",
+     "why": "Sequencing so the fix-up path is never live without a way to deliver the commit; serves FR-004's fix-up rather than narrowing it."
+    },
+    {
+     "id": "D1",
+     "summary": "'placed' means a red names at least one change, so a one-pass red placed on several changes asks the fix-up instead of being halved",
+     "class": "within",
+     "why": "FR-004 sends 'the placed reds one pass can fix' to one fix-up builder; a red placed on several changes is placed. Widens the fix-up toward the GM's 'fix all the coverage issues all at once'."
+    },
+    {
+     "id": "D2a",
+     "summary": "Every red placed on one change each, of both kinds: changes holding another kind's red ejected first, changes red only in one-pass reds stay, the rest runs again and its one-pass red asks the fix-up",
+     "class": "within",
+     "why": "FR-004 names both rules and no order. Nothing leaves the batch for a coverage, lint or format red, and every ejection is 'a placed red of another kind'. The cost is one more gate. That is a design cost, not a narrowing."
+    },
+    {
+     "id": "D2b",
+     "summary": "Another kind's red placed on SEVERAL changes beside one-pass reds: halved as before (block table row 3, 'the same'), with the one-pass-only changes riding the halving and ejectable by it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 says 'by bisection over THOSE changes where it is placed on several' and 'eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'. A change red only in a placed coverage, lint or format red fits none of those. Handling it 'as before' ejects it to a repair builder of its own, which is the one-change-at-a-time ejection the GM asked to end ('6 tasks landed, so let's fix all the coverage issues allat once'). The stated ground, that a halving 'names no one tree', does not hold once the halving ends: what is left unlanded and unejected is one carried tree. So this is the harder route, not an impossible one. Required: a change whose only reds are placed one-pass reds is never ejected by the bisection of another red; the bisection runs over the changes the other red is placed on, and the one-pass reds left go to the batch's one fix-up."
+    },
+    {
+     "id": "D2c",
+     "summary": "Another kind's red placed on NO change beside one-pass reds: the whole batch halved as before, the one-pass-only changes ejectable by the halving",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 bisects 'a red placed on no change', and its placed one-pass reds still go 'to one fix-up builder'. 'The change bisection finds' is the change at fault for the unplaced red. Reading it as also covering a change whose own run is red only in a placed coverage gap is a word-level fit that is fatal to the purpose: the gap is placed, and ejecting its change is the per-change repair the GM objected to. Same ground and same answer as D2b. Required: a halving begun for an unplaced red does not eject a change for its one-pass reds, and those reds go to the batch's fix-up once the bisection has found its change."
+    },
+    {
+     "id": "D2d",
+     "summary": "No fix-up is asked inside a halving (block table row 3: 'any red inside a halving ... the same'), for a batch that has not yet had its fix-up",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Neither the GM's words nor FR-004 carry this carve-out. Its only ground is that a halving pushes green halves as it goes. But a half red only in one-pass reds is not green and is not pushed, so what such reds leave behind is one tree when the halving ends. The literal rule is harder there, not impossible. Where the batch's one fix-up is already spent, D8 governs, and that case is not part of this ruling."
+    },
+    {
+     "id": "D3",
+     "summary": "format read as an attribution unit, a deviation from plan D6 step 2 as first written, which also changes how a format red beside another kind's red is placed",
+     "class": "within",
+     "why": "FR-004 as amended names 'format' among the reds one pass fixes, and a red must be placed before it can be sent anywhere. The deviation is from the plan's earlier text, not from the request or the spec."
+    },
+    {
+     "id": "D4",
+     "summary": "One-pass is read from the red's kind: a file with lines no test reaches is one-pass; a crate's failed cover-run (a failing test under coverage) is not",
+     "class": "within",
+     "why": "FR-004's 'coverage' among the reds one pass can fix means gaps. A failing test is a red of another kind, and FR-004 ejects its change."
+    },
+    {
+     "id": "D5",
+     "summary": "The candidate ref at the origin setting is refs/l7r/batch/<id> (D22's name), written when a fix-up is asked and deleted when the batch ends",
+     "class": "within",
+     "why": "A name and a lifetime for the 'whole batch' the fix-up builder works on top of. FR-004 leaves this open."
+    },
+    {
+     "id": "D5-fallback",
+     "summary": "A candidate ref that cannot be written asks no fix-up; the red goes on by ejection",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: with no ref there is no tree for a fix-up builder to work on and no place its commit can arrive, so a fix-up would be a wait nothing could end. It falls back only on a write failure, never as a policy."
+    },
+    {
+     "id": "D6",
+     "summary": "The wait is a state read from the log (awaiting its fix-up), not a stopped runner; a later lane-start passes it by",
+     "class": "within",
+     "why": "Mechanism that keeps the batch open and frozen (FR-004: nothing that arrives while it is open) without re-gating it."
+    },
+    {
+     "id": "D7",
+     "summary": "The next attempt carries again onto origin/main and cherry-picks the fix-up commit on top; arrival is one commit whose parent is the fixup line's base",
+     "class": "within",
+     "why": "FR-004: 'then one more gate'. FR-008: the attempt is a whole make land. The route is the session's choice."
+    },
+    {
+     "id": "D8-one",
+     "summary": "One fix-up a batch, counted from the log",
+     "class": "within",
+     "why": "FR-004: 'to one fix-up builder on top of the batch, then one more gate'."
+    },
+    {
+     "id": "D8-after",
+     "summary": "Any red after the batch's one fix-up, including a one-pass red the first gate did not show, goes by D6 steps 2 and 3 (placed ejects, unplaced halves)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004's eject list names only 'a red the fix-up's gate repeats', but its own 'one fix-up builder ... then one more gate' rules out a second fix-up, and FR-008 forbids landing red. A new one-pass red after the fix-up therefore leaves the batch by implication of the spec's own words."
+    },
+    {
+     "id": "D8-drop",
+     "summary": "The fix-up commit rides every later set; where its carry onto such a set stops (e.g. it does not apply after an ejection), it is dropped for the rest of the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A commit that cannot apply to a set cannot fix it, and a second fix-up is excluded by FR-004's 'one'. The remaining reds then repeat in the fix-up's gate and leave by FR-004's own list. The tree-fault case is a separate defect (Found-and-left item 3)."
+    },
+    {
+     "id": "D9",
+     "summary": "The fixup repair entry has ejected [] and no eject line, so today's queue does not offer it as an ordinary fix and dedup files it once",
+     "class": "within",
+     "why": "Bookkeeping that keeps 'nothing ejected' true in the record."
+    },
+    {
+     "id": "D10-off",
+     "summary": "The death line and LANE_STALL_S stay off a batch awaiting its fix-up",
+     "class": "within",
+     "why": "The runner ends idle on purpose and is not dead. The batch is waiting for a builder, not a hung gate. FR-005's purpose ('a gate that hangs is never silent') does not reach it, and FR-005 says 'a bound', not which one."
+    },
+    {
+     "id": "D10-bound",
+     "summary": "Its own bound LANE_FIXUP_STALL_S = 3 h (GUESS), one line, once, runner alive or not, under why stalled",
+     "class": "within",
+     "why": "FR-005 has a 'nothing past a bound' wake so the lane is never silent. With the death line held off an awaiting batch, this one line at most stands in for the death wake FR-005 already allows. It adds no wake beyond one in place of one, keeps FR-005's 'once', and serves its stated purpose."
+    },
+    {
+     "id": "D11",
+     "summary": "repairs.rs's copy of STEPS gains format, a defect this task would cause, fixed where found",
+     "class": "within",
+     "why": "Keeps an ordinary fix entry's CRATE= correct once format is a unit. Enforcement of what was asked, not new scope."
+    },
+    {
+     "id": "D12",
+     "summary": "Red-first shown on stubs for each suite",
+     "class": "within",
+     "why": "Verification of the requested behavior only."
+    },
+    {
+     "id": "FL-1-T155",
+     "summary": "The builder's road to the batch (brief kind, queue offer, the hand-in that moves the ref, the owed line's command) is left to T155",
+     "class": "within",
+     "why": "Closed by the Approach's 'lands with or after T155, never before': the fix-up path is never live without its road, so the defect never occurs."
+    },
+    {
+     "id": "FL-2-T156",
+     "summary": "A red only in the fix-up commit's own files is placed on no change and halved with the commit riding every half, so every change of the batch is ejected red and pinned; left to T156, ordered only 'before T139'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block itself names a wrong outcome: every change ejected one by one and pinned for the fix-up's fault, which is the per-change ejection the GM asked to end, plus false pins toward the tripwire. That is outside FR-004's eject-only list. T120 goes live with T155, and T156 is ordered only before T139, so there is a live window in which the outcome can occur. Required: T156's fix lands no later than the fix-up path goes live, with or before T120 and T155, as T155 itself is ordered."
+    },
+    {
+     "id": "FL-3-T156",
+     "summary": "A fix-up carry that fails for the lane tree's own reasons drops the fix-up, and the ref's deletion loses the builder's commit; left to T156, ordered only 'before T139'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block names the outcome: a builder's fix lost to a tree fault and its batch's changes ejected one by one. That is a wrong outcome against FR-004 and the GM's purpose, and it is live in the same window as FL-2. Required: fixed no later than the fix-up path goes live."
+    },
+    {
+     "id": "FL-4-T156",
+     "summary": "A ref hand-moved to anything but one commit on the base reads as not arrived, and the 3 h line says 'none yet'",
+     "class": "within",
+     "why": "Reachable only by moving the ref by hand. The tool route (T155) writes only the one form the arrival test reads, so no tool-delivered fix-up meets it, and the batch is still never silent. Leaving it to T156 narrows nothing the GM asked."
+    },
+    {
+     "id": "NotDefect-unserved",
+     "summary": "A hand-in behind an awaiting batch is told nothing until the batch ends or its 3 h line",
+     "class": "within",
+     "why": "FR-005's 'otherwise only' limits wakes; the freeze is FR-004's ('nothing that arrives while it is open')."
+    },
+    {
+     "id": "NotDefect-staged",
+     "summary": "The staged setting's fix-up is not built here (D22, T138, T139)",
+     "class": "within",
+     "why": "Other tasks of the same feature carry it; T120 builds on the candidate ref D22 reuses."
+    },
+    {
+     "id": "Knobs",
+     "summary": "LANE_FIXUP_STALL_S = 3 h and fixup::NAMED = 5 as labeled GUESSes; LANE_STALL_S, LANE_DEAD_GRACE_S, LANE_RETRY unmoved",
+     "class": "within",
+     "why": "Settings the spec leaves open, labeled and tabled."
+    }
+   ],
+   "tasks": [
+    "T120"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)",
+    "### D9 - the coordinator's wake-up: one background command, one status line a batch (FR-005)",
+    "### T100 (<why: the finding or measurement that files it>)",
+    "### T100 Approach (checklist part A)",
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)",
+    "### T123 (<why: the finding or measurement that files it>)",
+    "### T123 Approach (checklist part A)",
+    "### T127 (<why: the finding or measurement that files it>)",
+    "### T127 Approach (checklist part A)",
+    "### T91 (<why: the finding or measurement that files it>)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T91/T100/T123/T127 stubs",
+     "summary": "Four task sections left as the empty template (why and Approach placeholders).",
+     "class": "within",
+     "why": "They decide nothing: no approach, constraint or exception is written in them."
+    },
+    {
+     "id": "D5 amendment (T120): the batch holds its fix-up under the freeze",
+     "summary": "An origin-setting batch red only in one-pass reds stays open awaiting its fix-up; nothing joins it and no later hand-in lands until it ends; its changes are kept at refs/l7r/batch/<id>, deleted when it ends.",
+     "class": "within",
+     "why": "FR-004: 'nothing that arrives while it is open'; the GM: 'complete those before pulling in the next thing'. The ref name is D22's, so one name serves both settings."
+    },
+    {
+     "id": "Knobs: LANE_MAX no limit, LANE_FIXUP_STALL_S 3 h, fixup::NAMED 5",
+     "summary": "LANE_MAX row restated as no limit (retired as a cut, still read); two new GUESS knobs.",
+     "class": "within",
+     "why": "FR-004 'at no maximum size'; the new knobs are labeled GUESSes with an audit that resets them."
+    },
+    {
+     "id": "D6 step 2 / T120 D3: format read as a unit",
+     "summary": "attribute::STEPS gains format, so a format red is placed on its crate's changes (labeled deviation from D6 as first written).",
+     "class": "within",
+     "why": "FR-004 as amended names format among the reds one pass fixes; a red must be placed before it can go to the fix-up. The deviation is from the plan's own earlier text, toward the request."
+    },
+    {
+     "id": "T120 D4: one-pass read by the red's kind",
+     "summary": "A crate's own red cover-run line (a failing test under coverage) is not a one-pass red; a listed file with unreached lines is.",
+     "class": "within",
+     "why": "FR-004's one-pass class is coverage gaps, lint, format; a failing test is another kind."
+    },
+    {
+     "id": "T120 D1: placed means at least one change",
+     "summary": "A one-pass red one line places on several changes asks the fix-up rather than being halved.",
+     "class": "within",
+     "why": "FR-004 'placed on several'; US4 as quoted 'however many of its changes the reds touch'."
+    },
+    {
+     "id": "T120 D2 (first half): every red on one change each, mixed kinds",
+     "summary": "Changes holding another kind's red are ejected, changes red only in one-pass reds stay, the rest runs again and that run asks the fix-up.",
+     "class": "within",
+     "why": "FR-004 names both rules and no order; each change ends where FR-004 puts it (the other kind ejected, the one-pass ones fixed up), at the cost of one gate."
+    },
+    {
+     "id": "T120 D2 / D6 2a (a): another kind's red placed on SEVERAL changes beside one-pass reds -> halved, no fix-up",
+     "summary": "A mixed red whose other-kind red the record places on several changes is halved over those candidates, the rest riding the first half; no fix-up is asked inside the halving, so a change whose only red is coverage, lint or format is ejected 'red' and pinned when a half places it.",
+     "class": "narrowing",
+     "why": "FR-004's ejection list is exclusive: 'eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'. A change red only in coverage/lint/format is none of those - the bisection here is over the other-kind candidates, so it does not 'find' that change - and FR-004 sends its red 'to one fix-up builder'. This is the per-change repair builder and gate the GM asked to end ('fix all the coverage issues allat once'). The reason priced (a fix-up asked first would hold the other kind's red behind a builder) argues only against fix-up FIRST; D2's own order - settle the other kind first, then ask the fix-up over what is left - reaches this case: bisect over the other-kind candidates only, the one-pass-only changes kept out of the ejection, then ask the one fix-up over the changes still unlanded. Cost, not impossibility. The plan should say that instead.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 D2 / D6 2a (b): a red placed on NO change beside one-pass reds -> whole batch halved, no fix-up",
+     "summary": "An unplaced red beside placed coverage/lint/format reds halves the whole batch with no fix-up inside the halving; changes whose only red is one-pass are ejected and pinned as halves place them.",
+     "class": "narrowing",
+     "why": "FR-004: 'bisect a red placed on no change' and 'eject only ... the change bisection finds' - bisection finds the culprit of the unplaced red, not the changes the record already places with a one-pass red, which FR-004 sends to the fix-up. The reason given ('the halving pushes green halves as it goes, so the batch as carried names no one tree') is not an impossibility: once the bisection has found and ejected the unplaced red's change, what is left unlanded is one definite tree on the main it lands on, and the fix-up can be asked on top of it (D22 already builds the fix-up on a ref naming 'the batch's candidate'). A change found by the bisection is still ejected (its one-change run red in the unplaced red's kind); a change whose one-change red is only one-pass should be held for the one fix-up. The plan should say so.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 D2 / D6 2a (c): one-pass red placed on several changes beside another kind's red placed on one -> halved",
+     "summary": "Line 83's condition requires EVERY red on one change each, so a coverage/lint/format red placed on several changes beside another kind's red placed on a single change is halved, no fix-up.",
+     "class": "narrowing",
+     "why": "Neither priced reason reaches this case: the other-kind red is placed on ONE change, so FR-004 ejects that change directly ('a placed red of another kind') with no bisection, and the one-pass red placed on several goes to the fix-up (FR-004; the plan's own D1: placed on several still asks the fix-up). D2's own pattern - eject the other kind's change, run the rest, ask the fix-up - applies unchanged. Halving here ejects changes FR-004 does not let it eject. The condition should read: the other-kind reds each placed on one change (the one-pass reds placed on one or several).",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "D6 2a / T120 D8: one fix-up a batch; a red after it ejects or halves",
+     "summary": "At most one fix-up per batch, counted from the log; a red the fix-up's gate shows again is placed-ejects / unplaced-halves.",
+     "class": "within",
+     "why": "FR-004: 'one fix-up builder ... then one more gate; eject only ... a red the fix-up's gate repeats'. A second fix-up would contradict 'one'."
+    },
+    {
+     "id": "T120 D5 (second half): a ref that cannot be written asks no fix-up and ejects",
+     "summary": "If refs/l7r/batch/<id> cannot be written, the red proceeds by ejection rather than a wait nothing could end.",
+     "class": "narrowing",
+     "why": "Physically impossible case: with no ref there is no place for the fix-up's commit to arrive, and waiting would hold the lane forever behind the freeze. Narrow, a failure path, does not gut the rule.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T120 D6, D7, D9: wait as a log state; re-carry onto origin/main; entry with ejected []",
+     "summary": "The batch awaits as an open state (no stopped line); the next attempt re-carries each change and the fix-up commit onto origin/main; the fixup entry names no ejection.",
+     "class": "within",
+     "why": "Mechanism for FR-004's 'one fix-up builder on top of the batch, then one more gate' and FR-008 (the attempt is a whole make land)."
+    },
+    {
+     "id": "D9 / T120 D10 (i): no death line or LANE_STALL_S line on a batch awaiting its fix-up; one owed line per fix-up",
+     "summary": "The runner ends idle on purpose while the builder works, so the wait writes no death line and the 45-minute stall bound does not fire; the fix-up's wake is one owed line.",
+     "class": "within",
+     "why": "FR-005 'once for a red batch's fix-up (US4)'; a runner that ends on purpose is not a death, and the batch is waiting, not silent."
+    },
+    {
+     "id": "D9 / T120 D10 (ii): LANE_FIXUP_STALL_S, a 3 h line fired once, runner alive or not",
+     "summary": "A wake FR-005 does not list by name (its stall wake is 'while its runner lives'), filed under the stall bound's why.",
+     "class": "narrowing",
+     "why": "Departs from FR-005's 'otherwise only' wording, so ruled as an exception. Legitimate on purpose grounds: FR-005's own stated purpose is 'so a gate that hangs is never silent', from the GM's 'things look like they've been idle since 3am' and 'our tooling needs a fix for that!'; with the death line rightly off an awaiting batch and every later hand-in frozen behind it, no bound would leave the lane silent for good if the fix-up builder was never briefed or died - the literal reading defeats the requirement's purpose. It replaces the death line rather than adding to it, once, labeled GUESS with an audit.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T120 order: lands with or after T155",
+     "summary": "T120 never lands before the builder's road to the batch (T155) exists.",
+     "class": "within",
+     "why": "Prevents a batch awaiting a fix-up no tool can deliver; ordering, not a narrowing."
+    },
+    {
+     "id": "T120 D11, D12: repairs copy gains format; red-first record",
+     "summary": "The queue's STEPS copy gains format with a test; the suites shown red on stubs.",
+     "class": "within",
+     "why": "Enforcement and a defect this task would cause, fixed where found."
+    },
+    {
+     "id": "T120 Found and left 1 (T156): a red only in the fix-up commit's own files ejects and pins every change",
+     "summary": "Deferred to T156, 'lands before T139'.",
+     "class": "narrowing",
+     "why": "A wrong outcome against FR-004 (every change of the batch ejected 'red' and pinned - pins feed the tripwire - for the fix-up builder's own lint or unreached lines, none of them in FR-004's 'eject only' list), reachable from the moment T120 and T155 land, since T155 is exactly what delivers fix-up commits. 'Lands before T139' leaves that window open; nothing in the blocks closes it. The reason is cost (its own eject path and red-first test), which does not make a defect left legitimate (fix known defects before moving on, the GM 2026-11-18). Should read: lands with or before the landing of T120 and T155 that opens the fix-up road.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 Found and left 2 (T156): a fix-up carry failing for the tree's own reasons drops the fix-up and loses its commit",
+     "summary": "Deferred to T156, 'lands before T139'.",
+     "class": "narrowing",
+     "why": "Same window and same class as item 1: a builder's fix lost to a tree fault and the batch's changes ejected one by one - the per-change ejection FR-004 as amended removes - reachable once T120 and T155 land. Cost is the only reason given. Should land with or before the T120/T155 landing.",
+     "ruling": "NOT LEGITIMATE"
+    },
+    {
+     "id": "T120 Found and left 3 (T156): a hand-moved ref of several commits reads as not arrived",
+     "summary": "Deferred to T156.",
+     "class": "within",
+     "why": "No tool writes that form (T155 writes one commit); a hand-moved ref is outside the lane's ordinary road, and the effect is a wording in the 3 h line, not a lost or misplaced change."
+    },
+    {
+     "id": "T120 Performance work?: yes in aim, no [perf] tag",
+     "summary": "The block says the task is performance work in its aim (fewer gate runs and repair builders) but its box carries no [perf] tag.",
+     "class": "within",
+     "why": "A task-line tag under 451 FR-013, not a decision narrowing the GM's request for this feature; T120 is built and closing, so its scheduling priority is spent. Noted for the tasks.md line, not ruled."
+    },
+    {
+     "id": "T120 not-a-defect: unserved quiet behind an awaiting batch; staged fix-up not built here",
+     "summary": "A hand-in behind an awaiting batch is told nothing until the batch ends or its 3 h line; the staged setting's fix-up is D22's tasks.",
+     "class": "within",
+     "why": "The freeze is the GM's ('complete those before pulling in the next thing'); the staged fix-up is filed to T138/T139."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach-order",
+     "summary": "T120 lands with or after T155 (the builder's road to the batch), never before",
+     "class": "within",
+     "why": "Sequencing so the fix-up path is never live without a way to deliver the commit; serves FR-004's fix-up rather than narrowing it."
+    },
+    {
+     "id": "D1",
+     "summary": "'placed' means a red names at least one change, so a one-pass red placed on several changes asks the fix-up instead of being halved",
+     "class": "within",
+     "why": "FR-004 sends 'the placed reds one pass can fix' to one fix-up builder; a red placed on several changes is placed. Widens the fix-up toward the GM's 'fix all the coverage issues all at once'."
+    },
+    {
+     "id": "D2a",
+     "summary": "Every red placed on one change each, of both kinds: changes holding another kind's red ejected first, changes red only in one-pass reds stay, the rest runs again and its one-pass red asks the fix-up",
+     "class": "within",
+     "why": "FR-004 names both rules and no order. Nothing leaves the batch for a coverage, lint or format red, and every ejection is 'a placed red of another kind'. The cost is one more gate. That is a design cost, not a narrowing."
+    },
+    {
+     "id": "D2b",
+     "summary": "Another kind's red placed on SEVERAL changes beside one-pass reds: halved as before (block table row 3, 'the same'), with the one-pass-only changes riding the halving and ejectable by it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 says 'by bisection over THOSE changes where it is placed on several' and 'eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'. A change red only in a placed coverage, lint or format red fits none of those. Handling it 'as before' ejects it to a repair builder of its own, which is the one-change-at-a-time ejection the GM asked to end ('6 tasks landed, so let's fix all the coverage issues allat once'). The stated ground, that a halving 'names no one tree', does not hold once the halving ends: what is left unlanded and unejected is one carried tree. So this is the harder route, not an impossible one. Required: a change whose only reds are placed one-pass reds is never ejected by the bisection of another red; the bisection runs over the changes the other red is placed on, and the one-pass reds left go to the batch's one fix-up."
+    },
+    {
+     "id": "D2c",
+     "summary": "Another kind's red placed on NO change beside one-pass reds: the whole batch halved as before, the one-pass-only changes ejectable by the halving",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-004 bisects 'a red placed on no change', and its placed one-pass reds still go 'to one fix-up builder'. 'The change bisection finds' is the change at fault for the unplaced red. Reading it as also covering a change whose own run is red only in a placed coverage gap is a word-level fit that is fatal to the purpose: the gap is placed, and ejecting its change is the per-change repair the GM objected to. Same ground and same answer as D2b. Required: a halving begun for an unplaced red does not eject a change for its one-pass reds, and those reds go to the batch's fix-up once the bisection has found its change."
+    },
+    {
+     "id": "D2d",
+     "summary": "No fix-up is asked inside a halving (block table row 3: 'any red inside a halving ... the same'), for a batch that has not yet had its fix-up",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Neither the GM's words nor FR-004 carry this carve-out. Its only ground is that a halving pushes green halves as it goes. But a half red only in one-pass reds is not green and is not pushed, so what such reds leave behind is one tree when the halving ends. The literal rule is harder there, not impossible. Where the batch's one fix-up is already spent, D8 governs, and that case is not part of this ruling."
+    },
+    {
+     "id": "D3",
+     "summary": "format read as an attribution unit, a deviation from plan D6 step 2 as first written, which also changes how a format red beside another kind's red is placed",
+     "class": "within",
+     "why": "FR-004 as amended names 'format' among the reds one pass fixes, and a red must be placed before it can be sent anywhere. The deviation is from the plan's earlier text, not from the request or the spec."
+    },
+    {
+     "id": "D4",
+     "summary": "One-pass is read from the red's kind: a file with lines no test reaches is one-pass; a crate's failed cover-run (a failing test under coverage) is not",
+     "class": "within",
+     "why": "FR-004's 'coverage' among the reds one pass can fix means gaps. A failing test is a red of another kind, and FR-004 ejects its change."
+    },
+    {
+     "id": "D5",
+     "summary": "The candidate ref at the origin setting is refs/l7r/batch/<id> (D22's name), written when a fix-up is asked and deleted when the batch ends",
+     "class": "within",
+     "why": "A name and a lifetime for the 'whole batch' the fix-up builder works on top of. FR-004 leaves this open."
+    },
+    {
+     "id": "D5-fallback",
+     "summary": "A candidate ref that cannot be written asks no fix-up; the red goes on by ejection",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Physically impossible case: with no ref there is no tree for a fix-up builder to work on and no place its commit can arrive, so a fix-up would be a wait nothing could end. It falls back only on a write failure, never as a policy."
+    },
+    {
+     "id": "D6",
+     "summary": "The wait is a state read from the log (awaiting its fix-up), not a stopped runner; a later lane-start passes it by",
+     "class": "within",
+     "why": "Mechanism that keeps the batch open and frozen (FR-004: nothing that arrives while it is open) without re-gating it."
+    },
+    {
+     "id": "D7",
+     "summary": "The next attempt carries again onto origin/main and cherry-picks the fix-up commit on top; arrival is one commit whose parent is the fixup line's base",
+     "class": "within",
+     "why": "FR-004: 'then one more gate'. FR-008: the attempt is a whole make land. The route is the session's choice."
+    },
+    {
+     "id": "D8-one",
+     "summary": "One fix-up a batch, counted from the log",
+     "class": "within",
+     "why": "FR-004: 'to one fix-up builder on top of the batch, then one more gate'."
+    },
+    {
+     "id": "D8-after",
+     "summary": "Any red after the batch's one fix-up, including a one-pass red the first gate did not show, goes by D6 steps 2 and 3 (placed ejects, unplaced halves)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-004's eject list names only 'a red the fix-up's gate repeats', but its own 'one fix-up builder ... then one more gate' rules out a second fix-up, and FR-008 forbids landing red. A new one-pass red after the fix-up therefore leaves the batch by implication of the spec's own words."
+    },
+    {
+     "id": "D8-drop",
+     "summary": "The fix-up commit rides every later set; where its carry onto such a set stops (e.g. it does not apply after an ejection), it is dropped for the rest of the batch",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A commit that cannot be applied to a set cannot fix that set, and FR-004's 'one fix-up builder ... then one more gate' rules out asking a second one. The fix-up's one gate has already run with the commit, so the one-pass reds that come back in a later gate without it can neither stay (FR-008: nothing lands red) nor go to another fix-up. Leaving the batch is the only outcome the spec's own words allow. The tree-fault case, where the carry fails for the lane tree's own reasons rather than the commit's, is a separate defect (FL-3)."
+    },
+    {
+     "id": "D9",
+     "summary": "The fixup repair entry has ejected [] and no eject line, so today's queue does not offer it as an ordinary fix and dedup files it once",
+     "class": "within",
+     "why": "Bookkeeping that keeps 'nothing ejected' true in the record."
+    },
+    {
+     "id": "D10-off",
+     "summary": "The death line and LANE_STALL_S stay off a batch awaiting its fix-up",
+     "class": "within",
+     "why": "The runner ends idle on purpose and is not dead. The batch is waiting for a builder, not a hung gate. FR-005's purpose ('a gate that hangs is never silent') does not reach it, and FR-005 says 'a bound', not which one."
+    },
+    {
+     "id": "D10-bound",
+     "summary": "Its own bound LANE_FIXUP_STALL_S = 3 h (GUESS), one line, once, runner alive or not, under why stalled",
+     "class": "narrowing",
+     "why": "The plan itself (D9) says this is a wake FR-005 does not list. FR-005 says the lane wakes the coordinator 'otherwise only' for its listed cases, and its stall wake covers a batch silent 'while its runner lives'. An awaiting batch's runner ends idle on purpose, so a literal reading gives no wake at all if the fix-up builder is never briefed or dies. The lane would then be silent for good, with every later hand-in frozen behind the batch. That defeats FR-005's stated purpose ('never silent') and the GM's complaint ('things look like they've been idle since 3am', 'our tooling needs a fix for that!'). Applying the rule literally defeats the request's own purpose, and the exception is bounded to one line, once, per awaiting batch.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "D11",
+     "summary": "repairs.rs's copy of STEPS gains format, a defect this task would cause, fixed where found",
+     "class": "within",
+     "why": "Keeps an ordinary fix entry's CRATE= correct once format is a unit. Enforcement of what was asked, not new scope."
+    },
+    {
+     "id": "D12",
+     "summary": "Red-first shown on stubs for each suite",
+     "class": "within",
+     "why": "Verification of the requested behavior only."
+    },
+    {
+     "id": "FL-1-T155",
+     "summary": "The builder's road to the batch (brief kind, queue offer, the hand-in that moves the ref, the owed line's command) is left to T155",
+     "class": "within",
+     "why": "Closed by the Approach's 'lands with or after T155, never before': the fix-up path is never live without its road, so the defect never occurs."
+    },
+    {
+     "id": "FL-2-T156",
+     "summary": "A red only in the fix-up commit's own files is placed on no change and halved with the commit riding every half, so every change of the batch is ejected red and pinned; left to T156, ordered only 'before T139'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block itself names a wrong outcome: every change ejected one by one and pinned for the fix-up's fault, which is the per-change ejection the GM asked to end, plus false pins toward the tripwire. That is outside FR-004's eject-only list. T120 goes live with T155, and T156 is ordered only before T139, so there is a live window in which the outcome can occur. Required: T156's fix lands no later than the fix-up path goes live, with or before T120 and T155, as T155 itself is ordered."
+    },
+    {
+     "id": "FL-3-T156",
+     "summary": "A fix-up carry that fails for the lane tree's own reasons drops the fix-up, and the ref's deletion loses the builder's commit; left to T156, ordered only 'before T139'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block names the outcome: a builder's fix lost to a tree fault and its batch's changes ejected one by one. That is a wrong outcome against FR-004 and the GM's purpose, and it is live in the same window as FL-2. Required: fixed no later than the fix-up path goes live."
+    },
+    {
+     "id": "FL-4-T156",
+     "summary": "A ref hand-moved to anything but one commit on the base reads as not arrived, and the 3 h line says 'none yet'",
+     "class": "within",
+     "why": "Reachable only by moving the ref by hand. The tool route (T155) writes only the one form the arrival test reads, so no tool-delivered fix-up meets it, and the batch is still never silent. Leaving it to T156 narrows nothing the GM asked."
+    },
+    {
+     "id": "NotDefect-unserved",
+     "summary": "A hand-in behind an awaiting batch is told nothing until the batch ends or its 3 h line",
+     "class": "within",
+     "why": "FR-005's 'otherwise only' limits wakes; the freeze is FR-004's ('nothing that arrives while it is open')."
+    },
+    {
+     "id": "NotDefect-staged",
+     "summary": "The staged setting's fix-up is not built here (D22, T138, T139)",
+     "class": "within",
+     "why": "Other tasks of the same feature carry it; T120 builds on the candidate ref D22 reuses."
+    },
+    {
+     "id": "Knobs",
+     "summary": "LANE_FIXUP_STALL_S = 3 h and fixup::NAMED = 5 as labeled GUESSes; LANE_STALL_S, LANE_DEAD_GRACE_S, LANE_RETRY unmoved",
+     "class": "within",
+     "why": "Settings the spec leaves open, labeled and tabled."
+    }
+   ],
+   "tasks": [
+    "T120"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "## Knobs this plan takes (the record could not settle them)",
+    "### D5 - when the lane starts a batch, and what it holds (FR-004, 451 T415)",
+    "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)",
+    "### D9 - the coordinator's wake-up: one background command, one status line a batch (FR-005)",
+    "### T100 (<why: the finding or measurement that files it>)",
+    "### T100 Approach (checklist part A)",
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)",
+    "### T123 (<why: the finding or measurement that files it>)",
+    "### T123 Approach (checklist part A)",
+    "### T127 (<why: the finding or measurement that files it>)",
+    "### T127 Approach (checklist part A)",
+    "### T91 (<why: the finding or measurement that files it>)",
+    "### T91 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D5-batch",
+     "summary": "A batch is every waiting hand-in in order, any feature, cut only at a hand-in held behind an open batch; LANE_MAX a knob defaulting to no limit; LANE_WAIT_S 0; the freeze (nothing joins an open batch)",
+     "class": "within",
+     "why": "FR-004 as amended verbatim and the GM's 'run on everything completed since the last time we landed' and 'not pulling in more things mid-landing'."
+    },
+    {
+     "id": "D5-amend-T120",
+     "summary": "At the origin setting a batch awaiting its fix-up stays open under the freeze, its carried changes kept at refs/l7r/batch/<id>, deleted when it ends",
+     "class": "within",
+     "why": "The GM's 'iterate on fixing one set of things at a time ... complete those before pulling in the next thing'; the ref name is D22's, a naming choice."
+    },
+    {
+     "id": "D6-1-4",
+     "summary": "Per-attempt files, attribution from the gate's Phase lines, halving landing as it goes, the tripwire keyed by task pins, LANE_RETRY 0",
+     "class": "within",
+     "why": "FR-004's attribute/eject/bisect/land-the-rest and FR-008; unchanged mechanism the spec settles or leaves to the plan."
+    },
+    {
+     "id": "D6-2a-trigger",
+     "summary": "A batch red only in placed one-pass reds (uncovered lines, lint, format; read by kind) on one or several changes ejects nothing: one fix-up entry, one owed line, the batch open awaiting one commit, then one more full make land",
+     "class": "within",
+     "why": "FR-004: 'the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the batch, then one more gate'; the GM's 'fix all the coverage issues all at once'."
+    },
+    {
+     "id": "D6-2a-mixed-rule",
+     "summary": "A batch red in both kinds: a change whose only reds are placed one-pass reds is never ejected by placement, halving or bisection; other-kind reds settled first, then the one fix-up",
+     "class": "within",
+     "why": "Restated as FR-004's closed list of ejections; the order (other kind first) is a sequencing FR-004 leaves open, at one more gate, and still fixes the batch's one-pass reds in one pass as the GM asked. This answers last round's NOT LEGITIMATE rulings on cases (a), (b), (c): no case is any longer carved out of the rule."
+    },
+    {
+     "id": "D6-2a-T165",
+     "summary": "The mixed cases not yet built (other kind's red on several or none beside one-pass reds; one-pass red on several beside other kind's on one; one-pass red on no change beside placed ones; any red inside a halving) are named a known defect, filed as T165, landing in the one landing of T120 and T155",
+     "class": "within",
+     "why": "No longer a decision to narrow: the rule is FR-004's and the gap is a defect that never goes live, since T120 cannot land without T165 (constitution XIV fix-as-we-go satisfied: the defect is fixed before the fix-up path exists on main)."
+    },
+    {
+     "id": "D6-2a-one-fixup",
+     "summary": "One fix-up a batch, counted from the log; a red its gate shows again is placed-ejects / unplaced-halves; the commit rides later sets",
+     "class": "within",
+     "why": "FR-004: 'eject only ... a red the fix-up's gate repeats' and US4's 'Only what one such pass cannot fix leaves the batch'."
+    },
+    {
+     "id": "D6-2a-ref-fail",
+     "summary": "A ref that cannot be written asks no fix-up and the red goes on by ejection",
+     "class": "within",
+     "why": "A failure path that avoids an endless wait; not a narrowing of what FR-004 asks for the batch red only in one-pass reds in the working case."
+    },
+    {
+     "id": "D6-format-unit / T120-D3",
+     "summary": "format read as a unit in attribute::STEPS and the queue's copy (a labeled deviation from D6 step 2 as first written)",
+     "class": "within",
+     "why": "FR-004 as amended names 'format' among the one-pass reds; it must be a unit to be placed."
+    },
+    {
+     "id": "D6-order-T156",
+     "summary": "T156's two defects (fix-up commit's own-file reds halving every change; a carry failing for tree reasons losing the commit) and the ref-form wording item ordered into the one landing of T120 and T155",
+     "class": "within",
+     "why": "Answers last round's NOT LEGITIMATE on 'before T139' only: the defects no longer go live with the fix-up path. T120 Approach, step 5, step 8, D6's Why and Found and left agree on the one landing of T120, T155, T156, T165."
+    },
+    {
+     "id": "D9-fixup-wake",
+     "summary": "One owed line for a fix-up; an awaiting batch gets no death line and no LANE_STALL_S line, but its own once-said LANE_FIXUP_STALL_S (3 h, GUESS) line under the stall why",
+     "class": "within",
+     "why": "FR-005 as amended: once for a red batch's fix-up, and the stall bound's purpose (the GM: never 'idle since 3am' unwoken) kept for a batch waiting on a builder."
+    },
+    {
+     "id": "D9-rest",
+     "summary": "make lane-wait in the background, one status line a landed batch, the pool-idle Stop rule re-arming it, the prompt hook printing unread lines",
+     "class": "within",
+     "why": "FR-005 and the GM's thin-coordinator-by-tools ruling; unchanged."
+    },
+    {
+     "id": "Knobs",
+     "summary": "LANE_MAX no limit; LANE_FIXUP_STALL_S 10800 GUESS; fixup::NAMED 5 GUESS; the T126 knobs (HAND_IN_BASE, START_BASE, tier checks and waits, HAND_IN_TRIES, HOLD_WAIT_S, STAGE_BACKUP_S/COMMITS)",
+     "class": "within",
+     "why": "Each a recorded or GUESS setting serving FR-004, FR-005 or FR-012 and the GM's 'configurable or tunable' and backup-push words; no knob narrows what was asked."
+    },
+    {
+     "id": "T120-D1",
+     "summary": "'Placed' means a red names at least one change, so a one-pass red on several changes asks the fix-up",
+     "class": "within",
+     "why": "US4 'however many of its changes the reds touch'; FR-004 'placed on several'."
+    },
+    {
+     "id": "T120-D4",
+     "summary": "One-pass read from the red's kind, not its words (a crate's own red cover-run is a failing test, not a gap)",
+     "class": "within",
+     "why": "Keeps a failing test out of the fix-up, as FR-004's 'red of another kind'."
+    },
+    {
+     "id": "T120-D6-D7-D9",
+     "summary": "The wait is a log state, not a stopped runner; the next attempt re-carries onto origin/main then the fix-up commit; the entry has ejected [] and no eject line",
+     "class": "within",
+     "why": "Mechanism serving FR-004's 'then one more gate' and FR-008 (a whole make land); no requested behavior removed."
+    },
+    {
+     "id": "T120-D10",
+     "summary": "The awaiting batch's own longer bound instead of LANE_STALL_S or none",
+     "class": "within",
+     "why": "FR-005's stall wake kept for the case; value a labeled GUESS with an audit to set it."
+    },
+    {
+     "id": "T120-D11",
+     "summary": "repairs.rs's STEPS copy gains format, fixed here",
+     "class": "within",
+     "why": "A defect this task would cause, fixed in the task (constitution XIV)."
+    },
+    {
+     "id": "T120-D12",
+     "summary": "Red-first shown by stubs for the tests not run red by the build half",
+     "class": "within",
+     "why": "Verification of the requested behavior."
+    },
+    {
+     "id": "T120-notdefects",
+     "summary": "unserved quiet behind an awaiting batch; the staged setting's fix-up left to D22/T138/T139",
+     "class": "within",
+     "why": "The first is D5's freeze the GM asked for, covered by the batch's own bound line; the second is other tasks' scope, sequenced after T120, not a defect of the origin setting."
+    },
+    {
+     "id": "T91/T100/T123/T127 templates",
+     "summary": "Unfilled task-section templates",
+     "class": "within",
+     "why": "They make no decision."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "'placed' means a red names at least one change, so a red placed on several changes asks the fix-up rather than being halved",
+     "class": "within",
+     "why": "the GM's 'fix all the coverage issues all at once'; FR-004's placed reds and US4's 'however many of its changes the reds touch' read literally"
+    },
+    {
+     "id": "D2",
+     "summary": "a batch red in both kinds settles the other kind first, then asks the one fix-up; a change whose only reds are placed one-pass reds is never ejected (FR-004's closed list stated as the rule); only the one-change-each case is built here, the other mixed cases and reds inside a halving named a defect against FR-004 and filed as T165 in the one landing of T120/T155/T156",
+     "class": "within",
+     "why": "the order is something the request and spec leave open, and it ejects nothing FR-004 keeps. The previous round's item 1 is answered: the rule is now FR-004's, unnarrowed, and the unbuilt cases are a defect that lands in the same landing as the fix-up path, so it never goes live, rather than a decision. T165's four cases cover every route by which a one-pass-only change could reach a halving; a one-pass red naming no change alone is FR-004's own 'bisect a red placed on no change'"
+    },
+    {
+     "id": "D3",
+     "summary": "format read as an attribution unit (attribute::STEPS gains format), a labeled deviation from the plan's D6 step 2 as first written",
+     "class": "within",
+     "why": "the deviation is from the plan, toward FR-004, which names 'a format' among the reds one pass fixes; without the unit a format red could never reach the fix-up"
+    },
+    {
+     "id": "D4",
+     "summary": "what one pass fixes is read from the red's kind, not its unit's words (a crate's failed cover-run is a failing test, not a gap)",
+     "class": "within",
+     "why": "keeps correctness failures out of the fix-up, as FR-004's 'any other placed red' requires"
+    },
+    {
+     "id": "D5",
+     "summary": "the batch is kept at refs/l7r/batch/<id> (D22's name) at the origin setting, written when the fix-up is asked and deleted when the batch ends",
+     "class": "within",
+     "why": "a mechanism the spec's D5 amendment and D22 already name; it narrows nothing"
+    },
+    {
+     "id": "D5b",
+     "summary": "a ref that cannot be written asks no fix-up: the red goes on by ejection",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "this is an exception to D2's 'never ejected' and to FR-004's closed eject list, and D2's 'never' does not name it. It is legitimate because the general rule cannot work here: the fix-up commit can only be delivered on that ref (D7, fixup::arrived), so without it no fix-up can happen at all. Holding the batch open instead would freeze every later hand-in behind a fault nothing ends (or re-gate it on every start), which is the lane-as-bottleneck and 'landing forever' the GM's own words warn against. It is a fault path at the origin setting, not an ordinary condition, and it falls back to the pre-T120 behavior rather than inventing a new one"
+    },
+    {
+     "id": "D6",
+     "summary": "the wait is a state read from the log (batch open, no stopped line), passed by at a start until the commit arrives",
+     "class": "within",
+     "why": "a mechanism for D5's hold and FR-004's 'one more gate'; it stops later hand-ins re-gating a stopped batch"
+    },
+    {
+     "id": "D7",
+     "summary": "the next attempt carries again from origin/main, then cherry-picks the fix-up commit; arrival is one commit whose first parent is the fixup line's base",
+     "class": "within",
+     "why": "the attempt passes the same make land gate (FR-008); the narrow arrival form's wrong-word case is filed as T156 in the same landing"
+    },
+    {
+     "id": "D8",
+     "summary": "one fix-up a batch, counted from the log; the commit rides every later set of the batch",
+     "class": "within",
+     "why": "FR-004's 'one fix-up builder ... then one more gate', and US4's 'only what one such pass cannot fix leaves the batch'"
+    },
+    {
+     "id": "D8b",
+     "summary": "a carry of the fix-up commit onto a later set that stops drops it for the rest of the batch; that set's one-pass reds then fall to the ordinary rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "judged as two cases. The tree-fault case (the carry fails for the tree's own reasons) is not a decision: the section names it a defect and files it as T156 in the same landing. The real-conflict case is legitimate: a commit that conflicts with the smaller set cannot be carried, and the only other route is a second fix-up, which the GM's own words exclude ('we could end up in a state where we are just landing forever'). What is left is what one pass did not fix, which US4 lets leave the batch"
+    },
+    {
+     "id": "D9",
+     "summary": "the fixup repair entry has ejected: [] and no eject line, so the queue does not offer it as an ordinary fix before T155's brief kind",
+     "class": "within",
+     "why": "bookkeeping that keeps the 'nothing ejected' outcome true"
+    },
+    {
+     "id": "D10",
+     "summary": "the waiting batch gets a bound of its own (LANE_FIXUP_STALL_S, 3 hours, GUESS) with one line under the stall wake's why; the death line and LANE_STALL_S stay off it",
+     "class": "within",
+     "why": "this narrows nothing and adds no net wake. It takes the place of the death line it suppresses, and it serves the GM's stall words ('things look like they've been idle since 3am', 'our tooling needs a fix for that!'): with no bound, a fix-up builder that was never briefed, or that died, would leave the lane silent for good. The 3-hour seed is a labeled GUESS with an audit to set it"
+    },
+    {
+     "id": "D11",
+     "summary": "the queue's copy of STEPS (builder_queue::repairs) gains format, with a test",
+     "class": "within",
+     "why": "fixes a defect D3 would otherwise cause (constitution XIV)"
+    },
+    {
+     "id": "D12",
+     "summary": "red-first evidence for each suite as run (stubs of the code each pins)",
+     "class": "within",
+     "why": "verification that enforces the requested behavior"
+    },
+    {
+     "id": "FL-unserved",
+     "summary": "unserved stays quiet behind a batch awaiting its fix-up, as behind any open batch",
+     "class": "within",
+     "why": "D5's freeze holds as for any open batch; it adds no wake FR-005 does not list"
+    },
+    {
+     "id": "FL-staged",
+     "summary": "the staged setting's fix-up is left to D22/T138/T139",
+     "class": "within",
+     "why": "phasing across tasks the spec already assigns, not a narrowing of what the feature delivers"
+    },
+    {
+     "id": "ORDER",
+     "summary": "T120 lands in one landing with T155, T156 and T165, never before them; T156 and T165 land no later than the fix-up path",
+     "class": "within",
+     "why": "the previous round's item 2 is answered: the Approach, checklist items 5 and 8, and every Found-and-left entry agree, and no known defect goes live with the fix-up path"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### D6 - a red batch: attribute, else halve; eject; land the rest (US4)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D6.1",
+     "summary": "Each attempt's output is its own file under l7r-lane/attempts/, never overwritten.",
+     "class": "within",
+     "why": "Record-keeping for the lane's attribution and the tripwire's FILES; decides nothing the request or FR-004 asks otherwise."
+    },
+    {
+     "id": "D6.2",
+     "summary": "Attribution from the gate's own record (Phase lines incl. format since T120, hook suites, first-pass rows) mapped to the changes whose delta touches each unit; one candidate ejected unless step 2a keeps it, several halved over the candidates only, none halved over the batch.",
+     "class": "within",
+     "why": "FR-004 verbatim: 'attribute ... any other placed red ejects the change it is placed on, by bisection over those changes where it is placed on several; bisect a red placed on no change'. The request's item 1: 'On a red result it bisects and ejects the failing change.'"
+    },
+    {
+     "id": "D6.2a-fixup",
+     "summary": "A batch red only in placed one-pass reds (uncovered lines, lint, format) ejects nothing: the batch is kept at refs/l7r/batch/<id>, one fixup repair entry, one owed line, the fix-up commit is the batch's next attempt, green lands whole.",
+     "class": "within",
+     "why": "FR-004: 'the placed reds one pass can fix (coverage, lint, format) to one fix-up builder on top of the batch, then one more gate'; the GM 2026-11-28: 'let's fix all the coverage issues allat once'."
+    },
+    {
+     "id": "D6.2a-format-unit",
+     "summary": "format added to the Phase lines read as units (labeled deviation from step 2 as first written).",
+     "class": "within",
+     "why": "FR-004 as amended names format among the one-pass reds; a red must be placed before it can reach the fix-up, so this enforces the amended requirement rather than narrowing it."
+    },
+    {
+     "id": "D6.2a-one-fixup",
+     "summary": "One fix-up per batch; a red the fix-up's gate repeats is placed-ejects / unplaced-halves; the fix-up commit rides later sets, dropped where its carry stops.",
+     "class": "within",
+     "why": "FR-004's closed eject list includes 'a red the fix-up's gate repeats'; FR-004 says 'one fix-up builder ... then one more gate'."
+    },
+    {
+     "id": "D6.2a-mixed",
+     "summary": "Batch red in both kinds: other-kind reds settled first, then the one fix-up; a change red only in placed one-pass reds is never ejected; the unbuilt sub-cases are a filed known defect (T165) landing in the same landing as T120/T155/T156.",
+     "class": "within",
+     "why": "States FR-004's closed eject list as the rule; the ordering is a sequencing choice inside it. The unbuilt cases are not carried past the step: they are recorded as a defect and bound to the same landing, so no known defect reaches the next step."
+    },
+    {
+     "id": "D6.2a-ref-unwritable",
+     "summary": "Where refs/l7r/batch/<id> cannot be written, no fix-up is asked and the red goes on by ejection.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ejects a change FR-004's closed list would keep, so it narrows. But the fix-up FR-004 asks for is physically impossible without the ref its commit lands on, and the only alternative is a batch waiting on something that can never arrive, which defeats the request's purpose (the lane not being the bottleneck). Physical impossibility, MODE 1's first ground."
+    },
+    {
+     "id": "D6.3",
+     "summary": "Halving lands as it goes: a green half is pushed at once; a red half is halved again; the last change left is ejected without a run of its own.",
+     "class": "within",
+     "why": "FR-004's 'bisection' and 'land the rest'; the push of a green half is gated exactly as it lands, so FR-008's nothing-ungated holds."
+    },
+    {
+     "id": "D6.4",
+     "summary": "Tripwire inside the lane keyed by task, firing on a task's second pin; a halving's own steps pin nobody; the stand-down needs the lane's tree and an open batch or the lock holder.",
+     "class": "within",
+     "why": "Keeps the tripwire's purpose (repeated reds on the same work) for the lane's bisection, which the request's item 1 requires; a by-hand run meets the tripwire as today (FR-008)."
+    },
+    {
+     "id": "D6.5",
+     "summary": "No retry of a flake (LANE_RETRY = 0, GUESS knob).",
+     "class": "within",
+     "why": "A tuning choice the request and FR-004 leave open; a flake is handled by the bisection the request asks for."
+    },
+    {
+     "id": "D6.phases",
+     "summary": "Attribution and the tripwire by task in phase 2, with an unplaced red ejecting the whole batch as one repair entry until the halving replaces it in phase 3.",
+     "class": "within",
+     "why": "A build sequencing: the halving FR-004 asks for arrives in phase 3 and replaces the interim rule, so the end state is FR-004's."
+    },
+    {
+     "id": "D6.why-quote",
+     "summary": "The changed passage: the Why now quotes FR-004 as amended 2026-11-28 instead of US4's pre-amendment 'by bisection only where that names none'.",
+     "class": "within",
+     "why": "Checked against spec-cited.md: the quoted text is FR-004 verbatim (a prefix of it). It brings the justification in line with the amended requirement and decides nothing new."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T155 (T120's build half, 2026-11-28: the lane side of the batch fix-up asks a builder and waits for its commit, and \"no tool yet briefs the builder or writes that ref\" - handoff `l7r-handoffs/T120-build.md`, LEFT 1-3, 6, 7, 10; the GM's words behind both, `request.md`: \"6 tasks landed, so let's fix all the coverage issues allat once\")",
+    "### T155 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The batch's tasks hold the fix-up's tree; T= of the brief and of make builder-done names them; no task's line is read for a fix-up brief",
+     "class": "within",
+     "why": "Who holds the tree is left open by the spec (D7: a repair briefed as filed). Its stated cost, a lone brief of one of those tasks during the fix-up being handed the fix-up's tree, is priced in the block. It narrows nothing FR-004 or US4 ask."
+    },
+    {
+     "id": "D2",
+     "summary": "The fix-up's tree starts at refs/l7r/batch/<id> (take ... at=<ref>) and builds on no done commit",
+     "class": "within",
+     "why": "D22: the fix-up builder's tree 'starts at the candidate'. D6 step 2a keeps the batch as carried at that ref. Applying the done refs again would stand the changes twice."
+    },
+    {
+     "id": "D3a",
+     "summary": "The fix-up's hand-in applies nothing onto origin/main: one commit whose parent is the fixup line's base, on the batch's ref",
+     "class": "within",
+     "why": "Settled by D6 step 2a ('ONE commit whose parent is the fixup line's base, on that same ref', 'never a hand-in of the queue') and D22."
+    },
+    {
+     "id": "D3b",
+     "summary": "The fix-up's hand-in keeps the tree's own refusals (Found::unfit) and drops the tasks' done commits 'not yet carried' refusal",
+     "class": "within",
+     "why": "That refusal reads the batch's own done commits, which stand uncarried for as long as the batch is open, so it would refuse every fix-up. Keeping it is impossible and the rest are kept."
+    },
+    {
+     "id": "D3c",
+     "summary": "The fix-up's make builder-done asks NO first pass. A rule it breaks is met at the batch's gate.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 has make builder-done run the landing's cheap first pass before it commits. Its purpose is that refusals are fixed in the builder's tree by the builder who has the context, not at a gate (SC-002). D4's 'asked at hand-in' column holds claims-gate.sh (an owed claim) and review-gate.sh. Those are exactly the steps the block's own Found-and-left T168 says the fix-up's builder runs neither of, with the visible effect that the batch is stopped or loses a change. So the block's price ('met at the batch's gate, by today's rules for a red') understates what its own finding shows. The block's label is 'the easier route'. Asking the pass is not shown to be impossible (Pass::HandIn already carries its base, and the base can be the fixup line's base, so the delta is the fix-up's own work). It is not implied by the GM's words, and asking it would not defeat any purpose. What it should say instead: the fix-up's hand-in asks the hand-in form of the first pass, its delta read against the fixup line's base, and a refusal names its fixing command, as FR-002 has it."
+    },
+    {
+     "id": "D4",
+     "summary": "The batch ref moves by compare-and-swap, only from an entry still open, with the tree's HEAD the base. A refused move leaves the work uncommitted on the base, with no history rewritten.",
+     "class": "within",
+     "why": "It enforces D6 step 2a's 'ONE commit whose parent is the fixup line's base' (fixup::arrived), so the batch never waits on a commit it will not take."
+    },
+    {
+     "id": "D5",
+     "summary": "Repair::crates() names the path before /src/ where a cover unit is a file. This also fixes ordinary fix entries.",
+     "class": "within",
+     "why": "It fixes a defect found in the work at hand: a wrong command was printed, CRATE= naming a file no check knows. That is a wrong outcome, and fixing it is owed under constitution XIV."
+    },
+    {
+     "id": "D6",
+     "summary": "The fix-up builder runs coverage (make crate-checks), the one builder that does",
+     "class": "within",
+     "why": "FR-004 sends the placed coverage reds to the fix-up builder, so it has to run coverage to fix them. The GM's 'fix all the coverage issues all at once' is that job. It does not reinstate the struck closing-step coverage, which is for ordinary hand-ins."
+    },
+    {
+     "id": "D7",
+     "summary": "The real make land accepts the fix-up's commit by its owner with no change. Pinned by a cheap_refusals test at Pass::Landing.",
+     "class": "within",
+     "why": "It verifies the batch's next attempt as D6 step 2a describes it. No behavior was changed, and the test only fails if the requested path is absent."
+    },
+    {
+     "id": "D8",
+     "summary": "Red-first runs for the new tests. Two are not run red: the pinned owed line and D7's test.",
+     "class": "within",
+     "why": "Test practice that enforces the requested behavior. Nothing of the request is narrowed."
+    },
+    {
+     "id": "offer",
+     "summary": "builder_queue offers a kind-fixup entry while no done line answers it, its batch reads 'awaiting its fix-up' and the ref stands at the base. It is closed by its answer, a commit on the ref, or the batch moving on. Rules 1 and 3 do not apply to it.",
+     "class": "within",
+     "why": "This delivers D6 step 2a's single fix-up entry to D7's fresh builder through the queue. Without it the entry is never offered."
+    },
+    {
+     "id": "brief-kind",
+     "summary": "KINDS gains fixup; KIND=fixup is taken only with REPAIR=, reads no task's line and prints its own block (stop point, checks, hand in)",
+     "class": "within",
+     "why": "D9 assigns the fix-up kind of make builder-brief to T155. D7 has a repair briefed with what it needs, whole."
+    },
+    {
+     "id": "REDS",
+     "summary": "builder_brief::REDS = 4 reds named in the fix-up block before '(+k more)', a labeled GUESS that keeps the block under 2,000 characters",
+     "class": "within",
+     "why": "A reading aid. The full list stays in the gate's output, which the block points to, so nothing the builder is sent to fix is dropped."
+    },
+    {
+     "id": "owed-line",
+     "summary": "The lane's owed line for a fix-up ends with the brief's command",
+     "class": "within",
+     "why": "D9: 'The line names no command yet: make builder-brief's fix-up kind is 461 T155's, which adds it.' This adds it. The wake stays at one, as FR-005 has it."
+    },
+    {
+     "id": "split",
+     "summary": "builder_tree.rs at 1,019 lines has its start code moved to builder_tree/start.rs, leaving 956 lines",
+     "class": "within",
+     "why": "A file-size refactor with nothing cut. It is not a fidelity matter."
+    },
+    {
+     "id": "runner-start",
+     "summary": "The runner's start after the fix-up's hand-in is on_hand_in's, unchanged, and has no test of its own",
+     "class": "within",
+     "why": "The existing door every hand-in that exits 0 goes through. The resume of a batch whose commit arrived is T120's. The block states it is not a defect, and nothing in the request reaches it."
+    },
+    {
+     "id": "T168-left",
+     "summary": "Found and left: a fix-up commit that edits engine code owes a claim or a review-gate declaration that no step answers. The batch's first pass then stops, or the claims row ejects a change of the batch for the fix-up's fault. Filed as T168, landing before T139 and not in the one landing.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block states a wrong outcome: 'a batch that would land whole after its fix-up is stopped or loses a change'. That contradicts FR-004's closed list ('eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'). It contradicts SC-003 ('lands whole after one fix-up builder and one more gate run') and the GM's 'fix all the coverage issues all at once' for any batch whose coverage gap is in engine code. D6 step 2a's own reason for the ONE landing of T120, T155, T156 and T165 is that the fix-up path must not ship able to eject a change FR-004 keeps. T168's case is of that class and is scheduled outside that landing. The block does not show the ejection is cured inside the landing. It says only that the choice is to be made 'with T156's first item', which is a deferral, not a legitimizer. The case is not impossible to handle here, not implied by the GM's words, and handling it defeats no purpose. What it should say instead: either D3c's remedy (the hand-in first pass asked at the fix-up's hand-in, so claims-gate.sh and review-gate.sh refuse in the builder's tree with their fixing commands), or T168 joins the one landing of T120, T155, T156 and T165."
+    },
+    {
+     "id": "T169-left",
+     "summary": "Found and left: make lane lists no open fix-up entry (log::repairs_open reads eject lines alone). Filed as T169, landing before T139.",
+     "class": "within",
+     "why": "Unlike T168 it changes no outcome of the requested path. The owed wake names the brief command, make builder-next offers the entry, nothing is ejected or stopped and the batch lands as FR-004 has it. It is a gap in an on-demand status listing, filed and ordered ahead of the next step, so FR-004 and FR-005 are carried whole."
+    }
+   ],
+   "tasks": [
+    "T155"
+   ]
   }
  ],
  "tasks": {
@@ -14253,6 +15456,236 @@
     }
    ],
    "verdict": "CLEAR"
+  },
+  "T120": {
+   "section_sha256": "896133b8136382614dd903ca9afb3bc7f281164479c902ef355e39b097f9751b",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "'placed' means a red names at least one change, so a red placed on several changes asks the fix-up rather than being halved",
+     "class": "within",
+     "why": "the GM's 'fix all the coverage issues all at once'; FR-004's placed reds and US4's 'however many of its changes the reds touch' read literally"
+    },
+    {
+     "id": "D2",
+     "summary": "a batch red in both kinds settles the other kind first, then asks the one fix-up; a change whose only reds are placed one-pass reds is never ejected (FR-004's closed list stated as the rule); only the one-change-each case is built here, the other mixed cases and reds inside a halving named a defect against FR-004 and filed as T165 in the one landing of T120/T155/T156",
+     "class": "within",
+     "why": "the order is something the request and spec leave open, and it ejects nothing FR-004 keeps. The previous round's item 1 is answered: the rule is now FR-004's, unnarrowed, and the unbuilt cases are a defect that lands in the same landing as the fix-up path, so it never goes live, rather than a decision. T165's four cases cover every route by which a one-pass-only change could reach a halving; a one-pass red naming no change alone is FR-004's own 'bisect a red placed on no change'"
+    },
+    {
+     "id": "D3",
+     "summary": "format read as an attribution unit (attribute::STEPS gains format), a labeled deviation from the plan's D6 step 2 as first written",
+     "class": "within",
+     "why": "the deviation is from the plan, toward FR-004, which names 'a format' among the reds one pass fixes; without the unit a format red could never reach the fix-up"
+    },
+    {
+     "id": "D4",
+     "summary": "what one pass fixes is read from the red's kind, not its unit's words (a crate's failed cover-run is a failing test, not a gap)",
+     "class": "within",
+     "why": "keeps correctness failures out of the fix-up, as FR-004's 'any other placed red' requires"
+    },
+    {
+     "id": "D5",
+     "summary": "the batch is kept at refs/l7r/batch/<id> (D22's name) at the origin setting, written when the fix-up is asked and deleted when the batch ends",
+     "class": "within",
+     "why": "a mechanism the spec's D5 amendment and D22 already name; it narrows nothing"
+    },
+    {
+     "id": "D5b",
+     "summary": "a ref that cannot be written asks no fix-up: the red goes on by ejection",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "this is an exception to D2's 'never ejected' and to FR-004's closed eject list, and D2's 'never' does not name it. It is legitimate because the general rule cannot work here: the fix-up commit can only be delivered on that ref (D7, fixup::arrived), so without it no fix-up can happen at all. Holding the batch open instead would freeze every later hand-in behind a fault nothing ends (or re-gate it on every start), which is the lane-as-bottleneck and 'landing forever' the GM's own words warn against. It is a fault path at the origin setting, not an ordinary condition, and it falls back to the pre-T120 behavior rather than inventing a new one"
+    },
+    {
+     "id": "D6",
+     "summary": "the wait is a state read from the log (batch open, no stopped line), passed by at a start until the commit arrives",
+     "class": "within",
+     "why": "a mechanism for D5's hold and FR-004's 'one more gate'; it stops later hand-ins re-gating a stopped batch"
+    },
+    {
+     "id": "D7",
+     "summary": "the next attempt carries again from origin/main, then cherry-picks the fix-up commit; arrival is one commit whose first parent is the fixup line's base",
+     "class": "within",
+     "why": "the attempt passes the same make land gate (FR-008); the narrow arrival form's wrong-word case is filed as T156 in the same landing"
+    },
+    {
+     "id": "D8",
+     "summary": "one fix-up a batch, counted from the log; the commit rides every later set of the batch",
+     "class": "within",
+     "why": "FR-004's 'one fix-up builder ... then one more gate', and US4's 'only what one such pass cannot fix leaves the batch'"
+    },
+    {
+     "id": "D8b",
+     "summary": "a carry of the fix-up commit onto a later set that stops drops it for the rest of the batch; that set's one-pass reds then fall to the ordinary rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "judged as two cases. The tree-fault case (the carry fails for the tree's own reasons) is not a decision: the section names it a defect and files it as T156 in the same landing. The real-conflict case is legitimate: a commit that conflicts with the smaller set cannot be carried, and the only other route is a second fix-up, which the GM's own words exclude ('we could end up in a state where we are just landing forever'). What is left is what one pass did not fix, which US4 lets leave the batch"
+    },
+    {
+     "id": "D9",
+     "summary": "the fixup repair entry has ejected: [] and no eject line, so the queue does not offer it as an ordinary fix before T155's brief kind",
+     "class": "within",
+     "why": "bookkeeping that keeps the 'nothing ejected' outcome true"
+    },
+    {
+     "id": "D10",
+     "summary": "the waiting batch gets a bound of its own (LANE_FIXUP_STALL_S, 3 hours, GUESS) with one line under the stall wake's why; the death line and LANE_STALL_S stay off it",
+     "class": "within",
+     "why": "this narrows nothing and adds no net wake. It takes the place of the death line it suppresses, and it serves the GM's stall words ('things look like they've been idle since 3am', 'our tooling needs a fix for that!'): with no bound, a fix-up builder that was never briefed, or that died, would leave the lane silent for good. The 3-hour seed is a labeled GUESS with an audit to set it"
+    },
+    {
+     "id": "D11",
+     "summary": "the queue's copy of STEPS (builder_queue::repairs) gains format, with a test",
+     "class": "within",
+     "why": "fixes a defect D3 would otherwise cause (constitution XIV)"
+    },
+    {
+     "id": "D12",
+     "summary": "red-first evidence for each suite as run (stubs of the code each pins)",
+     "class": "within",
+     "why": "verification that enforces the requested behavior"
+    },
+    {
+     "id": "FL-unserved",
+     "summary": "unserved stays quiet behind a batch awaiting its fix-up, as behind any open batch",
+     "class": "within",
+     "why": "D5's freeze holds as for any open batch; it adds no wake FR-005 does not list"
+    },
+    {
+     "id": "FL-staged",
+     "summary": "the staged setting's fix-up is left to D22/T138/T139",
+     "class": "within",
+     "why": "phasing across tasks the spec already assigns, not a narrowing of what the feature delivers"
+    },
+    {
+     "id": "ORDER",
+     "summary": "T120 lands in one landing with T155, T156 and T165, never before them; T156 and T165 land no later than the fix-up path",
+     "class": "within",
+     "why": "the previous round's item 2 is answered: the Approach, checklist items 5 and 8, and every Found-and-left entry agree, and no known defect goes live with the fix-up path"
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T155": {
+   "section_sha256": "f8b10bba497daf7c1824e8345953c0d2132324fbdf7d99f2bf038e6d56b8fce3",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The batch's tasks hold the fix-up's tree; T= of the brief and of make builder-done names them; no task's line is read for a fix-up brief",
+     "class": "within",
+     "why": "Who holds the tree is left open by the spec (D7: a repair briefed as filed). Its stated cost, a lone brief of one of those tasks during the fix-up being handed the fix-up's tree, is priced in the block. It narrows nothing FR-004 or US4 ask."
+    },
+    {
+     "id": "D2",
+     "summary": "The fix-up's tree starts at refs/l7r/batch/<id> (take ... at=<ref>) and builds on no done commit",
+     "class": "within",
+     "why": "D22: the fix-up builder's tree 'starts at the candidate'. D6 step 2a keeps the batch as carried at that ref. Applying the done refs again would stand the changes twice."
+    },
+    {
+     "id": "D3a",
+     "summary": "The fix-up's hand-in applies nothing onto origin/main: one commit whose parent is the fixup line's base, on the batch's ref",
+     "class": "within",
+     "why": "Settled by D6 step 2a ('ONE commit whose parent is the fixup line's base, on that same ref', 'never a hand-in of the queue') and D22."
+    },
+    {
+     "id": "D3b",
+     "summary": "The fix-up's hand-in keeps the tree's own refusals (Found::unfit) and drops the tasks' done commits 'not yet carried' refusal",
+     "class": "within",
+     "why": "That refusal reads the batch's own done commits, which stand uncarried for as long as the batch is open, so it would refuse every fix-up. Keeping it is impossible and the rest are kept."
+    },
+    {
+     "id": "D3c",
+     "summary": "The fix-up's make builder-done asks NO first pass. A rule it breaks is met at the batch's gate.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-002 has make builder-done run the landing's cheap first pass before it commits. Its purpose is that refusals are fixed in the builder's tree by the builder who has the context, not at a gate (SC-002). D4's 'asked at hand-in' column holds claims-gate.sh (an owed claim) and review-gate.sh. Those are exactly the steps the block's own Found-and-left T168 says the fix-up's builder runs neither of, with the visible effect that the batch is stopped or loses a change. So the block's price ('met at the batch's gate, by today's rules for a red') understates what its own finding shows. The block's label is 'the easier route'. Asking the pass is not shown to be impossible (Pass::HandIn already carries its base, and the base can be the fixup line's base, so the delta is the fix-up's own work). It is not implied by the GM's words, and asking it would not defeat any purpose. What it should say instead: the fix-up's hand-in asks the hand-in form of the first pass, its delta read against the fixup line's base, and a refusal names its fixing command, as FR-002 has it."
+    },
+    {
+     "id": "D4",
+     "summary": "The batch ref moves by compare-and-swap, only from an entry still open, with the tree's HEAD the base. A refused move leaves the work uncommitted on the base, with no history rewritten.",
+     "class": "within",
+     "why": "It enforces D6 step 2a's 'ONE commit whose parent is the fixup line's base' (fixup::arrived), so the batch never waits on a commit it will not take."
+    },
+    {
+     "id": "D5",
+     "summary": "Repair::crates() names the path before /src/ where a cover unit is a file. This also fixes ordinary fix entries.",
+     "class": "within",
+     "why": "It fixes a defect found in the work at hand: a wrong command was printed, CRATE= naming a file no check knows. That is a wrong outcome, and fixing it is owed under constitution XIV."
+    },
+    {
+     "id": "D6",
+     "summary": "The fix-up builder runs coverage (make crate-checks), the one builder that does",
+     "class": "within",
+     "why": "FR-004 sends the placed coverage reds to the fix-up builder, so it has to run coverage to fix them. The GM's 'fix all the coverage issues all at once' is that job. It does not reinstate the struck closing-step coverage, which is for ordinary hand-ins."
+    },
+    {
+     "id": "D7",
+     "summary": "The real make land accepts the fix-up's commit by its owner with no change. Pinned by a cheap_refusals test at Pass::Landing.",
+     "class": "within",
+     "why": "It verifies the batch's next attempt as D6 step 2a describes it. No behavior was changed, and the test only fails if the requested path is absent."
+    },
+    {
+     "id": "D8",
+     "summary": "Red-first runs for the new tests. Two are not run red: the pinned owed line and D7's test.",
+     "class": "within",
+     "why": "Test practice that enforces the requested behavior. Nothing of the request is narrowed."
+    },
+    {
+     "id": "offer",
+     "summary": "builder_queue offers a kind-fixup entry while no done line answers it, its batch reads 'awaiting its fix-up' and the ref stands at the base. It is closed by its answer, a commit on the ref, or the batch moving on. Rules 1 and 3 do not apply to it.",
+     "class": "within",
+     "why": "This delivers D6 step 2a's single fix-up entry to D7's fresh builder through the queue. Without it the entry is never offered."
+    },
+    {
+     "id": "brief-kind",
+     "summary": "KINDS gains fixup; KIND=fixup is taken only with REPAIR=, reads no task's line and prints its own block (stop point, checks, hand in)",
+     "class": "within",
+     "why": "D9 assigns the fix-up kind of make builder-brief to T155. D7 has a repair briefed with what it needs, whole."
+    },
+    {
+     "id": "REDS",
+     "summary": "builder_brief::REDS = 4 reds named in the fix-up block before '(+k more)', a labeled GUESS that keeps the block under 2,000 characters",
+     "class": "within",
+     "why": "A reading aid. The full list stays in the gate's output, which the block points to, so nothing the builder is sent to fix is dropped."
+    },
+    {
+     "id": "owed-line",
+     "summary": "The lane's owed line for a fix-up ends with the brief's command",
+     "class": "within",
+     "why": "D9: 'The line names no command yet: make builder-brief's fix-up kind is 461 T155's, which adds it.' This adds it. The wake stays at one, as FR-005 has it."
+    },
+    {
+     "id": "split",
+     "summary": "builder_tree.rs at 1,019 lines has its start code moved to builder_tree/start.rs, leaving 956 lines",
+     "class": "within",
+     "why": "A file-size refactor with nothing cut. It is not a fidelity matter."
+    },
+    {
+     "id": "runner-start",
+     "summary": "The runner's start after the fix-up's hand-in is on_hand_in's, unchanged, and has no test of its own",
+     "class": "within",
+     "why": "The existing door every hand-in that exits 0 goes through. The resume of a batch whose commit arrived is T120's. The block states it is not a defect, and nothing in the request reaches it."
+    },
+    {
+     "id": "T168-left",
+     "summary": "Found and left: a fix-up commit that edits engine code owes a claim or a review-gate declaration that no step answers. The batch's first pass then stops, or the claims row ejects a change of the batch for the fix-up's fault. Filed as T168, landing before T139 and not in the one landing.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The block states a wrong outcome: 'a batch that would land whole after its fix-up is stopped or loses a change'. That contradicts FR-004's closed list ('eject only a conflict, a red the fix-up's gate repeats, a placed red of another kind, or the change bisection finds'). It contradicts SC-003 ('lands whole after one fix-up builder and one more gate run') and the GM's 'fix all the coverage issues all at once' for any batch whose coverage gap is in engine code. D6 step 2a's own reason for the ONE landing of T120, T155, T156 and T165 is that the fix-up path must not ship able to eject a change FR-004 keeps. T168's case is of that class and is scheduled outside that landing. The block does not show the ejection is cured inside the landing. It says only that the choice is to be made 'with T156's first item', which is a deferral, not a legitimizer. The case is not impossible to handle here, not implied by the GM's words, and handling it defeats no purpose. What it should say instead: either D3c's remedy (the hand-in first pass asked at the fix-up's hand-in, so claims-gate.sh and review-gate.sh refuse in the builder's tree with their fixing commands), or T168 joins the one landing of T120, T155, T156 and T165."
+    },
+    {
+     "id": "T169-left",
+     "summary": "Found and left: make lane lists no open fix-up entry (log::repairs_open reads eject lines alone). Filed as T169, landing before T139.",
+     "class": "within",
+     "why": "Unlike T168 it changes no outcome of the requested path. The owed wake names the brief command, make builder-next offers the entry, nothing is ejected or stopped and the batch lands as FR-004 has it. It is a gap in an on-demand status listing, filed and ordered ahead of the next step, so FR-004 and FR-005 are carried whole."
+    }
+   ],
+   "verdict": "BLOCKED"
   }
  }
 }

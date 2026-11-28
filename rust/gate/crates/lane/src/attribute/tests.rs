@@ -64,7 +64,7 @@ fn a_red_phase_line_in_the_attempt_s_span_and_tree_names_its_crates_once() {
             &["rust/late"],
         ),
         phase("test", 101, a, "", "/lane", &["rust/unended"]),
-        phase("format", 1, a, b, "/lane", &["rust/fmt"]),
+        phase("slot-wait", 1, a, b, "/lane", &["rust/fmt"]),
         json!({"ev": "PreToolUse", "step": "test", "code": 1, "t0": a, "t1": b, "clone": "/lane", "crates": ["rust/tool"]}),
     ];
     assert_eq!(
@@ -512,4 +512,32 @@ fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
     let r = reds(&[], SPAN, Path::new("/lane"), &out);
     let named_gate = [change(&["a.rs"], &["gate:T1"])];
     assert!(matches!(refusal(&r, &named_gate), Refusal::Unnamed(rows) if rows.len() == 1));
+}
+
+/// 461 T120 (FR-004 as amended 2026-11-28): what one pass of a fix-up builder fixes is a file the cover step lists, a lint and a
+/// format - the last read as a unit at all only since then - and never a failed run, a failing test, a suite or a row.
+#[test]
+fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
+    let (a, b) = SPAN;
+    let events = [
+        phase("lint", 1, a, b, "/lane", &["rust/x"]),
+        phase("format", 1, a, b, "/lane", &["rust/x"]),
+        phase("cover-run", 1, a, b, "/lane", &["rust/x"]),
+        phase("test", 101, a, b, "/lane", &["rust/format"]),
+    ];
+    let out = "rust/x/a.rs - lines no test reaches: 3\nHOOK TESTS FAILED: agent-model-hooks.sh\nEvery refusal:\n  T1: tick: refused\n";
+    let r = reds(&events, SPAN, Path::new("/lane"), out);
+    let got: Vec<(&str, bool)> = r.iter().map(|x| (x.unit.as_str(), x.one_pass())).collect();
+    assert_eq!(
+        got,
+        [
+            ("rust/x lint", true),
+            ("rust/x format", true),
+            ("rust/x cover-run", false),
+            ("rust/format test", false),
+            ("rust/x/a.rs cover-run", true),
+            ("hooks agent-model-hooks.sh", false),
+            ("first-pass T1: tick: refused", false),
+        ]
+    );
 }

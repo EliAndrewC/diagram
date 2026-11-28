@@ -102,6 +102,14 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
         ]),
         BatchState::Stopped
     );
+    // 461 T120: a `fixup` line awaits the fix-up's commit, its owed line changes nothing, and the next attempt's carry gates again
+    let mut fixing = lines[..3].to_vec();
+    fixing.push(ev("fixup", json!({"n": 1, "repair": "r1"})));
+    fixing.push(ev("owed", json!({"line": "x"})));
+    assert_eq!(states(&fixing), BatchState::Fixing);
+    fixing.push(ev("carry", json!({"code": 0})));
+    assert_eq!(states(&fixing), BatchState::Gating(2));
+    assert_eq!(BatchState::Fixing.to_string(), "awaiting its fix-up");
     let shown: Vec<String> = [
         BatchState::Carrying,
         BatchState::Gating(3),

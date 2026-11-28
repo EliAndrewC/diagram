@@ -10,10 +10,19 @@ command that fixes it), 1 an error the command could not handle (its cause print
 | `make builder-done T= F= MSG= [GUARD=]` | `l7r-gate land --hand-in` | the builder's pool tree (the registry finds it) | the hand-in's ref, the next dispatch, `handed in to the lane (make lane for its place)`; on a refusal, every reason and its fix | 0; 2 refused (a stopped apply leaves its conflict in the tree and names the files) |
 | `make lane-start` | `l7r-gate lane start` | anywhere in the clone | the runner's pid, new or already running | 0 |
 | `make lane` | `l7r-gate lane status` | anywhere | each waiting hand-in, the open batch and its state, the last landed batch's line, repairs open | 0 |
-| `make lane-wait` | `l7r-gate lane wait` | the coordinator, `run_in_background: true` | every owed line past the read mark, each naming the fresh agent to dispatch where its work is integration (D7's table) (no ceiling of its own; the pool-idle Stop rule refuses the session's stop while the lane has work and none runs, D9) | 0 |
+| `make lane-wait` | `l7r-gate lane wait` | the coordinator, `run_in_background: true` | every owed line past the read mark, each naming the fresh agent to dispatch where its work is integration (D7's table); a batch's fix-up owed is one such line (461 T120, D9), and a batch that has awaited its fix-up's commit past `LANE_FIXUP_STALL_S` (3 hours, a GUESS knob) one more, once (no ceiling of its own; the pool-idle Stop rule refuses the session's stop while the lane has work and none runs, D9) | 0 |
 | `make lane-stop` | `l7r-gate lane stop` | anywhere | the batch in flight finished first, then the runner ends; `NOW=1` stops it at once, as `make land-stop` stops a landing | 0 |
 
 Internal: `l7r-gate lane --work` is the runner's own argv (the stall watchdog's match); nobody types it.
+
+A batch awaiting its fix-up (461 T120, `plan.md` D6 step 2a) is shown by `make lane` as an open batch in the state `awaiting its
+fix-up`; `make lane-start` over it starts a runner that passes it by until its commit is on `refs/l7r/batch/<id>` - ONE commit
+whose parent is the `fixup` line's `base` - and then runs it. The commit's road there is the builders' (461 T155), no command
+of this table: the batch's `owed` line ends with its builder's brief (`make builder-brief T=<the batch's tasks> F=<feature>
+KIND=fixup [CRATE=] REPAIR=r<n>`, which `make builder-next` offers too while the batch waits and the ref stands at the base),
+the tree is handed out AT the ref, and that builder's `make builder-done` makes the one commit on the base, moves the ref onto
+it (compare-and-swap) and starts the runner as every hand-in does - no done ref and no `handed_in` line, so the lane never
+batches it. By hand, where that road fails: `git update-ref refs/l7r/batch/<id> <the commit> <the base>`, then `make lane-start`.
 
 The landing the lane runs in its tree (461 T101): a set of one feature, `make land F=461 T="T01 T02" NOTE=`, as always; a set of
 several, ONE `make land F="461 462" T="461:T01 462:T05 461:T02" NOTE=` - one gate, one push, each task named `<feature>:<task>` as

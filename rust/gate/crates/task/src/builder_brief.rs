@@ -24,6 +24,17 @@
 //!   stderr and logged on the brief's line of the pool's log (`sched_ok`), as the Makefile records the escape. A re-brief of tasks a
 //!   tree already holds spends no free builder and is never one (a DECISION of T82).
 //!
+//! A BATCH'S FIX-UP (`KIND=fixup REPAIR=r<n>`, feature 461 T155; US4, FR-004 as amended 2026-11-28, the GM: "6 tasks landed, so
+//! let's fix all the coverage issues all at once"): the brief of the ONE builder a batch red only in what one pass fixes is owed
+//! (the lane's `runner/run/fixup.rs`; the entry as the queue reads it, `repairs::fixup`). Only with `REPAIR=`, the entry briefed
+//! as filed: `T=` its tasks, every task of the batch (`<feature>:<task>` in a batch of several features), which hold the tree - a
+//! DECISION, the record being silent on who holds it: no task is the fix-up's own, and the batch's tasks are what it works on. So
+//! no task's line is read (another feature's is in no tasks.md of this one). Its tree is handed out AT `refs/l7r/batch/<id>`,
+//! the batch as carried (`builder_tree`'s `at=`), and its block says what it owes: every red the entry names fixed - each placed
+//! coverage gap, lint and format - and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto
+//! (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks`; it
+//! writes no plan section and files nothing against the batch's tasks.
+//!
 //! THE BLOCK IS SHORT ON PURPOSE: `agent-prefix-hooks` refuses a prompt that repeats 2,000 characters of an earlier dispatch of its
 //! type, and every builder is one type - so the whole block stays under that, and the rules a prompt cannot show stay in the file
 //! it names. It keeps a line opening `STOP POINT`, which `context_cap_hooks/split.rs` knows a code builder by.
@@ -42,7 +53,7 @@ use serde_json::json;
 use crate::builder_tree::{self, Env};
 use crate::reply;
 
-const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [ENTRY=<the queue entry, as make builder-next prints it>] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
+const USAGE: &str = "usage: make builder-brief T=<task(s)> F=<feature> KIND=fix|measurement|build-half|closing-half|fixup [JOBS=<1-3>] [MEASURES=<things measured>] [CRATE=\"<crate dirs>\"] [BLOCKS=\"<feature> T<n>\"] [LOAD=1] [ENTRY=<the queue entry, as make builder-next prints it>] [REPAIR=<the lane's repair entry, as make builder-next prints it>]\n";
 
 /// What a caller says of the brief it is writing.
 struct Ask<'a> {
@@ -151,6 +162,9 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
             a.kind,
             KINDS.join(", ")
         ));
+    }
+    if a.kind == repairs::FIXUP && a.repair.is_empty() {
+        return Some(format!("builder-brief: refused - KIND={} is a red batch's one fix-up, briefed only for the lane's entry: give REPAIR=<r<n>> as make builder-next (and the lane's owed line) prints the command whole\n{USAGE}", a.kind));
     }
     if a.jobs == 0 {
         return Some(format!(
@@ -264,6 +278,10 @@ fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
     if repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
         words.push(builder_tree::CONFLICT_KEPT.to_owned());
     }
+    // a batch's fix-up starts at the batch as carried, building on no done commit (461 T155)
+    if let Some(r) = repair.filter(|r| r.kind == repairs::FIXUP) {
+        words.push(format!("{}{}", builder_tree::AT, r.at));
+    }
     words
 }
 
@@ -271,6 +289,9 @@ fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
 /// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
 /// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
 fn repair_line(r: &Repair) -> String {
+    if r.kind == repairs::FIXUP {
+        return fixup_line(r);
+    }
     let shas: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
     let (what, todo) = if r.kind == repairs::INTEGRATE {
         // short on purpose: the block stays under the prefix guard's 2,000 characters with a real tree's paths (2,025 with the
@@ -297,6 +318,31 @@ fn repair_line(r: &Repair) -> String {
         r.id,
         r.batch,
         shas.join(" "),
+        r.read()
+    )
+}
+
+/// The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
+/// characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
+const REDS: usize = 4;
+
+/// The block's line for a batch's fix-up (461 T155): where the tree stands, what is red, and what is read first.
+fn fixup_line(r: &Repair) -> String {
+    let shown = r.units.iter().take(REDS).cloned().collect::<Vec<_>>();
+    let more = r.units.len().saturating_sub(REDS);
+    let rest = if more == 0 {
+        String::new()
+    } else {
+        format!(" (+{more} more, in the gate's output)")
+    };
+    format!(
+        "REPAIR {} (batch {}, fixup): your tree stands AT {} ({}), the batch's {} change(s) as the lane carried them, committed. RED: {}{rest}. Read first: {}",
+        r.id,
+        r.batch,
+        r.at,
+        r.base.get(..10).unwrap_or(&r.base),
+        r.changes.len(),
+        shown.join("; "),
         r.read()
     )
 }
@@ -351,6 +397,10 @@ fn block(
             format!("STOP POINT (closing half): read {} first. Then the tests it lists as owed, {closes}", handoff.display()),
             first_tier,
         ),
+        repairs::FIXUP => (
+            "STOP POINT (fix-up): fix EVERY red the REPAIR line and the gate's output name - a test reaching each line no test reaches, each lint, each format (`make rust-fmt`) - and NOTHING else: no behavior changed, no task of the batch reopened. No plan section, `make decide`, plan review or claims step; no task-start. A red one pass cannot fix: stop and report it.".to_owned(),
+            format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, one crate at a time, each clean: coverage is your job."),
+        ),
         _ => (
             format!("STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then {closes}"),
             first_tier,
@@ -362,8 +412,9 @@ fn block(
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
         tree.display(),
-        first.to_lowercase(),
-        plan_read(a.task)
+        first.to_lowercase().replace(':', "-"),
+        // a fix-up writes no plan section: none to read
+        if a.kind == repairs::FIXUP { String::new() } else { plan_read(a.task) }
     );
     if a.jobs > 1 {
         let _ = writeln!(out, "ORDER: the {} jobs in this brief's order; if they will not fit, finish one whole, stop, report the rest as not started.", a.jobs);
@@ -389,7 +440,12 @@ fn block(
         "measurement" => "the record written and review CLEAR",
         _ => "review CLEAR",
     };
-    let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
+    if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
+        // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
+        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it - the batch's next attempt. Never a hand `git commit`, never a second commit.", a.task, r.at);
+    } else {
+        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
+    }
     let _ = writeln!(out, "FILE what you find and leave, from your tree: `make task-add F={key} TITLE=\"<title, paths, figures>\"`; its id goes in your report's CANDIDATES.\nReport in the fixed format of scripts/container/builder-report-format.md, read at your stop point. Never land or push; never rewrite history.");
     out
 }
@@ -447,7 +503,13 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Re
         .into_owned();
     let all = tasks::all_text(&dir).unwrap_or_default();
     let mut lines = Vec::new();
-    for t in &bundle {
+    // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
+    let read = if a.kind == repairs::FIXUP {
+        &[][..]
+    } else {
+        &bundle[..]
+    };
+    for t in read {
         let Some(line) = task_line(&all, t) else {
             return refused(format!("builder-brief: refused - specs/{name}/tasks.md has no task {t} (make task-add F={key} TITLE=\"...\" files one)\n"));
         };

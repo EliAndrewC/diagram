@@ -28,6 +28,13 @@
 //!    plan review). Asked last, of the entries 1-3 leave open alone, so a Stop that reads no open entry runs no git: one `ls-tree`
 //!    and a `show` a tasks file a feature (2026-11-28, an entry of 462: three git calls).
 //!
+//! A BATCH'S FIX-UP ENTRY (kind `fixup`, 461 T120 and T155; [`fixup`]) is never ejected - its batch waits whole - so rules 1, 3 and
+//! 4 do not read it (rule 3 would close it at once: with no `eject` line every hand-in of the batch's own tasks is "later"). It is
+//! open while no done line answers it (rule 2), its batch reads `awaiting its fix-up` (`lane_log::BatchState::Fixing`) and the
+//! batch's ref still stands at its `fixup` line's `base` - no fix-up commit moved onto it yet. Its tasks are the entry's, as the
+//! lane filed them (`<feature>:<task>` in a batch of several features), and they hold its builder's tree: a DECISION of T155, the
+//! entry briefed as filed, as every repair is. One git read, asked only of a batch in that state.
+//!
 //! The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
 //!
 //! Of the open ones, [`offer`] passes over two kinds with a line, and the rest are READY:
@@ -49,10 +56,20 @@ use crate::builder_pool::Tree;
 
 /// The repairs' file, in the lane's directory (`l7r_gate_lane::repairs::FILE`).
 pub const FILE: &str = "repairs.jsonl";
-/// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`).
-const STEPS: [&str; 5] = ["test", "lint", "cover-build", "cover-run", "build"];
+/// The steps a red unit's last word names, whose other words are crate directories (the lane's `attribute.rs`, whose list gained
+/// `format` with 461 T120: a copy, since this crate cannot build on the lane's).
+const STEPS: [&str; 6] = [
+    "test",
+    "lint",
+    "cover-build",
+    "cover-run",
+    "build",
+    "format",
+];
 /// The kind of a change the lane could not bring onto main whole - its push failed twice (T19), its carry stopped (T25).
 pub const INTEGRATE: &str = "integrate";
+/// The kind of a red batch's one fix-up entry (the lane's `runner/run/fixup.rs`, `KIND`), and its brief's.
+pub const FIXUP: &str = crate::builder_brief::FIXUP;
 /// The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
 const NAMED: usize = 5;
 
@@ -78,6 +95,10 @@ pub struct Repair {
     pub attempts: Vec<String>,
     /// The clone, where the ruling is recorded uncommitted (a pool tree has no copy of it).
     pub clone: String,
+    /// For a batch's fix-up (kind `fixup`, 461 T155): the batch as carried, the commit its `fixup` line names, and the ref it is
+    /// kept at, `refs/l7r/batch/<id>` - where its builder's tree is handed out and its one commit goes; empty for any other.
+    pub base: String,
+    pub at: String,
 }
 
 impl Repair {
@@ -105,8 +126,11 @@ impl Repair {
                 continue;
             };
             for d in dirs.iter().take_while(|d| !d.starts_with('(')) {
+                // a file the cover step lists (`<crate>/src/<file> cover-run`, lines no test reaches) names its crate by the path
+                // before `/src/` (461 T155: its path went into `CRATE=` whole, a crate no check knows)
+                let d = d.split_once("/src/").map_or(*d, |(c, _)| c);
                 if !out.iter().any(|o| o == d) {
-                    out.push((*d).to_owned());
+                    out.push(d.to_owned());
                 }
             }
         }
@@ -267,6 +291,52 @@ fn ruled(r: &mut Repair, common: &Path, lane: &[Value], feature: &str) {
         .collect();
 }
 
+/// A BATCH'S FIX-UP ENTRY `e`, where it is open (the module's doc): unanswered, its batch awaiting its fix-up, the batch's ref
+/// still at the `fixup` line's base. Its changes are the batch's as carried.
+fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<Repair> {
+    let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
+    if dones.iter().any(|d| d["repair_of"] == id) {
+        return None;
+    }
+    let batch = e["batch"].as_str()?;
+    let own: Vec<Value> = lane
+        .iter()
+        .filter(|l| l["batch"] == batch)
+        .cloned()
+        .collect();
+    if crate::lane_log::state_of(&own) != crate::lane_log::BatchState::Fixing {
+        return None;
+    }
+    let asking = |l: &&Value| l["event"] == FIXUP && l["repair"] == id;
+    let ask = own.iter().rev().find(asking)?;
+    let (base, at) = (ask["base"].as_str()?, ask["ref"].as_str()?);
+    let tip = std::process::Command::new("git")
+        .arg("-C")
+        .arg(common)
+        .args(["rev-parse", "-q", "--verify", at])
+        .output()
+        .ok()?;
+    if String::from_utf8_lossy(&tip.stdout).trim() != base {
+        return None;
+    }
+    let feature = e["feature"].as_str().unwrap_or_default();
+    let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
+    Some(Repair {
+        id: id.to_owned(),
+        key: feature.chars().take_while(char::is_ascii_digit).collect(),
+        tasks: strings(&e["tasks"]),
+        kind: FIXUP.to_owned(),
+        batch: batch.to_owned(),
+        why: text("why"),
+        units: strings(&e["units"]),
+        attempt: text("attempt"),
+        changes: strings(&ask["carried"]),
+        base: base.to_owned(),
+        at: at.to_owned(),
+        ..Repair::default()
+    })
+}
+
 /// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
 /// module's 1-3), in the order filed.
 #[must_use]
@@ -282,6 +352,10 @@ pub fn open(common: &Path) -> Vec<Repair> {
     let mut out = Vec::new();
     let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     for e in entries {
+        if e["kind"] == FIXUP {
+            out.extend(fixup(common, &e, &lane, &dones));
+            continue;
+        }
         let id = e["repair"].as_str().unwrap_or_default();
         let ejects: Vec<&Value> = lane
             .iter()
@@ -379,7 +453,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.holder(),
                 t.tree.display()
             ))
-        } else if super::KINDS.contains(&r.brief_kind()) {
+        } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
             None
         } else {
             Some(format!(

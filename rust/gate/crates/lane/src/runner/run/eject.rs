@@ -54,6 +54,51 @@ pub(super) fn integrate(
     ))
 }
 
+/// THE RULING'S REPAIR (461 T18, D7's table): each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl`
+/// now records filed as ONE repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line of each
+/// held change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line; true where one was filed. A kill between the entry
+/// and its lines files it again under the same id (`repairs::file`).
+pub(super) fn file_ruled(l: &Lane) -> Result<bool, String> {
+    let mut filed = false;
+    for h in crate::tripwire::awaiting(&log::read(l.common)) {
+        let dir = l.clone_dir().join("specs").join(&h.spec);
+        let rulings = l7r_shared::checks::arbiter::rulings_of(&dir);
+        let Some(ruling) = rulings.get(&h.trigger) else {
+            continue;
+        };
+        let units = crate::tripwire::units(ruling);
+        let entry = repairs::Entry {
+            feature: h.spec.clone(),
+            tasks: h.tasks.clone(),
+            kind: "fix".to_owned(),
+            ejected: h.changes.clone(),
+            batch: h.batch.clone(),
+            why: "arbiter".to_owned(),
+            units: units.clone(),
+            attempt: h.trigger.clone(),
+        };
+        let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+        for c in &h.changes {
+            l.append(
+                "eject",
+                &json!({"of_batch": h.batch, "change": c, "repair": r, "why": "arbiter"}),
+            )?;
+        }
+        let feature = h.spec.split('-').next().unwrap_or_default();
+        let line = format!(
+            "lane: the round arbiter ruled {} {} - {feature} {} of batch {} filed as repair {r} (arbiter: {}) - make builder-next hands it to a fresh builder",
+            h.trigger,
+            ruling["ruling"].as_str().unwrap_or_default(),
+            h.tasks.join(" "),
+            h.batch,
+            units.join(", ")
+        );
+        l.append("owed", &json!({"batch": h.batch, "line": line}))?;
+        filed = true;
+    }
+    Ok(filed)
+}
+
 /// A PLACED RED'S EJECTION (D6 step 2, D7): the `attribute` line, then each placed change as a repair entry of its own (`why` `red`,
 /// its units) - each entry filed before its `eject` lines (`repairs`' doc), then one `owed` line an entry, naming it and the attempt
 /// file. The ejected commits, returned. A group a task of which this ejection pins a SECOND time (461 T18, `crate::tripwire`) files no
