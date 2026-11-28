@@ -546,6 +546,18 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T567 (the lane-drop test went red at load in 462 T563's trial and red the lane's batch 461-13 on 2026-11-28, ejecting 461 T107, a change outside the task crate: a `flock` let go by its file's close, which a copy of the descriptor in a forked child outlives)": {
+   "sha256": "ec219b30097f2e197983b5dff8596317911145724e5a7a1bb26bc44178af92c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T567 Approach (checklist part A)": {
+   "sha256": "6213d7a72df111659ded72cabbfba483965d81b5028eaaddf80c3c9b3f11e6bc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -2394,6 +2406,52 @@
      "why": "It removes a wait from hook calls, which is performance work under FR-013's definition. The order and the budget are scheduling inside the feature, and the stale anchor is a text error rather than a narrowing of the request."
     }
    ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T567 (the lane-drop test went red at load in 462 T563's trial and red the lane's batch 461-13 on 2026-11-28, ejecting 461 T107, a change outside the task crate: a `flock` let go by its file's close, which a copy of the descriptor in a forked child outlives)",
+    "### T567 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T567-D1",
+     "summary": "Lane lock released by `flock -u` rather than by close alone, in the two probes and the test; no wait, sleep or retry added.",
+     "class": "within",
+     "why": "Fixes the named defect (a red gate and an ejected task for a lock kept alive by a forked child's descriptor copy) at its cause, and keeps to T567's own line (remove the timing dependence, never a longer sleep or a retry)."
+    },
+    {
+     "id": "T567-D2",
+     "summary": "The task crate's `lane_busy` and the tree crate's `runner_started` call the shared `l7r_shared::lane_wake::runner_lives` in place of their own open-and-`flock -n` probes.",
+     "class": "within",
+     "why": "Fixes the same defect in every live copy (constitution XIV, fix as we go). It widens the fix and does not narrow it. Note: the block cites this as FR-003 ('one copy of a rule'), but 462's FR-003 is the 461 takeover list. The citation is wrong, though the decision does not depend on it, and it should be corrected to the rule it actually means."
+    },
+    {
+     "id": "T567-D3",
+     "summary": "The test keeps `held.try_clone()` to its end so the forked child's copy is present on every run, and ends the stand-in runner by `flock -u` as `runner::release` does.",
+     "class": "within",
+     "why": "A test that is red on every run on the old release. It only enforces the fix and so serves the task; it is not unrequested scope."
+    },
+    {
+     "id": "T567-D4",
+     "summary": "Production (`make builder-tree-drop`, the tree state's lane rule) is fixed along with the test, though no production instance is on record.",
+     "class": "within",
+     "why": "It is the same wrong outcome (a runner read where none lives) in live code. Fixing it is owed under fix-as-we-go and is not extra behavior."
+    },
+    {
+     "id": "T567-D5",
+     "summary": "The probe side gets no every-run red in these crates (its descriptor is opened inside `runner_lives`). It relies on the lane crate's existing test of the same rule on `runner::free`.",
+     "class": "within",
+     "why": "This leaves no defect: the probes now go through the shared probe that 461 T14 already fixed. Test coverage is not a fidelity matter, and nothing the request or the task line asked for is dropped."
+    },
+    {
+     "id": "T567-D6",
+     "summary": "The at-load figures are reported as not at matched load and are explicitly not offered as proof of the fix; the every-run red and the mechanism are.",
+     "class": "within",
+     "why": "An honest statement of what the measurement shows, with one-shot labels (date and method). It is not a narrowing."
+    }
+   ]
   }
  ],
  "tasks": {
@@ -3077,6 +3135,50 @@
      "summary": "Placed after 451 T452, in one landing, tagged [perf] under 451 FR-013. The block's 'before T568' is stale: the dispatch's git snapshot shows T568 already ticked.",
      "class": "within",
      "why": "It removes a wait from hook calls, which is performance work under FR-013's definition. The order and the budget are scheduling inside the feature, and the stale anchor is a text error rather than a narrowing of the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T567": {
+   "section_sha256": "810bcdd12f00bffa754291c986ced5c48eed0f854d9cc054e05515e16eca4ead",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T567-D1",
+     "summary": "Lane lock released by `flock -u` rather than by close alone, in the two probes and the test; no wait, sleep or retry added.",
+     "class": "within",
+     "why": "Fixes the named defect (a red gate and an ejected task for a lock kept alive by a forked child's descriptor copy) at its cause, and keeps to T567's own line (remove the timing dependence, never a longer sleep or a retry)."
+    },
+    {
+     "id": "T567-D2",
+     "summary": "The task crate's `lane_busy` and the tree crate's `runner_started` call the shared `l7r_shared::lane_wake::runner_lives` in place of their own open-and-`flock -n` probes.",
+     "class": "within",
+     "why": "Fixes the same defect in every live copy (constitution XIV, fix as we go). It widens the fix and does not narrow it. Note: the block cites this as FR-003 ('one copy of a rule'), but 462's FR-003 is the 461 takeover list. The citation is wrong, though the decision does not depend on it, and it should be corrected to the rule it actually means."
+    },
+    {
+     "id": "T567-D3",
+     "summary": "The test keeps `held.try_clone()` to its end so the forked child's copy is present on every run, and ends the stand-in runner by `flock -u` as `runner::release` does.",
+     "class": "within",
+     "why": "A test that is red on every run on the old release. It only enforces the fix and so serves the task; it is not unrequested scope."
+    },
+    {
+     "id": "T567-D4",
+     "summary": "Production (`make builder-tree-drop`, the tree state's lane rule) is fixed along with the test, though no production instance is on record.",
+     "class": "within",
+     "why": "It is the same wrong outcome (a runner read where none lives) in live code. Fixing it is owed under fix-as-we-go and is not extra behavior."
+    },
+    {
+     "id": "T567-D5",
+     "summary": "The probe side gets no every-run red in these crates (its descriptor is opened inside `runner_lives`). It relies on the lane crate's existing test of the same rule on `runner::free`.",
+     "class": "within",
+     "why": "This leaves no defect: the probes now go through the shared probe that 461 T14 already fixed. Test coverage is not a fidelity matter, and nothing the request or the task line asked for is dropped."
+    },
+    {
+     "id": "T567-D6",
+     "summary": "The at-load figures are reported as not at matched load and are explicitly not offered as proof of the fix; the every-run red and the mechanism are.",
+     "class": "within",
+     "why": "An honest statement of what the measurement shows, with one-shot labels (date and method). It is not a narrowing."
     }
    ],
    "verdict": "CLEAR"

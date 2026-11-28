@@ -1,0 +1,25 @@
+make[1]: Entering directory '/diagram/.clones/diagram-backlog-t269'
+"$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test --crate "rust/gate/crates/task" --only "$ONLY"
+rust-checks: test FAILED on rust/gate/crates/task
+
+running 171 tests
+
+failures:
+
+---- builder_tree::tests::lane::the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open stdout ----
+
+thread 'builder_tree::tests::lane::the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open' panicked at gate/crates/task/src/builder_tree/tests/lane.rs:309:5:
+assertion failed: open.code == 2 &&
+    open.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and its batch b1 is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop first"))
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    builder_tree::tests::lane::the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open
+
+test result: FAILED. 170 passed; 1 failed; 0 ignored; 0 measured; 4 filtered out; finished in 8.31s
+
+
+rust-checks: 1 crate(s) failed test - fix the failing test cargo names
+make[1]: *** [Makefile:1303: rust-test] Error 1
+make[1]: Leaving directory '/diagram/.clones/diagram-backlog-t269'

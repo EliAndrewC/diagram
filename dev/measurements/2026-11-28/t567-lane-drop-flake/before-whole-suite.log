@@ -1,0 +1,12 @@
+under-load: group 1725999, bound 2026-11-28T17:56:21.505Z (all killed by 2026-11-28T17:56:41.505Z), logs in /tmp/l7r-under-load-2026-11-28T175221505Z-1725997
+under-load: `make rust-test CRATE=rust/gate/crates/task ONLY="tests"` - 6 copies x 10 loops beside 20 burners, bound 4.0 min, group 1725999
+  ran 60 of 60: 1 red, 0 cut, 59 green
+  red: copy 6 loop 10 (exit 2): /tmp/l7r-under-load-2026-11-28T175221505Z-1725997/c6-l10.log
+  load (1-min, 22 cores): 24.70 at the start 2026-11-28T17:52:21.505Z, peak 186.96, 174.99 at the end 2026-11-28T17:55:45.334Z
+  ended: every loop ran
+  logs: /tmp/l7r-under-load-2026-11-28T175221505Z-1725997 (the red and cut runs' output)
+make: *** [Makefile:1308: under-load] Error 1
+
+real	3m24.048s
+user	37m41.414s
+sys	17m2.537s

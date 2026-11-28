@@ -293,6 +293,10 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
         live.code == 2
             && live.stderr.contains(&format!("builder-tree-drop: {land_text} is the lane's tree and the lane's runner lives - make lane-stop first"))
     );
+    // a copy of the runner's descriptor outlives it, as one in a child another thread forked does until its `exec`
+    let copy = held.try_clone().unwrap();
+    // so the runner's end is the lock let go (`flock -u`, the lane's `runner::release`), never the close alone (462 T567)
+    assert!(l7r_shared::tool::flock(&held, "-u"));
     std::mem::drop(held);
     // a batch open, the runner's own stop (no batch named) and a torn line closing nothing; another batch stopped
     lane_log(
@@ -333,4 +337,5 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     git(&root, &["worktree", "remove", "--force", &land_text]);
     let late = asked(&e);
     assert!(late.code == 0 && !registry(&root).contains("\"lane\""));
+    drop(copy);
 }

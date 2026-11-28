@@ -711,8 +711,9 @@ fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
 /// lane crate builds on this one, so a dependency on it would be a cycle.
 fn lane_busy(common: &Path) -> Option<String> {
     let dir = common.join("l7r-lane");
-    if std::fs::File::open(dir.join("lane.lock")).is_ok_and(|f| !l7r_shared::tool::flock(&f, "-n"))
-    {
+    // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
+    // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
+    if l7r_shared::lane_wake::runner_lives(common) {
         return Some("the lane's runner lives - make lane-stop".to_owned());
     }
     let mut batches: Vec<(String, bool)> = Vec::new();

@@ -210,7 +210,8 @@ fn batch_open(common: &Path, batch: &str) -> bool {
 /// that pid or a descendant of it, walked up `/proc/<pid>/stat`.
 fn runner_started(common: &Path, me: u32) -> bool {
     let lock = common.join("l7r-lane/lane.lock");
-    let held = std::fs::File::open(&lock).is_ok_and(|f| !l7r_shared::tool::flock(&f, "-n"));
+    // the shared probe, which lets the lock it took go by `flock -u` and not by its close (462 T567)
+    let held = l7r_shared::lane_wake::runner_lives(common);
     let holder = std::fs::read_to_string(&lock)
         .ok()
         .and_then(|t| t.trim().parse::<u32>().ok());
