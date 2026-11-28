@@ -152,3 +152,13 @@ Times, from the nine lane gates since 15:00Z that day (caches warming, batches o
 lines of the lane's tree, each step's wall time inside its gate's span): tests built and run 0 to 4.7 minutes a gate, hook suites 0
 to 3, coverage 1 to 6, lint and format 1 to 9, the whole gate 3 to 17 with a median near 5 - so staging to develop about 2 to 4
 minutes as a rule and up to about 8, develop to main about 3 to 15; a GUESS from a small sample, the knobs to start there.
+
+## The GM, 2026-11-28 (evening): his three branches confirmed
+
+<!-- SOURCE: GM NOTES -->
+> Yes, that sounds great. Thanks.
+<!-- END SOURCE -->
+
+What it answered (the session's words): the session had said his three-branch description was not its own option 3 (two branches)
+but the better design, written it as US7 and FR-012, and asked him for a plain yes to his own "Do I have that right?" and "Is that
+all correct?".

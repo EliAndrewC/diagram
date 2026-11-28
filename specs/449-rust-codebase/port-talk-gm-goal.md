@@ -355,7 +355,11 @@ step `gate`, split by the tree, `diagram-backlog-land` against the rest): gate m
 in the lane's tree Nov 20-25; 2.0-2.2 min outside it Nov 26-27; 4.2 min outside and 13.2 min in the lane's tree on the 28th (its
 worst 15-27 min, beside a 287 min hang), part of the 28th a cold cache after a container rebuild. In the lane's tree that day the
 gate step was 470 of 520 landing minutes; its coverage runs 317 min over 329 runs (about 20 crates re-covered a gate, because a
-batch touching `l7r_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. Nothing watched the
+batch touching `l7r_shared` or `core` moves every dependent crate's kept key), its suites 188 and lint 86. CORRECTED the same
+evening by 462 T572's measurement: 273.5 of those coverage minutes were ONE run, the hung lane test of that morning (461 T107);
+without it the day's instrumented runs were 48.9 min, and the static step's time is its compiles (lint builds 96.6 min, coverage
+builds 76.6 min; method: the same Phase lines, summed by step). The session had named the wrong cause from a sum one outlier
+dominated - for the reviewer, a figure is read with its distribution before a fix is proposed from it. Nothing watched the
 trend; the session did not notice or raise it. For the reviewer: each landing's gate time by step, against its own history and
 with how much was going on (his seventh message), raised when it climbs - and a fix measured afterwards (his nineteenth).
 
