@@ -46,8 +46,12 @@ struct File {
 type Table = Vec<File>;
 
 /// The items of each crate a bundle has read, built once a bundle.
+/// Each crate's table, built once, and each constant's `<name>=<value fingerprint>` once worked out (462 T560).
 #[derive(Default)]
-pub struct Tables(HashMap<String, Table>);
+pub struct Tables {
+    crates: HashMap<String, Table>,
+    values: HashMap<String, String>,
+}
 
 /// What a bundle's units carry as context so far, and the crates' items it has read.
 pub struct Gather {
@@ -82,9 +86,8 @@ fn test_file(path: &str) -> bool {
 /// The module a `use` of `file` names `name` from - by name, or by a glob (`use super::*;`) - empty where it names none; None where no
 /// `use` names it.
 fn imported(file: &File, name: &str) -> Option<String> {
-    let word = re(&format!(r"\b{name}\b"));
     file.uses.iter().find_map(|u| {
-        if !(u.trim_end().ends_with('*') || word.is_match(u).unwrap_or(false)) {
+        if !(u.trim_end().ends_with('*') || names_word(u, name)) {
             return None;
         }
         // the segment before the `::` that leads to the name (or to the glob): `crate::course::drawn` -> `course`
@@ -101,17 +104,78 @@ fn imported(file: &File, name: &str) -> Option<String> {
     })
 }
 
+/// Whether `text` holds `name` as a whole word, as `\b{name}\b` matches it: scanned where both are ASCII and the name a word, else
+/// by the pattern. A pattern was compiled a call, about 6% of the claims walk (462 T560, callgrind over `claims triage-owed`).
+fn names_word(text: &str, name: &str) -> bool {
+    let word = |c: u8| c.is_ascii_alphanumeric() || c == b'_';
+    if !(text.is_ascii() && !name.is_empty() && name.bytes().all(word)) {
+        return re(&format!(r"\b{name}\b")).is_match(text).unwrap_or(false);
+    }
+    let bytes = text.as_bytes();
+    text.match_indices(name).any(|(i, _)| {
+        let end = i + name.len();
+        (i == 0 || !word(bytes[i - 1])) && bytes.get(end).is_none_or(|c| !word(*c))
+    })
+}
+
 impl Tables {
+    /// Each walked crate's table from the walk's own reading of its files (462 T560: [`Tables::of`] read and parsed each again), in
+    /// the walk's order, which is the crate's own; a crate with a file whose newlines the walk normalized is left to [`Tables::of`],
+    /// which parses the text as it stands.
+    pub(super) fn seed(&mut self, files: &[super::units::Parsed]) {
+        let mut built: HashMap<String, (Table, bool)> = HashMap::new();
+        for f in files {
+            let entry = built
+                .entry(crate_of(&f.path))
+                .or_insert_with(|| (Vec::new(), true));
+            entry.1 &= f.as_read;
+            if test_file(&f.path) {
+                continue;
+            }
+            entry.0.push(File {
+                path: f.path.clone(),
+                uses: USE
+                    .captures_iter(&f.text)
+                    .map_while(Result::ok)
+                    .map(|c| c[1].to_owned())
+                    .collect(),
+                items: f
+                    .items
+                    .iter()
+                    .map(|(q, kind, _, _, _, body)| (q.clone(), kind.clone(), body.clone()))
+                    .collect(),
+            });
+        }
+        for (krate, (table, whole)) in built {
+            if whole {
+                self.crates.entry(krate).or_insert(table);
+            }
+        }
+    }
+
+    /// `<name>=<value fingerprint>` of the constant `reference` names, worked out once a walk (462 T560).
+    pub(super) fn value(&mut self, root: &Path, reference: &str) -> String {
+        if let Some(v) = self.values.get(reference) {
+            return v.clone();
+        }
+        // every reference resolved from a crate's items has its source there
+        let src = self.source(root, reference).unwrap_or_default();
+        let name = reference.split_once("::").map_or(reference, |p| p.1);
+        let v = format!("{name}={}", super::reads::value_of(&src));
+        self.values.insert(reference.to_owned(), v.clone());
+        v
+    }
+
     /// The files of `path`'s crate, its test files left out (a file that does not read, empty).
     fn of(&mut self, root: &Path, path: &str) -> &Table {
         let krate = crate_of(path);
-        self.0.entry(krate.clone()).or_insert_with(|| {
+        self.crates.entry(krate.clone()).or_insert_with(|| {
             let base = root.join("rust");
             rglob(&root.join(&krate), ".rs")
                 .into_iter()
                 .filter(|p| walked(&rel(p, &base)) && !test_file(&rel(p, root)))
                 .map(|p| {
-                    let text = std::fs::read_to_string(&p).unwrap_or_default();
+                    let text = super::units::source_text(&p).unwrap_or_default();
                     File {
                         path: rel(&p, root),
                         uses: USE
@@ -179,9 +243,20 @@ impl Tables {
     /// `path::qualname` of each function or constant `source` (an item of `path`, named `own`) uses that its crate defines: its own
     /// file's first, then the rest (`claims_context._refs`).
     pub(super) fn refs(&mut self, root: &Path, path: &str, source: &str, own: &str) -> Vec<String> {
+        self.refs_of_tokens(root, path, &super::units::tokens(source), own)
+    }
+
+    /// [`Tables::refs`] of a text already tokenized (`codeid::rust_tokens`), so the walk tokenizes a body once (462 T560).
+    pub(super) fn refs_of_tokens(
+        &mut self,
+        root: &Path,
+        path: &str,
+        raw: &[u8],
+        own: &str,
+    ) -> Vec<String> {
         let own_type = own.rsplit_once('.').map(|p| p.0.to_owned());
         let (mut local, mut far) = (Vec::new(), Vec::new());
-        for (name, called, qual) in named(source) {
+        for (name, called, qual) in named(raw) {
             if name == own.rsplit('.').next().unwrap_or(own) && qual.is_none() {
                 continue;
             }
@@ -245,9 +320,8 @@ impl Tables {
 }
 
 /// (name, called, its path's last qualifier) for each call and each all-capitals name read in `source`, in order of first use.
-fn named(source: &str) -> Vec<(String, bool, Option<String>)> {
-    let raw = crate::codeid::rust_tokens(source.as_bytes());
-    let t: Vec<&str> = std::str::from_utf8(&raw)
+fn named(raw: &[u8]) -> Vec<(String, bool, Option<String>)> {
+    let t: Vec<&str> = std::str::from_utf8(raw)
         .unwrap_or_default()
         .split('\0')
         .collect();

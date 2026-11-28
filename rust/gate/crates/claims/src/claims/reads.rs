@@ -13,21 +13,27 @@
 use std::path::Path;
 
 use super::context::{constant, Tables};
-use super::units::{rust_core, sha};
+use super::units::{rust_core, sha, tokens};
 
 /// `<qualname>=<value fingerprint>` for each crate constant `body` (the item `qual` of `path`) reads, sorted, joined by `\x1e`; empty
 /// where it reads none.
 pub fn values(tables: &mut Tables, root: &Path, path: &str, qual: &str, body: &str) -> String {
+    values_of_tokens(tables, root, path, qual, &tokens(body))
+}
+
+/// [`values`] of a body already tokenized (`codeid::rust_tokens`), so the walk tokenizes it once (462 T560).
+pub fn values_of_tokens(
+    tables: &mut Tables,
+    root: &Path,
+    path: &str,
+    qual: &str,
+    raw: &[u8],
+) -> String {
     let mut hits: Vec<String> = tables
-        .refs(root, path, body, qual)
+        .refs_of_tokens(root, path, raw, qual)
         .into_iter()
         .filter(|r| constant(r))
-        .map(|r| {
-            // every reference resolved from a crate's items has its source there
-            let src = tables.source(root, &r).unwrap_or_default();
-            let name = r.split_once("::").map_or(r.as_str(), |p| p.1);
-            format!("{name}={}", value_of(&src))
-        })
+        .map(|r| tables.value(root, &r))
         .collect();
     hits.sort();
     hits.dedup();
@@ -35,8 +41,8 @@ pub fn values(tables: &mut Tables, root: &Path, path: &str, qual: &str, body: &s
 }
 
 /// A constant's value fingerprinted: its tokens after the first `=` (a `const` or `static` always has one).
-fn value_of(src: &str) -> String {
-    let raw = crate::codeid::rust_tokens(src.as_bytes());
+pub(super) fn value_of(src: &str) -> String {
+    let raw = tokens(src);
     let text = String::from_utf8_lossy(&raw);
     let toks: Vec<&str> = text.split('\0').collect();
     let at = toks.iter().position(|t| *t == "=").map_or(0, |i| i + 1);
@@ -49,8 +55,12 @@ pub fn core(body: &str, values: &str) -> String {
     if values.is_empty() {
         return rust_core(body);
     }
-    let raw = crate::codeid::rust_tokens(body.as_bytes());
-    sha(&format!("{}\x1d{values}", String::from_utf8_lossy(&raw)))
+    core_of_tokens(&tokens(body), values)
+}
+
+/// [`core`] of a body already tokenized, that reads at least one constant (462 T560).
+pub fn core_of_tokens(raw: &[u8], values: &str) -> String {
+    sha(&format!("{}\x1d{values}", String::from_utf8_lossy(raw)))
 }
 
 /// A row's `reads` set to a unit's (`Some`, its code recorded with it), dropped where the unit reads none; left as it is where the code was

@@ -3,9 +3,13 @@
 
 use std::path::Path;
 
-use super::{named, rust_context, Tables, CHASE_CHARS};
-use crate::claims::units::{rust_units, Unit};
+use super::{rust_context, Tables, CHASE_CHARS};
+use crate::claims::units::{rust_units, tokens, Unit};
 use crate::record::testkit::put;
+
+fn named(source: &str) -> Vec<(String, bool, Option<String>)> {
+    super::named(&tokens(source))
+}
 
 const LIB: &str = "use course::TWO;
 pub const GAP: f64 = 12.0;
@@ -242,4 +246,37 @@ fn a_method_is_read_where_the_tokens_tell_its_receiver_s_type() {
         ),
         vec!["rust/eng/src/lib.rs::Brook.lay"]
     );
+}
+
+/// A `use` names a word as `\b{name}\b` matches it (462 T560): scanned in ASCII, by the pattern otherwise.
+#[test]
+fn a_use_names_a_whole_word_scanned_as_the_pattern_matched() {
+    use super::names_word;
+    assert!(names_word("crate::course::{drawn, TWO}", "TWO"));
+    assert!(names_word("TWO", "TWO") && names_word("a::TWO_X, TWO", "TWO"));
+    assert!(!names_word("crate::TWOS", "TWO") && !names_word("crate::X_TWO", "TWO"));
+    // a name or a line outside ASCII words goes to the pattern
+    assert!(names_word("crate::été::{TWO}", "TWO") && !names_word("crate::TWOé", "TWO"));
+    assert!(names_word("a::b.c", "b.c") && names_word("a::bxc", "b.c"));
+}
+
+/// A crate holding a file whose newlines the walk made universal builds its table from the file as it stands (462 T560).
+#[test]
+fn a_crate_with_a_carriage_return_is_read_by_its_own_table() {
+    let root = crate::checks::scratch("claims-context-cr");
+    put(
+        &root,
+        "rust/eng/src/lib.rs",
+        "pub const GAP: f64 = 1.0;\r\npub fn f() -> f64 {\r\n    GAP\r\n}\r\n",
+    );
+    // and a crate without one is seeded from the walk, its test files left out of its table
+    put(
+        &root,
+        "rust/two/src/lib.rs",
+        "pub const K: u8 = 1;\npub fn g() -> u8 {\n    K\n}\n",
+    );
+    put(&root, "rust/two/src/tests.rs", "pub const K: u8 = 2;\n");
+    let units = crate::claims::units::all_rust_units(&root, "", true).unwrap();
+    let reads = |q: &str| &units.iter().find(|(u, _)| u.qualname == q).unwrap().0.reads;
+    assert!(!reads("f").is_empty() && !reads("g").is_empty());
 }

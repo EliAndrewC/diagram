@@ -246,29 +246,28 @@ pub(super) static WARM: [&LazyLock<Regex>; 7] = [
 
 /// `str.splitlines(keepends=True)`.
 pub fn splitlines_keep(text: &str) -> Vec<String> {
+    // sliced at each line end, not built a char at a time: the char pushes were about 9% of the claims walk (462 T560)
     let mut out = Vec::new();
-    let mut cur = String::new();
-    let mut chars = text.chars().peekable();
-    while let Some(c) = chars.next() {
-        cur.push(c);
-        let ends = match c {
-            '\r' => {
-                if chars.peek() == Some(&'\n') {
-                    cur.push('\n');
+    let mut start = 0;
+    let mut chars = text.char_indices().peekable();
+    while let Some((i, c)) = chars.next() {
+        let end = match c {
+            '\r' => match chars.peek() {
+                Some(&(j, '\n')) => {
                     chars.next();
+                    j + 1
                 }
-                true
-            }
+                _ => i + 1,
+            },
             '\n' | '\x0b' | '\x0c' | '\x1c' | '\x1d' | '\x1e' | '\u{85}' | '\u{2028}'
-            | '\u{2029}' => true,
-            _ => false,
+            | '\u{2029}' => i + c.len_utf8(),
+            _ => continue,
         };
-        if ends {
-            out.push(std::mem::take(&mut cur));
-        }
+        out.push(text[start..end].to_owned());
+        start = end;
     }
-    if !cur.is_empty() {
-        out.push(cur);
+    if start < text.len() {
+        out.push(text[start..].to_owned());
     }
     out
 }
@@ -473,21 +472,47 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
 
 /// A Rust item's core: its comment-free tokens, hashed (the counter-only clear rebuilds a base version's by it, feature 449 T165).
 pub fn rust_core(body: &str) -> String {
-    sha(&String::from_utf8_lossy(&crate::codeid::rust_tokens(
-        body.as_bytes(),
-    )))
+    sha(&String::from_utf8_lossy(&tokens(body)))
+}
+
+/// A Rust text's tokens (`codeid::rust_tokens`): the claims walk's one door to the tokenizer, so a test counts each body's (462 T560).
+pub fn tokens(body: &str) -> Vec<u8> {
+    #[cfg(test)]
+    TOKENIZED.with(|n| n.set(n.get() + 1));
+    crate::codeid::rust_tokens(body.as_bytes())
+}
+
+/// A walked `.rs` file's text: the walk's one door to its sources, so a test counts each file's reads (462 T560).
+pub(super) fn source_text(path: &Path) -> std::io::Result<String> {
+    #[cfg(test)]
+    SOURCE_READS.with(|n| n.set(n.get() + 1));
+    std::fs::read_to_string(path)
+}
+
+#[cfg(test)]
+thread_local! {
+    /// The tokenizations and source reads of this thread, for the counted tests (462 T560).
+    pub static TOKENIZED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    pub static SOURCE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// (the file's errors, its units) for one `.rs` source text: each item's own claims, else the `//!` module doc's, inherited. Each core
 /// is the item's tokens alone; [`all_rust_units`] adds the constants it reads (feature 449 T166), and is the one reader outside the tests.
 #[cfg(test)]
 pub fn rust_units(source: &str, path: &str) -> (Vec<String>, Vec<Unit>) {
-    let (errors, units) = rust_units_with_bodies(source, path);
-    (errors, units.into_iter().map(|(u, _)| u).collect())
+    let (errors, units) = rust_units_with_bodies(source, path, items(source, 0, "", false));
+    (errors, units.into_iter().map(|(u, _, _)| u).collect())
 }
 
-/// [`rust_units`], each unit with its item's text.
-fn rust_units_with_bodies(source: &str, path: &str) -> (Vec<String>, Vec<(Unit, String)>) {
+/// A unit with its item's text and that text's tokens (`codeid::rust_tokens`), which its core is the fingerprint of.
+type Bodied = (Unit, String, Vec<u8>);
+
+/// [`rust_units`] of the items `found` in `source`, each unit [`Bodied`].
+fn rust_units_with_bodies(
+    source: &str,
+    path: &str,
+    found: Vec<Item>,
+) -> (Vec<String>, Vec<Bodied>) {
     let module_doc = splitlines(source)
         .iter()
         .filter_map(|l| {
@@ -499,8 +524,9 @@ fn rust_units_with_bodies(source: &str, path: &str) -> (Vec<String>, Vec<(Unit, 
         .join("\n");
     let (mod_claims, mod_errors) = claims_of(Some(&module_doc));
     let mut units = Vec::new();
-    for (qual, kind, first, last, doc, body) in items(source, 0, "", false) {
+    for (qual, kind, first, last, doc, body) in found {
         let (claims, errors) = claims_of(Some(&doc));
+        let raw = tokens(&body);
         let inherited = claims.is_empty() && errors.is_empty();
         let unit = Unit {
             path: path.to_owned(),
@@ -514,13 +540,13 @@ fn rust_units_with_bodies(source: &str, path: &str) -> (Vec<String>, Vec<(Unit, 
                 claims
             },
             inherited,
-            core: rust_core(&body),
+            core: sha(&String::from_utf8_lossy(&raw)),
             errors,
             names: Vec::new(),
             blocks: Vec::new(),
             reads: String::new(),
         };
-        units.push((unit, body));
+        units.push((unit, body, raw));
     }
     (mod_errors, units)
 }
@@ -573,20 +599,36 @@ pub fn walked(inner: &str) -> bool {
 /// `claims refingerprint` asks for, to carry the rows still at it.
 pub fn all_rust_units(root: &Path, repo_prefix: &str, reads: bool) -> Result<Vec<Pair>, Fail> {
     let base = root.join("rust");
-    let mut out = Vec::new();
-    let mut tables = super::context::Tables::default();
+    // each file read and parsed once, for its units and its crate's table both (462 T560)
+    let mut files = Vec::new();
     for p in rglob(&base, ".rs") {
         if !walked(&rel(&p, &base)) {
             continue;
         }
-        let text = crate::record::repo::read_text(&p)?;
-        let path = rel(&p, root);
-        let (errors, units) = rust_units_with_bodies(&text, &format!("{repo_prefix}{path}"));
-        for (mut u, body) in units {
+        let raw = source_text(&p).map_err(|e| format!("{}: {e}", p.display()))?;
+        let text = crate::record::repo::universal(&raw);
+        files.push(Parsed {
+            path: rel(&p, root),
+            as_read: text == raw,
+            items: items(&text, 0, "", false),
+            text,
+        });
+    }
+    let mut tables = super::context::Tables::default();
+    if reads {
+        tables.seed(&files);
+    }
+    let mut out = Vec::new();
+    for f in files {
+        let (errors, units) =
+            rust_units_with_bodies(&f.text, &format!("{repo_prefix}{}", f.path), f.items);
+        for (mut u, _, raw) in units {
             if reads {
-                let vals = super::reads::values(&mut tables, root, &path, &u.qualname, &body);
-                u.core = super::reads::core(&body, &vals);
+                let vals =
+                    super::reads::values_of_tokens(&mut tables, root, &f.path, &u.qualname, &raw);
+                // a unit reading no constant keeps the core of its tokens alone
                 if !vals.is_empty() {
+                    u.core = super::reads::core_of_tokens(&raw, &vals);
                     u.reads = sha(&vals);
                 }
             }
@@ -594,6 +636,15 @@ pub fn all_rust_units(root: &Path, repo_prefix: &str, reads: bool) -> Result<Vec
         }
     }
     Ok(out)
+}
+
+/// A walked `.rs` file as the walk read it: its path from the root, its text with its newlines made universal, whether that is
+/// the text as it stands (no `\r`), and its items.
+pub(super) struct Parsed {
+    pub path: String,
+    pub text: String,
+    pub as_read: bool,
+    pub items: Vec<Item>,
 }
 
 /// `lstrip` re-exported for the readers of a unit's source lines.

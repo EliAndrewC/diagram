@@ -178,3 +178,20 @@ fn a_changed_constant_owes_each_reader() {
     let got = claims(&root, &["owed"]).stdout;
     assert!(got.contains(&format!("code triage      {READER}")));
 }
+
+/// The walk with reads tokenizes each unit's body once and each constant it reads once, and reads each source file once (462 T560):
+/// before, a body was tokenized three times (its core, its references, its core again with the values) and each crate file read twice
+/// (the walk, then the crate's table), most of `make plan-delta`'s claims hint.
+#[test]
+fn the_walk_tokenizes_each_body_once_and_reads_each_file_once() {
+    use crate::claims::units::{SOURCE_READS, TOKENIZED};
+    let root = crate::checks::scratch("claims-reads-once");
+    put(&root, "rust/eng/src/lib.rs", LIB);
+    put(&root, "rust/eng/src/far.rs", "pub const FAR: f64 = 1.5;\n");
+    TOKENIZED.with(|n| n.set(0));
+    SOURCE_READS.with(|n| n.set(0));
+    let units = all_rust_units(&root, "", true).unwrap();
+    // the constants read: reach's FAR, GAP and Thing.INNER, TWICE's GAP again
+    assert_eq!(TOKENIZED.with(std::cell::Cell::get), units.len() + 3);
+    assert_eq!(SOURCE_READS.with(std::cell::Cell::get), 2);
+}

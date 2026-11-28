@@ -3115,31 +3115,65 @@ parallelizing and is ordered by time saved, never by disk freed.
 
 <!-- plan-archive: T562 to T562 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 <!-- plan-archive: T563 to T563 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
-### T560 (<why: the finding or measurement that files it>)
 
-- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+### T560 (T543's found-and-left: `make plan-delta`'s claims hint, `claims triage-owed`, about 0.6 s of every call, observed 2026-11-28, method: the command timed alone, n=3)
 
-| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+- **Approach**: the hint needs the count of claims owed a triage, and the common answer, 0, takes the whole walk either way, so "is anything owed"
+  in place of the count buys nothing; the walk itself is cut, in the claims crate alone. Profiled (observed 2026-11-28, method: callgrind over
+  `claims triage-owed` on a `git clone --shared` copy of this tree): 93% of it is building the current rows (`all_units` 74%, `rows_of` 20%),
+  the owed comparison under 2%. Four cuts, every fingerprint unchanged:
+  `units.rs` `all_rust_units` reads and parses each walked file once and seeds the crates' tables from that parse (`context.rs`
+  `Tables::seed`; `Tables::of` read and parsed every crate file again, 9%, observed 2026-11-28, method: callgrind over `claims triage-owed`; a crate holding a file whose `\r` the walk normalizes is left
+  to `Tables::of`), and tokenizes each unit body once for its core, its references and its core with the values (`tokens`,
+  `Tables::refs_of_tokens`, `reads::values_of_tokens`, `core_of_tokens`; three times before, 25%, observed 2026-11-28, method: callgrind over `claims triage-owed`; a unit reading no constant keeps its
+  core, where `reads::core` hashed it again); each constant's value is worked out once a walk (`Tables::value`); `imported`'s
+  `\b{name}\b` is a byte scan where both are ASCII (a pattern compiled a call, 3,334 a walk, about 6%, observed 2026-11-28, method: callgrind over `claims triage-owed`); `splitlines_keep` slices at line
+  ends (a char pushed at a time, 9%, observed 2026-11-28, method: callgrind over `claims triage-owed`).
+
+| `claims triage-owed` (this tree's data) | instructions | user CPU median | wall median | label |
 |---|---|---|---|---|
+| before | 4,119,621,373 | 0.61 s | 0.64 s | observed 2026-11-28, method: callgrind once; 7 interleaved runs a side, load average 15 to 22 |
+| after | 2,610,200,857 | 0.41 s | 0.44 s | observed 2026-11-28, method: callgrind once; 7 interleaved runs a side, load average 15 to 22 |
+
+  `make plan-delta 461` on the copy, 11 interleaved runs a side (observed 2026-11-28, method: `/usr/bin/time`, load average 16 to 22): user
+  CPU median 1.51 -> 1.09 s; wall 1.75 -> 1.96 s median, 1.30 -> 1.18 s fastest - the wall under this load spreads 1.2 to 5.4 s a side,
+  so the CPU and instruction counts are the measure (observed 2026-11-28, method: `/usr/bin/time`, the same runs). Unchanged (observed 2026-11-28, method: the old binary beside the new, `cmp`):
+  `claims triage-owed`, `claims owed` and `claims report --all` on the pristine copy ("no claim is owed": every one of the index's 3,697
+  rows' fingerprints the same), and on the copy perturbed - two constants' values (their readers owed a code triage), a function body,
+  two research pages, one file given a `\r` (37 owed a triage, 41 owed lines) and again without it; `plan delta 461`'s output.
+  The spec lint's repeated reads beside it are T547's (handed in, `refs/l7r/done/462-T547`: each feature file read once a lint): not redone.
+  RED FIRST (observed 2026-11-28, method: `make rust-test` on the routed code, then after): `reads/tests.rs` `the_walk_tokenizes_each_body_once_and_reads_each_file_once`, the tokenizer and the source reads routed
+  through counted doors (`units::tokens`, `units::source_text`) and nothing else changed, failed with 25 tokenizations for 7 units
+  (3 a body and 4 constant reads; wanted 10) and 4 reads of 2 files; after, 10 and 2.
 
 ### T560 Approach (checklist part A)
 
-1. **The goal, in the world.** <the place as it should be>
-2. **The constraints.** <the FRs, decisions and pages it holds to>
-3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
-4. **Do they describe the world here?** <how it was measured>
-5. **The order.** <before and after what>
-6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** <none, or what the probes showed>
+1. **The goal, in the world.** `make plan-delta` and `make decide` say whether claims are owed a triage with a third less work, so a
+   builder's plan review is dispatched sooner; every claims command that walks the units (`claims owed`, `triage`, the landing's) gains it.
+2. **The constraints.** 462 FR-004; constitution XIII: every output plan-delta writes does its job - the hint's count and every claim
+   fingerprint stay the same (a moved fingerprint would owe every claim); T547 owns the spec lint's reads and `plan.rs`, so the plan crate
+   is not edited.
+3. **Where each comes from.** O: T543's measurement; O: this task's callgrind profile and copy runs (the table above); G: the brief's
+   "Every output plan-delta writes must still do its job".
+4. **Do they describe the world here?** measured 2026-11-28 (callgrind and `/usr/bin/time` on a shared clone of this tree): its walked crates
+   `rust/phases` and `rust/mode_a` and its 124 research pages.
+5. **The order.** After T543 (landed) and beside T547 (handed in; no file shared); before T566 (the page reading left).
+6. **The exits.** Green: the red-first test passes, the claims crate's tests pass, and the copy's outputs are the same from both binaries. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** none
 8. **The budget.** One landing.
-9. **Done, measured.** <the measurement that says it is done>
-10. **Before moving a constant.** <n/a, or the claim it moves>
-11. **Before fitting things into room.** <n/a, or the room given first>
-12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+9. **Done, measured.** The table above (observed 2026-11-28, method: callgrind and interleaved runs on the copy): 4.12 -> 2.61 G instructions,
+   0.61 -> 0.41 s user CPU for `claims triage-owed`.
+10. **Before moving a constant.** n/a
+11. **Before fitting things into room.** n/a
+12. **Before any fix.** nothing a reader sees differently: the same fingerprints, counts and lines; the walk is faster.
 
-**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+**Found and left?**
+- The walk's remaining cost: each claim's research fingerprint parses its cited pages (`index.rs` `research_fp` -> `findings_of` ->
+  `l7r_shared::checks::pages::read_page`, 124 pages, about 500M of the 2,610M instructions) and the items parse (`units::items`, 341M),
+  observed 2026-11-28, method: callgrind over `claims triage-owed`: Not fixed here: the page reader is the guard's `shared` crate's, a
+  reader every page check shares, and a cache of findings by content is a new mechanism. Filed as T566; lands before T559.
 
-**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+**Performance work?** yes - a `[perf]` task (451 FR-013): it makes the gate's `make plan-delta` and `make decide` faster; not an engine-speed task.
 
 <!-- plan-archive: T559 to T559 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->
 ### T565 (<why: the finding or measurement that files it>)
@@ -3323,4 +3357,41 @@ parallelizing and is ordered by time saved, never by disk freed.
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
 **Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T566 (<why: the finding or measurement that files it>)
+
+- **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
+
+| step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
+|---|---|---|---|---|
+
+### T566 Approach (checklist part A)
+
+1. **The goal, in the world.** <the place as it should be>
+2. **The constraints.** <the FRs, decisions and pages it holds to>
+3. **Where each comes from.** <G: the GM's words; R: a page; O: a measurement>
+4. **Do they describe the world here?** <how it was measured>
+5. **The order.** <before and after what>
+6. **The exits.** Green: <the measurement that lands it>. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through `make arbiter-ask`.
+7. **The search smell.** <none, or what the probes showed>
+8. **The budget.** One landing.
+9. **Done, measured.** <the measurement that says it is done>
+10. **Before moving a constant.** <n/a, or the claim it moves>
+11. **Before fitting things into room.** <n/a, or the room given first>
+12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (constitution XIV)>
+
+**Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
+
+**Performance work?** <no - or yes (a `[perf]` task, 451 FR-013: it makes the engine, the checks, the gate, the landings or the builders' loop faster, or measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/performance-checklist.md below (`make task-add ... PERF=1` writes them)>
+
+### T566 Performance checklist (docs/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
+
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
+   a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
+3. **What do you expect it to save, and why?** <a share of the stage's profiled time>
+4. **How does the work grow with the settlement?** <the growth exponent between sizes, and whether this bends it>
+5. **What did the before and after show, and under what conditions?** <the counted operations before and after, and any wall
+   time with the host's load - evidence, not a pass>
+6. **Did any map move, and does it still keep the research?** <`make maps-moved`, the cohort>
 

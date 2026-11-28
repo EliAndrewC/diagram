@@ -324,6 +324,162 @@
    "verdict": "CLEAR",
    "reviewed": "2026-11-28",
    "declared": "spec-fidelity"
+  },
+  "### T52 (<why: the finding or measurement that files it>)": {
+   "sha256": "df95be3814ff1741275ac56ee0167c93ff13734eac1bc7502b146bd95a712d32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "8e1ca91555bb3ef72483ecbcd717551c7c69ca879569f6df355b04c358f97a49",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T145 (<why: the finding or measurement that files it>)": {
+   "sha256": "ca96ad12ae196a97f0ab81540f323692637019ca6363aaa271ca2aa8a02ab7a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T145 Approach (checklist part A)": {
+   "sha256": "cc3c25e4db9f3602e0d495ed9d4033215283e69d4f64e8babcc39732e4f14c24",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T163 (<why: the finding or measurement that files it>)": {
+   "sha256": "eb6abbbb9ba33a28224de8de9bd074ecfa59c163eb0b7af2723cdbff2f73cc97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T163 Approach (checklist part A)": {
+   "sha256": "5758699330c8da9d27ad84502ab9c8d6632cd3406b4a7ce528cb52d29ebea505",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T181 (<why: the finding or measurement that files it>)": {
+   "sha256": "731fa4ac4f4c83acdcadf4e161b959af69521ff644dac607af306c50bc212e93",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T181 Approach (checklist part A)": {
+   "sha256": "a9c8b721520c1670f94440c9127601161706ab1953d43b672e67bb3c3aa5588b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T277 (<why: the finding or measurement that files it>)": {
+   "sha256": "b2010ad7e223503a0c946b35c0b909444e1b09a8095ef68b0ad651400939cd42",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T277 Approach (checklist part A)": {
+   "sha256": "052ba7e0ddd5213f7296fa3049a01e77f6b9d766c56ecbc9e3977016df56016d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T320 (<why: the finding or measurement that files it>)": {
+   "sha256": "fa783bc1a3fab8466c4052cea876fb8bf57b93b75f19cc96acc5a8041e46f6ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T320 Approach (checklist part A)": {
+   "sha256": "56aa78671d04ba7cd12574baf22a0362c41423f7314bc675b37d77a7f7c73076",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T362 (<why: the finding or measurement that files it>)": {
+   "sha256": "584997e44d3ec1d404fae97c2c159ce5fa62ec0bac1af1892b0e5476db5d235b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T362 Approach (checklist part A)": {
+   "sha256": "f74921e37f78f045f5e38587a6aca7a4567bb176cd92bb2a70112ec280460366",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T511 (<why: the finding or measurement that files it>)": {
+   "sha256": "c21b6ae560cb3bf2ace360a502400aa26db710e42f93e9b9b9d47de605438d1e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T511 Approach (checklist part A)": {
+   "sha256": "3190d60616e6566863a947b3f0cfd9483bd2a0acbb18911cc7d6c7a81853b960",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T542 (<why: the finding or measurement that files it>)": {
+   "sha256": "accf2442eef7e6a59c9a320de47a4a1fdbd62fe152970f816f3adeb7afed86e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T542 Approach (checklist part A)": {
+   "sha256": "15c445c4c9e78046b5acf2931b5ea8fa53ae72228a5b68934e6ec93c227fa8c5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T549 (<why: the finding or measurement that files it>)": {
+   "sha256": "10c89d9ee7165ecbcc818ff177bfed4255bac61d6dbb62366032a2955c72f95a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T549 Approach (checklist part A)": {
+   "sha256": "c503da07c0446cd9b24952081381270e171dba4dff8c5c39b96892509128ef95",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T553 (<why: the finding or measurement that files it>)": {
+   "sha256": "115fa55b05b0478db457c7aa3861a9c984cdb901a636f3b3820dd21b3406960c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T553 Approach (checklist part A)": {
+   "sha256": "e4e1ce328c1461e29100d5178caf9fdffb1b4323a177c9fd89c69d38ec05ea41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T556 (<why: the finding or measurement that files it>)": {
+   "sha256": "e04941be027293958c80b1eca8b4c5110fff0ef4ba704a2f78e4a1dc58b1d4ce",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T556 Approach (checklist part A)": {
+   "sha256": "118c16d1084974ed07477f4a74abf80a18907f9d604d0042cab8e4d79bfc88bf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T560 (T543's found-and-left: `make plan-delta`'s claims hint, `claims triage-owed`, about 0.6 s of every call, observed 2026-11-28, method: the command timed alone, n=3)": {
+   "sha256": "0af7481e009c7bfbd6b15ed77343b56e429f1b40e3d6a49cec648f7d8ee06460",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T560 Approach (checklist part A)": {
+   "sha256": "e982fb22019e10a646dbcfb942f3c4902e8240bb891ca036140cf0bce59dd7a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
   }
  },
  "block_reviews": [
@@ -1598,6 +1754,76 @@
      "summary": "The remaining cost (read_subagents about 20.7 G, task_time::load about 15.7 G, mostly serde_json Value building) left to its own perf task T571",
      "class": "within",
      "why": "A slow read is a speed matter, not a wrong outcome (constitution XIV v2.36.0), so no known defect is carried forward; T559's line targets the after-read compute and the repeated reads, both of which this section addresses, and the rest is filed rather than dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T145 (<why: the finding or measurement that files it>)",
+    "### T145 Approach (checklist part A)",
+    "### T163 (<why: the finding or measurement that files it>)",
+    "### T163 Approach (checklist part A)",
+    "### T181 (<why: the finding or measurement that files it>)",
+    "### T181 Approach (checklist part A)",
+    "### T277 (<why: the finding or measurement that files it>)",
+    "### T277 Approach (checklist part A)",
+    "### T320 (<why: the finding or measurement that files it>)",
+    "### T320 Approach (checklist part A)",
+    "### T362 (<why: the finding or measurement that files it>)",
+    "### T362 Approach (checklist part A)",
+    "### T511 (<why: the finding or measurement that files it>)",
+    "### T511 Approach (checklist part A)",
+    "### T52 (<why: the finding or measurement that files it>)",
+    "### T52 Approach (checklist part A)",
+    "### T542 (<why: the finding or measurement that files it>)",
+    "### T542 Approach (checklist part A)",
+    "### T549 (<why: the finding or measurement that files it>)",
+    "### T549 Approach (checklist part A)",
+    "### T553 (<why: the finding or measurement that files it>)",
+    "### T553 Approach (checklist part A)",
+    "### T556 (<why: the finding or measurement that files it>)",
+    "### T556 Approach (checklist part A)",
+    "### T560 (T543's found-and-left: `make plan-delta`'s claims hint, `claims triage-owed`, about 0.6 s of every call, observed 2026-11-28, method: the command timed alone, n=3)",
+    "### T560 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T560-D1",
+     "summary": "Cut the units walk itself rather than replacing the owed count with an 'is anything owed' test (the common answer, 0, walks everything either way).",
+     "class": "within",
+     "why": "A design choice of how to make make plan-delta's hint cheaper; the hint's output and purpose are unchanged. Inside FR-002 (the efficiency backlog moved here) and 451 FR-013's performance work."
+    },
+    {
+     "id": "T560-D2",
+     "summary": "Edits confined to the claims crate; the plan crate and the spec lint's reads are left to T547.",
+     "class": "within",
+     "why": "Coordination with another task in this feature, not a narrowing of anything the GM asked: the lint's reads are carried by T547, so nothing is dropped."
+    },
+    {
+     "id": "T560-D3",
+     "summary": "Four cuts (one read/parse per walked file seeding Tables, one tokenization per body, each constant's value once per walk, a byte scan for ASCII word matches, slicing in splitlines_keep), with every claim fingerprint held unchanged.",
+     "class": "within",
+     "why": "Holding fingerprints is a functional constraint, not an exactness standard: a moved fingerprint would owe every claim a triage, a wrong outcome. The cmp of old and new outputs is used as evidence, not imposed as a bitwise requirement."
+    },
+    {
+     "id": "T560-D4",
+     "summary": "A crate holding a file whose \\r the walk normalizes is left to the old Tables::of path.",
+     "class": "within",
+     "why": "A correctness fallback keeping the output right on that input, not a defect left; the perturbed-copy run with a \\r file covers it."
+    },
+    {
+     "id": "T560-D5",
+     "summary": "The remaining cost (research_fp parsing cited pages through the shared read_page, about 500M instructions; units::items, 341M) is deferred, filed as T566, landing before T559.",
+     "class": "within",
+     "why": "Remaining slowness is not a wrong outcome (constitution XIV's definition of a defect), and the deferral is filed as an open task with its order, as the template asks. Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T560-D6",
+     "summary": "Classed [perf] under 451 FR-013 (it makes the gate's make plan-delta and make decide faster); not an engine-speed task.",
+     "class": "within",
+     "why": "Matches FR-013's own definition of performance work."
     }
    ]
   }
