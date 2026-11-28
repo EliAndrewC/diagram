@@ -323,3 +323,20 @@ for both (461 T01's figures are the before).
 The GM's own example routes for the large-feature case, kept as the reviewer's first worked case (none chosen): close a feature
 after a set number of tasks; size limits on spec-kit files as on other files; split the mechanically parsed records into subfiles
 within directories; a guard against a whole read of a large record.
+
+## His twentieth message (2026-11-28): THE LANE'S EJECTIONS AND STALLS - work thrown back is the reviewer's to watch
+
+<!-- SOURCE: GM NOTES -->
+> Okay, and FWIW this should probably also be the kind of thing the process reviewer eventually looks at as well, so please add a note to our running list of things for that feature for when we eventually start it.
+<!-- END SOURCE -->
+
+What "this" was: the session's answer to his question whether 461 had a lot of work left "due to things going dead overnight for so
+many hours". The figures it gave, the reviewer's first data on the lane (observed 2026-11-28, method: the `landed` lines of the
+clone's `.git/l7r-lane/lane.jsonl`, 02:54Z to 14:19Z): 14 batches landed 15 changes and ejected 20, and each ejection is a fresh
+builder's repair, so more builder time went to repairs than to new work. Three causes, unweighted: real defects (r12, three lines
+no test reached); carry conflicts with work landed first (r10, r11, a kind `make builder-brief` cannot brief yet); and reds the
+halving inferred without a run of the change alone (r9, its builder told to check first whether anything is broken). Beside them,
+two kinds of dead time: a hung test held the lane 4 h 51 min with nothing woken (06:42Z to 11:33Z, 461 T107), and a hand landing
+collided with a batch in the lane's own tree (461 T113). For the reviewer: the ejection rate and its causes, the share of builder
+tokens spent on repairs against new work, how often an inferred red proves no defect, and time the lane held work with nothing
+moving - each weighed with how much was going on (his seventh message), none a target alone (his fourth).
