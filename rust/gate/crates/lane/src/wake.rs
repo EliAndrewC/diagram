@@ -123,8 +123,8 @@ pub fn dead(lane: &[serde_json::Value]) -> Option<Batch> {
     // a batch awaiting its fix-up is left by a runner that ended idle, on purpose (461 T120): no death
     let open = log::batches(lane).pop().filter(Batch::open)?;
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
-    // ... and one held for its tier review, the same (464 T09)
-    let open = Some(open).filter(|b| !runner::run::snapshot::review::held(b))?;
+    // ... and one awaiting its tier review, the same (464 T09; read by its state since T19)
+    let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let told = lane[since..].iter().any(|l| {
         l["event"] == "owed"
             && (l["why"] == DEAD || (l["batch"] == open.id.as_str() && l[STOPPED] == true))
@@ -145,7 +145,7 @@ pub fn stalled(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Batc
     let open = log::batches(lane).pop().filter(Batch::open)?;
     // a batch awaiting its fix-up is waiting, not silent (461 T120): its own bound, [`awaiting`]
     let open = Some(open).filter(|b| b.state != log::BatchState::Fixing)?;
-    let open = Some(open).filter(|b| !runner::run::snapshot::review::held(b))?;
+    let open = Some(open).filter(|b| b.state != log::BatchState::Reviewing)?;
     let last = open.lines.iter().rposition(|l| l["event"] != "owed")?;
     let started = lane.iter().rev().find(|l| l["event"] == "start");
     let from = at(&open.lines[last])?.max(started.and_then(at).unwrap_or(f64::MIN));

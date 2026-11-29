@@ -71,6 +71,8 @@ fn an_owed_review_holds_the_batch_before_its_gate_with_its_bundle_and_one_owed_l
     assert_eq!(w.events(), ["batch", "owed"]);
     let b = open(&w);
     assert_eq!(b.id, "lane-1");
+    // its state says so (464 T19; it read `carrying`)
+    assert_eq!(b.state.to_string(), "awaiting its tier review");
     let bundle = crate::review::bundle_path(&w.common, "lane-1");
     let bundled = std::fs::read_to_string(&bundle).unwrap();
     assert!(

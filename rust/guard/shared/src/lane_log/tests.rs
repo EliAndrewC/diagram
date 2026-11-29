@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 
 use super::{
     batches, hand_ins, names, on_lane, state, state_of, waiting_unasked, Batch, BatchState, HandIn,
-    HandInState, World,
+    HandInState, World, REVIEW_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -110,6 +110,22 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     fixing.push(ev("carry", json!({"code": 0})));
     assert_eq!(states(&fixing), BatchState::Gating(2));
     assert_eq!(BatchState::Fixing.to_string(), "awaiting its fix-up");
+    // 464 T19: an `owed` line carrying `review` (464 T09's hold) awaits the tier review; a plain owed line does not, and the
+    // attempt's `run` line reads as any other
+    let mut reviewing = lines[..1].to_vec();
+    reviewing.push(ev(
+        "owed",
+        json!({"line": "x", REVIEW_FIELD: "l7r-lane/reviews/461-1.md"}),
+    ));
+    assert_eq!(states(&reviewing), BatchState::Reviewing);
+    reviewing.push(ev("owed", json!({"line": "y"})));
+    assert_eq!(states(&reviewing), BatchState::Reviewing);
+    reviewing.push(ev("run", json!({"code": 0})));
+    assert_eq!(states(&reviewing), BatchState::Pushing);
+    assert_eq!(
+        BatchState::Reviewing.to_string(),
+        "awaiting its tier review"
+    );
     let shown: Vec<String> = [
         BatchState::Carrying,
         BatchState::Gating(3),

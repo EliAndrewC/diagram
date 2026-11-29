@@ -152,6 +152,10 @@ fn mentions(line: &Value, commit: &str) -> bool {
     all.any(|s| names(commit, s))
 }
 
+/// The `owed` line's field that names the bundle of the tier review a snapshot batch waits for (464 T09, the lane crate's
+/// `runner::run::snapshot::review`): such a line holds the batch [`BatchState::Reviewing`].
+pub const REVIEW_FIELD: &str = "review";
+
 /// A batch's state (data-model.md, "A batch").
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum BatchState {
@@ -162,6 +166,9 @@ pub enum BatchState {
     /// Red only in what one pass fixes, nothing ejected: open, its changes carried, waiting for its fix-up builder's commit (461
     /// T120).
     Fixing,
+    /// Held before its gate for its tier review (464 T09): an `owed` line carrying [`REVIEW_FIELD`], until the attempt's `run` line
+    /// (464 T19; before it `make lane` read such a batch `carrying`).
+    Reviewing,
     Pushing,
     Landed,
     Stopped,
@@ -174,6 +181,7 @@ impl fmt::Display for BatchState {
             Self::Gating(n) => write!(f, "gating {n}"),
             Self::Halving => f.write_str("halving"),
             Self::Fixing => f.write_str("awaiting its fix-up"),
+            Self::Reviewing => f.write_str("awaiting its tier review"),
             Self::Pushing => f.write_str("pushing"),
             Self::Landed => f.write_str("landed"),
             Self::Stopped => f.write_str("stopped"),
@@ -201,7 +209,8 @@ impl Batch {
 /// THE ONE MAPPING of a batch's lines, in order, to its state (the module's doc): `batch` carrying; `carry` (its carries ended)
 /// and `eject` (the rest runs again) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
 /// `push` pushing; a `fixup` line awaiting its fix-up (461 T120: until the `carry` of the attempt that takes the fix-up's commit);
-/// `landed` and `stop` end it; `owed` and the runner's own lines change nothing.
+/// an `owed` line carrying [`REVIEW_FIELD`] awaiting its tier review (464 T19: until the attempt's `run` line, the snapshot batch's
+/// next line once the reply is recorded); `landed` and `stop` end it; any other `owed` line and the runner's own change nothing.
 #[must_use]
 pub fn state_of(lines: &[Value]) -> BatchState {
     let mut runs = 0;
@@ -219,6 +228,7 @@ pub fn state_of(lines: &[Value]) -> BatchState {
             }
             "attribute" => BatchState::Halving,
             "fixup" => BatchState::Fixing,
+            "owed" if l[REVIEW_FIELD].is_string() => BatchState::Reviewing,
             "push" => BatchState::Pushing,
             "landed" => BatchState::Landed,
             "stop" => BatchState::Stopped,

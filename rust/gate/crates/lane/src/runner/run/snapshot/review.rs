@@ -35,8 +35,8 @@ use super::red::Snap;
 use crate::attribute::{self, Verdict};
 use crate::log::{self, Batch};
 
-/// The `owed` line's field that names the bundle of a review the batch waits for.
-pub const FIELD: &str = "review";
+/// The `owed` line's field that names the bundle of a review the batch waits for: the one [`log::BatchState::Reviewing`] reads.
+pub const FIELD: &str = l7r_shared::lane_log::REVIEW_FIELD;
 
 /// What the attempt does after asking the review.
 pub(in crate::runner::run) enum Ask {
@@ -116,27 +116,13 @@ fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     l.append("owed", &json!({"batch": s.id, "line": line, FIELD: at}))
 }
 
-/// The index of the last line of `b` that holds it for its review, where no `run` line follows it.
-fn holding(b: &Batch) -> Option<usize> {
-    let at = b
-        .lines
-        .iter()
-        .rposition(|x| x["event"] == "owed" && x[FIELD].is_string())?;
-    (!b.lines[at..].iter().any(|x| x["event"] == "run")).then_some(at)
-}
-
-/// Whether the open batch `b` waits for its review's reply: held by its `owed` line and the reply not recorded. A resume passes it
-/// by; `make lane-wait` reads it as neither dead nor stalled ([`held`]).
+/// Whether the open batch `b` waits for its review's reply: held by its `owed` line (its state `awaiting its tier review`, the lane
+/// log's one mapping, 464 T19) and the reply not recorded. A resume passes it by; `make lane-wait` reads the state alone as neither
+/// dead nor stalled (`crate::wake`, which asks no reply: a held batch whose reply is recorded is the next step's at once).
 #[must_use]
 pub fn waits(common: &Path, b: &Batch) -> bool {
-    holding(b).is_some() && tier_review::state(&tier_review::read(common), &b.id) == State::Owed
-}
-
-/// Whether the open batch `b` is held for its review by its lines alone (the wake's reading, which asks no reply: a held batch whose
-/// reply is recorded is the next step's at once).
-#[must_use]
-pub fn held(b: &Batch) -> bool {
-    holding(b).is_some()
+    b.state == log::BatchState::Reviewing
+        && tier_review::state(&tier_review::read(common), &b.id) == State::Owed
 }
 
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it was held for its review and the reply is now
@@ -146,7 +132,7 @@ pub fn held(b: &Batch) -> bool {
 ///
 /// The run's own.
 pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
-    if holding(b).is_none() || waits(l.common, b) || b.state == log::BatchState::Fixing {
+    if b.state != log::BatchState::Reviewing || waits(l.common, b) {
         return Ok(false);
     }
     let left = super::super::super::remaining(b, &std::collections::BTreeSet::new());
