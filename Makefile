@@ -833,6 +833,9 @@ coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from
 tiers-init:      ## [project] make the two branches of the tools, refs/heads/staging and refs/heads/develop, at origin/main after a fetch - a no-op where they stand, one line a ref saying which (feature 461 T131, FR-012); refused where the fetch fails or origin holds no main
 	@$(LAND_RUN) --tiers-init
 
+file-staged:     ## [project] the coordinator's filing under the tiers (feature 464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): at hand-in-base staged, in the clone, its tracked changes and the new paths FILES names committed on its HEAD as MSG, then that HEAD brought under refs/heads/staging by the swap - a fast-forward, or merged onto the tip a hand-in moved by the taking of main's rules, a lost swap done again - the clone left at staging's new tip, main never touched; the correctness tier promotes it to develop. Refused, nothing done, at origin or clone (scripts/sync-with-main.sh done, as before), in a linked tree, on unfinished work, or with changes and no MSG; a merge no rule finishes stops, staging unmoved, naming the hand merge   MSG="<the commit's subject>" [FILES="<new paths>"]
+	@MSG="$$MSG" FILES="$(FILES)" $(LAND_RUN) --file-staged
+
 # A BUILDER'S WORK REACHES THE CLONE BY ONE COMMAND (451 T292): three landings ran over a hand cherry-pick left unfinished on a
 # conflict (451 T235, T262, T270), which `make land` now refuses; this carries the commit, keeps both sides of the conflicts every
 # parallel carry-over met (a tasks.md list line each side added, plan-review.json), stops on any other, and verifies its end.

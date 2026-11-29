@@ -8,6 +8,10 @@ use l7r_shared::builder_pool;
 use l7r_shared::tiers;
 
 /// What a run reads of the world outside the repository.
+#[expect(
+    clippy::struct_excessive_bools,
+    reason = "four independent facts of the run's world (the hand-in base's two readings, the start base, the pre-warm), each read and tested apart"
+)]
 pub(crate) struct Env {
     /// The build cache's root (`~/.cache/l7r-cargo-target`).
     pub cache: PathBuf,
@@ -40,6 +44,9 @@ pub(crate) struct Env {
     /// T22, T130; plan D17's table: D13 is on at `staged` too): a handout is refused while the clone's HEAD holds commits
     /// `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
     pub origin: bool,
+    /// The hand-in base is `staged` (464 T61): the clone files onto `staging` (`make file-staged`), so D13's count is of the
+    /// clone's commits `staging` lacks, not `origin/main`'s, and the brief reads `develop`'s tasks.
+    pub staged: bool,
     /// The start base is `develop` (`l7r_shared::tiers::start_base`, 461 T134, plan D18): a handout takes main into `staging` and
     /// stands at `develop`'s tip with `origin/main` merged into the tree's own base (`base.rs`).
     pub develop: bool,
@@ -56,8 +63,9 @@ impl Env {
     pub(crate) fn live() -> Self {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
         let cwd = std::env::current_dir().unwrap_or_default();
-        let (origin, develop, knobs) =
-            knobs(&crate::common_text(&cwd), &var(builder_pool::HAND_IN_BASE));
+        let common = crate::common_text(&cwd);
+        let (origin, develop, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
+        let staged = staged(&common);
         let or = |n: &str, d: &str| {
             Some(var(n))
                 .filter(|v| !v.is_empty())
@@ -83,6 +91,7 @@ impl Env {
             apply: apply_words(std::env::current_exe().ok()),
             land: land_words(std::env::current_exe().ok()),
             origin,
+            staged,
             develop,
             knobs,
             sched: var("SCHED_OK"),
@@ -105,6 +114,12 @@ pub(super) fn knobs(common: &str, var: &str) -> (bool, bool, String) {
     let develop = start == Ok(tiers::Start::Develop);
     let held = tiers::env_refusal(Some(var)).or_else(|| start.err());
     (origin, develop, held.unwrap_or_default())
+}
+
+/// Whether the clone whose git common directory is `common` ("" outside a repository) hands in at `staged` (464 T61).
+pub(super) fn staged(common: &str) -> bool {
+    !common.is_empty()
+        && tiers::hand_in_base(std::path::Path::new(common)) == Ok(builder_pool::Base::Staged)
 }
 
 /// The words that ask for the clone's sampler: the gate binary `exe` with `measure sampler start`; none where the knob

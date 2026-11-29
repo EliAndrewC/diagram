@@ -387,8 +387,10 @@ fn dir_of(clone: &Path, key: &str) -> Option<PathBuf> {
 
 /// The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 /// `set_down_hooks::performance` reads.
+///
+/// At `hand-in-base` `staged`, `develop`'s copies (464 T61, `facts::spec_text`): a task filed onto `staging` is ranked once promoted.
 fn boxes(dir: &Path) -> (Vec<(String, String)>, String) {
-    let read = |n: &str| std::fs::read_to_string(dir.join(n)).unwrap_or_default();
+    let read = |n: &str| super::facts::spec_text(dir, n);
     let open = read("tasks.md")
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))

@@ -1,0 +1,46 @@
+//! AT `staged` THE CLONE FILES ONTO `staging`, NOT MAIN (464 T61; the GM 2026-11-29, evening): a clone ahead of `origin/main` by
+//! filings `staging` holds is no refusal; one holding commits `staging` lacks is refused naming `make file-staged`; a `staging` the
+//! clone cannot read is refused naming `make tiers-init`.
+
+use l7r_gate_core::ci::fixtures::git;
+
+use super::{env, pool_of, words, world};
+use crate::builder_tree::run;
+
+const STAGING: &str = "refs/heads/staging";
+
+#[test]
+fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
+    let (dir, root) = world("pool-filed");
+    let mut e = env(&dir);
+    e.origin = true;
+    e.staged = true;
+    // the world's guard-wrapper commit is the clone's own, origin/main lacks it - and so does staging, made at origin/main
+    git(&root, &["update-ref", STAGING, "refs/remotes/origin/main"]);
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks")
+            && said
+                .stderr
+                .contains("file them: make file-staged MSG=\"<subject>\" in "),
+        "{}",
+        said.stderr
+    );
+    assert!(pool_of(&root).is_empty());
+    // filed onto staging (as make file-staged leaves it): ahead of origin/main, and handed out all the same
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    // no staging to read
+    git(&root, &["update-ref", "-d", STAGING]);
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2);
+    assert!(
+        said.stderr.contains("refs/heads/staging cannot be read in")
+            && said.stderr.contains("make tiers-init in the clone"),
+        "{}",
+        said.stderr
+    );
+}

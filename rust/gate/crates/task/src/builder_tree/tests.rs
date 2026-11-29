@@ -31,6 +31,7 @@ pub(crate) fn env(dir: &Path) -> Env {
         apply: Vec::new(),
         // phase 1's base: these worlds have no origin (461 T22's tests set it)
         origin: false,
+        staged: false,
         develop: false,
         land: Vec::new(),
         knobs: String::new(),
@@ -689,7 +690,10 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     ] {
         record(&format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"));
         assert_eq!(super::knobs(&common, ""), (origin, false, String::new()));
+        // 464 T61: only `staged` files onto staging
+        assert_eq!(super::env::staged(&common), base == "staged");
     }
+    assert!(!super::env::staged(""));
     let given = super::knobs(&common, "clone").2;
     assert!(
         given.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
@@ -719,6 +723,7 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
 
 mod check;
 mod develop;
+mod filed;
 mod lane;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and

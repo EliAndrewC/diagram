@@ -33,3 +33,17 @@ audit entries, the hook suites in full, the dependents' tests, the message check
 <!-- SOURCE: GM NOTES -->
 > Okay, I think we're efficient enough for you to proceed with not only doing the next dozen tasks.  Please continue working until those two features are closed out, or until you hit the soft cap, whichever comes first.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (evening): filing goes onto staging, the brief reads develop
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so it sounds like you've designed a process where you must push to main to file a task.  Why?  Why not file tasks in develop?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Sounds good, I agree with your proposal, so please do that.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> please bypass the normall process for #16 - I don't want to wait so long for no good reason
+<!-- END SOURCE -->

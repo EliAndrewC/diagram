@@ -568,8 +568,12 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     hinted(args, cwd, &Env::live(), &ok, sweep)
 }
 
-/// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`); a `why` `main` repair's, `main` and none.
-fn spec_of(clone: &Path, key: &str, main: bool) -> Result<(String, String), String> {
+/// Where a task's line is read at `staged` (464 T61): the tree starts at `develop`, so the brief offers only what it will hold.
+const DEVELOP: &str = "refs/heads/develop";
+
+/// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `develop` holds them (464
+/// T61), else the clone's own files; a `why` `main` repair's, `main` and none.
+fn spec_of(clone: &Path, key: &str, main: bool, staged: bool) -> Result<(String, String), String> {
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
     }
@@ -584,7 +588,22 @@ fn spec_of(clone: &Path, key: &str, main: bool) -> Result<(String, String), Stri
         .unwrap_or_default()
         .to_string_lossy()
         .into_owned();
+    if staged {
+        return Ok((name, tasks::all_text_at(clone, DEVELOP, key)));
+    }
     Ok((name, tasks::all_text(&dir).unwrap_or_default()))
+}
+
+/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is filed but not yet on `develop` (464
+/// T61), else it is not filed at all.
+fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
+    let here = feature_dir(clone, key)
+        .and_then(|d| tasks::all_text(&d).ok())
+        .and_then(|all| task_line(&all, task));
+    if staged && here.is_some() {
+        return format!("builder-brief: refused - {task} is filed in the clone but specs/{name}/tasks.md on {DEVELOP} has no {task} yet: at hand-in-base staged a tree starts at develop, so a task is briefed once develop holds it - file it onto staging (make file-staged MSG=\"<subject>\") if it is not, and the correctness tier promotes it (make lane-start where it is not running; make lane says where it stands)\n");
+    }
+    format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
 }
 
 /// [`hinted`] with no sweep hint, as the crate's tests ask it.
@@ -636,7 +655,7 @@ pub(crate) fn hinted(
     };
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
-    let (name, all) = match spec_of(&clone, &key, main) {
+    let (name, all) = match spec_of(&clone, &key, main, env.staged) {
         Ok(read) => read,
         Err(why) => return refused(why),
     };
@@ -649,7 +668,7 @@ pub(crate) fn hinted(
     };
     for t in read {
         let Some(line) = task_line(&all, t) else {
-            return refused(format!("builder-brief: refused - specs/{name}/tasks.md has no task {t} (make task-add F={key} TITLE=\"...\" files one)\n"));
+            return refused(unlined(&clone, &name, &key, t, env.staged));
         };
         lines.push((t, line));
     }

@@ -38,6 +38,7 @@ fn env(dir: &Path) -> Env {
         lane_tree: String::new(),
         apply: Vec::new(),
         origin: false,
+        staged: false,
         develop: false,
         land: Vec::new(),
         knobs: String::new(),
@@ -860,3 +861,5 @@ fn ask_of(t: &str) -> super::Ask<'_> {
         sweep: false,
     }
 }
+
+mod develop;

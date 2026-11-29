@@ -36,6 +36,7 @@ mod carry_done;
 mod cheap;
 mod claims_wait;
 pub mod eject_revert;
+pub mod file_staged;
 mod groups;
 mod hand_in;
 pub use hand_in::followed_base as hand_in_followed_base;
@@ -759,6 +760,10 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
         Some("--merge-union") => return carry::ledger::driver(&args[1..]),
         // the two branches made, and main taken into `staging` (461 T131): neither is a landing
         Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
+        // the coordinator's filing onto `staging` under the tiers (464 T61): no landing
+        Some("--file-staged") if args.len() == 1 => {
+            return file_staged::cli(&l7r_gate_task::tick::repo_root(cwd))
+        }
         Some("--take-main") if args.len() == 1 => {
             return take_main::cli(
                 &l7r_gate_task::tick::repo_root(cwd),

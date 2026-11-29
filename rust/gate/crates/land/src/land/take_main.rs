@@ -168,6 +168,22 @@ fn verified(tree: &Path, main: &str, old: &str, kept: &[String]) -> Result<Vec<S
 /// One merge of `main` onto `old` - `staging`'s tip, or for a builder's own base `develop`'s ([`base`]), `into` naming which - in
 /// `tree`: the merge commit and what was resolved, or the files that stop (the merge aborted, the tree at `old`).
 fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, String> {
+    let subject = format!(
+        "take main: {MAIN} {} merged into {into} {}",
+        short(main),
+        short(old)
+    );
+    merge_as(tree, main, old, &subject)
+}
+
+/// [`merge`] with its commit's subject given: the clone's filing onto `staging` (464 T61, `super::file_staged`) merges the clone's
+/// HEAD there by the same rules and the same verified end.
+pub(super) fn merge_as(
+    tree: &Path,
+    main: &str,
+    old: &str,
+    subject: &str,
+) -> Result<Merged, String> {
     let (rc, out) = git(tree, &["checkout", "-q", "--detach", old])?;
     if rc != 0 {
         return Err(format!(
@@ -177,11 +193,6 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
             out.trim()
         ));
     }
-    let subject = format!(
-        "take main: {MAIN} {} merged into {into} {}",
-        short(main),
-        short(old)
-    );
     // never a fast-forward: what staging takes is a commit whose first parent is the tip it replaces (D16's table)
     let (rc, _) = git(
         tree,
@@ -194,7 +205,7 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
             "--no-ff",
             "--no-edit",
             "-m",
-            &subject,
+            subject,
             main,
         ],
     )?;

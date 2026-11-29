@@ -1,0 +1,303 @@
+//! The coordinator's filing onto `staging` (464 T61) on a scratch clone: refused off `staged` and on each ground, a fast-forward, a
+//! merge onto a tip a hand-in moved, a conflict the carry's rules resolve and one they cannot, a lost swap done again and one lost
+//! past the bound.
+
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_shared::tempdir::TempDir;
+
+use super::super::branches::STAGING;
+use super::super::take_main::TAKE_TRIES;
+use super::super::unfinished::tests::{repo, TASKS};
+use super::{cli, file};
+
+const TASKS_MD: &str = "specs/451-x/tasks.md";
+const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+
+/// A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
+struct World {
+    _dir: TempDir,
+    root: PathBuf,
+    tool: PathBuf,
+}
+
+impl World {
+    fn new(tag: &str, knob: &str) -> Self {
+        let (dir, root) = repo(tag);
+        put(&root, "dev/switches.json", knob);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "the switch"]);
+        git(&root, &["checkout", "-q", "--detach"]);
+        git(&root, &["update-ref", STAGING, "HEAD"]);
+        let tool = dir.join("tool");
+        git(
+            &root,
+            &["worktree", "add", "-q", "--detach", &tool.to_string_lossy()],
+        );
+        Self {
+            _dir: dir,
+            root,
+            tool,
+        }
+    }
+
+    /// A hand-in's stand-in: `files` committed on `staging`'s tip in the tool's tree, `staging` moved to it.
+    fn hand_in(&self, files: &[(&str, &str)]) -> String {
+        hand_in_at(&self.tool, files)
+    }
+
+    fn rev(&self, name: &str) -> String {
+        git(&self.root, &["rev-parse", name])
+    }
+}
+
+fn hand_in_at(tool: &Path, files: &[(&str, &str)]) -> String {
+    git(tool, &["checkout", "-q", "--detach", STAGING]);
+    for (rel, text) in files {
+        put(tool, rel, text);
+    }
+    git(tool, &["add", "-A"]);
+    git(tool, &["commit", "-qm", "a hand-in"]);
+    git(tool, &["update-ref", STAGING, "HEAD"]);
+    git(tool, &["rev-parse", "HEAD"])
+}
+
+fn with_task(id: &str) -> String {
+    TASKS.replace(
+        "- [ ] T9 nine\n",
+        &format!("- [ ] T9 nine\n- [ ] {id} filed\n"),
+    )
+}
+
+#[test]
+fn off_staged_on_each_ground_nothing_is_done() {
+    let w = World::new(
+        "file-staged-origin",
+        "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
+    );
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "file it", &[], None);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(said.stderr.contains("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done"), "{}", said.stderr);
+    // the command form reads MSG and FILES from the environment: the same refusal
+    assert_eq!(cli(&w.root).code, 2);
+    // a record that does not parse
+    put(&w.root, "dev/switches.json", "not json");
+    let said = file(&w.root, "file it", &[], None);
+    assert!(
+        said.stderr.contains("the knob hand-in-base cannot be read"),
+        "{}",
+        said.stderr
+    );
+    // a linked tree, not the clone
+    let w = World::new("file-staged-linked", STAGED);
+    let said = file(&w.tool, "file it", &[], None);
+    assert!(
+        said.stderr.contains(
+            "is a linked tree, not the clone - a builder's tree hands in by make builder-done"
+        ),
+        "{}",
+        said.stderr
+    );
+    // unfinished work: a staged change
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    git(&w.root, &["add", TASKS_MD]);
+    let said = file(&w.root, "file it", &[], None);
+    assert!(
+        said.stderr.contains("unfinished work in the clone"),
+        "{}",
+        said.stderr
+    );
+    git(&w.root, &["reset", "-q"]);
+    // no MSG for the changes
+    let said = file(&w.root, " ", &[], None);
+    assert!(
+        said.stderr.contains("no MSG= names the commit"),
+        "{}",
+        said.stderr
+    );
+    // no staging
+    git(&w.root, &["update-ref", "-d", STAGING]);
+    let said = file(&w.root, "file it", &[], None);
+    assert!(
+        said.stderr
+            .contains("refs/heads/staging does not exist - make tiers-init makes it"),
+        "{}",
+        said.stderr
+    );
+    // outside a repository
+    let said = file(&w.root.join("nowhere"), "file it", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stderr);
+}
+
+#[test]
+fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_to_file() {
+    let w = World::new("file-staged-ff", STAGED);
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0);
+    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    put(&w.root, "specs/451-x/new.md", "new\n");
+    let said = file(
+        &w.root,
+        "451: T10 filed",
+        &["specs/451-x/new.md".to_owned()],
+        None,
+    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains(
+            "1 commit(s) of the clone, one just committed, filed onto refs/heads/staging"
+        ),
+        "{}",
+        said.stdout
+    );
+    assert!(said.stdout.contains("(a fast-forward)"), "{}", said.stdout);
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T10 filed"
+    );
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        "specs/451-x/new.md\nspecs/451-x/tasks.md"
+    );
+    // a commit already made in the clone files the same way
+    put(&w.root, "rust/other.rs", "fn o() {}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "made by hand"]);
+    let said = file(&w.root, "", &[], None);
+    assert!(
+        said.stdout.contains("1 commit(s) of the clone filed onto"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+}
+
+#[test]
+fn a_tip_a_hand_in_moved_is_merged_and_the_clone_s_head_stands_under_staging() {
+    let w = World::new("file-staged-merge", STAGED);
+    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    let tip = w.rev(STAGING);
+    assert_eq!(tip, w.rev("HEAD"));
+    assert_eq!(w.rev("HEAD^1"), handed);
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", "HEAD^2"]),
+        "451: T10 filed"
+    );
+    assert!(git(&w.root, &["log", "-1", "--format=%s"]).starts_with("file-staged: the clone's "));
+    assert!(w.root.join("rust/handed.rs").is_file());
+}
+
+#[test]
+fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_with_staging_unmoved()
+{
+    let w = World::new("file-staged-rules", STAGED);
+    w.hand_in(&[(TASKS_MD, &with_task("T11"))]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("merged, resolved: specs/451-x/tasks.md"),
+        "{}",
+        said.stdout
+    );
+    let both = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    assert!(both.contains("T10 filed") && both.contains("T11 filed"));
+    // code both sides changed: no rule resolves it
+    let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
+    put(&w.root, "rust/lib.rs", "fn c() {}\n");
+    let said = file(&w.root, "the clone's code", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains(
+            "file-staged: STOPPED - refs/heads/staging unmoved, the clone back at its commit"
+        ),
+        "{}",
+        said.stderr
+    );
+    assert!(said.stderr.contains("rust/lib.rs"), "{}", said.stderr);
+    assert!(
+        said.stderr.contains("merge --no-edit refs/heads/staging"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "the clone's code"
+    );
+    assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
+}
+
+#[test]
+fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_one_lost_past_the_bound_stops() {
+    let w = World::new("file-staged-lost", STAGED);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let n = Cell::new(0);
+    let tool = w.tool.clone();
+    let once = || {
+        if n.get() == 0 {
+            hand_in_at(&tool, &[("rust/first.rs", "fn f() {}\n")]);
+        }
+        n.set(n.get() + 1);
+    };
+    let said = file(&w.root, "451: T10 filed", &[], Some(&once));
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(n.get(), 2);
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert!(w.root.join("rust/first.rs").is_file());
+    // every swap lost: the clone's commit left at its HEAD, unfiled
+    put(&w.root, TASKS_MD, &with_task("T12"));
+    let k = Cell::new(0);
+    let always = || {
+        k.set(k.get() + 1);
+        hand_in_at(&tool, &[(&format!("rust/n{}.rs", k.get()), "fn n() {}\n")]);
+    };
+    let said = file(&w.root, "451: T12 filed", &[], Some(&always));
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(
+        said.stderr.contains(&format!(
+            "the swap of refs/heads/staging was lost {} times running",
+            TAKE_TRIES + 1
+        )),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T12 filed"
+    );
+}
+
+#[test]
+fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
+    let w = World::new("file-staged-cli", STAGED);
+    // the binary's arm: MSG unset in a test's environment, so nothing to commit, and nothing to file
+    let said = super::super::cli(&["--file-staged".to_owned()], &w.root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("nothing to file"));
+    // a commit git refuses (a hook that fails): said with git's words, nothing filed
+    let hook = w.root.join(".git/hooks/pre-commit");
+    std::fs::write(&hook, "#!/bin/sh\nexit 1\n").unwrap();
+    let mut perms = std::fs::metadata(&hook).unwrap().permissions();
+    std::os::unix::fs::PermissionsExt::set_mode(&mut perms, 0o755);
+    std::fs::set_permissions(&hook, perms).unwrap();
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr
+            .starts_with("file-staged: git commit -q -m 451: T10 filed failed"),
+        "{}",
+        said.stderr
+    );
+}

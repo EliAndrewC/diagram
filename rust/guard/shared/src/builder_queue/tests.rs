@@ -833,3 +833,39 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.filed.is_empty(), "{f:?}");
 }
+
+/// 464 T61: at `hand-in-base` `staged` the queue reads a feature's tasks.md and plan.md as `develop` holds them - a task filed in
+/// the clone and not yet promoted is not offered - and the clone's own files at every other setting.
+#[test]
+fn at_staged_the_queue_reads_develop_s_tasks_and_the_clone_s_own_files_otherwise() {
+    let tmp = TempDir::new("queue-develop");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let dir = clone.join("specs/451-x");
+    put(&dir.join("tasks.md"), "- [ ] T1 promoted\n");
+    put(&dir.join("plan.md"), "### T1\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "one"]);
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    put(
+        &dir.join("tasks.md"),
+        "- [x] T1 promoted\n- [ ] T2 [bugfix] filed, not promoted\n",
+    );
+    // no record: the clone's own file
+    assert!(policy::asked(&clone, "451", &["T2".to_owned()]).bugfix);
+    assert!(facts::spec_text(&dir, "tasks.md").contains("filed, not promoted"));
+    let common = clone.join(".git");
+    assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
+    // staged: develop's
+    put(
+        &clone.join("dev/switches.json"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
+    );
+    assert_eq!(facts::spec_text(&dir, "tasks.md"), "- [ ] T1 promoted\n");
+    assert_eq!(facts::spec_text(&dir, "plan.md"), "### T1\n");
+    assert!(!facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
+    assert_eq!(facts::spec_text(&dir, "nothing.md"), "");
+    let w = policy::asked(&clone, "451", &["T2".to_owned()]);
+    assert!(!w.bugfix, "{w:?}");
+}
