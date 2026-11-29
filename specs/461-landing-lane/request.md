@@ -327,3 +327,9 @@ The precedent, read 2026-11-29 from every red correctness-tier attempt that nigh
 <!-- SOURCE: GM NOTES -->
 > Okay, and the task presumably keeps raising it until we find where the actual limit is, right?  Either because we raised it too high and need to scale back or because the measurements show there's no spare capacity?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Disk usage might also be a limitation as well to watch out for.
+<!-- END SOURCE -->
+
+Measured when he said it (2026-11-29 ~20:45Z): 207 GB used of 461 (231 GB free); the build cache 103 GB, 12-18 GB a pool tree.
