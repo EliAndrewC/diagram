@@ -95,3 +95,102 @@ fn the_rule_applies_only_to_rows_added_at_a_table_the_clones_text_ends_in() {
     );
     assert_eq!(got.as_deref(), Ok("its words\n| a |\n| w |\n| z |\n"));
 }
+
+/// The driver's three sides written under a scratch directory: the paths git would give it, `%O %A %B`.
+fn sides(tag: &str, [b, o, t]: [&str; 3]) -> (l7r_shared::tempdir::TempDir, [String; 3]) {
+    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let files = [("base", b), ("ours", o), ("theirs", t)].map(|(name, text)| {
+        let f = dir.path().join(name);
+        std::fs::write(&f, text).unwrap();
+        f.to_string_lossy().into_owned()
+    });
+    (dir, files)
+}
+
+fn drive(files: &[String; 3], path: &str) -> l7r_gate_core::Reply {
+    let mut args = files.to_vec();
+    args.push(path.to_owned());
+    super::driver(&args)
+}
+
+/// 65ebf1d46b's shape: both sides appended the same pass in one hunk, beside a row of their own.
+const BOTH: [&str; 3] = [
+    "| r0 |\n",
+    "| r0 |\n| a | clone |\n| s | both |\n",
+    "| r0 |\n| s | both |\n| b | main |\n",
+];
+
+#[test]
+fn the_pulls_driver_keeps_a_row_both_sides_appended_once() {
+    let (_dir, files) = sides("t187-row", BOTH);
+    let got = drive(&files, super::LEDGER);
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    assert_eq!(
+        std::fs::read_to_string(&files[1]).unwrap(),
+        "| r0 |\n| a | clone |\n| s | both |\n| b | main |\n"
+    );
+}
+
+#[test]
+fn the_pulls_driver_gives_every_other_union_file_gits_union() {
+    // the same three texts under another name: git's union, the shared line twice, as before
+    let (_dir, files) = sides("t187-other", BOTH);
+    let got = drive(&files, "research/not-kept.jsonl");
+    assert_eq!((got.code, got.stderr.as_str()), (0, ""));
+    assert_eq!(
+        std::fs::read_to_string(&files[1]).unwrap(),
+        "| r0 |\n| a | clone |\n| s | both |\n| s | both |\n| b | main |\n"
+    );
+}
+
+#[test]
+fn the_pulls_driver_falls_back_to_union_where_the_rule_does_not_apply() {
+    // main changed a line that is no row: the rule refuses, git's union merges
+    let (_dir, files) = sides(
+        "t187-prose",
+        ["# h\n| r0 |\n", "# h\n| r0 |\n| a |\n", "# H\n| r0 |\n"],
+    );
+    let got = drive(&files, super::LEDGER);
+    assert_eq!(got.code, 0);
+    let text = std::fs::read_to_string(&files[1]).unwrap();
+    assert!(text.contains("| a |") && text.contains("# H"), "{text}");
+}
+
+#[test]
+fn the_pulls_driver_refuses_a_wrong_call_and_a_failed_merge() {
+    let got = super::driver(&["one".to_owned()]);
+    assert_eq!(
+        (got.code, got.stderr.as_str()),
+        (2, format!("{}\n", super::DRIVER_USAGE).as_str())
+    );
+    // no files at all: git's merge-file fails, the path left unmerged
+    let gone = [
+        "/nonexistent/t187/o".to_owned(),
+        "/nonexistent/t187/a".to_owned(),
+        "/nonexistent/t187/b".to_owned(),
+    ];
+    let got = drive(&gone, "dev/claims-section-words.jsonl");
+    assert_eq!(got.code, 1);
+    assert!(
+        got.stderr.starts_with(
+            "land --merge-union: git merge-file --union of dev/claims-section-words.jsonl failed: "
+        ),
+        "{}",
+        got.stderr
+    );
+}
+
+#[test]
+fn the_pulls_driver_reports_a_ledger_it_cannot_write() {
+    use std::os::unix::fs::PermissionsExt as _;
+    let (_dir, files) = sides("t187-ro", BOTH);
+    std::fs::set_permissions(&files[1], std::fs::Permissions::from_mode(0o444)).unwrap();
+    let got = drive(&files, super::LEDGER);
+    assert_eq!(got.code, 1);
+    assert!(
+        got.stderr
+            .starts_with(&format!("land --merge-union: cannot write {}: ", files[1])),
+        "{}",
+        got.stderr
+    );
+}

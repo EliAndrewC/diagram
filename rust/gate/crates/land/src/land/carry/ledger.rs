@@ -18,11 +18,19 @@
 //!   row), and every other union file: git's own union of the three stages ([`union`]), the text the pick gave before.
 //!
 //! Label: the easier route (the record is silent on a merge); who chose: 461 T149's builder, from the task's line "keep a row once".
+//!
+//! THE PULLS' DRIVER (461 T187): `scripts/sync-with-main.sh`'s two pulls of main (sync-in's, and take-tip's merge in its place; the
+//! push's locked pull) still merged by git's union - 2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, wrote three block-review rows
+//! a second time - so they run with union's driver pointed here ([`driver`], `l7r-gate land --merge-union %O %A %B %P`): the ledger
+//! by [`merged`], ours the clone and theirs main; every other union file, and the ledger where the rule does not apply, by
+//! `git merge-file --union`, what git's own driver writes.
 
 use std::collections::HashMap;
 use std::path::Path;
 
 use l7r_gate_reviews::reviews::ledger_passes::line_key;
+
+use l7r_gate_core::Reply;
 
 use super::super::unfinished::git;
 
@@ -149,6 +157,43 @@ pub(super) fn merged(base: &str, ours: &str, theirs: &str) -> Result<String, Str
         out.push('\n');
     }
     Ok(out)
+}
+
+/// The driver's usage, as `.git/config` names it (scripts/sync-with-main.sh).
+pub(in crate::land) const DRIVER_USAGE: &str = "usage: l7r-gate land --merge-union <base> <ours> <theirs> <path>   (git's union driver for the pulls of main: merge.union.driver, 461 T187)";
+
+/// `l7r-gate land --merge-union %O %A %B %P`: the merge written to `%A`, git's contract, exit 0; exit 1 leaves the path unmerged.
+/// The ledger by row where [`merged`] applies, else - and for every other union file - `git merge-file --union` in place.
+pub(in crate::land) fn driver(args: &[String]) -> Reply {
+    let reply = |stderr: String, code| Reply {
+        stdout: String::new(),
+        stderr,
+        code,
+    };
+    let [base, ours, theirs, path] = args else {
+        return reply(format!("{DRIVER_USAGE}\n"), 2);
+    };
+    let read = |p: &str| std::fs::read_to_string(p).ok();
+    let by_row = || merged(&read(base)?, &read(ours)?, &read(theirs)?).ok();
+    if let Some(text) = (path == LEDGER).then(by_row).flatten() {
+        return match std::fs::write(ours, text) {
+            Ok(()) => reply(String::new(), 0),
+            Err(e) => reply(format!("land --merge-union: cannot write {ours}: {e}\n"), 1),
+        };
+    }
+    match git(
+        Path::new("."),
+        &["merge-file", "--union", ours, base, theirs],
+    ) {
+        Ok((0, _)) => reply(String::new(), 0),
+        Ok((_, why)) | Err(why) => reply(
+            format!(
+                "land --merge-union: git merge-file --union of {path} failed: {}\n",
+                why.trim()
+            ),
+            1,
+        ),
+    }
 }
 
 #[cfg(test)]

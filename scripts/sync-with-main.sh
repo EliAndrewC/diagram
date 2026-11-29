@@ -122,6 +122,14 @@ ensure_git_config() {
   fi
 }
 ensure_git_config
+# THE PULLS MERGE THE REVIEW LEDGER BY ROW (461 T187): `.gitattributes` gives dev/review-ledger.md git's union, which writes a row both
+# sides appended in one hunk twice (2026-11-28's 65ebf1d46b, a pull of dfdb115a6d, doubled three block-review rows) - so both pulls of
+# main below (sync-in's, take-tip's merge in its place, and the push's locked pull) name union's driver (git asks a driver of that name
+# in its config before its built-in): the ledger by row, every other union file git's union, as the carry, the hand-in and take-main
+# merge it (NO_UNION, 461 T149). Passed on the pulls alone, never set in the clone's config, so no other merge of the clone changes.
+# The stale binary runs (L7R_GATE_STALE_OK, as the plan-review driver above); where it cannot (no binary, or one older than the verb),
+# git's own union writes the file, as before.
+UNION_BY_ROW='L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-union %O %A %B %P || git merge-file --union %A %O %B'
 
 # GITHUB MAIN IS MAIN (feature 130, FR-001, research R7). The clone's `origin` is
 # GitHub over HTTPS - the container has no SSH key, and the public repository needs no credential
@@ -228,9 +236,10 @@ sync_in() { # [--mirror-only] [--background-render]
   owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
   if [ -n "$owed" ]; then
     echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
-    "$take" origin/main || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
+    GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=merge.union.driver GIT_CONFIG_VALUE_0="$UNION_BY_ROW" "$take" origin/main \
+      || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
   else
-    git -c merge.directoryRenames=true pull --no-rebase origin main
+    git -c merge.directoryRenames=true -c merge.union.driver="$UNION_BY_ROW" pull --no-rebase origin main
   fi
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   clone_index_refresh
@@ -443,7 +452,7 @@ push_cmd() {
     if [ -n "$seams" ] && [ -n "${CI_MERGE:-}" ]; then bash -c "$CI_MERGE"; else ( cd "$ROOT" && make --no-print-directory gated-check ); fi \
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
-  flock "$LOCK" sh -c 'git pull --no-rebase origin main && git push origin HEAD:main'
+  flock "$LOCK" sh -c 'git -c merge.union.driver="$1" pull --no-rebase origin main && git push origin HEAD:main' sh "$UNION_BY_ROW"
   mirror_refresh
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"  # post-push the clone is at main's tip = synced by definition
