@@ -141,9 +141,20 @@ detached_build() {
   . "$HERE/lib/lld-path.sh"
   if lld_missing "$TREE"; then touch -r "$started" "$FAILED"; return 0; fi
   # the tool profile (T95): incremental release, shared with l7r-gate, so a guard edit rebuilds in about 1.5 s, not 15 s
-  local t0=${EPOCHREALTIME/,/.} left rc
-  CARGO_TARGET_DIR="$TARGET" timeout "$secs" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
-  rc=$?
+  local t0=${EPOCHREALTIME/,/.} left rc seam=${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-}
+  left() { awk -v s="$secs" -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { l = s - (b - a); print (l > 0.05) ? l : 0 }'; }
+  # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `lib/build-slot.sh`): a wide slot, waited for inside this
+  # build's own ceiling (the call that started it waits only its limit, detached as ever) - a test seam takes the machine's slots
+  # only where it names its own directory
+  . "$HERE/lib/build-slot.sh"
+  if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
+    build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool -p l7r_guard" "${secs%.*}"
+  else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
+  left=$(left); rc=124
+  if [ "$left" != 0 ]; then
+    CARGO_TARGET_DIR="$TARGET" timeout "$left" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" -p l7r_guard >&2 9>&-
+    rc=$?
+  fi
   # A LINK FAILURE IS HEALED ONCE (feature 451 T449): from 2026-11-27T05:47Z the clone's l7r_guard rlib held ten `.llvm.<n>` symbols no
   # member defined (rust-lld: undefined hidden symbol) while its fingerprint was fresh, so every build relinked the binary against it,
   # stamped guard.failed and left every hook on the 05:03Z binary for 49 minutes; moving the incremental directories aside did not
@@ -153,7 +164,6 @@ detached_build() {
   # not once a call: `guard.healed` marks the heal tried, so a link that fails again before the sources move is stamped failed - a
   # real linker fault, or a rebuild that a cut re-broke, costs one heal, never the ceiling on every call. The lock is waited on within
   # the ceiling and the time left taken after it (detached, a gate build holding the profile is waited out, 451 T452).
-  left() { awk -v s="$secs" -v a="$t0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { l = s - (b - a); print (l > 0.05) ? l : 0 }'; }
   if [ "$rc" -ne 0 ] && [ "$rc" -ne 124 ] && grep -q -e 'undefined hidden symbol' -e 'linking with' "$LOG"; then
     local tool="$TARGET/tool"
     if [ -e "$HEALED" ] && ! newer "$HEALED"; then
@@ -173,6 +183,11 @@ detached_build() {
       rc=124
     fi
   fi
+  build_slot_drop
+  if [ -z "$gate" ] && [ -z "$seam" ]; then
+    gate=$TARGET/tool/l7r-gate; [ -x "$gate" ] || gate=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}/good/l7r-gate
+  fi
+  build_slot_phase "$gate" "$TREE" "$(_build_slot_s "${t0/./}")" "$rc" l7r-guard
   if [ "$rc" -eq 124 ]; then
     echo "l7r-guard: the build passed its $secs s limit; the next call carries it on" >&2
   elif [ "$rc" -ne 0 ]; then

@@ -16,7 +16,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 
 C="$TMP/clone"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/dev"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
-cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$C/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$C/scripts/hooks/lib/"
 : > "$C/rust/Cargo.toml"; : > "$C/rust/Cargo.lock"; echo v1 > "$C/VERSION"; : > "$C/rust/gate/lib.rs"
 record() { printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "$1" > "$C/dev/switches.json"; }
 record origin

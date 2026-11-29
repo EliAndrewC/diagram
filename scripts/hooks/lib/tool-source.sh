@@ -111,12 +111,24 @@ tools_refresh() {
   if ! GIT_INDEX_FILE="$TOOLS/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     why="could not be checked out"
   else
+    # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `build-slot.sh`): the refresh was the largest build no slot bounded once T62
+    # landed (T207's census); it takes a wide slot, and is booked as `tool-build` named `l7r-tools` - a test's
+    # fake cargo takes the machine's slots only where it names its own directory
+    local seam=${L7R_TOOLS_CARGO:-} gate=${L7R_TOOL_PHASE_GATE:-} t0
+    . "${BASH_SOURCE[0]%/*}/build-slot.sh"
+    if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
+      build_slot_take "l7r-tools (pid $$): cargo build --profile tool of develop's ${sha:0:10}"
+    else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
+    t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
     # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
     ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
       -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
       -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR CARGO_TARGET_DIR="$tgt" \
       "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" -p l7r_guard -p l7r_gate -p l7r_gate_rustc ) 9>&-
     rc=$?
+    build_slot_drop
+    if [ -z "$gate" ] && [ -z "$seam" ]; then gate=$tgt/tool/l7r-gate; [ -x "$gate" ] || gate=$TOOLS/good/l7r-gate; fi
+    build_slot_phase "$gate" "$clone" "$t0" "$rc" l7r-tools
     if [ "$rc" -ne 0 ]; then why="did not build (cargo exit $rc; $TOOLS/build.log)"
     elif ! "$tgt/tool/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then why="failed l7r-guard --self-check"
     elif ! "$tgt/tool/l7r-gate" --version < /dev/null > /dev/null 9>&-; then why="failed l7r-gate --version"

@@ -140,6 +140,15 @@ elif stale; then
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
   build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err"; }
+  # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
+  # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test seam (a fake cargo or target) takes the machine's slots
+  # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
+  . "$HERE/../hooks/lib/build-slot.sh"
+  seam=${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}
+  if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
+    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}"
+  else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
+  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   err=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
@@ -171,6 +180,12 @@ elif stale; then
     fi
     if [ "$rc" -eq 0 ]; then echo "l7r-gate: rebuilt and linked" >&2; else echo "l7r-gate: the rebuild after dropping the stale state failed too:" >&2; fi
   fi
+  build_slot_drop
+  phase_gate=${L7R_TOOL_PHASE_GATE:-}
+  if [ -z "$phase_gate" ] && [ -z "$seam" ]; then
+    phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
+  fi
+  build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is
