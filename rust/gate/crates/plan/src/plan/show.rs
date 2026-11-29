@@ -3,6 +3,7 @@
 //! the sections those name by task id, one level. WHY: builders read their sections by grep and sed over the whole plan, 3.68 MB of plan
 //! text in their tool results over 2026-11-26/27, 14.7% of them (451 T499, `dev/measurements/2026-11-27/plan-reads/results.md`), and
 //! each result is paid again as cached input every later turn (the GM 2026-11-27: token cost is as important as task throughput).
+//! A plan decision's id (`D21`) prints that decision's section the same way (461 T181: it was read as the task `TD21` and refused).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -56,6 +57,57 @@ impl Plans<'_> {
     }
 }
 
+/// Whether `id` is a plan decision's (`D21`, `D3a`), not a task's.
+fn is_decision(id: &str) -> bool {
+    let digits = id.strip_prefix('D').unwrap_or("");
+    let number = digits.trim_end_matches(|c: char| c.is_ascii_lowercase());
+    !number.is_empty()
+        && number.len() + 1 >= digits.len()
+        && number.chars().all(|c| c.is_ascii_digit())
+}
+
+/// Decision `id`'s section of `text`: a heading `### D21 - ...` to the next heading of its level or above, or an older plan's bold
+/// line `**D21 - ...` to the next heading or bold decision; None where `text` defines no such decision.
+fn decision_in(text: &str, id: &str) -> Option<String> {
+    let opens = |rest: &str| rest.strip_prefix(id).is_some_and(|r| r.starts_with(" -"));
+    let mut out = String::new();
+    let mut level = None;
+    for line in text.split_inclusive('\n') {
+        let hashes = line.len() - line.trim_start_matches('#').len();
+        let heading = hashes > 0 && line[hashes..].starts_with(' ');
+        match level {
+            None if heading && opens(&line[hashes + 1..]) => level = Some(hashes),
+            None if line.strip_prefix("**").is_some_and(opens) => level = Some(0),
+            None => continue,
+            Some(0)
+                if heading
+                    || line
+                        .strip_prefix("**D")
+                        .is_some_and(|r| r.starts_with(|c: char| c.is_ascii_digit())) =>
+            {
+                break
+            }
+            Some(n) if heading && hashes <= n => break,
+            Some(_) => {}
+        }
+        out += line;
+    }
+    (!out.is_empty()).then_some(out)
+}
+
+/// (the file, decision `id`'s section) from plan.md, else plan-done.md. A split archive's index names tasks alone - a decision rides in
+/// the part of the task before it - so the archive is read whole, only for a decision plan.md does not hold.
+fn decision(dir: &Path, id: &str) -> Option<(&'static str, String)> {
+    FILES.into_iter().find_map(|name| {
+        let text = if name == "plan.md" {
+            std::fs::read_to_string(dir.join(name)).unwrap_or_default()
+        } else {
+            l7r_shared::speckit::archive::text(&l7r_shared::speckit::archive::files(dir), name)
+        };
+        decision_in(&text, id).map(|s| (name, s))
+    })
+}
+
 /// The task ids `text` names, in order, once each, but `skip` and an id another feature's number qualifies (`449 T92` in 451's plan is
 /// 449's task, not 451's T92), across a line break too, and across a list of its ids ("449 T92, T93 and T94": all three 449's; the
 /// plan review's round 1 on T501) - a list's ids parted only by commas, dashes, spaces, line breaks, "and" or "or".
@@ -100,7 +152,7 @@ pub(super) fn cli(words: &[String], root: &Path) -> crate::Reply {
     }
 }
 
-/// The output for `words` (`<task[,task]>`, a bare number read as its id) of the feature at `dir`.
+/// The output for `words` (`<task[,task]>`, a bare number read as its id, a decision's id as itself) of the feature at `dir`.
 pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let feature = dir.file_name().unwrap_or_default().to_string_lossy();
     let feature = feature.split('-').next().unwrap_or("");
@@ -108,7 +160,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
         .split([',', ' '])
         .filter(|w| !w.is_empty())
         .map(|w| {
-            if w.starts_with('T') {
+            if w.starts_with('T') || is_decision(w) {
                 w.to_owned()
             } else {
                 format!("T{w}")
@@ -123,6 +175,21 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     let mut out = String::new();
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     for task in &tasks {
+        if is_decision(task) {
+            match decision(dir, task) {
+                Some((file, text)) => {
+                    out += &section(&format!("{task} ({file})"), &text, &mut printed);
+                    found.push((task, cited(&text, feature, &tasks)));
+                }
+                None => {
+                    _ = writeln!(
+                        out,
+                        "{task}: no decision of that id in plan.md or plan-done.md"
+                    )
+                }
+            }
+            continue;
+        }
         match plans.find(task) {
             Some((file, text)) => {
                 out += &section(&format!("{task} ({file})"), &text, &mut printed);

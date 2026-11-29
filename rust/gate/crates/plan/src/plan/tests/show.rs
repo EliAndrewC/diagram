@@ -171,3 +171,46 @@ fn a_split_archive_prints_an_archived_task_as_the_flat_file_did() {
         refused.stderr
     );
 }
+
+/// 461 T181: a plan decision's id (`D21`) prints that decision's section - its heading to the next heading of its level or above,
+/// from plan.md, else plan-done.md - where it had been read as the task `TD21` and refused, leaving a brief that names a decision
+/// with no way to print it but the grep and sed the builder rule forbids.
+#[test]
+fn a_decision_id_prints_its_section_from_the_plan_or_its_archive() {
+    let plan = "# plan\n\n**D1 - a bold decision.** one\nstill one\n\n**D2 - another.** two\n\n## Design decisions\n\n### D3 - a heading decision\n\n**Decision.** three\n\n#### D3's detail\n\n- deep\n\n### D3a - not D3\n\n- three a\n\n## Tasks\n\n### T05 (D3's task)\n\n- five\n";
+    let done = "# the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n### T11 (archived)\n\n- eleven\n\n### D21 - an archived decision\n\n- twenty-one\n<!-- plan-archive: archived 2026-11-21 -->\n";
+    let root = repo();
+    let dir = feature_at(&root, Some(plan), None, "461-x");
+    std::fs::write(dir.join("plan-done.md"), done).unwrap();
+    let show = |t: &str| run(&root, &["section", "461", t]).stdout;
+    assert_eq!(
+        show("D3"),
+        "==> D3 (plan.md)\n### D3 - a heading decision\n\n**Decision.** three\n\n#### D3's detail\n\n- deep\n\n"
+    );
+    assert_eq!(
+        show("D3a"),
+        "==> D3a (plan.md)\n### D3a - not D3\n\n- three a\n\n"
+    );
+    assert_eq!(
+        show("D21"),
+        "==> D21 (plan-done.md)\n### D21 - an archived decision\n\n- twenty-one\n"
+    );
+    assert_eq!(
+        show("D1"),
+        "==> D1 (plan.md)\n**D1 - a bold decision.** one\nstill one\n\n"
+    );
+    assert_eq!(show("D2"), "==> D2 (plan.md)\n**D2 - another.** two\n\n");
+    assert_eq!(
+        show("D9"),
+        "D9: no decision of that id in plan.md or plan-done.md\n"
+    );
+    // beside a task, and a decision's section cites tasks one level
+    let both = run(&root, &["section", "461", "T05,D3", "--cited"]).stdout;
+    assert!(
+        both.starts_with("==> T05 (plan.md)\n") && both.contains("==> D3 (plan.md)\n"),
+        "{both}"
+    );
+    // a split archive: a decision rides in a task's part, so it is read from the whole archive
+    assert_eq!(run(&root, &["split", "461"]).code, 0);
+    assert!(show("D21").starts_with("==> D21 (plan-done.md)\n### D21 - an archived decision\n"));
+}
