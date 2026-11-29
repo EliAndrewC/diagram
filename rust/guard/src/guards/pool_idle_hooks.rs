@@ -394,7 +394,8 @@ fn held(i: &Idle) -> String {
             // GUARD_EDIT_OK: feature 461 T82 - the unlisted work named is what the scheduling policy ranks first, of any class or form
             // GUARD_EDIT_OK: feature 461 T82 - message-check's fidelity finding: the command carries the placeholders the prose names
             // GUARD_EDIT_OK: feature 461 T178 - the unlisted pick is handed out by its brief, as a READY entry is (FR-012's builder tier)
-            format!("pool-idle: {tree} is free. {} has no queue line and is the scheduling policy's pick ({}){more}; no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  {}\n", u.tasks, i.why, u.command)
+            // GUARD_EDIT_OK: message-check a416c192fa5c3dd41 - the policy's ranking and the unchecked-files clause cut: neither changes what the reader runs
+            format!("pool-idle: {tree} is free. {} has no queue line and is the scheduling policy's pick{more}. Hand it out before this turn ends:\n  {}\n", u.tasks, u.command)
         }
     };
     if !i.command.is_empty() {
