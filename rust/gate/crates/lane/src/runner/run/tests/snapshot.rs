@@ -1,0 +1,304 @@
+//! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH end to end (feature 464 T01; 461 plan D22 steps 1 to 3 and its hold rule): under the
+//! staged setting `develop`'s tip frozen as one batch, its candidate gated and pushed, main taken into `staging` after; the hand-ins
+//! made at `origin` landed first as an `origin` batch; a first-pass hold cutting the batch at the held change, or ending it with
+//! one `owed` line a hold, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
+//! lone change ejected (464 T02; its other reds in `snapshot/red.rs`).
+
+use super::*;
+use crate::runner::run::snapshot::{HOLD_RECHECK_S, HOLD_WAIT_S, MODE};
+
+/// Batch 461-5 attempt 3's hold row (`tests/hold.rs`'s), its held task `@T@`.
+const HOLD: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  held by T09 [bugfix] a test that never ends  <- started (make task-start), its edit of f/@T@.txt in this push: land it with make land F=461 T=T09 - and @T@ cannot land beside it (451 T101): @T@ was never started in this clone (make task-start F=461 T=@T@) - land them together (make land F=461 T=\"@T@ T09\")
+make: *** [Makefile:662: land] Error 2
+";
+
+impl World {
+    /// The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main`.
+    fn staged(&self) {
+        put(
+            &self.clone,
+            "dev/switches.json",
+            r#"{"hand-in-base": {"state": "staged"}}"#,
+        );
+        let main = git(&self.clone, &["rev-parse", "origin/main"]);
+        git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
+        git(&self.clone, &["update-ref", "refs/heads/develop", &main]);
+    }
+
+    /// A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
+    /// moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
+    fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
+        let tree = self.dir.path().join(format!("s-{task}-{file}"));
+        let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
+        git(
+            &self.clone,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &tree.to_string_lossy(),
+                &tip,
+            ],
+        );
+        put(&tree, file, text);
+        git(&tree, &["add", "-A"]);
+        git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
+        let sha = git(&tree, &["rev-parse", "HEAD"]);
+        for b in ["refs/heads/staging", "refs/heads/develop"] {
+            git(&self.clone, &["update-ref", b, &sha]);
+        }
+        git(
+            &self.clone,
+            &["update-ref", &format!("refs/l7r/done/461-{task}"), &sha],
+        );
+        let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
+        let log = self.common.join(l7r_shared::builder_queue::LOG);
+        let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+        let _ = writeln!(text, "{line}");
+        std::fs::write(&log, text).unwrap();
+        sha
+    }
+
+    fn held(&self, task: &str) {
+        std::fs::write(
+            self.common.join(format!("refuse-{task}")),
+            HOLD.replace("@T@", task),
+        )
+        .unwrap();
+    }
+
+    fn owed(&self) -> Vec<String> {
+        self.lane()
+            .iter()
+            .filter(|x| x["event"] == "owed")
+            .map(|x| x["line"].as_str().unwrap().to_owned())
+            .collect()
+    }
+
+    /// Whether `branch` holds `origin/main` as fetched.
+    fn holds_main(&self, branch: &str) -> bool {
+        git(&self.clone, &["fetch", "-q", "origin"]);
+        let base = git(&self.clone, &["merge-base", "origin/main", branch]);
+        base == git(&self.clone, &["rev-parse", "origin/main"])
+    }
+}
+
+fn lane_at<'a>(w: &'a World, now: &'a dyn Fn() -> f64) -> Lane<'a> {
+    Lane {
+        common: &w.common,
+        now,
+        env: &no_env,
+        moved: unmoved(),
+    }
+}
+
+#[test]
+fn develop_is_frozen_as_one_batch_its_candidate_landed_main_taken_into_staging_and_the_refs_deleted(
+) {
+    let w = world("lane-snapshot-green");
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert_eq!(lines[0]["event"], "batch");
+    assert_eq!(lines[0]["mode"], MODE);
+    assert_eq!(lines[0]["snapshot"], json!(two));
+    assert_eq!(lines[0]["changes"], json!([one, two]));
+    // no carry: the candidate holds every change
+    assert!(
+        !w.events().contains(&"carry".to_owned()),
+        "{:?}",
+        w.events()
+    );
+    let landed = lines.iter().find(|x| x["event"] == "landed").unwrap();
+    assert_eq!(landed["landed"], json!([one, two]));
+    assert_eq!(
+        w.owed(),
+        ["lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 1 run(s), 0 minutes)"]
+    );
+    let run = lines.iter().find(|x| x["event"] == "run").unwrap();
+    let attempt = std::fs::read_to_string(run["attempt"].as_str().unwrap()).unwrap();
+    assert!(attempt.contains("land F=461 T=T01 T02 "), "{attempt}");
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert_eq!(w.origin_holds("b.txt"), "b");
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03"));
+    // main, with its ticks, taken into staging; the done refs and the candidate's ref gone
+    assert!(w.holds_main("refs/heads/staging"));
+    assert!(w.events().contains(&"take-main".to_owned()));
+    assert_eq!(w.refs(), "");
+    assert_eq!(
+        git(
+            &w.clone,
+            &["for-each-ref", "--format=%(refname)", "refs/l7r/batch/"]
+        ),
+        ""
+    );
+    // nothing new on develop: no batch
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    // the next hand-in to reach develop is the next snapshot's alone
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    assert_eq!(step(&l), Ok(true));
+    let b = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(b.id, "lane-2");
+    assert_eq!(b.changes, [three]);
+    assert_eq!(w.origin_holds("c.txt"), "c");
+}
+
+#[test]
+fn a_hand_in_made_at_origin_lands_first_as_an_origin_batch_and_the_snapshot_is_merged_onto_the_main_it_moved(
+) {
+    let w = world("lane-snapshot-origin-first");
+    w.staged();
+    let staged = w.on_develop("T02", "b.txt", "b\n");
+    // a hand-in made before the switch: its done line names no base
+    let origin = w.hand_in("461", "T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let first = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(first.changes, [origin.clone()]);
+    assert!(first.lines[0].get("mode").is_none());
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    // develop does not hold main now: the candidate is a merge
+    assert_eq!(step(&l), Ok(true));
+    let second = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!(second.lines[0]["mode"], MODE);
+    assert_eq!(second.changes, [staged]);
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert_eq!(w.origin_holds("b.txt"), "b");
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [x] T01 one\n- [x] T02 two\n"));
+    assert!(w.holds_main("refs/heads/staging"));
+}
+
+#[test]
+fn a_hold_on_a_later_change_cuts_the_batch_at_it_and_the_prefix_lands() {
+    let w = world("lane-snapshot-cut");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "f/T02.txt", "2\n");
+    w.held("T02");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let cut = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "snapshot")
+        .unwrap();
+    assert_eq!(cut["snapshot"], json!(one));
+    assert_eq!(cut["held"], json!([two]));
+    let landed = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["landed"], json!([one]));
+    assert_eq!(w.origin_holds("f/T01.txt"), "1");
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]).contains("f/T01.txt"));
+    assert!(!git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]).contains("f/T02.txt"));
+    assert!(repairs::read(&w.common).is_empty());
+}
+
+#[test]
+fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked_then_filed_once_past_the_bound(
+) {
+    let w = world("lane-snapshot-hold");
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    w.on_develop("T02", "f/T02.txt", "2\n");
+    w.held("T01");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let landed = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["landed"], json!([]));
+    assert_eq!(landed["hold"]["held"][0], json!(one));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1);
+    assert!(
+        owed[0].contains("ended - nothing landed: its first change, 461 T01, is held"),
+        "{owed:?}"
+    );
+    assert!(
+        owed[0].contains("make land F=461 T=\"T01 T09\""),
+        "{owed:?}"
+    );
+    // develop unmoved and the recheck not yet due: no batch
+    let lines = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), lines);
+    // the recheck: the row asked again, the batch ended again, no second owed line
+    let later = || 1000.0 + HOLD_RECHECK_S + 1.0;
+    assert_eq!(step(&lane_at(&w, &later)), Ok(true));
+    assert_eq!(w.owed().len(), 1);
+    assert!(repairs::read(&w.common).is_empty());
+    // past the bound: ONE integrate entry, why hold, and the coordinator's one line - no eject line
+    let past = || 1000.0 + HOLD_WAIT_S + 1.0;
+    assert_eq!(step(&lane_at(&w, &past)), Ok(true));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["kind"], "integrate");
+    assert_eq!(entries[0]["why"], "hold");
+    assert_eq!(entries[0]["batch"], "hold-lane-1");
+    assert_eq!(entries[0]["ejected"], json!([one]));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 2);
+    assert!(
+        owed[1].contains("filed as repair r1 (integrate, hold)"),
+        "{owed:?}"
+    );
+    assert!(!w.events().contains(&"eject".to_owned()));
+    // filed once
+    let again = || 1000.0 + HOLD_WAIT_S + HOLD_RECHECK_S + 2.0;
+    assert_eq!(step(&lane_at(&w, &again)), Ok(true));
+    assert_eq!(repairs::read(&w.common).len(), 1);
+    assert_eq!(w.owed().len(), 2);
+    // develop moves: the next snapshot forms at once, the waited-for change in it
+    std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
+    w.on_develop("T09", "f/T09.txt", "9\n");
+    assert_eq!(step(&lane_at(&w, &again)), Ok(true));
+    assert_eq!(w.origin_holds("f/T01.txt"), "1");
+}
+
+/// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red), and the change is ejected by a
+/// revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
+#[test]
+fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_landed() {
+    let w = world("lane-snapshot-red");
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    std::fs::write(w.common.join("red"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let runs = w.lane().iter().filter(|x| x["event"] == "run").count();
+    assert_eq!(runs, 1);
+    let landed = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["landed"], json!([]));
+    assert_eq!(landed["ejected"], json!([one]));
+    assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+    assert_eq!(repairs::read(&w.common)[0]["why"], "red");
+    // staging no longer holds the change's code
+    assert!(!git(
+        &w.clone,
+        &["ls-tree", "--name-only", "-r", "refs/heads/staging"]
+    )
+    .contains("a.txt"));
+}
+
+mod red;

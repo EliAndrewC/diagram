@@ -38,7 +38,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{features, git, in_tree, outcome, spec_of, tokens, HandIn, Lane, Redden, Run};
+use super::{features, git, in_tree, outcome, spec_of, tokens, HandIn, Lane, Redden};
 use crate::attribute::{Red, Verdict};
 use crate::log::{self, Batch, BatchState};
 use crate::repairs;
@@ -164,7 +164,7 @@ pub(super) fn shown(units: &[String]) -> String {
 
 /// THE FIX-UP ASKED (the module's doc): true where the red attempt `out` of `todo` in `tree` is red only in what one pass fixes,
 /// each red naming a change - the batch as carried kept at its ref, the one entry filed, the `fixup` line and the one `owed` line
-/// written, the run told to end with the batch open. False where the red goes on by today's rules: a halving under way, a fix-up
+/// written, the fix told to end the run with the batch open (`halving`: a halving under way; 464 T02 asks it of a snapshot batch too). False where the red goes on by today's rules: a halving under way, a fix-up
 /// already asked, a red the record places on no change, a ref that cannot be kept, or a red of another kind - where the record
 /// places every red on one change, `out`'s verdict narrowed to the changes holding one (the module's doc, both kinds).
 ///
@@ -177,10 +177,11 @@ pub(super) fn owed(
     tree: &Path,
     todo: &[&HandIn],
     out: &mut Redden,
-    b: &mut Run,
+    halving: bool,
+    fix: &mut Fix,
 ) -> Result<bool, String> {
     let one = out.one_pass.clone();
-    if b.halving.is_some() || b.fix.spent || one.is_empty() || out.verdict == Verdict::Unplaced {
+    if halving || fix.spent || one.is_empty() || out.verdict == Verdict::Unplaced {
         return Ok(false);
     }
     if out.units.iter().any(|u| !one.contains(u)) {
@@ -235,7 +236,7 @@ pub(super) fn owed(
         out.attempt
     );
     l.append("owed", &json!({"batch": id, "line": line}))?;
-    b.fix.spent = true;
-    b.fix.waiting = true;
+    fix.spent = true;
+    fix.waiting = true;
     Ok(true)
 }
