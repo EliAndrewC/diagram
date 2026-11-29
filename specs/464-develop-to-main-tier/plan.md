@@ -203,6 +203,7 @@
 
 
 ### T22 (<why: the finding or measurement that files it>)
+### T21 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
@@ -210,6 +211,7 @@
 |---|---|---|---|---|
 
 ### T22 Approach (checklist part A)
+### T21 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

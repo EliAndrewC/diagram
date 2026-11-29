@@ -180,6 +180,65 @@ fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_me
     assert_eq!(at_hand_in[0]["commit"], json!(one));
 }
 
+/// A hold that cuts the batch after an ejection keeps the batch's revert on the candidate (464 T10): the cut's tip holds the ejected
+/// change, and the candidate re-formed there takes that revert again by cherry-pick, so the prefix lands without it.
+#[test]
+fn a_hold_cut_after_an_ejection_keeps_the_candidate_s_revert_and_the_prefix_lands_without_the_ejected_change(
+) {
+    let w = bad_world("lane-snapshot-cut-revert");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
+    w.held("T03");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "eject")[0]["change"], json!(two));
+    let cut = of(&w, "snapshot");
+    assert_eq!(cut[0]["held"], json!([three]));
+    assert_eq!(cut[0]["snapshot"], json!(two));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one]));
+    assert_eq!(landed[0]["ejected"], json!([two]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(tree_holds(&w, "origin/main", "a.txt"));
+    assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
+    assert!(!tree_holds(&w, "origin/main", "f/T03.txt"));
+}
+
+/// A hold that cuts the batch after its fix-up arrived keeps the fix-up's commit on the cut's candidate (464 T10), so the prefix lands
+/// fixed instead of going red again in what the one pass fixed.
+#[test]
+fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
+    let w = bad_world("lane-snapshot-cut-fixup");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    let name = "refs/l7r/batch/lane-1";
+    let tree = w.dir.path().join("fix-lane-1");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    put(&tree, "fixed.txt", "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    git(
+        &w.clone,
+        &["update-ref", name, &git(&tree, &["rev-parse", "HEAD"])],
+    );
+    w.held("T03");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, two]));
+    assert_eq!(landed[0]["ejected"], json!([]));
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert_eq!(of(&w, "fixup").len(), 1);
+}
+
 #[test]
 fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_and_the_rest_lands_in_log2_n_plus_one_runs(
 ) {

@@ -20,7 +20,8 @@
 //! of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
 //! a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
 //! (b) a hold that still stands CUTS the batch: the candidate is formed again at the first-parent commit just ahead of the first held
-//! change (a `snapshot` line of the batch: `batch`, `snapshot` the new tip, `held`), and the prefix runs; (c) where the first change
+//! change (a `snapshot` line of the batch: `batch`, `snapshot` the new tip, `held`), the batch's own reverts of changes the cut holds and
+//! its fix-up's commit taken onto it again by cherry-pick (464 T10, [`red::reform`]: else an ejected change returns), and the prefix runs; (c) where the first change
 //! is the held one, THE BATCH ENDS with nothing landed - its `landed` line carrying the `hold` (`rows`, `held`, `snapshot`, `since`,
 //! `at`) - and ONE `owed` line a hold: the first batch a hold ends writes it, every later one the same hold ends writes none. The
 //! next snapshot forms as soon as `develop` moves, or, while it stands, after [`HOLD_RECHECK_S`] - the first pass is the one reader
@@ -308,8 +309,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     "snapshot",
                     &json!({"batch": id, "snapshot": d, "held": shas}),
                 )?;
-                // the cut is formed again at its tip (the module's doc, (b))
-                let _ = git(l.common, &["update-ref", "-d", &red::ref_of(id)]);
+                // the cut is formed again at its tip (the module's doc, (b)), the batch's own reverts and fix-up taken again (464 T10)
+                red::reform(l, id, &tree, &d, fix.commit.as_deref())?;
                 continue;
             }
             Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
