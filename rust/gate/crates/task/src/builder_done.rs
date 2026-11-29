@@ -461,9 +461,11 @@ pub(crate) fn handout_waits(
 /// T301"`, the same day) were refused at the second for them. The builder hands them in as ONE commit: its `make builder-done T=<every
 /// task>` commits the tree once, and each `builds-on` line's ref is superseded by it.
 ///
-/// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where the LAST commit's apply stops with paths unmerged, they are left in
-/// the tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply; anywhere else, and
-/// for any other handout, the refusal stands.
+/// AN INTEGRATE REPAIR'S CONFLICT IS KEPT (`kept`, 461 T95): where a commit's apply stops with paths unmerged, they are left in the
+/// tree for its builder, whose job is that conflict, and the `builds-on` line is logged as for a clean apply; for any other
+/// handout the refusal stands. A commit before the last stops the stack there (461 T102: git picks nothing over unmerged paths, so
+/// only the last's conflict was kept and an earlier one refused): the rest are logged `builds-on` too, so the one done supersedes
+/// every ref, and named for the builder to apply stacked once it is resolved ([`rest`]).
 pub(crate) fn build_on(
     p: &Pool,
     tree: &Path,
@@ -474,7 +476,16 @@ pub(crate) fn build_on(
     env: &Env,
 ) -> Result<String, String> {
     let mut said = String::new();
+    rest::clear(tree);
     let all = to_carry(&p.clone, feature, tasks);
+    let logged = |sha: &str| {
+        builder_tree::log_line(
+            p,
+            &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
+        );
+        // 461 T151: an arbiter fix pending on that commit is read in this tree too, whose hand-in commits the work again
+        let _ = landing::built_on(&p.clone, tree, sha);
+    };
     for (i, (sha, refs)) in all.iter().enumerate() {
         let subject = text(
             git(&p.clone, &["log", "-1", "--format=%s", sha])
@@ -519,7 +530,7 @@ pub(crate) fn build_on(
                     .as_bytes(),
             )
         };
-        let left = if kept && i + 1 == all.len() && failed.is_some() {
+        let left = if kept && failed.is_some() {
             Some(unmerged()).filter(|u| !u.is_empty())
         } else {
             None
@@ -529,16 +540,25 @@ pub(crate) fn build_on(
             git(tree, &["clean", "-fdq"]);
             return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the clone's HEAD did not end verified - {}\n  the tree is put back at the clone's HEAD and free; carry it first: {}\n", why.trim_end(), carry_command(p, sha)));
         }
-        builder_tree::log_line(
-            p,
-            &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
-        );
-        // 461 T151: an arbiter fix pending on that commit is read in this tree too, whose hand-in commits the work again
-        let _ = landing::built_on(&p.clone, tree, sha);
+        logged(sha);
         match left {
             Some(paths) => {
                 let paths = paths.replace('\n', " ");
                 let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done supersedes it)");
+                let later: Vec<String> = all[i + 1..].iter().map(|(s, _)| s.clone()).collect();
+                if !later.is_empty() {
+                    for (s, refs) in &all[i + 1..] {
+                        logged(s);
+                        let _ = writeln!(
+                            said,
+                            "builder-tree: it builds on {} ({}), not yet carried: not applied yet",
+                            refs.join(", "),
+                            s.get(..10).unwrap_or(s)
+                        );
+                    }
+                    said.push_str(&rest::write(tree, &env.apply, &later));
+                    break;
+                }
             }
             None => {
                 let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted - the builder's done supersedes it");
@@ -970,6 +990,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
 }
 
 mod listing;
+pub(crate) mod rest;
 pub(crate) use listing::listed;
 
 #[cfg(test)]

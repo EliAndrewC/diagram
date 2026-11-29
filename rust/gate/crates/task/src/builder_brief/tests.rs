@@ -417,14 +417,14 @@ fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
         changes: vec!["a".repeat(40), "b".repeat(40)],
         ..Repair::default()
     };
-    let said = super::repair_line(&r);
+    let said = super::repair_line(&r, std::path::Path::new("/nowhere"));
     let push = format!("REPAIR r5 (batch 9001-2, integrate: push failed twice): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - resolve what stands unmerged, `git add` it, make it green. Read first: the push's output /l/9001-2-2.log", "a".repeat(10), "b".repeat(10));
     assert_eq!(said, push);
     let carry = Repair {
         why: "carry".to_owned(),
         ..r
     };
-    let said = super::repair_line(&carry);
+    let said = super::repair_line(&carry, std::path::Path::new("/nowhere"));
     assert!(said.contains("(batch 9001-2, integrate: carry failed): "));
     assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
 }
@@ -615,7 +615,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         units: vec!["rust/x lint".to_owned()],
         ..Repair::default()
     };
-    assert!(super::repair_line(&few).contains("RED: rust/x lint. Read first: "));
+    assert!(super::repair_line(&few, std::path::Path::new("/nowhere"))
+        .contains("RED: rust/x lint. Read first: "));
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
     let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
@@ -810,7 +811,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         changes: vec!["c".repeat(40)],
         ..Repair::default()
     };
-    assert_eq!(super::repair_line(&revert), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
+    assert_eq!(super::repair_line(&revert, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
     assert_eq!(
         super::take(&ask_of("T01"), "9001", Some(&revert)),
         words(&[
@@ -827,7 +828,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         units: vec!["rust/x test".to_owned()],
         ..revert.clone()
     };
-    assert!(super::repair_line(&red).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
+    assert!(super::repair_line(&red, std::path::Path::new("/nowhere")).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
     assert_eq!(
         super::take(&ask_of("r3"), "main", Some(&red)),
         words(&["take", "r3", "main", "at=refs/heads/staging"])
@@ -836,7 +837,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         why: "with".to_owned(),
         ..revert
     };
-    assert!(super::repair_line(&with).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
+    assert!(super::repair_line(&with, std::path::Path::new("/nowhere")).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
     assert_eq!(
         super::take(&ask_of("T01"), "9001", Some(&with)),
         words(&["take", "T01", "9001", "conflict-kept"])

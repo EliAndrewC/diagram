@@ -351,7 +351,7 @@ fn staged_line(r: &Repair) -> Option<String> {
 /// The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
 /// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
 /// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
-fn repair_line(r: &Repair) -> String {
+fn repair_line(r: &Repair, tree: &Path) -> String {
     if r.kind == repairs::FIXUP {
         return fixup_line(r);
     }
@@ -368,12 +368,22 @@ fn repair_line(r: &Repair) -> String {
             "with" => "carried back, it stops",
             _ => "carry failed",
         };
+        // the changes after the one in conflict wait in a file, one command a change (461 T102)
+        let rest = crate::builder_done::rest::path(tree);
+        let then = if rest.is_file() {
+            format!(
+                ", then run each line of {} in the tree in order, each the same way",
+                rest.display()
+            )
+        } else {
+            String::new()
+        };
         (
             format!("integrate: {how}"),
-            "resolve what stands unmerged, `git add` it, make it green",
+            format!("resolve what stands unmerged, `git add` it{then}, make it green"),
         )
     } else {
-        (r.why.clone(), "fix it on top")
+        (r.why.clone(), "fix it on top".to_owned())
     };
     let one = if shas.len() > 1 {
         " in order, one over the other, handed in as ONE commit"
@@ -511,7 +521,7 @@ fn block(
     }
     // 461 T16 (D7, 451 T308): a repair's builder is FRESH and given what it needs whole - the gate's output and the change
     if let Some(r) = fixing {
-        let _ = writeln!(out, "{}", repair_line(r));
+        let _ = writeln!(out, "{}", repair_line(r, tree));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
     // 462 T599 (the GM 2026-11-29): the criterion a builder picks its work's shape by, not a rule - T595's builder ran its checks 46

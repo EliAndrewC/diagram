@@ -333,3 +333,86 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
     assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
 }
+
+/// 461 T102: an integrate repair of two changes whose FIRST apply conflicts (main moved under both) is handed out, not refused -
+/// the apply stops at that change, its paths left unmerged, and the rest named for the builder to apply stacked once it is
+/// resolved (a file of one command a change, which the block names); every change is logged `builds-on`, so the one done
+/// supersedes both refs. Before, only the LAST change's conflict was kept and an earlier one refused the handout.
+#[test]
+fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_rest_to_apply() {
+    let (dir, root, mut e, b1) = held("done-integrate-two", "T01");
+    e.apply = stacking(&dir);
+    let (one, two) = two_dones(&root, &e, &b1);
+    // main moved under both changes: whichever is applied first stops in conflict
+    commit(&root, "scripts/n.py", "n = 3\n");
+    commit(&root, "scripts/m.py", "m = 3\n");
+    let lane = root.join(".git/l7r-lane");
+    put(&lane, "repairs.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:00Z\", \"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\", \"T02\"], \"kind\": \"integrate\", \"ejected\": [\"{one}\", \"{two}\"], \"batch\": \"9001-1\", \"why\": \"push\", \"units\": [\"scripts/n.py\"], \"attempt\": \"/c/a.log\"}}\n"));
+    put(&lane, "lane.jsonl", &[&one, &two].map(|c| format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{c}\", \"repair\": \"r1\", \"why\": \"push\"}}\n")).concat());
+    // RED FIRST: the first change's conflict refused the handout, the tree put back
+    let brief = crate::builder_brief::run(
+        &words(&["T01,T02", "9001", "fix", "", "", "", "", "", "", "r1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(brief.code, 0, "{}", brief.stderr);
+    for t in ["T01", "T02"] {
+        let built = format!("builder-tree: it builds on refs/l7r/done/9001-{t} (");
+        assert!(brief.stderr.contains(&built), "{}", brief.stderr);
+    }
+    assert!(
+        brief
+            .stderr
+            .contains("IN CONFLICT - left unmerged for the builder: scripts/"),
+        "{}",
+        brief.stderr
+    );
+    let rest = builder_tree::tree_git_dir(&b1).join("l7r-rest");
+    let cmds = std::fs::read_to_string(&rest).unwrap();
+    let (first, later) = if cmds.ends_with(&format!(" {two}\n")) {
+        ("scripts/n.py", "scripts/m.py")
+    } else {
+        ("scripts/m.py", "scripts/n.py")
+    };
+    assert_eq!(cmds.lines().count(), 1, "{cmds}");
+    assert!(cmds.contains(" --no-commit --stacked \"\" "), "{cmds}");
+    let named = format!(
+        "not applied yet, to apply stacked once the conflict is resolved and added: {} (",
+        rest.display()
+    );
+    assert!(brief.stderr.contains(&named), "{}", brief.stderr);
+    let todo = format!("resolve what stands unmerged, `git add` it, then run each line of {} in the tree in order, each the same way, make it green.", rest.display());
+    assert!(brief.stdout.contains(&todo), "{}", brief.stdout);
+    // under the prefix guard's 2,000 characters with a real tree's paths
+    let count = brief
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(count < 2000, "{count}\n{}", brief.stdout);
+    assert_eq!(git(&b1, &["status", "--porcelain"]), format!("AA {first}"));
+    // resolved and added, the rest applied stacked (in conflict too) and resolved: one done of both, both refs superseded
+    put(&b1, first, "x = 4\n");
+    git(&b1, &["add", "--", first]);
+    let ran = std::process::Command::new("sh")
+        .args(["-c", &cmds])
+        .current_dir(&b1)
+        .output()
+        .unwrap();
+    assert!(!ran.status.success());
+    put(&b1, later, "y = 4\n");
+    git(&b1, &["add", "--", later]);
+    let fixed = done(&root, &e, "T01,T02", "9001 T01 T02: integrated", "");
+    assert_eq!(fixed.code, 0, "{}", fixed.stderr);
+    let (t01, t02) = (
+        git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]),
+        git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]),
+    );
+    assert_eq!(t01, t02);
+    assert!(t01 != one && t01 != two);
+    assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
+    // the next handout of the tree clears the file: a stale one would name another repair's changes
+    builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
+    assert!(!rest.exists());
+}
