@@ -378,6 +378,48 @@ fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands()
     assert!(!main.lines().any(|p| p == "b.txt"), "{main}");
 }
 
+/// A FIX-UP CHECK RECORDED UNDER THE COMMIT'S SHORT NAME (464 T57, batch lane-23 on 2026-11-29: `make tier-review DO=fixed
+/// COMMIT=5efd9245cc`, its `fixed` line naming the ten characters while the `owed` line named the forty) is the check of that
+/// fix-up: a restarted runner takes T28's next step - the change the open finding is on ejected by revert, the rest gated and landed
+/// - where the batch read as still awaiting its check and every resume passed it by, writing nothing.
+#[test]
+fn a_restarted_runner_ejects_the_open_finding_s_change_when_the_check_names_the_fix_up_short() {
+    let w = review_world("lane-snapshot-review-check-short");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!(
+            "FINDING {} | scope | dependent: no | occurred: no | the tick\nVERDICT: FINDINGS\n",
+            &two[..10]
+        ),
+    );
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    let said = "OPEN f1 | still ticked\nVERDICT: FINDINGS\n";
+    // a check under another commit than the fix-up the owed line waits on is refused, saying which
+    let file = w.dir.path().join("check-other.md");
+    std::fs::write(&file, said).unwrap();
+    let path = file.to_string_lossy().into_owned();
+    let other = review_cli(&["fixed", "lane-1", &one, &path], &w.common, &w.clone, "t");
+    assert_eq!(other.code, 1);
+    let named = format!("waits on the check of its fix-up {fixed}, not {one}");
+    assert!(other.stderr.contains(&named), "{}", other.stderr);
+    assert_eq!(check(&w, "lane-1", &fixed[..10], said), 1);
+    // the runner restarted on the batch, as `make lane-start` resumes it
+    let b = open(&w);
+    assert_eq!(resume(&l, &b, &b.changes), Ok(()));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1, "{:?}", w.events());
+    assert_eq!(ejects[0]["change"], json!(two));
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+    assert_eq!(of(&w, "fixup").len(), 1);
+}
+
 /// A FIX-UP A CUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f): its `fixed` line answers nothing, so the finding on a change
 /// of the prefix is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
 /// with its fix gone.

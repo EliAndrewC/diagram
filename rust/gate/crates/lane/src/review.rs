@@ -33,7 +33,7 @@ use l7r_gate_reviews::reviews::tier_review::{
 
 use crate::lane::git;
 use crate::log;
-use crate::runner::run::snapshot::REVIEW_ONLY;
+use crate::runner::run::snapshot::{review, REVIEW_ONLY};
 
 /// The bundles' directory, in the lane's directory of the git common directory.
 pub const DIR: &str = "reviews";
@@ -292,7 +292,8 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
             record(common, tree, now, batch, Path::new(reply), &rest(3))
         }
         ["fixed", batch, commit] => check_bundle(common, tree, batch, commit),
-        ["fixed", batch, commit, reply] => fixed(common, now, batch, commit, Path::new(reply)),
+        ["fixed", batch, commit, reply] => fixup_commit(common, tree, batch, commit)
+            .and_then(|c| fixed(common, now, batch, &c, Path::new(reply))),
         ["state", batch] => Ok(state(common, batch)),
         _ => return out(String::new(), USAGE.to_owned(), 2),
     };
@@ -408,6 +409,25 @@ fn check_bundle(
         ),
         3,
     ))
+}
+
+/// THE FIX-UP'S COMMIT AS THE RUNNER NAMES IT (464 T57): `commit` resolved in `tree` to its full name - the runner's `owed` line names
+/// the forty characters and asks the check recorded under them, so a `fixed` line under a short name (batch lane-23 on 2026-11-29,
+/// `COMMIT=5efd9245cc`) left the batch awaiting its check and every resume passing it by, writing nothing - refused where it names
+/// no commit, or another than the fix-up the batch's last `owed` line waits on.
+fn fixup_commit(common: &Path, tree: &Path, batch: &str, commit: &str) -> Result<String, String> {
+    let at = git(tree, &["rev-parse", "-q", "--verify", &format!("{commit}^{{commit}}")])
+        .map(|s| s.trim().to_owned())
+        .ok_or_else(|| format!("tier review: {commit} names no commit in {} - give the fix-up's commit as the batch's owed line names it (make lane)\n", tree.display()))?;
+    let lines = log::read(common);
+    let owed = lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "owed" && x["batch"] == batch && x[review::FIELD].is_string());
+    match owed.and_then(|x| x[review::FIXUP].as_str()) {
+        Some(waits) if waits != at => Err(format!("tier review: {batch} waits on the check of its fix-up {waits}, not {at} - record the reply under COMMIT={waits}\n")),
+        _ => Ok(at),
+    }
 }
 
 fn fixed(

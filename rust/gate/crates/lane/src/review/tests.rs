@@ -143,21 +143,30 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     )
     .unwrap();
     let check2 = tree.join("check2.txt").to_string_lossy().into_owned();
-    let said = run(&["fixed", "464-1", "abc", &check2], &common, tree);
+    // a short name is recorded under the commit's full one (464 T57); a name that is no commit refused
+    let said = run(&["fixed", "464-1", &fx[..10], &check2], &common, tree);
     assert_eq!(
         said.stdout,
-        "tier review: 464-1's fix-up abc checked - answered: f2 - the review green\n"
+        format!("tier review: 464-1's fix-up {fx} checked - answered: f2 - the review green\n")
+    );
+    let log = l7r_gate_reviews::reviews::tier_review::read(&common);
+    assert_eq!(log.last().unwrap()["commit"], json!(fx));
+    let none = run(&["fixed", "464-1", "nocommit", &check2], &common, tree);
+    assert!(
+        none.stderr.contains("nocommit names no commit"),
+        "{}",
+        none.stderr
     );
     assert_eq!(run(&["state", "464-1"], &common, tree).code, 0);
     assert_eq!(
-        run(&["fixed", "464-1", "abc", &check2], &common, tree).code,
+        run(&["fixed", "464-1", &fx, &check2], &common, tree).code,
         1
     );
     assert!(run(&["fixed", "464-1", "abc"], &common, tree)
         .stderr
         .contains("no finding open"));
     assert_eq!(
-        run(&["fixed", "464-1", "abc", "/nowhere/r"], &common, tree).code,
+        run(&["fixed", "464-1", &fx, "/nowhere/r"], &common, tree).code,
         1
     );
 
