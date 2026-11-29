@@ -299,3 +299,11 @@ of the 17 that changed code the wrong case occurred in 3, was plausible in 8, do
 <!-- END SOURCE -->
 
 Measured beside it (2026-11-29, the event log's hook-suite Phase lines under make=check-tier): the promotions re-ran 34 to 136 suites a ten-minute span (one suite 2 to 194 s), because hooks-test re-runs a suite whose traced inputs moved and nearly every suite traces the guard or gate binary, which nearly every task rebuilds.
+
+## The GM, 2026-11-29: the crates built on a changed crate are retested at develop-to-main, not staging-to-develop, absent precedent
+
+<!-- SOURCE: GM NOTES -->
+> Do we have reason to believe that we need to retest everything built on the shared crate at the staging to develop stage?  That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent.
+<!-- END SOURCE -->
+
+The precedent, read 2026-11-29 from every red correctness-tier attempt that night (check-1 to check-32): seven rust-test reds, every one a repository-wide test - reviews' agent_sync (agent files against their docs) three times, checks' file_scale (the 1,000-line bar) four times - and none a dependent crate broken by a change to a crate it builds on; no compile break.
