@@ -17,3 +17,13 @@ under it), T140 (the staged setting's integrate repairs), T141 (make tier-counts
 grown to plan-review.json 1.29 MB, plan-done.md 787 KB, plan.md 257 KB, tasks-done.md 137 KB, tasks.md 51 KB. Its decisions on what
 runs at each tier are in 461's request.md, 2026-11-28 and 29 (his words there are this feature's too): lint, coverage, file length,
 audit entries, the hook suites in full, the dependents' tests, the message check and the batched task review run at develop-to-main.
+
+## The GM, 2026-11-29: build it overnight, then another dozen through the three tiers
+
+<!-- SOURCE: GM NOTES -->
+> Okay, after you finish with the new spec, are you able to proceed with implementing the landing stuff, and then tackling another dozen tasks with the new three-tiered system?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> sounds good, please proceed and I'll check on your progress in the morning
+<!-- END SOURCE -->
