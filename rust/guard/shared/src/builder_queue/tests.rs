@@ -650,7 +650,15 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         command: String::new(),
         flag: String::new(),
         why: "class perf first, then share".to_owned(),
-        unlisted: unlisted(&clone, &common, ""),
+        // 461 T178: the first is the pick, each by the brief that hands it out
+        unlisted: [("T6", "fix"), ("T7", "build-half")]
+            .iter()
+            .map(|(t, k)| Unlisted {
+                tasks: format!("451 {t}"),
+                kind: (*k).to_owned(),
+                command: format!("make builder-brief T={t} F=451 KIND={k}"),
+            })
+            .collect(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // a line for each - one waiting - quiets both, and the queue's own pick returns

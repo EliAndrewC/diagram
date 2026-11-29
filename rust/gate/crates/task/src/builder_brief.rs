@@ -227,13 +227,9 @@ fn departure(
     if l7r_shared::escape::enough(ground) {
         return Ok(Some(pick.work.name()));
     }
-    let then = if matches!(pick.work.source, policy::Source::Unlisted(_)) {
-        "Its queue line is owed first, then its brief"
-    } else {
-        "Brief it instead"
-    };
+    // an unlisted pick's command is its own brief (461 T178), so every pick is briefed instead
     Err(format!(
-        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {name} ranks below it ({}). {then}:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
+        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {name} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
         policy::FILE,
         pick.work.name(),
         pick.why,

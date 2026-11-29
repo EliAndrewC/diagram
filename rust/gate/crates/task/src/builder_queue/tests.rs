@@ -250,34 +250,40 @@ fn values(command: &str) -> std::collections::BTreeMap<String, String> {
         .collect()
 }
 
-/// 451 T313's round-3 ruling (T421): `make builder-next` and `make queue` name an open performance task no queue line names FIRST,
-/// with the `make queue-add` command that writes its line; that command, run as printed, writes a line that quiets it.
+/// 451 T313's round-3 ruling (T421): `make builder-next` and `make queue` name an open performance task no queue line names FIRST;
+/// since 461 T178 it is the policy's pick, offered as a READY entry is, by the `make builder-brief` command that briefs it (FR-012's
+/// builder tier queues nothing), and that command runs as printed. A line written for it, `make queue-add`'s, makes it an entry.
 #[test]
-fn an_open_performance_task_with_no_line_is_named_first_and_its_command_runs_as_printed() {
-    let (_dir, root, _e) = with_perf("queue-unlisted", QUEUE);
-    let block = "FIRST, work no queue line names, which the scheduling policy (dev/builder-policy.txt) ranks first - write each one's line (CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it):\n  make queue-add F=9001 T=T06 KIND=fix   (9001 T06: class perf first, then feature 9001 (share); KIND by make builder-brief's mechanism test)\n";
+fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_printed() {
+    let (dir, root, mut e) = with_perf("queue-unlisted", QUEUE);
+    e.prewarm = false;
+    let block = "builder-next: 9001 T06, open in specs/9001-x/tasks.md with no queue line, the scheduling policy's pick (class perf first, then feature 9001 (share)); no line names its files, so they are unchecked against the tasks in flight:\n  make builder-brief T=T06 F=9001 KIND=fix\n";
     let next = ask("builder-next", &["9001"], &root).stdout;
-    let first = next.starts_with(&format!("{block}builder-next: "));
-    assert!(first, "{next}");
+    assert!(next.starts_with(block), "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;
-    assert!(listed.starts_with(block), "{listed}");
+    assert!(
+        listed.contains(&block.replace("builder-next: ", "queue: ")),
+        "{listed}"
+    );
+    // with no feature named, as the session asks it: the same pick (the 2026-11-29 case named the queues empty)
+    assert!(ask("builder-next", &[], &root).stdout.starts_with(block));
     // the command as printed
-    let command = block
-        .lines()
-        .nth(1)
-        .unwrap()
-        .trim()
-        .split("   (")
-        .next()
-        .unwrap();
-    let v = values(command);
-    let args = [v["T"].as_str(), v["F"].as_str(), v["KIND"].as_str()];
-    let added = ask("queue-add", &args, &root);
-    assert_eq!(added.code, 0, "{}", added.stderr);
-    assert!(!ask("builder-next", &["9001"], &root)
+    let v = values(block.lines().nth(1).unwrap().trim());
+    let brief = crate::builder_brief::run(&words(&[&v["T"], &v["F"], &v["KIND"]]), &root, &e, "");
+    assert_eq!(brief.code, 0, "{}", brief.stderr);
+    assert!(brief
         .stdout
-        .contains("FIRST"));
-    assert!(!ask("queue", &[], &root).stdout.contains("FIRST"));
+        .starts_with("BUILDER-BRIEF 9001 T06 KIND=fix JOBS=1 TREE="));
+    crate::builder_tree::run(&words(&["release", "T06", "9001"]), &root, &e);
+    let added = ask("queue-add", &["T06", "9001", "fix"], &root);
+    assert_eq!(added.code, 0, "{}", added.stderr);
+    let next = ask("builder-next", &["9001"], &root).stdout;
+    assert!(
+        next.contains("  make builder-brief T=T06 F=9001 KIND=fix ENTRY=1\n"),
+        "{next}"
+    );
+    assert!(!next.contains("with no queue line"), "{next}");
+    drop(dir);
 }
 
 /// The reviewer's "not assumed" point (451 T313's round 3): the `make builder-brief` command the queue names for a performance entry,

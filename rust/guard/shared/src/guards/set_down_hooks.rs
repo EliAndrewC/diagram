@@ -729,6 +729,21 @@ fn open_where(
 ) -> Result<Vec<OpenTask>, String> {
     let downs = rows(&git_dir.join("set-downs.jsonl"))?;
     let mut order = started(git_dir)?;
+    // GUARD_EDIT_OK: feature 461 T178 - a feature holding a builders' queue is active with no live start: under FR-012's builder
+    // tier nothing runs make task-start (461's one start was unstarted), and the walk named none of its class work to a caller
+    // preferring no feature (make builder-next, the pool-idle Stop). Its since is the start of time: a set-down with no start
+    // after it stands. A queue.txt of another form (a page session's) walks no feature in.
+    for dir in crate::builder_queue::queues(root) {
+        let name = dir
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        let builders = std::fs::read_to_string(dir.join(crate::builder_queue::FILE))
+            .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
+        if builders && !order.iter().any(|(f, _)| *f == name) {
+            order.push((name, String::new()));
+        }
+    }
     if !prefer.is_empty() {
         order.retain(|(f, _)| f != prefer);
         order.insert(0, (prefer.to_owned(), String::new()));

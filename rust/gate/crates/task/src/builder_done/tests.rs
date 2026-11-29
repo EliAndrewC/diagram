@@ -677,14 +677,13 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     let named = next.starts_with("no next dispatch named: no specs/77-* directory in ")
         && next.contains("\n     make builder-brief T=T05 F=9002 KIND=fix ENTRY=1   (9002 T05");
     assert!(named, "{next}");
-    // nothing to hand out anywhere, and the feature's queue missing: the one line
+    // no queue anywhere, and the feature's queue missing: said, and the unlisted pick named by its brief after it (461 T178)
     std::fs::remove_file(root.join("specs/9002-y/queue.txt")).unwrap();
     std::fs::remove_file(root.join("specs/9001-x/queue.txt")).unwrap();
     let next = crate::builder_queue::dispatch(&p, "9001");
-    let first =
-        next.starts_with("FIRST, ") && next.contains("make queue-add F=9002 T=T05 KIND=fix");
-    assert!(first, "{next}");
-    assert!(next.ends_with("\n     no next dispatch named: specs/9001-x/queue.txt: No such file or directory (os error 2) - make queue-add T=<task(s)> KIND=<kind> F=9001 starts the queue\n"), "{next}");
+    assert!(next.starts_with("no next dispatch named: specs/9001-x/queue.txt: No such file or directory (os error 2) - make queue-add T=<task(s)> KIND=<kind> F=9001 starts the queue\n"), "{next}");
+    let pick = "\n     make builder-brief T=T05 F=9002 KIND=fix   (9002 T05, open in specs/9002-y/tasks.md with no queue line: the scheduling policy's pick - ";
+    assert!(next.contains(pick), "{next}");
 }
 
 /// What `make land` carries (451 T397 part (c)): the landed tasks' done commits HEAD lacks, each once - two tasks of one bundle

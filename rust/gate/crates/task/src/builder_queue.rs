@@ -12,8 +12,9 @@
 //!   every command reads is the clone's file, whatever tree asks). A plain edit of the file does as well.
 //! - `make builder-next [F=<feature>]` prints THE SCHEDULING POLICY'S PICK (461 T82, FR-011: `l7r_shared::builder_queue::policy`'s
 //!   `ranked` over every queue, lane repair and unlisted task of the clone, `F=` its preferred feature, split by `policy::handout`
-//!   as the pool-idle Stop guard splits it): the work no queue line names that it ranks first, each with its `make queue-add`, then
-//!   the READY entry or repair to hand out with its exact `make builder-brief` command, what its queue passed over, each held tree
+//!   as the pool-idle Stop guard splits it): the READY entry, repair or - since 461 T178, FR-012's builder tier queuing nothing -
+//!   open task no queue line names to hand out, with its exact `make builder-brief` command (an unlisted pick followed by the other
+//!   unlisted work ranked above every entry, each by its brief), what its queue passed over, each held tree
 //!   whose task the queue does not list, and the pool's count against `L7R_BUILDERS`; with no work to hand out, why. `make queue`
 //!   says the same pick after its listing. No command here keeps a rule of its own (the old `offer` and `LANE_REPAIR_FIRST` order
 //!   are gone), so none names a brief `make builder-brief`'s departure refusal turns away.
@@ -154,23 +155,32 @@ fn asides(b: &Board, pad: &str) -> String {
 }
 
 /// THE POLICY'S HANDOUT AS THE COMMANDS SAY IT (461 T82, FR-011: every handout path reads the one policy, none keeping a rule of its
-/// own): of [`policy::ranked`]'s ranking, split by [`policy::handout`] as the pool-idle Stop guard splits it, the work no queue line
-/// names that ranks first, under one heading with each one's `make queue-add` (`first`, empty where none); the listed work to hand
-/// out (`pick`); and the repairs passed over and a malformed record's errors (`rest`), `pad` before each line but a heading.
+/// own): of [`policy::ranked`]'s ranking, split by [`policy::handout`] as the pool-idle Stop guard splits it, the work to hand out
+/// (`pick`: a queue entry, a repair, or since 461 T178 an unlisted task by its brief); where the pick is unlisted, the other unlisted
+/// work ranked above every entry, under one heading, each by its brief (`more`, said after the pick, empty where none); and the
+/// repairs passed over and a malformed record's errors (`rest`), `pad` before each line.
 struct Said {
-    first: String,
+    more: String,
     pick: Option<Pick>,
     rest: String,
 }
 
-/// The listed work to hand out: its command, what it is (a queue entry by its line, or the lane's repair said as a FRESH builder's),
+/// The work to hand out: its command, what it is (a queue entry by its line, the lane's repair said as a FRESH builder's, or an
+/// unlisted task by its box),
 /// why the policy ranks it first, and its flag and what its queue passed over (`pad` before each line).
 struct Pick {
     command: String,
     what: String,
     why: String,
+    /// What is known of its overlap with the tasks in flight, its punctuation first: `, overlapping no task in flight` for listed
+    /// work, the unchecked files for an unlisted task (461 T178).
+    clause: &'static str,
     tail: String,
 }
+
+const LISTED: &str = ", overlapping no task in flight";
+const UNCHECKED: &str =
+    "; no line names its files, so they are unchecked against the tasks in flight";
 
 impl Pick {
     /// As `make builder-done`'s step 1 says it: the command, then what and why on its line.
@@ -184,8 +194,8 @@ impl Pick {
     /// As `make builder-next` and `make queue` say it: what and why under `verb`, the command alone on the next line.
     fn block(&self, verb: &str) -> String {
         format!(
-            "{verb}: {}, the scheduling policy's pick ({}), overlapping no task in flight:\n  {}\n{}",
-            self.what, self.why, self.command, self.tail
+            "{verb}: {}, the scheduling policy's pick ({}){}:\n  {}\n{}",
+            self.what, self.why, self.clause, self.command, self.tail
         )
     }
 }
@@ -205,6 +215,7 @@ fn repair_pick(w: &policy::Ranked, id: &str, ready: &[queue::repairs::Repair]) -
         command: w.work.command.clone(),
         what: format!("{} (repair {id}){told}", w.work.name()),
         why: w.why.clone(),
+        clause: LISTED,
         tail: String::new(),
     }
 }
@@ -228,33 +239,58 @@ fn entry_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, line: usize, pa
         command: w.work.command.clone(),
         what: format!("{}, line {line} of {at}", w.work.name()),
         why: w.why.clone(),
+        clause: LISTED,
         tail,
+    }
+}
+
+/// An unlisted task's pick (461 T178): offered by its `make builder-brief` as an entry is, with where its box stands and what its
+/// feature's queue passed over; no line names its files, so its overlap is unchecked.
+fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -> Pick {
+    let at = feature_dir(&p.clone, &w.work.key).map_or_else(String::new, |d| {
+        let tasks = d.join("tasks.md");
+        let under = tasks
+            .strip_prefix(&p.clone)
+            .unwrap_or(&tasks)
+            .display()
+            .to_string();
+        format!(", open in {under}")
+    });
+    let tail = r
+        .boards
+        .iter()
+        .find(|b| b.key == w.work.key)
+        .map(|b| asides(b, pad));
+    Pick {
+        command: w.work.command.clone(),
+        what: format!("{}{at} with no queue line", w.work.name()),
+        why: w.why.clone(),
+        clause: UNCHECKED,
+        tail: tail.unwrap_or_default(),
     }
 }
 
 fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
     let all: Vec<&policy::Ranked> = r.work.iter().collect();
-    let (above, pick) = policy::handout(&all);
-    let mut first = String::new();
-    if !above.is_empty() {
-        first.push_str("FIRST, work no queue line names, which the scheduling policy (dev/builder-policy.txt) ranks first - write each one's line (CRATE= and FILES= as its task line names them, WAITS= where it waits, which quiets it):\n");
+    let (rest, pick) = policy::handout(&all);
+    let mut more = String::new();
+    if !rest.is_empty() {
+        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (dev/builder-policy.txt) - each briefed the same way, or quieted by its line where it waits (make queue-add F= T= KIND= WAITS=):");
     }
-    for u in &above {
+    for u in &rest {
         let _ = writeln!(
-            first,
-            "{pad}{}   ({}: {}; KIND by make builder-brief's mechanism test)",
+            more,
+            "{pad}{}   ({}: {})",
             u.work.command,
             u.work.name(),
             u.why
         );
     }
     let offered = queue::repairs::offer(&p.common, &r.held);
-    // `handout`'s listed work is never an unlisted task: a repair, else an entry
     let pick = pick.map(|w| match &w.work.source {
         policy::Source::Repair(id) => repair_pick(w, id, &offered.ready),
-        policy::Source::Entry(line) | policy::Source::Unlisted(line) => {
-            entry_pick(p, r, w, *line, pad)
-        }
+        policy::Source::Entry(line) => entry_pick(p, r, w, *line, pad),
+        policy::Source::Unlisted(_) => unlisted_pick(p, r, w, pad),
     });
     let mut rest = String::new();
     for (o, why) in &offered.passed {
@@ -263,7 +299,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
     for l in r.read.why.lines() {
         let _ = writeln!(rest, "{pad}{l}");
     }
-    Said { first, pick, rest }
+    Said { more, pick, rest }
 }
 
 /// THE NEXT DISPATCH, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over EVERY queue, repair and
@@ -273,7 +309,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
     let s = said(p, &r, "     ");
-    let mut out = s.first;
+    let mut out = String::new();
     // every line after the first under step 1's `  1. `, as `asides` pads its own
     let lead = |out: &str| -> &'static str {
         if out.is_empty() {
@@ -296,7 +332,7 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     match (s.pick, own) {
         (Some(pick), _) => {
             let pad = lead(&out);
-            out + pad + &pick.line() + &s.rest
+            out + pad + &pick.line() + &s.more + &s.rest
         }
         (None, Some(b)) => format!(
             "{out}{}no next dispatch: {} (make queue F={})\n{}",
@@ -459,19 +495,20 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     // rule of its own - a repair, or another feature's ranked work, needs no queue of the named feature
     let r = policy::ranked(&p.clone, &feature_key(feature));
     let s = said(&p, &r, "  ");
+    // the pick, then (an unlisted pick's) the other unlisted work ranked above every entry
     let handout = s
         .pick
         .as_ref()
-        .map_or_else(String::new, |pick| pick.block(verb));
+        .map_or_else(String::new, |pick| pick.block(verb) + &s.more);
     let (all, passed) = match boards(&p, feature) {
         Ok(all) => all,
-        Err(why) if s.pick.is_some() || !s.first.is_empty() => {
-            return reply(s.first + &handout + &s.rest, format!("{verb}: {why}\n"), 0)
+        Err(why) if s.pick.is_some() => {
+            return reply(handout + &s.rest, format!("{verb}: {why}\n"), 0)
         }
         Err(why) => return refused(format!("{verb}: {why}\n")),
     };
     let known = known(&p);
-    let mut out = s.first;
+    let mut out = String::new();
     if verb == "queue" {
         for (b, at) in &all {
             out += &listing(b, at, &known);
@@ -480,12 +517,14 @@ pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders:
     } else if s.pick.is_some() {
         out += &handout;
     } else {
+        // no pick: the ranking is empty, so no queue has a free READY entry (each one ranks) and no unlisted task stands (461 T178:
+        // the READY entry an unlisted task outranks is no longer held back unnamed - the unlisted task is the pick)
         for (b, at) in &all {
-            // a READY entry `policy::handout` holds back: an unlisted task above it outranks it, so its brief would be a departure
-            let _ = match b.next.pick.map(|i| &b.entries[i]) {
-                Some(e) => writeln!(out, "builder-next: {} {} (line {} of {at}) is READY but not named: the scheduling policy ranks the work above it first, by class or form, and its brief would be refused until that work has its queue line", b.key, e.name(), e.line),
-                None => writeln!(out, "builder-next: no entry of {at} to hand out - {}", b.next.none),
-            };
+            let _ = writeln!(
+                out,
+                "builder-next: no entry of {at} to hand out - {}",
+                b.next.none
+            );
             out += &asides(b, "  ");
         }
     }

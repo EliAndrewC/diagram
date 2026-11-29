@@ -380,8 +380,8 @@ pub(crate) fn refusal(said: &Said) -> Option<String> {
     }
 }
 
-/// A held stop's block: an open performance task no queue line names FIRST, with the command that writes its line (451 T313's
-/// round-3 ruling), then the READY entry and its one command.
+/// A held stop's block: the policy's pick and its one command - an open task no queue line names, by its `make builder-brief` (451
+/// T313's round-3 ruling; since 461 T178 briefed directly, FR-012's builder tier), or the READY entry or repair.
 fn held(i: &Idle) -> String {
     let tree = i.tree.display();
     let mut out = match i.unlisted.first() {
@@ -393,12 +393,13 @@ fn held(i: &Idle) -> String {
             };
             // GUARD_EDIT_OK: feature 461 T82 - the unlisted work named is what the scheduling policy ranks first, of any class or form
             // GUARD_EDIT_OK: feature 461 T82 - message-check's fidelity finding: the command carries the placeholders the prose names
-            format!("pool-idle: {tree} is free. FIRST, {} has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first{more}. Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  {} CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\n", u.tasks, u.command)
+            // GUARD_EDIT_OK: feature 461 T178 - the unlisted pick is handed out by its brief, as a READY entry is (FR-012's builder tier)
+            format!("pool-idle: {tree} is free. {} has no queue line and is the scheduling policy's pick ({}){more}; no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  {}\n", u.tasks, i.why, u.command)
         }
     };
     if !i.command.is_empty() {
-        let then = if i.unlisted.is_empty() { "" } else { "Then " };
-        let _ = writeln!(out, "{then}{} is READY, overlapping no task in flight - the policy's pick ({}). Hand it out before this turn ends:", i.tasks, i.why);
+        // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick carries no entry command, so a READY entry is never said after one
+        let _ = writeln!(out, "{} is READY, overlapping no task in flight - the policy's pick ({}). Hand it out before this turn ends:", i.tasks, i.why);
         // GUARD_EDIT_OK: feature 451 T481 - a fix command make builder-brief refuses is said with make queue's flag under it
         // GUARD_EDIT_OK: feature 461 T82 - in the flag's place, not above it: a fix command certain to be refused is not said
         if i.flag.is_empty() {

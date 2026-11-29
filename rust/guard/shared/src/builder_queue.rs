@@ -842,7 +842,8 @@ pub struct Idle {
     // GUARD_EDIT_OK: feature 461 T82 - the block names the policy's pick and why it ranks first (FR-011)
     /// Why the policy ranks the entry where it stands, its feature left to [`Idle::tasks`] ([`policy::Ranked::short`]).
     pub why: String,
-    /// The tasks no queue line names that the policy ranks above the entry, best first, each with the `make queue-add` that lists it.
+    /// The tasks no queue line names that the policy ranks above every entry, best first, the first the pick itself (461 T178), each
+    /// with the `make builder-brief` that hands it out.
     pub unlisted: Vec<Unlisted>,
 }
 
@@ -898,9 +899,12 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     let work: Vec<&policy::Ranked> = r.work.iter().filter(|w| !passed(w)).collect();
     // GUARD_EDIT_OK: feature 461 T82 - the split the gate's commands share (policy::handout): listed work an unlisted task above it
     // outranks by class or form is never named, since its brief is a departure the brief refuses
-    let (above, listed) = policy::handout(&work);
-    let unlisted: Vec<Unlisted> = above
-        .iter()
+    // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick heads the unlisted list with its brief command, the rest after it
+    let (above, pick) = policy::handout(&work);
+    let unlisted_pick = pick.filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
+    let unlisted: Vec<Unlisted> = unlisted_pick
+        .into_iter()
+        .chain(above)
         .map(|w| Unlisted {
             tasks: w.work.name(),
             kind: w
@@ -913,7 +917,7 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
             command: w.work.command.clone(),
         })
         .collect();
-    let Some(pick) = listed.or(above.first().copied()) else {
+    let Some(pick) = pick else {
         return r
             .unread
             .into_iter()
