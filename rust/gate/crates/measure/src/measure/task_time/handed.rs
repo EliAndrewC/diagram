@@ -5,16 +5,17 @@
 //! `dev/measurements/2026-11-28/small-task-floor/results.md`), and no table read them.
 //!
 //! A HAND-IN is its `end` line: its span the hand-in whole, inside the window by its end. Its steps are the lines of the same task,
-//! feature and session inside that span. `pass:<name>` lines nest in `first-pass`'s span, so they are left out of the time no step
-//! covers; that row is the hand-in less its top-level steps, so a missing step's line (a `fetch` the writer names but no hand-in of
-//! 2026-11-29 wrote) shows there.
+//! feature and session inside that span. A part's line nests in its step's span - `pass:<name>` in `first-pass`'s, `apply:<part>`
+//! and `keep:<part>` in their step's (462 T604) - so it is left out of the time no step covers; that row is the hand-in less its
+//! top-level steps, so a missing step's line shows there (`fetch` is no such gap: it runs at the base `origin` alone, and no
+//! hand-in of 2026-11-29 had that base, 462 T604).
 
 use std::fmt::Write as _;
 
 use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
 
-/// The steps in the writer's order (`phase.rs`'s `HAND_IN` doc); a `pass:<name>` follows `first-pass`, a step not named here
-/// follows `lane-start`.
+/// The steps in the writer's order (`phase.rs`'s `HAND_IN` doc); a part follows the step it nests in ([`parent`]), a step not
+/// named here follows `lane-start`.
 const ORDER: [&str; 14] = [
     "found",
     "ready",
@@ -67,14 +68,22 @@ fn span(e: &Event) -> Result<(f64, f64), Raised> {
     Ok((ts(&or_s(e, "t0"))?, ts(&or_s(e, "t1"))?))
 }
 
-/// A step's place: twice its index in [`ORDER`], a `pass:<name>` just after `first-pass`, another just after `lane-start`.
-/// WHY by name, not index: the literal indices of `first-pass` and `lane-start` went stale when T610 added five steps (462 T611).
+/// The step a part's line nests in (462 T604): a `pass:<name>` in `first-pass`, an `<step>:<part>` in the step it names; `None` for a
+/// step's own line.
+fn parent(step: &str) -> Option<&str> {
+    let (head, _) = step.split_once(':')?;
+    Some(if head == "pass" { "first-pass" } else { head })
+}
+
+/// A step's place: twice its index in [`ORDER`], a part just after the step it nests in ([`parent`]), another just after
+/// `lane-start`. WHY by name, not index: the literal indices of `first-pass` and `lane-start` went stale when T610 added five
+/// steps (462 T611).
 fn rank(step: &str) -> usize {
-    let place = |name: &str| ORDER.iter().position(|s| *s == name).unwrap_or_default();
-    match ORDER.iter().position(|s| *s == step) {
-        Some(i) => i * 2,
-        None if step.starts_with("pass:") => place("first-pass") * 2 + 1,
-        None => place("lane-start") * 2 + 1,
+    let place = |name: &str| ORDER.iter().position(|s| *s == name);
+    match (place(step), parent(step).and_then(place)) {
+        (Some(i), _) => i * 2,
+        (None, Some(i)) => i * 2 + 1,
+        (None, None) => place("lane-start").unwrap_or_default() * 2 + 1,
     }
 }
 
@@ -135,7 +144,7 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
                 continue;
             }
             let step = or_s(e, "step");
-            if !step.starts_with("pass:") {
+            if parent(&step).is_none() {
                 covered += b - a;
             }
             add(&step, b - a);
@@ -173,8 +182,8 @@ pub fn table(out: &mut String, h: &HandIns) {
     }
     let _ = write!(
         out,
-        "{} hand-ins ended in the window, {} of them refused or stopped (a nonzero code). Seconds a line: `pass:<name>` lines nest in \
-         `first-pass`; `{BETWEEN}` is each hand-in less its top-level steps; `end` is the hand-in whole.\n\n\
+        "{} hand-ins ended in the window, {} of them refused or stopped (a nonzero code). Seconds a line: a part's line nests in its \
+         step (`pass:<name>` in `first-pass`, `apply:<part>` in `apply`, `keep:<part>` in `keep`); `{BETWEEN}` is each hand-in less its top-level steps; `end` is the hand-in whole.\n\n\
          | step | lines | median s | fewest s | most s | sum s |\n|---|---|---|---|---|---|\n",
         h.runs, h.refused
     );

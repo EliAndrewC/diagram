@@ -53,10 +53,12 @@
 //! what it lists waits on the lane; the hand-in's and the handout's own asks stay on the clone's HEAD, which D13 keeps at
 //! `origin/main` from then on.
 
+use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
+use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::closing::landing;
@@ -609,6 +611,8 @@ pub struct Found {
     body: String,
     guard: String,
     dones: Vec<Done>,
+    /// The parts of a step timed since its line was last written (`parts.rs`, 462 T604).
+    spans: RefCell<Vec<Part>>,
 }
 
 impl Found {
@@ -732,61 +736,6 @@ impl Found {
         unfit(&self.tree, &self.ask())
     }
 
-    /// A BATCH'S FIX-UP KEPT (461 T155; the land crate's `hand_in/fixup.rs`, which has moved the batch's ref onto `sha`): its `done`
-    /// line with the entry it answers (`repair_of`) and NO `handed_in` - it is the batch's next attempt, never a hand-in the lane
-    /// would batch - NO done ref (the tasks' refs are the batch's own changes, which this would write over), the tree released
-    /// and the tasks' starts in it ended.
-    #[must_use]
-    pub fn fixed(&self, sha: &str, at: &str) -> Reply {
-        self.fixed_in(sha, at, &Env::live())
-    }
-
-    pub(crate) fn fixed_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
-        let said = format!("the batch's ONE fix-up: {at} moved onto it, the batch's next attempt (make lane for its place) - no done ref, no hand-in of its own");
-        self.answered_in(sha, None, &said, env)
-    }
-
-    /// A STAGED SETTING'S INTEGRATE REPAIR KEPT (464 T03; the land crate's `hand_in/integrate.rs`, which has moved `at`, `staging`,
-    /// onto `sha`): as a fix-up's ([`Found::fixed`]) - its `done` line with the entry it answers (`repair_of`) and `"base":
-    /// "staged"`, NO done ref and NO `handed_in` - since the commit already stands on `staging`, no lane batches it, a `why` `main`
-    /// entry has no task to key a ref under, and a `why` `revert` entry's task is the failing change's, whose done ref the change's own
-    /// repair builds on and this commit would write over. The tree released and the tasks' starts in it ended.
-    #[must_use]
-    pub fn integrated(&self, sha: &str, at: &str) -> Reply {
-        self.integrated_in(sha, at, &Env::live())
-    }
-
-    pub(crate) fn integrated_in(&self, sha: &str, at: &str, env: &Env) -> Reply {
-        let said = format!("the integrate repair's commit: {at} moved onto it - no done ref, no hand-in for the lane to batch");
-        self.answered_in(sha, Some("staged"), &said, env)
-    }
-
-    /// The `done` line of a commit that answers a repair entry outside the lane's hand-ins ([`Found::fixed`],
-    /// [`Found::integrated`]), the tree released and its starts ended, `said` the reply's words for it.
-    fn answered_in(&self, sha: &str, base: Option<&str>, said: &str, env: &Env) -> Reply {
-        let (p, tree, a) = (&self.p, &self.tree, self.ask());
-        let holder = self.holder();
-        let mut line =
-            json!({"utc": env.now, "event": "done", "tree": tree, "detail": holder, "commit": sha});
-        if let Some(r) = self.repair() {
-            line["repair_of"] = json!(r);
-        }
-        if let Some(base) = base {
-            line["base"] = json!(base);
-        }
-        builder_tree::log_line(p, &line);
-        let mut freed = builder_tree::release(p, a.tasks, a.feature, env);
-        let _ = l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
-        freed.stdout = format!(
-            "builder-done: {} committed as {} (\"{}\"), {said}\n{}",
-            tree.display(),
-            sha.get(..10).unwrap_or(sha),
-            a.subject,
-            freed.stdout
-        );
-        freed
-    }
-
     /// `sha`, the tree's commit, kept under the tasks' done refs, its `done` line logged (for a hand-in with `"handed_in": true` and
     /// `"base"`, the word of the base its commit stands on - `handed_in`, 461 T133: `clone`, `origin`, `staged`, or `start` for a
     /// build half kept off `staging`), the tree released and the next two commands printed (steps 4 to 6).
@@ -805,6 +754,7 @@ impl Found {
 
     fn kept_in(&self, sha: &str, handed_in: Option<&str>, env: &Env) -> Reply {
         let (p, tree, a) = (&self.p, &self.tree, self.ask());
+        let began = SystemTime::now();
         // a carried commit's ref has done its job; the refs left are the commits that wait
         let waiting: Vec<&str> = uncarried(&p.clone, &self.dones)
             .iter()
@@ -826,6 +776,8 @@ impl Found {
             git(&p.clone, &["update-ref", &name, sha]);
             kept.push(name);
         }
+        self.part("refs", began);
+        let began = SystemTime::now();
         let holder = self.holder();
         let mut line =
             json!({"utc": env.now, "event": "done", "tree": tree, "detail": holder, "commit": sha});
@@ -847,14 +799,19 @@ impl Found {
         let same = |f: &str, t: &str| {
             builder_tree::feature_key(f) == key && a.tasks.iter().any(|x| x == t)
         };
-        let (Ok(superseded) | Err(superseded)) = landing::kept(&p.clone, tree, sha, &same);
-        let mut freed = builder_tree::release(p, a.tasks, a.feature, env);
+        self.part("log", began);
+        let kept_fix = || landing::kept(&p.clone, tree, sha, &same);
+        let (Ok(superseded) | Err(superseded)) = self.timed("arbiter", kept_fix);
+        let mut freed = self.timed("release", || {
+            builder_tree::release(p, a.tasks, a.feature, env)
+        });
         freed.stdout.insert_str(0, &superseded);
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
-        if l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks) > 0 {
+        let end = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        if self.timed("marks", end) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
-        let next = crate::builder_queue::dispatch(p, a.feature);
+        let next = self.timed("next", || crate::builder_queue::dispatch(p, a.feature));
         // a hand-in's commit stands on where work lands, its first pass answered: the lane's to land, not `make land`'s (461 T08, D3
         // step 6, `contracts/lane-cli.md`)
         let out = if handed_in.is_some() {
@@ -986,10 +943,14 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         guard: guard.to_owned(),
         dones,
         p,
+        spans: RefCell::default(),
     })
 }
 
+mod answered;
 mod listing;
+mod parts;
+pub use parts::Part;
 pub(crate) mod rest;
 pub(crate) use listing::listed;
 

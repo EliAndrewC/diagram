@@ -40,8 +40,25 @@ pub(super) fn steps(root: &Path) -> Vec<(String, i64)> {
     steps_of(root, None)
 }
 
-/// [`steps`] of `task`'s hand-ins alone, where one is named.
+/// [`steps`] of `task`'s hand-ins alone, where one is named: the steps and the first pass's checks, a step's parts (462 T604,
+/// [`parts`]) left out.
 pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
+    every(root, task)
+        .into_iter()
+        .filter(|(s, _)| s.starts_with("pass:") || !s.contains(':'))
+        .collect()
+}
+
+/// The parts `step` wrote of itself (`<step>:<part>`, 462 T604), each by its part's name, in the order written.
+fn parts(root: &Path, step: &str) -> Vec<String> {
+    let head = format!("{step}:");
+    every(root, None)
+        .into_iter()
+        .filter_map(|(s, _)| s.strip_prefix(&head).map(str::to_owned))
+        .collect()
+}
+
+fn every(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
     lines(root)
         .iter()
         .filter(|l| l["src"] == "hand-in" && task.is_none_or(|t| l["task"] == t))
@@ -79,8 +96,20 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
             ("end", 0)
         ])
     );
+    // 462 T604: apply and keep each say their parts, so a long one says which part ran long
+    assert_eq!(
+        parts(&root, "apply"),
+        ["sweep", "scratch", "detach", "pick"]
+    );
+    let keep = ["refs", "log", "arbiter", "release", "marks", "next"];
+    assert_eq!(parts(&root, "keep"), keep);
     let all = lines(&root);
     assert!(all.iter().all(|l| l["src"] != "land"));
+    let part = all.iter().find(|l| l["step"] == "keep:next").unwrap();
+    assert_eq!(
+        (part["task"].as_str(), part["code"].as_i64()),
+        (Some("T01"), Some(0))
+    );
     let end = all.last().unwrap();
     let got = (end["task"].as_str(), end["feature"].as_str());
     assert_eq!(got, (Some("T01"), Some("9001")));

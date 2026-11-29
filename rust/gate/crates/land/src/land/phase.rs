@@ -120,11 +120,21 @@ impl Land {
 ///   T133: `staging` moved to the commit, its code 1 where the swap was lost; a fix-up's batch ref moved), `carry` (a lost swap's
 ///   commit applied onto the tip that stands, before its `settle` or `commit` again), `keep` (the commit kept, the tree released,
 ///   the next dispatch printed), `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its
-///   exit code). WHY the lines from `ready` to `carry` (462 T610): the time between the steps summed 32.2 s over 12 hand-ins on
+///   exit code). `fetch` runs at the base `origin` alone: at `staged` the base is `staging`'s tip (`base`), at `clone` or a build
+///   half's `start` the tree's HEAD, and no hand-in of 2026-11-29 wrote one for that reason (462 T604). WHY the lines from `ready` to `carry` (462 T610): the time between the steps summed 32.2 s over 12 hand-ins on
 ///   2026-11-29 (most 15.4 s), 2.4-3.5 s before `apply` and 2.4-3.7 s before `first-pass` under load, and a fix-up or integrate
 ///   hand-in wrote only `found` and `end` (464 T05: 15.6 s with no step line);
 /// - inside `first-pass`'s span, one line a check, `pass:<name>` ([`Land::pass_step`]): `history`, `task-rows`, `records`,
-///   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`.
+///   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`;
+/// - inside `apply`'s and `keep`'s spans, one line a part, `<step>:<part>`, each code 0 (462 T604; `Found::part`), written just
+///   before its step's: `apply:sweep` (the stray profraw files), `apply:scratch` (everything staged and the scratch commit made),
+///   `apply:detach` (the scratch refs and the base file written, the tree detached at the base) and `apply:pick` (the no-commit
+///   apply and its verified end); `keep:refs` (the done refs), `keep:log` (the pool log's `done` line), `keep:arbiter` (a round
+///   arbiter's pending fix kept on the commit), `keep:release` (the tree released), `keep:marks` (the tasks' starts ended) and
+///   `keep:next` (the next dispatch, the scheduling policy's pick) - a fix-up's or an integrate repair's keep its `log`, `release`
+///   and `marks` alone. WHY: on 2026-11-29 `apply` ran 0.6 s at its median and 12.6 s at its most, `keep` 0.7 s and 15.6 s, over
+///   134 and 136 lines, and neither step's length followed how far the base had moved (the 12.6 s apply's base 4 files on, a 2.1 s
+///   one's work 10,087 files): its line could not say which part ran long.
 ///
 /// A step that did not run writes none; a landing's own first pass writes none of these.
 pub(super) const HAND_IN: &str = "hand-in";
@@ -137,8 +147,25 @@ pub(super) fn hand_in_line(
     began: SystemTime,
     code: i32,
 ) {
+    hand_in_span(
+        root,
+        (feature, tasks),
+        step,
+        (began, SystemTime::now()),
+        code,
+    );
+}
+
+/// [`hand_in_line`] of a span already ended: a step's part, timed where it ran (462 T604).
+pub(super) fn hand_in_span(
+    root: &Rooted,
+    (feature, tasks): (&str, &[String]),
+    step: &str,
+    span: (SystemTime, SystemTime),
+    code: i32,
+) {
     let make = run_target(Path::new("/proc"), std::process::id());
-    let mut row = phase_row(HAND_IN, step, (began, SystemTime::now()), code, &make, root);
+    let mut row = phase_row(HAND_IN, step, span, code, &make, root);
     row.insert("task".into(), json!(tasks.first()));
     row.insert("feature".into(), Value::from(feature));
     let _ = append_row_with(root, Some(feature), row, root.reader());

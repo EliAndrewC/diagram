@@ -141,3 +141,32 @@ fn every_step_the_writer_names_is_in_its_order() {
     want.extend([BETWEEN, "end"]);
     assert_eq!(steps, want);
 }
+
+/// 462 T604: a step's own parts (`apply:<part>`, `keep:<part>`), as a first pass's checks, nest in their step - each just after
+/// it, in the order written, and out of the time no step covers - so a long `apply` or `keep` says which part of it ran long.
+#[test]
+fn a_steps_parts_nest_in_it_as_the_first_pass_s_checks_do() {
+    let aside = [
+        // 10 s whole: apply 4 (its pick 3), keep 4 (its next 3); 2 s no line covers
+        line("T1", "apply:sweep", ("01:00:00", "01:00:01"), 0),
+        line("T1", "apply:pick", ("01:00:01", "01:00:04"), 0),
+        line("T1", "apply", ("01:00:00", "01:00:04"), 0),
+        line("T1", "keep:next", ("01:00:05", "01:00:08"), 0),
+        line("T1", "keep", ("01:00:04", "01:00:08"), 0),
+        line("T1", "end", ("01:00:00", "01:00:10"), 0),
+    ];
+    let h = of(&aside, (0.0, f64::MAX)).unwrap();
+    let steps: Vec<&str> = h.rows.iter().map(|r| r.step.as_str()).collect();
+    let want = [
+        "apply",
+        "apply:sweep",
+        "apply:pick",
+        "keep",
+        "keep:next",
+        BETWEEN,
+        "end",
+    ];
+    assert_eq!(steps, want);
+    let between = h.rows.iter().find(|r| r.step == BETWEEN).unwrap();
+    assert_eq!(between.sum, 2.0);
+}

@@ -335,9 +335,15 @@ fn log_feature(tree: &Path, feature: &str) -> String {
 
 /// One step of a hand-in's, written as its Phase line at its end (feature 462 T586; the steps and the why: `phase.rs`,
 /// [`super::phase::HAND_IN`]).
+/// The parts the step timed of itself (`Found::part`, 462 T604) go first, each its `<step>:<part>` line.
 fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
     let root = l7r_shared::env::Rooted::process(f.tree());
     let feature = log_feature(f.tree(), f.feature());
+    for part in f.parts() {
+        let name = format!("{step}:{}", part.name);
+        let span = (part.began, part.ended);
+        super::phase::hand_in_span(&root, (&feature, f.tasks()), &name, span, 0);
+    }
     super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
 }
 
@@ -591,6 +597,8 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     let f = hand.f;
     let began = SystemTime::now();
     f.sweep();
+    f.part("sweep", began);
+    let scratch = SystemTime::now();
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
@@ -605,6 +613,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         return Ok(said(format!("hand-in: git commit failed in {} - nothing committed, nothing left staged, the tree still held:\n{}\n", hand.tree.display(), out.trim()), 1));
     }
     hand.sha = must(&hand.tree, &["rev-parse", "HEAD"])?;
+    f.part("scratch", scratch);
     // a step that fails past the scratch commit undoes it: left on HEAD with no ref, the next run found nothing to commit (a
     // reference-transaction hook vetoing the ref, probed 2026-11-27 on git 2.53.0)
     let applied = placed(hand);
@@ -624,13 +633,18 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
 
 /// The scratch refs written, the base file, the tree detached at the base and the scratch commit applied there.
 fn placed(hand: &Hand) -> Result<Applied, String> {
+    let began = SystemTime::now();
     for task in hand.f.tasks() {
         let name = format!("{REFS}{}-{task}", hand.f.feature());
         must(&hand.tree, &["update-ref", &name, &hand.sha])?;
     }
     io(std::fs::write(hand.file("base"), &hand.base))?;
     must(&hand.tree, &["checkout", "-q", "--detach", &hand.base])?;
-    apply(&hand.tree, &hand.sha, false)
+    hand.f.part("detach", began);
+    let began = SystemTime::now();
+    let applied = apply(&hand.tree, &hand.sha, false);
+    hand.f.part("pick", began);
+    applied
 }
 
 /// What a resume's reading of its stop came to: refused, or its work's apply as it stands now.
