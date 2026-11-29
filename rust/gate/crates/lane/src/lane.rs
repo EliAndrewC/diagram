@@ -21,7 +21,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason>] (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=])\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=], make tier-review)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -78,6 +78,10 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
         ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
             crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
         }),
+        // 464 T06: the tier review of a batch, `make tier-review`
+        ["review", rest @ ..] => {
+            in_clone(&|c| crate::review::cli(rest, c, cwd, &l7r_gate_core::record::repo::utc_now()))
+        }
         ["--work", common] => runner::work_cli(Path::new(common), env),
         ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
         _ => reply(String::new(), USAGE.to_owned(), 2),
