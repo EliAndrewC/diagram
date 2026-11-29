@@ -35,7 +35,6 @@ use crate::Reply;
 pub mod asked;
 pub mod beside;
 pub mod book;
-pub mod compare;
 pub mod cross;
 pub mod handed;
 pub mod held;
@@ -797,17 +796,18 @@ pub fn waited(
     Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
 }
 
-/// What [`run`] and [`figures`] book from one [`Gathered`]: the window's ledger, the read-back's, the agents in flight and the page
-/// sessions' phases.
-struct Booked {
-    l: Ledger,
-    whole: Ledger,
-    agents: Vec<columns::Agent>,
-    pages: Vec<Page>,
-}
-
-/// The booking of `g`: each line, run, agent and page phase booked to its task, inside the window and over the read-back.
-fn booked(g: &Gathered) -> Result<Booked, Raised> {
+/// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
+///
+/// # Errors
+///
+/// A log, line or transcript the reader cannot read.
+pub fn run(
+    root: &Path,
+    (since, until, back_h): (&str, &str, f64),
+    only: &str,
+    (projects, clones): (&Path, &Path),
+) -> Result<(String, f64), Raised> {
+    let g = gather(root, (since, until, back_h), (projects, clones))?;
     let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let agent_lines: Vec<Event> = got
         .stream
@@ -843,69 +843,12 @@ fn booked(g: &Gathered) -> Result<Booked, Raised> {
     // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking (461 T100)
     book::lane::book(&mut whole, &got.aside, &g.lanes, batches, got.window);
     book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
-    Ok(Booked {
-        l,
-        whole,
-        agents: flight.agents,
-        pages,
-    })
-}
-
-/// The figures `make measure-compare` sets side by side (461 T210), for the window from `since` to `until`, each as `make task-time
-/// SINCE=<since> UNTIL=<until> [F=<feature>]` reads it: the same gathering, booking and sides, kept as numbers, not text.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
-pub fn figures(
-    root: &Path,
-    (since, until, back_h): (&str, &str, f64),
-    only: &str,
-    (projects, clones): (&Path, &Path),
-) -> Result<compare::Figures, Raised> {
-    let g = gather(root, (since, until, back_h), (projects, clones))?;
-    let b = booked(&g)?;
-    let cross = waited_in(&g, g.window);
-    let landed = landed(&g.got.aside, g.window, only)?.len();
-    let all = total(&sums(&b.l, &|_| true).0);
-    let work = working(&sums(&b.l, &|_| true).0);
-    Ok(compare::Figures {
-        window: g.window,
-        landed,
-        sides: sides(&b.l, cross.both),
-        gm_block: all.block - work.block,
-        tasks: top::folded(&b.l, &|k, c| !landing_side(k, c) && !is_gm(c)),
-        landings: top::folded(&b.l, &|k, c| landing_side(k, c)),
-        cross,
-    })
-}
-
-/// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
-pub fn run(
-    root: &Path,
-    (since, until, back_h): (&str, &str, f64),
-    only: &str,
-    (projects, clones): (&Path, &Path),
-) -> Result<(String, f64), Raised> {
-    let g = gather(root, (since, until, back_h), (projects, clones))?;
-    let Booked {
-        l,
-        whole,
-        agents,
-        pages,
-    } = booked(&g)?;
-    let (got, subs, batches, window) = (&g.got, &g.subs, &g.batches, g.window);
-    let runs = &g.runs;
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
     let waited = waited_in(&g, window);
     let landed = landed(&got.aside, window, only)?;
     let mut x = extra(
         root,
-        (got, &agents, &pages),
+        (got, &flight.agents, &pages),
         subs,
         (&landed, batches, window.0),
         &g.holds,
@@ -1026,8 +969,6 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
     }
 }
 
-#[cfg(test)]
-mod compare_tests;
 #[cfg(test)]
 mod cross_tests;
 #[cfg(test)]

@@ -427,10 +427,11 @@ fn fixup_line(r: &Repair) -> String {
 /// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
 fn block(
     a: &Ask,
-    (key, name): (&str, &str),
+    key: &str,
+    name: &str,
     tree: &Path,
     handoff: &Path,
-    (fixing, tools): (Option<&Repair>, &str),
+    fixing: Option<&Repair>,
 ) -> String {
     // a bundle's scratch files carry its first task's prefix
     let first = a.task.split(',').next().unwrap_or(a.task);
@@ -523,8 +524,6 @@ fn block(
         let _ = writeln!(out, "{}", repair_line(r, tree));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
-    // 461 T210: a measurement starts from the measure subcommands and the earlier records' scripts for its question
-    out.push_str(tools);
     // 462 T599 (the GM 2026-11-29): the criterion a builder picks its work's shape by, not a rule - T595's builder ran its checks 46
     // times over a 40-site path change, 26.6 min against about 8-10 batched; a measurement changes no source, a repair's shape is its line's
     if fixing.is_none() && a.kind != "measurement" {
@@ -614,10 +613,6 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Re
 }
 
 /// [`run`] with the coordinator's sweep hint (462 T599).
-#[expect(
-    clippy::too_many_lines,
-    reason = "the brief's sizing, its tree and its block, one step each, in the order the command asks them"
-)]
 pub(crate) fn hinted(
     args: &[String],
     cwd: &Path,
@@ -677,13 +672,6 @@ pub(crate) fn hinted(
         };
         lines.push((t, line));
     }
-    // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
-    let tools = if a.kind == "measurement" {
-        let said: Vec<String> = lines.iter().map(|(_, l)| l.clone()).collect();
-        tools::line(&clone, &said)
-    } else {
-        String::new()
-    };
     let known = targets(&std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default());
     let mut notes = String::new();
     let named = lines
@@ -731,13 +719,7 @@ pub(crate) fn hinted(
         let _ = writeln!(notes, "builder-brief: NOTE - the build half's handoff {} is not written yet; the closing half reads it first", handoff.display());
     }
     reply(
-        block(
-            &a,
-            (&key, &name),
-            &tree,
-            &handoff,
-            (repair.as_ref(), &tools),
-        ),
+        block(&a, &key, &name, &tree, &handoff, repair.as_ref()),
         format!("{}{notes}", took.stderr),
         0,
     )
@@ -745,4 +727,3 @@ pub(crate) fn hinted(
 
 #[cfg(test)]
 mod tests;
-mod tools;
