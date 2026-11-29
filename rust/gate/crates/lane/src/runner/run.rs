@@ -590,6 +590,27 @@ fn ended_batch(
         .rev()
         .find(|b| b.id == id)
         .map_or(Vec::new(), |b| b.lines);
+    let (fields, ejected, minutes) = landed_line(&lines, id, landed, runs);
+    l.append("landed", &fields)?;
+    let words = said.unwrap_or_else(|| {
+        let on: Vec<&HandIn> = changes
+            .iter()
+            .filter(|h| landed.contains(&h.commit))
+            .collect();
+        ended(id, &on, ejected, runs, minutes)
+    });
+    l.append("owed", &json!({"batch": id, "line": words}))
+}
+
+/// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name
+/// listed as ejected, its `runs` and the sum of its runs' minutes - with that count of ejected and those minutes. The one form
+/// [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write, so every reader of the lane's log reads either ended.
+pub(crate) fn landed_line(
+    lines: &[Value],
+    id: &str,
+    landed: &[String],
+    runs: usize,
+) -> (Value, usize, f64) {
     let ejected: Vec<String> = lines
         .iter()
         .filter(|x| x["event"] == "eject")
@@ -602,18 +623,12 @@ fn ended_batch(
         // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
         .fold(0.0, |a, m| a + m);
     let minutes = (minutes * 10.0).round() / 10.0;
-    l.append(
-        "landed",
-        &json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
-    )?;
-    let words = said.unwrap_or_else(|| {
-        let on: Vec<&HandIn> = changes
-            .iter()
-            .filter(|h| landed.contains(&h.commit))
-            .collect();
-        ended(id, &on, ejected.len(), runs, minutes)
-    });
-    l.append("owed", &json!({"batch": id, "line": words}))
+    let n = ejected.len();
+    (
+        json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
+        n,
+        minutes,
+    )
 }
 
 /// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.

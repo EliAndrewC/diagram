@@ -4,7 +4,8 @@
 //! `origin/main` the clone last fetched), nothing created, and an empty lane ends 0. T12 adds the runner's verbs (`runner.rs`):
 //! `start` (`make lane-start`), `stop [--now]` (`make lane-stop`, `NOW=1`) and the runner's own `--work <common>`; T20 `wait`
 //! (`make lane-wait`, `wake.rs`), the coordinator's wake-up; T152 `hold` and `release` (`make lane-hold REASON=`, `make lane-release`,
-//! `hold.rs`), and the standing hold on `status`'s first line; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
+//! `hold.rs`), and the standing hold on `status`'s first line; 464 T44 `end` (`make lane-end BATCH= REASON=`, `end.rs`), an open
+//! batch ended on the round arbiter's ruling; T130 `tiers` (`make tiers`, `tiers.rs`), the knobs of the three
 //! branches shown and set.
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -21,7 +22,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|end|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -73,6 +74,11 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
                     runner::START_WAIT_S,
                 )
             })
+        }),
+        // 464 T44: an open batch ended on the round arbiter's ruling, `make lane-end BATCH= REASON=` exporting both
+        ["end"] => in_clone(&|c| {
+            let (batch, reason) = (env("BATCH"), env("REASON"));
+            crate::end::end(c, cwd, batch.as_deref(), reason.as_deref())
         }),
         ["tiers"] => in_clone(&crate::tiers::show),
         // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`

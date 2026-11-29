@@ -8,6 +8,7 @@
 pub mod attribute;
 pub mod batch;
 pub mod bisect;
+pub mod end;
 pub mod halve;
 pub mod hold;
 pub mod lane;
