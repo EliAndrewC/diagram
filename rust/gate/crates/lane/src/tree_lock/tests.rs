@@ -4,7 +4,7 @@ use std::time::Duration;
 
 use l7r_gate_core::ci::fixtures::scratch;
 
-use super::{held_by, holder, path, take, wait, LOCK};
+use super::{held_by, holder, path, status_line, take, wait, LOCK};
 
 #[test]
 fn a_try_takes_a_free_lock_names_its_holder_and_lets_it_go_when_dropped() {
@@ -57,6 +57,8 @@ fn a_directory_that_cannot_hold_the_file_is_said_naming_it() {
     let said = wait(&common, "x").unwrap_err();
     assert!(said.contains("not-a-dir"), "{said}");
     assert_eq!(holder(&common), "");
+    // make lane's line (461 T116) says nothing it cannot read
+    assert_eq!(status_line(&common), "");
 }
 
 #[test]

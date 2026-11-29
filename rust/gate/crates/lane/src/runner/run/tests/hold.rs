@@ -1,10 +1,11 @@
 //! A LANDING REFUSAL THAT IS NO CHANGE'S RED, end to end (feature 461 T109; T117's halving part; the round arbiter's ruling on
 //! `ask:lane-T301`): a first-pass HOLD - a started task's mark holding the landing until that task lands - leaves the changes it
 //! holds waiting, never ejected, whether the set it refuses is the batch's first or a halving's half, and the rest runs; once only
-//! held changes are left the batch ends and the runner stops rather than form them again every poll. A refusal BEFORE THE TICKS,
+//! held changes are left the batch ends and the runner goes on, putting them off until `origin/main` moves or the recheck is due (461 T123). A refusal BEFORE THE TICKS,
 //! after a green gate, stops the runner with the batch open: no halving, no ejection, no pin.
 
 use super::*;
+use crate::runner::run::snapshot::HOLD_RECHECK_S;
 
 /// Batch 461-5 attempt 3's row (`l7r-lane/attempts/461-5-3.log`, 2026-11-28), cut, its tasks and path the world's: T09 the started
 /// task, T01 the change it holds, `f/T01.txt` the path the old reading placed it by.
@@ -44,31 +45,85 @@ fn landed_in(w: &World, sha: &str) -> bool {
         .any(|x| x["event"] == "landed" && x["landed"].as_array().unwrap().contains(&json!(sha)))
 }
 
+fn owed(w: &World) -> Vec<String> {
+    w.lane()
+        .iter()
+        .filter(|x| x["event"] == "owed")
+        .map(|x| x["line"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+fn batches(w: &World) -> Vec<Value> {
+    w.lane()
+        .into_iter()
+        .filter(|x| x["event"] == "batch")
+        .map(|x| x["changes"].clone())
+        .collect()
+}
+
+fn lane_at<'a>(w: &'a World, now: &'a dyn Fn() -> f64) -> Lane<'a> {
+    Lane {
+        common: &w.common,
+        now,
+        env: &no_env,
+        moved: unmoved(),
+    }
+}
+
+/// 461 T123: a held change waits with the runner going on - put off by every step, whichever runner, until `origin/main` moves or the
+/// recheck is due - so a later hand-in lands without a `make lane-start`, and a recheck held again says nothing new.
 #[test]
-fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_stops_rather_than_form_it_again()
-{
+fn a_hold_leaves_its_change_waiting_the_rest_lands_and_the_runner_goes_on_forming_it_again_only_once_main_moves_or_the_recheck_is_due(
+) {
     let w = world("lane-run-hold");
     let shas = hand_ins(&w, &["T01", "T02"]);
     held(&w);
     let l = lane_of(&w);
-    let err = step(&l).unwrap_err();
-    assert!(err.contains("461 T01 left waiting on a hold"), "{err}");
-    assert!(err.contains("make land F=461 T=\"T01 T09\""), "{err}");
+    assert_eq!(step(&l), Ok(true));
+    let said = owed(&w);
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert!(
+        said[1].contains("461 T01 left waiting on a hold"),
+        "{said:?}"
+    );
+    assert!(
+        said[1].contains("make land F=461 T=\"T01 T09\""),
+        "{said:?}"
+    );
+    assert!(said[1].contains("the runner goes on"), "{said:?}");
     assert!(ejects(&w).is_empty());
     assert!(repairs::read(&w.common).is_empty());
     assert!(landed_in(&w, &shas[1]));
     assert!(!landed_in(&w, &shas[0]));
-    let last = w.lane().last().unwrap().clone();
-    assert_eq!(last[crate::wake::STOPPED], true);
-    // the batch is ended, not open: the held task's own hand-in is not stuck behind it
+    // the runner did not stop, and the batch is ended, not open: the held task's own hand-in is not stuck behind it
+    assert!(w.lane().iter().all(|x| x[crate::wake::STOPPED] != true));
     assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
-    // the hold still standing, the next start forms T01 alone and stops again - no ejection, no spin
-    let err = step(&l).unwrap_err();
-    assert!(err.contains("batch lane-2"), "{err}");
-    assert!(ejects(&w).is_empty());
-    // the hold gone (its task landed), T01 lands
-    std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
+    let landed = w
+        .lane()
+        .into_iter()
+        .rev()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["hold"]["held"], json!([shas[0]]));
+    // the next step, of this runner or the next start's, forms nothing: origin/main has not moved and the recheck is not due
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(batches(&w).len(), 1);
+    // a later hand-in lands without the held change
+    let three = w.hand_in("461", "T03", "f/T03.txt", "T03\n");
     assert_eq!(step(&l), Ok(true));
+    assert_eq!(batches(&w)[1], json!([three]));
+    assert!(landed_in(&w, &three));
+    // origin/main moved: the held change is formed again, held again, and the recheck says nothing new
+    let before = owed(&w).len();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(batches(&w)[2], json!([shas[0]]));
+    assert_eq!(owed(&w).len(), before, "{:?}", owed(&w));
+    assert!(ejects(&w).is_empty());
+    // the hold gone, origin/main unmoved: put off until the recheck is due, then T01 lands
+    std::fs::remove_file(w.common.join("refuse-T01")).unwrap();
+    assert_eq!(step(&l), Ok(false));
+    let later = || now() + HOLD_RECHECK_S + 1.0;
+    assert_eq!(step(&lane_at(&w, &later)), Ok(true));
     assert!(landed_in(&w, &shas[0]));
     assert!(ejects(&w).is_empty());
 }
@@ -85,7 +140,9 @@ fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on
     // T04's red no change's delta touches: the batch is halved, and its first half meets the hold
     let none = PHASE.replace("lib/two", "lib/none");
     std::fs::write(w.common.join("phase-T04"), format!("{none}\n")).unwrap();
-    let err = step(&lane_of(&w)).unwrap_err();
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    let said = owed(&w);
+    let err = said.last().unwrap();
     assert!(err.contains("461 T01 left waiting on a hold"), "{err}");
     assert!(!err.contains("(make land"), "{err}");
     let out: Vec<Value> = ejects(&w).iter().map(|x| x["change"].clone()).collect();

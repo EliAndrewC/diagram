@@ -7,8 +7,9 @@ use serde_json::{json, Value};
 use super::{done_refs, git, named, Lane};
 use crate::log::{self, HandIn};
 
-/// The batch's end: each landed change's done ref deleted, the `landed` line and its one `owed` line (`said`, an `integrate`
-/// repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
+/// The batch's end: each landed change's done ref deleted, the `landed` line (carrying a hold's `hold`, 461 T123) and its one `owed`
+/// line (`said`, an `integrate` repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127; none for a
+/// hold's recheck held again). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
 /// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
 pub(super) fn ended_batch(
     l: &Lane,
@@ -17,6 +18,7 @@ pub(super) fn ended_batch(
     landed: &[String],
     said: Option<String>,
     runs: usize,
+    hold: Option<&Value>,
 ) -> Result<(), String> {
     // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
     let lane = log::read(l.common);
@@ -31,8 +33,19 @@ pub(super) fn ended_batch(
         .rev()
         .find(|b| b.id == id)
         .map_or(Vec::new(), |b| b.lines);
-    let (fields, ejected, minutes) = landed_line(&lines, id, landed, runs);
+    let (mut fields, ejected, minutes) = landed_line(&lines, id, landed, runs);
+    // a hold's recheck held again, nothing landed or ejected, says nothing new (461 T123, `held.rs`)
+    let quiet = hold.is_some_and(|h| h["again"] == true)
+        && landed.is_empty()
+        && ejected == 0
+        && said.is_none();
+    if let Some(h) = hold {
+        fields["hold"] = h.clone();
+    }
     l.append("landed", &fields)?;
+    if quiet {
+        return Ok(());
+    }
     let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes
             .iter()

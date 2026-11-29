@@ -69,8 +69,9 @@
 //! way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`).
 //!
 //! A FIRST-PASS HOLD IS A WAIT (461 T109): the changes a hold names by task leave the set, neither landed nor ejected, a halving under
-//! way ends, and the rest run again; at the batch's end, ended so the holding task's own hand-in is not stuck behind it, the runner
-//! stops with one `owed` line naming the waiters and the row's `make land` commands, rather than form them again every poll.
+//! way ends, and the rest run again; the batch ends, so the holding task's own hand-in is not stuck behind it, its `landed` line
+//! carrying the hold and one `owed` line a hold naming the waiters and the row's `make land` commands; the runner goes on, and its
+//! step puts the waiters off until `origin/main` moves or their recheck is due ([`held`], 461 T123).
 //!
 //! UNDER THE STAGED SETTING (464 T01, [`snapshot`]): once no hand-in made at `origin` waits, the step's batch is `develop`'s frozen
 //! snapshot, landed from its candidate (origin/main with `develop`'s tip merged in) rather than carried; its resume is the snapshot's.
@@ -186,6 +187,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let pid = std::process::id();
     let who = format!("the lane's runner (pid {pid}), forming a batch");
     let Some(mut held) = tree_lock::take(l.common, &who)? else {
+        tree_held(l)?;
         return Ok(false);
     };
     let filed = file_ruled(l)?;
@@ -214,6 +216,12 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     } else {
         hand_ins.clone()
     };
+    // A HELD CHANGE PUT OFF (461 T123, [`held`]): formed again only once origin/main moves or its recheck is due
+    let off = held::put_off(l, &lane);
+    let at_origin: Vec<HandIn> = at_origin
+        .into_iter()
+        .filter(|h| !off.contains(&h.commit))
+        .collect();
     let w = World {
         hand_ins: &at_origin,
         all: &all,
@@ -243,6 +251,22 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     held.name(&format!("the lane's batch {id} (runner pid {pid})"));
     run_batch(l, &id, &picked)?;
     Ok(true)
+}
+
+/// THE STEP PUT OFF BY ANOTHER HOLDER OF THE TREE (461 T116): a `tree-held` line naming it, once a holding - none where the log's last
+/// `tree-held`, `batch` or `start` line is a `tree-held` naming the same holder - so `lane.jsonl` says why a hand-in waits.
+fn tree_held(l: &Lane) -> Result<(), String> {
+    let holder = tree_lock::holder(l.common);
+    let lane = log::read(l.common);
+    let marks = ["tree-held", "batch", "start"];
+    let last = lane
+        .iter()
+        .rev()
+        .find(|x| marks.iter().any(|m| x["event"] == *m));
+    if last.is_some_and(|x| x["event"] == "tree-held" && x["holder"] == holder.as_str()) {
+        return Ok(());
+    }
+    l.append("tree-held", &json!({"holder": holder}))
 }
 
 /// RECOVERY's run (data-model.md): the open batch `b` of a killed or stopped runner, its `remaining` changes run as a new attempt on
@@ -403,8 +427,9 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         return Ok(());
     }
     fixup::ended(l, id);
-    ended_batch(l, id, changes, &b.landed, said, runs)?;
-    b.waited_stop(l, id)
+    let hold = held::record(l, &log::read(l.common), &b);
+    ended_batch(l, id, changes, &b.landed, said, runs, hold.as_ref())?;
+    hold.map_or(Ok(()), |h| held::say(l, id, &b, &h))
 }
 
 /// A batch's run in progress: the changes neither landed nor ejected, those landed, and the halving under way.
@@ -415,7 +440,7 @@ struct Run {
     halving: Option<(Halving, Vec<HandIn>, Vec<Redden>)>,
     /// The lane's tree as the last attempt left it, where a halving's ejection asks the round arbiter (461 T18).
     tree: PathBuf,
-    /// The changes a hold left waiting (461 T109), with the hold's rows, commands and attempt file, said at the batch's end.
+    /// The changes a hold left waiting (461 T109), with the hold's rows, commands and attempt file, said at the batch's end ([`held`]).
     waited: Vec<HandIn>,
     holds: (Vec<String>, Vec<String>, String),
     /// The batch's fix-up (461 T120, [`fixup`]).
@@ -494,27 +519,6 @@ impl Run {
         self.left.retain(|h| !gone.contains(&h.commit));
         self.halving = None;
         Ok(())
-    }
-
-    /// THE BATCH ENDED, ITS HELD CHANGES WAITING (461 T109): ended, not left open, so the holding task's own hand-in is not stuck
-    /// behind it; the runner stops, as at an unnamed refusal, rather than form the held changes into a batch again every poll - the
-    /// next `make lane-start` (the holding task's hand-in starts one) forms them again, beside it where its hand-in follows them.
-    fn waited_stop(&self, l: &Lane, id: &str) -> Result<(), String> {
-        if self.waited.is_empty() {
-            return Ok(());
-        }
-        let waited: Vec<&HandIn> = self.waited.iter().collect();
-        let (rows, commands, at) = &self.holds;
-        let land = if commands.is_empty() {
-            String::new()
-        } else {
-            format!(" ({})", commands.join("; "))
-        };
-        stopped(
-            l,
-            id,
-            format!("lane: batch {id}: {} left waiting on a hold, not ejected ({}) - the hold ends when the task holding it lands, beside them{land}; the runner stopped, and the next make lane-start forms them again: {at}", named(&waited), rows.join("; ")),
-        )
     }
 
     /// A pushed set: landed, and a halving told it was green.
@@ -910,6 +914,7 @@ mod bring;
 mod eject;
 mod fixup;
 mod flaky;
+mod held;
 mod landed;
 mod names;
 pub(crate) mod snapshot;

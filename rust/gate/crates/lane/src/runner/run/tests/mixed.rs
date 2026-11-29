@@ -81,8 +81,16 @@ make: *** [Makefile:662: land] Error 2
 ";
     std::fs::write(w.common.join("refuse-462:T01"), row).unwrap();
     let l = lane_of(&w);
-    let err = step(&l).unwrap_err();
-    assert!(err.contains("lane-1: 462 T01 left waiting on a hold"));
+    assert_eq!(step(&l), Ok(true));
+    let said: Vec<Value> = w
+        .lane()
+        .into_iter()
+        .filter(|x| x["event"] == "owed")
+        .collect();
+    assert!(said.last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .contains("lane-1: 462 T01 left waiting on a hold"));
     let lines = w.lane();
     let landed = lines.iter().find(|x| x["event"] == "landed").unwrap();
     assert_eq!(landed["landed"], json!([free]));

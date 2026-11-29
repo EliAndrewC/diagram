@@ -2,7 +2,9 @@
 //! batch's id. EVERYTHING WAITING when the gate is free, in hand-in order (FR-003's "in order"), WHATEVER ITS FEATURE (FR-004 as
 //! amended 2026-11-28; the GM: "I would expect the second tier of the landing process to literally just run on everything that has
 //! been completed since the last time we landed things"), cut only at the first waiting hand-in D14 holds behind an open batch and
-//! at [`LANE_MAX`], a knob whose default is no limit. No hand-in lands ahead of an older one it was not batched with. Until T101 a
+//! at [`LANE_MAX`], a knob whose default is no limit. No hand-in lands ahead of an older one it was not batched with - but one a
+//! first-pass hold left waiting, which the step puts off until `origin/main` moves or its recheck is due (461 T123,
+//! `runner/run/held.rs`): it cannot land while its hold stands. Until T101 a
 //! batch was one feature's, cut at another feature's hand-in, because `make land` took one `F=`: an interleaved queue landed in
 //! batches of one (2026-11-28T06:17Z: 462, 461, 462 x7, 461 formed five), and `make land` now takes several features' tasks
 //! (`land/src/land/groups.rs`). Label: the literal order (D5); the cut at a held hand-in the easier route.

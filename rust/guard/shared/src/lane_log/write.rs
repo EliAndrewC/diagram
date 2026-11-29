@@ -20,7 +20,7 @@ use crate::lane_wake::{DIR, FILE};
 
 /// The events of data-model.md's tables, the only ones [`append`] writes.
 // GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
-pub const EVENTS: [&str; 21] = [
+pub const EVENTS: [&str; 22] = [
     "start",
     "stop",
     "batch",
@@ -49,6 +49,8 @@ pub const EVENTS: [&str; 21] = [
     "revert",
     // a backup push of `staging` or `develop` tried (461 T145, plan D16): `branch`, `commit`, `ok`, `seconds`; a failure's `last`
     "backup-push",
+    // the batch step put off by another holder of the lane's tree's lock (461 T116): `holder`, once a holding, not once a poll
+    "tree-held",
 ];
 
 /// The repairs' file, in the lane's directory.

@@ -25,15 +25,49 @@ fn a_hand_landing_holding_the_tree_puts_the_batch_step_off_until_it_lets_go() {
         .unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(false));
-    assert!(w.events().is_empty());
+    // 461 T116: the wait said once on the lane's log, naming the holder - not once a poll
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.events(), ["tree-held"]);
+    assert_eq!(w.lane()[0]["holder"], "a hand landing of 462 T563 (pid 1)");
     assert_eq!(tree_head(&w), moved);
+    // ... and by make lane, while it holds
+    assert!(tree_lock::status_line(&w.common).contains(
+        "the lane's tree is held by a hand landing of 462 T563 (pid 1) - the runner forms no batch until it lets go"
+    ));
     assert_eq!(
         tree_lock::holder(&w.common),
         "a hand landing of 462 T563 (pid 1)"
     );
     drop(held);
+    assert_eq!(tree_lock::status_line(&w.common), "");
     assert_eq!(step(&l), Ok(true));
     assert_eq!(w.origin_holds("a.txt"), "a");
+    // a second holding after the batch is said again
+    let again = tree_lock::take(&w.common, "a hand landing of 462 T563 (pid 1)")
+        .unwrap()
+        .unwrap();
+    assert_eq!(step(&l), Ok(false));
+    let held: Vec<String> = w
+        .events()
+        .into_iter()
+        .filter(|e| e == "tree-held")
+        .collect();
+    assert_eq!(held.len(), 2);
+    drop(again);
+}
+
+/// make lane says nothing of the lock where the runner holds it for a batch: the open batch is its own line.
+#[test]
+fn make_lane_names_no_wait_where_the_runner_itself_holds_the_tree() {
+    let w = world("lane-lock-own");
+    let held = tree_lock::take(&w.common, "the lane's batch lane-1 (runner pid 1)")
+        .unwrap()
+        .unwrap();
+    assert_eq!(
+        tree_lock::status_line(&w.common),
+        "lane: the lane's tree is held by the lane's batch lane-1 (runner pid 1)\n"
+    );
+    drop(held);
 }
 
 #[test]

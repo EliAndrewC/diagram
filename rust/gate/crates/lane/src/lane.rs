@@ -236,8 +236,10 @@ fn status(cwd: &Path) -> Reply {
     let built = runner::built_line(&common, &lane, main.as_deref().map(str::trim));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
     let check = runner::check::status(&common);
+    // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed
+    let tree = crate::tree_lock::status_line(&common);
     reply(
-        held + &report(&world, &subjects, &repairs) + &built + &check,
+        held + &tree + &report(&world, &subjects, &repairs) + &built + &check,
         String::new(),
         0,
     )

@@ -434,7 +434,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     drop_carried(l, &landed, &moved);
     match hold {
         Some(h) if landed.is_empty() && said.is_none() => ended_by_hold(l, id, &d, &tree, &h, runs),
-        _ => ended_batch(l, id, changes, &landed, said, runs),
+        _ => ended_batch(l, id, changes, &landed, said, runs, None),
     }
 }
 

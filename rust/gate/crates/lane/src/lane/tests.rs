@@ -118,6 +118,21 @@ fn an_empty_lane_is_read_without_writing_anything() {
     assert!(!dir.path().join(".git").join(log::DIR).exists());
 }
 
+/// 461 T116: a hand landing holding the lane's tree is said first, with why no batch forms.
+#[test]
+fn status_names_a_hand_landing_holding_the_lane_s_tree() {
+    let dir = repo("lane-status-tree");
+    let held = crate::tree_lock::take(
+        &dir.path().join(".git"),
+        "a hand landing of 462 T563 (pid 1)",
+    )
+    .unwrap()
+    .unwrap();
+    let said = ask(&["status"], dir.path());
+    assert!(said.stdout.starts_with("lane: the lane's tree is held by a hand landing of 462 T563 (pid 1) - the runner forms no batch until it lets go\nlane: 0 hand-in(s)"), "{}", said.stdout);
+    drop(held);
+}
+
 #[test]
 fn status_lists_each_hand_in_s_state_the_open_batch_the_last_landed_and_the_repairs() {
     let dir = repo("lane-status");

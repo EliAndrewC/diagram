@@ -107,5 +107,31 @@ pub fn wait(common: &Path, who: &str) -> Result<Held, String> {
     held_by(got, f, common, who)
 }
 
+/// What `make lane` says of the lock (461 T116): its holder where one holds it now - asked by a try that names nothing and lets go at
+/// once, so the file's text stays the holder's - and, where that is no runner's own name (`the lane's ...`), that the runner forms no
+/// batch until it lets go; empty where it is free or its file cannot be opened. WHY: a hand-in showed `waiting` while a hand landing
+/// held the tree, the batch step put off each poll, with no word of why.
+#[must_use]
+pub fn status_line(common: &Path) -> String {
+    let Ok(f) = open(common) else {
+        return String::new();
+    };
+    if flock(&f, "-n") {
+        let _ = flock(&f, "-u");
+        return String::new();
+    }
+    let who = holder(common);
+    let wait = if who.starts_with(RUNNER) {
+        ""
+    } else {
+        " - the runner forms no batch until it lets go"
+    };
+    format!("lane: the lane's tree is held by {who}{wait}\n")
+}
+
+/// How each of the runner's own holders' names opens (`runner/run.rs`'s step and resume, the start's reset): `make lane` names no wait
+/// where the runner itself holds the tree.
+pub const RUNNER: &str = "the lane's ";
+
 #[cfg(test)]
 mod tests;
