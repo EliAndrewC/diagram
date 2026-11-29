@@ -145,6 +145,18 @@ mkrepo b1t withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add 
 rm -rf .gencache; echo tooling >> seed.txt; git add -A; git commit -qm tooling
 check "a fresh tree's push that touches no engine path ships" b1t ok
 has "...nothing redrawn" b1t '[ ! -f .git/redrawn ]'
+# GUARD_EDIT_OK: 462 T590 - A DELTA NO DRAWING IS DRAWN FROM REDRAWS NOTHING: the route's list counts every `rust/**/*.rs`, so a change
+# to a tooling crate (461 T169's hand-in, rust/gate/crates/lane alone) ran the redraw, which drew every map a stale engine binary left
+# not current (23.6 s); only a path an engine is built from or a map's spec (`l7r-gate pool drawn-from`) asks the drawing
+mkrepo b1l withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
+rm -rf .gencache; mkdir -p rust/gate/crates/lane/src; echo 'fn f() {}' > rust/gate/crates/lane/src/lane.rs; git add -A; git commit -qm lane
+check "a fresh tree's push that changes a tooling crate alone ships" b1l ok
+has "...nothing redrawn" b1l '[ ! -f .git/redrawn ]'
+# ...and the gate's job on the other side: a change to an engine's source redraws the map its stale binary left not current
+mkrepo b1e withmap; printf 'map:\n\t@touch .git/redrawn\n' >> Makefile; git add -A; git commit -qm gen; git update-ref refs/remotes/origin/main HEAD
+rm -rf .gencache; mkdir -p rust/phases/src; echo 'fn f() {}' > rust/phases/src/lib.rs; git add -A; git commit -qm phases
+check "a fresh tree's push that changes the hamlet engine: refused while its map is not current" b1e blocked
+has "...the map redrawn" b1e '[ -f .git/redrawn ]'
 
 # The two shapes the bare `grep FAITHFUL` used to let through (feature 156, 2026-08-29). The first is
 # the dangerous one: a spec a reviewer REJECTED shipped as if it had passed.

@@ -3596,12 +3596,16 @@ After the move two edits were made to satisfy the plan lint, neither changing a 
 
 ### T590 (<why: the finding or measurement that files it>)
 
+### T591 (<why: the finding or measurement that files it>)
+
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
 | step | alone off: fixed and pinned | fresh block vs HEAD | pool manifests moved | the last resort |
 |---|---|---|---|---|
 
 ### T590 Approach (checklist part A)
+
+### T591 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

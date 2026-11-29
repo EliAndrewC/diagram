@@ -34,7 +34,7 @@ pub mod walk;
 pub use walk::{walk, Kind, Map, Walk, DECLARATION, LEGACY, LIVE, TREES};
 
 const USAGE: &str =
-    "usage: pool index | find <map> [<suffix>] | list | map <map>... | map --all | maps [--scope auto|reference|all] [--tier <row>] | counts <tree> (a counting build)\n";
+    "usage: pool index | find <map> [<suffix>] | list | map <map>... | map --all | maps [--scope auto|reference|all] [--tier <row>] | drawn-from <path>... | counts <tree> (a counting build)\n";
 
 /// What a command says: `(stdout, stderr, exit code)`.
 pub type Said = (String, String, i32);
@@ -257,6 +257,18 @@ pub fn cli(args: &[String], root: &Path) -> Said {
         ["find", name, suffix] => find_cli(root, name, Some(suffix)),
         ["list"] => list_cli(root),
         ["maps", ref rest @ ..] => maps::cli(root, rest),
+        // the paths of a delta a live map's drawing is drawn from, a line each (462 T590: the review gate redraws for these alone)
+        ["drawn-from", ref paths @ ..] => (
+            paths.iter().filter(|p| cache::engine::drawn_from(p)).fold(
+                String::new(),
+                |mut out, p| {
+                    let _ = writeln!(out, "{p}");
+                    out
+                },
+            ),
+            String::new(),
+            0,
+        ),
         ["map", ref rest @ ..] => map::cli(
             root,
             rest,

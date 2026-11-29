@@ -152,3 +152,64 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         .unwrap_err()
         .contains("did not start"));
 }
+
+/// A tooling crate's change is no drawing's (461 T169's hand-in: rust/gate/crates/lane alone); an engine's source, the workspace's
+/// manifest, a pool spec and the building types' declaration each are (462 T590).
+#[test]
+fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
+    for p in [
+        "rust/gate/crates/lane/src/lane.rs",
+        "rust/gate/crates/reviews/src/reviews/owed.rs",
+        "rust/guard/src/guards/pool_idle_hooks.rs",
+        "scripts/gates/review-gate.sh",
+        "l7r/diagram/knobs.json",
+        "specs/462-efficiency-backlog/tasks.md",
+    ] {
+        assert!(!super::drawn_from(p), "{p}");
+    }
+    for p in [
+        "rust/mode_a/src/compound/cli.rs",
+        "rust/phases/src/lib.rs",
+        "rust/gate/crates/pool/src/cache.rs",
+        "rust/guard/shared/src/tiers.rs",
+        "rust/Cargo.lock",
+        "pool/hamlets/sawada/sawada.spec.json",
+        "l7r/diagram/buildings/types.json",
+    ] {
+        assert!(super::drawn_from(p), "{p}");
+    }
+}
+
+/// THE LIST HOLDS WHAT EACH ENGINE IS BUILT FROM: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every
+/// path crate `rust/mode_a` names, is drawn from - so an engine that comes to build on another crate fails here until the list names it
+/// (the launcher's whole `rust/guard` aside: an engine links its `shared` crate alone).
+#[test]
+fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let launcher = std::fs::read_to_string(tree.join("scripts/gates/l7r-gate.sh")).unwrap();
+    let mut seen = 0;
+    for arm in ["l7r_mode_a --bin l7r-mode-a", "l7r_phases --bin hamlet"] {
+        let at = launcher.find(arm).unwrap();
+        let line = launcher[at..]
+            .lines()
+            .find(|l| l.contains("SOURCES=("))
+            .unwrap();
+        for src in line
+            .split('"')
+            .map(|w| w.trim().trim_end_matches(')'))
+            .filter(|w| w.starts_with("/rust/"))
+        {
+            seen += 1;
+            assert!(super::drawn_from(&format!("{}/x.rs", &src[1..])), "{src}");
+        }
+    }
+    assert!(seen >= 6, "{seen}");
+    let manifest = std::fs::read_to_string(tree.join("rust/mode_a/Cargo.toml")).unwrap();
+    for dep in manifest.split("path = \"../").skip(1) {
+        let dir = &dep[..dep.find('"').unwrap()];
+        assert!(
+            super::drawn_from(&format!("rust/{dir}/src/lib.rs")),
+            "{dir}"
+        );
+    }
+}
