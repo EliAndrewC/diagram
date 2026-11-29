@@ -35,6 +35,9 @@
 //! lane filed them (`<feature>:<task>` in a batch of several features), and they hold its builder's tree: a DECISION of T155, the
 //! entry briefed as filed, as every repair is. One git read, asked only of a batch in that state.
 //!
+//! THE STAGED SETTING'S `why` `main` AND `why` `hold` ENTRIES (464 T03, T07; [`staged`]) are filed with no `eject` line - nothing is
+//! ejected - so rule 1 does not read them: each is open by its own rule there.
+//!
 //! The lane's own `log::repairs_open` (`make lane`'s status) lists these same entries by id (461 T65); this offers.
 //!
 //! Of the open ones, [`offer`] passes over two kinds with a line, and the rest are READY:
@@ -198,6 +201,16 @@ impl Repair {
     fn integrate_read(&self) -> String {
         if self.why == "push" {
             return format!("the push's output {}", self.attempt);
+        }
+        // 464 T07: a hold is read from the first pass that held it, with its rows and the commands they name (the first `NAMED`)
+        if self.why == staged::WHY_HOLD {
+            let shown = self.units.iter().take(NAMED).cloned().collect::<Vec<_>>();
+            let held = if shown.is_empty() {
+                String::new()
+            } else {
+                format!("; held by: {}", shown.join("; "))
+            };
+            return format!("the first pass's output {}{held}", self.attempt);
         }
         // 464 T03: a red merge that took main is read from the gate's output; a taking's conflict from its merge, a revert that
         // cannot be made from its revert, each with its stopping paths as a carry's conflict is
@@ -375,6 +388,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
         // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
         if staged::is_main(&e) {
             out.extend(staged::main_open(common, &e, &lane, &dones));
+            continue;
+        }
+        // a `why` `hold` entry is filed with no eject line by design (464 T07, `staged.rs`)
+        if staged::is_hold(&e) {
+            out.extend(staged::hold_open(common, &e, &dones));
             continue;
         }
         let id = e["repair"].as_str().unwrap_or_default();

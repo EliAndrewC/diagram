@@ -207,3 +207,68 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
 }
+
+/// RED FIRST (464 T07): the develop-to-main tier's hold entry (the lane's `runner/run/snapshot.rs`, `why` `hold`, batch
+/// `hold-<first batch>`) is filed with no `eject` line by design - the held change failed nothing and stays in the chain - so rule 1
+/// never offered it and the fresh agent D22 names was never briefed. Open while no done line answers it and its held change is not
+/// on `origin/main`; its tasks the entry's, read from the first pass's output with the rows and the commands they name.
+#[test]
+fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main() {
+    let (_dir, common, base, held) = clone("hold");
+    let clone = common.parent().unwrap();
+    let entry = format!(
+        r#"{{"utc": "2026-11-29T01:00:00Z", "repair": "r6", "feature": "461-landing-lane", "tasks": ["T01"], "kind": "integrate", "ejected": ["{held}"], "batch": "hold-lane-1", "why": "hold", "units": ["T01 waits for T09", "make land F=461 T=\"T01 T09\""], "attempt": "/a/lane-3-1.log"}}"#
+    );
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), "");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", &base]);
+    let o = offer(&common, &[]);
+    assert_eq!(ids(&o.ready), ["r6"]);
+    let r = &o.ready[0];
+    assert_eq!(
+        (r.key.as_str(), r.tasks.clone(), r.changes.clone()),
+        ("461", vec!["T01".to_owned()], vec![held.clone()])
+    );
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=T01 F=461 KIND=fix REPAIR=r6"
+    );
+    assert_eq!(
+        r.read(),
+        "the first pass's output /a/lane-3-1.log; held by: T01 waits for T09; make land F=461 T=\"T01 T09\""
+    );
+    assert!(r.crates().is_empty());
+    // no rows on the entry: the output alone
+    let bare = Repair {
+        units: Vec::new(),
+        attempt: "/a/x.log".to_owned(),
+        ..r.clone()
+    };
+    assert_eq!(bare.read(), "the first pass's output /a/x.log");
+    // its task's tree held: in flight
+    let tree = crate::builder_pool::Tree {
+        tree: common.join("x"),
+        feature: "461".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        since: String::new(),
+    };
+    assert!(offer(&common, &[tree]).ready.is_empty());
+    // the held change lands (origin/main holds it): closed
+    git(&clone, &["update-ref", "refs/remotes/origin/main", &held]);
+    assert!(open(&common).is_empty());
+    git(&clone, &["update-ref", "refs/remotes/origin/main", &base]);
+    assert_eq!(ids(&open(&common)), ["r6"]);
+    // with no origin/main the clone has not fetched, still open
+    git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    assert_eq!(ids(&open(&common)), ["r6"]);
+    // answered: closed
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "461 T01", "commit": "fff", "repair_of": "r6"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
