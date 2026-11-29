@@ -73,7 +73,8 @@ is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"
 is "print-fresh: the tree's own binary" "$TMP/own-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
 L=$TMP/linked; git -C "$C" worktree add -q --detach "$L" develop 2>/dev/null
 mkdir -p "$L/scripts/gates" "$L/scripts/hooks/lib"; cp "$C/scripts/gates/l7r-gate.sh" "$L/scripts/gates/"; cp "$C/scripts/hooks/lib/"*.sh "$L/scripts/hooks/lib/"
-is "a linked tree's own make: its own build" "own x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
+echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-l7r-gate.6.sh)
+is "a linked tree that edits a tool source: its own build" "own x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
 is "fresh-binary call naming this tree's build (hooks-test): its own" "own x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
 is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
 # a second staged clone does not take the tools while the first stands

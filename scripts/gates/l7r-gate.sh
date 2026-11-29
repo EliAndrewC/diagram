@@ -119,6 +119,26 @@ elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
 elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
 elif stale; then
+  # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
+  # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
+  # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
+  # where it would else build, and only where the tree-own rule above did not already send it to the tools; a tree that edits a tool
+  # source differs, and still tests its own build. A print-fresh call (hooks-test's naming of THIS tree's build) and the seams build as
+  # before. The compare's price and its kept answer: `tools_same` in `../hooks/lib/tool-source.sh`.
+  if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] \
+    && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
+    . "$HERE/../hooks/lib/tool-source.sh"
+    tools_at "$real"; tools_clone_of "$TREE"
+    if [ -n "$TOOLS_CLONE" ] && [ "$TREE" != "$TOOLS_CLONE" ]; then
+      tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
+      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" \
+        "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; then
+        L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
+        export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
+        exec "$TOOLS_BIN" "$@"
+      fi
+    fi
+  fi
   # THE LINKER (T96): the build runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld) whatever directory called it,
   # and refuses with the fix when that file's lld is not this toolchain's
   . "$TREE/scripts/hooks/lib/lld-path.sh"

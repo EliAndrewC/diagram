@@ -10,8 +10,9 @@
 # minutes (docs/session-clones.md, "The three branches and the switch").
 #
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
-# `L7R_*_FRESH`, the target and cargo seams - and every builder's, check or lane tree's own make: a candidate change is tested by
-# the build of the tree it is in, or no tier would ever run it. Under `origin` nothing here acts: the record off, every call as before.
+# `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
+# every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. A tree whose
+# sources match one runs that build (461 T213, `tools_same`): the same program, not built again. Under `origin` nothing here acts: the record off, every call as before.
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
@@ -98,6 +99,42 @@ tools_use() {
   return 0
 }
 
+# tools_same <tree> <name> <stamp> <path>...: TOOLS_BIN, a kept good build's binary <name> (the good build first, then the one kept
+# before it) whose commit's <path>s - the sources <name> builds from - are the tree's own, uncommitted and untracked files included;
+# empty, and return 1, where none is (461 T213: a pool tree's own tool builds were 43.8% of the machine's compiler looks, T207's
+# census of 2026-11-29, though most trees edit no tool source). The tools must be on for the tree's clone (`tools_check` first).
+# THE PRICE: the compare is `git diff --quiet <sha> -- <paths>` and `git ls-files -o` over the same paths, about 32 ms in a pool tree
+# (15-18 and 15-17 ms, 1,560 tracked files, 2026-11-29), paid only where the tree's own build is stale - where it would else build;
+# a match is kept in <stamp> (the sha), so a later call pays one `find -newer` of the paths (about 11 ms) while nothing moved.
+tools_same() {
+  local tree=$1 name=$2 stamp=$3 d sha tried= kept
+  shift 3
+  TOOLS_BIN=
+  tools_first "$TOOLS/on"; [ -n "$TOOLS_LINE" ] || return 1
+  # the match kept: its build still there, and no source newer than the stamp (an edit, a new or removed file, a checkout)
+  tools_first "$stamp"; kept=$TOOLS_LINE
+  if [ -n "$kept" ] && [ -x "$TOOLS/good.$kept/$name" ] \
+    && [ -z "$(find "$@" -newer "$stamp" -print -quit 2>/dev/null)" ]; then
+    TOOLS_BIN=$TOOLS/good.$kept/$name; return 0
+  fi
+  # the good build first, then the kept ones newest first: the newest of builds alike in these sources answers
+  while IFS= read -r d; do
+    d=${d%/}; [ -x "$d/$name" ] || continue
+    tools_first "$d/commit"; sha=$TOOLS_LINE
+    [ -n "$sha" ] && [ -d "$TOOLS/good.$sha" ] || continue
+    case " $tried " in *" $sha "*) continue ;; esac; tried="$tried $sha"
+    # the stamp's time is taken BEFORE the compare, so an edit made during it is newer than the stamp
+    mkdir -p "${stamp%/*}" 2>/dev/null && : > "$stamp.new" 2>/dev/null || return 1
+    if git -C "$tree" diff --quiet "$sha" -- "$@" 2>/dev/null \
+      && [ -z "$(git -C "$tree" ls-files -o --exclude-standard -- "$@" 2>/dev/null)" ]; then
+      printf '%s\n' "$sha" >> "$stamp.new"; mv -f "$stamp.new" "$stamp"
+      TOOLS_BIN=$TOOLS/good.$sha/$name; return 0
+    fi
+  done < <(printf '%s\n' "$TOOLS/good"; ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
+  rm -f "$stamp.new" "$stamp"
+  return 1
+}
+
 # tools_refresh <clone> <sha>: develop's <sha> checked out into src, built, checked and made the good build - or stamped failed, the
 # good build left as it was, with one line saying so. Run under the lock by tools_check.
 tools_refresh() {
@@ -149,7 +186,15 @@ tools_refresh() {
   printf '%s\n' "$sha" > "$new/commit"
   # the link swapped in one rename: a call never finds no good build mid-move; the build before is kept (a runner may still run it)
   ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
-  for d in "$TOOLS"/good.*/; do d=${d%/}; case ${d##*/} in "good.$sha"|"good.$good") ;; *) rm -rf "$d" ;; esac; done
+  # THE KEPT BUILDS (461 T213): the newest L7R_TOOLS_KEEP (a GUESS knob, 8; never under the two above) stay, so a pool tree whose base
+  # is a few tool changes behind develop still matches one (`tools_same`) - 156 of develop's 346 commits in the day to 2026-11-29 23:20Z
+  # moved a tool source, so with two kept a tree fell to its own build at its second; each is 56 MB
+  local keep=${L7R_TOOLS_KEEP:-8} n=0
+  [ "$keep" -ge 2 ] 2>/dev/null || keep=2
+  while IFS= read -r d; do
+    d=${d%/}; case ${d##*/} in "good.$sha"|"good.$good") continue ;; esac
+    n=$((n + 1)); [ "$n" -le $((keep - 2)) ] || rm -rf "$d"
+  done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   rm -f "$TOOLS/failed" "$TOOLS/notice"
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
 }
