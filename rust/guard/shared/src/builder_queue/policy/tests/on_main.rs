@@ -1,0 +1,150 @@
+//! 464 T37: work whose hand-in is already on origin/main, its box still open, is passed over and named as owed its tick - the
+//! 2026-11-29 case (462 T594, built at c6f5301017 and on main for hours, handed to a builder who found it done) and the form of a
+//! task built inside another's hand-in (464 T23 inside T24's, T32 inside T20's, T38 inside T45's).
+
+use super::*;
+
+/// A git call in `clone` that must succeed; its stdout, trimmed.
+fn git(clone: &Path, args: &[&str]) -> String {
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(clone)
+        .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    String::from_utf8_lossy(&o.stdout).trim().to_owned()
+}
+
+/// An empty commit with `message`; its sha.
+fn commit(clone: &Path, message: &str) -> String {
+    git(clone, &["commit", "-q", "--allow-empty", "-m", message]);
+    git(clone, &["rev-parse", "HEAD"])
+}
+
+fn done(detail: &str, sha: &str) -> String {
+    format!("{{\"utc\": \"2026-11-29T03:49:40Z\", \"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true, \"base\": \"staged\"}}\n")
+}
+
+#[test]
+fn the_2026_11_29_case_a_task_whose_hand_in_is_on_origin_main_is_passed_over_and_owed_its_tick() {
+    let (_dir, clone) = world("on-main", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T533 disk\n- [ ] T301 disk\n- [ ] T550 [perf] faster, no line\n- [ ] T594 [bugfix] built, on main, its box open\n",
+    );
+    let head = git(&clone, &["rev-parse", "HEAD"]);
+    // T82's hand-in built T81 inside it, by the line `make decide` holds (451 T307)
+    let built = commit(
+        &clone,
+        "461 T82: a defect\n\nBuilt here: T81 - its policy\n",
+    );
+    let first = commit(&clone, "462 T550: its first half");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    // T550's last hand-in is not on main: it is still offered
+    let second = commit(&clone, "462 T550: its second half");
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[
+            done("462 T594", &head),
+            done("461 T82", &built),
+            done("462 T550", &first),
+            done("462 T550", &second),
+        ]
+        .concat(),
+    );
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    for gone in ["462 T594", "461 T81", "461 T82"] {
+        assert!(
+            !offered.contains(&gone.to_owned()),
+            "{gone} offered: {offered:?}"
+        );
+    }
+    assert!(offered.contains(&"462 T550".to_owned()), "{offered:?}");
+}
+
+#[test]
+fn the_tasks_owed_their_tick_are_named_with_the_form_read() {
+    let (_dir, clone) = world("owed", &format!("461 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T550 [perf] faster\n- [ ] T594 [bugfix] built, on main\n",
+    );
+    let x = git(&clone, &["rev-parse", "HEAD"]);
+    let a = commit(
+        &clone,
+        "461 T82: a defect\n\nBuilt here: T81 - its policy\n",
+    );
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let gone = "fedcba9876543210fedcba9876543210fedcba98";
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[
+            done("462 T594", &x),
+            done("461 T82", &a),
+            done("462 T550", gone),
+            done("777 T1", &x),
+        ]
+        .concat(),
+    );
+    let r = ranked(&clone, "");
+    let said: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{}: {}", o.name(), o.why()))
+        .collect();
+    let short = |s: &str| s[..10].to_owned();
+    assert_eq!(
+        said,
+        [
+            format!(
+                "461 T81: built inside 461 T82's hand-in {} (Built here: T81), on origin/main",
+                short(&a)
+            ),
+            format!("461 T82: its done line's {} is on origin/main", short(&a)),
+            format!("462 T594: its done line's {} is on origin/main", short(&x)),
+        ]
+    );
+    // a commit the clone lacks (T550's) is never on main; no origin/main: nothing is owed and the work is offered as before
+    git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    let r = ranked(&clone, "");
+    assert!(r.owed.is_empty());
+    assert!(names(&r.work).contains(&"462 T594".to_owned()));
+}
+
+/// The three forms of a task built inside another's hand-in, read from the 2026-11-29 commits' own words; a mention is none.
+#[test]
+fn a_hand_in_s_message_names_a_task_built_inside_it_by_three_forms_and_a_mention_by_none() {
+    let t = |key: &str, m: &str| -> Vec<String> {
+        super::super::on_main::inside(key, m)
+            .into_iter()
+            .map(|(k, t, f)| format!("{k} {t} [{f}]"))
+            .collect()
+    };
+    assert_eq!(
+        t("464", "464 T24, T23: audit entries\n\nBuilt here: T23 - rust/guard/shared/src/tiers.rs module doc restated\n"),
+        ["464 T23 [Built here: T23]"]
+    );
+    assert_eq!(
+        t("464", "Built here: T7, and T8; - two\n"),
+        ["464 T7 [Built here: T7]", "464 T8 [Built here: T8]"]
+    );
+    assert_eq!(
+        t("464", "464 T45: lane-13's fix-up carried; closes 464 T38 (the same snapshot.rs lint)\n\n- T39/T40 placed after T38 in tasks.md\n"),
+        ["464 T38 [closes 464 T38]"]
+    );
+    assert_eq!(
+        t("464", "Closes T9.\nCloses 462 X1\n"),
+        ["464 T9 [Closes 464 T9]"]
+    );
+    assert_eq!(
+        t(
+            "464",
+            "464 T20 (and T32's fix): a red tier review\n(and Tx) (and T5a)\n"
+        ),
+        ["464 T32 [(and T32's]"]
+    );
+    assert!(t("464", "closes the box; T38 named here, not ticked\n").is_empty());
+}

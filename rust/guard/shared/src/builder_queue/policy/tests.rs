@@ -392,6 +392,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         unlisted: Vec::new(),
         bugfixes: BTreeSet::new(),
         known: BTreeSet::new(),
+        on_main: BTreeSet::new(),
     };
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));
@@ -623,3 +624,6 @@ fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_eve
     );
     assert!(ranked(&clone, "").work.iter().all(|w| w.work.key != "461"));
 }
+
+// GUARD_EDIT_OK: feature 464 T37 - the work whose hand-in is on origin/main, its box open
+mod on_main;
