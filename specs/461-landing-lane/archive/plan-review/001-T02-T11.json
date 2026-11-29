@@ -1,0 +1,926 @@
+{
+ "blocks": {
+  "### T02 (D12's other figures, the night's concurrency and the likeness test, completing phase 0's baseline)": {
+   "sha256": "f1224bb435464d237febb11b41ef1142e7922f156fd100f14a79e23d84662bb8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T02 Approach (checklist part A)": {
+   "sha256": "579b59c73cddf59977c956e505a36ebed0af7b266edf5911581ffffb826bcd79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T04 (plan, \"Found and left\": the land help and the gate line say a coverage run happens that does not)": {
+   "sha256": "1b900f292926fb560ffd8d53e247b7716da0403952f25d3b1cd8089df82c1ddf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T04 Approach (checklist part A)": {
+   "sha256": "9359fb96dbaa2a9dfcd13cc0b82ab21baccfd18608b5d13f5599869b536f544b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T05 (phase 1's first task: the XIII baseline, D3's no-commit form and its own verified end, D4's flight question)": {
+   "sha256": "e09da8270e98a4c257d2404a3078bab0cb5312f039f49181eed3357984825349",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T05 Approach (checklist part A)": {
+   "sha256": "8ae32daf879dc841d0fada4b39aba752847c96824e8e13f46d35b7db9c9d2bf3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T06 (phase 1: the first pass in its hand-in mode, D4)": {
+   "sha256": "5c14eaa2f865662e8774e4c170ace9f15ac4b3d722932149c293a4729d1195f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T06 Approach (checklist part A)": {
+   "sha256": "b13a8dca3f5bdfdde469defb46377219d6277abb0708145d2c10e0bc9ccd27d2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T07 (phase 1: the hand-in's apply, its conflict stop and its resume, D3 steps 1-3, 5, 6)": {
+   "sha256": "a1e7f0d432d2269548c8b8a866530410be94bc909d95c600d539674d66cca221",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T07 Approach (checklist part A)": {
+   "sha256": "79d1d8687f12779118dfdac5287b83b0ce06c5155bab4457595af910f1f6c18d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T08 (phase 1: the first pass at hand-in wired, and `make builder-done` pointed at the hand-in, D3 step 4 and 6, D4)": {
+   "sha256": "db07b3bef8d90064b14b0b5411a7ea3fd8fac658aa3931bbab39b7b550f63c1b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T08 Approach (checklist part A)": {
+   "sha256": "4b9a2f079de6fd597eb053192bfa71ea728f37dd6238abd189300e99a5fefea4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T09 (D14, the handout half: a closing half no longer waits for its build half's carry)": {
+   "sha256": "7ace004d51722834651e3c8133224f277092063e8da33d800a0625b718070107",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T09 Approach (checklist part A)": {
+   "sha256": "92704dc406182c481e021827042ef068d0fbe84265bafb77f1eb1992f03fa381",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T10 (phase 1's measurement on real work, US2 and SC-002: the hand-in in use since T43 landed)": {
+   "sha256": "986ebfecdce0a6caae6943950b09c00a5d9f33ed670510106869e5037bfdcafb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T10 Approach (checklist part A)": {
+   "sha256": "4ab6b4b1d8dce7ed8cc05bccdd94ff23e02ef26acd13d722955abdd61746b02d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T11 (D2, D8, D15: phase 2's first task, the lane crate and its log, which T12-T22 build on)": {
+   "sha256": "d543c969ce4971d999dd108941b8ce2be904787d86b9d2abb4f644198925ec94",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T11 Approach (checklist part A)": {
+   "sha256": "8376896acfe49d0a977b4ea2e2727dbfadc3d60b0b4856e70c6befa6f85fb6fc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T02": {
+   "section_sha256": "1174278984e19af7fcfdbf8ed465dc9c7131321bdacc021b03a5048e9193b6ca",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T02-script",
+     "summary": "A sibling script night-figures.py gives D12's non-token figures; tokens stay in T01's night-tokens.py; record is T02's section of results.md",
+     "class": "within",
+     "why": "Implementation layout of the before-measurement FR-006/FR-007/FR-010 and SC-005 require; FR-006's tokens are still measured (by T01). Narrows nothing asked."
+    },
+    {
+     "id": "T02-sources-kept",
+     "summary": "Reads the pool log, the event log's make land rows and the sampler's samples; keeps no-content extracts under kept/ so figures re-derive after rotation",
+     "class": "within",
+     "why": "Sources are the ones FR-010 names (trees held from the pool's log, machine load); keeping extracts makes the before figure reproducible for SC-005's comparison. Adds no behavior."
+    },
+    {
+     "id": "T02-like-knobs",
+     "summary": "The like test (rerun in phase 5) with GUESS knobs LIKE_MIN_H 8, LIKE_TREES_BAND 0.5, LIKE_LOAD_BAND 0.75..1.25",
+     "class": "within",
+     "why": "FR-010 says 'eight hours or more' (LIKE_MIN_H 8 matches) and 'close to' without a number; the bands quantify 'close'. The GM's own case (one builder against four) is NOT LIKE under the 0.5 trees band read either as absolute or as ratio, so the test serves the seventh message's purpose. Marked GUESS, not presented as measured."
+    },
+    {
+     "id": "T02-silent-point",
+     "summary": "'Eight hours or more of builder work' read as wall span, tree-hours printed beside",
+     "class": "within",
+     "why": "An interpretation of a phrase the spec leaves open, stated openly with the other reading printed. Near the night's concurrency (about 3.2 trees) 8 h of wall span is about 25 tree-hours, so the wall reading is the stricter one, and an idle-heavy window that would pass on wall span is caught by the trees-held band. Neither reading guts FR-010's purpose. Note: the block uses tree-hours as SC-005's 'hour of builder work' denominator (3.77 a tree-hour) - a different quantity from the window-length test, which is consistent as long as both are stated, as they are. That D12 is silent here was not verifiable from the bundle (D12 is not in it)."
+    },
+    {
+     "id": "T02-windows",
+     "summary": "Headline window 04:30Z-14:29Z, with the whole 02:00Z-14:29Z window's figures given beside it",
+     "class": "within",
+     "why": "Both windows are recorded, nothing dropped; the headline sets the higher throughput bar for SC-005 (3.77 against 3.11 per tree-hour), and the refusal counts are reproduced over the update note's own span (SC-002's 19 of 50). Every figure carries its concurrency (trees held, load) as FR-010 requires."
+    },
+    {
+     "id": "T02-four-trees",
+     "summary": "Pool held four trees, not D12's/FR-010's three; treated as not affecting the likeness test",
+     "class": "within",
+     "why": "FR-010's test is trees held time-weighted, not the tree count, so the finding does not change the test; recorded with its method. Aside: FR-010's parenthetical (three pool trees, 93/98/83% busy) now disagrees with a measurement and should be restated in the spec."
+    },
+    {
+     "id": "T02-r3-baseline",
+     "summary": "R3's baseline-task-time.txt kept unchanged as the before figure; its cross-blocking row noted as having moved after its window closed",
+     "class": "within",
+     "why": "Keeps a recorded research figure as it was and records the movement beside it rather than overwriting; narrows nothing. Not blocking, but owed by T33/T31: the row moves with run time, not commit, so 'both windows at one commit' does not by itself fix which before value (32.3, 53.7, or the fixed tool's) SC-005's 'cross-blocking row no higher' is held to; the before must be re-derived by the same tool the after uses."
+    },
+    {
+     "id": "T02-cross-blocking-found-and-left",
+     "summary": "make task-time's cross-blocking row for a closed window grows after the window ends; not fixed in T02, filed as T33, landing before T31",
+     "class": "within",
+     "why": "This is a defect by the constitution's definition (a tool answering a closed window differently by when it is run, with a stated visible effect on phase 5's comparison), not a mere difference. It is within only because the block states T33 lands before T31, the after-measurement that is the row's only consumer named; on that ordering no comparison SC-005 makes uses the defective row, and T02 is a measurement task that changes no tooling. If T33 were not to land before T31 this would be a defect carried past its consumer."
+    },
+    {
+     "id": "T02-perf",
+     "summary": "Tagged [perf] as a measurement task (451 FR-013); performance checklist not applied since no engine speed changes",
+     "class": "within",
+     "why": "451 FR-013 explicitly counts work that measures where time goes as performance work for ordering; not applying a speed checklist to a task that changes no speed narrows nothing asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T10": {
+   "section_sha256": "dc25ff474b30cdc54453f692dc997104d6c26602b81bd62cfbb76a99e88e711e",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T10-method",
+     "summary": "A measurement script under dev/measurements reuses T02's night-figures.py for landings, pool replay and load, so after figures count as the night's did; no engine or tooling change.",
+     "class": "within",
+     "why": "SC-002 and FR-010 ask for after figures comparable with the night's; reusing T02's counting rule is what makes them comparable. Changes nothing the spec settles."
+    },
+    {
+     "id": "T10-windows",
+     "summary": "Measures over 19:57Z-23:03Z (3.11 h, after T08/T43) and 21:06Z-23:03Z (after T44), states trees held and load beside each against the night's 3.19 and 14.1, and says outright the window is not a LIKE window and seven attempts agree with SC-002's 'well under' without establishing it.",
+     "class": "within",
+     "why": "FR-010 requires every before-and-after figure beside both windows' concurrency; the block does that and does not declare SC-002 met on a short, unlike window, leaving the like-window reading to T31, so nothing asked is narrowed. One note, not a ruling: the block's night baseline is T02's record (17 of 39, beside the 3.19 trees held of FR-010's 04:30Z-14:29Z window) while SC-002 names 19 of 50; 0 of 7 is under either, and results.md should say which window each night figure is over."
+    },
+    {
+     "id": "T10-handin-figures",
+     "summary": "Records hand-ins, refusals at hand-in by cause, whether each refusal named its fixing command, who resolved conflicts, and that no hand-in ran coverage.",
+     "class": "within",
+     "why": "Each figure is a clause of SC-002 (refused at hand-in with its fixing command, runs no coverage) or of the sketch's item 2 (conflicts fixed by the builder with the context)."
+    },
+    {
+     "id": "T10-second-source",
+     "summary": "Names what the event and pool logs cannot show (exit codes, refused or conflicted hand-ins) and fills it from the subagent transcripts as a labeled second source.",
+     "class": "within",
+     "why": "Serves the measurement SC-002 asks for; a stated gap filled by a labeled source, not a scope change."
+    },
+    {
+     "id": "T10-own-handin",
+     "summary": "This task's own hand-in is reported in the builder's report because the committed record cannot hold its outcome.",
+     "class": "within",
+     "why": "A reporting placement; changes nothing asked."
+    },
+    {
+     "id": "T10-found-T59",
+     "summary": "The likeness test counts the lane's own worktree as a held builder tree (3.55 vs 2.94); T10's own figures exclude it, and the tooling fix is filed as T59, landing before T31.",
+     "class": "within",
+     "why": "Not a narrowing: T10's figures are already corrected for it, and the fix is in the feature's own task list ordered before the like-window measurement it would distort, so no known defect is carried into the step it affects."
+    },
+    {
+     "id": "T10-found-T60",
+     "summary": "A build half's hand-in is refused for the feature-close ask only its closing half can answer (a check refusing correct work); filed as T60, landing before T31.",
+     "class": "within",
+     "why": "A defect, and it is not left: it is filed in this feature and ordered before T31, the next step whose figures it would affect. A measurement task changing no tooling is the task's own stated scope, not a cut to what the GM asked."
+    },
+    {
+     "id": "T10-exits-and-perf",
+     "summary": "Green/red exits (red through make arbiter-ask), one-landing budget, tagged performance work as a measurement under 451 FR-013.",
+     "class": "within",
+     "why": "451 FR-013 counts measurement of where the time goes as performance work; exits and budget decide nothing the spec left open in a way that narrows it."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T02 (D12's other figures, the night's concurrency and the likeness test, completing phase 0's baseline)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-script",
+     "summary": "A sibling script night-figures.py beside T01's night-tokens.py; tokens stay in T01's script, this one gives the rest of D12's table, recorded in T02's section of results.md",
+     "class": "within",
+     "why": "Implementation placement of the FR-006/FR-007/FR-010 before-measurement; narrows nothing asked."
+    },
+    {
+     "id": "T02-kept-extracts",
+     "summary": "Keep no-content extracts of the pool log, the event log's make-land rows and the sampler's samples under kept/, so figures re-derive after the sampler's file rotates",
+     "class": "within",
+     "why": "Makes the before figure reproducible for phase 5's comparison (SC-005); adds no behavior."
+    },
+    {
+     "id": "T02-like-knobs",
+     "summary": "The likeness test 'like' (D12's, rerun by phase 5) with GUESS knobs LIKE_MIN_H 8, LIKE_TREES_BAND 0.5, LIKE_LOAD_BAND 0.75,1.25",
+     "class": "within",
+     "why": "FR-010 fixes eight hours and asks concurrency (trees held, load) 'close to' the compared window; the knobs quantify 'close' and are labeled GUESS from the plan's knob table. This is the mechanism by which the GM's seventh message (no bare comparison of one builder against four) is enforced, so it serves the request."
+    },
+    {
+     "id": "T02-silent-point",
+     "summary": "FR-010's 'eight hours or more of builder work' read as a wall span, tree-hours printed beside it",
+     "class": "within",
+     "why": "Resolves a silence in FR-010 (the eight hours is the spec's, not the GM's words). Combined with the trees band (night 3.19 +/- 0.5, so at least ~2.7 trees), an eight-hour wall span implies at least ~21 tree-hours, so the reading is no looser than the tree-hours one, and both are printed; it cannot let an unlike window pass."
+    },
+    {
+     "id": "T02-windows",
+     "summary": "Headline window 04:30Z-14:29Z with the whole window 02:00Z-14:29Z stated beside it, each with tasks, tree-hours, attempts, refusals, trees held and load",
+     "class": "within",
+     "why": "Both windows are reported with their concurrency, as FR-010 requires of every figure; SC-005's 'the night of 2026-11-27' is covered by the whole window, and nothing is withheld."
+    },
+    {
+     "id": "T02-four-trees",
+     "summary": "The pool held four trees, not D12's three; the likeness test reads time-weighted trees held so is unaffected",
+     "class": "within",
+     "why": "A measured correction of a premise; the test's input is the time-weighted figure FR-010 names, so the requirement still does what it says. (FR-010's parenthetical 'three pool trees' is now a stale statement of fact - restate it; not a plan narrowing.)"
+    },
+    {
+     "id": "T02-r3-baseline-and-T33",
+     "summary": "Keep R3's baseline-task-time.txt unchanged as the before figure; the task-time cross-blocking row growing after a closed window is found and left, filed as T33 to land before T31; this record gives both windows at one commit",
+     "class": "within",
+     "why": "Not a defect left: the wrong outcome (a closed window's cross-blocking row moving with run time) is filed and ordered to land before T31, the only step it would corrupt, and a measurement task changing no tooling is ordinary scoping. Nothing of FR-006/FR-007/FR-010 or SC-005 is narrowed. T31 must compare the cross-blocking row with before and after read by the same (fixed) tool, which T33's landing first makes possible."
+    },
+    {
+     "id": "T02-perf-class",
+     "summary": "T02 counted as [perf] measurement work under 451 FR-013; the performance checklist does not apply",
+     "class": "within",
+     "why": "451 FR-013 explicitly counts work that measures where the time goes as performance work for ordering; it speeds nothing, so a speed checklist has nothing to check."
+    },
+    {
+     "id": "T02-exits-budget",
+     "summary": "Green exit: both windows' outputs re-derived from kept/ and the likeness test shown LIKE and NOT LIKE; red: record and set down, impossibility through make arbiter-ask; budget one landing; ordered after T01 and before any phase 1 edit and T31",
+     "class": "within",
+     "why": "Process and ordering inside the feature's phase 0 baseline; narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T02 (D12's other figures, the night's concurrency and the likeness test, completing phase 0's baseline)",
+    "### T02 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T02-script",
+     "summary": "A sibling script night-figures.py gives D12's non-token figures; tokens stay in T01's night-tokens.py; record is T02's section of results.md",
+     "class": "within",
+     "why": "Implementation layout of the before-measurement FR-006/FR-007/FR-010 and SC-005 require; FR-006's tokens are still measured (by T01). Narrows nothing asked."
+    },
+    {
+     "id": "T02-sources-kept",
+     "summary": "Reads the pool log, the event log's make land rows and the sampler's samples; keeps no-content extracts under kept/ so figures re-derive after rotation",
+     "class": "within",
+     "why": "Sources are the ones FR-010 names (trees held from the pool's log, machine load); keeping extracts makes the before figure reproducible for SC-005's comparison. Adds no behavior."
+    },
+    {
+     "id": "T02-like-knobs",
+     "summary": "The like test (rerun in phase 5) with GUESS knobs LIKE_MIN_H 8, LIKE_TREES_BAND 0.5, LIKE_LOAD_BAND 0.75..1.25",
+     "class": "within",
+     "why": "FR-010 says 'eight hours or more' (LIKE_MIN_H 8 matches) and 'close to' without a number; the bands quantify 'close'. The GM's own case (one builder against four) is NOT LIKE under the 0.5 trees band read either as absolute or as ratio, so the test serves the seventh message's purpose. Marked GUESS, not presented as measured."
+    },
+    {
+     "id": "T02-silent-point",
+     "summary": "'Eight hours or more of builder work' read as wall span, tree-hours printed beside",
+     "class": "within",
+     "why": "An interpretation of a phrase the spec leaves open, stated openly with the other reading printed. Near the night's concurrency (about 3.2 trees) 8 h of wall span is about 25 tree-hours, so the wall reading is the stricter one, and an idle-heavy window that would pass on wall span is caught by the trees-held band. Neither reading guts FR-010's purpose. Note: the block uses tree-hours as SC-005's 'hour of builder work' denominator (3.77 a tree-hour) - a different quantity from the window-length test, which is consistent as long as both are stated, as they are. That D12 is silent here was not verifiable from the bundle (D12 is not in it)."
+    },
+    {
+     "id": "T02-windows",
+     "summary": "Headline window 04:30Z-14:29Z, with the whole 02:00Z-14:29Z window's figures given beside it",
+     "class": "within",
+     "why": "Both windows are recorded, nothing dropped; the headline sets the higher throughput bar for SC-005 (3.77 against 3.11 per tree-hour), and the refusal counts are reproduced over the update note's own span (SC-002's 19 of 50). Every figure carries its concurrency (trees held, load) as FR-010 requires."
+    },
+    {
+     "id": "T02-four-trees",
+     "summary": "Pool held four trees, not D12's/FR-010's three; treated as not affecting the likeness test",
+     "class": "within",
+     "why": "FR-010's test is trees held time-weighted, not the tree count, so the finding does not change the test; recorded with its method. Aside: FR-010's parenthetical (three pool trees, 93/98/83% busy) now disagrees with a measurement and should be restated in the spec."
+    },
+    {
+     "id": "T02-r3-baseline",
+     "summary": "R3's baseline-task-time.txt kept unchanged as the before figure; its cross-blocking row noted as having moved after its window closed",
+     "class": "within",
+     "why": "Keeps a recorded research figure as it was and records the movement beside it rather than overwriting; narrows nothing. Not blocking, but owed by T33/T31: the row moves with run time, not commit, so 'both windows at one commit' does not by itself fix which before value (32.3, 53.7, or the fixed tool's) SC-005's 'cross-blocking row no higher' is held to; the before must be re-derived by the same tool the after uses."
+    },
+    {
+     "id": "T02-cross-blocking-found-and-left",
+     "summary": "make task-time's cross-blocking row for a closed window grows after the window ends; not fixed in T02, filed as T33, landing before T31",
+     "class": "within",
+     "why": "This is a defect by the constitution's definition (a tool answering a closed window differently by when it is run, with a stated visible effect on phase 5's comparison), not a mere difference. It is within only because the block states T33 lands before T31, the after-measurement that is the row's only consumer named; on that ordering no comparison SC-005 makes uses the defective row, and T02 is a measurement task that changes no tooling. If T33 were not to land before T31 this would be a defect carried past its consumer."
+    },
+    {
+     "id": "T02-perf",
+     "summary": "Tagged [perf] as a measurement task (451 FR-013); performance checklist not applied since no engine speed changes",
+     "class": "within",
+     "why": "451 FR-013 explicitly counts work that measures where time goes as performance work for ordering; not applying a speed checklist to a task that changes no speed narrows nothing asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T04 (<why: the finding or measurement that files it>)",
+    "### T04 Approach (checklist part A)",
+    "### T34 (T06's plan reviewer, 2026-11-27: three hand-in checks read their own delta from the merge base with origin/main)",
+    "### T34 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T34-reader",
+     "summary": "One variable, L7R_DELTA_BASE, read by one function delta_base::named; unset, empty or unresolvable gives None and each check falls back to its own merge base; tests read a thread-local value",
+     "class": "within",
+     "why": "Mechanism for FR-002's hand-in first pass judging the builder's own work; the fallback keeps every check's old behavior when no base is named, so nothing judged is narrowed outside a hand-in (constitution XIII)."
+    },
+    {
+     "id": "T34-sites",
+     "summary": "The base is read by push.rs delta() (push-gate skip for claims and entry gates), owed Delta::merge and owed::merge_base (record-owed), and claims carry.rs classified",
+     "class": "within",
+     "why": "These are the three checks the task line names; reading the hand-in base there makes the first pass judge the builder's work rather than every batch staged below it, which is what FR-002's hand-in is for."
+    },
+    {
+     "id": "T34-setter",
+     "summary": "Only make land's first pass sets the variable: the hand-in base for the four gates and push-checks --every at hand-in, an empty value at landing",
+     "class": "within",
+     "why": "The landing's own first pass and the push are left exactly as today (FR-008: no check dropped); the empty value makes an exported variable inert at landing."
+    },
+    {
+     "id": "T34-pointer",
+     "summary": "The task line's pointer corrected: the push table's delta-scoped rows do not go through push.rs delta(); they receive the variable but do not yet read it",
+     "class": "within",
+     "why": "A factual correction of where the table's deltas are computed, stated with how it was found; it narrows nothing by itself - the unread sites are the deferral ruled below."
+    },
+    {
+     "id": "T34-defer-T37",
+     "summary": "The push table's delta-scoped rows (spec-lint, audit-register, gm-attributions, gm-questions, needs_run, closing's origin/main...HEAD) left reading the merge base; filed as T37, lands before T08",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a real defect: in phase 1 a hand-in could be refused for another staged task's finding, which is a check refusing good work against FR-002. But no hand-in can hit it yet. The hand-in mode is wired into hand_in.rs only by T08, and T37 is ordered to land before T08, so no builder meets this refusal before it is fixed. The defect is fixed before the step that exposes it, as fix-as-we-go requires. The search space is stated (grep of merge-base under rust/gate/crates), and the fix is named per site."
+    },
+    {
+     "id": "T34-defer-T38",
+     "summary": "In-process claims calls in make land's own process (the carry's touches_engine and the open-claims report) cannot see the variable; filed as T38, lands before T08",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same ground as T37. The defect (the carry filing another staged task's findings into the builder's tree in phase 1) is reachable only once T08 wires the hand-in, and T38 is ordered before T08. The fix needs a change to the in-process claims door's signature, which is outside the three sites this task names. It is filed and ordered, not left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T05 (phase 1's first task: the XIII baseline, D3's no-commit form and its own verified end, D4's flight question)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T05-coverage-exit",
+     "summary": "T05's exits (part A item 6: 'Green: the land crate's tests and coverage') and its done line (item 9: 'its coverage naming no line') make a builder-run `l7r-gate.sh rust cover --crate rust/gate/crates/land` a criterion the builder meets before handing in.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "request.md records that 'coverage for its own crates' before hand-in is struck because it reinstates the closing step's coverage the GM questioned, reversed 2026-11-26 with its reopening condition unmet; FR-002 and SC-002 both say the hand-in 'runs no coverage'. The 2026-11-26 decision text is not in the bundle, so this rules from request.md's statement of it. That FR-002 names only `make builder-done` is a word-level defense: the purpose of the strike is that a builder does not run coverage at its close, and making coverage T05's green exit and done measure is that closing coverage, by hand. Nothing is impossible without it (the gate runs coverage at landing). Fix: take coverage out of item 6's green exit and item 9's done line, and leave it to the gate; the done measure is the land crate's tests (185 passed, 0 failed) and `make builder-checks`."
+    },
+    {
+     "id": "T05-baseline-worktree-standin",
+     "summary": "DEPARTURE: the XIII baseline ran in the clean pool tree at 054d48a41c before any edit, not in a `git worktree add --detach` worktree.",
+     "class": "within",
+     "why": "No requirement in the request or spec (spec-index.md) governs where the baseline runs. The line's form cannot be followed (a hand `git worktree add` is refused, 451 T285, and the brief forbade making a worktree), and the baseline's purpose - the tree's state measured before the feature's first code edit - survives in a tree clean at the base. Recorded here as an independent check, since the block's own word is that the session accepted it."
+    },
+    {
+     "id": "T05-baseline-hooks-test",
+     "summary": "`make hooks-test HOOKS_ALL=1` run once as the baseline measurement despite the CHECKS line's bar on it as a builder's check.",
+     "class": "within",
+     "why": "Nothing in the request or spec governs it, so it narrows nothing asked. The CHECKS line's bar is not in the bundle and is not adjudicated here; this ruling does not endorse the 'a measurement, not a check' relabel, only finds it outside what the GM asked for in this feature."
+    },
+    {
+     "id": "T05-baseline-one-crate-a-call",
+     "summary": "The baseline's rust tests run one crate a call (land 175, task 147, tree 59, guard 616) because the line's four-crate call exits 2 (T32).",
+     "class": "within",
+     "why": "Same measurement, a workable form; each figure carries an observed-and-method label."
+    },
+    {
+     "id": "T05-no-commit-form",
+     "summary": "D3's no-commit form: carry::apply::apply (cherry-pick -n with resolve_all whole, Verified/Conflict/Refused/NotVerified) and verified() as its own end - HEAD never moves, no --continue/--skip/spent(), so no done ref is deleted; a conflict no rule resolves leaves every unmerged path; Form { Commit, NoCommit } in carry.rs.",
+     "class": "within",
+     "why": "Implements D3 as named, holds D14 (no done ref deleted) and serves FR-002/FR-003's hand-in; FR-008's checks are untouched."
+    },
+    {
+     "id": "T05-cherry-pick-head-fix",
+     "summary": "resolve_all read a cleanly merged tasks.md's boxes from CHERRY_PICK_HEAD, which a -n pick never writes; it now names the picked sha (the commit form's sha is CHERRY_PICK_HEAD, so the carry is unchanged).",
+     "class": "within",
+     "why": "A wrong outcome (a box left bare, a research line lost) in the new form, fixed with a red-first test; fixing a defect found is what is asked, and the existing carry's behavior is unchanged."
+    },
+    {
+     "id": "T05-no-commit-flag",
+     "summary": "Keep `l7r-gate land --carry --no-commit <tree> [<commit>]` (and the sha-alone form) as T09's door because the task crate cannot call land in process; no Makefile target.",
+     "class": "within",
+     "why": "An implementation route for T09's handout, forced by the crate graph and stated with its reason; it adds no behavior the spec does not ask for and declines a target nobody asked for."
+    },
+    {
+     "id": "T05-D4-flight",
+     "summary": "D4 answered YES by a test: a claims round marked in a builder tree's --git-common-dir is in flight from a second linked worktree (the lane's) and from the clone, not from a separate clone; pool trees and diagram-backlog-land are linked worktrees (observed via git worktree list).",
+     "class": "within",
+     "why": "Answers the plan's own D4 by measurement rather than assumption."
+    },
+    {
+     "id": "T05-T07-handoffs",
+     "summary": "Left to T07: git add everything before its commit (verified() reads the working tree); at a resume, write the apply's resolved list to <git dir>/l7r-hand-in/<feature>-<task>.resolved and pass it as kept, or after a conflict run resolve_all on the still-unmerged paths, rewording Conflict if so.",
+     "class": "within",
+     "why": "Constraints on the next task's design, named and handed on, nothing built or dropped; they narrow no requirement."
+    },
+    {
+     "id": "T05-found-and-left-T32",
+     "summary": "`make rust-test CRATE=\"<several crates>\"` exits 2 on a joined manifest path; not fixed here, filed as T32, lands before T16.",
+     "class": "within",
+     "why": "Outside what this feature asked (a Makefile and rustc crate change), filed with a landing order and worked round by one crate a call; the fix-before-the-next-step rule is written for the port's steps. The bundle does not show T06-T15's Verify lines, so whether any names several crates before T32 lands is not checked here."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T05 (phase 1's first task: the XIII baseline, D3's no-commit form and its own verified end, D4's flight question)",
+    "### T05 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T05-coverage-exit",
+     "summary": "The crate's coverage is no exit of T05; Green is the land crate's tests and make builder-checks, coverage being the gate's at the landing (Approach 6 and 9, the Red-first paragraph).",
+     "class": "within",
+     "why": "This is the change since the BLOCKED verdict and it brings the blocks into line with FR-002/SC-002 (a builder runs no coverage) and with the GM-questioned, reversed closing-step coverage the request records as struck. The one coverage run the brief's CHECKS line caused is recorded as history, not kept as an exit."
+    },
+    {
+     "id": "T05-baseline-tree",
+     "summary": "The XIII baseline was measured in the clean pool tree at 054d48a41c instead of a detached worktree from git worktree add --detach.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan line's literal method cannot be carried out: the brief forbade making a worktree, and a hand git worktree add is refused by a guard (451 T285). The baseline is there to measure the tests on the base before any edit, and a clean tree at that base before the first edit does exactly that. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T05-baseline-per-crate",
+     "summary": "Baseline run one crate per call because the four-crate call exits 2 (T32).",
+     "class": "within",
+     "why": "The same baseline, measured on the same crates; it only works around a defect that has been filed."
+    },
+    {
+     "id": "T05-hooks-baseline",
+     "summary": "make hooks-test HOOKS_ALL=1 run once as the baseline measurement, not as a builder's check.",
+     "class": "within",
+     "why": "It belongs to the XIII baseline measurement and is not a hand-in check or coverage, so FR-002 is not touched."
+    },
+    {
+     "id": "T05-no-commit-form",
+     "summary": "carry::apply::apply and verified(): cherry-pick -n with the carry's rules whole, its own verified end against the working tree, HEAD never moves, no done ref deleted, conflicts leave every unmerged path named; Form {Commit, NoCommit} in carry.rs.",
+     "class": "within",
+     "why": "This is D3 and D14 as the spec settles them, the no-commit apply that lets FR-002's hand-in run the first pass before it commits. It adds no reach."
+    },
+    {
+     "id": "T05-cherry-pick-head-fix",
+     "summary": "resolve_all read CHERRY_PICK_HEAD, which a -n pick never writes; it now names the picked sha, and the commit form is unchanged.",
+     "class": "within",
+     "why": "A wrong outcome (a bare box and a lost research line) in the new form, fixed as it was found. Fix as we go."
+    },
+    {
+     "id": "T05-no-commit-flag",
+     "summary": "l7r-gate land --carry --no-commit kept as the command door for T09's task crate; no Makefile target.",
+     "class": "within",
+     "why": "A crate-dependency constraint forces the command form so that T09 can reach the form. Adding no Makefile target keeps the scope tight."
+    },
+    {
+     "id": "T05-flight-test",
+     "summary": "D4 answered YES by a test: a claims mark from a pool tree's common git dir is seen from the lane's linked worktree and the clone.",
+     "class": "within",
+     "why": "Answers D4, the spec's own question, by measurement."
+    },
+    {
+     "id": "T05-for-T07",
+     "summary": "T07 must git add everything; at a resume it persists or recomputes the resolved list as kept (shapes a and b), and the Conflict wording changes if it takes b.",
+     "class": "within",
+     "why": "Notes passed on to T07 with nothing built here. They neither decide nor narrow T07's scope."
+    },
+    {
+     "id": "T05-T32-left",
+     "summary": "The multi-crate make rust-test exit 2 is left out of T05, filed as T32, and now lands before T12 (was T16).",
+     "class": "within",
+     "why": "A known defect outside the land crate, filed and scheduled within the feature before the first task that depends on it. Moving it earlier tightens the schedule rather than carrying the defect forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T06 (phase 1: the first pass in its hand-in mode, D4)",
+    "### T06 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T06-mode",
+     "summary": "A Pass enum (Landing / HandIn{base}) taken by cheap_refusals; the base supplied by the caller (the knob is T07's), held in Land::hand_in for the pass so no lower signature changes; the four gates' loop split into gate_refusals.",
+     "class": "within",
+     "why": "Mechanism for FR-002's 'runs the landing's cheap first pass' at hand-in; a design choice, no scope change."
+    },
+    {
+     "id": "T06-readers",
+     "summary": "At hand-in the delta is the working tree against the base, the named files are read from the applied tree (ls-files) rather than HEAD, and records are left uncommitted for the hand-in's one commit.",
+     "class": "within",
+     "why": "Makes the landing's checks judge the builder's work as it stands before its commit (FR-002 'before it commits'); reading HEAD at hand-in would falsely refuse a task naming a new file. No check dropped."
+    },
+    {
+     "id": "T06-pathspec",
+     "summary": "The carries' and known drifts' pathspec-less git commit routed through record_commit, in both forms.",
+     "class": "within",
+     "why": "Fixes a defect (on a hand-in tree it would commit the builder's whole work as a records commit); the landing still commits the records."
+    },
+    {
+     "id": "T06-left-column",
+     "summary": "At hand-in: tick check, phase checklist, open claims, named files, stale coverage-exempt entry, ledger rows owed, the four gates (review/plan gates given the base as range) and the push's table; each stop names its fixing command and says 'run make builder-done again'. Closes 451 T307 part 2 in the hand-in form too.",
+     "class": "within",
+     "why": "FR-002: the landing's first pass at hand-in, a refusal naming the fixing command; the GM's sketch item 2, bookkeeping refusals fixed by the builder in its own tree."
+    },
+    {
+     "id": "T06-claims-route",
+     "summary": "At hand-in an owed claim with no check in flight is the builder's stop (cure: make claims-bundle OWED=1); one with a round in flight is the lane's (to deferred, else quiet); any other claims refusal is the builder's.",
+     "class": "within",
+     "why": "Splits only by who can cure it: a round in flight is not the builder's to fix, and the landing still asks it (FR-008, nothing dropped). Not a carve-out from FR-002: the builder still meets every refusal it can act on."
+    },
+    {
+     "id": "T06-right-column",
+     "summary": "writer_refusal, the mark's hold and the red-gate tripwire not asked at hand-in; stamp rows skipped in both forms as before; no coverage.",
+     "class": "within",
+     "why": "Applies D4's already-judged table and FR-002 'It runs no coverage'; all three still run at landing (FR-008)."
+    },
+    {
+     "id": "T06-kept-both",
+     "summary": "unrelated_history and others_in_progress, in neither of D4's columns, kept in both forms; others_in_progress reads the hand-in delta.",
+     "class": "within",
+     "why": "The plain reading of 'the landing's first pass': only what D4 turns off is off. Asks more at hand-in, not less."
+    },
+    {
+     "id": "T06-found-and-left",
+     "summary": "Three checks outside the land crate (push table delta, record-owed via entry-gate.sh, claims gate) take their delta from merge-base with origin/main, so in phase 1 a hand-in may be refused for another task's record, claim or push row; not fixed in T06, filed as T34 to land before T10, with phase 1's acceptance left to a ruling.",
+     "class": "within",
+     "why": "A sequencing deferral of a recorded defect to a filed task, not a decision to accept it; no requirement is narrowed by this block. Should T34 instead rule that phase 1 accepts these false refusals, that acceptance is a narrowing of FR-002 (a refusal the builder cannot cure) and is owed its own MODE 1 check; and T34 should land before builders meet the mode live (T08 wires it), not only before T10."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T07 (phase 1: the hand-in's apply, its conflict stop and its resume, D3 steps 1-3, 5, 6)",
+    "### T07 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T07-base-before-scratch",
+     "summary": "The base is found before the scratch commit, reversing D3's step 2/3 order, so a failed fetch refuses with nothing done.",
+     "class": "within",
+     "why": "An ordering of internal steps that yields the same base sha (read from outside the tree) and strengthens FR-002's refusal (nothing committed). The GM's sketch item 2 and FR-002 are unaffected; nothing asked is narrowed."
+    },
+    {
+     "id": "T07-fetch-only-for-origin",
+     "summary": "git fetch origin runs only where HAND_IN_BASE=origin; in phase 1 (clone, the default) no fetch runs.",
+     "class": "within",
+     "why": "The fetch decides nothing in phase 1: the base there is the clone's HEAD (D3's 'The base by phase', where work actually lands while the coordinator carries into its clone), already in the pool tree's object store, and origin/main is not read. FR-002's 'rebases onto current main' is served identically with or without the fetch, so dropping a no-effect step narrows neither the request nor the spec. It departs from the plan's own task line, not from what was asked; the literal reading would change no outcome but add a network round and a refusal for a remote not used."
+    },
+    {
+     "id": "T07-first-pass-not-wired",
+     "summary": "The commit's first pass is a hook that cli passes as none; T08 wires T06's hand-in mode there.",
+     "class": "within",
+     "why": "Staging, not omission: make builder-done is not pointed at --hand-in until T08 (Approach item 1), and T08 is where FR-002's first pass is joined. FR-002 is still carried by the plan as a whole."
+    },
+    {
+     "id": "T07-make-land-line-kept",
+     "summary": "Phase 1 keeps the 'make land' next-command line; the session lands by hand until T08/the lane.",
+     "class": "within",
+     "why": "Phase ordering of the lane (FR-003) already settled by the plan's phases; nothing removed from what was asked."
+    },
+    {
+     "id": "T07-conflict-in-builder-tree-and-resume",
+     "summary": "A conflict stops with the tree left holding it, names only the paths no rule resolves, and resumes only where HEAD equals the recorded base (else a stale-ref refusal).",
+     "class": "within",
+     "why": "Directly the GM's sketch item 2: conflicts fixed by the builder that has the context, in its own tree."
+    },
+    {
+     "id": "T07-commit-C-scratch",
+     "summary": "The final commit reuses the scratch commit's message and author so MSG and GUARD are not re-read and the guard check is not asked twice at a resume.",
+     "class": "within",
+     "why": "Implementation detail; no check is dropped (FR-008) - the guard check is asked once, at the first run."
+    },
+    {
+     "id": "T07-T39-resolved-list-on-notverified",
+     "summary": "T39 fixed: NotVerified keeps the rules' resolved list and the hand-in writes it, so a resume can reach its commit.",
+     "class": "within",
+     "why": "A defect fix (a hand-in that could never be resumed to its commit), shown red first; fixes a wrong outcome, inside FR-002."
+    },
+    {
+     "id": "T07-undo-after-scratch-failure",
+     "summary": "Any git step failing past the scratch commit undoes it as a Refused apply is undone, leaving the work uncommitted on its old base.",
+     "class": "within",
+     "why": "A defect fix (a stuck hand-in with work committed and no ref), shown red first; serves 'nothing committed or rewritten on a refusal'."
+    },
+    {
+     "id": "T07-no-coverage-at-hand-in",
+     "summary": "Exits: coverage is the gate's, at the landing; the hand-in runs none.",
+     "class": "within",
+     "why": "FR-002 states 'It runs no coverage', and the request notes the sketch's 'coverage for its own crates' was struck against the 2026-11-26 reversal."
+    },
+    {
+     "id": "T07-apply-told-to-T09",
+     "summary": "apply::told's wording is left for T09's command door; the hand-in uses its own words for a conflict.",
+     "class": "within",
+     "why": "Deferral of wording to a later task; nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T08 (phase 1: the first pass at hand-in wired, and `make builder-done` pointed at the hand-in, D3 step 4 and 6, D4)",
+    "### T08 Approach (checklist part A)",
+    "### T35 (<why: the finding or measurement that files it>)",
+    "### T35 Approach (checklist part A)",
+    "### T40 (<why: the finding or measurement that files it>)",
+    "### T40 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T08 seam",
+     "summary": "FirstPass takes Asked { tree, base, feature, tasks, note } built from the hand-in, so cheap_refusals gets what it needs",
+     "class": "within",
+     "why": "Internal plumbing so FR-002's 'runs the landing's cheap first pass before it commits' can actually be asked; decides nothing the request or spec leaves open."
+    },
+    {
+     "id": "T08 pass rooted at the tree, no deferred list",
+     "summary": "The pass roots the landing at the builder's tree, asks cheap_refusals in HandIn mode; an owed claim with a round in flight is quiet, left for the landing to wait on",
+     "class": "within",
+     "why": "FR-002/SC-002 ask that what the landing's first pass would refuse be refused at hand-in; a claim round in flight is something the landing waits on rather than refuses (T06's mode, already judged), so being quiet about it mirrors the landing and narrows nothing."
+    },
+    {
+     "id": "T08 un-askable pass refuses",
+     "summary": "No spec directory or a raise is a refusal with its reason and fixing command, never a clear",
+     "class": "within",
+     "why": "Fail-closed; strictly serves FR-002 'a refusal names the fixing command' and FR-008 (nothing dropped)."
+    },
+    {
+     "id": "T08 note is the commit subject",
+     "summary": "A hand-in takes no NOTE=; MSG's first line stands in for the tick check's note, which at landed=false is read only for non-emptiness",
+     "class": "within",
+     "why": "Implementation detail with no effect on what is checked (measured by reading tick.rs and tick/refusal.rs); the request and spec are silent on it."
+    },
+    {
+     "id": "T08 literal printed line",
+     "summary": "builder-done prints 'handed in to the lane (make lane for its place)' as the contract and D3 step 6 say, though make lane is T11's; the brief tells the session to run make land until the lane exists",
+     "class": "within",
+     "why": "Prints what the accepted contract and task line say (XVI) and names the phase-1 gap for the session rather than inventing different wording; no part of the request is narrowed."
+    },
+    {
+     "id": "T08 Makefile builder-done runs the hand-in",
+     "summary": "builder-done's recipe runs l7r-gate.sh land --hand-in with MSG/GUARD/HAND_IN_BASE exported; help, docs and module docs updated",
+     "class": "within",
+     "why": "This is FR-002 itself (make builder-done rebases/applies and runs the first pass before commit), with no coverage run, as FR-002 and the spec's strike of 'coverage for its own crates' require."
+    },
+    {
+     "id": "T08 tests and exits",
+     "summary": "Three end-to-end hand-in tests (plan review owed, ledger row owed with no coverage/crate-checks/done/rust run, un-askable pass) plus the task crate's printed-line test; green is builder-checks, coverage left to the gate at landing",
+     "class": "within",
+     "why": "Tests that only fail when FR-002's behavior is absent are enforcement of the request; the no-coverage assertion enforces FR-002's last sentence."
+    },
+    {
+     "id": "T08 found-and-left: builder never meets its refusals",
+     "summary": "The coordinating session, not the builder, still runs make builder-done, so hand-in refusals land on the coordinator; deferred to T43, which lands before T10",
+     "class": "within",
+     "why": "Not a carve-out: the GM's sketch item 2 and US2 ('answered by the builder that has the context') are not excepted but carried whole by an open task sequenced before the lane (T10), with the reason (it changes the brief's standing stop point, outside this wiring) and the visible effect named. It is sequencing inside the feature, not a narrowing of what was asked; it would become one only if T43 were dropped or moved past T10."
+    },
+    {
+     "id": "T35 and T40 blocks",
+     "summary": "Both blocks are the unfilled section template",
+     "class": "within",
+     "why": "Template placeholders decide nothing; there is no decision in them to rule on."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T09 (D14, the handout half: a closing half no longer waits for its build half's carry)",
+    "### T09 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T09-handout-builds-on",
+     "summary": "In `take`, each of the task's not-yet-carried done commits is applied onto the tree uncommitted through T05's command door (`l7r-gate land --carry --no-commit`), logged as `builds-on`, so a closing half is handed its tree without waiting for its build half's carry.",
+     "class": "within",
+     "why": "Serves the GM's 'the entire point of the second tier was to make what happens in the second tier not block anything' and the sketch's builders-not-blocked loop. The block says it implements D14, whose text is not in the bundle; the ruling rests on the request and the spec (FR-003's lane unchanged, FR-008: the change still lands only through the same gate and push), not on D14. It reuses the land's own carry door and adds no gate, push or coverage step."
+    },
+    {
+     "id": "T09-one-ref",
+     "summary": "The hand-in reads the hold's `builds-on` lines and writes the hold's commit (both halves) over the built-on done ref; a done commit not built on by this handout is still refused, never written over.",
+     "class": "within",
+     "why": "The other side of the same mechanism: one done ref per task holding both halves, landed through the unchanged gate (FR-003, FR-008). Keeping the refusal for refs not built on by the handout preserves existing safety, not behavior the GM asked to change."
+    },
+    {
+     "id": "T09-apply-unverified-refuses",
+     "summary": "An apply that conflicts (exit 2), does not end verified (exit 1) or cannot start refuses the handout: tree reset clean at HEAD, hold released, nothing logged, refusal names the apply's words and the carry to run first (today's wait).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged as an exception, each case separately, and NOT on the block's own stated ground ('the easier route', which does not legitimise an exception). (a) The apply program does not start: building on the commit is physically impossible, so the handout cannot do it. (b) Exit 1, the apply's end not verified: handing out a tree whose state is unknown defeats the purpose of building on the commit - the closing half would build on work it cannot trust, and its done would supersede the build half's ref with it. (c) Exit 2, a conflict no rule resolves: the sketch the GM called 'very sensible', item 2, puts conflicts with 'the builder that has the context'; a fresh closing-half builder handed conflict markers is not that builder. In all three the refusal falls back to today's wait (no regression) and names the carry to run, and the rule leaves every handout whose apply succeeds unblocked, so it does not gut the request's purpose."
+    },
+    {
+     "id": "T09-no-apply-program-waits",
+     "summary": "With `Env.apply` empty the handout waits as before (451 T398's refusal kept); the live Env always carries the gate binary, so this is the tests' fixture and a binary-less caller's backstop.",
+     "class": "within",
+     "why": "Not reached by the live path (the binary is always known from `current_exe`), so it narrows nothing the builders see; it keeps a safe refusal for a caller that cannot run the apply at all."
+    },
+    {
+     "id": "T09-words-restated",
+     "summary": "`make builder-done`'s NEXT lines, the module docs of builder_done.rs and hand_in.rs, rust/gate/CLAUDE.md's task row and builder-brief.md's 'ONE EXCEPTION to dispatch-first' paragraph restated to say the handout builds on the commit.",
+     "class": "within",
+     "why": "Removes text that the behavior change makes false; no new scope."
+    },
+    {
+     "id": "T09-exits-no-coverage",
+     "summary": "Exits are the task and land crates' tests and `make builder-checks`; coverage is the gate's, at the landing.",
+     "class": "within",
+     "why": "Matches FR-002 ('It runs no coverage') and the spec's strike of the sketch's 'coverage for its own crates'."
+    },
+    {
+     "id": "T09-queue-state-left-to-T48",
+     "summary": "The queue's `state()` (guard crate) still reads a closing half as `waiting` on its own task's carry, so builder-next, builder-done's next dispatch and the pool-idle guard do not yet offer the entry; not fixed here, filed as T48, ordered before T16.",
+     "class": "within",
+     "why": "Not a defect left: with T09 alone nothing answers wrongly that answered rightly before - the queue's behavior is today's, the closing half simply not yet offered until the carry, as now. The block says the remainder is filed as T48 in this feature and lands before T16 (T48 is not in the bundle). A sequencing split, not a reduction of what was asked. Noted: checklist item 1's goal - a closing half handed its tree before its build half's carry, as the builders' loop sees it - is not reached in the world until T48 lands, so T48 must not be dropped or narrowed."
+    },
+    {
+     "id": "T09-not-perf-tagged",
+     "summary": "No `[perf]` tag; the removed wait is measured by phase 5, not by this task.",
+     "class": "within",
+     "why": "Measurement against a like window is FR-006/FR-010/SC-005's phase; this task does not claim a figure it has not measured."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T10 (phase 1's measurement on real work, US2 and SC-002: the hand-in in use since T43 landed)",
+    "### T10 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T10-method",
+     "summary": "A measurement script under dev/measurements reuses T02's night-figures.py for landings, pool replay and load, so after figures count as the night's did; no engine or tooling change.",
+     "class": "within",
+     "why": "SC-002 and FR-010 ask for after figures comparable with the night's; reusing T02's counting rule is what makes them comparable. Changes nothing the spec settles."
+    },
+    {
+     "id": "T10-windows",
+     "summary": "Measures over 19:57Z-23:03Z (3.11 h, after T08/T43) and 21:06Z-23:03Z (after T44), states trees held and load beside each against the night's 3.19 and 14.1, and says outright the window is not a LIKE window and seven attempts agree with SC-002's 'well under' without establishing it.",
+     "class": "within",
+     "why": "FR-010 requires every before-and-after figure beside both windows' concurrency; the block does that and does not declare SC-002 met on a short, unlike window, leaving the like-window reading to T31, so nothing asked is narrowed. One note, not a ruling: the block's night baseline is T02's record (17 of 39, beside the 3.19 trees held of FR-010's 04:30Z-14:29Z window) while SC-002 names 19 of 50; 0 of 7 is under either, and results.md should say which window each night figure is over."
+    },
+    {
+     "id": "T10-handin-figures",
+     "summary": "Records hand-ins, refusals at hand-in by cause, whether each refusal named its fixing command, who resolved conflicts, and that no hand-in ran coverage.",
+     "class": "within",
+     "why": "Each figure is a clause of SC-002 (refused at hand-in with its fixing command, runs no coverage) or of the sketch's item 2 (conflicts fixed by the builder with the context)."
+    },
+    {
+     "id": "T10-second-source",
+     "summary": "Names what the event and pool logs cannot show (exit codes, refused or conflicted hand-ins) and fills it from the subagent transcripts as a labeled second source.",
+     "class": "within",
+     "why": "Serves the measurement SC-002 asks for; a stated gap filled by a labeled source, not a scope change."
+    },
+    {
+     "id": "T10-own-handin",
+     "summary": "This task's own hand-in is reported in the builder's report because the committed record cannot hold its outcome.",
+     "class": "within",
+     "why": "A reporting placement; changes nothing asked."
+    },
+    {
+     "id": "T10-found-T59",
+     "summary": "The likeness test counts the lane's own worktree as a held builder tree (3.55 vs 2.94); T10's own figures exclude it, and the tooling fix is filed as T59, landing before T31.",
+     "class": "within",
+     "why": "Not a narrowing: T10's figures are already corrected for it, and the fix is in the feature's own task list ordered before the like-window measurement it would distort, so no known defect is carried into the step it affects."
+    },
+    {
+     "id": "T10-found-T60",
+     "summary": "A build half's hand-in is refused for the feature-close ask only its closing half can answer (a check refusing correct work); filed as T60, landing before T31.",
+     "class": "within",
+     "why": "A defect, and it is not left: it is filed in this feature and ordered before T31, the next step whose figures it would affect. A measurement task changing no tooling is the task's own stated scope, not a cut to what the GM asked."
+    },
+    {
+     "id": "T10-exits-and-perf",
+     "summary": "Green/red exits (red through make arbiter-ask), one-landing budget, tagged performance work as a measurement under 451 FR-013.",
+     "class": "within",
+     "why": "451 FR-013 counts measurement of where the time goes as performance work; exits and budget decide nothing the spec left open in a way that narrows it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T11 (D2, D8, D15: phase 2's first task, the lane crate and its log, which T12-T22 build on)",
+    "### T11 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T11-a",
+     "summary": "A new crate l7r_gate_lane; T11 builds only the read-only `status` (make lane), with start/wait/stop/--work refused with the usage until T12 and the wake-up build them",
+     "class": "within",
+     "why": "Sequencing of FR-003/FR-005's lane across phase-2 tasks; nothing the GM asked for is dropped, only built in a later task of the same feature."
+    },
+    {
+     "id": "T11-b",
+     "summary": "The lane log: one JSON line per transition in l7r-lane/lane.jsonl of the git common directory, data-model.md's ten events, single write_all per line, torn/foreign lines skipped; states computed, never stored",
+     "class": "within",
+     "why": "Implements D8 as settled; a mechanism choice inside FR-003/FR-004, no scope narrowed."
+    },
+    {
+     "id": "T11-c",
+     "summary": "Hand-ins enumerated from the pool log's done lines with handed_in:true (a bundle's tasks one commit), not from the done refs, because refs cannot show landed or superseded",
+     "class": "within",
+     "why": "Implementation choice for reading FR-003's hand-ins; widens what is visible rather than narrowing it."
+    },
+    {
+     "id": "T11-d",
+     "summary": "`landed` decided by task's existing carried rule asked of origin/main through a new public builder_done::held_by sharing keys_since, or by a `landed` line",
+     "class": "within",
+     "why": "Reuses an existing rule rather than writing it twice (in the spirit of FR-009); no requested behavior changed."
+    },
+    {
+     "id": "T11-e",
+     "summary": "Batch state from its own lines through one function state_of",
+     "class": "within",
+     "why": "Internal structure for D8's computed states."
+    },
+    {
+     "id": "T11-f",
+     "summary": "Data-model silences read the easier way: no `forming` event (a batch is carrying from its batch line, T14 adding the event if it adds a wait); stopped = a stop line, a killed runner resumed by Recovery; scratch refs add no state; every batch line carries batch; commits named whole or by 7+ prefix",
+     "class": "within",
+     "why": "Deviation is from the plan's own data-model.md, not from the GM's request or the spec; at LANE_WAIT_S=0 a forming state takes no time so nothing a reader of the status needs is lost, and the deviation is labeled and assigned to T14. No FR is narrowed."
+    },
+    {
+     "id": "T11-g",
+     "summary": "repairs.jsonl's reader left to D7's writer's task; 'repairs open' computed from eject lines' repair ids no hand-in's repair_of answers",
+     "class": "within",
+     "why": "Sequencing within the feature; FR-004's repair-as-queue-entry is still owed by D7's task, not dropped."
+    },
+    {
+     "id": "T11-h",
+     "summary": "A here() helper shared with land, claim and make-docs to keep the binary's cli under clippy's too_many_lines; Makefile lane target, make-targets.html regenerated, crate row in rust/gate/CLAUDE.md",
+     "class": "within",
+     "why": "Wiring and a small refactor to satisfy the existing lint; changes no behavior the GM asked about and drops no check (FR-008)."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T02 to T11, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

@@ -737,3 +737,21 @@ the measure crate among them), counted 2026-11-29 by grep over rust/ and scripts
 <!-- END SOURCE -->
 
 The case (461 request.md, 2026-11-29): the correctness tier (staging to develop) re-tested the 34 crates built on a changed shared crate, 12.6 minutes for one change; the night's precedent was seven reds, all repository-wide standards tests, none a dependent broken. Settled for now at develop-to-main (461 T188). For the reviewer: each check's tier is a recorded setting (`check-tier-checks`, `land-tier-checks`, `review-tier`, the builder's BUILDER_LINT and its kin), and its measure is what the later tier finds that the earlier would have caught - a dependent red found only at develop-to-main, and what it cost to unwind - against the minutes the earlier tier spent on every promotion.
+
+## His thirty-ninth message (2026-11-29): A FEATURE'S SIZE - whether it has a maximum, and whether the tooling holds its files to a limit while it is open
+
+<!-- SOURCE: GM NOTES -->
+> Okay, do we already have something in our process reviewer notes about feature size?  If not then we should add it, like whether there sbould be a max size, whether our tooling should be enforcing file size limits while a feature is open, etc.
+<!-- END SOURCE -->
+
+What stood when he asked (the session's reading, 2026-11-29): the seventeenth entry covers a feature's records outgrowing a
+session's context - split them, warn the sessions that come back - measured on 451 (about 50k characters of its records read a
+builder), and `make archive-split F=` (451 T537, run on 451 by 462 T548) cuts a feature's FINISHED records (plan-done.md,
+tasks-done.md, the done tasks' review entries) into parts of at most 64 KiB with an index. Nothing holds an OPEN feature: 461 had
+grown to plan-review.json 1.29 MB, plan-done.md 787 KB, plan.md 257 KB, tasks-done.md 137 KB, tasks.md 51 KB, spec.md 39 KB, and the
+only size bar the tooling enforces is the 1,000-line bar on a Rust file; the move to a new feature (464, the develop-to-main tier)
+was his call, prompted by nothing. For the reviewer: whether a feature has a maximum (by tasks, by its records' bytes, by how long it
+has been open), whether the archive split runs as the records grow rather than once, whether the push holds a feature's files to a
+size while it is open, and when a feature's next stage starts a feature of its own - each measured by what the agents that read
+those files whole (spec-fidelity, the spec drafter, the plan review) are charged in tokens, beside what splitting costs a reader
+who needs the history.

@@ -1,0 +1,733 @@
+{
+ "blocks": {
+  "### T68 (the plan review bundle read \"451 T274's D3 (...), D13 (...), D5 (...)\" in 461 T61's section as 451's plan-level D3 and dropped D13 and D5: found by T61's blocks review, 2026-11-27)": {
+   "sha256": "aa8eb1c8644efcfb74149dd888f66e48869c722a5010205f4b4f06d9474d8baf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T68 Approach (checklist part A)": {
+   "sha256": "a8621c895461d17516c8de6a1902fae0ebad53988f7019f2cb33f0b0c176a9ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T69 (the plan review bundle carried nothing for 461 T65's \"T16's Decision 3\" and data-model.md's repair entry: found by T65's blocks review, 2026-11-27)": {
+   "sha256": "b8f3732f6100e340e8f0cc88ae1cbe4d7fb274ba50136457a065b36072973e51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T69 Approach (checklist part A)": {
+   "sha256": "3d272246e40c1e5a6a3b4e0dd28264028fa06fc674defb6542ab343b8160195b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T70 (`make plan-delta`'s `blocks.md` wrote a heading's double quotes escaped in its key comment, so T32,T33's reviewer, copying the key into `make plan-verdict BLOCKS=1`, was refused once: found by that review, 2026-11-28)": {
+   "sha256": "0798274864aa889cd8f2fbf97b33663fa3761e4c3aead445060ba38b36243fa2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T70 Approach (checklist part A)": {
+   "sha256": "e52f6f0c4a2ad4a1134fb5ca5a33dfc22060974a48a35b615ce7afcc9d520b41",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T71 (the cited-forms reader wrote a NOT FOUND line for a template's placeholder quote, `data-model.md, \"<words>\"`: found by 461 T69, 2026-11-27)": {
+   "sha256": "a0ed9376388ba3247302803001470c3a300734161fcbfa62cf36a09524698a6b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T71 Approach (checklist part A)": {
+   "sha256": "8f0b8f52b077aa46fdc9531fa5b219a02a5330ed921ef286a7963a52061e295d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T72 (make lane-start could not start the runner while the lane's tree predated the lane crate: 'holds no lock' at the first phase-2 start (observed 2026-11-28T02:1xZ, method: the start's own stderr), the tree at diagram-backlog-land's efc35ccc4f)": {
+   "sha256": "60c5ecb97f8220c3bcb544a45f6b933a0580705cde04a092eddcc550dc9c6396",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T72 Approach (checklist part A)": {
+   "sha256": "0890287022008158c1f498462b9dc9de0acdbf49a4a0586525983ea72d6539d3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T73 (a carry whose file's change is already on its base read NOT VERIFIED: met carrying 461 T21, 230b5c0c9d, 2026-11-27, and it stopped the lane's first real batch 462-1 at 1136054db4, 2026-11-28)": {
+   "sha256": "972b53355ec018dc2d77d1e5f335ed1832c9aa6c0f2c2b7f59f8a3a84aedb9ff",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T73 Approach (checklist part A)": {
+   "sha256": "47bd2f4ec02fc4986d4b2336efcb242b71258d53e64b5b76c558b48b5f3d8c97",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T74 (the carry stopped on plan.md where a landing's archive markers stood on the tail of a hand-in's stub: met by hand at 461 T69, T22, T56/T64 and T71, 2026-11-28, and it stopped the lane's batch 461-1 at T71's carry, e26824a7a8)": {
+   "sha256": "9bfc8ef79d7733bb04bfb2e2cb54b66e8f4f34a08463186341e81524b6a75e3e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T74 Approach (checklist part A)": {
+   "sha256": "92fd1c3834ec44097f67ab6f6623e4d7a83c24c31287cabb53b26553262fefe4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T75 (the lane's batch 462-2 stopped at 462 T278's tick: a measurement hands in with its stub section, which the landing refuses)": {
+   "sha256": "e6f0310290a02ca84e101149c517f184f3c900c5647899cf52ca34f8597fc762",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T75 Approach (checklist part A)": {
+   "sha256": "daa36c596dc40d5d1b27d38f6b26f76c434a6fbcd743fd35a110e345fef3706c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T76 (batch 462-2's first pass, refused on one task's refusal over five lines, read as five rows, four naming no change: the runner stopped three times with the batch open, observed 2026-11-28, method: the attempt file and lane.jsonl read)": {
+   "sha256": "972e7c1d9075ce6ecd955120e1038b87d59fdcbd5f777637f171425561628aac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T76 Approach (checklist part A)": {
+   "sha256": "c811864656dae16168b6a10a2a00579dfad2d6026e2832bb6383c863a9263353",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T77 (an open batch kept a change a later hand-in superseded: 462 T278's closing half handed in cf6a3887ee over batch 462-2, stopped open holding 0075e5fa37, and the resumes at 03:12, 03:13 and 03:14Z, 2026-11-28, ran 0075e5fa37 again - `.git/l7r-lane/lane.jsonl` lines 37-49)": {
+   "sha256": "71bca2efbb112e3e218a9e0c577a3e6dd865d3d52dcb8b9e3ce7bea41061ef7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T77 Approach (checklist part A)": {
+   "sha256": "5044742f4f02809079aebe657d15816a2f0dbb1dc401920402852638e1f6e03d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T78 (D6 step 2's narrowing, left by T24 Decisions 6 and 7: a red unit naming several changes was halved over every change that ran, correct but up to a run or so slower)": {
+   "sha256": "32c800bdd6f7221df46b6b3240490428c144c66c28c9fd6bd9d97c3bd118432c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T78 Approach (checklist part A)": {
+   "sha256": "05bce3bec480affeafd53eaa9d868935bf32a155b15f4fbd2e7559a28253f686",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T74": {
+   "section_sha256": "6f3a4a224049832dec32242ea19dee1969b57e750d3a0e738b59cbc1dd7d2237",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Archive markers are judged apart from a section's words (words merged, the clone's tail of blank lines and markers kept), rather than archived sections looked up through a marker's range, plan-done.md and the archive's parts as the task line sketched.",
+     "class": "within",
+     "why": "A choice of mechanism serving the lane's purpose in the request (sketch item 1, FR-003, SC-001: a batch carried and pushed with no coordinator turn between). Neither request.md (the whole request) nor any requirement asks for a lookup, so departing from that sketch narrows nothing asked; measured on the T71 case, the lookup would leave the very stop red, so the chosen rule reaches the goal the lookup could not."
+    },
+    {
+     "id": "2",
+     "summary": "The clone's markers win; a builder's own change to a marker is dropped for the clone's.",
+     "class": "within",
+     "why": "Merge mechanics. Only a landing writes the markers (FR-044's archive step), on the clone's side, so the clone's copy is the authoritative one; no check is dropped (FR-008) and nothing the GM asked is narrowed."
+    },
+    {
+     "id": "3",
+     "summary": "Markers standing among a section's words stop where the builder's words are taken.",
+     "class": "within",
+     "why": "A stop for a merge no rule can decide (which of the builder's lines a marker follows). The block's dated census (an awk scan of every specs/*/plan.md, 2026-11-28) finds that shape only in 374's plan, which no carry touches, so no lane batch reaches it and no defect is left; a case that did arise would be the rare judgment case the request's sketch (item 3) and FR-005/US5 route to a wake, and FR-008 keeps every check."
+    },
+    {
+     "id": "4",
+     "summary": "A section the clone archived and the builder changed still stops, and one the builder left alone is dropped, both as before; a section the builder removed now hands the clone's markers in it to the text before it.",
+     "class": "within",
+     "why": "The two arms kept as before are the existing section rule (451 T300, T419), each stop kept; a builder editing a finished, archived section is a real conflict and a judgment case, as the request provides. Handing a removed section's markers on is new and keeps the landing's archive record (FR-044's generated line) without dropping anything."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T75": {
+   "section_sha256": "6c260859926ff814892681944a3d48bd7969621a3bcd996354ade44dfd16d168",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "A measurement writes its plan section and has it reviewed (make decide, plan review) before it hands in; the hand-in asks the section of a measurement as it does of a fix (section_of returns Owed, not Later), the record still asked beside it.",
+     "class": "within",
+     "why": "Item 2 of the sketch the GM called very sensible: builders submit only once their change is ready to land, and refusals are fixed by the builder that has the context. FR-002: the hand-in runs the landing's cheap first pass. The landing already refuses a measurement's stub section, so asking it at hand-in is that pass, moved to the builder with the context. It adds an ask and drops none (FR-008), so it narrows nothing."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "Rejected alternative: the tick taking the measurement record in place of a section.",
+     "class": "within",
+     "why": "Rejecting it keeps the plan gate's and the Approach block's asks on every task. Taking it would have waived a check every other task owes, against FR-008. Choosing not to waive a check is not a narrowing."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "Section::Later, set by nothing once D1 lands, is removed and the doc comments in refusal.rs, tick.rs and land/cheap.rs are restated.",
+     "class": "within",
+     "why": "Dead code removed as a consequence of D1. No behavior changes beyond D1's."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "The builder brief's measurement STOP POINT and HAND IN lines, and builder-brief.md's THE FOUR KINDS and hand-in paragraphs, tell a measurement to write and have reviewed its section before handing in, within the 2,000-character cap, pinned by the block test.",
+     "class": "within",
+     "why": "This is the instruction side of D1, so that the builder with the context answers the ask (US2). The test only fails when the requested behavior's text is missing or over its cap, which makes it enforcement, not scope."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T77": {
+   "section_sha256": "c4683d45bb95b3cd3b9db4c7cc5693976514d47baf085d7fa546d127998602b9",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A superseded change is dropped only when a stopped or dead batch is resumed, not on every attempt; a live batch still runs the changes fixed at its batch line (D14), and state()'s order (in batch before superseded, 461 T53) is unchanged.",
+     "class": "within",
+     "why": "This fixes a defect, a wrong outcome: batch 462-2 ran its superseded change three more times and never let the newer hand-in through. The GM asked for a lane that lands changes without a coordinator turn between hand-in and push (FR-003, SC-001), and this serves that. Dropping the change loses no work, because under D14 the superseding hand-in carries both halves. It drops no check either (FR-008): the newer change still goes through the next batch's gate and push. Keeping a live batch's changes fixed is D14 as accepted, so this narrows nothing the request or the spec asked for."
+    },
+    {
+     "id": "2",
+     "summary": "No new log line for the drop; the dropped change reads superseded from the pool's log, and the batch's landed line lists it neither as landed nor as ejected.",
+     "class": "within",
+     "why": "D8 says states are computed from the log, never typed. The superseded state is already worked out from the later hand-in, so a line for the drop would only repeat it. The request asks for nothing that this leaves out."
+    },
+    {
+     "id": "3",
+     "summary": "Two claims are restated to match the code (the lane_log module doc's 'in batch' paragraph and run.rs's 'a later hand-in moves no batch'); data-model.md's Recovery section is left as it is.",
+     "class": "within",
+     "why": "Constitution XIV fixes a claim the code no longer matches by restating the claim, and that is what this does. Aside, not a ruling: plan decision D14 also says 'a later hand-in moving the ref changes no batch; the later hand-in waits until that batch ends'. That sentence is now true only while the runner lives. It should carry the same restatement (a resumed batch drops a change a later hand-in superseded), so the plan's own decision does not state what T77 made untrue. That is a documentation fix and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T78": {
+   "section_sha256": "b55e2ae9e9861df89ec730ad0f66b9438857eada35e30866dfe32de0972811b3",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "attribute gains Verdict::Candidates (every red unit names a change, some unit several); the halving runs over the candidates alone with the riders carried; supersedes T24 Decision 6 and the narrowing half of Decision 7",
+     "class": "within",
+     "why": "Removes a narrowing rather than adding one: FR-004 'attribute, else bisect' and US4 as D6 quotes it ('first by the gate's own report ... by bisection only where that names none') make the report the first authority, and the request's 'bisects and ejects the failing change. The rest of the batch lands' is served better when changes the report clears land on the next run. FR-008 untouched: every landing still passes the same gate."
+    },
+    {
+     "id": "Approach-mixed",
+     "summary": "a red where some unit names changes and another unit names none (or no unit is read) stays Unplaced, so the halving runs over the whole batch",
+     "class": "within",
+     "why": "US4's 'by bisection only where that names none': a red with a part the report does not place is not placed, so bisecting the whole batch is what FR-004 asks; nothing is trusted that the report did not name."
+    },
+    {
+     "id": "Approach-new",
+     "summary": "Halving::new is Halving::narrowed with no riders, its rules unchanged; T24's halving tests pass unchanged; three attribute assertions flip Unplaced to Candidates on purpose",
+     "class": "within",
+     "why": "Keeps the bisection FR-004 already has for an unplaced red; the flipped assertions are exactly the cases FR-004 sends to attribution first."
+    },
+    {
+     "id": "1",
+     "summary": "a lone candidate run red beside riders is ejected `red` and pinned; a rider is never pinned by the halving",
+     "class": "within",
+     "why": "A pin on the report's word, the red-attributed kind the one-candidate path already takes from a multi-change run; it tightens the tripwire (more pins, never fewer) and drops no check (FR-008). Note: the plan's D6 step 4 'a red half of two changes or more pins on nobody' now has an exception this block does not state that it amends."
+    },
+    {
+     "id": "2",
+     "summary": "riders ride with every set the halving runs until one is recorded green, which lands them",
+     "class": "within",
+     "why": "Serves the request's 'the rest of the batch lands' and FR-004's 'land the rest': a red run lands nothing, so the riders are still unlanded and ride the next set; every landing is still the set that was gated (FR-008)."
+    },
+    {
+     "id": "3",
+     "summary": "a rider that is red after all costs the candidates run beside it their ejection (an innocent ejection, returned as repairs); the riders left then run again as the rest and are read afresh",
+     "class": "within",
+     "why": "FR-004 and US4 make the gate's report the first authority, so ejecting what the report named is what was asked even when the report misleads; the one-candidate attribution path carries the same case. The innocent changes return through the request's own repair route ('the ejected task returns to the queue as a repair entry'), nothing lands ungated (FR-008), and the leftover riders are re-tested rather than trusted twice."
+    },
+    {
+     "id": "4",
+     "summary": "a unit naming one change beside a unit naming several puts that change among the candidates rather than ejecting it first",
+     "class": "within",
+     "why": "FR-004 attributes the red as a whole: the candidates are the changes the red units name, and the halving over them still ejects the failing change. No change is landed or ejected without a run or a report behind it."
+    },
+    {
+     "id": "5",
+     "summary": "the attribute line's `how` gains `candidates` (data-model row); no other reader of `how`",
+     "class": "within",
+     "why": "Records the new verdict in the existing lane log; adds and removes nothing the request or spec asks for."
+    },
+    {
+     "id": "Perf-no",
+     "summary": "the task declares 'Performance work? no' (not filed as a [perf] task), though its effect is fewer runs",
+     "class": "within",
+     "why": "The declaration changes nothing that is built: the task builds FR-004's attribution-first rule as written. Its scheduling class under the GM's 2026-11-28 priority words (FR-011) only orders work, and taking this one as an ordinary lane task removes nothing the GM asked to have built."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T68 (the plan review bundle read \"451 T274's D3 (...), D13 (...), D5 (...)\" in 461 T61's section as 451's plan-level D3 and dropped D13 and D5: found by T61's blocks review, 2026-11-27)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T68 (a) in_task",
+     "summary": "<feature> T<n>'s D<k> is read from that task's section of that feature's plans; a missing section or id is a NOT FOUND line saying which, never the feature's plan-level decision",
+     "class": "within",
+     "why": "Is the defect the task was filed for, fixed in the direction of the block's own goal (checklist item 1: the text from the place its name points at)."
+    },
+    {
+     "id": "T68 (a) requirement",
+     "summary": "A requirement a task names stays the spec's (444 T20's FR-043)",
+     "class": "within",
+     "why": "Requirements live in the spec, not a task section; the reading the name points at."
+    },
+    {
+     "id": "T68 (b) gloss",
+     "summary": "A parenthetical gloss naming no id does not end a run",
+     "class": "within",
+     "why": "The observed form that dropped 451 T274's D13 and D5; reading past it is the fix."
+    },
+    {
+     "id": "T68 (c) heading and section decisions",
+     "summary": "DECISION reads heading decisions (### D7 - title); a section's indented decisions are read (SECTION_DECISION) and a section's bare D1 is its own",
+     "class": "within",
+     "why": "Makes the bundle carry the decisions 461's plan actually writes; T65's reviewer saw no D7. Points each name at its own text."
+    },
+    {
+     "id": "T68 (d) bare id not found",
+     "summary": "A bare id found nowhere is a NOT FOUND line instead of a silent drop",
+     "class": "within",
+     "why": "Carries 451 T46/T48's never-dropped-without-a-word rule the block names."
+    },
+    {
+     "id": "T68 Found and left: T69",
+     "summary": "\"T16's Decision 3\" and data-model.md's repair entry are left to T69, which lands before T31",
+     "class": "within",
+     "why": "A separate reader of other forms and other spec files, each form named and its carrier named and ordered before T31. Contrast with decision 2, which names neither."
+    },
+    {
+     "id": "T68 Decision 1",
+     "summary": "A task's decision is its section's whatever the feature: 461 T61's D2 from 461's T61 section",
+     "class": "within",
+     "why": "The same rule as (a), applied to the plan's own feature; the name's own referent."
+    },
+    {
+     "id": "T68 Decision 2",
+     "summary": "An unnumbered T<n>'s D<k> is left as it was: in an unlabeled section read as the plan's D<k>, in a labeled section dropped",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Ruled on the block's words alone (tasks.md not in the bundle). The block's goal (checklist 1) is that the reviewer reads the text a name points at, or a NOT FOUND line; its constraints (checklist 2) include 451 T46/T48's never dropped without a word; Decision 1 states that T<n>'s D<k> is the task section's decision, not the plan's. Unlabeled half: reading T61's D2 as the plan-level D2 hands the reviewer the wrong text - the exact wrong outcome T68 was filed for (a reviewer judging against a plan-level decision in place of the task's), and the block itself writes this form (checklist 12: 'T61's D2'). That is a defect left, not a difference. Labeled half: a silent drop, the other defect T68 fixes in (d), and Approach (a) gives T467's drop its reason as there being no reader of a task's section, which T68 now builds; no reason but ease remains. Carrier: 'T69 holds the other unread citation forms' does not name this form, and Found and left lists T69's forms ('T16's Decision 3', data-model.md) without it; the unlabeled half is a misread, not an unread form. Each half adjudicated separately; both NOT LEGITIMATE. Clears by any one of: read the unnumbered form by Decision 1's rule as the plan's own feature's task section (with in_task's NOT FOUND), or name this form, both halves, in T69's line and in Found and left with a NOT FOUND/ambiguity line emitted meanwhile in place of the plan-level text and the drop."
+    },
+    {
+     "id": "T68 Decision 3",
+     "summary": "A gloss holding an id ends the run: D3 (see D7), D5 read as before",
+     "class": "within",
+     "why": "No instance of an id-bearing gloss is shown, unlike Decision 2's form, which the block writes itself; and the reading genuinely goes two ways (an id in a gloss may be the plan's own). A design choice in an ambiguous, unobserved form, not a known defect left."
+    },
+    {
+     "id": "T68 order and exits",
+     "summary": "After T61's review, before T31; green on builder-checks for the plan crate, red recorded and ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Ordering and exit conditions; settle nothing the request or spec leaves open in a narrowing direction."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T68 (the plan review bundle read \"451 T274's D3 (...), D13 (...), D5 (...)\" in 461 T61's section as 451's plan-level D3 and dropped D13 and D5: found by T61's blocks review, 2026-11-27)",
+    "### T68 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T68 D1",
+     "summary": "A decision named after a task's possessive (`<feature> T<n>'s D<k>`) is read from that task's section of that feature's plans (plan.md, plan-done.md, archive parts); a missing section or id is a NOT FOUND line, never the plan-level decision of that name.",
+     "class": "within",
+     "why": "Fixes the defect found by T61's blocks review: the bundle showed a reviewer 451's plan-level D3 in place of T274's D3 and dropped D13 and D5, a check passing a review on the wrong text. Reading the task's section of 'that feature's plan' is the brief's rule read as the citation literally points; nothing asked is narrowed."
+    },
+    {
+     "id": "T68 D2",
+     "summary": "An unnumbered `T<n>'s D<k>` is this feature's task's, read by D1's rule in labeled and unlabeled sections alike, NOT FOUND where the section or id is missing; two 451 T467 pins move with it.",
+     "class": "within",
+     "why": "Answers round 1's BLOCKED ruling: the unnumbered form is no longer left reading the plan-level decision (unlabeled) or dropped (labeled), so the same defect is fixed in both forms. The moved pins (`T31's D3`, `T31's D11` now NOT FOUND for T31's section) follow the literal reading of the citation and are surfaced with a word, never silently dropped, which is 451 T46/T48's rule. This bundle's spec-cited.md shows the new behavior directly: `461 T31's D3` and `D11` come out as NOT FOUND lines for T31's section."
+    },
+    {
+     "id": "T68 D3",
+     "summary": "A gloss holding an id ends the run (`D3 (see D7), D5` read as before), so an id inside a gloss is never attributed to the qualified feature.",
+     "class": "within",
+     "why": "Unchanged from round 1, which blocked on decision 2 only. In `451 T274's D3 (see D7), D5` the trailing D5 is read bare, and where this feature has a plan-level D5 the reviewer gets that text with no NOT FOUND line, so part (d) does not cover it. That is the T61 finding's shape, but in a form nobody has written: no bundle the blocks name shows a gloss holding an id, so no wrong outcome has been observed and no known defect is left (XIV). The citation itself is ambiguous: continuing the run would attribute the gloss's D7 to 451 just as wrongly. Ending the run is a parser design choice the spec leaves open."
+    },
+    {
+     "id": "T68 (a) requirement after a task",
+     "summary": "A requirement named after a task's possessive stays the spec's (`444 T20's FR-043`), not the task section's.",
+     "class": "within",
+     "why": "Requirements live in spec.md, not in task sections, so this is the citation read where it points. Where it is missing it is surfaced, as this bundle's NOT FOUND line for 444's FR-043 shows."
+    },
+    {
+     "id": "T68 (a) own-feature clause",
+     "summary": "A clause after a run naming the run's own feature ('from 451's plan-done.md') cuts nothing from the run.",
+     "class": "within",
+     "why": "This is the exact form of the T61 citation that lost D13 and D5, so the change is part of fixing the defect that was found."
+    },
+    {
+     "id": "T68 (c) heading and section-form decisions",
+     "summary": "`DECISION` reads heading decisions (`### D7 - title`, 48 plans, measured 2026-11-27). A block's own indented decisions (`SECTION_DECISION`) are read in the block and in its task's whole section, so a section's or Approach block's bare D<k> is its own, not the plan's.",
+     "class": "within",
+     "why": "T65's bundle missed plan D7 because it is a heading decision, and a section's bare D1 was taken as the plan's. Both mean wrong or missing text in front of a reviewer, so this is fixing a defect."
+    },
+    {
+     "id": "T68 (d) bare id found nowhere",
+     "summary": "A bare id found nowhere becomes a NOT FOUND line, where before it was dropped without a word.",
+     "class": "within",
+     "why": "This applies 451 T46/T48's 'never dropped without a word' and narrows nothing."
+    },
+    {
+     "id": "T68 move",
+     "summary": "The citation reader and its test move from bundle.rs (1,028 lines, past the file-scale bar, measured 2026-11-27) into bundle/cited.rs and bundle/cited/tests.rs.",
+     "class": "within",
+     "why": "Structure required by the project's file-scale check; changes no behavior asked for."
+    },
+    {
+     "id": "T68 Approach: T69 split",
+     "summary": "Other citation forms T65's bundle missed ('T16's Decision 3', data-model.md's repair entry) are not fixed in T68 but filed as T69, which lands before T31.",
+     "class": "within",
+     "why": "The known defect is filed and ordered to land before the next piece of work (T31), so fix-as-we-go is honored rather than excepted: no known defect is carried past the step. A different reader (other forms, other spec files) is a separate mechanism; splitting tasks narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T69 (the plan review bundle carried nothing for 461 T65's \"T16's Decision 3\" and data-model.md's repair entry: found by T65's blocks review, 2026-11-27)",
+    "### T69 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T69 Decision 1",
+     "summary": "A task's `Decision <k>` is item <k> of that task section's **Decisions** list, read to the list's next heading, never the Approach checklist's same number; no such list is a NOT FOUND line.",
+     "class": "within",
+     "why": "Says how to find the text a citation names so a plan reviewer gets the right decision. The rebuilt bundle shows it working: spec-cited.md carries T16's Decision 3, its item 3, not checklist item 3. Nothing in the GM's request or the spec is narrowed."
+    },
+    {
+     "id": "T69 Decision 2",
+     "summary": "A file's quoted entry is the heading section holding the words first, else the paragraph holding them; '<word> entry' names the heading holding it.",
+     "class": "within",
+     "why": "A way of resolving a citation. The heading section is the larger unit, so the reviewer gets more of the cited text, not less. data-model.md's 'A repair entry' and 'Recovery' are each carried once."
+    },
+    {
+     "id": "T69 Decision 3",
+     "summary": "Only files in the feature's own directory are read; request.md quotes and paths with a directory (docs/...) are left as the blocks' words.",
+     "class": "within",
+     "why": "request.md is already in every bundle in full, so skipping its quotes removes nothing. The task is to carry the two forms T65's review found missing, and the measured forms all name 461's own data-model.md. Leaving docs/ paths as words drops nothing a bundle carried before (FR-008), and neither the GM's request nor the spec names bundle citation coverage, so there is nothing for this to narrow."
+    },
+    {
+     "id": "T69 Decision 4",
+     "summary": "A bare `Decision <k>` with no task prefix is left uncarried, because it names the block's own section, which the bundle already carries.",
+     "class": "within",
+     "why": "The text is already in blocks.md, so nothing is missing for the reviewer. No narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T70 (`make plan-delta`'s `blocks.md` wrote a heading's double quotes escaped in its key comment, so T32,T33's reviewer, copying the key into `make plan-verdict BLOCKS=1`, was refused once: found by that review, 2026-11-28)",
+    "### T70 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T70 D1",
+     "summary": "blocks.md's key comment carries the heading as plan.md holds it; the plan hold reads the key to the comment's fixed ' sha256 <64 hex> -->' tail and takes it as written, unescape_key deleted; the MANIFEST's Record-it line keeps ascii_json inside its JSON literal",
+     "class": "within",
+     "why": "Fixes a defect in the review tooling (a tool refusing valid input: a reviewer's key copied as written was refused; the hold dropped headings holding a quote or non-ASCII letter) under fix-as-we-go. Narrows nothing in request.md or the spec; FR-008's checks are untouched. Red test recorded first with date and counts."
+    },
+    {
+     "id": "T70 D2",
+     "summary": "earlier.md's key comment takes the same raw form",
+     "class": "within",
+     "why": "Same defect in the second file a reviewer copies keys from; consistent completion of D1, no narrowing of anything asked."
+    },
+    {
+     "id": "T70 D3",
+     "summary": "a bundle built before T70 lands, with an escaped key, takes no hold on that block for the rest of its review (at most HOLD_MAX_S, half an hour); the hold fails open, no dual-form reader",
+     "class": "within",
+     "why": "The plan hold is not a requirement of request.md or the spec, and the window narrows no clause of either. It leaves no defect in the code: every bundle the fixed builder writes is read correctly, and the gap expires by itself within HOLD_MAX_S of landing, before T31; failing open refuses no good work. Not a known defect carried into the next step."
+    },
+    {
+     "id": "T70 part A, found-and-left",
+     "summary": "the template-placeholder quote read as a citation by cited/forms.rs carried (observed by T69) is not fixed under T70 but filed as T71, landing before T31",
+     "class": "within",
+     "why": "The defect is scheduled to be fixed before the next step (T31) begins, as fix-as-we-go requires; it is deferred only because the file is T69's code not yet in this tree. Nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T71 (the cited-forms reader wrote a NOT FOUND line for a template's placeholder quote, `data-model.md, \"<words>\"`: found by 461 T69, 2026-11-27)",
+    "### T71 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T71-1",
+     "summary": "A file-entry quote opening with '<' is a placeholder, not a citation: carried() skips it, writing no entry and no NOT FOUND line",
+     "class": "within",
+     "why": "Fixes a defect found by this feature's own T69 (a check answering wrongly: a NOT FOUND alarm for a citation no one made), which fix-as-we-go expects. It narrows nothing asked: the recorded count over every plan, plan-done and template finds one such quote, the placeholder itself, so no real citation is dropped, and the gate's checks (FR-008) are unchanged."
+    },
+    {
+     "id": "T71-2",
+     "summary": "Only the quoted file-entry form gets the skip; '<word> entry' and task-decision forms are left as they are",
+     "class": "within",
+     "why": "Those patterns, read from FILE_ENTRY and TASK_DECISION, cannot match a '<' placeholder ([a-z] first; digits), so there is nothing there to fix and leaving them is no narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T73 (a carry whose file's change is already on its base read NOT VERIFIED: met carrying 461 T21, 230b5c0c9d, 2026-11-27, and it stopped the lane's first real batch 462-1 at 1136054db4, 2026-11-28)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T73 Decision 1",
+     "summary": "missing() holds a non-spec path whose commit's CHANGE HEAD already holds, judged by per-line counts (parent, commit, HEAD) rather than by git apply -R --check",
+     "class": "within",
+     "why": "Fixes a check that refused correct work (a merge=union ledger already holding the carried rows read NOT VERIFIED and stopped the lane's first batch); the landing lane's carry must land correct hand-ins (FR-003) and still runs every existing check (FR-008). Choosing counting over a reversed patch that was measured not to apply is a means decision inside what was asked; a path HEAD truly lacks is still refused and pinned by the unchanged test."
+    },
+    {
+     "id": "T73 Decision 2",
+     "summary": "line counts, not membership; a commit that only reorders lines is not held by this rule and falls to the three earlier rules",
+     "class": "within",
+     "why": "Makes the new acceptance stricter than membership (a common line alone cannot satisfy it); leaving pure reorders to the existing rules removes nothing the carry checked before. A means decision, no narrowing of the request or spec."
+    },
+    {
+     "id": "T73 Decision 3",
+     "summary": "the same reading in both forms: the working tree in the no-commit apply (carry/apply.rs hand-in onto origin/main) as missing()'s blob reading already does",
+     "class": "within",
+     "why": "Applies the fix uniformly to both paths missing() ends, following missing()'s existing convention; leaving one form broken would leave the defect in a live copy. Inside what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T74 (the carry stopped on plan.md where a landing's archive markers stood on the tail of a hand-in's stub: met by hand at 461 T69, T22, T56/T64 and T71, 2026-11-28, and it stopped the lane's batch 461-1 at T71's carry, e26824a7a8)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T74 D1",
+     "summary": "Archive markers are judged apart from a section's words (the clone's tail kept) rather than looking archived sections up by marker range / plan-done.md as the task line sketched.",
+     "class": "within",
+     "why": "The request's outcome is a lane that carries a batch with no coordinator turn between hand-ins and push (sketch item 1, FR-003, SC-001). The route changes, not the reach: the measured stop on the T71 case was the marker on the builder's stub's tail, which the lookup would leave red, while the archived sections the builder left alone were already dropped. The task line is the session's own sketch, not the GM's words or the spec; choosing a route that reaches the goal narrows nothing asked."
+    },
+    {
+     "id": "T74 D2",
+     "summary": "The clone's archive markers win; a builder's own change to a marker is dropped for the clone's.",
+     "class": "within",
+     "why": "Markers are written only by a landing (FR-044's archive step), which runs on the clone's side; a builder's edit to one is not work the request or spec asks to have carried. No check is dropped (FR-008) and no stop is added, so nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T74 D3",
+     "summary": "Markers standing among a section's words, where the builder's words are taken, still stop the carry (as an archived section the builder changed still stops, as before).",
+     "class": "within",
+     "why": "This keeps a pre-existing stop, not a new carve-out from the task's goal (a stub's tail marker carries with no stop, Approach item 1), and the old rule stopped there too, so nothing is taken back. No rule says which of the builder's lines such a marker follows: that is the rare judgment case the GM's approved sketch item 3 leaves for a coordinator / fresh agent (FR-005, US5). The case was counted as only in 374's plan, which no carry touches (dated, method stated). FR-008 keeps existing checks."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T74 (the carry stopped on plan.md where a landing's archive markers stood on the tail of a hand-in's stub: met by hand at 461 T69, T22, T56/T64 and T71, 2026-11-28, and it stopped the lane's batch 461-1 at T71's carry, e26824a7a8)",
+    "### T74 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Archive markers are judged apart from a section's words (words merged, the clone's tail of blank lines and markers kept), rather than archived sections looked up through a marker's range, plan-done.md and the archive's parts as the task line sketched.",
+     "class": "within",
+     "why": "A choice of mechanism serving the lane's purpose in the request (sketch item 1, FR-003, SC-001: a batch carried and pushed with no coordinator turn between). Neither request.md (the whole request) nor any requirement asks for a lookup, so departing from that sketch narrows nothing asked; measured on the T71 case, the lookup would leave the very stop red, so the chosen rule reaches the goal the lookup could not."
+    },
+    {
+     "id": "2",
+     "summary": "The clone's markers win; a builder's own change to a marker is dropped for the clone's.",
+     "class": "within",
+     "why": "Merge mechanics. Only a landing writes the markers (FR-044's archive step), on the clone's side, so the clone's copy is the authoritative one; no check is dropped (FR-008) and nothing the GM asked is narrowed."
+    },
+    {
+     "id": "3",
+     "summary": "Markers standing among a section's words stop where the builder's words are taken.",
+     "class": "within",
+     "why": "A stop for a merge no rule can decide (which of the builder's lines a marker follows). The block's dated census (an awk scan of every specs/*/plan.md, 2026-11-28) finds that shape only in 374's plan, which no carry touches, so no lane batch reaches it and no defect is left; a case that did arise would be the rare judgment case the request's sketch (item 3) and FR-005/US5 route to a wake, and FR-008 keeps every check."
+    },
+    {
+     "id": "4",
+     "summary": "A section the clone archived and the builder changed still stops, and one the builder left alone is dropped, both as before; a section the builder removed now hands the clone's markers in it to the text before it.",
+     "class": "within",
+     "why": "The two arms kept as before are the existing section rule (451 T300, T419), each stop kept; a builder editing a finished, archived section is a real conflict and a judgment case, as the request provides. Handing a removed section's markers on is new and keeps the landing's archive record (FR-044's generated line) without dropping anything."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T75 (the lane's batch 462-2 stopped at 462 T278's tick: a measurement hands in with its stub section, which the landing refuses)",
+    "### T75 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T75-D1",
+     "summary": "A measurement writes its plan section and has it reviewed (make decide, plan review) before it hands in; the hand-in asks the section of a measurement as it does of a fix (section_of returns Owed, not Later), the record still asked beside it.",
+     "class": "within",
+     "why": "Item 2 of the sketch the GM called very sensible: builders submit only once their change is ready to land, and refusals are fixed by the builder that has the context. FR-002: the hand-in runs the landing's cheap first pass. The landing already refuses a measurement's stub section, so asking it at hand-in is that pass, moved to the builder with the context. It adds an ask and drops none (FR-008), so it narrows nothing."
+    },
+    {
+     "id": "T75-D2",
+     "summary": "Rejected alternative: the tick taking the measurement record in place of a section.",
+     "class": "within",
+     "why": "Rejecting it keeps the plan gate's and the Approach block's asks on every task. Taking it would have waived a check every other task owes, against FR-008. Choosing not to waive a check is not a narrowing."
+    },
+    {
+     "id": "T75-D3",
+     "summary": "Section::Later, set by nothing once D1 lands, is removed and the doc comments in refusal.rs, tick.rs and land/cheap.rs are restated.",
+     "class": "within",
+     "why": "Dead code removed as a consequence of D1. No behavior changes beyond D1's."
+    },
+    {
+     "id": "T75-D4",
+     "summary": "The builder brief's measurement STOP POINT and HAND IN lines, and builder-brief.md's THE FOUR KINDS and hand-in paragraphs, tell a measurement to write and have reviewed its section before handing in, within the 2,000-character cap, pinned by the block test.",
+     "class": "within",
+     "why": "This is the instruction side of D1, so that the builder with the context answers the ask (US2). The test only fails when the requested behavior's text is missing or over its cap, which makes it enforcement, not scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T77 (an open batch kept a change a later hand-in superseded: 462 T278's closing half handed in cf6a3887ee over batch 462-2, stopped open holding 0075e5fa37, and the resumes at 03:12, 03:13 and 03:14Z, 2026-11-28, ran 0075e5fa37 again - `.git/l7r-lane/lane.jsonl` lines 37-49)",
+    "### T77 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A superseded change is dropped only when a stopped or dead batch is resumed, not on every attempt; a live batch still runs the changes fixed at its batch line (D14), and state()'s order (in batch before superseded, 461 T53) is unchanged.",
+     "class": "within",
+     "why": "This fixes a defect, a wrong outcome: batch 462-2 ran its superseded change three more times and never let the newer hand-in through. The GM asked for a lane that lands changes without a coordinator turn between hand-in and push (FR-003, SC-001), and this serves that. Dropping the change loses no work, because under D14 the superseding hand-in carries both halves. It drops no check either (FR-008): the newer change still goes through the next batch's gate and push. Keeping a live batch's changes fixed is D14 as accepted, so this narrows nothing the request or the spec asked for."
+    },
+    {
+     "id": "2",
+     "summary": "No new log line for the drop; the dropped change reads superseded from the pool's log, and the batch's landed line lists it neither as landed nor as ejected.",
+     "class": "within",
+     "why": "D8 says states are computed from the log, never typed. The superseded state is already worked out from the later hand-in, so a line for the drop would only repeat it. The request asks for nothing that this leaves out."
+    },
+    {
+     "id": "3",
+     "summary": "Two claims are restated to match the code (the lane_log module doc's 'in batch' paragraph and run.rs's 'a later hand-in moves no batch'); data-model.md's Recovery section is left as it is.",
+     "class": "within",
+     "why": "Constitution XIV fixes a claim the code no longer matches by restating the claim, and that is what this does. Aside, not a ruling: plan decision D14 also says 'a later hand-in moving the ref changes no batch; the later hand-in waits until that batch ends'. That sentence is now true only while the runner lives. It should carry the same restatement (a resumed batch drops a change a later hand-in superseded), so the plan's own decision does not state what T77 made untrue. That is a documentation fix and narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T78 (D6 step 2's narrowing, left by T24 Decisions 6 and 7: a red unit naming several changes was halved over every change that ran, correct but up to a run or so slower)",
+    "### T78 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "attribute gains Verdict::Candidates (every red unit names a change, some unit several); the halving runs over the candidates alone with the riders carried; supersedes T24 Decision 6 and the narrowing half of Decision 7",
+     "class": "within",
+     "why": "Removes a narrowing rather than adding one: FR-004 'attribute, else bisect' and US4 as D6 quotes it ('first by the gate's own report ... by bisection only where that names none') make the report the first authority, and the request's 'bisects and ejects the failing change. The rest of the batch lands' is served better when changes the report clears land on the next run. FR-008 untouched: every landing still passes the same gate."
+    },
+    {
+     "id": "Approach-mixed",
+     "summary": "a red where some unit names changes and another unit names none (or no unit is read) stays Unplaced, so the halving runs over the whole batch",
+     "class": "within",
+     "why": "US4's 'by bisection only where that names none': a red with a part the report does not place is not placed, so bisecting the whole batch is what FR-004 asks; nothing is trusted that the report did not name."
+    },
+    {
+     "id": "Approach-new",
+     "summary": "Halving::new is Halving::narrowed with no riders, its rules unchanged; T24's halving tests pass unchanged; three attribute assertions flip Unplaced to Candidates on purpose",
+     "class": "within",
+     "why": "Keeps the bisection FR-004 already has for an unplaced red; the flipped assertions are exactly the cases FR-004 sends to attribution first."
+    },
+    {
+     "id": "1",
+     "summary": "a lone candidate run red beside riders is ejected `red` and pinned; a rider is never pinned by the halving",
+     "class": "within",
+     "why": "A pin on the report's word, the red-attributed kind the one-candidate path already takes from a multi-change run; it tightens the tripwire (more pins, never fewer) and drops no check (FR-008). Note: the plan's D6 step 4 'a red half of two changes or more pins on nobody' now has an exception this block does not state that it amends."
+    },
+    {
+     "id": "2",
+     "summary": "riders ride with every set the halving runs until one is recorded green, which lands them",
+     "class": "within",
+     "why": "Serves the request's 'the rest of the batch lands' and FR-004's 'land the rest': a red run lands nothing, so the riders are still unlanded and ride the next set; every landing is still the set that was gated (FR-008)."
+    },
+    {
+     "id": "3",
+     "summary": "a rider that is red after all costs the candidates run beside it their ejection (an innocent ejection, returned as repairs); the riders left then run again as the rest and are read afresh",
+     "class": "within",
+     "why": "FR-004 and US4 make the gate's report the first authority, so ejecting what the report named is what was asked even when the report misleads; the one-candidate attribution path carries the same case. The innocent changes return through the request's own repair route ('the ejected task returns to the queue as a repair entry'), nothing lands ungated (FR-008), and the leftover riders are re-tested rather than trusted twice."
+    },
+    {
+     "id": "4",
+     "summary": "a unit naming one change beside a unit naming several puts that change among the candidates rather than ejecting it first",
+     "class": "within",
+     "why": "FR-004 attributes the red as a whole: the candidates are the changes the red units name, and the halving over them still ejects the failing change. No change is landed or ejected without a run or a report behind it."
+    },
+    {
+     "id": "5",
+     "summary": "the attribute line's `how` gains `candidates` (data-model row); no other reader of `how`",
+     "class": "within",
+     "why": "Records the new verdict in the existing lane log; adds and removes nothing the request or spec asks for."
+    },
+    {
+     "id": "Perf-no",
+     "summary": "the task declares 'Performance work? no' (not filed as a [perf] task), though its effect is fewer runs",
+     "class": "within",
+     "why": "The declaration changes nothing that is built: the task builds FR-004's attribution-first rule as written. Its scheduling class under the GM's 2026-11-28 priority words (FR-011) only orders work, and taking this one as an ordinary lane task removes nothing the GM asked to have built."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T68 to T78, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

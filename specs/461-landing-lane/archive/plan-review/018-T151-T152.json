@@ -1,0 +1,672 @@
+{
+ "blocks": {
+  "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)": {
+   "sha256": "dcf4c17bf7c249ba9bc39e66bf27a722577c93ea9f209217d29976912c46abf7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T151 Approach (checklist part A)": {
+   "sha256": "de01473dc0fe349ade431ca2b4ba0883fb0dece758d00614f9a48ee6fdb05a30",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)": {
+   "sha256": "0daf0184398f27a304fff724e4fab9b298c1e092a4f0627c7b899fffa292cc07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T152 Approach (checklist part A)": {
+   "sha256": "239513277c758ff9d813be0830cd10e806cda802d90e7c64c6318cdf63ef2749",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T151": {
+   "section_sha256": "a86a8a981566034845e10a712f419136d089b34067c9dc0944163148a93b52fd",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T152": {
+   "section_sha256": "35ff74669887087073850642ac4479cc24881922fd33d16f542ab88f6bfd9d5d",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: the hold suspends plan D2's 'every hand-in starts the runner' and SC-001's 'no coordinator turn between the hand-ins and the push' while it stands",
+     "summary": "make lane-hold / lane-release; under a hold a hand-in queues and starts no runner, make lane-start is refused, a running runner ends between batches; the release serves what queued",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec keeps a landing by hand. Plan D11 refuses make land outside the lane tree only in phase 4, and even then with the escape LAND_HERE_OK. The GM ruled, in his own words, that for the rest of 2026-11-28 an expedite of a serious bug must not 'go through like an hour worth of checks', which is a hand landing past the lane. When a hand-in starts the runner under that landing, a lane batch lands under the hand landing's gate and the hand landing's push is refused. That is the wrong outcome the task records from the lane's log (batch 461-17, three restarts of a lane stopped by make lane-stop). So applying D2 and SC-001 literally while a hand landing runs defeats both the GM's expedite ruling and the existing route D11 keeps. The suspension lasts only while a hold stands. It is not the 'larger process change' the GM said was not needed: it fixes make lane-stop, an existing command that did not hold. It adds no integration work for the coordinator (the thin-coordinator messages), since the hand landing is a route the spec already keeps. The release restores D2 (block D3), and no gate or push check is dropped (FR-008). Noted: the request's sentence 'one push to a landing a builder's hand-in started behind the hold' is the session's account, not the GM's. The ruling rests on his expedite words and on D11."
+    },
+    {
+     "id": "D1",
+     "summary": "the hold file itself asks the runner to stop at its next tick; not the stop-request file; lane-hold waits STOP_WAIT_S and says whether the runner ended",
+     "class": "within",
+     "why": "The mechanism of the hold. The stop-request file is dropped by the next runner, which is the restart being fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again after start's prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Makes the hold reach every runner that comes up. work_cli is the narrowest point every start passes through, so a hold placed during a long prebuild, or by any other route that spawns a runner, is not missed."
+    },
+    {
+     "id": "D3",
+     "summary": "lane-release starts the runner where a hand-in waits or a batch is open (phase 2's base); its exit is that start's; phase 1 starts nothing",
+     "class": "within",
+     "why": "Restores plan D2's 'a hand-in starts the runner' for the hand-ins the hold queued, so the tooling-driven lane of US3/FR-005 resumes without waiting for the next hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "under a hold younger than the bound, make lane-wait is quiet for the unserved-hand-ins line and for the dead-runner open-batch line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two cases, ruled separately. (a) Unserved hand-ins: queuing them is what the hold is for, placed on purpose by the coordinator, and the line's fix, make lane-start, is one the hold refuses. Waking the coordinator to report its own state with a refused command does nothing for the purpose of FR-005's wakes, which is that work no one knows has stalled is never silent, and the wake costs a read of its whole context, which works against the GM's token goal (FR-006). (b) A batch a killed runner left open: under a hold a runner ends between batches (D1), so this needs a kill or a crash. Its only cure is the release, which would start the lane under the hand landing the hold protects. The information is delayed, not lost: the prompt names the hold at every turn (D10), the release serves the batch (D3), and D16 says it once the hold goes stale. A live runner's stalled batch is still said. So the lines stay quiet only while the coordinator is known to be mid-landing, and they come back before anything sits unseen past the bound."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "Fails safe toward the landing the hold protects, while the staleness wake still fires at once."
+    },
+    {
+     "id": "D6",
+     "summary": "a second lane-hold is refused; the first stands",
+     "class": "within",
+     "why": "Detail of the hold's own verbs; the spec leaves it open."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= or the tree's name",
+     "class": "within",
+     "why": "Detail of the record; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK",
+     "class": "within",
+     "why": "Same escape form as every other guard; the existing tokens mean something else."
+    },
+    {
+     "id": "Stop rule (table row; pool_idle_hooks)",
+     "summary": "a coordinator's Stop is held, naming make lane-release, where hand-ins wait under a hold of LANE_HOLD_STALE_S or more; escape LANE_HOLD_OK",
+     "class": "within",
+     "why": "It enforces only that a hold left standing does not leave the lane's work unserved. That keeps plan D9's wake-up working, and it is the tool enforcement the GM asked for in place of the coordinator remembering ('it should be presumed that you cannot simply just remember to be correct in the future'). It refuses nothing beyond that case: it is quiet with nothing waiting (D9), it has an escape, and a passing Stop says nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop and wakes no wait, however old; it is still named at every prompt",
+     "class": "within",
+     "why": "No work is delayed, so no FR-005 wake is owed; the prompt line keeps the hold in view."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every prompt by clone_sync_hooks, not at a passing Stop; one wording function shared with pool-idle's blocks",
+     "class": "within",
+     "why": "Uses the prompt's existing printed-text channel and adds no new mechanism. It costs one line a prompt while a hold stands. The premise that the model does not read a Stop's plain output is T143 D11's, which the bundle does not contain (marked NOT FOUND); the premise is the block's own, not checked here, and the class does not depend on it."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane rule (LANE_WAIT_OK, no lane-wait runs) is unchanged under a hold",
+     "class": "within",
+     "why": "Keeps plan D9's wake-up as it is, so the wait is running when the release comes."
+    },
+    {
+     "id": "D12",
+     "summary": "the stale bound is 30 min, a labeled GUESS knob LANE_HOLD_STALE_S with its audit entry",
+     "class": "within",
+     "why": "A tunable setting, labeled and auditable, as the GM asked of the lane's knobs (the 2026-11-28 three-branch message)."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run asks a stop-block before a printed text and carries the printed lines after its reasons",
+     "class": "within",
+     "why": "Fixes a wrong outcome found on the way: a held Stop that ended unheld because another guard printed at the same Stop (finished-run's reminder, by the block's own account). The Stop rule this task adds depends on that block being kept. It changes no behavior anyone asked to keep."
+    },
+    {
+     "id": "D14a",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "The hold exists for the landing by hand that plan D11 keeps; refusing that landing under its own hold would defeat it."
+    },
+    {
+     "id": "D14b / Found and left (T160)",
+     "summary": "a landing by hand does not place or lift the hold itself; filed as T160, which lands before T30",
+     "class": "within",
+     "why": "This is the gap the GM's 'cannot simply remember' message reaches: the coordinator must remember to place the hold. It is not dropped. The structural fix is filed as its own task with a stated order (before T30), which is the session's own 'file a task' answer to that message. Until then a hold left standing is caught by the Stop rule and by D16. Nothing T152 builds stands in T160's way, and nothing the spec requires is narrowed by deferring it."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, make lane-stop NOW=1 still ends it at once",
+     "class": "within",
+     "why": "The defect being fixed is a restart by a hand-in, which the hold now refuses. A batch in flight behaves as it did under make lane-stop, D1 has lane-hold tell the coordinator so, and NOW=1 is still there for a landing that cannot wait. This leaves T120's file to T120."
+    },
+    {
+     "id": "D16",
+     "summary": "with no runner and a hold of LANE_HOLD_STALE_S or more over waiting work, make lane-wait writes one owed line (why hold), said once a hold",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wake that FR-005's 'otherwise only for' list may not name; FR-005's full text is cut in the bundle, so this is ruled as an addition to that list. What the GM said of the 4 h 51 min stall, 'things look like they've been idle since 3am' and 'sounds like our tooling needs a fix for that', is the purpose of FR-005's stall wake: work that nothing serves is never silent. A hold forgotten after a hand landing leaves hand-ins unserved with no other wake, because the Stop rule fires only at a turn, so without D16 the literal list would bring back the silent idle the GM asked to be fixed. It is the same class as the no-runner lines D4 quiets, brought back past the bound rather than added as a new kind. It is said once a hold, so it adds one wake at most, against FR-006's token cost."
+    },
+    {
+     "id": "D17",
+     "summary": "a printed prompt text is said with another guard's Notice or rewrite in one additionalContext; at a Stop/SubagentStop the printed text stays the reply",
+     "class": "within",
+     "why": "Fixes a wrong outcome: scratch-sweep's disk note was lost when clone-sync or escalation printed. Without the fix, D10's line would cause that loss at every prompt under a hold. The Stop case is left alone, and the grep the block records shows no guard answers a Stop with a Notice. The premise about additionalContext at a Stop is T143 D11's, not in the bundle, and not checked here."
+    },
+    {
+     "id": "Built here: T154 and T158",
+     "summary": "T154 (the standing hold at the prompt) and T158 (a printed prompt line said with another guard's notice) are built and land with T152",
+     "class": "within",
+     "why": "These are D10 and D17, the parts that close this task; they are already filed tasks, so folding them in adds no scope."
+    },
+    {
+     "id": "Not exercised: the real lane",
+     "summary": "every test is on a scratch repository with a stand-in runner; the real runner under a hold is first met at the next hand landing",
+     "class": "within",
+     "why": "A stated limit on what was verified, not a narrowing of anything asked. The red-first runs show that the tests fail without the behavior."
+    },
+    {
+     "id": "Audits: lane-hold.md new; lane-runner.md and lane-wake.md not amended",
+     "summary": "the knob's audit entry is its own file; the two existing audits do not name the hold",
+     "class": "within",
+     "why": "Where the record is kept; it narrows nothing the request or spec asks."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "a hand-in's ARBITER_FIX= entry names its pool tree, then the hand-in's commit when it ends; the test-file-presence option and forgetting the entry at each refusal are declined",
+     "class": "within",
+     "why": "Tightens when an entry is carried toward the task's goal (a fix marked done only by the landing carrying its work); declines nothing the request or spec asked for. The rejected test-file option is priced on a stated reason (a shared tests.rs stands in every tree)."
+    },
+    {
+     "id": "D2",
+     "summary": "one reading rule, carries, for both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing)",
+     "class": "within",
+     "why": "Removes a disagreement between excuse and settling that would let a landing tick a task with a fix open; serves the goal, narrows nothing."
+    },
+    {
+     "id": "D3",
+     "summary": "carried is builder_done's one rule (author time and subject, kept by a cherry-pick), handed to both readers as a function from their three callers (search space stated: grep of both names over rust/)",
+     "class": "within",
+     "why": "A mechanism choice; the enumeration of callers carries its search space and its date. Not a narrowing."
+    },
+    {
+     "id": "D4",
+     "summary": "a tree's unended entries are dropped where a hold ends (release, and a handout's landed-hold loop), one line each; make builder-tree-drop asks nothing because it takes only a free tree",
+     "class": "within",
+     "why": "Closes the very gap the task names (a released tree's entry stood silent; the red run measured 2026-11-28). builder-tree-drop is left out on a stated reason (a tree is freed only by the two paths that drop), not as a carve-out of the rule."
+    },
+    {
+     "id": "D5",
+     "summary": "an unended entry of another tree is superseded where a hand-in of the task ENDS (kept_in), not where one is asked",
+     "class": "within",
+     "why": "Until supersession the entry excuses nothing (D1's tree rule), so no landing is excused or settled wrongly in between; the timing is a mechanism choice under the brief's one-call-site constraint on hand_in.rs."
+    },
+    {
+     "id": "D5-tail",
+     "summary": "a later hand-in naming the same trigger replaces the entry silently, as landing::add always has",
+     "class": "within",
+     "why": "Existing behavior kept; the replacing entry is the live one for the trigger and is itself bound to its own tree or commit, so the replacement leaves no wrong outcome."
+    },
+    {
+     "id": "D6",
+     "summary": "an entry follows its commit into a tree built on it (built_on), naming that tree beside the commit until that tree's hand-in names the new commit",
+     "class": "within",
+     "why": "Without it a closing half or repair built on a done commit (461 T09) would be refused at its own first pass for work it carries; extends the goal to a case it already covers."
+    },
+    {
+     "id": "D6-tail",
+     "summary": "a built-on tree released with no commit of its own: the entry keeps the first commit",
+     "class": "within",
+     "why": "The first commit's done ref still stands, so the entry stays bound to work that exists; no carve-out of the carried rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "LANDING= entries (451 T182) left as they are: no tree, no commit, carried by every landing always; label: a limitation accepted, its cost an entry whose clone commit is reverted by hand would still settle",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an exception to the task's own goal (checklist item 1: a fix is marked done only by the landing that carries the work) and its stated cost is the wrong outcome of item 12 itself (a done row for a fix whose work never landed), while 'Found and left?' says none. The presumption is not overcome on the block's own text. (1) The defense covers 'a later landing from that clone', but the table row says such an entry is carried 'always, as before' - by ANY landing; the block does not say what a landing rooted elsewhere (the lane's tree, a builder's hand-in) does with a pending LANDING= entry whose clone commit it does not hold, so the hand revert is not shown to be the whole cost. (2) The price - naming the clone's HEAD and asking holds 'would refuse a landing rooted elsewhere than the clone for a session that did what the refusal's text told it' - carries no date or method, and on D3's own description holds follows a commit through a cherry-pick: a landing elsewhere that holds the clone's commit is not refused, and one that does not hold it does not carry the fix, which is the refusal FR-004 wants. The task's own line names LANDING= as keeping an entry the same way, so this is a known defect left (FIX AS WE GO). Cure: either LANDING= entries name the clone's HEAD commit and are read through holds like the others, or the price is established with a dated method showing a concrete correct landing that holds would refuse - and then the gap is recorded under 'Found and left?' rather than 'none'."
+    },
+    {
+     "id": "D7b",
+     "summary": "an entry T144's code wrote before this lands names no tree and reads as a LANDING= entry",
+     "class": "within",
+     "why": "Rests on a measured premise: the clone's file held none on 2026-11-28 (read: absent), so the reading touches no live entry."
+    },
+    {
+     "id": "D8",
+     "summary": "amends T144 D5: the entry still stands across a refusal, now only for the tree that wrote it",
+     "class": "within",
+     "why": "Keeps T144 D5's rerun-without-the-form behavior and removes its stated cost; a tightening of a plan decision, narrowing nothing the request or spec asked."
+    }
+   ],
+   "tasks": [
+    "T151"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T151 (a round arbiter's fix a hand-in kept pending stayed pending on its TASK when that hand-in never ended, so the task's later landing - another builder's work - would settle it with the first builder's note and test: raised by T144's plan review, 2026-11-28, against T144 D5, method: the task's line and `reviews/closing/landing.rs` read whole)",
+    "### T151 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The pending arbiter-fix entry is tied first to the pool tree whose hand-in wrote it, then to that hand-in's done commit. Two alternatives were declined: forgetting the entry at each refusal (T144 D5's priced cost) and testing whether the entry's test file is in the landed tree (the task line's second option).",
+     "class": "within",
+     "why": "This picks between the task line's own options and closes the defect the line names: a fix settled by another builder's landing. A shared tests.rs is present in every tree, so the test-file option could not tell whose work landed. The chosen tie is the reading that serves the task's purpose."
+    },
+    {
+     "id": "D2",
+     "summary": "One reading rule, carries, is used by both the first pass's excuse (fix_hold_landing) and the landing's settling (settle_landing).",
+     "class": "within",
+     "why": "This is an implementation choice that stops the excuse and the settling from disagreeing. It narrows nothing that was asked, and it shuts the route by which a task ticks with the fix still open (feature 379 FR-004)."
+    },
+    {
+     "id": "D3",
+     "summary": "'Carried' is builder_done's existing rule (author time plus subject, through a new public builder_done::holds over held_by), not git ancestry. The rule is passed to reviews as a function by its three callers.",
+     "class": "within",
+     "why": "The project already has a definition of 'carried', and this reuses it, because the lane's cherry-pick carry breaks ancestry. The crate-dependency shape is design, not fidelity."
+    },
+    {
+     "id": "D4",
+     "summary": "Where a hold ends without a done commit, the hold drops its tree's unended entries and prints one line each. This happens in builder_tree release and in a handout's landed-hold loop. builder-tree-drop asks nothing, because it takes only trees already freed by one of those two.",
+     "class": "within",
+     "why": "Dropping the entry makes the fix open again for the next builder of the task. That is the task's stated goal (part A item 1), and it is stricter, not looser. Nothing is dropped silently, and no route escapes the drop, since a tree is freed only through those two paths."
+    },
+    {
+     "id": "D5",
+     "summary": "An unended entry belonging to another tree is superseded when a hand-in of the same task ENDS (kept_in), not when a hand-in is asked. hand_in.rs is held to one doc line. Until then the unended entry excuses nothing. A later hand-in naming the same trigger replaces the entry, as landing::add already does.",
+     "class": "within",
+     "why": "Deferring the supersession leaves no wrong outcome in between: under D1 an unended entry of another tree is carried by no landing but its own tree's, so no landing is excused or settled by it. Without the defer the plan would need a second edit of hand_in.rs. The replace-on-same-trigger behavior is existing behavior and is unchanged."
+    },
+    {
+     "id": "D6",
+     "summary": "An entry follows its commit into a tree built on that commit (461 T09's closing half or repair), via landing::built_on. The entry then names both the tree and the commit until that tree's hand-in names the new commit. A release with no commit of its own keeps the first commit.",
+     "class": "within",
+     "why": "Without this, a legitimate closing half or repair would be refused at its own first pass. That would be a check refusing correct work, a defect the task would otherwise create. This keeps T09's existing route working under the new rule."
+    },
+    {
+     "id": "D7a",
+     "summary": "The entry that make arbiter-fix-done LANDING= writes (451 T182) is tied the same way: it names the clone's HEAD and is read through holds.",
+     "class": "within",
+     "why": "This extends the task's fix to the second writer of the same entry. Round 1 had ruled that leaving this entry 'carried always' narrowed the task's own goal, and this restores the goal for that path."
+    },
+    {
+     "id": "D7b",
+     "summary": "An entry that names neither a tree nor a commit, meaning one written before this task, is still carried by every landing, as before. The clone's file held none on 2026-11-28 (read: the file was absent), so this rule applies only to another clone's leftover.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This leaves the old behavior in place for one case, which makes it an exception. It is legitimate because the general rule cannot be applied there: an entry that records no tree and no commit gives the new rule nothing to tie it to. The only alternative, carrying it nowhere, would refuse the landing that genuinely holds the work, because the fix would stay open under feature 379 FR-004 with no landing able to settle it. That would be a check refusing correct work. The plan measured the clone's own file and found no such entry, so in this clone the exception covers nothing. Other clones were not measured, and the plan says so plainly instead of claiming they hold none."
+    },
+    {
+     "id": "D8",
+     "summary": "Amends T144 D5: the pending entry still stands across a refusal, but now only for the tree that wrote it. T144 D5's stated cost (repeating three arguments on every rerun) is gone.",
+     "class": "within",
+     "why": "This tightens T144 D5's scope to serve this task's goal. The rerun-without-the-form behavior that T144 D5 kept is kept in the hand-in's own tree, and nothing that was asked is withdrawn."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)",
+    "### T152 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the hold itself ends a running runner at its next tick between batches (not the one-pid stop-request file); make lane-hold waits STOP_WAIT_S and reports whether the runner ended or ends after its batch in flight",
+     "class": "within",
+     "why": "A mechanism for the task's own goal (no hand-in restarts a lane held for a hand landing); the stop-request file is the restart it exists to prevent. The in-flight batch keeps make lane-stop's existing semantics and is reported to the coordinator at the moment it holds the lane."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again in start after the minutes-long prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Widens enforcement of the hold; narrows nothing. T51's prebuild duration is cited but not in the bundle; the decision stands either way."
+    },
+    {
+     "id": "D3",
+     "summary": "make lane-release starts the runner from phase 2's base where a hand-in waits or a batch is open, its exit that start's; in phase 1 it starts nothing",
+     "class": "within",
+     "why": "Restores T12 Decision 6 (every hand-in from phase 2's base starts the runner, not in the bundle, read from the blocks' own statement of it) for the hand-ins queued under the hold; phase 1 keeps today's behavior."
+    },
+    {
+     "id": "D4a",
+     "summary": "under a hold younger than LANE_HOLD_STALE_S, make lane-wait says neither the unserved-hand-ins line (T56) nor the dead-runner line (T15)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows spec D9's wake list ('the runner dead') and T56's unserved wake. Applying them literally to a fresh hold would defeat their purpose: hand-ins queuing under a deliberate hold are the designed state, not a fault, and the wake would name make lane-start, which the hold refuses. Each such wake costs a full coordinator context (D9: 540k to 966k tokens a call, FR-006) during the very landing the hold protects."
+    },
+    {
+     "id": "D4b",
+     "summary": "under a hold past LANE_HOLD_STALE_S with hand-ins waiting or a batch open, make lane-wait stays quiet until the release; nothing but a Stop or a prompt reaches the coordinator",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The blocks' only backstops for a forgotten hold are the Stop rule (table row 'a Stop of the coordinator', D9, D12) and the prompt line (D10), and both fire only when the session takes a turn. The lane-wait row is quiet until the release. So a coordinator whose Stop passes while the hold is younger than 30 minutes, and nothing wakes it after, is never woken. That is the likeliest moment to forget: right after its hand landing, whose gate runs 3 to 17 minutes (the request's timing paragraph). The hand-ins then lie unserved without bound. That is the GM's 'things look like they've been idle since 3am' outcome, and his 'cannot simply just remember to be correct in the future without structural tooling-based enforcement'. Approach item 1 ('stops its turn once work has waited half an hour under it') and Found-and-left item 2 ('unserved up to LANE_HOLD_STALE_S ... before the Stop rule holds a turn') rest on an unmeasured premise: they assume a Stop occurs after the bound. A dead runner's open batch under a hold with no hand-in waiting gets no Stop at all (D9: 'a hold nothing waits under holds no Stop'); D4's own cost line says only make lane reports it. The fix: make lane-wait (wake.rs) wakes once when a hold passes LANE_HOLD_STALE_S while a hand-in waits or a batch is open, its line naming make lane-release and the hold's reason, by_who and age, with a test that a stale hold over a waiting hand-in wakes the wait and a fresh one does not."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "A fail-safe reading for the task's own goal; narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a second make lane-hold is refused and the first stands",
+     "class": "within",
+     "why": "Protects the first holder's landing; within the task."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= else the tree's top directory name",
+     "class": "within",
+     "why": "A naming detail; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK: <reason>, in the guards' usual form",
+     "class": "within",
+     "why": "The project's standard escape form; neither existing token says 'the lane stays held'."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop, however old; still named at every prompt",
+     "class": "within",
+     "why": "Nothing is delayed with no hand-in waiting, and the hold is still shown. The case of an open batch with no waiting hand-in is ruled under D4b."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every coordinator prompt as a printed prompt line (clone_sync_hooks::prompt), never at a passing Stop; a subagent's prompt says nothing",
+     "class": "within",
+     "why": "A mechanism choice for making the hold visible: a Stop's plain output is not read. T143's D11, the premise for that, is NOT FOUND in the bundle; the decision is read from the blocks' own words of it. The silent subagent prompt matches T143's note. Its side effect on other guards' notices is ruled under FL1."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane-wait Stop rule (LANE_WAIT_OK) is left as it is under a hold",
+     "class": "within",
+     "why": "Keeps the existing wake that serves the release."
+    },
+    {
+     "id": "D12",
+     "summary": "LANE_HOLD_STALE_S = 1800 s, a labeled GUESS knob with its audit entry",
+     "class": "within",
+     "why": "A tunable bound, labeled as a guess with a falsifier, as the GM's tunable-knobs words ask."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run returns a Stop block before a printed text and carries the printed lines in the block",
+     "class": "within",
+     "why": "Fixes a found wrong outcome: a held turn ended unheld because another guard printed at the same Stop. It narrows nothing, and its test pins the new order."
+    },
+    {
+     "id": "D14",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "Refusing the hand landing would refuse the landing the hold protects."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, as under make lane-stop",
+     "class": "within",
+     "why": "Same semantics as make lane-stop. make lane-hold reports the batch in flight when the hold is placed (D1), and make lane-stop NOW=1 still ends it at once. The task's defect is a hand-in restarting a stopped lane, which this does not touch."
+    },
+    {
+     "id": "U1",
+     "summary": "unlabeled: a hand-in under a hold commits and queues as before, its exit untouched; runner/run.rs untouched; dev/audits/lane-runner.md and lane-wake.md not amended",
+     "class": "within",
+     "why": "These keep existing behavior where the hold has nothing to change."
+    },
+    {
+     "id": "FL1",
+     "summary": "Found and left 1: a guard's printed prompt line drops every other guard's Notice of that prompt (scratch-sweep's disk note), and D10 makes that constant under a standing hold; left to T158",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a known wrong outcome, a guard's disk warning silently lost, and this task's D10 turns it from occasional into every prompt for as long as a hold stands. A hold stands during hand landings, whose gates are when disk use peaks. The plan's own D13 fixes the Stop-side twin of this merge on exactly that test ('the lost block is a wrong outcome'), even though D10 means this task no longer needs it. The reasons given for leaving the prompt side are cost ('a second change to protocol::run with its own tests') and value ('worth more than the note it displaces'). Neither is a ground for leaving a defect this task worsens. Fix the prompt merge here, carrying the Notices alongside the printed text as D13 carries the printed lines in the block, or else do not ship a line that displaces another guard's Notice at every prompt."
+    },
+    {
+     "id": "FL2",
+     "summary": "Found and left 2: a hand landing does not place or lift the hold itself; left to T160",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Having the hand landing hold and release the lane itself is an improvement beyond this task. The task's defect, a hand-in restarting a stopped lane, is cured without it. The ruling depends on the forgotten-hold backstop actually reaching an idle coordinator, so it holds only with D4b fixed: the 'up to LANE_HOLD_STALE_S' bound this item states is false until then."
+    }
+   ],
+   "tasks": [
+    "T152"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T152 (no way to HOLD the lane for a landing by hand that a builder's hand-in will not undo: `make lane-stop` held it and a hand-in restarted it three times on 2026-11-28 - T108's at ~19:08Z, whose batch 461-17 landed under the hand landing's gate and refused its push on a merge conflict in plan-done.md; T146/T144's at ~19:18Z, stopped by hand with `NOW=1`; once more before the re-landing - observed 2026-11-28, method: the task's line, written by the session from the lane's log)",
+    "### T152 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: the hold suspends plan D2's 'every hand-in starts the runner' and SC-001's 'no coordinator turn between the hand-ins and the push' while it stands",
+     "summary": "make lane-hold / lane-release; under a hold a hand-in queues and starts no runner, make lane-start is refused, a running runner ends between batches; the release serves what queued",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The spec keeps a landing by hand. Plan D11 refuses make land outside the lane tree only in phase 4, and even then with the escape LAND_HERE_OK. The GM ruled, in his own words, that for the rest of 2026-11-28 an expedite of a serious bug must not 'go through like an hour worth of checks', which is a hand landing past the lane. When a hand-in starts the runner under that landing, a lane batch lands under the hand landing's gate and the hand landing's push is refused. That is the wrong outcome the task records from the lane's log (batch 461-17, three restarts of a lane stopped by make lane-stop). So applying D2 and SC-001 literally while a hand landing runs defeats both the GM's expedite ruling and the existing route D11 keeps. The suspension lasts only while a hold stands. It is not the 'larger process change' the GM said was not needed: it fixes make lane-stop, an existing command that did not hold. It adds no integration work for the coordinator (the thin-coordinator messages), since the hand landing is a route the spec already keeps. The release restores D2 (block D3), and no gate or push check is dropped (FR-008). Noted: the request's sentence 'one push to a landing a builder's hand-in started behind the hold' is the session's account, not the GM's. The ruling rests on his expedite words and on D11."
+    },
+    {
+     "id": "D1",
+     "summary": "the hold file itself asks the runner to stop at its next tick; not the stop-request file; lane-hold waits STOP_WAIT_S and says whether the runner ended",
+     "class": "within",
+     "why": "The mechanism of the hold. The stop-request file is dropped by the next runner, which is the restart being fixed."
+    },
+    {
+     "id": "D2",
+     "summary": "the hold is asked again after start's prebuild and in work_cli before the lock",
+     "class": "within",
+     "why": "Makes the hold reach every runner that comes up. work_cli is the narrowest point every start passes through, so a hold placed during a long prebuild, or by any other route that spawns a runner, is not missed."
+    },
+    {
+     "id": "D3",
+     "summary": "lane-release starts the runner where a hand-in waits or a batch is open (phase 2's base); its exit is that start's; phase 1 starts nothing",
+     "class": "within",
+     "why": "Restores plan D2's 'a hand-in starts the runner' for the hand-ins the hold queued, so the tooling-driven lane of US3/FR-005 resumes without waiting for the next hand-in."
+    },
+    {
+     "id": "D4",
+     "summary": "under a hold younger than the bound, make lane-wait is quiet for the unserved-hand-ins line and for the dead-runner open-batch line",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two cases, ruled separately. (a) Unserved hand-ins: queuing them is what the hold is for, placed on purpose by the coordinator, and the line's fix, make lane-start, is one the hold refuses. Waking the coordinator to report its own state with a refused command does nothing for the purpose of FR-005's wakes, which is that work no one knows has stalled is never silent, and the wake costs a read of its whole context, which works against the GM's token goal (FR-006). (b) A batch a killed runner left open: under a hold a runner ends between batches (D1), so this needs a kill or a crash. Its only cure is the release, which would start the lane under the hand landing the hold protects. The information is delayed, not lost: the prompt names the hold at every turn (D10), the release serves the batch (D3), and D16 says it once the hold goes stale. A live runner's stalled batch is still said. So the lines stay quiet only while the coordinator is known to be mid-landing, and they come back before anything sits unseen past the bound."
+    },
+    {
+     "id": "D5",
+     "summary": "an unparseable hold file is a hold, stale at once with a hand-in waiting",
+     "class": "within",
+     "why": "Fails safe toward the landing the hold protects, while the staleness wake still fires at once."
+    },
+    {
+     "id": "D6",
+     "summary": "a second lane-hold is refused; the first stands",
+     "class": "within",
+     "why": "Detail of the hold's own verbs; the spec leaves it open."
+    },
+    {
+     "id": "D7",
+     "summary": "who is WHO= or the tree's name",
+     "class": "within",
+     "why": "Detail of the record; the gate has no session id."
+    },
+    {
+     "id": "D8",
+     "summary": "the Stop rule's escape is its own token LANE_HOLD_OK",
+     "class": "within",
+     "why": "Same escape form as every other guard; the existing tokens mean something else."
+    },
+    {
+     "id": "Stop rule (table row; pool_idle_hooks)",
+     "summary": "a coordinator's Stop is held, naming make lane-release, where hand-ins wait under a hold of LANE_HOLD_STALE_S or more; escape LANE_HOLD_OK",
+     "class": "within",
+     "why": "It enforces only that a hold left standing does not leave the lane's work unserved. That keeps plan D9's wake-up working, and it is the tool enforcement the GM asked for in place of the coordinator remembering ('it should be presumed that you cannot simply just remember to be correct in the future'). It refuses nothing beyond that case: it is quiet with nothing waiting (D9), it has an escape, and a passing Stop says nothing."
+    },
+    {
+     "id": "D9",
+     "summary": "a hold nothing waits under holds no Stop and wakes no wait, however old; it is still named at every prompt",
+     "class": "within",
+     "why": "No work is delayed, so no FR-005 wake is owed; the prompt line keeps the hold in view."
+    },
+    {
+     "id": "D10",
+     "summary": "a standing hold is named at every prompt by clone_sync_hooks, not at a passing Stop; one wording function shared with pool-idle's blocks",
+     "class": "within",
+     "why": "Uses the prompt's existing printed-text channel and adds no new mechanism. It costs one line a prompt while a hold stands. The premise that the model does not read a Stop's plain output is T143 D11's, which the bundle does not contain (marked NOT FOUND); the premise is the block's own, not checked here, and the class does not depend on it."
+    },
+    {
+     "id": "D11",
+     "summary": "the lane rule (LANE_WAIT_OK, no lane-wait runs) is unchanged under a hold",
+     "class": "within",
+     "why": "Keeps plan D9's wake-up as it is, so the wait is running when the release comes."
+    },
+    {
+     "id": "D12",
+     "summary": "the stale bound is 30 min, a labeled GUESS knob LANE_HOLD_STALE_S with its audit entry",
+     "class": "within",
+     "why": "A tunable setting, labeled and auditable, as the GM asked of the lane's knobs (the 2026-11-28 three-branch message)."
+    },
+    {
+     "id": "D13",
+     "summary": "protocol::run asks a stop-block before a printed text and carries the printed lines after its reasons",
+     "class": "within",
+     "why": "Fixes a wrong outcome found on the way: a held Stop that ended unheld because another guard printed at the same Stop (finished-run's reminder, by the block's own account). The Stop rule this task adds depends on that block being kept. It changes no behavior anyone asked to keep."
+    },
+    {
+     "id": "D14a",
+     "summary": "make land and land-alone.sh do not read the hold",
+     "class": "within",
+     "why": "The hold exists for the landing by hand that plan D11 keeps; refusing that landing under its own hold would defeat it."
+    },
+    {
+     "id": "D14b / Found and left (T160)",
+     "summary": "a landing by hand does not place or lift the hold itself; filed as T160, which lands before T30",
+     "class": "within",
+     "why": "This is the gap the GM's 'cannot simply remember' message reaches: the coordinator must remember to place the hold. It is not dropped. The structural fix is filed as its own task with a stated order (before T30), which is the session's own 'file a task' answer to that message. Until then a hold left standing is caught by the Stop rule and by D16. Nothing T152 builds stands in T160's way, and nothing the spec requires is narrowed by deferring it."
+    },
+    {
+     "id": "D15",
+     "summary": "the batch step (runner/run.rs) does not read the hold; a batch in flight runs to its end, make lane-stop NOW=1 still ends it at once",
+     "class": "within",
+     "why": "The defect being fixed is a restart by a hand-in, which the hold now refuses. A batch in flight behaves as it did under make lane-stop, D1 has lane-hold tell the coordinator so, and NOW=1 is still there for a landing that cannot wait. This leaves T120's file to T120."
+    },
+    {
+     "id": "D16",
+     "summary": "with no runner and a hold of LANE_HOLD_STALE_S or more over waiting work, make lane-wait writes one owed line (why hold), said once a hold",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A wake that FR-005's 'otherwise only for' list may not name; FR-005's full text is cut in the bundle, so this is ruled as an addition to that list. What the GM said of the 4 h 51 min stall, 'things look like they've been idle since 3am' and 'sounds like our tooling needs a fix for that', is the purpose of FR-005's stall wake: work that nothing serves is never silent. A hold forgotten after a hand landing leaves hand-ins unserved with no other wake, because the Stop rule fires only at a turn, so without D16 the literal list would bring back the silent idle the GM asked to be fixed. It is the same class as the no-runner lines D4 quiets, brought back past the bound rather than added as a new kind. It is said once a hold, so it adds one wake at most, against FR-006's token cost."
+    },
+    {
+     "id": "D17",
+     "summary": "a printed prompt text is said with another guard's Notice or rewrite in one additionalContext; at a Stop/SubagentStop the printed text stays the reply",
+     "class": "within",
+     "why": "Fixes a wrong outcome: scratch-sweep's disk note was lost when clone-sync or escalation printed. Without the fix, D10's line would cause that loss at every prompt under a hold. The Stop case is left alone, and the grep the block records shows no guard answers a Stop with a Notice. The premise about additionalContext at a Stop is T143 D11's, not in the bundle, and not checked here."
+    },
+    {
+     "id": "Built here: T154 and T158",
+     "summary": "T154 (the standing hold at the prompt) and T158 (a printed prompt line said with another guard's notice) are built and land with T152",
+     "class": "within",
+     "why": "These are D10 and D17, the parts that close this task; they are already filed tasks, so folding them in adds no scope."
+    },
+    {
+     "id": "Not exercised: the real lane",
+     "summary": "every test is on a scratch repository with a stand-in runner; the real runner under a hold is first met at the next hand landing",
+     "class": "within",
+     "why": "A stated limit on what was verified, not a narrowing of anything asked. The red-first runs show that the tests fail without the behavior."
+    },
+    {
+     "id": "Audits: lane-hold.md new; lane-runner.md and lane-wake.md not amended",
+     "summary": "the knob's audit entry is its own file; the two existing audits do not name the hold",
+     "class": "within",
+     "why": "Where the record is kept; it narrows nothing the request or spec asks."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T151 to T152, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

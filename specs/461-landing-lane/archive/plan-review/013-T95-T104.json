@@ -1,0 +1,859 @@
+{
+ "blocks": {
+  "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)": {
+   "sha256": "074817bb28f25eab583f92661c98d0ddece15825f5fb2c5d0f10d0c6e9b5d5ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T95 Approach (checklist part A)": {
+   "sha256": "cb30166ec5797a83e34f9ff9054f1844c514417e506c08ed12d0c25fc1ce7d63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T=\"T550 T301\"` the same)": {
+   "sha256": "aa9fc33669d5fc1dddf7586bcd5812b350c1688acc63922965560c265296be96",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T96 Approach (checklist part A)": {
+   "sha256": "c9d1570b91a6b7c80a8ce01583fbfb058b9d26425b8dd215d8a5ea5fb1f108cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 (<why: the finding or measurement that files it>)": {
+   "sha256": "585359bf90f3de3094939b934dfde6d4e51ef41319ba48a2fa6faf3736c87e79",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 Approach (checklist part A)": {
+   "sha256": "82559d9b9488f5ae7604fd92356f1c1e7962061ece925b706cc20d026e0041fa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")": {
+   "sha256": "812c68b8ab7415b788a8af7556b4c39cac796daaf35911ce44a2a69e6aa58306",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T104 (US6, FR-011, part 2b: T82's build half's handoff, NOT DONE item 3 - \"the rules it replaces ... `set_down_hooks`' `next_performance`\", none left as a second rule beside the policy)": {
+   "sha256": "069db3fd03f6f69b7d19b63542a42bc9b5c6fd8befe198339c77c4af04ac65d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T104 Approach (checklist part A)": {
+   "sha256": "9e09adb273e4ab41acadf25b62590eabecda74853884f8ed42baa00982edf753",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T95": {
+   "section_sha256": "c00c922a5efe8e80bfcf921c9290c9c770f1047847104dfc0ad4172d8c3dfaac",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T95-1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate added to no KINDS list.",
+     "class": "within",
+     "why": "D7 asks that every repair entry, integrate ones included, be handed to a fresh builder by the command make builder-next prints; which kind word the brief carries is a mechanism the spec leaves open, and the builder's work (bring the change onto main, make it green) is unchanged."
+    },
+    {
+     "id": "T95-2",
+     "summary": "An integrate repair's handout leaves the LAST change's conflict unmerged in the tree for the builder; a push entry of several changes whose EARLIER change conflicts on the handout is still refused, so it still costs the coordinator a hand brief, filed as T102 to land before T29.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows D7's push row ('applies them onto current origin/main ..., resolves what stopped the push, and hands in once') for one sub-case, for this task only. It does not carve that sub-case out of the feature: T102 is filed and ordered before T29, so the feature still has to deliver D7 as written. The sub-case left behind is a clean refusal with the tree put back, falling back to today's hand brief. That is a cost that lasts until T102, not a wrong outcome: the integration work itself still goes to a fresh builder, so SC-004 and the GM's 'a fresh agent per batch' purpose survive. It would be NOT LEGITIMATE if T102 were dropped, or were let land after T29."
+    },
+    {
+     "id": "T95-5",
+     "summary": "The shas the REPAIR line names are the entry's eject lines' changes, never the entry's ejected list alone.",
+     "class": "within",
+     "why": "This applies 461 T15 Decision 7 and data-model.md's 'An entry is a change's repair only where an eject line names it' as written."
+    },
+    {
+     "id": "T95-3",
+     "summary": "The handout applies onto the clone's HEAD rather than origin/main.",
+     "class": "within",
+     "why": "D13 makes the two the same at handout from phase 2 (a clone ahead of origin/main is refused), and in phase 1 D3 puts the base at the clone. Where the clone is behind, the hand-in's own apply onto origin/main meets the conflict and leaves it for the same builder (D3 step 3). So every conflict still reaches the repair's builder, and the GM's 'builder rebases onto current main' still happens at hand-in. No case of the request is lost."
+    },
+    {
+     "id": "T95-4",
+     "summary": "Five conflicting files are named in the brief, the rest pointed to in the log (NAMED, a GUESS knob).",
+     "class": "within",
+     "why": "This is a presentation knob under the prefix guard's 2,000-character cap. The full list stays in the log the brief names, so nothing the builder needs is withheld."
+    },
+    {
+     "id": "T95-approach",
+     "summary": "crates() names no crate from an integrate entry's units; read() names the push's output or the carry's log; other handouts over a conflict are refused as before (T09); two files over 1,000 lines are split.",
+     "class": "within",
+     "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T96": {
+   "section_sha256": "89e81819f9d06e7916f7772d92cf09e465762a58e9b2f1f0569656fc0bd4edd3",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T96-1",
+     "summary": "Stack the several changes by a --stacked flag on the no-commit carry (apply passes over the staged-paths refusal only), not by a scratch commit and soft reset between applies",
+     "class": "within",
+     "why": "A mechanism choice for D7/D14's no-commit handout of done commits; every change is still applied onto the base uncommitted, and a pick in progress or an unmerged path is still refused. Nothing asked is narrowed."
+    },
+    {
+     "id": "T96-2",
+     "summary": "A flag rather than dropping the staged-paths refusal: a hand make carry over someone's staged work still refuses; the hand-in asks apply unstacked",
+     "class": "within",
+     "why": "Keeps an existing safety refusal for every caller that did not stack the paths itself; the request and D7/D14 ask for a handout that builds on the done commits, which the flag delivers."
+    },
+    {
+     "id": "T96-3",
+     "summary": "The changes are applied in to_carry's order, oldest first by author time (451 T397's carry order), not the eject lines' order",
+     "class": "within",
+     "why": "Ordering detail the spec leaves open; reuses the carry's one order. No requirement fixes another order."
+    },
+    {
+     "id": "T96-4",
+     "summary": "A conflict between two stacked changes is refused as any handout's conflict (tree put back, the carry named), except T95's kept conflict, which is the last change's alone",
+     "class": "within",
+     "why": "The same treatment every handout conflict already gets; the 'except' widens what a builder may be handed (T95's kept conflict) rather than carving a case out of the rule. D7's carry-conflict repair entry is the lane's, at landing, and is untouched."
+    },
+    {
+     "id": "T96-5",
+     "summary": "The builder hands the entry in as ONE commit (make builder-done T=<every task>), superseding every builds-on ref; the brief's REPAIR line says so",
+     "class": "within",
+     "why": "D7 and D14: the repair's/successor's hand-in supersedes the earlier done ref; with several refs, one hand-in superseding each is that rule applied, and one hand-in per fresh builder is US4's shape."
+    },
+    {
+     "id": "T96-6",
+     "summary": "The plain bundle of two tasks each with a done commit is fixed by the same build_on change",
+     "class": "within",
+     "why": "D14's successor handout building on done commits; the same defect on the same path."
+    },
+    {
+     "id": "T96-7",
+     "summary": "Found and fixed: a cold handout (make_cold) never called build_on; take now builds on the done commits after make_cold and releases the tree on a refusal",
+     "class": "within",
+     "why": "A wrong outcome (a repair or closing half handed a tree without the work its brief says stands applied) fixed in the same step, as D7/D14 require; nothing left."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T101": {
+   "section_sha256": "d99b48f98a63c471bbba90ea66d2c73dbce4adcfa789cbe1b54a02c48b7da6c7",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach: a batch is every waiting hand-in, the freeze bounds it",
+     "summary": "A lane batch is every hand-in waiting when it forms, in hand-in order, whatever its feature; its changes are read once from its batch line and a later hand-in joins the next batch.",
+     "class": "within",
+     "why": "The GM's words almost verbatim: 'run on everything that has been completed since the last time we landed things', and the freeze is his 'complete those before pulling in the next thing ... not in more things mid-landing'."
+    },
+    {
+     "id": "Approach: the cut at the first hand-in D14 holds behind an open batch",
+     "summary": "A forming batch stops at the first waiting hand-in whose earlier commit sits in an open batch; the hand-ins after it wait for the next batch.",
+     "class": "within",
+     "why": "No hand-in is left out of the landings. A successor cannot land before its own earlier half's batch ends, and the GM's freeze words ask that work finishing while a landing is still being fixed wait for the next one. That pulls in less mid-landing, not more. Keeping hand-in order (FR-003) is the spec's rule, and it narrows nothing the GM asked for."
+    },
+    {
+     "id": "(1)",
+     "summary": "make land takes several features (F=\"461 462\", T=\"461:T01 462:T05\"): one gate and one push for the batch, rather than the runner running one landing per feature.",
+     "class": "within",
+     "why": "This carries out 'everything ... all at once' literally. One landing per feature would gate the same hand-ins one feature at a time, which is the per-feature batching the GM asked to end."
+    },
+    {
+     "id": "(2)",
+     "summary": "LANE_MAX stays as a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts a batch as before.",
+     "class": "within",
+     "why": "The GM: 'I don't think that that is the same as needing to enforce a maximum size'. The default is no cap. Keeping the knob tunable matches his 2026-11-28 evening wish that aspects be 'configurable or tunable' for the process reviewer."
+    },
+    {
+     "id": "(3)",
+     "summary": "The batch id is lane-<n>, since a batch belongs to no feature; earlier ids stay as the log wrote them.",
+     "class": "within",
+     "why": "An implementation detail that follows from batches spanning features; it limits nothing that was asked."
+    },
+    {
+     "id": "(4)",
+     "summary": "Qualified feature:task tokens appear only in a landing of several features and only at its edges (T=, the rows, the end line); inside, each group holds plain ids.",
+     "class": "within",
+     "why": "An encoding choice; every task of every feature in the batch is still landed."
+    },
+    {
+     "id": "(5)",
+     "summary": "One tick commit per feature under the existing subject; a refused tick puts back every feature's ticks; a failed tick commit or push is undone by revert commits, nothing rewritten.",
+     "class": "within",
+     "why": "This keeps the three readers of the subject working and follows constitution XIII. It narrows nothing: the batch still lands in one push."
+    },
+    {
+     "id": "(6)",
+     "summary": "The push names one primary group (SPECIFY_FEATURE, L7R_LAND_TICKS) and is told every ready group's ruling through L7R_LAND_READY, so every group ruled ready lands in the one push.",
+     "class": "within",
+     "why": "As rebuilt, no ready group waits for a later landing, which is 'everything that has been completed' landed in one push. The block records that the earlier form, holding a second ready group back, was ruled a narrowing and was removed."
+    },
+    {
+     "id": "(7)",
+     "summary": "A landing of several features over uncommitted work is refused (SEVERAL_ALONE) and is not sent to land-alone.sh: an accepted limitation, the cost being that such a hand landing must be committed or split by feature first.",
+     "class": "within",
+     "why": "The request covers the lane's second tier, and the block says the lane's tree is clean, so every lane batch still lands whole. The refusal only affects a by-hand landing of several features from a dirty clone, which the GM never asked for and which did not exist before T101 (make land took one F=). Single-feature landings over uncommitted work are untouched. If the lane's tree were ever dirty when a batch forms, that would be a defect for T101 to fix, not a ruling to make here."
+    },
+    {
+     "id": "(8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask belong to one feature each; the ruling is recorded in the held task's own feature's arbiter.jsonl.",
+     "class": "within",
+     "why": "This keeps the existing repair and arbiter routes (D6, D7) correct once batches span features; it narrows nothing."
+    },
+    {
+     "id": "(9) and Found and left: T123 rescoped",
+     "summary": "T123's first half disappears because the cut at another feature is gone. Its remainder stays filed as T123, landing before T120: the runner stops after a batch that left a held change waiting, so a later hand-in waits for make lane-start.",
+     "class": "within",
+     "why": "T101 did not create this stall. It is T109's rule for when a held change is formed again, a design of its own. It is filed and ordered before T120, the next step, so it is not carried past the step that found it. The GM's batching rule is fully carried out without it."
+    },
+    {
+     "id": "Found and left: arbiter ask subject keyed by task alone (T128)",
+     "summary": "In a batch of several features, two features' tasks with the same id, each pinned a second time, ask under one subject (lane-<task>), and the second's bundle overwrites the first's. Filed as T128, landing before T120.",
+     "class": "within",
+     "why": "This is a defect, possible only now that batches span features. It is filed and ordered before T120, so it is fixed before the next step and not carried past it. It needs two features' same-id tasks each pinned a second time in one batch, which has not happened. Fixing it moves the ask's key that tripwire::awaiting and the recorded rulings read: a design change of its own, not a part of the request left undone."
+    },
+    {
+     "id": "Found and left: repair and ask filed under the attempt's feature",
+     "summary": "A repair entry, the arbiter's ask and its stop line now name the change's or held task's own feature (spec_of), not the attempt's filing feature.",
+     "class": "within",
+     "why": "Fixed and pinned in this task; it narrows nothing."
+    },
+    {
+     "id": "Three branches deferred to T126",
+     "summary": "The staging, develop and main design the GM chose is T126's work; T101 supplies the batch rule and the several-feature landing it will use.",
+     "class": "within",
+     "why": "T101 is the cross-feature batching the GM approved on its own ('cross-feature batches first, as T101'). The three-branch design stays filed whole under T126, so nothing of it is narrowed here."
+    },
+    {
+     "id": "Performance work: [perf] tag left to the session",
+     "summary": "T101 is performance work under 451 FR-013; writing its [perf] tag on the task's line is left to the session because the clone has since amended that line.",
+     "class": "within",
+     "why": "A bookkeeping step handed to the session to avoid a hand-in conflict; it narrows nothing that was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate is added to no KINDS list",
+     "class": "within",
+     "why": "D7 sends every repair entry, the integrate kinds included, to a fresh builder by make builder-next / builder-brief; which brief kind carries it is a mechanism the spec leaves open, and the integrate builder's work (apply, resolve, make green, hand in superseding) is a fix's. Nothing asked is narrowed."
+    },
+    {
+     "id": "2a",
+     "summary": "For a single-change integrate entry (why conflict or carry, T25), the handout leaves the change's unmerged paths in the tree for the builder instead of refusing (T09's rule)",
+     "class": "within",
+     "why": "For these entries the last change is the only change, so keeping its conflict is exactly D7's handout ('applies the ejected commit ... without committing (D3's no-commit carry)') plus D3 step 3 ('the tree is left with it and the refusal names the files; the builder resolves them'), and D7's table row 'a US5 conflict the carry cannot merge -> a fresh builder'. It carries out what was asked."
+    },
+    {
+     "id": "2b",
+     "summary": "For a several-change integrate entry (why push, T19), only the LAST change's conflict is kept; a handout where an earlier change's apply stops in conflict is 'refused as before'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "D7's table gives a green batch whose push failed twice to 'a fresh builder on a repair entry of kind integrate ... naming every change of the set ...: it applies them onto current origin/main with the carry's rules, resolves what stopped the push, and hands in once'; T95's own goal (part A item 1) is 'the conflict standing in its tree to resolve'. Under this block, a push entry whose non-last change conflicts is offered READY with a make builder-brief / builder-tree command that refuses - the outcome decision 2 itself says the module forbids - and so falls back to the hand brief T95 exists to remove: a wrong outcome left, not a difference. Not physically forced: not stacking applies over unmerged paths is forced, refusing is not - the handout can stop at the FIRST change that conflicts, leave it unmerged, and name the changes not yet applied (their shas) in the brief's REPAIR line for the builder to apply after resolving, so the superseding hand-in carries the whole set. Nothing in the block carries the case elsewhere: T96 is named only as sharing a builder, and 'Found and left? none'. The block should either keep the first stopped change's conflict and name the unapplied changes in the brief, or name the task that carries this case and file it as found-and-left."
+    },
+    {
+     "id": "3",
+     "summary": "The integrate repair's handout base is the clone's HEAD, not origin/main",
+     "class": "within",
+     "why": "D3's base by phase (HAND_IN_BASE: clone in phase 1, origin from phase 2) and D13 (from phase 2 the handout base is origin/main and the clone's HEAD alike) already settle this; where the clone is behind and the change applies clean there, the hand-in's own apply onto origin/main meets the conflict and D3 step 3 leaves it for the same builder, so the work still reaches origin/main as D7 asks. It departs from D7's wording ('applies ... onto origin/main') in route, not outcome."
+    },
+    {
+     "id": "4",
+     "summary": "The brief names the first five conflicting files (NAMED = 5) and '(+k more, in the log)'",
+     "class": "within",
+     "why": "A labeled GUESS knob for the prefix guard's 2,000-character cap; every file stays reachable through the log the brief names, so nothing asked is dropped."
+    },
+    {
+     "id": "5",
+     "summary": "Repair::crates() names no crate from an integrate entry's units (conflicting files, stop lines, a push line)",
+     "class": "within",
+     "why": "A correctness fix inside the mechanism: such units are not crate directories and reading one ending in build or test as a crate was wrong. Serves D7's brief carrying what the successor needs."
+    },
+    {
+     "id": "6",
+     "summary": "Repair::read() names the push's output (why push) or the carry's log with the conflict's files, and repair_line states the kind's cause and 'resolve what stands unmerged, git add it, make it green'",
+     "class": "within",
+     "why": "D7: the repair's brief carries the ejected commit and the attempt file's path; D7's table: the push builder is given the push's output, the conflict builder the conflict. This is that content."
+    },
+    {
+     "id": "7",
+     "summary": "build_on logs its builds-on line as for a clean apply and prints 'IN CONFLICT - left unmerged for the builder: <paths>'",
+     "class": "within",
+     "why": "The record and message of decision 2a's kept conflict; D3 step 3 asks that the files be named."
+    }
+   ],
+   "tasks": [
+    "T95"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T95 (an `integrate` repair entry - T19's failed push, T25's carry conflict or failure - was passed over as \"no kind make builder-brief takes yet: brief its builder by hand\", so each cost the coordinator a hand brief; filed from T25's found-and-left, 2026-11-28)",
+    "### T95 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T95-1",
+     "summary": "An integrate repair entry is briefed as KIND=fix (Repair::brief_kind); integrate added to no KINDS list.",
+     "class": "within",
+     "why": "D7 asks that every repair entry, integrate ones included, be handed to a fresh builder by the command make builder-next prints; which kind word the brief carries is a mechanism the spec leaves open, and the builder's work (bring the change onto main, make it green) is unchanged."
+    },
+    {
+     "id": "T95-2",
+     "summary": "An integrate repair's handout leaves the LAST change's conflict unmerged in the tree for the builder; a push entry of several changes whose EARLIER change conflicts on the handout is still refused, so it still costs the coordinator a hand brief, filed as T102 to land before T29.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows D7's push row ('applies them onto current origin/main ..., resolves what stopped the push, and hands in once') for one sub-case, for this task only. It does not carve that sub-case out of the feature: T102 is filed and ordered before T29, so the feature still has to deliver D7 as written. The sub-case left behind is a clean refusal with the tree put back, falling back to today's hand brief. That is a cost that lasts until T102, not a wrong outcome: the integration work itself still goes to a fresh builder, so SC-004 and the GM's 'a fresh agent per batch' purpose survive. It would be NOT LEGITIMATE if T102 were dropped, or were let land after T29."
+    },
+    {
+     "id": "T95-5",
+     "summary": "The shas the REPAIR line names are the entry's eject lines' changes, never the entry's ejected list alone.",
+     "class": "within",
+     "why": "This applies 461 T15 Decision 7 and data-model.md's 'An entry is a change's repair only where an eject line names it' as written."
+    },
+    {
+     "id": "T95-3",
+     "summary": "The handout applies onto the clone's HEAD rather than origin/main.",
+     "class": "within",
+     "why": "D13 makes the two the same at handout from phase 2 (a clone ahead of origin/main is refused), and in phase 1 D3 puts the base at the clone. Where the clone is behind, the hand-in's own apply onto origin/main meets the conflict and leaves it for the same builder (D3 step 3). So every conflict still reaches the repair's builder, and the GM's 'builder rebases onto current main' still happens at hand-in. No case of the request is lost."
+    },
+    {
+     "id": "T95-4",
+     "summary": "Five conflicting files are named in the brief, the rest pointed to in the log (NAMED, a GUESS knob).",
+     "class": "within",
+     "why": "This is a presentation knob under the prefix guard's 2,000-character cap. The full list stays in the log the brief names, so nothing the builder needs is withheld."
+    },
+    {
+     "id": "T95-approach",
+     "summary": "crates() names no crate from an integrate entry's units; read() names the push's output or the carry's log; other handouts over a conflict are refused as before (T09); two files over 1,000 lines are split.",
+     "class": "within",
+     "why": "These are repairs and housekeeping needed for the brief to name the right things. Keeping T09's refusal for every non-repair handout preserves existing checks (FR-008). None of them narrows what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T96 (a repair ejecting several changes could not be handed out: `make builder-brief REPAIR=r3`, six changes of 462 batch 462-3, 2026-11-28, applied the first and refused the second for its staged paths; a plain bundle `T=\"T550 T301\"` the same)",
+    "### T96 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T96-1",
+     "summary": "Stack the several changes by a --stacked flag on the no-commit carry (apply passes over the staged-paths refusal only), not by a scratch commit and soft reset between applies",
+     "class": "within",
+     "why": "A mechanism choice for D7/D14's no-commit handout of done commits; every change is still applied onto the base uncommitted, and a pick in progress or an unmerged path is still refused. Nothing asked is narrowed."
+    },
+    {
+     "id": "T96-2",
+     "summary": "A flag rather than dropping the staged-paths refusal: a hand make carry over someone's staged work still refuses; the hand-in asks apply unstacked",
+     "class": "within",
+     "why": "Keeps an existing safety refusal for every caller that did not stack the paths itself; the request and D7/D14 ask for a handout that builds on the done commits, which the flag delivers."
+    },
+    {
+     "id": "T96-3",
+     "summary": "The changes are applied in to_carry's order, oldest first by author time (451 T397's carry order), not the eject lines' order",
+     "class": "within",
+     "why": "Ordering detail the spec leaves open; reuses the carry's one order. No requirement fixes another order."
+    },
+    {
+     "id": "T96-4",
+     "summary": "A conflict between two stacked changes is refused as any handout's conflict (tree put back, the carry named), except T95's kept conflict, which is the last change's alone",
+     "class": "within",
+     "why": "The same treatment every handout conflict already gets; the 'except' widens what a builder may be handed (T95's kept conflict) rather than carving a case out of the rule. D7's carry-conflict repair entry is the lane's, at landing, and is untouched."
+    },
+    {
+     "id": "T96-5",
+     "summary": "The builder hands the entry in as ONE commit (make builder-done T=<every task>), superseding every builds-on ref; the brief's REPAIR line says so",
+     "class": "within",
+     "why": "D7 and D14: the repair's/successor's hand-in supersedes the earlier done ref; with several refs, one hand-in superseding each is that rule applied, and one hand-in per fresh builder is US4's shape."
+    },
+    {
+     "id": "T96-6",
+     "summary": "The plain bundle of two tasks each with a done commit is fixed by the same build_on change",
+     "class": "within",
+     "why": "D14's successor handout building on done commits; the same defect on the same path."
+    },
+    {
+     "id": "T96-7",
+     "summary": "Found and fixed: a cold handout (make_cold) never called build_on; take now builds on the done commits after make_cold and releases the tree on a refusal",
+     "class": "within",
+     "why": "A wrong outcome (a repair or closing half handed a tree without the work its brief says stands applied) fixed in the same step, as D7/D14 require; nothing left."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")",
+    "### T101 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T101 batch rule",
+     "summary": "A lane batch is every waiting hand-in, in hand-in order, whatever its feature, cut only at a hand-in D14 holds behind an open batch and at LANE_MAX; one make land lands it, one gate, one push",
+     "class": "within",
+     "why": "This is the GM's 2026-11-28 'literally just run on everything that has been completed since the last time we landed things' and 'batching more ... was originally the whole point'. The cut at a D14-held hand-in is FR-004's, already in the spec, and it keeps FR-003's order."
+    },
+    {
+     "id": "T101 the freeze",
+     "summary": "A batch's changes are read once when it forms; a hand-in arriving while it gates, halves, stands stopped or holds a change for the arbiter joins the next one",
+     "class": "within",
+     "why": "This is the GM's own bound, verbatim: 'that's more about not in more things mid-landing'."
+    },
+    {
+     "id": "T101 (1)",
+     "summary": "make land takes several features, so one gate and one push serve a mixed batch, rather than the runner sequencing one landing a feature",
+     "class": "within",
+     "why": "One gate over everything completed is the request. Sequenced landings would gate each feature separately, which is the batching the GM said should not happen."
+    },
+    {
+     "id": "T101 (2)",
+     "summary": "LANE_MAX stays a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts as before",
+     "class": "within",
+     "why": "The GM said this is not 'the same as needing to enforce a maximum size', so no cap by default. Keeping the knob tunable for the process reviewer is his own evening request ('making some aspects of how it works configurable or tunable')."
+    },
+    {
+     "id": "T101 (3)",
+     "summary": "Batch ids become lane-<n>; old ids stay as the log wrote them",
+     "class": "within",
+     "why": "A naming mechanism. It changes nothing the GM asked for, and the plan grepped the id's readers."
+    },
+    {
+     "id": "T101 (4)",
+     "summary": "Qualified feature:task tokens only for several features and only at the edges (T=, rows, the end line)",
+     "class": "within",
+     "why": "Encoding mechanism; scope unchanged."
+    },
+    {
+     "id": "T101 (5)",
+     "summary": "One tick commit per feature under the existing subject; failures put ticks back and revert earlier tick commits by new commits",
+     "class": "within",
+     "why": "It is still one push. The subject is kept for its three named readers. Undoing by new commits honors constitution XIII. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T101 (6)",
+     "summary": "The push names one group (Land.primary) for SPECIFY_FEATURE, L7R_LAND_TICKS and L7R_LAND_READY; a second group that would rest on the ready ruling becomes a hold row the lane leaves waiting",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This leaves a completed hand-in out of the landing only because three push variables carry one value. Under the old one-feature batches that change would have landed with its own ready ruling, so this is a new exclusion from 'everything that has been completed since the last time we landed things'. The plan's own justification is 'the easier route where the record is silent'. It names the alternative (a qualified form of the three variables, read by the guard's hold, the push script and the CI merge) and does not show it impossible. None of MODE 1's grounds holds: it is not physically impossible, not implied by the GM's words, and the literal rule would not defeat his purpose. Harder to implement and more readers to change are expressly not grounds. It also costs the purpose: by the block's own T123 remainder (Run::waited_stop), a batch that leaves a held change waiting stops the runner until a make lane-start, so a mixed batch that hits this case stalls the lane. The 8 two-feature batches of the 16 replayed show mixed batches are common. Instead: carry the push's variables in qualified per-feature form (or one per group) so every group the first pass ruled ready lands in the one push. Or remove the case and show that it cannot arise."
+    },
+    {
+     "id": "T101 (7)",
+     "summary": "A by-hand mixed landing over uncommitted work is refused (SEVERAL_ALONE), never sent to land-alone.sh",
+     "class": "within",
+     "why": "The request reaches the lane's second tier, and the lane's tree is always clean, so no lane batch meets this refusal. Before T101 make land took one F= only, so no by-hand landing of several features existed for this to narrow. The refusal removes nothing that was asked for or that existed."
+    },
+    {
+     "id": "T101 (8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask are filed under the held task's own feature, recorded in that feature's arbiter.jsonl",
+     "class": "within",
+     "why": "It keeps the existing repair and arbiter behavior correct under mixed batches (D6, D7). This is a correction, not a narrowing."
+    },
+    {
+     "id": "T101 (9) T123 remainder",
+     "summary": "T123 is rescoped to its remainder (the runner stops after a batch that left a held change waiting), filed and not fixed here, landing before T120",
+     "class": "within",
+     "why": "The defect predates T101, and the re-forming of a held change is T109's rule, a design of its own. It is filed and ordered to land before T120, the next step. I accept it within on that condition: if the order slips, it is a known defect carried forward."
+    },
+    {
+     "id": "T101 T128 arbiter subject collision",
+     "summary": "The arbiter ask's subject lane-<task> collides for two features' same-id tasks pinned in one batch (the bundle and log overwrite); filed as T128, not fixed here, landing before T120",
+     "class": "within",
+     "why": "The block names this as a defect that T101's mixed batches make reachable. It is filed as T128 and ordered to land before T120, so it is not carried past the next step. I accept it within on that condition only."
+    },
+    {
+     "id": "T101 three branches",
+     "summary": "The staging/develop/main design is T126's; T101 supplies the batch rule and mixed landing that tier will use",
+     "class": "within",
+     "why": "The GM chose option 3, which builds the branches as a base-knob setting and does not replace T101. The design belongs to T126."
+    },
+    {
+     "id": "T101 [perf] tag",
+     "summary": "Task is performance work under 451 FR-013; its [perf] tag left for the session to write to avoid a conflict",
+     "class": "within",
+     "why": "Bookkeeping; FR-013 classes it as performance work, and nothing is narrowed."
+    }
+   ],
+   "tasks": [
+    "T101"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T101 (the lane's batches of one: at 2026-11-28T06:17Z batch 462-5 took one change of a queue of ten because a batch held one feature; the GM the same day: the second tier runs \"on everything that has been completed since the last time we landed things\")",
+    "### T101 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach: a batch is every waiting hand-in, the freeze bounds it",
+     "summary": "A lane batch is every hand-in waiting when it forms, in hand-in order, whatever its feature; its changes are read once from its batch line and a later hand-in joins the next batch.",
+     "class": "within",
+     "why": "The GM's words almost verbatim: 'run on everything that has been completed since the last time we landed things', and the freeze is his 'complete those before pulling in the next thing ... not in more things mid-landing'."
+    },
+    {
+     "id": "Approach: the cut at the first hand-in D14 holds behind an open batch",
+     "summary": "A forming batch stops at the first waiting hand-in whose earlier commit sits in an open batch; the hand-ins after it wait for the next batch.",
+     "class": "within",
+     "why": "No hand-in is left out of the landings. A successor cannot land before its own earlier half's batch ends, and the GM's freeze words ask that work finishing while a landing is still being fixed wait for the next one. That pulls in less mid-landing, not more. Keeping hand-in order (FR-003) is the spec's rule, and it narrows nothing the GM asked for."
+    },
+    {
+     "id": "(1)",
+     "summary": "make land takes several features (F=\"461 462\", T=\"461:T01 462:T05\"): one gate and one push for the batch, rather than the runner running one landing per feature.",
+     "class": "within",
+     "why": "This carries out 'everything ... all at once' literally. One landing per feature would gate the same hand-ins one feature at a time, which is the per-feature batching the GM asked to end."
+    },
+    {
+     "id": "(2)",
+     "summary": "LANE_MAX stays as a GUESS knob defaulting to no limit (usize::MAX); a number set there cuts a batch as before.",
+     "class": "within",
+     "why": "The GM: 'I don't think that that is the same as needing to enforce a maximum size'. The default is no cap. Keeping the knob tunable matches his 2026-11-28 evening wish that aspects be 'configurable or tunable' for the process reviewer."
+    },
+    {
+     "id": "(3)",
+     "summary": "The batch id is lane-<n>, since a batch belongs to no feature; earlier ids stay as the log wrote them.",
+     "class": "within",
+     "why": "An implementation detail that follows from batches spanning features; it limits nothing that was asked."
+    },
+    {
+     "id": "(4)",
+     "summary": "Qualified feature:task tokens appear only in a landing of several features and only at its edges (T=, the rows, the end line); inside, each group holds plain ids.",
+     "class": "within",
+     "why": "An encoding choice; every task of every feature in the batch is still landed."
+    },
+    {
+     "id": "(5)",
+     "summary": "One tick commit per feature under the existing subject; a refused tick puts back every feature's ticks; a failed tick commit or push is undone by revert commits, nothing rewritten.",
+     "class": "within",
+     "why": "This keeps the three readers of the subject working and follows constitution XIII. It narrows nothing: the batch still lands in one push."
+    },
+    {
+     "id": "(6)",
+     "summary": "The push names one primary group (SPECIFY_FEATURE, L7R_LAND_TICKS) and is told every ready group's ruling through L7R_LAND_READY, so every group ruled ready lands in the one push.",
+     "class": "within",
+     "why": "As rebuilt, no ready group waits for a later landing, which is 'everything that has been completed' landed in one push. The block records that the earlier form, holding a second ready group back, was ruled a narrowing and was removed."
+    },
+    {
+     "id": "(7)",
+     "summary": "A landing of several features over uncommitted work is refused (SEVERAL_ALONE) and is not sent to land-alone.sh: an accepted limitation, the cost being that such a hand landing must be committed or split by feature first.",
+     "class": "within",
+     "why": "The request covers the lane's second tier, and the block says the lane's tree is clean, so every lane batch still lands whole. The refusal only affects a by-hand landing of several features from a dirty clone, which the GM never asked for and which did not exist before T101 (make land took one F=). Single-feature landings over uncommitted work are untouched. If the lane's tree were ever dirty when a batch forms, that would be a defect for T101 to fix, not a ruling to make here."
+    },
+    {
+     "id": "(8)",
+     "summary": "An integrate entry and the tripwire's arbiter ask belong to one feature each; the ruling is recorded in the held task's own feature's arbiter.jsonl.",
+     "class": "within",
+     "why": "This keeps the existing repair and arbiter routes (D6, D7) correct once batches span features; it narrows nothing."
+    },
+    {
+     "id": "(9) and Found and left: T123 rescoped",
+     "summary": "T123's first half disappears because the cut at another feature is gone. Its remainder stays filed as T123, landing before T120: the runner stops after a batch that left a held change waiting, so a later hand-in waits for make lane-start.",
+     "class": "within",
+     "why": "T101 did not create this stall. It is T109's rule for when a held change is formed again, a design of its own. It is filed and ordered before T120, the next step, so it is not carried past the step that found it. The GM's batching rule is fully carried out without it."
+    },
+    {
+     "id": "Found and left: arbiter ask subject keyed by task alone (T128)",
+     "summary": "In a batch of several features, two features' tasks with the same id, each pinned a second time, ask under one subject (lane-<task>), and the second's bundle overwrites the first's. Filed as T128, landing before T120.",
+     "class": "within",
+     "why": "This is a defect, possible only now that batches span features. It is filed and ordered before T120, so it is fixed before the next step and not carried past it. It needs two features' same-id tasks each pinned a second time in one batch, which has not happened. Fixing it moves the ask's key that tripwire::awaiting and the recorded rulings read: a design change of its own, not a part of the request left undone."
+    },
+    {
+     "id": "Found and left: repair and ask filed under the attempt's feature",
+     "summary": "A repair entry, the arbiter's ask and its stop line now name the change's or held task's own feature (spec_of), not the attempt's filing feature.",
+     "class": "within",
+     "why": "Fixed and pinned in this task; it narrows nothing."
+    },
+    {
+     "id": "Three branches deferred to T126",
+     "summary": "The staging, develop and main design the GM chose is T126's work; T101 supplies the batch rule and the several-feature landing it will use.",
+     "class": "within",
+     "why": "T101 is the cross-feature batching the GM approved on its own ('cross-feature batches first, as T101'). The three-branch design stays filed whole under T126, so nothing of it is narrowed here."
+    },
+    {
+     "id": "Performance work: [perf] tag left to the session",
+     "summary": "T101 is performance work under 451 FR-013; writing its [perf] tag on the task's line is left to the session because the clone has since amended that line.",
+     "class": "within",
+     "why": "A bookkeeping step handed to the session to avoid a hand-in conflict; it narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T104 (US6, FR-011, part 2b: T82's build half's handoff, NOT DONE item 3 - \"the rules it replaces ... `set_down_hooks`' `next_performance`\", none left as a second rule beside the policy)",
+    "### T104 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T79 (both blocks)",
+     "summary": "T79's task section and its checklist are the blank template: every field a placeholder, no approach, no figures.",
+     "class": "within",
+     "why": "Decides nothing; a placeholder makes no decision the spec leaves open."
+    },
+    {
+     "id": "T104 Decision 1",
+     "summary": "At make task-start only a CLASS pick (rank steps 1-2) departs; the feature forms are held at the handouts, not at a start.",
+     "class": "within",
+     "why": "FR-011's own enumeration of the rules it replaces places the start only under 'performance first' (451 FR-013, whose refusal is task-start's) and names the caller's-own-queue/feature handouts as builder-next, builder-done's dispatch_with, queue::offer and the pool-idle Stop guard - not task-start. Replacing the start's performance-first refusal with the class rank (performance and process bugfix) is exactly what FR-011 asks of it. Rests on the bundle's FR-011 text; the block's claim that every builder start follows a builder-brief held to the form test is the block's own word (US6's list of handout paths is not in the bundle). If US6 lists task-start as a handout path, this becomes a narrowing to re-judge."
+    },
+    {
+     "id": "T104 Stop fallback (unlabeled)",
+     "summary": "The Stop's start-the-next names policy_pick (a class pick) else the feature's own first box that can start, as before.",
+     "class": "within",
+     "why": "FR-011 names set_down_hooks only under 'performance first' (next_performance), which this replaces with the policy's class pick; the own-box fallback is not in FR-011's list of rules replaced. Rests on that enumeration; if US6 lists the set-down Stop's start-the-next as a handout path, the fallback is a second rule beside the policy and owes the policy's full pick."
+    },
+    {
+     "id": "T104 Decision 2",
+     "summary": "The departure escape is SCHED_OK, PERF_LATER_OK read as its older name; the reason must say why the pick cannot be worked yet.",
+     "class": "within",
+     "why": "FR-011: one escape that names its ground (the pick cannot be worked yet for a reason the tool cannot see). An alias of the same escape is not a second rule."
+    },
+    {
+     "id": "T104 Decision 3a",
+     "summary": "A bundle whose members are all class work (or all non-class) is asked as one piece.",
+     "class": "within",
+     "why": "Asking it as one piece or per member gives the same answer; nothing is ranked differently."
+    },
+    {
+     "id": "T104 Decision 3b",
+     "summary": "A MIXED bundle takes a member's class: the block's own example, T01 (no class) bundled with T03 (performance), now starts while T02 (performance, unheld) is the policy's pick; this reverses 451 T141's per-member ask.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Non-class work (T01) starts ahead of an unheld class pick, against the GM's 'performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to' (2026-11-28) and 451 FR-013's refusal of 'a task that is not performance work while an open performance task exists'. Purpose test: attaching any task to a class task would carry it past the rule, which is what 451 T141's per-member ask closed. The ground offered is agreement with T82's brief ('T82's design'); FR-011's one-policy clause requires the start and the brief to agree but not in the looser direction, and consistency with existing code is not a ground. Not impossible, not implied by the GM's words, and the literal rule does not defeat the request. Fix: ask a bundle at the start by its lowest-ranked member (or per member, as 451 T141), so a mixed bundle departs where a non-class member ranks below the pick; agreement with the brief is then reached by the brief asking the same way (T82 is outside these blocks)."
+    },
+    {
+     "id": "T104 Decision 4",
+     "summary": "startable skips an unlisted class task that waits, is held by a ruling or is a parked stage's; queue entries and repairs taken as their queue's state says; removed by T111 once T94 lands.",
+     "class": "within",
+     "why": "SC-007 ranks against a READY task and FR-011's escape is for a pick that cannot be worked yet; work that cannot start is no pick. Keeps 451 FR-013's 'not set down' and 451 T102's wait tests."
+    },
+    {
+     "id": "T104 Decision 5",
+     "summary": "A held feature's own work is no pick, preferred or not.",
+     "class": "within",
+     "why": "Held work cannot start (its start is refused by the plan hold first), so it is not ready under SC-007. T94's Decision 3 is not in the bundle; rests on the block's word that a hold holds new work."
+    },
+    {
+     "id": "T104 Decision 6",
+     "summary": "A read error names no pick: the start passes and the Stop names the feature's own box, where next_performance raised.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows enforcement to state the tool can read. With a log it cannot read the policy's pick cannot be computed at all, so the rule as written cannot be applied (the impossibility ground): the choice is only between refusing every start and passing, and FR-011's one reader requires the start to read it as the handout paths already do. The GM's priorities are not narrowed for any readable state."
+    },
+    {
+     "id": "T104 Decision 7",
+     "summary": "Work a tree already holds is no pick: a start beside a performance task a builder holds is no departure.",
+     "class": "within",
+     "why": "Literally 451 FR-013's 'open performance task' includes a held one, but FR-011 replaces that rule with the policy, and SC-007 states the policy over 'a task the policy ranks below a READY one'. Purpose: the GM's forms allocate builders; a held task already has its builder, and refusing every other start until it lands would idle the rest of the pool, defeating the request. 451 T313 is not in the bundle."
+    },
+    {
+     "id": "T104 Found and left: T111",
+     "summary": "startable and policy_departure's own rank duplicate T94's skip and T82's asked/departs once those carry; filed as T111, lands before T83.",
+     "class": "within",
+     "why": "Duplication, not a wrong outcome; filed and ordered per the template's deferral form."
+    },
+    {
+     "id": "T104 Found and left: T112",
+     "summary": "test-set-down-hooks.sh section 14's timing case failed 1 of 3 runs under load (a check refusing correct code); filed as T112, lands before T83.",
+     "class": "within",
+     "why": "A defect, but not left: filed with its observation and method and ordered before T83 (the replay), inside this step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T104 (US6, FR-011, part 2b: T82's build half's handoff, NOT DONE item 3 - \"the rules it replaces ... `set_down_hooks`' `next_performance`\", none left as a second rule beside the policy)",
+    "### T104 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T79 (both blocks)",
+     "summary": "T79's task section and its checklist are the blank template: every field a placeholder, no approach, no figures.",
+     "class": "within",
+     "why": "Decides nothing; a placeholder makes no decision the spec leaves open."
+    },
+    {
+     "id": "T104 Decision 1",
+     "summary": "At make task-start only a CLASS pick (rank steps 1-2) departs; the feature forms are held at the handouts, not at a start.",
+     "class": "within",
+     "why": "FR-011's own enumeration of the rules it replaces places the start only under 'performance first' (451 FR-013, whose refusal is task-start's) and names the caller's-own-queue/feature handouts as builder-next, builder-done's dispatch_with, queue::offer and the pool-idle Stop guard - not task-start. Replacing the start's performance-first refusal with the class rank (performance and process bugfix) is exactly what FR-011 asks of it. Rests on the bundle's FR-011 text; the block's claim that every builder start follows a builder-brief held to the form test is the block's own word (US6's list of handout paths is not in the bundle). If US6 lists task-start as a handout path, this becomes a narrowing to re-judge."
+    },
+    {
+     "id": "T104 Stop fallback (unlabeled)",
+     "summary": "The Stop's start-the-next names policy_pick (a class pick) else the feature's own first box that can start, as before.",
+     "class": "within",
+     "why": "FR-011 names set_down_hooks only under 'performance first' (next_performance), which this replaces with the policy's class pick; the own-box fallback is not in FR-011's list of rules replaced. Rests on that enumeration; if US6 lists the set-down Stop's start-the-next as a handout path, the fallback is a second rule beside the policy and owes the policy's full pick."
+    },
+    {
+     "id": "T104 Decision 2",
+     "summary": "The departure escape is SCHED_OK, PERF_LATER_OK read as its older name; the reason must say why the pick cannot be worked yet.",
+     "class": "within",
+     "why": "FR-011: one escape that names its ground (the pick cannot be worked yet for a reason the tool cannot see). An alias of the same escape is not a second rule."
+    },
+    {
+     "id": "T104 Decision 3a",
+     "summary": "A bundle whose members are all class work (or all non-class) is asked as one piece.",
+     "class": "within",
+     "why": "Asking it as one piece or per member gives the same answer; nothing is ranked differently."
+    },
+    {
+     "id": "T104 Decision 3b",
+     "summary": "A MIXED bundle takes a member's class: the block's own example, T01 (no class) bundled with T03 (performance), now starts while T02 (performance, unheld) is the policy's pick; this reverses 451 T141's per-member ask.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Non-class work (T01) starts ahead of an unheld class pick, against the GM's 'performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to' (2026-11-28) and 451 FR-013's refusal of 'a task that is not performance work while an open performance task exists'. Purpose test: attaching any task to a class task would carry it past the rule, which is what 451 T141's per-member ask closed. The ground offered is agreement with T82's brief ('T82's design'); FR-011's one-policy clause requires the start and the brief to agree but not in the looser direction, and consistency with existing code is not a ground. Not impossible, not implied by the GM's words, and the literal rule does not defeat the request. Fix: ask a bundle at the start by its lowest-ranked member (or per member, as 451 T141), so a mixed bundle departs where a non-class member ranks below the pick; agreement with the brief is then reached by the brief asking the same way (T82 is outside these blocks)."
+    },
+    {
+     "id": "T104 Decision 4",
+     "summary": "startable skips an unlisted class task that waits, is held by a ruling or is a parked stage's; queue entries and repairs taken as their queue's state says; removed by T111 once T94 lands.",
+     "class": "within",
+     "why": "SC-007 ranks against a READY task and FR-011's escape is for a pick that cannot be worked yet; work that cannot start is no pick. Keeps 451 FR-013's 'not set down' and 451 T102's wait tests."
+    },
+    {
+     "id": "T104 Decision 5",
+     "summary": "A held feature's own work is no pick, preferred or not.",
+     "class": "within",
+     "why": "Held work cannot start, so it is not ready under SC-007. spec-cited.md reports that T94's section lists no Decision 3, so the within rests only on the block's word that a plan hold refuses the start first."
+    },
+    {
+     "id": "T104 Decision 6",
+     "summary": "A read error names no pick: the start passes and the Stop names the feature's own box, where next_performance raised.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Narrows enforcement: on a log it cannot read the start passes silently and the Stop names the feature's own box, where next_performance raised. Refusing is possible (the old code did it), so impossibility does not choose a pass over a refusal; the ground offered is the easier route and agreement with the handout paths, and FR-011's one-reader clause requires agreement, not the looser direction. That the unreadable log leaves the pick uncomputable and that T82's paths already read it as none rest on the block's word. Purpose: the GM asked for tool-based enforcement 'so that you don't need to remember to do the correct thing'; a silent pass turns it off exactly when the state is broken. Fix: a read error refuses the start naming the unreadable file (the SCHED_OK escape still available) and the Stop says the pick could not be read, as next_performance failed loudly."
+    },
+    {
+     "id": "T104 Decision 7",
+     "summary": "Work a tree already holds is no pick: a start beside a performance task a builder holds is no departure.",
+     "class": "within",
+     "why": "Literally 451 FR-013's 'open performance task' includes a held one, but FR-011 replaces that rule with the policy, and SC-007 states the policy over 'a task the policy ranks below a READY one'. Purpose: the GM's forms allocate builders; a held task already has its builder, and refusing every other start until it lands would idle the rest of the pool, defeating the request. 451 T313 is not in the bundle."
+    },
+    {
+     "id": "T104 Found and left: T111",
+     "summary": "startable and policy_departure's own rank duplicate T94's skip and T82's asked/departs once those carry; filed as T111, lands before T83.",
+     "class": "within",
+     "why": "Duplication, not a wrong outcome; filed and ordered per the template's deferral form."
+    },
+    {
+     "id": "T104 Found and left: T112",
+     "summary": "test-set-down-hooks.sh section 14's timing case failed 1 of 3 runs under load (a check refusing correct code); filed as T112, lands before T83.",
+     "class": "within",
+     "why": "A defect, but not left: filed with its observation and method and ordered before T83 (the replay), inside this step."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T104 (US6, FR-011, part 2b: T82's build half's handoff, NOT DONE item 3 - \"the rules it replaces ... `set_down_hooks`' `next_performance`\", none left as a second rule beside the policy)",
+    "### T104 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T104 D1",
+     "summary": "At a task start, only a CLASS pick (performance or process bugfix) departs, tested on T82's rank steps 1-2; the feature forms are held at the handout (make builder-brief).",
+     "class": "within",
+     "why": "The one rule a start held was 451 FR-013's performance first; FR-011 makes that rule a form of the one policy (its class form) and puts the feature forms on the handout paths, which the brief holds. The start keeps its rule, now read from the policy, and loses nothing it enforced."
+    },
+    {
+     "id": "T104 D2",
+     "summary": "The departure's escape is SCHED_OK with a reason; PERF_LATER_OK is read as its older name.",
+     "class": "within",
+     "why": "FR-011 names one escape for a departure, stated with its reason; an alias for the same escape is no second rule and no wider escape."
+    },
+    {
+     "id": "T104 D3",
+     "summary": "A bundle is asked member by member: any member ranking below the pick departs unless the bundle holds the pick (451 T141 kept).",
+     "class": "within",
+     "why": "Round 1's blocked whole-bundle ask is gone. Asking each member is what the GM's 'priority over everything else regardless of what feature' and 451 FR-013 require: no task passes the class rule by riding in a bundle. The brief's whole-bundle ask in T82 is named for the session and lies outside these blocks."
+    },
+    {
+     "id": "T104 D4",
+     "summary": "startable skips an unlisted class task that waits, is held by a ruling, or belongs to a parked stage, until T94 lands and T111 removes it.",
+     "class": "within",
+     "why": "It is the reading next_performance made and that 451 FR-013 states ('not set down since its last task-start'); FR-011's escape ground names 'waits on another task's landing'. A temporary copy until T94 carries is no narrowing."
+    },
+    {
+     "id": "T104 D5",
+     "summary": "A held feature's own work is never the pick, preferred or not.",
+     "class": "within",
+     "why": "A start in a held feature is refused by its plan hold anyway; naming it as the pick would name a start that cannot be taken. This narrows nothing the GM asked for."
+    },
+    {
+     "id": "T104 D6",
+     "summary": "A read error in the policy's pick refuses the start, naming the file (SCHED_OK still passes it), and the Stop says the error before the feature's own box.",
+     "class": "within",
+     "why": "Round 1's blocked silent pass is gone. Failing closed with a named error serves 'so that you don't need to remember'; the escape takes a stated reason and is logged and counted like any departure."
+    },
+    {
+     "id": "T104 D7",
+     "summary": "Work a tree holds is no pick: a start beside a performance task a builder holds is no departure.",
+     "class": "within",
+     "why": "FR-011's escape ground names 'a tree its files hold', and the policy ranks the work a free builder could take; held work cannot be handed out."
+    },
+    {
+     "id": "T104 unlabeled: Stop fallback",
+     "summary": "The Stop's start-the-next names the policy's class pick, else the feature's own first box that can start, as before.",
+     "class": "within",
+     "why": "T104's charge is FR-011's named rule next_performance, which is now read from the policy's class form. The free-builder handout paths FR-011 lists (builder-next, builder-done's dispatch_with, the pool-idle Stop guard's offer) are T82's and lie outside these blocks. Keeping the feature's own next box when no class pick stands leaves no rule beside the policy that it replaces."
+    },
+    {
+     "id": "T104 found-and-left",
+     "summary": "The duplication with T94/T82 is deferred to T111 and the flaky timing case of 451 T183 to T112, both filed to land before T83.",
+     "class": "within",
+     "why": "Both are filed open tasks in the checklist's deferral form, landing before the next step (T83). T111's cause is that the code it joins is not in this base."
+    },
+    {
+     "id": "T79 blocks",
+     "summary": "The T79 section and its checklist are the unfilled template; they decide nothing.",
+     "class": "within",
+     "why": "A placeholder carries no decision about what the GM asked. Its earlier BLOCKED stamp came from the bundle verdict on T104's D3 and D6, not from anything in T79."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T95 to T104, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

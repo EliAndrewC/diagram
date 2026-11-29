@@ -1,0 +1,607 @@
+{
+ "blocks": {
+  "### T25 (phase 3: a carry conflict becomes a repair entry - the lane stopped twice on carry conflicts on 2026-11-28, batch 461-1 at 461 T71 and batch 462-1 at T549's ledger, each needing the coordinator by hand; REBUILT 2026-11-28 on T24's halving, the first build 54f0c0b43f having conflicted with T24's rewrite of run.rs)": {
+   "sha256": "8a0b11b51fcfd26725afc5d0a0fcc1cd1322d8f5cf931c91018b772fb7c72118",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T25 Approach (checklist part A)": {
+   "sha256": "5f352ee9db48ef7e57cd1eab3337c6ab34005865944760ca17065af511570094",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T25 (<why: the finding or measurement that files it>)": {
+   "sha256": "423b99ac149baea9bb6a38c27836bfa1b07afd05ea642b1b506c3a2a1a19a9db",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T26 (D5's knobs beside their rules, the batch's size and runs for trial 458, and D14's end of an open batch; phase 3)": {
+   "sha256": "5009c303264ada1ef87cd81ed81dc4dc2ddba37416b01eb86b834e46ab38ee07",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T26 Approach (checklist part A)": {
+   "sha256": "6873a0414651a14925a806f6ad3c71c985875c8ef5d074054c9e82095c205e0f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T27 (phase 4: the gate-write guard over two trees, the clone free while the lane's tree gates - plan D10, FR-001)": {
+   "sha256": "9a166a90a3afaf12b9b9097026e759051a3ac8d545684402f0ca43d9c23c907c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T27 Approach (checklist part A)": {
+   "sha256": "d11eae5076ccdda8ce9ed451e2dc78976df9ac31ee420193e139c359708b37ec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T28 (451 T405, taken over: the gate's tree check voided a gate for the clone's writes it never read; option (C), plan D10)": {
+   "sha256": "23db0f211e8b1512e46d23d9426f64153fceaff9453c3d4890c1b07a9a1cd7f1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T28 Approach (checklist part A)": {
+   "sha256": "bd451fde15d0bde8e596dfe5a3970dd736af201883c8c786b5e5c21fdfdd3679",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T29 (plan D11 phase 4: the one route - `make land` refused outside the lane's tree, its escape recorded; FR-001, FR-003, FR-008)": {
+   "sha256": "759d4632c35fae15ca9eea865f0f3121a44fe1536bebab77a016a3493de2341e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T29 Approach (checklist part A)": {
+   "sha256": "779595dc9bdd14a23aae67571793334d961e7892727ccd645bb81583b186305d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T32, T33 (bundle) (`make rust-test CRATE=\"<several>\"` failed on one joined manifest path, found running T05's four-crate Verify line; `make task-time`'s cross-blocking row of a closed window grew after it ended, found reading phase 5's before and after)": {
+   "sha256": "7bd4dbc4d4982a7254717dab47459687be1ba61a9fe433e861490e7cf667141e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T32, T33 Approach (checklist part A)": {
+   "sha256": "c3787ecab7c7fdf447873c3137f8dfa9e8870186b31d36255a44dc35ea57be67",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T34 (T06's plan reviewer, 2026-11-27: three hand-in checks read their own delta from the merge base with origin/main)": {
+   "sha256": "c25c5d150269ec499147ab08124d91e7a5ca01fbdd9795afc30fb27e066d4fee",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T34 Approach (checklist part A)": {
+   "sha256": "39656cff09a8cf6cba91a4dfb56a7ac853c182a243d51dfb20d31a5c508f8dd5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T25": {
+   "section_sha256": "d09ccf643b0b4c121d6c5863cad55a33f4761a1b1ed58436559712d625a682be",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A carry-conflict repair entry is kind integrate, why conflict, units the conflicting files, pinning nothing; a labeled departure from D7's paragraph (kind fix).",
+     "class": "within",
+     "why": "The GM asked that the ejected task return to the queue as a repair entry, and that conflicts be fixed by a builder, not the coordinator. The entry's kind is an internal label the request does not set. D7's table names the carry conflict as a repair entry for a fresh builder without fixing its kind, and gives the analogous push failure kind integrate. The departure is from plan text, not from the request or the spec, and it is labeled. The interim cost, that the queue offers integrate entries as hand-briefed until T95, is a briefing step, not integration work in the coordinator's context. It is disclosed, filed as T95 and ordered before T29."
+    },
+    {
+     "id": "2",
+     "summary": "The tree is put back by cherry-pick --abort and then a hard reset to the HEAD read before the carry, before any line is written.",
+     "class": "within",
+     "why": "A mechanism choice that serves FR-003 and the request's 'the rest of the batch lands': the next change's carry needs a clean tree. It drops nothing that was asked."
+    },
+    {
+     "id": "3",
+     "summary": "The set's carry line keeps code 0, and its conflict field lists every ejected change's files.",
+     "class": "within",
+     "why": "Log encoding. A non-zero code keeps meaning a stop with the batch open. This is bookkeeping inside the spec's design, with data-model.md amended to match."
+    },
+    {
+     "id": "4",
+     "summary": "A carry that fails with no unmerged path ejects its change (why carry). Only the lane's own tree's stops still stop the runner with the batch open and nothing ejected: exit -1, and the carry's refusal of unfinished work in the lane's tree (CARRY_REFUSED).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request reads 'ejects the failing change. The rest of the batch lands'. Round 2 now ejects every carry failure that is evidence on the one named change: a commit not located, a pick that refused to start, a continue that failed, an end not verified. That answers round 1's 4b objection. Only two cases are kept as stops, and each was judged on its own. (a) Exit -1, where make could not start or was killed: no change is named, so there is no failing change to eject. Ejecting would remove an innocent change on no evidence, which defeats the rule's purpose of landing the innocent rest. (b) CARRY_REFUSED: the carry refuses unfinished work in the lane's own tree before it touches the change, so every change of the batch would be refused alike. Ejecting would empty the batch of innocent changes and would refuse their repairs too. In both, the rule 'eject the failing change' cannot be applied because no change failed. This is the same reading as T15's Decision 6 ruling (a stop only where no change is named), which was reached on that task's own plan-review rounds. The stop also does not persist past the cause: a non-zero carry code lets T55's start-time reset clean the tree on the next start."
+    },
+    {
+     "id": "5",
+     "summary": "The carry's output is kept as attempts/<batch>-carry-<sha10>.log, which is the entry's attempt. A resume that conflicts on the same change overwrites it.",
+     "class": "within",
+     "why": "This gives the fresh builder the conflict output, which is what D7 says the repair carries. The overwrite rule is about gate attempts (D6 step 1) and does not reach a carry log. A re-carry of the same sha in the same batch can only follow a kill between the entry and its eject line, and it gives the same carry's output."
+    },
+    {
+     "id": "6",
+     "summary": "A conflict with an earlier change of the same batch ejects the later change, and the earlier one lands. The owed line says 'stopped in conflict'.",
+     "class": "within",
+     "why": "This is the GM's 'ejects the failing change. The rest of the batch lands' applied directly: the change whose carry fails is ejected and the rest go on. Nothing is excepted."
+    },
+    {
+     "id": "7",
+     "summary": "One owed line for each conflict entry, with the batch's end line after it.",
+     "class": "within",
+     "why": "T15 Decision 10's rule. FR-005 allows a wake outside a landed batch for US5's cases, and D7's table lists a carry conflict as one of them."
+    },
+    {
+     "id": "8",
+     "summary": "A conflict inside a halving's set ends the halving. The survivors land or go red as a plain attempt (a red unplaced starts a fresh halving), and the rest of the batch runs as one.",
+     "class": "within",
+     "why": "The request's bisect, eject and land-the-rest all still happen: a red among the survivors starts a fresh halving, and the failing change is still ejected while the rest lands. US4's bound, which SC-003 cites, is stated for one bad change. A conflict ejection during a halving is a second faulty change that the bound does not describe. The extra runs are a cost, not a fidelity finding, and the decision drops nothing that was asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T27": {
+   "section_sha256": "e34796f515507ed216f09bd754d2805589f21353ff7d4d2ebf2529fbdc0e09b1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T27-fixture",
+     "summary": "Pin the gate-write guard over two trees: the clone and the lane's sibling worktree (git worktree add --detach) with a fake gate copying run_gate's argv and cwd; let through a commit, an Edit and a make task-add in the clone, hold the same aimed into the lane's tree; unit test plus section 5 of the hooks suite.",
+     "class": "within",
+     "why": "This is the fixture D10 names word for word (a commit, an Edit and a make task-add in the clone let through, the same aimed into the lane tree held), and it serves FR-001 (the guard holds only writes to the tree being gated)."
+    },
+    {
+     "id": "T27-task-add-held",
+     "summary": "Add task-add to MAKE_WRITE in gate_write_hooks.rs, held only where the walk places it in a gated tree; measured red-first: a task-add aimed into the lane's tree was let through and writes tasks.md/plan.md, which the tree check refuses (exit 1).",
+     "class": "within",
+     "why": "D10's fixture requires a task-add aimed into the lane tree to be held, and the measurement shows it was not: fixing it carries out FR-001 and D10 rather than adding scope. It does not reach past them: in the clone and wherever no gate runs it still passes (451 T79), so the spec's 'holds only' bound is kept."
+    },
+    {
+     "id": "T27-found-and-left",
+     "summary": "Other make targets that write a tracked file (task-withdraw, queue-add, gm-reviewed) are still let through when aimed into a gated tree; not fixed in T27; filed as T80, which lands before T29, each target's writes to be measured against the tree check first (make append is let through on purpose, 405 T41).",
+     "class": "within",
+     "why": "This is ordering inside the feature, and nothing the spec asks for is dropped: T80 is filed in 461 and lands before the next phase task. That these targets void a gate is only inferred from reading MAKE_WRITE, not measured, and make append shows a target that writes specs/ is not automatically a defect. Measuring first is the project's rule, so the deferral does not leave a known defect behind."
+    },
+    {
+     "id": "T27-order-exits",
+     "summary": "After T26; lands with T75 in one hand-in; green = unit test, suite and make builder-checks; red = recorded and set down, an impossibility claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit criteria only. They settle nothing the request or the spec leaves open in a way that narrows it."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T25 (phase 3: a carry conflict becomes a repair entry - the lane stopped twice on carry conflicts on 2026-11-28, batch 461-1 at 461 T71 and batch 462-1 at T549's ledger, each needing the coordinator by hand; REBUILT 2026-11-28 on T24's halving, the first build 54f0c0b43f having conflicted with T24's rewrite of run.rs)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A carry conflict files one entry of kind integrate, why conflict, units the conflicting files, pinning nothing",
+     "class": "within",
+     "why": "The GM's request returns an ejected change to the queue as a repair entry; D7 makes a carry conflict a repair entry taken by a fresh builder and D6 step 4 says a conflict ejection pins nothing. The kind is the plan's to choose. Note for the author: D7's Decision paragraph names kind fix for every ejected change, the carry's conflict among its whys, so 'as written' rests on data-model.md's row, which carries 461 T25's own mark; the label should say the kind departs from D7's paragraph and why."
+    },
+    {
+     "id": "2",
+     "summary": "The tree is reset to the HEAD read before the carry (after cherry-pick --abort), before any line is written",
+     "class": "within",
+     "why": "Mechanism for leaving the lane's tree clean; narrows nothing asked."
+    },
+    {
+     "id": "3",
+     "summary": "The set's carry line keeps code 0 and lists the ejected changes' files under conflict",
+     "class": "within",
+     "why": "Log bookkeeping that keeps 'code not 0' meaning a stop; narrows nothing asked."
+    },
+    {
+     "id": "4a",
+     "summary": "A carry that exits -1 (make could not start, or was killed) stops the runner with the batch open, nothing ejected",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A make that never ran, or was killed, gives no evidence against the change being carried. Ejecting on it would send innocent changes to repair, which defeats the request's 'ejects the failing change. The rest of the batch lands'. This is T15 Decision 6's ruled case for make land's exit -1, applied to the carry."
+    },
+    {
+     "id": "4b",
+     "summary": "A carry that ran and failed on one named change with no unmerged path (Decision 4's 'a carry whose verified end failed') also stops the runner with the batch open, nothing ejected",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The ground given, 'no conflict names a change', is word-level. Each make carry COMMIT= is a carry of one named change, so a carry of it that ran and failed is evidence on that change in a way exit -1 is not. Stopping leaves the batch open and the next lane-start re-carries the same change and stops again. That is the wrong outcome the block's own item 12 says T25 removes ('every later start re-stopping on it ... a batch's innocent changes waited on the coordinator's hand'), and it goes against the GM's 'the rest of the batch lands' and FR-005/SC-001. T15 Decision 6, which the block cites, does the opposite for make land: only exit -1 and a refusal naming no change stop; every other non-zero exit is a red and ejects. The bundle does not say what the carry's 'verified end' checks, and the block gives no evidence that such a failure is the tooling's rather than the change's. Its pin is only a carry-fails stand-in. Fix: a carry of one change that exits non-zero, not -1, with no unmerged path ejects that change as a repair entry (integrate, its carry log as attempt, units none or the verified-end's output) and the batch goes on. Keep the stop only where the failure is shown to be the lane's own, for example the same failure on every carry of the set, and state that evidence in the label. Or restate the decision with the measured reason a verified-end failure cannot be the change's."
+    },
+    {
+     "id": "5",
+     "summary": "The carry's output is kept as attempts/<batch>-carry-<sha10>.log, the entry's attempt; a re-conflict on resume overwrites it",
+     "class": "within",
+     "why": "D6 step 1's never-overwritten rule is for gate attempt files <batch>-<n>.log. This is the same carry's output, read by the repair builder, and the tripwire reads no conflict pin. Narrows nothing asked."
+    },
+    {
+     "id": "6",
+     "summary": "A conflict with an earlier change of the same batch ejects the later change; the earlier lands",
+     "class": "within",
+     "why": "Both changes cannot land together. Hand-in order keeps the earlier one, which carried cleanly, and the later goes to a fresh builder: 'ejects the failing change, the rest lands'."
+    },
+    {
+     "id": "7",
+     "summary": "One owed line per conflict entry, then the batch's end line",
+     "class": "within",
+     "why": "T15 Decision 10 and FR-005's one wake per event."
+    },
+    {
+     "id": "8",
+     "summary": "A conflict inside a halving's set ends the halving; the survivors run as a plain attempt and the rest as one, with a fresh halving on an unplaced red",
+     "class": "within",
+     "why": "The request's bisect, eject and land-the-rest still hold. Survivors are gated exactly as they land (FR-008), and a later unplaced red is halved again. D6's US4 bound table is captioned for one bad change, and a conflict is a second ejection, so the bound is not given up. The extra runs are cost, not fidelity."
+    },
+    {
+     "id": "A1",
+     "summary": "run_batch's todo is rebound to the carried survivors; a set whose every carry conflicts runs no landing and the loop goes on",
+     "class": "within",
+     "why": "Keeps ejected changes out of land, eject, record and integrate. Running a gate on an empty set would gate nothing. Narrows nothing asked."
+    },
+    {
+     "id": "F1",
+     "summary": "Found and left: integrate entries are not briefable by make builder-brief, so each conflict repair costs the coordinator a hand brief until T95 (filed, lands before T29)",
+     "class": "within",
+     "why": "The work still goes to a fresh builder the coordinator dispatches, and his context takes the entry, not the conflict (SC-004). The gap is filed and ordered before T29, not dropped. The bundle cannot confirm T95 is filed in tasks.md; the author should make sure it is."
+    }
+   ],
+   "tasks": [
+    "T25"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T25 (phase 3: a carry conflict becomes a repair entry - the lane stopped twice on carry conflicts on 2026-11-28, batch 461-1 at 461 T71 and batch 462-1 at T549's ledger, each needing the coordinator by hand; REBUILT 2026-11-28 on T24's halving, the first build 54f0c0b43f having conflicted with T24's rewrite of run.rs)",
+    "### T25 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "A carry-conflict repair entry is kind integrate, why conflict, units the conflicting files, pinning nothing; a labeled departure from D7's paragraph (kind fix).",
+     "class": "within",
+     "why": "The GM asked that the ejected task return to the queue as a repair entry, and that conflicts be fixed by a builder, not the coordinator. The entry's kind is an internal label the request does not set. D7's table names the carry conflict as a repair entry for a fresh builder without fixing its kind, and gives the analogous push failure kind integrate. The departure is from plan text, not from the request or the spec, and it is labeled. The interim cost, that the queue offers integrate entries as hand-briefed until T95, is a briefing step, not integration work in the coordinator's context. It is disclosed, filed as T95 and ordered before T29."
+    },
+    {
+     "id": "2",
+     "summary": "The tree is put back by cherry-pick --abort and then a hard reset to the HEAD read before the carry, before any line is written.",
+     "class": "within",
+     "why": "A mechanism choice that serves FR-003 and the request's 'the rest of the batch lands': the next change's carry needs a clean tree. It drops nothing that was asked."
+    },
+    {
+     "id": "3",
+     "summary": "The set's carry line keeps code 0, and its conflict field lists every ejected change's files.",
+     "class": "within",
+     "why": "Log encoding. A non-zero code keeps meaning a stop with the batch open. This is bookkeeping inside the spec's design, with data-model.md amended to match."
+    },
+    {
+     "id": "4",
+     "summary": "A carry that fails with no unmerged path ejects its change (why carry). Only the lane's own tree's stops still stop the runner with the batch open and nothing ejected: exit -1, and the carry's refusal of unfinished work in the lane's tree (CARRY_REFUSED).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request reads 'ejects the failing change. The rest of the batch lands'. Round 2 now ejects every carry failure that is evidence on the one named change: a commit not located, a pick that refused to start, a continue that failed, an end not verified. That answers round 1's 4b objection. Only two cases are kept as stops, and each was judged on its own. (a) Exit -1, where make could not start or was killed: no change is named, so there is no failing change to eject. Ejecting would remove an innocent change on no evidence, which defeats the rule's purpose of landing the innocent rest. (b) CARRY_REFUSED: the carry refuses unfinished work in the lane's own tree before it touches the change, so every change of the batch would be refused alike. Ejecting would empty the batch of innocent changes and would refuse their repairs too. In both, the rule 'eject the failing change' cannot be applied because no change failed. This is the same reading as T15's Decision 6 ruling (a stop only where no change is named), which was reached on that task's own plan-review rounds. The stop also does not persist past the cause: a non-zero carry code lets T55's start-time reset clean the tree on the next start."
+    },
+    {
+     "id": "5",
+     "summary": "The carry's output is kept as attempts/<batch>-carry-<sha10>.log, which is the entry's attempt. A resume that conflicts on the same change overwrites it.",
+     "class": "within",
+     "why": "This gives the fresh builder the conflict output, which is what D7 says the repair carries. The overwrite rule is about gate attempts (D6 step 1) and does not reach a carry log. A re-carry of the same sha in the same batch can only follow a kill between the entry and its eject line, and it gives the same carry's output."
+    },
+    {
+     "id": "6",
+     "summary": "A conflict with an earlier change of the same batch ejects the later change, and the earlier one lands. The owed line says 'stopped in conflict'.",
+     "class": "within",
+     "why": "This is the GM's 'ejects the failing change. The rest of the batch lands' applied directly: the change whose carry fails is ejected and the rest go on. Nothing is excepted."
+    },
+    {
+     "id": "7",
+     "summary": "One owed line for each conflict entry, with the batch's end line after it.",
+     "class": "within",
+     "why": "T15 Decision 10's rule. FR-005 allows a wake outside a landed batch for US5's cases, and D7's table lists a carry conflict as one of them."
+    },
+    {
+     "id": "8",
+     "summary": "A conflict inside a halving's set ends the halving. The survivors land or go red as a plain attempt (a red unplaced starts a fresh halving), and the rest of the batch runs as one.",
+     "class": "within",
+     "why": "The request's bisect, eject and land-the-rest all still happen: a red among the survivors starts a fresh halving, and the failing change is still ejected while the rest lands. US4's bound, which SC-003 cites, is stated for one bad change. A conflict ejection during a halving is a second faulty change that the bound does not describe. The extra runs are a cost, not a fidelity finding, and the decision drops nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T26 (D5's knobs beside their rules, the batch's size and runs for trial 458, and D14's end of an open batch; phase 3)",
+    "### T26 Approach (checklist part A)",
+    "### T76 (batch 462-2's first pass, refused on one task's refusal over five lines, read as five rows, four naming no change: the runner stopped three times with the batch open, observed 2026-11-28, method: the attempt file and lane.jsonl read)",
+    "### T76 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T26 knobs",
+     "summary": "LANE_WAIT_S = 0 (GUESS, no constant) recorded beside LANE_MAX in batch.rs with its label and priced alternative, covers: line in lane-batch-cap.md; the comment names where each other knob lives; LANE_RETRY left to T24 beside its rule in halve.rs",
+     "class": "within",
+     "why": "D5 makes both LANE_WAIT_S and LANE_MAX GUESS knobs and FR-004 makes the batch's size and start a knob; recording them beside their rules moves no value. Leaving LANE_RETRY (D6 step 5) to the task that writes its rule divides the work and drops nothing."
+    },
+    {
+     "id": "T26 trial 458's reading",
+     "summary": "the batch's size is read from the existing batch line's change list and its runs from the landed line's runs/landed/ejected; no field added to run.rs",
+     "class": "within",
+     "why": "D5's Why says the lane log gives trial 458 the batch sizes it asks for; the log already carries them, so adding nothing still meets FR-004's seeding from trial 458."
+    },
+    {
+     "id": "T26 Decision 1",
+     "summary": "a repair entry of an ejected change is closed by a hand-in of the task later than the ejected change's own hand-in (fallback the last eject line), not only by one later than the eject, so a hand-in made while the batch ran supersedes the ejected one's repair",
+     "class": "within",
+     "why": "This is D14's ejected end literally: a later hand-in made while the earlier commit sits in an open batch waits, and if the batch ejected it 'the later one supersedes and the ejected one's repair entry closes as superseded'. The old eject-time rule left that entry open and offered a fresh builder work already replaced, so the change implements D14 rather than narrowing it. Hand-ins older than the change's own still close nothing."
+    },
+    {
+     "id": "T76 Decision 1",
+     "summary": "land.rs indents each refusal row's own further lines four spaces deeper than the two-space row separator, in both Every refusal: messages",
+     "class": "within",
+     "why": "Only how the refusal text is laid out changes. No check is dropped or changed (FR-008), and it lets D6 step 2's row-to-change mapping see a row's boundary."
+    },
+    {
+     "id": "T76 Decision 2",
+     "summary": "attribute.rs reads a line indented deeper than ROW_INDENT as a continuation of the row above, so batch 462-2's multi-line refusal is one row opening T278: and ejects T278's change as a repair",
+     "class": "within",
+     "why": "D6 step 2 / FR-004: 'attribute ... eject; land the rest; file the repair as a queue entry'. A single task's refusal read as five rows, four placed on no change, stopped the runner with the batch open, which is a wrong outcome against US4. Joining the rows makes the attribution FR-004 asks for happen."
+    },
+    {
+     "id": "T76 Decision 3",
+     "summary": "no general mention rule: a row that names T<n> only in its body is not placed on that task; the task line's literal rule (place any row naming T<n>) priced and not taken",
+     "class": "within",
+     "why": "What is declined is a task line written by a session, not the GM's request or a requirement of the spec. D6 step 2 places a row on the change it names, and T15's rule, already in the plan, says a hold stops the batch and ejects nothing. A mention rule would eject T278 under a hold that is no change's fault. With Decisions 1-2 every line naming T278 in the incident sits inside the row that opens T278:, so the incident is cleared with nothing the spec asks for left out. Even judged as a narrowing of the task line it would be LEGITIMATE: applied literally, the rule defeats D6's purpose of ejecting the change at fault."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T27 (phase 4: the gate-write guard over two trees, the clone free while the lane's tree gates - plan D10, FR-001)",
+    "### T27 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T27-fixture",
+     "summary": "Pin the gate-write guard over two trees: the clone and the lane's sibling worktree (git worktree add --detach) with a fake gate copying run_gate's argv and cwd; let through a commit, an Edit and a make task-add in the clone, hold the same aimed into the lane's tree; unit test plus section 5 of the hooks suite.",
+     "class": "within",
+     "why": "This is the fixture D10 names word for word (a commit, an Edit and a make task-add in the clone let through, the same aimed into the lane tree held), and it serves FR-001 (the guard holds only writes to the tree being gated)."
+    },
+    {
+     "id": "T27-task-add-held",
+     "summary": "Add task-add to MAKE_WRITE in gate_write_hooks.rs, held only where the walk places it in a gated tree; measured red-first: a task-add aimed into the lane's tree was let through and writes tasks.md/plan.md, which the tree check refuses (exit 1).",
+     "class": "within",
+     "why": "D10's fixture requires a task-add aimed into the lane tree to be held, and the measurement shows it was not: fixing it carries out FR-001 and D10 rather than adding scope. It does not reach past them: in the clone and wherever no gate runs it still passes (451 T79), so the spec's 'holds only' bound is kept."
+    },
+    {
+     "id": "T27-found-and-left",
+     "summary": "Other make targets that write a tracked file (task-withdraw, queue-add, gm-reviewed) are still let through when aimed into a gated tree; not fixed in T27; filed as T80, which lands before T29, each target's writes to be measured against the tree check first (make append is let through on purpose, 405 T41).",
+     "class": "within",
+     "why": "This is ordering inside the feature, and nothing the spec asks for is dropped: T80 is filed in 461 and lands before the next phase task. That these targets void a gate is only inferred from reading MAKE_WRITE, not measured, and make append shows a target that writes specs/ is not automatically a defect. Measuring first is the project's rule, so the deferral does not leave a known defect behind."
+    },
+    {
+     "id": "T27-order-exits",
+     "summary": "After T26; lands with T75 in one hand-in; green = unit test, suite and make builder-checks; red = recorded and set down, an impossibility claim goes through make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing and exit criteria only. They settle nothing the request or the spec leaves open in a way that narrows it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T28 (451 T405, taken over: the gate's tree check voided a gate for the clone's writes it never read; option (C), plan D10)",
+    "### T28 Approach (checklist part A)",
+    "### T38 (T34's builder, 2026-11-27: the first pass's in-process claims calls never see the hand-in base; T40 built here)",
+    "### T40 (T34's builder, 2026-11-27: the claims gate's owed-with-no-flight refusal reads no base at hand-in; spec-fidelity's MODE 1 ruling, three bounds)",
+    "### T40 Approach (checklist part A)",
+    "(removed) ### T40 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T28-1",
+     "summary": "Option (C) of 451 T405 closed by a test only: the lane tree's gate (tree snapshot and stamp key) is not voided by the clone's plan stub, measurement-record commit, fetch-log append or engine edit; the same writes in the lane tree still void it.",
+     "class": "within",
+     "why": "D10 decides exactly this: T405 closes by option (C) with a test that the lane's gate is not voided by the clone's writes. The extra engine-file write strengthens the pin. Serves FR-001 (the coordinator's tree is never the gated tree)."
+    },
+    {
+     "id": "T28-2",
+     "summary": "Options (A) and (B) of T405 not built.",
+     "class": "within",
+     "why": "D10 already settles this: 'Its options (A) and (B) are not built: neither is needed when nothing but the landing writes in the gated tree.'"
+    },
+    {
+     "id": "T28-3",
+     "summary": "The tree check and the stamp are left unchanged (a write in the gated tree still voids it); the gate-write guard fixture is T27's, make land's one route is T29's.",
+     "class": "within",
+     "why": "Preserves the existing check (FR-008). Splitting the guard fixture and the route into sibling tasks drops nothing of D10/D11; it only places the work."
+    },
+    {
+     "id": "T38-1",
+     "summary": "T38's section restates its T40 line as a pointer: T40's mechanism was built in T38, T38 landed without T40's box, and T40 is decided in its own section.",
+     "class": "within",
+     "why": "Bookkeeping restatement of an already CLEAR block; no behavior changes. The mechanism it names (owed-with-no-flight refusal at hand-in scoped to claims the builder's delta touches, adds or moves; a landing still asks every owed claim) is unchanged from the text judged CLEAR."
+    },
+    {
+     "id": "T38-2",
+     "summary": "(Carried, unchanged) At hand-in the claims gate's owed-with-no-flight refusal is scoped to the builder's own claims; claims owed only by other staged work below the hand-in base are said as the landing's to ask; at a landing every owed claim is asked; where in doubt it refuses.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows D4's left-column row ('claims-gate.sh, with an owed claim with no check in flight a refusal'). Re-judged against the request: the GM-approved sketch's item 2 has builders fix at hand-in what they have the context for, and D4's own stated principle is 'what a builder can answer is asked; what is the lane's is not'. An owed claim created by another task's staged batch is not the builder's to answer. Nothing is dropped from landing (FR-008): the landing passes an empty base and asks every owed claim, a scoped pass is never stored for the landing to skip on, and doubt (no base row, any differing field, no named base) refuses. Matches the earlier MODE 1 ruling (LEGITIMATE, three bounds)."
+    },
+    {
+     "id": "T40-1",
+     "summary": "Nothing of the mechanism rebuilt; T40 adds a field-by-field pin of bound 1 (code, claim text, research, constant reads, siblings, index row) after a mutation sweep showed five conjuncts unpinned.",
+     "class": "within",
+     "why": "A test whose only effect is to make the ruled bound 1 actually hold: enforcement of what was asked, not scope. It narrows nothing."
+    },
+    {
+     "id": "T40-2",
+     "summary": "scripts/gates/claims-gate.sh left unchanged: its child reads L7R_DELTA_BASE, which gate_refusals hands it (the hand-in base at hand-in, empty at a landing).",
+     "class": "within",
+     "why": "A read-confirmed no-change; the hand-in and landing behavior stay as D4 and the ruling describe. Labeled observed with its method."
+    },
+    {
+     "id": "T40-removed",
+     "summary": "The empty template stub '### T40 (<why...>)' removed, replaced by the filled T40 section.",
+     "class": "within",
+     "why": "The stub held no decision; its replacement is the T40 section judged above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T29 (plan D11 phase 4: the one route - `make land` refused outside the lane's tree, its escape recorded; FR-001, FR-003, FR-008)",
+    "### T29 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T29-refusal-outside-lane",
+     "summary": "make land / make land-batch refused (exit 2, end line refused(2), nothing of the landing run) when the root is not the registry's lane-held tree, its message naming the lane tree (or builder-tree-adopt), builder-done, lane-start and the escape",
+     "class": "within",
+     "why": "D11 phase 4 verbatim: make land outside the lane tree is refused, naming make lane-start; refusing before the checks drops none of them (FR-008), since nothing lands."
+    },
+    {
+     "id": "T29-lane-tree-rule",
+     "summary": "the lane's tree is the pool registry entry held by lane whose canonical path is the root's, the same reading as state.rs lane_run",
+     "class": "within",
+     "why": "How 'the lane tree' of D11 is recognized; settles a mechanism the spec left open, narrows nothing."
+    },
+    {
+     "id": "T29-no-env-escapes",
+     "summary": "neither L7R_LANE_BATCH nor L7R_LAND_ALONE lets a landing through outside the lane's tree",
+     "class": "within",
+     "why": "D11 names one escape, recorded; plain exports would be unrecorded escapes. Holds the rule tighter, not narrower; land-alone's step 6 runs in the lane's tree and so still passes."
+    },
+    {
+     "id": "T29-escape",
+     "summary": "LAND_HERE_OK=\"<reason>\" read first, held to the reason floor, recorded to the guard log both ways (escaped / blocked)",
+     "class": "within",
+     "why": "D11's escape LAND_HERE_OK=\"<reason>\" (recorded). The floor and the blocked record enforce the recording D11 asks for."
+    },
+    {
+     "id": "T29-module-placement",
+     "summary": "the rule lives in a new land/src/land/route.rs asked in land.rs main after usage/NOTE/spec checks, before Land::landing",
+     "class": "within",
+     "why": "Placement of D11 phase 4's refusal; D15's 'land.rs gains the --hand-in arm only' governs the lane's hand-in code, and a design location is not a fidelity matter."
+    },
+    {
+     "id": "T29-docs",
+     "summary": "Makefile land/land-batch help and docs/guards.md carry the rule",
+     "class": "within",
+     "why": "Documents the requested refusal."
+    },
+    {
+     "id": "T29-unclean-clone-refusal-with-T30",
+     "summary": "the task line's 'make land refuses an unclean tree, naming each file': in the lane's tree it already holds (writers first pass, 451 T242); in the clone it arrives with T30's removal of alone.rs, so land-alone keeps working until T30",
+     "class": "within",
+     "why": "D11 puts the unclean-tree refusal and the dirty-clone route's retirement in the same phase 4 and orders neither; T29 and T30 are both phase 4, so this sequences the phase rather than narrowing it. Until T30, a dirty clone reaches land-alone only under the recorded escape, which is the existing route D11 retires in that phase, not a defect. It holds only if T30 carries the clone's unclean refusal; a T30 that does not would be the narrowing."
+    },
+    {
+     "id": "T29-stale-notices-T98",
+     "summary": "notices still sending the coordinator to make land in its clone (order.rs, speckit.rs holding box, sync-with-main.sh, builder-brief.md) left, filed as T98 to land before T30",
+     "class": "within",
+     "why": "Neither the request nor the spec asks for these notices to be changed. They are made stale by this phase, and the fix is filed to land inside the same phase, before T30, and is not carried past the step. A session following one is refused with the correct route named."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T32, T33 (bundle) (`make rust-test CRATE=\"<several>\"` failed on one joined manifest path, found running T05's four-crate Verify line; `make task-time`'s cross-blocking row of a closed window grew after it ended, found reading phase 5's before and after)",
+    "### T32, T33 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T32-1",
+     "summary": "Split each --crate value on white space at rustc.rs's parser, not in the Makefile recipe",
+     "class": "within",
+     "why": "Implements the task line's offered 'split' route; one fix for every caller passing a joined value. A crate path with a space cannot be named, and none exists, so nothing is left broken."
+    },
+    {
+     "id": "T32-2",
+     "summary": "A blank --crate value is refused with the usage rather than read as 'every crate'",
+     "class": "within",
+     "why": "Safe handling of an empty list, inside the fix. It adds no new behavior beyond the parse."
+    },
+    {
+     "id": "T32-3",
+     "summary": "Red test first, plus T05's literal four-crate call run before (exit 2) and after (exit 0)",
+     "class": "within",
+     "why": "Verification that the fix does what the task asks. Dated figures with command and tree."
+    },
+    {
+     "id": "T32-ONLY",
+     "summary": "ONLY= across several crates passes the filter to every crate, and a crate the filter misses fails as before",
+     "class": "within",
+     "why": "Existing behavior checked and kept, with no change to what was asked."
+    },
+    {
+     "id": "T32-help",
+     "summary": "The Makefile rust-test recipe and its CRATE=<dir> help are left unchanged (a guard file)",
+     "class": "within",
+     "why": "An under-describing help string is a difference, not a wrong outcome (XIV v2.36.0). It needs no ruling."
+    },
+    {
+     "id": "T33-4",
+     "summary": "An open free span at a tree's last release counts to the window's end, not dropped",
+     "class": "within",
+     "why": "Picks one of the task line's two offered rules. It makes a closed window's figure stable, which serves the GM's like-with-like concern (FR-010, SC-005). Its stated cost is that a spare tree is over-counted, bounded by open places, under the source's existing upper-bound reading. That cost only ever raises the figure, and the same rule applies to both windows, so it cannot make an after-window look better. Not a narrowing."
+    },
+    {
+     "id": "T33-5",
+     "summary": "cross_tests.rs fixture figure moves 2.0->3.0 / 2.5->3.5 min, deliberately",
+     "class": "within",
+     "why": "The expected consequence of the fix, with the doc and assertions saying why. A changed output where everything works is not a regression."
+    },
+    {
+     "id": "T33-6",
+     "summary": "Red test first; measure crate 311/311 after",
+     "class": "within",
+     "why": "Verification of the requested fix."
+    },
+    {
+     "id": "T33-7",
+     "summary": "The night's window (02:00Z-14:29Z) re-read with the fix at 53.7 min, equal to the old code's 17:55Z read",
+     "class": "within",
+     "why": "A baseline re-read on the fixed code's own dated run. One aside: the 'old rule had caught up' account sits oddly with b1 retaken at 23:54Z, after the 17:55Z read. The figure itself rests on the fixed code's run, so this is not a fidelity finding."
+    },
+    {
+     "id": "T33-perf",
+     "summary": "T33 classed as performance work (a measurement of where time goes, 451 FR-013) with no performance checklist; T32 not",
+     "class": "within",
+     "why": "Matches FR-013's explicit inclusion of measurement work in the ordering."
+    },
+    {
+     "id": "T32-T33-order",
+     "summary": "Both in one landing; T32 before T05's Verify re-run, T33 before T31; independent",
+     "class": "within",
+     "why": "Sequencing inside the feature's own tasks."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T25 to T34, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

@@ -1,0 +1,763 @@
+{
+ "blocks": {
+  "### T107 Approach (checklist part A)": {
+   "sha256": "10e58c14389ee76d374588c4adbc79bc6a05fc70ba94c58ab66fb9ad8ace8a26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)": {
+   "sha256": "0c2c70b92d1d7d37e351626060db7cc35c723614ff0e850c9fba115321f409ab",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T107 (<why: the finding or measurement that files it>)": {
+   "sha256": "c4a9099273d11e181224ec1b4c5fd67b4bf47169d9af9acd68866404cc0505d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T108 (a `wake::tests` run of the lane crate hung in a builder's tree until ended by hand, observed 2026-11-28, method: its alive record and the task line, 00:03Z to 00:28Z)": {
+   "sha256": "feaa46bb059c71d7841fc0ce92454843b665a8bb1cc567b44b1dae1e6e18c7c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T108 Approach (checklist part A)": {
+   "sha256": "121ed0bcc1d04145d9ed18dd7c02ceba343a83ce405926aa99523692fd8947e2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)": {
+   "sha256": "6a7322b023855ddcee1210860b5830dc61fea31836aa0959d8cf75056ffefcc1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T109 Approach (checklist part A)": {
+   "sha256": "c171a795fa8639fb2d2fd00a68519b912cb2bb4f5cdfd81e2da740a17d384deb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)": {
+   "sha256": "1bb39d4a945dd2bbcc858a7c4b0960b79863c35120a6eddff313c01729839274",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T110 Approach (checklist part A)": {
+   "sha256": "592006ce86833ba11489d096ab15abe876d5d62bead18d31b1c929abd306ad9e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)": {
+   "sha256": "60b07cb43f006685b1122265464b36f176759c72ba1bf3a3961953b78a1f5695",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T113 Approach (checklist part A)": {
+   "sha256": "3bc181405efb1b1f2106e038a6f85e7040f8f9093d59dcb38166ba03374bf27d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T107": {
+   "section_sha256": "3ea17c39033d1ba82ddf96adc26683efdd804dd17f6fa8fa80533cb0d1e842ce",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T107-1 ceiling",
+     "summary": "Every watched test run (built binary, cargo test, now the coverage run's binary) gets a CEILING, 15 min GUESS knob moved by L7R_RUST_CEILING_MS, at which a second record is written, the process tree is SIGKILLed and the run is red with the ceiling line last on stderr.",
+     "class": "within",
+     "why": "The GM's ask ('our tooling needs a fix for that!') answers a gate held 4 h 51 min by a hung test; ending a hung test run and making it red is that fix. The 15 min is 1.2x the slowest green crate run (757 s, measured), so it does not refuse an honest run on the record, and it is a knob with its why recorded. One shared Bound reaching builders' runs too is the same fix for the same failure (the two 24-25 min hangs killed by hand), not new behavior beyond the ask."
+    },
+    {
+     "id": "T107-2 cover run watched",
+     "summary": "cover.rs's run_one moves from the unwatched run_in to run_seen with a Bound.",
+     "class": "within",
+     "why": "This is the incident's own path; without it the ceiling would not reach the run that hung."
+    },
+    {
+     "id": "T107-3 tree not group (labeled deviation)",
+     "summary": "The task line's 'process group killed' is done as the /proc process tree killed; reparented escapees are left to left.rs's TMPDIR leak pin.",
+     "class": "within",
+     "why": "Neither the GM's words nor FR-005 name a process group; the group is the session's task-line wording. The purpose - a hung test run ends and the gate goes red - is met by killing the tree, and a group of its own would break make land-stop's TERM to held groups. The residual (a process outside both the tree and TMPDIR survives) is unchanged from before and does not reopen the silence the GM complained of, which half 2's stall wake backstops."
+    },
+    {
+     "id": "T107-4 stall wake by lane-wait",
+     "summary": "make lane-wait (not the stall watchdog) says a stalled batch: an open batch whose last non-owed line is STALL_S (45 min GUESS knob, LANE_STALL_S) old with its runner alive gets one 'owed' line (why stalled, batch, silence, state, newest attempt log), said once per silence.",
+     "class": "within",
+     "why": "FR-005's amendment: wake the coordinator once for a batch that has written nothing past a bound while its runner lives. The brief allows lane-wait or the watchdog. 45 min sits above the honest attempts' 28.5 min maximum and far below the 290.5 min incident, both measured; a knob with its why."
+    },
+    {
+     "id": "T107-5 resumed batch",
+     "summary": "A resumed batch's silence counts from its runner's last start line when that is later; a stall said before that start is not this one's.",
+     "class": "within",
+     "why": "Keeps FR-005's wake true to its purpose - a gate that hangs - by not waking over a healthy resumed run; it narrows nothing the GM asked."
+    },
+    {
+     "id": "T107-6 kernel-cut thread names",
+     "summary": "The ceiling record names threads as the kernel cuts them (15 chars), with every thread's state and wait channel beside it, rather than full test names.",
+     "class": "within",
+     "why": "The GM asked for no naming detail; the record still identifies what ran (the incident's record named both hung tests this way)."
+    },
+    {
+     "id": "T107-7 hangs filed elsewhere",
+     "summary": "Batch 461-4's hung tests are left to T77/T79's repair r5, and the wake::tests pipe_read hang is filed as T108, landing before T35.",
+     "class": "within",
+     "why": "The ask is that the tooling not sit silent on a hang; the specific hung tests are known defects carried to filed, ordered tasks of the same feature, not left unfixed or out of scope."
+    },
+    {
+     "id": "T107-8 perf tag and order",
+     "summary": "Tagged [perf] under 451 FR-013; ordered after 451 T463, before T108 and T35.",
+     "class": "within",
+     "why": "FR-013 counts a task that makes the gate or the landings faster; ending a gate held for hours does. The order follows the dependencies stated."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T108": {
+   "section_sha256": "bb3af0d16f2b64ef8e5dca3c4a85e32767d1113a0bb1466ad074d26a36b8fdec",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T108 D1",
+     "summary": "The hang is bounded by a count of a wait's own fake sleeps (red at the 1,001st), applied in run_on, run_live_at and the one inline Wait, not by a wall-clock timeout; chosen over each test guarding itself.",
+     "class": "within",
+     "why": "It fixes a defect, a lane-crate test that hung and held a builder's build slot. That serves the GM's 'our tooling needs a fix for that' on hung gates and FR-005's 'a gate that hangs is never silent'. The bound makes a missing line fail red, and it can never pass one, so it hides nothing. T107's ceiling stays the last resort. Nothing asked is narrowed."
+    },
+    {
+     "id": "T108 D2",
+     "summary": "SLEEPS = 1,000, a GUESS knob (20x the longest guarded wait, 83 minutes of fake clock, past STALL_S's 45); the three existing n < 50 guards stay.",
+     "class": "within",
+     "why": "It sets the value of the D1 bound and is chosen so that no stall test is cut short. The existing tighter guards are kept. It is a tuning choice inside the fix and drops nothing."
+    },
+    {
+     "id": "T108 D3",
+     "summary": "wake.rs is unchanged: production's make lane-wait was read whole and has no such hold (real sleep, read-only git children, flock children with null stdio, locks released by flock -u).",
+     "class": "within",
+     "why": "The brief asked to check whether production's wait has the same hold. It was checked, by a stated method, and no defect was found. Leaving behavior that works as it is leaves no defect (constitution XIV v2.36.0), so this is not a narrowing."
+    },
+    {
+     "id": "T108 D4",
+     "summary": "The real-clock wait_cli tests (three waits in two tests, each ended by a writer thread's line) are left as they are.",
+     "class": "within",
+     "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T110": {
+   "section_sha256": "d852222ae46439c485d30ef372c1f4ba9b1339c5a68d8d39f03c834eb7d20eca",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T110-1 end marks at the keeping step",
+     "summary": "builder-done's keeping step (Found::kept_in), which both the plain done and the hand-in end in, removes after the release the start marks of that feature's handed-in tasks that the pool tree wrote (both layouts, a bundle's mark by its first task, feature by number or directory), leaving every other tree's, task's and feature's marks",
+     "class": "within",
+     "why": "Fixes a wrong outcome the lane itself produced: a handed-in task's stale mark held batch 461-5 and ejected T36 and T87 as reds. The hand-in (FR-002, D3) and the lane taking hand-ins (FR-003) are what was asked; a hand-in whose own mark holds the lane against it defeats both. Covering the plain done too follows from both paths ending in the same keeping step and the work being make land's from then, the same point the landing's own sweep (marks::remove) already ends the mark; it removes nothing the request or spec asks to keep."
+    },
+    {
+     "id": "T110-2 no unstart row",
+     "summary": "the marks are removed without writing an unstart row to task-starts.jsonl, which stays unchanged",
+     "class": "within",
+     "why": "A mechanism choice the spec leaves open. It keeps the start log that ready-beside (land/ready.rs) and the time breakdown read, so the fix does not swap this hold for a 'never started' refusal; it narrows nothing asked."
+    },
+    {
+     "id": "T110-3 readers not taught to ignore handed-in marks",
+     "summary": "the alternative of every mark reader treating a handed-in task's mark as no hold is rejected; removing the mark ends the hold because the holds read the marks alone; marks.rs module doc restated",
+     "class": "within",
+     "why": "Design alternative priced and rejected; the outcome (no hold by a handed-in task) is the same, and the doc restatement records it."
+    },
+    {
+     "id": "T110-4 phase-sources hold left",
+     "summary": "the phase-sources.json hold that make task-unstart also lifts is not lifted at hand-in",
+     "class": "within",
+     "why": "Not a defect left: that hold guards the stage's old code until the work lands, and a hand-in has not landed it; the lane's ejections came from the start mark, not this hold. Leaving correct behavior as it is needs no ruling."
+    },
+    {
+     "id": "T110-5 first-pass HOLD row is T109's",
+     "summary": "how the lane reads a first-pass HOLD row is left to T109",
+     "class": "within",
+     "why": "Scope assignment to a sibling task of the same feature, not a narrowing of what was asked; the block states it lands in either order with T109."
+    },
+    {
+     "id": "T110-6 T104 mark not filed",
+     "summary": "the 451 T104 mark of 2026-11-26 that stood in the clone is not filed, its task being ticked",
+     "class": "within",
+     "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T113": {
+   "section_sha256": "843d1d328566ccfd8ad5d8218c93d5e951c7bb8088b329805018bbc838a200c8",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One lock over the lane's tree, reusing land-alone.lock of the git common directory rather than the runner's lifelong l7r-lane/lane.lock; new module tree_lock.rs (try / blocking flock wait / drop unlock, holder named in the file).",
+     "class": "within",
+     "why": "A mechanism choice for fixing a wrong outcome (a hand landing exited 2 and a stamped-failed build while a batch carried in the same tree). FR-003 keeps the push's lock and route unchanged; this is the landing lock, not the push's, and the route (T29/D11) is untouched. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "D2",
+     "summary": "The runner's batch step TRIES the lock and is put off to the next poll while it is held (no batch formed, tree not brought); the resume of an open batch WAITS on it.",
+     "class": "within",
+     "why": "Ordering inside the lane so its loop still reaches stop and idle; no check dropped (FR-008: the batch still runs the whole make land when it runs), batches still formed in hand-in order (FR-003, D5) - only delayed while a hand landing holds the tree."
+    },
+    {
+     "id": "D3",
+     "summary": "A hand landing (land-alone.sh step 1) waits up to LAND_ALONE_WAIT_S (GUESS knob 1800 s, between the measured median 19.9 min and 90th percentile 45.2 min batch) then is refused naming the holder (exit 6, nothing landed).",
+     "class": "within",
+     "why": "Before this, a second landing alone was refused at once and nothing stood between it and the runner; a bounded wait then a refusal landing nothing drops no check (FR-008) and leaves the route as D11/T29 set it (the hand landing is the recorded escape until phase 4). The knob is labeled a GUESS from a measured distribution; no requested behavior is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "A start whose tree is held by a hand landing skips its reset and prebuild (left to the runner once it holds the lock), says so naming the holder, and still spawns the runner.",
+     "class": "within",
+     "why": "Keeps the start's job (a runner lives, D2) while removing the reset that would destroy a hand landing's tree; the runner brings the tree to origin/main itself at its batch's start (D1's rule kept). Nothing asked is narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "land-alone.sh closes fd 9 for step 6 (9>&-) and opens the lock file without truncating (exec 9<>), so the lock is the script's alone and ends with it.",
+     "class": "within",
+     "why": "Fixes a lock leaking past the script into a detached child - a wrong outcome (a lock held after its holder ended); pure correctness of the mechanism."
+    },
+    {
+     "id": "found-and-left T115",
+     "summary": "A start whose tree is held still spawns through the lane tree's launcher, which may build l7r-gate there first, so the start can report 'holds no lock after 5 s' of a runner that does come up; not fixed here, filed as T115, ordered to land before T30.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tool answering wrongly is a defect (XIV), and D4 is what exposes it, so leaving it is a narrowing of 'fix all known bugs in each step before moving on'. It is legitimate only because it is not carried past the step: it is filed and ordered to land before T30, and the task's Approach 5 also places this work before the lane runs unattended beside hand landings again. The bundle does not show what T30 is; if T30 is not at or before the next step's start, this ruling does not hold. The misreport is a status line, not a tree write, so the collision T113 fixes is closed without it (the launcher's build is cargo's, serialized on its own target lock, as the hand landing's own make builds the same)."
+    },
+    {
+     "id": "found-and-left T116",
+     "summary": "While the runner waits on a hand landing, neither the lane log nor make lane says why a hand-in shows 'waiting'; filed as T116, ordered before T30 (needs a new lane-log event).",
+     "class": "within",
+     "why": "Not a wrong outcome: the status 'waiting' is true; a missing explanation is a gap, not a defect under XIV v2.36.0, so leaving it narrows nothing and needs no ruling. It is filed regardless."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 32 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)",
+    "### T107 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-template",
+     "summary": "T79's two blocks are the unfilled task template (placeholders only, empty step table).",
+     "class": "within",
+     "why": "They decide nothing: no approach, constraint, order or exit is stated, so there is nothing that narrows the request or the spec. Their decisions owe a reading when the template is filled in."
+    },
+    {
+     "id": "T107-ceiling",
+     "summary": "A test run's ceiling: CEILING 15 min in rustc/alive.rs, a GUESS knob moved by L7R_RUST_CEILING_MS, recorded in dev/audits/test-run-ceiling.md; at the ceiling a second alive record is written and the run is killed and made red, its ceiling line last on stderr.",
+     "class": "within",
+     "why": "Serves the lane landing batches without a coordinator turn and without hanging (FR-003, SC-001): a gate that never ends blocks every landing. The value is chosen against measured honest runs (757 s slowest crate test, 160 s slowest cover-run) and is not a narrowing of anything asked."
+    },
+    {
+     "id": "T107-cover-watched",
+     "summary": "cover.rs's run_one, which ran the coverage test binary unwatched (the incident's path), now runs through run_seen with a Bound.",
+     "class": "within",
+     "why": "Closes the path the incident ran through, so the ceiling reaches every test run, including the coverage run. It drops no check (FR-008): the coverage run still runs, now with a bound."
+    },
+    {
+     "id": "T107-tree-not-group",
+     "summary": "Labeled deviation: the task line's 'the run's process group killed' is done as the process tree read from /proc and SIGKILLed; what escaped the tree is left to the leak pin (left.rs) via TMPDIR.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The run shares the gate's process group, so killing the group kills the gate too, and then no red result or ceiling record gets written. That defeats the purpose of the line ('its run is red, naming what still ran'). Giving the run its own group would let make land-stop's TERM to held groups miss a stopped landing's test binary, which breaks an existing check. So killing the tree is the only form that keeps the ask's purpose intact. The cost the plan states (a process that has left both the tree and TMPDIR survives) is the behavior before this task, not a new gap."
+    },
+    {
+     "id": "T107-stall-wake",
+     "summary": "make lane-wait (wake.rs) says a stalled batch once: with the runner alive, an open batch whose last non-owed line is STALL_S old (GUESS knob, 45 min, LANE_STALL_S) gets one owed 'stalled' line naming the batch, its silence, its state and its newest attempt log, and the wait returns it; quiet until the batch writes again.",
+     "class": "within",
+     "why": "The constraint as the plan states it reads '`make lane-wait` or the watchdog says the stall once', so choosing lane-wait is inside what was asked. The plan's labeled reason (the wait is the coordinator's armed wake, while the watchdog reads processes, not the lane's log) is a choice between two allowed routes, not a carve-out. It adds a wake beyond FR-005's 'otherwise only for US5's cases' and cites the GM's 2026-11-28 ask for it, but that ask is not in request.md. That widens the spec rather than narrowing it, so no ruling is owed, but the ask belongs in request.md and FR-005 (see the note in the return). 45 min sits above the measured slowest honest attempt (28.5 min) and far below the incident's 290.5 min."
+    },
+    {
+     "id": "T107-truncated-names",
+     "summary": "The red names threads as the kernel truncates them (15 characters), not as full test names; the alive record holds every thread's state and wait channel.",
+     "class": "within",
+     "why": "The ask is that the run is red 'naming what still ran'. Truncated thread names plus each process's command line do name it: the incident itself was diagnosed from exactly such names (batch::tests::a, runner::run::te). Getting full names would mean re-running the instrumented binary's --list at the kill, which writes a profile. The ask does not require full names, so leaving them truncated is not a narrowing and is not a defect (XIV: a difference, not a wrong outcome)."
+    },
+    {
+     "id": "T107-found-left-T108",
+     "summary": "A wake::tests thread hang (25 min in pipe_read, diagram-backlog-b1's tree) is not fixed here; it is filed as T108 and lands before T23. The batch 461-4 hangs live in T77/T79's change, ejected as repair r5.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The hung test is a real defect, but its code is in another tree's change (b1, or repair r5 as ejected), not in this task's tree. It cannot be fixed here without taking over that change. It is filed as an open task with a stated order (lands before T23, the step it would block), and the ceiling this task adds turns it into a red result instead of a silent hang. No known defect is carried past the next step unfixed."
+    },
+    {
+     "id": "T107-order",
+     "summary": "Order: after 451 T463; blocks 461 T23; before T108.",
+     "class": "within",
+     "why": "Sequencing between existing tasks; it narrows nothing."
+    },
+    {
+     "id": "T107-perf",
+     "summary": "T107 is filed as [perf] (451 FR-013): it ends hung gates that held the lane for hours and wakes the coordinator over a stall; the engine-speed checklist does not apply.",
+     "class": "within",
+     "why": "FR-013 counts a task that makes the landings faster as performance work. A gate that held the lane for 4 h 32 min is exactly that kind of task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 32 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)",
+    "### T107 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-template",
+     "summary": "T79's two blocks are the unfilled task template (placeholders only, empty step table).",
+     "class": "within",
+     "why": "They decide nothing: no approach, constraint, order or exit is stated, so there is nothing that narrows the request or the spec. Their decisions owe a reading when the template is filled in."
+    },
+    {
+     "id": "T107-ceiling",
+     "summary": "A test run's ceiling: CEILING 15 min in rustc/alive.rs, a GUESS knob moved by L7R_RUST_CEILING_MS, recorded in dev/audits/test-run-ceiling.md; at the ceiling a second alive record is written and the run is killed and made red, its ceiling line last on stderr.",
+     "class": "within",
+     "why": "Serves the lane landing batches without a coordinator turn and without hanging (FR-003, SC-001): a gate that never ends blocks every landing. The value is chosen against measured honest runs (757 s slowest crate test, 160 s slowest cover-run) and is not a narrowing of anything asked."
+    },
+    {
+     "id": "T107-cover-watched",
+     "summary": "cover.rs's run_one, which ran the coverage test binary unwatched (the incident's path), now runs through run_seen with a Bound.",
+     "class": "within",
+     "why": "Closes the path the incident ran through, so the ceiling reaches every test run, including the coverage run. It drops no check (FR-008): the coverage run still runs, now with a bound."
+    },
+    {
+     "id": "T107-tree-not-group",
+     "summary": "Labeled deviation: the task line's 'the run's process group killed' is done as the process tree read from /proc and SIGKILLed; what escaped the tree is left to the leak pin (left.rs) via TMPDIR.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan labels this 'the easier route', and ease is no ground for an exception, so the ruling rests on purpose. The purpose of the line, as its brief is quoted, is that a test that never ends is ended at the ceiling and its run is red, naming what still ran. Killing the tree does that. The run shares the gate's process group, so a group kill would also kill the gate before it could write the red result. The gap the plan names (a process that left both the tree and the run's TMPDIR) predates this task and is not opened by it. Ruled against the plan's quotation of the task line; the line itself is not in the bundle."
+    },
+    {
+     "id": "T107-wait-not-watchdog",
+     "summary": "Labeled deviation ('the easier route'): the stall is said by make lane-wait (wake.rs), not by the stall watchdog.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The plan labels this a deviation, while its checklist item 2 paraphrases the brief as '`make lane-wait` or the watchdog', so it is ruled as a narrowing, on purpose. The purpose is that the coordinator is told once of a stalled batch, without the GM having to notice. The wait is the coordinator's armed wake: the Stop rule keeps it armed over an open batch. The watchdog reads a session's processes and never reads the lane's log, where the silence shows. So the wait delivers the purpose and the watchdog route would not reach it. Ruled against the plan's quotation of the brief; the brief is not in the bundle."
+    },
+    {
+     "id": "T107-stall-wake-beyond-FR-005",
+     "summary": "A new wake: a live runner's batch silent past STALL_S (GUESS, 45 min, LANE_STALL_S) gets one owed 'stalled' line from make lane-wait, said once per silence; this goes beyond FR-005's 'once per landed batch ... and otherwise only for US5's cases'.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an exception to an accepted FR's 'only', and the GM's 2026-11-28 ask the plan cites for it is not in request.md, so it is tested on request.md alone. The request's purpose: the second tier exists so that what happens in it blocks nothing ('The entire point of the second tier was to make what happens in the second tier not block anything'). The lane is item 1 of the sketch the GM called 'very sensible': it runs in its own worktree so that landing does not sit in the coordinator's turns. A lane that stalls silently for 290.5 min (measured 2026-11-28, the body's run lines) is that blocking, unseen. Holding FR-005's 'only' literally against a hang would defeat the request's own purpose. The wake fires once per silence, so it does not reopen the wake noise FR-005 limits. US5 is not in the bundle, so whether this is already one of its cases is unread. Either way FR-005 should be amended to carry the stall wake, with the GM's ask added to request.md."
+    },
+    {
+     "id": "T107-truncated-names",
+     "summary": "The red names threads as the kernel truncates them (15 characters), not as full test names; the alive record holds every thread's state and wait channel.",
+     "class": "within",
+     "why": "The ask is that the run is red 'naming what still ran'. Truncated thread names plus each process's command line do name it: the incident itself was diagnosed from exactly such names (batch::tests::a, runner::run::te). Getting full names would mean re-running the instrumented binary's --list at the kill, which writes a profile. The ask does not require full names, so leaving them truncated is not a narrowing and is not a defect (XIV: a difference, not a wrong outcome)."
+    },
+    {
+     "id": "T107-found-left-T108",
+     "summary": "Found and left: a wake::tests thread of the lane crate hung in pipe_read for 25 min (diagram-backlog-b1's make rust-test); not fixed here, filed as T108, lands before T23.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a defect (a hung test), so leaving it needs a reason. The plan's reasons: the brief's one job is the ceiling and the wake, and the test is found by name only from that tree's code, i.e. not in this task's tree. It is deferred in the template's prescribed form: an open task, T108, ordered to land before T23, the next step it would hold up. The ceiling this task adds turns the hang into a red result, so it cannot stall silently in the meantime. No known defect is carried past the next step."
+    },
+    {
+     "id": "T107-order",
+     "summary": "Order: after 451 T463; blocks 461 T23; before T108.",
+     "class": "within",
+     "why": "Sequencing between existing tasks; it narrows nothing."
+    },
+    {
+     "id": "T107-perf",
+     "summary": "T107 is filed as [perf] (451 FR-013): it ends hung gates that held the lane for hours and wakes the coordinator over a stall; the engine-speed checklist does not apply.",
+     "class": "within",
+     "why": "FR-013 counts a task that makes the landings faster as performance work. A gate that held the lane for 4 h 32 min is exactly that kind of task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)",
+    "(removed) ### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 32 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T107-heading",
+     "summary": "The block's heading figure corrected from 4 h 32 min to 4 h 51 min; the body is byte-identical to the text judged CLEAR",
+     "class": "within",
+     "why": "06:42Z to 11:33Z is 4 h 51 min, agreeing with the body's 290.5 minutes for batch 461-4; a figure corrected to its own stated measurement changes no scope. The removed block is this same block under its old heading, so its removal is the rename, not a dropped decision."
+    },
+    {
+     "id": "T107-ceiling",
+     "summary": "A test run's ceiling (CEILING, 15-minute GUESS knob L7R_RUST_CEILING_MS): at the ceiling the run is recorded, its tree killed and the run made red, the ceiling line last on stderr",
+     "class": "within",
+     "why": "Serves the GM's 2026-11-28 ask that a hung gate not hold the lane silently for hours; the knob's value is reasoned from measured green runs (757 s slowest) and labeled a guess."
+    },
+    {
+     "id": "T107-cover-watched",
+     "summary": "The coverage run's test binary (cover.rs run_one) runs through run_seen with a Bound instead of unwatched run_in",
+     "class": "within",
+     "why": "That unwatched path is the incident's own; watching it is the ask applied where it failed."
+    },
+    {
+     "id": "T107-tree-not-group",
+     "summary": "Labeled deviation: the run's process tree read from /proc is killed, not a process group of its own",
+     "class": "within",
+     "why": "A different mechanism for the same outcome (the hung run killed), chosen so make land-stop's TERM to the gate's group still reaches it; what escapes the tree is covered by left.rs's TMPDIR pin, and the residual cost is the pre-existing one, not a part of the ask left undone."
+    },
+    {
+     "id": "T107-stall-in-lane-wait",
+     "summary": "Labeled deviation: a live runner's batch silent past STALL_S (45-minute GUESS knob LANE_STALL_S) is reported once by make lane-wait via an owed stalled line, not by the stall watchdog",
+     "class": "within",
+     "why": "The coordinator is woken of a stalled batch, which is what was asked (FR-005, US5's cases); the wait is the armed wake over an open batch, so reporting there reaches the coordinator, and the 45 minutes is set from measured attempts of 0.3 to 28.5 minutes against the incident's 290.5."
+    },
+    {
+     "id": "T107-thread-names-cut",
+     "summary": "The red names hung threads as the kernel truncates them (15 characters), not full test names; the alive record beside it holds every thread's state and wait channel",
+     "class": "within",
+     "why": "A diagnostic detail inside the killed-and-red outcome; the hung test stays identifiable from the truncated name plus the record, so no wrong outcome is left (constitution XIV's defect test)."
+    },
+    {
+     "id": "T107-hangs-routed",
+     "summary": "The batch 461-4 hangs themselves (batch::tests, runner::run::tests) are left to T77/T79's change, ejected as repair r5",
+     "class": "within",
+     "why": "FR-004's own route for a red batch's failing change: ejected and returned as a repair entry for a fresh builder, not dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)",
+    "### T107 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T107-ceiling",
+     "summary": "A test run's CEILING of 15 minutes, a GUESS knob moved by L7R_RUST_CEILING_MS, its why beside it and in dev/audits/test-run-ceiling.md; at the ceiling a second alive record is written and the run is red (code 1) with the ceiling line last on stderr",
+     "class": "within",
+     "why": "The sketch the GM called very sensible has the lane run the gate and act on a red (bisect, eject, land the rest); a gate that never ends never reaches a red, as batch 461-4's 4 h 51 min run shows. A ceiling that turns a hang into a red serves that directly. 15 min is 1.2x the slowest green crate run (757 s), above the slowest cover-run (160 s) and below the 24-25 min hangs; it is recorded as a GUESS knob with its why."
+    },
+    {
+     "id": "T107-cover-watched",
+     "summary": "cover.rs's run_one, which ran the coverage test binary through run_in unwatched (the incident's path), now runs through run_seen with a Bound",
+     "class": "within",
+     "why": "The incident's hung run was the coverage test binary on this unwatched path; a ceiling that did not reach it would not end the hang that held the lane."
+    },
+    {
+     "id": "T107-tree-not-group",
+     "summary": "Labeled deviation: 'the run's process group killed' is done as the run's process tree read from /proc and SIGKILLed; what left the tree is the leak pin's (kills what holds the run's TMPDIR); a process that left both lives on, as before",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on purpose (the task line's words are not in the bundle): the purpose is that a hung test run is ended and its run red. The tree kill reaches the hung test binary and its children, so the run ends and is red; the block's stated reason against a group of the run's own is that make land-stop's TERM to the held groups would then miss a stopped landing's test binary, which would break existing stop behavior (FR-008) rather than merely cost more code. The residual (a process outside both the tree and the run's TMPDIR) existed before the task and does not keep the gate from ending, so it does not gut the purpose."
+    },
+    {
+     "id": "T107-thread-names",
+     "summary": "The red names threads as the kernel cuts them (15 characters), not full test names; the alive record beside it holds every thread's state and wait channel",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The goal is that the red names what still ran. /proc's thread comm is truncated to 15 characters by the kernel, so a full name is physically unavailable from the tree at the kill; the only route (re-running the instrumented binary's --list) would write a coverage profile where it runs. The cut names still identify the hung tests (the incident's 'batch::tests::a', 'runner::run::te'), so the purpose holds."
+    },
+    {
+     "id": "T107-stall-wake",
+     "summary": "Labeled deviation: the stall is said by make lane-wait, not the stall watchdog: with the runner alive it finds an open batch silent past STALL_S (45 min GUESS knob, LANE_STALL_S) and writes and returns one owed line (why: stalled, the batch, its silence, state and newest attempt log), once per silence",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled on purpose: the coordinator must be told once of a stalled batch without the GM noticing. make lane-wait is the coordinator's armed wake (the incident had it armed and asleep over the stalled batch), while the watchdog reads a session's processes, not the lane's log, so the watchdog's mechanism cannot see a lane batch's silence. The lane-wait route reaches the purpose and the other does not; 'easier' is not the ground. 45 min sits above the honest attempts' 0.3-28.5 min, and once per silence keeps FR-005's purpose of few coordinator wakes."
+    },
+    {
+     "id": "T107-hangs-elsewhere",
+     "summary": "The batch 461-4 hangs themselves (batch::tests in pipe_read, runner::run::tests in do_poll) are left to T77/T79's ejected repair r5; a further wake::tests pipe_read hang is filed as T108, ordered before T23",
+     "class": "within",
+     "why": "The block's job is the ceiling and the wake; the known defects are not left unowned - one is the queued repair FR-004's ejection produced, the other filed as T108 to land before T23, and the ceiling now makes such hangs red rather than silent."
+    },
+    {
+     "id": "T107-perf",
+     "summary": "T107 is tagged [perf] under 451 FR-013; the performance checklist is not applied as it is not engine speed",
+     "class": "within",
+     "why": "FR-013 counts a task that makes the gate or the landings faster as performance work; ending a gate hung for hours and waking the coordinator over a stall does that."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T107 (the GM's ask of 2026-11-28, after the lane sat idle from about 3am, quoted in T107's brief: batch 461-4's gate ran the lane crate's coverage test binary for 4 h 51 min, measured 2026-11-28 (the lane's `run` line, 06:42Z to 11:33Z), the lane's log silent and `make lane-wait` asleep)",
+    "### T107 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T107-1 ceiling",
+     "summary": "Every watched test run (built binary, cargo test, now the coverage run's binary) gets a CEILING, 15 min GUESS knob moved by L7R_RUST_CEILING_MS, at which a second record is written, the process tree is SIGKILLed and the run is red with the ceiling line last on stderr.",
+     "class": "within",
+     "why": "The GM's ask ('our tooling needs a fix for that!') answers a gate held 4 h 51 min by a hung test; ending a hung test run and making it red is that fix. The 15 min is 1.2x the slowest green crate run (757 s, measured), so it does not refuse an honest run on the record, and it is a knob with its why recorded. One shared Bound reaching builders' runs too is the same fix for the same failure (the two 24-25 min hangs killed by hand), not new behavior beyond the ask."
+    },
+    {
+     "id": "T107-2 cover run watched",
+     "summary": "cover.rs's run_one moves from the unwatched run_in to run_seen with a Bound.",
+     "class": "within",
+     "why": "This is the incident's own path; without it the ceiling would not reach the run that hung."
+    },
+    {
+     "id": "T107-3 tree not group (labeled deviation)",
+     "summary": "The task line's 'process group killed' is done as the /proc process tree killed; reparented escapees are left to left.rs's TMPDIR leak pin.",
+     "class": "within",
+     "why": "Neither the GM's words nor FR-005 name a process group; the group is the session's task-line wording. The purpose - a hung test run ends and the gate goes red - is met by killing the tree, and a group of its own would break make land-stop's TERM to held groups. The residual (a process outside both the tree and TMPDIR survives) is unchanged from before and does not reopen the silence the GM complained of, which half 2's stall wake backstops."
+    },
+    {
+     "id": "T107-4 stall wake by lane-wait",
+     "summary": "make lane-wait (not the stall watchdog) says a stalled batch: an open batch whose last non-owed line is STALL_S (45 min GUESS knob, LANE_STALL_S) old with its runner alive gets one 'owed' line (why stalled, batch, silence, state, newest attempt log), said once per silence.",
+     "class": "within",
+     "why": "FR-005's amendment: wake the coordinator once for a batch that has written nothing past a bound while its runner lives. The brief allows lane-wait or the watchdog. 45 min sits above the honest attempts' 28.5 min maximum and far below the 290.5 min incident, both measured; a knob with its why."
+    },
+    {
+     "id": "T107-5 resumed batch",
+     "summary": "A resumed batch's silence counts from its runner's last start line when that is later; a stall said before that start is not this one's.",
+     "class": "within",
+     "why": "Keeps FR-005's wake true to its purpose - a gate that hangs - by not waking over a healthy resumed run; it narrows nothing the GM asked."
+    },
+    {
+     "id": "T107-6 kernel-cut thread names",
+     "summary": "The ceiling record names threads as the kernel cuts them (15 chars), with every thread's state and wait channel beside it, rather than full test names.",
+     "class": "within",
+     "why": "The GM asked for no naming detail; the record still identifies what ran (the incident's record named both hung tests this way)."
+    },
+    {
+     "id": "T107-7 hangs filed elsewhere",
+     "summary": "Batch 461-4's hung tests are left to T77/T79's repair r5, and the wake::tests pipe_read hang is filed as T108, landing before T35.",
+     "class": "within",
+     "why": "The ask is that the tooling not sit silent on a hang; the specific hung tests are known defects carried to filed, ordered tasks of the same feature, not left unfixed or out of scope."
+    },
+    {
+     "id": "T107-8 perf tag and order",
+     "summary": "Tagged [perf] under 451 FR-013; ordered after 451 T463, before T108 and T35.",
+     "class": "within",
+     "why": "FR-013 counts a task that makes the gate or the landings faster; ending a gate held for hours does. The order follows the dependencies stated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T108 (a `wake::tests` run of the lane crate hung in a builder's tree until ended by hand, observed 2026-11-28, method: its alive record and the task line, 00:03Z to 00:28Z)",
+    "### T108 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T108 D1",
+     "summary": "The hang is bounded by a count of a wait's own fake sleeps (red at the 1,001st), applied in run_on, run_live_at and the one inline Wait, not by a wall-clock timeout; chosen over each test guarding itself.",
+     "class": "within",
+     "why": "It fixes a defect, a lane-crate test that hung and held a builder's build slot. That serves the GM's 'our tooling needs a fix for that' on hung gates and FR-005's 'a gate that hangs is never silent'. The bound makes a missing line fail red, and it can never pass one, so it hides nothing. T107's ceiling stays the last resort. Nothing asked is narrowed."
+    },
+    {
+     "id": "T108 D2",
+     "summary": "SLEEPS = 1,000, a GUESS knob (20x the longest guarded wait, 83 minutes of fake clock, past STALL_S's 45); the three existing n < 50 guards stay.",
+     "class": "within",
+     "why": "It sets the value of the D1 bound and is chosen so that no stall test is cut short. The existing tighter guards are kept. It is a tuning choice inside the fix and drops nothing."
+    },
+    {
+     "id": "T108 D3",
+     "summary": "wake.rs is unchanged: production's make lane-wait was read whole and has no such hold (real sleep, read-only git children, flock children with null stdio, locks released by flock -u).",
+     "class": "within",
+     "why": "The brief asked to check whether production's wait has the same hold. It was checked, by a stated method, and no defect was found. Leaving behavior that works as it is leaves no defect (constitution XIV v2.36.0), so this is not a narrowing."
+    },
+    {
+     "id": "T108 D4",
+     "summary": "The real-clock wait_cli tests (three waits in two tests, each ended by a writer thread's line) are left as they are.",
+     "class": "within",
+     "why": "No defect was seen: the tests end on the line they wait for, no run has hung there, and T107's ceiling would end a writer that failed red. Leaving code with no wrong outcome is within what was asked, and no known defect is carried forward."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T109 (batch 461-5's r7 and r8: a first-pass hold ejected T36 and T87 as reds; carries the round arbiter's tooling fix ask:lane-T301)",
+    "### T109 Approach (checklist part A)",
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T109-hold-by-tasks",
+     "summary": "### T109: a first-pass hold row is attributed by the tasks of its '- and <tasks> cannot land beside it' clause, never by a path, as Refusal::Held; its changes leave the set neither landed nor ejected, a halving under way ends, the rest runs again",
+     "class": "within",
+     "why": "A hold is not a red of the change: FR-004 ejects only a conflict, a repeated red or the change bisection finds, and D6 step 4 pins only on reds. The ruling on ask:lane-T301 says a bookkeeping refusal is not to be counted as a red ejection toward the pin. Reading the hold by the tasks it names, not by a path, makes the attribution say what the row says."
+    },
+    {
+     "id": "T109-hold-stop-owed",
+     "summary": "### T109: once the batch with a held change ends, the runner stops with one owed line naming the waiters and the row's make land commands, rather than form them again every poll",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows FR-003/FR-005 and sketch item 3 (the lane runs batches with no coordinator turn) by adding a stop that wakes the coordinator. It is legitimate here because the lane may not land past a held oldest hand-in: D5 says no hand-in lands ahead of an older one it was not batched with, and batch::form still cuts at another feature (the block's own Found-and-left). So continuing would mean re-running a refused landing every poll or breaking the order. A stop that names the commands is the only outcome that is not silent, which FR-005 requires ('never silently holds the lane'). The stop stands only until T123 (lands before T110) lets the waiting hand-ins form past the hold."
+    },
+    {
+     "id": "T109-named-row-refusal",
+     "summary": "### T109: a first-pass row naming changes (Refusal::Named, its rows whole) becomes a repair entry with why 'refusal' and the rows for their commands; tripwire::PINS does not hold it, so there is no pin and no trip, and it is never halved",
+     "class": "within",
+     "why": "D7 files a repair for a fresh builder. The ruling's tooling fix routes a bookkeeping refusal to the builder with its named command instead of counting it toward the pin and the tripwire, and sketch item 2 gives bookkeeping refusals to the builder that has the context. This does all three."
+    },
+    {
+     "id": "T109-ticks-refusal-stop",
+     "summary": "### T109: 'land: refused before the ticks' (run::TICKS) after a green gate stops the runner with the batch open, ejecting and halving nothing; its line carries the refusal's own make ledger-owed command; the ledger row being written and the batch rerun by the lane itself are left to T117",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The ruling's tooling fix asks that this exit be routed to the builder with the refusal's named make command. Its core demand is not to count it as a red ejection toward the pin and tripwire, and that is met in full. The builder route is narrowed to an owed line carrying the command. D7's only builder route is a repair entry that carries an EJECTED done commit, whose hand-in supersedes it. Using it here would eject a batch whose gate was green (red: []) over a ledger row, and that misreading is exactly what the ruling condemns. The line carries the named command, so the coordinator's one act is a command or a dispatch, as D7's table allows. The ruling rests on that, not on T117: T117's filing is not shown in the bundle and carries no lands-before."
+    },
+    {
+     "id": "T109-failing-test-unit",
+     "summary": "### T109: cargo's \"thread '<test>' panicked at <path>:\" line becomes a '<file> test' unit; where a change's delta holds that file it stands in for the crate's test unit, so the culprit is placed rather than halved over the crate; one no change holds is dropped and the crate unit stands",
+     "class": "within",
+     "why": "This is the second half of the ruling's tooling fix verbatim ('place the red on the batch member whose changed files contain the failing test'), and D6 step 2's rule (attribute from the record, halve only what it does not place). When no change holds the file, the crate unit is kept, so the existing attribution stays as a fallback."
+    },
+    {
+     "id": "T109-cover-lines-limb",
+     "summary": "### T109 says nothing of the ruling's other limb, placing a gate red on the member whose changed files contain 'the uncovered lines llvm-cov names'",
+     "class": "within",
+     "why": "FR-004 settles this limb (the GM 2026-11-28 afternoon, 'fix all the coverage issues all at once'). A placed coverage red goes to ONE fix-up builder on top of the batch, not to a single change, and D6 step 2 already places a red cover-run by its crates. Placing coverage line by line on one member would add nothing to that route. Whether FR-004's fix-up route is built is not shown in the bundle. The block should say this limb rests on FR-004 rather than leave it unmentioned; that note does not block."
+    },
+    {
+     "id": "T109-found-left-T123",
+     "summary": "### T109 Approach, Found and left: a held change is the oldest waiting hand-in, so batch::form forms nothing of another feature behind it until its hold ends; not fixed here, filed as T123, lands before T110",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This stall is a defect (the lane idles behind a hold), and T109's own change exposes it, because a held change now waits where it used to be ejected. So 'outside this defect' does not justify it on its own. The cause, though, is batch::form's cut at another feature. FR-004 (never cut at another feature's) and SC-003 (cut only at the cap or a held hand-in) already forbid that cut, and changing it is a change to D5's formation rule, not to attribution. The deferral has the template's form: filed as T123, it lands before T110, and T109's stop with an owed line (above) keeps the stall from going silent in the meantime."
+    },
+    {
+     "id": "T79-template",
+     "summary": "### T79 and ### T79 Approach (checklist part A) are the unfilled task template (placeholders only)",
+     "class": "within",
+     "why": "No decision is made: every field is still a placeholder. A filled section will owe its own review."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T110 (a handed-in task's started mark held the lane: 461 T107's mark in diagram-backlog-t269, started 11:42Z 2026-11-28, stood after its builder-done released the tree, and batch 461-5 ejected T36 (r7) and T87 (r8) 'held by T107' until the session ran `make task-unstart T=T107` at 12:23Z)",
+    "### T110 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T110-1 end marks at the keeping step",
+     "summary": "builder-done's keeping step (Found::kept_in), which both the plain done and the hand-in end in, removes after the release the start marks of that feature's handed-in tasks that the pool tree wrote (both layouts, a bundle's mark by its first task, feature by number or directory), leaving every other tree's, task's and feature's marks",
+     "class": "within",
+     "why": "Fixes a wrong outcome the lane itself produced: a handed-in task's stale mark held batch 461-5 and ejected T36 and T87 as reds. The hand-in (FR-002, D3) and the lane taking hand-ins (FR-003) are what was asked; a hand-in whose own mark holds the lane against it defeats both. Covering the plain done too follows from both paths ending in the same keeping step and the work being make land's from then, the same point the landing's own sweep (marks::remove) already ends the mark; it removes nothing the request or spec asks to keep."
+    },
+    {
+     "id": "T110-2 no unstart row",
+     "summary": "the marks are removed without writing an unstart row to task-starts.jsonl, which stays unchanged",
+     "class": "within",
+     "why": "A mechanism choice the spec leaves open. It keeps the start log that ready-beside (land/ready.rs) and the time breakdown read, so the fix does not swap this hold for a 'never started' refusal; it narrows nothing asked."
+    },
+    {
+     "id": "T110-3 readers not taught to ignore handed-in marks",
+     "summary": "the alternative of every mark reader treating a handed-in task's mark as no hold is rejected; removing the mark ends the hold because the holds read the marks alone; marks.rs module doc restated",
+     "class": "within",
+     "why": "Design alternative priced and rejected; the outcome (no hold by a handed-in task) is the same, and the doc restatement records it."
+    },
+    {
+     "id": "T110-4 phase-sources hold left",
+     "summary": "the phase-sources.json hold that make task-unstart also lifts is not lifted at hand-in",
+     "class": "within",
+     "why": "Not a defect left: that hold guards the stage's old code until the work lands, and a hand-in has not landed it; the lane's ejections came from the start mark, not this hold. Leaving correct behavior as it is needs no ruling."
+    },
+    {
+     "id": "T110-5 first-pass HOLD row is T109's",
+     "summary": "how the lane reads a first-pass HOLD row is left to T109",
+     "class": "within",
+     "why": "Scope assignment to a sibling task of the same feature, not a narrowing of what was asked; the block states it lands in either order with T109."
+    },
+    {
+     "id": "T110-6 T104 mark not filed",
+     "summary": "the 451 T104 mark of 2026-11-26 that stood in the clone is not filed, its task being ticked",
+     "class": "within",
+     "why": "A ticked task's mark holds nothing (every hold asks for an open box), so no wrong outcome follows; not a defect under constitution XIV, so leaving it is no narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T113 (a hand landing exited 2 after 39 s, the lane tree's guard build stamped failed, while batch 461-6 carried in the same tree, observed 2026-11-28 ~13:30Z, method: the session's landing output and the lane's log, and the runner stopped by hand three times overnight for the same, observed 2026-11-28, method: the session's own make lane-stop NOW=1 calls)",
+    "### T113 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "One lock over the lane's tree, reusing land-alone.lock of the git common directory rather than the runner's lifelong l7r-lane/lane.lock; new module tree_lock.rs (try / blocking flock wait / drop unlock, holder named in the file).",
+     "class": "within",
+     "why": "A mechanism choice for fixing a wrong outcome (a hand landing exited 2 and a stamped-failed build while a batch carried in the same tree). FR-003 keeps the push's lock and route unchanged; this is the landing lock, not the push's, and the route (T29/D11) is untouched. Nothing the GM asked or the spec settles is narrowed."
+    },
+    {
+     "id": "D2",
+     "summary": "The runner's batch step TRIES the lock and is put off to the next poll while it is held (no batch formed, tree not brought); the resume of an open batch WAITS on it.",
+     "class": "within",
+     "why": "Ordering inside the lane so its loop still reaches stop and idle; no check dropped (FR-008: the batch still runs the whole make land when it runs), batches still formed in hand-in order (FR-003, D5) - only delayed while a hand landing holds the tree."
+    },
+    {
+     "id": "D3",
+     "summary": "A hand landing (land-alone.sh step 1) waits up to LAND_ALONE_WAIT_S (GUESS knob 1800 s, between the measured median 19.9 min and 90th percentile 45.2 min batch) then is refused naming the holder (exit 6, nothing landed).",
+     "class": "within",
+     "why": "Before this, a second landing alone was refused at once and nothing stood between it and the runner; a bounded wait then a refusal landing nothing drops no check (FR-008) and leaves the route as D11/T29 set it (the hand landing is the recorded escape until phase 4). The knob is labeled a GUESS from a measured distribution; no requested behavior is removed."
+    },
+    {
+     "id": "D4",
+     "summary": "A start whose tree is held by a hand landing skips its reset and prebuild (left to the runner once it holds the lock), says so naming the holder, and still spawns the runner.",
+     "class": "within",
+     "why": "Keeps the start's job (a runner lives, D2) while removing the reset that would destroy a hand landing's tree; the runner brings the tree to origin/main itself at its batch's start (D1's rule kept). Nothing asked is narrowed."
+    },
+    {
+     "id": "D5",
+     "summary": "land-alone.sh closes fd 9 for step 6 (9>&-) and opens the lock file without truncating (exec 9<>), so the lock is the script's alone and ends with it.",
+     "class": "within",
+     "why": "Fixes a lock leaking past the script into a detached child - a wrong outcome (a lock held after its holder ended); pure correctness of the mechanism."
+    },
+    {
+     "id": "found-and-left T115",
+     "summary": "A start whose tree is held still spawns through the lane tree's launcher, which may build l7r-gate there first, so the start can report 'holds no lock after 5 s' of a runner that does come up; not fixed here, filed as T115, ordered to land before T30.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "A tool answering wrongly is a defect (XIV), and D4 is what exposes it, so leaving it is a narrowing of 'fix all known bugs in each step before moving on'. It is legitimate only because it is not carried past the step: it is filed and ordered to land before T30, and the task's Approach 5 also places this work before the lane runs unattended beside hand landings again. The bundle does not show what T30 is; if T30 is not at or before the next step's start, this ruling does not hold. The misreport is a status line, not a tree write, so the collision T113 fixes is closed without it (the launcher's build is cargo's, serialized on its own target lock, as the hand landing's own make builds the same)."
+    },
+    {
+     "id": "found-and-left T116",
+     "summary": "While the runner waits on a hand landing, neither the lane log nor make lane says why a hand-in shows 'waiting'; filed as T116, ordered before T30 (needs a new lane-log event).",
+     "class": "within",
+     "why": "Not a wrong outcome: the status 'waiting' is true; a missing explanation is a gap, not a defect under XIV v2.36.0, so leaving it narrows nothing and needs no ruling. It is filed regardless."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T107 to T113, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}
