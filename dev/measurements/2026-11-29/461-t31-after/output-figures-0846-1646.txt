@@ -1,0 +1,28 @@
+# 461 T02: D12 figures, 2026-11-29T08:46:00Z to 2026-11-29T16:46:00Z (8.00 h wall)
+source: the live sources under /diagram/.clones/diagram-backlog/.git; task-time: dev/measurements/2026-11-29/461-t31-after/task-time-0846-1646.txt
+
+## Throughput (task-time header; the pool log replayed from its first line)
+tasks landed: 41
+tree-hours held (builder hours): 12.08 - diagram-backlog-t269 4.79 h (60%), diagram-backlog-t270 3.93 h (49%), diagram-backlog-t271 3.35 h (42%)
+landed per tree-hour held: 3.39
+
+## Blocking (task-time header)
+cross-blocking (a task waited on a landing): 89.5 min of the tasks' side's 1055.3 blocking (1345.0 min working)
+landings' side: 0.2 blocking of 103.5 min
+
+## Landing attempts (the event log's `make land` rows)
+attempts: 10
+landed: 4
+landed, gate ran: 4
+landed, no gate (nothing owed one): 0
+refused before a gate: 4
+gate red: 2
+gate green, refused after it (tick or push): 0
+
+## Concurrency (FR-010)
+trees held, time-weighted (pool log): 1.51
+sampler: 2875 samples, 2026-11-29T08:46:05Z to 2026-11-29T16:45:54Z, 0 gap(s) over 120 s
+median load: 12.1 on 22 cores (0.55x)
+cross-check, the sampler's held: mean 1.51, median 2
+
+reference written: dev/measurements/2026-11-29/461-t31-after/after-0846-1646.json

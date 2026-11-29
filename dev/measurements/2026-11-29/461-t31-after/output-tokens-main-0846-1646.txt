@@ -1,0 +1,122 @@
+# night-tokens.py 2026-11-29T08:46:00Z 2026-11-29T16:46:00Z task-time-0846-1646.txt
+window [2026-11-29T08:46:00Z, 2026-11-29T16:46:00Z): 3227 model calls (each message id once), 76 transcripts with a call; tasks landed (the T512 table of task-time-0846-1646.txt): 41
+other main sessions in /home/agent/.claude/projects/-diagram with a call in the window (page sessions): 0 []
+
+## Tokens by actor and kind (window totals; advisor calls apart)
+
+| actor | transcripts | calls | output | fresh input | cache read | cache write | per landed task: output / cache read | advisor out / in |
+|---|---|---|---|---|---|---|---|---|
+| builder | 43 | 2145 | 1.28M | 0.00M | 271.95M | 6.76M | 31.1k / 6.63M | 0.00M / 0.00M |
+| repair builder | 9 | 340 | 0.16M | 0.00M | 35.63M | 1.10M | 4.0k / 0.87M | 0.00M / 0.00M |
+| review agent | 22 | 294 | 0.22M | 0.00M | 22.53M | 1.35M | 5.3k / 0.55M | 0.12M / 0.84M |
+| other agent | 1 | 45 | 0.02M | 0.00M | 4.16M | 0.11M | 0.6k / 0.10M | 0.00M / 0.00M |
+| coordinator | 1 | 403 | 0.18M | 0.00M | 222.51M | 1.54M | 4.4k / 5.43M | 0.00M / 0.00M |
+| page session | 0 | 0 | 0.00M | 0.00M | 0.00M | 0.00M | 0.0k / 0.00M | 0.00M / 0.00M |
+| all | 76 | 3227 | 1.86M | 0.01M | 556.77M | 10.87M | 45.3k / 13.58M | 0.12M / 0.84M |
+
+model mix (calls): {'builder': {'claude-opus-5-5': 2083, 'claude-sonnet-5-5': 62}, 'repair builder': {'claude-opus-5-5': 340}, 'review agent': {'claude-opus-5-5': 282, 'claude-sonnet-5-5': 12}, 'other agent': {'claude-sonnet-5-5': 45}, 'coordinator': {'claude-opus-5-5': 403}}
+
+## Reconciliation: each actor's total = booked to a landed task + booked to a task not landed + unbooked (output / cache read)
+
+- builder: landed 0.68M / 146.90M; booked, not landed 0.60M / 125.05M; unbooked 0.00M / 0.00M (sums to total: True)
+- repair builder: landed 0.11M / 21.01M; booked, not landed 0.05M / 14.62M; unbooked 0.00M / 0.00M (sums to total: True)
+- review agent: landed 0.00M / 0.00M; booked, not landed 0.01M / 0.05M; unbooked 0.21M / 22.47M (sums to total: True)
+- other agent: landed 0.00M / 0.00M; booked, not landed 0.00M / 0.00M; unbooked 0.02M / 4.16M (sums to total: True)
+- coordinator: landed 0.00M / 0.00M; booked, not landed 0.00M / 0.00M; unbooked 0.18M / 222.51M (sums to total: True)
+- page session: landed 0.00M / 0.00M; booked, not landed 0.00M / 0.00M; unbooked 0.00M / 0.00M (sums to total: True)
+
+## Per landed task (booked: its builder(s) and the agents they and the session dispatched for it)
+
+tasks landed with tokens booked: 25 of 41 (a bundle is one unit)
+task size (T512, added+deleted, a shared commit counted whole under each task it names, so totals double-count 2 shared rows): test lines median 7 total 4760; non-test lines median 14 total 2984
+- output: median 30.8k, total 0.79M over the booked tasks
+- fresh_in: median 0.1k, total 0.00M over the booked tasks
+- cache_read: median 5,514.1k, total 167.91M over the booked tasks
+- cache_write: median 155.1k, total 4.41M over the booked tasks
+
+| task | test lines | non-test lines | output | fresh input | cache read | cache write | builder / review share |
+|---|---|---|---|---|---|---|---|
+| 464 T42 | 881 | 15 | 87.7k | 0.2k | 23,383.1k | 283.0k | 100% / 0% |
+| 464 T43 | 206 | 0 | 44.8k | 0.3k | 20,427.5k | 424.5k | 100% / 0% |
+| 462 T581 | 0 | 0 | 54.3k | 0.2k | 12,777.8k | 199.9k | 100% / 0% |
+| 464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11,464:T15,464:T29,464:T14,464:T27,464:T24,464:T28,464:T36,462:T585,462:T566,462:T564,462:T574,461:T163,462:T571,464:T41,462:T581,464:T42,461:T167,464:T45,464:T43,464:T44,462:T610,464:T20 | 541 | 359 | 54.4k | 0.2k | 12,086.5k | 236.0k | 100% / 0% |
+| 464 T41 | 871 | 34 | 62.4k | 0.2k | 11,965.9k | 213.3k | 100% / 0% |
+| 462 T574 | 0 | 0 | 36.5k | 0.1k | 11,084.9k | 190.7k | 100% / 0% |
+| 464 T44 | 692 | 563 | 53.9k | 0.2k | 8,314.3k | 313.7k | 100% / 0% |
+| 461 T163 | 0 | 0 | 47.1k | 0.1k | 7,591.3k | 180.2k | 100% / 0% |
+| 462 T571 | 0 | 0 | 42.3k | 0.1k | 7,462.9k | 465.8k | 100% / 0% |
+| 462 T564 | 0 | 0 | 30.8k | 0.1k | 6,981.8k | 167.1k | 100% / 0% |
+| 462 T566 | 0 | 0 | 40.7k | 0.1k | 6,179.6k | 126.2k | 100% / 0% |
+| 461 T189 | 0 | 0 | 24.6k | 0.1k | 5,566.7k | 140.2k | 100% / 0% |
+| 464 T20 | 111 | 87 | 36.4k | 0.1k | 5,514.1k | 175.4k | 100% / 0% |
+| 464 T05,T13,T21,T22,T19,T12,T11,T15,T29,T14,T27,T24,T28,T36 | 541 | 359 | 22.1k | 0.1k | 4,514.4k | 201.7k | 100% / 0% |
+| 464 T40 | 45 | 74 | 18.8k | 0.1k | 4,243.2k | 141.7k | 100% / 0% |
+| 462 T585 | 0 | 0 | 23.5k | 0.1k | 4,175.6k | 137.4k | 100% / 0% |
+| 461 T167 | 0 | 0 | 24.4k | 0.1k | 4,138.6k | 155.1k | 100% / 0% |
+| 462 T610 | 0 | 0 | 32.4k | 0.1k | 3,810.7k | 128.7k | 100% / 0% |
+| 464 T48 | 49 | 49 | 20.4k | 0.1k | 3,520.8k | 96.3k | 100% / 0% |
+| 464 T45 | 104 | 20 | 7.1k | 0.1k | 1,542.2k | 70.1k | 100% / 0% |
+| 464 464:T48,464:T18,464:T23,464:T26,464:T34,464:T39,464:T47,464:T49,461:T189 | 49 | 49 | 8.4k | 0.0k | 1,177.3k | 130.5k | 100% / 0% |
+| 464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11,464:T15,464:T29,464:T14,464:T27,464:T24,464:T28,464:T36,462:T585,462:T566,462:T564,462:T574,461:T163,462:T571,464:T41,462:T581,464:T42,461:T167,464:T45,464:T43,464:T44,462:T610,464:T20,462:T612 | 541 | 359 | 5.6k | 0.0k | 765.0k | 75.8k | 100% / 0% |
+| 464 T18,T23,T26,T34,T39,T47,T49 | 0 | 0 | 3.4k | 0.0k | 356.8k | 56.0k | 100% / 0% |
+| 462 T612 | 0 | 0 | 1.9k | 0.0k | 190.0k | 51.2k | 100% / 0% |
+| 461 T157 | 0 | 0 | 1.9k | 0.0k | 140.9k | 53.3k | 100% / 0% |
+
+## Cross-check: the T512 table's own per-task booking, summed over its rows (builders + review agents + session)
+- T512 rows: output 8.18M, fresh_in 0.03M, cache_read 1,545.45M, cache_write 39.25M
+- this script, booked to landed tasks (no session share): output 0.79M, fresh_in 0.00M, cache_read 167.91M, cache_write 4.41M
+
+## Audit: builders and repair builders matched, and agents booked through a parent or a description
+- builder a6352644dd ('461', 'T100') KIND=fix landed=False: Fix: 461 T100 task-time books a batch's gate
+- builder ae4f15755a ('461', 'T102') KIND=fix landed=False: Fix: 461 T102 every conflict of a repair kept
+- builder a59ad643fc ('461', 'T111,T114') KIND=fix landed=False: Fix: 461 T111, T114 set-down and departure test
+- builder a56bceca23 ('461', 'T123,T116') KIND=fix landed=False: Fix: 461 T123, T116 held change and waiting state
+- builder a839ee94a1 ('461', 'T127,T115') KIND=fix landed=False: Fix: 461 T127, T115 flaky lines and lane start
+- builder a203c26f12 ('461', 'T128,T80') KIND=fix landed=False: Fix: 461 T128, T80 arbiter subject and gate-write
+- builder a76973ab95 ('461', 'T156') KIND=fix landed=False: Fix: 461 T156 the fix-up's three lane-side limits
+- builder adf763981c ('461', 'T157') KIND=fix landed=True: Fix: 461 T157 record the language server off
+- builder ac96b9628f ('461', 'T163') KIND=fix landed=True: Build: 461 T163 sampler-report builder count
+- builder a25e021f86 ('461', 'T167') KIND=fix landed=True: Build: 461 T167 cross-blocking by builder count
+- builder afeaa4005c ('461', 'T174') KIND=fix landed=False: Fix: 461 T174 tree freed when its commit lands
+- builder ac4e7cad84 ('461', 'T184') KIND=fix landed=False: Fix: 461 T184 check runner restarts on its rebuild
+- builder af75cb262c ('461', 'T185,T186') KIND=fix landed=False: Fix: 461 T185, T186 label scope and TERM's hold
+- builder a46c69f5c7 ('461', 'T187') KIND=fix landed=False: Fix: 461 T187 sync-in's ledger merge
+- builder a69a2c7088 ('461', 'T189') KIND=fix landed=True: Fix: 461 T189 builder count per second
+- builder a67e525267 ('461', 'T30') KIND=fix landed=False: Build: 461 T30 Phase 4, land-alone retired
+- builder aa3f6d80df ('461', 'T91,T99,T105,T106,T112,T117,T119,T154,T158') KIND=fix landed=False: Close-out: 461's nine done tasks, two obsolete
+- builder a25666ed19 ('461', 'T97,T183') KIND=fix landed=False: Fix: 461 T97, T183 stale notices and help line
+- builder a0123dfabc ('462', 'T564') KIND=fix landed=True: Build: 462 T564 decide reads archives once
+- builder a4cb10ce46 ('462', 'T566') KIND=fix landed=True: Build: 462 T566 the claims walk's cost
+- builder ab7e06060b ('462', 'T571') KIND=fix landed=True: Build: 462 T571 task-time's JSON reads
+- builder aa223b6a9e ('462', 'T572') KIND=fix landed=False: Build: 462 T572 coverage re-run by own sources
+- builder a9da92e1e2 ('462', 'T574') KIND=fix landed=True: Build: 462 T574 coverage kept by instrumented binary
+- builder a6ceda9c3e ('462', 'T581') KIND=fix landed=True: Build: 462 T581 the landing tier's lint
+- builder a0b217ed27 ('462', 'T585') KIND=fix landed=True: Build: 462 T585 task-time counts lint reds
+- builder a996c657ac ('462', 'T594') KIND=fix landed=False: Build: 462 T594 the apply asks git once
+- builder aa4f1f75de ('462', 'T604') KIND=fix landed=False: Build: 462 T604 hand-in keep/apply tails
+- builder a4f8a497b0 ('462', 'T610') KIND=fix landed=True: Build: 462 T610 hand-in's unlined time
+- builder a6d7d59fba ('462', 'T612') KIND=fix landed=True: Fix: 462 T612 CAP_S's audit entry
+- builder a76fa0d30d ('464', 'T18,T23,T26,T34,T39,T47,T49') KIND=fix landed=True: Close-out: 464's seven done-but-unticked tasks
+- builder a8176bd76c ('464', 'T20') KIND=fix landed=True: Fix: 464 T20 review red skips the fix-up
+- builder a9727061ab ('464', 'T35') KIND=fix landed=False: Fix: 464 T35 hand ref moves ask ancestry
+- builder a69b92b533 ('464', 'T37') KIND=fix landed=False: Fix: 464 T37 policy skips tasks already on main
+- builder a0d8c8cb61 ('464', 'T40') KIND=fix landed=True: Fix: 464 T40 runner start follows the hand-in
+- builder ad57718da0 ('464', 'T41') KIND=fix landed=True: Build: 464 T41 coverage debt in land
+- builder a060e10107 ('464', 'T42') KIND=fix landed=True: Build: 464 T42 coverage debt in lane
+- builder abc548ba19 ('464', 'T43') KIND=fix landed=True: Build: 464 T43 coverage debt, the rest
+- builder aa882708b5 ('464', 'T44') KIND=closing-half landed=True: Build: 464 T44 closing half
+- builder ab34f1a7a3 ('464', 'T44') KIND=build-half landed=True: Build: 464 T44 make lane-end
+- builder ac050f5bec ('464', 'T45') KIND=fix landed=True: Build: 464 T45 carry r34's fix-up onto staging
+- builder ac8a45f109 ('464', 'T48') KIND=fix landed=True: Fix: 464 T48 the flaky log test
+- builder ae3b0ca18f ('464', 'T50') KIND=fix landed=False: Build: 464 T50 reviewed changes carried by reference
+- builder a021c6169e ('464', 'T51') KIND=fix landed=False: Fix: 464 T51 unmerged-snapshot repair closes
+- repair builder af0d592919 ('461', 'T167') KIND=fix landed=True: Repair r35: T167 ejected by a flaky flock test
+- repair builder a1104794bc ('461', 'T97,T183') KIND=fix landed=False: Repair r42: T97's wordings with their pins
+- repair builder aa4ac0baa0 ('464', '464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11,464:T15,464:T29,464:T14,464:T27,464:T24,464:T28,464:T36,462:T585,462:T566,462:T564,462:T574,461:T163,462:T571,464:T41,462:T581,464:T42,461:T167,464:T45,464:T43,464:T44,462:T610,464:T20') KIND=fixup landed=True: Fix-up r38: lane-16's coverage and findings
+- repair builder a42767da31 ('464', '464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11,464:T15,464:T29,464:T14,464:T27,464:T24,464:T28,464:T36,462:T585,462:T566,462:T564,462:T574,461:T163,462:T571,464:T41,462:T581,464:T42,461:T167,464:T45,464:T43,464:T44,462:T610,464:T20,462:T612') KIND=fixup landed=True: Fix-up r40: lane-16's fix applied again
+- repair builder a7df22153f ('464', '464:T48,464:T18,464:T23,464:T26,464:T34,464:T39,464:T47,464:T49,461:T189') KIND=fixup landed=True: Fix-up r41: lane-20's reds
+- repair builder a6eb81ef63 ('464', '464:T51,461:T91,461:T99,461:T105,461:T106,461:T112,461:T119,461:T154,461:T158,464:T35,464:T37,464:T50') KIND=fixup landed=False: Fix-up r43: lane-21's coverage and three findings
+- repair builder a0c3e3bf18 ('464', 'T05,T13,T21,T22,T19,T12,T11,T15,T29,T14,T27,T24,T28,T36') KIND=fixup landed=True: Fix-up: lane-13's lint and review red (r34)
+- repair builder a6d59c5c33 ('464', 'T44') KIND=fix landed=True: Repair r36: run.rs past the bar
+- repair builder ab81d53355 ('main', 'r39') KIND=fix landed=False: Repair r39: merge main into staging
+- other agents' booking: {('review agent', 'unbooked'): 16, ('review agent', 'via builder'): 6, ('other agent', 'unbooked'): 1}

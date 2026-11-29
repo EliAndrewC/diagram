@@ -1,0 +1,493 @@
+# The task time breakdown, 2026-11-29T08:46:00Z to 2026-11-29T16:46:00Z UTC (41 tasks landed)
+
+minutes 1449.7 (machine, overlapping), blocking 1087.8 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 134.3)
+
+Waiting on the GM: 121.8 min blocking, 11.2% of the window's blocking. It is left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 1345.0 min, 1055.3 min blocking (89.5 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 103.5 min, 0.2 min blocking.
+
+Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): -0.0 min.
+
+Working at once (main sessions in their own turns and runs, agents, page sessions), minutes of the window: none 137.1, one 77.7, two 107.0, three or more 158.1.
+
+## The window: the tasks' side
+
+| category | minutes | % of the tasks' | blocking | % of the tasks' |
+|---|---|---|---|---|
+| builders: running a command (the model's turn) | 262.7 | 19.5% | 238.9 | 22.6% |
+| Makefile targets the guard's table does not book | 264.1 | 19.6% | 197.3 | 18.7% |
+| wait loops (held open, no work) | 203.9 | 15.2% | 114.7 | 10.9% |
+| tests | 167.5 | 12.5% | 92.3 | 8.7% |
+| compile | 119.8 | 8.9% | 85.0 | 8.1% |
+| plan review: agents | 63.8 | 4.7% | 22.1 | 2.1% |
+| builders: writing code | 31.5 | 2.3% | 30.3 | 2.9% |
+| shell reads and file edits | 31.8 | 2.4% | 28.4 | 2.7% |
+| main session: running a command (the model's turn) | 27.8 | 2.1% | 27.8 | 2.6% |
+| record builds and docs | 28.6 | 2.1% | 18.6 | 1.8% |
+| main session: writing its reply | 19.6 | 1.5% | 19.6 | 1.9% |
+| builders: writing its reply | 15.7 | 1.2% | 12.1 | 1.1% |
+| waiting on a build slot | 17.6 | 1.3% | 10.1 | 1.0% |
+| git | 13.8 | 1.0% | 12.8 | 1.2% |
+| main session: dispatching an agent | 11.8 | 0.9% | 11.8 | 1.1% |
+| the gate binary, called directly | 19.8 | 1.5% | 1.9 | 0.2% |
+| spec-kit step | 9.5 | 0.7% | 9.0 | 0.9% |
+| builders: reading code | 7.5 | 0.6% | 7.4 | 0.7% |
+| python3 | 7.1 | 0.5% | 7.1 | 0.7% |
+| arbiter: agents | 5.9 | 0.4% | 5.0 | 0.5% |
+| builders: other tools (Monitor) | 4.3 | 0.3% | 4.2 | 0.4% |
+| builders: other tools (ToolSearch) | 2.3 | 0.2% | 2.3 | 0.2% |
+| hook suites | 2.6 | 0.2% | 0.2 | 0.0% |
+| review: other commands | 1.3 | 0.1% | 1.3 | 0.1% |
+| builder pool (a tree handed out, freed or listed) | 1.1 | 0.1% | 1.1 | 0.1% |
+| builders: stopped, waiting to be resumed | 0.0 | 0.0% | 1.8 | 0.2% |
+| other review agents (work-budget, message-check) | 1.5 | 0.1% | 0.2 | 0.0% |
+| builders: dispatching an agent | 0.7 | 0.1% | 0.6 | 0.1% |
+| main session: other tools (SendMessage) | 0.5 | 0.0% | 0.5 | 0.0% |
+| waiting: nothing in flight - unexplained, then a Stop line | 0.0 | 0.0% | 0.5 | 0.0% |
+| builders: other tools (TaskStop) | 0.2 | 0.0% | 0.2 | 0.0% |
+| arbiter: commands | 0.2 | 0.0% | 0.2 | 0.0% |
+| cargo, called directly | 0.2 | 0.0% | 0.2 | 0.0% |
+| waiting: nothing in flight - unexplained, then a PreToolUse line | 0.0 | 0.0% | 0.2 | 0.0% |
+| gate | 0.2 | 0.0% | 0.0 | 0.0% |
+| map generation | 0.1 | 0.0% | 0.0 | 0.0% |
+| main session: reading code | 0.1 | 0.0% | 0.1 | 0.0% |
+| main session: writing code | 0.1 | 0.0% | 0.1 | 0.0% |
+| waiting: nothing in flight - after the work its Stop named had ended | 0.0 | 0.0% | 0.1 | 0.0% |
+| waiting: nothing in flight - until a notification or reminder woke it | 0.0 | 0.0% | 0.0 | 0.0% |
+| waiting: nothing in flight - unexplained, then a PostToolUse line | 0.0 | 0.0% | 0.0 | 0.0% |
+| a task waited on a landing (cross-blocking, at 4 unlogged, 4 builder places) | - | | 89.5 | 8.5% |
+| the tasks' side, working (all but waiting on the GM) | 1345.0 | 100.0% | 1055.3 | 100.0% |
+
+A task waited on a landing (cross-blocking): 89.5 min, in the tasks' side's blocking. Counted once a second, the larger of its two sources there: a free pool tree not handed out while a landing ran: 89.5 min (a tree free from a release to its next handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - 4 unlogged for 457.1 min, 4 for 22.9 min - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled count, 4, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not carried: 0.0 min (0 refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to have had work waiting); a refusal's reason (only the transcript's tool result says it); a builder's resume held by a gate; and a builder's wait on a build slot a gate held, booked on the tasks' side already as `waiting on a build slot`, so not counted again (451 T510).
+
+## The window: the landings' side (the second tier)
+
+| category | minutes | % of the landings' | blocking | % of the landings' |
+|---|---|---|---|---|
+| the correctness tier (make=check-tier) | 80.6 | 77.8% | 0.0 | 0.0% |
+| builders: running a command (the model's turn) | 9.0 | 8.7% | 0.2 | 96.5% |
+| tests | 7.1 | 6.9% | 0.0 | 0.0% |
+| builders: writing code | 3.4 | 3.2% | 0.0 | 0.0% |
+| wait loops (held open, no work) | 1.2 | 1.2% | 0.0 | 0.0% |
+| Makefile targets the guard's table does not book | 1.0 | 1.0% | 0.0 | 0.0% |
+| builders: writing its reply | 0.5 | 0.5% | 0.0 | 0.0% |
+| the gate binary, called directly | 0.3 | 0.3% | 0.0 | 0.0% |
+| shell reads and file edits | 0.2 | 0.2% | 0.0 | 3.5% |
+| builders: reading code | 0.2 | 0.1% | 0.0 | 0.0% |
+| git | 0.1 | 0.1% | 0.0 | 0.0% |
+| python3 | 0.0 | 0.0% | 0.0 | 0.0% |
+| the landings' side, working | 103.5 | 100.0% | 0.2 | 100.0% |
+
+(every batch landing's time, booked to no task - its section is below - and every carry into the clone; its blocking is the session's clock, never a task's but where the line above counts one)
+
+Waiting on the GM, apart from both sides:
+
+| category | minutes | % of the whole | blocking | % of the whole |
+|---|---|---|---|---|
+| the GM away | 0.0 | 0.0% | 110.8 | 10.2% |
+| the GM | 0.0 | 0.0% | 10.4 | 1.0% |
+| the GM's filter: agents (escalation-check) | 1.1 | 0.1% | 0.7 | 0.1% |
+| the whole (both sides and the GM) | 1449.7 | | 1087.8 | |
+
+## The landed tasks, one line each
+
+| task | landed | builders | builder minutes | minutes | blocking | its own table ends at |
+|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | 14:22 | 1 | 1.1 | 1.4 | 1.1 | its landing's start, 14:20 (no carry found) |
+| 464-develop-to-main-tier T05 | 12:14 | 5 | 55.0 | 45.2 | 35.2 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T13 | 12:14 | 1 | 14.3 | 14.5 | 14.3 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T21 | 12:14 | 1 | 9.7 | 9.8 | 9.7 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T22 | 12:14 | 1 | 6.5 | 6.8 | 6.7 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T19 | 12:14 | 1 | 5.3 | 5.4 | 5.3 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T12 | 12:14 | 1 | 10.3 | 10.5 | 10.3 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T11 | 12:14 | 1 | 5.7 | 5.8 | 5.7 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T15 | 12:14 | 1 | 7.6 | 7.8 | 7.6 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T29 | 12:14 | 1 | 4.2 | 4.3 | 4.2 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T14 | 12:14 | 1 | 8.0 | 8.1 | 8.0 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T27 | 12:14 | 1 | 13.1 | 21.0 | 10.9 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T24 | 12:14 | 1 | 6.9 | 8.2 | 6.9 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T28 | 12:14 | 1 | 25.7 | 25.7 | 25.7 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T36 | 12:14 | 1 | 1.4 | 1.5 | 1.4 | its landing's start, 09:30 (no carry found) |
+| 464-develop-to-main-tier T41 | 12:14 | 1 | 17.9 | 18.2 | 17.9 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T42 | 12:14 | 1 | 24.1 | 33.6 | 24.1 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T45 | 12:14 | 1 | 5.7 | 6.6 | 5.9 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T43 | 12:14 | 1 | 16.6 | 55.8 | 17.8 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T44 | 12:14 | 3 | 21.1 | 21.3 | 21.2 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T20 | 12:14 | 1 | 11.1 | 11.2 | 11.1 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T585 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T566 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T564 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T574 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T571 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T581 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T610 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 462:T612 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 12:08 (no carry found) |
+| 464-develop-to-main-tier 461:T163 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier 461:T167 | 12:14 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 11:47 (no carry found) |
+| 464-develop-to-main-tier T40 | 14:36 | 1 | 9.7 | 11.6 | 9.2 | its landing's start, 14:33 (no carry found) |
+| 464-develop-to-main-tier T48 | 15:31 | 2 | 16.1 | 28.2 | 15.6 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T18 | 15:31 | 1 | 3.7 | 3.7 | 3.7 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T23 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T26 | 15:31 | 1 | 10.0 | 10.3 | 10.1 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T34 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T39 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T47 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier T49 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+| 464-develop-to-main-tier 461:T189 | 15:31 | 0 | 0.0 | 0.0 | 0.0 | its landing's start, 15:17 (no carry found) |
+
+(builder minutes are each builder's spans in the event log, each start to its stop, never its report's account - a resumed builder's every span, the time it was stopped between them left out, its lines that run on after a stop with no start line logged a span from the first of them, 451 T382; minutes and blocking are the task's whole time, read back before the window, to where its own table ends)
+
+## The landed tasks' size, counts, turns and tokens (451 T512: raw figures, a share only of tokens, for the process review to read beside the minutes, never a target)
+
+| task | commits | test lines | non-test lines | prose lines | unit-test runs | coverage runs | compiles | make runs | builder turns | review-agent turns | session turns | output | fresh input | cache read | cache write | tokens: builders / review agents / session |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | 1 | +0 -0 | +0 -0 | +31 -0 | 0 | 0 | 16 (16 of 1.0 s or more), 0.1 min each | 1 | 4 | 0 | 2 | 3.2k (0.2%) | 0.0k (0.0%) | 1324.9k (95.8%) | 55.1k (4.0%) | 14.2% / 0.0% / 85.8% |
+| 464-develop-to-main-tier T05 (bundle T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 2 | +536 -5 | +320 -39 | +171 -18 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T13 (bundle T13 T05 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +140 -1 | +135 -4 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T21 (bundle T21 T05 T13 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +48 -0 | +62 -9 | +1 -1 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T22 (bundle T22 T05 T13 T21 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +35 -0 | +25 -13 | +39 -1 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T19 (bundle T19 T05 T13 T21 T22 T12 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +19 -1 | +22 -26 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T12 (bundle T12 T05 T13 T21 T22 T19 T11 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +104 -2 | +74 -7 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T11 (bundle T11 T05 T13 T21 T22 T19 T12 T15 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +38 -0 | +23 -5 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T15 (bundle T15 T05 T13 T21 T22 T19 T12 T11 T29 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +89 -0 | +11 -3 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T29 (bundle T29 T05 T13 T21 T22 T19 T12 T11 T15 T14 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +39 -0 | +29 -6 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T14 (bundle T14 T05 T13 T21 T22 T19 T12 T11 T15 T29 T27 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +78 -2 | +171 -63 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T27 (bundle T27 T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T24 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 | +104 -86 | +175 -128 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T24 (bundle T24 T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T28 T36 T23 T18 T26 T34 T39 T47 T49: its counts, turns and tokens the bundle's, whole) | 1 (shared with T23) | +2 -5 | +3 -11 | +117 -0 | 78, 0.2 min each | 4, 0.2 min each | 193 (172 of 1.0 s or more), 0.3 min each | 142 | 774 | 0 | 34 | 532.7k (0.5%) | 1.7k (0.0%) | 98998.7k (97.0%) | 2555.9k (2.5%) | 90.4% / 0.0% / 9.6% |
+| 464-develop-to-main-tier T28 (bundle T28 T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T36: its counts, turns and tokens the bundle's, whole) | 1 | +448 -12 | +581 -116 | +28 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T36 (bundle T36 T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 74, 0.2 min each | 3, 0.2 min each | 174 (166 of 1.0 s or more), 0.3 min each | 126 | 738 | 0 | 28 | 507.9k (0.5%) | 1.6k (0.0%) | 94248.4k (97.0%) | 2409.4k (2.5%) | 92.2% / 0.0% / 7.8% |
+| 464-develop-to-main-tier T41 | 1 | +707 -164 | +24 -10 | +0 -0 | 15, 0.1 min each | 4, 0.1 min each | 23 (22 of 1.0 s or more), 0.1 min each | 18 | 78 | 0 | 2 | 63.8k (0.5%) | 0.2k (0.0%) | 12852.2k (97.9%) | 214.4k (1.6%) | 93.2% / 0.0% / 6.8% |
+| 464-develop-to-main-tier T42 | 1 | +878 -3 | +10 -5 | +58 -0 | 15, 0.1 min each | 4, 0.3 min each | 26 (25 of 1.0 s or more), 0.2 min each | 19 | 122 | 0 | 2 | 89.1k (0.4%) | 0.2k (0.0%) | 24279.2k (98.5%) | 286.8k (1.2%) | 96.3% / 0.0% / 3.7% |
+| 464-develop-to-main-tier T45 | 1 | +81 -23 | +16 -4 | +64 -4 | 3, 0.9 min each | 0 | 10 (8 of 1.0 s or more), 0.2 min each | 2 | 22 | 0 | 3 | 9.7k (0.3%) | 0.1k (0.0%) | 2967.4k (97.2%) | 75.0k (2.5%) | 53.1% / 0.0% / 46.9% |
+| 464-develop-to-main-tier T43 | 1 | +162 -44 | +0 -0 | +28 -0 | 26, 0.2 min each | 16, 0.2 min each | 56 (46 of 1.0 s or more), 0.3 min each | 11 | 126 | 0 | 3 | 46.5k (0.2%) | 0.3k (0.0%) | 21838.7k (97.9%) | 429.0k (1.9%) | 93.6% / 0.0% / 6.4% |
+| 464-develop-to-main-tier T44 | 2 | +692 -0 | +476 -87 | +0 -0 | 9, 0.4 min each | 3, 0.2 min each | 38 (37 of 1.0 s or more), 0.2 min each | 17 | 84 | 0 | 10 | 60.9k (0.4%) | 0.2k (0.0%) | 13241.0k (97.2%) | 322.4k (2.4%) | 63.7% / 0.0% / 36.3% |
+| 464-develop-to-main-tier T20 | 1 | +109 -2 | +74 -13 | +0 -0 | 6, 0.1 min each | 0 | 14 (12 of 1.0 s or more), 0.1 min each | 8 | 46 | 0 | 3 | 40.2k (0.6%) | 0.1k (0.0%) | 7069.7k (97.0%) | 179.9k (2.5%) | 78.5% / 0.0% / 21.5% |
+| 464-develop-to-main-tier 462:T585 (bundle 462:T585 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T566 462:T564 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T566 (bundle 462:T566 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T564 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T564 (bundle 462:T564 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T574 (bundle 462:T574 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T571 (bundle 462:T571 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 461:T163 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T581 (bundle 462:T581 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 461:T163 462:T571 464:T41 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T610 (bundle 462:T610 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 462:T612 (bundle 462:T612 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 461:T163 (bundle 461:T163 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 462:T571 464:T41 462:T581 464:T42 461:T167 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier 461:T167 (bundle 461:T167 464:T05 464:T13 464:T21 464:T22 464:T19 464:T12 464:T11 464:T15 464:T29 464:T14 464:T27 464:T24 464:T28 464:T36 462:T585 462:T566 462:T564 462:T574 461:T163 462:T571 464:T41 462:T581 464:T42 464:T45 464:T43 464:T44 462:T610 464:T20 462:T612: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 9 (6 of 1.0 s or more), 0.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+| 464-develop-to-main-tier T40 | 1 | +45 -0 | +65 -9 | +0 -0 | 3, 1.4 min each | 0 | 16 (12 of 1.0 s or more), 0.1 min each | 4 | 43 | 0 | 1 | 20.6k (0.4%) | 0.1k (0.0%) | 4812.7k (96.7%) | 142.7k (2.9%) | 88.5% / 0.0% / 11.5% |
+| 464-develop-to-main-tier T48 | 1 | +46 -3 | +38 -11 | +0 -0 | 4, 0.1 min each | 0 | 10 (9 of 1.0 s or more), 0.3 min each | 10 | 61 | 0 | 1 | 29.4k (0.5%) | 0.1k (0.0%) | 5337.2k (95.4%) | 229.1k (4.1%) | 88.5% / 0.0% / 11.5% |
+| 464-develop-to-main-tier T18 (bundle T18 T23 T26 T34 T39 T47 T49: its counts, turns and tokens the bundle's, whole) | 1 | +0 -0 | +0 -0 | +20 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier T23 (bundle T23 T18 T26 T34 T39 T47 T49 T24 T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T28 T36: its counts, turns and tokens the bundle's, whole) | 1 (shared with T24) | +2 -5 | +3 -11 | +117 -0 | 78, 0.2 min each | 4, 0.2 min each | 193 (172 of 1.0 s or more), 0.3 min each | 142 | 774 | 0 | 34 | 532.7k (0.5%) | 1.7k (0.0%) | 98998.7k (97.0%) | 2555.9k (2.5%) | 90.4% / 0.0% / 9.6% |
+| 464-develop-to-main-tier T26 (bundle T26 T18 T23 T34 T39 T47 T49: its counts, turns and tokens the bundle's, whole) | 1 | +0 -0 | +53 -14 | +20 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier T34 (bundle T34 T18 T23 T26 T39 T47 T49: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier T39 (bundle T39 T18 T23 T26 T34 T47 T49: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier T47 (bundle T47 T18 T23 T26 T34 T39 T49: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier T49 (bundle T49 T18 T23 T26 T34 T39 T47: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 4, 0.2 min each | 1, 0.2 min each | 19 (6 of 1.0 s or more), 0.2 min each | 16 | 36 | 0 | 6 | 24.8k (0.5%) | 0.1k (0.0%) | 4750.3k (96.5%) | 146.5k (3.0%) | 55.6% / 0.0% / 44.4% |
+| 464-develop-to-main-tier 461:T189 (bundle 461:T189 464:T48 464:T18 464:T23 464:T26 464:T34 464:T39 464:T47 464:T49: its counts, turns and tokens the bundle's, whole) | 0 | +0 -0 | +0 -0 | +0 -0 | 0 | 0 | 1 (1 of 1.0 s or more), 2.1 min each | 0 | 0 | 0 | 0 | 0.0k (-) | 0.0k (-) | 0.0k (-) | 0.0k (-) | - / - / - |
+
+(a share only of time and of tokens: each token kind's % is of the task's tokens, and the last column each actor's share of them; a count and a line class carry none (451 T521): unit-test runs, coverage runs and compiles carry the minutes each of their own lines' spans held (451 T522), a make target's runs its own row's minutes per run in the task's target table, lines and turns are counts alone) Sources: LINES from git, each commit whose subject names the task (`451 T510:`, a bundle's `451 T470 T363:` whole under each task it names, marked shared, never split; a coverage repair `451: T490's coverage repair`), a landing's tick commit left out; test = `tests/`, `tests.rs`, `*_tests.rs`, prose = `specs/` and `.md`, an inline `#[cfg(test)]` block counted non-test (its files counted in the task's section); a commit whose subject names no task is in no row. UNIT-TEST RUNS, COVERAGE RUNS and COMPILES are the `Phase` lines its runs held, tied as its minutes are, and its pool tree's pre-warm builds by their own task (451 T522, each listed under the task's tables): a unit-test run a `test` line, a coverage run a `cover-run` line, a compile every compiler invocation - a `build` or `cover-build` line (written only where the binary's key moved, so a kept result is none), each `lint` pass and each `prewarm` - and one that ran 1.0 s or more counted as having done work, a shorter one likely cargo finding every crate fresh (a GUESS from its span: the line does not say); a `make quick` or preflight line, which holds its own cargo calls' lines, is counted in none. A pool tree's line goes only to a run of its holder's tasks. MAKE RUNS are its `make` targets' runs. TURNS are model calls, each message id once: a builder's and a review agent's from its transcript over the read-back (the agent under the task its lines name), the main session's from its transcript, each call booked to the first task its own tool calls name (451 T513: its line's `names` - a command's `T=`, a done ref, a dispatch's description, marker or `Blocks:` line - else the same reading of the transcript's call), never the session's `make task-start` mark, a call after the task's carry the second tier's. TOKENS are those calls' usage, the advisor's own calls not in them. A BUNDLE's tasks (one pool tree handed out for several, 451 T514) each read the bundle's counts, make runs, turns and tokens whole, marked `(bundle ...)`, never split; its minutes and its listed lines stay where they were booked. The main session's calls booked to no task: 302, their tokens 168069.8k (output 105.3k, cache read 166558.0k); 136 replies with no tool call, 164 whose tool calls name no task, 0 naming a task with no line of theirs, 2 after their task's carry (the second tier's).
+
+## Tokens by model (451 T532: each call's `message.model`, the raw usage counts - never dollars, never weighted by a model's rate against the quota; (no model named) where a row names none)
+
+| task | actor | model | calls | output | fresh input | cache read | cache write | tokens (% of the task's) |
+|---|---|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | builders | claude-sonnet-5-5 | 4 | 1.9k | 0.0k | 140.9k | 53.3k | 196.1k (14.2%) |
+| 461-landing-lane T157 | session | claude-opus-5-5 | 2 | 1.3k | 0.0k | 1184.0k | 1.8k | 1187.2k (85.8%) |
+| 464-develop-to-main-tier T05 | builders | claude-opus-5-5 | 250 | 152.2k | 0.5k | 31630.9k | 872.7k | 32656.4k (95.9%) |
+| 464-develop-to-main-tier T05 | session | claude-opus-5-5 | 6 | 5.3k | 0.0k | 1390.0k | 6.3k | 1401.6k (4.1%) |
+| 464-develop-to-main-tier T13 | builders | claude-opus-5-5 | 41 | 29.2k | 0.1k | 4310.1k | 139.1k | 4478.5k (95.8%) |
+| 464-develop-to-main-tier T13 | session | claude-opus-5-5 | 1 | 0.6k | 0.0k | 192.6k | 2.2k | 195.3k (4.2%) |
+| 464-develop-to-main-tier T21 | builders | claude-opus-5-5 | 31 | 26.7k | 0.1k | 2840.7k | 107.0k | 2974.5k (86.4%) |
+| 464-develop-to-main-tier T21 | session | claude-opus-5-5 | 2 | 0.9k | 0.0k | 465.7k | 1.0k | 467.6k (13.6%) |
+| 464-develop-to-main-tier T22 | builders | claude-opus-5-5 | 26 | 18.8k | 0.1k | 1918.8k | 75.1k | 2012.8k (78.1%) |
+| 464-develop-to-main-tier T22 | session | claude-opus-5-5 | 2 | 1.5k | 0.0k | 563.3k | 1.2k | 566.0k (21.9%) |
+| 464-develop-to-main-tier T19 | builders | claude-opus-5-5 | 23 | 14.1k | 0.0k | 1752.7k | 85.5k | 1852.4k (78.5%) |
+| 464-develop-to-main-tier T19 | session | claude-opus-5-5 | 2 | 1.1k | 0.0k | 502.2k | 3.1k | 506.4k (21.5%) |
+| 464-develop-to-main-tier T12 | builders | claude-opus-5-5 | 36 | 30.6k | 0.1k | 4271.9k | 160.3k | 4462.8k (100.0%) |
+| 464-develop-to-main-tier T11 | builders | claude-opus-5-5 | 26 | 13.9k | 0.1k | 2174.1k | 89.5k | 2277.6k (89.3%) |
+| 464-develop-to-main-tier T11 | session | claude-opus-5-5 | 1 | 1.2k | 0.0k | 272.2k | 0.8k | 274.2k (10.7%) |
+| 464-develop-to-main-tier T15 | builders | claude-opus-5-5 | 30 | 20.2k | 0.1k | 2647.5k | 95.0k | 2762.7k (100.0%) |
+| 464-develop-to-main-tier T29 | builders | claude-opus-5-5 | 27 | 15.4k | 0.1k | 2094.3k | 84.4k | 2194.1k (79.2%) |
+| 464-develop-to-main-tier T29 | session | claude-opus-5-5 | 2 | 1.1k | 0.0k | 573.8k | 1.0k | 575.9k (20.8%) |
+| 464-develop-to-main-tier T14 | builders | claude-opus-5-5 | 37 | 26.4k | 0.1k | 3550.2k | 105.5k | 3682.2k (86.1%) |
+| 464-develop-to-main-tier T14 | session | claude-opus-5-5 | 2 | 1.2k | 0.0k | 594.0k | 1.2k | 596.4k (13.9%) |
+| 464-develop-to-main-tier T27 | builders | claude-opus-5-5 | 78 | 36.2k | 0.2k | 9799.8k | 173.8k | 10009.9k (89.9%) |
+| 464-develop-to-main-tier T27 | session | claude-opus-5-5 | 4 | 2.1k | 0.0k | 1115.9k | 2.3k | 1120.4k (10.1%) |
+| 464-develop-to-main-tier T24 | builders | claude-opus-5-5 | 29 | 18.2k | 0.1k | 2638.2k | 108.2k | 2764.6k (81.8%) |
+| 464-develop-to-main-tier T24 | session | claude-opus-5-5 | 2 | 1.2k | 0.0k | 612.5k | 3.4k | 617.1k (18.2%) |
+| 464-develop-to-main-tier T28 | builders | claude-opus-5-5 | 96 | 85.2k | 0.2k | 16731.6k | 233.1k | 17050.1k (96.7%) |
+| 464-develop-to-main-tier T28 | session | claude-opus-5-5 | 2 | 1.5k | 0.0k | 579.5k | 2.9k | 583.9k (3.3%) |
+| 464-develop-to-main-tier T36 | builders | claude-sonnet-5-5 | 8 | 2.1k | 0.0k | 342.6k | 52.9k | 397.7k (36.7%) |
+| 464-develop-to-main-tier T36 | session | claude-opus-5-5 | 2 | 1.1k | 0.0k | 683.2k | 1.9k | 686.1k (63.3%) |
+| 464-develop-to-main-tier T41 | builders | claude-opus-5-5 | 78 | 62.4k | 0.2k | 11965.9k | 213.3k | 12241.8k (93.2%) |
+| 464-develop-to-main-tier T41 | session | claude-opus-5-5 | 2 | 1.4k | 0.0k | 886.3k | 1.1k | 888.8k (6.8%) |
+| 464-develop-to-main-tier T42 | builders | claude-opus-5-5 | 122 | 87.7k | 0.2k | 23383.1k | 283.0k | 23754.1k (96.3%) |
+| 464-develop-to-main-tier T42 | session | claude-opus-5-5 | 2 | 1.4k | 0.0k | 896.0k | 3.8k | 901.2k (3.7%) |
+| 464-develop-to-main-tier T45 | builders | claude-opus-5-5 | 22 | 7.1k | 0.1k | 1542.2k | 70.1k | 1619.4k (53.1%) |
+| 464-develop-to-main-tier T45 | session | claude-opus-5-5 | 3 | 2.6k | 0.0k | 1425.3k | 4.9k | 1432.8k (46.9%) |
+| 464-develop-to-main-tier T43 | builders | claude-opus-5-5 | 126 | 44.8k | 0.3k | 20427.5k | 424.5k | 20897.0k (93.6%) |
+| 464-develop-to-main-tier T43 | session | claude-opus-5-5 | 3 | 1.8k | 0.0k | 1411.2k | 4.6k | 1417.5k (6.4%) |
+| 464-develop-to-main-tier T44 | builders | claude-opus-5-5 | 84 | 53.9k | 0.2k | 8314.3k | 313.7k | 8682.2k (63.7%) |
+| 464-develop-to-main-tier T44 | session | claude-opus-5-5 | 10 | 7.0k | 0.0k | 4926.7k | 8.7k | 4942.4k (36.3%) |
+| 464-develop-to-main-tier T20 | builders | claude-opus-5-5 | 46 | 36.4k | 0.1k | 5514.1k | 175.4k | 5725.9k (78.5%) |
+| 464-develop-to-main-tier T20 | session | claude-opus-5-5 | 3 | 3.8k | 0.0k | 1555.6k | 4.6k | 1564.0k (21.5%) |
+| 464-develop-to-main-tier T40 | builders | claude-opus-5-5 | 43 | 18.8k | 0.1k | 4243.2k | 141.7k | 4403.7k (88.5%) |
+| 464-develop-to-main-tier T40 | session | claude-opus-5-5 | 1 | 1.8k | 0.0k | 569.5k | 1.0k | 572.3k (11.5%) |
+| 464-develop-to-main-tier T48 | builders | claude-opus-5-5 | 61 | 28.8k | 0.1k | 4698.1k | 226.8k | 4953.8k (88.5%) |
+| 464-develop-to-main-tier T48 | session | claude-opus-5-5 | 1 | 0.6k | 0.0k | 639.1k | 2.3k | 642.0k (11.5%) |
+| 464-develop-to-main-tier T18 | builders | claude-sonnet-5-5 | 8 | 3.4k | 0.0k | 356.8k | 56.0k | 416.2k (41.5%) |
+| 464-develop-to-main-tier T18 | session | claude-opus-5-5 | 1 | 0.5k | 0.0k | 583.9k | 1.6k | 586.1k (58.5%) |
+| 464-develop-to-main-tier T26 | builders | claude-opus-5-5 | 28 | 17.8k | 0.1k | 2215.6k | 85.1k | 2318.5k (71.2%) |
+| 464-develop-to-main-tier T26 | session | claude-opus-5-5 | 3 | 1.6k | 0.0k | 931.6k | 2.3k | 935.6k (28.8%) |
+| 464-develop-to-main-tier T34 | session | claude-opus-5-5 | 2 | 1.4k | 0.0k | 662.5k | 1.4k | 665.2k (100.0%) |
+| the window | builders | <synthetic> | 1 | 0.0k | 0.0k | 0.0k | 0.0k | 0.0k (0.0%) |
+| the window | builders | claude-fable-5-2 | 2660 | 2871.6k | 5.7k | 411625.2k | 11563.1k | 426065.5k (12.3%) |
+| the window | builders | claude-opus-5-5 | 18528 | 12018.2k | 39.2k | 2636833.8k | 52197.7k | 2701088.9k (77.8%) |
+| the window | builders | claude-sonnet-5-5 | 250 | 168.4k | 0.5k | 19348.4k | 1075.3k | 20592.6k (0.6%) |
+| the window | review agents | claude-opus-5-5 | 2446 | 2865.6k | 5.3k | 84623.5k | 13230.0k | 100724.3k (2.9%) |
+| the window | review agents | claude-sonnet-5-5 | 78 | 47.1k | 0.2k | 331.5k | 332.2k | 711.0k (0.0%) |
+| the window | session | claude-opus-5-5 | 403 | 179.9k | 0.9k | 222512.5k | 1540.6k | 224233.9k (6.5%) |
+
+The window's model mix (451 T532): claude-opus-5-5 21377 calls, 3026047.1k tokens (87.1%); claude-fable-5-2 2660 calls, 426065.5k tokens (12.3%); claude-sonnet-5-5 328 calls, 21303.6k tokens (0.6%); <synthetic> 1 calls, 0.0k tokens (0.0%) - at 1.51 pool trees held, time-weighted over the window (461 FR-010's concurrency, from the pool's log), so a window is compared with one alike in both.
+
+## Each landed task's minutes by group, each its % of the task (451 T512)
+
+Grouped from the report's own categories: builder thinking = every `builders:` row but its reading and writing code; code read/write = `reading code` and `writing code` (builders' and the session's) and `shell reads and file edits`; tests = `tests` and `hook suites`; compile = `compile` and `waiting on a build slot`; review = the review agents' and their commands' rows (plan review, claims round, record and pop-up checks, the GM's filter, other review agents, map and building reviews, arbiter); session = every other `main session:` row; other = the rest (git, wait loops, programs, research and page sessions, docs, waits). The GM's rows and a carry are left out: each % is of the task's working minutes.
+
+Machine minutes (overlapping):
+
+| task | working minutes | builder thinking | code read/write | tests | compile | review | session | other |
+|---|---|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | 1.4 | 0.2 (17.9%) | 0.0 (0.4%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.2 (18.0%) | 0.9 (63.7%) |
+| 464-develop-to-main-tier T05 | 45.2 | 18.7 (41.4%) | 3.4 (7.5%) | 7.2 (15.9%) | 10.5 (23.3%) | 0.0 (0.0%) | 0.2 (0.5%) | 5.1 (11.4%) |
+| 464-develop-to-main-tier T13 | 14.5 | 5.4 (37.0%) | 0.8 (5.6%) | 0.5 (3.6%) | 5.2 (36.0%) | 0.0 (0.0%) | 0.2 (1.5%) | 2.4 (16.3%) |
+| 464-develop-to-main-tier T21 | 9.8 | 5.6 (56.9%) | 0.2 (1.5%) | 1.4 (14.7%) | 2.2 (22.6%) | 0.0 (0.0%) | 0.1 (1.2%) | 0.3 (3.1%) |
+| 464-develop-to-main-tier T22 | 6.8 | 4.0 (59.0%) | 0.1 (2.2%) | 1.2 (17.4%) | 1.0 (15.1%) | 0.0 (0.0%) | 0.2 (3.5%) | 0.2 (2.8%) |
+| 464-develop-to-main-tier T19 | 5.4 | 2.6 (47.8%) | 0.1 (2.5%) | 0.5 (8.6%) | 1.8 (32.7%) | 0.0 (0.0%) | 0.2 (3.3%) | 0.3 (5.0%) |
+| 464-develop-to-main-tier T12 | 10.5 | 5.6 (53.5%) | 2.9 (27.8%) | 0.5 (4.5%) | 1.1 (10.4%) | 0.0 (0.0%) | 0.2 (2.1%) | 0.2 (1.8%) |
+| 464-develop-to-main-tier T11 | 5.8 | 3.0 (52.8%) | 0.2 (3.7%) | 1.0 (16.9%) | 0.7 (12.1%) | 0.0 (0.0%) | 0.1 (1.3%) | 0.8 (13.2%) |
+| 464-develop-to-main-tier T15 | 7.8 | 4.1 (52.8%) | 0.1 (1.8%) | 2.5 (31.8%) | 0.6 (7.8%) | 0.0 (0.0%) | 0.2 (2.7%) | 0.2 (3.2%) |
+| 464-develop-to-main-tier T29 | 4.3 | 3.1 (72.9%) | 0.0 (1.1%) | 0.5 (11.8%) | 0.4 (10.4%) | 0.0 (0.0%) | 0.1 (1.4%) | 0.1 (2.3%) |
+| 464-develop-to-main-tier T14 | 8.1 | 4.5 (55.8%) | 0.5 (6.5%) | 0.2 (2.3%) | 1.9 (23.1%) | 0.0 (0.0%) | 0.1 (1.2%) | 0.9 (11.2%) |
+| 464-develop-to-main-tier T27 | 21.0 | 6.7 (32.1%) | 0.8 (3.9%) | 10.3 (49.1%) | 2.7 (13.0%) | 0.0 (0.0%) | 0.1 (0.7%) | 0.2 (1.2%) |
+| 464-develop-to-main-tier T24 | 8.2 | 2.4 (29.7%) | 1.6 (19.5%) | 0.4 (5.0%) | 0.5 (6.5%) | 0.0 (0.0%) | 0.1 (1.3%) | 3.1 (38.0%) |
+| 464-develop-to-main-tier T28 | 25.7 | 15.3 (59.4%) | 0.3 (1.2%) | 2.6 (10.2%) | 5.8 (22.4%) | 0.0 (0.0%) | 0.1 (0.3%) | 1.7 (6.5%) |
+| 464-develop-to-main-tier T36 | 1.5 | 0.3 (19.6%) | 0.0 (3.0%) | 0.4 (29.7%) | 0.6 (40.0%) | 0.0 (0.0%) | 0.1 (5.4%) | 0.0 (2.3%) |
+| 464-develop-to-main-tier T41 | 18.2 | 11.7 (64.4%) | 0.5 (2.7%) | 3.0 (16.3%) | 2.4 (13.3%) | 0.0 (0.0%) | 0.3 (1.4%) | 0.3 (1.8%) |
+| 464-develop-to-main-tier T42 | 33.6 | 17.3 (51.6%) | 1.1 (3.2%) | 4.6 (13.7%) | 4.1 (12.1%) | 0.0 (0.0%) | 0.1 (0.2%) | 6.4 (19.1%) |
+| 464-develop-to-main-tier T45 | 6.6 | 2.2 (32.7%) | 0.1 (1.4%) | 3.3 (49.4%) | 0.2 (3.4%) | 0.0 (0.0%) | 0.3 (5.2%) | 0.5 (8.0%) |
+| 464-develop-to-main-tier T43 | 55.8 | 10.6 (19.0%) | 1.9 (3.4%) | 9.7 (17.4%) | 10.2 (18.2%) | 0.0 (0.0%) | 0.1 (0.2%) | 23.3 (41.8%) |
+| 464-develop-to-main-tier T44 | 21.3 | 8.3 (38.8%) | 2.4 (11.3%) | 5.7 (26.7%) | 3.0 (14.0%) | 0.0 (0.0%) | 0.3 (1.6%) | 1.6 (7.5%) |
+| 464-develop-to-main-tier T20 | 11.2 | 5.3 (47.7%) | 3.7 (33.2%) | 1.3 (11.9%) | 0.6 (5.7%) | 0.0 (0.0%) | 0.1 (0.7%) | 0.1 (0.7%) |
+| 464-develop-to-main-tier 462:T585 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T566 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T564 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T574 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T571 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T581 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T610 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T612 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T163 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T167 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T40 | 11.6 | 4.8 (41.7%) | 1.2 (10.0%) | 4.5 (38.5%) | 0.4 (3.5%) | 0.0 (0.0%) | 0.1 (0.7%) | 0.6 (5.6%) |
+| 464-develop-to-main-tier T48 | 28.2 | 6.3 (22.1%) | 10.2 (36.3%) | 9.0 (32.0%) | 1.4 (5.0%) | 0.0 (0.0%) | 0.1 (0.3%) | 1.2 (4.3%) |
+| 464-develop-to-main-tier T18 | 3.7 | 0.5 (12.3%) | 0.0 (0.0%) | 1.8 (48.4%) | 1.1 (29.3%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.4 (10.0%) |
+| 464-develop-to-main-tier T23 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T26 | 10.3 | 3.2 (30.9%) | 0.6 (6.2%) | 1.8 (17.7%) | 1.7 (16.6%) | 0.0 (0.0%) | 0.2 (2.1%) | 2.7 (26.5%) |
+| 464-develop-to-main-tier T34 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T39 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T47 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T49 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T189 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| the window, the tasks' side | 1345.0 | 285.9 (21.3%) | 70.9 (5.3%) | 170.1 (12.6%) | 137.4 (10.2%) | 71.4 (5.3%) | 59.7 (4.4%) | 549.6 (40.9%) |
+
+On its own path: each builder's own clock, each second booked once to what its next step waited on - its own turn, a foreground test or compile, a slot wait, a wait loop, a review agent it waited on - by the descent the main session's blocking takes; a run beside its turn (backgrounded, or a check a monitor watches while it reads or edits) counts in machine minutes only; a stretch its builder was stopped (its own work in flight, or waiting to be resumed) is in the stopped table below, not here: the path is the builder's spans, each second its own task's, summing to its builder minutes. The main session's own clock is its blocking, not in these rows (451 T512, the GM 2026-11-27).
+
+| task | own-path minutes | builder thinking | code read/write | tests | compile | review | session | other |
+|---|---|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | 1.1 | 0.2 (21.9%) | 0.0 (0.4%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.9 (77.7%) |
+| 464-develop-to-main-tier T05 | 55.0 | 28.8 (52.3%) | 7.1 (13.0%) | 6.9 (12.5%) | 6.4 (11.7%) | 0.0 (0.0%) | 0.0 (0.0%) | 5.8 (10.5%) |
+| 464-develop-to-main-tier T13 | 14.3 | 5.4 (37.6%) | 0.8 (5.7%) | 0.5 (3.6%) | 5.2 (36.5%) | 0.0 (0.0%) | 0.0 (0.0%) | 2.4 (16.6%) |
+| 464-develop-to-main-tier T21 | 9.7 | 5.6 (57.6%) | 0.2 (1.6%) | 1.4 (14.9%) | 2.2 (22.8%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.3 (3.1%) |
+| 464-develop-to-main-tier T22 | 6.5 | 4.0 (61.1%) | 0.1 (2.3%) | 1.2 (18.0%) | 1.0 (15.7%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.2 (2.9%) |
+| 464-develop-to-main-tier T19 | 5.3 | 2.6 (49.4%) | 0.1 (2.6%) | 0.5 (8.9%) | 1.8 (33.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.3 (5.2%) |
+| 464-develop-to-main-tier T12 | 10.3 | 5.6 (54.6%) | 2.9 (28.4%) | 0.5 (4.6%) | 1.1 (10.6%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.2 (1.8%) |
+| 464-develop-to-main-tier T11 | 5.7 | 3.0 (53.5%) | 0.2 (3.7%) | 1.0 (17.1%) | 0.7 (12.2%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.8 (13.4%) |
+| 464-develop-to-main-tier T15 | 7.6 | 4.1 (54.3%) | 0.1 (1.8%) | 2.5 (32.7%) | 0.6 (8.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.2 (3.2%) |
+| 464-develop-to-main-tier T29 | 4.2 | 3.1 (73.9%) | 0.0 (1.1%) | 0.5 (12.0%) | 0.4 (10.6%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.1 (2.4%) |
+| 464-develop-to-main-tier T14 | 8.0 | 4.5 (56.5%) | 0.5 (6.6%) | 0.2 (2.3%) | 1.9 (23.4%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.9 (11.3%) |
+| 464-develop-to-main-tier T27 | 13.1 | 6.7 (51.4%) | 0.8 (6.3%) | 4.4 (33.3%) | 0.9 (7.1%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.2 (1.9%) |
+| 464-develop-to-main-tier T24 | 6.9 | 2.4 (35.6%) | 1.6 (23.3%) | 0.0 (0.5%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 2.8 (40.6%) |
+| 464-develop-to-main-tier T28 | 25.7 | 15.3 (59.6%) | 0.3 (1.2%) | 2.6 (10.3%) | 5.8 (22.4%) | 0.0 (0.0%) | 0.0 (0.0%) | 1.7 (6.5%) |
+| 464-develop-to-main-tier T36 | 1.4 | 0.3 (20.7%) | 0.0 (3.1%) | 0.4 (31.4%) | 0.6 (42.2%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (2.5%) |
+| 464-develop-to-main-tier T41 | 17.9 | 11.7 (65.3%) | 0.5 (2.7%) | 3.0 (16.6%) | 2.4 (13.5%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.3 (1.9%) |
+| 464-develop-to-main-tier T42 | 24.1 | 17.3 (71.9%) | 1.1 (4.5%) | 2.4 (10.0%) | 1.8 (7.3%) | 0.0 (0.0%) | 0.0 (0.0%) | 1.5 (6.3%) |
+| 464-develop-to-main-tier T45 | 5.7 | 2.2 (37.7%) | 0.1 (1.6%) | 2.8 (49.1%) | 0.2 (3.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.4 (7.6%) |
+| 464-develop-to-main-tier T43 | 16.6 | 10.6 (63.8%) | 1.9 (11.5%) | 0.7 (4.5%) | 0.5 (2.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 2.9 (17.3%) |
+| 464-develop-to-main-tier T44 | 21.1 | 8.4 (39.7%) | 2.4 (11.5%) | 5.7 (27.1%) | 3.0 (14.2%) | 0.0 (0.0%) | 0.0 (0.0%) | 1.6 (7.6%) |
+| 464-develop-to-main-tier T20 | 11.1 | 5.3 (48.0%) | 3.7 (33.4%) | 1.3 (12.0%) | 0.6 (5.8%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.1 (0.7%) |
+| 464-develop-to-main-tier 462:T585 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T566 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T564 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T574 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T571 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T581 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T610 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T612 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T163 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T167 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T40 | 9.7 | 4.8 (49.9%) | 1.2 (12.0%) | 2.9 (30.3%) | 0.4 (4.2%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.4 (3.7%) |
+| 464-develop-to-main-tier T48 | 16.1 | 6.4 (39.5%) | 7.5 (46.6%) | 0.6 (3.9%) | 0.4 (2.8%) | 0.0 (0.0%) | 0.0 (0.0%) | 1.2 (7.2%) |
+| 464-develop-to-main-tier T18 | 3.7 | 0.5 (13.4%) | 0.0 (0.0%) | 1.8 (47.7%) | 1.1 (28.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.4 (9.9%) |
+| 464-develop-to-main-tier T23 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T26 | 10.0 | 3.2 (31.5%) | 0.6 (6.4%) | 1.8 (18.1%) | 1.7 (16.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 2.7 (27.1%) |
+| 464-develop-to-main-tier T34 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T39 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T47 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T49 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T189 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| the window, the tasks' side | 654.4 | 295.4 (45.1%) | 70.5 (10.8%) | 91.4 (14.0%) | 91.7 (14.0%) | 0.2 (0.0%) | 0.0 (0.0%) | 105.2 (16.1%) |
+
+Beside its own path, never in it: each builder's STOPPED stretches (its turn ended, outside its spans), each second booked by the same descent to what was in flight - its own background test, compile or review, a shell read - or to waiting to be resumed with nothing in flight. By the GM's blocking (request.md, 2026-11-25 (l)) a builder stopped on its own review is waiting on it; the report cannot tell whether its next step needed that work (451 T512's plan review).
+
+| task | stopped minutes | builder thinking | code read/write | tests | compile | review | session | other |
+|---|---|---|---|---|---|---|---|---|
+| 461-landing-lane T157 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T05 | 7.8 | 0.0 (0.0%) | 0.0 (0.0%) | 4.1 (52.3%) | 3.7 (47.7%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) |
+| 464-develop-to-main-tier T13 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T21 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T22 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T19 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T12 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T11 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T15 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T29 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T14 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T27 | 7.3 | 0.0 (0.2%) | 0.0 (0.0%) | 5.6 (76.2%) | 1.7 (23.6%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) |
+| 464-develop-to-main-tier T24 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T28 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T36 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T41 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T42 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T45 | 0.0 | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (100.0%) |
+| 464-develop-to-main-tier T43 | 8.2 | 0.0 (0.0%) | 0.0 (0.0%) | 1.2 (14.8%) | 0.6 (7.9%) | 0.0 (0.0%) | 0.0 (0.0%) | 6.3 (77.2%) |
+| 464-develop-to-main-tier T44 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T20 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T585 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T566 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T564 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T574 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T571 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T581 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T610 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 462:T612 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T163 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T167 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T40 | 0.3 | 0.0 (1.4%) | 0.0 (0.0%) | 0.3 (98.6%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) |
+| 464-develop-to-main-tier T48 | 8.9 | 0.0 (0.1%) | 0.0 (0.0%) | 7.9 (88.9%) | 1.0 (11.0%) | 0.0 (0.0%) | 0.0 (0.0%) | 0.0 (0.0%) |
+| 464-develop-to-main-tier T18 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T23 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T26 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T34 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T39 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T47 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier T49 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| 464-develop-to-main-tier 461:T189 | 0.0 | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) | 0.0 (-) |
+| the window, the tasks' side | 161.9 | 7.1 (4.4%) | 0.0 (0.0%) | 27.3 (16.9%) | 13.8 (8.5%) | 0.1 (0.1%) | 0.0 (0.0%) | 113.6 (70.2%) |
+
+## The second tier: each batch landing, booked to no task
+
+| batch | landed | gate runs | re-runs | gate minutes | failures and their repair | minutes | blocking |
+|---|---|---|---|---|---|---|---|
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 | not landed | 2 | 1 | 13.3 | red at 09:43 after 12.2 min, re-run 3.5 min later; red at 09:49 after 3.3 min, not re-run | 23.0 | 0.2 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 | not landed | 2 | 1 | 0.0 | red at 09:45 after 0.6 min, re-run 6.0 min later; red at 09:52 after 1.2 min, not re-run | 0.0 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 | not landed | 1 | 0 | 0.0 | red at 11:04 after 0.6 min, not re-run | 0.0 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 461:T163 461:T167 | not landed | 1 | 0 | 0.0 | red at 11:48 after 0.9 min, not re-run | 0.0 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 462:T612 461:T163 461:T167 | 12:14 | 1 | 0 | 5.3 | none | 0.0 | 0.0 |
+| 461-landing-lane T157 | 14:22 | 1 | 0 | 0.0 | none | 0.0 | 0.0 |
+| 464-develop-to-main-tier T40 | 14:36 | 1 | 0 | 1.8 | none | 0.0 | 0.0 |
+| 464-develop-to-main-tier T48 T18 T23 T26 T34 T39 T47 T49 461:T189 | 15:31 | 1 | 0 | 10.1 | none | 0.0 | 0.0 |
+
+The second tier's blocking: 0.2 min, 100.0% of the landings' side's working blocking (the rest of that side is the carries, booked to the tasks they carried, whose own tables end there). Expected near zero - no new task waits on the gate: a gate waited on beside a task's own work blocks nothing, and this counts a repair (the session's turns from a task's carry to the landing, and what they waited on), a gate the session waited on alone, and a gate run in the foreground - only the session's own work: its time stopped waiting on the GM is the GM's row (451 T403). A rise is not by itself a task's wait: what a task waited on a landing is the tasks' side's cross-blocking row.
+
+Its time by what it was, every batch together:
+
+| category | minutes | % of task | % of window | blocking | % of task | % of window |
+|---|---|---|---|---|---|---|
+| the correctness tier (make=check-tier) | 80.6 | 77.8% | 77.8% | 0.0 | 0.0% | 0.0% |
+| builders: running a command (the model's turn) | 9.0 | 8.7% | 8.7% | 0.2 | 96.5% | 96.5% |
+| tests | 7.1 | 6.9% | 6.9% | 0.0 | 0.0% | 0.0% |
+| builders: writing code | 3.4 | 3.2% | 3.2% | 0.0 | 0.0% | 0.0% |
+| wait loops (held open, no work) | 1.2 | 1.2% | 1.2% | 0.0 | 0.0% | 0.0% |
+| Makefile targets the guard's table does not book | 1.0 | 1.0% | 1.0% | 0.0 | 0.0% | 0.0% |
+| builders: writing its reply | 0.5 | 0.5% | 0.5% | 0.0 | 0.0% | 0.0% |
+| the gate binary, called directly | 0.3 | 0.3% | 0.3% | 0.0 | 0.0% | 0.0% |
+| shell reads and file edits | 0.2 | 0.2% | 0.2% | 0.0 | 3.5% | 3.5% |
+| builders: reading code | 0.2 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% |
+| git | 0.1 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% |
+| python3 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% |
+| all | 103.5 | | 7.1% | 0.2 | | 0.0% |
+| working (all but waiting on the GM) | 103.5 | | 100.0% | 0.2 | | 100.0% |
+
+| make target or program | books to | runs | minutes | % of task | % of window | blocking | % of task | % of window | minutes per run |
+|---|---|---|---|---|---|---|---|---|---|
+| make crate-checks | tests | 4 | 3.6 | 3.4% | 3.4% | 0.0 | 0.0% | 0.0% | 0.9 |
+| make builder-checks | tests | 5 | 2.1 | 2.1% | 2.1% | 0.0 | 0.0% | 0.0% | 0.4 |
+| make rust-test | tests | 1 | 1.4 | 1.4% | 1.4% | 0.0 | 0.0% | 0.0% | 1.4 |
+| a wait loop (until/while/sleep) | wait loops (held open, no work) | 2 | 1.2 | 1.2% | 1.2% | 0.0 | 0.0% | 0.0% | 0.6 |
+| make builder-done | Makefile targets the guard's table does not book | 3 | 0.7 | 0.7% | 0.7% | 0.0 | 0.0% | 0.0% | 0.2 |
+| l7r-gate.sh | the gate binary, called directly | 1 | 0.3 | 0.3% | 0.3% | 0.0 | 0.0% | 0.0% | 0.3 |
+| shell (grep, sed, cat, ls, ...) | shell reads and file edits | 52 | 0.2 | 0.2% | 0.2% | 0.0 | 3.5% | 3.5% | 0.0 |
+| make task-withdraw | Makefile targets the guard's table does not book | 1 | 0.2 | 0.2% | 0.2% | 0.0 | 0.0% | 0.0% | 0.2 |
+| git | git | 5 | 0.1 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% | 0.0 |
+| make guard-edit | Makefile targets the guard's table does not book | 1 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% | 0.0 |
+| python3 | python3 | 6 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% | 0.0 |
+
+## The hand-ins (`make builder-done`), by step (462 T587)
+
+55 hand-ins ended in the window, 8 of them refused or stopped (a nonzero code). Seconds a line: `pass:<name>` lines nest in `first-pass`; `between the steps (no line)` is each hand-in less its top-level steps; `end` is the hand-in whole.
+
+| step | lines | median s | fewest s | most s | sum s |
+|---|---|---|---|---|---|
+| found | 55 | 0.0 | 0.0 | 1.0 | 3.9 |
+| apply | 42 | 0.6 | 0.2 | 12.6 | 84.2 |
+| first-pass | 44 | 0.0 | 0.0 | 44.2 | 86.5 |
+| pass:claims-gate.sh | 5 | 2.1 | 2.0 | 6.5 | 15.3 |
+| pass:review-gate.sh | 5 | 13.3 | 0.8 | 33.4 | 81.1 |
+| pass:plan-gate.sh | 5 | 0.0 | 0.0 | 0.1 | 0.2 |
+| pass:entry-gate.sh | 5 | 0.1 | 0.1 | 0.3 | 0.7 |
+| commit | 43 | 0.2 | 0.1 | 2.0 | 14.5 |
+| swap | 42 | 0.0 | 0.0 | 0.7 | 3.8 |
+| keep | 43 | 0.8 | 0.1 | 4.2 | 60.1 |
+| ready | 28 | 0.1 | 0.0 | 1.3 | 7.4 |
+| base | 26 | 0.0 | 0.0 | 0.0 | 0.3 |
+| settle | 28 | 0.1 | 0.0 | 1.8 | 6.7 |
+| resume | 4 | 0.1 | 0.0 | 11.3 | 11.5 |
+| between the steps (no line) | 55 | 0.2 | 0.0 | 21.2 | 83.6 |
+| end | 55 | 2.4 | 0.2 | 45.6 | 362.5 |
+
+## The lint reds, by clippy lint (462 T585)
+
+48 red lint lines in the window, 3 of them with no later lint line of its crate in its tree and 3 whose next came past 3600 s (the seconds of both unbooked); 11121.7 s booked, each red's from its end to its crate's next lint line in its tree. `its share` books a red's seconds to its lints by their diagnostics, `of the reds naming it` books them whole to each (overlapping); `(no clippy lint named)` is a compile error or a lint of the compiler's own, `(a red written before the field)` a line written before 462 T580.
+
+| lint | reds | diagnostics | seconds, its share | seconds of the reds naming it |
+|---|---|---|---|---|
+| similar_names | 21 | 26 | 4245.1 | 8021.9 |
+| format_collect | 15 | 16 | 2212.7 | 5946.7 |
+| too_many_lines | 13 | 13 | 1923.7 | 5772.1 |
+| type_complexity | 4 | 4 | 1060.8 | 1060.8 |
+| (no clippy lint named) | 9 | 0 | 672.0 | 672.0 |
+| format_push_string | 4 | 6 | 341.9 | 341.9 |
+| many_single_char_names | 4 | 4 | 254.8 | 609.2 |
+| unnecessary_wraps | 2 | 2 | 219.4 | 219.4 |
+| doc_markdown | 2 | 2 | 110.2 | 140.0 |
+| redundant_closure_for_method_calls | 1 | 1 | 40.1 | 40.1 |
+| needless_raw_string_hashes | 1 | 1 | 29.9 | 59.8 |
+| double_ended_iterator_last | 1 | 1 | 11.1 | 88.8 |
+
+## The biggest blocking on the tasks' side, and whether it could run in parallel
+
+- builders: running a command (the model's turn): 238.9 min blocking (22.6% of the tasks' side's working blocking) - serial in its actor (a model's turn, an agent's span or a wait): parallel only across more actors
+- Makefile targets the guard's table does not book: 197.3 min blocking (18.7% of the tasks' side's working blocking) - 27.8% of it a foreground run its actor waited on, which could run in the background beside other work; the rest already in the background and waited on
+- wait loops (held open, no work): 114.7 min blocking (10.9% of the tasks' side's working blocking) - serial in its actor (a model's turn, an agent's span or a wait): parallel only across more actors
+- tests: 92.3 min blocking (8.7% of the tasks' side's working blocking) - 85.4% of it a foreground run its actor waited on, which could run in the background beside other work; the rest already in the background and waited on
+- compile: 85.0 min blocking (8.1% of the tasks' side's working blocking) - 85.4% of it a foreground run its actor waited on, which could run in the background beside other work; the rest already in the background and waited on
+
+(the parallel reading is a proxy, measured: the share of a category's blocking that was a foreground run in its actor; the landings' side is in the second tier's section)
+

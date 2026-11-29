@@ -1,0 +1,6 @@
+the whole window: 8.00 h wall, 12.08 tree-hours, trees held 1.51 (sampler mean 1.51), median load 12.1 (2875 samples)
+before the no-builder gap: 3.37 h wall, 5.69 tree-hours, trees held 1.69 (sampler mean 1.69), median load 14.0 (1210 samples)
+the no-builder gap (12:08Z-14:10Z, the GM away on 461 T157): 2.03 h wall, 0.00 tree-hours, trees held 0.00 (sampler mean 0.00), median load 0.4 (732 samples)
+after the gap: 2.60 h wall, 6.39 tree-hours, trees held 2.46 (sampler mean 2.45), median load 25.9 (933 samples)
+the window less the gap (two pieces): 5.97 h wall, 12.08 tree-hours, trees held 2.02 (sampler mean 2.02), median load 19.5 (2143 samples)
+from 16:00Z (the brief: two builders after a memguard kill): 0.77 h wall, 1.46 tree-hours, trees held 1.90 (sampler mean 1.89), median load 13.2 (275 samples)

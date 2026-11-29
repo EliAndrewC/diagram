@@ -1,0 +1,7 @@
+tier review findings, by class, over 10 batch review(s) (l7r-lane/findings.jsonl):
+  class      findings  dependent  occurred  meaning
+  edge             16          0         1  an edge case inside the task
+  redo              0          0         0  the mechanism redone
+  interface         1          1         0  an interface others use changed
+  scope             4          0         4  scope only
+  prose             6          0         1  prose only

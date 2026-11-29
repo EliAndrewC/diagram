@@ -1,0 +1,16 @@
+# The tiers' counts, 2026-11-29T08:46:00Z to 2026-11-29T16:46:00Z UTC (464 FR-012, 461 US7 and plan D23)
+
+The window cut at every `hand-in-base` knob line: staged 2026-11-29T08:46:00Z to 2026-11-29T16:46:00Z.
+
+| count | staged: 8.0 h, 1.51 trees held, median load 12.10 (2875 samples) | origin: 0.0 h, 0.00 trees held, median load - (no samples) |
+|---|---|---|
+| hand-in to develop | 40, median 2.0 min, total 130.0 min | - |
+| develop to main | 23, median 105.0 min, total 2300.3 min (17 open) | - |
+| hand-in to main (the two summed) | 23, median 106.1 min, total 2339.6 min (17 open) | 0 |
+| tasks that waited on a landing | 89.5 min (a free tree during a landing 89.5 min; a handout refused uncarried 0.0 min, 0 refused; builder places 4 unlogged for 457.1 min, 4 for 22.9 min) | - |
+| conflicts met at hand-in | 4 (464 T43, 461 T128,T80, 461 T123,T116, 461 T174) | 0 |
+| conflicts returned later | 3 (integrate main 3) | 0 |
+| what broke on work a later tier refused | 0 | 0 (none by construction: no tree starts on unlanded work) |
+| minutes main waited behind a hold | 0 | 0 |
+
+The tier review's findings, by class, whether a dependent had to change and whether the wrong case had occurred: `make tier-findings` (464 T06).

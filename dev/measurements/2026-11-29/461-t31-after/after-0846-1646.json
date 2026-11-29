@@ -1,0 +1,21 @@
+{
+ "w0": "2026-11-29T08:46:00Z",
+ "w1": "2026-11-29T16:46:00Z",
+ "trees_held": 1.51,
+ "tree_hours": 12.08,
+ "load_median": 12.1,
+ "cores": 22,
+ "tasks_landed": 41,
+ "tasks_side_min": 1345.0,
+ "tasks_side_blocking": 1055.3,
+ "cross_blocking": 89.5,
+ "landings_side_min": 103.5,
+ "landings_side_blocking": 0.2,
+ "landings": {
+  "attempts": 10,
+  "landed": 4,
+  "landed, gate ran": 4,
+  "gate red": 2,
+  "refused before a gate": 4
+ }
+}
