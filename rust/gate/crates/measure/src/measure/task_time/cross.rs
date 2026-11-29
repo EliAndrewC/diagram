@@ -344,10 +344,12 @@ pub fn measure_at(
     out
 }
 
-/// The builder places: `L7R_BUILDERS` where it names a number, else [`CAP`].
+/// The builder places: `L7R_BUILDERS` where it names a number, else the count recorded in the clone holding `at` (`make
+/// builders-set`, 461 T161), else [`CAP`].
 #[must_use]
-pub fn cap_of(env: Option<&str>) -> usize {
-    env.and_then(|v| v.trim().parse().ok()).unwrap_or(CAP)
+pub fn cap_of(env: Option<&str>, at: Option<&std::path::Path>) -> usize {
+    env.and_then(|v| v.trim().parse().ok())
+        .unwrap_or_else(|| l7r_shared::builder_queue::recorded(at, CAP))
 }
 
 /// The report's paragraph under the tasks' side.

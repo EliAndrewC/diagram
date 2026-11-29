@@ -7,6 +7,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
+# What the tests read of the tree at run time: `make builders-set`'s end-to-end test runs the Makefile's own recipe (461 T161)
+[package.metadata.l7r]
+reads = ["Makefile"]
+
 [dependencies]
 l7r_gate_core = { path = "../core" }
 # the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)

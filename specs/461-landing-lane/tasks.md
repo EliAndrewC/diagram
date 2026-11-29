@@ -158,3 +158,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T203 coordinator-hooks still does not see git pull, reset, revert, clean, a whole-tree checkout or a patch on stdin in the clone, and reads stash pop|apply as a write of the whole clone (a stash of tasks.md alone is refused): count them in the main session's transcript since T148 landed (dev/measurements/2026-11-29/461-t92-t148/git-writes.py's replay) and build them only if one wrote a held file (rust/guard/shared/src/tree/written.rs, rust/guard/src/guards/coordinator_hooks.rs; found by T148)
       research: rendering
+- [ ] T205 rust/guard/shared/src/tree/written.rs (461 T148's tree::written) has lines no test reaches: 34 (the loop's break on git's first non-option word) and 75 (an absolute path normalized) - make crate-checks CRATE=rust/guard/shared reds cover on them (found by T161's closing half, 2026-11-29)
+      research: rendering

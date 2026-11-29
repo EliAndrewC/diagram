@@ -394,11 +394,35 @@ fn the_facts_are_read_from_the_clone() {
 
 #[test]
 fn the_builder_count_is_a_knob() {
-    assert_eq!(builders(), BUILDERS);
+    assert_eq!(builders(None), BUILDERS);
     crate::env::set("L7R_BUILDERS", "2");
-    assert_eq!(builders(), 2);
+    assert_eq!(builders(None), 2);
     crate::env::set("L7R_BUILDERS", "many");
-    assert_eq!(builders(), BUILDERS);
+    assert_eq!(builders(None), BUILDERS);
+    crate::env::unset("L7R_BUILDERS");
+}
+
+/// 461 T161: the count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
+/// tree of the clone, and the environment's knob is still over it.
+#[test]
+fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environment_is_over_it() {
+    let t = TempDir::new("queue-builders-recorded");
+    std::fs::create_dir_all(t.path().join(".git")).unwrap();
+    std::fs::create_dir_all(t.path().join("dev")).unwrap();
+    std::fs::write(
+        t.path().join(crate::switches::FILE),
+        r#"{"builders": {"state": "6"}}"#,
+    )
+    .unwrap();
+    assert_eq!(builders(Some(t.path())), 6);
+    assert_eq!(crate::builder_pool::cap("", Some(t.path())), 6);
+    assert_eq!(crate::builder_pool::cap("", None), crate::builder_pool::CAP);
+    assert_eq!(crate::builder_pool::cap("7", Some(t.path())), 7);
+    assert_eq!(count("3", Some(t.path()), 9), 3);
+    assert_eq!(count("x", None, 9), 9);
+    assert_eq!(recorded(None, 9), 9);
+    crate::env::set("L7R_BUILDERS", "2");
+    assert_eq!(builders(Some(t.path())), 2);
     crate::env::unset("L7R_BUILDERS");
 }
 

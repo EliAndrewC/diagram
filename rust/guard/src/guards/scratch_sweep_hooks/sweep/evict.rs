@@ -113,7 +113,8 @@ pub(super) fn choose(
 }
 
 /// The names of the pool trees whose build directories the budget never takes (451 T526): in each clone's registry, a held tree, the
-/// lane's tree, and the first `c.builders` of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order.
+/// lane's tree, and the first `c.builders` of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order
+/// - where the environment names no count, the clone's own recorded one (`make builders-set`, 461 T161).
 fn kept(c: &Config) -> Vec<String> {
     let mut clones: Vec<PathBuf> = std::fs::read_dir(&c.clones)
         .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
@@ -122,6 +123,12 @@ fn kept(c: &Config) -> Vec<String> {
     let mut out = Vec::new();
     for clone in clones {
         let mut handed = 0;
+        let count = c.builders.unwrap_or_else(|| {
+            crate::shared::builder_queue::recorded(
+                Some(&clone),
+                crate::shared::builder_queue::BUILDERS,
+            )
+        });
         // the registry whole: `read` leaves the lane's tree out (GUARD_EDIT_OK: feature 461 T13 - the lane's holder kept by the sweep)
         for t in crate::shared::builder_pool::read_all(&clone.join(".git")) {
             let Some(name) = t.tree.file_name().map(|n| n.to_string_lossy().into_owned()) else {
@@ -130,7 +137,7 @@ fn kept(c: &Config) -> Vec<String> {
             let lane = name.ends_with("-land")
                 || t.feature == "lane"
                 || t.tasks.iter().any(|k| k == "lane");
-            let within = !lane && t.tree.is_dir() && handed < c.builders;
+            let within = !lane && t.tree.is_dir() && handed < count;
             handed += usize::from(within);
             if lane || within || !t.free() {
                 out.push(name);
