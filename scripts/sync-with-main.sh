@@ -453,6 +453,9 @@ push_cmd() {
       || die "gated route: nothing landed (the conditions refused - see above; the work stays in this clone)"
   fi
   flock "$LOCK" sh -c 'git -c merge.union.driver="$1" pull --no-rebase origin main && git push origin HEAD:main' sh "$UNION_BY_ROW"
+  # A HOLD THIS PUSH LANDED IS RELEASED (461 T174): a builder's pool tree whose work origin/main now holds - carried by the session
+  # from a builder stopped short of make builder-done - is freed, one line a tree; it never fails the push (nothing held: silent)
+  "$ROOT/scripts/gates/l7r-gate.sh" builder-tree pushed >&2 || :
   mirror_refresh
   theirs=$(git diff --name-only "$before"..HEAD | sort -u)
   date > "$(git -C "$ROOT" rev-parse --absolute-git-dir)/sync-with-main.stamp"  # post-push the clone is at main's tip = synced by definition

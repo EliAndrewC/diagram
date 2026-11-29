@@ -34,7 +34,10 @@
 //!   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it; a task holding no tree is a quiet
 //!   exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree whose every holding task
 //!   is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is free at the next handout whatever landed it.
-//! - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size.
+//! - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
+//!   work `origin/main` holds (461 T174).
+//! - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
+//!   landed on `origin/main` released, a line each; exit 0 whatever happens.
 //! - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed.
 //! - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
 //!   own name, its cache as warm as it was.
@@ -65,7 +68,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha>]] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha>]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -295,7 +298,7 @@ pub(crate) fn tree_git_dir(tree: &Path) -> PathBuf {
     PathBuf::from(text(&git(tree, &["rev-parse", "--absolute-git-dir"]).1))
 }
 
-const BASE: &str = "prewarm-base";
+pub(super) const BASE: &str = "prewarm-base";
 /// The tree's store of rendered guard messages, under its own git directory (the guard's `suite_tools::messages::store`).
 const MESSAGES: &str = "hooks-test/messages";
 const PREWARM_LOG: &str = "prewarm.log";
@@ -709,6 +712,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             r
         }
         ("list", _) => list(&p, env),
+        ("pushed", _) => pushed::pushed(&p, env),
         ("drop", t) if !t.is_empty() => drop_tree(&p, t, env),
         ("adopt", t) if !t.is_empty() => {
             adopt(&p, t, &task_list(arg(2)), &feature_key(arg(3)), env)
@@ -724,6 +728,7 @@ mod check;
 mod env;
 mod keep;
 mod large;
+mod pushed;
 mod settled;
 mod standing;
 mod start;

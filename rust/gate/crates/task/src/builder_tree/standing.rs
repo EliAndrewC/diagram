@@ -52,11 +52,12 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
         };
         let _ = writeln!(
             out,
-            "  {}  {}  since {}  cache {}{gone}",
+            "  {}  {}  since {}  cache {}{gone}{}",
             t.tree.display(),
             t.holder(),
             t.since,
-            cache_size(&builder_pool::cache(&env.cache, &t.tree))
+            cache_size(&builder_pool::cache(&env.cache, &t.tree)),
+            super::pushed::landed_line(p, t)
         );
     }
     out.push_str(&crate::builder_done::listed(p, env));
