@@ -19,6 +19,7 @@ use super::super::super::tests::has;
 use super::super::integrate::{of, Carry};
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
+use super::phases::{named, steps};
 use super::{commit, held, holds, pool};
 
 const STAGING: &str = "refs/heads/staging";
@@ -314,6 +315,22 @@ fn a_lost_swap_carries_the_merge_onto_the_tip_that_stands() {
         "fn s() {}\nfn m() {}"
     );
     answered(&root, "r1");
+    // 462 T610: an integrate repair's steps are lined, the lost swap's carry its own line
+    assert_eq!(
+        steps(&root),
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("settle", 0),
+            ("commit", 0),
+            ("swap", 1),
+            ("carry", 0),
+            ("commit", 0),
+            ("swap", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
 }
 
 #[test]

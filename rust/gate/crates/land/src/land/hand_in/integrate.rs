@@ -36,6 +36,7 @@
 //!    commit already stands on `staging`, where the correctness tier reads it; the tree released.
 
 use std::path::Path;
+use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::Found;
@@ -46,7 +47,7 @@ use super::super::carry::apply::{apply, Applied};
 use super::super::keep;
 use super::super::unfinished::{git, git_dir, lines};
 use super::staged::{between, HAND_IN_TRIES};
-use super::{decisions, io, must, said, Asked, REFS};
+use super::{decisions, io, lined, must, said, stepped, Asked, REFS};
 
 /// The file of the tree's own git directory the commit's message is written to.
 const MESSAGE: &str = "l7r-integrate-message";
@@ -82,55 +83,80 @@ fn scratch(f: &Found) -> String {
     format!("{REFS}{}-{}", f.feature(), f.tasks()[0])
 }
 
-/// The integrate repair handed in (the module's doc).
+/// The integrate repair handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, then a `commit` and
+/// a `swap` each try, a lost swap's `carry` between them, and `keep`).
 pub(super) fn handed(f: &Found) -> Result<Reply, String> {
     let (tree, again) = (f.tree(), f.command());
     let at = tree.display();
-    let Some(r) = entry(f) else {
-        let id = f.repair().unwrap_or_default();
-        return Ok(said(format!("hand-in: refused - nothing done: {at} was briefed for an integrate repair ({id}), and that entry is no longer open: answered already, or (a taking's conflict) staging holds that tip of main now. The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2));
-    };
-    let dir = git_dir(tree)?;
-    for (marker, op) in OPS {
-        if dir.join(marker).exists() {
-            must(tree, &[op, "--quit"])?;
+    let ready = lined(f, "ready", || {
+        let Some(r) = entry(f) else {
+            let id = f.repair().unwrap_or_default();
+            return Ok(Err(said(format!("hand-in: refused - nothing done: {at} was briefed for an integrate repair ({id}), and that entry is no longer open: answered already, or (a taking's conflict) staging holds that tip of main now. The work is left in the tree uncommitted; make builder-tree-release T={} F={} frees it\n", f.tasks().join(","), f.feature()), 2)));
+        };
+        let dir = git_dir(tree)?;
+        for (marker, op) in OPS {
+            if dir.join(marker).exists() {
+                must(tree, &[op, "--quit"])?;
+            }
         }
-    }
-    if let Some(why) = f.unfit() {
-        return Ok(said(why, 2));
-    }
-    let head = must(tree, &["rev-parse", "HEAD"])?;
-    let Some(tip) = branches::tip(tree, STAGING)? else {
-        return Ok(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2));
+        if let Some(why) = f.unfit() {
+            return Ok(Err(said(why, 2)));
+        }
+        let head = must(tree, &["rev-parse", "HEAD"])?;
+        let Some(tip) = branches::tip(tree, STAGING)? else {
+            return Ok(Err(said(format!("hand-in: refused - nothing done: {STAGING} does not exist - an integrate repair's commit goes onto it\n"), 2)));
+        };
+        if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
+            return Ok(Err(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2)));
+        }
+        Ok(Ok((r, dir, head)))
+    })?;
+    let (r, dir, head) = match ready {
+        Ok(ready) => ready,
+        Err(refusal) => return Ok(refusal),
     };
-    if git(tree, &["merge-base", "--is-ancestor", &head, &tip])?.0 != 0 {
-        return Ok(said(format!("hand-in: refused - nothing done: an integrate repair's commit is made by this command on {STAGING}'s chain, and {at}'s HEAD {} is not on it ({STAGING} at {}) - a commit made by hand stands there. Put its work back uncommitted on staging's commit it stands on (git -C {at} reset -q --soft <that commit>), then run it again: {again}\n", short(&head), short(&tip)), 2));
-    }
-    f.sweep();
     let message = dir.join(MESSAGE);
-    io(std::fs::write(&message, f.message()))?;
-    must(tree, &["add", "-A"])?;
-    let (text, kind) = (f.message(), f.kind().unwrap_or_default());
-    let asked = Asked {
-        tree,
-        base: &head,
-        feature: f.feature(),
-        tasks: f.tasks(),
-        note: text.lines().next().unwrap_or_default(),
-        message: &text,
-        kind: &kind,
-        staged: true,
-    };
-    if let Some(why) = decisions::refusal(&asked) {
+    let settled = lined(f, "settle", || {
+        f.sweep();
+        io(std::fs::write(&message, f.message()))?;
+        must(tree, &["add", "-A"])?;
+        let (text, kind) = (f.message(), f.kind().unwrap_or_default());
+        let asked = Asked {
+            tree,
+            base: &head,
+            feature: f.feature(),
+            tasks: f.tasks(),
+            note: text.lines().next().unwrap_or_default(),
+            message: &text,
+            kind: &kind,
+            staged: true,
+        };
+        let Some(why) = decisions::refusal(&asked) else {
+            return Ok(Ok(()));
+        };
         must(tree, &["reset", "-q"])?;
-        return Ok(said(format!("hand-in: refused - nothing committed, the work left in {at} uncommitted; answer it, then run it again ({again}):\n  {why}\n"), 2));
+        Ok(Err(said(format!("hand-in: refused - nothing committed, the work left in {at} uncommitted; answer it, then run it again ({again}):\n  {why}\n"), 2)))
+    })?;
+    if let Err(refusal) = settled {
+        return Ok(refusal);
     }
     let mut on = (head, 0);
     loop {
-        let sha = made(tree, &r, &on.0, &message)?;
+        let began = SystemTime::now();
+        let sha = made(tree, &r, &on.0, &message);
+        stepped(f, "commit", began, i32::from(sha.is_err()));
+        let sha = sha?;
         between();
-        let lost = match branches::advance(tree, STAGING, &sha, &on.0)? {
-            Swap::Moved => break kept(f, &r, &sha, on.1),
+        let began = SystemTime::now();
+        let swap = branches::advance(tree, STAGING, &sha, &on.0)?;
+        stepped(f, "swap", began, i32::from(swap != Swap::Moved));
+        let lost = match swap {
+            Swap::Moved => {
+                let began = SystemTime::now();
+                let reply = kept(f, &r, &sha, on.1);
+                stepped(f, "keep", began, reply.as_ref().map_or(1, |k| k.code));
+                break reply;
+            }
             Swap::Lost(stands) => stands,
         };
         must(tree, &["update-ref", &scratch(f), &sha])?;
@@ -138,7 +164,10 @@ pub(super) fn handed(f: &Found) -> Result<Reply, String> {
             must(tree, &["reset", "-q", &on.0])?;
             return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted in {at} on {}, its last commit kept at {}; run it again: {again}\n", HAND_IN_TRIES + 1, short(&lost), short(&on.0), scratch(f)), 1));
         }
-        match carried(tree, &r, &sha, &lost)? {
+        let began = SystemTime::now();
+        let carry = carried(tree, &r, &sha, &lost);
+        stepped(f, "carry", began, carry.as_ref().map_or(1, Carry::code));
+        match carry? {
             Carry::Clean => on = (lost, on.1 + 1),
             Carry::Stopped(paths) => {
                 f.conflicted(&paths);
@@ -177,6 +206,17 @@ pub(super) enum Carry {
     Stopped(Vec<String>),
     /// Refused or not verified: why; the work goes back on the old HEAD.
     Back(String),
+}
+
+impl Carry {
+    /// The `carry` line's code (462 T610): 0 clean, 2 stopped for the builder, 1 put back.
+    fn code(&self) -> i32 {
+        match self {
+            Self::Clean => 0,
+            Self::Stopped(_) => 2,
+            Self::Back(_) => 1,
+        }
+    }
 }
 
 /// `sha` carried onto `tip` uncommitted (step 5): a merge by merging it in, the taking's rules first; a plain commit by the no-commit

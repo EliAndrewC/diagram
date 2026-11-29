@@ -9,6 +9,7 @@ use l7r_gate_core::{write_executable, Reply};
 use l7r_shared::builder_queue::repairs;
 use l7r_shared::tempdir::TempDir;
 
+use super::phases::{named, steps};
 use super::{
     at_hand_in, clear, commit, handed, has, held, holds, key, pass, pool, tool, Asked, DONE,
     SCRATCH,
@@ -100,6 +101,20 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
     assert!(done.ends_with(&want) && !done.contains("handed_in"));
     assert!(repairs::open(&root.join(".git")).is_empty());
     assert!(!held(&root));
+    // 462 T610: a fix-up's steps are lined as a hand-in's are (464 T05 wrote only found and end, 15.6 s between)
+    assert_eq!(
+        steps(&root),
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("settle", 0),
+            ("first-pass", 0),
+            ("commit", 0),
+            ("swap", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
 }
 
 #[test]

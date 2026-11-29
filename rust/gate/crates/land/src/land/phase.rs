@@ -110,11 +110,19 @@ impl Land {
 /// not say on what - no cargo line lies under it (`dev/measurements/2026-11-28/small-task-floor/results.md`, cut 3). Each step of a
 /// hand-in now writes one line, `src` [`HAND_IN`] - never `land`, whose lines the readers count as landings (`task_time.rs`, the
 /// `end` line) - with the make target it ran under (`builder-done`), its first task and its feature:
-/// - `found` (the pool tree found and its refusals asked), `fetch` (`git fetch origin`), `apply` (the scratch commit, the tree
-///   detached at the base, the work applied there), `first-pass` (the landing's first pass whole, its code 1 where it refused),
-///   `commit` (the work staged and committed on the base), `swap` (at `staged`, 461 T133: `staging` moved to the commit, its code
-///   1 where the swap was lost and the commit carried onto the new tip), `keep` (the commit kept, the tree released, the next dispatch printed),
-///   `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its exit code);
+/// - `found` (the pool tree found and its refusals asked), `ready` (the tree's start read, its scratch ref looked for and today's
+///   refusals asked, `Found::unready`; a fix-up's or an integrate repair's entry, HEAD and `Found::unfit`), `fetch` (`git fetch
+///   origin`), `base` (at `staged`, `staging`'s tip read), `resume` (a standing hand-in's stop read again: its base file, the paths
+///   still unmerged resolved by their rules, its end verified), `apply` (the scratch commit, the tree detached at the base, the work
+///   applied there), `settle` (the apply's outcome settled: the re-run's form, the rules' list, everything staged and the markers
+///   scanned; a fix-up's engine edits, an integrate repair's Decisions list - its code the refusal's), `first-pass` (the landing's
+///   first pass whole, its code 1 where it refused), `commit` (the work staged and committed on the base), `swap` (at `staged`, 461
+///   T133: `staging` moved to the commit, its code 1 where the swap was lost; a fix-up's batch ref moved), `carry` (a lost swap's
+///   commit applied onto the tip that stands, before its `settle` or `commit` again), `keep` (the commit kept, the tree released,
+///   the next dispatch printed), `lane-start` (the lane's runner started, written by the binary) and `end` (the hand-in whole, its
+///   exit code). WHY the lines from `ready` to `carry` (462 T610): the time between the steps summed 32.2 s over 12 hand-ins on
+///   2026-11-29 (most 15.4 s), 2.4-3.5 s before `apply` and 2.4-3.7 s before `first-pass` under load, and a fix-up or integrate
+///   hand-in wrote only `found` and `end` (464 T05: 15.6 s with no step line);
 /// - inside `first-pass`'s span, one line a check, `pass:<name>` ([`Land::pass_step`]): `history`, `task-rows`, `records`,
 ///   `coverage-exempt`, `ledger`, `others`, each gate by its script's name, and `push-checks`.
 ///

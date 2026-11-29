@@ -340,6 +340,21 @@ fn stepped(f: &Found, step: &str, began: SystemTime, code: i32) {
     super::phase::hand_in_line(&root, (&feature, f.tasks()), step, began, code);
 }
 
+/// One step timed whose end may be a refusal to say (462 T610): its line's code 0, the refusal's own, or 1 where it raised.
+fn lined<T>(
+    f: &Found,
+    step: &str,
+    go: impl FnOnce() -> Result<Result<T, Reply>, String>,
+) -> Result<Result<T, Reply>, String> {
+    let began = SystemTime::now();
+    let done = go();
+    let code = done
+        .as_ref()
+        .map_or(1, |d| d.as_ref().map_or_else(|r| r.code, |_| 0));
+    stepped(f, step, began, code);
+    done
+}
+
 /// The `lane-start` line (feature 462 T586), written by the binary once the lane's runner start returned: `args` the hand-in's
 /// (`--hand-in <tasks> <feature>`), `started` whether a hand-in ended with its commit where the lane serves hand-ins - nothing
 /// written otherwise, nor for a landing's arguments.
@@ -469,7 +484,7 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
             must(tree, &["rev-parse", "origin/main"]).map(Ok)
         }
         // 461 T133, plan D17 step 2: no fetch - `staging` is the clone's own ref, and nothing here reads `origin/main`
-        Base::Staged => staged::base(f, tree),
+        Base::Staged => lined(f, "base", || staged::base(f, tree)),
     }
 }
 
@@ -484,6 +499,7 @@ fn followed(f: &Found, knob: Base) -> Base {
 }
 
 fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
+    let began = SystemTime::now();
     let base = followed(f, base);
     let tree = f.tree().to_path_buf();
     let key = format!("{}-{}", f.feature(), f.tasks()[0]);
@@ -502,9 +518,12 @@ fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
         carried: false,
     };
     if rc == 0 {
+        stepped(f, "ready", began, 0);
         return resume(&mut hand, &scratch, first);
     }
-    if let Some(why) = f.unready() {
+    let unready = f.unready();
+    stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
+    if let Some(why) = unready {
         return Ok(said(why, 2));
     }
     hand.base = match base_now(f, &hand.tree, base)? {
@@ -562,23 +581,47 @@ fn placed(hand: &Hand) -> Result<Applied, String> {
     apply(&hand.tree, &hand.sha, false)
 }
 
-/// Step 5: a standing hand-in resumed in the tree that left it.
-fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
+/// What a resume's reading of its stop came to: refused, or its work's apply as it stands now.
+enum Resumed {
+    Refused(Reply),
+    Ended(Applied),
+}
+
+/// Step 5's reading of the stop (its own `resume` line, 462 T610): the base file and HEAD, the paths still unmerged resolved by their
+/// rules, the work's end asked again.
+fn resumed(hand: &mut Hand, scratch: &str) -> Result<Resumed, String> {
     let base = std::fs::read_to_string(hand.file("base")).unwrap_or_default();
     let head = must(&hand.tree, &["rev-parse", "HEAD"])?;
     if base.is_empty() || head != base {
-        return Ok(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2));
+        return Ok(Resumed::Refused(said(format!("hand-in: refused - nothing done: {scratch} stands (a hand-in's scratch commit, {}), but this tree did not leave it or is no longer on its base - its work is kept there: take what you need of it (`git show {scratch}`), then `git update-ref -d {scratch}` and run this again\n", Hand::short(&hand.sha)), 2)));
     }
     hand.base = base;
     let unmerged = lines(&git(&hand.tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     let mut kept = lines(&std::fs::read_to_string(hand.file("resolved")).unwrap_or_default());
     if !unmerged.is_empty() {
         match resolve_all(&hand.tree, &unmerged, &hand.sha, Form::NoCommit)? {
-            Err(stops) => return outcome(hand, Applied::Conflict(stops), first),
+            Err(stops) => return Ok(Resumed::Ended(Applied::Conflict(stops))),
             Ok(paths) => kept.extend(paths),
         }
     }
     let end = ended(verified(&hand.tree, &hand.sha, &kept)?, kept);
+    Ok(Resumed::Ended(end))
+}
+
+/// Step 5: a standing hand-in resumed in the tree that left it.
+fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, String> {
+    let began = SystemTime::now();
+    let read = resumed(hand, scratch);
+    let code = match &read {
+        Ok(Resumed::Refused(r)) => r.code,
+        Ok(Resumed::Ended(Applied::Verified { .. })) => 0,
+        _ => 1,
+    };
+    stepped(hand.f, "resume", began, code);
+    let end = match read? {
+        Resumed::Refused(reply) => return Ok(reply),
+        Resumed::Ended(end) => end,
+    };
     if !matches!(end, Applied::Verified { .. }) {
         return outcome(hand, end, first);
     }
@@ -631,6 +674,7 @@ fn rerun(hand: &Hand) -> String {
 
 /// What an apply (or a resume's end) came to, said; a verified one on to the commit.
 fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
+    let began = SystemTime::now();
     let (tree, base) = (
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),
@@ -639,23 +683,30 @@ fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply,
     match applied {
         Applied::Verified { resolved, .. } => {
             hand.ruled(&resolved)?;
-            committed(hand, first)
+            committed(hand, first, began)
         }
-        Applied::Conflict(stops) => Ok(said(format!("hand-in: STOPPED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, with a conflict no rule resolves: {} - resolve by hand each path not marked \"its rule would resolve it\" and `git -C {tree} add -- <path>` it (those marked are resolved by their rule when this runs again); the work is kept at {REFS}{}; then run it again: {again}\n", stops.join(", "), hand.key), 2)),
+        Applied::Conflict(stops) => Ok(settled(hand.f, began, said(format!("hand-in: STOPPED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, with a conflict no rule resolves: {} - resolve by hand each path not marked \"its rule would resolve it\" and `git -C {tree} add -- <path>` it (those marked are resolved by their rule when this runs again); the work is kept at {REFS}{}; then run it again: {again}\n", stops.join(", "), hand.key), 2))),
         Applied::Refused(why) => {
             hand.undo()?;
-            Ok(said(format!("hand-in: refused - nothing applied: {why}; the work is back in the tree uncommitted, on its old base\n"), 2))
+            Ok(settled(hand.f, began, said(format!("hand-in: refused - nothing applied: {why}; the work is back in the tree uncommitted, on its old base\n"), 2)))
         }
         Applied::NotVerified { fails, resolved } => {
             // kept for the resume as a verified apply's is (461 T39): its end is asked again with this list
             hand.ruled(&resolved)?;
-            Ok(said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", fails.join("\n  ")), 1))
+            Ok(settled(hand.f, began, said(format!("hand-in: NOT VERIFIED - nothing committed: the work is applied onto {tree}'s base {base} uncommitted, but:\n  {}\nmend it in the tree, then run it again: {again}\n", fails.join("\n  ")), 1)))
         }
     }
 }
 
-/// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept.
-fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
+/// The `settle` line (462 T610) of an apply's outcome said without a commit, its code the reply's.
+fn settled(f: &Found, began: SystemTime, reply: Reply) -> Reply {
+    stepped(f, "settle", began, reply.code);
+    reply
+}
+
+/// Steps 6 to 8: the markers and the first pass asked, everything staged and committed on the base, the commit kept; `began` when
+/// the apply's outcome began to be settled, the `settle` line's start (462 T610).
+fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Reply, String> {
     let (tree, base) = (
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),
@@ -670,8 +721,9 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         std::fs::read_to_string(hand.tree.join(path)).is_ok_and(|t| has_conflict(&t))
     };
     if let Some(path) = staged.iter().find(marked) {
-        return Ok(said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2));
+        return Ok(settled(hand.f, began, said(format!("hand-in: refused - nothing committed: a conflict's markers stand in {path} of {tree}; resolve them, then run it again: {again}\n"), 2)));
     }
+    stepped(hand.f, "settle", began, 0);
     let (message, kind) = (hand.f.message(), hand.f.kind().unwrap_or_default());
     let began = SystemTime::now();
     // a carried commit's first pass was answered before its swap was lost: its rows are the builder's own files (D17 step 4)

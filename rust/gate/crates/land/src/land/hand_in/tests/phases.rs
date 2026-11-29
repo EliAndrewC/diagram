@@ -5,7 +5,7 @@
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::Value;
 
 use super::super::lane_started;
@@ -36,10 +36,15 @@ fn lines(root: &Path) -> Vec<Value> {
 }
 
 /// The hand-in's steps written, each with its code.
-fn steps(root: &Path) -> Vec<(String, i64)> {
+pub(super) fn steps(root: &Path) -> Vec<(String, i64)> {
+    steps_of(root, None)
+}
+
+/// [`steps`] of `task`'s hand-ins alone, where one is named.
+pub(super) fn steps_of(root: &Path, task: Option<&str>) -> Vec<(String, i64)> {
     lines(root)
         .iter()
-        .filter(|l| l["src"] == "hand-in")
+        .filter(|l| l["src"] == "hand-in" && task.is_none_or(|t| l["task"] == t))
         .map(|l| {
             (
                 l["step"].as_str().unwrap_or_default().to_owned(),
@@ -49,7 +54,7 @@ fn steps(root: &Path) -> Vec<(String, i64)> {
         .collect()
 }
 
-fn named(list: &[(&str, i64)]) -> Vec<(String, i64)> {
+pub(super) fn named(list: &[(&str, i64)]) -> Vec<(String, i64)> {
     list.iter().map(|(s, c)| ((*s).to_owned(), *c)).collect()
 }
 
@@ -64,8 +69,10 @@ fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_lan
         steps(&root),
         named(&[
             ("found", 0),
+            ("ready", 0),
             ("fetch", 0),
             ("apply", 0),
+            ("settle", 0),
             ("first-pass", 0),
             ("commit", 0),
             ("keep", 0),
@@ -90,7 +97,14 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
     // the clone's base: no fetch; the pass refused, so no commit and no keep
     assert_eq!(
         steps(&root),
-        named(&[("found", 0), ("apply", 0), ("first-pass", 1), ("end", 2)])
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("apply", 0),
+            ("settle", 0),
+            ("first-pass", 1),
+            ("end", 2)
+        ])
     );
     let (_dir, root, tree) = pool("hand-in-phases-conflict");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
@@ -98,7 +112,65 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
     nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
     assert_eq!(
         steps(&root),
-        named(&[("found", 0), ("apply", 1), ("end", 2)])
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("apply", 1),
+            ("settle", 2),
+            ("end", 2)
+        ])
+    );
+}
+
+#[test]
+fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
+    // 462 T610: a resume's reading of its stop and the asks before the scratch commit wrote no line (3.86 s unlined, T43)
+    let (_dir, root, tree) = pool("hand-in-phases-resume");
+    commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
+    put(&tree, "rust/lib.rs", "fn builder() {}\n");
+    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    let first = steps(&root).len();
+    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    put(&tree, "rust/lib.rs", "fn both() {}\n");
+    git(&tree, &["add", "--", "rust/lib.rs"]);
+    landed(&handed(&tree, "clone", &clear));
+    assert_eq!(
+        steps(&root)[first..],
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("resume", 1),
+            ("settle", 2),
+            ("end", 2),
+            ("found", 0),
+            ("ready", 0),
+            ("resume", 0),
+            ("settle", 0),
+            ("first-pass", 0),
+            ("commit", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
+    // a scratch ref this tree did not leave: the resume's refusal, its line code 2
+    let (_dir, root, tree) = pool("hand-in-phases-resume-refused");
+    git(&tree, &["update-ref", "refs/l7r/hand-in/9001-T01", "HEAD"]);
+    nothing_done(
+        &root,
+        &handed(&tree, "clone", &clear),
+        2,
+        "this tree did not leave it",
+    );
+    assert_eq!(
+        steps(&root),
+        named(&[("found", 0), ("ready", 0), ("resume", 2), ("end", 2)])
+    );
+    // today's refusals asked before any base: the `ready` line's code 2
+    let (_dir, root, tree) = pool("hand-in-phases-unready");
+    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "nothing");
+    assert_eq!(
+        steps(&root),
+        named(&[("found", 0), ("ready", 2), ("end", 2)])
     );
 }
 

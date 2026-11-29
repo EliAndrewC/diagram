@@ -274,3 +274,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T610 [perf] a hand-in's unlined time: 'between the steps (no line)' summed 32.2 s over 12 hand-ins since 2026-11-29T09:00Z (most 15.4 s) - found->apply 2.4-3.5 s (Found::unready, staged::base, rust/gate/crates/land/src/land/hand_in.rs handed) and apply->first-pass 2.4-3.7 s (outcome's rerun, ruled, committed's add -A and marker scan) in T564/T566/T574, and a fixup or integrate hand-in (hand_in/fixup.rs, integrate.rs) writes only found and end (464 T05: 15.6 s, no step line) - give those spans their own Phase lines; measured under load 27-50 with IO full-stall 10-17%, so time them before cutting anything
       research: rendering
+- [ ] T611 [perf] make task-time's hand-in table orders T610's new steps (ready, base, resume, settle, carry) after lane-start: rust/gate/crates/measure/src/measure/task_time/handed.rs ORDER names only found..end, so a step it does not name ranks 7*2+1 - add the five in the writer's order (phase.rs HAND_IN doc) and pin it in handed_tests.rs
+      research: rendering

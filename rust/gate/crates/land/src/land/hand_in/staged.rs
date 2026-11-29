@@ -103,8 +103,12 @@ pub(super) fn carried(
     hand.tries += 1;
     hand.base = tip;
     hand.carried = true;
+    // 462 T610: the carry onto the tip that stands is its own line, `carry`, as the first apply's is `apply`
+    let began = std::time::SystemTime::now();
     let applied = placed(hand);
     stopped(hand.f, &applied);
+    let unverified = !matches!(applied, Ok(Applied::Verified { .. }));
+    super::stepped(hand.f, "carry", began, i32::from(unverified));
     match applied {
         Ok(applied) => outcome(hand, applied, first),
         Err(why) => {

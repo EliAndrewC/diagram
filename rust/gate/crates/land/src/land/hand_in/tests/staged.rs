@@ -16,6 +16,7 @@ use serde_json::Value;
 use super::super::super::tests::has;
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
+use super::phases::{named, steps_of};
 use super::{done, handed, holds, landed, nothing_done, pool, DONE, SCRATCH};
 
 const STAGING: &str = "refs/heads/staging";
@@ -90,6 +91,22 @@ fn a_hand_in_lands_on_staging_s_tip_and_moves_staging_to_it() {
         (&line["handed_in"], &line["base"]),
         (&Value::Bool(true), &Value::from("staged"))
     );
+    // 462 T610: `staging`'s tip read is its own line, `base`
+    assert_eq!(
+        steps_of(&root, Some("T01")),
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("base", 0),
+            ("apply", 0),
+            ("settle", 0),
+            ("first-pass", 0),
+            ("commit", 0),
+            ("swap", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
 }
 
 #[test]
@@ -118,6 +135,26 @@ fn two_hand_ins_racing_one_tip_the_loser_is_carried_and_landed_on_the_new_tip() 
     assert_eq!(done(&root), (b, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
     assert!(!holds(&root, SCRATCH));
+    // 462 T610: the lost swap's carry onto the new tip is its own line, its first pass not asked again
+    assert_eq!(
+        steps_of(&root, Some("T01")),
+        named(&[
+            ("found", 0),
+            ("ready", 0),
+            ("base", 0),
+            ("apply", 0),
+            ("settle", 0),
+            ("first-pass", 0),
+            ("commit", 0),
+            ("swap", 1),
+            ("carry", 0),
+            ("settle", 0),
+            ("commit", 0),
+            ("swap", 0),
+            ("keep", 0),
+            ("end", 0)
+        ])
+    );
 }
 
 #[test]
