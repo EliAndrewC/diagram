@@ -1361,13 +1361,13 @@ static format test: | guard
 # which T168 met only at `make claims-owed`, before lint; it reads the Rust alone, 0.05 s over every walked crate (measured 2026-11-17).
 # NO CRATE BUILDS ON THE GUARD (feature 451 T66): `check guard-deps` refuses a manifest under rust/ naming `l7r_guard`, but the guard's,
 # so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names `l7r_shared` instead.
-static:        ## [static] the static checks: file-scale, the Rust crates' checks (was `lint`), each crate's kept green result reused while its inputs stand (449 T93)   [FRESH=1 REASON="..."]
+static:        ## [static] the static checks: file-scale, the Rust crates' checks (was `lint`), each crate's kept green result reused while its inputs stand (449 T93); LINT_OWN=<rev> lints only the crates whose own files changed since its merge base with HEAD, not the crates built on them (462 T581, a knob, off by default)   [FRESH=1 REASON="..."] [LINT_OWN=<rev>]
 	$(FRESH_ESCAPE)
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale --selftest
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale .
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check question-size --all
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" coverage --rust
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust lint
+	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust lint $(if $(LINT_OWN),--own "$(LINT_OWN)",)
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust format --check
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust cover
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust dead

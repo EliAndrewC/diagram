@@ -54,7 +54,7 @@ fn ran(world: &World, from: usize) -> Vec<String> {
 }
 
 #[test]
-fn the_revision_is_a_test_run_s_alone_and_names_one() {
+fn the_revision_is_a_test_or_lint_run_s_alone_and_names_one() {
     let parsed = args(&["test", "--own", "develop"]);
     assert_eq!(parse(&parsed), Some(("test", Vec::new(), false)));
     assert_eq!(
@@ -62,11 +62,17 @@ fn the_revision_is_a_test_run_s_alone_and_names_one() {
         Some("develop")
     );
     assert_eq!(super::super::changed::of(&args(&["test"])), None);
+    // the landing tier's lint takes it too (462 T581)
+    assert_eq!(
+        parse(&args(&["lint", "--own", "main"])),
+        Some(("lint", Vec::new(), false))
+    );
     for refused in [
         &["test", "--own"][..],
         &["test", "--own", " "],
-        &["lint", "--own", "develop"],
+        &["lint", "--own", ""],
         &["cover", "--own", "develop"],
+        &["format", "--own", "develop"],
     ] {
         assert_eq!(parse(&args(refused)), None, "{refused:?}");
     }
@@ -149,4 +155,54 @@ fn outside_a_repository_no_delta_can_be_taken() {
         "{}",
         refused.stderr
     );
+}
+
+/// The crates a clippy call linted since `from` calls, by the manifest's crate letter.
+fn linted(world: &World, from: usize) -> Vec<String> {
+    let mut got: Vec<String> = calls(world)[from..]
+        .iter()
+        .filter(|c| c.starts_with("clippy"))
+        .filter_map(|c| c.split("/rust/").nth(1))
+        .filter_map(|c| c.split('/').next())
+        .map(str::to_owned)
+        .collect();
+    got.sort();
+    got.dedup();
+    got
+}
+
+#[test]
+fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read() {
+    let (root, world) = based("lint-own");
+    // b's declared read moved: a lint key reads no declared file, so no crate is owed a lint (462 T581)
+    std::fs::write(root.join("scripts/x.sh"), "two\n").unwrap();
+    let done = answer(&world, "lint", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(linted(&world, 0).is_empty(), "{:?}", calls(&world));
+    assert!(
+        done.stdout
+            .contains("rust-checks: lint RUST_OWN=base: 0 of 2 crate(s)"),
+        "{}",
+        done.stdout
+    );
+    std::fs::write(
+        root.join("rust/a/src/lib.rs"),
+        "//! moved\npub fn moved() {}\n",
+    )
+    .unwrap();
+    git(&root, &["commit", "-qam", "a moved"]);
+    let before = calls(&world).len();
+    let done = answer(&world, "lint", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert_eq!(linted(&world, before), ["a"], "{:?}", calls(&world));
+    assert!(
+        done.stdout.contains("rust-checks: lint RUST_OWN=base: 1 of 2 crate(s) whose own files changed since its merge base - rust/a; the crates built on them are not linted here (462 T581)\n"),
+        "{}",
+        done.stdout
+    );
+    // run whole, the crate built on it still owes its lint
+    let before = calls(&world).len();
+    let whole = world.map(|w| World { own: None, ..w });
+    assert_eq!(answer(&whole, "lint", &[], false).code, 0);
+    assert_eq!(linted(&whole, before), ["b"]);
 }

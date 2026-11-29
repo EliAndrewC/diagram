@@ -85,8 +85,8 @@ pub struct World {
     /// A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
     /// run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
-    /// A `test` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188, `changed.rs`): only the crates whose own files
-    /// changed since its merge base with HEAD are tested; none for every other run.
+    /// A `test` or `lint` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188; `make static LINT_OWN=`, 462 T581;
+    /// `changed.rs`): only the crates whose own files changed since its merge base with HEAD are tested or linted; none for every other run.
     own: Option<String>,
     /// Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
     tmpfs: tmpfs::Tmpfs,
@@ -588,7 +588,7 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
     }
     let inputs = reads.map(|r| Kept::read(world, cmd, r, &found));
     // the correctness tier's crates (feature 461 T188, `changed.rs`): those whose own files changed, not the crates built on them
-    let found = match changed::pick(world, inputs.as_ref(), found) {
+    let found = match changed::pick(world, cmd, inputs.as_ref(), found) {
         Ok((picked, line)) => {
             stdout.push_str(&line);
             picked
@@ -746,8 +746,9 @@ fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
             }
-            // the correctness tier's crates (`changed.rs`, feature 461 T188): a `test` run's alone, and names a revision
-            changed::FLAG if cmd == "test" => {
+            // the correctness tier's crates (`changed.rs`, feature 461 T188), and the landing tier's lint's on its knob (462 T581):
+            // a `test` or `lint` run's alone, and names a revision
+            changed::FLAG if cmd == "test" || cmd == "lint" => {
                 (!rest.next()?.trim().is_empty()).then_some(())?;
             }
             _ => return None,

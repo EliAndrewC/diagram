@@ -12,7 +12,19 @@
 //! it builds from: that is the dependent's test the GM put at develop-to-main. A picked crate's run keeps its green as any whole run.
 //!
 //! The delta is `git diff --no-renames` against the merge base, the work tree included, and the untracked files: both sides of a rename
-//! count, and an edit not yet committed counts where the mode is run by hand. Only `test` takes it.
+//! count, and an edit not yet committed counts where the mode is run by hand. `test` and `lint` take it.
+//!
+//! THE LANDING TIER'S LINT TAKES IT TOO (feature 462 T581), on a knob: `make static LINT_OWN=<rev>` lints only the crates whose own
+//! files changed, the crates built on them not linted. Its own inputs are a test's but the declared reads, which no lint key reads.
+//! WHY: on 2026-11-28 `make land`'s lint was 173.2 min, 828 lines, 0 red, 826 of them compiling a crate. Its kept key already lints
+//! only a changed crate and the crates built on it (their key reads a dependency by its interface, 449 T113), but 33 of the 35 crates
+//! build on `rust/guard/shared`, and 16 of the 32 landings from 2026-11-28 00:00Z to 2026-11-29 11:00Z changed its (or `core`'s)
+//! non-test files, nearly always its `pub` items (a new `pub fn`, a `pub struct`), so nearly every landing linted every crate
+//! (measured: the landings' gate records' deltas; a lint at T567's landing and again at T126's, whose Rust was the same, kept all 35,
+//! 0.8 s - the key itself is sound). Every red lint line of the landing tier from 2026-11-20 to 2026-11-29 (15 of 3,537) was a
+//! changed crate's own finding or one a dependent's clippy repeats from a changed member it lints (`format_push_string` in `task`,
+//! red again on `gate`, `land` and `lane`): none was a dependent's own. What it costs: a lint a dependency's change raises in a
+//! dependent's unchanged code (a deprecation, a type that became `Copy`) goes unlinted where the knob is on - none in the record.
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -32,11 +44,16 @@ pub(super) fn of(args: &[String]) -> Option<String> {
 }
 
 /// The files changed since the merge base of `rev` and HEAD, or why there is none to take them from.
-pub(super) fn delta(root: &Path, rev: &str) -> Result<BTreeSet<String>, String> {
+pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String>, String> {
     let base = crate::plan::git_line(root, &["merge-base", rev, "HEAD"]);
     if base.is_empty() {
+        let tier = if cmd == "lint" {
+            "the landing tier's is main"
+        } else {
+            "the correctness tier's is develop"
+        };
         return Err(format!(
-            "rust-checks: test RUST_OWN={rev} has no merge base with HEAD - name a commit or branch of this clone (the correctness tier's is develop)\n"
+            "rust-checks: {cmd} RUST_OWN={rev} has no merge base with HEAD - name a commit or branch of this clone ({tier})\n"
         ));
     }
     let mut files: BTreeSet<String> =
@@ -50,8 +67,13 @@ pub(super) fn delta(root: &Path, rev: &str) -> Result<BTreeSet<String>, String> 
     Ok(files)
 }
 
-/// Do `files` hold one of the crate's own inputs (this module's head)?
-pub(super) fn owns(kept: &Kept, root: &Path, manifest: &Path, files: &BTreeSet<String>) -> bool {
+/// Do `files` hold one of the crate's own inputs (this module's head) for `cmd`: a lint's leave out the declared reads?
+pub(super) fn owns(
+    kept: &Kept,
+    (root, cmd): (&Path, &str),
+    manifest: &Path,
+    files: &BTreeSet<String>,
+) -> bool {
     let mine = rel_dir(manifest, root);
     let dirs: Vec<String> = kept.all.iter().map(|m| rel_dir(m, root)).collect();
     // a path is the crate's whose directory holds it most nearly, as the kept key reads it (`kept::inputs`)
@@ -61,7 +83,11 @@ pub(super) fn owns(kept: &Kept, root: &Path, manifest: &Path, files: &BTreeSet<S
             .max_by_key(|d| d.len())
             .is_some_and(|d| *d == mine)
     };
-    let declared = declared_reads(manifest);
+    let declared = if cmd == "lint" {
+        Vec::new()
+    } else {
+        declared_reads(manifest)
+    };
     let compiled_in: BTreeSet<&str> = kept
         .includes
         .iter()
@@ -79,6 +105,7 @@ pub(super) fn owns(kept: &Kept, root: &Path, manifest: &Path, files: &BTreeSet<S
 /// The crates of `found` a `--own` run tests, and its line saying which; `found` whole where the run names no revision.
 pub(super) fn pick(
     world: &World,
+    cmd: &str,
     kept: Option<&Kept>,
     found: Vec<PathBuf>,
 ) -> Result<(Vec<PathBuf>, String), String> {
@@ -87,18 +114,23 @@ pub(super) fn pick(
     };
     let Some(kept) = kept.filter(|k| !k.ids.is_empty()) else {
         return Err(format!(
-            "rust-checks: test RUST_OWN={rev} needs a repository - outside one no delta can be taken\n"
+            "rust-checks: {cmd} RUST_OWN={rev} needs a repository - outside one no delta can be taken\n"
         ));
     };
-    let files = delta(&world.root, rev)?;
+    let files = delta(&world.root, cmd, rev)?;
     let of = found.len();
     let picked: Vec<PathBuf> = found
         .into_iter()
-        .filter(|m| owns(kept, &world.root, m, &files))
+        .filter(|m| owns(kept, (&world.root, cmd), m, &files))
         .collect();
     let names: Vec<String> = picked.iter().map(|m| super::shown(world, m)).collect();
+    let rest = if cmd == "lint" {
+        "are not linted here (462 T581)"
+    } else {
+        "run at the develop-to-main promotion (461 T188)"
+    };
     let line = format!(
-        "rust-checks: test RUST_OWN={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them run at the develop-to-main promotion (461 T188)\n",
+        "rust-checks: {cmd} RUST_OWN={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them {rest}\n",
         picked.len(),
         if names.is_empty() { "" } else { " - " },
         names.join(", ")
