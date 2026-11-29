@@ -317,3 +317,13 @@ The precedent, read 2026-11-29 from every red correctness-tier attempt that nigh
 <!-- SOURCE: GM NOTES -->
 > Okay, I think we're efficient enough for you to proceed with not only doing the next dozen tasks.  Please continue working until those two features are closed out, or until you hit the soft cap, whichever comes first.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (evening): the builder count is found by measurement, raised until a limit shows
+
+<!-- SOURCE: GM NOTES -->
+> Whyis raising the builder count to 5 a decision for me?  I thought we would do that based on experimentation and measurements.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, and the task presumably keeps raising it until we find where the actual limit is, right?  Either because we raised it too high and need to scale back or because the measurements show there's no spare capacity?
+<!-- END SOURCE -->
