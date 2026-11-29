@@ -1,0 +1,31 @@
+---
+kind: adopted
+title: what the correctness tier runs over staging before develop moves
+for: the correctness tier (staging to develop) runs the make targets the knob check-tier-checks names, in order - the default rust-changed hooks-changed, the Rust tests of the crates whose own files changed since develop and the hook suites whose hook's own sources changed (461 T182, T188) - read from the clone's dev/switches.json by l7r_shared::tiers::targets before each step of the tier's runner (rust/gate/crates/lane/src/runner/check.rs, knobs), so a make tiers SET= reaches a running tier; set by make tiers SET=check-tier-checks="<targets>" REASON=
+measured: 2026-11-29
+measurement: before the narrowing, the promotions re-ran 34 to 136 hook suites a ten-minute span (one suite 2 to 194 s; the event log's hook-suite Phase lines under make=check-tier, 2026-11-29), since nearly every suite traces the guard or gate binary nearly every task rebuilds; the precedent for leaving the dependents' tests to develop-to-main, every red correctness-tier attempt of that night (check-1 to check-32): seven rust-test reds, every one a repository-wide test (reviews' agent_sync three times, checks' file_scale four times), none a dependent crate broken by a change to a crate it builds on, no compile break (461 request.md, 2026-11-29)
+command: make tiers; make rust-test CRATE=rust/guard/shared ONLY="tiers::tests"; make rust-test CRATE=rust/gate/crates/lane ONLY="runner::check"
+falsifier: a red of the develop-to-main tier in a dependent crate's test, or in a hook suite whose hook's own sources did not change, that a builder started at develop's tip built on before it was found (the narrowing let a correctness defect through to develop); or a correctness tier whose runs grow back past about 8 minutes (461 request.md, 2026-11-28 evening: "moving from staging to develop is the one that really needs to be fast")
+threshold: one such red that held up a builder's work in a week (GUESS; it reopens the knob)
+cost: each promotion's run - the changed crates' tests and the changed hooks' suites; the session's estimate for staging to develop, about 2 to 4 minutes as a rule and up to about 8 (a GUESS from nine lane gates, 2026-11-28); the knob read once a step, no git
+last-audited: never
+cadence-days: 30
+covers: check-tier-checks
+covers: CHECK_TIER_CHECKS
+---
+
+The GM's rulings behind the default, his words (`specs/461-landing-lane/request.md`):
+
+- 2026-11-28 (evening): "And then as far as how long each thing should take, ideally none of these stages should be particularly
+  lengthy, but I guess moving from staging to develop is the one that really needs to be fast."
+- 2026-11-29 (early): "I don't think that the full set of 72 hook suites needs to gate us going from staging to develop. I think it
+  is fine. For us to run the Rust tests of every crate whose source has changed. And I think if we do change a hook, then we should
+  rerun the tests for that specific hook in the same manner. But we certainly don't need to run all 72 every time."
+- 2026-11-29: "Do we have reason to believe that we need to retest everything built on the shared crate at the staging to develop
+  stage?  That feels like something that could come later in develop to main unless we have good reason to believe we're likely to
+  have frequent downstream problems based on real precedent." And: "This is obviously the kind of decision / setting that the
+  process reviewer should eventually measure and evaluate, but for now doing it at the develop to main level seems sensible to me
+  unless you have data indicating otherwise."
+
+Weighed and not taken (the session's): the whole `make rust-test` and `make hooks-test` at this tier - every suite and every crate
+built on a changed one run at the develop-to-main promotion instead (`full`, 461 FR-008; `dev/audits/land-tier-checks.md`).

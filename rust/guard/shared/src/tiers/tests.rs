@@ -8,7 +8,7 @@ use serde_json::{json, Value};
 
 use super::{
     clone_of, common_of, describe, env_refusal, hand_in_base, knob, review_tier, review_tier_at,
-    seconds, set, start_base, targets, unbuilt, value, By, ReviewTier, Start, CHECK_TIER_CHECKS,
+    seconds, set, start_base, targets, value, By, ReviewTier, Start, CHECK_TIER_CHECKS,
     CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, REVIEW_TIER,
     START_BASE,
 };
@@ -254,10 +254,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
 }
 
 #[test]
-fn a_value_not_yet_built_and_the_old_variable_are_refused_naming_the_fix() {
-    let said = unbuilt(HAND_IN_BASE, "staged", "the hand-in onto staging", "T133");
-    assert_eq!(said, "hand-in-base is staged, and the staged setting is not built yet (461 T133 builds the hand-in onto staging) - until it lands: make tiers SET=hand-in-base=origin REASON=\"<why>\"");
-    assert!(unbuilt("none", "x", "y", "T0").contains("SET=none= REASON"));
+fn the_old_variable_is_refused_naming_the_fix() {
     assert_eq!(env_refusal(None), None);
     assert_eq!(env_refusal(Some("")), None);
     let said = env_refusal(Some("clone")).unwrap();

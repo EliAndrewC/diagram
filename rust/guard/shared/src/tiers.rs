@@ -11,9 +11,9 @@
 //! set. A file or an entry that does not parse, and a value the knob does not take, are REFUSED with the knob's values: each
 //! caller says what it does with a refusal (the hand-in stops; the handout and the Stop rule keep their stricter reading).
 //!
-//! `staged` is READABLE AND NOT YET BUILT ([`unbuilt`]): T131 to T142 build the branches, and until each lands its reader refuses
-//! the value by name, with the task that builds it. `develop` is built (T134), and refused at the set beside a hand-in base of
-//! `origin` ([`set`]).
+//! Every value is built and no reader refuses one by name: `staged` (461 T131 to T141, the develop-to-main tier's part feature
+//! 464's) and `develop` (T134), which the set refuses beside a hand-in base of `origin` ([`set`]). Each knob's audit entry is under
+//! `dev/audits/` (464 T24).
 // GUARD_EDIT_OK: feature 461 T130 - a new operation, the one reading of the tiers' knobs, which the gate and the guard share
 
 use std::path::{Path, PathBuf};
@@ -330,14 +330,6 @@ pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
 pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
     let state = value(&clone_of(common), name)?;
     Ok(state.split(' ').map(str::to_owned).collect())
-}
-
-/// A VALUE THAT IS READABLE AND NOT YET BUILT, said the same by every reader that refuses it: the knob, its value, what the task
-/// builds there, the task, and the setting that works today.
-#[must_use]
-pub fn unbuilt(name: &str, value: &str, builds: &str, task: &str) -> String {
-    let today = knob(name).map_or("", |k| k.default);
-    format!("{name} is {value}, and the staged setting is not built yet (461 {task} builds {builds}) - until it lands: make tiers SET={name}={today} REASON=\"<why>\"")
 }
 
 /// `HAND_IN_BASE` GIVEN IN THE ENVIRONMENT IS REFUSED (plan D19), naming the command that sets the knob: `var` is the variable's
