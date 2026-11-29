@@ -8,7 +8,7 @@ landed per tree-hour held: 3.39
 
 ## Blocking (task-time header)
 cross-blocking (a task waited on a landing): 89.5 min of the tasks' side's 1055.3 blocking (1345.0 min working)
-landings' side: 0.2 blocking of 103.5 min
+landings' side: 0.2 blocking of 206.9 min
 
 ## Landing attempts (the event log's `make land` rows)
 attempts: 10
