@@ -49,7 +49,9 @@
 //!    (`Found::kind`, 461 T44), says what the plan section owes: a build half's asks of it are put off ([`section_of`]), its
 //!    feature-close check with them (461 T60); a measurement owes its section as a fix does, and its record under
 //!    `dev/measurements/` beside it (461 T75). A hand-in given `ARBITER_FIX=` (with `NOTE=` and `TEST=`) first keeps that
-//!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it;
+//!    round-arbiter tooling fix pending on its task ([`pass_with`], 461 T144), so the pass does not hold on it. AT `staged` NO
+//!    FIRST PASS IS ASKED (462 T592, the GM 2026-11-29): only the Decisions list and a measurement's record ([`pass`]); its
+//!    checks are the develop-to-main promotion's, the landing's own first pass;
 //! 7. EVERYTHING staged again (`git add -A`: the verified end reads the working tree, not the index, T05; and the records a clear
 //!    first pass writes into the tree go into the commit with the work, D4) and committed with the scratch
 //!    commit's message (`git commit -C`), its parent the base; a base already holding every change hands nothing in, said with the
@@ -101,6 +103,8 @@ pub(super) struct Asked<'a> {
     pub message: &'a str,
     /// The kind the tree's builder was briefed as (`Found::kind`, 461 T44), "" where no brief names one.
     pub kind: &'a str,
+    /// Whether the hand-in runs at `hand-in-base` `staged`, where it asks no first pass ([`pass`], 462 T592).
+    pub staged: bool,
 }
 
 /// Where the record a measurement hands in stands (`builder_brief.rs`'s measurement STOP POINT).
@@ -260,13 +264,20 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .fixup_refusals(&d, asked.base)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     }
-    let at = Pass::HandIn {
-        base: asked.base.to_owned(),
-        section: section_of(asked.kind),
+    // AT `staged` NO FIRST PASS (462 T592, the GM 2026-11-29: "the claims gate should most certainly not be run at this builder
+    // stage"): the push table, the claims gate, the record step, the task rows and the review, plan and entry gates move to the
+    // develop-to-main promotion, the landing's own first pass (`make land`), which asks them all for main. What stays is the
+    // commit's own: its message's Decisions list, which that promotion's review reads, and a measurement's record beside it.
+    let mut reasons = if asked.staged {
+        Vec::new()
+    } else {
+        let at = Pass::HandIn {
+            base: asked.base.to_owned(),
+            section: section_of(asked.kind),
+        };
+        land.cheap_refusals(&d, asked.tasks, asked.note, &at, None)
+            .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
     };
-    let mut reasons = land
-        .cheap_refusals(&d, asked.tasks, asked.note, &at, None)
-        .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     reasons.extend(record_refusal(asked));
     // past the builder's review tier the commit's Decisions list stands where the plan section and its review stood (461 T171)
     reasons.extend(decisions::refusal(asked));
@@ -629,6 +640,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
             note: message.lines().next().unwrap_or_default(),
             message: &message,
             kind: &kind,
+            staged: hand.knob == Base::Staged,
         })
     };
     if !hand.carried {

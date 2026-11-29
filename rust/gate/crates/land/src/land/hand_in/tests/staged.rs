@@ -235,3 +235,51 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     assert_eq!(done(&root), (now, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
+
+/// 462 T592 (the GM's ruling of 2026-11-29: "the claims gate should most certainly not be run at this builder stage"): at `staged`
+/// the hand-in asks NO first pass - a plan gate that refuses, and the push table, are not asked; the work lands on `staging` - while at
+/// `clone` (as at `origin`, the same arm) the same refusal still stops it, nothing committed.
+#[test]
+fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
+    let refusing = |tag: &str| {
+        let (fx, tree) = super::at_hand_in(tag);
+        let base = git(&fx.root, &["rev-parse", "HEAD"]);
+        git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+        let line = format!("{} {base}", super::tool("gates/plan-gate.sh"));
+        fx.answer(&line, "rc", "1");
+        fx.answer(
+            &line,
+            "out",
+            "T1's plan review is owed - make plan-delta F=449\n",
+        );
+        (fx, tree)
+    };
+    let at = |fx: &super::Fx, tree: &Path, knob: Base| {
+        let args = ["T1".to_owned(), "449".to_owned()];
+        let msg = "449 T1: the work\n\nDecisions: none";
+        run(&args, tree, msg, "", &Ok(knob), &|a| {
+            super::pass(&fx.land, a)
+        })
+    };
+    let (fx, tree) = refusing("staged-no-first-pass");
+    let was = tip(&fx.root);
+    let said = at(&fx, &tree, Base::Staged);
+    landed(&said);
+    assert_eq!(
+        tip(&fx.root),
+        git(&fx.root, &["rev-parse", "refs/l7r/done/449-T1"])
+    );
+    assert_eq!(git(&fx.root, &["rev-parse", "refs/l7r/done/449-T1^"]), was);
+    let log = fx.log();
+    assert!(!log.contains("plan-gate.sh"), "{log}");
+    let clone = fx.root.display().to_string();
+    let push = super::push_call(&fx).replace(&clone, &tree.display().to_string());
+    assert!(!log.contains(&push), "{log}");
+    let (fx, tree) = refusing("clone-first-pass");
+    let said = at(&fx, &tree, Base::Clone);
+    super::refused_by_the_first_pass(
+        &fx,
+        &said,
+        "plan-gate.sh: T1's plan review is owed - make plan-delta F=449",
+    );
+}

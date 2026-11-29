@@ -232,6 +232,7 @@ fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
         note: "449 T1: the fix-up",
         message: "449 T1: the fix-up",
         kind,
+        staged: false,
     };
     assert_eq!(pass(&fx.land, &asked("fixup")), Vec::<String>::new());
     assert!(!pass(&fx.land, &asked("")).is_empty());

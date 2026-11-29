@@ -701,6 +701,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         note: "9001 T01: the work",
         message: "9001 T01: the work",
         kind: "",
+        staged: false,
     };
     let why = super::first_pass(None, &asked).join("\n");
     has(&why, "no single specs/9001* directory with a tasks.md in ");
@@ -722,6 +723,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         note: "449 T1: the work",
         message: "449 T1: the work",
         kind: "",
+        staged: false,
     };
     has(
         &pass(&fx.land, &asked).join("\n"),
@@ -862,6 +864,7 @@ fn a_measurement_s_record_that_cannot_be_looked_for_is_a_reason() {
         note: "449 T1: the work",
         message: "449 T1: the work",
         kind: "measurement",
+        staged: false,
     };
     has(
         &pass(&fx.land, &asked).join("\n"),

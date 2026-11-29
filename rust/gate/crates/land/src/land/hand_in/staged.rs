@@ -3,12 +3,12 @@
 //! - the base is `staging`'s tip T ([`base`]; no fetch: `staging` is the clone's own ref and nothing here reads `origin/main`),
 //!   the tree detached there and the scratch commit applied as at every base; a conflict there is with another builder's hand-in
 //!   since this tree started, the BUILDER'S: left in the tree, its paths named, as at every base;
-//! - the first pass is asked against T (D4 as amended: the builder's own work, not every other builder's unlanded hand-in), the work
+//! - NO first pass is asked (462 T592, the GM's ruling of 2026-11-29: the hand-in's checks belong at the develop-to-main promotion,
+//!   the landing's own first pass; [`super::pass`] keeps only the commit message's Decisions list and a measurement's record), the work
 //!   committed on T, and `staging` moved from T to the commit by the swap ([`moved`], `branches::advance`, the one function that
 //!   moves it);
 //! - a LOST swap (another hand-in, or main taken, moved `staging` first) is carried ([`carried`]): the commit applied onto the tip
-//!   that stands by the same no-commit carry, committed there and the swap tried again - its first pass not asked again (its rows
-//!   are the builder's own files, and the landing asks them all again, FR-008) - at most [`HAND_IN_TRIES`] times; a carry that
+//!   that stands by the same no-commit carry, committed there and the swap tried again - its Decisions list not asked again - at most [`HAND_IN_TRIES`] times; a carry that
 //!   stops in conflict is the conflict above, the builder's; past the bound the work is left as a stop the next run resumes;
 //! - A BUILD HALF STAYS OFF `staging` ([`onto`]): its base is its own tree's HEAD, the base it started at, its commit kept at its
 //!   done ref only and applied onto its closing half's tree (D14), whose hand-in is the one commit that reaches `staging` - so

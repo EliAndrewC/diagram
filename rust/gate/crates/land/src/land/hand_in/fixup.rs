@@ -90,6 +90,7 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         note: subject.lines().next().unwrap_or_default(),
         message: &subject,
         kind: repairs::FIXUP,
+        staged: false,
     });
     if !reasons.is_empty() {
         must(tree, &["reset", "-q"])?;
