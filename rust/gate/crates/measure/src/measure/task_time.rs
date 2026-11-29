@@ -29,13 +29,15 @@ use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_all, names, or_s, s, t_of, ts, Event, Raised};
 use super::reply;
-use super::where_time::columns::{self, spent};
+use super::where_time::columns;
 use crate::Reply;
 
 pub mod asked;
 pub mod beside;
 pub mod book;
+pub mod compare;
 pub mod cross;
+mod gathered;
 pub mod handed;
 pub mod held;
 pub mod lints;
@@ -50,6 +52,8 @@ mod top;
 pub mod turns;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
+pub use gathered::waited;
+use gathered::{booked, gather, waited_in, Booked};
 
 /// Every event log of every clone (and the mirror's), each once: (feature, path), the feature its file's stem.
 #[must_use]
@@ -692,110 +696,33 @@ fn cut_note(start: Option<f64>, from: f64) -> String {
     }
 }
 
-/// What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
-/// runs, the handouts, the carries and the landings' batches.
-struct Gathered {
-    got: Loaded,
-    pools: Vec<String>,
-    holds: Vec<held::Hold>,
-    window: (f64, f64),
-    subs: columns::Subagents,
-    runs: columns::Runs,
-    takes: Vec<tiers::Take>,
-    carried: Vec<tiers::Carry>,
-    batches: Vec<Batch>,
-    lanes: Vec<book::lane::LaneRun>,
-    /// The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
-    cap: usize,
-}
-
-/// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
-fn gather(
-    root: &Path,
-    (since, until, back_h): (&str, &str, f64),
-    (projects, clones): (&Path, &Path),
-) -> Result<Gathered, Raised> {
-    let logs = all_logs(root, clones);
-    // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
-    let lo = ts(since)?;
-    let mut got = load(&logs, &iso_of(lo - back_h * 3600.0), until)?;
-    // a pool tree's phases by the task that held the tree, before the runs are tied to them (451 T391)
-    // the pool's logs read once, for the holds, the handouts and the done rows (462 T559)
-    let pools = held::logs(&bases(root, clones));
-    let holds = held::holds_in(&pools);
-    held::retask(&mut got.aside, &holds, "");
-    // the lane's runs' lines, before the runs are tied, so no session's run takes them too (461 T100)
-    let lanes = book::lane::of(&bases(root, clones));
-    book::lane::tag(&mut got.aside, &lanes);
-    let window = (lo, got.window.1);
-    let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
-    sids.sort();
-    sids.dedup();
-    let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
-    let goal = columns::default_goal(&makefile);
-    let subs = columns::read_subagents(&sids, projects, got.window);
-    let w = columns::Window {
-        end: got.window.1,
-        enqueued: &subs.enqueued,
-        stopped: &subs.stopped,
-        queued: &subs.queued,
-        goal: &goal,
-    };
-    let runs = columns::runs(&got.stream, &got.aside, &[], &w)?;
-    let takes = tiers::takes_in(&pools);
-    let carried = tiers::carries(&runs, &subs.commands, &takes);
-    let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
-    Ok(Gathered {
-        got,
-        pools,
-        holds,
-        window,
-        subs,
-        runs,
-        takes,
-        carried,
-        batches,
-        lanes,
-        cap: cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref(), Some(root)),
-    })
-}
-
-/// A task's wait on a landing over `window` (451 T510, `cross`), from the pool's log and the event log.
-fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
-    let dones = cross::dones_in(&g.pools);
-    let records = cross::Records {
-        runs: &g.runs,
-        stream: &g.got.stream,
-        commands: &g.subs.commands,
-        dones: &dones,
-        takes: &g.takes,
-        carried: &g.carried,
-    };
-    let refused = cross::refusals(&records, window.1);
-    let logged = cross::places_in(&g.pools);
-    cross::measure_at(&g.holds, &g.batches, &refused, window, (g.cap, &logged))
-}
-
-/// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
-/// prints for each piece, the logs and transcripts read once over the first piece's start to the last's end, `back_h` hours before it.
+/// The figures `make measure-compare` sets side by side (461 T210), for the window from `since` to `until`, each as `make task-time
+/// SINCE=<since> UNTIL=<until> [F=<feature>]` reads it: the same gathering, booking and sides, kept as numbers, not text.
 ///
 /// # Errors
 ///
 /// A log, line or transcript the reader cannot read.
-pub fn waited(
+pub fn figures(
     root: &Path,
-    pieces: &[(f64, f64)],
-    back_h: f64,
+    (since, until, back_h): (&str, &str, f64),
+    only: &str,
     (projects, clones): (&Path, &Path),
-) -> Result<Vec<cross::Cross>, Raised> {
-    let (Some(lo), Some(hi)) = (
-        pieces.iter().map(|p| p.0).reduce(f64::min),
-        pieces.iter().map(|p| p.1).reduce(f64::max),
-    ) else {
-        return Ok(Vec::new());
-    };
-    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), (projects, clones))?;
-    Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
+) -> Result<compare::Figures, Raised> {
+    let g = gather(root, (since, until, back_h), (projects, clones))?;
+    let b = booked(&g)?;
+    let cross = waited_in(&g, g.window);
+    let landed = landed(&g.got.aside, g.window, only)?.len();
+    let all = total(&sums(&b.l, &|_| true).0);
+    let work = working(&sums(&b.l, &|_| true).0);
+    Ok(compare::Figures {
+        window: g.window,
+        landed,
+        sides: sides(&b.l, cross.both),
+        gm_block: all.block - work.block,
+        tasks: top::folded(&b.l, &|k, c| !landing_side(k, c) && !is_gm(c)),
+        landings: top::folded(&b.l, &|k, c| landing_side(k, c)),
+        cross,
+    })
 }
 
 /// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
@@ -810,47 +737,20 @@ pub fn run(
     (projects, clones): (&Path, &Path),
 ) -> Result<(String, f64), Raised> {
     let g = gather(root, (since, until, back_h), (projects, clones))?;
-    let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
-    let agent_lines: Vec<Event> = got
-        .stream
-        .iter()
-        .filter(|e| is(e, "ev", "SubagentStart") || is(e, "ev", "SubagentStop"))
-        .cloned()
-        .collect();
-    let mut flight = columns::flight(runs, &agent_lines, &got.stream, got.window.1)?;
-    let mut inside = flight.agents.clone();
-    spent::clip(&mut flight.agents, got.window);
-    spent::clip(&mut inside, window);
-    let pages = pages(&got.aside)?;
-    let carry_of: HashMap<String, String> = g
-        .carried
-        .iter()
-        .map(|(id, _, detail)| (id.clone(), detail.clone()))
-        .collect();
-    let world = |agents, window| book::World {
-        stream: &got.stream,
-        runs,
-        commands: &subs.commands,
+    let Booked {
+        l,
+        whole,
         agents,
-        pages: &pages,
-        window,
-        batches,
-        carried: &carry_of,
-    };
-    let mut whole = book::book(&world(&flight.agents, got.window))?;
-    let mut l = book::book(&world(&inside, window))?;
-    // the correctness tier's checks, a category of their own on the landings' side, never blocking (464 T04)
-    book::tier::check_tier(&mut whole, &got.aside, got.window);
-    book::tier::check_tier(&mut l, &got.aside, window);
-    // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking (461 T100)
-    book::lane::book(&mut whole, &got.aside, &g.lanes, batches, got.window);
-    book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
+        pages,
+    } = booked(&g)?;
+    let (got, subs, batches, window) = (&g.got, &g.subs, &g.batches, g.window);
+    let runs = &g.runs;
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
     let waited = waited_in(&g, window);
     let landed = landed(&got.aside, window, only)?;
     let mut x = extra(
         root,
-        (got, &flight.agents, &pages),
+        (got, &agents, &pages),
         subs,
         (&landed, batches, window.0),
         &g.holds,
@@ -973,6 +873,8 @@ pub fn cli(args: &[String], projects: &Path, clones: &Path, now: f64) -> Reply {
     }
 }
 
+#[cfg(test)]
+mod compare_tests;
 #[cfg(test)]
 mod cross_tests;
 #[cfg(test)]

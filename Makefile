@@ -591,6 +591,12 @@ events-refile:  ## [project] re-file the event-log lines written before 451 T26 
 task-time:      ## [project] the task time breakdown: each task landed in the window, across features, by category and by make target or program - minutes and blocking minutes, each % of the task and of the window; a landed task's tables carry its whole time, read BACK hours before the window (451 T243); it opens with the window's one table, a line a landed task and the second tier's section, a batch landing booked to no task; SINCE=last runs from the end of the last report SINCE=last made and moves that marker, a plain SINCE= does not (451 T298)   [SINCE=24h|<N>h|last|<ISO UTC>] [UNTIL=<ISO UTC>] [F=<feature>] [BACK=48h]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-time --root "$$(git rev-parse --show-toplevel)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
+measure-compare: ## [project] two windows of the task time breakdown side by side (461 T210): tasks landed per pool tree-hour, each side's minutes and blocking, the cross-blocking with its two sources, and each side's blocking by category as a share of its side, each window read as make task-time SINCE= UNTIL= reads it; a window is <from>[..<to>], each end <N>h or an ISO UTC time   A=<window> B=<window> [F=<feature>] [BACK=48h]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure compare --root "$$(git rev-parse --show-toplevel)" --a "$(A)" --b "$(B)" $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
+
+census:         ## [project] a live census of every compiler process for SECONDS (461 T162's sampler, made a tool by 461 T210): a look every EVERY seconds from /proc - each rustc and clippy-driver's tree, profile, crate, build slot and origin (pre-warm, guard or tool rebuild, a checks run, the lane), every l7r-gate lane process and any l7r-* over 200 MB - written to OUT (default the git common dir's l7r-census/), its tables printed at the window's end; run it with run_in_background, which wakes you at its end; REPORT=<file> prints an earlier census's tables   SECONDS=<n> [EVERY=2] [OUT=<file>] | REPORT=<file>
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure census --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(REPORT),--report "$(REPORT)",--seconds "$(SECONDS)") $(if $(EVERY),--every "$(EVERY)",) $(if $(OUT),--out "$(OUT)",)
+
 tier-counts:    ## [project] the counts 461 US7 names under both settings of the hand-in-base knob (feature 464 T04, FR-012; 461 plan D23): the window cut at every knob line, a column a setting headed by its hours, pool trees held (time-weighted) and median load (FR-010) - hand-in to develop, develop to main, hand-in to main, make task-time's cross-blocking figure computed for each piece (464 T14), conflicts met at hand-in, conflicts returned later, what broke on work a later tier refused, the minutes main waited behind a hold; the review's findings are make tier-findings'   [SINCE=24h|<N>h|<ISO UTC>] [UNTIL=<ISO UTC>] [BACK=48h, task-time's]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-counts --common "$$(git rev-parse --path-format=absolute --git-common-dir)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(BACK),--back "$(BACK)",)
 
@@ -1358,7 +1364,7 @@ builder-status:  ## [project] each builder of an open task the session reads as 
 	  "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --builder-status "$$t"
 
 .PHONY: builder-status
-.PHONY: review-yield cohort-seeds task-add task-unstart task-withdraw set-down where-time task-time tier-counts task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-unstart task-withdraw set-down where-time task-time measure-compare census tier-counts task-progress land-batch fix-yield
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure review-yield $(if $(SINCE),--since $(SINCE),)
 

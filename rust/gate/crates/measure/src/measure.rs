@@ -5,6 +5,7 @@
 use std::path::Path;
 
 pub mod audit;
+pub mod census;
 pub mod event_log;
 pub mod events;
 pub mod feature_report;
@@ -44,6 +45,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("ratchet") => ratchet::cli(rest, root),
         Some("runstats") => runstats::cli(rest),
         Some("sampler") => sampler::cli(rest, root),
+        // a live census of the compiler processes, ended at its window (461 T210, 461 T162's script)
+        Some("census") => census::cli(rest),
         Some("guard-log") => guard_log::cli(rest, &home()),
         Some("review-yield") => review_yield::cli(rest, root),
         // the tier review's findings by class (464 T06)
@@ -67,6 +70,8 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             Path::new(events::CLONES),
         ),
         Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
+        // two windows of it side by side (461 T210)
+        Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
         // the tiers' counts under both settings (feature 464 T04, FR-012)
         Some("tier-counts") => tier_counts::cli(rest, root, (&home().join(".claude/projects"), Path::new(events::CLONES)), tool_yield::now()),
         Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
@@ -97,7 +102,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         _ => reply(
             String::new(),
-            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | audit | spec\n"
+            "usage: l7r-gate measure figures | gatecost | ratchet | runstats | sampler | census | guard-log | review-yield | tier-findings | wave-report | subagent-cache | fresh-tally | maps-moved | popup-rounds | work-budget | push-check-times | model-trial | depiction-replay | feature-report | task-time | compare | tier-counts | where-time | event-log | step-back | fix-yield | tool-yield | turn-time | audit | spec\n"
                 .to_owned(),
             2,
         ),
@@ -153,5 +158,7 @@ mod tests {
         assert_eq!(ask(&["tool-yield", "--kind", "x"]), 2);
         assert_eq!(ask(&["turn-time"]), 2);
         assert_eq!(ask(&["tier-counts", "--nope"]), 2);
+        assert_eq!(ask(&["compare"]), 2);
+        assert_eq!(ask(&["census"]), 2);
     }
 }

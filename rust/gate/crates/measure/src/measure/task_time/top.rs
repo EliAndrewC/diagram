@@ -12,7 +12,7 @@ use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
 
 /// The window's categories over the cells `pick` takes, largest first.
-fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(String, Cell)> {
+pub(super) fn folded(l: &Ledger, pick: &dyn Fn(&Key, &str) -> bool) -> Vec<(String, Cell)> {
     let mut cats: HashMap<&str, Cell> = HashMap::new();
     for ((_, cat, _), c) in l.cells.iter().filter(|((k, cat, _), _)| pick(k, cat)) {
         let e = cats.entry(cat).or_default();
