@@ -1,0 +1,295 @@
+
+==== window 11-28: 2026-11-28T00:00:00Z to 2026-11-29T00:00:00Z, 7792 samples of 10 s ====
+rustc past 22 x the open lines (a lower bound on unrecorded builds): 601 samples, 3298 rustc-samples, the largest 32 at 2026-11-28T13:49:00Z
+class    samples  rustc-samples  share   max rustc  max anon GiB   samples with rustc>=12
+checks      5885          25956   81.2%         60          8.97   708
+prewarm      698           3585   11.2%         49          8.43   94
+none        1209           2417    7.6%         23          5.97   62
+
+rustc with no slot-bounded step open: 171 episodes, 529 samples; 85 of them of 6+ rustc or 30 s+:
+  2026-11-28T13:05:28Z - 2026-11-28T13:10:28Z   31 samples  rustc max 20 sum  175  anon max 2.78  trees 1  pool events in the 10 min before: []
+  2026-11-28T05:20:44Z - 2026-11-28T05:22:24Z   11 samples  rustc max 17 sum  116  anon max 3.16  trees 1  pool events in the 10 min before: []
+  2026-11-28T04:57:18Z - 2026-11-28T04:59:39Z   13 samples  rustc max 20 sum  113  anon max 2.53  trees 2  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T04:47:43Z done     diagram-backlog-b1     461 T90
+      2026-11-28T04:47:43Z lane     diagram-backlog-land   976e2c2cb6483d3f482c6187d3b4feebddf7f9b3
+      2026-11-28T04:47:43Z release  diagram-backlog-b1     461 T90
+  2026-11-28T02:28:24Z - 2026-11-28T02:30:04Z   11 samples  rustc max 15 sum   87  anon max 3.45  trees 4  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T02:28:33Z done     diagram-backlog-b1     461 T73,T72
+      2026-11-28T02:28:33Z release  diagram-backlog-b1     461 T73,T72
+      2026-11-28T02:29:24Z lane     diagram-backlog-land   3932648d5220258513d9bff466c55e59065d9ca5
+  2026-11-28T14:22:03Z - 2026-11-28T14:24:14Z   14 samples  rustc max 16 sum   82  anon max 5.89  trees 3  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-28T14:23:40Z take     diagram-backlog-t269   461 T82,T94
+      2026-11-28T14:23:41Z builds-on diagram-backlog-t270   461 T95,T96
+      2026-11-28T14:23:41Z prewarm  diagram-backlog-t270   since f6824a86a05e824684318000b9d11628102440a5, pi
+      2026-11-28T14:23:41Z take     diagram-backlog-t270   461 T95,T96
+  2026-11-28T02:06:13Z - 2026-11-28T02:07:03Z    6 samples  rustc max 17 sum   69  anon max 3.59  trees 3  pool events in the 10 min before: ['done', 'release']
+      2026-11-28T02:03:53Z done     diagram-backlog-b1     461 T63
+      2026-11-28T02:03:53Z release  diagram-backlog-b1     461 T63
+  2026-11-28T22:19:48Z - 2026-11-28T22:21:38Z   11 samples  rustc max 17 sum   58  anon max 5.21  trees 4  pool events in the 10 min before: ['prewarm', 'take']
+      2026-11-28T22:12:26Z prewarm  diagram-backlog-t269   since 5f341aab0ba8263a2bd5412569bd4c751b5df424, pi
+      2026-11-28T22:12:26Z take     diagram-backlog-t269   461 T105,T112,T99,T106
+  2026-11-28T05:49:16Z - 2026-11-28T05:49:46Z    4 samples  rustc max 16 sum   54  anon max 3.40  trees 2  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-28T05:49:36Z take     diagram-backlog-t269   462 T301
+      2026-11-28T05:49:42Z builds-on diagram-backlog-t271   462 T550
+      2026-11-28T05:49:42Z prewarm  diagram-backlog-t271   since bdfc50a764aa3c1ad2a218e70e78531890d9a43f, pi
+      2026-11-28T05:49:42Z take     diagram-backlog-t271   462 T550
+  2026-11-28T18:39:32Z - 2026-11-28T18:40:12Z    5 samples  rustc max 21 sum   54  anon max 5.06  trees 3  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T18:39:30Z done     diagram-backlog-t271   461 T129
+      2026-11-28T18:39:30Z release  diagram-backlog-t271   461 T129
+      2026-11-28T18:39:31Z lane     diagram-backlog-land   2388e7c4ba7fef5d3d9ce573918f31c327b5b0ef
+      2026-11-28T18:39:56Z lane     diagram-backlog-land   2388e7c4ba7fef5d3d9ce573918f31c327b5b0ef
+  2026-11-28T15:49:38Z - 2026-11-28T15:50:58Z    8 samples  rustc max 12 sum   53  anon max 4.20  trees 3  pool events in the 10 min before: []
+  2026-11-28T15:51:28Z - 2026-11-28T15:53:08Z   11 samples  rustc max  9 sum   52  anon max 3.84  trees 2  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T15:51:17Z done     diagram-backlog-b1     462 T559
+      2026-11-28T15:51:17Z release  diagram-backlog-b1     462 T559
+      2026-11-28T15:51:18Z lane     diagram-backlog-land   b3d5083e2a44d14dffa41a8fcd39c1403a0467eb
+      2026-11-28T15:51:36Z lane     diagram-backlog-land   b3d5083e2a44d14dffa41a8fcd39c1403a0467eb
+  2026-11-28T18:10:47Z - 2026-11-28T18:11:57Z    6 samples  rustc max 23 sum   50  anon max 5.56  trees 3  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T18:05:47Z done     diagram-backlog-t269   462 T567
+      2026-11-28T18:05:47Z release  diagram-backlog-t269   462 T567
+      2026-11-28T18:11:11Z lane     diagram-backlog-land   93f053155d8790491619b69c01a19030308bc2e0
+  2026-11-28T03:29:47Z - 2026-11-28T03:30:37Z    6 samples  rustc max 14 sum   48  anon max 2.90  trees 3  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T03:27:08Z lane     diagram-backlog-land   435ba23958e704ad1faa49d1a97fc3008e2cd0ae
+      2026-11-28T03:27:52Z done     diagram-backlog-t271   461 T75,T27
+      2026-11-28T03:27:52Z release  diagram-backlog-t271   461 T75,T27
+      2026-11-28T03:28:31Z lane     diagram-backlog-land   435ba23958e704ad1faa49d1a97fc3008e2cd0ae
+  2026-11-28T03:39:17Z - 2026-11-28T03:40:37Z    9 samples  rustc max 12 sum   44  anon max 2.50  trees 0  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T03:32:05Z lane     diagram-backlog-land   435ba23958e704ad1faa49d1a97fc3008e2cd0ae
+      2026-11-28T03:39:08Z done     diagram-backlog-t270   461 T76,T26
+      2026-11-28T03:39:08Z release  diagram-backlog-t270   461 T76,T26
+      2026-11-28T03:40:15Z lane     diagram-backlog-land   435ba23958e704ad1faa49d1a97fc3008e2cd0ae
+  2026-11-28T05:43:45Z - 2026-11-28T05:44:15Z    4 samples  rustc max 15 sum   44  anon max 2.77  trees 4  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'release', 'take']
+      2026-11-28T05:38:51Z release  diagram-backlog-t269   462 T543,T545,T555,T146,T206,T107,T173,T120,T544
+      2026-11-28T05:38:51Z take     diagram-backlog-t269   462 T543,T545,T555,T146,T206,T107,T173,T120,T544
+      2026-11-28T05:39:42Z builds-on diagram-backlog-t269   462 T545,T555
+      2026-11-28T05:39:42Z take     diagram-backlog-t269   462 T545,T555
+  2026-11-28T03:54:47Z - 2026-11-28T03:55:47Z    7 samples  rustc max 14 sum   43  anon max 2.70  trees 0  pool events in the 10 min before: []
+  2026-11-28T04:40:54Z - 2026-11-28T04:41:34Z    5 samples  rustc max 12 sum   42  anon max 1.79  trees 3  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'release', 'take']
+      2026-11-28T04:39:47Z take     diagram-backlog-t269   461 T81
+      2026-11-28T04:40:18Z take     diagram-backlog-t270   462 T562
+      2026-11-28T04:40:30Z done     diagram-backlog-t271   462 T321
+      2026-11-28T04:40:30Z release  diagram-backlog-t271   462 T321
+  2026-11-28T15:47:28Z - 2026-11-28T15:49:08Z   11 samples  rustc max  9 sum   41  anon max 3.77  trees 3  pool events in the 10 min before: []
+  2026-11-28T00:36:21Z - 2026-11-28T00:36:51Z    4 samples  rustc max 15 sum   38  anon max 2.86  trees 2  pool events in the 10 min before: ['done', 'prewarm', 'release', 'take']
+      2026-11-28T00:26:27Z done     diagram-backlog-t269   461 T22
+      2026-11-28T00:26:27Z release  diagram-backlog-t269   461 T22
+      2026-11-28T00:34:25Z done     diagram-backlog-t271   461 T68
+      2026-11-28T00:34:25Z release  diagram-backlog-t271   461 T68
+  2026-11-28T11:33:59Z - 2026-11-28T11:35:29Z    8 samples  rustc max 13 sum   33  anon max 2.48  trees 1  pool events in the 10 min before: ['builds-on', 'lane', 'take']
+      2026-11-28T11:33:23Z lane     diagram-backlog-land   70fcb765a5d4a85f03c04274c676ab8fea0a6926
+      2026-11-28T11:33:59Z take     diagram-backlog-t269   461 T107
+      2026-11-28T11:34:00Z builds-on diagram-backlog-t270   461 T77,T79
+      2026-11-28T11:34:00Z take     diagram-backlog-t270   461 T77,T79
+  2026-11-28T22:18:38Z - 2026-11-28T22:19:18Z    5 samples  rustc max 17 sum   31  anon max 5.34  trees 4  pool events in the 10 min before: ['prewarm', 'take']
+      2026-11-28T22:12:26Z prewarm  diagram-backlog-t269   since 5f341aab0ba8263a2bd5412569bd4c751b5df424, pi
+      2026-11-28T22:12:26Z take     diagram-backlog-t269   461 T105,T112,T99,T106
+  2026-11-28T13:44:40Z - 2026-11-28T13:45:10Z    4 samples  rustc max 15 sum   30  anon max 2.13  trees 1  pool events in the 10 min before: ['lane', 'prewarm', 'take']
+      2026-11-28T13:44:41Z prewarm  diagram-backlog-b1     since f6824a86a05e824684318000b9d11628102440a5, pi
+      2026-11-28T13:44:41Z prewarm  diagram-backlog-t271   since f6824a86a05e824684318000b9d11628102440a5, pi
+      2026-11-28T13:44:41Z take     diagram-backlog-b1     462 T559
+      2026-11-28T13:44:41Z take     diagram-backlog-t271   462 T565
+  2026-11-28T03:26:16Z - 2026-11-28T03:26:36Z    3 samples  rustc max 14 sum   29  anon max 2.86  trees 4  pool events in the 10 min before: ['done', 'release', 'take']
+      2026-11-28T03:17:12Z done     diagram-backlog-t270   461 T74
+      2026-11-28T03:17:12Z release  diagram-backlog-t270   461 T74
+      2026-11-28T03:17:45Z take     diagram-backlog-t270   461 T76,T26
+  2026-11-28T12:05:07Z - 2026-11-28T12:07:17Z   13 samples  rustc max  8 sum   29  anon max 1.66  trees 4  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-28T12:02:51Z done     diagram-backlog-b1     462 T301,T374
+      2026-11-28T12:02:51Z release  diagram-backlog-b1     462 T301,T374
+      2026-11-28T12:03:30Z take     diagram-backlog-b1     462 T560
+      2026-11-28T12:05:08Z lane     diagram-backlog-land   9154c44577702a383e0e21bdef541d41b0f694a4
+  2026-11-28T12:41:06Z - 2026-11-28T12:41:46Z    5 samples  rustc max 10 sum   29  anon max 2.08  trees 2  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-28T12:35:49Z done     diagram-backlog-t271   462 T563
+      2026-11-28T12:35:49Z release  diagram-backlog-t271   462 T563
+      2026-11-28T12:40:35Z lane     diagram-backlog-land   91e3890f40db9359056131027b8fa31b35d7a643
+  the big episodes by what came before: {'after a take/prewarm': 43, 'no pool event': 25, 'after a lane event only': 17}
+
+the 15 highest-rustc samples and what was open:
+  2026-11-28T14:07:21Z rustc 60 anon 8.97 held 4 class checks: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:07:11Z rustc 56 anon 8.47 held 4 class checks: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T13:49:00Z rustc 54 anon 7.88 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:48:40Z rustc 53 anon 7.32 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:48:50Z rustc 53 anon 7.71 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:49:10Z rustc 53 anon 8.01 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T14:07:01Z rustc 53 anon 8.16 held 4 class checks: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:06:51Z rustc 51 anon 7.91 held 4 class checks: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T13:49:20Z rustc 50 anon 8.08 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:49:30Z rustc 50 anon 8.07 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T03:59:08Z rustc 49 anon 7.20 held 4 class prewarm: {('-t270', 'prewarm', 'prewarm'): 1}
+  2026-11-28T13:48:30Z rustc 48 anon 7.21 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:49:40Z rustc 48 anon 8.01 held 4 class checks: {('-land', 'land', 'lint'): 1}
+  2026-11-28T14:06:41Z rustc 48 anon 7.30 held 4 class checks: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:07:31Z rustc 48 anon 8.58 held 4 class checks: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+
+the 12 highest-anon samples: rustc, the compiling lines open, and rustc past 22 x those lines:
+  2026-11-28T14:07:21Z anon 8.97 rustc 60 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:07:41Z anon 8.65 rustc 44 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:07:31Z anon 8.58 rustc 48 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:07:11Z anon 8.47 rustc 56 past  0 held 4: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T03:59:48Z anon 8.43 rustc 46 past 24 held 4: {('-t270', 'prewarm', 'prewarm'): 1}
+  2026-11-28T14:07:51Z anon 8.42 rustc 40 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:08:11Z anon 8.32 rustc 32 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'lint'): 1}
+  2026-11-28T14:08:52Z anon 8.21 rustc 31 past  0 held 4: {('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1, ('-t269', 'builder-checks', 'build'): 1}
+  2026-11-28T14:07:01Z anon 8.16 rustc 53 past  0 held 4: {('-t269', 'builder-checks', 'lint'): 1, ('-land', 'land', 'cover-build'): 1, ('-t271', 'builder-checks', 'lint'): 1}
+  2026-11-28T13:49:20Z anon 8.08 rustc 50 past 28 held 4: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:49:30Z anon 8.07 rustc 50 past 28 held 4: {('-land', 'land', 'lint'): 1}
+  2026-11-28T13:49:50Z anon 8.05 rustc 46 past 24 held 4: {('-land', 'land', 'lint'): 1}
+
+pre-warm: 90 pre-warms started, 1094 crate builds, 265.4 build-minutes, 2.95 minutes a handout
+
+==== window 11-29 from 08:46Z: 2026-11-29T08:46:00Z to 2026-11-29T20:00:00Z, 3910 samples of 10 s ====
+rustc past 22 x the open lines (a lower bound on unrecorded builds): 194 samples, 795 rustc-samples, the largest 19 at 2026-11-29T15:08:32Z
+class    samples  rustc-samples  share   max rustc  max anon GiB   samples with rustc>=12
+checks      1635           6954   79.3%         37          8.93   171
+prewarm      344           1050   12.0%         29          7.45   20
+none        1931            764    8.7%         19          6.63   10
+
+rustc with no slot-bounded step open: 84 episodes, 186 samples; 28 of them of 6+ rustc or 30 s+:
+  2026-11-29T17:42:36Z - 2026-11-29T17:43:56Z    9 samples  rustc max 14 sum   75  anon max 6.39  trees 1  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T17:37:40Z take     diagram-backlog-t269   461 T148
+      2026-11-29T17:40:04Z done     diagram-backlog-t270   464 T55
+      2026-11-29T17:40:04Z release  diagram-backlog-t270   464 T55
+      2026-11-29T17:43:35Z lane     diagram-backlog-land   f53bd3e36068f27452e56d25188e4f2ea9975125
+  2026-11-29T16:35:52Z - 2026-11-29T16:37:43Z   11 samples  rustc max 11 sum   73  anon max 6.61  trees 2  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T16:35:39Z take     diagram-backlog-t269   461 T100
+      2026-11-29T16:36:22Z done     diagram-backlog-t270   464 464:T51,461:T91,461:T99,461:T105,461:T106,461:
+      2026-11-29T16:36:22Z release  diagram-backlog-t270   464 464:T51,461:T91,461:T99,461:T105,461:T106,461:
+      2026-11-29T16:36:24Z lane     diagram-backlog-land   2fc1e11f7075b980c563cf664beec765c0a9aef3
+  2026-11-29T08:49:25Z - 2026-11-29T08:50:35Z    8 samples  rustc max 14 sum   72  anon max 5.65  trees 3  pool events in the 10 min before: ['done', 'lane', 'release', 'take']
+      2026-11-29T08:47:49Z lane     diagram-backlog-land   3257183bdc348b45b5467618290ecec48f24e9a3
+      2026-11-29T08:48:53Z take     diagram-backlog-t269   462 T572
+      2026-11-29T08:48:53Z take     diagram-backlog-t270   462 T585
+      2026-11-29T08:48:55Z take     diagram-backlog-t271   462 T594
+  2026-11-29T17:20:45Z - 2026-11-29T17:21:35Z    6 samples  rustc max 12 sum   49  anon max 6.24  trees 2  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T17:20:48Z release  diagram-backlog-t270   464 464:T51,461:T91,461:T99,461:T105,461:T106,461:
+      2026-11-29T17:20:53Z lane     diagram-backlog-land   80658ec64fd2ace62b8e5ae8af87cb161c39b7f3
+      2026-11-29T17:21:17Z prewarm  diagram-backlog-t270   since a865a88401c36eb36af3b40bdef5b529ffd35d72, pi
+      2026-11-29T17:21:17Z take     diagram-backlog-t270   461 T92,T148
+  2026-11-29T18:02:36Z - 2026-11-29T18:03:36Z    7 samples  rustc max 14 sum   41  anon max 6.49  trees 0  pool events in the 10 min before: ['lane']
+      2026-11-29T18:02:26Z lane     diagram-backlog-land   f53bd3e36068f27452e56d25188e4f2ea9975125
+  2026-11-29T18:21:47Z - 2026-11-29T18:22:17Z    4 samples  rustc max 12 sum   36  anon max 6.53  trees 0  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-29T18:21:34Z done     diagram-backlog-t269   464 464:T51,461:T91,461:T99,461:T105,461:T106,461:
+      2026-11-29T18:21:34Z release  diagram-backlog-t269   464 464:T51,461:T91,461:T99,461:T105,461:T106,461:
+      2026-11-29T18:21:37Z lane     diagram-backlog-land   f53bd3e36068f27452e56d25188e4f2ea9975125
+  2026-11-29T08:46:55Z - 2026-11-29T08:47:45Z    6 samples  rustc max 12 sum   34  anon max 6.63  trees 0  pool events in the 10 min before: ['done', 'lane', 'release', 'take']
+      2026-11-29T08:42:20Z take     diagram-backlog-t269   464 T36
+      2026-11-29T08:43:44Z done     diagram-backlog-t269   464 T36
+      2026-11-29T08:43:44Z release  diagram-backlog-t269   464 T36
+      2026-11-29T08:46:53Z lane     diagram-backlog-land   3257183bdc348b45b5467618290ecec48f24e9a3
+  2026-11-29T10:21:27Z - 2026-11-29T10:21:47Z    3 samples  rustc max 11 sum   26  anon max 5.42  trees 3  pool events in the 10 min before: ['done', 'prewarm', 'release', 'take']
+      2026-11-29T10:11:36Z done     diagram-backlog-t269   462 T581
+      2026-11-29T10:11:36Z release  diagram-backlog-t269   462 T581
+      2026-11-29T10:12:07Z prewarm  diagram-backlog-t269   since 9ab7cc7921852dec8e73fe787364d0a0e966a279, pi
+      2026-11-29T10:12:07Z take     diagram-backlog-t269   464 T43
+  2026-11-29T11:46:00Z - 2026-11-29T11:47:00Z    7 samples  rustc max  5 sum   24  anon max 5.04  trees 0  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-29T11:45:50Z done     diagram-backlog-t269   464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T1
+      2026-11-29T11:45:50Z release  diagram-backlog-t269   464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T1
+      2026-11-29T11:45:52Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+  2026-11-29T11:02:39Z - 2026-11-29T11:03:49Z    7 samples  rustc max  7 sum   21  anon max 5.32  trees 0  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T10:53:42Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T10:55:21Z done     diagram-backlog-t269   464 T44
+      2026-11-29T10:55:21Z release  diagram-backlog-t269   464 T44
+      2026-11-29T11:02:36Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+  2026-11-29T15:08:32Z - 2026-11-29T15:08:32Z    1 samples  rustc max 19 sum   19  anon max 5.83  trees 3  pool events in the 10 min before: ['done', 'prewarm', 'release', 'take']
+      2026-11-29T15:07:19Z done     diagram-backlog-t271   464 T50
+      2026-11-29T15:07:19Z release  diagram-backlog-t271   464 T50
+      2026-11-29T15:07:54Z prewarm  diagram-backlog-t271   since f82f9e1dd6afe0595d83fc5da5372f70924883b7, pi
+      2026-11-29T15:07:54Z take     diagram-backlog-t271   461 T97,T183
+  2026-11-29T11:24:49Z - 2026-11-29T11:25:29Z    5 samples  rustc max  6 sum   17  anon max 5.18  trees 0  pool events in the 10 min before: ['done', 'lane', 'release']
+      2026-11-29T11:16:47Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T11:17:19Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T11:17:20Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T11:24:44Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+  2026-11-29T14:41:46Z - 2026-11-29T14:41:56Z    2 samples  rustc max  9 sum   17  anon max 4.49  trees 3  pool events in the 10 min before: ['done', 'lane', 'release', 'take']
+      2026-11-29T14:34:35Z take     diagram-backlog-t271   464 T35
+      2026-11-29T14:36:21Z lane     diagram-backlog-land   9133c919da6e361e3e243b5f3e96ca19e89a5a8e
+      2026-11-29T14:36:37Z lane     diagram-backlog-land   9133c919da6e361e3e243b5f3e96ca19e89a5a8e
+      2026-11-29T14:36:38Z lane     diagram-backlog-land   9133c919da6e361e3e243b5f3e96ca19e89a5a8e
+  2026-11-29T14:10:20Z - 2026-11-29T14:10:50Z    4 samples  rustc max  7 sum   13  anon max 2.21  trees 0  pool events in the 10 min before: []
+  2026-11-29T09:14:37Z - 2026-11-29T09:14:57Z    3 samples  rustc max  5 sum   11  anon max 3.55  trees 3  pool events in the 10 min before: ['done', 'prewarm', 'release', 'take']
+      2026-11-29T09:12:20Z done     diagram-backlog-t271   462 T566
+      2026-11-29T09:12:20Z release  diagram-backlog-t271   462 T566
+      2026-11-29T09:12:37Z prewarm  diagram-backlog-t271   since 13d7c365e758d37e622f3be43c99898690ddef18, pi
+      2026-11-29T09:12:37Z take     diagram-backlog-t271   464 T05,T13,T21,T22,T19,T12,T11,T15,T29,T14,T27,T2
+  2026-11-29T16:22:51Z - 2026-11-29T16:23:11Z    3 samples  rustc max  8 sum   11  anon max 4.84  trees 1  pool events in the 10 min before: ['done', 'prewarm', 'release', 'take']
+      2026-11-29T16:20:48Z done     diagram-backlog-t269   461 T174
+      2026-11-29T16:20:48Z release  diagram-backlog-t269   461 T174
+      2026-11-29T16:23:06Z prewarm  diagram-backlog-t269   since 47419a5f5a5ea22e041d31c154728405b5279288, pi
+      2026-11-29T16:23:06Z take     diagram-backlog-t269   461 T156
+  2026-11-29T17:28:45Z - 2026-11-29T17:28:45Z    1 samples  rustc max 11 sum   11  anon max 5.12  trees 2  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T17:20:53Z lane     diagram-backlog-land   80658ec64fd2ace62b8e5ae8af87cb161c39b7f3
+      2026-11-29T17:21:17Z prewarm  diagram-backlog-t270   since a865a88401c36eb36af3b40bdef5b529ffd35d72, pi
+      2026-11-29T17:21:17Z take     diagram-backlog-t270   461 T92,T148
+      2026-11-29T17:28:41Z lane     diagram-backlog-land   80658ec64fd2ace62b8e5ae8af87cb161c39b7f3
+  2026-11-29T08:52:05Z - 2026-11-29T08:52:05Z    1 samples  rustc max 10 sum   10  anon max 4.24  trees 3  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T08:48:55Z take     diagram-backlog-t271   462 T594
+      2026-11-29T08:51:35Z release  diagram-backlog-t269   462 T572
+      2026-11-29T08:51:44Z prewarm  diagram-backlog-t269   since bc20cd3231f2c5e4222560bf805b7ab96132869d, pi
+      2026-11-29T08:51:44Z take     diagram-backlog-t269   462 T574
+  2026-11-29T10:54:49Z - 2026-11-29T10:54:59Z    2 samples  rustc max  9 sum   10  anon max 5.17  trees 1  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T10:52:57Z take     diagram-backlog-t269   464 T44
+      2026-11-29T10:53:01Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T10:53:01Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+      2026-11-29T10:53:42Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+  2026-11-29T12:04:10Z - 2026-11-29T12:04:20Z    2 samples  rustc max  9 sum   10  anon max 4.60  trees 0  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T11:57:43Z take     diagram-backlog-t269   main r39
+      2026-11-29T12:00:11Z done     diagram-backlog-t269   main r39
+      2026-11-29T12:00:11Z release  diagram-backlog-t269   main r39
+      2026-11-29T12:04:06Z lane     diagram-backlog-land   3f8a8ac68fe8895dcae87303e18c6d628cb4e740
+  2026-11-29T12:07:40Z - 2026-11-29T12:08:10Z    3 samples  rustc max  7 sum   10  anon max 4.83  trees 1  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T12:05:48Z take     diagram-backlog-t269   464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T1
+      2026-11-29T12:07:55Z done     diagram-backlog-t269   464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T1
+      2026-11-29T12:07:55Z release  diagram-backlog-t269   464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T1
+      2026-11-29T12:07:56Z lane     diagram-backlog-land   3f8a8ac68fe8895dcae87303e18c6d628cb4e740
+  2026-11-29T11:16:39Z - 2026-11-29T11:17:09Z    4 samples  rustc max  3 sum    9  anon max 4.89  trees 0  pool events in the 10 min before: ['done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T11:14:57Z release  diagram-backlog-t270   462 T610
+      2026-11-29T11:16:12Z done     diagram-backlog-t269   464 T20
+      2026-11-29T11:16:12Z release  diagram-backlog-t269   464 T20
+      2026-11-29T11:16:47Z lane     diagram-backlog-land   1f61eb666d29d280bc9d8c36cab066dacd46b96b
+  2026-11-29T09:43:05Z - 2026-11-29T09:43:05Z    1 samples  rustc max  8 sum    8  anon max 3.62  trees 2  pool events in the 10 min before: ['lane']
+      2026-11-29T09:43:02Z lane     diagram-backlog-land   fca2b7c2405435138b9e3d1ed7fc0147de626220
+  2026-11-29T11:56:40Z - 2026-11-29T11:56:40Z    1 samples  rustc max  6 sum    6  anon max 4.80  trees 1  pool events in the 10 min before: ['prewarm', 'take']
+      2026-11-29T11:56:15Z prewarm  diagram-backlog-t269   since 09206c761cda626ef50d712f74059863b8c329d0, pi
+      2026-11-29T11:56:15Z take     diagram-backlog-t269   462 T612
+  2026-11-29T17:30:25Z - 2026-11-29T17:30:55Z    3 samples  rustc max  4 sum    6  anon max 4.93  trees 2  pool events in the 10 min before: ['builds-on', 'done', 'lane', 'prewarm', 'release', 'take']
+      2026-11-29T17:29:59Z lane     diagram-backlog-land   80658ec64fd2ace62b8e5ae8af87cb161c39b7f3
+      2026-11-29T17:30:24Z builds-on diagram-backlog-t270   461 T148
+      2026-11-29T17:30:24Z prewarm  diagram-backlog-t270   since 618f24b37624e933a5ecf53c39df83b117ed418c, pi
+      2026-11-29T17:30:24Z take     diagram-backlog-t270   461 T148
+  the big episodes by what came before: {'after a take/prewarm': 22, 'after a lane event only': 5, 'no pool event': 1}
+
+the 15 highest-rustc samples and what was open:
+  2026-11-29T15:22:38Z rustc 37 anon 6.78 held 3 class checks: {('-t271', 'prewarm', 'prewarm'): 1, ('-land', 'land', 'cover-build'): 1}
+  2026-11-29T15:22:48Z rustc 35 anon 7.17 held 3 class checks: {('-t271', 'prewarm', 'prewarm'): 1, ('-land', 'land', 'cover-build'): 1}
+  2026-11-29T15:22:58Z rustc 35 anon 7.07 held 3 class checks: {('-t271', 'prewarm', 'prewarm'): 1, ('-land', 'land', 'cover-build'): 1}
+  2026-11-29T15:23:08Z rustc 35 anon 7.23 held 3 class checks: {('-t271', 'prewarm', 'prewarm'): 1, ('-land', 'land', 'cover-build'): 1}
+  2026-11-29T19:55:54Z rustc 29 anon 4.74 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+  2026-11-29T08:58:45Z rustc 28 anon 8.15 held 2 class checks: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T19:56:04Z rustc 28 anon 4.89 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+  2026-11-29T16:02:29Z rustc 27 anon 7.99 held 2 class checks: {('-land', 'done', 'cover-build'): 1, ('-t269', 'builder-checks', 'lint'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T19:55:44Z rustc 27 anon 4.43 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+  2026-11-29T19:55:14Z rustc 26 anon 4.06 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+  2026-11-29T19:55:34Z rustc 26 anon 4.36 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+  2026-11-29T08:59:25Z rustc 25 anon 8.91 held 3 class checks: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:58:55Z rustc 24 anon 8.45 held 2 class checks: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:59:35Z rustc 24 anon 8.83 held 3 class checks: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T19:55:04Z rustc 24 anon 4.01 held 3 class prewarm: {('-t269', 'prewarm', 'prewarm'): 1}
+
+the 12 highest-anon samples: rustc, the compiling lines open, and rustc past 22 x those lines:
+  2026-11-29T08:59:15Z anon 8.93 rustc 23 past  0 held 3: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:59:25Z anon 8.91 rustc 25 past  0 held 3: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:59:35Z anon 8.83 rustc 24 past  0 held 3: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T16:01:38Z anon 8.59 rustc 21 past  0 held 3: {('-land', 'done', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T09:35:54Z anon 8.45 rustc 21 past  0 held 2: {('-land', 'land', 'cover-build'): 1, ('-t269', 'rust-test', 'build'): 1}
+  2026-11-29T08:58:55Z anon 8.45 rustc 24 past  0 held 2: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:59:05Z anon 8.40 rustc 21 past  0 held 3: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T16:02:39Z anon 8.16 rustc 21 past  0 held 2: {('-land', 'done', 'cover-build'): 1, ('-t269', 'builder-checks', 'lint'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T08:58:45Z anon 8.15 rustc 28 past  0 held 2: {('-t269', 'rust-cover', 'cover-build'): 1, ('-check', 'check-tier', 'build'): 1}
+  2026-11-29T09:36:35Z anon 8.13 rustc 17 past  0 held 2: {('-land', 'land', 'cover-build'): 1}
+  2026-11-29T09:36:04Z anon 8.11 rustc 19 past  0 held 2: {('-land', 'land', 'cover-build'): 1, ('-t269', 'rust-test', 'build'): 1}
+  2026-11-29T09:36:14Z anon 8.08 rustc 20 past  0 held 2: {('-land', 'land', 'cover-build'): 1, ('-t269', 'rust-test', 'build'): 1}
+
+pre-warm: 59 pre-warms started, 636 crate builds, 103.6 build-minutes, 1.76 minutes a handout
+
+11-28: the launcher's lead, handout to its pre-warm's first line: n 84, median 54.1 s, 90th 332.0 s, max 1772.0 s; 6 pre-warms wrote no line within 30 min (nothing moved, or ended first)
+
+11-29 from 08:46Z: the launcher's lead, handout to its pre-warm's first line: n 50, median 44.3 s, 90th 883.1 s, max 1565.8 s; 9 pre-warms wrote no line within 30 min (nothing moved, or ended first)

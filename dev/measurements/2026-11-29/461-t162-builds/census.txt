@@ -1,0 +1,21 @@
+looks: 1022, 2026-11-29T19:59:50Z to 2026-11-29T20:33:53Z
+
+origin              rustc-looks  most at once  RSS max GiB  under a slot  episodes (tree: count, seconds each)
+checks:test                 347             7         1.39  [False, True]  -check: 2, 52,98; -t270: 10, 6,106,10,8,12,2,2,2,6,14; -t271: 6, 30,14,12,24,28,52; ?: 1, 2
+prewarm                     299             3         1.16  [False, True]  -t269: 10, 46,12,10,2,20,62,2,12,38,14; -t270: 1, 138; -t271: 2, 116,38; ?: 1, 2
+tool-rebuild                235            10         1.49  [False]       -check: 4, 10,10,14,16; -t270: 8, 2,18,4,4,20,6,12,2; -t271: 6, 16,10,8,6,20,28; ?: 1, 2
+checks:lint                 103             3         0.76  [False, True]  -t270: 7, 54,2,12,2,2,4,18; -t271: 3, 6,32,38; ?: 1, 2
+checks:cover                 72             6         1.66  [True]        -t270: 5, 20,10,2,2,68
+guard-rebuild                33             2         0.92  [False]       -check: 2, 2,12; -t270: 2, 26,2
+
+looks with an unslotted compile beside a slotted one: 59 of 1022; the most unslotted at once: 10 at 2026-11-29T20:17:35Z (10 compiler processes in all)
+
+l7r-* processes (every `lane` one, any other over 200 MB): pid, first and last look, RSS MiB first / max / last
+   3170226 l7r-gate        lane wait                                          2026-11-29T19:59:50Z - 2026-11-29T20:33:53Z (1022 looks)  17 / 17 / 13
+   3267929 l7r-gate        lane wait                                          2026-11-29T19:59:50Z - 2026-11-29T20:28:05Z (848 looks)  17 / 17 / 16
+   3269073 l7r-gate        lane --work /diagram/.clones/diagram-backlog/.git  2026-11-29T19:59:50Z - 2026-11-29T20:27:43Z (837 looks)  14 / 14 / 10
+   3269091 l7r-gate        lane --work --tier check /diagram/.clones/diagram- 2026-11-29T19:59:50Z - 2026-11-29T20:33:53Z (1022 looks)  11 / 11 / 7
+     43827 l7r-gate        lane hold                                          2026-11-29T20:27:43Z - 2026-11-29T20:27:43Z (1 looks)  6 / 6 / 6
+    223425 l7r-gate        measure task-time --root /diagram/.clones/diagram- 2026-11-29T20:33:41Z - 2026-11-29T20:33:53Z (7 looks)  721 / 721 / 380
+  other l7r-* over 200 MB: 29 processes, RSS max 721 MiB, median of their maxima 419 MiB
+  guard hook processes over 200 MB: at most 1 at one look (2026-11-29T20:11:23Z), 0.41 GiB together; looks with any: 32 of 1022
