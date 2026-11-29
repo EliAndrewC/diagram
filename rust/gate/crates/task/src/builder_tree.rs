@@ -431,6 +431,7 @@ fn take(
     }
     let turn = lock(&p.common, env.lock_tries);
     let mut trees = builder_pool::read_all(&p.common);
+    large::set(&p.clone);
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;
     }
@@ -982,6 +983,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 mod base;
 mod check;
 mod env;
+mod large;
 mod settled;
 mod start;
 

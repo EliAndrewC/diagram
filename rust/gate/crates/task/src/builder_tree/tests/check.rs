@@ -100,6 +100,15 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
         "{}",
         none.stderr
     );
+}
+
+#[test]
+fn the_correctness_tier_s_tree_is_made_again_where_gone_and_dropped_only_while_no_runner_lives() {
+    let (dir, root) = world("pool-check-gone");
+    let mut e = env(&dir);
+    let tree = dir.join("repo-check");
+    let tree_text = tree.to_string_lossy().into_owned();
+    assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
     // gone from disk: made again at its path, its cache kept
     std::fs::create_dir_all(e.cache.join("repo-check/debug")).unwrap();
     std::fs::remove_dir_all(&tree).unwrap();
@@ -133,9 +142,9 @@ fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() 
     std::fs::create_dir_all(&lock_dir).unwrap();
     let lock = std::fs::File::create(lock_dir.join("check.lock")).unwrap();
     assert!(l7r_shared::tool::flock(&lock, "-n"));
-    let held = run(&words(&["drop", &tree_text]), &root, &e);
-    assert_eq!(held.code, 2);
-    assert!(held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop first"), "{}", held.stderr);
+    let while_held = run(&words(&["drop", &tree_text]), &root, &e);
+    assert_eq!(while_held.code, 2);
+    assert!(while_held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop first"), "{}", while_held.stderr);
     let _ = l7r_shared::tool::flock(&lock, "-u");
     let dropped = run(&words(&["drop", &tree_text]), &root, &e);
     assert_eq!(dropped.code, 0, "{}", dropped.stderr);

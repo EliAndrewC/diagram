@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use super::super::super::tests::has;
+use super::super::super::unfinished::asked;
 use super::super::apply::{apply, verified, Applied};
 use super::super::Form;
 use super::{cli, commit, git, record, trees, with_line, REVIEW, TASKS_MD};
@@ -423,5 +424,48 @@ fn a_stacked_apply_lays_a_second_commit_over_the_first_s_staged_paths() {
     has(
         &alone.stderr,
         "usage: l7r-gate land --carry [--no-commit [--stacked]]",
+    );
+}
+
+/// The `diff` commands among `asked` that pass over the whole tree - no pathspec after `--` - each its arguments joined.
+fn tree_wide(asked: &[Vec<String>]) -> Vec<String> {
+    asked
+        .iter()
+        .filter(|a| a.iter().any(|w| w == "diff") && !a.iter().any(|w| w == "--"))
+        .map(|a| a.join(" "))
+        .collect()
+}
+
+#[test]
+fn the_apply_asks_git_one_tree_wide_question_before_the_pick_and_one_after() {
+    // RED FIRST (462 T594): the verified end asked four (`diff --diff-filter=U` twice, `diff --cached`, `diff HEAD`), three of
+    // them a stat of every tracked file, and the refusals before the pick two more - 6 on a clean apply; measured on 462 T591's
+    // replay, 155, 154, 143 and 58 ms in the clone's 31,652-file tree. Now the index alone is asked, once each side of the pick,
+    // and the applied files' change against HEAD is asked of those files alone.
+    let (_dir, root, builder) = trees("apply-asks");
+    commit(
+        &builder,
+        "T594: code",
+        &[("rust/held.rs", "fn held() {}\n")],
+    );
+    let sha = head(&builder);
+    let (applied, every) = asked(|| apply(&root, &sha, false));
+    assert!(
+        matches!(applied, Ok(Applied::Verified { files: 1, .. })),
+        "{applied:?}"
+    );
+    let index = "diff --cached --name-status --no-renames";
+    assert_eq!(tree_wide(&every), [index, index], "{every:?}");
+    let (end, every) = asked(|| verified(&root, &sha, &[]));
+    assert_eq!(end, Ok(Ok(1)));
+    assert_eq!(tree_wide(&every), [index], "{every:?}");
+    // the applied files' own question, by pathspec
+    has(
+        &every
+            .iter()
+            .map(|a| a.join(" "))
+            .collect::<Vec<_>>()
+            .join("\n"),
+        "--literal-pathspecs diff --name-only --no-renames HEAD -- rust/held.rs",
     );
 }

@@ -42,8 +42,8 @@ pub(super) fn refusal(asked: &Asked) -> Option<String> {
 /// commits the scratch commit the first run made, so a builder refused for its Decisions list who ran again with one had the list
 /// judged and the first run's message committed (461 T171's own test).
 pub(super) fn commit(hand: &Hand, message: &str) -> Result<(i32, String), String> {
-    let had = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;
-    if had.trim() == message.trim() {
+    let scratch = must(&hand.tree, &["log", "-1", "--format=%B", &hand.sha])?;
+    if scratch.trim() == message.trim() {
         return git(&hand.tree, &["commit", "-q", "-C", &hand.sha]);
     }
     let author = must(
