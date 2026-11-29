@@ -139,7 +139,7 @@ never correctness.
 
 ## Closing audit (generator features - constitution VI)
 
-- [ ] `[POLISH] Audit dev/bypass-log.jsonl` - read every entry added during this feature and state
+- [ ] `[POLISH] Audit the bypass log` (`<git common dir>/l7r-records/bypass-log/`, `make audit`; `docs/records/bypass-log.md`) - read every entry added during this feature and state
   here whether each bypass of the reference gate was justified in retrospect. An empty list is the
   expected and best outcome; write "no bypasses" and move on.
 
