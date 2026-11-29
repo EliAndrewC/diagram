@@ -946,6 +946,8 @@ pub use tier::{is_tier, Attempt, Batch};
 use window::{at_once, builder_minutes, own_path, span_minutes};
 
 #[cfg(test)]
+mod check_tier_tests;
+#[cfg(test)]
 mod resumed_tests;
 #[cfg(test)]
 pub mod tests;
