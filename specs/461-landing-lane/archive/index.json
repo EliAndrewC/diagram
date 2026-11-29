@@ -761,6 +761,9 @@
       ],
       "T157": [
         "tasks-done/021-T157-T157.md"
+      ],
+      "T189": [
+        "tasks-done/022-T189-T189.md"
       ]
     },
     "plan-review.json": {
@@ -1115,7 +1118,8 @@
       "tasks-done/018-T188-T188.md",
       "tasks-done/019-T163-T190.md",
       "tasks-done/020-T167-T167.md",
-      "tasks-done/021-T157-T157.md"
+      "tasks-done/021-T157-T157.md",
+      "tasks-done/022-T189-T189.md"
     ],
     "plan-review.json": [
       "plan-review/001-T02-T11.json",
