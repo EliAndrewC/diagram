@@ -80,6 +80,7 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::{self, Found};
+use l7r_gate_task::builder_tree;
 use l7r_gate_task::tick::Section;
 use l7r_shared::builder_pool::{self, Base};
 use l7r_shared::builder_queue::repairs;
@@ -220,7 +221,7 @@ pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<St
 }
 
 /// THE BASE A HAND-IN LANDS ON (the knob `hand-in-base`; 461 T22, T130, plan D19): the land crate's one public reading, which the
-/// binary's runner start (`land_or_hand_in`) asks too. It is the CLONE'S switch record's value (`l7r_shared::tiers::hand_in_base`,
+/// binary's runner start asks through [`followed_base`] (464 T40). It is the CLONE'S switch record's value (`l7r_shared::tiers::hand_in_base`,
 /// found from the git common directory of `cwd`, so a builder's tree at an older commit reads what the coordinator set), an unset
 /// knob `origin`; a `HAND_IN_BASE=` in the environment, the knob until T130, is refused naming `make tiers`.
 ///
@@ -492,10 +493,61 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
 /// `develop` rests on work develop holds and `origin/main` may lack, so it hands in onto `staging` whatever the knob `hand-in-base`
 /// says; any other tree, or one the registry records no start for, hands in where the knob names.
 fn followed(f: &Found, knob: Base) -> Base {
-    match builder_pool::started(f.common(), f.tree()) {
+    from_start(builder_pool::started(f.common(), f.tree()), knob)
+}
+
+/// [`followed`]'s rule over the start the registry records.
+fn from_start(started: Option<builder_pool::Started>, knob: Base) -> Base {
+    match started {
         Some(at) if at.start == "develop" => Base::Staged,
         _ => knob,
     }
+}
+
+/// THE BASE A HAND-IN GOES TO, READ BEFORE IT RUNS (464 T40): the binary's runner start (`land_or_hand_in`) asks this, not
+/// [`base`] alone, so a tree started at `develop` - handed in onto `staging` whatever the knob says ([`followed`]) - starts the
+/// correctness tier's runner as the knob `staged` would. `args` the landing's (`--hand-in <tasks> <feature>`): the tree held by
+/// those tasks in the clone's registry, read before the hand-in releases it; a landing's arguments, or tasks that hold no tree,
+/// read the knob.
+///
+/// # Errors
+/// [`base`]'s.
+pub fn followed_base(args: &[String], cwd: &Path) -> Result<Base, String> {
+    followed_base_of(
+        args,
+        cwd,
+        std::env::var(builder_pool::HAND_IN_BASE).ok().as_deref(),
+    )
+}
+
+/// [`followed_base`] with the variable's value given.
+pub(super) fn followed_base_of(
+    args: &[String],
+    cwd: &Path,
+    var: Option<&str>,
+) -> Result<Base, String> {
+    let knob = base_of(cwd, var)?;
+    let [flag, tasks, feature, ..] = args else {
+        return Ok(knob);
+    };
+    if flag != "--hand-in" {
+        return Ok(knob);
+    }
+    let common = must(
+        cwd,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    )?;
+    let common = Path::new(&common);
+    let (tasks, feature) = (
+        builder_tree::task_list(tasks),
+        builder_tree::feature_key(feature),
+    );
+    let held = builder_pool::read(common)
+        .into_iter()
+        .find(|t| builder_tree::holds(t, &tasks, &feature));
+    Ok(held.map_or(knob, |t| {
+        from_start(builder_pool::started(common, &t.tree), knob)
+    }))
 }
 
 fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {

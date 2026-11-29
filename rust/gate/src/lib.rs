@@ -128,11 +128,12 @@ fn exe() -> PathBuf {
 /// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
 /// D2; T130, plan D17).
 fn land_or_hand_in(args: &[String]) -> Reply {
+    // the land crate's reading of the base the hand-in goes to (461 T22; the clone's switch record since T130; a tree started at
+    // `develop` onto `staging` whatever the knob says, 464 T40), read before the hand-in releases the tree, so the hand-in and its
+    // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
+    let base = land::hand_in_followed_base(args, &here());
     // a hand landing places and lifts the lane's hold itself (461 T160)
     let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
-    // the land crate's one reading of the hand-in base (461 T22; the clone's switch record since T130), so the hand-in and its
-    // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
-    let base = land::hand_in_base(&here());
     let serves = l7r_shared::lane_wake::serves_hand_ins(&base);
     let staged = matches!(base, Ok(l7r_shared::builder_pool::Base::Staged));
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)

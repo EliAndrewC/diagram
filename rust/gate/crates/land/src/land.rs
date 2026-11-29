@@ -38,7 +38,7 @@ mod claims_wait;
 pub mod eject_revert;
 mod groups;
 mod hand_in;
-pub use hand_in::base as hand_in_base;
+pub use hand_in::followed_base as hand_in_followed_base;
 pub use hand_in::lane_started as hand_in_lane_started;
 mod inproc;
 mod keep;

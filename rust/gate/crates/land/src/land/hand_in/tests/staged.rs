@@ -383,3 +383,48 @@ fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
     has(&said.stderr, "git fetch origin failed");
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
+
+/// 464 T40: the binary's runner start reads the base the hand-in GOES to, not the knob alone - a tree started at `develop` hands
+/// in onto `staging` at the knob `origin`, so its start owes the correctness tier's runner as the knob `staged` would; a tree
+/// started at `origin`, tasks that hold no tree and a landing's arguments read the knob, and a refused knob is the same refusal.
+#[test]
+fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
+    use super::super::{base_of, followed_base, followed_base_of};
+    let (_dir, root, t01, t02) = two("followed-base");
+    let common = root.join(".git");
+    let at = |tree: &Path, start: &str| {
+        let s = builder_pool::Started {
+            start: start.to_owned(),
+            base: git(&root, &["rev-parse", "HEAD"]),
+        };
+        builder_pool::set_started(&common, tree, &s).unwrap();
+    };
+    at(&t01, "develop");
+    at(&t02, "origin");
+    let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    // the old reading, the knob alone, says origin for the tree started at develop
+    assert_eq!(base_of(&root, None), Ok(Base::Origin));
+    // from the clone or from the tree, the feature by key or by its directory's name
+    for (cwd, feature) in [(&root, "9001"), (&t01, "specs/9001-a-feature")] {
+        let args = words(&["--hand-in", "T01", feature]);
+        assert_eq!(followed_base_of(&args, cwd, None), Ok(Base::Staged));
+    }
+    let args = words(&["--hand-in", "T01", "9001"]);
+    assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
+    // the knob's own reading wherever the start is not develop
+    for args in [
+        words(&["--hand-in", "T02", "9001"]),
+        words(&["--hand-in", "T09", "9001"]),
+        words(&["--hand-in", "T01", "9002"]),
+        words(&["--hand-in", "T01"]),
+        words(&["F=464", "T01", "9001"]),
+    ] {
+        assert_eq!(
+            followed_base_of(&args, &root, None),
+            Ok(Base::Origin),
+            "{args:?}"
+        );
+    }
+    let err = followed_base_of(&args, &root, Some("clone")).unwrap_err();
+    assert!(err.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
+}
