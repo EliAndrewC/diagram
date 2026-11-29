@@ -48,6 +48,7 @@ use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
 use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 use l7r_shared::speckit::{marks, tasks};
+use l7r_shared::tiers::Reuse;
 use serde_json::json;
 
 use crate::builder_tree::{self, Env};
@@ -138,8 +139,16 @@ fn entry(a: &Ask) -> Option<u64> {
 }
 
 /// The brief's line of the pool's log, beside the take: the entry it serves, for `make builder-done`'s done line (451 T313); a
-/// brief with none names none.
-fn logged(a: &Ask, common: &Path, env: &Env, tree: &Path, holder: &str, departed: bool) {
+/// brief with none names none. Its `reuse` is the builder-reuse it was briefed under (462 T588), which `make task-time` counts
+/// each task's figures under: a line before T588 has none and was fresh.
+fn logged(
+    a: &Ask,
+    common: &Path,
+    env: &Env,
+    (tree, holder): (&Path, &str),
+    departed: bool,
+    reuse: Reuse,
+) {
     let mut line =
         json!({"utc": env.now, "event": "brief", "tree": tree, "detail": holder, "kind": a.kind});
     if let Some(k) = entry(a) {
@@ -151,6 +160,7 @@ fn logged(a: &Ask, common: &Path, env: &Env, tree: &Path, holder: &str, departed
     if departed {
         line["sched_ok"] = json!(env.sched);
     }
+    line["reuse"] = json!(reuse.word());
     builder_tree::log_in(common, &line);
 }
 
@@ -711,7 +721,23 @@ pub(crate) fn hinted(
         Ok(h) => h,
         Err(why) => return refused(why),
     };
-    logged(&a, &common, env, &tree, &holder, departed.is_some());
+    // 462 T588: the knob's builder reuse, but a repair's builder is FRESH whatever it says (461 T16, D7: given what it needs whole)
+    let reuse = if repair.is_some() {
+        Reuse::Fresh
+    } else {
+        l7r_shared::tiers::builder_reuse_at(&tree)
+    };
+    logged(
+        &a,
+        &common,
+        env,
+        (&tree, &holder),
+        departed.is_some(),
+        reuse,
+    );
+    if reuse == Reuse::Warm {
+        let _ = writeln!(notes, "builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree, its cached context kept; a fresh dispatch where none has");
+    }
     let handoff = common
         .join("l7r-handoffs")
         .join(format!("{}-build.md", bundle.join("-")));

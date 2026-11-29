@@ -365,7 +365,7 @@ fn the_entry_a_brief_serves_is_on_the_log_and_on_its_done_line() {
     assert_eq!(took.code, 0, "{}", took.stderr);
     let tree = dir.join("repo-b1");
     let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2}}", tree.display());
+    let brief = format!("{{\"utc\":\"2026-11-26T12:00:00Z\",\"event\":\"brief\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"kind\":\"closing-half\",\"entry\":2,\"reuse\":\"fresh\"}}", tree.display());
     assert!(log().contains(&brief), "{}", log());
     // the successor at its cap, briefed by hand with no ENTRY=: its brief line names none, and its done line still names 2
     let again = run(&at(""), &root, &e, "");
@@ -575,6 +575,12 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
         &format!("{{\"event\": \"batch\", \"batch\": \"9001-1\", \"changes\": [\"aaa\", \"bbb\"]}}\n{{\"event\": \"fixup\", \"batch\": \"9001-1\", \"n\": 1, \"repair\": \"r1\", \"base\": \"{base}\", \"ref\": \"{at}\", \"carried\": [\"aaa\", \"bbb\"]}}\n"),
     );
     let tasks = "9001:T01,9002:T07";
+    // 462 T588: a fix-up's builder is fresh whatever builder-reuse says (461 T16)
+    put(
+        &root,
+        l7r_shared::switches::FILE,
+        &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
+    );
     let ask = |repair: &str| {
         let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", "", repair];
         run(&words(&a), &root, &e, "")
@@ -621,7 +627,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     // the hold is the entry's tasks, and the brief's line names the entry
     assert_eq!(pool_of(&root)[0].tasks, ["9001:T01", "9002:T07"]);
     let log = || std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
-    assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\""));
+    assert!(log().contains("\"kind\":\"fixup\",\"repair\":\"r1\",\"reuse\":\"fresh\""));
+    assert!(!r.stderr.contains("builder-reuse is warm"), "{}", r.stderr);
     // its end, as the hand-in keeps it
     put(&tree, "notes/a.md", "a test\n");
     let f = crate::builder_done::found(&words(&[tasks, "9001"]), &root, "the fix-up", "")
@@ -863,3 +870,20 @@ fn ask_of(t: &str) -> super::Ask<'_> {
 }
 
 mod develop;
+
+/// 462 T588: the brief's line of the pool's log records the builder-reuse it was briefed under, and at `warm` the session is told it
+/// may send the block to a builder that has reported; the block itself is the same, so its length under the cap does not move.
+#[test]
+fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
+    let (dir, root) = world("brief-reuse");
+    put(
+        &root,
+        l7r_shared::switches::FILE,
+        &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
+    );
+    let e = env(&dir);
+    let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
+    assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\"}"),);
+}

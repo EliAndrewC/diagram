@@ -37,6 +37,8 @@ pub struct Extra {
     pub hand_ins: super::handed::HandIns,
     /// The window's lint reds by clippy lint (462 T585, [`lints`](super::lints)).
     pub lint_reds: super::lints::Lints,
+    /// The landed tasks' briefs by the builder reuse they were given (462 T588, [`reuse`](super::reuse)).
+    pub reuse: super::reuse::Reuse,
 }
 
 /// THE BUNDLES (451 T514): each landed task a pool tree was handed out for together with another (`make builder-tree T=a,b`, the

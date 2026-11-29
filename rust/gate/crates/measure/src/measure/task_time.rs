@@ -43,6 +43,7 @@ mod listed;
 pub mod models;
 pub mod program;
 pub mod progress;
+pub mod reuse;
 pub mod sized;
 pub mod tiers;
 mod top;
@@ -593,6 +594,7 @@ pub fn render(
     top::second_tier(&mut out, l, batches, window, &d);
     handed::table(&mut out, &more.hand_ins);
     lints::table(&mut out, &more.lint_reds);
+    reuse::table(&mut out, &more.reuse, more.trees);
     biggest(&mut out, l, &d);
     for (t, k) in landed {
         let _ = writeln!(
@@ -856,6 +858,7 @@ pub fn run(
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
     x.lint_reds = lints::of(&got.aside, window)?;
+    x.reuse = reuse::of(&g.pools, &landed, &x.turns);
     let text = render(
         (&l, &whole),
         (&landed, batches),
@@ -899,6 +902,7 @@ fn extra(
         trees: 0.0,
         hand_ins: handed::HandIns::default(),
         lint_reds: lints::Lints::default(),
+        reuse: reuse::Reuse::default(),
     }
 }
 

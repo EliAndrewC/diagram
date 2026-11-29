@@ -106,7 +106,14 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   and says nothing while a landing runs (451 T308).
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26): what a successor needs is in its plan
   section, its commit and its report, and a later fix - a gate failure, even a design that proved wrong - goes to a fresh
-  agent briefed from those. A message to a builder is for a question it asked before it reported.
+  agent briefed from those. A message to a builder is for a question it asked before it reported. THE ONE EXCEPTION is the
+  knob `builder-reuse` of `make tiers` (462 T588; the GM 2026-11-28, late evening: "that's the kind of thing that a process
+  reviewer should be able to affect with a tunable knob and review"): at `warm` the session may send the next task's whole block,
+  as `make builder-brief` printed it (its stderr says so), to a builder that has reported, by `SendMessage`, its cached context
+  kept; a repair's or a fix-up's builder stays fresh (461 T16). At `fresh`, the default, this rule stands. The value moves only
+  by its record (`make tiers SET=builder-reuse=<fresh|warm> REASON=`); each brief's line of the pool's log carries it (`reuse`)
+  and `make task-time`'s builder-reuse section counts builder minutes, tokens and cache reads under each
+  (`dev/audits/builder-reuse.md`).
 - THE BUILDER HANDS IN ITSELF (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context"): a
   `fix` or `closing-half` builder's last step, once its plan review is CLEAR, is `make builder-done T=<task(s)> F=<feature>
   MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]` - the HAND-IN since 461 T08: it applies the tree (found in the pool's

@@ -264,3 +264,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T614 [perf] read a day of the hand-in's apply:<part> and keep:<part> lines (462 T604) in make task-time's hand-in table and cut the part behind apply's 8-13 s and keep's 5-16 s tails of 2026-11-29 (134/136 lines, medians 0.6/0.7 s): rust/gate/crates/land/src/land/hand_in.rs scratched/placed, rust/gate/crates/task/src/builder_done.rs kept_in; keep's long ones ran at CPU pressure median 31% against 3% for its sub-second ones, apply's longest four at 1-3%; a lead: Found::sweep's git ls-files -o walks every untracked directory, 0.22 s idle against 0.07 s with --directory
       research: rendering
+- [ ] T615 [perf] under builder-reuse warm, make task-time books a warm builder's every call to one task (turns.rs of(): an agent is one Agent with one task), so a warm builder's per-task tokens and turns are wrong and only reuse.rs's column sum is whole; split an agent's calls by its tasks' brief-to-hand-in spans from builder-pool.log (462 T588)
+      research: rendering
+- [ ] T616 a SendMessage carrying a BUILDER-BRIEF marker while the builder-reuse knob is fresh is refused by nothing (builder_brief_hooks.rs reads Agent dispatches only), so the knob's value is held by the doc alone (scripts/container/builder-brief.md, 462 T588); a guard of its own, two builders
+      research: rendering

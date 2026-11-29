@@ -7,10 +7,10 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    builders_at, clone_of, common_of, describe, env_refusal, hand_in_base, knob, review_tier,
-    review_tier_at, seconds, set, start_base, targets, value, By, ReviewTier, Start, BUILDER_COUNT,
-    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S,
-    REVIEW_TIER, START_BASE,
+    builder_reuse, builder_reuse_at, builders_at, clone_of, common_of, describe, env_refusal,
+    hand_in_base, knob, review_tier, review_tier_at, seconds, set, start_base, targets, value, By,
+    Reuse, ReviewTier, Start, BUILDER_COUNT, BUILDER_REUSE, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
+    HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, REVIEW_TIER, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -53,9 +53,12 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "full",
             "0",
             "develop-to-main",
-            "4"
+            "4",
+            "fresh"
         ]
     );
+    // 462 T588: no record is a fresh builder a task, the rule before the knob
+    assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
     assert_eq!(start_base(&common), Ok(Start::Origin));
     assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
@@ -139,7 +142,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders, builder-reuse");
 }
 
 #[test]
@@ -230,10 +233,14 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 17);
+    assert_eq!(lines.len(), 19);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
+    );
+    assert_eq!(
+        lines[17],
+        "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
         lines[0],
@@ -390,4 +397,32 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     let done = set(t.path(), BUILDER_COUNT, "5", BY).unwrap();
     assert_eq!((done.from.as_str(), done.to.as_str()), ("4", "5"));
     assert_eq!(builders_at(t.path()), Some(5));
+}
+
+/// 462 T588 (the GM 2026-11-28, late evening): a builder kept warm across tasks or a fresh one a task is one recorded setting -
+/// each word read, its word given back for the brief's log line, a value it does not take refused with the two, and a tree of no
+/// clone, or a record that does not read, fresh: the rule before the knob.
+#[test]
+fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
+    for (word, reuse) in [("fresh", Reuse::Fresh), ("warm", Reuse::Warm)] {
+        let (t, common) = clone("tiers-reuse", &json!({"builder-reuse": {"state": word}}));
+        assert_eq!(builder_reuse(&common), Ok(reuse));
+        assert_eq!(reuse.word(), word);
+        assert_eq!(builder_reuse_at(t.path()), Reuse::Fresh);
+        std::fs::create_dir_all(&common).unwrap();
+        assert_eq!(builder_reuse_at(t.path()), reuse);
+    }
+    let (t, common) = clone(
+        "tiers-reuse-bad",
+        &json!({"builder-reuse": {"state": "hot"}}),
+    );
+    let err = value(t.path(), BUILDER_REUSE).unwrap_err();
+    assert!(err.starts_with("builder-reuse takes fresh, warm, not \"hot\""));
+    assert!(builder_reuse(&common).is_err());
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(builder_reuse_at(t.path()), Reuse::Fresh);
+    // the set writes it with its reason, as every knob's
+    let done = set(t.path(), BUILDER_REUSE, "warm", BY).unwrap();
+    assert_eq!((done.from.as_str(), done.to.as_str()), ("hot", "warm"));
+    assert!(describe(t.path()).contains("  builder-reuse      warm "));
 }

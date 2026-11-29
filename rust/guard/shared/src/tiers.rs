@@ -63,8 +63,11 @@ pub const REVIEW_TIER: &str = "review-tier";
 /// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
 pub const BUILDER_COUNT: &str = "builders";
 
+/// Whether the session keeps a builder warm across tasks or dispatches a fresh one a task (462 T588): [`Reuse`].
+pub const BUILDER_REUSE: &str = "builder-reuse";
+
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 8] = [
+pub const KNOBS: [Knob; 9] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -115,6 +118,17 @@ pub const KNOBS: [Knob; 8] = [
         takes: Takes::Count,
         default: "4",
         sets: "the builders at once: the trees the pool holds (its cap), the count make builder-next and the pool-idle guard keep filled, and the trees the cache sweep keeps warm; L7R_BUILDER_POOL and L7R_BUILDERS still over it (make builders-set N=)",
+    },
+    // 462 T588, the GM 2026-11-28 (late evening, 461 request.md): "the fact that warm builders can make use of cached context maybe
+    // does imply that it would be better to use them sometimes, but again, that's the kind of thing that a process reviewer should
+    // be able to affect with a tunable knob and review" - its default the rule before the knob (scripts/container/builder-brief.md:
+    // a builder ENDS at its report), its two values counted by `make task-time`'s builder-reuse table, its audit
+    // dev/audits/builder-reuse.md
+    Knob {
+        name: BUILDER_REUSE,
+        takes: Takes::Words(&["fresh", "warm"]),
+        default: "fresh",
+        sets: "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
     },
 ];
 
@@ -327,6 +341,46 @@ pub fn review_tier_at(path: &Path) -> ReviewTier {
         Some(common) => review_tier(&common).unwrap_or(ReviewTier::Builder),
         None => ReviewTier::DevelopToMain,
     }
+}
+
+/// A BUILDER KEPT WARM OR FRESH ([`BUILDER_REUSE`], 462 T588).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Reuse {
+    /// `fresh`, the default: a builder ends at its report, the next task a new agent - the rule before the knob.
+    Fresh,
+    /// `warm`: the session may send the next task's brief to a builder that has reported, by `SendMessage`.
+    Warm,
+}
+
+impl Reuse {
+    /// The knob's word for it, as the brief's line of the pool's log records it.
+    #[must_use]
+    pub fn word(self) -> &'static str {
+        match self {
+            Self::Fresh => "fresh",
+            Self::Warm => "warm",
+        }
+    }
+}
+
+/// The builder reuse, read as [`hand_in_base`] is.
+///
+/// # Errors
+/// [`value`]'s.
+pub fn builder_reuse(common: &Path) -> Result<Reuse, String> {
+    Ok(match value(&clone_of(common), BUILDER_REUSE)?.as_str() {
+        "warm" => Reuse::Warm,
+        _ => Reuse::Fresh,
+    })
+}
+
+/// THE BUILDER REUSE OF THE CLONE HOLDING `path`, any tree of it: no git directory, or a record that does not read, is
+/// [`Reuse::Fresh`] - the rule before the knob, which no reading keeps a builder warm past.
+#[must_use]
+pub fn builder_reuse_at(path: &Path) -> Reuse {
+    common_of(path)
+        .and_then(|common| builder_reuse(&common).ok())
+        .unwrap_or(Reuse::Fresh)
 }
 
 /// A seconds knob's value ([`CHECK_TIER_WAIT_S`], [`LAND_TIER_WAIT_S`]); a knob that is none of seconds reads 0.
