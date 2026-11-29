@@ -37,7 +37,8 @@
 //! `landed` line that lands nothing. An ejected change's done ref is kept: its repair's hand-in supersedes it (D7, D14).
 //!
 //! A BATCH RED ONLY IN WHAT ONE PASS FIXES EJECTS NOTHING (461 T120, [`fixup`]): it waits, open, for its fix-up builder's one commit
-//! on `refs/l7r/batch/<id>`, which is its next attempt; the rules above and below are for every other red.
+//! on `refs/l7r/batch/<id>`, which is its next attempt; the rules above and below are for every other red, read without the
+//! one-pass reds a change holds - a halving ejects no change red only in those, before the batch's fix-up (461 T165, [`fixup`]'s doc).
 //!
 //! A RED THE RECORD CANNOT PLACE IS HALVED (461 T24, D6 step 3; [`crate::halve`]), in place of phase 2's whole-batch ejection: its
 //! `attribute` line (`how` `none`) names every change that ran, and each set the halving names runs as an attempt of its own, its own
@@ -543,7 +544,8 @@ impl Run {
         out: Redden,
     ) -> Result<(), String> {
         if let Some((h, _, reds)) = self.halving.as_mut() {
-            h.record(false, out.n);
+            // red only in one-pass reds placed on its changes, before the batch's fix-up: read green, its changes kept (461 T165 (d))
+            h.record(!self.fix.spent && fixup::held(&out), out.n);
             reds.push(out);
             return Ok(());
         }
@@ -694,6 +696,8 @@ struct Redden {
     /// Those of `units` the batch's fix-up's own delta names and no change does, and the first-pass rows naming a file of it (461
     /// T156, T168, `fixup::own`).
     own: Vec<String>,
+    /// The verdict on the reds no fix-up answers alone (461 T165, `fixup::stray`).
+    stray: Verdict,
 }
 
 /// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -783,8 +787,9 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         let refused = attribute::refusal(&reds, &changes);
         let one_pass = fixup::one_pass(&reds);
         let own = fixup::own(l, id, tree, &reds, &changes);
+        let stray = fixup::stray(&reds, &changes);
         let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
-        ((units, one_pass, own), verdict, refused)
+        ((units, one_pass, own, stray), verdict, refused)
     });
     let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
     l.append(
@@ -802,7 +807,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         )?;
         return Ok(Attempt::PushFailed { line, attempt: at });
     }
-    let Some(((units, one_pass, own), verdict, refused)) = red else {
+    let Some(((units, one_pass, own, stray), verdict, refused)) = red else {
         return stopped(
             l,
             id,
@@ -823,6 +828,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
             verdict,
             review: Vec::new(),
             own,
+            stray,
         },
     )
 }

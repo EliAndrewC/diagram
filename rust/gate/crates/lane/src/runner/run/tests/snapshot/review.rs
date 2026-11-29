@@ -612,6 +612,7 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
             (Some(1), "review f4 prose".to_owned()),
         ],
         own: Vec::new(),
+        stray: Verdict::Placed(Vec::new()),
     };
     assert_eq!(
         first_out(&r),

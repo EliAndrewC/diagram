@@ -332,12 +332,13 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let mixed = feats.len() > 1;
-    let (mut units, mut one_pass, mut verdict, own) = if code == 0 {
+    let (mut units, mut one_pass, mut verdict, own, stray) = if code == 0 {
         (
             Vec::new(),
             Vec::new(),
             Verdict::Placed(Vec::new()),
             Vec::new(),
+            Verdict::Placed(Vec::new()),
         )
     } else {
         let events = log::lines_of(&log_path_in(s.tree, &spec, l.env));
@@ -346,11 +347,13 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         let verdict = attribute::attribute(&reds, &changes);
         let one = fixup::one_pass(&reds);
         let own = fixup::own(l, s.id, s.tree, &reds, &changes);
+        let stray = fixup::stray(&reds, &changes);
         (
             reds.into_iter().map(|r| r.unit).collect(),
             one,
             verdict,
             own,
+            stray,
         )
     };
     let rides = placements(l.common, s.id, red, todo);
@@ -393,5 +396,6 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         verdict,
         review: rides,
         own,
+        stray,
     })
 }

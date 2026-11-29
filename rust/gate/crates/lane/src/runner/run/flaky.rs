@@ -193,6 +193,7 @@ pub(super) fn alone(
     out.verdict = attribute::attribute(&reds, &changes);
     out.one_pass = super::fixup::one_pass(&reds);
     out.own = super::fixup::own(l, id, tree, &reds, &changes);
+    out.stray = super::fixup::stray(&reds, &changes);
     out.units = still;
     Ok(false)
 }

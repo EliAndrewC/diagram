@@ -302,30 +302,35 @@ fn a_one_pass_red_on_no_change_is_halved_as_before() {
     assert_eq!(of(&w, "eject").len(), 2);
 }
 
-/// A mixed red the record places on several changes is halved as before: nothing is narrowed, nothing asked.
+/// (a) A red of another kind the record places on several changes, beside a one-pass red, is bisected over ITS candidates alone (461
+/// T165): the change red only in the gap rides and is never ejected, and once the halving ends the ONE fix-up is asked over what is
+/// still unlanded. Before T165 the halving ran over every change any unit named, so T01 was ejected for its gap.
 #[test]
-fn a_mixed_red_placed_on_several_changes_is_halved_as_before() {
+fn a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_then_asks_the_fix_up()
+{
     let w = gapped(
         "lane-fixup-candidates",
         "a.txt - lines no test reaches: 3\n",
     );
-    w.hand_in("461", "T01", "a.txt", "a\n");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
     let two = w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
     let three = w.hand_in("461", "T03", "lib/two/y.rs", "y\n");
-    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
+    // each run's line its own: the halving reads the red again
+    std::fs::write(w.common.join("phase-T02"), format!("{PHASE}\n")).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let first = &of(&w, "attribute")[0];
     assert_eq!(first["how"], "candidates");
-    assert!(first["candidates"]
-        .as_array()
-        .unwrap()
-        .contains(&json!(two)));
-    assert!(first["candidates"]
-        .as_array()
-        .unwrap()
-        .contains(&json!(three)));
-    assert!(of(&w, "fixup").is_empty());
+    assert_eq!(first["candidates"], json!([two, three]));
+    let ejected: Vec<Value> = of(&w, "eject")
+        .iter()
+        .map(|x| x["change"].clone())
+        .collect();
+    assert_eq!(ejected, [json!(two)]);
+    let asked = of(&w, "fixup");
+    assert_eq!(asked.len(), 1);
+    assert_eq!(asked[0]["carried"], json!([one, three]));
+    assert!(open(&w).open());
 }
 
 /// A batch whose ref cannot be kept asks no fix-up: its red goes on by the rules before it.
@@ -351,5 +356,6 @@ fn the_owed_line_names_five_reds_and_counts_the_rest() {
     );
 }
 
+mod halved;
 mod limits;
 mod rows;

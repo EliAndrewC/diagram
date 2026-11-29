@@ -48,8 +48,12 @@
 //! A BATCH RED IN BOTH KINDS (the plan is silent on the order; the brief's: eject first, then fix up what is left): where the
 //! record places every red on one change each, the changes holding a red of another kind are ejected as today and a change red
 //! only in what one pass fixes STAYS - the rest runs again, and where that run is red only in one-pass reds the fix-up follows.
-//! Label: the easier route, at one more gate. A mixed red the record places on several changes, or on none, is halved as today,
-//! and a halving under way is left to its end: no fix-up is asked inside one.
+//! Label: the easier route, at one more gate. Where a red is placed on several changes or on none (461 T165), the reds no fix-up
+//! answers - another kind's, and a one-pass red placed on no change - are read ALONE ([`stray`]): placed on one change each, those
+//! changes are ejected directly (c); else the halving runs over their candidates alone, the others riding (a), or over every change
+//! (b, e). Inside a halving, before the batch's one fix-up, a run red only in one-pass reds placed on its changes ([`held`]) ejects
+//! nothing: the halving reads it green (none of its changes holds the red it seeks) and its changes stay, so once the halving ends
+//! what is still unlanded runs as one and, red in those reds alone, asks the fix-up (d). No fix-up is asked inside a halving.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -74,6 +78,26 @@ const NAMED: usize = 5;
 pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
     let fixed = reds.iter().filter(|r| r.one_pass());
     fixed.map(|r| r.unit.clone()).collect()
+}
+
+/// THE VERDICT ON THE REDS NO FIX-UP ANSWERS (the module's doc, both kinds; 461 T165): `reds` less every one-pass red that names a change
+/// of `changes`, attributed alone - a red of another kind, or a one-pass red placed on no change.
+pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
+    let placed =
+        |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
+    let left: Vec<Red> = reds
+        .iter()
+        .filter(|r| !(r.one_pass() && placed(r)))
+        .cloned()
+        .collect();
+    attribute::attribute(&left, changes)
+}
+
+/// Whether the red attempt `out` is red only in one-pass reds each placed on a change of its set: a halving's run so red ejects
+/// nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
+pub(super) fn held(out: &Redden) -> bool {
+    let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
+    only && out.verdict != Verdict::Unplaced
 }
 
 /// THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
@@ -349,8 +373,13 @@ pub(super) fn owed(
         return Ok(false);
     }
     if out.units.iter().any(|u| !one.contains(u)) {
-        if let Verdict::Placed(placed) = &mut out.verdict {
-            placed.retain(|(_, units)| units.iter().any(|u| !one.contains(u)));
+        match &mut out.verdict {
+            Verdict::Placed(placed) => {
+                placed.retain(|(_, units)| units.iter().any(|u| !one.contains(u)));
+            }
+            // on several changes or none: the reds no fix-up answers read alone (461 T165 (a), (c)) - placed on one change each,
+            // ejected directly; else their candidates or every change halved, a change red only in its one-pass reds held
+            verdict => *verdict = out.stray.clone(),
         }
         return Ok(false);
     }
