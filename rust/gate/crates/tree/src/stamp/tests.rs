@@ -171,6 +171,60 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 }
 
 #[test]
+fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
+    // 464 T75: the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard module edited alone owes them; an engine crate's
+    // Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
+    let dir = repo("hooks-rust");
+    put(&dir, "Makefile", "land:\n");
+    put(&dir, "rust/Cargo.toml", "[workspace]\n");
+    put(&dir, "rust/guard/Cargo.toml", "[package]\n");
+    put(&dir, "rust/guard/src/guards/x_hooks.rs", "fn f() {}\n");
+    put(&dir, "rust/guard/shared/Cargo.toml", "[package]\n");
+    put(&dir, "rust/guard/shared/src/lib.rs", "fn s() {}\n");
+    put(&dir, "rust/gate/Cargo.toml", "[package]\n");
+    put(&dir, "rust/gate/src/main.rs", "fn main() {}\n");
+    put(&dir, "rust/gate/crates/land/Cargo.toml", "[package]\n");
+    put(&dir, "rust/gate/crates/land/src/land.rs", "fn l() {}\n");
+    put(&dir, "rust/mode_a/Cargo.toml", "[package]\n");
+    put(&dir, "rust/mode_a/src/lib.rs", "fn m() {}\n");
+    put(&dir, "rust/phases/src/lib.rs", "fn p() {}\n");
+    put(&dir, "rust/guard/CLAUDE.md", "notes\n");
+    commit(&dir);
+    let files = area_files(&dir, area_named("hooks").unwrap()).unwrap();
+    assert_eq!(
+        listing(&files, &dir),
+        "Makefile\nrust/Cargo.toml\nrust/gate/Cargo.toml\nrust/gate/crates/land/Cargo.toml\nrust/gate/crates/land/src/land.rs\n\
+         rust/gate/src/main.rs\nrust/guard/Cargo.toml\nrust/guard/shared/Cargo.toml\nrust/guard/shared/src/lib.rs\n\
+         rust/guard/src/guards/x_hooks.rs\n"
+    );
+    let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
+    let before = key(&dir);
+    put(&dir, "rust/mode_a/src/lib.rs", "fn m() { let _ = 1; }\n");
+    assert_eq!(key(&dir), before, "an engine crate's edit leaves the key");
+    let guard = "rust/guard/src/guards/x_hooks.rs";
+    put(&dir, guard, "// a comment\nfn f() {}\n");
+    let commented = key(&dir);
+    assert_eq!(commented, before, "a comment-only guard edit leaves it");
+    put(&dir, guard, "fn f() { let _ = 1; }\n");
+    assert_ne!(key(&dir), before, "a guard's code edit moves it");
+    // the push owes the hooks stamp for a gate-only Rust change
+    commit(&dir);
+    git(&dir, &["tag", "base"]);
+    put(
+        &dir,
+        "rust/gate/crates/land/src/land.rs",
+        "fn l() { let _ = 2; }\n",
+    );
+    commit(&dir);
+    let refused = call(&dir, &["--check", "base"]);
+    assert!(
+        refused.code == 1 && refused.stderr.contains("hooks:"),
+        "{}",
+        refused.stderr
+    );
+}
+
+#[test]
 fn the_hooks_key_is_one_for_every_tree_at_that_content() {
     // 464 T65 part (2): the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a
     // key naming each file by its absolute path never matched across them (three trees at 7b313090ee gave three keys, 2026-11-29)

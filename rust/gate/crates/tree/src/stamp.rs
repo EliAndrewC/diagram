@@ -73,6 +73,16 @@ const AREAS: [Area; 4] = [
             "tests/hooks/*.py",
             // the suites drive make targets, so a Makefile-only edit owes the hooks run (feature 449 T186)
             "Makefile",
+            // the suites run the `l7r-guard` and `l7r-gate` binaries, built from these two trees alone (no gate or guard crate depends
+            // on `mode_a`, `phases`, `browser` or `embed`), so a guard module edited alone owes the run (464 T75: with none of it here the
+            // area stamp skipped `make hooks-test` whole, the per-suite keys never asked); hashed by code, so a comment edit moves nothing.
+            // An engine crate's Rust stays out: of 1,236 commits over 2026-11-26..29, 394 touched guard or gate Rust and 1 another crate's
+            "rust/guard/*.rs",
+            "rust/gate/*.rs",
+            "rust/guard/*Cargo.toml",
+            "rust/gate/*Cargo.toml",
+            // the workspace's dependency versions and build profile, which both binaries build under (the lockfile is not tracked)
+            "rust/Cargo.toml",
         ],
         raw: false,
         skip_only: false,
