@@ -1,0 +1,91 @@
+# main-session Bash calls since 2026-11-28T18:58:20 : 893
+2026-11-28T19:25:43	Qr8974	-	/diagram/.clones/diagram-backlog	merge	--no-edit origin/main 2>
+2026-11-28T21:53:45	abMYBj	-	/diagram/.clones/diagram-backlog	merge	--no-edit 565f44791a6636d6b4fc8be1f5f966f586f4a3fb > .git/merge-t152.log 2>
+2026-11-28T21:58:34	AGLdRk	-	/diagram/.clones/diagram-backlog	merge	--no-edit b357203f3f0b7cb40f9ffc654a234f3871d7092f > .git/merge-t152.log 2>
+2026-11-28T22:18:08	8vrgc6	-	/diagram/.clones/diagram-backlog	merge	--no-edit 24346378bee859ab33b327e99bac4faec3b74a03 > .git/merge-fixup.log 2>
+2026-11-28T22:21:58	3vAb8X	-	/diagram/.clones/diagram-backlog	merge	--no-edit 0dc0895f98 > .git/merge-small.log 2>
+2026-11-28T23:01:48	yYGurn	-	/diagram/.clones/diagram-backlog	merge	--no-edit eec67697c3 > .git/merge-t131.log 2>
+2026-11-28T23:28:05	G6qbxe	-	/diagram/.clones/diagram-backlog	merge	--no-edit de58d2ae08 > .git/merge-t133.log 2>
+2026-11-28T23:48:09	KywqWU	-	/diagram/.clones/diagram-backlog	merge	--no-edit e68c09fba2 > .git/merge-t136.log 2>
+2026-11-28T23:50:49	ogrVXp	-	/diagram/.clones/diagram-backlog	merge	--no-edit $c > .git/merge-x.log 2>
+2026-11-28T23:51:24	pnr5tC	-	/diagram/.clones/diagram-backlog	merge	--no-edit $c > .git/merge-x.log 2>
+2026-11-28T23:51:40	KkpuwT	-	/diagram/.clones/diagram-backlog	merge	--no-edit $c > .git/merge-x.log 2>
+2026-11-28T23:52:09	9JBcz4	-	/diagram/.clones/diagram-backlog	merge	--no-edit f17510767b > .git/merge-x.log 2>
+2026-11-28T23:56:46	3GBgnU	-	/diagram/.clones/diagram-backlog	merge	--no-edit 2f8c0d71db > .git/merge-x.log 2>
+2026-11-29T00:02:56	wYtLM8	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task/src/builder_brief.rs 2>
+2026-11-29T00:03:00	UjPrAo	-	/diagram/.clones/diagram-backlog	checkout	-- rust/gate/crates/task/src/builder_brief.rs  # DISCARD_OK: my own four-line edit of this turn, which broke three pinne
+2026-11-29T00:07:02	1yTjyS	-	/diagram/.clones/diagram-backlog	merge	--no-edit 2830fcc708 > .git/merge-x.log 2>
+2026-11-29T00:38:27	UPch2f	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T00:55:23	qDkd7P	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach 1d31e4e3c1
+2026-11-29T00:55:23	qDkd7P	-	/diagram/.clones/diagram-backlog-t269	cherry-pick	-n 76e0e224f6 >/dev/null 2>
+2026-11-29T00:56:27	LWMvKY	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q -f b1cd9ac5f5 2>
+2026-11-29T01:28:27	Su1xVZ	-	/diagram/.clones/diagram-backlog-t270	checkout-tree	-q --detach 1d31e4e3c1 2>
+2026-11-29T01:28:27	Su1xVZ	-	/diagram/.clones/diagram-backlog-t270	cherry-pick	--quit 2>/dev/null
+2026-11-29T01:28:27	Su1xVZ	-	/diagram/.clones/diagram-backlog-t270	checkout-tree	-q -f --detach 1d31e4e3c1  # DISCARD_OK: the replayed apply in a free pool tree, put back
+2026-11-29T01:39:10	oDdsDA	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T02:23:16	7waPBQ	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T02:45:59	Drw4to	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T03:00:36	rHqQUa	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T03:01:13	Dt6icn	-	/diagram/.clones/diagram-backlog	merge	--no-edit bb7fb7c5c7 > .git/merge-t135.log 2>
+2026-11-29T03:41:02	RN1Udx	-	/diagram/.clones/diagram-backlog	checkout	-- dev/guard-messages.tsv  # DISCARD_OK: the four verdict rows copied to a patch, applied in the clone
+2026-11-29T03:41:02	RN1Udx	-	/diagram/.clones/diagram-backlog	apply	/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/gm-verdicts.patch
+2026-11-29T03:44:12	Xx558g	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T03:49:15	Q4ji1b	-	/diagram/.clones/diagram-backlog	merge	--no-edit 51d34afb14 > .git/merge-t136.log 2>
+2026-11-29T03:54:25	cZ5v7g	-	/diagram/.clones/diagram-backlog	merge	--no-edit origin/main > /dev/null 2>
+2026-11-29T03:54:25	cZ5v7g	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T04:04:11	Q8aRN4	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T04:31:32	hKwVsH	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T04:32:09	wHuNF4	EDIT_OK	/diagram/.clones/diagram-backlog	merge	--no-edit staging > /dev/null 2>
+2026-11-29T04:32:09	wHuNF4	EDIT_OK	/diagram/.clones/diagram-backlog	merge	--no-edit b07d0a74e6 > .git/merge-t137.log 2>
+2026-11-29T04:37:48	FUWJvL	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T04:44:24	KebMd9	-	/diagram/.clones/diagram-backlog	checkout	-- dev/guard-messages.tsv  # DISCARD_OK: the verdict row copied to a patch for the clone
+2026-11-29T04:44:24	KebMd9	-	/diagram/.clones/diagram-backlog	apply	/tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/gm-v2.patch
+2026-11-29T05:05:01	TgBmGx	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T05:10:25	QmWnqa	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T05:24:31	MnbQ9m	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T05:36:38	ejcWmr	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T05:49:17	ra113g	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > /dev/null 2>
+2026-11-29T06:18:36	bn7YxV	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T06:53:45	vnLy8x	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach staging
+2026-11-29T06:53:45	vnLy8x	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464 T01+T02, T06, T03 (jobs 1-2) onto staging: build halves handed in at base start, carried onto stagi
+2026-11-29T06:53:51	3j37jZ	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "$r (build half, base start) onto staging, carried by the session: the review runs at develop-to-main" r
+2026-11-29T06:54:02	Lvm7Fi	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464-T03 (build half, base start) onto staging, carried by the session: the review runs at develop-to-ma
+2026-11-29T06:54:43	RxyPjw	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464-T03 (build half, base start) onto staging, carried by the session: the review runs at develop-to-ma
+2026-11-29T07:00:43	8cboxB	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464-T04 (build half, base start) onto staging, carried by the session: the review runs at develop-to-ma
+2026-11-29T07:00:53	i4ALZu	-	/diagram/.clones/diagram-backlog-t269	checkout	--theirs docs/make-targets.html 2>/dev/null
+2026-11-29T07:01:46	L2JTuj	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach origin/main
+2026-11-29T07:01:51	U6QQiU	-	/diagram/.clones/diagram-backlog-t269	merge	-q --no-edit -m "464-T03 job 3 (build half, base start) onto staging, carried by the session: the review runs at develop
+2026-11-29T07:02:01	o7odNZ	-	/diagram/.clones/diagram-backlog-t269	checkout	--theirs rust/gate/crates/land/src/land/keep.rs rust/gate/crates/task/src/builder_brief/tests.rs
+2026-11-29T07:02:50	v1PS8c	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach origin/main
+2026-11-29T07:03:14	PKXXPH	-	/diagram/.clones/diagram-backlog	checkout	staging -- specs/464-develop-to-main-tier/tasks.md specs/464-develop-to-main-tier/plan.md
+2026-11-29T07:19:31	V5Xe8p	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach staging
+2026-11-29T07:19:31	V5Xe8p	-	/diagram/.clones/diagram-backlog-t271	merge	-q --no-edit -m "464-T05 (build half, base start) onto staging, carried by the session: the review runs at develop-to-ma
+2026-11-29T07:19:43	NRK4mE	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach origin/main
+2026-11-29T07:21:33	B7abGY	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/merge-staging.log 2>
+2026-11-29T07:23:47	qPcbfz	-	/diagram/.clones/diagram-backlog	merge	-q --no-edit staging >/dev/null 2>
+2026-11-29T07:23:47	qPcbfz	-	/diagram/.clones/diagram-backlog	merge	-q --no-edit -m "464-T09 (build half, base start) onto main with staging, carried by the session: the review runs at dev
+2026-11-29T07:32:35	43V7j3	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach origin/main
+2026-11-29T07:44:10	5wGpAw	-	/diagram/.clones/diagram-backlog	checkout	staging -- specs/464-develop-to-main-tier/tasks.md 2>/dev/null
+2026-11-29T07:44:10	5wGpAw	-	/diagram/.clones/diagram-backlog	checkout	HEAD -- specs/464-develop-to-main-tier/tasks.md
+2026-11-29T07:44:19	mdqMiW	-	/diagram/.clones/diagram-backlog	merge	--no-edit staging > .git/m.log 2>
+2026-11-29T08:01:27	nFNBDe	-	/diagram/.clones/diagram-backlog	checkout	-- rust/guard/shared/src/builder_queue/repairs.rs
+2026-11-29T08:09:10	MgAcJi	EDIT_OK	/diagram/.clones/diagram-backlog-t270	checkout	-- specs/464-develop-to-main-tier/
+2026-11-29T08:30:32	pB6kW4	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach staging
+2026-11-29T08:32:37	YMdKYh	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach staging
+2026-11-29T08:33:57	VdVJA7	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach 299b2f299f
+2026-11-29T08:33:57	VdVJA7	-	/diagram/.clones/diagram-backlog-t269	cherry-pick	-x b60c89c25c > /tmp/claude-1000/-diagram/c6fd72d1-ab6c-4736-b723-0697a1f5ca51/scratchpad/cp.log 2>
+2026-11-29T08:34:09	CCtuwv	-	/diagram/.clones/diagram-backlog-t269	cherry-pick	--continue > /dev/null 2>
+2026-11-29T08:34:23	23YDRj	-	/diagram/.clones/diagram-backlog-t269	cherry-pick	--continue > /dev/null 2>
+2026-11-29T08:43:59	VPYLRX	-	/diagram/.clones/diagram-backlog-t269	checkout-tree	-q --detach staging
+2026-11-29T09:45:56	Up1AbX	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach refs/l7r/batch/lane-13
+2026-11-29T09:45:56	Up1AbX	-	/diagram/.clones/diagram-backlog-t271	merge	-q --no-edit origin/main > /dev/null 2>
+2026-11-29T09:47:27	bs6ALX	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach develop
+2026-11-29T09:48:37	B8G49Z	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach develop
+2026-11-29T09:48:37	B8G49Z	-	/diagram/.clones/diagram-backlog-t271	merge	-q --no-edit origin/main > /dev/null 2>
+2026-11-29T09:48:37	B8G49Z	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach develop
+2026-11-29T10:36:51	RP945a	EDIT_OK	$T	checkout	-- specs/462-efficiency-backlog/
+2026-11-29T10:37:43	V3n9VD	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach refs/l7r/done/464-T44
+2026-11-29T10:38:09	Wjfr2o	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach develop
+2026-11-29T11:06:26	hBd5Fc	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach staging
+2026-11-29T11:06:26	hBd5Fc	-	/diagram/.clones/diagram-backlog-t271	checkout-tree	-q --detach develop
+2026-11-29T14:48:08	4S8jnn	-	/diagram/.clones/diagram-backlog-t269	checkout	-- specs/
