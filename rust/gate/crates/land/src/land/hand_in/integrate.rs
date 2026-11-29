@@ -169,7 +169,8 @@ fn made(tree: &Path, r: &Repair, parent: &str, message: &Path) -> Result<String,
 }
 
 /// What carrying a commit onto a moved tip came to.
-enum Carry {
+#[derive(Debug, PartialEq, Eq)]
+pub(super) enum Carry {
     /// Applied, nothing left unmerged: commit again.
     Clean,
     /// Stopped in conflict, the tree left with it: the paths.
@@ -189,12 +190,19 @@ fn carried(tree: &Path, r: &Repair, sha: &str, tip: &str) -> Result<Carry, Strin
             Err(why) => Carry::Back(why),
         });
     }
-    Ok(match apply(tree, sha, false)? {
+    Ok(of(apply(tree, sha, false)?))
+}
+
+/// A plain commit's no-commit carry as what it came to: a refused apply's why, or what an end that did not verify fails, put back.
+/// Its own function so the end that does not verify is asked by its answer handed in: no `-n` pick in a scratch repository reaches it
+/// (the carry's own tests, `a_not_verified_apply_exits_1_and_says_what_failed`).
+pub(super) fn of(applied: Applied) -> Carry {
+    match applied {
         Applied::Verified { .. } => Carry::Clean,
         Applied::Conflict(stops) => Carry::Stopped(stops),
         Applied::Refused(why) => Carry::Back(why),
         Applied::NotVerified { fails, .. } => Carry::Back(fails.join("; ")),
-    })
+    }
 }
 
 /// The commit kept (step 6), the scratch ref gone.

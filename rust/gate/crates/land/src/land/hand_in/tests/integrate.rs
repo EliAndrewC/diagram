@@ -14,7 +14,9 @@ use l7r_shared::builder_queue::repairs;
 use l7r_shared::tempdir::TempDir;
 use serde_json::Value;
 
+use super::super::super::carry::apply::Applied;
 use super::super::super::tests::has;
+use super::super::integrate::{of, Carry};
 use super::super::staged::{BETWEEN, HAND_IN_TRIES};
 use super::super::{none as clear, run};
 use super::{commit, held, holds, pool};
@@ -408,4 +410,91 @@ fn an_integrate_hand_in_refuses_with_nothing_done() {
     assert_eq!(said.code, 2);
     has(&said.stderr, "and that entry is no longer open");
     assert!(held(&root));
+}
+
+/// A lost swap whose carry cannot be made (464 T15): `staging` moved meanwhile in the seam, and `broken` - run there too, on the tree
+/// and the root - makes the carry onto the tip that stands refuse after its clean checkout. The reply names the carry's why, and the
+/// work is back uncommitted on the HEAD it stood on, the commit kept at the scratch ref, the tree held.
+fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (Reply, String) {
+    let staging = tip(root);
+    let once = Rc::new(Cell::new(false));
+    let (root_, tree_, once_) = (root.to_path_buf(), tree.to_path_buf(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let t = tip(&root_);
+            let other = on(&root_, &t, "another", &[("rust/other.rs", "fn o() {}\n")]);
+            git(&root_, &["update-ref", STAGING, &other]);
+            broken(&tree_, &root_);
+        }
+    });
+    let said = handed(tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let other = tip(root);
+    has(
+        &said.stderr,
+        &format!(
+            "refs/heads/staging moved meanwhile to {}, and the repair's commit could not be carried onto it: ",
+            &other[..10]
+        ),
+    );
+    has(
+        &said.stderr,
+        &format!(" uncommitted on {}; run it again: ", &staging[..10]),
+    );
+    assert_eq!(git(tree, &["rev-parse", "HEAD"]), staging);
+    assert!(holds(root, SCRATCH) && held(root));
+    assert!(events(root, "done").is_empty());
+    (said, other)
+}
+
+#[test]
+fn a_lost_swap_whose_merge_does_not_start_puts_the_work_back_on_its_head() {
+    let (_dir, root, tree, _staging, main) = main_world("integrate-back-merge", true);
+    resolved(&tree);
+    // a merge refused before it starts, nothing left unmerged: git's own check of the merged commit's signature
+    let (said, other) = back(&tree, &root, |_, root| {
+        git(root, &["config", "merge.verifySignatures", "true"]);
+    });
+    has(&said.stderr, "did not start: ");
+    has(&said.stderr, "does not have a GPG signature");
+    // the resolution back uncommitted, nothing of the merge in progress
+    has(&git(&tree, &["status", "--porcelain"]), "rust/lib.rs");
+    let merging = git(&tree, &["rev-parse", "--git-path", "MERGE_HEAD"]);
+    assert!(!tree.join(merging).exists());
+    // the cause gone, the next run carries it onto the tip that stands
+    git(&root, &["config", "--unset", "merge.verifySignatures"]);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    let ps = parents(&root, &tip(&root));
+    assert_eq!(ps, [other, main]);
+    answered(&root, "r1");
+}
+
+#[test]
+fn a_lost_swap_whose_plain_carry_is_refused_puts_the_work_back_on_its_head() {
+    let (_dir, root, tree, _staging, _main) = main_world("integrate-back-plain", false);
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    // unfinished work the carry's refusals name, standing past its clean checkout: a rebase's directory in the tree's git dir
+    let (said, other) = back(&tree, &root, |tree, _| {
+        let at = git(tree, &["rev-parse", "--git-path", "rebase-merge"]);
+        std::fs::create_dir_all(tree.join(at)).unwrap();
+    });
+    has(&said.stderr, "holds unfinished work: ");
+    has(&git(&tree, &["status", "--porcelain"]), "rust/fix.rs");
+    let at = git(&tree, &["rev-parse", "--git-path", "rebase-merge"]);
+    std::fs::remove_dir_all(tree.join(at)).unwrap();
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    assert_eq!(parents(&root, &tip(&root)), [other]);
+    answered(&root, "r1");
+}
+
+#[test]
+fn a_plain_carry_s_end_that_does_not_verify_puts_the_work_back() {
+    // no -n pick in a scratch repository reaches an end that does not verify (the carry's own tests), so its answer is handed in
+    let not = Applied::NotVerified {
+        fails: vec!["a".to_owned(), "b".to_owned()],
+        resolved: Vec::new(),
+    };
+    assert_eq!(of(not), Carry::Back("a; b".to_owned()));
 }
