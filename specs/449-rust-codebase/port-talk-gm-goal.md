@@ -722,3 +722,10 @@ files are the records).
 For the reviewer's first work: where the records live (this repository, a separate one, one file a month with the merge by row now
 that 461 T149 merges appended rows), what each record is FOR and who reads it, and which can go - judged on what the records are
 read for (most exist for the reviewer itself), with the costs above beside it.
+
+Added to the thirty-seventh entry (2026-11-29): a separate PRIVATE repository already exists for this -
+https://github.com/EliAndrewC/diagram-tooling-state, which the GM created 2026-11-25 (461's predecessor 451 T258,
+`scripts/state-sync.sh`), and the clone's event logs and check answers already go there after every landing; the COMMITTED run
+records under `dev/` (bypass-log, run-log, perf-log, cohort-log, about 10,000 files) never moved. The move is that repository's
+second use: about 40 code files name those four directories (16, 16, 4 and 7 - their writers and their readers, `make audit` and
+the measure crate among them), counted 2026-11-29 by grep over rust/ and scripts/.
