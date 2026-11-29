@@ -699,3 +699,26 @@ The blocked plan reviews of 461 and 462 over 2026-11-27 and 28, classified from 
 episodes: 12 edge, 3 interface, 2 internal redo, 5 scope only, 4 prose only; a dependent would have changed in 3, a few lines each;
 of the 17 that changed code the wrong case occurred in 3, was plausible in 8, dormant in 6): `dev/measurements/2026-11-28/review-blocks-classified/results.md`
 (classified 2026-11-28 by an agent reading the diffs; the small-route trial's timestamps beside it).
+
+## His thirty-seventh message (2026-11-29): THE RECORDS' HOME - the committed run logs and the clone's local state, settled by the reviewer's first work
+
+<!-- SOURCE: GM NOTES -->
+> I mean, I'm mostly just wondering about whether this would affect the 2 seconds worth of Git actions that we're seeing. And more generally, whether those event logs should be going to like a separate repository or whatever. I suspect that they should be, but I'm not sure how much that matters when it comes to builder efficiency.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, yeah, well, why don't you go ahead and add a note for the process reviewer work about this, because updating that does seem like something that our process reviewer feature should probably do as part of its initial work, but I agree that we don't need to do it right now. And this way we will capture it for later and not forget.
+<!-- END SOURCE -->
+
+The facts behind it (measured 2026-11-29 in the session clone): 31,652 tracked files, 33 MB checked in; of them 11,218 under
+`dev/` are the run records, one JSON file per event by his ruling of 2026-08-24 (a directory, never one file, so sessions writing at
+once never conflict) - 5,482 bypass-log entries, 2,628 run-log, 1,024 perf-log, 860 cohort-log, 736 measurement files; every push
+writes one more, and tonight left one untracked after each push. The clone's `.git` is 1.8 GB, of which git's history is 315 MB and
+about 1.5 GB is the tools' own local state, never committed: the review snapshots (805 MB), the event logs `make task-time` reads
+(167 MB), caches and baselines; the cleanup of that is filed in 462. What the records cost a builder: a git command that walks the
+working tree (`git diff --name-only`, `git status`) takes about 60 to 155 ms over the 31,652 files with none of git's large-tree
+settings on (untracked cache, file-system monitor, the many-files index) - and the hand-in's apply ran four of them (a third of those
+files are the records).
+For the reviewer's first work: where the records live (this repository, a separate one, one file a month with the merge by row now
+that 461 T149 merges appended rows), what each record is FOR and who reads it, and which can go - judged on what the records are
+read for (most exist for the reviewer itself), with the costs above beside it.
