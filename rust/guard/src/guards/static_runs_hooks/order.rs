@@ -26,6 +26,10 @@
 //!   rigor a second time, on a tree whose gate was about to run or was running.
 //! - a foreground `make static`, `make hooks-test` or `make closing-checks` (no `run_in_background`) is REFUSED, naming
 //!   `run_in_background` and `make closing-checks`, recorded `blocked`; [`TOKEN`] with a reason escapes, recorded. It reads no log.
+//!   A BUILDER whose tree's review tier is past `builder` (`tiers::review_tier_at`, the `beside` reader) is not refused (464 T68):
+//!   it writes no plan section and runs no `make decide`, so nothing runs beside its check, and a background run only ends its turn,
+//!   each interim stop waking the coordinating session for nothing (the GM 2026-11-29: "is that a good use of a turn? should that be
+//!   part of our process?"). The background run stands only where a plan section or `make decide` runs beside it.
 //!
 //! Both name the closing run as the caller starts it, `make closing-checks T=<task> F=<feature>` ([`closing_run`], 451 T86): the task
 //! and feature the call's own event-log line is filed under (`event_log_hooks::filed_at`), asked only when something is said.
@@ -109,6 +113,7 @@ pub(super) fn told(
     root: &dyn Fn() -> String,
     lines: &dyn Fn() -> Vec<Value>,
     caller: &dyn Fn() -> (String, Option<String>),
+    beside: &dyn Fn() -> bool,
 ) -> Option<Told> {
     let tool = input.get("tool_input")?;
     let cmd = field(tool, "command");
@@ -119,7 +124,9 @@ pub(super) fn told(
     let background = tool.get("run_in_background") == Some(&Value::Bool(true));
     // the foreground refusal before the decide branch: a decide in the chain must not cover a closing check run beside it
     let closing = targets.iter().find(|t| CLOSING.contains(&t.as_str()));
-    if let Some(ran) = closing.filter(|_| !background) {
+    // 464 T68: a builder past the review tier `builder` writes no plan section and runs no decide, so nothing runs beside its check
+    let builder = !field(input, "agent_id").is_empty();
+    if let Some(ran) = closing.filter(|_| !background && (!builder || beside())) {
         return Some(match escape_or_refuse(cmd, TOKEN) {
             Escape::Escaped(why) => Told::Escaped(why),
             Escape::Refused(text) => Told::NoReason(text),
@@ -182,7 +189,8 @@ fn decide(input: &Value, root: &str, lines: &[Value], run: &dyn Fn() -> String) 
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check run started after it. Neither needs the other's \
                  result: start one now with run_in_background: true - under FIRST TIER (your brief says so) `make {FIRST_TIER} \
-                 CRATE=\"<the crates you changed>\"`, otherwise `{run}` - and write the plan section and run `make decide` while it runs."
+                 CRATE=\"<the crates you changed>\"`, otherwise `{run}` - and write the plan section and run `make decide` while it runs \
+                 (a check with nothing beside it runs in the foreground)."
             )
         } else {
             format!(

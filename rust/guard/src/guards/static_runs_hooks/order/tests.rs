@@ -55,6 +55,7 @@ fn decide_said(lines: &[Value], by: &str) -> Option<Told> {
         &|| ROOT.to_owned(),
         &|| lines.to_vec(),
         &t55,
+        &|| true,
     )
 }
 
@@ -76,6 +77,7 @@ fn a_decide_after_a_code_edit_with_no_closing_checks_started_since_is_told_the_o
         "T55 order: your last code edit not landed",
         "under FIRST TIER (your brief says so) `make builder-checks CRATE=\"<the crates you changed>\"`",
         "otherwise `make closing-checks T=T55 F=451`",
+        "(a check with nothing beside it runs in the foreground)",
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }
@@ -387,7 +389,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
             "STATIC_OK=\"the landing gate needs it\" make closing-checks",
         ),
     ] {
-        let got = told(&call(by, cmd, false), &root, &never, &t55);
+        let got = told(&call(by, cmd, false), &root, &never, &t55, &|| true);
         assert!(matches!(got, Some(Told::Foreground(_))), "{cmd}");
         let text = said_text(got);
         for want in [
@@ -399,14 +401,15 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ] {
             assert!(text.contains(want), "{want} in {text}");
         }
-        let quiet = told(&call(by, cmd, true), &root, &never, &unasked);
+        let quiet = told(&call(by, cmd, true), &root, &never, &unasked, &|| true);
         assert!(quiet.is_none(), "{cmd}");
     }
     assert!(said_text(told(
         &call("a1", "make hooks-test", false),
         &root,
         &never,
-        &t55
+        &t55,
+        &|| true
     ))
     .contains("`make hooks-test` in the foreground"));
     for cmd in [
@@ -415,13 +418,59 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "echo make static",
         "make rust-test CRATE=rust/guard",
     ] {
-        assert!(told(&call("a1", cmd, false), &root, &never, &unasked).is_none());
+        assert!(told(&call("a1", cmd, false), &root, &never, &unasked, &|| true).is_none());
     }
     assert_eq!(read.get(), 0);
     // the counters count: each read once by hand
     assert!(never().is_empty() && root().is_empty() && unasked().1.is_some());
     assert_eq!(read.get(), 3);
     assert_eq!(said_text(None), "");
+}
+
+/// 464 T68 (the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"): a builder whose review tier is
+/// past `builder` writes no plan section and runs no `make decide`, so nothing runs beside its check and a background run only ends its
+/// turn for nothing: its foreground closing check passes, unread past the tier. A builder at `builder`, and the main session, are refused.
+#[test]
+fn a_builder_with_nothing_to_run_beside_its_check_runs_it_in_the_foreground() {
+    let count = std::cell::Cell::new(0);
+    let asked = &count;
+    let tier = |at_builder: bool| {
+        move || {
+            asked.set(asked.get() + 1);
+            at_builder
+        }
+    };
+    let say = |by: &str, cmd: &str, bg: bool, beside: &dyn Fn() -> bool| {
+        told(
+            &call(by, cmd, bg),
+            &String::new,
+            &Vec::<Value>::new,
+            &t55,
+            beside,
+        )
+    };
+    for cmd in [
+        "make closing-checks T=T68 F=464",
+        "make static",
+        "make hooks-test",
+    ] {
+        assert_eq!(say("a1", cmd, false, &tier(false)), None, "{cmd}");
+        let held = say("a1", cmd, false, &tier(true));
+        assert!(matches!(held, Some(Told::Foreground(_))), "{cmd}");
+    }
+    assert_eq!(asked.get(), 6);
+    // the main session is refused whatever the tier, and its tier is never asked; nor is a backgrounded call's
+    assert!(matches!(
+        say("", "make static", false, &tier(false)),
+        Some(Told::Foreground(_))
+    ));
+    assert_eq!(say("a1", "make static", true, &tier(false)), None);
+    assert_eq!(asked.get(), 6);
+    // past the tier nothing is refused, so nothing needs the escape: a bare token is no refusal either
+    assert_eq!(
+        say("a1", "make static FOREGROUND_OK", false, &tier(false)),
+        None
+    );
 }
 
 #[test]
@@ -432,6 +481,7 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
             &String::new,
             &Vec::<Value>::new,
             &t55,
+            &|| true,
         )
     };
     assert_eq!(

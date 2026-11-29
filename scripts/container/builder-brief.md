@@ -95,7 +95,13 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   the same night": the goal is tasks through, not gates passed, and a red batch gate holds no builder back): on the session's own
   reading, briefs from 21:40 UTC that day added `make crate-checks` after the first tier, 7 to 111 s on every builder's critical
   path, and that was withdrawn (451 T381). THE ONE EXCEPTION: a builder whose JOB is the coverage repair of a red batch gate
-  runs `make crate-checks CRATE="<the crates its brief names>"` - coverage is what it was sent to mend. In the session clone the
+  runs `make crate-checks CRATE="<the crates its brief names>"` - coverage is what it was sent to mend.
+  FOREGROUND, NOT BACKGROUND (464 T68; the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"):
+  a builder with nothing to do beside its checks runs them in the foreground (a Bash timeout up to 600000 ms), never in the
+  background and then ending its turn - each interim stop wakes the coordinating session for nothing. The background run stands
+  only where a plan section or `make decide` runs beside it (review-tier `builder`); under a later review tier a builder writes
+  neither, so it has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold such a builder.
+  In the session clone the
   check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
   and says nothing while a landing runs (451 T308).
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26): what a successor needs is in its plan

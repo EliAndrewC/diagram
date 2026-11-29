@@ -188,7 +188,20 @@ fn order_answer(
         at().map(|(_, feature, _, task)| (feature, task))
             .unwrap_or_default()
     };
-    match order::told(input, &root, &read, &caller)? {
+    // does a plan section and `make decide` run beside a check in the caller's tree: its review tier at `builder` (464 T68), the tree
+    // the command's `cd` reaches, else the call's cwd
+    let beside = || {
+        let start = input
+            .get("cwd")
+            .and_then(Value::as_str)
+            .filter(|c| !c.is_empty())
+            .map_or(here, Path::new);
+        let cmd = input.get("tool_input").map_or("", |t| field(t, "command"));
+        let home = env("HOME").unwrap_or_default();
+        let tree = run_tree(cmd, start, &home).unwrap_or_else(|| start.to_path_buf());
+        crate::shared::tiers::review_tier_at(&tree).at_builder()
+    };
+    match order::told(input, &root, &read, &caller, &beside)? {
         order::Told::Decide(text) => {
             log(
                 "noticed",
