@@ -18,6 +18,9 @@
 //! - The failing change is filed as D7's repair, unchanged: a `fix` entry (`why` the caller's, `red` at the tiers - an `eject` line
 //!   with that `why` is a pin, `crate::tripwire`'s count), filed before its `eject` line; before both, ONE `revert` line (`branch`,
 //!   `reverted`, `to`, `snapshot`, `with`), which names the change under `reverted` so the `eject` stays the last line naming it.
+//! - A HELD CHANGE (461 T180, [`Ejection::hold`]: the caller's tripwire found the task's second pin): reverted and its `with`
+//!   changes carried back as above, but NO repair filed - its `eject` line carries `repair` null and the trigger the round arbiter
+//!   is owed (`arbiter`), as the lane's runner writes a held change's; a `with` entry names that trigger where it names a repair.
 //! - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
 //!   `integrate` entry (`why` `revert`, its units the stopping paths, its `attempt` the revert's output) and its `eject` line.
 //!
@@ -75,6 +78,9 @@ pub struct Ejection {
     pub record_red: Vec<String>,
     /// The chain's other hand-ins' owners, for a `with` entry (one not named: its tasks read from its done refs).
     pub owners: Vec<Owner>,
+    /// The trigger the round arbiter is owed where the red-gate tripwire HOLDS the change (461 T180, the module's doc): reverted
+    /// all the same, but no repair filed, its `eject` line naming the trigger with no repair.
+    pub hold: Option<String>,
 }
 
 /// A change reverted with the failing one, and what its carrying back came to.
@@ -101,6 +107,13 @@ pub enum Ejected {
     },
     /// The revert could not be made: the branch unmoved, an `integrate` entry `repair` filed for `stops`.
     Cannot { repair: String, stops: Vec<String> },
+    /// The revert `revert` moved the branch and the change is HELD for the round arbiter's `trigger` ([`Ejection::hold`]): no
+    /// repair filed; each change reverted with it, carried back or not.
+    Held {
+        revert: String,
+        trigger: String,
+        with: Vec<Back>,
+    },
 }
 
 /// A git call that must succeed: its output.
@@ -505,6 +518,26 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
         "revert",
         &json!({"branch": e.branch, "reverted": e.change, "to": revert, "snapshot": e.snapshot, "with": withs}),
     )?;
+    if let Some(trigger) = &e.hold {
+        write::append(
+            &common,
+            now,
+            "eject",
+            &json!({"batch": e.batch, "change": e.change, "repair": null, "why": e.why, "arbiter": trigger,
+                    "attempt": e.attempt, "revert": revert}),
+        )?;
+        let with = withs
+            .iter()
+            .map(|sha| carried_back(tree, &common, now, e, sha, trigger))
+            .collect::<Result<_, _>>()?;
+        let tip = branches::tip(tree, &e.branch)?.unwrap_or_default();
+        back_to(tree, &tip)?;
+        return Ok(Ejected::Held {
+            revert,
+            trigger: trigger.clone(),
+            with,
+        });
+    }
     let repair = write::file(
         &common,
         now,

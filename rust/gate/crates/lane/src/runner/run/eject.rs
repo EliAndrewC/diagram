@@ -325,6 +325,43 @@ fn trip(
     stopped(l, id, lines.join(" | "))
 }
 
+/// `make arbiter-ask SUBJECT= WHY= FILES=` run in `tree` under the spec directory `spec`, its output kept beside `attempt`
+/// (`.arbiter.log`): what an owed line says of it - the bundle to dispatch the round arbiter on, or the ask to make by hand. The
+/// lane's hold ([`trip`]) and the correctness tier's (`snapshot::red`, 461 T180) both ask it so.
+pub(crate) fn ask_in(
+    tree: &Path,
+    spec: &str,
+    subject: &str,
+    why: &str,
+    files: &str,
+    attempt: &str,
+) -> String {
+    let spec_dir = format!("specs/{spec}");
+    let env = [
+        ("SPECIFY_FEATURE", spec),
+        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
+    ];
+    let words = [
+        "--no-print-directory".to_owned(),
+        "arbiter-ask".to_owned(),
+        format!("SUBJECT={subject}"),
+        format!("WHY={why}"),
+        format!("FILES={files}"),
+    ];
+    let words: Vec<&str> = words.iter().map(String::as_str).collect();
+    let (code, out, err) = outcome(in_tree(tree, &words, &env).output());
+    let kept = format!("{attempt}.arbiter.log");
+    let _ = std::fs::write(&kept, format!("{out}{err}"));
+    match (code, tripwire::manifest(&out)) {
+        (0, Some(m)) => format!("dispatch round-arbiter on {m}"),
+        (0, None) => format!("dispatch round-arbiter on the bundle its output names ({kept})"),
+        _ => format!(
+            "make arbiter-ask SUBJECT={subject} FILES=\"{files}\" failed (exit {code}: {}), its output {kept}: ask it by hand, then dispatch round-arbiter on its bundle",
+            err.lines().next().unwrap_or_default().trim()
+        ),
+    }
+}
+
 /// One feature's hold of [`trip`]: its `eject` lines, its ask under `spec`, its `stop` line; the line the runner stops with.
 fn ask(
     l: &Lane,
@@ -360,35 +397,12 @@ fn ask(
         red.n,
         reds.join("; ")
     );
-    let spec_dir = format!("specs/{spec}");
-    let env = [
-        ("SPECIFY_FEATURE", spec),
-        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-    ];
-    let words = [
-        "--no-print-directory".to_owned(),
-        "arbiter-ask".to_owned(),
-        format!("SUBJECT={subject}"),
-        format!("WHY={why}"),
-        format!("FILES={files}"),
-    ];
-    let words: Vec<&str> = words.iter().map(String::as_str).collect();
-    let (code, out, err) = outcome(in_tree(tree, &words, &env).output());
-    let kept = format!("{}.arbiter.log", red.attempt);
-    let _ = std::fs::write(&kept, format!("{out}{err}"));
+    let asked = ask_in(tree, spec, &subject, &why, &files, &red.attempt);
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
     l.append(
         "stop",
         &json!({"batch": id, "why": "arbiter", "trigger": trigger, "spec": spec, "tasks": tasks, "held": shas, "attempts": files}),
     )?;
-    let asked = match (code, tripwire::manifest(&out)) {
-        (0, Some(m)) => format!("dispatch round-arbiter on {m}"),
-        (0, None) => format!("dispatch round-arbiter on the bundle its output names ({kept})"),
-        _ => format!(
-            "make arbiter-ask SUBJECT={subject} FILES=\"{files}\" failed (exit {code}: {}), its output {kept}: ask it by hand, then dispatch round-arbiter on its bundle",
-            err.lines().next().unwrap_or_default().trim()
-        ),
-    };
     Ok(format!(
         "lane: batch {id} stopped at attempt {} - {feature} {} red again ({}; pinned before in batch {}), no repair filed: the round arbiter is owed {trigger} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)",
         red.n,

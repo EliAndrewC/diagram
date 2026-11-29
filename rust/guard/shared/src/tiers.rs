@@ -75,7 +75,7 @@ pub const KNOBS: [Knob; 7] = [
     Knob {
         name: CHECK_TIER_CHECKS,
         takes: Takes::Targets,
-        default: "rust-test hooks-test",
+        default: "rust-test hooks-changed",
         sets: "the make targets the correctness tier runs over staging before develop moves, in order",
     },
     Knob {
