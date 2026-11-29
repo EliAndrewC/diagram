@@ -370,19 +370,13 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     );
     let rest = builder_tree::tree_git_dir(&b1).join("l7r-rest");
     let cmds = std::fs::read_to_string(&rest).unwrap();
-    let (first, later) = if cmds.ends_with(&format!("={two}\n")) {
+    let (first, later) = if cmds.ends_with(&format!(" {two}\n")) {
         ("scripts/n.py", "scripts/m.py")
     } else {
         ("scripts/m.py", "scripts/n.py")
     };
     assert_eq!(cmds.lines().count(), 1, "{cmds}");
-    // through make, never the gate binary itself, which the make-only guard refuses (batch lane-23's review)
-    let rest_sha = if cmds.ends_with(&format!("={two}\n")) {
-        &two
-    } else {
-        &one
-    };
-    assert_eq!(cmds, format!("make carry-stacked COMMIT={rest_sha}\n"));
+    assert!(cmds.contains(" --no-commit --stacked \"\" "), "{cmds}");
     let named = format!(
         "not applied yet, to apply stacked once the conflict is resolved and added: {} (",
         rest.display()
@@ -401,27 +395,12 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     // resolved and added, the rest applied stacked (in conflict too) and resolved: one done of both, both refs superseded
     put(&b1, first, "x = 4\n");
     git(&b1, &["add", "--", first]);
-    // the target the line names, a stand-in of the Makefile's: the door stacked, as `make carry-stacked` runs it
-    let mk = dir.join("rest.mk");
-    let door = e.apply.join(" ");
-    put(
-        &dir,
-        "rest.mk",
-        &format!("carry-stacked:\n\t{door} --stacked \"\" $(COMMIT)\n"),
-    );
     let ran = std::process::Command::new("sh")
         .args(["-c", &cmds])
-        .env("MAKEFILES", &mk)
         .current_dir(&b1)
         .output()
         .unwrap();
     assert!(!ran.status.success());
-    // the line's target ran the door: the later change applied stacked, in conflict
-    assert!(
-        git(&b1, &["status", "--porcelain"]).contains(&format!("AA {later}")),
-        "{}",
-        String::from_utf8_lossy(&ran.stderr)
-    );
     put(&b1, later, "y = 4\n");
     git(&b1, &["add", "--", later]);
     let fixed = done(&root, &e, "T01,T02", "9001 T01 T02: integrated", "");

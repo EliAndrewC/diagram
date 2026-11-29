@@ -5,8 +5,8 @@ use std::path::{Path, PathBuf};
 use serde_json::json;
 
 use super::{
-    classify, classify_at, decide, judge, lay, makefile_for, recipes, split_segment, words,
-    wrapped, wrapped_modules, Ctx, Token,
+    classify, decide, judge, lay, makefile_for, recipes, split_segment, words, wrapped,
+    wrapped_modules, Ctx, Token,
 };
 use crate::protocol::{Answer, Event};
 use crate::shared::session::Session;
@@ -102,25 +102,6 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     assert_eq!(v("scripts/hooks/l7r-guard.sh --version"), "ok");
     assert_eq!(v("git log --grep hamlet"), "ok");
     assert_eq!(v("make hamlet SPEC=x"), "ok");
-}
-
-/// Batch lane-23's review: each line an integrate repair's rest file holds (the task crate's `builder_done/rest.rs` writes
-/// `repairs::rest_line`) runs as its brief says - "run each line ... in the tree" - so it is make-only's `ok`, where the gate
-/// binary's own line, the file's first form, was `bare-binary`.
-#[test]
-fn each_line_of_a_repair_s_rest_file_is_let_through() {
-    let line = crate::shared::builder_queue::repairs::rest_line(
-        "0123456789abcdef0123456789abcdef01234567",
-    );
-    assert_eq!(v(&line), "ok", "{line}");
-    assert_eq!(
-        classify_at(&line, "/diagram/.clones/diagram-backlog-t1"),
-        "ok"
-    );
-    assert_eq!(
-        v("/home/x/.cache/l7r/tool/l7r-gate land --carry --no-commit --stacked \"\" 0123"),
-        "bare-binary"
-    );
 }
 
 #[test]

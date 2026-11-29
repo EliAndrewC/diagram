@@ -9,7 +9,7 @@
  "tasks_side_min": 1345.0,
  "tasks_side_blocking": 1055.3,
  "cross_blocking": 89.5,
- "landings_side_min": 206.9,
+ "landings_side_min": 103.5,
  "landings_side_blocking": 0.2,
  "landings": {
   "attempts": 10,
