@@ -218,13 +218,27 @@ pub(crate) fn sweep_dead(parent: &Path, proc: &Path, before: SystemTime) {
 pub const SHARED: &str = "l7r-test-scratch";
 
 /// A directory for what a whole test process shares (a fixture its tests make once, their log), which no value outlives to remove:
-/// `<temp dir>/l7r-test-scratch/<name>`, emptied when a process first asks. Under `make rust-test` the temp directory is the run's own,
-/// which the runner removes whole when the crate's run ends (`rustc.rs`'s `leak_checked`), so this goes on exit with it, and the
-/// runner's leak check passes over this one name only because it removes it next (feature 449 T101; the GM 2026-11-11: "remove it on
+/// `<temp dir>/l7r-test-scratch/l7r-<name>-p<pid>-0`, emptied when the process first asks. Under `make rust-test` the temp directory is the
+/// run's own, which the runner removes whole when the crate's run ends (`rustc.rs`'s `leak_checked`), so this goes on exit with it, and
+/// the runner's leak check passes over this one name only because it removes it next (feature 449 T101; the GM 2026-11-11: "remove it on
 /// exit"). Not in the build's `deps/`: the coverage report reads every file there as an object file.
+///
+/// THE PROCESS'S OWN (feature 464 T48): named `<name>` alone, two processes under one temp directory shared it, and the second to start
+/// emptied the first's while its tests read it - `log::tests::a_child_run_of_the_tests_keeps_its_parents_log` red in 12 of 48 runs of
+/// eight copies of the crate's binary at once in one `TMPDIR`, and 0 of 48 with a `TMPDIR` each at a load of 171 (2026-11-29): the
+/// sharing, not the load. The pid makes it this process's; the name has `TempDir`'s form, so a dead process's left in a shared `/tmp`
+/// goes with a later process's [`sweep_dead`] of this directory.
 #[must_use]
 pub fn beside_binary(name: &str) -> PathBuf {
-    let dir = std::env::temp_dir().join(SHARED).join(name);
+    static SWEPT: Once = Once::new();
+    let parent = std::env::temp_dir().join(SHARED);
+    SWEPT.call_once(|| {
+        let hours_ago = SystemTime::now()
+            .checked_sub(Duration::from_secs(3 * 3600))
+            .unwrap_or(UNIX_EPOCH);
+        sweep_dead(&parent, Path::new("/proc"), hours_ago);
+    });
+    let dir = parent.join(format!("l7r-{name}-p{}-0", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     let _ = std::fs::create_dir_all(&dir);
     dir

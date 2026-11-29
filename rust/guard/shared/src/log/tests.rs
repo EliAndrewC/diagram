@@ -2,7 +2,9 @@ use std::time::{Duration, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
-use super::{civil, dir_from, python_surrogates, surrogate_escaped, write_at, write_entry, Entry};
+use super::{
+    a_test_log, civil, dir_from, python_surrogates, surrogate_escaped, write_at, write_entry, Entry,
+};
 
 #[test]
 fn a_firing_is_one_file_with_todays_fields() {
@@ -180,4 +182,38 @@ fn a_test_names_its_own_log() {
     assert_eq!(super::dir(), own.to_path_buf());
     crate::env::unset("GUARD_LOG_DIR");
     assert_ne!(super::dir(), own.to_path_buf());
+}
+
+/// 464 T48: the log a child keeps is a test process's own under this run's temp directory - its parent's, another pid's - and
+/// nothing else: a session's real log, a name of another form, a path gone or a file are replaced.
+#[test]
+fn a_child_keeps_only_a_test_processs_log() {
+    let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
+    let parents = shared.join("l7r-guard-tests-log-p4194303-0");
+    std::fs::create_dir_all(&parents).unwrap();
+    assert!(
+        a_test_log(&parents),
+        "another process's, as a child's parent's is"
+    );
+    std::fs::remove_dir_all(&parents).unwrap();
+    assert!(!a_test_log(&parents), "gone");
+    let held = crate::tempdir::TempDir::new("log-forms");
+    std::fs::create_dir_all(held.join("l7r-guard-tests-log-p1-0")).unwrap();
+    assert!(
+        !a_test_log(&held.join("l7r-guard-tests-log-p1-0")),
+        "not under the run's shared directory"
+    );
+    for name in [
+        "guard-tests-log",
+        "l7r-guard-tests-log-px-0",
+        "l7r-guard-tests-log-p1-1",
+        "l7r-other-p1-0",
+    ] {
+        let d = shared.join(name);
+        std::fs::create_dir_all(&d).unwrap();
+        assert!(!a_test_log(&d), "{name}");
+        std::fs::remove_dir_all(&d).unwrap();
+    }
+    assert!(!a_test_log(&super::dir().join("a-file-not-a-dir")));
+    assert!(!a_test_log(std::path::Path::new("/")));
 }
