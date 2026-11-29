@@ -242,6 +242,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     fix.on_candidate(l, id)?;
     let (mut todo, mut d, mut hold) = (changes.to_vec(), d.to_owned(), None::<Held>);
     let mut landed: Vec<String> = Vec::new();
+    // each change carried back onto `staging` after an ejection, its old commit and the new one (464 T12)
+    let mut moved: Vec<(String, String)> = Vec::new();
     let mut said: Option<String> = None;
     let mut tree = l.clone_dir();
     while !todo.is_empty() {
@@ -335,7 +337,13 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             }
         };
         landed.extend(out.landed.iter().cloned());
-        todo.retain(|h| !out.landed.contains(&h.commit) && !out.gone.contains(&h.commit));
+        moved.extend(out.carried.iter().cloned());
+        // a change carried back by an earlier ejection is named by a later one at its new commit
+        todo.retain(|h| {
+            !out.landed.contains(&h.commit)
+                && !out.gone.contains(&h.commit)
+                && !out.gone.contains(&now_of(&moved, &h.commit))
+        });
         if out.end.is_some() {
             said = out.end;
             break;
@@ -346,9 +354,41 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         after_push(l, id, &tree)?;
     }
     fixup::ended(l, id);
+    drop_carried(l, &landed, &moved);
     match hold {
         Some(h) if landed.is_empty() && said.is_none() => ended_by_hold(l, id, &d, &tree, &h, runs),
         _ => ended_batch(l, id, changes, &landed, said, runs),
+    }
+}
+
+/// The commit `sha` stands at now: followed through each carrying back of `moved`, in order.
+fn now_of(moved: &[(String, String)], sha: &str) -> String {
+    moved.iter().fold(
+        sha.to_owned(),
+        |at, (old, new)| {
+            if *old == at {
+                new.clone()
+            } else {
+                at
+            }
+        },
+    )
+}
+
+/// THE MOVED DONE REFS OF THE LANDED (464 T12): a landed change carried back onto `staging` after an ejection had its done refs moved
+/// to its new commit (`eject_revert`'s), which the batch's end, deleting the refs at the landed commits, would leave - each deleted
+/// at the commit it stands at now. The `landed` line keeps naming the hand-in's own commit, which `origin/main` holds by ancestry and
+/// the pool's `done` line names.
+fn drop_carried(l: &Lane, landed: &[String], moved: &[(String, String)]) {
+    let now: Vec<String> = landed
+        .iter()
+        .map(|c| now_of(moved, c))
+        .filter(|n| !landed.contains(n))
+        .collect();
+    for (name, sha) in super::done_refs(l.common) {
+        if now.contains(&sha) {
+            let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
+        }
     }
 }
 

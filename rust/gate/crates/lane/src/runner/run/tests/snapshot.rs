@@ -37,7 +37,12 @@ impl World {
     /// A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
     /// moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
     fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
-        let tree = self.dir.path().join(format!("s-{task}-{file}"));
+        self.on_develop_all(task, &[(file, text)])
+    }
+
+    /// [`Self::on_develop`] of a hand-in that writes each of `files` (its path, its text) in its one commit.
+    fn on_develop_all(&self, task: &str, files: &[(&str, &str)]) -> String {
+        let tree = self.dir.path().join(format!("s-{task}-{}", files[0].0));
         let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
         git(
             &self.clone,
@@ -50,7 +55,9 @@ impl World {
                 &tip,
             ],
         );
-        put(&tree, file, text);
+        for (file, text) in files {
+            put(&tree, file, text);
+        }
         git(&tree, &["add", "-A"]);
         git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
         let sha = git(&tree, &["rev-parse", "HEAD"]);

@@ -397,3 +397,98 @@ fn a_push_that_fails_twice_is_one_integrate_entry_with_no_eject_line_and_the_bat
         .unwrap()
         .contains("push failed twice"));
 }
+
+/// A first-pass hold of the task the `waits` file names first unless the landing's set also holds the one it names second (464 T12):
+/// `waits-text` printed, the landing red - the hold a prefix meets that cuts off the task its change waits for.
+const WAITS: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/waits\" ]; then a=$$(cut -d' ' -f1 \"$$c/waits\"); b=$$(cut -d' ' -f2 \"$$c/waits\"); case \" $(T) \" in *\" $$a \"*) case \" $(T) \" in *\" $$b \"*) ;; *) cat \"$$c/waits-text\"; exit 1;; esac;; esac; fi\n";
+
+/// A prefix whose landing the first pass holds is no red prefix (464 T12): it is gated alone, never pushed, and the bisection ejects
+/// the bad change - not the held one at the chain's head.
+#[test]
+fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_is_ejected() {
+    let w = bad_world("lane-snapshot-bisect-held");
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(
+        &w.clone,
+        "Makefile",
+        &makefile.replace("land:\n", &format!("land:\n{WAITS}")),
+    );
+    git(&w.clone, &["commit", "-qam", "the waits stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    let one = w.on_develop("T01", "f/T01.txt", "1\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let four = w.on_develop("T04", "d.txt", "d\n");
+    std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
+    // T01 is held wherever the set lacks T04: every prefix shorter than the chain
+    std::fs::write(w.common.join("waits"), "T01 T04\n").unwrap();
+    std::fs::write(w.common.join("waits-text"), HOLD.replace("@T@", "T01")).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1, "{ejects:?}");
+    assert_eq!(ejects[0]["change"], json!(three));
+    // each held prefix gated alone (make done), green at k = 2, red at k = 3
+    let gated: Vec<(Value, Value)> = of(&w, "run")
+        .into_iter()
+        .filter(|x| x["gate"] == "done")
+        .map(|x| (x["k"].clone(), x["code"].clone()))
+        .collect();
+    assert_eq!(gated, [(json!(2), json!(0)), (json!(3), json!(2))]);
+    let pushes = of(&w, "push");
+    assert_eq!(pushes.len(), 1, "{pushes:?}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, two, four]));
+    assert_eq!(landed[0]["ejected"], json!([three]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(!tree_holds(&w, "origin/main", "c.txt"));
+    assert!(tree_holds(&w, "origin/main", "f/T01.txt"));
+}
+
+/// A change reverted with an ejected one and carried back has its done ref moved to the carried commit (`eject_revert`'s); the batch
+/// that lands it deletes that ref at its end (464 T12), as it deletes every landed change's.
+#[test]
+fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_deleted() {
+    let w = bad_world("lane-snapshot-carried");
+    put(&w.clone, "docs/notes.md", "The quick brown fox jumps.\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "the notes"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop_all(
+        "T02",
+        &[
+            ("lib/two/x.rs", "x\n"),
+            ("docs/notes.md", "The slow brown fox jumps.\n"),
+        ],
+    );
+    let three = w.on_develop("T03", "docs/notes.md", "The slow brown fox leaps.\n");
+    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1, "{ejects:?}");
+    assert_eq!(ejects[0]["change"], json!(two));
+    let staging = &of(&w, "revert")[0];
+    assert_eq!(staging["with"], json!([three]), "{staging}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, three]));
+    assert_eq!(landed[0]["ejected"], json!([two]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert_eq!(
+        w.origin_holds("docs/notes.md"),
+        "The quick brown fox leaps."
+    );
+    let refs = git(
+        &w.clone,
+        &["for-each-ref", "--format=%(refname)", "refs/l7r/done/"],
+    );
+    assert_eq!(
+        refs, "refs/l7r/done/461-T02",
+        "only the ejected change's ref stays"
+    );
+}

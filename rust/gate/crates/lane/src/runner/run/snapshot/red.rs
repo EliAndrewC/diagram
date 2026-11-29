@@ -52,11 +52,13 @@ pub(in crate::runner::run) struct Snap<'a> {
 }
 
 /// What a red's reading came to: the changes ejected (with those reverted with them and ejected `with`), those a green prefix
-/// landed, and the batch's end line where it ends the batch.
+/// landed, those reverted with an ejected one and carried back onto `staging` (`old`, `new`: `eject_revert` moved their done refs to
+/// `new`, so the batch's end deletes the ref there, 464 T12), and the batch's end line where it ends the batch.
 #[derive(Debug, Default)]
 pub(in crate::runner::run) struct Out {
     pub gone: Vec<String>,
     pub landed: Vec<String>,
+    pub carried: Vec<(String, String)>,
     pub end: Option<String>,
 }
 
@@ -113,6 +115,7 @@ pub(in crate::runner::run) fn placed(
         };
         let one = eject_twice(l, s, h, why, units, &r.attempt, record_red)?;
         out.gone.extend(one.gone);
+        out.carried.extend(one.carried);
         if one.end.is_some() {
             out.end = one.end;
             break;
@@ -216,6 +219,7 @@ fn eject_twice(
             let line = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
             return Ok(Out {
                 gone: vec![h.commit.clone()],
+                carried: carried(&with),
                 end: Some(line),
                 ..Out::default()
             });
@@ -236,8 +240,19 @@ fn eject_twice(
     l.append("owed", &json!({"batch": s.id, "line": line}))?;
     Ok(Out {
         gone,
+        carried: carried(&with),
         ..Out::default()
     })
+}
+
+/// The changes of `with` carried back onto `staging`: each one's old commit and the new one its done refs moved to.
+fn carried(with: &[Back]) -> Vec<(String, String)> {
+    with.iter()
+        .filter_map(|b| match b {
+            Back::Carried { old, new } => Some((old.clone(), new.clone())),
+            Back::With { .. } => None,
+        })
+        .collect()
 }
 
 /// `staging`'s new first-parent commits `old`..`new` picked onto the candidate's ref, else `h` reverted there alone with its record
@@ -549,14 +564,25 @@ pub(in crate::runner::run) fn bisect(
         }
         *runs += 1;
         if inside.is_empty() && !set.is_empty() {
-            return Ok(match land(l, s.id, &tree, &set, *runs)? {
+            match land(l, s.id, &tree, &set, *runs)? {
                 Attempt::Pushed => {
                     out.landed.extend(set.iter().map(|h| h.commit.clone()));
-                    true
+                    return Ok(true);
                 }
-                Attempt::PushFailed { .. } => true,
-                _ => false,
-            });
+                Attempt::PushFailed { .. } => return Ok(true),
+                Attempt::Red(_) => return Ok(false),
+                // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
+                // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
+                // gated alone, as one inside a span is, and never pushed
+                Attempt::Held { .. } | Attempt::Refused(..) => {
+                    let tree = bring(l, s.id)?;
+                    if !onto_main(&tree, &chain[last]) {
+                        return Ok(false);
+                    }
+                    *runs += 1;
+                    return gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs);
+                }
+            }
         }
         gate(l, s.id, &tree, todo, &inside, &chain[last], k, *runs)
     })?;
@@ -571,6 +597,7 @@ pub(in crate::runner::run) fn bisect(
     };
     let one = eject_twice(l, s, h, "red", &r.units, &r.attempt, Vec::new())?;
     out.gone = one.gone;
+    out.carried = one.carried;
     out.end = one.end;
     Ok(out)
 }
