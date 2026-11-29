@@ -371,3 +371,38 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
     let lines = log::read(&common);
     assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
 }
+
+/// 461 T184: `make lane-start` under a standing hold starts the correctness tier's runner alone - the hold does not hold that tier
+/// (`runner::check`'s doc) - and says the lane's runner is not started, exit 0; with no hold it starts both.
+#[test]
+fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
+    let dir = repo("lane-start-held");
+    let common = dir.path().join(".git");
+    for r in ["refs/heads/staging", "refs/heads/develop"] {
+        git(dir.path(), &["update-ref", r, "HEAD"]);
+    }
+    // a stand-in for the runner of either tier: the last word the common directory, `--tier` naming the tier's lock
+    let exe = dir.path().join("fake-l7r-gate");
+    l7r_gate_core::write_executable(
+        &exe,
+        "#!/bin/sh\nfor c; do :; done\nl=lane.lock; [ \"$3\" = --tier ] && l=check.lock\n\
+         exec 9<>\"$c/l7r-lane/$l\"\nflock -w 1 9 || exit 0\necho $$ > \"$c/l7r-lane/$l\"\nexec sleep 30\n",
+    );
+    let hold = l7r_shared::lane_hold::Hold {
+        utc: "2026-11-29T05:00:00Z".to_owned(),
+        reason: "the hand landing of T101".to_owned(),
+        who: "the tree c".to_owned(),
+    };
+    l7r_shared::lane_hold::write(&common, &hold).unwrap();
+    let said = cli(&words(&["start"]), dir.path(), &exe, &no_env);
+    let tier = crate::runner::check::holder(&common);
+    let _ = crate::runner::check::stop(&common, true, 5.0);
+    let (code, out) = (said.code, said.stdout.as_str());
+    assert_eq!((code, said.stderr.as_str()), (0, ""), "{out}");
+    assert!(!crate::runner::held(&common));
+    let pid = tier.unwrap();
+    assert!(said.stdout.starts_with("lane: the lane is held ("));
+    assert!(said.stdout.ends_with(&format!(
+        ", by the tree c: the hand landing of T101): the lane's runner is not started - make lane-release lifts the hold, and starts it where hand-ins wait; the correctness tier's runner, which the hold does not hold, starts alone\nlane: the correctness tier's runner started (pid {pid})\n"
+    )));
+}

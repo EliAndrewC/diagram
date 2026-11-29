@@ -1,0 +1,256 @@
+//! The correctness tier's runner as the build of the lane's tree (feature 461 T184): its loop compares its build with the lane
+//! tree's tool before each step and goes on as the tree's launcher where they differ - the same pid, its lock handed down - and
+//! asks no build while the tree is held, the lane is held or the tree's HEAD has not moved since it last asked.
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use l7r_gate_core::ci::fixtures::{commit, git, scratch};
+use serde_json::json;
+
+use super::outrun;
+use crate::runner::check::{holder, lock_path, stop};
+use crate::snapshot::lines;
+
+/// The lane tree's launcher stand-in: it "builds" - failing where `<common>/build-fails` exists - and prints its binary,
+/// `<common>/tool`, whose id the test writes beside it (`tool.build.json`); run as a runner handed its lock (`L7R_LANE_LOCK_FD`) it
+/// writes the descriptor and its words to `<common>/handed-down` and sleeps, the descriptor kept.
+const STAMPED: &str = "#!/bin/sh\n\
+    c=$(git -C \"$(dirname \"$0\")\" rev-parse --path-format=absolute --git-common-dir)\n\
+    [ -e \"$c/build-fails\" ] && { echo 'error[E0425]: cannot find value `x`' >&2; exit 1; }\n\
+    [ -n \"$L7R_GATE_PRINT_FRESH\" ] && { echo \"$c/tool\"; exit 0; }\n\
+    [ -n \"$L7R_LANE_LOCK_FD\" ] && { echo \"$L7R_LANE_LOCK_FD $*\" > \"$c/handed-down\"; exec sleep 30; }\n\
+    exit 0\n";
+
+const OWN: &str = r#"{"commit": "aaaaaaaaaaaa1111", "dirty": {}}"#;
+
+pub(super) struct World {
+    _dir: l7r_shared::tempdir::TempDir,
+    pub(super) common: PathBuf,
+    pub(super) land: PathBuf,
+}
+
+/// A clone with the tiers' branches, the lane's tree in the pool's registry at its HEAD with [`STAMPED`] its launcher, and the
+/// tree's tool built from that HEAD: not [`OWN`].
+pub(super) fn world(tag: &str) -> World {
+    let dir = scratch(tag);
+    let clone = dir.path().join("repo");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "main"]);
+    git(&clone, &["config", "user.email", "t@t"]);
+    git(&clone, &["config", "user.name", "t"]);
+    let script = clone.join("scripts/gates/l7r-gate.sh");
+    std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+    l7r_gate_core::write_executable(&script, STAMPED);
+    commit(&clone, "a.txt", "a\n");
+    for r in [
+        "refs/heads/staging",
+        "refs/heads/develop",
+        "refs/remotes/origin/main",
+    ] {
+        git(&clone, &["update-ref", r, "HEAD"]);
+    }
+    let land = dir.path().join("repo-land");
+    git(
+        &clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &land.to_string_lossy(),
+            "HEAD",
+        ],
+    );
+    let common = clone.join(".git");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: land.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::LANE.to_owned()],
+        since: "2026-11-29T00:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let head = git(&land, &["rev-parse", "HEAD"]);
+    std::fs::write(
+        common.join("tool.build.json"),
+        format!(r#"{{"commit": "{head}", "dirty": {{}}}}"#),
+    )
+    .unwrap();
+    World {
+        _dir: dir,
+        common,
+        land,
+    }
+}
+
+/// Where the runner of the test below leaves what it said, should it ever return.
+fn returned(common: &Path) -> PathBuf {
+    common.with_extension("returned")
+}
+
+/// The child of the test below: this test binary run again as the correctness tier's runner, in the common directory
+/// `T184_RUNNER_COMMON` names - where the lane tree's tool moved it never returns. Run by the harness on its own it is given a
+/// directory that is none, which the runner refuses before its lock, so the mark the test below finds absent is one a return writes.
+#[test]
+fn the_tier_s_runner_of_the_test_below() {
+    let none = std::env::temp_dir().join(format!("t184-no-common-{}", std::process::id()));
+    let common = std::env::var("T184_RUNNER_COMMON").map_or(none, PathBuf::from);
+    let done = crate::runner::check::work_cli(&common, &|k| std::env::var(k).ok());
+    std::fs::write(returned(&common), done.stdout + &done.stderr).unwrap();
+    let said = std::fs::read_to_string(returned(&common)).unwrap();
+    std::fs::remove_file(returned(&common)).unwrap();
+    assert_eq!(
+        said,
+        format!("lane: {} is no git directory\n", common.display())
+    );
+}
+
+/// THE CORRECTNESS TIER'S RUNNER STARTS AGAIN ON THE LANE TREE'S NEW BUILD (461 T184): where that tool is no longer its build, it
+/// writes its `stop` line saying so and goes on as the tree's launcher under the SAME pid, the tier's lock held by the descriptor
+/// handed down - so `make lane-stop NOW=1` ends it, and nothing comes up after.
+#[test]
+fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_lock_kept() {
+    let w = world("check-work-moved");
+    let mut child = std::process::Command::new("setsid")
+        .arg(std::env::current_exe().unwrap())
+        .args([
+            "--exact",
+            "runner::check::moved::tests::the_tier_s_runner_of_the_test_below",
+        ])
+        .env("T184_RUNNER_COMMON", &w.common)
+        .env("L7R_GATE_BUILD", OWN)
+        .env("LANE_IDLE_S", "0")
+        .env_remove("L7R_LANE_LOCK_FD")
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .spawn()
+        .unwrap();
+    let down = w.common.join("handed-down");
+    let _ = (0..1500).find(|_| {
+        std::thread::sleep(Duration::from_millis(20));
+        down.exists() || returned(&w.common).exists()
+    });
+    assert!(
+        !returned(&w.common).exists(),
+        "{}",
+        std::fs::read_to_string(returned(&w.common)).unwrap_or_default()
+    );
+    assert!(down.exists());
+    // the tree's launcher runs as the tier's runner, handed the tier's lock
+    let said = std::fs::read_to_string(&down).unwrap();
+    assert!(
+        said.trim_end()
+            .ends_with(&format!("lane --work --tier check {}", w.common.display())),
+        "{said}"
+    );
+    assert_eq!(holder(&w.common), Some(child.id()));
+    let head = git(&w.land, &["rev-parse", "HEAD"]);
+    let own = lines(&w.common);
+    let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
+    // no snapshot run on the old build: its start, and its stop naming the move
+    assert_eq!(events, ["start", "stop"]);
+    assert_eq!(own[1]["why"], json!(format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &head[..10])));
+    let stopped = stop(&w.common, true, 5.0);
+    assert_eq!(
+        stopped.stdout,
+        format!(
+            "lane: the correctness tier's runner (pid {}) stopped at once (NOW=1)\n",
+            child.id()
+        )
+    );
+    assert!(!child.wait().unwrap().success());
+    assert_eq!(holder(&w.common), None);
+    assert!(!crate::runner::held_at(&lock_path(&w.common)));
+}
+
+/// The loop asks before each step: where the tool moved it ends with that `stop` line and runs no step.
+#[test]
+fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
+    let w = world("check-loop-moved");
+    let mut steps = 0;
+    let mut step = || {
+        steps += 1;
+        Ok(false)
+    };
+    let mut moved = || Some("moved under it".to_owned());
+    let mut run = crate::runner::check::Run {
+        common: &w.common,
+        pid: 4242,
+        idle_s: 30.0,
+        poll_s: 5.0,
+        now: &|| 0.0,
+        sleep: &|_| {},
+        step: &mut step,
+        moved: &mut moved,
+    };
+    assert_eq!(
+        crate::runner::check::work(&mut run),
+        Ok("moved under it".to_owned())
+    );
+    assert_eq!(steps, 0);
+    assert_eq!(lines(&w.common).pop().unwrap()["why"], "moved under it");
+}
+
+/// It asks once a HEAD of the lane's tree, never with no lane's tree, under a hold or while the tree is held, and a build that
+/// fails leaves the runner on its own build.
+#[test]
+fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
+    let w = world("check-outrun");
+    let head = git(&w.land, &["rev-parse", "HEAD"]);
+    let mut seen = None;
+    // no lane's tree, or one that is no repository: nothing asked
+    assert!(outrun(&w.common, None, Some(OWN), &mut seen).is_none());
+    assert!(outrun(&w.common, Some(Path::new("/nowhere")), Some(OWN), &mut seen).is_none());
+    assert_eq!(seen, None);
+    // a hold standing: not asked, and asked again once it is lifted
+    let standing = l7r_shared::lane_hold::Hold {
+        utc: "2026-11-29T05:00:00Z".to_owned(),
+        reason: "a landing by hand".to_owned(),
+        who: "the tree c".to_owned(),
+    };
+    l7r_shared::lane_hold::write(&w.common, &standing).unwrap();
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    l7r_shared::lane_hold::remove(&w.common).unwrap();
+    // the tree held by a batch: put off
+    let batch = crate::tree_lock::take(&w.common, "a batch")
+        .unwrap()
+        .unwrap();
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert_eq!(seen, None);
+    drop(batch);
+    // asked: it moved
+    let m = outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).unwrap();
+    assert_eq!(m.launcher, w.land.join("scripts/gates/l7r-gate.sh"));
+    assert_eq!(seen.as_deref(), Some(head.as_str()));
+    // the same HEAD: not asked again
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    // a new HEAD whose build fails: the runner stays on its own build, the HEAD marked asked
+    commit(&w.land, "b.txt", "b\n");
+    std::fs::write(w.common.join("build-fails"), "").unwrap();
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert_eq!(seen, Some(git(&w.land, &["rev-parse", "HEAD"])));
+}
+
+/// An `exec` that fails, as one whose launcher is gone.
+fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
+    std::io::Error::other("no such launcher")
+}
+
+#[test]
+fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_let_go() {
+    let w = world("check-exec-fails");
+    let env = |k: &str| (k == "L7R_GATE_BUILD").then(|| OWN.to_owned());
+    let done = crate::runner::check::work_cli_with(&w.common, &env, refused);
+    let said = format!(
+        "lane: {}: no such launcher",
+        w.land.join("scripts/gates/l7r-gate.sh").display()
+    );
+    assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
+    let own = lines(&w.common);
+    assert_eq!(own.len(), 3);
+    assert_eq!(own[2]["why"], json!(format!("error: {said}")));
+    assert!(!crate::runner::held_at(&lock_path(&w.common)));
+    // the real exec of a launcher that is gone returns its error
+    let gone = super::exec_live(Path::new("/nowhere/l7r-gate.sh"), &w.common, 9);
+    assert_eq!(gone.kind(), std::io::ErrorKind::NotFound);
+}

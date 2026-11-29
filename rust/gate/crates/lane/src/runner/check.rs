@@ -193,6 +193,9 @@ pub struct Run<'a> {
     pub sleep: &'a dyn Fn(f64),
     /// One step: true when it ran a snapshot.
     pub step: &'a mut dyn FnMut() -> Result<bool, String>,
+    /// Asked before each step (461 T184, [`moved`]): the `stop` line's why where the lane tree's tool is no longer this runner's
+    /// build - the loop ends there, its step not run.
+    pub moved: &'a mut dyn FnMut() -> Option<String>,
 }
 
 fn requested(common: &Path) -> Option<String> {
@@ -223,6 +226,10 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             let _ = std::fs::remove_file(stop_path(common));
             end("make lane-stop")?;
             return Ok("make lane-stop".to_owned());
+        }
+        if let Some(why) = (run.moved)() {
+            end(&why)?;
+            return Ok(why);
         }
         match (run.step)() {
             Ok(true) => last = (run.now)(),
@@ -260,6 +267,11 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
 /// race), writes its pid there and runs [`work`] with the production step.
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
+    work_cli_with(common, env, moved::exec_live)
+}
+
+/// [`work_cli`] with its `exec` (`runner::Exec`, 461 T184).
+fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: super::Exec) -> Reply {
     let knobs_s = super::knob(env, "LANE_IDLE_S", super::LANE_IDLE_S)
         .and_then(|idle| Ok((idle, super::knob(env, "LANE_POLL_S", super::POLL_S)?)));
     let (idle_s, poll_s) = match knobs_s {
@@ -273,7 +285,12 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             1,
         );
     }
-    let mut lock = match flock_within(&lock_path(common), super::TAKE_S) {
+    // the lock handed down by the image this one replaced (461 T184), else taken
+    let taken = match super::adopt_at(&lock_path(common), env) {
+        Some(f) => Ok(Some(f)),
+        None => flock_within(&lock_path(common), super::TAKE_S),
+    };
+    let mut lock = match taken {
         Ok(Some(f)) => f,
         Ok(None) => return reply(String::new(), String::new(), 0),
         Err(e) => {
@@ -310,6 +327,14 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         };
         snapshot::step(&t, &mut seen)
     };
+    let (tree, own) = (moved::lane_tree(common), env(l7r_gate_core::build::ENV));
+    let (mut seen, found) = (None, std::cell::RefCell::new(None));
+    let mut asked = || {
+        let m = moved::outrun(common, tree.as_deref(), own.as_deref(), &mut seen);
+        let why = m.as_ref().map(|m| m.why.clone());
+        *found.borrow_mut() = m;
+        why
+    };
     let mut run = Run {
         common,
         pid,
@@ -318,8 +343,16 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         now: &now,
         sleep: &sleep,
         step: &mut step,
+        moved: &mut asked,
     };
     let done = work(&mut run);
+    // THE RUNNER GOES ON AS THE LANE TREE'S TOOL (461 T184, `moved`'s doc): its lock's descriptor left open across the `exec`
+    let on = found
+        .take()
+        .filter(|m: &super::Moved| done.as_ref().is_ok_and(|why| *why == m.why));
+    if let Some(m) = on {
+        return moved::go_on(common, pid, &m.launcher, lock, exec);
+    }
     super::release(lock);
     match done {
         Ok(why) => reply(
@@ -391,6 +424,8 @@ pub fn status(common: &Path) -> String {
     }
     out
 }
+
+mod moved;
 
 #[cfg(test)]
 mod tests;

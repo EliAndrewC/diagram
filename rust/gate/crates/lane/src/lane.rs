@@ -35,13 +35,18 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     match words.as_slice() {
         ["status", ..] => status(cwd),
         // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
+        // under a standing hold the correctness tier's runner alone, which the hold does not hold (461 T184)
         ["start"] => in_clone(&|c| {
             let exe = runner::runner_exe(c, exe);
+            let check = || runner::check::start(c, &exe, "setsid", runner::START_WAIT_S);
+            if let Some(h) = hold::standing(c) {
+                return both(
+                    reply(hold::alone(&h, hold::now()), String::new(), 0),
+                    &check(),
+                );
+            }
             let lane = runner::start(c, &exe, "setsid", runner::START_WAIT_S);
-            both(
-                lane,
-                &runner::check::start(c, &exe, "setsid", runner::START_WAIT_S),
-            )
+            both(lane, &check())
         }),
         ["stop"] => in_clone(&|c| {
             let lane = runner::stop(c, false, runner::STOP_WAIT_S);

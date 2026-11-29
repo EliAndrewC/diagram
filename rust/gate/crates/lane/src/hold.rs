@@ -72,7 +72,7 @@ pub fn status_line(common: &Path, now: f64) -> String {
         ""
     };
     format!(
-        "lane: HELD ({}) - no runner starts and make lane-start is refused until make lane-release{runner}\n",
+        "lane: HELD ({}) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release{runner}\n",
         h.said(now)
     )
 }
@@ -82,6 +82,16 @@ pub fn status_line(common: &Path, now: f64) -> String {
 pub fn refusal(h: &Hold, now: f64) -> String {
     format!(
         "lane: the lane is held ({}): no runner started - make lane-release lifts the hold, and starts the runner where hand-ins wait\n",
+        h.said(now)
+    )
+}
+
+/// What `make lane-start` under `h` says at `now` (461 T184): the lane's runner not started, the correctness tier's started alone -
+/// the hold does not hold that tier (`runner::check`'s doc), so a start under it is no refusal.
+#[must_use]
+pub fn alone(h: &Hold, now: f64) -> String {
+    format!(
+        "lane: the lane is held ({}): the lane's runner is not started - make lane-release lifts the hold, and starts it where hand-ins wait; the correctness tier's runner, which the hold does not hold, starts alone\n",
         h.said(now)
     )
 }
@@ -155,7 +165,7 @@ pub fn hold(
         return reply(String::new(), e + "\n", 1);
     }
     let mut out = format!(
-        "lane: held by {}: {} - a hand-in commits and queues and starts no runner, make lane-start is refused; make lane-release lifts it\n",
+        "lane: held by {}: {} - a hand-in commits and queues and starts no runner, make lane-start starts only the correctness tier's runner; make lane-release lifts it\n",
         h.who, h.reason
     );
     if runner::held(common) {

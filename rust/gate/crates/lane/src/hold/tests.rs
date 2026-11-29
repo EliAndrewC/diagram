@@ -79,7 +79,7 @@ fn a_hold_is_recorded_with_its_reason_and_holder_and_a_second_one_is_refused() {
         .into_owned();
     assert_eq!(
         said.stdout,
-        format!("lane: held by the tree {name}: the hand landing of T101 - a hand-in commits and queues and starts no runner, make lane-start is refused; make lane-release lifts it\nlane: no runner runs\n")
+        format!("lane: held by the tree {name}: the hand landing of T101 - a hand-in commits and queues and starts no runner, make lane-start starts only the correctness tier's runner; make lane-release lifts it\nlane: no runner runs\n")
     );
     let h = standing(&common).unwrap();
     assert_eq!(
@@ -183,7 +183,7 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     let status = status_line(&common, now());
     assert!(status.starts_with("lane: HELD (0 min, by the tree "));
     assert!(status.ends_with(
-        "make lane-start is refused until make lane-release; the runner is finishing its batch in flight\n"
+        "make lane-start starts only the correctness tier's until make lane-release; the runner is finishing its batch in flight\n"
     ));
     assert_eq!(runner::stop(&common, true, 5.0).code, 0);
     lane_hold::remove(&common).unwrap();
@@ -380,7 +380,7 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
     let h = standing(&common).unwrap();
     assert_eq!(
         status_line(&common, l7r_shared::iso::parse(&h.utc).unwrap() + 754.0),
-        "lane: HELD (12 min, by the coordinator: the hand landing of T101) - no runner starts and make lane-start is refused until make lane-release\n"
+        "lane: HELD (12 min, by the coordinator: the hand landing of T101) - no lane runner starts and make lane-start starts only the correctness tier's until make lane-release\n"
     );
     let status = ask("status", &none).stdout;
     let mut lines = status.lines();
@@ -392,10 +392,13 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         .next()
         .unwrap()
         .starts_with("lane: 0 hand-in(s) on the lane"));
-    // make lane-start refused through the command line too; the release lifts it and, nothing waiting, starts no runner
-    let refused = ask("start", &none);
-    assert_eq!(refused.code, 1);
-    assert!(refused.stderr.starts_with("lane: the lane is held ("));
+    // make lane-start through the command line starts the correctness tier's runner alone (461 T184; here it has no branches) and
+    // not the lane's; the release lifts the hold and, nothing waiting, starts no runner
+    let alone = ask("start", &none);
+    assert_eq!((alone.code, alone.stderr.as_str()), (0, ""));
+    assert!(alone.stdout.starts_with("lane: the lane is held ("));
+    assert!(alone.stdout.contains("the lane's runner is not started"));
+    assert!(!runner::held(&common));
     let freed = ask("release", &none);
     assert_eq!(freed.code, 0);
     assert_eq!(

@@ -252,13 +252,17 @@ fn cloexec(fd: i32, on: bool) {
 /// the `flock` ([`holds`]) - the lock of the image this one replaced, kept across the `exec`, so the runner's lock was never free.
 /// Its close-on-exec flag is set again: no child holds the lock. `None` for any other value: the runner takes the lock itself.
 fn adopt(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs::File> {
+    adopt_at(&lock_path(common), env)
+}
+
+/// [`adopt`] of the lock file `path` (the lane's, or the correctness tier's: `check::LOCK`, 461 T184).
+fn adopt_at(path: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs::File> {
     use std::os::fd::FromRawFd as _;
     use std::os::unix::fs::MetadataExt as _;
     let fd: i32 = env(LOCK_FD)?.trim().parse().ok().filter(|fd| *fd > 2)?;
-    let path = lock_path(common);
-    let want = std::fs::metadata(&path).ok()?;
+    let want = std::fs::metadata(path).ok()?;
     let got = std::fs::metadata(format!("/proc/self/fd/{fd}")).ok()?;
-    if (want.dev(), want.ino()) != (got.dev(), got.ino()) || !holds(std::process::id(), &path) {
+    if (want.dev(), want.ino()) != (got.dev(), got.ino()) || !holds(std::process::id(), path) {
         return None;
     }
     cloexec(fd, true);
@@ -270,9 +274,15 @@ fn adopt(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Option<std::fs:
 /// This process replaced by the runner of `launcher` (`<launcher> lane --work <common>`, [`argv`]'s words), `exec(3)`, the lock's
 /// descriptor `fd` named in [`LOCK_FD`]: it returns only where that failed.
 fn exec_live(launcher: &Path, common: &Path, fd: i32) -> std::io::Error {
+    exec_words(&argv(launcher, common), fd)
+}
+
+/// This process replaced by `words` (the program first), `exec(3)`, the lock's descriptor `fd` named in [`LOCK_FD`] (461 T153;
+/// the correctness tier's runner's words too, 461 T184): it returns only where that failed.
+fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     use std::os::unix::process::CommandExt as _;
-    std::process::Command::new(launcher)
-        .args(&argv(launcher, common)[1..])
+    std::process::Command::new(&words[0])
+        .args(&words[1..])
         .env(LOCK_FD, fd.to_string())
         .env_remove(UNBUILT[0])
         .env_remove(UNBUILT[1])

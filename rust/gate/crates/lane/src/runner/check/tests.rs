@@ -181,6 +181,7 @@ fn drive(
         now: &now,
         sleep: &sleep,
         step: &mut step,
+        moved: &mut || None,
     };
     let done = work(&mut run);
     (done, count.get())
