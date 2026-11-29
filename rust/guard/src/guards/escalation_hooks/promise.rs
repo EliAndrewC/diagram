@@ -21,7 +21,7 @@
 //! refused and stopped again is still the same turn, its promise still in view.
 //!
 //! NOT READ: the next step of the work in hand (`when T125 lands I'll restart the lane`, `I'll brief T129 next`), which the pool-idle
-//! and lane-wait rules hold. The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs (file, tag,
+//! and lane-wait rules hold, and an offer that waits on the GM's word (`Say go and I'll file ...`, 461 T150). The detection is narrow on purpose: a deferral is one of a short list of bookkeeping verbs (file, tag,
 //! add, record, write, ...) with its trigger in the same sentence or in its list's lead-in, never `restart`, `land`, `brief`,
 //! `carry`, `run`; a to-do heading (`Still to do:`) defers its items that open with the bare verb. The lists are fitted to
 //! 2026-11-28's final messages and read against 2026-11-26's and 27's (`l7r-guard --escalation promise-scan`); the escapes are a
@@ -47,11 +47,13 @@ use crate::shared::state::field;
 /// ends none). The colon too: `I'll add it to T294: when a landing proceeds ...` (2026-11-26 16:02Z) names what is added, no trigger.
 const GAP: &str = r"(?:(?![.!?;:](?:\s|$)).)*?";
 /// The bookkeeping verbs: the one-offs a session defers and drops. `write ... rows` is left out: a ledger row owed to the landing in
-/// hand is that landing's next step (03:43Z and 15:35Z on 2026-11-28). `bring` only as `bring <it> in(to) line` (05:04Z: `I'll bring
+/// hand is that landing's next step (03:43Z and 15:35Z on 2026-11-28); so is `write` the spec-kit's next document, the task list or
+/// the plan, but not a plan section (2026-11-27 17:09Z and 17:20Z: `Once the review clears, I'll write the task list and start
+/// building phase 1`, 461 T150). `bring` only as `bring <it> in(to) line` (05:04Z: `I'll bring
 /// the spec in line once this is landed`): `I'll bring T125's change into my clone` is the work in hand.
 macro_rules! verbs {
     () => {
-        r"(?:file|tag|add|record|write(?!\s+(?:the\s+|that\s+|those\s+|its\s+)?(?:ledger\s+)?rows?\b)|note|update|document|amend|fix|log|raise|rename|remove|delete|bring(?=\s+(?:\S+\s+){1,5}?in(?:to)?\s+line\b))\b"
+        r"(?:file|tag|add|record|write(?!\s+(?:the\s+|that\s+|those\s+|its\s+)?(?:(?:ledger\s+)?rows?|task\s+list|tasks|plan)\b(?!\s+section))|note|update|document|amend|fix|log|raise|rename|remove|delete|bring(?=\s+(?:\S+\s+){1,5}?in(?:to)?\s+line\b))\b"
     };
 }
 /// `I'll <a bookkeeping verb>`.
@@ -69,6 +71,15 @@ const STANDS: &str =
 static DEFERRED: LazyLock<Regex> = LazyLock::new(|| {
     re(&format!(
         "(?i)(?:{I_DO}{GAP}{TRIGGER}|{TRIGGER}{GAP}{I_DO})"
+    ))
+});
+/// A sentence whose condition is the GM's word, blanked before a deferral is read (461 T150; 2026-11-27 18:27Z: `Say go and I'll file
+/// the placeholder feature ... when the set is in`): his reply opens the turn that does it, so nothing put off is dropped. Only that
+/// sentence: a deferral beside it on the line is still read.
+static ON_THE_GM: LazyLock<Regex> = LazyLock::new(|| {
+    let rest = r"(?:(?![.!?](?:\s|$)).)*";
+    re(&format!(
+        r"(?i){rest}?(?:\bsay\s+(?:go|yes|the word|so)\b|\b(?:if|once|when|after|as soon as)\s+you(?:'ve|'re|\s+have|\s+are)?\s+(?:\w+\s+)?(?:agree|approve|confirm|decide|say|said|repl|answer|finish|give|gave|want|prefer|ok|choose|pick|rule)\w*|\b(?:with|on)\s+your\s+(?:go-ahead|approval|ok|okay|word|go|say-so)\b){rest}[.!?]?"
     ))
 });
 /// A list item that opens `I'll <verb>`, deferred by its list's lead-in (17:33Z: `- I'll file the deadlock` under `**When it lands:**`).
@@ -141,7 +152,7 @@ pub(crate) fn detect(text: &str) -> Vec<Hit> {
             let why = to_do.clone().or_else(|| found(&TRIGGERED, head))?;
             Some(format!("{why} ... {item}"))
         };
-        let deferred = found(&DEFERRED, s).or_else(under);
+        let deferred = found(&DEFERRED, &blank(&ON_THE_GM, s)).or_else(under);
         let hits = [(DEFERRAL, deferred), (CHANGE, found(&STANDING, s))];
         for (rule, phrase) in hits {
             let Some(phrase) = phrase else { continue };

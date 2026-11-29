@@ -86,6 +86,34 @@ fn next_steps_and_other_words_are_not_read() {
     assert_eq!(detect("I'll file it later.\nI'll file it later.").len(), 1);
 }
 
+/// 461 T150, read out of sample on 2026-11-27: `write` the spec-kit's next document is the work in hand's next step, and an offer
+/// that waits on the GM's word is his to start; a `write` of anything else, and a deferral beside the offer's sentence, still hold.
+#[test]
+fn next_documents_and_offers_to_the_gm_are_not_read() {
+    let quiet = [
+        "Once the review clears, I'll write the task list and start building phase 1.",
+        "After that I'll write the task list and start building phase 1: the builder's hand-in.",
+        "I'll write the plan once the spec review is back.",
+        "Say go and I'll file the placeholder feature with your message quoted as its approval, move the tasks, and close 451 when the `462` set is in.",
+        "If you agree, I'll record it in the decision log once the landing finishes.",
+        "Understood. I'll record the whole note once you've finished the thought.",
+        "When you approve it I'll file the feature.",
+    ];
+    for text in quiet {
+        assert_eq!(rules(text), [""; 0], "{text}");
+    }
+    let deferred = [
+        "I'll write the decision entry once the clone is free.",
+        "When the measurement half is back, I'll write up best practice as a short plain note.",
+        "I'll write the plan section's figures into the decision log once it lands.",
+        "Say go and I'll file the feature. I'll tag T117 once that lands.",
+        "If the gate goes red, I'll file it once the landing is done.",
+    ];
+    for text in deferred {
+        assert_eq!(rules(text), [DEFERRAL], "{text}");
+    }
+}
+
 fn world(tag: &str) -> crate::shared::tempdir::Held<PathBuf> {
     crate::shared::log::quiet();
     let d = crate::shared::tempdir::TempDir::new(&format!("guard-promise-{tag}"));
