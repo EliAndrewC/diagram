@@ -392,3 +392,39 @@ fn a_changes_earlier_review_is_the_latest_other_batchs_and_names_its_findings_st
     assert_eq!(earlier(&log, "b9", "ccc"), at("b3", &[]));
     assert_eq!(earlier(&log, "b9", "ddd"), None);
 }
+
+#[test]
+fn a_fix_ups_checked_fixed_line_is_its_commits_earlier_review() {
+    use super::{earlier, Earlier};
+    use serde_json::json;
+    // lane-16's shape: the fix-up 809997ce checked, nothing left open on it; lane-17 bundles it again
+    let log = vec![
+        json!({"event": "finding", "id": "f1", "batch": "b1", "commit": "aaa", "text": "one"}),
+        json!({"event": "reviewed", "batch": "b1", "changes": ["aaa"]}),
+        json!({"event": "fixed", "batch": "b1", "ids": ["f1"], "open": [], "findings": [], "commit": "fx", "checked": true}),
+        // a fix-up whose check filed a finding on its own commit, still open
+        json!({"event": "finding", "id": "f2", "batch": "b2", "commit": "bbb", "text": "two"}),
+        json!({"event": "reviewed", "batch": "b2", "changes": ["bbb"]}),
+        json!({"event": "finding", "id": "f3", "batch": "b2", "commit": "fy", "text": "three"}),
+        json!({"event": "fixed", "batch": "b2", "ids": ["f2"], "open": [], "findings": ["f3"], "commit": "fy", "checked": true}),
+        // a fixed line from before 464 T28 (no check) and a voided fix-up are no review of their commits
+        json!({"event": "fixed", "batch": "b3", "ids": [], "commit": "fz"}),
+        json!({"event": "fixed", "batch": "b4", "ids": [], "open": [], "findings": [], "commit": "fw", "checked": true}),
+        json!({"event": "voided", "batch": "b4", "commit": "fw"}),
+    ];
+    let at = |batch: &str, open: &[(&str, &str)]| {
+        Some(Earlier {
+            batch: batch.to_owned(),
+            open: open
+                .iter()
+                .map(|(i, t)| ((*i).to_owned(), (*t).to_owned()))
+                .collect(),
+        })
+    };
+    assert_eq!(earlier(&log, "b9", "fx"), at("b1", &[]));
+    assert_eq!(earlier(&log, "b9", "fy"), at("b2", &[("f3", "three")]));
+    assert_eq!(earlier(&log, "b9", "fz"), None);
+    assert_eq!(earlier(&log, "b9", "fw"), None);
+    // the fix-up's own batch is not its earlier review
+    assert_eq!(earlier(&log, "b1", "fx"), None);
+}

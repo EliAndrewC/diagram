@@ -572,16 +572,17 @@ pub struct Earlier {
 }
 
 /// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled); none where no other batch's
-/// `reviewed` line names it. WHY the latest review and not any clear one: a finding a later review filed on a change an earlier
+/// `reviewed` line names it and no checked `fixed` line of a fix-up is its commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed on a change an earlier
 /// one passed is still owed, and carrying from the earlier would drop it.
 #[must_use]
 pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
     let last = log.iter().rev().find(|l| {
-        l["event"] == "reviewed"
-            && l["batch"] != batch
-            && l["changes"]
-                .as_array()
-                .is_some_and(|c| c.iter().any(|x| x == commit))
+        l["batch"] != batch
+            && ((l["event"] == "reviewed"
+                && l["changes"]
+                    .as_array()
+                    .is_some_and(|c| c.iter().any(|x| x == commit)))
+                || fix_up_checked(log, l, commit))
     })?;
     let at = last["batch"].as_str().unwrap_or_default();
     let own: Vec<&Value> = log.iter().filter(|l| l["batch"] == at).collect();
@@ -603,6 +604,19 @@ pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
         batch: at.to_owned(),
         open,
     })
+}
+
+/// Whether `l` is a CHECKED `fixed` line of the fix-up `commit` (464 T53): the fix-up check read that commit's Decisions list and
+/// diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read as a review's are.
+/// WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a voided fix-up was
+/// dropped from its batch, its check answering nothing.
+fn fix_up_checked(log: &[Value], l: &Value, commit: &str) -> bool {
+    l["event"] == "fixed"
+        && l["checked"] == true
+        && l["commit"] == commit
+        && !log
+            .iter()
+            .any(|v| v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == commit)
 }
 
 /// One class's figures: its findings, how many a dependent had to change for, how many had occurred before the fix.

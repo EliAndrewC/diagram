@@ -8,7 +8,7 @@
 //!   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
 //!   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
 //!   commit, shown with the repair it answers and never ticked). A change another batch's review already read (the latest `reviewed`
-//!   line naming it, `tier_review::earlier`, 464 T50) is CARRIED as one line naming that review where its findings there are all
+//!   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53) is CARRIED as one line naming that review where its findings there are all
 //!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
 //!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
