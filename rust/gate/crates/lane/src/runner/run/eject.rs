@@ -372,9 +372,10 @@ fn ask(
     spec: &str,
 ) -> Result<String, String> {
     let trips: Vec<Trip> = held.iter().flat_map(|(_, t)| t.iter().cloned()).collect();
-    let subject = tripwire::subject(&trips);
-    let trigger = format!("ask:{subject}");
     let changes: Vec<&HandIn> = held.iter().flat_map(|(g, _)| g.0.iter().copied()).collect();
+    let feature = changes.first().map_or("", |h| h.feature.as_str());
+    let subject = tripwire::subject(feature, &trips);
+    let trigger = format!("ask:{subject}");
     for ((hs, _, why), _) in held {
         for h in hs {
             l.append(
@@ -385,7 +386,6 @@ fn ask(
     }
     let files = tripwire::files(&trips, &red.attempt).join(" ");
     let tasks: Vec<String> = changes.iter().flat_map(|h| h.tasks.clone()).collect();
-    let feature = changes.first().map_or("", |h| h.feature.as_str());
     let reds: Vec<String> = held.iter().map(|(g, _)| said(g)).collect();
     let mut before: Vec<&str> = trips.iter().map(|t| t.before.batch.as_str()).collect();
     before.dedup();

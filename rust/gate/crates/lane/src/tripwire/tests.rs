@@ -90,12 +90,12 @@ fn a_trip_is_a_task_pinned_in_another_batch_its_subject_and_files_its_pins() {
             }
         }]
     );
-    assert_eq!(subject(&in_two), "lane-T02");
+    assert_eq!(subject("461", &in_two), "lane-461-T02");
     assert_eq!(files(&in_two, "now.log"), ["one.log", "now.log"]);
     // a third pin: a subject of its own, the pin before the last earlier one
     let in_three = trips(&lane, &repairs, &hand_ins, "461", &tasks, "461-3");
     assert_eq!(in_three[0].n, 3);
-    assert_eq!(subject(&in_three), "lane-T02-3");
+    assert_eq!(subject("461", &in_three), "lane-461-T02-3");
     assert_eq!(files(&in_three, "now.log"), ["two.log", "now.log"]);
     // a first pin trips nothing
     assert!(trips(&lane[..1], &repairs, &hand_ins, "461", &tasks, "461-1").is_empty());
@@ -111,9 +111,11 @@ fn a_trip_is_a_task_pinned_in_another_batch_its_subject_and_files_its_pins() {
             },
         },
     ];
-    assert_eq!(subject(&both), "lane-T02-T05");
+    assert_eq!(subject("461", &both), "lane-461-T02-T05");
+    // 461 T128: two features' T02 in one batch ask under subjects of their own
+    assert_ne!(subject("461", &in_two), subject("462", &in_two));
     assert_eq!(files(&both, "one.log"), ["one.log"]);
-    assert_eq!(subject(&[]), "lane-");
+    assert_eq!(subject("461", &[]), "lane-461-");
 }
 
 #[test]

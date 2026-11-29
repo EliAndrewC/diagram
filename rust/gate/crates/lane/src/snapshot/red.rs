@@ -341,7 +341,7 @@ fn one(
             snap.id,
         )
     });
-    let subject = tripwire::subject(&trips);
+    let subject = tripwire::subject(h.map_or("", |h| h.feature.as_str()), &trips);
     let e = Ejection {
         branch: STAGING.to_owned(),
         change: sha.to_owned(),

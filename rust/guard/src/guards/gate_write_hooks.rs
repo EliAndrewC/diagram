@@ -131,11 +131,24 @@ fn masked(body: &[u8]) -> Vec<u8> {
 }
 
 // GUARD_EDIT_OK: 461 T27 - a make task-add aimed into the lane's gated tree is held
+// GUARD_EDIT_OK: 461 T80 - task-withdraw, queue-add, gm-reviewed and gm-escalated held as task-add is
 /// The make targets that write a tracked record, read by the one make detector (feature 451 D1 - its own pattern took any word after
 /// `make`, so `make land NOTE=tick` read as a tick). 461 T27: `task-add` writes the feature's `tasks.md` and
 /// `plan.md`, which the gate sees (measured 2026-11-27, `preflight --tree-check --would-write`: exit 1 for both), so one aimed into the
 /// lane's tree while its gate ran passed and voided it; held, as the others, only where the walk places it in a gated tree.
-const MAKE_WRITE: [&str; 4] = ["record-checked", "tick", "accept", "task-add"];
+/// 461 T80: the other targets that write a tracked spec file the gate sees (measured 2026-11-29, `--would-write` exit 1):
+/// `task-withdraw` (its stub out of `plan.md`), `queue-add` (`queue.txt`), `gm-reviewed` and `gm-escalated` (`gm-review.jsonl`).
+/// `make append` stays unseen on purpose (405 T41).
+const MAKE_WRITE: [&str; 8] = [
+    "record-checked",
+    "tick",
+    "accept",
+    "task-add",
+    "task-withdraw",
+    "queue-add",
+    "gm-reviewed",
+    "gm-escalated",
+];
 
 /// What one decision reads: the processes, and the tree the hook's own process stands in.
 pub(crate) struct Ctx {

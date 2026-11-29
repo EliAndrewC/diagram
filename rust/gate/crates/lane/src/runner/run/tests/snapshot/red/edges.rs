@@ -144,7 +144,7 @@ fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
         w.lane()
     );
     let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
-    assert!(asked.contains("SUBJECT=lane-T01"), "{asked}");
+    assert!(asked.contains("SUBJECT=lane-461-T01"), "{asked}");
     assert!(!ejected(&w).contains(&two));
 }
 

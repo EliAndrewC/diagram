@@ -124,8 +124,10 @@ fn a_second_pin_in_a_mixed_batch_asks_the_arbiter_under_the_held_task_s_own_feat
     assert_eq!(stop["held"], json!([again]));
     let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
     assert!(asked.contains(" spec=462-y dir=specs/462-y\n"));
+    // 461 T128: its subject names 462, so a 461 T02 held in the same batch asks under a subject of its own
+    assert!(asked.contains("SUBJECT=lane-462-T02 "), "{asked}");
     // the ruling, recorded in 462's own log in the clone, files the repair under 462
-    let row = json!({"trigger": "ask:lane-T02", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "mend it"});
+    let row = json!({"trigger": "ask:lane-462-T02", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "mend it"});
     std::fs::write(
         w.clone.join("specs/462-y/arbiter.jsonl"),
         format!("{row}\n"),

@@ -17,9 +17,12 @@
 //! next step files its ONE repair entry (`why` `arbiter`, `attempt` the trigger) and an `eject` line naming it ([`awaiting`]).
 //!
 //! Each choice the plan is silent on, labeled:
-//! - THE SUBJECT is `lane-<task>` (D6's words), the tasks of a bundle joined by `-`, and from a third pin on `lane-<task>-<n>`, n the
-//!   pin: one ruling a trigger is binding (`arbiter-ask` refuses a ruled trigger), so a third pin's ask needs a trigger of its own,
-//!   and the earlier ruling, read under its own trigger, files nothing for it. The easier route.
+//! - THE SUBJECT is `lane-<feature>-<task>` (D6's `lane-<task>`, the feature's key added by 461 T128), the tasks of a bundle joined
+//!   by `-`, and from a third pin on `lane-<feature>-<task>-<n>`, n the pin: one ruling a trigger is binding (`arbiter-ask` refuses a
+//!   ruled trigger), so a third pin's ask needs a trigger of its own, and the earlier ruling, read under its own trigger, files nothing
+//!   for it. The easier route. WHY the feature (461 T128): since T101 a batch of several features asks once a feature, and two
+//!   features' tasks of one id asked under one subject, the second ask's bundle (`arbiter-<subject>`) and `<attempt>.arbiter.log`
+//!   overwriting the first's; the key is named in every batch, one feature's or several, the easier route than reading the batch.
 //! - THE RULING IS READ in the clone's `specs/<spec>/arbiter.jsonl`, where `make arbiter-ruled` run there writes it (uncommitted
 //!   until the coordinator's push) - not the lane's tree, which every batch resets to `origin/main`. The easier route.
 //! - THE RUNNER STOPS at the trip (the task's "the lane stops") and its next start - `make lane-start`, which the owed line names,
@@ -125,9 +128,9 @@ pub fn trips(
         .collect()
 }
 
-/// The ask's SUBJECT for `trips` (the module's doc): `lane-<task>[-<task>...]`, with `-<n>` from a third pin on.
+/// The ask's SUBJECT for `trips` of `feature` (the module's doc): `lane-<feature>-<task>[-<task>...]`, with `-<n>` from a third pin on.
 #[must_use]
-pub fn subject(trips: &[Trip]) -> String {
+pub fn subject(feature: &str, trips: &[Trip]) -> String {
     let tasks: Vec<&str> = trips.iter().map(|t| t.task.as_str()).collect();
     let n = trips.iter().map(|t| t.n).max().unwrap_or(2);
     let pin = if n > 2 {
@@ -135,7 +138,7 @@ pub fn subject(trips: &[Trip]) -> String {
     } else {
         String::new()
     };
-    format!("lane-{}{pin}", tasks.join("-"))
+    format!("lane-{feature}-{}{pin}", tasks.join("-"))
 }
 
 /// The ask's attempt files: each trip's earlier attempt, then this one's, each once.

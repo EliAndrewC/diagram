@@ -177,12 +177,12 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
     assert_eq!(held["change"], json!(again[1]));
     assert_eq!(held["why"], "inferred");
     assert_eq!(held["repair"], Value::Null);
-    assert_eq!(held["arbiter"], "ask:lane-T03");
+    assert_eq!(held["arbiter"], "ask:lane-461-T03");
     let stop = lines.iter().find(|x| x["event"] == "stop").unwrap();
     assert_eq!(stop["batch"], "lane-2");
     assert_eq!(stop["held"], json!([again[1]]));
     assert!(
-        err.contains("the round arbiter is owed ask:lane-T03"),
+        err.contains("the round arbiter is owed ask:lane-461-T03"),
         "{err}"
     );
     // no second repair; one ask with the two attempt files the two inferences rest on
@@ -195,7 +195,7 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
     assert_eq!(said.len(), 2);
     assert_eq!(
         said[0],
-        format!("SUBJECT=lane-T03 FILES={first} {second} spec=461-x dir=specs/461-x")
+        format!("SUBJECT=lane-461-T03 FILES={first} {second} spec=461-x dir=specs/461-x")
     );
     // T07 landed before the trip
     assert_eq!(w.origin_holds("f/T07.txt"), "T07");

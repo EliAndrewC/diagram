@@ -57,7 +57,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
         .find(|l| l["change"] == again.as_str())
         .unwrap();
     assert!(held["repair"].is_null(), "{held}");
-    assert_eq!(held["arbiter"], "ask:lane-T02");
+    assert_eq!(held["arbiter"], "ask:lane-461-T02");
     assert_eq!(held["why"], "red");
     assert!(!holds(&w, &w.tip(STAGING), "bad2.txt"));
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
@@ -66,7 +66,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     assert_eq!(awaited.len(), 1, "{awaited:?}");
     let batch = held["batch"].as_str().unwrap();
     assert_eq!(awaited[0].batch, batch);
-    assert_eq!(awaited[0].trigger, "ask:lane-T02");
+    assert_eq!(awaited[0].trigger, "ask:lane-461-T02");
     assert_eq!(awaited[0].spec, "461-x");
     assert_eq!(awaited[0].tasks, ["T02"]);
     assert_eq!(awaited[0].changes, [again.clone()]);
@@ -75,7 +75,7 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     let one = repairs[0]["attempt"].as_str().unwrap();
     let two = held["attempt"].as_str().unwrap();
     assert_ne!(one, two);
-    let words = format!("SUBJECT=lane-T02 FILES={one} {two} spec=461-x dir=specs/461-x");
+    let words = format!("SUBJECT=lane-461-T02 FILES={one} {two} spec=461-x dir=specs/461-x");
     assert!(asked.contains(&words), "{asked}");
     // one owed line for the hold, naming the trigger and the bundle
     let owed: Vec<Value> = lines(&w.common)
@@ -85,8 +85,8 @@ fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_r
     assert_eq!(owed.len(), 1);
     let said = owed[0]["line"].as_str().unwrap();
     let (trigger, bundle) = (
-        said.contains("ask:lane-T02"),
-        said.contains("/tmp/arbiter-lane-T02/MANIFEST.md"),
+        said.contains("ask:lane-461-T02"),
+        said.contains("/tmp/arbiter-lane-461-T02/MANIFEST.md"),
     );
     assert!(
         trigger && bundle && said.contains("no repair filed"),

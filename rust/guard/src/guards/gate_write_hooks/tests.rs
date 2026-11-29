@@ -390,6 +390,16 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     // in the lane's tree itself, a task-add is held as a tick is
     let own = from(&lane, "make task-add F=461 TITLE=x");
     assert!(refused(&own, "make task-add (it writes a tracked record)"));
+    // 461 T80: every make target that writes a tracked spec file the gate sees is held there too, and passes in the clone (measured
+    // 2026-11-29, `preflight --tree-check --would-write`: plan.md, queue.txt and gm-review.jsonl exit 1)
+    for t in ["task-withdraw", "queue-add", "gm-reviewed", "gm-escalated"] {
+        let said = format!("make {t} (it writes a tracked record)");
+        assert!(
+            refused(&from(&lane, &format!("make {t} F=461")), &said),
+            "{t}"
+        );
+        assert_eq!(from(&clone, &format!("make {t} F=461")), Vec::new(), "{t}");
+    }
 }
 
 #[test]

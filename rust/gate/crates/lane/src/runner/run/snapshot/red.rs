@@ -161,7 +161,7 @@ fn eject_twice(
         &h.tasks,
         s.id,
     );
-    let subject = tripwire::subject(&trips);
+    let subject = tripwire::subject(&h.feature, &trips);
     let feature = spec_of(tree, s.id, &h.feature)?;
     let ejection = Ejection {
         branch: STAGING.to_owned(),

@@ -82,12 +82,12 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     assert_eq!(eject["change"], json!(again));
     assert_eq!(eject["repair"], Value::Null);
     assert_eq!(eject["why"], "red");
-    assert_eq!(eject["arbiter"], "ask:lane-T02");
+    assert_eq!(eject["arbiter"], "ask:lane-461-T02");
     assert_eq!(eject["attempt"], json!(two));
     let stop = &lines[before + 5];
     assert_eq!(stop["batch"], "lane-2");
     assert_eq!(stop["why"], "arbiter");
-    assert_eq!(stop["trigger"], "ask:lane-T02");
+    assert_eq!(stop["trigger"], "ask:lane-461-T02");
     assert_eq!(stop["spec"], "461-x");
     assert_eq!(stop["tasks"], json!(["T02"]));
     assert_eq!(stop["held"], json!([again]));
@@ -97,7 +97,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     let said = asked(&w);
     assert_eq!(
         said[0],
-        format!("SUBJECT=lane-T02 FILES={one} {two} spec=461-x dir=specs/461-x")
+        format!("SUBJECT=lane-461-T02 FILES={one} {two} spec=461-x dir=specs/461-x")
     );
     assert_eq!(
         said[1],
@@ -109,7 +109,7 @@ fn a_repair_handed_in_red_again_stops_the_lane_files_no_second_repair_and_owes_t
     assert_eq!(owed[crate::wake::STOPPED], true);
     assert_eq!(
         err,
-        "lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-T02 - dispatch round-arbiter on /tmp/arbiter-lane-T02/MANIFEST.md; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)"
+        "lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-461-T02 - dispatch round-arbiter on /tmp/arbiter-lane-461-T02/MANIFEST.md; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)"
     );
 }
 
@@ -128,12 +128,12 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
         "lane: batch lane-3 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
     );
     // a ruling on another trigger files nothing
-    rule(&w, "ask:lane-T09", "continue", "x");
+    rule(&w, "ask:lane-461-T09", "continue", "x");
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), before);
     // the ruling recorded: its repair filed once, why arbiter, the attempt naming the ruling
-    rule(&w, "ask:lane-T02", "continue", "fix the test");
+    rule(&w, "ask:lane-461-T02", "continue", "fix the test");
     assert_eq!(step(&l), Ok(true));
     let lines = w.lane();
     let new: Vec<&str> = lines[before..]
@@ -148,7 +148,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(lines[before]["batch"], Value::Null);
     assert_eq!(
         lines[before + 1]["line"],
-        "lane: the round arbiter ruled ask:lane-T02 continue - 461 T02 of batch lane-2 filed as repair r2 (arbiter: continue: fix the test) - make builder-next hands it to a fresh builder"
+        "lane: the round arbiter ruled ask:lane-461-T02 continue - 461 T02 of batch lane-2 filed as repair r2 (arbiter: continue: fix the test) - make builder-next hands it to a fresh builder"
     );
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 2);
@@ -157,7 +157,7 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(
         entry,
         json!({"repair": "r2", "feature": "461-x", "tasks": ["T02"], "kind": "fix", "ejected": [again], "batch": "lane-2",
-            "why": "arbiter", "units": ["continue: fix the test"], "attempt": "ask:lane-T02"})
+            "why": "arbiter", "units": ["continue: fix the test"], "attempt": "ask:lane-461-T02"})
     );
     assert_eq!(log::repairs_open(&w.common), ["r1", "r2"]);
     // filed once: the next step writes nothing
@@ -169,14 +169,14 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     let third = w.hand_in("461", "T02", "lib/two/z.rs", "z\n");
     let err = step(&l).unwrap_err();
     assert!(
-        err.contains("the round arbiter is owed ask:lane-T02-3 - "),
+        err.contains("the round arbiter is owed ask:lane-461-T02-3 - "),
         "{err}"
     );
     let lines = w.lane();
     let four = attempt_of(&lines, "lane-4");
     assert_eq!(
         asked(&w)[2],
-        format!("SUBJECT=lane-T02-3 FILES={two} {four} spec=461-x dir=specs/461-x")
+        format!("SUBJECT=lane-461-T02-3 FILES={two} {four} spec=461-x dir=specs/461-x")
     );
     let stop = lines.iter().rev().find(|x| x["event"] == "stop").unwrap();
     assert_eq!(stop["held"], json!([third]));
@@ -200,11 +200,11 @@ fn an_ask_the_arbiter_refuses_still_stops_the_batch_and_its_line_names_the_ask_t
     let (one, two) = (attempt_of(&lines, "lane-1"), attempt_of(&lines, "lane-2"));
     assert_eq!(
         err,
-        format!("lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-T02 - make arbiter-ask SUBJECT=lane-T02 FILES=\"{one} {two}\" failed (exit 2: refused), its output {two}.arbiter.log: ask it by hand, then dispatch round-arbiter on its bundle; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)")
+        format!("lane: batch lane-2 stopped at attempt 1 - 461 T02 red again (red: lib/two test; pinned before in batch lane-1), no repair filed: the round arbiter is owed ask:lane-461-T02 - make arbiter-ask SUBJECT=lane-461-T02 FILES=\"{one} {two}\" failed (exit 2: refused), its output {two}.arbiter.log: ask it by hand, then dispatch round-arbiter on its bundle; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter)")
     );
     assert_eq!(
         lines.iter().rev().find(|x| x["event"] == "stop").unwrap()["trigger"],
-        "ask:lane-T02"
+        "ask:lane-461-T02"
     );
     assert_eq!(repairs::read(&w.common).len(), 1);
 }
