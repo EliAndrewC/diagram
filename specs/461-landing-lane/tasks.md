@@ -155,3 +155,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T175 spec-lint's one-shot label is paragraph-scoped as the round label was before T121: one 'observed <date>' and the word 'method' anywhere in a paragraph skips every figure of it, a whole Review history list included (rust/gate/crates/checks/src/checks/spec_figures.rs check_paragraphs, the ONE_SHOT test); scope it to the figure's clause with T121's unlabeled_figure
       research: rendering
+- [ ] T176 [bugfix] every re-run a hand-in prints (make builder-done T= F= MSG='<subject>', and T164's script form) carries MSG's subject only, so a builder rerunning it verbatim past review-tier builder loses its Decisions body and is refused by the Decisions check - print MSG whole (subject, blank line, body) in Ask::command / Found::script_command. Paths: rust/gate/crates/task/src/builder_done.rs, rust/gate/crates/land/src/land/hand_in/decisions.rs
+      research: rendering

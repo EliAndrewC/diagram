@@ -583,13 +583,36 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
     Ok(reply)
 }
 
+/// The re-run a stop prints (461 T164): `make builder-done`'s own form, but the gate script's wherever the tree's Makefile holds a
+/// conflict's markers - make cannot parse it then (`missing separator`), so neither `make builder-done` nor `make guard-edit` runs
+/// until it is resolved, and the Makefile is a guard file whose edit wants a permit: make guard-edit's own form is named beside it.
+/// The script is the one the recipe picks: the clone's, stale allowed, at `staged` (462 T592), the tree's own elsewhere. WHY: 461
+/// T130's builder (2026-11-28) was told to run `make builder-done` over a Makefile with markers and resumed by calling the script.
+fn rerun(hand: &Hand) -> String {
+    let makefile = hand.tree.join("Makefile");
+    if !std::fs::read_to_string(&makefile).is_ok_and(|t| has_conflict(&t)) {
+        return hand.f.command();
+    }
+    let staged = hand.knob == Base::Staged;
+    let top = match hand.f.common().parent() {
+        Some(clone) if staged => clone.to_path_buf(),
+        _ => hand.tree.clone(),
+    };
+    format!(
+        "{} (make cannot parse the Makefile while its conflict's markers stand: edit it after {} permit grant {} \"<why>\" (make guard-edit's own form))",
+        hand.f.script_command(&top.join("scripts/gates/l7r-gate.sh"), staged),
+        hand.tree.join("scripts/hooks/l7r-guard.sh").display(),
+        makefile.display()
+    )
+}
+
 /// What an apply (or a resume's end) came to, said; a verified one on to the commit.
 fn outcome(hand: &mut Hand, applied: Applied, first: FirstPass) -> Result<Reply, String> {
     let (tree, base) = (
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),
     );
-    let again = hand.f.command();
+    let again = rerun(hand);
     match applied {
         Applied::Verified { resolved, .. } => {
             hand.ruled(&resolved)?;
@@ -614,7 +637,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
         hand.tree.display().to_string(),
         Hand::short(&hand.base).to_owned(),
     );
-    let again = hand.f.command();
+    let again = rerun(hand);
     must(&hand.tree, &["add", "-A"])?;
     let staged = lines(&must(
         &hand.tree,

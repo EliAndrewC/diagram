@@ -682,6 +682,24 @@ impl Found {
         self.ask().command()
     }
 
+    /// The re-run as the gate script's own form, no make (461 T164): what a tree whose Makefile make cannot parse - a conflict's
+    /// markers in it - runs in place of [`Found::command`], as the `builder-done` recipe would run it: in the tree, `MSG` and
+    /// `GUARD` in the environment, `script` the launcher the recipe picks and `L7R_GATE_STALE_OK=1` where it sets it (`stale`).
+    #[must_use]
+    pub fn script_command(&self, script: &Path, stale: bool) -> String {
+        // GUARD= always: the Makefile is a guard file, so a hand-in that changes it is refused without one (`unready`)
+        format!(
+            "cd {} && MSG={} GUARD={}{} {} land --hand-in {} {}",
+            self.tree.display(),
+            quoted(&self.subject),
+            quoted(&self.guard),
+            if stale { " L7R_GATE_STALE_OK=1" } else { "" },
+            script.display(),
+            self.tasks.join(","),
+            self.feature
+        )
+    }
+
     /// Why the tree is not committed, nothing done (the module's doc, step 1); none where it is ready.
     #[must_use]
     pub fn unready(&self) -> Option<String> {

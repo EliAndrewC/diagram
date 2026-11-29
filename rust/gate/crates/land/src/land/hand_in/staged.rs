@@ -98,7 +98,7 @@ pub(super) fn carried(
         }
         io(std::fs::write(hand.file("base"), &hand.base))?;
         must(&hand.tree, &["reset", "-q", &hand.base])?;
-        return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, hand.f.command()), 1));
+        return Ok(said(format!("hand-in: STOPPED - nothing committed: the swap of {STAGING} was lost {} times running (it stands at {}) - the work is uncommitted on {}'s base {}, kept at {REFS}{}; run it again: {}\n", HAND_IN_TRIES + 1, short(&tip), hand.tree.display(), short(&hand.base), hand.key, super::rerun(hand)), 1));
     }
     hand.tries += 1;
     hand.base = tip;
