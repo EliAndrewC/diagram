@@ -22,5 +22,11 @@
     "why": "the GM 2026-11-28: one measured task handed in onto staging before anything moves toward develop",
     "who": "Eli Courtwright",
     "utc": "2026-11-29T00:07:46Z"
+  },
+  "start-base": {
+    "state": "develop",
+    "why": "the GM 2026-11-29: build 464 overnight, then a dozen through the three tiers - 464 T01-T29 built, the full gate on staging's tip green but for T28's lint, which the first batch's fix-up takes",
+    "who": "Eli Courtwright",
+    "utc": "2026-11-29T08:46:52Z"
   }
 }
