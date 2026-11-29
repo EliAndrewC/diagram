@@ -35,7 +35,7 @@ pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
 }
 
 /// One door of the gate binary's `land`, run in `tree`: its exit code, stdout and stderr.
-fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, String) {
+pub(super) fn door(env: &Env, tree: &Path, args: &[&str]) -> (i32, String, String) {
     let Some((exe, first)) = env.land.split_first() else {
         return (
             2,
