@@ -60,32 +60,6 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
-# THE TOOLS FROM DEVELOP (feature 464 T62; `../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
-# good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
-# them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
-# its query, spawn and exec; with PRINT_FRESH that query waits for the refresh). A builder's, check or lane tree's own make, a
-# print-fresh call (hooks-test), a fresh-binary call and the seams (tests; `L7R_TOOLS_DIR` opts one in) build their own tree, as before.
-# The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
-# A fresh-binary call is hooks-test's naming of THIS tree's build (`L7R_GATE_FRESH` equal to it); the tools' own run exports theirs, so a
-# gate process's later calls (the guard library's `tool.rs` seeds the variable only where none is exported) stay on the tools.
-if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
-  && { [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; } \
-  && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
-  . "$HERE/../hooks/lib/tool-source.sh"
-  tools_at "$real"; tools_clone_of "$TREE"
-  if [ -n "$TOOLS_CLONE" ] && { [ "$TREE" = "$TOOLS_CLONE" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; }; then
-    tools_check "$TOOLS_CLONE" ${L7R_GATE_PRINT_FRESH:+wait}
-    tools_use "$TOOLS_CLONE" "${BIN##*/}"
-    if [ -n "$TOOLS_BIN" ]; then
-      # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)
-      [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ -e "$TOOLS/notice" ] && { cat "$TOOLS/notice" >&2; rm -f "$TOOLS/notice"; }
-      [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
-      L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
-      export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
-      exec "$TOOLS_BIN" "$@"
-    fi
-  fi
-fi
 cargo=${L7R_GATE_CARGO:-}
 [ -n "$cargo" ] || { [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo" || cargo=cargo; }
 # every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `l7r-gate` stale
@@ -119,26 +93,6 @@ elif [ -n "${L7R_GATE_STALE_OK:-}" ] && [ -x "$BIN" ]; then
 elif [ -n "${L7R_GATE_NO_BUILD:-}" ] && [ ! -x "$BIN" ]; then
   echo "l7r-gate: not built, and L7R_GATE_NO_BUILD builds none" >&2; exit 1
 elif stale; then
-  # A TREE THAT DID NOT EDIT THE TOOLS RUNS THEIR SHARED BUILD (feature 461 T213): a builder's, check or lane tree whose sources of
-  # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
-  # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
-  # where it would else build, and only where the tree-own rule above did not already send it to the tools; a tree that edits a tool
-  # source differs, and still tests its own build. A print-fresh call (hooks-test's naming of THIS tree's build) and the seams build as
-  # before. The compare's price and its kept answer: `tools_same` in `../hooks/lib/tool-source.sh`.
-  if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] \
-    && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
-    . "$HERE/../hooks/lib/tool-source.sh"
-    tools_at "$real"; tools_clone_of "$TREE"
-    if [ -n "$TOOLS_CLONE" ] && [ "$TREE" != "$TOOLS_CLONE" ]; then
-      tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
-      if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" \
-        "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; then
-        L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
-        export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
-        exec "$TOOLS_BIN" "$@"
-      fi
-    fi
-  fi
   # THE LINKER (T96): the build runs from the tree's root, where cargo finds `.cargo/config.toml` (rust-lld) whatever directory called it,
   # and refuses with the fix when that file's lld is not this toolchain's
   . "$TREE/scripts/hooks/lib/lld-path.sh"
@@ -160,15 +114,6 @@ elif stale; then
   plain=(-u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS -u RUSTC_WORKSPACE_WRAPPER
     -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR)
   build() { ( cd "$TREE" && env "${plain[@]}" RUSTUP_HOME="${RUSTUP_HOME:-$real/.rustup}" CARGO_HOME="${CARGO_HOME:-$real/.cargo}" CARGO_TARGET_DIR="$TARGET" "$cargo" build --profile tool --quiet --manifest-path "$TREE/rust/Cargo.toml" "${PKG[@]}" ) 2> "$err"; }
-  # A BUILD SLOT AND A PHASE LINE (feature 461 T207, `../hooks/lib/build-slot.sh`): the build holds a wide slot, as
-  # a check's build does (its census peak 2.54 GiB, past the small lane's class), and is booked as `tool-build` - a test seam (a fake cargo or target) takes the machine's slots
-  # and writes a line only where it names its own (`L7R_BUILD_SLOT_DIR`, `L7R_TOOL_PHASE_GATE`)
-  . "$HERE/../hooks/lib/build-slot.sh"
-  seam=${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}
-  if [ -z "$seam" ] || [ -n "${L7R_BUILD_SLOT_DIR:-}" ]; then
-    HOME=$real build_slot_take "${TREE##*/} (pid $$): cargo build --profile tool ${PKG[*]}"
-  else BUILD_SLOT_FD= BUILD_SLOT_KIND=none BUILD_SLOT_T0= BUILD_SLOT_UNDER=; fi
-  t0=$(_build_slot_s "${EPOCHREALTIME/[.,]/}")
   err=$(mktemp); build; rc=$?
   # A STALE INCREMENTAL UNIT (feature 451 T142): the tool profile is incremental release (T95), and rustc 1.87 can reuse one codegen unit's
   # post-ThinLTO object while the unit that defines a symbol it imports is rebuilt under a new `.llvm.<hash>` name: the crate's rlib then
@@ -200,12 +145,6 @@ elif stale; then
     fi
     if [ "$rc" -eq 0 ]; then echo "l7r-gate: rebuilt and linked" >&2; else echo "l7r-gate: the rebuild after dropping the stale state failed too:" >&2; fi
   fi
-  build_slot_drop
-  phase_gate=${L7R_TOOL_PHASE_GATE:-}
-  if [ -z "$phase_gate" ] && [ -z "$seam" ]; then
-    phase_gate=$TARGET/tool/l7r-gate; [ -x "$phase_gate" ] || phase_gate=${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}/good/l7r-gate
-  fi
-  build_slot_phase "$phase_gate" "$TREE" "$t0" "$rc" "${BIN##*/}"
   cat "$err" >&2
   if [ "$rc" -ne 0 ]; then
     # cargo's `  --> guard/src/x.rs:36:18`: relative to the workspace, rust/; an absolute path (a registry crate's) is kept as it is

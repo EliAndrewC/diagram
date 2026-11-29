@@ -19,7 +19,7 @@ W=$(mktemp -d); trap 'settle; rm -rf "$W"' EXIT
 settle() { local n=0; while pgrep -f -- "$W/tree/scripts/hooks/l7r-guard.sh" > /dev/null && [ "$n" -lt 600 ]; do sleep 0.05; n=$((n+1)); done; }
 T="$W/tree"; mkdir -p "$T/scripts/hooks/lib" "$T/rust/guard/src"
 cp "$ROOT/scripts/hooks/l7r-guard.sh" "$T/scripts/hooks/"
-cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$T/scripts/hooks/lib/"
+cp "$ROOT/scripts/hooks/lib/guardlog.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$T/scripts/hooks/lib/"
 # the guard log's entry is the gate's `log guard` (feature 449 T143), reached through the tree's `l7r-gate.sh`: here the real one, as the
 # other suites' fixture trees stand it in, so the no-binary path's entry is written by the binary this clone built
 mkdir -p "$T/scripts/gates"
@@ -343,24 +343,6 @@ printf '#!/usr/bin/env bash\necho "mark [${L7R_GUARD_HOOK:-}]"\n' > "$HT/l7r-gua
 check "hook: the mark is not handed on to the binary" "$(L7R_GUARD_TARGET="$HT" hook ok h7)" "mark []"
 
 settle; rm -f "$W/target/guard.failed" "$W/target/guard.healed"  # (the sections above may leave a stamp or a build in flight)
-
-# 6i. THE TOOLS FROM DEVELOP (feature 464 T62, lib/tool-source.sh): a HOOK's call, with develop's tools on and a good guard there,
-# runs THAT guard and builds nothing here; with the tools off, or no good guard yet, its own as before; a call that asks for this
-# tree's build (unmarked, print-fresh, a build limit set) is never redirected
-TD="$W/tools"; mkdir -p "$TD/good"
-printf '#!/usr/bin/env bash\ncat > /dev/null; echo "develop $*"\n' > "$TD/good/l7r-guard"; chmod +x "$TD/good/l7r-guard"
-touch_sources; run ok d0 > /dev/null; : > "$CALLS"
-check "tools off: a hook's call runs its own guard" "$(L7R_TOOLS_DIR="$TD" hook ok d1)" "d0 PreToolUse"
-echo "$W/gone-clone" > "$TD/on"
-check "tools on for a clone that is gone: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d1b)" "d0 PreToolUse"
-mkdir -p "$W/clone/.git"; echo "$W/clone" > "$TD/on"; settle; touch_sources; : > "$CALLS"
-check "tools on: a hook's call runs develop's guard" "$(L7R_TOOLS_DIR="$TD" hook ok d2)" "develop PreToolUse"
-check "tools on: and builds nothing here" "$(calls)" 0
-check "tools on: an unmarked call (a suite, a make target) runs this tree's" "$(L7R_TOOLS_DIR="$TD" run ok d3)" "d3 PreToolUse"
-check "tools on: a print-fresh call names this tree's" "$(L7R_TOOLS_DIR="$TD" L7R_GUARD_PRINT_FRESH=1 hook ok d4)" "$GOOD"
-mv "$TD/good" "$TD/none"
-check "tools on, no good build yet: a hook's call runs its own" "$(L7R_TOOLS_DIR="$TD" hook ok d5)" "d3 PreToolUse"
-settle
 # 6g. THE STALENESS WALK IS ONE `find` (451 T439): the bash walk of rust/guard/** (449 paths, 8.8 ms a call in place, 2026-11-27) is
 # one `find -newer -print -quit` (4.1 ms less); a `find` on PATH that records each call and its exit stands in front of the real one.
 # A fresh call asks it once and it succeeds (no start path missing: `.cargo/config.toml` is absent here); an edit of a nested source,

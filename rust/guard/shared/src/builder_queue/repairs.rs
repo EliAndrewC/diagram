@@ -76,15 +76,6 @@ pub const FIXUP: &str = crate::builder_brief::FIXUP;
 /// The conflicting files an integrate entry's reading names before "+k more, in the log" (a GUESS knob: the brief's 2,000 characters).
 const NAMED: usize = 5;
 
-/// One line of an integrate repair's REST (461 T102; the task crate's `builder_done/rest.rs` writes them): the change `sha` applied
-/// onto the builder's tree uncommitted and stacked, through `make carry-stacked`. Through make because a builder's Bash call of the
-/// gate binary itself (`<exe>/l7r-gate land --carry ...`, the lines' first form) is refused by the make-only guard as `bare-binary`
-/// (batch lane-23's tier review); here, so the guard's suite pins the very line written (`make_only_hooks/tests.rs`).
-#[must_use]
-pub fn rest_line(sha: &str) -> String {
-    format!("make carry-stacked COMMIT={sha}")
-}
-
 /// A repair entry the queue may offer.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Repair {

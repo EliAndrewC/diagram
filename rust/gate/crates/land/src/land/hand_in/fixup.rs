@@ -48,15 +48,6 @@ pub(super) fn is(f: &Found) -> bool {
     f.kind().as_deref() == Some(repairs::FIXUP)
 }
 
-/// The work staged whole, engine code too (what it owes is the first pass's to rule, the module's doc, step 3), with its message
-/// written into the tree's git directory: that message's path.
-fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
-    f.sweep();
-    let message = git_dir(f.tree())?.join(MESSAGE);
-    io(std::fs::write(&message, f.message()))?;
-    must(f.tree(), &["add", "-A"]).map(|_| message)
-}
-
 /// The fix-up handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, `first-pass`, `commit`, `swap`,
 /// `keep`, as a queue hand-in's are named).
 pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
@@ -82,11 +73,14 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         Err(refusal) => return Ok(refusal),
     };
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
-    // timed by `stepped`, not `lined`: since 461 T168 the settle refuses nothing, so a refusal's arm would be a line no test reaches
-    let began = SystemTime::now();
-    let settled = settle(f);
-    stepped(f, "settle", began, i32::from(settled.is_err()));
-    let message = settled?;
+    // the work staged whole, engine code too: what it owes is the first pass's to rule (the module's doc, step 3)
+    let settled = lined(f, "settle", || {
+        f.sweep();
+        let message = git_dir(tree)?.join(MESSAGE);
+        io(std::fs::write(&message, f.message()))?;
+        must(tree, &["add", "-A"]).map(|_| Ok(message))
+    })?;
+    let message = settled.unwrap_or_default();
     let subject = f.message();
     let began = SystemTime::now();
     let reasons = first(&Asked {

@@ -213,8 +213,11 @@ fn t113_s_landing_is_taken_beside_the_clone_s_new_sections() {
     let plan = read(&c, "specs/451-x/plan.md");
     assert_eq!(unblank(&plan), unblank(side("plan.md", "resolved")));
     assert!(!plan.contains("### T113"), "{plan}");
-    let archived = plan.matches("<!-- plan-archive: T113 to T1").count();
-    assert_eq!(archived, 2, "{plan}");
+    assert_eq!(
+        plan.matches("<!-- plan-archive: T113 to T1").count(),
+        2,
+        "{plan}"
+    );
     assert_eq!(
         read(&c, "specs/451-x/tasks.md"),
         side("tasks.md", "resolved")

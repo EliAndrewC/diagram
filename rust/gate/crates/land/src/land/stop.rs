@@ -116,7 +116,7 @@ pub(super) fn landing_pids(root: &Path, proc: &Path) -> Vec<i32> {
 const STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
 
 /// `make land-stop`: TERM to this tree's landing, whose handler stops its gate and cohort ([`stopped`]); then, once every landing it
-/// stopped has ended, `hold`'s [`super::HandHold::lift_stopped`] - the hold a hand landing placed (461 T186: the handler exits 143 past `main_held`'s lift, so the hold
+/// stopped has ended, `lift` - the hold a hand landing placed (461 T186: the handler exits 143 past `main_held`'s lift, so the hold
 /// stood until the pool-idle Stop rule named it at `LANE_HOLD_STALE_S`). Lifting is the stop's, outside the handler: a release writes
 /// the lane's log and may start its runner, no work for a signal handler.
 ///
@@ -126,9 +126,9 @@ pub(super) fn stop(
     root: &Path,
     proc: &Path,
     say: &mut dyn FnMut(&str),
-    hold: &dyn super::HandHold,
+    lift: &dyn Fn(),
 ) -> Result<i32, String> {
-    stop_within(root, proc, say, &|| hold.lift_stopped(), STOP_WAIT)
+    stop_within(root, proc, say, lift, STOP_WAIT)
 }
 
 /// [`stop`], its wait for the stopped landings `wait`.

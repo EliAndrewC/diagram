@@ -8,8 +8,7 @@
 //!   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
 //!   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
 //!   commit, shown with the repair it answers and never ticked). A change another batch's review already read (the latest `reviewed`
-//!   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53; a log name matched by its git patch-id where the change was carried onto a new base as a
-//!   new commit or is named short, 464 T73) is CARRIED as one line naming that review where its findings there are all
+//!   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53) is CARRIED as one line naming that review where its findings there are all
 //!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
 //!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
@@ -18,20 +17,14 @@
 //!   `l7r-lane/reviews/<batch>-fixup.md`: the open findings, then the fix-up's commit as a change is shown - and prints its ONE
 //!   dispatch, exit 3 (owed); `fixed <batch> <commit> <reply>` records that reply (`tier_review::fixed`): the findings it answered,
 //!   those it left open (still red) and any it filed on the fix-up's own commit. No `fixed` line comes of the commit's arrival alone.
-//!   A finding on the fix-up's own commit marked `stops: no` (464 T64, the round arbiter's ask:lane-24-fixup) is CARRIED: the batch
-//!   stays green for it, so the runner lands it, and each is filed as a task line (`make task-add`'s own code, [`file_task`]) under
-//!   the feature the answered findings share, else [`HOME`] - in place of the hand-written `fixed` line of 2026-11-29 (lane-24).
 //! - `state <batch>`: `owed`, `red` with its units (`review <id> <class>`, each one a fix-up pass fixes, FR-004) or `green`, exit
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
 //! WHY a bundle and a recorded reply, not an agent the binary runs: the gate starts no agent (a review is the session's dispatch,
 //! `docs/reviews.md`), and a recorded, parsed reply is what keeps every finding classified ("never a bare count").
 
-use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review::{
@@ -49,9 +42,6 @@ pub const DIR: &str = "reviews";
 pub const DIFF_CAP: usize = 40_000;
 /// The agent the dispatch names: the plan review's.
 pub const AGENT: &str = "spec-fidelity";
-/// The feature a carried finding is filed under where the findings its fix-up answered name no one feature (464 T64): the tier's
-/// own, whose tooling the batch's landing runs.
-pub const HOME: &str = "464";
 
 const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=])\n";
 
@@ -303,7 +293,7 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
         }
         ["fixed", batch, commit] => check_bundle(common, tree, batch, commit),
         ["fixed", batch, commit, reply] => fixup_commit(common, tree, batch, commit)
-            .and_then(|c| fixed((common, tree), now, batch, &c, Path::new(reply), &file_task)),
+            .and_then(|c| fixed(common, now, batch, &c, Path::new(reply))),
         ["state", batch] => Ok(state(common, batch)),
         _ => return out(String::new(), USAGE.to_owned(), 2),
     };
@@ -328,16 +318,8 @@ pub fn write_bundle(
 ) -> Result<(PathBuf, usize, usize, usize), String> {
     let log = tier_review::read(common);
     let mut shown = shown(common, tree, &commits(common, batch, named)?)?;
-    let mut names: BTreeSet<String> = log_names(&log, batch);
-    names.extend(shown.iter().map(|s| s.change.commit.clone()));
-    let ids = patch_ids(tree, &names);
     for s in &mut shown {
-        let full = s.change.commit.as_str();
-        let own = ids.get(full);
-        let same = |c: &str| {
-            (c.len() >= 7 && full.starts_with(c)) || own.is_some_and(|p| ids.get(c) == Some(p))
-        };
-        s.earlier = tier_review::earlier_by(&log, batch, &same);
+        s.earlier = tier_review::earlier(&log, batch, &s.change.commit);
     }
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
@@ -346,91 +328,6 @@ pub fn write_bundle(
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
     let carried = shown.iter().filter(|s| is_carried(s)).count();
     Ok((file, shown.len(), listed, carried))
-}
-
-/// Every commit name the findings log holds outside `batch`'s own lines: the `changes` of a `reviewed` line, the `commit` of a
-/// `finding` or `fixed` line - the names a change of the batch is matched against (464 T73).
-fn log_names(log: &[serde_json::Value], batch: &str) -> BTreeSet<String> {
-    let mut out = BTreeSet::new();
-    for l in log.iter().filter(|l| l["batch"] != batch) {
-        let changes = l["changes"].as_array().into_iter().flatten();
-        out.extend(
-            changes
-                .chain(std::iter::once(&l["commit"]))
-                .filter_map(serde_json::Value::as_str)
-                .map(str::to_owned),
-        );
-    }
-    out
-}
-
-/// Each of `names` that is a commit of `tree` with its `git patch-id --stable` (464 T73), in two programs' runs and one pipe
-/// whatever the count: `git cat-file --batch-check` resolves the names (a short one too; one that is no commit is left out), and
-/// one `git show` of them all is piped into `git patch-id`. A commit with an empty diff has no patch-id and matches only by name.
-/// WHY a patch-id: a re-formed batch carries each change onto a new base as a new commit, so its name is not the one the earlier
-/// review recorded, while its diff - which is what the review read - is; lane-24's bundle re-judged lane-23's changes so.
-fn patch_ids(tree: &Path, names: &BTreeSet<String>) -> BTreeMap<String, String> {
-    let list: Vec<&String> = names.iter().collect();
-    let input = list.iter().fold(String::new(), |mut t, n| {
-        let _ = writeln!(t, "{n}^{{commit}}");
-        t
-    });
-    let resolved =
-        piped(tree, &["cat-file", "--batch-check=%(objectname)"], &input).unwrap_or_default();
-    // a name that is no commit prints `<name> missing` on its line, never a bare id
-    let full: Vec<(&String, &str)> = list
-        .into_iter()
-        .zip(resolved.lines())
-        .filter(|(_, r)| !r.contains(' '))
-        .collect();
-    let mut args = vec!["show", "--first-parent", "-p", "--format=commit %H"];
-    let commits: BTreeSet<&str> = full.iter().map(|(_, f)| *f).collect();
-    args.extend(commits.iter().copied());
-    let by_commit: BTreeMap<String, String> = shown_ids(tree, &args)
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| l.split_once(' '))
-        .map(|(p, c)| (c.to_owned(), p.to_owned()))
-        .collect();
-    full.into_iter()
-        .filter_map(|(n, f)| Some((n.clone(), by_commit.get(f)?.clone())))
-        .collect()
-}
-
-/// `git -C tree args` with `input` on its standard input: its stdout where it succeeded.
-fn piped(tree: &Path, args: &[&str], input: &str) -> Option<String> {
-    let mut child = Command::new("git")
-        .arg("-C")
-        .arg(tree)
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::null())
-        .spawn()
-        .ok()?;
-    let mut stdin = child.stdin.take()?;
-    let text = input.to_owned();
-    // written from a thread of its own, so a large list never fills the pipe while its output waits to be read
-    let writer = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
-    let done = child.wait_with_output().ok()?;
-    let _ = writer.join();
-    done.status
-        .success()
-        .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
-}
-
-/// `git show <args>` piped into `git patch-id --stable` in `tree`: its `<patch-id> <commit>` lines.
-fn shown_ids(tree: &Path, args: &[&str]) -> Option<String> {
-    let git = || {
-        let mut c = Command::new("git");
-        c.arg("-C").arg(tree).stderr(Stdio::null());
-        c
-    };
-    let mut show = git().args(args).stdout(Stdio::piped()).spawn().ok()?;
-    let out = show.stdout.take()?;
-    let ids = git().args(["patch-id", "--stable"]).stdin(out).output();
-    let _ = show.wait();
-    Some(String::from_utf8_lossy(&ids.ok()?.stdout).into_owned())
 }
 
 fn bundle(
@@ -533,49 +430,12 @@ fn fixup_commit(common: &Path, tree: &Path, batch: &str, commit: &str) -> Result
     }
 }
 
-/// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
-/// under, or why not.
-type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<String, String>;
-
-/// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
-/// its reply names, or the reply's words where it filed nothing.
-fn file_task(tree: &Path, feature: &str, title: &str) -> Result<String, String> {
-    let said = l7r_gate_task::task_add::cli(&[feature.to_owned()], tree, title);
-    filed_id(&said.stdout)
-        .ok_or_else(|| format!("{}{}", said.stdout, said.stderr).trim().to_owned())
-}
-
-/// The id a `task-add` reply says it filed (`task-add: T<n> filed in ...`).
-fn filed_id(stdout: &str) -> Option<String> {
-    stdout.lines().find_map(|l| {
-        let (id, _) = l.strip_prefix("task-add: ")?.split_once(" filed in ")?;
-        Some(id.to_owned())
-    })
-}
-
-/// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, else [`HOME`].
-fn home(log: &[serde_json::Value], batch: &str, answered: &[String]) -> String {
-    let mut features: Vec<&str> = log
-        .iter()
-        .filter(|l| l["event"] == "finding" && l["batch"] == batch)
-        .filter(|l| answered.iter().any(|a| l["id"] == a.as_str()))
-        .filter_map(|l| l["feature"].as_str())
-        .collect();
-    features.sort_unstable();
-    features.dedup();
-    match features.as_slice() {
-        [one] => (*one).to_owned(),
-        _ => HOME.to_owned(),
-    }
-}
-
 fn fixed(
-    (common, tree): (&Path, &Path),
+    common: &Path,
     now: &str,
     batch: &str,
     commit: &str,
     reply: &Path,
-    file: FileTask,
 ) -> Result<(String, i32), String> {
     let text = std::fs::read_to_string(reply)
         .map_err(|e| format!("tier review: {}: {e}\n", reply.display()))?;
@@ -584,23 +444,9 @@ fn fixed(
         "tier review: {batch}'s fix-up {commit} checked - answered: {}",
         list(&c.answered)
     );
-    let stops: Vec<&String> = ids
-        .iter()
-        .zip(&c.found)
-        .filter(|(_, f)| f.stops != Some(false))
-        .map(|(id, _)| id)
-        .collect();
-    if c.open.is_empty() && stops.is_empty() {
+    if c.open.is_empty() && ids.is_empty() {
         said.push_str(" - the review green\n");
-        return Ok(carry(
-            &tier_review::read(common),
-            batch,
-            commit,
-            &c,
-            &ids,
-            (tree, file),
-            said,
-        ));
+        return Ok((said, 0));
     }
     let _ = writeln!(
         said,
@@ -609,39 +455,6 @@ fn fixed(
         list(&ids)
     );
     Ok((said, 1))
-}
-
-/// A green fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task
-/// named, and where a filing failed, the `make task-add` to run by hand - exit 1, the batch still green.
-fn carry(
-    log: &[serde_json::Value],
-    batch: &str,
-    commit: &str,
-    c: &tier_review::Checked,
-    ids: &[String],
-    (tree, file): (&Path, FileTask),
-    mut said: String,
-) -> (String, i32) {
-    let feature = home(log, batch, &c.answered);
-    let mut code = 0;
-    for (id, f) in ids.iter().zip(&c.found) {
-        let title = format!(
-            "the tier review of batch {batch}: the fix-up {}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
-            &commit[..commit.len().min(10)],
-            f.class.word(),
-            f.text
-        );
-        match file(tree, &feature, &title) {
-            Ok(task) => {
-                let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
-            }
-            Err(why) => {
-                code = 1;
-                let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
-            }
-        }
-    }
-    (said, code)
 }
 
 fn list(ids: &[String]) -> String {

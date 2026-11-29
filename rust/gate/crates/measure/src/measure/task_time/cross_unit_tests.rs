@@ -38,30 +38,10 @@ fn landing(t0: f64, t1: f64) -> Batch {
 #[test]
 fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
     assert_eq!(
-        (
-            cap_of(Some(" 2 "), None),
-            cap_of(Some("x"), None),
-            cap_of(None, None)
-        ),
+        (cap_of(Some(" 2 ")), cap_of(Some("x")), cap_of(None)),
         (2, CAP, CAP)
     );
     assert_eq!(CAP, l7r_shared::builder_queue::BUILDERS);
-    // 461 T161: the clone's recorded count (make builders-set), the environment over it
-    let t = l7r_shared::tempdir::TempDir::new("cross-cap-recorded");
-    std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    std::fs::create_dir_all(t.path().join("dev")).unwrap();
-    std::fs::write(
-        t.path().join(l7r_shared::switches::FILE),
-        r#"{"builders": {"state": "5"}}"#,
-    )
-    .unwrap();
-    assert_eq!(
-        (
-            cap_of(None, Some(t.path())),
-            cap_of(Some("2"), Some(t.path()))
-        ),
-        (5, 2)
-    );
 }
 
 /// At four places with three trees held, the fourth tree left free during a landing counts (461 T167: at a default of 3 it was 0.0
@@ -79,7 +59,7 @@ fn a_fourth_tree_free_during_a_landing_counts_at_four_places() {
         &[landing(20.0, 40.0)],
         &[],
         (0.0, 100.0),
-        cap_of(None, None),
+        cap_of(None),
     );
     assert!((c.idle - 20.0).abs() < 1e-9, "{c:?}");
     assert_eq!(c.cap, 4);

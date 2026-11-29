@@ -394,8 +394,10 @@ fn the_clone_writes_while_the_lane_trees_gate_runs() {
     // 2026-11-29, `preflight --tree-check --would-write`: plan.md, queue.txt and gm-review.jsonl exit 1)
     for t in ["task-withdraw", "queue-add", "gm-reviewed", "gm-escalated"] {
         let said = format!("make {t} (it writes a tracked record)");
-        let held = refused(&from(&lane, &format!("make {t} F=461")), &said);
-        assert!(held, "{t}");
+        assert!(
+            refused(&from(&lane, &format!("make {t} F=461")), &said),
+            "{t}"
+        );
         assert_eq!(from(&clone, &format!("make {t} F=461")), Vec::new(), "{t}");
     }
 }

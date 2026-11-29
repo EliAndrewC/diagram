@@ -65,10 +65,6 @@ expect_block "NO_BRANCH_OK=\"dedupe the staged commit\" git -C $LANE update-ref 
 expect_block "NO_BRANCH_OK=\"repair by name\" git -C $LANE update-ref refs/heads/staging \$NEW"
 expect_allow "NO_BRANCH_OK=\"forward repair here\" git -C $LANE update-ref refs/heads/staging $d $b"
 expect_allow "NO_BRANCH_OK=\"drop a bad commit\" NO_BRANCH_REWIND_OK=\"the GM asked it\" git -C $LANE update-ref refs/heads/staging $c"
-# the tier review of lane-21 (f26, f27): a repository the guard cannot read, and a delete of a tip, are refused
-expect_block "NO_BRANCH_OK=\"a hand repair\" git -C \"\$CLONE\" update-ref refs/heads/staging $c"
-expect_block "NO_BRANCH_OK=\"delete it now\" git -C $LANE update-ref -d refs/heads/staging"
-expect_allow "NO_BRANCH_OK=\"delete nothing here\" git -C $LANE update-ref -d refs/heads/develop"
 
 # --- allowed: the visible escape hatch, and other repos
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'

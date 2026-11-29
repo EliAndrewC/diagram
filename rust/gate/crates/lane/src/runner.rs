@@ -56,7 +56,7 @@ pub mod run;
 
 pub(crate) use built::tool_moved;
 use built::{build, keep};
-pub use built::{built_from, built_line, tools_ref, Moved};
+pub use built::{built_from, built_line, Moved};
 
 /// The `why` of the `stop` line of a runner a hold ended (461 T152), and of one that left at its start under a hold.
 pub const HELD: &str = "make lane-hold";
@@ -86,20 +86,13 @@ pub const TAKE_S: f64 = 1.0;
 /// GUESS: how long a stop waits for the runner to end - after the batch in flight, or after TERM before KILL with `NOW=1`.
 pub const STOP_WAIT_S: f64 = 10.0;
 
-/// THE LAUNCHER TOLD TO BUILD NOTHING (461 T115): a start while another holds the lane's tree (`crate::tree_lock`: the correctness
-/// tier's compare of its build, or another start; lane-22's review, f33) builds nothing before its spawn, and the spawned launcher,
-/// which builds a stale `l7r-gate` before it `exec`s, would build it all the same, outside the lock, in the tree its holder works in -
-/// and a build longer than [`START_WAIT_S`] read as "holds no lock" of a
+/// THE LAUNCHER TOLD TO BUILD NOTHING (461 T115): a start under a hand landing's hold of the lane's tree (`crate::tree_lock`) builds
+/// nothing before its spawn, and the spawned launcher, which builds a stale `l7r-gate` before it `exec`s, would build it all the same,
+/// outside the lock, in the tree the hand landing runs in - and a build longer than [`START_WAIT_S`] read as "holds no lock" of a
 /// runner that came up after it. So it is spawned with both set: the tool there is runs, stale or not, and none is built where there
 /// is none. The runner drops both at once ([`work_cli`]) - nothing it runs inherits them - and rebuilds its tool once it holds the
 /// lock, replacing itself where the build moved (461 T153's [`tool_moved`]).
 pub const UNBUILT: [&str; 2] = ["L7R_GATE_STALE_OK", "L7R_GATE_NO_BUILD"];
-
-/// THE TOOLS FROM DEVELOP (464 T62; `scripts/hooks/lib/tool-source.sh`): set on the runner's spawn, its `exec` and its build's query
-/// ([`built::build`]), so the launcher of the lane's tree runs - and, querying, waits for and names - develop's tools build where the
-/// clone's record reads `hand-in-base` `staged`, and the tree's own build where it does not. Taken out of the runner's own environment
-/// at once ([`work_cli`], `check::work_cli`): the batch's `make`s judge the batch by its tree's own build.
-pub const TOOLS: &str = "L7R_GATE_TOOLS";
 
 /// The variable a runner replacing itself hands its lock's descriptor down in ([`work_cli`], [`adopt`]; 461 T153). Among
 /// [`run::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
@@ -291,7 +284,6 @@ fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     std::process::Command::new(&words[0])
         .args(&words[1..])
         .env(LOCK_FD, fd.to_string())
-        .env(TOOLS, "1")
         .env_remove(UNBUILT[0])
         .env_remove(UNBUILT[1])
         .exec()
@@ -313,8 +305,6 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     for k in run::STRIPPED {
         c.env_remove(k);
     }
-    // the tools' build runs the runner (464 T62, [`TOOLS`]), set after the strip
-    c.env(TOOLS, "1");
     c
 }
 
@@ -449,7 +439,7 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
         );
     }
     // THE LANE'S TREE'S LOCK (461 T113, `crate::tree_lock`): the reset and the build write the lane's tree, so they run only under
-    // it, tried; where another holds the tree both are left to the runner, whose batch step and resume bring the tree
+    // it, tried; where a hand landing holds the tree both are left to the runner, whose batch step and resume bring the tree
     // themselves once they hold the lock, and the spawn goes on
     let who = format!(
         "the lane's start (pid {}), resetting and building the lane's tree",
@@ -459,13 +449,12 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
         Ok(held) => held,
         Err(e) => return reply(String::new(), e + "\n", 1),
     };
-    // the lock's holder, as its file names it, where another holds the tree
-    let held_by = held.is_none().then(|| crate::tree_lock::holder(common));
-    let (reset, reset_err) = match &held_by {
-        None => reset_stopped(common),
-        Some(by) => (
+    let (reset, reset_err) = match &held {
+        Some(_) => reset_stopped(common),
+        None => (
             format!(
-                "lane: the lane's tree is held by {by}: its reset and build are left to the runner, which waits for it (461 T113)\n"
+                "lane: the lane's tree is held by {}: its reset and build are left to the runner, which waits for it (461 T113)\n",
+                crate::tree_lock::holder(common)
             ),
             String::new(),
         ),
@@ -478,12 +467,13 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     } else {
         Ok(())
     };
+    let unbuilt = held.is_none();
     drop(held);
     // asked again: the build may have run for minutes (461 T51), and a hold placed meanwhile gets no runner
     if let Some(refused) = held_back(common) {
         return refused;
     }
-    let started = start_built(common, exe, launcher, wait_s, built, held_by.as_deref());
+    let started = start_built(common, exe, launcher, wait_s, built, unbuilt);
     reply(
         reset + &started.stdout,
         reset_err + &started.stderr,
@@ -502,15 +492,14 @@ fn held_back(common: &Path) -> Option<Reply> {
 }
 
 /// [`start`] past its lock, its reset and its build (`built`): the spawn and the wait for the lock. `unbuilt`: the lane's tree was
-/// held, by the holder its lock file names, so the build was not run, and the spawned launcher is told to build nothing either
-/// ([`UNBUILT`], 461 T115).
+/// held, so the build was not run, and the spawned launcher is told to build nothing either ([`UNBUILT`], 461 T115).
 fn start_built(
     common: &Path,
     exe: &Path,
     launcher: &str,
     wait_s: f64,
     built: Result<(), String>,
-    unbuilt: Option<&str>,
+    unbuilt: bool,
 ) -> Reply {
     if let Err(e) = built {
         return reply(String::new(), e, 1);
@@ -519,7 +508,7 @@ fn start_built(
     close_inherited();
     let words = argv(exe, common);
     let mut spawn = spawn_command(launcher, &words);
-    if unbuilt.is_some() {
+    if unbuilt {
         spawn.envs(UNBUILT.map(|k| (k, "1")));
     }
     let spawned = spawn.spawn();
@@ -534,9 +523,11 @@ fn start_built(
             0,
         );
     }
-    let why = unbuilt.map_or_else(String::new, |by| {
-        format!("lane: the lane's tree was held by {by}, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n")
-    });
+    let why = if unbuilt {
+        "lane: the lane's tree was held, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once the hand landing ends\n"
+    } else {
+        ""
+    };
     reply(
         String::new(),
         format!(
@@ -787,7 +778,7 @@ fn on_lane(common: &Path) -> BTreeSet<String> {
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 461 T115: a start under a held tree's spawn (`UNBUILT`) reaches no make, build or launcher this runner runs
-    for k in UNBUILT.iter().chain(&[TOOLS]) {
+    for k in UNBUILT {
         std::env::remove_var(k);
     }
     work_cli_with(common, env, exec_live)

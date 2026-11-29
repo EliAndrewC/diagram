@@ -26,13 +26,6 @@ pub const FILE: &str = "builder-pool.json";
 /// was ever run (four, 2026-11-26's comment batches), each tree's cache about 9 GB; the count worth running is 451 T284's to measure.
 pub const CAP: usize = 4;
 
-/// The pool's cap for the clone holding `at`: `var` (`L7R_BUILDER_POOL`'s value) where it names a number, else the builder count
-/// recorded there (`make builders-set`, 461 T161), else [`CAP`].
-#[must_use]
-pub fn cap(var: &str, at: Option<&Path>) -> usize {
-    crate::builder_queue::count(var, at, CAP)
-}
-
 /// THE LANE'S RESERVED HOLDER (feature 461 T13, plan D1): the landing lane's tree, `<clone>-land`, is in the registry held by this one
 /// word as its task, no feature - so it is never free, no handout takes it, no landing frees it (a hold naming no feature), and the
 /// cache sweep keeps it (`scratch_sweep_hooks/sweep/evict.rs`, 451 T526). It is no builder's: [`read`] leaves it out, so every count

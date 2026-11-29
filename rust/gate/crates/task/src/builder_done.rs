@@ -558,7 +558,7 @@ pub(crate) fn build_on(
                             s.get(..10).unwrap_or(s)
                         );
                     }
-                    said.push_str(&rest::write(tree, &later));
+                    said.push_str(&rest::write(tree, &env.apply, &later));
                     break;
                 }
             }

@@ -32,8 +32,6 @@ pub enum Takes {
     Seconds,
     /// Make targets, in order, a space between.
     Targets,
-    /// A whole number of builders, at least one (461 T161).
-    Count,
 }
 
 /// One knob of the record: its name (the file's key), what it takes, where it starts and what it sets.
@@ -60,11 +58,8 @@ pub const LAND_TIER_WAIT_S: &str = "land-tier-wait-s";
 /// Where a task's review is asked (FR-012 as amended 2026-11-28, late evening; 461 T171): [`ReviewTier`].
 pub const REVIEW_TIER: &str = "review-tier";
 
-/// The builders at once (461 T161): the pool's cap and the count the queue, the pool-idle guard and the cache sweep read.
-pub const BUILDER_COUNT: &str = "builders";
-
 /// The record's knobs, plan D19's table: each a recorded setting or a GUESS, its label there.
-pub const KNOBS: [Knob; 8] = [
+pub const KNOBS: [Knob; 7] = [
     Knob {
         name: HAND_IN_BASE,
         takes: Takes::Words(&["clone", "origin", "staged"]),
@@ -108,14 +103,6 @@ pub const KNOBS: [Knob; 8] = [
         default: "develop-to-main",
         sets: "where a task's review is asked: by each builder (plan section, make decide, plan review), or batched over the commits' Decisions lists at that tier's run",
     },
-    // 461 T161: a running session cannot raise an environment knob for its hooks, so the count is recorded; its default is the
-    // settled count, `builder_queue::BUILDERS` (and `builder_pool::CAP`), both 4 - a test pins the three equal
-    Knob {
-        name: BUILDER_COUNT,
-        takes: Takes::Count,
-        default: "4",
-        sets: "the builders at once: the trees the pool holds (its cap), the count make builder-next and the pool-idle guard keep filled, and the trees the cache sweep keeps warm; L7R_BUILDER_POOL and L7R_BUILDERS still over it (make builders-set N=)",
-    },
 ];
 
 impl Knob {
@@ -126,7 +113,6 @@ impl Knob {
             Takes::Words(words) => words.join(", "),
             Takes::Seconds => "a whole number of seconds".to_owned(),
             Takes::Targets => "make targets, a space between (rust-test hooks-test)".to_owned(),
-            Takes::Count => "a whole number of builders, at least 1".to_owned(),
         }
     }
 
@@ -139,7 +125,6 @@ impl Knob {
             Takes::Words(words) => words.contains(&value),
             Takes::Seconds => value.parse::<u64>().is_ok(),
             Takes::Targets => !value.is_empty() && value.split(' ').all(target),
-            Takes::Count => value.parse::<usize>().is_ok_and(|n| n >= 1),
         };
         if fits {
             return Ok(());
@@ -336,15 +321,6 @@ pub fn review_tier_at(path: &Path) -> ReviewTier {
 pub fn seconds(common: &Path, name: &str) -> Result<u64, String> {
     let state = value(&clone_of(common), name)?;
     Ok(state.parse().unwrap_or_default())
-}
-
-/// THE BUILDER COUNT RECORDED IN THE CLONE HOLDING `at` (461 T161; `make builders-set N= REASON=`), any tree of it: its value, the
-/// knob's default where the record has none. None where `at` is in no git tree or the record does not read - each reader then keeps
-/// its own default (`builder_queue::BUILDERS`, `builder_pool::CAP`). Spawns no git, as [`common_of`] does not.
-#[must_use]
-pub fn builders_at(at: &Path) -> Option<usize> {
-    let common = common_of(at)?;
-    value(&clone_of(&common), BUILDER_COUNT).ok()?.parse().ok()
 }
 
 /// A checks knob's make targets, in order ([`CHECK_TIER_CHECKS`], [`LAND_TIER_CHECKS`]).

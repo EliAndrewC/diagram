@@ -23,14 +23,6 @@
 //! the fix-up's own code and Decisions list are a change the tier lands. A `fixed` line written before 464 T28 (no `checked`) still
 //! answers its ids. A `voided` commit's `fixed` line answers nothing (464 T28, the review's 8fce3dbb2f): its findings are red again.
 //!
-//! A FINDING ON THE FIX-UP'S OWN COMMIT SAYS WHETHER IT STOPS THE BATCH (464 T64, the round arbiter's ruling `ask:lane-24-fixup`,
-//! 2026-11-29): its line carries `stops: yes|no`, yes only for a wrong outcome on main - a guard letting through what it should
-//! hold, a crash or hang, a wrong answer, a red test. A `stops: no` one (an over-refusal with its named escape, a stale box or record
-//! nit, a scope point, prose) is CARRIED: the `fixed` line names it under `carried`, which answers it as `ids` does, so a batch whose
-//! own findings are all `stops: no` is green and lands, each carried finding filed as a task (the lane's `review fixed`). WHY: lane-22,
-//! lane-23 and lane-24 each ended, or were held for a hand-written `fixed` line, over a fix-up's own findings that were no wrong
-//! outcome on main - about an hour each, and each batch after them grew.
-//!
 //! NEVER A BARE COUNT (the GM, 2026-11-28: "number of code changes is the wrong metric unless we are classifying those code
 //! changes"): a finding is refused unless its reply line names its class and both yes/no answers, and [`counts`] gives the process
 //! reviewer's figures a class at a time, each with its dependent and occurred counts. The classes are the session's rubric of
@@ -46,8 +38,7 @@ use serde_json::{json, Value};
 
 /// The log's file, in the lane's directory of the git common directory.
 pub const FILE: &str = "findings.jsonl";
-/// A reply's finding line opens so: `FINDING <commit> | <class> | dependent: yes|no | occurred: yes|no | <text>`; on a fix-up
-/// check's reply, `stops: yes|no` before the text (464 T64).
+/// A reply's finding line opens so: `FINDING <commit> | <class> | dependent: yes|no | occurred: yes|no | <text>`.
 pub const FINDING: &str = "FINDING ";
 /// A reply's verdict line opens so: `VERDICT: CLEAR` or `VERDICT: FINDINGS`.
 pub const VERDICT: &str = "VERDICT:";
@@ -126,9 +117,6 @@ pub struct Finding {
     pub class: Class,
     pub dependent: bool,
     pub occurred: bool,
-    /// A fix-up check's finding on the fix-up's own commit: whether it stops the batch (a wrong outcome on main, 464 T64); `None`
-    /// on the batch's own review, whose line has no such field.
-    pub stops: Option<bool>,
     pub text: String,
 }
 
@@ -220,7 +208,7 @@ pub fn parse(reply: &str, changes: &[Change]) -> Result<Vec<Finding>, String> {
         let Some(rest) = line.strip_prefix(FINDING) else {
             continue;
         };
-        match finding(rest, changes, false) {
+        match finding(rest, changes) {
             Ok(f) => found.push(f),
             Err(e) => wrong.push(format!("  {line}\n    {e}")),
         }
@@ -249,18 +237,10 @@ pub fn parse(reply: &str, changes: &[Change]) -> Result<Vec<Finding>, String> {
     ))
 }
 
-/// One finding line's fields after `FINDING `; `stops` where the line is a fix-up check's, whose sixth field is `stops: yes|no`.
-fn finding(rest: &str, changes: &[Change], stops: bool) -> Result<Finding, String> {
-    let n = if stops { 6 } else { 5 };
-    let fields: Vec<&str> = rest.splitn(n, '|').map(str::trim).collect();
-    let (commit, class, dependent, occurred, said, text) = match fields.as_slice() {
-        [c, k, d, o, t] if !stops => (c, k, d, o, None, t),
-        [c, k, d, o, s, t] if stops => (c, k, d, o, Some(s), t),
-        _ if stops => return Err(
-            "not six fields split by | (a fix-up's finding says `stops: yes|no` before its text)"
-                .to_owned(),
-        ),
-        _ => return Err("not five fields split by |".to_owned()),
+fn finding(rest: &str, changes: &[Change]) -> Result<Finding, String> {
+    let fields: Vec<&str> = rest.splitn(5, '|').map(str::trim).collect();
+    let [commit, class, dependent, occurred, text] = fields.as_slice() else {
+        return Err("not five fields split by |".to_owned());
     };
     let named: Vec<&Change> = changes
         .iter()
@@ -275,7 +255,6 @@ fn finding(rest: &str, changes: &[Change], stops: bool) -> Result<Finding, Strin
         class,
         dependent: yes_no(dependent, "dependent")?,
         occurred: yes_no(occurred, "occurred")?,
-        stops: said.map(|s| yes_no(s, "stops")).transpose()?,
         text: (*text).to_owned(),
     })
 }
@@ -322,9 +301,6 @@ fn filed(
         lines.push(json!({"utc": now, "event": "finding", "id": id, "batch": batch, "commit": f.commit,
             "feature": change.map(|c| c.feature.clone()), "tasks": change.map(|c| c.tasks.clone()),
             "class": f.class.word(), "dependent": f.dependent, "occurred": f.occurred, "text": f.text}));
-        if let (Some(stops), Some(l)) = (f.stops, lines.last_mut()) {
-            l["stops"] = json!(stops);
-        }
         ids.push(id);
     }
     (lines, ids)
@@ -359,7 +335,7 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
         if let Some(v) = line.strip_prefix(VERDICT) {
             verdict = Some(v.trim().to_owned());
         } else if let Some(rest) = line.strip_prefix(FINDING) {
-            match finding(rest, &fixup, true) {
+            match finding(rest, &fixup) {
                 Ok(f) => out.found.push(f),
                 Err(e) => wrong.push(format!("  {line}\n    {e}")),
             }
@@ -403,7 +379,7 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
         return Ok(out);
     }
     Err(format!(
-        "tier review: the fix-up check's reply is not recorded - each open finding `{ANSWERED}<id> | <how>` or `{OPEN}<id> | <what is still wrong>`, a finding on the fix-up's own commit `{FINDING}<commit> | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong>`:\n{}\n",
+        "tier review: the fix-up check's reply is not recorded - each open finding `{ANSWERED}<id> | <how>` or `{OPEN}<id> | <what is still wrong>`, a finding on the fix-up's own commit `{FINDING}<commit> | <class> | dependent: yes|no | occurred: yes|no | <what is wrong>`:\n{}\n",
         wrong.join("\n")
     ))
 }
@@ -424,7 +400,7 @@ pub fn check_text(
         out,
         "    {ANSWERED}<id> | <how the fix-up answers it>\n    {OPEN}<id> | <what is still wrong>\n"
     );
-    let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong and the fix>` (the class one of {}). `stops: yes` ONLY for a wrong outcome on main - a guard letting through what it should hold, a crash or hang, a wrong answer, a red test - which ends the batch; `stops: no` for the rest (an over-refusal with a named escape, a stale box or record nit, a scope point, prose), filed as a task while the batch lands (the round arbiter's ask:lane-24-fixup). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
+    let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | <what is wrong and the fix>` (the class one of {}). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
     out.push_str("## The open findings\n\n");
     for (id, on, text) in open {
         let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
@@ -434,8 +410,7 @@ pub fn check_text(
 }
 
 /// The fix-up check's `reply` recorded for `batch` (the module's doc): its findings on the fix-up's `commit`, then ONE `fixed` line
-/// naming the open findings it answered, those it left open and the `stops: no` findings it carries (464 T64); the check as parsed,
-/// and the ids its findings were filed under, in its findings' order.
+/// naming the open findings it answered and those it left open; the check as parsed, and the ids its findings were filed under.
 ///
 /// # Errors
 ///
@@ -458,14 +433,8 @@ pub fn fixed(
         tasks: Vec::new(),
     }];
     let (mut lines, ids) = filed(&log, now, batch, &fixup, &checked.found);
-    let carried: Vec<&String> = ids
-        .iter()
-        .zip(&checked.found)
-        .filter(|(_, f)| f.stops == Some(false))
-        .map(|(id, _)| id)
-        .collect();
     lines.push(json!({"utc": now, "event": "fixed", "batch": batch, "ids": checked.answered, "open": checked.open,
-        "findings": ids, "carried": carried, "commit": commit, "checked": true}));
+        "findings": ids, "commit": commit, "checked": true}));
     append(common, &lines)?;
     Ok((checked, ids))
 }
@@ -544,8 +513,7 @@ pub fn state(log: &[Value], batch: &str) -> State {
     }
 }
 
-/// The ids the `fixed` lines of one batch's lines `own` answer - its `ids` and the `stops: no` findings it `carried` (464 T64) - a
-/// voided fix-up's none.
+/// The ids the `fixed` lines of one batch's lines `own` answer, a voided fix-up's none.
 fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
     let voided: Vec<&Value> = own
         .iter()
@@ -554,10 +522,7 @@ fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
         .collect();
     own.iter()
         .filter(|l| l["event"] == "fixed" && !voided.contains(&&l["commit"]))
-        .flat_map(|l| {
-            let carried = l["carried"].as_array().into_iter().flatten();
-            l["ids"].as_array().into_iter().flatten().chain(carried)
-        })
+        .flat_map(|l| l["ids"].as_array().into_iter().flatten())
         .filter_map(Value::as_str)
         .collect()
 }
@@ -571,34 +536,25 @@ pub struct Earlier {
     pub open: Vec<(String, String)>,
 }
 
-/// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled): [`earlier_by`] with the log's
-/// commit names matched exactly.
+/// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled); none where no other batch's
+/// `reviewed` line names it and no checked `fixed` line of a fix-up is its commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed on a change an earlier
+/// one passed is still owed, and carrying from the earlier would drop it.
 #[must_use]
 pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
-    earlier_by(log, batch, &|c| c == commit)
-}
-
-/// The [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled), of the change whose names in the log
-/// `same` says are its own; none where no other batch's `reviewed` line names it and no checked `fixed` line of a fix-up is its
-/// commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed
-/// on a change an earlier one passed is still owed, and carrying from the earlier would drop it. WHY a predicate (464 T73): a
-/// re-formed batch carries a change onto a new base as a new commit, and a fix-up check is recorded under a short name, so the
-/// lane matches a name by its git patch-id, which this crate cannot ask; the findings on the change are matched the same way.
-#[must_use]
-pub fn earlier_by(log: &[Value], batch: &str, same: &dyn Fn(&str) -> bool) -> Option<Earlier> {
-    let named = |v: &Value| v.as_str().is_some_and(same);
     let last = log.iter().rev().find(|l| {
         l["batch"] != batch
             && ((l["event"] == "reviewed"
-                && l["changes"].as_array().is_some_and(|c| c.iter().any(named)))
-                || fix_up_checked(log, l, same))
+                && l["changes"]
+                    .as_array()
+                    .is_some_and(|c| c.iter().any(|x| x == commit)))
+                || fix_up_checked(log, l, commit))
     })?;
     let at = last["batch"].as_str().unwrap_or_default();
     let own: Vec<&Value> = log.iter().filter(|l| l["batch"] == at).collect();
     let answered = answered(&own);
     let open = own
         .iter()
-        .filter(|l| l["event"] == "finding" && named(&l["commit"]))
+        .filter(|l| l["event"] == "finding" && l["commit"] == commit)
         .filter_map(|l| {
             let id = l["id"].as_str()?;
             (!answered.contains(&id)).then(|| {
@@ -615,17 +571,17 @@ pub fn earlier_by(log: &[Value], batch: &str, same: &dyn Fn(&str) -> bool) -> Op
     })
 }
 
-/// Whether `l` is a CHECKED `fixed` line of a fix-up whose commit `same` names (464 T53): the fix-up check read that commit's
-/// Decisions list and diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read
-/// as a review's are. WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a
-/// voided fix-up was dropped from its batch, its check answering nothing.
-fn fix_up_checked(log: &[Value], l: &Value, same: &dyn Fn(&str) -> bool) -> bool {
+/// Whether `l` is a CHECKED `fixed` line of the fix-up `commit` (464 T53): the fix-up check read that commit's Decisions list and
+/// diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read as a review's are.
+/// WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a voided fix-up was
+/// dropped from its batch, its check answering nothing.
+fn fix_up_checked(log: &[Value], l: &Value, commit: &str) -> bool {
     l["event"] == "fixed"
         && l["checked"] == true
-        && l["commit"].as_str().is_some_and(same)
-        && !log.iter().any(|v| {
-            v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == l["commit"]
-        })
+        && l["commit"] == commit
+        && !log
+            .iter()
+            .any(|v| v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == commit)
 }
 
 /// One class's figures: its findings, how many a dependent had to change for, how many had occurred before the fix.

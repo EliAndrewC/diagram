@@ -7,8 +7,6 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_shared::builder_queue::repairs;
-
 use crate::builder_tree;
 
 /// The file's name in the tree's git directory.
@@ -24,11 +22,11 @@ pub(super) fn clear(tree: &Path) {
     let _ = std::fs::remove_file(path(tree));
 }
 
-/// The `rest` of `shas` written for `tree`, one `make carry-stacked` line a change (`repairs::rest_line`: the no-commit carry's
-/// door, stacked, through make - the binary's own line is refused by the make-only guard); what to say of it.
-pub(super) fn write(tree: &Path, rest: &[String]) -> String {
+/// The `rest` of `shas` written for `tree` as the no-commit carry's door `apply` runs each, stacked; what to say of it.
+pub(super) fn write(tree: &Path, apply: &[String], rest: &[String]) -> String {
+    let door = apply.join(" ");
     let lines = rest.iter().fold(String::new(), |mut all, sha| {
-        let _ = writeln!(all, "{}", repairs::rest_line(sha));
+        let _ = writeln!(all, "{door} --stacked \"\" {sha}");
         all
     });
     let at = path(tree);

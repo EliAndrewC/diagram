@@ -299,23 +299,6 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
     for l in r.read.why.lines() {
         let _ = writeln!(rest, "{pad}{l}");
     }
-    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder
-    if !r.owed.is_empty() {
-        let _ = writeln!(
-            rest,
-            "{pad}owed its tick, passed over - its hand-in already on origin/main, its box open:"
-        );
-    }
-    for o in &r.owed {
-        let _ = writeln!(
-            rest,
-            "{pad}  make tick F={} T={} NOTE=\"<what was verified>\"   ({}: {})",
-            o.key,
-            o.task,
-            o.name(),
-            o.why()
-        );
-    }
     Said { more, pick, rest }
 }
 
@@ -493,7 +476,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     let note = std::env::var("NOTE").unwrap_or_default();
-    run(verb, args, cwd, &note, queue::builders(Some(cwd)))
+    run(verb, args, cwd, &note, queue::builders())
 }
 
 pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize) -> Reply {

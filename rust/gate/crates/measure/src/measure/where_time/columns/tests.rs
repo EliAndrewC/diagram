@@ -421,7 +421,6 @@ fn a_phase_s_category_by_its_tool_and_step() {
         ("page-session", "check"),
         ("gate", "hooks-test"),
         ("rust", "prewarm"),
-        ("rust", "tool-build"),
     ]
     .iter()
     .map(|(a, b)| of(a, b))
@@ -447,8 +446,6 @@ fn a_phase_s_category_by_its_tool_and_step() {
         None,
         // a pool tree's pre-warm (feature 451 T316, `rustc/prewarm.rs`): a build nobody waited on, in no call's compile
         None,
-        // a launcher's tool build (feature 461 T207, `scripts/hooks/lib/build-slot.sh`): on its make's path, so its compile
-        Some("compile"),
     ];
     assert_eq!(got, want);
     let empty = Split::default();

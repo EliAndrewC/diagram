@@ -703,8 +703,6 @@ struct Gathered {
     carried: Vec<tiers::Carry>,
     batches: Vec<Batch>,
     lanes: Vec<book::lane::LaneRun>,
-    /// The builder places where no handout line names a count: `L7R_BUILDERS`, else the clone's recorded count (461 T161).
-    cap: usize,
 }
 
 /// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
@@ -754,7 +752,6 @@ fn gather(
         carried,
         batches,
         lanes,
-        cap: cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref(), Some(root)),
     })
 }
 
@@ -770,8 +767,9 @@ fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
         carried: &g.carried,
     };
     let refused = cross::refusals(&records, window.1);
+    let cap = cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref());
     let logged = cross::places_in(&g.pools);
-    cross::measure_at(&g.holds, &g.batches, &refused, window, (g.cap, &logged))
+    cross::measure_at(&g.holds, &g.batches, &refused, window, (cap, &logged))
 }
 
 /// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`

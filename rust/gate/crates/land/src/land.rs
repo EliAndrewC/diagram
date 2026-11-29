@@ -799,7 +799,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
             &l7r_gate_task::tick::repo_root(cwd),
             Path::new("/proc"),
             &mut print_line,
-            hold,
+            &|| hold.lift_stopped(),
         )
     } else {
         main_held(

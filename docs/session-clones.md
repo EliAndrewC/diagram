@@ -119,13 +119,6 @@ the scheduling policy, which read `develop`'s `tasks.md` and `plan.md` there, of
 it, and `make builder-tree` refuses only over commits `staging` lacks; the no-branch guard refuses a session's push to main
 (`git push ...:main`, `sync-with-main.sh done|push`, `make land-tooling`) naming it, `MAIN_PUSH_OK` its escape.
 
-**The tools build from develop under `staged`** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should
-come from develop"): a hook's guard, the clone's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's runners
-run one build of `develop`'s tip (`scripts/hooks/lib/tool-source.sh`; a build that fails to compile, `l7r-guard --self-check` or
-`l7r-gate --version` is kept off and the last good one stays in use); a builder's, check or lane tree's own make, and every test
-of a tool, still build their own tree. The accepted trade: a tooling bug that passes the self-check and the correctness tier
-reaches every session in minutes, mended by a revert on develop in minutes.
-
 **The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
 (`hand-in-base`) - and commits `dev/switches.json` once:
 

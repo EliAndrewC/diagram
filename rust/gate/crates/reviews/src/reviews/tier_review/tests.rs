@@ -201,7 +201,7 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
     let form = text.contains("ANSWERED <id>") && text.contains("FINDING fff999 |");
     assert!(form, "{text}");
     let reply = "ANSWERED f1 | reviewed\nOPEN f2 | the red still renamed\n\
-                 FINDING fff | scope | dependent: no | occurred: no | stops: yes | it also renamed the log\nVERDICT: FINDINGS\n";
+                 FINDING fff | scope | dependent: no | occurred: no | it also renamed the log\nVERDICT: FINDINGS\n";
     let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
     assert_eq!(
         (c.answered, c.open),
@@ -242,67 +242,6 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
     assert_eq!(state(&read(common), "464-1"), State::Green);
 }
 
-/// A FIX-UP'S OWN FINDING THAT STOPS NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a `stops: no` finding on the fix-up's
-/// commit is carried - the `fixed` line names it, the batch is green and lands - while a `stops: yes` one beside it keeps it red;
-/// the check's text asks the field and says when it is yes; the batch's own review has no such field.
-#[test]
-fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch_is_green() {
-    let dir = scratch("tier-review-carried");
-    let common = dir.path();
-    record(common, "t", "464-1", &three(), REPLY).unwrap();
-    let text = check_text(
-        "464-1",
-        "fff999",
-        &open_findings(&read(common), "464-1"),
-        "",
-    );
-    let asked = text.contains("| stops: yes|no |")
-        && text.contains("`stops: yes` ONLY for a wrong outcome on main");
-    assert!(asked, "{text}");
-    let reply = "ANSWERED f1 | reviewed\nANSWERED f2 | redone\n\
-                 FINDING fff | edge | dependent: no | occurred: yes | stops: no | a same-call apply held | escape COORDINATOR_EDIT_OK\n\
-                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\n";
-    let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
-    assert_eq!(filed, ["f3", "f4"]);
-    assert_eq!(c.found[0].stops, Some(false));
-    assert_eq!(
-        c.found[0].text,
-        "a same-call apply held | escape COORDINATOR_EDIT_OK"
-    );
-    let log = read(common);
-    let line = log.iter().find(|l| l["event"] == "fixed").unwrap();
-    assert_eq!(line["carried"], serde_json::json!(["f3", "f4"]));
-    assert_eq!(
-        log.iter().find(|l| l["id"] == "f4").unwrap()["stops"],
-        false
-    );
-    assert_eq!(state(&log, "464-1"), State::Green);
-    // voided, its carried findings answer nothing either
-    void(common, "v", "464-1", "fff999").unwrap();
-    assert_eq!(state(&read(common), "464-1").units().len(), 4);
-    // one that stops beside one that does not: red on the one that stops alone
-    let dir = scratch("tier-review-stops");
-    let common = dir.path();
-    record(common, "t", "464-1", &three(), REPLY).unwrap();
-    let reply = "ANSWERED f1 | x\nANSWERED f2 | y\n\
-                 FINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets the held file through\n\
-                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\n";
-    fixed(common, "u", "464-1", "fff999", reply).unwrap();
-    let log = read(common);
-    assert_eq!(
-        state(&log, "464-1"),
-        State::Red(vec![("f3".to_owned(), Class::Edge)])
-    );
-    // the batch's own review reads no stops field: its finding's stops is none, and its line has none
-    assert_eq!(parse(REPLY, &three()).unwrap()[0].stops, None);
-    assert!(log
-        .iter()
-        .find(|l| l["id"] == "f1")
-        .unwrap()
-        .get("stops")
-        .is_none());
-}
-
 #[test]
 fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_line_by_line() {
     let open = [
@@ -310,7 +249,7 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
         ("f2".to_owned(), Class::Redo),
     ];
     let said = check(
-        "ANSWERED f1 | x\nOPEN f1 | y\nANSWERED f9 | z\nFINDING aaa | edge | dependent: no | occurred: no | stops: no | w\nFINDING fff | edge | dependent: no | occurred: no | w\nFINDING fff | edge | dependent: no | occurred: no | stops: maybe | w\nVERDICT: CLEAR\n",
+        "ANSWERED f1 | x\nOPEN f1 | y\nANSWERED f9 | z\nFINDING aaa | edge | dependent: no | occurred: no | w\nVERDICT: CLEAR\n",
         &open,
         "fff999",
     )
@@ -320,8 +259,6 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
         "`f9` is no finding open",
         "`aaa` names no one change",
         "no `ANSWERED f2` or `OPEN f2` line",
-        "not six fields split by | (a fix-up's finding says `stops: yes|no`",
-        "`stops: maybe` is not `stops: yes` or `stops: no`",
     ] {
         assert!(said.contains(wrong), "{wrong}: {said}");
     }

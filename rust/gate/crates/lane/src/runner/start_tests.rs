@@ -427,10 +427,10 @@ fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
     assert_eq!(git(&w.land, &["rev-parse", "HEAD"]), old);
 }
 
-/// 461 T115: while another holds the lane's tree the start's spawn builds nothing either - the launcher is told to run
+/// 461 T115: under a hand landing's hold of the lane's tree the start's spawn builds nothing either - the launcher is told to run
 /// the tool there is (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), so a stale tool is no build outside the lock and no "holds no
 /// lock" of a runner that comes up after it; the runner rebuilds once it holds the lock (461 T153). A tree with no tool built
-/// starts no runner, and the refusal says why, naming the holder its lock file names (lane-22's review, f33).
+/// starts no runner, and the refusal says why.
 #[test]
 fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
     let dir = repo("lane-start-held-unbuilt");
@@ -456,7 +456,7 @@ fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
     reap(&common);
     drop(held);
     assert_eq!(failed.code, 1);
-    assert!(failed.stderr.ends_with("lane: the lane's tree was held by a hand landing of 461 T115 (pid 1), so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n"), "{}", failed.stderr);
+    assert!(failed.stderr.ends_with("lane: the lane's tree was held, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once the hand landing ends\n"), "{}", failed.stderr);
 }
 
 #[test]

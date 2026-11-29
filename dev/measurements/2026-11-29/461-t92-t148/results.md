@@ -27,9 +27,8 @@ refusal texts as the way to re-take a review snapshot (`reviews/prereq.rs:271,27
 Under the tiers (464), review commits are not the only route to review any more, so the zero count since 2026-11-25 is expected.
 Also, under pool trees a builder's tree holds one task's work, so ROOT's uncommitted files rarely hold another task's change at all.
 
-**Next step:** none now. The condition stays open in T92 itself, as its line says ("port leaves_change only if a verify bundle
-meets one"). The next `make verify` that takes a file whole from a reverted edit is the trigger. The path is live, so T92 is
-neither ticked nor withdrawn.
+**Next step:** none now. T92 stays conditional as its line says ("port leaves_change only if a verify bundle meets one"). The
+next `make verify` that takes a file whole from a reverted edit is the trigger. Neither tick nor withdraw it: the path is live.
 
 ## T148 - coordinator-hooks does not see a git write of a held file: ARISEN
 
@@ -87,14 +86,3 @@ sees them is for rule (c) to treat `git merge|cherry-pick <rev>` in the clone as
 rule (b) to read `checkout <rev> -- <paths>` / `restore` / `apply` by the paths named (for apply, the patch's `+++` lines). The
 other choice is "none": declare git writes outside the guard in its head and docs/guards.md. Either is T148's own build. It is not
 done here.
-
-## Where the open parts live
-
-- **T148 ticks on its build, 1e99012493** (`461 T148: coordinator-hooks sees a git write of a held file`), reviewed and landed
-  as a change of batch lane-24. Lane-23 ended without ticking T148, so the build kept its done ref and formed a change of the
-  next snapshot, as T56's line asks ("reviewed as a change, never ticked unbuilt"). T206, filed to carry the build past a lane-23
-  tick that never happened, is withdrawn (batch lane-24's review, f42).
-- **T92 stays open**, the one box of its watch: port `leaves_change` only if a verify bundle meets one. Its hand-in 4cf066fa6a
-  is not one of lane-24's changes (superseded by 1e99012493's later hand-in, which shares T148), so this batch does not tick it.
-  T204, filed to carry the watch past that tick, carried T92's condition word for word and is withdrawn (batch lane-24's review,
-  f43).

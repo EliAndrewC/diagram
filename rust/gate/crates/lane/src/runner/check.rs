@@ -267,8 +267,6 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
 /// race), writes its pid there and runs [`work`] with the production step.
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    // the tools' mark (464 T62, `super::TOOLS`) reaches no check this runner runs: they judge staging by its tree's own build
-    std::env::remove_var(super::TOOLS);
     work_cli_with(common, env, moved::exec_live)
 }
 

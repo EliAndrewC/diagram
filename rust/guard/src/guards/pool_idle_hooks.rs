@@ -264,8 +264,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = crate::shared::env::opt("POOL_IDLE_ROOT").map(std::path::PathBuf::from);
     // (said eagerly: the suites always name their clone, so a closure here is a line no test reaches)
     let clone = root.as_deref().or(session.clone_dir());
-    // the clone's recorded count (make builders-set, 461 T161), L7R_BUILDERS over it
-    let said = judge(&event.input, clone, builder_queue::builders(clone));
+    let said = judge(&event.input, clone, builder_queue::builders());
     // GUARD_EDIT_OK: feature 461 T82 - every SCHED_OK ground recorded, whatever the verdict it leads to (FR-011: "stated with the reason")
     let ground = reason(&SCHED_ESCAPE, field(&event.input, "last_assistant_message"));
     if let Some(why) = ground.filter(|w| enough(w) && field(&event.input, "agent_id").is_empty()) {

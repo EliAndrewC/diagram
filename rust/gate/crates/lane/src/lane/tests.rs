@@ -11,7 +11,7 @@ fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
-pub(crate) fn no_env(_: &str) -> Option<String> {
+fn no_env(_: &str) -> Option<String> {
     None
 }
 
