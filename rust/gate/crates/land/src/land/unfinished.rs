@@ -107,8 +107,31 @@ fn standing(dir: &Path) -> Vec<(String, String, String, bool)> {
     out
 }
 
+#[cfg(test)]
+thread_local! {
+    /// Every git command this thread asked while [`asked`] records them: a test's count of the tree-wide questions (462 T594).
+    static ASKED: std::cell::RefCell<Option<Vec<Vec<String>>>> = const { std::cell::RefCell::new(None) };
+}
+
+/// What `run` returned, and every git command [`git`] asked on this thread while it ran, each its arguments after `-C <root>`.
+#[cfg(test)]
+pub(super) fn asked<T>(run: impl FnOnce() -> T) -> (T, Vec<Vec<String>>) {
+    ASKED.with(|a| *a.borrow_mut() = Some(Vec::new()));
+    let out = run();
+    (
+        out,
+        ASKED.with(|a| a.borrow_mut().take().unwrap_or_default()),
+    )
+}
+
 /// `git -C <root> <args>`: its exit code, and its stdout then its stderr.
 pub(super) fn git(root: &Path, args: &[&str]) -> Result<(i32, String), String> {
+    #[cfg(test)]
+    ASKED.with(|a| {
+        if let Some(all) = a.borrow_mut().as_mut() {
+            all.push(args.iter().map(|s| (*s).to_owned()).collect());
+        }
+    });
     let out = Command::new("git")
         .arg("-C")
         .arg(root)
@@ -159,13 +182,32 @@ fn shown(paths: &[String]) -> String {
 ///
 /// Where `root` is no git tree, or git cannot be run.
 pub fn refusals(root: &Path) -> Result<Vec<String>, String> {
+    Ok(asked_of(root)?.0)
+}
+
+/// The index's unmerged paths and its other staged ones, by ONE question of the index against HEAD (462 T594): `diff --cached`
+/// reads no working tree, and names an unmerged path once, `U` - where `diff --diff-filter=U` and `diff --cached` were two, the
+/// first a stat of every tracked file (85 to 221 ms each over a 21,668-file tree, measured 2026-11-29 by `GIT_TRACE2_EVENT`).
+/// No rename pairing: a staged rename is its two paths, each staged.
+pub(super) fn index_paths(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
+    let (mut unmerged, mut staged) = (Vec::new(), Vec::new());
+    for line in lines(&git(root, &["diff", "--cached", "--name-status", "--no-renames"])?.1) {
+        let (status, path) = line.split_once('\t').unwrap_or(("", &line));
+        if status == "U" {
+            &mut unmerged
+        } else {
+            &mut staged
+        }
+        .push(path.to_owned());
+    }
+    Ok((unmerged, staged))
+}
+
+/// [`refusals`], and the unmerged paths it read: what the no-commit form's verified end asks of both at once (462 T594).
+pub(super) fn asked_of(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
     let dir = git_dir(root)?;
     let tree = root.display();
-    let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
-    let staged: Vec<String> = lines(&git(root, &["diff", "--cached", "--name-only"])?.1)
-        .into_iter()
-        .filter(|p| !unmerged.contains(p))
-        .collect();
+    let (unmerged, staged) = index_paths(root)?;
     // what a stopped operation is owed before its command: each unmerged path resolved and added
     let resolve = if unmerged.is_empty() {
         String::new()
@@ -197,7 +239,7 @@ pub fn refusals(root: &Path) -> Result<Vec<String>, String> {
         }
     }
     if !stops.is_empty() {
-        return Ok(stops);
+        return Ok((stops, unmerged));
     }
     if !unmerged.is_empty() {
         stops.push(format!(
@@ -213,7 +255,7 @@ pub fn refusals(root: &Path) -> Result<Vec<String>, String> {
             names = shown(&staged)
         ));
     }
-    Ok(stops)
+    Ok((stops, unmerged))
 }
 
 /// `l7r-gate land --unfinished [<tree>]`: each refusal on stderr, exit 2; silent, exit 0, where nothing stands unfinished. What

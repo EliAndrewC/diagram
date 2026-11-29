@@ -22,7 +22,7 @@
 
 use std::path::Path;
 
-use super::super::unfinished::{git, lines, refusals};
+use super::super::unfinished::{asked_of, git, index_paths, lines, refusals};
 use super::ledger::NO_UNION;
 use super::{resolve_all, Form, Said, NO_DRIVER};
 
@@ -52,8 +52,10 @@ pub(crate) fn verified(
 ) -> Result<Result<usize, Vec<String>>, String> {
     // the staged paths are the apply's own: only what stands in progress, and what is unmerged, fails it - the unmerged in this
     // form's words, since the carry's say "and commit", which would move HEAD off the base the caller commits onto (the refusals'
-    // words are `unfinished::refusals`' own, asserted by this form's tests)
-    let mut every: Vec<String> = refusals(root)?
+    // words are `unfinished::refusals`' own, asserted by this form's tests); ONE question of the index for both (462 T594), the
+    // refusals' read of the unmerged paths this end's own
+    let (stops, unmerged) = asked_of(root)?;
+    let mut every: Vec<String> = stops
         .into_iter()
         .filter(|r| {
             ![STAGED, " path(s) unmerged in "]
@@ -61,7 +63,6 @@ pub(crate) fn verified(
                 .any(|w| r.contains(w))
         })
         .collect();
-    let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
     if !unmerged.is_empty() {
         let (tree, names) = (root.display(), unmerged.join(" "));
         every.push(format!("{} path(s) unmerged in {tree} ({names}) - resolve each and `git -C {tree} add -- {names}`, committing nothing: the no-commit form's caller commits", unmerged.len()));
@@ -116,7 +117,7 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
     )?;
     let mut kept = Vec::new();
     if rc != 0 {
-        let unmerged = lines(&git(root, &["diff", "--name-only", "--diff-filter=U"])?.1);
+        let unmerged = index_paths(root)?.0;
         if unmerged.is_empty() {
             return Ok(Applied::Refused(format!(
                 "git cherry-pick -n said: {}",

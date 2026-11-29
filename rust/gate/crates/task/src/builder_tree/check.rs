@@ -7,6 +7,7 @@
 //! `clean -fdq`, `checkout --detach`. The tree is the tool's, nobody's work lives there, so whatever it holds goes. Its path on
 //! stdout. A tree in the registry but gone from disk is made again at its path, its cache beside it by name, so it stays warm.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
@@ -68,7 +69,7 @@ pub(super) fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
             return refused(format!("builder-tree check: the correctness tier's tree {} is gone from disk and could not be made there again - clear what stands at that path\n", tree.display()));
         }
         note(p, env, "remake", &tree, builder_pool::CHECK);
-        said.push_str(&format!("builder-tree check: the correctness tier's tree {} was gone from disk: made again there, its build cache kept\n", tree.display()));
+        let _ = writeln!(said, "builder-tree check: the correctness tier's tree {} was gone from disk: made again there, its build cache kept", tree.display());
     }
     let wanted = if commit.is_empty() {
         "refs/heads/staging"

@@ -512,11 +512,30 @@ pub(super) fn missing(
         Form::Commit => &["HEAD"],
         Form::NoCommit => &[],
     };
-    let moved = lines(&git(root, &[&["diff", "--name-only", before], to].concat())?.1);
     let own: Vec<String> = names
         .into_iter()
         .filter(|n| !n.starts_with("specs/"))
         .collect();
+    // asked of the commit's own files alone, literally (462 T594): the no-commit form's `diff HEAD` stats only what the pathspec
+    // names, where the whole tree's was 58 to 187 ms
+    let moved = if own.is_empty() {
+        Vec::new()
+    } else {
+        let ask = [
+            &[
+                "--literal-pathspecs",
+                "diff",
+                "--name-only",
+                "--no-renames",
+                before,
+            ],
+            to,
+            &["--"],
+        ]
+        .concat();
+        let paths: Vec<&str> = own.iter().map(String::as_str).collect();
+        lines(&git(root, &[ask, paths].concat())?.1)
+    };
     let mut lacks = Vec::new();
     for path in &own {
         let blob = |rev: &str| {

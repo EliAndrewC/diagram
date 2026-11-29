@@ -770,3 +770,49 @@ fn a_fix_up_s_tree_is_handed_out_at_the_batch_s_ref_and_builds_on_no_done_commit
     assert!(warm.stderr.contains(&held), "{}", warm.stderr);
     assert!(!warm.stderr.contains("builds on"), "{}", warm.stderr);
 }
+
+#[test]
+fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings() {
+    // RED FIRST (462 T594): none was set at any handout. Cold, the clone's config gets each and the new tree reads it; warm, a
+    // setting taken off the clone is put back, and the one still held is not written twice
+    let (dir, root) = world("pool-large");
+    let e = env(&dir);
+    let first = run(&words(&["take", "T01", "9001-x"]), &root, &e);
+    assert_eq!(first.code, 0, "{}", first.stderr);
+    let b1 = dir.join("repo-b1");
+    for (key, value) in super::large::SETTINGS {
+        assert_eq!(git(&root, &["config", "--local", "--get", key]), value);
+        assert_eq!(git(&b1, &["config", "--get", key]), value);
+    }
+    // no watcher: this container's git has none to run
+    let fsmonitor = std::process::Command::new("git")
+        .args([
+            "-C",
+            &b1.to_string_lossy(),
+            "config",
+            "--get",
+            "core.fsmonitor",
+        ])
+        .output()
+        .unwrap();
+    assert_eq!(fsmonitor.status.code(), Some(1));
+    let released = run(&words(&["release", "T01"]), &root, &e);
+    assert_eq!(released.code, 0, "{}", released.stdout);
+    git(
+        &root,
+        &["config", "--local", "--unset", "core.untrackedCache"],
+    );
+    let warm = run(&words(&["take", "T02", "9001-x"]), &root, &e);
+    assert_eq!(warm.stdout, first.stdout, "{}", warm.stderr);
+    assert_eq!(
+        git(&b1, &["config", "--get", "core.untrackedCache"]),
+        "true"
+    );
+    assert_eq!(
+        git(
+            &root,
+            &["config", "--local", "--get-all", "feature.manyFiles"]
+        ),
+        "true"
+    );
+}
