@@ -33,6 +33,8 @@ pub struct Extra {
     pub models: super::turns::Split,
     /// The pool trees held over the window, time-weighted (461 FR-010's concurrency, 451 T532).
     pub trees: f64,
+    /// The window's hand-ins by step (462 T587, [`handed`](super::handed)).
+    pub hand_ins: super::handed::HandIns,
 }
 
 /// THE BUNDLES (451 T514): each landed task a pool tree was handed out for together with another (`make builder-tree T=a,b`, the

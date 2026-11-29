@@ -36,6 +36,7 @@ pub mod asked;
 pub mod beside;
 pub mod book;
 pub mod cross;
+pub mod handed;
 pub mod held;
 mod listed;
 pub mod models;
@@ -556,6 +557,7 @@ pub fn render(
     models::table(&mut out, landed, more);
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
+    handed::table(&mut out, &more.hand_ins);
     out.push_str(
         "## The biggest blocking on the tasks' side, and whether it could run in parallel\n\n",
     );
@@ -767,6 +769,7 @@ pub fn run(
         &holds,
     );
     x.trees = models::trees(&waited, window);
+    x.hand_ins = handed::of(&got.aside, window)?;
     let text = render(
         (&l, &whole),
         (&landed, &batches),
@@ -808,6 +811,7 @@ fn extra(
         unbooked,
         models,
         trees: 0.0,
+        hand_ins: handed::HandIns::default(),
     }
 }
 

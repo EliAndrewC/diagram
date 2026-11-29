@@ -351,6 +351,51 @@ fn waited_on_work_blocking_no_task_is_named_apart() {
     let want = "blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): 12.0 min \
                 - research and page sessions 10.0 - plan review: agents 2.0.\n";
     assert!(text.contains(want));
+    // 462 T587: the hand-ins' section, none in this window
+    assert!(text.contains("## The hand-ins (`make builder-done`), by step (462 T587)\n\nNo hand-in ended in the window.\n"));
+}
+
+/// Feature 462 T587: the command reads the window's hand-in lines into the hand-ins' table, one ended before it left out.
+#[test]
+fn the_window_hand_ins_are_tabled_by_step() {
+    let (d, root) = world();
+    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let hand = |step: &str, t0: &str, t1: &str| {
+        json!({"t": t1, "ev": "Phase", "src": "hand-in", "step": step, "t0": t0, "t1": t1, "code": 0, "make": "builder-done",
+            "task": "T1", "feature": "451-x", "sid": "s"})
+    };
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    for h in [
+        hand("apply", "2026-11-25T10:01:00Z", "2026-11-25T10:01:04Z"),
+        hand("end", "2026-11-25T10:01:00Z", "2026-11-25T10:01:05Z"),
+        hand("end", "2026-11-25T09:59:00Z", "2026-11-25T09:59:30Z"),
+    ] {
+        let _ = writeln!(text, "{h}");
+    }
+    std::fs::write(&log, text).unwrap();
+    let r = cli(
+        &args(&[
+            "--root",
+            &root,
+            "--since",
+            "2026-11-25T10:00:00Z",
+            "--until",
+            "2026-11-25T10:06:50Z",
+        ]),
+        &projects,
+        &clones,
+        ts("2026-11-25T10:30:00Z").unwrap(),
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for want in [
+        "1 hand-ins ended in the window, 0 of them refused",
+        "| apply | 1 | 4.0 | 4.0 | 4.0 | 4.0 |",
+        "| between the steps (no line) | 1 | 1.0 | 1.0 | 1.0 | 1.0 |",
+        "| end | 1 | 5.0 | 5.0 | 5.0 | 5.0 |",
+    ] {
+        assert!(r.stdout.contains(want), "{want}\n---\n{}", r.stdout);
+    }
 }
 
 /// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
