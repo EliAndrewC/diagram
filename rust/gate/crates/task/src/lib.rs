@@ -83,7 +83,7 @@ fn write_file(path: &Path, data: &[u8]) -> Result<(), String> {
 
 /// The git common directory as `rev-parse --path-format=absolute --git-common-dir` prints it, stripped ("" outside a repository), from
 /// `root`.
-fn common_text(root: &Path) -> String {
+pub(crate) fn common_text(root: &Path) -> String {
     let (_, out) = git(
         root,
         &["rev-parse", "--path-format=absolute", "--git-common-dir"],

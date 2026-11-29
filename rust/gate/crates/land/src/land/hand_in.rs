@@ -279,6 +279,9 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
     };
     reasons.extend(record_refusal(asked));
+    // a repair's hand-in owes its review again where its section is the ejected change's (461 T136, D21 step 3's rule (iv))
+    let at_builder = l7r_shared::tiers::review_tier_at(asked.tree).at_builder();
+    reasons.extend(review_again::refusal(asked, &d, at_builder));
     // past the builder's review tier the commit's Decisions list stands where the plan section and its review stood (461 T171)
     reasons.extend(decisions::refusal(asked));
     reasons
@@ -689,6 +692,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
 
 mod decisions;
 mod fixup;
+mod review_again;
 mod staged;
 
 #[cfg(test)]

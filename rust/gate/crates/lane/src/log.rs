@@ -36,9 +36,11 @@ pub fn read(common: &Path) -> Vec<Value> {
 /// THE COMMITS OF `hand_ins` READ AS LANDED ON `rev` (461 T79), the `on_main` every caller hands [`state`] through [`World`]: those
 /// `rev` holds (`builder_done::held_by`, the carried rule), and those whose every task `rev` ticks, its commit carried or not - a
 /// task landed from another commit (462 T278 from its closing half's, 2026-11-28) refuses its first pass `already ticked`, which the
-/// lane read as a red of the change and ejected as a repair with nothing to repair. One read of the tasks a feature.
+/// lane read as a red of the change and ejected as a repair with nothing to repair. One read of the tasks a feature. EJECTED BEFORE
+/// LANDED (461 T136, plan D21's table): those `log` (the lane's) reads ejected are left out (`l7r_shared::lane_log::less_ejected`),
+/// so neither a state, nor the step's deletion of a landed change's done ref, reads a change reverted on a shared branch as landed.
 #[must_use]
-pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn]) -> BTreeSet<String> {
+pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let mut out = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
     let mut texts: BTreeMap<&str, String> = BTreeMap::new();
@@ -53,7 +55,7 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn]) -> BTreeSet<String>
             out.insert(h.commit.clone());
         }
     }
-    out
+    l7r_shared::lane_log::less_ejected(out, log)
 }
 
 /// The repair entries open under the git common directory `common`, by id, in the order filed: the queue's reader's

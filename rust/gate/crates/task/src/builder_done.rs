@@ -170,9 +170,16 @@ fn uncarried_by<'a>(clone: &Path, rev: &str, dones: &'a [Done]) -> Vec<&'a Done>
         return Vec::new();
     };
     let held = keys_since(clone, rev, oldest);
+    // EJECTED BEFORE LANDED (461 T136, plan D21's table): a done commit reverted on a shared branch is held by its history and
+    // still waits - `lane_log::held_and_not_ejected` over the lane's log of the clone's git common directory
+    let lane = l7r_shared::lane_log::write::path(Path::new(&crate::common_text(clone)));
+    let lane = l7r_shared::lane_log::lines_of(&lane);
     dones
         .iter()
-        .filter(|d| !held.contains(d.key.as_str()))
+        .filter(|d| {
+            let on = held.contains(d.key.as_str());
+            !l7r_shared::lane_log::held_and_not_ejected(&d.sha, on, &lane)
+        })
         .collect()
 }
 

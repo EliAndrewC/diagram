@@ -330,6 +330,12 @@ pub struct Facts {
     pub named: Vec<(Vec<String>, usize)>,
     /// The tasks with a done commit not yet carried.
     pub uncarried: BTreeSet<String>,
+    /// The tasks whose newest hand-in the lane's log reads EJECTED (461 T136, D21 step 3's rule (ii)), with the repair it names:
+    /// never "carried" for a `waits=` on it, whatever its refs say.
+    pub ejected: BTreeMap<String, String>,
+    /// THE BOXES AN EJECTED CHANGE FILED (461 T136, D21 step 3's rule (iii)): each task an ejected hand-in's commit added to
+    /// `tasks.md`, with the ejected task it waits on as if its line said `waits=`, until that task's repair is on `develop`.
+    pub filed: BTreeMap<String, String>,
     /// Each open box of `tasks.md`: its id and the rest of its line.
     pub open: BTreeMap<String, String>,
     /// The open tasks of READY entries that are performance work (FR-013), filled by [`board`] before [`next`].
@@ -400,8 +406,23 @@ fn state(
         return State::InFlight(tree.tree.clone());
     }
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
-    let waits = |t: &&String| !f.ticked.contains(*t) && (done(t) == 0 || f.uncarried.contains(*t));
+    let waits = |t: &&String| {
+        !f.ticked.contains(*t)
+            && (done(t) == 0 || f.uncarried.contains(*t) || f.ejected.contains_key(*t))
+    };
     let mut on: Vec<String> = e.waits.iter().filter(waits).cloned().collect();
+    // a box an ejected change filed waits on the ejected task (461 T136, rule (iii)), named with why
+    let filed = e
+        .tasks
+        .iter()
+        .filter_map(|t| f.filed.get(t))
+        .filter(|x| !on.contains(x));
+    let filed: Vec<String> = filed
+        .map(|x| {
+            format!("{x} (ejected; its change filed this box - until its repair is on develop)")
+        })
+        .collect();
+    on.extend(filed);
     on.extend(e.gm.then(|| "the GM".to_owned()));
     if on.is_empty() {
         State::Ready
@@ -613,6 +634,7 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
         .filter_map(|r| r.strip_prefix(&ours))
         .map(str::to_owned)
         .collect();
+    let (ejected, filed) = ejections(clone, common, dir, &key, &ticked);
     Facts {
         key,
         ticked,
@@ -620,9 +642,99 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
         dones,
         named,
         uncarried,
+        ejected,
+        filed,
         open,
         perf: BTreeSet::new(),
     }
+}
+
+/// The tasks an added line of a commit's diff opens as a box (`+- [ ] T<n> ...`) that no removed line held: the boxes a change
+/// filed, never one it edited.
+#[must_use]
+pub fn filed_in(diff: &str) -> Vec<String> {
+    let ids = |mark: &'static str| {
+        diff.lines()
+            .filter_map(move |l| l.strip_prefix(mark))
+            .filter_map(|l| l.split_whitespace().next())
+            .filter(|id| is_task(id))
+    };
+    let had: BTreeSet<&str> = ids("-- [ ] ").collect();
+    ids("+- [ ] ")
+        .filter(|id| !had.contains(id))
+        .map(str::to_owned)
+        .collect()
+}
+
+fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(clone)
+        .args(args)
+        .output()
+        .ok()?;
+    o.status
+        .success()
+        .then(|| String::from_utf8_lossy(&o.stdout).into_owned())
+}
+
+/// D21 STEP 3'S RULES (ii) AND (iii) FOR THE QUEUE (461 T136): the feature's tasks whose newest hand-in is ejected (with its repair),
+/// and the boxes each ejected hand-in of the feature filed, waiting on its task until that task is ticked or a later hand-in of it
+/// (the repair's), not itself ejected, is an ancestor of `develop` - "on `develop`" read by ancestry, the hand-in commit being the
+/// one `staging` took (D17) and `develop` moved to; with no `develop` (the origin setting) the repair's landing ticks the task. The
+/// lane's and the pool's logs read once; a git call an ejected hand-in, and none where the lane's log names no ejection.
+fn ejections(
+    clone: &Path,
+    common: &Path,
+    dir: &Path,
+    key: &str,
+    ticked: &BTreeSet<String>,
+) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
+    let (mut ejected, mut filed) = (BTreeMap::new(), BTreeMap::new());
+    let lane = crate::lane_log::lines_of(&crate::lane_log::write::path(common));
+    if !lane.iter().any(|l| l["event"] == "eject") {
+        return (ejected, filed);
+    }
+    let all = crate::lane_log::hand_ins(&crate::lane_log::lines_of(&common.join(LOG)));
+    let ours: Vec<&crate::lane_log::HandIn> = all.iter().filter(|h| h.feature == key).collect();
+    for h in &ours {
+        for t in &h.tasks {
+            if let Some((_, repair)) = crate::lane_log::ejected_task(&all, &lane, key, t) {
+                ejected.insert(t.clone(), repair);
+            }
+        }
+    }
+    let name = dir.file_name().unwrap_or_default().to_string_lossy();
+    let tasks_md = format!("specs/{name}/tasks.md");
+    for h in ours
+        .iter()
+        .filter(|h| crate::lane_log::ejected(&h.commit, &lane))
+    {
+        let Some(task) = h.tasks.iter().find(|t| !ticked.contains(*t)) else {
+            continue;
+        };
+        let newest = ours
+            .iter()
+            .rev()
+            .find(|o| o.tasks.contains(task))
+            .map_or(h.commit.as_str(), |o| o.commit.as_str());
+        let answered = newest != h.commit
+            && !crate::lane_log::ejected(newest, &lane)
+            && git_ok(
+                clone,
+                &["merge-base", "--is-ancestor", newest, "refs/heads/develop"],
+            )
+            .is_some();
+        if answered {
+            continue;
+        }
+        let diff =
+            git_ok(clone, &["show", "--format=", &h.commit, "--", &tasks_md]).unwrap_or_default();
+        for f in filed_in(&diff).into_iter().filter(|f| !h.tasks.contains(f)) {
+            filed.entry(f).or_insert_with(|| task.clone());
+        }
+    }
+    (ejected, filed)
 }
 
 /// THE OPEN PERFORMANCE TASKS OF THE READY ENTRIES (FR-013): a task whose open box carries the `[perf]` tag after its id, or whose
