@@ -2,7 +2,9 @@
 //! work included (GM 2026-07-27). Isolation already comes from the session clone, so a branch is a second axis that buys nothing, and
 //! it broke the stop-work push for a whole session. This is the backstop for a branch made by hand; `NO_BRANCH_OK` with a reason is the
 //! escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
-//! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]).
+//! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
+//! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]).
+// GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
@@ -54,6 +56,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
+    // 464 T61: at hand-in-base staged a session's push to main is the lane's, whatever NO_BRANCH_OK says
+    if let Some(refused) = to_main(cmd, &shown, event, session) {
+        return vec![refused];
+    }
     match escape_or_refuse(cmd, "NO_BRANCH_OK") {
         Escape::Escaped(why) => {
             if let Some(refused) = rewound(cmd, &shown, event, session) {
@@ -131,7 +137,30 @@ fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<A
     answer.map(Answer::Refuse)
 }
 
+/// A session's push to main from a staged clone (464 T61), refused unless `main_push::TOKEN` escapes it.
+fn to_main(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
+    let hit = main_push::hit(cmd, field(&event.input, "cwd"))?;
+    let (verdict, detail, key, answer) = match escape_or_refuse(cmd, main_push::TOKEN) {
+        Escape::Escaped(why) => ("escaped", why, "main-push-ok", None),
+        Escape::Refused(text) => (
+            "blocked",
+            shown.to_owned(),
+            "MAIN_PUSH_OK-no-reason",
+            Some(text),
+        ),
+        Escape::None => (
+            "blocked",
+            shown.to_owned(),
+            "staged-main-push",
+            Some(main_push::refusal(&hit)),
+        ),
+    };
+    log::fire("no-branch", verdict, &detail, key, &event.input, session);
+    answer.map(Answer::Refuse)
+}
+
 pub mod descent;
+pub mod main_push;
 pub mod tiers;
 
 #[cfg(test)]

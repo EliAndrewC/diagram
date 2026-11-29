@@ -1,5 +1,7 @@
 //! The facts a queue's states are computed from (split out of `builder_queue.rs` at the 1,000-line bar, 2026-11-29).
 
+// GUARD_EDIT_OK: feature 464 T61 - a new operation: the queue reads develop's tasks.md and plan.md at hand-in-base staged
+
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
@@ -19,7 +21,8 @@ pub(super) fn key_of(dir: &Path) -> String {
 pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
-    let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+    // at `staged`, `develop`'s copy (464 T61, [`spec_text`])
+    let read = |name: &str| spec_text(dir, name);
     let tasks =
         read("tasks.md") + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
     let ticked = tasks
@@ -105,6 +108,29 @@ pub fn filed_in(diff: &str) -> Vec<String> {
         .filter(|id| !had.contains(id))
         .map(str::to_owned)
         .collect()
+}
+
+/// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged` (464 T61).
+pub const DEVELOP: &str = "refs/heads/develop";
+
+/// THE QUEUE'S READING OF A SPEC FILE (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?"): `name` of the
+/// feature directory `dir` (`<clone>/specs/<feature>`) - at `hand-in-base` `staged` as [`DEVELOP`] holds it, since a tree starts
+/// there and the coordinator files onto `staging`, so a task is offered once it is promoted; else the clone's own file. The knob is
+/// read from the clone's switch record (no git call); "" where the file or the rev holds nothing.
+#[must_use]
+pub fn spec_text(dir: &Path, name: &str) -> String {
+    let clone = dir.parent().and_then(Path::parent).unwrap_or(dir);
+    let staged =
+        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    if !staged {
+        return std::fs::read_to_string(dir.join(name)).unwrap_or_default();
+    }
+    let feature = dir.file_name().unwrap_or_default().to_string_lossy();
+    git_ok(
+        clone,
+        &["show", &format!("{DEVELOP}:specs/{feature}/{name}")],
+    )
+    .unwrap_or_default()
 }
 
 pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {

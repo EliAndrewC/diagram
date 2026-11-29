@@ -112,6 +112,13 @@ the correctness tier (`make lane-start` starts it beside the lane) takes main in
 session still commits only on `main` in its clone; "No feature branches" above is unchanged, and the no-branch guard never sees
 these two because no session creates them by hand.
 
+**At `staged` the coordinator files onto `staging`, never main** (464 T61; the GM 2026-11-29, evening: "Why not file tasks in
+develop?"): `make file-staged MSG="<subject>" [FILES="<new paths>"]` in the clone commits its delta and brings HEAD under
+`staging` by the swap (a fast-forward, or a merge by the taking of main's rules), so `make builder-brief`, `make builder-next` and
+the scheduling policy, which read `develop`'s `tasks.md` and `plan.md` there, offer the task once the correctness tier promotes
+it, and `make builder-tree` refuses only over commits `staging` lacks; the no-branch guard refuses a session's push to main
+(`git push ...:main`, `sync-with-main.sh done|push`, `make land-tooling`) naming it, `MAIN_PUSH_OK` its escape.
+
 **The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
 (`hand-in-base`) - and commits `dev/switches.json` once:
 

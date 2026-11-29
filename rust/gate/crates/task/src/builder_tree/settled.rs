@@ -13,9 +13,17 @@ use crate::{git, reply};
 /// base lacks. Why a handout is refused: the count of the clone's commits `origin/main` lacks, with the DIRECT push that sends
 /// them; or `origin/main` unreadable. Read from the clone's own `origin/main` with no fetch (the prompt hook's `sync-in` fetches
 /// each turn; a fetch a handout would cost a network round): the easier route, the record silent.
+///
+/// AT `staged` (464 T61; the GM 2026-11-29, evening: "Why not file tasks in develop?") the coordinator never pushes to main: its
+/// commits go onto `staging` by `make file-staged`, which leaves the clone's HEAD under `staging`, and the tree starts at `develop`;
+/// so the count is of the clone's commits `staging` lacks - its filings not yet filed - and the fix `make file-staged`. A clone ahead
+/// of `origin/main` by filings is no refusal there.
 pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     if !env.origin {
         return None;
+    }
+    if env.staged {
+        return unfiled(p);
     }
     let (rc, out) = git(&p.clone, &["rev-list", "--count", "origin/main..HEAD"]);
     let n = text(&out);
@@ -61,4 +69,17 @@ pub(super) fn settled(
         return Some(refused(why));
     }
     None
+}
+
+/// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
+fn unfiled(p: &Pool) -> Option<String> {
+    let (rc, out) = git(
+        &p.clone,
+        &["rev-list", "--count", "refs/heads/staging..HEAD"],
+    );
+    let n = text(&out);
+    if rc != Some(0) {
+        return Some(format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-list refs/heads/staging..HEAD failed), and at hand-in-base staged a handout waits until staging holds the clone's HEAD: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()));
+    }
+    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
 }
