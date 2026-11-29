@@ -794,6 +794,12 @@ lane-hold:      ## [project] HOLD the landing lane for a landing by hand, record
 lane-release:   ## [project] lift make lane-hold's hold (a release line of the lane's log) and, from phase 2's base, start the runner where a hand-in waits or a batch is open - the hand-ins queued under the hold started none; with no hold it says so (feature 461 T152)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane release
 
+tier-review:    ## [project] the tier review of a batch at the tier review-tier names (feature 464 T06; FR-012 as amended 2026-11-28): DO=bundle writes l7r-lane/reviews/<batch>.md in the git common directory - the class rubric and the reply's form, then each change's feature and tasks, its Decisions: list and its diff - and names the ONE spec-fidelity dispatch over it; DO=record records the reply's findings in l7r-lane/findings.jsonl, each with its class (edge, redo, interface, scope, prose), dependent and occurred, a reply with any finding unclassified refused whole; DO=fixed records the batch's fix-up commit as answering its open findings; DO=state says owed (exit 3), red with its units (exit 1) or green (exit 0) - main moves only on green; the commits are the batch line's changes unless COMMITS= names them   DO=bundle|record|fixed|state BATCH=<id> [REPLY=<file>] [COMMIT=<sha>] [COMMITS="<sha> ..."]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane review $(DO) $(BATCH) $(if $(filter record,$(DO)),$(REPLY),) $(if $(filter fixed,$(DO)),$(COMMIT),) $(if $(filter bundle record,$(DO)),$(COMMITS),)
+
+tier-findings:  ## [project] the tier review's findings a class at a time - findings, how many a dependent had to change for, how many had occurred before the fix - over l7r-lane/findings.jsonl, the process reviewer's figures, never a bare count (feature 464 T06)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-findings
+
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 

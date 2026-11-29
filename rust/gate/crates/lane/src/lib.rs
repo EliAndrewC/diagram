@@ -13,6 +13,7 @@ pub mod hold;
 pub mod lane;
 pub mod log;
 pub mod repairs;
+pub mod review;
 pub mod runner;
 pub mod snapshot;
 pub mod tiers;

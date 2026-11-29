@@ -1,6 +1,7 @@
 
 
 ### T07 (<why: the finding or measurement that files it>)
+### T09 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
@@ -116,6 +117,7 @@
 |---|---|---|---|---|
 
 ### T12 Approach (checklist part A)
+### T09 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>

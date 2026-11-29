@@ -24,6 +24,7 @@ pub mod ledger_passes;
 pub mod owed;
 pub mod prereq;
 pub mod snapshot;
+pub mod tier_review;
 
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
