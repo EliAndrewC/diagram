@@ -129,3 +129,29 @@ fn a_check_with_no_hours_acts_at_no_rate() {
     ));
     assert_eq!(check(&t, "q")["acted on per hour"], 0.0);
 }
+
+/// 461 T166: a pass written twice - its row repeated, every cell but `acted on` the same (two writers in two trees, 451 T105's kind)
+/// - is one pass; a second FINDING of one pass (another finding cell) stays a row of its own.
+#[test]
+fn a_pass_written_twice_under_another_acted_on_cell_is_counted_once() {
+    let row = |finding: &str, acted: &str| {
+        format!("| 2026-11-28 | spec-fidelity | plan T1 | BLOCKED | {finding} | judgment | yes | {acted} | 60 s | 9k in (1k cached) / 1.0k out |\n")
+    };
+    let text = row(
+        "a gap",
+        "applied or filed as the plan-verdict record records",
+    ) + &row(
+        "a gap",
+        "applied or filed as dev/guard-messages.tsv records",
+    ) + &row(
+        "a second gap",
+        "applied or filed as the plan-verdict record records",
+    );
+    let rs = rows(&text, "2026-09-26");
+    assert_eq!(rs.len(), 2);
+    let s = check(&table(&rs), "spec-fidelity").clone();
+    assert_eq!(
+        (s["passes"].as_i64(), s["author missed"].as_i64()),
+        (Some(2), Some(2))
+    );
+}

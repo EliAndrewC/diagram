@@ -129,6 +129,22 @@ fn r0_rows(r0: &Value) -> Result<Vec<&serde_json::Map<String, Value>>, String> {
         .collect()
 }
 
+/// THE FINDING A ROW RECORDS, the key a reader counts a row by (461 T166): every cell but `acted on`. WHY: the clone's pass log is
+/// every worktree's, so two writers in two trees - a `make ledger-owed WRITE=` and the task's own landing or hand-in (451 T105's kind)
+/// - each wrote a row of one pass, the merge kept both, and this census and `make review-yield` counted the finding twice (57 rows on
+/// 2026-11-29, one pass four times). A second finding of one pass (another finding cell) stays a row of its own, as the ledger's head
+/// asks; of the repeats, the first row read stands.
+#[must_use]
+pub fn finding_key(cells: &[String]) -> Vec<&str> {
+    let acted = COLUMNS.iter().position(|c| *c == "acted on");
+    cells
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| Some(*i) != acted)
+        .map(|(_, c)| c.trim())
+        .collect()
+}
+
 /// `tally(r0, ledger_text)`: the old rows' data, then the measured table's rows. A measured row is one finding; its run is counted
 /// once per (date, check, subject, wall).
 ///
@@ -162,8 +178,10 @@ pub fn tally(r0: &Value, ledger_text: &str) -> Result<Tally, String> {
         add(t, "wall_s", 60.0 * float_or_zero(row.get("wall_min"))?);
     }
     let mut seen: HashSet<[String; 4]> = HashSet::new();
-    for (_n, cells) in measured_rows(ledger_text) {
-        if cells.len() != COLUMNS.len() {
+    let rows = measured_rows(ledger_text);
+    let mut findings = HashSet::new();
+    for (_n, cells) in &rows {
+        if cells.len() != COLUMNS.len() || !findings.insert(finding_key(cells)) {
             continue;
         }
         // the cells in `COLUMNS`' order: date, check, subject, verdict, finding, class, author missed?, acted on, wall, tokens

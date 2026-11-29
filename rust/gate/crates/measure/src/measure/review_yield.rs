@@ -1,12 +1,13 @@
 //! What each review check yields for its cost (feature 375 amendment 8, FR-037; feature 449 T76, from `review_yield.py`): each check's passes, what
 //! became of its findings, its hours and findings acted on per hour, read from the review ledger's measured rows.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_reviews::reviews::census::finding_key;
 use serde_json::{json, Map, Value};
 
 use super::reply;
@@ -55,8 +56,10 @@ fn number_in(re: &Regex, text: &str) -> Option<f64> {
     re.captures(text).ok()??.get(1)?.as_str().parse().ok()
 }
 
-/// The measured rows from `since` on, each its ten cells; a row with another count, or no wall time, is not one.
+/// The measured rows from `since` on, each its ten cells; a row with another count, or no wall time, is not one; a row repeating an
+/// earlier one but for its `acted on` cell is that row's pass written twice and is not counted again (461 T166, `census::finding_key`).
 fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
+    let mut findings = HashSet::new();
     text.lines()
         .filter(|l| ROW.is_match(l).unwrap_or(false))
         .map(|l| {
@@ -67,6 +70,7 @@ fn rows(text: &str, since: &str) -> Vec<Vec<String>> {
                 .collect::<Vec<_>>()
         })
         .filter(|c| c.len() == 10 && c[0].as_str() >= since && number_in(&WALL, &c[8]).is_some())
+        .filter(|c| findings.insert(finding_key(c).join("|")))
         .collect()
 }
 
