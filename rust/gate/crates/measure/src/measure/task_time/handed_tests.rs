@@ -105,3 +105,39 @@ fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     bad_end.insert("t".to_owned(), json!(1));
     assert!(of(&[bad_end], (0.0, f64::MAX)).is_err());
 }
+
+/// 462 T611: every step the writer names (`phase.rs`'s `HAND_IN` doc, T610's `ready`, `base`, `resume`, `settle` and `carry`
+/// among them) ranks in the writer's order, wherever its line falls in the log; a `pass:<name>` still follows `first-pass`
+/// and a step the writer does not name still follows `lane-start`.
+#[test]
+fn every_step_the_writer_names_is_in_its_order() {
+    let writer = [
+        "found",
+        "ready",
+        "fetch",
+        "base",
+        "resume",
+        "apply",
+        "settle",
+        "first-pass",
+        "pass:records",
+        "commit",
+        "swap",
+        "carry",
+        "keep",
+        "lane-start",
+        "later",
+    ];
+    // the log's order reversed, so only the rank can put them back
+    let mut aside: Vec<Event> = writer
+        .iter()
+        .rev()
+        .map(|s| line("T1", s, ("01:00:00", "01:00:01"), 0))
+        .collect();
+    aside.push(line("T1", "end", ("01:00:00", "01:00:02"), 0));
+    let h = of(&aside, (0.0, f64::MAX)).unwrap();
+    let steps: Vec<&str> = h.rows.iter().map(|r| r.step.as_str()).collect();
+    let mut want = writer.to_vec();
+    want.extend([BETWEEN, "end"]);
+    assert_eq!(steps, want);
+}

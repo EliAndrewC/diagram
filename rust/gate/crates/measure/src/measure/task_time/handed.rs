@@ -15,13 +15,18 @@ use super::super::events::{fixed, is, or_s, t_of, ts, Event, Raised};
 
 /// The steps in the writer's order (`phase.rs`'s `HAND_IN` doc); a `pass:<name>` follows `first-pass`, a step not named here
 /// follows `lane-start`.
-const ORDER: [&str; 9] = [
+const ORDER: [&str; 14] = [
     "found",
+    "ready",
     "fetch",
+    "base",
+    "resume",
     "apply",
+    "settle",
     "first-pass",
     "commit",
     "swap",
+    "carry",
     "keep",
     "lane-start",
     "end",
@@ -63,11 +68,13 @@ fn span(e: &Event) -> Result<(f64, f64), Raised> {
 }
 
 /// A step's place: twice its index in [`ORDER`], a `pass:<name>` just after `first-pass`, another just after `lane-start`.
+/// WHY by name, not index: the literal indices of `first-pass` and `lane-start` went stale when T610 added five steps (462 T611).
 fn rank(step: &str) -> usize {
+    let place = |name: &str| ORDER.iter().position(|s| *s == name).unwrap_or_default();
     match ORDER.iter().position(|s| *s == step) {
         Some(i) => i * 2,
-        None if step.starts_with("pass:") => 3 * 2 + 1,
-        None => 7 * 2 + 1,
+        None if step.starts_with("pass:") => place("first-pass") * 2 + 1,
+        None => place("lane-start") * 2 + 1,
     }
 }
 
