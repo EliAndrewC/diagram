@@ -45,3 +45,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T20 a red tier review beside a gate red the record cannot place (Unplaced) goes to the snapshot's bisection, whose green prefixes land and push with the review's findings open - only plan.rs's tier_review_owed at the push stands in the way, untested end to end (rust/gate/crates/lane/src/runner/run/snapshot/review.rs gated, red.rs bisect)
       research: rendering
+- [ ] T22 [bugfix] land::backup::tests::a_failing_origin_writes_one_line_holds_nothing_and_is_that_bound_s_push reads Busy for NotDue when a real backup push runs beside it: the correctness tier's check-40 (2026-11-29, snapshot 1d13fd7d8e) went red on it in rust/gate/crates/land while the session's sync-with-main backup pushed, though land passed 343 of 343 on the same tree an hour before - the test reads a lock or marker outside its own scratch repository. Isolate it (its own git dir and state paths), red-first by holding the real marker during the test. Paths: rust/gate/crates/land/src/land/backup.rs, backup/tests.rs
+      research: rendering
