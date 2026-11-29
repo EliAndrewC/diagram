@@ -687,3 +687,40 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
         );
     }
 }
+
+/// 461 T136, plan D21 step 3's rule (i): a task whose newest hand-in the lane's log reads ejected is not ticked; a later hand-in of
+/// the task (its repair's) answers it.
+#[test]
+fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
+    let dir = repo("ejected");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let common = root.join(".git");
+    let a = "aaaaaaaaaa1111111111111111111111111111111";
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let done = |sha: &str| {
+        format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
+    };
+    std::fs::write(&pool, done(a)).unwrap();
+    let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(
+        refused
+            .stderr
+            .contains("T03 was ejected by the lane (its hand-in aaaaaaaaaa reverted"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused.stderr.contains("its repair r3's hand-in landing"),
+        "{}",
+        refused.stderr
+    );
+    let mut both = done(a);
+    both.push_str(&done("bbbbbbbbbb2222222222222222222222222222222"));
+    std::fs::write(&pool, both).unwrap();
+    let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(ticked.code, 0, "{}", ticked.stderr);
+}

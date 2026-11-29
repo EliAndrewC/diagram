@@ -64,7 +64,10 @@ use crate::builder_pool::Tree;
 // GUARD_EDIT_OK: feature 461 T16 - the lane's repair entries, offered before the queue's (D7)
 pub mod repairs;
 // GUARD_EDIT_OK: feature 461 T81 - the scheduling policy record and its one reader (FR-011)
+mod facts;
 pub mod policy;
+use facts::*;
+pub use facts::{facts, filed_in};
 
 /// The queue's file, in a feature's directory.
 pub const FILE: &str = "queue.txt";
@@ -330,6 +333,12 @@ pub struct Facts {
     pub named: Vec<(Vec<String>, usize)>,
     /// The tasks with a done commit not yet carried.
     pub uncarried: BTreeSet<String>,
+    /// The tasks whose newest hand-in the lane's log reads EJECTED (461 T136, D21 step 3's rule (ii)), with the repair it names:
+    /// never "carried" for a `waits=` on it, whatever its refs say.
+    pub ejected: BTreeMap<String, String>,
+    /// THE BOXES AN EJECTED CHANGE FILED (461 T136, D21 step 3's rule (iii)): each task an ejected hand-in's commit added to
+    /// `tasks.md`, with the ejected task it waits on as if its line said `waits=`, until that task's repair is on `develop`.
+    pub filed: BTreeMap<String, String>,
     /// Each open box of `tasks.md`: its id and the rest of its line.
     pub open: BTreeMap<String, String>,
     /// The open tasks of READY entries that are performance work (FR-013), filled by [`board`] before [`next`].
@@ -400,8 +409,23 @@ fn state(
         return State::InFlight(tree.tree.clone());
     }
     // its own tasks' uncarried done commits hold it no longer: its handout builds on them (461 T09, T48); a `waits=` task's do
-    let waits = |t: &&String| !f.ticked.contains(*t) && (done(t) == 0 || f.uncarried.contains(*t));
+    let waits = |t: &&String| {
+        !f.ticked.contains(*t)
+            && (done(t) == 0 || f.uncarried.contains(*t) || f.ejected.contains_key(*t))
+    };
     let mut on: Vec<String> = e.waits.iter().filter(waits).cloned().collect();
+    // a box an ejected change filed waits on the ejected task (461 T136, rule (iii)), named with why
+    let filed = e
+        .tasks
+        .iter()
+        .filter_map(|t| f.filed.get(t))
+        .filter(|x| !on.contains(x));
+    let filed: Vec<String> = filed
+        .map(|x| {
+            format!("{x} (ejected; its change filed this box - until its repair is on develop)")
+        })
+        .collect();
+    on.extend(filed);
     on.extend(e.gm.then(|| "the GM".to_owned()));
     if on.is_empty() {
         State::Ready
@@ -544,112 +568,6 @@ pub fn next(entries: &[Entry], states: &[State], f: &Facts) -> Next {
         none,
         free, // GUARD_EDIT_OK: feature 461 T81 - the free list the policy's reader ranks
     }
-}
-
-/// A feature directory's key: the number its name opens with.
-fn key_of(dir: &Path) -> String {
-    let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    name.chars().take_while(char::is_ascii_digit).collect()
-}
-
-/// The facts of the feature at `dir` in `clone`, whose git common directory is `common` and whose pool is `trees`.
-#[must_use]
-pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
-    let key = key_of(dir);
-    // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
-    let read = |name: &str| std::fs::read_to_string(dir.join(name)).unwrap_or_default();
-    let tasks =
-        read("tasks.md") + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
-    let ticked = tasks
-        .lines()
-        .map(str::trim_start)
-        .filter_map(|l| {
-            l.strip_prefix("- [x] ")
-                .or_else(|| l.strip_prefix("- [X] "))
-        })
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_owned)
-        .collect();
-    let open = read("tasks.md")
-        .lines()
-        .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
-        .filter_map(|l| {
-            let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
-            is_task(id).then(|| (id.to_owned(), rest.to_owned()))
-        })
-        .collect();
-    let (mut dones, mut named): (BTreeMap<String, usize>, Vec<_>) = (BTreeMap::new(), Vec::new());
-    let log = std::fs::read_to_string(common.join(LOG)).unwrap_or_default();
-    for row in log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-    {
-        let detail = row["detail"].as_str().unwrap_or_default();
-        let (feature, ids) = detail.split_once(' ').unwrap_or_default();
-        let tasks = list(ids);
-        if row["event"] != "done" || feature != key || tasks.is_empty() {
-            continue;
-        }
-        let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
-        match entry.filter(|k| *k > 0) {
-            Some(k) => named.push((tasks, k)),
-            None => {
-                for t in tasks {
-                    *dones.entry(t).or_default() += 1;
-                }
-            }
-        }
-    }
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["for-each-ref", "--format=%(refname)", DONE_REFS])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-    let ours = format!("{DONE_REFS}{key}-");
-    let uncarried = refs
-        .lines()
-        .filter_map(|r| r.strip_prefix(&ours))
-        .map(str::to_owned)
-        .collect();
-    Facts {
-        key,
-        ticked,
-        held: trees.iter().filter(|t| !t.free()).cloned().collect(),
-        dones,
-        named,
-        uncarried,
-        open,
-        perf: BTreeSet::new(),
-    }
-}
-
-/// THE OPEN PERFORMANCE TASKS OF THE READY ENTRIES (FR-013): a task whose open box carries the `[perf]` tag after its id, or whose
-/// plan section opens with the checklist `make task-add PERF=1` writes - `set_down_hooks::performance`, the one test `make
-/// task-start` and the Stop hook's next task already ask. FR-013's measurement clause (work that measures where the time goes)
-/// is read through that tag, which such tasks carry (T08-T11, T22, T53), never from an entry's kind: a `measurement` entry may
-/// measure a correctness question. Asked of READY entries only, the plan read once, so a Stop pays for no other box.
-fn perf_of(dir: &Path, entries: &[Entry], states: &[State], f: &Facts) -> BTreeSet<String> {
-    let ready = entries
-        .iter()
-        .zip(states)
-        .filter(|(_, s)| **s == State::Ready);
-    let tasks: BTreeSet<&String> = ready.flat_map(|(e, _)| &e.tasks).collect();
-    let mut plan = None;
-    let mut out = BTreeSet::new();
-    for t in tasks {
-        let Some(title) = f.open.get(t) else {
-            continue;
-        };
-        let text = plan.get_or_insert_with(|| {
-            std::fs::read_to_string(dir.join("plan.md")).unwrap_or_default()
-        });
-        if crate::guards::set_down_hooks::performance(t, title, text) {
-            out.insert(t.clone());
-        }
-    }
-    out
 }
 
 /// The feature directories of `clone` that hold a queue, in name order.

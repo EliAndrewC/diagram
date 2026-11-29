@@ -135,6 +135,33 @@ fn waits(root: &Path, d: &Path) -> Raise<String> {
     ))
 }
 
+/// THE EJECTED TASK IS NOT TICKED (461 T136, plan D21 step 3's rule (i)): why `task` of the feature at `d` may not be ticked, or "" -
+/// its newest hand-in (the pool's log, `builder-pool.log` of `root`'s git common directory) the lane's log reads ejected
+/// (`l7r_shared::lane_log::ejected_task`). Under the staged setting the revert keeps the change's record, so its plan section and box
+/// reach `develop` and main while its code does not; a later hand-in of the task (its repair's) answers it. A tick with no lane or
+/// pool log refuses nothing.
+fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
+    let common = PathBuf::from(crate::common_text(root));
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
+    if pool.is_empty() || lane.is_empty() {
+        return String::new();
+    }
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let key: String = name.chars().take_while(char::is_ascii_digit).collect();
+    let all = l7r_shared::lane_log::hand_ins(&pool);
+    let Some((h, repair)) = l7r_shared::lane_log::ejected_task(&all, &lane, &key, task) else {
+        return String::new();
+    };
+    let short = h.commit.get(..10).unwrap_or(&h.commit);
+    let to = if repair.is_empty() {
+        "its repair".to_owned()
+    } else {
+        format!("its repair {repair}")
+    };
+    format!("{task} was ejected by the lane (its hand-in {short} reverted; its record kept, its code not) - it is ticked only by {to}'s hand-in landing: make builder-next names the repair to hand out")
+}
+
 /// A JSON value's truth, as Python's `bool()` reads it.
 fn truthy(v: Option<&Value>) -> bool {
     match v {
@@ -354,6 +381,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             l7r_shared::switches::research(root).deferred(),
         ),
         waits(root, dir)?,
+        ejected_refusal(root, dir, task),
         // 379: an open tooling fix, but one landing with this landing's tasks (451 T182); 383: the hour
         l7r_gate_reviews::reviews::closing::landing::fix_hold_landing(
             dir,
