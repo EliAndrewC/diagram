@@ -56,6 +56,9 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let shown: String = cmd.chars().take(200).collect();
     match escape_or_refuse(cmd, "NO_BRANCH_OK") {
         Escape::Escaped(why) => {
+            if let Some(refused) = rewound(cmd, &shown, event, session) {
+                return vec![refused];
+            }
             log::fire(
                 "no-branch",
                 "escaped",
@@ -104,6 +107,31 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(REFUSAL.to_owned())]
 }
 
+/// An escaped command's hand move of `staging` or `develop` that drops the ref's tip, refused unless `descent::TOKEN` escapes it
+/// too (464 T35): `NO_BRANCH_OK` excuses a hand move, never one that loses a hand-in.
+fn rewound(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<Answer> {
+    let standing = field(&event.input, "cwd");
+    let hit = descent::rewind(cmd, if standing.is_empty() { "." } else { standing })?;
+    let (verdict, detail, key, answer) = match escape_or_refuse(cmd, descent::TOKEN) {
+        Escape::Escaped(why) => ("escaped", why, "no-branch-rewind-ok", None),
+        Escape::Refused(text) => (
+            "blocked",
+            shown.to_owned(),
+            "NO_BRANCH_REWIND_OK-no-reason",
+            Some(text),
+        ),
+        Escape::None => (
+            "blocked",
+            shown.to_owned(),
+            "tier-branch-rewind",
+            Some(descent::refusal(&hit)),
+        ),
+    };
+    log::fire("no-branch", verdict, &detail, key, &event.input, session);
+    answer.map(Answer::Refuse)
+}
+
+pub mod descent;
 pub mod tiers;
 
 #[cfg(test)]

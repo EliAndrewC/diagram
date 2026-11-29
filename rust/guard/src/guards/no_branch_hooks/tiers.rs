@@ -49,7 +49,7 @@ const GIT_VALUED: [&str; 6] = [
 ];
 
 /// The branch `word` names, if it names `staging` or `develop` (bare, `heads/` or `refs/heads/`, a push's `+` dropped).
-fn branch(word: &str) -> Option<&'static str> {
+pub(super) fn branch(word: &str) -> Option<&'static str> {
     let w = word.trim_start_matches('+');
     let w = w
         .strip_prefix("refs/heads/")
@@ -72,8 +72,8 @@ pub fn hit(cmd: &str) -> Option<Hit> {
     })
 }
 
-/// One simple command's words judged: past its leaders and git's own options, its subcommand's move on a branch.
-fn judged(words: &[&str]) -> Option<(Move, &'static str)> {
+/// Past a simple command's leaders and git's own options: where git's subcommand stands, and the directory `-C` names, if any.
+pub(super) fn git_sub<'a>(words: &[&'a str]) -> Option<(usize, Option<&'a str>)> {
     let mut at = spelled::command_at(words);
     // a loop's or an `if`'s keyword leads its body's command
     while words
@@ -86,16 +86,22 @@ fn judged(words: &[&str]) -> Option<(Move, &'static str)> {
         return None;
     }
     at += 1;
+    let mut dir = None;
     while let Some(w) = words.get(at).filter(|w| w.starts_with('-')) {
-        // another repository under /host-l7r-repo is not this guard's business
-        if *w == "-C"
-            && words
-                .get(at + 1)
-                .is_some_and(|p| p.contains("/host-l7r-repo"))
-        {
-            return None;
+        if *w == "-C" {
+            dir = words.get(at + 1).copied();
         }
         at += if GIT_VALUED.contains(w) { 2 } else { 1 };
+    }
+    Some((at, dir))
+}
+
+/// One simple command's words judged: past its leaders and git's own options, its subcommand's move on a branch.
+fn judged(words: &[&str]) -> Option<(Move, &'static str)> {
+    let (at, dir) = git_sub(words)?;
+    // another repository under /host-l7r-repo is not this guard's business
+    if dir.is_some_and(|p| p.contains("/host-l7r-repo")) {
+        return None;
     }
     let sub = *words.get(at)?;
     let args = &words[at + 1..];

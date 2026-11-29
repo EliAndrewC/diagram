@@ -147,3 +147,93 @@ fn the_checkout_route_does_not_repeat_the_opening() {
     ));
     assert!(!refused(&got, "No tree checks one out"));
 }
+
+/// A repository whose `staging` stands at `b`, with `a` its parent, `c` a sibling of `b` on `a`, and `d` a child of `b`: the
+/// incident's shape (464 T35), where a commit made on the old tip was swapped over a hand-in's.
+fn lane() -> (crate::shared::tempdir::TempDir, String, [String; 4]) {
+    let dir = crate::shared::tempdir::TempDir::new("no-branch-descent");
+    let repo = dir.path().to_string_lossy().into_owned();
+    let git = |args: &[&str]| {
+        let out = std::process::Command::new("git")
+            .args(["-c", "user.name=t", "-c", "user.email=t@t", "-C", &repo])
+            .args(args)
+            .env_remove("GIT_DIR")
+            .env_remove("GIT_WORK_TREE")
+            .output()
+            .unwrap();
+        assert!(out.status.success(), "{args:?}");
+        String::from_utf8(out.stdout).unwrap().trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    let tree = git(&["mktree"]);
+    let commit = |parent: Option<&str>, m: &str| match parent {
+        Some(p) => git(&["commit-tree", &tree, "-p", p, "-m", m]),
+        None => git(&["commit-tree", &tree, "-m", m]),
+    };
+    let a = commit(None, "a");
+    let b = commit(Some(&a), "b");
+    let c = commit(Some(&a), "c");
+    let d = commit(Some(&b), "d");
+    git(&["update-ref", "refs/heads/staging", &b]);
+    (dir, repo, [a, b, c, d])
+}
+
+#[test]
+fn a_repair_whose_new_tip_drops_the_current_one_is_refused() {
+    let (_dir, repo, [a, b, c, _]) = lane();
+    // 2026-11-29: the swap's <old> was read after the hand-in moved staging, so it matched; the guard reads the tip itself
+    let got = run(&format!(
+        "NO_BRANCH_OK=\"dedupe the staged commit\" git -C {repo} update-ref refs/heads/staging {c} {b}"
+    ));
+    assert!(refused(&got, "does not descend from"), "{got:?}");
+    let (tip, new) = (&b[..10], &c[..10]);
+    assert!(
+        refused(&got, &format!("git cherry-pick {tip}..{new}")),
+        "{got:?}"
+    );
+    assert!(refused(&got, "NO_BRANCH_REWIND_OK"), "{got:?}");
+    // a move back to an ancestor drops the tip as well
+    let back = run(&format!(
+        "cd {repo} && git update-ref refs/heads/staging {a}  # NO_BRANCH_OK: rewinding a bad hand-in"
+    ));
+    assert!(refused(&back, "does not descend from"), "{back:?}");
+    // a relative -C is read from where the shell stands
+    let path = std::path::Path::new(&repo);
+    let (up, name) = (
+        path.parent().unwrap().display(),
+        path.file_name().unwrap().to_string_lossy(),
+    );
+    let relative = run(&format!(
+        "cd {up} && git -C {name} update-ref --no-deref refs/heads/staging {c}  # NO_BRANCH_OK: a relative repair here"
+    ));
+    assert!(refused(&relative, "does not descend from"), "{relative:?}");
+}
+
+#[test]
+fn a_repair_that_descends_from_the_tip_or_names_the_rewind_escape_passes() {
+    let (_dir, repo, [_, b, c, d]) = lane();
+    for cmd in [
+        format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {b}"),
+        format!("NO_BRANCH_OK=\"tip again here\" git -C {repo} update-ref -m why refs/heads/staging {b}"),
+        format!("NO_BRANCH_OK=\"delete it now\" git -C {repo} update-ref -d refs/heads/staging"),
+        format!("NO_BRANCH_OK=\"made fresh here\" git -C {repo} update-ref refs/heads/develop {c}"),
+        format!(
+            "NO_BRANCH_OK=\"drop a bad commit\" NO_BRANCH_REWIND_OK=\"the GM asked it\" git -C {repo} update-ref refs/heads/staging {c}"
+        ),
+    ] {
+        assert!(run(&cmd).is_empty(), "{cmd}");
+    }
+}
+
+#[test]
+fn a_new_value_the_guard_cannot_read_is_refused_and_the_rewind_escape_needs_a_reason() {
+    let (_dir, repo, _) = lane();
+    let got = run(&format!(
+        "NO_BRANCH_OK=\"repair by name\" git -C {repo} update-ref refs/heads/staging $NEW"
+    ));
+    assert!(refused(&got, "cannot read `$NEW`"), "{got:?}");
+    let bare = run(&format!(
+        "NO_BRANCH_OK=\"repair by name\" git -C {repo} update-ref refs/heads/staging $NEW  # NO_BRANCH_REWIND_OK"
+    ));
+    assert!(refused(&bare, "with no reason"), "{bare:?}");
+}

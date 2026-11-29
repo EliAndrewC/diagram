@@ -56,6 +56,16 @@ expect_allow 'git checkout --detach develop'
 expect_allow 'git commit -m "never git branch -D staging by hand"'
 expect_allow 'make tiers-init'
 
+# --- a hand repair under NO_BRANCH_OK keeps the ref's tip (feature 464 T35): the incident's shape, a commit made on the old tip
+# swapped over a hand-in's, refused; a move forward, or one NO_BRANCH_REWIND_OK names, not
+LANE="$GUARD_LOG_ROOT/lane"; export GIT_AUTHOR_DATE=2026-01-01T00:00:00Z GIT_COMMITTER_DATE=2026-01-01T00:00:00Z; g() { git -c user.name=t -c user.email=t@t -C "$LANE" "$@"; }
+git init -q "$LANE"; t=$(g mktree </dev/null); a=$(g commit-tree "$t" -m a); b=$(g commit-tree "$t" -p "$a" -m b)
+c=$(g commit-tree "$t" -p "$a" -m c); d=$(g commit-tree "$t" -p "$b" -m d); g update-ref refs/heads/staging "$b"
+expect_block "NO_BRANCH_OK=\"dedupe the staged commit\" git -C $LANE update-ref refs/heads/staging $c $b"
+expect_block "NO_BRANCH_OK=\"repair by name\" git -C $LANE update-ref refs/heads/staging \$NEW"
+expect_allow "NO_BRANCH_OK=\"forward repair here\" git -C $LANE update-ref refs/heads/staging $d $b"
+expect_allow "NO_BRANCH_OK=\"drop a bad commit\" NO_BRANCH_REWIND_OK=\"the GM asked it\" git -C $LANE update-ref refs/heads/staging $c"
+
 # --- allowed: the visible escape hatch, and other repos
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'
 expect_allow 'git -C /host-l7r-repo checkout -b whatever'
