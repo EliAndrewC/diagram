@@ -1,9 +1,0 @@
-{
-  "utc": "2026-08-26T05:10:23Z",
-  "target": "done",
-  "scope": "reference",
-  "seconds": 130,
-  "result": "failed: hooks-test",
-  "commit": "0397e0a8",
-  "commit_before_rewrite": "dc464c98"
-}

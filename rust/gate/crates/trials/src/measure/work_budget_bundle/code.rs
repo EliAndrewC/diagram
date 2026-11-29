@@ -15,7 +15,6 @@ use super::{glob, py_re, read, rglob, R};
 pub(super) const HAMLET: &str = "l7r/diagram/hamletgen";
 /// The rebuilt phases' crates (feature 444 FR-010).
 pub(super) const RUST: &str = "rust";
-const FANOUT: &str = "dev/perf-log";
 
 static KNOB: LazyLock<Regex> =
     LazyLock::new(|| py_re(r#"Knob\(\s*"([a-z0-9_]+)"\s*,\s*\[([^\]]*)\]"#));
@@ -250,18 +249,21 @@ pub(super) fn keyed_files(root: &Path, counts: &[Value]) -> R<Vec<PathBuf>> {
     Ok(out)
 }
 
-/// The stage's section of the newest kept call-chain report (`dev/perf-log/*-fanout-*.txt`, written by the Python engine's `perf-fanout`),
+/// The stage's section of the newest kept call-chain report (the run records' `perf-log/*-fanout-*.txt`, `l7r_shared::records`, written by the Python engine's `perf-fanout`),
 /// or why there is none. Nothing writes one now (feature 449 T225), so an old report is read as history and never refused.
 ///
 /// # Errors
 ///
 /// A report or a source that does not read.
 pub(super) fn fanout_section(root: &Path, phase: &str) -> R<String> {
-    let Some(newest) = glob(&root.join(FANOUT), "", ".txt")
-        .into_iter()
-        .filter(|p| is_fanout(p))
-        .next_back()
-    else {
+    let Some(newest) = glob(
+        &l7r_shared::records::log_dir(root, l7r_shared::records::PERF),
+        "",
+        ".txt",
+    )
+    .into_iter()
+    .filter(|p| is_fanout(p))
+    .next_back() else {
         return Ok(format!(
             "no call-chain report is kept for {phase}, and nothing writes one now (the Python engine's perf-fanout left with it): the counts by function in this bundle are the evidence\n"
         ));

@@ -19,13 +19,10 @@ mod code;
 use crate::Reply;
 pub(super) use alone::Told;
 
-/// The append-only records every run writes: no test reads them, and keying on them would re-run every crate's tests after every run.
-const RECORDS: [&str; 4] = [
-    "dev/run-log/",
-    "dev/bypass-log/",
-    "dev/perf-log/",
-    "dev/idle-log/",
-];
+/// The append-only records every run writes in the tree: no test reads them, and keying on them would re-run every crate's tests after
+/// every run. The run, bypass and perf records are written to the run records' store outside the tree since 462 T595, so only the idle
+/// log is left here.
+const RECORDS: [&str; 1] = ["dev/idle-log/"];
 /// What every crate's build reads beside its own sources: `.cargo/config.toml` its flags (rust-lld, feature 449 T96), so a change to it
 /// runs every check again.
 const WORKSPACE: [&str; 7] = [

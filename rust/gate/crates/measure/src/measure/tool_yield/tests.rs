@@ -59,17 +59,21 @@ pub fn repo(r: &Path) {
     put(r, "specs/001-x/arbiter.jsonl", "{\"ruling\": \"change-route\", \"utc\": \"2026-01-03T00:00:00Z\"}\n{\"ruling\": \"continue\", \"utc\": \"2026-01-03T00:00:00Z\", \"tooling_fix\": \"x\"}\n{\"utc\": \"2026-01-03T00:00:00Z\"}\n");
     put(
         r,
-        "dev/bypass-log/d/a.json",
+        ".git/l7r-records/bypass-log/d/a.json",
         r#"{"target": "lint now", "utc": "2026-01-04T00:00:00Z"}"#,
     );
     put(
         r,
-        "dev/bypass-log/d/b.json",
+        ".git/l7r-records/bypass-log/d/b.json",
         r#"{"target": "", "utc": "2026-01-04T00:00:00Z"}"#,
     );
-    put(r, "dev/bypass-log/d/c.json", "nope");
-    put(r, "dev/bypass-log/d/e.json", r#"{"target": "nosuch"}"#);
-    std::fs::create_dir_all(r.join("dev/bypass-log/d/g.json")).unwrap();
+    put(r, ".git/l7r-records/bypass-log/d/c.json", "nope");
+    put(
+        r,
+        ".git/l7r-records/bypass-log/d/e.json",
+        r#"{"target": "nosuch"}"#,
+    );
+    std::fs::create_dir_all(r.join(".git/l7r-records/bypass-log/d/g.json")).unwrap();
     put(
         r,
         ".git/tool-usage.jsonl",
@@ -185,7 +189,7 @@ fn every_tool_is_counted_and_reported() {
     assert!(table(&t, "target", now + 30.0 * DAY).contains(
         "| target | build | 2026-01-04 | 0 | 2 | 1 | 0 | 1 run(s) with no outcome record |"
     ));
-    put(&r, "dev/bypass-log/d/f.json", "[1]");
+    put(&r, ".git/l7r-records/bypass-log/d/f.json", "[1]");
     assert!(collect(&r, &r.join("guard-log")).is_err());
     put(&r, "scripts/tool-registry.json", r#"{"tools":{"bad":[]}}"#);
     assert!(collect(&r, &r.join("guard-log")).is_err());

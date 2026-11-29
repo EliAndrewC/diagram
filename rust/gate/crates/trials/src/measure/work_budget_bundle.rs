@@ -10,7 +10,7 @@
 //!
 //! MODE AUDIT judges the landed code against its counters: the stage's modules (the file defining `stage_<name>`, and the files under
 //! the stage's own package), the newest `make work-budget WRITE=1` run of the code the tree holds (its `meta.code`, refused where none is: feature 449 T259) - its counts for the stage at each size by kind and by function, its
-//! call chains (the stage's section of the newest kept call-chain report, `dev/perf-log/*-fanout-*.txt`; nothing writes one now) and its budget
+//! call chains (the stage's section of the newest kept call-chain report, the run records' `perf-log/*-fanout-*.txt`; nothing writes one now) and its budget
 //! (`dev/work-budget.json`, or `BUDGET=<file>` - the funnel fixture's, FR-009).
 //!
 //! Written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, a `MANIFEST.md` naming each file. The agent's first line is its verdict;

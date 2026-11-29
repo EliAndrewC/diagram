@@ -38,7 +38,7 @@ static RETRY: LazyLock<Regex> = LazyLock::new(|| {
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
-/// CONVENTION, a knob (`STALL_LONG_RUN`): a gate run took at most 1,300 s in 1,051 of the 1,052 recorded in `dev/run-log/` for
+/// CONVENTION, a knob (`STALL_LONG_RUN`): a gate run took at most 1,300 s in 1,051 of the 1,052 recorded in the run log (`dev/run-log/` then, the run records' store since 462 T595) for
 /// October and November 2026; the one over it, 27,900 s, is an outlier. Thirty minutes is past every one of those.
 const LONG_RUN: f64 = 1800.0;
 

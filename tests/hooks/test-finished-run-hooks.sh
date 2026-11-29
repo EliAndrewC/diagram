@@ -13,9 +13,9 @@ NEVER="NEVER_APPEARS_${T##*/}"
 export GUARD_LOG_DIR="$T/guard-log"
 
 CLONE=$T/clone
-LOG=$CLONE/dev/run-log
-mkdir -p "$LOG"
+LOG=$CLONE/.git/l7r-records/run-log
 git init -q "$CLONE"
+mkdir -p "$LOG"
 
 rec() { # rec <name> <utc> <target> <result> <seconds>
   printf '{"utc":"%s","target":"%s","scope":"reference","seconds":%s,"result":"%s","commit":"abc1234"}' \

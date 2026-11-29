@@ -330,25 +330,6 @@ impl Land {
         Ok(git_dir_of(&out, &self.root))
     }
 
-    /// THE LANDING'S OWN ESCAPES ARE COMMITTED, NOT REFUSED (feature 408): an escape a tick or a gate honored (`PLAN_REVIEW_OK`) writes
-    /// its dev/bypass-log record during the landing, and the tree checks refused every rerun - and held the claims wait to its bound -
-    /// on records of the landing's own.
-    fn commit_escape_records(&self) -> Result<(), String> {
-        if !self.dirty(&["dev/bypass-log"])?.is_empty() {
-            self.run(&["git", "add", "--", "dev/bypass-log"], &[])?;
-            self.record_commit(&[
-                "git",
-                "commit",
-                "-q",
-                "-m",
-                "the landing's escape records (make land, 408)",
-                "--",
-                "dev/bypass-log",
-            ])?;
-        }
-        Ok(())
-    }
-
     /// A record the landing writes for itself, committed - but at hand-in left in the tree uncommitted, so the hand-in's own commit
     /// takes it with the work and HEAD stays the base (461 T06, D4): the first pass's commits there would conclude the applied work.
     fn record_commit(&self, cmd: &[&str]) -> Result<(), String> {

@@ -39,9 +39,10 @@ fn run(e: &Event, s: &Seams) -> Vec<Answer> {
 
 /// A run record of `target` ending at `end` with `result`.
 fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, result: &str) {
-    std::fs::create_dir_all(d.join("dev/run-log/2026-11")).unwrap();
+    let month = crate::shared::records::log_dir(d, "run-log").join("2026-11");
+    std::fs::create_dir_all(&month).unwrap();
     let r = json!({"target": target, "utc": start, "seconds": seconds, "result": result});
-    std::fs::write(d.join("dev/run-log/2026-11").join(name), r.to_string()).unwrap();
+    std::fs::write(month.join(name), r.to_string()).unwrap();
 }
 
 #[test]
@@ -138,7 +139,11 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
         &json!(60),
         "green",
     );
-    std::fs::write(root.join("dev/run-log/2026-11/bad.json"), "not json").unwrap();
+    std::fs::write(
+        crate::shared::records::log_dir(&root, "run-log").join("2026-11/bad.json"),
+        "not json",
+    )
+    .unwrap();
     record(&root, "c.json", "done", "not a time", &json!(1), "green");
     let refused = run(&bash("make done", &root), &s);
     assert!(matches!(&refused[..], [Answer::Refuse(r)] if r.contains("GREEN 45 min ago")));

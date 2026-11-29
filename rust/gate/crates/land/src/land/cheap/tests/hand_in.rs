@@ -155,7 +155,6 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
     git(&fx.root, &["add", "Makefile", "docs/make-targets.html"]);
     put(&fx.root, "dev/claims-index.json", "{}\n");
     git(&fx.root, &["add", "dev/claims-index.json"]);
-    put(&fx.root, "dev/bypass-log/2026-11/r.json", "{}\n");
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 449-x T7\n".to_owned()),
@@ -174,7 +173,6 @@ fn the_records_are_written_into_the_tree_uncommitted_and_head_stays_the_base() {
         "dev/review-ledger.md",
         "docs/make-targets.html",
         "dev/claims-index.json",
-        "dev/bypass-log/",
         "specs/449-x/claims-carried.jsonl",
         "scripts/work.sh",
     ] {

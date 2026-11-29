@@ -181,7 +181,6 @@ fn the_first_pass_commits_its_own_records() {
         &fx.root,
         &["add", "dev/claims-index.json", "dev/claims-deferred.json"],
     );
-    put(&fx.root, "dev/bypass-log/2026-11/r.json", "{}\n");
     fx.answers.claims.borrow_mut().insert(
         "carry".to_owned(),
         (0, "claims-carry: 1 filed into 405-engine T7\n".to_owned()),
@@ -210,10 +209,11 @@ fn the_first_pass_commits_its_own_records() {
         "claim rows carried",
         "claims findings outside the change filed as a task",
         "known drifts recorded",
-        "the landing's escape records",
     ] {
         assert!(subjects.contains(s), "{s}: {subjects}");
     }
+    // an escape's record is written to the run records' store, never committed (462 T595)
+    assert!(!subjects.contains("the landing's escape records"));
     assert!(fx
         .said()
         .0

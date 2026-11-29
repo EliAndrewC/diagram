@@ -1,6 +1,0 @@
-{
-  "utc": "2026-11-28T06:15:12Z",
-  "target": "plan-gate approach-withdraw 462-efficiency-backlog T22 red-gate@2026-11-28T03:47:58Z",
-  "commit": "3d10ce1e4c",
-  "why": "misfiled red-gate ruling: tripped by 461 T74/T63's landing, filed under 462 by the pointer before 461 T84, and 462 T22 was never in that landing"
-}

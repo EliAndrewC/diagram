@@ -5,7 +5,7 @@
 //! One gate command per past measurement, so a recorded `command` in a `specs/*/measurements.json` names the port the way the
 //! `record agent-census` and `measure push-check-times` entries already do, and `make figures` re-runs it from the tree's top as it ran
 //! the Python. Each port keeps its script's reading of the world: the ones that read their own tree (`Path(__file__)`) read `root`, the
-//! tree's top; the ones that read the working directory (261's `pool/hamlets`, 430's `dev/run-log/`) read `cwd`. Wherever the Python
+//! tree's top; the ones that read the working directory (261's `pool/hamlets`, 430's run records) read `cwd`. Wherever the Python
 //! raised, the port fails with exit 1, its stdout up to that point kept, as the traceback left it.
 
 mod counts;

@@ -8,7 +8,7 @@
 //!
 //! THE SOURCES (plan D8). The event log every clone's hooks write (`<git dir>/l7r-events/<feature>.jsonl`, read from every clone under
 //! `/diagram/.clones/` and this one, through the guard's one reader); a session transcript converted to the same events where the hooks did
-//! not run (`--transcript`); `dev/run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
+//! not run (`--transcript`); the run records' `run-log/` for the gates; the feature's own commits for its diff, its plan reviews and its spec rounds; the
 //! review passes, costed as `make ledger-owed` costs them (`reviews::ledger_passes::passes`, in process since T119, where the Python ran
 //! `l7r-gate reviews ledger-passes`).
 //!

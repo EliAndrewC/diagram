@@ -42,7 +42,7 @@ fixture() {
   # 710e86ef1d: "no record change is quiet: got 1 want 0"); with it set, the delta is the suite's own edits wherever it runs.
   git -C "$ROOT" update-ref refs/remotes/origin/main HEAD
   PAGE="$ROOT/research/questions/0094-rooms-for-a-parley-across-a-border.html"
-  BL="$ROOT/dev/bypass-log"
+  BL="$ROOT/.git/l7r-records/bypass-log"
   BAK="$d/page.bak"; cp "$PAGE" "$BAK"
   GUARD_LOG_DIR="$d/guard-log"; RECORD_CHECKS_DIR="$d/checks"; mkdir -p "$GUARD_LOG_DIR" "$RECORD_CHECKS_DIR"
   export GUARD_LOG_DIR RECORD_CHECKS_DIR
@@ -107,11 +107,11 @@ ok "$r" 0 "the refusal names the unit and its bundle command"
 # 6. ENTRY_DRIFT_OK discharges the entry-drift units only: the quote-check units still refuse
 ( cd "$ROOT" && ENTRY_DRIFT_OK="a probe moved no finding" "$GATE" >/dev/null 2>&1 ); ok $? 1 "ENTRY_DRIFT_OK leaves the other units owed"
 
-# 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in dev/bypass-log/
-before=$(find "$BL" -name '*.json' 2>/dev/null | wc -l)   # none: the sparse clone leaves dev/ out (T40)
+# 7. a real RECORD_CHECKS_OK reason discharges every unit AND lands in the clone's bypass records (.git/l7r-records)
+before=$(find "$BL" -name '*.json' 2>/dev/null | wc -l)   # none: a fresh clone's store is empty
 ( cd "$ROOT" && RECORD_CHECKS_OK="a probe sentence, no check owed" "$GATE" >/dev/null 2>&1 ); ok $? 0 "a reason discharges it"
 after=$(find "$BL" -name '*.json' | wc -l)
-ok "$after" "$((before+1))" "the reason is recorded in dev/bypass-log/"
+ok "$after" "$((before+1))" "the reason is recorded in the bypass records"
 grep -rlq --include='*.json' "a probe sentence, no check owed" "$BL"; ok $? 0 "the recorded entry carries the reason"   # GUARD_EDIT_OK: 2026-10-02 - the entry is in its month folder
 
 # 8. restoring the page goes quiet again - the guard tracks the tree, not a latch

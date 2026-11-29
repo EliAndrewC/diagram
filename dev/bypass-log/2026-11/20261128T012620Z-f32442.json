@@ -1,6 +1,0 @@
-{
-  "utc": "2026-11-28T01:26:20Z",
-  "target": "plan-gate decide-defer 462-efficiency-backlog T301",
-  "commit": "fd37dc1014",
-  "why": "part 1's found item names 451 T325, ticked since in 451; not this builder's part"
-}

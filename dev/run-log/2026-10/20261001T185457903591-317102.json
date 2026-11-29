@@ -1,8 +1,0 @@
-{
-  "utc": "2026-10-01T18:54:57Z",
-  "target": "done",
-  "scope": "reference",
-  "seconds": 69,
-  "result": "failed: test-full",
-  "commit": "cb967bf51"
-}

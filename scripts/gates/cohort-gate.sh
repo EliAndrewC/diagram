@@ -6,7 +6,7 @@
 # batch lands ... it's what would have caught 17/21/40/45 the same day" and "a block of fresh seeds that rotates each run,
 # recorded as a failure rate rather than a pass/fail". `l7r-gate cohort check` decides it (plan D2-D5); the
 # regression reading is `rust/gate/crates/cohort/src/cohort/known.rs`'s own. Run by sync-with-main.sh on the GATED route only: a DIRECT
-# delta changes no map. COHORT_OK="<reason>" discharges, to the guard log and dev/bypass-log/.
+# delta changes no map. COHORT_OK="<reason>" discharges, to the guard log and the bypass records (<common .git>/l7r-records).
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -34,10 +34,10 @@ if [ -n "${COHORT_OK:-}" ]; then
     exit 1
   fi
   guard_log cohort-gate escaped "$COHORT_OK" cohort-ok
-  BL="$ROOT/dev/bypass-log/$(date -u +%Y-%m)"
+  BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log/$(date -u +%Y-%m)"
   mkdir -p "$BL" 2>/dev/null || true
   "$CO_HERE/l7r-gate.sh" log gate-bypass cohort-gate "$BL" "COHORT_OK: $COHORT_OK" 2>/dev/null || true
-  printf 'cohort-gate: BYPASSED (COHORT_OK) - %s\n  recorded in dev/bypass-log/ - `make audit` lists it\n' "$COHORT_OK"
+  printf 'cohort-gate: BYPASSED (COHORT_OK) - %s\n  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n' "$COHORT_OK"
   exit 0
 fi
 
@@ -54,5 +54,5 @@ printf '%s\n' "$OUT" | grep 'REFUSED' | sed 's/^cohort-gate: REFUSED /  /' >&2
 printf '\nRun `make cohort-landing`: it rolls seeds 1-48, the pinned rows and a 48-seed fresh block (main'"'"'s baseline FIRST when\n' >&2
 printf 'main'"'"'s engine has none, in a detached worktree), and says what this gate will.\n' >&2
 printf 'A seed NEWLY FAILING or WORSENED is a regression (constitution XIII): fix it, or take the round arbiter'"'"'s waiver\n' >&2
-printf '(`make arbiter-ask`). COHORT_OK="<why>" discharges every refusal, to dev/bypass-log/.\n\n' >&2
+printf '(`make arbiter-ask`). COHORT_OK="<why>" discharges every refusal, to the bypass records.\n\n' >&2
 exit 1

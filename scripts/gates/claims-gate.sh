@@ -12,7 +12,7 @@
 #
 # WHY IT REFUSES RATHER THAN REPORTS: the project's standing rule (feature 234, the GM): *"If it is unenforced, then it is
 # not a doctrine."* It checks that a check was RECORDED at the content being pushed, never that it was good - the judgment
-# is `impl-drift`'s. CLAIMS_OK="<reason>" discharges, to the guard log and dev/bypass-log/.
+# is `impl-drift`'s. CLAIMS_OK="<reason>" discharges, to the guard log and the bypass records (<common .git>/l7r-records).
 set -uo pipefail
 
 ROOT="$(git rev-parse --show-toplevel)"
@@ -33,10 +33,10 @@ if [ -n "${CLAIMS_OK:-}" ]; then
     exit 1
   fi
   guard_log claims-gate escaped "$CLAIMS_OK" claims-ok
-  BL="$ROOT/dev/bypass-log/$(date -u +%Y-%m)"
+  BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log/$(date -u +%Y-%m)"
   mkdir -p "$BL" 2>/dev/null || true
   "$CG_HERE/l7r-gate.sh" log gate-bypass claims-gate "$BL" "CLAIMS_OK: $CLAIMS_OK" 2>/dev/null || true
-  printf 'claims-gate: BYPASSED (CLAIMS_OK) - %s\n  recorded in dev/bypass-log/ - `make audit` lists it\n' "$CLAIMS_OK"
+  printf 'claims-gate: BYPASSED (CLAIMS_OK) - %s\n  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n' "$CLAIMS_OK"
   exit 0
 fi
 
@@ -60,5 +60,5 @@ printf 'task of the feature being landed (of 405 when the delta holds no engine 
 printf 'A claim past its round cap: `make\n' >&2
 printf 'arbiter-ask SUBJECT=<id> WHY="<the rounds>" REVIEW=claims:<key>[;<key>]` - an accept is recorded as its verdict, no\n' >&2
 printf 'escape needed (the GM 2026-10-24). CLAIMS_OK="<why>" discharges every\n' >&2
-printf 'refusal, to dev/bypass-log/.\n\n' >&2
+printf 'refusal, to the bypass records.\n\n' >&2
 exit 1

@@ -38,10 +38,10 @@ printf '### Country shrine (a village district'"'"'s shrine)\n<!-- Research: pre
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "owed claims refuse"
 case "$out" in *"owed (new): rust/phases/src/lib.rs::far_row#dry share"*"make claims-bundle"*) ok y y "names the claim and the command" ;; *) ok n y "names the claim and the command" ;; esac
 
-# the escape: no reason refused, a reason passes and is logged in the tree's bypass log
+# the escape: no reason refused, a reason passes and is logged in the clone's run records (.git/l7r-records)
 ( cd "$T" && CLAIMS_OK=1 "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "CLAIMS_OK without a reason"
 ( cd "$T" && CLAIMS_OK="a fixture with nothing checked" "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "CLAIMS_OK with a reason"
-ok "$(find "$S/dev/bypass-log" -name '*.json' | wc -l | tr -d ' ')" 1 "the reason is in the bypass log"
+ok "$(find "$S/.git/l7r-records/bypass-log" -name '*.json' | wc -l | tr -d ' ')" 1 "the reason is in the bypass log"
 
 # every claim recorded IN-STEP: passes; then committed as the base - recorded as a check's reply is, through the Rust claims tools
 # (feature 449 T82: the fixture's Python over `claims.py` ported with it, `ask:449-T069-suites`)

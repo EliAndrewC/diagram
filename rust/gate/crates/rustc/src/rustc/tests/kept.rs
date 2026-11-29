@@ -106,7 +106,7 @@ fn a_crate_s_key_moves_with_its_own_inputs_and_not_the_other_crates() {
         key(
             "cover",
             Reads::Tests,
-            &[("dev/run-log/2026-11/r.json", "9")],
+            &[("dev/idle-log/2026-11/r.json", "9")],
             "cargo 1"
         )
     );

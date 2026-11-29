@@ -729,14 +729,14 @@ fn token_hex() -> String {
     })
 }
 
-/// A stated reason, written where `make audit` reads every escape.
+/// A stated reason, written where `make audit` reads every escape: the run records' store (`l7r_shared::records`, 462 T595).
 ///
 /// # Errors
 ///
 /// Where what it reads, writes or runs fails: the error says which and why.
 pub fn bypass_log(root: &Path, target: &str, why: &str) -> Result<(), Fail> {
     let now = utc_now();
-    let bl = root.join("dev/bypass-log").join(&now[..7]);
+    let bl = l7r_shared::records::log_dir(root, l7r_shared::records::BYPASS).join(&now[..7]);
     std::fs::create_dir_all(&bl).map_err(fail)?;
     let head = git(root, &["rev-parse", "--short", "HEAD"]);
     let rec = json!({"utc": now, "target": target, "commit": head.trim(), "why": why});
@@ -846,10 +846,10 @@ pub fn bundle_less_refusal(check: &str, notes: &str, reason: &str) -> String {
         return String::new();
     }
     if !reason.is_empty() {
-        return "REASON needs two words and eight characters - it ships to dev/bypass-log/ for the audit".to_owned();
+        return "REASON needs two words and eight characters - it is kept in the bypass records for the audit".to_owned();
     }
     format!(
-        "a {check} answer without BUNDLE= records today's content, which the check may never have read: pass the BUNDLE= it read, or REASON=\"<why>\" (written to dev/bypass-log/). A fix that applies a check's findings is owed its second round."
+        "a {check} answer without BUNDLE= records today's content, which the check may never have read: pass the BUNDLE= it read, or REASON=\"<why>\" (written to the bypass records). A fix that applies a check's findings is owed its second round."
     )
 }
 

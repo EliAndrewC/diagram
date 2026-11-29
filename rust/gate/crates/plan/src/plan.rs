@@ -103,17 +103,18 @@ fn held_row(feature: &str, rule: &str, blocks: &[String]) -> Value {
     json!({"feature": feature, "rule": rule, "blocks": blocks})
 }
 
-/// The reason ships with the push: `dev/bypass-log/` is in the repository and `make audit` lists it. `held` is what the plan gate
+/// The reason is kept in the run records' store (`l7r_shared::records`, the clone's `l7r-records/bypass-log/`, 462 T595), which
+/// `make audit` lists and `scripts/state-sync.sh` carries; a tree with no git directory records nothing. `held` is what the plan gate
 /// listed where `PLAN_REVIEW_OK` was honored ([`held_row`]). WHY (feature 451 T262, measured 2026-11-26 by 451 T261's builder,
 /// replaying 12 escape records at their commits): the reason is the session's wording, a standing one carried from push to push,
 /// and 155 of the 160 records of 2026-11-25/26 named a cause the gate never had - so a reader classifies an escape by `held`.
 fn bypass_record(root: &Path, place: &str, why: &str, held: Option<Value>) {
-    let dev = root.join("dev");
-    if !dev.is_dir() {
+    if !l7r_shared::checks::common_dir(root).is_dir() {
         return;
     }
     let (y, mo, d, h, mi, s) = clock();
-    let dir = dev.join(format!("bypass-log/{y:04}-{mo:02}"));
+    let dir = l7r_shared::records::log_dir(root, l7r_shared::records::BYPASS)
+        .join(format!("{y:04}-{mo:02}"));
     let _ = std::fs::create_dir_all(&dir);
     let commit = git_line(root, &["rev-parse", "--short", "HEAD"]);
     let mut entry = json!({"utc": now_utc(), "target": format!("plan-gate {place}"), "commit": commit, "why": why});
@@ -162,7 +163,7 @@ pub fn tick_gate_in(
 ) -> (bool, String) {
     let Some((rule, reason, blocks)) = status::held_in(spec_dir, &[task], shared) else {
         // AN ESCAPE THE GATE HAS NOTHING TO HONOR IS DROPPED, NEVER RECORDED (feature 451 T262): the tick proceeds on the gate's own
-        // answer, so no reason is asked of it and nothing is written to the guard log or dev/bypass-log/
+        // answer, so no reason is asked of it and nothing is written to the guard log or the bypass records
         let said = escaped
             .filter(|e| !e.is_empty())
             .map_or_else(String::new, |_| {
@@ -184,7 +185,7 @@ pub fn tick_gate_in(
     bypass_record(root, &format!("tick {name}"), why, Some(held));
     (
         true,
-        format!("tick: plan gate BYPASSED - {why} (recorded in dev/bypass-log/)"),
+        format!("tick: plan gate BYPASSED - {why} (recorded in the bypass records - `make audit` lists them)"),
     )
 }
 
@@ -495,7 +496,7 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
 }
 
 /// `plan approach withdraw <feature> <task> <trigger>` (`make approach-withdraw`, 461 T87): the owing withdrawn, its reason
-/// `APPROACH_WHY` recorded by the tool as `DEFER_FORM_OK` is (the guard log and `dev/bypass-log/`), or the refusal.
+/// `APPROACH_WHY` recorded by the tool as `DEFER_FORM_OK` is (the guard log and the bypass records), or the refusal.
 fn approach_withdraw(words: &[String], root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let why = env("APPROACH_WHY").unwrap_or_default().trim().to_owned();
     if !escape::enough(&why) {

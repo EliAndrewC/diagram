@@ -1,9 +1,0 @@
-{
-  "utc": "2026-08-26T14:20:18Z",
-  "target": "done",
-  "scope": "reference",
-  "seconds": 45,
-  "result": "failed: lint test",
-  "commit": "887d6436",
-  "commit_before_rewrite": "be11b5ba"
-}

@@ -30,7 +30,7 @@ fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
 }
 
 fn one_record(root: &Path, log: &str) -> Value {
-    let months: Vec<_> = std::fs::read_dir(root.join("dev").join(log))
+    let months: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(root, log))
         .unwrap()
         .flatten()
         .collect();
@@ -79,7 +79,7 @@ fn a_run_is_recorded_with_its_mode_cache_and_stats_and_the_pointer_to_it() {
     );
     let pointer = std::fs::read_to_string(root.join(".git/last-run-record")).unwrap();
     assert!(
-        pointer.contains("dev/run-log/")
+        pointer.contains("/.git/l7r-records/run-log/")
             && pointer.starts_with('/')
             && Path::new(&pointer).is_file()
     );
@@ -117,7 +117,11 @@ fn a_malformed_run_is_refused() {
 #[test]
 fn a_run_or_a_bypass_that_cannot_be_written_says_so() {
     let root = repo("logs-nowrite");
-    std::fs::write(root.join("dev"), "a file where the log's folder goes").unwrap();
+    std::fs::write(
+        l7r_shared::records::store(&root),
+        "a file where the store goes",
+    )
+    .unwrap();
     assert!(run_record(&words(&["d", "r", "1", "g"]), &none(), &root).is_err());
     let got = log_cli(&words(&["bypass", "t", "o", "w"]), &root);
     assert_eq!(got.code, 1);
@@ -135,6 +139,10 @@ fn a_bypass_records_its_outcome_and_why() {
         0
     );
     let r = one_record(&root, "bypass-log");
+    assert!(
+        !root.join("dev").exists(),
+        "a record lands in the store, never the tree"
+    );
     assert_eq!(
         (
             r["target"].as_str(),

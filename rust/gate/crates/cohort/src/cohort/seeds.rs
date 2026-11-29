@@ -243,7 +243,10 @@ fn load(log: &Path) -> (Vec<Value>, Value) {
 /// `l7r-gate cohort seeds [--log L] [--record FILE --key KEY]`.
 pub fn cli(words: &[&str], root: &Path) -> crate::Reply {
     let flag = |name: &str| words.windows(2).find(|w| w[0] == name).map(|w| w[1]);
-    let log = flag("--log").map_or_else(|| root.join("dev/cohort-log"), std::path::PathBuf::from);
+    let log = flag("--log").map_or_else(
+        || l7r_shared::records::log_dir(root, l7r_shared::records::COHORT),
+        std::path::PathBuf::from,
+    );
     let (recs, known) = load(&log);
     let s = summary(&recs, &known);
     let stdout = render(&s);

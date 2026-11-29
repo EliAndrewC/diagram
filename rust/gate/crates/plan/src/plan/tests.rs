@@ -581,7 +581,7 @@ fn the_push_verb_lists_what_it_owes() {
 fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     let dir = feature(Some(PLAN), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
-    std::fs::create_dir_all(root.join("dev")).unwrap();
+    std::fs::create_dir_all(root.join(".git")).unwrap();
     let spec = dir.display().to_string();
     let ask = |escaped: Option<&str>| super::tick_gate(&dir, &root, escaped, "T01");
     let (ok, refused) = ask(None);
@@ -591,7 +591,7 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
     assert!(ask(Some("x")).1.contains("needs a REASON"));
     let (ok, passed) = ask(Some("a superseded plan nobody implements"));
     assert!(ok && passed.contains("BYPASSED"));
-    let month = std::fs::read_dir(root.join("dev/bypass-log"))
+    let month = std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
         .unwrap()
         .next()
         .unwrap()
@@ -612,13 +612,14 @@ fn a_tick_is_refused_then_escaped_only_with_a_reason_and_recorded() {
 
 /// The bypass records of `root`, oldest first.
 fn bypass_records(root: &Path) -> Vec<Value> {
-    let mut files: Vec<PathBuf> = std::fs::read_dir(root.join("dev/bypass-log"))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
-        .map(|e| e.path())
-        .collect();
+    let mut files: Vec<PathBuf> =
+        std::fs::read_dir(l7r_shared::records::log_dir(root, "bypass-log"))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .flat_map(|month| std::fs::read_dir(month.path()).unwrap().flatten())
+            .map(|e| e.path())
+            .collect();
     files.sort();
     files
         .iter()
@@ -779,7 +780,7 @@ fn the_records_are_written_with_one_space_and_a_newline() {
 fn a_tree_with_no_dev_directory_records_no_bypass_and_triage_is_named_when_owed() {
     let root = scratch("nodev");
     super::bypass_record(&root, "push", "a reason given", None);
-    assert!(!root.join("dev").exists());
+    assert!(!root.join("dev").exists() && !root.join(".git").exists());
     assert!(super::hint_of("x\n3\n").contains("claims owed a triage: 3"));
     assert_eq!(super::hint_of("0\n"), "");
     assert_eq!(super::triage_hint(&root, &no_claims), "");

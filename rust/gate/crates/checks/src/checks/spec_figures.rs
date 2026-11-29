@@ -43,6 +43,9 @@ static SPAN: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w\p{N}.])\d[\d,]*(?:\.\d+)?"));
 static ROUND_LABEL: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?i)\b(?:round \d+|this round)'s own run\b"));
+/// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
+static CLAUSE_END: LazyLock<Regex> =
+    LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,})\s+(.*?)\s*$"));
 static BLOCK_BREAK: LazyLock<Regex> = LazyLock::new(|| re(r"\n\s*\n"));
 static HEAD_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6}\s.*$"));
@@ -142,13 +145,18 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
             .map(|c| key_of(&c))
             .collect();
         if keys.is_empty() {
-            if !(kind == "review" && ROUND_LABEL.is_match(&para).unwrap_or(false)) {
+            let first = if kind == "review" {
+                unlabeled_figure(&visible)
+            } else {
+                Some(first.as_str())
+            };
+            if let Some(first) = first {
                 let round = if kind == "review" {
                     " or as a round's own run"
                 } else {
                     ""
                 };
-                bad.push(format!("{path}:{line}: the figure {} carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same paragraph, e.g. `(observed 2026-11-27, method: a stopwatch)`{round}", py_repr(&Value::from(first.as_str().trim()))));
+                bad.push(format!("{path}:{line}: the figure {} carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same paragraph, e.g. `(observed 2026-11-27, method: a stopwatch)`{round}", py_repr(&Value::from(first.trim()))));
             }
             continue;
         }
@@ -167,6 +175,24 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
         }
     }
     bad
+}
+
+/// The first figure of a Review history paragraph whose own sentence or clause carries no round's label: a label labels its
+/// clause, not every figure of the list it stands in (461 T121, the `4 h 51 min` an earlier item's label let pass).
+fn unlabeled_figure(visible: &str) -> Option<&str> {
+    let mut at = 0;
+    let mut ends: Vec<usize> = CLAUSE_END
+        .find_iter(visible)
+        .map_while(Result::ok)
+        .map(|m| m.end())
+        .collect();
+    ends.push(visible.len());
+    ends.into_iter().find_map(|end| {
+        let clause = &visible[at..end];
+        at = end;
+        let figure = FIGURE.find(clause).ok().flatten()?;
+        (!ROUND_LABEL.is_match(clause).unwrap_or(false)).then(|| figure.as_str())
+    })
 }
 
 fn key_of(c: &Captures<'_>) -> String {

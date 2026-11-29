@@ -161,9 +161,13 @@ fn greedy_command(input: &Value) -> String {
         .map_or_else(String::new, |end| body[..end].to_owned())
 }
 
-/// The last full gate's end, result and record, in the tree the hook stands in.
+/// The last full gate's end, result and record, in the run records' store of the tree the hook stands in (its clone's, 462 T595).
 fn last_gate(root: &Path) -> Option<(i64, String, String)> {
-    let months = std::fs::read_dir(root.join("dev/run-log")).ok()?;
+    let months = std::fs::read_dir(crate::shared::records::log_dir(
+        root,
+        crate::shared::records::RUN,
+    ))
+    .ok()?;
     let mut best: Option<(i64, String, String)> = None;
     for f in months
         .filter_map(Result::ok)

@@ -90,6 +90,17 @@ fn a_round_label_passes_in_the_review_history_only() {
 }
 
 #[test]
+fn a_round_label_covers_its_own_clause_not_the_whole_list() {
+    // 461 spec.md's Review history: one item's labeled figure let another item's bare `4 h 51 min` pass (461 T121).
+    let got = check("## Review history\n\n- round 2: the baseline\n  (32 min over 130 tasks, round 2's own run of `make x`), taken.\n- later, on the 4 h 51 min stall: one round.\n");
+    assert!(got.len() == 1 && got[0].contains("'4 h"), "{got:?}");
+    let got =
+        check("## Review history\n\nIt measured 145 ms on round 2's own run. It then took 81 s.\n");
+    assert!(got.len() == 1 && got[0].contains("'81 s'"), "{got:?}");
+    assert_eq!(check("## Review history\n\n- round 2: 32 min over 130 tasks, round 2's own run; then 9 s on this round's own run.\n"), Vec::<String>::new());
+}
+
+#[test]
 fn a_backtick_span_names_a_figure_and_a_heading_names_a_section() {
     assert_eq!(
         check("## Summary\n\nThe old claim was `2.2 s` and it was never measured.\n"),

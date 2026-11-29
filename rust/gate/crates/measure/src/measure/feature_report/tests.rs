@@ -102,7 +102,7 @@ pub fn tree(tag: &str) -> TempDir {
     {
         put(
             &d,
-            &format!("dev/run-log/m/{i}.json"),
+            &format!(".git/l7r-records/run-log/m/{i}.json"),
             &json!({"target": "done", "commit": &sha[..9], "utc": utc, "result": result})
                 .to_string(),
         );

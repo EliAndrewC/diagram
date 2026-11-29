@@ -534,7 +534,7 @@ fn between(root: &Path, a: &Value, b: &Value) -> Vec<String> {
 /// A red-gate trigger's evidence: the last four red `make done` runs of this feature's line, each with its own failed tests (feature 374 batch 10, 385).
 pub fn red_gate_runs(root: &Path) -> Vec<String> {
     let mut files: Vec<PathBuf> = Vec::new();
-    for d in std::fs::read_dir(root.join("dev").join("run-log"))
+    for d in std::fs::read_dir(l7r_shared::records::log_dir(root, l7r_shared::records::RUN))
         .into_iter()
         .flatten()
         .flatten()

@@ -272,7 +272,7 @@ Measured 2026-10-11 (specs/375-enforced-wave-process/research.md R4): CPU time s
 time does, so a gate on either refused ordinary work; the trend in `make perf-report` - each snapshot's load and free RAM
 beside its totals - is how a real slowdown is placed between two commits afterwards. The records below
 (`perf-explain`, the subagent's `perf-confirm` / `perf-audit`, `perf-arbiter`, `perf-signoff`) are one file per event in
-`dev/perf-log/`, bound to the end snapshot's commit and percentages, and stay available for an investigation.
+`.git/l7r-records/perf-log/`, bound to the end snapshot's commit and percentages, and stay available for an investigation.
 
 **Why the subagent's commands prompt instead of checking.** Measured 2026-08-25: a subagent's shell
 carries the SAME `CLAUDE_CODE_SESSION_ID`, `CLAUDE_PID` and parent as the main session's - nothing

@@ -42,7 +42,7 @@ EG_HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=/dev/null
 . "$EG_HERE/../hooks/lib/guardlog.sh"
 
-# GUARD_EDIT_OK: feature 311 - one writer of a reason to dev/bypass-log/, for either escape.
+# GUARD_EDIT_OK: feature 311 - one writer of a reason to the bypass records, for either escape.
 record_bypass() {  # $1 the escape's name, $2 its reason
   if ! "$EG_HERE/l7r-gate.sh" escape reason-ok <<<"$2" >/dev/null; then
     guard_log entry-gate blocked "$2" "$1-no-reason"
@@ -51,13 +51,13 @@ record_bypass() {  # $1 the escape's name, $2 its reason
     return 1
   fi
   guard_log entry-gate escaped "$2" "$(printf '%s' "$1" | tr 'A-Z_' 'a-z-')"
-  # AND to dev/bypass-log/, which is what `make audit` reads and what the spec promises a later reader
-  # (SC-013). The guard log is per-host and gitignored; a reason that ships with the push has to be in
-  # the repository, like every other bypass this project records.
-  BL="$ROOT/dev/bypass-log/$(date -u +%Y-%m)"   # GUARD_EDIT_OK: 2026-10-02 - a month folder, as every log writer
+  # AND to the bypass records (<common .git>/l7r-records, 462 T595), which is what `make audit` reads and what the spec promises a later reader
+  # (SC-013). The guard log is per-host and gitignored; the bypass records are the clone's and go to the private
+  # tooling-state repository with scripts/state-sync.sh, like every other bypass this project records.
+  BL="$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir)/l7r-records/bypass-log/$(date -u +%Y-%m)"   # GUARD_EDIT_OK: 2026-10-02 - a month folder, as every log writer
   mkdir -p "$BL" 2>/dev/null || true
   "$EG_HERE/l7r-gate.sh" log gate-bypass entry-gate "$BL" "$1: $2" 2>/dev/null || true
-  printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in dev/bypass-log/ - `make audit` lists it\n' "$1" "$2"
+  printf 'entry-gate: BYPASSED (%s) - %s\n  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n' "$1" "$2"
 }
 
 if [ -n "${RECORD_CHECKS_OK:-}" ]; then

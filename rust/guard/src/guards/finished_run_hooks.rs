@@ -151,7 +151,20 @@ fn newest(dir: &Path) -> Option<PathBuf> {
 
 /// One line about the newest finished run the session has not been told about, or nothing.
 pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
-    let last = newest(&clone.join("dev/run-log"))?;
+    // the run records' store is the clone's, every tree's runs in one (462 T595): the tree's own last run is the one its gate named in
+    // its git dir (`last-run-record`, `l7r-gate log run`), and the store's newest only where the tree names none
+    let pointed = std::fs::read_to_string(
+        crate::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
+    )
+    .ok()
+    .map(|p| PathBuf::from(p.trim()))
+    .filter(|p| p.is_file());
+    let last = pointed.or_else(|| {
+        newest(&crate::shared::records::log_dir(
+            clone,
+            crate::shared::records::RUN,
+        ))
+    })?;
     let name = last.file_name()?.to_string_lossy().into_owned();
     // the TREE's mark (451 T441): the run log it names is this tree's, so a linked worktree keeps it in its own git dir
     let seen = crate::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");

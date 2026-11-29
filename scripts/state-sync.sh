@@ -10,6 +10,11 @@
 # kept with every fingerprint either answered (`l7r-gate record merge-answers`, the answer store's one other writer), a log by the
 # lines the local one lacks, appended (its readers sort by `t`). Nothing local is overwritten by something older, nothing is removed.
 #
+# THE RUN RECORDS (<common .git>/l7r-records, feature 462 T595; the GM 2026-11-29: "we can use the existing diagram tooling state
+# repo"): the bypass, run, perf and cohort records, one small file a record in month folders, that were tracked under dev/ until
+# then. `push` commits them where they lie, as the answers are; `restore` adds each record the local store lacks and overwrites and
+# removes nothing - a record is written once and never changed, so a name both hold is the same record.
+#
 # THE REPOSITORY IS PRIVATE: never link or copy what it holds anywhere public.
 #
 # WHY A GIT MIRROR, NOT TAR SNAPSHOTS (measured 2026-11-25 on diagram-backlog's state, a local bare remote): a tar.gz of both is
@@ -67,12 +72,12 @@ if [ -n "$DETACH" ]; then
 fi
 
 T0=${EPOCHREALTIME/,/.}
-BYTES=0; ANSWERS=0; LINES=0
+BYTES=0; ANSWERS=0; LINES=0; RECORDS=0
 finish() { # <outcome> [exit]: the run's one line and its log line
   local s; s=$(awk -v a="$T0" -v b="${EPOCHREALTIME/,/.}" 'BEGIN { printf "%.1f", b - a }')
   rm -rf "$STAGE"
-  printf '{"utc": "%s", "action": "%s", "clone": "%s", "branch": "%s", "outcome": "%s", "s": %s, "bytes": %s, "answers": %s, "lines": %s}\n' \
-    "$(date -u +%FT%TZ)" "$ACTION" "$CLONE" "$FROM" "${1//\"/\'}" "$s" "$BYTES" "$ANSWERS" "$LINES" >> "$LOG"
+  printf '{"utc": "%s", "action": "%s", "clone": "%s", "branch": "%s", "outcome": "%s", "s": %s, "bytes": %s, "answers": %s, "lines": %s, "records": %s}\n' \
+    "$(date -u +%FT%TZ)" "$ACTION" "$CLONE" "$FROM" "${1//\"/\'}" "$s" "$BYTES" "$ANSWERS" "$LINES" "$RECORDS" >> "$LOG"
   case "$1" in
     failed*) echo "$SAY: FAILED - ${1#failed: } (log: $LOG)" ;;
     *) echo "$SAY: $1 (${s} s)" ;;
@@ -117,11 +122,20 @@ merge_in() { # <ref>: that commit's answers and logs merged into this clone's, n
     else cp "$TMP/log" "$target"; fi
     LINES=$(( LINES + $(wc -l < "$target") - before ))
   done
+  # the run records: a file the local store lacks is added, none overwritten (cp -n) and none removed; counted, not read off cp's exit
+  # status, which coreutils changed for a skipped file (9.2)
+  if [ -d "$TMP/.git/l7r-records" ]; then
+    mkdir -p "$C/l7r-records"
+    before=$(find "$C/l7r-records" -type f 2>/dev/null | wc -l)
+    cp -Rn "$TMP/.git/l7r-records/." "$C/l7r-records/" 2>"$ERR" || :
+    RECORDS=$(( RECORDS + $(find "$C/l7r-records" -type f | wc -l) - before ))
+    [ "$(find "$TMP/.git/l7r-records" -type f | wc -l)" -le "$(find "$C/l7r-records" -type f | wc -l)" ] || return 1
+  fi
   rm -rf "$TMP"; TMP=""
 }
 commit() { # the state as it stands, committed on the clone's branch over its tip and the remote's; 1 when nothing moved
   local tree mine theirs parents="" f name
-  rm -rf "$STAGE"; mkdir -p "$STAGE/l7r-events" "$C/record-checks"
+  rm -rf "$STAGE"; mkdir -p "$STAGE/l7r-events" "$C/record-checks" "$C/l7r-records"
   for f in "$C"/l7r-events/*; do
     [ -f "$f" ] || continue
     name=$(basename "$f"); case "$name" in *.tmp) continue ;; esac
@@ -129,6 +143,7 @@ commit() { # the state as it stands, committed on the clone's branch over its ti
   done
   # two work trees, one index: the answers read where they lie (no copy), the logs from their segments
   g --work-tree="$C" add -A -- record-checks ':(exclude)record-checks/*.tmp' 2>"$ERR" || return 2
+  g --work-tree="$C" add -A -- l7r-records ':(exclude,glob)l7r-records/**/*.tmp' 2>"$ERR" || return 2
   g --work-tree="$STAGE" add -A -- l7r-events 2>"$ERR" || return 2
   tree=$(g write-tree 2>"$ERR") || return 2
   mine=$(g rev-parse -q --verify "refs/heads/$CLONE^{commit}"); theirs=$(g rev-parse -q --verify "refs/remotes/state/$CLONE^{commit}")
@@ -145,7 +160,7 @@ if [ "$ACTION" = restore ]; then
   [ "$rc" = 2 ] && finish "failed: $REMOTE was not reached: $(why)" 1
   [ "$rc" = 1 ] && finish "the repository holds no branch $FROM - nothing to restore"
   merge_in "refs/remotes/state/$FROM" || finish "failed: the merge of $FROM stopped: $(why)" 1
-  finish "restored $FROM: $ANSWERS answers new here, $LINES log lines new here; every answer both hold keeps the newer record"
+  finish "restored $FROM: $ANSWERS answers new here, $LINES log lines new here, $RECORDS records new here; every answer both hold keeps the newer record"
 fi
 
 # push. A mirror that has never seen its branch (a fresh clone, a replacement container) takes the remote's state in first, so its

@@ -23,28 +23,28 @@ fn the_gate_runs_and_the_bypasses_print_as_the_recipe_printed_them() {
     assert_eq!(empty.code, 0);
     assert_eq!(
         empty.stdout,
-        "\n\x1b[1mGate runs\x1b[0m (dev/run-log/)\n  (none yet)\n\n\x1b[1mBypasses\x1b[0m (dev/bypass-log/) - a FULL run is only justified at the END of a feature\n  (none yet)\n\n"
+        "\n\x1b[1mGate runs\x1b[0m (the run records' store, run-log/)\n  (none yet)\n\n\x1b[1mBypasses\x1b[0m (the run records' store, bypass-log/) - a FULL run is only justified at the END of a feature\n  (none yet)\n\n"
     );
     put(
         &dir,
-        "dev/run-log/2026-11/b.json",
+        ".git/l7r-records/run-log/2026-11/b.json",
         r#"{"utc": "2026-11-02", "scope": "done", "seconds": 12, "result": "green", "commit": "abc", "mode": "full", "selected": 40}"#,
     );
     put(
         &dir,
-        "dev/run-log/a.json",
+        ".git/l7r-records/run-log/a.json",
         r#"{"utc": "2026-11-01", "scope": "quick", "seconds": 1.5, "result": "red", "commit": "def"}"#,
     );
-    put(&dir, "dev/run-log/.hidden.json", "not json");
-    put(&dir, "dev/run-log/notes.txt", "x");
+    put(&dir, ".git/l7r-records/run-log/.hidden.json", "not json");
+    put(&dir, ".git/l7r-records/run-log/notes.txt", "x");
     put(
         &dir,
-        "dev/bypass-log/2026-11/r.json",
+        ".git/l7r-records/bypass-log/2026-11/r.json",
         r#"{"utc": "2026-11-03", "guard": "claims-gate", "why": "a reason"}"#,
     );
     put(
         &dir,
-        "dev/bypass-log/2026-11/s.json",
+        ".git/l7r-records/bypass-log/2026-11/s.json",
         r#"{"utc": "2026-11-04", "outcome": "", "what": "", "reason": ""}"#,
     );
     let said = run(&["runs"], &dir, &none);
@@ -64,7 +64,7 @@ fn the_gate_runs_and_the_bypasses_print_as_the_recipe_printed_them() {
 fn a_record_the_recipe_raised_on_fails_the_section() {
     let dir = scratch("audit-runs-bad");
     let none = dir.join("none");
-    put(&dir, "dev/run-log/a.json", "{");
+    put(&dir, ".git/l7r-records/run-log/a.json", "{");
     assert_eq!(run(&["runs"], &dir, &none).code, 1);
     for (body, why) in [
         (
@@ -82,21 +82,25 @@ fn a_record_the_recipe_raised_on_fails_the_section() {
         (r"[1]", "AttributeError"),
         (r#"{"utc": 5}"#, "KeyError: 'scope'"),
     ] {
-        put(&dir, "dev/run-log/a.json", body);
+        put(&dir, ".git/l7r-records/run-log/a.json", body);
         let said = run(&["runs"], &dir, &none);
         assert_eq!(said.code, 1);
         assert!(said.stderr.contains(why), "{why}");
     }
     put(
         &dir,
-        "dev/run-log/a.json",
+        ".git/l7r-records/run-log/a.json",
         r#"{"utc": "1", "scope": "s", "seconds": true, "result": "r", "commit": "c"}"#,
     );
-    put(&dir, "dev/bypass-log/b.json", r#"{"utc": "1", "why": 5}"#);
+    put(
+        &dir,
+        ".git/l7r-records/bypass-log/b.json",
+        r#"{"utc": "1", "why": 5}"#,
+    );
     let said = run(&["runs"], &dir, &none);
     assert!(said.stdout.contains("     1s"));
     assert!(said.stderr.contains("'int' object is not subscriptable"));
-    std::fs::write(dir.join("dev/bypass-log/b.json"), [0xff]).unwrap();
+    std::fs::write(dir.join(".git/l7r-records/bypass-log/b.json"), [0xff]).unwrap();
     assert_eq!(run(&["runs"], &dir, &none).code, 1);
 }
 
@@ -294,7 +298,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
         let held = held.map_or_else(String::new, |h| format!(r#", "held": {h}"#));
         put(
             &dir,
-            &format!("dev/bypass-log/2026-11/{name}.json"),
+            &format!(".git/l7r-records/bypass-log/2026-11/{name}.json"),
             &format!(
                 r#"{{"utc": "2026-11-26T0{name}", "target": "{target}", "why": "unstarted tasks' template stubs"{held}}}"#
             ),
@@ -304,7 +308,7 @@ fn a_plan_gate_escape_is_classed_by_what_its_record_says_was_held() {
     record("0", "plan-gate decide-defer", None);
     put(
         &dir,
-        "dev/bypass-log/2026-11/00.json",
+        ".git/l7r-records/bypass-log/2026-11/00.json",
         r#"{"utc": "2026-11-26T00", "target": 7, "why": "x"}"#,
     );
     assert!(!run(&["runs"], &dir, &none).stdout.contains("held"));

@@ -51,7 +51,7 @@ fn rec(root: &Path, utc: &str, commit: &str, first: i64, bad: &[i64], fresh: i64
     let r = json!({"utc": utc, "commit": commit, "first_seed": first, "households": null, "seeds": all});
     put(
         root,
-        &format!("dev/cohort-log/2026{utc}-t.json"),
+        &format!(".git/l7r-records/cohort-log/2026{utc}-t.json"),
         &r.to_string(),
     );
     r
@@ -367,8 +367,8 @@ fn a_failing_seed_an_open_row_lists_is_named_and_a_closed_row_is_not() {
         &format!("{audit}/waves.json"),
         "{\"closed#row\": \"150\"}",
     );
-    put(&root, "dev/cohort-log/20261013T125506Z-x.json", &json!({"seeds": [{"seed": 10, "verdict": "fail"}, {"seed": 3, "verdict": "fail"}, {"seed": 7, "verdict": "pass"}]}).to_string());
-    put(&root, "dev/cohort-log/features.json", "{}");
+    put(&root, ".git/l7r-records/cohort-log/20261013T125506Z-x.json", &json!({"seeds": [{"seed": 10, "verdict": "fail"}, {"seed": 3, "verdict": "fail"}, {"seed": 7, "verdict": "pass"}]}).to_string());
+    put(&root, ".git/l7r-records/cohort-log/features.json", "{}");
     let got = say(&root, &["known", "--root", &root.display().to_string()]);
     assert!(got.stdout.contains("cohort: seed 10 is named by an open found row - settle#re-deal (E4); go to that row before probing"));
     assert!(got
@@ -441,7 +441,7 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
     assert_eq!(flag(&root).stdout, "");
     put(
         &root,
-        "dev/cohort-log/20261018T0000Z-x.json",
+        ".git/l7r-records/cohort-log/20261018T0000Z-x.json",
         &json!({"utc": "u", "seeds": []}).to_string(),
     );
     assert_eq!(flag(&root).stdout, "");
@@ -450,11 +450,16 @@ fn a_roll_over_an_uncommitted_engine_diff_is_stamped() {
         .stdout
         .contains("rolled over an uncommitted engine diff"));
     let back: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join("dev/cohort-log/20261018T0000Z-x.json")).unwrap(),
+        &std::fs::read_to_string(root.join(".git/l7r-records/cohort-log/20261018T0000Z-x.json"))
+            .unwrap(),
     )
     .unwrap();
     assert_eq!(back["engine_diff"].as_str().unwrap().len(), 16);
-    put(&root, "dev/cohort-log/20261019T0000Z-y.json", "not json");
+    put(
+        &root,
+        ".git/l7r-records/cohort-log/20261019T0000Z-y.json",
+        "not json",
+    );
     assert_eq!(flag(&root).stdout, "");
 }
 
@@ -494,7 +499,7 @@ fn the_room_table_renders_and_a_fit_failure_is_named() {
 #[test]
 fn the_seed_report_names_each_failure_the_span_and_the_rate() {
     let root = bare("seeds");
-    let log = "dev/cohort-log";
+    let log = ".git/l7r-records/cohort-log";
     put(&root, &format!("{log}/features.json"), "{\"c1\": \"386\"}");
     put(&root, &format!("{log}/1.json"), &json!({"commit": "c1", "first_seed": 1, "seeds": [{"seed": 3, "failures": ["refused:Web[2]"]}, {"seed": 901, "failures": ["pinned_only"]}]}).to_string());
     put(&root, &format!("{log}/2.json"), &json!({"commit": "c2", "feature": "400", "first_seed": 1, "seeds": [{"seed": 5, "failures": ["refused:Web"]}, {"seed": 20000, "fresh": true, "failures": ["x"]}, {"seed": 20001, "fresh": true, "verdict": "pass"}]}).to_string());
@@ -614,7 +619,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
     git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
     let owed = |root: &Path| say(root, &["known"]).stdout;
     assert_eq!(owed(&root), "");
-    let log = "dev/cohort-log";
+    let log = ".git/l7r-records/cohort-log";
     put(
         &root,
         &format!("{log}/20261017T1000Z-a.json"),

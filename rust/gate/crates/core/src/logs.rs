@@ -90,9 +90,9 @@ fn head(root: &Path) -> String {
         .to_owned()
 }
 
-/// A record under `dev/<log>/<month>/`, named by its time and this process; its path.
+/// A record under the store's `<log>/<month>/` (`l7r_shared::records`, 462 T595), named by its time and this process; its path.
 fn write_dated(root: &Path, log: &str, now: &Now, record: &Value) -> Result<PathBuf, String> {
-    let dir = root.join("dev").join(log).join(now.month());
+    let dir = l7r_shared::records::log_dir(root, log).join(now.month());
     std::fs::create_dir_all(&dir).map_err(crate::measure::text_err)?;
     let file = dir.join(format!(
         "{}{:06}-{}.json",
@@ -159,7 +159,7 @@ fn run_record(args: &[String], env: &RunEnv, root: &Path) -> Result<(), String> 
         }
     }
     // the gate's run record feeds the task time breakdown (`make task-time`, 451 T243)
-    let file = write_dated(root, "run-log", &now, &Value::Object(record))?;
+    let file = write_dated(root, l7r_shared::records::RUN, &now, &Value::Object(record))?;
     let git_dir = git(root, &["rev-parse", "--absolute-git-dir"]).1;
     let whole = std::fs::canonicalize(&file).map_err(crate::measure::text_err)?;
     std::fs::write(
@@ -176,7 +176,7 @@ fn bypass(args: &[String], root: &Path) -> Result<(), String> {
     };
     let now = Now::read();
     let record = json!({"utc": now.utc(), "target": target, "commit": head(root), "outcome": outcome, "why": why});
-    write_dated(root, "bypass-log", &now, &record).map(|_| ())
+    write_dated(root, l7r_shared::records::BYPASS, &now, &record).map(|_| ())
 }
 
 /// `log gate-bypass <gate> <dir> <why>`: a push gate's escape, which ships with the push and which `make audit` lists.

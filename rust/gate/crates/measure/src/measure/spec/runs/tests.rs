@@ -131,7 +131,7 @@ fn the_full_plans_are_counted_by_their_reason() {
     ] {
         put(
             &root,
-            &format!("dev/run-log/2026-10/{name}"),
+            &format!(".git/l7r-records/run-log/2026-10/{name}"),
             &run.to_string(),
         );
     }
@@ -142,7 +142,11 @@ fn the_full_plans_are_counted_by_their_reason() {
         format!("2 {e}pool/a.json\n1 {t}tests/x.md\n1 {t}tests/\n")
     );
     for (bad, why) in [("[1]", "AttributeError"), ("{", "JSONDecodeError")] {
-        put(&root, "dev/run-log/2026-10/20261026z.json", bad);
+        put(
+            &root,
+            ".git/l7r-records/run-log/2026-10/20261026z.json",
+            bad,
+        );
         assert!(full_reasons(&root, &mut String::new())
             .unwrap_err()
             .starts_with(why));
