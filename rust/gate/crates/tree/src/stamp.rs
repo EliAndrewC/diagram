@@ -21,6 +21,10 @@ struct Area {
     raw: bool,
     /// a skip key for a gate, never a push obligation
     skip_only: bool,
+    /// each file named in the key by its path in the tree, so every tree at that content shares the key (464 T65 part 2: the
+    /// correctness tier stamps hooks in its own tree, the lane's batch gate reads it in another; three trees at one commit gave three
+    /// keys, 2026-11-29); the other areas keep the absolute path, as they always did
+    relative: bool,
 }
 
 const AREAS: [Area; 4] = [
@@ -35,6 +39,7 @@ const AREAS: [Area; 4] = [
         ],
         raw: true,
         skip_only: true,
+        relative: false,
     },
     Area {
         name: "diagram",
@@ -55,6 +60,7 @@ const AREAS: [Area; 4] = [
         ],
         raw: false,
         skip_only: false,
+        relative: false,
     },
     Area {
         name: "hooks",
@@ -70,6 +76,7 @@ const AREAS: [Area; 4] = [
         ],
         raw: false,
         skip_only: false,
+        relative: true,
     },
     Area {
         name: "page",
@@ -77,6 +84,7 @@ const AREAS: [Area; 4] = [
         patterns: &["assets/*", "classes/*.py"],
         raw: true,
         skip_only: false,
+        relative: false,
     },
 ];
 
@@ -100,7 +108,8 @@ fn prefix(area_root: &str) -> String {
     }
 }
 
-/// The repository's top level, the root every key is taken from; its absolute text is in the key, as it always was.
+/// The repository's top level, the root every key is taken from; its absolute text is in the key, as it always was, but for an
+/// area named [`Area::relative`] (hooks, 464 T65).
 #[must_use]
 pub fn toplevel() -> Option<PathBuf> {
     let out = git(Path::new("."), &["rev-parse", "--show-toplevel"]).ok()?;
@@ -219,6 +228,17 @@ fn salt(area: &Area, root: &Path) -> String {
 /// The content hash of `files`: each path with its semantic id, or the sha of its bytes in a raw area; a file gone is `<missing>`.
 #[must_use]
 pub fn hash_files(files: &[PathBuf], root: &Path, raw: bool, salt_text: &str) -> String {
+    hash_named(files, root, raw, salt_text, false)
+}
+
+/// [`hash_files`], each file named by its path under `root` where `relative` (an area's [`Area::relative`]).
+fn hash_named(
+    files: &[PathBuf],
+    root: &Path,
+    raw: bool,
+    salt_text: &str,
+    relative: bool,
+) -> String {
     let readable: Vec<(PathBuf, Vec<u8>)> = files
         .iter()
         .filter(|p| p.is_file())
@@ -233,7 +253,12 @@ pub fn hash_files(files: &[PathBuf], root: &Path, raw: bool, salt_text: &str) ->
     let mut data = format!("{GATE_RECIPE}\0{salt_text}\0").into_bytes();
     let mut next = by_path.next();
     for path in files {
-        data.extend_from_slice(path.to_string_lossy().as_bytes());
+        let named = if relative {
+            path.strip_prefix(root).unwrap_or(path)
+        } else {
+            path
+        };
+        data.extend_from_slice(named.to_string_lossy().as_bytes());
         data.push(0);
         match next.as_ref().filter(|(p, _)| *p == path) {
             Some((_, id)) => {
@@ -252,11 +277,12 @@ fn area_named(name: &str) -> Option<&'static Area> {
 }
 
 fn area_key(root: &Path, area: &Area) -> Result<String, String> {
-    Ok(hash_files(
+    Ok(hash_named(
         &area_files(root, area)?,
         root,
         area.raw,
         &salt(area, root),
+        area.relative,
     ))
 }
 
