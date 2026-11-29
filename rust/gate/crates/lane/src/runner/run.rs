@@ -67,7 +67,8 @@
 //! start (exit -1, no change's fault) or a first pass that refused with a row naming no change of the batch (461 T15's plan review)
 //! after its `owed` line, the batch left OPEN - the runner stops (`error: ...`) rather than form or run again every poll, and the
 //! next `make lane-start` resumes it as a new attempt. A refusal BEFORE THE TICKS ([`TICKS`], after a green gate) stops it the same
-//! way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`).
+//! way, never halved or ejected (461 T109, the round arbiter's ruling on `ask:lane-T301`) - but the ledger row's, the batch's first,
+//! is answered by the lane: the same set run again once on the tree brought to `origin/main`, carried anew ([`again`], 461 T117).
 //!
 //! A FIRST-PASS HOLD IS A WAIT (461 T109): the changes a hold names by task leave the set, neither landed nor ejected, a halving under
 //! way ends, and the rest run again; the batch ends, so the holding task's own hand-in is not stuck behind it, its `landed` line
@@ -404,6 +405,8 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         runs += 1;
         match land(l, id, &tree, &todo, runs)? {
             Attempt::Pushed => b.pushed(&todo, runs),
+            // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does
+            Attempt::Again => {}
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
             // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
             // the set is one `integrate` repair and the batch ends, a halving's changes not yet run left `waiting` for the next batch
@@ -672,6 +675,9 @@ enum Attempt {
         commands: Vec<String>,
         attempt: String,
     },
+    /// Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]): the same set run
+    /// again on the tree brought to `origin/main`, carried anew.
+    Again,
     /// Its push went out.
     Pushed,
     /// Its gate green, its push failed: the landing's [`PUSH_FAILED`] line and the attempt file.
@@ -877,13 +883,10 @@ fn read_refusal(
         });
     }
     // A REFUSAL BEFORE THE TICKS IS BOOKKEEPING (461 T109, T117; the round arbiter's ruling on `ask:lane-T301`): its gate ran green, so
-    // it is no change's red - never halved, ejected or pinned; the runner stops with the batch open, the line's own command its answer
+    // it is no change's red - never halved, ejected or pinned; the ledger row's is run again once on main taken anew, any other stops
+    // the runner with the batch open ([`again`])
     if let Some(line) = output.lines().find(|x| x.contains(TICKS)) {
-        return stopped(
-            l,
-            id,
-            format!("lane: batch {id}: make land refused before the ticks at attempt {n}, its gate green - no change's red, nothing ejected ({}) - answer it in the clone, then make lane-start resumes the batch: {at}", line.trim()),
-        );
+        return again::before_ticks(l, id, n, line.trim(), &at);
     }
     // A FIRST-PASS ROW NAMING ITS CHANGE IS ROUTED, NOT RED (461 T109; the round arbiter's ruling on `ask:lane-T301`, batch 462-10's
     // r15): each change any row names ejected `refusal` with those rows whole, their commands its builder's answer - never halved,
@@ -928,6 +931,7 @@ fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
     }
 }
 
+mod again;
 mod bring;
 mod eject;
 mod fixup;

@@ -207,7 +207,7 @@ impl Batch {
 }
 
 /// THE ONE MAPPING of a batch's lines, in order, to its state (the module's doc): `batch` carrying; `carry` (its carries ended),
-/// `eject` (the rest runs again) and a `flaky` line whose set runs again (461 T127) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
+/// `eject` (the rest runs again), a `flaky` line whose set runs again (461 T127) and an `again` line (461 T117) gating the next attempt; a green `run` pushing, a red one halving, as an `attribute`;
 /// `push` pushing; a `fixup` line awaiting its fix-up (461 T120: until the `carry` of the attempt that takes the fix-up's commit);
 /// an `owed` line carrying [`REVIEW_FIELD`] awaiting its tier review (464 T19: until the attempt's `run` line, the snapshot batch's
 /// next line once the reply is recorded); `landed` and `stop` end it; any other `owed` line and the runner's own change nothing.
@@ -217,7 +217,8 @@ pub fn state_of(lines: &[Value]) -> BatchState {
     let mut state = BatchState::Carrying;
     for l in lines {
         state = match l["event"].as_str().unwrap_or_default() {
-            "carry" | "eject" => BatchState::Gating(runs + 1),
+            // 461 T117: `again`, refused before the ticks on the ledger row, the set run again on main taken anew (`runner::run::again`)
+            "carry" | "eject" | "again" => BatchState::Gating(runs + 1),
             // 461 T127: the set runs again whole as its next attempt (the lane crate's `runner::run::flaky`)
             "flaky" if l["again"] == true => BatchState::Gating(runs + 1),
             "run" if l["code"] == 0 => {

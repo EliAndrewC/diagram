@@ -601,7 +601,8 @@ pub(in crate::runner::run) fn bisect(
                     out.landed.extend(set.iter().map(|h| h.commit.clone()));
                     return Ok(true);
                 }
-                Attempt::PushFailed { .. } => return Ok(true),
+                // a green gate whose push failed, or refused only on the ledger row before the ticks (461 T117): no red prefix
+                Attempt::PushFailed { .. } | Attempt::Again => return Ok(true),
                 Attempt::Red(_) => return Ok(false),
                 // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix

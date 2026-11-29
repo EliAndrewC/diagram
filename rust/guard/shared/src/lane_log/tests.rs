@@ -116,6 +116,10 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     assert_eq!(states(&flaky), BatchState::Halving);
     flaky.push(ev("flaky", json!({"n": 1, "again": true})));
     assert_eq!(states(&flaky), BatchState::Gating(2));
+    // 461 T117: an `again` line (the ledger row's refusal before the ticks) gates the next attempt
+    let mut again = lines[..3].to_vec();
+    again.push(ev("again", json!({"n": 1, "why": "ledger"})));
+    assert_eq!(states(&again), BatchState::Gating(2));
     // 464 T19: an `owed` line carrying `review` (464 T09's hold) awaits the tier review; a plain owed line does not, and the
     // attempt's `run` line reads as any other
     let mut reviewing = lines[..1].to_vec();

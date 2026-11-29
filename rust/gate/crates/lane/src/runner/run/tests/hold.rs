@@ -2,7 +2,8 @@
 //! `ask:lane-T301`): a first-pass HOLD - a started task's mark holding the landing until that task lands - leaves the changes it
 //! holds waiting, never ejected, whether the set it refuses is the batch's first or a halving's half, and the rest runs; once only
 //! held changes are left the batch ends and the runner goes on, putting them off until `origin/main` moves or the recheck is due (461 T123). A refusal BEFORE THE TICKS,
-//! after a green gate, stops the runner with the batch open: no halving, no ejection, no pin.
+//! after a green gate, is never halved, ejected or pinned: the ledger row's is run again once on `origin/main` taken anew (461 T117),
+//! and any other, or the ledger row's met again, stops the runner with the batch open.
 
 use super::*;
 use crate::runner::run::snapshot::HOLD_RECHECK_S;
@@ -151,18 +152,85 @@ fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on
     assert!(!landed_in(&w, &shas[0]));
 }
 
-/// Batch 461-5 attempt 7, and the ruling on `ask:lane-T301` (462-9): a refusal before the ticks after a green gate is bookkeeping.
+/// A refusal before the ticks that is the writer's (`land/writers.rs`): one the lane cannot answer itself.
+const WRITER: &str = "gate green (the whole suite and every pool map)
+land: refused before the ticks - nothing ticked, nothing pushed: uncommitted changes in the clone, not this landing's: dev/x.md - commit them (or let their writer finish), then land
+make: *** [Makefile:662: land] Error 2
+";
+
+/// Batch 461-5 attempt 7 (461 T117): the ledger row's refusal before the ticks, after a green gate, is the lane's to answer - its
+/// rows reached main after the carry - so the set is run again ONCE on the tree brought to `origin/main`, carried anew; green, it
+/// lands, nothing halved, ejected or pinned.
 #[test]
-fn a_refusal_before_the_ticks_stops_the_runner_with_the_batch_open_nothing_halved_or_ejected() {
+fn a_ledger_refusal_before_the_ticks_takes_main_again_recarries_and_runs_again_once_then_lands() {
+    let w = world("lane-run-ticks-again");
+    let shas = hand_ins(&w, &["T01", "T02"]);
+    std::fs::write(w.common.join("refuse"), TICKS).unwrap();
+    std::fs::write(w.common.join("refuse-once"), "").unwrap();
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "run", "again", "carry", "run", "push", "landed", "owed"]
+    );
+    let again = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "again")
+        .unwrap();
+    assert_eq!(again["why"], "ledger");
+    assert_eq!(again["n"], 1);
+    assert!(again["line"]
+        .as_str()
+        .unwrap()
+        .contains("make ledger-owed WRITE="));
+    assert!(again["attempt"].as_str().unwrap().ends_with("lane-1-1.log"));
+    assert!(ejects(&w).is_empty());
+    assert!(repairs::read(&w.common).is_empty());
+    assert!(landed_in(&w, &shas[0]) && landed_in(&w, &shas[1]));
+}
+
+/// The ledger row's refusal met again on the run it was given: the runner stops with the batch open, as for any refusal before the
+/// ticks, saying it already ran again - and a resume that meets it once more runs no third time.
+#[test]
+fn a_ledger_refusal_met_again_after_its_one_rerun_stops_the_runner_with_the_batch_open() {
     let w = world("lane-run-ticks");
     hand_ins(&w, &["T01", "T02"]);
     std::fs::write(w.common.join("refuse"), TICKS).unwrap();
     let err = step(&lane_of(&w)).unwrap_err();
     assert!(
+        err.contains("refused before the ticks at attempt 2"),
+        "{err}"
+    );
+    assert!(err.contains("already run again once"), "{err}");
+    assert!(err.contains("make ledger-owed WRITE="), "{err}");
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "run", "again", "carry", "run", "owed"]
+    );
+    assert!(ejects(&w).is_empty());
+    assert!(repairs::read(&w.common).is_empty());
+    assert!(open(&w).open());
+    let b = open(&w);
+    let remaining: Vec<String> = b.changes.clone();
+    let err = resume(&lane_of(&w), &b, &remaining).unwrap_err();
+    assert!(err.contains("at attempt 3"), "{err}");
+    assert_eq!(w.events().iter().filter(|e| *e == "again").count(), 1);
+}
+
+/// A refusal before the ticks the lane cannot answer (the writer's): the runner stops at once, the batch open, nothing run again,
+/// halved or ejected (461 T109, the ruling on `ask:lane-T301`).
+#[test]
+fn a_refusal_before_the_ticks_the_lane_cannot_answer_stops_the_runner_with_the_batch_open() {
+    let w = world("lane-run-ticks-writer");
+    hand_ins(&w, &["T01", "T02"]);
+    std::fs::write(w.common.join("refuse"), WRITER).unwrap();
+    let err = step(&lane_of(&w)).unwrap_err();
+    assert!(
         err.contains("refused before the ticks at attempt 1"),
         "{err}"
     );
-    assert!(err.contains("make ledger-owed WRITE="), "{err}");
+    assert!(!err.contains("already run again"), "{err}");
+    assert!(err.contains("uncommitted changes in the clone"), "{err}");
     assert_eq!(w.events(), ["batch", "carry", "run", "owed"]);
     assert!(ejects(&w).is_empty());
     assert!(repairs::read(&w.common).is_empty());
