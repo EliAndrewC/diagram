@@ -229,6 +229,41 @@ fn a_second_child_that_finds_the_lock_held_exits() {
     drop(held);
 }
 
+/// 464 T22: the correctness tier's check-40 (2026-11-29, load average 50 on 22 cores) read `Busy` on this scratch repository's own
+/// lock, which nothing else names: a process forked by another test thread holds a copy of the lock's file until its exec, and a
+/// `flock` child that could not be started reads as held. A lock free a moment after the call is waited for, never read as busy.
+#[test]
+fn a_lock_held_a_moment_past_the_call_is_waited_for_not_read_as_busy() {
+    let (_dir, root, _origin) = with_origin("backup-moment");
+    let tip = ahead(&root, 1);
+    let c = common(&root).unwrap();
+    let held = l7r_shared::tool::flock_within(&c.join(DIR).join(LOCK), 0.0)
+        .unwrap()
+        .unwrap();
+    // the lock's open file in a child a moment, as a forked child holds it until its exec
+    let mut child = std::process::Command::new("sleep")
+        .arg("0.3")
+        .stdin(held.try_clone().unwrap())
+        .spawn()
+        .unwrap();
+    drop(held);
+    assert_eq!(
+        tried(push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u")),
+        (tip, true)
+    );
+    child.wait().unwrap();
+}
+
+#[test]
+fn a_lock_file_that_cannot_be_opened_is_an_error_not_busy() {
+    let (_dir, root, _origin) = with_origin("backup-nolock");
+    ahead(&root, 1);
+    let c = common(&root).unwrap();
+    std::fs::write(c.join(DIR), "a file where the lane's directory stands\n").unwrap();
+    let got = push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u");
+    assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
+}
+
 #[test]
 fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
     let (dir, root, _origin) = with_origin("backup-swap");

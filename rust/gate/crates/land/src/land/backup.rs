@@ -6,14 +6,14 @@
 //! [`STAGE_BACKUP_COMMITS`] commits in that range, whichever first. Past it, `l7r-gate backup-push <branch>` is started as a DETACHED
 //! child (`setsid`, its streams null) and the swap returns at once, so no hand-in and no tier waits on the network.
 //!
-//! The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory WITHOUT WAITING (a second child that finds it
-//! held exits: the holder pushes a tip at least as new) and never `.clones/.sync.lock`, main's push lock; asks [`due`] again under
-//! it; pushes `git push origin <sha>:refs/heads/<branch>` - never forced, so origin refuses anything but a fast-forward; keeps the
-//! push's time and commit in `l7r-lane/backup-push.json`; and writes one `backup-push` line on the lane's log (`branch`, `commit`,
-//! `ok`, `seconds`, and on a failure `last`, the push's last line). A failed push is that bound's push like any other: the next
-//! comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more than [`STAGE_BACKUP_COMMITS`] commits added since its
-//! commit. It holds no hand-in and no tier and wakes nobody. The entry is cleared once `origin/main` holds the branch; origin's copy
-//! is left standing, an ancestor of main.
+//! The child ([`push`]) takes `l7r-lane/backup-push.lock` of the git common directory WITHOUT WAITING past [`LOCK_WAIT_S`] (a second
+//! child that finds it held exits: the holder pushes a tip at least as new) and never `.clones/.sync.lock`, main's push lock; asks
+//! [`due`] again under it; pushes `git push origin <sha>:refs/heads/<branch>` - never forced, so origin refuses anything but a
+//! fast-forward; keeps the push's time and commit in `l7r-lane/backup-push.json`; and writes one `backup-push` line on the lane's log
+//! (`branch`, `commit`, `ok`, `seconds`, and on a failure `last`, the push's last line). A failed push is that bound's push like any
+//! other: the next comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more than [`STAGE_BACKUP_COMMITS`] commits
+//! added since its commit. It holds no hand-in and no tier and wakes nobody. The entry is cleared once `origin/main` holds the
+//! branch; origin's copy is left standing, an ancestor of main.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -36,8 +36,14 @@ pub const STAGE_BACKUP_S: u64 = 3600;
 pub const STAGE_BACKUP_COMMITS: usize = 20;
 /// The pushes kept, one entry a branch: `{"<branch>": {"at": <unix s>, "commit": "<sha>"}}`.
 pub const STATE: &str = "backup-push.json";
-/// The child's lock, taken without waiting.
+/// The child's lock, taken without waiting past [`LOCK_WAIT_S`].
 pub const LOCK: &str = "backup-push.lock";
+/// The child waits this long for the lock before it reads it as another child's (a GUESS knob, 464 T22): a lock's open file is held
+/// a moment past its holder's drop by any process another thread forked before its exec, and a `flock` child that could not be
+/// started reads as held, so a single try read `Busy` on a lock no one held (check-40, 2026-11-29, load average 50 on 22 cores). A
+/// real holder pushes for longer, and [`due`] is asked again under the lock, so a child that waits and then takes it pushes nothing
+/// twice.
+pub const LOCK_WAIT_S: f64 = 1.0;
 
 /// The two branches by their short names, as `l7r-gate backup-push` takes them.
 const BRANCHES: [&str; 2] = ["staging", "develop"];
@@ -99,9 +105,15 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
 
 /// The lock held without waiting: none where another holds it.
 fn try_lock(common: &Path) -> Option<std::fs::File> {
-    l7r_shared::tool::flock_within(&common.join(DIR).join(LOCK), 0.0)
-        .ok()
-        .flatten()
+    lock_within(common, 0.0).ok().flatten()
+}
+
+/// The lock held within `wait` seconds: none where another holds it that long; a lock file that could not be opened is an error,
+/// never read as another child's.
+fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String> {
+    let file = common.join(DIR).join(LOCK);
+    l7r_shared::tool::flock_within(&file, wait)
+        .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
 /// The branch's tip where `name` (`refs/heads/staging` or `staging`) has stood ahead of `origin/main` past a bound at `now`
@@ -201,7 +213,7 @@ fn start_from(exe: &Path, root: &Path, branch: &str) -> bool {
 /// git that could not be run, or the state or the log that could not be written.
 pub fn push(root: &Path, branch: &str, now: u64, utc: &str) -> Result<Pushed, String> {
     let common = common(root)?;
-    let Some(_held) = try_lock(&common) else {
+    let Some(_held) = lock_within(&common, LOCK_WAIT_S)? else {
         return Ok(Pushed::Busy);
     };
     let Some(commit) = due(root, branch, now)? else {
