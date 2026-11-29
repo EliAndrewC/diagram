@@ -1,0 +1,308 @@
+{
+ "blocks": {
+  "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)": {
+   "sha256": "3a76f7652a4124dacb2e5e703d619cbeed84e2a54fbec421dd144b6d33931375",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T153 Approach (checklist part A)": {
+   "sha256": "c90bbb8bef2f09eea0f9bb6c3d810e01f24b5ed00e8b0d139500b2659f1ecc18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "## The three branches (FR-012, US7, SC-008; added 2026-11-28 by T126)": {
+   "sha256": "561803ca1342f523281c4f2cc62dc3a29e18c8378e173c04a607108fafe96f63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D16 - `staging` and `develop`: two local branches of the clone, moved only by the tools and only forward": {
+   "sha256": "a5b445feb794093454095a66fe6969a2d5c8c140fbf21b7b67f912b396044e7b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D17 - the hand-in onto `staging` (`HAND_IN_BASE` = `staged`)": {
+   "sha256": "bcf1d547785943e1ab9675e63c721a70aa6663b09ddcdfa3b9a308ece36a6ffa",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D18 - main taken into `staging`, and a builder's start base (`START_BASE`, a new knob)": {
+   "sha256": "654586978a33a308e4318c758ee86818ef7769d2fc823e0840967e6fecb326bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D19 - the knobs: one record, read in one place": {
+   "sha256": "9bda2bb97db7093661497cd52d94cf46cca2a5c33d659bbd8380b9c2f7a78558",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D20 - the correctness tier: a tree and a runner of its own": {
+   "sha256": "edc368eb105fdf03a7f897b5927c923feffb6b0226dc9c52e962465ad9c6c101",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D21 - a red at the correctness tier: place it, move the green part, revert the failing change on `staging`": {
+   "sha256": "602b18480a24d4a9eb703ce119f750774e00fcc3afa5444a8bfa82157132d4c7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D22 - the `develop` to `main` tier: the lane on a frozen snapshot of `develop`": {
+   "sha256": "62fa6e950a1dd084b3e2482a607a7834ba349f56c1f719f42c91da3bef2a8332",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D23 - the counts US7 names, under both settings": {
+   "sha256": "2830fecd360b1a50ce6fa54ce43266d66130c92084cd630bc83ddef9760a32a1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D24 - the migration: switching a running system, each step green by itself": {
+   "sha256": "260234d1a51564c30197ff9fb96f05b7d28f3579cef0f89b0231f137bd71e1ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### D25 - reuse (FR-009), where the code lives, and the build, split": {
+   "sha256": "82986fb15b5d923e8f1e0c0d360e9e6c631c0ddddc9faf0e54cd51b3ed3be960",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T153": {
+   "section_sha256": "5d3e4e51ba86d291035039879b1bf0bdc09acbbb7fa5eb5c473e0757b97f9067",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T153-fix",
+     "summary": "The runner, before forming a batch and before resuming an open one, brings the tree to origin/main, builds its tool (waited for) and, where the build's id differs from its own, re-execs as the tree's build",
+     "class": "within",
+     "why": "The incident is a defect against the GM's own request: after T101 (the GM's 'run on everything that has been completed since the last time we landed things') reached main, a live runner formed 462-18 one feature a batch by the old rule. Making a landed rule actually be the one in force serves FR-004/SC-003 and spec D2's restartable runner; it narrows nothing."
+    },
+    {
+     "id": "T153-D1",
+     "summary": "Compare by the build id (L7R_GATE_BUILD vs <binary>.build.json), not inode or mtime; a later commit with the same lane code restarts harmlessly",
+     "class": "within",
+     "why": "Mechanism choice; the only cost is an extra restart, no requested behavior lost."
+    },
+    {
+     "id": "T153-D2",
+     "summary": "Replace in place by exec(3), keeping pid, process group and the lock fd; a stop read at the move ends the runner; a failed exec writes a stop line",
+     "class": "within",
+     "why": "Keeps spec D2's one runner a clone, its lock the truth, and make lane-stop reaching the runner at every instant; chosen over a spawn precisely because the spawn left a window spec D2 does not allow."
+    },
+    {
+     "id": "T153-D3",
+     "summary": "The comparison is asked once a batch (before its batch line or resumed attempt), never at a later attempt inside run_batch; a tool moved mid-batch is found before the next batch",
+     "class": "within",
+     "why": "Not a narrowing of anything the GM asked: his words reach what a batch holds and when it forms (frozen at formation, D14), and the comparison sits before every batch line and every resume, so every batch is formed by the rule on main. The only exposure is the rest of one batch after a halving's green half lands lane code - bounded and found at the next batch, not a wrong outcome any clause or FR covers. Note for the caller: the block's stated reason ('a halving's state lives in the runner') sits beside spec D2's 'its state is the refs and its log, never a memory'; the ruling rests on the bounded exposure, not on that reason."
+    },
+    {
+     "id": "T153-D4",
+     "summary": "A runner handed no build id is never compared and builds nothing in outrun",
+     "class": "within",
+     "why": "A test's or hand-started binary; a restart would itself carry no id (a loop). Coverage of the start cases D6 leaves alone rests on the runner's comparison, which holds only because the launcher hands every runner it starts an id (451 T197) - the block's own claim, stated."
+    },
+    {
+     "id": "T153-D5",
+     "summary": "A build that fails at the comparison stops the runner with the error before any batch line, its stop line naming l7r-lane/tool-build.log; T54's 'a failure stops nothing' kept at bring only (unstamped runner, later attempts)",
+     "class": "within",
+     "why": "Going on as the old build is the defect this task fixes; carries on a broken launcher would eject changes for no fault of theirs. Not silent: the stop line names the log, make lane-wait's dead-runner line quotes it, and spec D7's 'the runner dead' row wakes the coordinator (FR-005). Confining T54's rule to bring is the corresponding narrowing of an earlier task's mechanism, not of the GM's request."
+    },
+    {
+     "id": "T153-D6",
+     "summary": "The start's new reset case is only a clean tree off origin/main with the log's last batch open; other trees left to T55/T72",
+     "class": "within",
+     "why": "Covers the incident; every case left to T55/T72 is caught by the runner's own first-step comparison (the table's second row), so nothing the request asks goes uncovered."
+    },
+    {
+     "id": "T153-D7",
+     "summary": "The runner's start line carries built, and make lane prints runner::built_line beside origin/main where they differ, added in lane.rs's status after report's text",
+     "class": "within",
+     "why": "A status line serving FR-005's short status and the fix's visibility; placement is a merge-convenience choice."
+    },
+    {
+     "id": "T153-left-T115",
+     "summary": "T115 (a start's 'holds no lock' message beside a hand landing) left as filed",
+     "class": "within",
+     "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)",
+    "### T153 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "Fix the defect that the lane runner keeps running its first build after the lane tree's tool moves (the incident: 462-18 formed on the rule before T101). Three parts: outrun compares the build id before each batch or resume, behind gains the open-batch finished-carry case, and the start line carries built.",
+     "class": "within",
+     "why": "A wrong outcome under the request: batches formed by a rule origin/main no longer holds defeat the GM's 'run on everything that has been completed since the last time we landed things' (FR-004/D5 as amended by T101). Fixing it serves the lane the GM asked for and adds no unrequested scope."
+    },
+    {
+     "id": "D1",
+     "summary": "The runner is compared by the build's id (L7R_GATE_BUILD against <binary>.build.json), not by inode or mtime. A rebuild at a later commit with the same lane code restarts the runner, which does no harm (table row 5).",
+     "class": "within",
+     "why": "This is a mechanism choice. The only cost is an extra restart whose result is still the tree's build. Nothing the request or spec asks for is left out."
+    },
+    {
+     "id": "D2-restart",
+     "summary": "The runner restarts through the start's own spawn (start_built) after its stop line and the release of its lock, rather than exec in place. A restart that fails to come up writes a second stop line. A stop request naming the runner that was left during the build is read at the move (moved_stop), and the runner then starts none.",
+     "class": "within",
+     "why": "This is design for how the restart happens. Spec D2's single detached runner holding the lock is kept, and so is its restartability from the log. A changing pid is recorded by the stop and start lines."
+    },
+    {
+     "id": "D2-accepted-limit",
+     "summary": "An accepted limit: between moved_stop's read and the spawn, and for a make lane-stop NOW=1 whose kill lands after the spawn, the stop can miss the next runner. The cost is a second make lane-stop.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is a carve-out from accepted spec D2 ('It stops ... on make lane-stop'), and this task introduces it: before T153 one runner held the lock, so a stop reached it. The ruling rests on the block's own text, read against the three tests. (1) It is not physically impossible to close: the block prices an exec in place with 'same pid, no gap'. Other routes exist too, such as lane-stop following the lock to its next holder or the new runner reading a pending stop at its start. (2) No words of the GM imply it. (3) Applying the rule literally does not defeat the task's purpose. The reasons given are 'the tested path every start takes' and the exec's inherited descriptors and environment. Those are consistency with existing code and implementation cost, which do not make an exception legitimate. How rare the window is does not count either. It is also a defect rather than a difference: a stop that does not stop is a wrong outcome, and the window falls exactly when a stop is likely, just after a landing of the lane's own code (the incident was a lane-stop NOW=1 at such a time). The block never says the first lane-stop reports the miss. It only says a second one 'names the new pid', so the operator is not told the lane is still running. Fix: close both windows (exec in place, a stop that follows the lock to the restarted runner, or a stop request the new runner honors at start), and test each window."
+    },
+    {
+     "id": "D3",
+     "summary": "The comparison is made once a batch, before its batch line or resumed attempt, never at a later attempt inside run_batch. A tool that moves mid-batch is found before the next batch.",
+     "class": "within",
+     "why": "The task's stated goal is that new lane code is in force at the next batch. This matches the batch freeze (D5/D14: a batch is read once and served whole). Nothing the GM asked for is dropped."
+    },
+    {
+     "id": "D4",
+     "summary": "A runner handed no id (a test's, or a binary no launcher started) is never compared and builds nothing in outrun.",
+     "class": "within",
+     "why": "Every runner the launcher starts carries an id (451 T197), so no production runner is exempt. The exemption only avoids a restart loop with nothing to compare."
+    },
+    {
+     "id": "D5",
+     "summary": "A build that fails at the comparison stops the runner with the error, before any batch line, and names l7r-lane/tool-build.log. T54's 'a failure stops nothing' is kept at bring.",
+     "class": "within",
+     "why": "Going on as the stale build is the defect this task fixes. A stopped runner is covered by spec D7's 'the runner dead' wake (make lane-start), so no landing is lost silently."
+    },
+    {
+     "id": "D6",
+     "summary": "The start's new reset covers only a clean tree off origin/main whose log has its last batch open. With no batch open, or with a pick or changes in the tree, the existing T72 and T55 rules apply.",
+     "class": "within",
+     "why": "It covers the incident's case. Other states are left to their existing tested rules, and the runner's own check in outrun still corrects any of them (table row 2). Nothing is narrowed."
+    },
+    {
+     "id": "D7",
+     "summary": "make lane's built-versus-origin/main line is added in lane.rs status only (runner::built_line). report and its tests are untouched, to keep the merge with 461 T152 to a single hunk.",
+     "class": "within",
+     "why": "This is placement only, and it serves the coordinator's status line (spec D9)."
+    },
+    {
+     "id": "start-line-built",
+     "summary": "The runner's start line carries built, the commit of its build's id.",
+     "class": "within",
+     "why": "It records which build ran, as spec D8 requires the log to record each transition. The behavior is unchanged."
+    },
+    {
+     "id": "found-and-left-T115",
+     "summary": "T115 (a start beside a hand landing reporting 'holds no lock' for a runner that comes up after its build) is left as filed.",
+     "class": "within",
+     "why": "It is filed and tracked, not dropped. Its stale-runner half is now corrected by this task's first-step check (table row 2)."
+    }
+   ],
+   "tasks": [
+    "T153"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T153 (the runner of 2026-11-28T19:28:09Z, pid 195410, ran as the lane tree's tool of before 461 T101 for two batches, 461-18 and 462-18, until stopped and started by hand, observed 2026-11-28, method: the clone's `l7r-lane/lane.jsonl` lines of 19:18:21Z to 19:43:03Z and the lane tree's reflog)",
+    "### T153 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T153-fix",
+     "summary": "The runner, before forming a batch and before resuming an open one, brings the tree to origin/main, builds its tool (waited for) and, where the build's id differs from its own, re-execs as the tree's build",
+     "class": "within",
+     "why": "The incident is a defect against the GM's own request: after T101 (the GM's 'run on everything that has been completed since the last time we landed things') reached main, a live runner formed 462-18 one feature a batch by the old rule. Making a landed rule actually be the one in force serves FR-004/SC-003 and spec D2's restartable runner; it narrows nothing."
+    },
+    {
+     "id": "T153-D1",
+     "summary": "Compare by the build id (L7R_GATE_BUILD vs <binary>.build.json), not inode or mtime; a later commit with the same lane code restarts harmlessly",
+     "class": "within",
+     "why": "Mechanism choice; the only cost is an extra restart, no requested behavior lost."
+    },
+    {
+     "id": "T153-D2",
+     "summary": "Replace in place by exec(3), keeping pid, process group and the lock fd; a stop read at the move ends the runner; a failed exec writes a stop line",
+     "class": "within",
+     "why": "Keeps spec D2's one runner a clone, its lock the truth, and make lane-stop reaching the runner at every instant; chosen over a spawn precisely because the spawn left a window spec D2 does not allow."
+    },
+    {
+     "id": "T153-D3",
+     "summary": "The comparison is asked once a batch (before its batch line or resumed attempt), never at a later attempt inside run_batch; a tool moved mid-batch is found before the next batch",
+     "class": "within",
+     "why": "Not a narrowing of anything the GM asked: his words reach what a batch holds and when it forms (frozen at formation, D14), and the comparison sits before every batch line and every resume, so every batch is formed by the rule on main. The only exposure is the rest of one batch after a halving's green half lands lane code - bounded and found at the next batch, not a wrong outcome any clause or FR covers. Note for the caller: the block's stated reason ('a halving's state lives in the runner') sits beside spec D2's 'its state is the refs and its log, never a memory'; the ruling rests on the bounded exposure, not on that reason."
+    },
+    {
+     "id": "T153-D4",
+     "summary": "A runner handed no build id is never compared and builds nothing in outrun",
+     "class": "within",
+     "why": "A test's or hand-started binary; a restart would itself carry no id (a loop). Coverage of the start cases D6 leaves alone rests on the runner's comparison, which holds only because the launcher hands every runner it starts an id (451 T197) - the block's own claim, stated."
+    },
+    {
+     "id": "T153-D5",
+     "summary": "A build that fails at the comparison stops the runner with the error before any batch line, its stop line naming l7r-lane/tool-build.log; T54's 'a failure stops nothing' kept at bring only (unstamped runner, later attempts)",
+     "class": "within",
+     "why": "Going on as the old build is the defect this task fixes; carries on a broken launcher would eject changes for no fault of theirs. Not silent: the stop line names the log, make lane-wait's dead-runner line quotes it, and spec D7's 'the runner dead' row wakes the coordinator (FR-005). Confining T54's rule to bring is the corresponding narrowing of an earlier task's mechanism, not of the GM's request."
+    },
+    {
+     "id": "T153-D6",
+     "summary": "The start's new reset case is only a clean tree off origin/main with the log's last batch open; other trees left to T55/T72",
+     "class": "within",
+     "why": "Covers the incident; every case left to T55/T72 is caught by the runner's own first-step comparison (the table's second row), so nothing the request asks goes uncovered."
+    },
+    {
+     "id": "T153-D7",
+     "summary": "The runner's start line carries built, and make lane prints runner::built_line beside origin/main where they differ, added in lane.rs's status after report's text",
+     "class": "within",
+     "why": "A status line serving FR-005's short status and the fix's visibility; placement is a merge-convenience choice."
+    },
+    {
+     "id": "T153-left-T115",
+     "summary": "T115 (a start's 'holds no lock' message beside a hand landing) left as filed",
+     "class": "within",
+     "why": "A separately filed message defect; the runner it concerns is now corrected at its first step, and this task's goal does not reach the message."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "(removed) ### T63 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63-stub-removal",
+     "summary": "Delete T63's unfilled template stub (placeholder heading, placeholder Approach, empty table); T63's filled section stands under its own heading.",
+     "class": "within",
+     "why": "The stub held only template placeholders and an empty table - no decision, requirement or measurement. T63's filled section ('### T63 (461 T21's found-and-left ...)') and its '### T63 Approach (checklist part A)' are in plan.md (make plan-section F=461 T=T63, lines 1179 and 1225) and both are recorded CLEAR, spec-fidelity, 2026-11-28, in plan-review.json; neither is in this bundle, so neither changed since. Removing a duplicate empty heading drops nothing the GM asked for."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T153 to T153, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

@@ -1,0 +1,762 @@
+{
+ "blocks": {
+  "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")": {
+   "sha256": "a7201bdd1824b7cef0b609fbf8135718aa57e6106e47164a77581304b5b15a66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T82 Approach (checklist part A)": {
+   "sha256": "14eb183f16af2b6152e38a1de8edda4c7b54172f9f44010f51bb42dca30ee93e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T84 (the round arbiter's ruling of red-gate@2026-11-28T03:47:58Z, tripped by 461 T74/T63's landing, was filed in 462's arbiter.jsonl and charged 462 T22 a part B)": {
+   "sha256": "45e4445d0afa825121b0753378ae2194e77dc8a398f17614c03be84bbdeba449",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T84 Approach (checklist part A)": {
+   "sha256": "9e462bcbbde872c19460ee35421a9ff18d5c06e27f32e404d5d14736933ede92",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T86 (batch 462-3's coverage red ejected its whole batch unplaced, where the gate's output named files one change alone touched)": {
+   "sha256": "d8d3bd43b7761e26ea83c8c807602dc0aa0d19e129f48102a2e77b3fd795c068",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T86 Approach (checklist part A)": {
+   "sha256": "2728cf3cc3a440e643c0d23f7a5b83a728708c27f8f0bc476496a9e00d3fe640",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)": {
+   "sha256": "9def93e19db8bae1a2e635817788ebd7e15ede8c565ea1be4070e9e54f6b8b0d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T87 Approach (checklist part A)": {
+   "sha256": "950f5d270281ed2501993042abb0bdc26f974e2c603e10d07a877a4acabb34af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T90 (a build half's hand-in formed a batch and stopped the lane: 462 T321's build half 06520f6b3f formed batch 462-4 alone, its tick refused the plan section its closing half writes, the refusal named no change, and the runner stopped with every later batch behind it, 2026-11-28, `.git/l7r-lane/attempts/462-4-1.log` to `-3.log`)": {
+   "sha256": "43ca66c5ab85afac8b3b6a342feb796c4c9b5df2c58265f607da4fcfcd05c86f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T90 Approach (checklist part A)": {
+   "sha256": "e0c55ff1c55ad2770744f4b1390b9860b255609c7984d0902e621cc547234420",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T93 (T76's done commit predated T63's `all` field on World, so its carried test did not compile)": {
+   "sha256": "0243c91d8b1b77bbc192b9767c44c5389ccfff77e0e3342e60db9a70d50a34f5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T93 Approach (checklist part A)": {
+   "sha256": "53a358d86cd77189b190765af066c905f70c32d37cd2d5bc4e4fccfb0086fa1d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T94 (461 T81's Found and left: the reader named an unlisted task that cannot start, so once T82 wired the handout paths onto `policy::ranked` an `all` or floor feature's pick could be a task that must wait; lands before T82)": {
+   "sha256": "905e437a40a1287c4e25777fb260ed929910dcd39472a494b8c7fcec9fc49822",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T94 Approach (checklist part A)": {
+   "sha256": "cc9dc66ba1792a9904ddd512cbc02182270903aaa8b66d6428c15985f7777ad0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T82": {
+   "section_sha256": "e85e8f260041d3b643ac703a25dac307d5317e77c2f5a26b50f356d69343cd1d",
+   "reviewed": "2026-11-28",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:461-T82-r12-decide",
+     "class": "within",
+     "summary": "the round arbiter accepted T82's section as it stands"
+    }
+   ],
+   "verdict": "CLEAR",
+   "accepted_over": {
+    "section_sha256": "e85e8f260041d3b643ac703a25dac307d5317e77c2f5a26b50f356d69343cd1d",
+    "reviewed": "2026-11-28",
+    "declared": "spec-fidelity",
+    "decisions": [
+     {
+      "id": "D1-step3",
+      "summary": "The caller's own feature (rank step 3) is a tie-break: a brief that passes it over is no departure.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "Preferring the caller's queue was a convenience rule of make builder-next and builder-done (FR-011's list of rules it replaces), and no words of the GM's set it. The GM asked for enforcement of the priorities he states. Refusing a brief because it is not the caller's feature would enforce a priority nobody stated."
+     },
+     {
+      "id": "D1-step4",
+      "summary": "Name order of features (rank step 4) is a tie-break: a brief that passes it over is no departure.",
+      "class": "narrowing",
+      "ruling": "LEGITIMATE",
+      "why": "FR-011 makes the policy 'one record the GM's words set'. Enforcing name order would make the lowest-numbered feature 'gets all builders', a priority the GM never set. Read literally, the rule would install an unrequested priority and defeat the request's purpose."
+     },
+     {
+      "id": "D1-step5",
+      "summary": "A queue's own order (rank step 5; FR-011 names it as 462 T549's `#! order=queue`) is a tie-break: a brief that skips a ready entry ranked above it in its own queue is neither refused nor recorded as an escape.",
+      "class": "narrowing",
+      "ruling": "NOT LEGITIMATE",
+      "why": "FR-011 traces that order to the GM's own 2026-11-27 words ('a higher priority than most of the rest of that new feature'). It keeps the order as a form of the one policy, ranked below the classes, and does not drop it. A declared queue order can therefore carry a priority the GM stated. Under D1 a session can skip it with no refusal and no recorded escape, which is the 'remember to do the correct thing' that the GM's 2026-11-28 request asks tooling to end. It also breaches SC-007: 'no free tree goes to a task the policy ranks below a ready one but by a recorded escape'. The label's ground (name order makes the lowest-numbered feature win) argues step 4 only and does not reach step 5. Enforcing it is possible: a blocked entry takes SCHED_OK with its ground, as at steps 1-2. Fix: refuse a departure from a declared queue order (`#! order=queue`) inside its own feature, after the classes, with SCHED_OK as the escape. Alternatively, move the GM-stated 462 priority into the policy record as a form and say so. Plain filing order that no GM words set may stay a tie-break."
+     },
+     {
+      "id": "D2",
+      "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+      "class": "within",
+      "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+     },
+     {
+      "id": "D3",
+      "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+      "class": "within",
+      "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+     },
+     {
+      "id": "D4",
+      "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+      "class": "within",
+      "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+     },
+     {
+      "id": "D5",
+      "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+      "class": "within",
+      "why": "FR-011: a repair ranks by its own task's class and feature."
+     },
+     {
+      "id": "D6",
+      "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+      "class": "within",
+      "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+     },
+     {
+      "id": "D7",
+      "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+      "class": "within",
+      "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+     },
+     {
+      "id": "SCOPE-T104",
+      "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+      "class": "within",
+      "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+     },
+     {
+      "id": "LEFT-T105-T106",
+      "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+      "class": "within",
+      "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+     }
+    ],
+    "verdict": "BLOCKED"
+   }
+  },
+  "T86": {
+   "section_sha256": "c1a383fd88423bdc1a933801bfd4aaad60d78154daacbe3d1bbbe885d2a45fae",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T86-1",
+     "summary": "attribute.rs's reds reads each cover-step line '<path> - lines no test reaches: <lines>' from the attempt's output as one unit per file ('<file> cover-run'), and touches maps it to every change whose delta holds that exact path",
+     "class": "within",
+     "why": "FR-004 and the sketch's item 1 ask that a red batch be attributed first by the gate's own report and bisected only where that names none. A coverage gap is reported in the gate's output, not as a red Phase line (measured 2026-11-28: both cover-run Phase lines are code 0), so before this the record placed nothing and five innocent changes were ejected. Reading the file named in that output is attribution from the gate's own report, the same way D6 step 2 places a first-pass row by its file. It widens what can be placed and so ejects fewer innocent changes. It narrows nothing."
+    },
+    {
+     "id": "T86-2",
+     "summary": "the path is taken relative to the lane tree's root, raw or canonical; a path outside the tree is kept whole and names only a change touching that whole path",
+     "class": "within",
+     "why": "Mechanics of matching a printed path against a delta. A path that matches nothing stays unplaced and goes to the halving, so nothing is lost."
+    },
+    {
+     "id": "T86-3",
+     "summary": "attribute's verdict is unchanged (one change per unit places it; a file two changes touch, or none, stays unplaced for T24's halving); a file unit beside a red lint unit places each on its own change",
+     "class": "within",
+     "why": "Keeps D6 step 2 and step 3 as T24 built them. A unit this block cannot place goes to the bisection, as FR-004 requires. No behavior beyond the new unit kind changes."
+    },
+    {
+     "id": "T86-4",
+     "summary": "the red-first test is built from batch 462-3's own log lines and changes; the unit form is written into the module doc, data-model.md's units paragraph and rust/gate/CLAUDE.md's lane row",
+     "class": "within",
+     "why": "The test only fails when the requested attribution is absent: it read 0 units of 4 on the old code and 4 placed on the new (measured 2026-11-28, make rust-test CRATE=rust/gate/crates/lane ONLY=attribute::tests). That is enforcement of FR-004, and the doc updates record its form."
+    },
+    {
+     "id": "T86-5",
+     "summary": "order after T24 and T76, before 461 T23; exits: green on the lane crate's tests and coverage, or red recorded and set down with any cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits. They narrow nothing the request or the spec carries."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T87": {
+   "section_sha256": "0624d432d28327897a4d2e85a82ee7f0956b16919873c08a44b8d8c4226de971",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T87-verb",
+     "summary": "A withdraw verb (l7r-gate plan approach withdraw, make approach-withdraw F= T= TRIGGER= WHY=) removes exactly one row of .git/approach-owed.json matching feature, task and trigger as owe_all's `same` matches.",
+     "class": "within",
+     "why": "It is the task's own line (a withdraw verb and a make target). It removes one matched row and leaves 462's arbiter.jsonl and plan alone, so it undoes only the misfiled owing. A defect fix in 461's own landing tooling: 461's red gate charged 462 T22 a part B it never tripped, which is a check refusing correct work."
+    },
+    {
+     "id": "T87-reason-recorded",
+     "summary": "The reason APPROACH_WHY is held to escape::enough and recorded by the tool as DEFER_FORM_OK is: a guard-log `escaped` row under rule approach-withdraw plus a dev/bypass-log record (defer::record_as, with record's rule made a parameter). A thin reason is logged `blocked`.",
+     "class": "within",
+     "why": "It follows the project's existing escape form and precedent (DEFER_FORM_OK, task-withdraw), so every withdrawal is recorded and auditable. It adds no new allowance."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "The verb refuses a trigger no arbiter ruling owes (anything but hour: or red-gate@, so cohort and re-decision owings stay answered by their section), a trigger with no matching row, and a ruling that still STANDS for the task (an arbiter.jsonl row whose `tasks` name it, or an hour:<feature>@ ruling).",
+     "class": "within",
+     "why": "These refusals keep 385 D9 whole for every owing that was charged correctly, so the escape reaches only the misfiled case. Its mechanism matches the goal it states in part A item 1."
+    },
+    {
+     "id": "T87-limit-untasked-rulings",
+     "summary": "A red-gate ruling that names no `tasks` (every one filed before T84, this one included) cannot be told to stand for any one task, because the pointer's active task was the one charged. For those rulings only the recorded reason vouches for a withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 385 D9's 'an owing is answered by a stamped part B' for one class: pre-T84 red-gate rulings with no tasks field. Telling them apart is physically impossible, since the record that would decide whether the ruling stands for the task does not exist for these rows. Refusing them all would defeat D9's own stated floor ('so it never fires on correct work'), because the misfiled row on 462 T22 is exactly such a ruling and would stay unanswerable. The gap is bounded: rulings filed after T84 name their tasks and are checked mechanically. Every use is logged with a reason that meets escape::enough. One class, one argument; no unlike cases are bundled."
+    },
+    {
+     "id": "T87-applied-to-real-row",
+     "summary": "Use the verb on the real 462-efficiency-backlog T22 row owed by red-gate@2026-11-28T03:47:58Z, before the hand-in releases the tree. Measured 2026-11-28: 318 rows before, 317 after, only that row gone; `approach owed 462 T22` empty; record 20261128T061512Z-66e3f5.json.",
+     "class": "within",
+     "why": "It is the goal of part A item 1 carried out on the incident that prompted the task. The figures carry a date and a method (make output plus a Python diff of a copy). The bundle rules out re-running them against the repository; they were read as recorded."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T93": {
+   "section_sha256": "a823ccb1b583f996d51b7d2d459c51dd9f8aed12704c74e5ab8e46afc0c3fba8",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T93-approach",
+     "summary": "Repair the carried T76/T26 open-batch test in rust/gate/crates/lane/src/batch/tests.rs by adding the `all: &all` field T63 made required on l7r_shared::lane_log::World (one inserted line, 33dde3d59d), leaving the test otherwise unchanged.",
+     "class": "within",
+     "why": "A carried done commit that no longer compiles against HEAD is a defect (a wrong outcome: the batch gate red on a compile failure). Joining the test to the current struct keeps the test and its checks (FR-008: nothing of the existing checks is dropped) and serves the lane's landing of carried hand-ins (FR-003). It neither weakens the test nor changes World; no request clause is narrowed."
+    },
+    {
+     "id": "T93-done",
+     "summary": "Done is `make builder-checks CRATE=rust/gate/crates/lane` green at a HEAD holding 33dde3d59d; red exit is recorded and set down, an impossibility claim going through `make arbiter-ask`.",
+     "class": "within",
+     "why": "Measures exactly the outcome the fix is for (the crate's tests compile and pass); adds no new verification scope and drops none."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T82 r12",
+     "summary": "Repair r12: a guard test covering pool_idle_hooks decide's existing SCHED_OK ground record and its Said::NoGround arm (grounded passes and is recorded, groundless is blocked); no behavior changed",
+     "class": "within",
+     "why": "The only text changed since the CLEAR verdict. It is a test whose only effect is to pin FR-011's 'its escape names its ground' and the GM's 'tool-based enforcement' as built; delete the requested escape rule and it has nothing to check, so it is enforcement of the request, not scope."
+    },
+    {
+     "id": "T82 D1",
+     "summary": "Only steps 1 (class) and 2 (form) count as a departure; caller's feature, name order and queue order are tie-breaks",
+     "class": "within",
+     "why": "FR-011 sets classes and the feature forms; the tie-breaks are the rules FR-011 folds into the one policy, and refusing on them would refuse every brief but the lowest-numbered feature's, against the GM's purpose."
+    },
+    {
+     "id": "T82 D2",
+     "summary": "SCHED_OK at the Stop names the pick it passes over and the next ranked work is named in its place",
+     "class": "within",
+     "why": "Implements FR-011's grounded escape (the pick cannot be worked yet for a reason the tool cannot see); unchanged since CLEAR."
+    },
+    {
+     "id": "T82 D3",
+     "summary": "Listed work outranked by class or form by an unlisted task above it is named by no handout path",
+     "class": "within",
+     "why": "Follows from the one policy ranking classes over queue order ('priority over everything else regardless of what feature'); keeps every handout path consistent with the brief's refusal."
+    },
+    {
+     "id": "T82 D4",
+     "summary": "A re-brief of tasks a held tree already holds is no departure",
+     "class": "within",
+     "why": "The GM's words concern where builders go; a re-brief spends no free builder, so the policy's purpose is not touched."
+    },
+    {
+     "id": "T82 D5",
+     "summary": "A REPAIR= brief is asked with its own tasks",
+     "class": "within",
+     "why": "A repair ranks by its own task's class and feature (FR-011); mechanical route."
+    },
+    {
+     "id": "T82 D6",
+     "summary": "F= on make builder-next and make queue prefers, never restricts",
+     "class": "within",
+     "why": "FR-011: every handout path reads the one policy and the caller's-queue preference becomes a form of it, not a rule beside it."
+    },
+    {
+     "id": "T82 D7",
+     "summary": "A ready repair after the pick is no longer listed separately",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST); a repair is ranked work like any other."
+    },
+    {
+     "id": "T82 SCOPE",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82), keeping PERF_LATER_OK until then",
+     "class": "within",
+     "why": "Sequencing within the feature, not a narrowing: the paths stay owed by a filed task that lands next, so nothing FR-011 requires is dropped; unchanged since CLEAR."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Only rank steps 1 (class) and 2 (the feature's form) make a brief a departure; the caller's feature, name order and a queue's own order are tie-breaks a brief may pass over without SCHED_OK.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows SC-007's literal 'no free tree goes to a task the policy ranks below a ready one' if tie-breaks count as rank. FR-011 makes the policy 'one record the GM's words set', and the GM's words (request.md 2026-11-28) set feature forms and task classes only. Refusing on name order would turn the lowest-numbered feature into 'this feature gets all builders', a priority the GM never stated. Applying the rule literally would install a priority the GM did not ask for, which defeats a request to enforce the GM's own priorities. The restriction is implied by FR-011's own words."
+    },
+    {
+     "id": "D2",
+     "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+     "class": "within",
+     "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+    },
+    {
+     "id": "D3",
+     "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+     "class": "within",
+     "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+    },
+    {
+     "id": "D4",
+     "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+     "class": "within",
+     "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+    },
+    {
+     "id": "D5",
+     "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+     "class": "within",
+     "why": "FR-011: a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "D6",
+     "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+     "class": "within",
+     "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+    },
+    {
+     "id": "D7",
+     "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+    },
+    {
+     "id": "SCOPE-T104",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+     "class": "within",
+     "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+    },
+    {
+     "id": "LEFT-T105-T106",
+     "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+     "class": "within",
+     "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1-step3",
+     "summary": "The caller's own feature (rank step 3) is a tie-break: a brief that passes it over is no departure.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Preferring the caller's queue was a convenience rule of make builder-next and builder-done (FR-011's list of rules it replaces), and no words of the GM's set it. The GM asked for enforcement of the priorities he states. Refusing a brief because it is not the caller's feature would enforce a priority nobody stated."
+    },
+    {
+     "id": "D1-step4",
+     "summary": "Name order of features (rank step 4) is a tie-break: a brief that passes it over is no departure.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "FR-011 makes the policy 'one record the GM's words set'. Enforcing name order would make the lowest-numbered feature 'gets all builders', a priority the GM never set. Read literally, the rule would install an unrequested priority and defeat the request's purpose."
+    },
+    {
+     "id": "D1-step5",
+     "summary": "A queue's own order (rank step 5; FR-011 names it as 462 T549's `#! order=queue`) is a tie-break: a brief that skips a ready entry ranked above it in its own queue is neither refused nor recorded as an escape.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-011 traces that order to the GM's own 2026-11-27 words ('a higher priority than most of the rest of that new feature'). It keeps the order as a form of the one policy, ranked below the classes, and does not drop it. A declared queue order can therefore carry a priority the GM stated. Under D1 a session can skip it with no refusal and no recorded escape, which is the 'remember to do the correct thing' that the GM's 2026-11-28 request asks tooling to end. It also breaches SC-007: 'no free tree goes to a task the policy ranks below a ready one but by a recorded escape'. The label's ground (name order makes the lowest-numbered feature win) argues step 4 only and does not reach step 5. Enforcing it is possible: a blocked entry takes SCHED_OK with its ground, as at steps 1-2. Fix: refuse a departure from a declared queue order (`#! order=queue`) inside its own feature, after the classes, with SCHED_OK as the escape. Alternatively, move the GM-stated 462 priority into the policy record as a form and say so. Plain filing order that no GM words set may stay a tie-break."
+    },
+    {
+     "id": "D2",
+     "summary": "SCHED_OK at the pool-idle Stop names the pick it passes over plus its ground; a groundless one is blocked, a grounded one recorded, and the next ranked work is named in its place.",
+     "class": "within",
+     "why": "FR-011: the escape names its ground ('cannot be worked yet for a reason the tool cannot see') and the ground is recorded. Naming the pick keeps the escape to one pick, not a blanket pass."
+    },
+    {
+     "id": "D3",
+     "summary": "Listed READY work that an unlisted task above it outranks by class or form is named by no handout path; the owed line (make queue-add) is named instead, and builder-next reports the held-back entry.",
+     "class": "within",
+     "why": "Every handout path then names what the policy ranks first (FR-011), and no command prints a brief the refusal would turn away. The class rank applies across every feature's queued work whether or not it has a queue line (FR-011, which replaces 451 T313's unlisted-perf rule)."
+    },
+    {
+     "id": "D4",
+     "summary": "Re-briefing tasks a held tree already holds is not a departure.",
+     "class": "within",
+     "why": "The refusal is about where FREE builders go: SC-007 counts only free trees, and the GM's forms allot builders. Continuing work already allotted spends no builder, and the decision covers only tasks the tree already holds, so it cannot be used to move a tree onto new work."
+    },
+    {
+     "id": "D5",
+     "summary": "A REPAIR= brief is asked as its own tasks (repair_of already ties them), so briefing a repair pick is the pick itself.",
+     "class": "within",
+     "why": "FR-011: a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "D6",
+     "summary": "F= on make builder-next / make queue prefers (rank step 3) and never restricts; the pick is the whole clone's.",
+     "class": "within",
+     "why": "FR-011 folds 'the caller's own queue preferred' into the one policy as a form, and has every handout path read that one policy. A per-queue pick would be a second rule beside it, which FR-011 forbids."
+    },
+    {
+     "id": "D7",
+     "summary": "Ready repairs after the pick are no longer listed separately; only repairs passed over are named, with why.",
+     "class": "within",
+     "why": "FR-011 retires repairs-first (LANE_REPAIR_FIRST): no words of the GM's set it, and a repair is ranked work like any other."
+    },
+    {
+     "id": "SCOPE-T104",
+     "summary": "The set-down Stop hook's start-the-next and make task-start are split off to T104 (filed, lands after T82); until then they read next_performance with PERF_LATER_OK as their escape.",
+     "class": "within",
+     "why": "This sequences work inside the feature and drops nothing. FR-011's 'every handout path' still holds in the spec and T104 is filed to carry these two paths. The interim second rule is the existing one, not a new carve-out. Note for T83: SC-007's replay covers every handout path, so T104 must land before T83's replay can pass."
+    },
+    {
+     "id": "LEFT-T105-T106",
+     "summary": "The text order of repair ids (r10 before r2) and four stale prose documents are filed as T105 and T106, each landing before T83.",
+     "class": "within",
+     "why": "Both are filed and land before the replay that measures SC-007. Neither leaves a defect past the step that would measure it."
+    }
+   ],
+   "tasks": [
+    "T82"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [],
+   "verdict": "CLEAR",
+   "declared": "round-arbiter",
+   "decisions": [
+    {
+     "id": "ask:461-T82-r12-decide",
+     "class": "within",
+     "summary": "the round arbiter accepted T82's section as it stands"
+    }
+   ],
+   "tasks": [
+    "T82"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T84 (the round arbiter's ruling of red-gate@2026-11-28T03:47:58Z, tripped by 461 T74/T63's landing, was filed in 462's arbiter.jsonl and charged 462 T22 a part B)",
+    "### T84 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T84-carry",
+     "summary": "make land tells its gate the landing (L7R_GATE_FEATURE, L7R_GATE_TASKS on long_runs::run_gate's make done); the tripwire writes them into the owed row as `home` and `tasks`, never as `feature`, so arbiter's `mine` still scopes by feature and a red gate still holds every gate of its tree.",
+     "class": "within",
+     "why": "Fixes a wrong outcome (a red-gate ruling filed in an unrelated feature's log) found in this feature's own landing path; fix-as-we-go reaches it. Writing the landing as `home` rather than `feature` keeps the existing hold on every gate of the tree, so no check is dropped (FR-008). Nothing the GM asked is narrowed."
+    },
+    {
+     "id": "T84-resolve-order",
+     "summary": "home::resolve reads the row's `feature`, then `home`, then falls to the active feature; the ruling row keeps `tasks`; the bundle's fallback reads the same row (451 T179).",
+     "class": "within",
+     "why": "The order changes only rows that previously named no feature, which is exactly the misfiling case; a trigger's feature is still resolved once for bundle and ruling alike. No requested behavior is reduced."
+    },
+    {
+     "id": "T84-by-hand-gate",
+     "summary": "For a gate run by hand (no land env), the tripwire takes SPECIFY_FEATURE from the shell, and records a feature only where specs/<it> is a directory.",
+     "class": "within",
+     "why": "A by-hand gate is a different case from a landing: it runs in the shell of the session doing the work, whose export names that work. The directory check only stops a non-feature name being recorded. Neither narrows the request or the spec."
+    },
+    {
+     "id": "T84-partB-open-tasks",
+     "summary": "plan::approach_ruled_for charges part B in the landing's feature to that landing's tasks still open and not built inside another's, never the pointer's active task.",
+     "class": "within",
+     "why": "This is the fix itself: the defect was an unrelated waiting task (462 T22) held at its tick for a part B it never tripped. Charging the landing's own open tasks matches the goal stated in item 1. 451 T472 (one part B section for the batch) is cited, but its text is not in the bundle, so whether one section answers for several tasks was not checked against it. Neither request.md nor the spec speaks to part B charging."
+    },
+    {
+     "id": "T84-partB-all-landed",
+     "summary": "Where every task of the tripping landing has already landed, part B is charged to nothing.",
+     "class": "within",
+     "why": "Before, such a ruling's part B went to whichever task the pointer named, which is the wrong outcome being fixed; with no open task of the landing there is nothing it can rightly hold. Not ruled a narrowing: neither the GM's words nor the spec require an owing to exist for a landed batch. The bundle does not show whether some other record carries the ruling's part B obligation in this case (451 T472's text is not supplied). Noted, not blocking."
+    },
+    {
+     "id": "T84-no-tasks-as-before",
+     "summary": "A row naming no tasks (a by-hand gate, or rows written before this change) is charged as before, to the pointer's active task.",
+     "class": "within",
+     "why": "This keeps the pointer path that caused the incident, but only for rows with no landing named. A landing's rows now always carry tasks, so the incident's case no longer reaches the old path. The by-hand case runs in the shell of the session whose active task is the work being gated, where the pointer is not unrelated. No requested behavior is narrowed."
+    },
+    {
+     "id": "T84-arbiter-split",
+     "summary": "arbiter.rs (1,020 lines, past the 1,000-line bar) has its verbs' command lines moved whole to arbiter/commands.rs, indexed in rust/gate/CLAUDE.md.",
+     "class": "within",
+     "why": "Housekeeping under the project's file-size bar; no behavior is decided. Not a fidelity matter."
+    },
+    {
+     "id": "T84-left-misfiled-row",
+     "summary": "The misfiled ruling row stays in 462's arbiter.jsonl as committed (55c7bd6da6).",
+     "class": "within",
+     "why": "This is a historical record, and its commit message already says it was filed under 462 though the landing was 461's. Leaving it causes no wrong outcome for any reader or check that the bundle shows. Rewriting committed log history is not asked for. It is a difference, not a defect (constitution XIV v2.36.0)."
+    },
+    {
+     "id": "T84-left-462-T22-owing",
+     "summary": "462 T22's wrongly charged part B owing stays in the clone's .git/approach-owed.json; no existing command withdraws it and 462's plan is not hand-edited. The withdrawal is filed as T87, to land before 462 T22.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is a live defect left: it would refuse 462 T22's tick (item 12 names it as the reason for the fix), so it is a narrowing of fix-as-we-go and is ruled. The stated reason, 'a new command, its own builder', is a cost argument and carries no weight here. The ground that does carry the ruling: T84's line ('file a red-gate ruling under the feature of the landing that tripped it') is forward-looking, and withdrawing an owing that has already been charged needs a new verb, which is new behavior beyond that line. The defect is not carried past the point where it does harm. It is assigned to T87 in this same plan, ordered ahead of the one tick it can refuse. The owing itself holds that tick until it is withdrawn, so it cannot slip through unnoticed. T87's filing and its ordering are asserted in the block and were not verified (the bundle does not contain them). The ruling stands on that ordering being real: if T87 is not filed ahead of 462 T22, this decision is NOT LEGITIMATE."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T86 (batch 462-3's coverage red ejected its whole batch unplaced, where the gate's output named files one change alone touched)",
+    "### T86 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T86-1",
+     "summary": "attribute.rs's reds reads each cover-step line '<path> - lines no test reaches: <lines>' from the attempt's output as one unit per file ('<file> cover-run'), and touches maps it to every change whose delta holds that exact path",
+     "class": "within",
+     "why": "FR-004 and the sketch's item 1 ask that a red batch be attributed first by the gate's own report and bisected only where that names none. A coverage gap is reported in the gate's output, not as a red Phase line (measured 2026-11-28: both cover-run Phase lines are code 0), so before this the record placed nothing and five innocent changes were ejected. Reading the file named in that output is attribution from the gate's own report, the same way D6 step 2 places a first-pass row by its file. It widens what can be placed and so ejects fewer innocent changes. It narrows nothing."
+    },
+    {
+     "id": "T86-2",
+     "summary": "the path is taken relative to the lane tree's root, raw or canonical; a path outside the tree is kept whole and names only a change touching that whole path",
+     "class": "within",
+     "why": "Mechanics of matching a printed path against a delta. A path that matches nothing stays unplaced and goes to the halving, so nothing is lost."
+    },
+    {
+     "id": "T86-3",
+     "summary": "attribute's verdict is unchanged (one change per unit places it; a file two changes touch, or none, stays unplaced for T24's halving); a file unit beside a red lint unit places each on its own change",
+     "class": "within",
+     "why": "Keeps D6 step 2 and step 3 as T24 built them. A unit this block cannot place goes to the bisection, as FR-004 requires. No behavior beyond the new unit kind changes."
+    },
+    {
+     "id": "T86-4",
+     "summary": "the red-first test is built from batch 462-3's own log lines and changes; the unit form is written into the module doc, data-model.md's units paragraph and rust/gate/CLAUDE.md's lane row",
+     "class": "within",
+     "why": "The test only fails when the requested attribution is absent: it read 0 units of 4 on the old code and 4 placed on the new (measured 2026-11-28, make rust-test CRATE=rust/gate/crates/lane ONLY=attribute::tests). That is enforcement of FR-004, and the doc updates record its form."
+    },
+    {
+     "id": "T86-5",
+     "summary": "order after T24 and T76, before 461 T23; exits: green on the lane crate's tests and coverage, or red recorded and set down with any cannot-be-done claim ruled through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits. They narrow nothing the request or the spec carries."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-verb",
+     "summary": "A withdraw verb (l7r-gate plan approach withdraw, make approach-withdraw F= T= TRIGGER= WHY=) removes exactly one row of .git/approach-owed.json matching feature, task and trigger as owe_all's `same` matches.",
+     "class": "within",
+     "why": "It is the task's own line (a withdraw verb and a make target). It removes one matched row and leaves 462's arbiter.jsonl and plan alone, so it undoes only the misfiled owing. A defect fix in 461's own landing tooling: 461's red gate charged 462 T22 a part B it never tripped, which is a check refusing correct work."
+    },
+    {
+     "id": "T87-reason-recorded",
+     "summary": "The reason APPROACH_WHY is held to escape::enough and recorded by the tool as DEFER_FORM_OK is: a guard-log `escaped` row under rule approach-withdraw plus a dev/bypass-log record (defer::record_as, with record's rule made a parameter). A thin reason is logged `blocked`.",
+     "class": "within",
+     "why": "It follows the project's existing escape form and precedent (DEFER_FORM_OK, task-withdraw), so every withdrawal is recorded and auditable. It adds no new allowance."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "The verb refuses a trigger no arbiter ruling owes (anything but hour: or red-gate@, so cohort and re-decision owings stay answered by their section), a trigger with no matching row, and a ruling that still STANDS for the task (an arbiter.jsonl row whose `tasks` name it, or an hour:<feature>@ ruling).",
+     "class": "within",
+     "why": "These refusals keep 385 D9 whole for every owing that was charged correctly, so the escape reaches only the misfiled case. Its mechanism matches the goal it states in part A item 1."
+    },
+    {
+     "id": "T87-limit-untasked-rulings",
+     "summary": "A red-gate ruling that names no `tasks` (every one filed before T84, this one included) cannot be told to stand for any one task, because the pointer's active task was the one charged. For those rulings only the recorded reason vouches for a withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 385 D9's 'an owing is answered by a stamped part B' for one class: pre-T84 red-gate rulings with no tasks field. Telling them apart is physically impossible, since the record that would decide whether the ruling stands for the task does not exist for these rows. Refusing them all would defeat D9's own stated floor ('so it never fires on correct work'), because the misfiled row on 462 T22 is exactly such a ruling and would stay unanswerable. The gap is bounded: rulings filed after T84 name their tasks and are checked mechanically. Every use is logged with a reason that meets escape::enough. One class, one argument; no unlike cases are bundled."
+    },
+    {
+     "id": "T87-applied-to-real-row",
+     "summary": "Use the verb on the real 462-efficiency-backlog T22 row owed by red-gate@2026-11-28T03:47:58Z, before the hand-in releases the tree. Measured 2026-11-28: 318 rows before, 317 after, only that row gone; `approach owed 462 T22` empty; record 20261128T061512Z-66e3f5.json.",
+     "class": "within",
+     "why": "It is the goal of part A item 1 carried out on the incident that prompted the task. The figures carry a date and a method (make output plus a Python diff of a copy). The bundle rules out re-running them against the repository; they were read as recorded."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T87 (no command withdrew the part B owing the misfiled ruling of red-gate@2026-11-28T03:47:58Z charged 462 T22; T84's found-and-left)",
+    "### T87 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T87-withdraw-verb",
+     "summary": "`l7r-gate plan approach withdraw` behind `make approach-withdraw F= T= TRIGGER= WHY=` removes the one matching row of `.git/approach-owed.json`, its reason held to `escape::enough` and recorded by the tool (guard log `escaped` row under `approach-withdraw`, a `dev/bypass-log/` record), a thin reason logged `blocked`.",
+     "class": "within",
+     "why": "Corrects a misfire of feature 385 D9, whose triggers each carry 'a floor so it never fires on correct work': a red-gate ruling charged by pointer position to an unrelated task (462 T22) owes a part B for work that task never tripped. Reading FR-008 by its index line ('a change lands only through the same gate and push checks as today'), the landing's gate and push are untouched; the tick hold removed is the misfired one, by a recorded escape in the project's existing form (DEFER_FORM_OK, task-withdraw)."
+    },
+    {
+     "id": "T87-refusals",
+     "summary": "Refuses a trigger no round arbiter's ruling owes (cohort and re-decision owings answered by their section), a trigger with no matching row, and a ruling that stands for the task: an arbiter.jsonl row for the trigger whose `tasks` name it, or an `hour:<feature>@` ruling of the task's own feature.",
+     "class": "within",
+     "why": "Bounds the escape so D9 stays whole for every owing the data shows correctly charged; it removes nothing D9 requires."
+    },
+    {
+     "id": "T87-reach-other-tasks-and-cross-feature-hour",
+     "summary": "The verb also withdraws an owing whose ruling's `tasks` name other tasks but not this one, and an `hour:` owing whose hour ruling is of a different feature than the task's.",
+     "class": "within",
+     "why": "Both are the same misfile the task names, shown by the data: a ruling recorded (T84) as standing for other tasks, or an hour ruling of another feature, does not owe this task a part B under D9's floor. The withdrawal is still reasoned and recorded."
+    },
+    {
+     "id": "T87-limit-taskless-red-gate-rulings",
+     "summary": "A red-gate ruling naming no `tasks` (which the block says is every one filed before T84, this one among them) cannot be told to stand for any one task, so for that whole class the recorded reason alone vouches for the withdrawal.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows the 'refuse a standing ruling' check over the class of task-less red-gate rulings, and only where the check cannot run: per the block, those rows were charged by the pointer's active task and the ruling names no task (part A item 3: no `tasks` or `home`), so the charge is not evidence the task tripped the ruling, the standing test is undefined there, and the recorded reason is the only evidence that exists. Purpose test against D9 ('never fires on correct work'): refusing the class would hold 462 T22's tick for a part B it never tripped, which defeats D9's floor; permitting it on an escape::enough reason logged to the guard log and bypass log keeps each use auditable. Residual reach stated plainly: the class includes rows whose charge may be right, and the tool cannot tell them apart; the block confines the class to rulings filed before T84."
+    },
+    {
+     "id": "T87-use-on-real-row",
+     "summary": "The verb used on the real 462 T22 row from this tree: 318 rows to 317 with only that row gone, `owed 462 T22` answering nothing, 462's arbiter.jsonl and plan untouched (measured 2026-11-28).",
+     "class": "within",
+     "why": "Fixes the known defect in the step that found it (fix as we go), touching only the misfiled owing."
+    },
+    {
+     "id": "T87-approach-checklist",
+     "summary": "Part A: goal, constraints (T87 line, T84, escape form, 385 D9), order (verb and test, then real row), exits (green: builder-checks and coverage clean; red: recorded, arbiter-ask), budget one landing, done measured (253 passed, cover clean 2026-11-28), found-and-left none.",
+     "class": "within",
+     "why": "Records how the task is done and shown done; decides nothing beyond the decisions above and leaves no known defect."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T90 (a build half's hand-in formed a batch and stopped the lane: 462 T321's build half 06520f6b3f formed batch 462-4 alone, its tick refused the plan section its closing half writes, the refusal named no change, and the runner stopped with every later batch behind it, 2026-11-28, `.git/l7r-lane/attempts/462-4-1.log` to `-3.log`)",
+    "### T90 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T90 Approach",
+     "summary": "A build half's hand-in gets the state OnClosingHalf instead of waiting, so form never batches it and it is never the oldest hand-in a later batch is cut behind; its closing half's hand-in supersedes it (D14) and is batched normally.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It is a carve-out from FR-003/D5's 'take the waiting hand-ins in order': one kind of hand-in is no longer batched in its turn, and later hand-ins can land before its work. That carve-out is already in the GM-approved sketch's item 2 ('Builders submit only once their change is ready to land'). A build half is not ready by definition, and under D14 its work lands inside its closing half's commit. Batching it alone, as measured on batch 462-4, stopped the lane with every later batch behind it. That defeats FR-003/SC-001's purpose (a lane that lands batches with no coordinator turn) and is a wrong outcome (XIV), not a difference. The cases are kept apart: only the build half is held, and the closing half is batched like any other hand-in."
+    },
+    {
+     "id": "T90 Decision 1",
+     "summary": "A build half is recognized by the kind on its brief line in the pool's log (written by make builder-brief), the same reading as builder_done::kind_of (T44). It is not taken from the done line or from the builder's commit.",
+     "class": "within",
+     "why": "This is how the approved fix is carried out. It follows T44's rule that the kind comes from the brief and never from the builder. It also covers the build halves already on the log, so nothing the request covers is left out."
+    },
+    {
+     "id": "T90 Decision 2",
+     "summary": "The states landed, in batch, superseded and ejected are still checked first. Only a build half that would read waiting reads waiting on its closing half.",
+     "class": "within",
+     "why": "Existing batches, ejections with their repairs, and supersession stay as D5/D14/T53 set them. The new state replaces waiting only, so nothing else that was asked for changes."
+    },
+    {
+     "id": "T90 Decision 3",
+     "summary": "This is a new named state in lane_log, not a filter inside form. make lane shows it by name, and the Stop rule's waiting_unasked no longer counts it.",
+     "class": "within",
+     "why": "T63 keeps the states in one place, and a named state keeps the hand-in visible on make lane. Leaving it out of the Stop rule is right because the lane has nothing to do for it until the closing half arrives. No requested behavior is narrowed."
+    },
+    {
+     "id": "T90 Found and left: T93",
+     "summary": "T76/T26's done commit has a batch test that will not compile after T63. It is not fixed in T90; it is filed as T93, to land before T23.",
+     "class": "within",
+     "why": "The defect is not carried past the step: it is filed in the same feature and ordered to land before T23, the lane running every landing. Fixing it inside T90 would conflict with T76's carry. No requested work is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T93 (T76's done commit predated T63's `all` field on World, so its carried test did not compile)",
+    "### T93 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T93-approach",
+     "summary": "Repair the carried T76/T26 open-batch test in rust/gate/crates/lane/src/batch/tests.rs by adding the `all: &all` field T63 made required on l7r_shared::lane_log::World (one inserted line, 33dde3d59d), leaving the test otherwise unchanged.",
+     "class": "within",
+     "why": "A carried done commit that no longer compiles against HEAD is a defect (a wrong outcome: the batch gate red on a compile failure). Joining the test to the current struct keeps the test and its checks (FR-008: nothing of the existing checks is dropped) and serves the lane's landing of carried hand-ins (FR-003). It neither weakens the test nor changes World; no request clause is narrowed."
+    },
+    {
+     "id": "T93-done",
+     "summary": "Done is `make builder-checks CRATE=rust/gate/crates/lane` green at a HEAD holding 33dde3d59d; red exit is recorded and set down, an impossibility claim going through `make arbiter-ask`.",
+     "class": "within",
+     "why": "Measures exactly the outcome the fix is for (the crate's tests compile and pass); adds no new verification scope and drops none."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T82 to T94, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

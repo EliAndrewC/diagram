@@ -1,0 +1,905 @@
+{
+ "blocks": {
+  "### T15 (phase 2's red path: a red batch attributed from the gate's own record, its changes ejected as repair entries, the rest run again)": {
+   "sha256": "8827588c35d3aba62265dab6695fadccc69163c2500a7a13988b061aafb247b0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T15 Approach (checklist part A)": {
+   "sha256": "1f766dc6db284f5a6fe0d88495e99f3c2c1d14eeb463ac6247e03e6fb677d56e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (<why: the finding or measurement that files it>)": {
+   "sha256": "4cd06ce60c4cd39c7773d2c4587ac4cc2bf81f3241560dd8c795afb0c9ca70f3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T16 Approach (checklist part A)": {
+   "sha256": "38d8c86e19478e244d2619c613af2e1fd7d12b191f657f7598547f3dcece7fec",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T16 (phase 2's repairs taken by fresh builders: a change the lane ejects is the next dispatch, briefed with the gate's output)": {
+   "sha256": "c1664f036ca27e0ea13df7ab9b62737dd3cea130fb5b5b36604435e1915d9e29",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T17 (D6 step 4: the red-gate tripwire stands down for the lane's own runs, and only for them; FR-008)": {
+   "sha256": "0ae431e39cb3f9c744becf627c977efa0f993be698c1627109598dab03dbc2f7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T17 Approach (checklist part A)": {
+   "sha256": "9ac6a0a488cfb4bae4ab48a02c19a13af8de9037a5570e2bf86b8da1f0abe71b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T18 (D6 step 4, D7's table: the lane's own red-gate tripwire, keyed by task, with the arbiter and its repair entry; T17's stand-down leaves the lane's runs to it)": {
+   "sha256": "2e551fec69edcde782f7aabd7497c30aa08c62e8921b5f2e0a07bf9febb5f48b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T18 Approach (checklist part A)": {
+   "sha256": "495e11245631d71939e740c29d582d5bd83923979545cb47aad33acda6f57b32",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T19 (phase 2's failed push: a green batch whose push fails runs again once on the new `origin/main`, and a second failure is one `integrate` repair entry)": {
+   "sha256": "83f74f588a02c08e69026bdfd9c96a0f69ac986375e2672f07388f2583c29b51",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T19 Approach (checklist part A)": {
+   "sha256": "603d1657557d27aab7a7dc9458af42c5f0e01259137e1d8e348e640b096e88fb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T15": {
+   "section_sha256": "10c4f6bd21d694897ea2d2d519333f091c855f115af89bb3e0cced6e007763c1",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T15 Decision 1",
+     "summary": "Phase 2: a red unit naming no change or several, or no unit read, ejects the batch as one 'unplaced' entry; phase 3 (T24) replaces attribute() with D6's halving.",
+     "class": "within",
+     "why": "This is the order the work is built in, not a carve-out from it. FR-004 ('attribute, else bisect') and the request's 'bisects and ejects the failing change. The rest of the batch lands' are met by phases 2 and 3 together, and the block names the task that replaces this route. It would be a narrowing only if T24 were dropped or the feature closed without it. Ejecting the batch as one repair entry for a fresh builder still keeps the coordinator out of the repair (SC-003)."
+    },
+    {
+     "id": "T15 Decision 2",
+     "summary": "A crate is its directory, its dependents are not counted; a change to core that reddens lane's tests is unplaced and phase 3's halving places it.",
+     "class": "within",
+     "why": "D6's own wording. A case it cannot place falls to Decision 1 and then to the bisect the request asks for. It narrows no outcome."
+    },
+    {
+     "id": "T15 Decision 3",
+     "summary": "A Phase line naming several crates is one unit over all of them; only its printed form is cut, with a NAMED knob.",
+     "class": "within",
+     "why": "A defect fix: reading a family cover-build one crate at a time ejected an innocent change, which is the opposite of 'ejects the failing change'. The display knob is only the owed line's length and changes no outcome."
+    },
+    {
+     "id": "T15 Decision 4",
+     "summary": "A hook suite maps to a delta path by its guard file name and the guard sources, the shared crate included.",
+     "class": "within",
+     "why": "How D6's map is carried out. It decides how a failing change is found and drops nothing the request asked for."
+    },
+    {
+     "id": "T15 Decision 5",
+     "summary": "A first-pass row maps by a delta path in its text or by its leading task list.",
+     "class": "within",
+     "why": "How D6's 'a row by its file' is carried out, with the first pass's own form used. It narrows nothing."
+    },
+    {
+     "id": "T15 Decision 6",
+     "summary": "Exit -1, or a first-pass refusal with a row naming no change of the batch (a hold, a lock, an owed round of no task in it), ejects nothing: the runner stops with the batch open and a stopped owed line, and lane-start resumes it. A row naming one change ejects that change; a row naming several ejects them as one entry, and the rest runs again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 'on a red result it ... ejects the failing change. The rest of the batch lands': in two cases nothing is ejected and nothing lands. Taken one case at a time. (a) Exit -1: make did not start or was killed, so no change failed and there is no 'failing change' to eject. Ejecting on no evidence would eject innocent changes and defeat the request's purpose, which is that only the failing change leaves. (b) A refusal naming no change of the batch: no change of the batch caused it, and while the hold stands it refuses every first pass, the rest of the batch and every repair included. Landing the rest is physically impossible until it clears. (c) A row naming no change next to a row naming one: the hold still refuses any landing, so the named change being ejected on the resume rather than now loses nothing. The coordinator hears of the stop through the stopped line (Decision 8), so the stop is not silent. Rows that do name changes eject only those changes, and the rest lands, as asked."
+    },
+    {
+     "id": "T15 Decision 7",
+     "summary": "A kill between filing an entry and its eject lines resumes as a new attempt; an entry is a change's repair only where an eject line names it; entries are filed once per batch and set.",
+     "class": "within",
+     "why": "Crash recovery inside the red path. The cost it names, an entry's 'ejected' list naming a change that later lands, produces no wrong outcome, because T16 reads a repair from the eject lines. Nothing the request asked for is cut."
+    },
+    {
+     "id": "T15 Decision 8",
+     "summary": "Only the runner's own stopped line tells a death; an ejection's owed line no longer counts as one.",
+     "class": "within",
+     "why": "A defect fix, shown red first: a runner killed after an ejection was never reported to the coordinator. It now reports more deaths, not fewer."
+    },
+    {
+     "id": "T15 Decision 9",
+     "summary": "The attribution reads a check's Phase line where the gate's writer files it, through the pool holder and feature_of, under the runner's SPECIFY_FEATURE.",
+     "class": "within",
+     "why": "Where the gate's own record is read from. It decides no scope, and a test pins it."
+    },
+    {
+     "id": "T15 Decision 10",
+     "summary": "One owed line per repair entry; one attempt's lines are written together, so one lane-wait returns them as one wake.",
+     "class": "within",
+     "why": "Each line is a dispatch the coordinator owes (a fresh builder per D7). That is the 'I'd dispatch, read short reports' of the sketch the GM called 'very sensible', not integration work. Grouping an attempt's lines into one wake keeps wakes few, in line with FR-005."
+    },
+    {
+     "id": "T15 Decision 11",
+     "summary": "The suite and row readers read the attempt file, which make land's stdout and stderr go to; the --src hooks Phase lines stay an unbuilt fallback.",
+     "class": "within",
+     "why": "Which record the attribution reads, measured by reading the code. It narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T16": {
+   "section_sha256": "506ec444092bf54fccff11476aecb84cf495d90e29e23ac5404e5e0bd8296f87",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T16-D1",
+     "summary": "An open repair is offered before every queue entry, a performance entry's included (LANE_REPAIR_FIRST=1; 0 offers it only where no queue entry is picked); unwritten performance lines stay first in builder-done's step 1 and the Stop block",
+     "class": "within",
+     "why": "The request's sketch item 1 has the ejected task 'return to the queue as a repair entry' and FR-004/SC-003 have it go to a fresh builder; neither sets its order against other entries. Ordering it first delays nothing the GM asked for, and the knob's 0 still offers it. A priority choice inside what was asked."
+    },
+    {
+     "id": "T16-D2",
+     "summary": "Open is read from the lane's eject lines (an entry is offered only once an eject line names it; its changes and tasks from those lines), never from the repair entry alone",
+     "class": "within",
+     "why": "Implements FR-004's 'eject ... file the repair' as the data model defines a repair entry; it narrows nothing the request or spec names - an entry no eject names is not an ejected change."
+    },
+    {
+     "id": "T16-D3",
+     "summary": "A repair is closed by a done line naming it in repair_of, or superseded by a later hand-in of its feature sharing a task",
+     "class": "within",
+     "why": "The repair exists to land the ejected task's change (sketch item 1, US4); a later hand-in of that task after the eject is the change being handed in again, so offering the stale repair would dispatch a second builder for work already answered. The data model's 'superseded' reading; earlier hand-ins, undone hand-ins and other features' tasks do not close it."
+    },
+    {
+     "id": "T16-D4",
+     "summary": "Passed over with a line: a repair whose task is in flight in a pool tree, and an integrate-kind repair no make builder-brief takes (until T19)",
+     "class": "within",
+     "why": "In flight: offering it would hand the tree back to its holder, which US4 ('no builder is kept past its report') forbids - the pass-over enforces the request. Integrate: the sketch's item 3 and US5/SC-004 route integration work to a fresh agent, not a builder brief, so offering a builder-brief command that refuses would serve nothing; the entry is still named on a line, so nothing is hidden or dropped."
+    },
+    {
+     "id": "T16-D5",
+     "summary": "REPAIR= passes the brief's mechanism refusal, and is itself refused before any tree is taken where no open entry has the id or the entry's feature, tasks or kind are not the brief's",
+     "class": "within",
+     "why": "FR-008's 'nothing dropped' is the landing's gate and push checks, which a repair still passes in full; the brief-time refusal was already met when the line was first briefed and built, and the repair is one fix of that same line (US4). The REPAIR= refusals add a check rather than remove one. No clause of the request or spec is narrowed."
+    },
+    {
+     "id": "T16-D6",
+     "summary": "The handout's base is the clone's HEAD until T22 moves it to origin/main (D13)",
+     "class": "within",
+     "why": "Phasing of a base the plan's D3/D13 already settle; the request and spec set no base for a repair handout, and the move is scheduled, not dropped."
+    },
+    {
+     "id": "T16-D7",
+     "summary": "The knob is read by the commands and handed in (run_with, dispatch_with) so the task crate's tests run both ways",
+     "class": "within",
+     "why": "Test plumbing; touches no clause of the request or spec."
+    },
+    {
+     "id": "T16-D8",
+     "summary": "A fresh builder, never one kept past its report: the queue never offers a repair in flight, and the command's line and the brief's REPAIR line say FRESH",
+     "class": "within",
+     "why": "Directly implements US4 and SC-003 ('the failing change returned as a repair for a fresh builder') and the sketch's item 3 (the coordinator does not repair)."
+    },
+    {
+     "id": "T16-D9",
+     "summary": "This closes 451 T308's two-tier split: first tier the builder's (T06-T08), full gate the lane's (T14), 'repaired by whoever is cheapest' replaced by a fresh builder on a repair entry, builder coverage by none",
+     "class": "within",
+     "why": "The GM's first message is that the second tier was meant not to block; moving the full gate into the lane and repairs to fresh builders is the sketch's items 1-3. 'Builder coverage by none' follows the spec's recorded striking of 'coverage for its own crates' (request.md, spec-fidelity 2026-11-27) and SC-002's 'runs no coverage'."
+    },
+    {
+     "id": "T16-left-T65",
+     "summary": "make lane's status (lane crate log.rs repairs_open) lists a superseded repair as open; not fixed here, filed as T65 to land before T23",
+     "class": "within",
+     "why": "A status line that names a repair no command offers is a wrong answer (a defect), but it is in the lane crate T15/T18 own, filed with a landing order before T23, not carried past the feature; nothing the GM asked for is narrowed by fixing it in its own task."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T17": {
+   "section_sha256": "37b12db806fc6d973757f00203a87d3794fc0352ff2d86cd40b7a6a4dae59363",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T17-standdown",
+     "summary": "The second-red tripwire (second_red_gate in make done) stands down for the lane's own runs only (D6 step 4); every other run meets it as before.",
+     "class": "within",
+     "why": "The lane's red handling is the request's own item 1 and FR-004 (attribute, bisect, eject, land the rest, file a repair); the gate and push checks still run on every lane attempt and a red still lands nothing, so FR-008 (a change lands only through the same gate and push checks) is untouched. The tripwire governs what a session must do after a second red, not whether a change passes the gate."
+    },
+    {
+     "id": "T17-grouping",
+     "summary": "The lane's tree is required on the runner branch too, not only on the open-batch branch: (variable AND lane tree) AND (batch open OR runner-started).",
+     "class": "within",
+     "why": "Stricter than D6's literal grouping: it narrows the stand-down (a carve-out from the tripwire), keeping more runs under the tripwire; it narrows nothing the GM asked for, and costs the lane nothing since every attempt runs in its tree (D1)."
+    },
+    {
+     "id": "T17-variable-necessary",
+     "summary": "L7R_LANE_BATCH is required on every branch and is never sufficient alone.",
+     "class": "within",
+     "why": "Keeps the variable from being an unrecorded escape (a by-hand make land with it exported still owes the arbiter); serves FR-008."
+    },
+    {
+     "id": "T17-log-read-locally",
+     "summary": "batch_open re-reads l7r-lane/lane.jsonl in the tree crate (mirroring the lane's Batch::open, torn lines skipped) rather than depending on the lane crate, to avoid a crate cycle; runner_started probes lane.lock with flock -n and walks /proc ancestry.",
+     "class": "within",
+     "why": "Implementation choice of how to test D6's conditions; changes no requested behavior."
+    },
+    {
+     "id": "T17-red-first",
+     "summary": "Ten state tests, red first against a stub lane_run (3 failed, 7 passed as the unchanged cases must), then 10 of 10 green and builder-checks clean.",
+     "class": "within",
+     "why": "Tests that enforce the requested stand-down and that every other run is still stopped; enforcement of what was asked, not added scope."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T18": {
+   "section_sha256": "0d168473a9768e680c470e438ebec8f6d7cff364cb682bd877e3cd16e4b906ac",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T18 D1",
+     "summary": "Pins counted one a batch and keyed by (feature, task); a bundle's change pins each of its tasks; a change no hand-in names pins nothing; ejections with why red, inferred or unplaced count.",
+     "class": "within",
+     "why": "How the plan's D6 tripwire identifies a task's repeat ejection; it changes nothing the GM asked for. The request's red path (eject the failing change, land the rest, return it as a repair entry) is kept, and a task is still returned as a repair, now through the arbiter's ruling."
+    },
+    {
+     "id": "T18 D2",
+     "summary": "The held change's own eject line (no repair, the trigger it waits on) is the hold; the batch's stop line lists it as held, so other changes read waiting and land in the next batch.",
+     "class": "within",
+     "why": "Data-model mechanics. Per the end-to-end test, an innocent hand-in lands while a held change waits, so the hold does not block the rest of the batch. That is the request's 'the rest of the batch lands'."
+    },
+    {
+     "id": "T18 D3",
+     "summary": "The ruling is read from the clone's specs/<spec>/arbiter.jsonl, where make arbiter-ruled writes it, not from the lane's tree, which is reset to origin/main each batch.",
+     "class": "within",
+     "why": "Says where an existing record is read from. No scope change."
+    },
+    {
+     "id": "T18 D4",
+     "summary": "The runner stops at the trip, and its next start (make lane-start or a hand-in's own start) files the ruling's repair.",
+     "class": "within",
+     "why": "Takes the plan's 'the lane stops' literally. A hand-in's own start restarts the runner, so other work is not held waiting on the coordinator, and the coordinator gets one owed line, which is FR-005's wake 'otherwise only for US5's cases'."
+    },
+    {
+     "id": "T18 D5",
+     "summary": "A third pin asks the arbiter under its own trigger lane-<task>-<n>; a bundle's tasks are joined in the subject.",
+     "class": "within",
+     "why": "Needed because arbiter-ask refuses a trigger that has already been ruled. A naming choice with no change to what is asked."
+    },
+    {
+     "id": "T18 D6",
+     "summary": "The ruling's eject line carries of_batch, not batch, so the three readers do not read a closed batch as reopened.",
+     "class": "within",
+     "why": "Internal field naming, recorded in data-model.md. No scope effect."
+    },
+    {
+     "id": "T18 D7",
+     "summary": "An ask the arbiter refuses still stops the batch and holds the change, and the owed line names the make arbiter-ask command to run by hand. No retry.",
+     "class": "within",
+     "why": "The fallback still ends in one owed line naming the action, and no check or route is dropped (FR-008)."
+    },
+    {
+     "id": "T18 D8",
+     "summary": "The WHY text avoids the pool-route words that arbiter bundle --check-ask would refuse without a pool result.",
+     "class": "within",
+     "why": "A wording convention so that an existing check accepts the ask. No scope effect."
+    },
+    {
+     "id": "T18 approach A12",
+     "summary": "Fixes a defect in the T15 tests: their stand-in Phase line had no newline, so a second red attempt's line was glued to the first. The new tests write it with its newline.",
+     "class": "within",
+     "why": "A known defect fixed on the way, as the fix-as-we-go rule asks. The old tests are unchanged."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T15 (phase 2's red path: a red batch attributed from the gate's own record, its changes ejected as repair entries, the rest run again)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Phase 2: a red unit naming no change or several, or no unit read, ejects the whole batch as one `unplaced` entry",
+     "class": "within",
+     "why": "Interim stage of FR-004's 'attribute, else bisect': the block states T24 replaces attribute() with D6's halving over candidates, so the request's 'bisects and ejects the failing change. The rest of the batch lands' is delivered by phase 3. Within ONLY on that premise; if phase 3 does not replace this path, whole-batch ejection of innocent changes would be a narrowing of the request."
+    },
+    {
+     "id": "D2",
+     "summary": "A crate is its directory; dependents not counted; a dependent's red is unplaced until phase 3 halving",
+     "class": "within",
+     "why": "Conservative: a dependent's red yields unplaced (no innocent change named) and the phase 3 halving places it; nothing of the request narrowed."
+    },
+    {
+     "id": "D3",
+     "summary": "A Phase line naming several crates is one unit over all of them (a family cover-build red no longer ejects an innocent change)",
+     "class": "within",
+     "why": "Fixes a wrong outcome (an innocent change ejected as red) toward the request's 'ejects the failing change'. Open question for the author, not ruled: the line prints the first 3 crates and '(+<k> more)'; the block does not say how a line with k>0 is read. If read as naming only the 3, a change touching a named crate is still ejected for a culprit in a hidden one - the same defect this decision fixes. State it (e.g. k>0 reads as unplaced, or the lane's NAMED is set to name all)."
+    },
+    {
+     "id": "D4",
+     "summary": "A hook suite maps to a delta path by the guard file name and the guard and shared-guard sources",
+     "class": "within",
+     "why": "Attribution mapping detail serving FR-004's attribute step; a missed map falls to unplaced, never to an innocent ejection."
+    },
+    {
+     "id": "D5",
+     "summary": "A first-pass row maps by a delta path in its text or its leading task list",
+     "class": "within",
+     "why": "Attribution mapping detail serving FR-004; a row with no match is not attributed to a change."
+    },
+    {
+     "id": "D6a",
+     "summary": "Any non-zero exit (not -1) is red, so a first-pass refusal naming no change - a hold, a lock, an owed claims round - ejects the whole batch `unplaced` and files a repair entry for every task, where T14 stopped the runner",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The request: 'On a red result it bisects and ejects the failing change. The rest of the batch lands, and the ejected task returns to the queue as a repair entry.' Here no change fails and the block says so ('though none is at fault'), yet every change is ejected and sent to a fresh builder, and none lands. Grounds: not physically impossible (T14 stopped the runner in this case, so a non-ejecting path exists); not implied by the GM's words; the literal rule does not defeat the purpose - this decision does, since repair builders with nothing to repair are pure token cost (FR-006 counts repair builders) and a persisting hold or lock refuses the resubmissions again. Its stated reason, 'the algorithmically easier route', is the not-legitimate kind. It also contradicts the block's own Decision 3, which calls ejecting an innocent change a defect. Taken case by case: a lock and a hold are environmental and name no change, so ejecting is NOT LEGITIMATE for each; an owed claims round that belongs to a batch task is attributable, so map it to that task (Decision 5's task-list route) rather than eject the batch, and if it cannot be mapped it is not a change's failure either. Unlike D1, this rule sits in the runner's red classification, and nothing in the block says T24 replaces it. What it should say instead: a refusal naming no change ejects nothing; the runner stops with the batch open (as T14, or as exit -1 below) or waits and retries, and wakes the coordinator only as FR-005 and US5 allow."
+    },
+    {
+     "id": "D6b",
+     "summary": "Exit -1 (make could not start or was killed) ejects nothing; the runner stops with the batch open, its owed line carrying stopped: true",
+     "class": "within",
+     "why": "Ejects no innocent change and lands nothing unchecked (FR-008); a stop on an infrastructure failure is not a narrowing."
+    },
+    {
+     "id": "D6c",
+     "summary": "Only a non-zero exit 'not on origin/main' counts as red (a red already present on main is not blamed on the batch)",
+     "class": "within",
+     "why": "Read as: a red reproduced on origin/main is not the batch's change's fault, so nothing is ejected for it; that serves 'ejects the failing change'."
+    },
+    {
+     "id": "D7",
+     "summary": "A kill between filing an entry and its eject lines resumes as a new attempt; an entry is a change's repair only where an eject line names it",
+     "class": "within",
+     "why": "Crash-recovery detail; the consumer rule (T16 reads repairs by eject lines) keeps any change the resume lands from being repaired, so no request clause is narrowed. Its cost is an entry's `ejected` field that can overstate, and the block states that cost."
+    },
+    {
+     "id": "D8",
+     "summary": "Only the runner's own stopped: true line tells a death (T20's rule revisited)",
+     "class": "within",
+     "why": "Fixes a wrong outcome (a runner killed after an ejection never said to the coordinator), serving FR-005's wake. 'Narrowed' here describes the death signal, not the request."
+    },
+    {
+     "id": "D9",
+     "summary": "The attribution reads Phase lines where the gate's writer files them (pool holder, then feature_of via SPECIFY_FEATURE); the real lane-tree observation deferred to T23",
+     "class": "within",
+     "why": "Implementation reading pinned by a test with the real writer; deferring the real-tree observation to the lane's first real batch narrows nothing asked."
+    },
+    {
+     "id": "D10",
+     "summary": "Suite and row readers read the attempt file; the --src hooks Phase-line fallback is not built",
+     "class": "within",
+     "why": "Implementation reading of where the output lands; an unbuilt fallback the request never named narrows nothing."
+    },
+    {
+     "id": "U1",
+     "summary": "Each ejection writes one `owed` line for each entry and the runner goes on (unlabeled; Approach)",
+     "class": "within",
+     "why": "Bookkeeping for repair entries (FR-004). Whether an owed line wakes the coordinator against FR-005's 'once per landed batch, otherwise only for US5's cases' cannot be settled from this bundle (US5 not supplied); D8 makes only the stopped line a death, so it is taken as not an extra wake."
+    }
+   ],
+   "tasks": [
+    "T15"
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T15 (phase 2's red path: a red batch attributed from the gate's own record, its changes ejected as repair entries, the rest run again)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T15 Decision 1",
+     "summary": "In phase 2, a red unit that names no change or more than one, or no unit read at all, is UNPLACED and ejects the batch as one repair entry (why unplaced); phase 3's halving (T24) replaces attribute().",
+     "class": "within",
+     "why": "The request's sketch says 'it bisects and ejects the failing change', and FR-004 says 'attribute, else bisect'. T15 is the attribute half. The block says phase 3's halving (T24) replaces attribute(), inside this feature. Until then the else-branch hands the batch to a fresh builder as a queue entry, not to the coordinator, so SC-003's 'no batch is repaired whole by the coordinator' holds. This is the order of delivery, not a carve-out from the end state. It becomes a narrowing if T24 is dropped or deferred out of the feature."
+    },
+    {
+     "id": "T15 Decision 2",
+     "summary": "A crate is its directory; dependents are not counted, so a core change that reddens lane's tests is unplaced and left to phase 3's halving.",
+     "class": "within",
+     "why": "The block labels this D6's literal 'a crate by its directory'; D6's text is not in the bundle. On the request and FR-004 alone, it is within: attribution is a best-effort first step with bisect behind it, and this rule never ejects an innocent change, it only falls through to the fallback."
+    },
+    {
+     "id": "T15 Decision 3",
+     "summary": "A Phase line naming several crates is one unit over all of them (a family cover-build is one compile); only the printed form is cut, using a GUESS display knob.",
+     "class": "within",
+     "why": "It fixes a wrong outcome: reading one crate at a time ejected an innocent change as red, which goes against 'ejects the failing change'. It is pinned by a named test. The NAMED knob only shortens a printed line and decides no behavior."
+    },
+    {
+     "id": "T15 Decision 4",
+     "summary": "A hook suite maps to a delta path matching tests/hooks/test-<stem>.*, and for a *-hooks stem also the guard sources in rust/guard/src/guards and rust/guard/shared/src/guards.",
+     "class": "within",
+     "why": "The block labels this D6's map; D6 is not in the bundle. Within on the request: including the shared crate only widens what a suite reaches, and an ambiguous result is unplaced and goes to the fallback. Nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "T15 Decision 5",
+     "summary": "A first-pass refusal row maps to a change by a delta path its text contains, or by its leading task list.",
+     "class": "within",
+     "why": "The block labels this D6's 'a row by its file', plus the first pass's own row form. It is mechanism inside the attribution FR-004 asks for. What happens to a row that maps to SEVERAL changes is ruled under 6c."
+    },
+    {
+     "id": "T15 Decision 6a",
+     "summary": "Exit -1 (make could not start, or was killed) ejects nothing: the runner stops with the batch open and an owed line carrying stopped:true, and the next lane-start resumes.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This is an exception to 'a non-zero exit is a red that ejects', judged separately from 6b to 6d. The GM's rule is 'on a red result it bisects and ejects the failing change'. An exit -1 is no result of any change: the checks did not run, or ran to no verdict. There is no failing change to name, so the literal rule cannot be applied, and ejecting on no evidence would eject innocent changes, defeating the rule's purpose of letting the rest land. Stopping keeps the batch. The wake this adds is not a per-landed-batch wake. FR-005 allows other wakes only for US5's cases, and US5's text is not in the bundle. On the request, though, it is the 'rare case that needs judgment' that the sketch's item 3 leaves to the coordinator."
+    },
+    {
+     "id": "T15 Decision 6b",
+     "summary": "A first-pass refusal whose every row names NO change of the batch (a hold, a lock, an owed round of no task of the batch) ejects nothing and stops the runner with the batch open; the next lane-start resumes it.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Scoped to the stated class only: every row names no change of the batch. The request's object is 'the failing change', and a refusal caused by something outside the batch has none, so the literal rule cannot be applied. The request's purpose, that the rest of the batch lands, cannot be reached either: the same refusal blocks the rest and would refuse every repair of any ejected change. This also reverses the whole-batch ejection that round 1 ruled NOT LEGITIMATE. On the wake it adds, see 6a: US5 is not in the bundle, and the request's ground is the sketch's item 3."
+    },
+    {
+     "id": "T15 Decision 6c (unlabeled; found in Decision 6's trigger)",
+     "summary": "A first-pass refusal with a row that names MORE THAN ONE change of the batch, for example Decision 5's leading task list 'T13, T14: ...' with the two tasks in different hand-ins. Decision 6's trigger is 'the attempt's units hold a first-pass row and the verdict is unplaced', and Decision 1 makes a unit naming more than one change unplaced. The eject path covers only 'a refusal whose every row names one change'. As written, this refusal therefore stops the runner and ejects nothing, and the stop message says 'naming no change of the batch', which is false here.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "This is an exception to 'ejects the failing change. The rest of the batch lands', and the block gives it no argument of its own. Neither of Decision 6's two justifications holds for it. A change did fail: the row names it. Nothing says its repair would be refused again, since the same kind of row naming ONE change is ejected as red. Applying the rule is not impossible here, because the failing changes are named. The only way into this case is the mechanism's wording, not a reason. It is a wrong outcome: the runner stops a batch it could handle, wakes the coordinator with a false message, and lands nothing. What the plan should say instead: a first-pass row naming several changes of the batch ejects those named changes (as red, or as one entry like Decision 1's), and the rest is run again. The stop, and the 'naming no change' message, are limited to refusals whose rows name no change of the batch (6b) or that also carry such a row (6d). Pin it with a test of a two-change row."
+    },
+    {
+     "id": "T15 Decision 6d (unlabeled; mixed rows)",
+     "summary": "A first-pass refusal in which one row names a change of the batch and another row names none (a hold or lock of no batch task). As written it is unplaced, so it stops the runner with nothing ejected.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately from 6c. The row that names no change of the batch blocks the rest of the batch whatever is ejected, and would refuse the repairs too, so 'the rest of the batch lands' cannot be reached while it holds. Nothing is lost: on resume, once the hold clears, the named change's row refuses again and is ejected by the rule. The plan should state this case explicitly, and its stop message should not say 'naming no change' when a row names one."
+    },
+    {
+     "id": "T15 Decision 7",
+     "summary": "A kill between filing a repair entry and writing its eject lines resumes as a new attempt. An entry is a change's repair only where an eject line names it, and T16's queue reads by that rule. Finishing the interrupted ejection at resume is priced and not taken.",
+     "class": "within",
+     "why": "This is crash-recovery mechanism. With the rule that an entry is a change's repair only where an eject line names it, a change the resumed attempt lands is never returned as a repair, so the request's 'the ejected task returns to the queue as a repair entry' holds exactly for the changes actually ejected. The cost is stated and handed to T16 explicitly."
+    },
+    {
+     "id": "T15 Decision 8",
+     "summary": "T20's wake::dead rule is revisited: only the runner's own stopped:true line tells a death, not any owed line of the open batch.",
+     "class": "within",
+     "why": "It fixes a wrong outcome: since T15, an owed line no longer means the runner stopped, so a runner killed in a later attempt was never reported to the coordinator. Restoring a wake the design already owes widens nothing. The wake itself is the death case of 6a and 6b, and FR-005's 'US5's cases' could not be checked because US5 is not in the bundle."
+    },
+    {
+     "id": "T15 Decision 9",
+     "summary": "The attribution reads a check's Phase line where the gate's writer files it: the pool-holder chain and feature_of through the SPECIFY_FEATURE that make land exports. The real lane-tree line is left to T23 to observe.",
+     "class": "within",
+     "why": "This is where the gate's own record is read, as FR-004's attribute step requires. It is pinned by a test with the real writer. Saying that no lane-tree line exists yet, and handing its measurement to T23, is honest scoping and takes nothing out of the request."
+    },
+    {
+     "id": "T15 Decision 10",
+     "summary": "One owed line per repair entry, naming the entry, its units and the attempt file. One attempt's lines are written together, so one lane-wait returns them as one wake.",
+     "class": "within",
+     "why": "FR-005 says 'once per landed batch ... otherwise only for US5's cases'. A red attempt's owed lines are a wake that is not per landed batch, and US5's text is not in the bundle, so how it fits FR-005 is not confirmed here. On the request it is within: the sketch gives the coordinator dispatching ('I'd dispatch, read short reports'), and the ejected task 'returns to the queue as a repair entry' for a fresh builder. Telling the coordinator, in one wake per attempt, that there are repairs to dispatch is that role, and integration work stays out of its context (SC-004). It narrows nothing the GM asked for. The block labels the fresh-builder route D7's; D7 is not in the bundle."
+    },
+    {
+     "id": "T15 Decision 11",
+     "summary": "The suite and row readers read the attempt file, which make land's inherited stdout and stderr go to. The --src hooks Phase lines stay an unbuilt fallback.",
+     "class": "within",
+     "why": "This is a measured reading of where the output actually lands, with the code paths named. It chooses where to read the gate's own record and changes nothing in scope."
+    }
+   ],
+   "tasks": [
+    "T15"
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T15 (phase 2's red path: a red batch attributed from the gate's own record, its changes ejected as repair entries, the rest run again)",
+    "### T15 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T15 Decision 1",
+     "summary": "Phase 2: a red unit naming no change or several, or no unit read, ejects the batch as one 'unplaced' entry; phase 3 (T24) replaces attribute() with D6's halving.",
+     "class": "within",
+     "why": "This is the order the work is built in, not a carve-out from it. FR-004 ('attribute, else bisect') and the request's 'bisects and ejects the failing change. The rest of the batch lands' are met by phases 2 and 3 together, and the block names the task that replaces this route. It would be a narrowing only if T24 were dropped or the feature closed without it. Ejecting the batch as one repair entry for a fresh builder still keeps the coordinator out of the repair (SC-003)."
+    },
+    {
+     "id": "T15 Decision 2",
+     "summary": "A crate is its directory, its dependents are not counted; a change to core that reddens lane's tests is unplaced and phase 3's halving places it.",
+     "class": "within",
+     "why": "D6's own wording. A case it cannot place falls to Decision 1 and then to the bisect the request asks for. It narrows no outcome."
+    },
+    {
+     "id": "T15 Decision 3",
+     "summary": "A Phase line naming several crates is one unit over all of them; only its printed form is cut, with a NAMED knob.",
+     "class": "within",
+     "why": "A defect fix: reading a family cover-build one crate at a time ejected an innocent change, which is the opposite of 'ejects the failing change'. The display knob is only the owed line's length and changes no outcome."
+    },
+    {
+     "id": "T15 Decision 4",
+     "summary": "A hook suite maps to a delta path by its guard file name and the guard sources, the shared crate included.",
+     "class": "within",
+     "why": "How D6's map is carried out. It decides how a failing change is found and drops nothing the request asked for."
+    },
+    {
+     "id": "T15 Decision 5",
+     "summary": "A first-pass row maps by a delta path in its text or by its leading task list.",
+     "class": "within",
+     "why": "How D6's 'a row by its file' is carried out, with the first pass's own form used. It narrows nothing."
+    },
+    {
+     "id": "T15 Decision 6",
+     "summary": "Exit -1, or a first-pass refusal with a row naming no change of the batch (a hold, a lock, an owed round of no task in it), ejects nothing: the runner stops with the batch open and a stopped owed line, and lane-start resumes it. A row naming one change ejects that change; a row naming several ejects them as one entry, and the rest runs again.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This narrows 'on a red result it ... ejects the failing change. The rest of the batch lands': in two cases nothing is ejected and nothing lands. Taken one case at a time. (a) Exit -1: make did not start or was killed, so no change failed and there is no 'failing change' to eject. Ejecting on no evidence would eject innocent changes and defeat the request's purpose, which is that only the failing change leaves. (b) A refusal naming no change of the batch: no change of the batch caused it, and while the hold stands it refuses every first pass, the rest of the batch and every repair included. Landing the rest is physically impossible until it clears. (c) A row naming no change next to a row naming one: the hold still refuses any landing, so the named change being ejected on the resume rather than now loses nothing. The coordinator hears of the stop through the stopped line (Decision 8), so the stop is not silent. Rows that do name changes eject only those changes, and the rest lands, as asked."
+    },
+    {
+     "id": "T15 Decision 7",
+     "summary": "A kill between filing an entry and its eject lines resumes as a new attempt; an entry is a change's repair only where an eject line names it; entries are filed once per batch and set.",
+     "class": "within",
+     "why": "Crash recovery inside the red path. The cost it names, an entry's 'ejected' list naming a change that later lands, produces no wrong outcome, because T16 reads a repair from the eject lines. Nothing the request asked for is cut."
+    },
+    {
+     "id": "T15 Decision 8",
+     "summary": "Only the runner's own stopped line tells a death; an ejection's owed line no longer counts as one.",
+     "class": "within",
+     "why": "A defect fix, shown red first: a runner killed after an ejection was never reported to the coordinator. It now reports more deaths, not fewer."
+    },
+    {
+     "id": "T15 Decision 9",
+     "summary": "The attribution reads a check's Phase line where the gate's writer files it, through the pool holder and feature_of, under the runner's SPECIFY_FEATURE.",
+     "class": "within",
+     "why": "Where the gate's own record is read from. It decides no scope, and a test pins it."
+    },
+    {
+     "id": "T15 Decision 10",
+     "summary": "One owed line per repair entry; one attempt's lines are written together, so one lane-wait returns them as one wake.",
+     "class": "within",
+     "why": "Each line is a dispatch the coordinator owes (a fresh builder per D7). That is the 'I'd dispatch, read short reports' of the sketch the GM called 'very sensible', not integration work. Grouping an attempt's lines into one wake keeps wakes few, in line with FR-005."
+    },
+    {
+     "id": "T15 Decision 11",
+     "summary": "The suite and row readers read the attempt file, which make land's stdout and stderr go to; the --src hooks Phase lines stay an unbuilt fallback.",
+     "class": "within",
+     "why": "Which record the attribution reads, measured by reading the code. It narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T16 (<why: the finding or measurement that files it>)",
+    "### T16 Approach (checklist part A)",
+    "### T47 (<why: the finding or measurement that files it>)",
+    "### T47 Approach (checklist part A)",
+    "### T51 (T14's start through the lane tree's launcher could say \"holds no lock\" of a runner still building; filed at T14's build half)",
+    "### T51 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T51 Decision 1",
+     "summary": "start() prebuilds the lane tree's launcher in the foreground (L7R_GATE_PRINT_FRESH=1, spawn env, no STALE_OK/NO_BUILD), returns 1 with cargo's stderr on failure and spawns nothing; non-launcher exe builds nothing; chosen over waiting on the detached child",
+     "class": "within",
+     "why": "A fix of a wrong outcome (a healthy runner reported as 'holds no lock', a failed build reported as started) in the lane runner FR-003 asks for; the lock stays the truth, the gate and push checks are untouched (FR-008), and the residual race (a source moved between prebuild and spawn) is reachable only by a reset the runner does after holding the lock. Choice of mechanism is design, not scope."
+    },
+    {
+     "id": "T51 START_WAIT_S unchanged",
+     "summary": "START_WAIT_S keeps its value and its doc comment and dev/audits/lane-runner.md are restated to say it now covers spawn-to-lock only",
+     "class": "within",
+     "why": "No constant moves; restating what an unchanged knob covers is the claim following the code, not a narrowing."
+    },
+    {
+     "id": "T51 tests module",
+     "summary": "Tests live in runner/start_tests.rs, apart from T14's closing half's runner/tests.rs; start's signature and both callers unchanged",
+     "class": "within",
+     "why": "Layout and coordination with a concurrent task; settles nothing the request or spec leaves to a ruling."
+    },
+    {
+     "id": "T51 Decision 2 / Found and left",
+     "summary": "make lane-start and (from T22) on_hand_in in make builder-done now block for the rebuild, up to 112 s near a builder's 2-minute tool timeout; the hand-in path's design (background start or prebuild at reset) is not fixed here, filed as T54, lands before T22",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows this task's fix to the start path and leaves a foreground wait that, live, would run against the request's purpose (the second tier's work should not block anything) and could break builder-done (FR-002) at the tool timeout. It is legitimate because the effect is dormant until T22 flips the base, and the deferral is in the required form - filed as an open task T54 that lands before T22 - so no builder ever meets it; the feature's scope is not narrowed, only the order of its work. Were T54 not to land before T22 this would be a defect carried into a live path."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T16 (phase 2's repairs taken by fresh builders: a change the lane ejects is the next dispatch, briefed with the gate's output)",
+    "### T16 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T16-D1",
+     "summary": "An open repair is offered before every queue entry, a performance entry's included (LANE_REPAIR_FIRST=1; 0 offers it only where no queue entry is picked); unwritten performance lines stay first in builder-done's step 1 and the Stop block",
+     "class": "within",
+     "why": "The request's sketch item 1 has the ejected task 'return to the queue as a repair entry' and FR-004/SC-003 have it go to a fresh builder; neither sets its order against other entries. Ordering it first delays nothing the GM asked for, and the knob's 0 still offers it. A priority choice inside what was asked."
+    },
+    {
+     "id": "T16-D2",
+     "summary": "Open is read from the lane's eject lines (an entry is offered only once an eject line names it; its changes and tasks from those lines), never from the repair entry alone",
+     "class": "within",
+     "why": "Implements FR-004's 'eject ... file the repair' as the data model defines a repair entry; it narrows nothing the request or spec names - an entry no eject names is not an ejected change."
+    },
+    {
+     "id": "T16-D3",
+     "summary": "A repair is closed by a done line naming it in repair_of, or superseded by a later hand-in of its feature sharing a task",
+     "class": "within",
+     "why": "The repair exists to land the ejected task's change (sketch item 1, US4); a later hand-in of that task after the eject is the change being handed in again, so offering the stale repair would dispatch a second builder for work already answered. The data model's 'superseded' reading; earlier hand-ins, undone hand-ins and other features' tasks do not close it."
+    },
+    {
+     "id": "T16-D4",
+     "summary": "Passed over with a line: a repair whose task is in flight in a pool tree, and an integrate-kind repair no make builder-brief takes (until T19)",
+     "class": "within",
+     "why": "In flight: offering it would hand the tree back to its holder, which US4 ('no builder is kept past its report') forbids - the pass-over enforces the request. Integrate: the sketch's item 3 and US5/SC-004 route integration work to a fresh agent, not a builder brief, so offering a builder-brief command that refuses would serve nothing; the entry is still named on a line, so nothing is hidden or dropped."
+    },
+    {
+     "id": "T16-D5",
+     "summary": "REPAIR= passes the brief's mechanism refusal, and is itself refused before any tree is taken where no open entry has the id or the entry's feature, tasks or kind are not the brief's",
+     "class": "within",
+     "why": "FR-008's 'nothing dropped' is the landing's gate and push checks, which a repair still passes in full; the brief-time refusal was already met when the line was first briefed and built, and the repair is one fix of that same line (US4). The REPAIR= refusals add a check rather than remove one. No clause of the request or spec is narrowed."
+    },
+    {
+     "id": "T16-D6",
+     "summary": "The handout's base is the clone's HEAD until T22 moves it to origin/main (D13)",
+     "class": "within",
+     "why": "Phasing of a base the plan's D3/D13 already settle; the request and spec set no base for a repair handout, and the move is scheduled, not dropped."
+    },
+    {
+     "id": "T16-D7",
+     "summary": "The knob is read by the commands and handed in (run_with, dispatch_with) so the task crate's tests run both ways",
+     "class": "within",
+     "why": "Test plumbing; touches no clause of the request or spec."
+    },
+    {
+     "id": "T16-D8",
+     "summary": "A fresh builder, never one kept past its report: the queue never offers a repair in flight, and the command's line and the brief's REPAIR line say FRESH",
+     "class": "within",
+     "why": "Directly implements US4 and SC-003 ('the failing change returned as a repair for a fresh builder') and the sketch's item 3 (the coordinator does not repair)."
+    },
+    {
+     "id": "T16-D9",
+     "summary": "This closes 451 T308's two-tier split: first tier the builder's (T06-T08), full gate the lane's (T14), 'repaired by whoever is cheapest' replaced by a fresh builder on a repair entry, builder coverage by none",
+     "class": "within",
+     "why": "The GM's first message is that the second tier was meant not to block; moving the full gate into the lane and repairs to fresh builders is the sketch's items 1-3. 'Builder coverage by none' follows the spec's recorded striking of 'coverage for its own crates' (request.md, spec-fidelity 2026-11-27) and SC-002's 'runs no coverage'."
+    },
+    {
+     "id": "T16-left-T65",
+     "summary": "make lane's status (lane crate log.rs repairs_open) lists a superseded repair as open; not fixed here, filed as T65 to land before T23",
+     "class": "within",
+     "why": "A status line that names a repair no command offers is a wrong answer (a defect), but it is in the lane crate T15/T18 own, filed with a landing order before T23, not carried past the feature; nothing the GM asked for is narrowed by fixing it in its own task."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T17 (D6 step 4: the red-gate tripwire stands down for the lane's own runs, and only for them; FR-008)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-standdown",
+     "summary": "The second-red tripwire (second_red_gate in make done) stands down for the lane's own runs only (D6 step 4); every other run meets it as before.",
+     "class": "within",
+     "why": "The lane's red handling is the request's own item 1 and FR-004 (attribute, bisect, eject, land the rest, file a repair); the gate and push checks still run on every lane attempt and a red still lands nothing, so FR-008 (a change lands only through the same gate and push checks) is untouched. The tripwire governs what a session must do after a second red, not whether a change passes the gate."
+    },
+    {
+     "id": "T17-grouping",
+     "summary": "The lane's tree is required on the runner branch too, not only on the open-batch branch: (variable AND lane tree) AND (batch open OR runner-started).",
+     "class": "within",
+     "why": "Stricter than D6's literal grouping: it narrows the stand-down (a carve-out from the tripwire), keeping more runs under the tripwire; it narrows nothing the GM asked for, and costs the lane nothing since every attempt runs in its tree (D1)."
+    },
+    {
+     "id": "T17-variable-necessary",
+     "summary": "L7R_LANE_BATCH is required on every branch and is never sufficient alone.",
+     "class": "within",
+     "why": "Keeps the variable from being an unrecorded escape (a by-hand make land with it exported still owes the arbiter); serves FR-008."
+    },
+    {
+     "id": "T17-log-read-locally",
+     "summary": "batch_open re-reads l7r-lane/lane.jsonl in the tree crate (mirroring the lane's Batch::open, torn lines skipped) rather than depending on the lane crate, to avoid a crate cycle; runner_started probes lane.lock with flock -n and walks /proc ancestry.",
+     "class": "within",
+     "why": "Implementation choice of how to test D6's conditions; changes no requested behavior."
+    },
+    {
+     "id": "T17-red-first",
+     "summary": "Ten state tests, red first against a stub lane_run (3 failed, 7 passed as the unchanged cases must), then 10 of 10 green and builder-checks clean.",
+     "class": "within",
+     "why": "Tests that enforce the requested stand-down and that every other run is still stopped; enforcement of what was asked, not added scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T17 (D6 step 4: the red-gate tripwire stands down for the lane's own runs, and only for them; FR-008)",
+    "### T17 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T17-standdown",
+     "summary": "make done's second-red branch skips second_red_gate when lane_run holds; state::write reads the run's identity (L7R_LANE_BATCH, pid) and hands it to record",
+     "class": "within",
+     "why": "Implements the sketch the GM called very sensible: the lane bisects and ejects on red with no coordinator turn between hand-ins and push (SC-001), which a per-red arbiter ask would defeat. The gate itself still runs and still refuses; only the post-red tripwire is handed to the lane's own rule (T18), so FR-008's same gate and push checks are untouched."
+    },
+    {
+     "id": "T17-grouping",
+     "summary": "Labeled grouping: the lane's-tree condition is required on the runner branch too, and L7R_LANE_BATCH is required on every branch (necessary, not sufficient)",
+     "class": "within",
+     "why": "Stricter than D6's literal grouping: it shrinks the stand-down, never the request. Every lane attempt runs in the lane's tree (D1), so the lane's own runs still stand down; the only runs it puts back under the tripwire are by-hand runs elsewhere, which FR-008 wants checked. Nothing the GM or the spec asked for is narrowed."
+    },
+    {
+     "id": "T17-batch-open-local",
+     "summary": "batch_open re-reads l7r-lane/lane.jsonl in the tree crate (batch line, no later landed/stop, torn line skipped) rather than depending on the lane crate's Batch::open, to avoid a crate cycle",
+     "class": "within",
+     "why": "Implementation placement forced by the crate graph; same semantics as the lane's reader; no scope change."
+    },
+    {
+     "id": "T17-runner-started",
+     "summary": "runner_started: lane.lock held (flock -n probe, as runner::held), its pid recorded, and this process that pid or a descendant via /proc/<pid>/stat",
+     "class": "within",
+     "why": "Mechanism for D6's 'started by the runner' condition; no requirement narrowed."
+    },
+    {
+     "id": "T17-tree-identity",
+     "summary": "The lane's tree is the pool registry's builder_pool::LANE tree (<clone>-land or the L7R_LANE_TREE adopted at T13), compared canonicalized, read from the git common directory without a git call",
+     "class": "within",
+     "why": "Identifies D1's lane tree from the existing registry; mechanism only."
+    },
+    {
+     "id": "T17-exits-order",
+     "summary": "Ordered after T11/T13 and before T18; red exit records the failure and asks the arbiter through make arbiter-ask",
+     "class": "within",
+     "why": "Sequencing and exits within the plan; nothing the request asked is deferred or dropped."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T18 (D6 step 4, D7's table: the lane's own red-gate tripwire, keyed by task, with the arbiter and its repair entry; T17's stand-down leaves the lane's runs to it)",
+    "### T18 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T18 D1",
+     "summary": "Pins counted one a batch and keyed by (feature, task); a bundle's change pins each of its tasks; a change no hand-in names pins nothing; ejections with why red, inferred or unplaced count.",
+     "class": "within",
+     "why": "How the plan's D6 tripwire identifies a task's repeat ejection; it changes nothing the GM asked for. The request's red path (eject the failing change, land the rest, return it as a repair entry) is kept, and a task is still returned as a repair, now through the arbiter's ruling."
+    },
+    {
+     "id": "T18 D2",
+     "summary": "The held change's own eject line (no repair, the trigger it waits on) is the hold; the batch's stop line lists it as held, so other changes read waiting and land in the next batch.",
+     "class": "within",
+     "why": "Data-model mechanics. Per the end-to-end test, an innocent hand-in lands while a held change waits, so the hold does not block the rest of the batch. That is the request's 'the rest of the batch lands'."
+    },
+    {
+     "id": "T18 D3",
+     "summary": "The ruling is read from the clone's specs/<spec>/arbiter.jsonl, where make arbiter-ruled writes it, not from the lane's tree, which is reset to origin/main each batch.",
+     "class": "within",
+     "why": "Says where an existing record is read from. No scope change."
+    },
+    {
+     "id": "T18 D4",
+     "summary": "The runner stops at the trip, and its next start (make lane-start or a hand-in's own start) files the ruling's repair.",
+     "class": "within",
+     "why": "Takes the plan's 'the lane stops' literally. A hand-in's own start restarts the runner, so other work is not held waiting on the coordinator, and the coordinator gets one owed line, which is FR-005's wake 'otherwise only for US5's cases'."
+    },
+    {
+     "id": "T18 D5",
+     "summary": "A third pin asks the arbiter under its own trigger lane-<task>-<n>; a bundle's tasks are joined in the subject.",
+     "class": "within",
+     "why": "Needed because arbiter-ask refuses a trigger that has already been ruled. A naming choice with no change to what is asked."
+    },
+    {
+     "id": "T18 D6",
+     "summary": "The ruling's eject line carries of_batch, not batch, so the three readers do not read a closed batch as reopened.",
+     "class": "within",
+     "why": "Internal field naming, recorded in data-model.md. No scope effect."
+    },
+    {
+     "id": "T18 D7",
+     "summary": "An ask the arbiter refuses still stops the batch and holds the change, and the owed line names the make arbiter-ask command to run by hand. No retry.",
+     "class": "within",
+     "why": "The fallback still ends in one owed line naming the action, and no check or route is dropped (FR-008)."
+    },
+    {
+     "id": "T18 D8",
+     "summary": "The WHY text avoids the pool-route words that arbiter bundle --check-ask would refuse without a pool result.",
+     "class": "within",
+     "why": "A wording convention so that an existing check accepts the ask. No scope effect."
+    },
+    {
+     "id": "T18 approach A12",
+     "summary": "Fixes a defect in the T15 tests: their stand-in Phase line had no newline, so a second red attempt's line was glued to the first. The new tests write it with its newline.",
+     "class": "within",
+     "why": "A known defect fixed on the way, as the fix-as-we-go rule asks. The old tests are unchanged."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T19 (phase 2's failed push: a green batch whose push fails runs again once on the new `origin/main`, and a second failure is one `integrate` repair entry)",
+    "### T19 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T19 Decision 1",
+     "summary": "A failed push is recognized by the landing's own 'land: the push failed (exit ' line in the attempt output plus the set not on origin/main after fetch, not by the event log's push Phase line; if the wording ever changed, a push failure would fall back to the pre-T19 unplaced-red path.",
+     "class": "within",
+     "why": "How the lane detects a push failure is an implementation route the request and spec leave open. The Phase line would also fire on a failed tick commit, which is not a push. The fallback leaves no present defect, because the line is the land crate's current wording. It changes nothing about the gate or push checks (FR-008)."
+    },
+    {
+     "id": "T19 Decision 2",
+     "summary": "'Once' means once per batch, counted over the batch's push lines with failed:true, so a batch resumed after the first failure files the integrate entry at its next failure instead of retrying again.",
+     "class": "within",
+     "why": "This is the literal reading of 'runs again once'. It holds the bound on retries across a resume, so it does not let a batch retry more than once, and a test pins it."
+    },
+    {
+     "id": "T19 Decision 3",
+     "summary": "The integrate case writes the landed line and then ONE owed line, and that owed line replaces the batch's end line, never stopped.",
+     "class": "within",
+     "why": "FR-005 wakes the coordinator once per landed batch and otherwise only for US5's cases. A second push failure needs integration (US5, proposal item 3: 'a fresh agent per batch'), so one wake that hands the work to a fresh builder serves the request and suppresses no wake."
+    },
+    {
+     "id": "T19 Decision 4",
+     "summary": "The repair entry's units field holds the push's own line, and the attempt file holds the full output (labeled GUESS, a reading aid).",
+     "class": "within",
+     "why": "This adds information for the fresh builder and narrows nothing asked for. data-model.md names attempt for a push entry, and units sits alongside it."
+    },
+    {
+     "id": "T19 implicit: no attribution on a failed-push attempt",
+     "summary": "An attempt whose push failed runs no attribution or bisect, and its run line records red as empty.",
+     "class": "within",
+     "why": "A failed push is not a red result. FR-004's attribute/bisect/eject path is for red batches, and the gate still ran in full on the attempt. This fixes the wrong outcome named in item 12, where a green set was ejected whole and its tasks pinned."
+    },
+    {
+     "id": "T19 implicit: the retry runs the full landing on the new main",
+     "summary": "The first failure re-runs the same set through the landing on a tree brought to the new origin/main.",
+     "class": "within",
+     "why": "Proposal item 1 says the lane carries, gates and pushes. The retry goes through the same make land checks and the same push route (FR-003, FR-008), so nothing is skipped."
+    },
+    {
+     "id": "T19 implicit: helpers moved for clippy's line cap",
+     "summary": "note_of, attempt_file and ended move out of land/run_batch, with the landed line's wording unchanged.",
+     "class": "within",
+     "why": "A code-structure choice with no change in behavior and nothing the request settles."
+    },
+    {
+     "id": "T19 Approach item 4: a real failed push is observed under T23",
+     "summary": "The end-to-end tests use a stand-in landing whose push fails. Observing a real push failure in the lane is left to T23.",
+     "class": "within",
+     "why": "This sends the observation to another task already in the plan and drops nothing from the requirements. The stand-in fails its push the way land.rs reports one."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T15 to T19, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

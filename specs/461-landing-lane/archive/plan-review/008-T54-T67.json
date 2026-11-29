@@ -1,0 +1,821 @@
+{
+ "blocks": {
+  "### T54 (T51's Decision 2: a hand-in's runner start waits in `make builder-done`'s foreground for the lane tree's rebuild; filed at T51)": {
+   "sha256": "86be78f194d94ee728ee2775246cc151ea87c7544b55236525cd20ad274578bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T54 Approach (checklist part A)": {
+   "sha256": "7326335d727124db9278b40d4eb565efa6d1ad6df381fb20ef60ecc0ff95cdc7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T55 (T54's Found and left: a stopped carry's conflict in the lane's tree fails every later start's build, and only the runner's resume resets that tree; filed at T54)": {
+   "sha256": "662190d470d3e2b2d1911d42ab07d33107747d94434cf7de6bf3a05d3a550d20",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T55 Approach (checklist part A)": {
+   "sha256": "64809e2a7458c19ff2045cd1f0a054ba037a092eb5f1e77853510dbde5f1ddd5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T56 (D9, FR-005: from phase 2's base a waiting hand-in no runner serves is said once by `make lane-wait`; found at T20's closing half)": {
+   "sha256": "52498d147ebe07eb29de12eb002adf41801e25f77886fbf8af2ecddc9154271b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T56 Approach (checklist part A)": {
+   "sha256": "fe0129ab861bb1722809cbd7af83ccc819105894fdb66d83d6e4ca034f9d68e9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T58 (T51's stale-launcher start test red 2 of 30 under load, \"holds no lock after 0.3 s\", measured 2026-11-27 (T15's build half, 3x10 at once), filed there)": {
+   "sha256": "d949ea5939b4c303dfd53f2ff7388aa725e7c0be0ba7d411e5049cf4e48abe63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T58 Approach (checklist part A)": {
+   "sha256": "2d103bc631c80fab362039dedf722e89741e6d1892145b1ce1da4f13daeb5e2c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T59 (phase 1: the likeness test counts the lane's tree as a builder's; found by T10's measurement)": {
+   "sha256": "b970a4acfa4bfcb40262c2cd608084393d6cee9c9e965c025b889a8c7b751a71",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T59 Approach (checklist part A)": {
+   "sha256": "7bff55acc15e22a2ac4c85061f1336592ed196376abaf53c273c58961ee0b051",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T60 (phase 1: a build half's hand-in refused for the feature-close ask; found by T10's measurement)": {
+   "sha256": "f735f5e5264886940edda83a4b09dc232c637bc64a25407fbb90cf5e53e29d81",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T60 Approach (checklist part A)": {
+   "sha256": "8360dce65a611a67ac234ff2f6d9468aa47e77db9832f9fb83cb36b4bd2f2166",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T61 (the memory sampler runs the code it started with for its whole `L7R_SAMPLE_MAX_H`; found by T59)": {
+   "sha256": "d9917ad3ba2b1ee9bc1a062a53ec7b7c089fcf3ba8034d81520c242207f9e571",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T61 Approach (checklist part A)": {
+   "sha256": "7de1334568c8a062c1d8a46f2016b24407c9c3c0ef02e802ac6afed8f7f9d855",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T62 (T58's found-and-left: a lane start or stop could name a dead runner's pid, `runner::tests::a_runner_deaf_to_term_...` red 1 of 60 at load 31-86, measured 2026-11-27 (T58's lane binary 6x10))": {
+   "sha256": "6bd22e6f316a402810810cfc44dbd673cad1355d217f6c603e40e305cb9061c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T62 Approach (checklist part A)": {
+   "sha256": "70e8a8926a77c81468aee29b6196710d1e68f9bea362b015ee37732c7e032c63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T63 Approach (checklist part A)": {
+   "sha256": "40ebcb26cf9a7b3a7c65abd5cd23ca84ebd1083720e47571daa42e86521df45a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T63 (461 T21's found-and-left: the lane's states read twice, in the lane crate's `log.rs` and the Stop rule's `l7r_shared::lane_wake`)": {
+   "sha256": "9f99098e64da34c16d48ce5cba42a278bed868f3dcd5d8524fb646f9bf9b0a08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T64 (D9: from phase 2's base the Stop rule counts a waiting hand-in no runner serves; filed by T21's Decision 2)": {
+   "sha256": "9c63882f884d1c44a92fa8bf6a6f8db3024bfb0d249ed648add291d4f338190c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T64 Approach (checklist part A)": {
+   "sha256": "cc1b080e366bce5c6d29e43cbe2eb2f6b7a89645847b19bb07d1b42e3ddae940",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T65 (`make lane`'s status lists the repairs the queue's reader keeps open: found by T16)": {
+   "sha256": "f07ac4b87018b243e15bc974dec60443daa638bce9cd6a33bfad93c1ae769ed9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T65 Approach (checklist part A)": {
+   "sha256": "8cd617a1d1820383b17b9b7af784fb2bd82ded2c254c9a666d0fa69d6dc0ede8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T67 (T18's arbiter repair entry briefed as a red one: its `attempt` is the trigger, which the brief and the offer named as the gate's output)": {
+   "sha256": "1bc6c5d58f0d32b42725a9747ddac3b36c091867dd337e16798d2e5512564c25",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T67 Approach (checklist part A)": {
+   "sha256": "4599876684d91e85909d9ba1013f7b4955af86308b18b5dc163812b1de2d8f28",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T61": {
+   "section_sha256": "bbc0cce53ceab63b69434d3ac8cb9ff3c0f7bc5779aa820b6fc18d30f88ed3af",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Detect a rebuilt binary by comparing device+inode of /proc/self/exe with the start path, and exec the path again, rather than stamping a binary id on each sample for readers to filter.",
+     "class": "within",
+     "why": "A design choice inside a defect fix (samples computed by code a landing replaced, 215 such samples observed 2026-11-27). It removes the stale-sample hole rather than filtering it, so it serves FR-010's like-window readings (T31) without narrowing anything the GM asked; the 'content id' it stands in for is T59's brief, not the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "The re-run is an exec of the same process: pid and pid file kept, hours counted from --first so L7R_SAMPLE_MAX_H still bounds the whole run, and the re-run logged.",
+     "class": "within",
+     "why": "Keeps 451 T274's D3 (pid file names the sampler) and D13 (the hours bound a run) intact; no existing guarantee is relaxed."
+    },
+    {
+     "id": "D3",
+     "summary": "A missing path is no rebuild and an exec that returns (ETXTBSY etc.) is ignored: sample in the old code and retry at the next sample, with no log line per failed try.",
+     "class": "within",
+     "why": "A failure-handling choice that keeps sampling rather than stopping silently; the transient cases it names (cargo mid-write) clear by the next interval. Nothing the request or spec asks is left out; the no-log choice is a design call, not a narrowing."
+    },
+    {
+     "id": "claim",
+     "summary": "The fix's claim is the BUILT binary at the sampler's path within one interval, not the source; scripts/gates/l7r-gate.sh builds only at its next call after a landing.",
+     "class": "within",
+     "why": "An honest statement of the fix's reach, recorded in the module note and the audit. The source-to-build lag is the build script's existing behavior, outside T61's filed defect (the sampler running its start-time code for its whole hours) and not something the GM's request speaks to."
+    },
+    {
+     "id": "order",
+     "summary": "After T59, before T31 (which reads the like window).",
+     "class": "within",
+     "why": "Sequencing so T31's FR-010 like window is not read from replaced code; serves the request."
+    },
+    {
+     "id": "live-restart",
+     "summary": "After landing, the clone's sampler is stopped and started once (pre-fix code cannot re-run itself), then a later landing must show 'runs its rebuilt binary' in sampler.log.",
+     "class": "within",
+     "why": "Operational step and a measured done-check; adds no scope."
+    },
+    {
+     "id": "perf-class",
+     "summary": "Counted as performance work under 451 FR-013 as a measurement tool.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the builders' time goes; the sampler measures the builders' memory, which bears on how many builders the pool runs. A scheduling classification, not a change to what is built; it narrows nothing the GM asked. Noted: FR-013's words are 'where the time goes', so the classification rests on the sampler serving builder throughput."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T54 (T51's Decision 2: a hand-in's runner start waits in `make builder-done`'s foreground for the lane tree's rebuild; filed at T51)",
+    "### T54 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T54 Decision 1",
+     "summary": "Build the lane tree's l7r-gate right after run_batch's reset to origin/main (route B), not in a detached child of the hand-in (route A); the hand-in path is unchanged.",
+     "class": "within",
+     "why": "A choice of mechanism for removing a foreground wait from make builder-done. It serves the request's purpose (the second tier, and the landing it feeds, should not block the work in front of it; the sketch's item 2 hand-in) and narrows nothing the GM asked or the spec requires. No check is dropped: the build it makes earlier is the one make carry's launcher would make, and make land's gate is untouched (FR-008)."
+    },
+    {
+     "id": "T54 Decision 2",
+     "summary": "A failed build at the reset is ignored and stops no batch; the failure is reported by make carry's launcher where a carry follows, or by the next start's T51 prebuild where none does.",
+     "class": "within",
+     "why": "No failure is hidden and no landing check is removed: the same build still fails, and is reported to a caller, on both routes that follow, and every change still lands only through make land's gate and push (FR-008). It is a choice of which existing route reports the failure, not a carve-out from anything requested."
+    },
+    {
+     "id": "T54 Accepted limitation (case 2)",
+     "summary": "A runner killed between the reset and its build leaves the next start the rest of that build in the foreground, up to T51's measured 112 s.",
+     "class": "within",
+     "why": "Neither the request nor any requirement in the spec index says a hand-in never waits on a build; the wait it leaves is the behavior before this task, kept only after a crash or make lane-stop NOW=1 at that instant, and bounded. It is not a defect as XIV v2.36.0 defines one: no wrong outcome, no check dropped, and the whole path is dormant until T22. Route A was priced and recorded as the alternative."
+    },
+    {
+     "id": "T54 case 3 left",
+     "summary": "A stopped carry's rebuild of its carried files (up to T51's 15.02 s for a 12-file commit) is left as a foreground wait.",
+     "class": "within",
+     "why": "A bounded residual of the pre-existing behavior, not a narrowing of anything requested; its failure case is split out as T55 (below)."
+    },
+    {
+     "id": "T54 Found and left -> T55",
+     "summary": "A stopped carry whose conflict is in a file the gate builds from makes every later start's prebuild fail and the open batch never resume; filed as T55, ordered to land before T22.",
+     "class": "within",
+     "why": "The defect is real and known, and it is not carried past the step in which it becomes live: it is dormant until T22 makes every hand-in start the runner, and T55 is ordered before T22, so it is fixed before the next step depends on it (the GM's 2026-11-18 fix-as-we-go rule). Splitting it into its own task is scheduling, not a narrowing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T55 (T54's Found and left: a stopped carry's conflict in the lane's tree fails every later start's build, and only the runner's resume resets that tree; filed at T54)",
+    "### T55 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T55-approach",
+     "summary": "start, after its lock check and before T51's prebuild, detects a stopped carry and runs the resume's own builder-tree lane reset of the lane's tree to origin/main, saying so on stdout; the rest of start moves into start_built; start's signature, callers and run.rs unchanged",
+     "class": "within",
+     "why": "Fixes a deadlock in the landing lane itself (no runner can ever start after a carry stops in a gate-built file), which FR-003's lane running and FR-004's red-batch handling both need; the reset is the resume's own first step, so nothing the request or spec asks for is dropped or narrowed."
+    },
+    {
+     "id": "T55-D1",
+     "summary": "Reset the tree first rather than skip the prebuild or spawn with L7R_GATE_STALE_OK",
+     "class": "within",
+     "why": "A choice of mechanism among routes to the same outcome; it keeps every check (FR-008) and avoids leaking a stale-ok variable into the runner's make carry / make land, which would weaken the gate. No requested behavior narrowed."
+    },
+    {
+     "id": "T55-D2",
+     "summary": "Reset only when BOTH the tree has CHERRY_PICK_HEAD AND the lane's log has an open batch whose last carry exited non-zero; a land-alone.sh pick in progress is left alone",
+     "class": "within",
+     "why": "Restricting the reset to the lane's own stopped carry does not narrow anything the GM asked; it keeps the fix from discarding another process's work in a shared tree. It is the scope of a bug fix, not a carve-out from a requested rule."
+    },
+    {
+     "id": "T55-failed-reset",
+     "summary": "A reset that fails is reported on stderr and the start proceeds so the build's own error follows",
+     "class": "within",
+     "why": "Error reporting detail; no requested behavior affected."
+    },
+    {
+     "id": "T55-repeat-conflict",
+     "summary": "A conflict with origin/main that persists after the reset stops the carry again; turning it into a repair entry is left to T25 (phase 3)",
+     "class": "within",
+     "why": "Sequencing to an already-planned task, not a narrowing: FR-004's repair-entry behavior is still delivered, by T25, and this block neither removes nor weakens it. Each start makes one more attempt and states why it stopped, so no deadlock or silent failure is carried forward as a defect."
+    },
+    {
+     "id": "T55-checklist-A",
+     "summary": "Checklist part A: goal, constraints, sources, order (after T51/T54, before T22, beside T15), exits, budget, done-measure; Found and left: none",
+     "class": "within",
+     "why": "Restates the approach above and decides nothing beyond it; the one item deferred is T25's planned work, judged above."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T56 (D9, FR-005: from phase 2's base a waiting hand-in no runner serves is said once by `make lane-wait`; found at T20's closing half)",
+    "### T56 Approach (checklist part A)",
+    "### T64 (D9: from phase 2's base the Stop rule counts a waiting hand-in no runner serves; filed by T21's Decision 2)",
+    "### T64 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T56 Decision 1",
+     "summary": "The hand-in base is read in code through one function (origin_base) carrying T22's hand_in_base meaning (unset/empty/origin = phase 2, clone = phase 1, other words refused and not phase 2); T56, T64 and T22 land together so the phase-2 reading never runs before T22's base.",
+     "class": "within",
+     "why": "How the lane knows which phase it is in is a mechanism choice the spec leaves open; it serves FR-005's runner-dead wake (D9) and changes no requested behavior."
+    },
+    {
+     "id": "T56 Decision 2",
+     "summary": "The unserved line is said once per hand-in (keyed by a why:runner line since the last start that lists it), not once per runner death, because a failed start writes no start line; a new death after a later start says it again.",
+     "class": "within",
+     "why": "FR-005 allows a wake for a US5 case (the runner dead) and no other; keying the line so a second failed start is not hidden and each real death wakes once implements that case, neither adding wakes FR-005 does not list nor dropping one it does."
+    },
+    {
+     "id": "T56 Decision 3",
+     "summary": "No unserved line while a batch is open (dead's line already says it: one stop, one wake), nor over a hand-in whose last runner stop was a deliberate make lane-stop / NOW=1; a hand-in after the stop, and an idle end over a waiting hand-in, are said.",
+     "class": "within",
+     "why": "FR-005 limits wakes to once per landed batch and US5's cases. An open batch's death is already woken by dead's line, so a second line would be a duplicate wake; a runner the coordinator stopped on purpose is not a runner death and the coordinator already knows of it, so waking it is a wake FR-005 does not list. Every unplanned no-runner case (failed start, idle end with work waiting) is still said, so the runner-dead case is not cut back."
+    },
+    {
+     "id": "T56 Decision 4",
+     "summary": "The wait reads hand-ins only with no runner and from phase 2's base, pool log first, then done refs and lane log, asking origin/main only of those still waiting: at most one for-each-ref and one git log per poll; WAIT_POLL_S unchanged.",
+     "class": "within",
+     "why": "Cost ordering of reads with the same result; it narrows nothing FR-005 asks for and moves no constant."
+    },
+    {
+     "id": "T56 order/exits (Approach items 5-6)",
+     "summary": "Lands with T22 and T64 in one landing, before T23; a claim it cannot be done goes to make arbiter-ask.",
+     "class": "within",
+     "why": "Sequencing only; it keeps T21 Decision 2's condition that T64 lands no later than T22."
+    },
+    {
+     "id": "T64 Decision 1",
+     "summary": "From phase 2's base a waiting hand-in holds the coordinator's Stop whether a runner lives or not, including with no lane log; ends T21 Decision 2's phase-1 deviation at T22's base.",
+     "class": "within",
+     "why": "Restores D9's literal 'a waiting hand-in' rather than narrowing it, so the runner-dead wake FR-005 allows is armed; it widens back to what was asked."
+    },
+    {
+     "id": "T64 Decision 2",
+     "summary": "holds_at returns before git for-each-ref where the pool's log has no handed_in line.",
+     "class": "within",
+     "why": "Same answer (nothing handed in means nothing waiting) at less cost; no behavior is narrowed."
+    },
+    {
+     "id": "T64 Decision 3",
+     "summary": "Unset HAND_IN_BASE is phase 2, as T22 reads it; tests name the base both ways and T21's phase-1 test names clone; the guard's own suites are unchanged.",
+     "class": "within",
+     "why": "Keeps one reading of the base consistent with T22 (T56 Decision 1); a test-fixture choice that enforces the requested behavior in both phases."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T58 (T51's stale-launcher start test red 2 of 30 under load, \"holds no lock after 0.3 s\", measured 2026-11-27 (T15's build half, 3x10 at once), filed there)",
+    "### T58 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T58 Decision 1",
+     "summary": "Fix the start test's own bound (0.3 s and 2.0 s -> WAIT_S 3.0 s GUESS, fake build 3.5 s, fake runner sleeps 0.5 s before the lock); runner.rs and START_WAIT_S unchanged; the child-state wait the task line offered is declined.",
+     "class": "within",
+     "why": "A load-flaky false red in the lane crate's tests is a defect in the gate's own checks (FR-003, FR-008: changes land through the same gate, which a false red blocks). The measured record shows no production start failing (0 of 300 at START_WAIT_S, longest spawn-to-lock 0.749 s against 5.0 s), so the wrong outcome is the test's bound, not the start. The check still does its job: red 10 of 10 against the slowed spawn at the old bound, and still red against a start without its prebuild at the new bound. Declining an alternative mechanism the task line offered narrows nothing the GM asked."
+    },
+    {
+     "id": "T58 WAIT_S knob",
+     "summary": "The tests' two hard-coded waits become one test-module constant WAIT_S, a GUESS carrying its measured margin; the fake's build kept longer than the wait so it still mirrors the lane tree's rebuild outlasting START_WAIT_S.",
+     "class": "within",
+     "why": "Test-internal constant choice; costs a green run nothing since a seen lock ends the wait. No request clause or FR touched."
+    },
+    {
+     "id": "T58 order",
+     "summary": "After T51 and T55, before T23; budget one landing.",
+     "class": "within",
+     "why": "Sequencing inside the feature's own task list; no requirement narrowed."
+    },
+    {
+     "id": "T58 Found-and-left (T62)",
+     "summary": "The dead-runner-pid race in work_cli/holder (a stop could signal a killed runner's group; runner::tests red 1 of 60) is not fixed in T58 but filed as T62, ordered to land before T23.",
+     "class": "within",
+     "why": "The defect is not dropped or carried past the next dependent step: it is filed as its own task in this feature and ordered before T23. It sits outside T58's brief (runner/tests.rs, work_cli, holder, beside T15's closing half's edits), so splitting it off is task partitioning, not a narrowing of FR-003/FR-008. Fix-as-we-go is honored by the ordering before T23."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T59 (phase 1: the likeness test counts the lane's tree as a builder's; found by T10's measurement)",
+    "### T59 Approach (checklist part A)",
+    "### T60 (phase 1: a build half's hand-in refused for the feature-close ask; found by T10's measurement)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "T59-lane-out-of-trees-held",
+     "summary": "The likeness test's trees held (night-figures.py held_spans/concurrency/sample_rows) leaves the landing lane's tree out, so a like window counts builders' trees only; phase1.py asks lane=True for its 'with it' figure",
+     "class": "within",
+     "why": "FR-010 compares a window's concurrency with the night of 2026-11-27's 3.19 trees held, a night with no lane tree; counting the lane's adopted tree as a builder's reads about 0.6 tree high and breaks the like-for-like comparison the GM's seventh process-reviewer message asks for. Measuring the same thing on both sides serves FR-010 directly, and the with-lane figure stays available. T10's outputs re-deriving 'byte for byte' is re-derivation of a kept measurement record from the same data (reproducibility, still exact), not the struck exactness standard."
+    },
+    {
+     "id": "T59-D-lane-by-holder",
+     "summary": "The lane is told by its holder word 'lane' (the registry's reserved word since T13, the pool log's adopt detail), not by a '-land' path suffix",
+     "class": "within",
+     "why": "An implementation choice of how to identify the lane's tree that neither request nor spec settles; it narrows nothing asked."
+    },
+    {
+     "id": "T59-sampler-no-code-change-not-red-first",
+     "summary": "The sampler's code is left as it is (it leaves the lane out since T13); its test fixture gains a lane tree and the existing test pins held without it, not red first because the code it pins was already right",
+     "class": "within",
+     "why": "The 215 samples naming the lane were measured to come from a process started before T13, so there is no defect in the sampler's code; the assertion fails only if the lane were counted, which enforces FR-010's like-window figure. Not red first is truthful for code already correct; the red is the script's, shown above."
+    },
+    {
+     "id": "T59-found-and-left-T61",
+     "summary": "The sampler running its start-time code for its whole 12 h run is filed as T61, ordered to land before T31, not fixed in T59",
+     "class": "within",
+     "why": "Filed in this feature and ordered before T31, the only task that reads the like window, so the defect is not carried past the step it would harm; T59's own figures already count held without the lane and do not depend on it."
+    },
+    {
+     "id": "T59-performance-yes",
+     "summary": "T59 is classed performance work under 451 FR-013",
+     "class": "within",
+     "why": "FR-013's measurement limb counts work that measures where the time goes; the likeness test's concurrency figure is what every before-and-after throughput and token figure of this feature is read beside (FR-010), so it falls in that limb."
+    },
+    {
+     "id": "T60-D-close-put-off-build-half",
+     "summary": "close_owed asked only at Section::Owed, so a BUILD HALF's hand-in (Section::Later) puts the feature-close asks off with the section's two asks; the closing half's hand-in, make tick, --land-check and the landing (Pass::Landing, always Owed) still ask it",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows FR-002 ('runs the landing's cheap first pass') and SC-002 ('a hand-in the landing's first pass would refuse is refused at hand-in') by one ask for build halves. The purpose, in the GM's sketch item 2, is that 'conflicts and bookkeeping refusals then get fixed by the builder that has the context, in its own tree' before the lane. For a build half the literal rule defeats that purpose: the close's asks (report.md, the close's ledger rows, the implementation check) are its closing half's work, 451 T537's build half was refused for exactly that (38 minutes and a second builder run, T10's record), and the closing half, which always follows a build half and handed in on the same tree, still has the close asked at its own hand-in. So the refusal is still met before the lane by the builder whose work it is, and the landing still asks it (FR-008: no check dropped). The first pass's ledger-row row that is not the close's still stands at every hand-in."
+    },
+    {
+     "id": "T60-D-close-put-off-measurement",
+     "summary": "The same put-off applied to a MEASUREMENT task's hand-in (Section::Later, 'a build half or a measurement'), with no closing half named for it",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "Adjudicated separately from the build half: the block's whole argument is that the close is 'the closing half's work', and a measurement has no closing half the block names. When a measurement task is the feature's last open box, the block does not say who answers the report, the close's ledger rows and the implementation check before the lane; read as written, that hand-in now passes and Pass::Landing then refuses it, which is the outcome SC-002 and the sketch's item 2 ('Builders submit only once their change is ready to land') exist to prevent, and which the pre-T60 code caught at hand-in. That T44 already puts a measurement's section asks off is not in this bundle and does not show who answers the close; completing that for the plan is what this check refuses. To clear: either limit the put-off to build halves (a measurement's hand-in keeps asking the close), or state in T60 who answers a measurement's close before the lane and pin it with a test."
+    },
+    {
+     "id": "T60-docs",
+     "summary": "refusal.rs Section doc, checks doc, hand_in.rs step 6 and section_of, and builder-brief.md's THE BUILDER HANDS IN ITSELF say the close is put off with the two asks",
+     "class": "within",
+     "why": "Documentation of the decisions above; it follows whatever the measurement limb becomes."
+    },
+    {
+     "id": "T60-performance-no",
+     "summary": "T60 is classed not performance work ('it lets a build half hand in, and measures no time')",
+     "class": "within",
+     "why": "No effect on what was asked: T60 is bundled with T59, a performance task, in one pool tree and one landing, so 451 FR-013's ordering is not changed by the answer. The answer understates it, though: FR-013 also counts a task that makes 'the landings or the builders' loop faster', and T60's own item 12 justifies itself by removing a 38-minute refusal and a second builder run; the line should read yes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T59 (phase 1: the likeness test counts the lane's tree as a builder's; found by T10's measurement)",
+    "### T59 Approach (checklist part A)",
+    "### T60 (phase 1: a build half's hand-in refused for the feature-close ask; found by T10's measurement)",
+    "### T60 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T59-lane-by-holder",
+     "summary": "The likeness script tells the lane's tree by its pool-log holder word `lane` (T13's reserved word, shared with the guard), not by a `-land` path suffix; held_spans ends a hold at an adopt for the lane, and sample_rows counts held without it.",
+     "class": "within",
+     "why": "An implementation choice of how to leave the lane out of trees held. Counting builders' trees only is what FR-010's like window compares, and it keeps the night's 3.19 and the next window on the same footing. It narrows nothing the GM asked or the spec requires."
+    },
+    {
+     "id": "T59-sampler-no-code-change",
+     "summary": "The sampler already leaves the lane out since T13; the 215 lane samples came from a process started before T13. No code change, and a fixture pins held without the lane.",
+     "class": "within",
+     "why": "The block measured why the samples listed the lane (a stale process, not code) and pins the right behavior with a test. That test is enforcement of FR-010's figure, not unrequested scope."
+    },
+    {
+     "id": "T59-T61-filed",
+     "summary": "Restarting the sampler on rebuild is left out of T59, filed as T61, and lands before T31 reads the like window.",
+     "class": "within",
+     "why": "This is a known defect, so it is filed and ordered ahead of the only consumer it affects (T31), not carried past it. Nothing the request or the spec asks is narrowed."
+    },
+    {
+     "id": "T60-close-put-off-for-build-half-only",
+     "summary": "T44's Later mode splits in two. Closing (a build half's hand-in) puts off the section's two asks and the feature close; Later (a measurement's) puts off the two asks only and still asks the close. A fix, a closing half, make tick, tick --land-check and Pass::Landing ask everything, and the first pass's own ledger-row check stands at every kind.",
+     "class": "within",
+     "why": "Request item 2 and SC-002 say a builder hands in once its change is ready to land, and a refusal is fixed by the builder that has the context. A feature's report and close rows are the closing half's work, and a closing half always follows a build half, so asking them of the build half refused work that no fix of its own could answer (451 T537, 38 minutes and a second builder). The landing still asks the close, so FR-008 holds. This round also removes the measurement limb that round 1 BLOCKED: a measurement has no closing half after it, so its hand-in still owes the close, as SC-002 requires. The block calls this a narrowing of the task line, but the task line is the session's own wording, not the GM's request or the accepted spec. Against those it is no narrowing, and it is closer to SC-002 than the earlier text was."
+    },
+    {
+     "id": "T60-performance-classification",
+     "summary": "T60 is now classed as performance work under 451 FR-013 (it makes the builders' loop faster). The earlier text said no.",
+     "class": "within",
+     "why": "451 FR-013 counts a task that makes the builders' loop faster. Removing a refusal that cost a second builder's run fits that wording. This is a scheduling label and narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T61 (the memory sampler runs the code it started with for its whole `L7R_SAMPLE_MAX_H`; found by T59)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T61 scope",
+     "summary": "Fix the memory sampler so it does not keep running pre-landing code for its whole L7R_SAMPLE_MAX_H (215 samples listing `lane` as held from code T13 replaced).",
+     "class": "within",
+     "why": "A wrong outcome in a measurement tool (samples computed by replaced code) whose output feeds T31's like window, i.e. the FR-010 / SC-005 before-and-after comparison the GM asked be read honestly (his seventh process-reviewer message). Fixing a known defect found by T59 before T31 reads the window is fix-as-we-go, not added scope."
+    },
+    {
+     "id": "D1",
+     "summary": "Re-exec the sampler when <proc>/self/exe's device+inode differ from the path it was started from, instead of stamping a binary id on each sample for readers to filter.",
+     "class": "within",
+     "why": "A mechanism choice for the fix; it removes the defect rather than leaving a hole in the window and a filter in every reader. Narrows nothing asked."
+    },
+    {
+     "id": "D2",
+     "summary": "The re-exec keeps pid and pid file; hours count from --first so L7R_SAMPLE_MAX_H still bounds the whole run; sampler.log records the re-run.",
+     "class": "within",
+     "why": "Preserves 451 T274's D3 (pid file names the sampler) and D13 (max hours bound a run) rather than relaxing them."
+    },
+    {
+     "id": "D3",
+     "summary": "A re-run that cannot exec (path missing, ETXTBSY mid-build) is ignored: that sample is taken in the old code and the re-run retried next sample, with no log line per failed try.",
+     "class": "within",
+     "why": "Failure handling that keeps sampling rather than stopping silently; the retry at the next sample still meets the stated goal of the rebuilt binary within about one interval. Not a carve-out from what was asked."
+    },
+    {
+     "id": "The claim (built binary, not source)",
+     "summary": "The fix's claim is stated as: samples read with the BUILT binary within one interval, not with the source, since l7r-gate.sh builds only at its next call after a landing.",
+     "class": "within",
+     "why": "An accurate statement of what the mechanism reaches, recorded in the module note and the audit; the goal in item 1 is stated against the rebuild, consistent with it. Nothing requested is dropped."
+    },
+    {
+     "id": "Live cut-over",
+     "summary": "After landing, the clone's running sampler (pre-fix code, cannot re-run itself) is stopped and started once, then its log is read for `runs its rebuilt binary` after the next landing.",
+     "class": "within",
+     "why": "The one-time step needed for the fix to take effect, plus a measured done-check."
+    },
+    {
+     "id": "Performance-work tag",
+     "summary": "T61 is counted as performance work under 451 FR-013 as a measurement tool.",
+     "class": "within",
+     "why": "FR-013 counts measurement tooling as performance work for ordering; the sampler is 451's measurement of the builders' resources. Scheduling classification, not a change to what was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T61 (the memory sampler runs the code it started with for its whole `L7R_SAMPLE_MAX_H`; found by T59)",
+    "### T61 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Detect a rebuilt binary by comparing device+inode of /proc/self/exe with the start path, and exec the path again, rather than stamping a binary id on each sample for readers to filter.",
+     "class": "within",
+     "why": "A design choice inside a defect fix (samples computed by code a landing replaced, 215 such samples observed 2026-11-27). It removes the stale-sample hole rather than filtering it, so it serves FR-010's like-window readings (T31) without narrowing anything the GM asked; the 'content id' it stands in for is T59's brief, not the GM's words."
+    },
+    {
+     "id": "D2",
+     "summary": "The re-run is an exec of the same process: pid and pid file kept, hours counted from --first so L7R_SAMPLE_MAX_H still bounds the whole run, and the re-run logged.",
+     "class": "within",
+     "why": "Keeps 451 T274's D3 (pid file names the sampler) and D13 (the hours bound a run) intact; no existing guarantee is relaxed."
+    },
+    {
+     "id": "D3",
+     "summary": "A missing path is no rebuild and an exec that returns (ETXTBSY etc.) is ignored: sample in the old code and retry at the next sample, with no log line per failed try.",
+     "class": "within",
+     "why": "A failure-handling choice that keeps sampling rather than stopping silently; the transient cases it names (cargo mid-write) clear by the next interval. Nothing the request or spec asks is left out; the no-log choice is a design call, not a narrowing."
+    },
+    {
+     "id": "claim",
+     "summary": "The fix's claim is the BUILT binary at the sampler's path within one interval, not the source; scripts/gates/l7r-gate.sh builds only at its next call after a landing.",
+     "class": "within",
+     "why": "An honest statement of the fix's reach, recorded in the module note and the audit. The source-to-build lag is the build script's existing behavior, outside T61's filed defect (the sampler running its start-time code for its whole hours) and not something the GM's request speaks to."
+    },
+    {
+     "id": "order",
+     "summary": "After T59, before T31 (which reads the like window).",
+     "class": "within",
+     "why": "Sequencing so T31's FR-010 like window is not read from replaced code; serves the request."
+    },
+    {
+     "id": "live-restart",
+     "summary": "After landing, the clone's sampler is stopped and started once (pre-fix code cannot re-run itself), then a later landing must show 'runs its rebuilt binary' in sampler.log.",
+     "class": "within",
+     "why": "Operational step and a measured done-check; adds no scope."
+    },
+    {
+     "id": "perf-class",
+     "summary": "Counted as performance work under 451 FR-013 as a measurement tool.",
+     "class": "within",
+     "why": "FR-013 counts work that measures where the builders' time goes; the sampler measures the builders' memory, which bears on how many builders the pool runs. A scheduling classification, not a change to what is built; it narrows nothing the GM asked. Noted: FR-013's words are 'where the time goes', so the classification rests on the sampler serving builder throughput."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T62 (T58's found-and-left: a lane start or stop could name a dead runner's pid, `runner::tests::a_runner_deaf_to_term_...` red 1 of 60 at load 31-86, measured 2026-11-27 (T58's lane binary 6x10))",
+    "### T62 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T62 Decision 1",
+     "summary": "Fix the stale-pid defect in the reader: holder() names the lock file's pid only where that process itself holds the lock; the writer's order (lock, then pid) is unchanged; no retry knob - in the window a start polls as it already does and a stop says the lock is held, signals nothing, and asks again.",
+     "class": "within",
+     "why": "It fixes a real defect (a start or stop naming, and a NOW=1 stop signalling, a dead or reused pid) found by T58, which the project's fix-as-we-go rule requires. Choosing the reader over the task's offered writer reorder is an implementation route to the same outcome, and the plan gives a concrete reason the reorder could not work (a loser would overwrite the live pid; the red came through shell stand-ins a work_cli reorder would not reach). A stop in the window that signals nothing is the corrected outcome, not a defect left. Nothing the request, FR-003's unchanged lock and push route, or FR-008 requires is narrowed."
+    },
+    {
+     "id": "T62 Decision 2",
+     "summary": "The proof of holding reads Linux /proc (/proc/<pid>/fd by device and inode, and its fdinfo FLOCK line).",
+     "class": "within",
+     "why": "A mechanism choice for the fix. The lane runs only in the Linux container, and the stall watchdog already reads /proc. No requirement is affected."
+    },
+    {
+     "id": "T62 coverage lines",
+     "summary": "Tests only, for the three lines the pre-gate coverage named: a work_cli test that reaches the real sleep, wake/tests.rs's n == 50 guard made an assert, and rustc/run.rs line 205 reached through the side::run_built and cover::run_job instances of leak_checked.",
+     "class": "within",
+     "why": "Tests that make the existing gate's coverage pass for code this feature wrote. They enforce the landing through unchanged checks (FR-008) and add no behavior. This is not the builder hand-in coverage that the spec struck from sketch item 2: no coverage step is added to builder-done."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T63 (<why: the finding or measurement that files it>)",
+    "### T63 Approach (checklist part A)",
+    "### T72 (make lane-start could not start the runner while the lane's tree predated the lane crate: 'holds no lock' at the first phase-2 start (observed 2026-11-28T02:1xZ, method: the start's own stderr), the tree at diagram-backlog-land's efc35ccc4f)",
+    "### T72 Approach (checklist part A)",
+    "### T73 (a carry whose file's change is already on its base read NOT VERIFIED: met carrying 461 T21, 230b5c0c9d, 2026-11-27, and it stopped the lane's first real batch 462-1 at 1136054db4, 2026-11-28)",
+    "### T73 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T72 Decision 1",
+     "summary": "At the runner's start, bring the lane's own tree to origin/main (T55's builder_tree::cli([\"lane\"]) call, one seam reset_stopped) and keep running the lane tree's own launcher (the block cites T14's Decision 6, which the bundle could not resolve), rather than running the clone's launcher.",
+     "class": "within",
+     "why": "D1 already has the lane bring its tree to origin/main (land-alone.sh step 4's rule); this applies that rule at the start too. The block's own reasons for the lane tree's launcher over the clone's - the clone may hold the coordinator's uncommitted work, origin/main is what the lane lands on - stand without the unresolved T14 citation, and neither launcher option narrows FR-003 or D1. It makes the requested lane start at all from a stale idle tree."
+    },
+    {
+     "id": "T72 Decision 2",
+     "summary": "Only a tree strictly behind origin/main with no changed or unmerged tracked file is brought up; a tree at origin/main, off it (a landing alone's commits), dirty, or whose fetch fails is left as it is and the start goes on to the build's own words.",
+     "class": "within",
+     "why": "The goal T72 states is a start from an IDLE lane tree whatever commit it was left at; a tree carrying a landing alone's commits or a pick in progress is not idle, and a hard reset there would destroy work the tree still holds while it is shared with land-alone.sh (D1, T55's pinned pick). Leaving that case untouched narrows nothing the GM or the spec asked for and leaves no defect within the stated goal: the stale-idle-tree failure the task files is fixed and tested red-then-green."
+    },
+    {
+     "id": "T72 (unlabelled) - a failed bring does not stop the start",
+     "summary": "When the bring to origin/main fails, its refusal is said once and the start goes on to the build, whose own words then report any failure.",
+     "class": "within",
+     "why": "It drops no check and hides no failure: the build and the lock wait still run and still refuse a start that cannot come up, as before T72. Error-reporting shape inside the fix."
+    },
+    {
+     "id": "T72 (unlabelled) - a behind tree is reset hard and cleaned without asking about untracked files",
+     "summary": "builder-tree lane resets hard and cleans a behind tree; untracked files are not consulted (--untracked-files=no).",
+     "class": "within",
+     "why": "D1: the lane's tree is the tool's and nobody's work lives there; the tracked-file and in-progress-pick checks (Decision 2, T55) protect the only work the spec places in it, land-alone.sh's."
+    },
+    {
+     "id": "T73 Decision 1",
+     "summary": "carry.rs's missing() holds a non-spec path HEAD already holds the commit's change to (among other changes) by counting lines of parent, commit and HEAD (change_held / holds_change), not by reverse-applying the patch.",
+     "class": "within",
+     "why": "The verified end was refusing correct work - a carry whose every change HEAD holds, through a merge=union ledger - which stopped the lane's first real batch; a check that refuses good work is a defect fixed as found (constitution XIV), not a check dropped under FR-008. The end still refuses a path HEAD truly lacks (the existing test passes unchanged and the new test refuses rust/held.rs beside the held ledger). The reverse-apply alternative was measured to fail on this very hunk. Method choice, not scope."
+    },
+    {
+     "id": "T73 Decision 2",
+     "summary": "Counts, not membership: HEAD must hold each added line at least as often as the commit's file and each removed line at most as often, with at least one count changed. Separately: a reorder-only commit is held by none of this and falls to the three earlier rules.",
+     "class": "within",
+     "why": "Two parts, ruled each. (a) Counts over membership tightens the new rule: a common line alone ('}', a blank) cannot satisfy it, so nothing the end refused for a real absence becomes accepted on a trivial match. (b) The reorder-only case is not reached by the fix and keeps the earlier fail-closed behavior; it is not a known wrong outcome carried forward - no reorder-only carry was observed refused (the observed stop, 462-1, is a union-merged addition, which the fix holds), so 'Found and left? none' is accurate and no defect is left. Both within T73's fix of the verified end."
+    },
+    {
+     "id": "T73 Decision 3",
+     "summary": "The counting rule applies in both forms: the commit form reads HEAD, the no-commit hand-in apply (carry/apply.rs, D3) reads the working tree, as missing()'s blob reading already does.",
+     "class": "within",
+     "why": "D3 asks the no-commit form to end verified like the carry; applying the same fix to the same end in both forms follows D3 and adds nothing beyond it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T63 (461 T21's found-and-left: the lane's states read twice, in the lane crate's `log.rs` and the Stop rule's `l7r_shared::lane_wake`)",
+    "### T63 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T63 D1",
+     "summary": "One reading of the lane's states, moved into l7r_shared (lane_log.rs) and re-exported by the lane crate's log.rs; lane_wake's copy deleted",
+     "class": "within",
+     "why": "D8 says the states are computed from the logs and D9's Stop rule reads them; one function for both is the plain way to have one set of states. The direction (down to l7r_shared, not the guard up to a gate crate) is forced by guard_deps. Tests move, none dropped (FR-008)."
+    },
+    {
+     "id": "T63 D2",
+     "summary": "superseded is read over every hand-in of the pool's log (World::all), the Stop rule's reading, not the lane crate's on-lane-only one",
+     "class": "within",
+     "why": "It does not narrow anything asked. It matches data-model.md's words as quoted ('a later hand-in of the same task exists') and D14 (the successor's hand-in supersedes the earlier ref). The lane crate's reading left a hand-in 'waiting' after its successor was carried, so batch::form could carry it again. That is a wrong outcome (a defect), fixed and shown red first."
+    },
+    {
+     "id": "T63 D3",
+     "summary": "One shared assembly of waiting-with-origin/main-not-asked (waiting_unasked); wake::waiting_on applies held_by on top as before",
+     "class": "within",
+     "why": "An implementation choice inside D9. The Stop rule's cost per turn and the coordinator wake behavior are unchanged."
+    },
+    {
+     "id": "T63 D4",
+     "summary": "holds_at's 'no hand-in ever' test reads parsed hand-ins, so a malformed done line no longer starts the for-each-ref",
+     "class": "within",
+     "why": "No verdict changes, because a malformed line was never a hand-in. This only removes a needless git call. It touches nothing FR-005 or D9 require."
+    },
+    {
+     "id": "T63 D5",
+     "summary": "The runner lock probe (lane_wake::RUNNER_LOCK/runner_lives beside runner::LOCK/held) stays duplicated",
+     "class": "within",
+     "why": "T63's subject is the lane's computed states (D8). The lock probe is not a state reading, and the plan records no wrong outcome from the two probes of one file. A difference with no wrong outcome is not a defect (constitution XIV), so leaving it narrows nothing that was asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T65 (`make lane`'s status lists the repairs the queue's reader keeps open: found by T16)",
+    "### T65 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T65 approach: reuse l7r_shared's reader",
+     "summary": "repairs_open returns the ids of l7r_shared::builder_queue::repairs::open(common), reused directly rather than a third copy of the rule",
+     "class": "within",
+     "why": "Implementation choice serving FR-005's status and FR-004's queue entry; one rule instead of a second copy narrows nothing the GM asked for and is in the spirit of FR-009's reuse."
+    },
+    {
+     "id": "T65 approach: report's third argument, runner/run.rs kept out",
+     "summary": "status computes the open list from the clone's common directory and passes it to report; log::World gains no field so runner/run.rs (T18's file) is untouched",
+     "class": "within",
+     "why": "Plumbing and task coordination only; changes no behavior the request or spec describes."
+    },
+    {
+     "id": "T65 approach: old in-memory reader removed",
+     "summary": "the reader that took an eject line's id as open until a hand-in's repair_of answered it is deleted",
+     "class": "within",
+     "why": "Replacing the status's reader with the queue's is the task; its behavioural consequences are ruled separately under Decision 1 (supersession) and Decision 2 (eject line without an entry)."
+    },
+    {
+     "id": "T65 Decision 1a: listed before the offer's in-flight and kind filters",
+     "summary": "the status lists every open entry, including one a builder currently holds or one of a kind not offered to the asker",
+     "class": "within",
+     "why": "It lists more, not less: a repair being worked is still owed, so the coordinator's status (FR-005) loses nothing the request asked it to show."
+    },
+    {
+     "id": "T65 Decision 1b: a superseded repair is closed",
+     "summary": "a repair whose task is handed in again after its ejection is no longer listed open, though no hand-in carried repair_of (the red test's r1)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged against request.md and FR-004/SC-003 directly, not on T16's Decision 3 (not in the bundle). The request's purpose is that an ejected change is not lost: it returns to the queue and lands through the gate. A later hand-in of the same task carries that change back to the lane, where it passes the same gate and push checks (FR-003, FR-008); if it is red again it is ejected again and a new repair is filed (FR-004). Nothing the request protects is lost, and listing r1 would tell the coordinator a repair is owed that no command hands out, defeating the status's purpose (FR-005)."
+    },
+    {
+     "id": "T65 Decision 2: an eject line with no repair entry is listed by no one",
+     "summary": "the status now needs the repairs.jsonl entry; an eject line naming an id no entry holds is not shown",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The block's first label, 'the algorithmically easier route', carries no weight: ease of implementation is not a ground for an exception. The ruling rests on one ground only: the block states that the runner files the entry before its eject lines (repairs.rs's module doc), so the writer cannot produce an eject line without an entry and the case arises in no real log. That premise is the block's assertion and was not verified here (the bundle forbids reading the repository); if the writer can append an eject after a failed filing, the case is reachable, an ejected change would be invisible to both the queue and the status, and this ruling would not hold."
+    },
+    {
+     "id": "T65 Decision 3: red first",
+     "summary": "status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_does failed on the old code (1 of 6 lane::tests, 2026-11-27), 75 of 75 after",
+     "class": "within",
+     "why": "Evidence for the change, not a scope decision; the test enforces the behavior the block implements."
+    },
+    {
+     "id": "T65 Approach checklist (part A)",
+     "summary": "goal, constraints, exits and done measure: lane crate tests and make builder-checks for the lane and shared crates",
+     "class": "within",
+     "why": "States the same goal as the block and decides nothing the spec leaves open; its figures carry a date and method."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T67 (T18's arbiter repair entry briefed as a red one: its `attempt` is the trigger, which the brief and the offer named as the gate's output)",
+    "### T67 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T67 Decision 1",
+     "summary": "An arbiter repair's brief names the ruling as its row (specs/<spec>/arbiter.jsonl line <n>, last row holding the trigger, as rulings_of reads it) rather than copying it; the file alone where no row holds it.",
+     "class": "within",
+     "why": "Serves FR-004/SC-003 and US4: the ejected change returns as a repair for a fresh builder given what it needs. Pointing at the ruling's row instead of a nonexistent 'gate's output' file is how the repair is carried out; nothing asked is dropped."
+    },
+    {
+     "id": "T67 Decision 2",
+     "summary": "The clone is named once and the second attempt by file name in the first's shared directory, to keep the brief's block under the prefix guard's 2,000-character cap (three whole paths measured at 2,039, 2026-11-27); paths outside the clone or in other directories named whole.",
+     "class": "within",
+     "why": "A presentation choice that keeps the existing guard satisfied (FR-008: no check dropped). The builder still receives the ruling and both attempts in full by path; nothing of the request narrows."
+    },
+    {
+     "id": "T67 Decision 3",
+     "summary": "crates() reads no unit of a why=arbiter entry, so an arbiter repair's offer names no CRATE (it had offered CRATE=\"continue: fix the\").",
+     "class": "within",
+     "why": "A defect fix (a wrong outcome: the offered command named a crate that does not exist). Removing a bogus CRATE does not narrow what a repair builder is given; FR-004's repair still dispatches with the ruling and attempts named."
+    },
+    {
+     "id": "T67 Decision 4",
+     "summary": "The stop line supplying the attempts is matched on batch AND trigger (why=arbiter); a batch with no such line reads no attempts.",
+     "class": "within",
+     "why": "Stricter matching so idle/pid stop lines and other pins are not misread as this repair's attempts; it makes FR-004's repair point at the right red attempts and does not narrow scope."
+    },
+    {
+     "id": "T67 Approach scope",
+     "summary": "All reads live in l7r_shared; the lane crate and lane_wake.rs untouched; fixtures use T18's own line shapes since no real arbiter repair exists yet.",
+     "class": "within",
+     "why": "Implementation placement and test fixtures inside FR-004's repair path; no requested behavior is excluded, and no known defect is left (the one found is fixed as Decision 3)."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T54 to T67, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

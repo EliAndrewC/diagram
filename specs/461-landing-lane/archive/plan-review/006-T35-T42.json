@@ -1,0 +1,772 @@
+{
+ "blocks": {
+  "### T35 (<why: the finding or measurement that files it>)": {
+   "sha256": "d8b58ae3193980712b572abe14c57afc3d5ece6e6b86d181ec41cd10a3928b1a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T35 Approach (checklist part A)": {
+   "sha256": "1fc333141f1a11fa50525d58055d2a8132c51d52d0df828c2062f3eedfb6cab3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)": {
+   "sha256": "c39c3a72019bacb9339a2382b16940cecebe34a79b196f72b87670761766d77b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (<why: the finding or measurement that files it>)": {
+   "sha256": "dc847b818b674c921f73c225ed0aaff49dc81e77696f7385e745860981bc66f4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T36 Approach (checklist part A)": {
+   "sha256": "f9d046202bd4bc86b7486154ae32e7a11d8791c87a82cbdcf24746d76b2f0bc8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die \"scripts/land-alone.sh holds no PYLIB\"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)": {
+   "sha256": "abb8af05b3dc4e3d8091adccab554021130570db0d3687ebb5072e40180c7ee3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T37 (T34's Found and left: the push table's delta-scoped rows read their own merge base at hand-in)": {
+   "sha256": "e5c2f4fb71462a9e0ea0103fd843484c4fd8cced863ec4797bd5a9d4be8486b1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T37 Approach (checklist part A)": {
+   "sha256": "47389de19cbfd6c95639460df39955e220e6da67f345957e2714357c555a7604",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T38 (T34's builder, 2026-11-27: the first pass's in-process claims calls never see the hand-in base; T40 built here)": {
+   "sha256": "6e7ef1130a1cca25a741c91c4a96fe8c9a162ec3576068c323167867ea75fcf5",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T38 Approach (checklist part A)": {
+   "sha256": "d633269d335d3d63e8208bfe0cc281c7bd63503600d44456a976b014216df567",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T40 Approach (checklist part A)": {
+   "sha256": "65c6e9a68f9f65504de6c667097094a0945b0912bd7982d5f49efaee69aa0987",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T40 (T34's builder, 2026-11-27: the claims gate's owed-with-no-flight refusal reads no base at hand-in; spec-fidelity's MODE 1 ruling, three bounds)": {
+   "sha256": "c35c0334a8bf2818927b31a86313e7715a414773635bd0f86e07b224af3687cb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T41 (T37's Found and left: the claims gate's form-problem delta, stale and counters read their own merge base at hand-in)": {
+   "sha256": "3f146ae85d16a45ce73a58f2345fda4b4185d9b08ccf1deeeef7128363d488af",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T41 Approach (checklist part A)": {
+   "sha256": "fc9663cfd62a997782b84a25d9de040f6d298b950c6c6b92fd98e247f693839d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T42 (T37's Found and left: two of the four gates read their own merge base below T34's reader at hand-in)": {
+   "sha256": "36d7f4c593c1d95a8544e95b0ba5203a793321746a92465b75ee0d8b7708d22e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T42 Approach (checklist part A)": {
+   "sha256": "9b48617223444042d584a5013909296a7790d50a33b81340c05681fb33a39e03",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T35": {
+   "section_sha256": "cc117c0dfb4186f6ec4950586a0f2c1a467f19ed36c144d62e0a28ca00d34af1",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T36": {
+   "section_sha256": "2cfc9423c3629a67372aac5c26840a24d34e2d4e422a91f04e1ab2d96c09733a",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T36 D1",
+     "summary": "A gate verb of its own (own-split), not closing-split as it is, so review-tree's rule (a file no task names stays out unless FILES= names it) is kept; the attribution (closing_split::claims, dirty_of) shared, not copied.",
+     "class": "within",
+     "why": "Keeps make verify working once T30 retires land-alone's step 3, with review-tree's own rule unchanged: serves FR-008 (a change lands only through the same checks as today) and the lane's own sequencing. A route choice, narrowing nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T36 D2",
+     "summary": "A claim is the bundle's where its event log is <F> or <F>-* and its task is one of the bundle's (T=a,b or space-separated), as the Python matched.",
+     "class": "within",
+     "why": "Keeps the rule being replaced; the printed own/unnamed/other lines are a caller interface review-tree.sh reads, not an exactness standard. Nothing asked is narrowed."
+    },
+    {
+     "id": "T36 D3",
+     "summary": "A SECTIONED file (plan.md, tasks.md, plan-review.json under the feature's specs/ dir) is no one's, the review commit keeping HEAD's copy; matched for the short F and the slug alike, a fix over the Python's literal specs/<F>/.",
+     "class": "within",
+     "why": "Parity plus a bug fixed on purpose as found (fix as we go, constitution XIV): the old literal match missed specs/461-landing-lane for F=461. A fix of a wrong outcome is within, not a narrowing."
+    },
+    {
+     "id": "T36 D4",
+     "summary": "The put-back rule (leaves_change, 451 T202) is not ported: a file the bundle edited and reverted while another task's change remains goes into the review commit whole; filed as T92, to land before T29 (the block's own statement; T92's text and the T29/T30 order are not in the bundle).",
+     "class": "within",
+     "why": "Judged on the outcome, not on how rare it is: the review commit becomes a superset - every one of the bundle's changes is still in it and reviewed, so no bad work passes and nothing of the existing review is dropped (FR-008, the indexed requirement the block should have named, is met: the same review runs over at least the same content). No refusal of good work is shown either; over-inclusion of another task's diff is a difference in what the reviewer is shown, not a wrong outcome measured. The premise 'no review commit since pool trees has met one' is zero trials (the block's own figures show no review commit built since pool trees) and the case stays reachable (the block says the split still serves the session's uncommitted edits and what a builder left), so this ruling does NOT rest on that premise. Should a review ever refuse a bundle for another task's change, that is a defect and T92 is owed at once, not at T29."
+    },
+    {
+     "id": "T36 D5 (unlabeled)",
+     "summary": "closing_split::cli's git and event-log reading factored into read_clone and now(), closing-split's behavior unchanged (79 of 79 in test-closing-checks.sh, 2026-11-28).",
+     "class": "within",
+     "why": "A refactor to keep one copy of the attribution, with the landing check's own suite green; narrows nothing asked."
+    },
+    {
+     "id": "T36 D6 (unlabeled)",
+     "summary": "Verification stops at the 31-case review-tree suite (real review-tree.sh, real own-split, a scratch clone with no land-alone.sh) and the crate tests; no real make verify over a bundle was run; make hooks-test whole left to the batch gate.",
+     "class": "within",
+     "why": "The suite exercises the task line's own named check ('make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh') against the real script and real verb, red first (26 failing on the old script with T30's message) then green; the batch gate still runs the whole suite, so no existing check is dropped (FR-008)."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "Answer the fifth-builder question with a trial at five (a like window, read against section 7), not a count; the rust-analyzer dealt with first (T157)",
+     "class": "within",
+     "why": "A recommendation answering the question the heading relays (whether to add a fifth builder). The GM's own words for T35 are not in the bundle's request.md, so this is classed against the task line and FR-010 only."
+    },
+    {
+     "id": "D2",
+     "summary": "Section 7's back-off thresholds for the trial, each a GUESS knob",
+     "class": "within",
+     "why": "Knobs labeled GUESS for a trial the plan runs; FR-010's concurrency rule is kept. Note: no threshold reads hand-ins outrunning landings or tokens per landed task (see lane-queue-wait and D5)."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary at 16:00Z 2026-11-28, read from the build step by hour",
+     "class": "within",
+     "why": "Read from the logs rather than picked, which is how FR-010 says a window's conditions are to be stated."
+    },
+    {
+     "id": "D4a",
+     "summary": "The builder count knobs (builder_queue::BUILDERS, builder_pool::CAP) are not set by T35; deferred to T159 after the trial",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The task line asks for the knob set by the result. The result is 'trial at five', which can be set (to five, as a GUESS for the trial), so setting it is not impossible. The authority given, 'the brief's rule that a measurement changes no source', is not the GM's anywhere in request.md or the spec, and a dispatcher's brief cannot carry an exception. The block's own T161 finding shows the cost: the session already runs a fifth tree while the hooks read four, so the trial runs unguarded. Its scope is also decided by an unmeasured premise: the GM's 'settled for now', as relayed, asks for a provisional number, and none is set."
+    },
+    {
+     "id": "D4b",
+     "summary": "No dev/audits/ entry for the count, though the count was raised to five in practice (b2 made 20:06:40Z)",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The count was changed in operation, so 'nothing is set' is false in fact, and the change has no audit record. The task line's audit entry exists to record exactly such a change."
+    },
+    {
+     "id": "D5a",
+     "summary": "Total tokens per landed task by model (451 T532) left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "At five it cannot be measured yet, and that part is legitimately deferred. At three against four the record holds regime A's windows (11.6 h and 14.2 h), and the block reports throughput from them, so 'windows the record does not yet hold' is false for that comparison. FR-006 and the GM's fifth message ('just as important as task throughput') give tokens throughput's standing, and 'does the machine carry a fifth' narrows the relayed question, 'whether to add a fifth builder'. If A's coordinator integration makes tokens there not carry past the lane, state the figure with that caveat, as the block does for hand-ins. Do not drop it."
+    },
+    {
+     "id": "D5b",
+     "summary": "Cross-blocking row left to T159",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "SC-005 names the cross-blocking row as no higher. Whether more builders block each other more is directly on the question of adding a builder, and the claim that it does not bear on it is asserted rather than measured. At three against four it is readable from A as the hand-ins are; at five it is deferred legitimately."
+    },
+    {
+     "id": "lane-queue-wait",
+     "summary": "The task line's lane queue wait row dropped as 'not a builder's blocking time'",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The relayed question's premise is that the lane is no longer the limit, and the lane's queue wait is the measure of that premise. SC-005 counts landed tasks, not hand-ins. With D6 counting hand-ins and no D2 threshold reading the lane, nothing in the trial would show a fifth builder's hand-ins piling up unlanded. The post-T101 record (0.60 h at four, 0.20 h at five) is short, but can be stated with its window, as FR-010 asks."
+    },
+    {
+     "id": "D6",
+     "summary": "Throughput counted in hand-ins, not landings",
+     "class": "within",
+     "why": "The task line itself asks for hand-ins per wall hour and per tree-hour. That landings are not read is ruled under lane-queue-wait."
+    },
+    {
+     "id": "trial-started",
+     "summary": "A fifth tree b2 made at 20:06:40Z so the trial runs now",
+     "class": "within",
+     "why": "Running the trial D1 recommends is within the question. Note that it contradicts D1's own order (T157 first) and runs with the hooks blind to the fifth tree (T161 not landed). That bears on D4a and D4b and is not a separate ruling."
+    },
+    {
+     "id": "perf-class",
+     "summary": "Classed [perf] under FR-013",
+     "class": "within",
+     "why": "Classing a measurement task as performance work narrows nothing. The citation dangles: spec-cited.md records that feature 461 holds no FR-013."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The recommendation is four with a trial at five, read against the record's section 7 thresholds, the rust-analyzer dealt with first (T157); not a settled count of five.",
+     "class": "within",
+     "why": "The GM's sixteenth message (verbatim in request.md) asks that the builder count be measured and that the session 'settle on something for now'. Four, with five on trial and stated fall-back thresholds, is a settled answer. Declining to settle on five follows FR-010: a minutes-long window at five is not a like window to hours at four. The 2026-11-28 fifth-builder question is on file only as the brief relays it, so it is not relied on here."
+    },
+    {
+     "id": "D1b",
+     "summary": "The trial was started out of D1's own order: the fifth tree was made at 20:06:40Z on 2026-11-28 with the analyzer running and the hooks reading four, and it keeps running so until T159 lands. The record and the audit entry state this.",
+     "class": "within",
+     "why": "This is an operating state that is disclosed, and it narrows nothing the GM asked: the count is still measured and settled, and the trial is still read later by T159. Whether it is wise to run five while the analyzer holds 3.0 GiB is a design and safety question, not a fidelity one. FR-010 still binds T159: its reading of the trial must say the analyzer ran during the window, since a section-7 fall-back caused by the analyzer is not evidence against five."
+    },
+    {
+     "id": "D2",
+     "summary": "Every threshold of the record's section 7 is a GUESS knob seeded from the four-tree rows and to be moved by the trial.",
+     "class": "within",
+     "why": "Recorded, tunable thresholds serve the sixteenth message's 'handled by the process reviewer in the long run' and 'generally monitoring this'. Nothing asked is dropped. The fix-median threshold is a per-task figure, and FR-007 binds it (see FR007)."
+    },
+    {
+     "id": "D3",
+     "summary": "The cold/warm regime boundary is put at 16:00Z as a judgment, and the tables are printed again at 15:00Z to show that no reading turns on it.",
+     "class": "within",
+     "why": "A method choice inside the measurement. It is made visible and checked for sensitivity, which serves FR-010's 'say what was going on'."
+    },
+    {
+     "id": "D4",
+     "summary": "The count is recorded as four with five on trial in dev/audits/builder-count.md. The source constants builder_queue::BUILDERS and builder_pool::CAP are not edited by this measurement task, and T159 moves them to five as its first step. Until then the session runs five trees while the hooks read four, which is stated in the audit entry and filed as T161 to land before T159.",
+     "class": "within",
+     "why": "The constants are left at four, which is the count the record settles. So the knob stands as the result gives it, and the brief's rule that a measurement changes no source decides who moves it. The gap is the five trees running under four-tree hooks: the pool-idle guard is silent with a fifth tree free, and the sweep keeps four caches. That gap is a defect and is disclosed, and it is filed as T161 to land before T159, the next step. It is not left in place and does not narrow the GM's request."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows, each with its time-weighted trees held, and reported as not comparable across counts, with the reason. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "FR-010 requires figures read with their concurrency, and reporting that the windows are not like windows applies it. SC-005 and FR-006's before/after reading are the feature's criteria over a like window after it lands. That window does not exist yet, so they are not T35's to discharge. FR-006's 'by kind' split belongs to that before/after reading, so it is not owed by this count reading. The GM's words ask for no per-model figure."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, and the lane's queue wait is read beside it with a section-7 threshold of its own.",
+     "class": "within",
+     "why": "The landing side is guarded rather than dropped, so the throughput purpose is kept. That the rate is read without task size is ruled under FR007."
+    },
+    {
+     "id": "FR007",
+     "summary": "Approach item 2 states that 'no per-task figure is compared across counts here', so FR-007's task size is not given. Yet the block compares per-task figures and task rates across counts with no size beside them. These are hand-ins per wall hour and per tree-hour (6.36 vs 7.80, 2.12 vs 1.95), a code task's brief-to-hand-in median (19.7 vs 19.5 minutes), and tokens per landed task over three windows (260.7M / 25.2M / 140.9M). D2 also sets a fall-back trigger on 'a fix's median over 30 minutes' with no size.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 says every per-task figure is read beside the task's size and 'never alone', and SC-005 reads landed tasks per hour beside size. The block's own text contradicts the plan's statement that no per-task figure is compared across counts. Nothing makes size impossible to give: 451 T512's lines exist, and `make task-time` was already run over these windows. The GM's words imply no such exception. Applying FR-007 defeats no stated purpose; it is the guard for exactly this comparison. The fix-median trigger is a decision rule that would send the count back on tasks that were merely larger. The fix: state task size (451 T512's test and non-test lines) beside each of these figures, or say where the record gives it, and correct approach item 2. Alternatively, drop the cross-count framing of the figures that cannot be read beside size, and give the fix-median threshold a size condition."
+    },
+    {
+     "id": "T157",
+     "summary": "The rust-analyzer started by the session's LSP plugin (3.0 GiB) is left unfixed here and filed as T157, to land before T159.",
+     "class": "within",
+     "why": "It is a defect: it raises the memory floor so that the worst coincidences would pass the cap. It is filed to be fixed before the next step reads the trial. A measurement changes no source, and the plugin is the GM's setting."
+    },
+    {
+     "id": "T162",
+     "summary": "Builds the slots do not bound (the 8.43 GiB warm peak with only prewarm lines) are left untraced here and filed as T162, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step. It is outside a measurement's remit to fix."
+    },
+    {
+     "id": "T163",
+     "summary": "make sampler-report does not give the rows this question needs and does not show a process outside the builds. It is left as is here and filed as T163, to land before T159.",
+     "class": "within",
+     "why": "It is filed to be fixed before the next step, and a measurement changes no source."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "The answer to the fifth-builder question is a trial at five read against the record's section 7, the analyzer (T157) first; the trial the session already started out of that order is recorded as such.",
+     "class": "within",
+     "why": "Ruled on the GM's sixteenth message as written in request.md: 'is it correct for it to be 4 on this host?' and 'do those measurements and then settle on something for now'. The fifth-builder question is not verbatim in request.md and is not counted. Settling on four (D4) and trialling five with stated back-to-four conditions measures and settles, and drops nothing he asked for. The record says plainly that it cannot yet tell whether five adds hand-ins, which is an honest reading of a 0.2 h window, not a carve-out."
+    },
+    {
+     "id": "D2",
+     "summary": "Every section-7 threshold of the trial (OOM, memory sample/minute, memory stall, CPU stall, load, fix minutes by size band, slot wait, release-to-handout) is a GUESS knob seeded from the four-tree rows.",
+     "class": "within",
+     "why": "How the trial is read and when it falls back is the plan's to set. The fix-minute thresholds are set by size band, which FR-007 asks for, and the GUESS labels keep them tunable, which matches what the GM said on 2026-11-28 about knobs the process reviewer can adjust."
+    },
+    {
+     "id": "D3",
+     "summary": "Cold/warm regime boundary set by judgment at 16:00Z, with the tables printed again at 15:00Z to show no reading turns on it.",
+     "class": "within",
+     "why": "This is a choice of method inside the measurement, and the sensitivity re-run is FR-010's spirit of saying what was running when a figure was taken. Nothing asked for is narrowed."
+    },
+    {
+     "id": "D4",
+     "summary": "The settled count is four with five on trial, written as dev/audits/builder-count.md; the source constants builder_queue::BUILDERS and builder_pool::CAP move to five as T159's first step, since a measurement changes no source.",
+     "class": "within",
+     "why": "'Settle on something for now' is met: four is settled and recorded, and it is already the constants' value, so nothing the GM asked to happen now is put off. Only the move to five waits for T159, and five is the trial's, not the settled count. The hooks reading four while five trees run is stated, and that gap is filed (T161) to land before T159."
+    },
+    {
+     "id": "D5",
+     "summary": "Tokens per landed task and the cross-blocking row are read over three windows with their trees held, and no comparison is made across the builder count. SC-005's comparison at five is T159's second step.",
+     "class": "within",
+     "why": "Tokens are not dropped. They are read with each window's concurrency stated, which FR-010 requires, and SC-005's before-and-after comparison is assigned to T159's second step. No like window after the lane exists yet to compare against. Holding the comparison until that window exists is a choice of timing inside FR-006, FR-010 and SC-005. The missing size beside these figures is judged separately as D7."
+    },
+    {
+     "id": "D6",
+     "summary": "A builder's pace is counted in hand-ins, with the lane's queue wait read beside it and given its own fall-back threshold.",
+     "class": "within",
+     "why": "The GM's question is how many builders the host should run, and a builder's output is its hand-in. The landing side is not dropped: hand-ins piling up unlanded send the count back to four, so throughput to main still governs."
+    },
+    {
+     "id": "F1",
+     "summary": "Found and left: the rust-analyzer's 3.0 GiB (T157), the hooks reading four with five trees (T161), builds the slots do not bound (T162), and sampler-report's missing rows (T163) are filed, not fixed, each landing before T159.",
+     "class": "within",
+     "why": "A measurement task changes no source. Each defect is filed to land before the step that depends on it (T159 reads the trial and moves the knob), so no known defect is carried past that step."
+    },
+    {
+     "id": "D7",
+     "summary": "FR-007 left out for tokens: the tokens-per-landed-task figures (260.7M / 25.2M / 140.9M) are reported with no task size, on the stated ground that 'no size is set beside a comparison that is not made' (Approach item 2 says the same), and the tenfold swing is put down to when the landings fell and not the trees held.",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "FR-007 as accepted reads: 'Every per-task figure is read beside the task's size ... never alone.' Tokens a landed task is a per-task figure. Size is not impossible to give: t35-size.py already derives sizes from the done commits for these windows' other figures, and the block itself shows regime C's tasks are about twice A's (224/352 lines against 94-110/108-118). Nothing in the GM's words implies the exception. Applying the rule would serve its purpose, not defeat it. The figure is not only reported but read: the swing is put down to landing timing 'and not the trees held', a conclusion about the builder count drawn from a per-task figure with size unstated, which is the reading FR-007 exists to stop. Fix: state each window's task size (non-test and test lines, from t35-size.py over the same three windows) beside the three token figures in the bullet and the record's section 3c, and say whether size accounts for any of the swing. Drop the 'no size is set' sentence."
+    }
+   ],
+   "tasks": [
+    "T35"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T35 (the GM's sixteenth process-reviewer message of 2026-11-27 asked that the number of builders be measured and settled for now, and on 2026-11-28 he asked whether to add a fifth builder now that the lane is no longer the limit)",
+    "### T35 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "the recommendation is a trial at five against section 7's thresholds; the fifth tree was made 20:06:40Z on 2026-11-28 ahead of T157, recorded as such",
+     "class": "within",
+     "why": "Judged against the sixteenth message only. The fifth-builder question is relayed and request.md says so. That message asks 'do those measurements and then settle on something for now'. The count in force is settled: four (D4 and the audit entry, the value the constants already hold), with five on trial under back-to-four triggers. A trial at five reads a further count. It settles nothing less than was asked. The out-of-order start is the session's act, recorded in the record and the audit entry rather than hidden, and it narrows nothing the GM asked."
+    },
+    {
+     "id": "D2",
+     "summary": "every threshold of section 7 is a GUESS knob seeded from the four-tree rows (OOM, 9.0 GiB sample, stall, load, fix minutes by size band, slot wait, release-to-handout)",
+     "class": "within",
+     "why": "These are the back-out rules of the trial D1 runs. The fix-minute trigger is set by size band (FR-007). There is no token trigger, but tokens are not dropped: D5 hands FR-006's reading at five to T159, the task that sets the knob."
+    },
+    {
+     "id": "D3",
+     "summary": "the cold/warm boundary at 16:00Z is a judgment, and the tables are printed again at 15:00Z",
+     "class": "within",
+     "why": "This is a measurement choice the request leaves open. Re-reading at a second boundary shows that no reading turns on the judgment, which is FR-010's 'what was happening' stated."
+    },
+    {
+     "id": "D4",
+     "summary": "the count is four with five on trial, written in dev/audits/builder-count.md; builder_queue::BUILDERS and builder_pool::CAP are not moved here, and T159 moves them first",
+     "class": "within",
+     "why": "The settled number, four, is what both constants already hold, so 'settle on something for now' is met in this task with nothing to edit. Moving them to five belongs to the trial, which is T159 of the same feature, ahead of the process reviewer as the GM asked. Neither the request nor the spec says which task edits the constants. The split also follows the measurement kind's no-source rule, which a hook enforces."
+    },
+    {
+     "id": "D5",
+     "summary": "tokens a landed task and the cross-blocking row are read over three windows, reported as not comparable across the count, with reasons; SC-005's comparison is T159's",
+     "class": "within",
+     "why": "FR-006 and FR-010 forbid comparing windows whose concurrency differs bare, and the windows' trees held are stated. FR-007 is applied: the three windows are of one size. SC-005 is defined 'over a like window after the feature lands', which does not exist yet, so handing it to T159 narrows nothing."
+    },
+    {
+     "id": "D6",
+     "summary": "a builder's pace is counted in hand-ins, with the lane's queue wait read beside it under a threshold of its own",
+     "class": "within",
+     "why": "The question is how many builders the machine carries. Hand-ins are the builders' output, so they are the quantity that moves with the count. Landing throughput is not dropped: the queue wait is read, and its section 7 threshold sends the count back when hand-ins pile up unlanded."
+    },
+    {
+     "id": "no-cross-regime",
+     "summary": "regime C's minutes are not compared with A's (tasks twice the size); hand-ins at three and four in A are compared as like-sized work",
+     "class": "within",
+     "why": "FR-007 and FR-010 applied literally. Declining a comparison across sizes and concurrency is what those requirements demand."
+    },
+    {
+     "id": "left-T157",
+     "summary": "the rust-analyzer's 3.0 GiB is left, filed T157, to land before T159",
+     "class": "within",
+     "why": "This is a finding, not something the request asked T35 to fix. The plugin is the GM's setting, a measurement changes no source, and it is filed and ordered ahead of the task that reads the trial."
+    },
+    {
+     "id": "left-T161",
+     "summary": "the pool-idle Stop guard and the scratch sweep read four trees while five exist: a fifth tree left unfilled is refused by nothing, and its cache can go cold; left, filed T161, to land before T159",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "This one is a defect in the constitution's sense: a guard that passes bad work (an idle fifth tree), live now because the fifth tree exists. It is left because T35 is a measurement whose kind may not edit source, which builder_brief_hooks.rs refuses. Doing the fix here is therefore not possible, as opposed to merely inconvenient. The fix is filed as T161 and ordered before T159, the task that sets the knob to five. The interim (five trees, hooks reading four) is stated in the audit entry. The cost while it stands is lost throughput or a cold build, never a wrong landing. That does not gut the request's purpose, which is to settle the count soon."
+    },
+    {
+     "id": "left-T162",
+     "summary": "builds the slots do not bound (the warm 8.43 GiB peak with only prewarm lines) are left untraced, filed T162, before T159",
+     "class": "within",
+     "why": "The builds are not yet traced, so no defect is established. The finding is filed, ordered, and outside what T35 was asked to do."
+    },
+    {
+     "id": "left-T163",
+     "summary": "make sampler-report lacks the rows this question needs and shows no process outside the builds; filed T163, before T159",
+     "class": "within",
+     "why": "A report that lacks rows is a gap, not a wrong answer. Leaving it as filed work narrows nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T36 (phase 4: `make verify`'s review tree read its attribution out of land-alone's text - `scripts/gates/review-tree.sh` step 2 took the PYLIB of `scripts/land-alone.sh` and ran its `split`, so T30's retirement of land-alone's step 3 would make every `make verify` die \"scripts/land-alone.sh holds no PYLIB\"; found by 461 T03's grep, `dev/measurements/2026-11-27/461-t03-land-alone-callers/output.txt`)",
+    "### T36 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T36 D1",
+     "summary": "A gate verb of its own (own-split), not closing-split as it is, so review-tree's rule (a file no task names stays out unless FILES= names it) is kept; the attribution (closing_split::claims, dirty_of) shared, not copied.",
+     "class": "within",
+     "why": "Keeps make verify working once T30 retires land-alone's step 3, with review-tree's own rule unchanged: serves FR-008 (a change lands only through the same checks as today) and the lane's own sequencing. A route choice, narrowing nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T36 D2",
+     "summary": "A claim is the bundle's where its event log is <F> or <F>-* and its task is one of the bundle's (T=a,b or space-separated), as the Python matched.",
+     "class": "within",
+     "why": "Keeps the rule being replaced; the printed own/unnamed/other lines are a caller interface review-tree.sh reads, not an exactness standard. Nothing asked is narrowed."
+    },
+    {
+     "id": "T36 D3",
+     "summary": "A SECTIONED file (plan.md, tasks.md, plan-review.json under the feature's specs/ dir) is no one's, the review commit keeping HEAD's copy; matched for the short F and the slug alike, a fix over the Python's literal specs/<F>/.",
+     "class": "within",
+     "why": "Parity plus a bug fixed on purpose as found (fix as we go, constitution XIV): the old literal match missed specs/461-landing-lane for F=461. A fix of a wrong outcome is within, not a narrowing."
+    },
+    {
+     "id": "T36 D4",
+     "summary": "The put-back rule (leaves_change, 451 T202) is not ported: a file the bundle edited and reverted while another task's change remains goes into the review commit whole; filed as T92, to land before T29 (the block's own statement; T92's text and the T29/T30 order are not in the bundle).",
+     "class": "within",
+     "why": "Judged on the outcome, not on how rare it is: the review commit becomes a superset - every one of the bundle's changes is still in it and reviewed, so no bad work passes and nothing of the existing review is dropped (FR-008, the indexed requirement the block should have named, is met: the same review runs over at least the same content). No refusal of good work is shown either; over-inclusion of another task's diff is a difference in what the reviewer is shown, not a wrong outcome measured. The premise 'no review commit since pool trees has met one' is zero trials (the block's own figures show no review commit built since pool trees) and the case stays reachable (the block says the split still serves the session's uncommitted edits and what a builder left), so this ruling does NOT rest on that premise. Should a review ever refuse a bundle for another task's change, that is a defect and T92 is owed at once, not at T29."
+    },
+    {
+     "id": "T36 D5 (unlabeled)",
+     "summary": "closing_split::cli's git and event-log reading factored into read_clone and now(), closing-split's behavior unchanged (79 of 79 in test-closing-checks.sh, 2026-11-28).",
+     "class": "within",
+     "why": "A refactor to keep one copy of the attribution, with the landing check's own suite green; narrows nothing asked."
+    },
+    {
+     "id": "T36 D6 (unlabeled)",
+     "summary": "Verification stops at the 31-case review-tree suite (real review-tree.sh, real own-split, a scratch clone with no land-alone.sh) and the crate tests; no real make verify over a bundle was run; make hooks-test whole left to the batch gate.",
+     "class": "within",
+     "why": "The suite exercises the task line's own named check ('make review-tree over a scratch bundle after the PYLIB leaves land-alone.sh') against the real script and real verb, red first (26 failing on the old script with T30's message) then green; the batch gate still runs the whole suite, so no existing check is dropped (FR-008)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T37 (T34's Found and left: the push table's delta-scoped rows read their own merge base at hand-in)",
+    "### T37 Approach (checklist part A)",
+    "(removed) ### T04 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T37-rows",
+     "summary": "Each delta-scoped push-table row (spec-lint --delta, audit-register --delta, gm-attributions, gm-questions, the delta: gate, closing) asks T34's delta_base::named reader first and keeps its old merge base as fallback; no second reader.",
+     "class": "within",
+     "why": "Implements FR-002 (a hand-in meets the refusals the builder can cure, i.e. its own work, not other staged batches') and the GM's sketch item 2 (builder runs the landing's first pass in its own tree). One reader, per T34."
+    },
+    {
+     "id": "T37-closing-range",
+     "summary": "close-check --push with no range asks push_range: named range, else the hand-in base as a bare base (working tree against it), else origin/main...HEAD.",
+     "class": "within",
+     "why": "Same purpose as the rows; the bare base is chosen because <base>...HEAD would be empty and pass everything, so it keeps the check judging the work rather than weakening it (FR-008)."
+    },
+    {
+     "id": "T37-unset-unchanged",
+     "summary": "With the variable unset or empty every row reads the merge base as before; at every landing and push nothing changes.",
+     "class": "within",
+     "why": "FR-008: nothing of the existing checks is dropped; the landing and push keep today's checks in full."
+    },
+    {
+     "id": "T37-red-first",
+     "summary": "Fixtures per row: a staged commit with a finding between origin/main and the hand-in base; old base refuses, hand-in base does not, the work's own uncommitted finding is refused.",
+     "class": "within",
+     "why": "Tests that only fail when the requested behavior is absent - enforcement of FR-002, not added scope. Figures dated with method."
+    },
+    {
+     "id": "T37-left-claims-T41",
+     "summary": "The claims gate's form-problem delta and claims stale/counters still read origin/main...HEAD; filed as T41, lands before T08.",
+     "class": "within",
+     "why": "A real defect (may refuse another task's form problem, miss the work's own) but not left in the feature: it is filed as a task that lands before the next step (T08), satisfying fix-as-we-go. Splitting the work across tasks does not narrow FR-002."
+    },
+    {
+     "id": "T37-left-gates-T42",
+     "summary": "review-gate.sh (reviews owed, owed.rs base_of) and entry-gate.sh (record-owed, entry.rs base_of) still read the merge base; filed as T42, lands before T08.",
+     "class": "within",
+     "why": "Same as T41: a known defect scheduled to be fixed before the next step, not carried past it; FR-002 is not narrowed."
+    },
+    {
+     "id": "T37-left-sweep",
+     "summary": "house-style-delta, question-size, speckit_todo unlanded, land, core build.rs and tree delta.rs left as they are: none runs in the hand-in's first pass or refuses a hand-in.",
+     "class": "within",
+     "why": "Not a defect by the stated reading (none refuses a hand-in), so no wrong outcome is left; a difference from the other readers is not a narrowing."
+    },
+    {
+     "id": "T37-order",
+     "summary": "After T34, before T08; budget one landing.",
+     "class": "within",
+     "why": "Sequencing, settles nothing the request constrains."
+    },
+    {
+     "id": "T04-removed",
+     "summary": "The T04 block, an unfilled template stub (placeholders only), is deleted.",
+     "class": "within",
+     "why": "Its earlier text holds no approach, step or requirement - only template placeholders - so removing it drops no work the request or spec asks for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T38 (T34's builder, 2026-11-27: the first pass's in-process claims calls never see the hand-in base; T40 built here)",
+    "### T38 Approach (checklist part A)",
+    "(removed) ### T04 (<why: the finding or measurement that files it>)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T38-door-flag-reader",
+     "summary": "Land::claims passes --delta-base=<base> to every in-process claims call (hand-in base at hand-in, empty at a landing); claims gains a top-level --delta-base= flag run inside delta_base::with; with exists in every build, a thread base wins over L7R_DELTA_BASE, an empty one reads as no base, and with restores the outer base.",
+     "class": "within",
+     "why": "Mechanism only (the flag, the thread-local reader, restore, empty base as no base). The empty base at a landing makes a stray L7R_DELTA_BASE export unable to narrow a landing, which serves FR-008; with no base every call reads as before. What each call does with the base is ruled separately below."
+    },
+    {
+     "id": "T38-door-per-call",
+     "summary": "Through the door the rekey, the carry, the known drifts and the report now read the hand-in base at a hand-in.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Ruled per call on the block's text. Carry and known drifts: at a hand-in they now judge the builder's delta rather than every staged batch above origin/main, the same purpose test as the form problems - item 2 has refusals fixed by the builder that has the context, in its own tree, and another task's carries or drifts are not in it; at a landing the empty base reads as before (FR-008). Report: the block states the in-process report() reads no base and was already scoped by delta_names(), so nothing changes there. Rekey: the bundle does not show what the rekey does with a base; the ruling rests on the block's statement that with no base, or an empty one as at every landing and push, nothing changes, so whatever it scopes at hand-in the landing still judges whole."
+    },
+    {
+     "id": "T38-touches-engine",
+     "summary": "carry.rs touches_engine reads delta_base::named via carry::delta_paths, so a builder's carries target the right feature rather than following another task's staged engine code.",
+     "class": "within",
+     "why": "Fixes a wrong outcome (carries sent to the wrong feature) in the hand-in's first pass; narrows nothing the GM asked for and leaves the landing unchanged."
+    },
+    {
+     "id": "T38-form-problems",
+     "summary": "report.rs delta_form_problems reads the hand-in base rather than origin/main...HEAD: at hand-in the builder's own uncommitted form problems are refused and other staged tasks' are no longer refused there; at a landing (empty base) every form problem is still read as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Two parts adjudicated separately. Refusing the builder's own form problems, which previously passed, is a defect fix and within. Not refusing other staged tasks' form problems at hand-in narrows the literal 'runs the landing's first pass' (FR-002, SC-002), but applying it literally defeats the GM's stated purpose for item 2 - refusals 'get fixed by the builder that has the context, in its own tree': another task's form problem is not in this builder's tree or context, so it could neither cure it nor hand in. The landing still reads every form problem through the same gate (FR-008), so nothing escapes the landing."
+    },
+    {
+     "id": "T40-owed-scoped",
+     "summary": "At a hand-in with a named base, the owed-with-no-flight refusal covers only claims the builder's delta touches, adds or moves; a claim whose base row matches on everything an owed reason reads (code, normalized text, research fingerprint, constant reads, siblings, index row, Mode A engine for DRAWN) is reported as a warning for the landing; anything in doubt refuses; owed()/owed_keys/introduced findings/form problems/carries unchanged; empty or unresolvable base scopes nothing; the plan states a scoped pass is never stored for the landing to skip on.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Same purpose test as the form problems: an owed claim in another staged task's work is not the builder's to cure, so refusing it at hand-in would block the hand-in on work the builder lacks the context for, defeating item 2's purpose. The bounds keep it from gutting the rule: it applies only with a named base (never on the merge-base fallback), the match test refuses in doubt and treats added or moved claims as the builder's, and the landing gives an empty base and asks every owed claim. The FR-008 leg also rests on the plan's dated premise (observed 2026-11-27 by reading cohort push.rs record_pass, for a phase-1 hand-in, with no red-first row) that push-gate pass claims stores no pass while a judged path is uncommitted, so no scoped pass is stored for the landing to skip; if that premise fails, this ruling's FR-008 leg fails with it. Ruled on the bundle's text; the earlier MODE 1 ruling T40 cites is not in the bundle."
+    },
+    {
+     "id": "T38-order-and-exits",
+     "summary": "T38 runs after T34 and before T08; exits are the named tests and make builder-checks of core, claims and land; budget one landing.",
+     "class": "within",
+     "why": "Sequencing and verification of the requested hand-in first pass; no scope change."
+    },
+    {
+     "id": "T04-removed",
+     "summary": "The T04 block, an unfilled template placeholder (no reason, no approach, an empty table), is deleted.",
+     "class": "within",
+     "why": "It held no decision or task content, so removing it narrows nothing asked."
+    },
+    {
+     "id": "T40-built-in-T38",
+     "summary": "T40 is built inside T38 rather than as its own pass.",
+     "class": "within",
+     "why": "Packaging of work; changes nothing that is asked."
+    },
+    {
+     "id": "T37-rows-left",
+     "summary": "The push table's other delta-scoped rows are left to T37 (Found and left: none).",
+     "class": "within",
+     "why": "Assigns work to another filed task; no known defect is dropped."
+    },
+    {
+     "id": "not-run-red",
+     "summary": "Two assertions (bound 1's test and the landing leg) hold on the old code, which refused everything, so they were not run red.",
+     "class": "within",
+     "why": "Verification detail; the old code could not fail them, and each is still asserted."
+    },
+    {
+     "id": "no-timing",
+     "summary": "The scoping cost (one rows_of over an already extracted base tree, only at a hand-in with something owed) is not timed.",
+     "class": "within",
+     "why": "No performance claim is made beyond the stated mechanism; nothing asked is narrowed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T41 (T37's Found and left: the claims gate's form-problem delta, stale and counters read their own merge base at hand-in)",
+    "### T41 Approach (checklist part A)",
+    "### T42 (T37's Found and left: two of the four gates read their own merge base below T34's reader at hand-in)",
+    "### T42 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T41-a",
+     "summary": "The claims gate's three sites (report.rs delta_form_problems, stale.rs stale, counters.rs counters_clear) ask T34's delta_base::named reader first, keeping the old merge base as the fallback when no base is named.",
+     "class": "within",
+     "why": "FR-002: the hand-in runs the landing's cheap first pass on the builder's rebased tree; a first pass that judges other staged batches below the base refuses work the builder cannot cure, and misses the builder's own. The fallback leaves every landing and push unchanged (FR-008)."
+    },
+    {
+     "id": "T41-b",
+     "summary": "At a hand-in the form-problem delta is git diff --name-only <base> plus untracked files, since the work stands uncommitted on the base.",
+     "class": "within",
+     "why": "Mechanism for FR-002's first pass judging the work being handed in; mirrors push.rs delta(). Decides nothing the request or spec leaves open beyond how to read the delta."
+    },
+    {
+     "id": "T41-c",
+     "summary": "commands.rs gate_cmd and the carry's touches_engine are left untouched because 461 T38 (with T40) changes them in another tree.",
+     "class": "within",
+     "why": "Not a narrowing of what was asked: the same feature's T38 owns those sites, so the behavior FR-002 needs is still built, by another task, to avoid a conflicting edit."
+    },
+    {
+     "id": "T41-d",
+     "summary": "Found and left: the impl-drift bundle's changed_lines (bundle.rs) is not changed, as it is run by make claims-bundle in the session's claims round, not at hand-in.",
+     "class": "within",
+     "why": "FR-002 reaches only what the hand-in's first pass runs; a reader outside that pass reading the merge base is not a wrong outcome at hand-in, and the search space (grep of merge-base and origin/main... under rust/gate/crates, each caller read) is stated."
+    },
+    {
+     "id": "T42-a",
+     "summary": "reviews owed.rs base_of and owed entry.rs base_of ask T34's reader first, old merge base / HEAD / no-commit fallbacks unchanged; a named base is described as 'the hand-in base (<8 hex>)'.",
+     "class": "within",
+     "why": "FR-002, same reasoning as T41-a: the review and entry gates at hand-in owe the builder's work alone; unset variable keeps every landing and push as today (FR-008). The description text is a wording choice, not scope."
+    },
+    {
+     "id": "T42-b",
+     "summary": "Found and left: plan-gate.sh's plan push and ranged git diff lines, reviews owed --undrawn / --check-declared, and the cohort crate's rust_landing and counter_only_delta are not changed.",
+     "class": "within",
+     "why": "Each is stated as either already taking the range the hand-in gives, already reading base_of, or serving make cohort-landing at landing rather than the hand-in's first pass; none is a hand-in defect FR-002 reaches. Search space stated (each l7r-gate call of review-gate.sh and entry-gate.sh read)."
+    },
+    {
+     "id": "T41/T42-order",
+     "summary": "Both tasks run after T37 and before T08, one landing each, red-first tests then builder-checks over claims, owed and reviews.",
+     "class": "within",
+     "why": "Sequencing and exits within the plan; decide nothing the request or spec left open about what is built. No coverage is run, consistent with FR-002 and the struck 'coverage for its own crates'."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T35 to T42, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

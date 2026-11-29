@@ -1,0 +1,626 @@
+{
+ "blocks": {
+  "### T79 (<why: the finding or measurement that files it>)": {
+   "sha256": "988054ab8fc4bc76ad8e7b8949326705b8af27a59b4cd03cc2634290c20e3dc0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T79 Approach (checklist part A)": {
+   "sha256": "52f93fe5062b882deb3fed27a319d06da30eeae6ebf50f19ebde768f0b188e18",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)": {
+   "sha256": "3c99e6695dc4fb5372254cf82fbe4fd286a10637b6bfb763d7fd944fbabdf8ed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T79": {
+   "section_sha256": "605a099cf6282621c0261cc1cf2265be84d01c278085fa88c40ac920afc8708f",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Landed-by-ticks fed to lane_log through World::on_main by its callers; state() unchanged and does no git",
+     "class": "within",
+     "why": "An implementation route for reading a hand-in's state; it settles nothing the request or spec leaves open about what the lane does (D8: states computed from done refs, origin/main and the log)."
+    },
+    {
+     "id": "2",
+     "summary": "A bundle's change is read landed only when every one of its tasks is ticked on origin/main",
+     "class": "within",
+     "why": "The conservative reading: a change with an open task stays on the lane and goes through the gate as FR-003/FR-008 require; nothing is dropped that the request expects landed."
+    },
+    {
+     "id": "3",
+     "summary": "A hand-in whose tasks origin/main all ticks is read landed even if its commit never reached origin/main; cost: a hand-in of a task ticked by hand without its code is dropped and shown landed",
+     "class": "narrowing",
+     "why": "Narrows D8's landed (a landed change's done ref is deleted after its push) and the sketch's two outcomes (a change lands, or returns to the queue as a repair entry). Ruled as two cases. (a) The task was ticked by the commit that carried its work (462 T278's closing half): the work is on main, so landed is true in substance, not a carve-out. (b) The task was ticked by hand with no code: the general rule cannot be applied at all here. The existing first pass refuses an already-ticked task whatever its code, at the lane and at FR-002's hand-in alike (a check FR-008 keeps), so neither this change nor any repair builder's hand-in for its task can ever land. A repair entry would spend a fresh builder on a refusal and pin the task toward the arbiter, and leaving it waiting is decision 4's hold with no end. Nothing is pushed ungated (FR-008). The dropped change is still visible: it is named on its batch's landed line, or shown by make lane, and the cost is labeled at log::landed_on. Whether such a change is better shown as landed or as superseded is presentation, not fidelity.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "4",
+     "summary": "run::step deletes the done ref of a hand-in it reads landed with no batch, so the Stop rule never holds a hand-in no batch will take",
+     "class": "within",
+     "why": "A defect fix (a hold with no end) by the same deletion D8 gives a landed change's done ref; it serves FR-005's purpose that the lane not sit silent or stuck."
+    },
+    {
+     "id": "5",
+     "summary": "Repair rule 4 (LANDED closes an entry) is never asked of an arbiter's entry (why arbiter)",
+     "class": "within",
+     "why": "Keeps D7 as written: what an arbiter's ruling asks (possibly a process fault to repair) is a repair entry taken by a fresh builder, and a tick does not answer it. Closing such an entry on ticks would contradict D7; leaving it open is the spec's behavior, not a carve-out from the request."
+    },
+    {
+     "id": "rule-4",
+     "summary": "Repair entries gain rule 4, LANDED: an entry whose every task origin/main ticks closes and is offered to no builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows D7 (an ejected change becomes an entry a fresh builder takes). Judged by each entry kind in D7's table. For a red fix, a carry conflict, a whole-batch unplaced entry whose tasks are all ticked, and an integrate/push entry whose named changes' tasks are all ticked: once a task is ticked on origin/main, the first pass refuses any hand-in for it, so a repair builder's fix cannot land. The entry cannot be answered at all, which is more than awkward, and that holds even where the ejected code never reached main (the same seam as decision 3, case b). Keeping such an entry open defeats D7's own purpose and FR-006's token goal: r2 was offered first to every free builder with nothing to repair. An entry with any task still open stays open (decision 2's rule). Arbiter entries are excluded (decision 5), so D7's arbiter route is untouched."
+    },
+    {
+     "id": "rule-4-order",
+     "summary": "Rule 4 is asked last, after T76's SUPERSEDED, only of entries rules 1-3 leave open, so a Stop with no open entry runs no git",
+     "class": "within",
+     "why": "Ordering and cost placement inside the plan's own repair reader. It changes no outcome the spec fixes and keeps the Stop rule's cost (D8, lane_wake)."
+    },
+    {
+     "id": "tasks-at-rev",
+     "summary": "New l7r_shared::speckit::tasks::all_text_at reads tasks.md and the archived tasks (parts too) at a rev via git ls-tree/git show, the one tasks reader over them",
+     "class": "within",
+     "why": "An implementation route for reading ticks at origin/main. Reading the archived parts too keeps an archived tick from being read as open, which is the conservative direction."
+    },
+    {
+     "id": "6",
+     "summary": "Rule 4 reads origin/main as the clone last fetched it, no fetch in the Stop guard's reader",
+     "class": "within",
+     "why": "Implementation route, as make lane reads it; a staler read only leaves an entry open a while longer, the existing behavior, and narrows nothing asked."
+    },
+    {
+     "id": "7",
+     "summary": "The HEAD/ticks check is asked of each set run_batch runs, halving sets included, not once a batch",
+     "class": "within",
+     "why": "Implementation placement beside T24's held_by; it widens the fix to tasks ticked mid-batch and narrows nothing."
+    },
+    {
+     "id": "8",
+     "summary": "A halving's set wholly landed before its run is dropped with no result, and a waiting sibling becomes Unknown and runs rather than being inferred red",
+     "class": "within",
+     "why": "A defect fix: run_batch looped on bring forever. D6 step 3 ejects the last change with no run of its own because everything else in the red batch is on main, having landed green through the halving. A set dropped because its tasks are ticked did not land that way, and its code may not be on main (decision 3), so D6's inference does not reach the sibling. Running the sibling (Unknown, not Inferred) is D6's own reading of an untested half, applied inside the halving the spec specifies."
+    },
+    {
+     "id": "9",
+     "summary": "The riders of a narrowed halving are cleared when the set they rode with is read wholly landed",
+     "class": "within",
+     "why": "A defect fix (a landed rider asked for again); the set read wholly landed is the set run_batch would have run, riders included, so clearing them is the same reading a green run makes under D6 step 2. Within the halving the spec specifies."
+    },
+    {
+     "id": "10",
+     "summary": "A change read landed is added to its batch's landed line once",
+     "class": "within",
+     "why": "A defect fix in the lane's own report (a duplicate entry); it serves FR-005's short status and narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-template-defaults",
+     "summary": "Both T79 blocks are the unfilled task template: every slot is a <placeholder> and the step table has a header but no rows. The only fixed text is the template's own boilerplate - budget 'One landing', the red exit through make arbiter-ask, the Found-and-left and Performance-work prompts - and the generated plan-archive line (FR-044, owes no review).",
+     "class": "within",
+     "why": "No approach, constraint, ordering or scope is stated, so nothing the spec or the GM's request leaves open is decided and nothing is narrowed. The boilerplate is the project's standing task procedure, not a choice about feature 461. This CLEAR approves no T79 approach: filling the placeholders changes both blocks' digests and owes a new review."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (<why: the finding or measurement that files it>)",
+    "### T79 Approach (checklist part A)",
+    "### T82 (US6, FR-011, SC-007, part 2: every handout path reads part 1's policy and a departure is refused; the GM 2026-11-28, \"our scheduler probably needs some tool-based enforcement of these kinds of prioritizations so that you don't need to remember to do the correct thing in the future\")",
+    "### T82 Approach (checklist part A)",
+    "### T94 (461 T81's Found and left: the reader named an unlisted task that cannot start, so once T82 wired the handout paths onto `policy::ranked` an `all` or floor feature's pick could be a task that must wait; lands before T82)",
+    "### T94 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79 (both blocks)",
+     "summary": "Unfilled template: every field a placeholder, no approach, table empty.",
+     "class": "within",
+     "why": "Decides nothing; no decision to classify. When it is filled it is a changed block and owed its own review."
+    },
+    {
+     "id": "T82 D1a: the caller's feature (step 3) is a tie-break, not a departure",
+     "summary": "A brief that passes over the caller's F= preference at equal class and form is not refused.",
+     "class": "narrowing",
+     "why": "Narrows FR-011's 'a departure is refused' and SC-007's literal 'ranks below'. Legitimate: the caller's preference is relative to who asks, not a priority the GM's words set; D6 makes the pick the whole clone's, so refusing on step 3 would refuse a brief according to which session asks, which no GM word asks for and which is no allocation among features or classes.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D1b: name order (step 4) is a tie-break, not a departure",
+     "summary": "Features at equal class and form are ordered by name, and passing over that order is not refused.",
+     "class": "narrowing",
+     "why": "Legitimate on purpose grounds: the label shows concretely that counting it would refuse every brief except the lowest-numbered feature's. The leftover builders the GM's forms give 'other features' would then all go to one of them by an accident of numbering, which is a priority nobody set and which defeats the request's aim that the GM's stated priorities decide where builders go.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D1c: a queue's own order (step 5) is a tie-break, not a departure",
+     "summary": "Inside one feature at equal class and form, a brief of a later queue entry over an earlier ready one is not refused.",
+     "class": "narrowing",
+     "why": "The closest call; checked with the presumption against. The block gives no step-5-specific argument, and SC-007's second clause read literally would want such a brief escaped. Legitimate against request.md's own words: what the GM asks the tool to enforce is 'these kinds of prioritizations'. The kinds he lists are all builder allocation among features (all, floor-and-fill) or a class ranked across every feature. A within-feature queue order is a different kind, mostly written by sessions with make queue-add. FR-011 already ranks it below the classes and calls 462's order a session's reading. Every kind he names stays refused (steps 1 and 2), and the handout paths still NAME the step-5 pick (D3, D6), so the tool still offers the right next task. Nothing he asked to have enforced is left to memory. Note for T83: SC-007's 'ranks below' should be measured at the steps the refusal enforces, and the plan should say so where T83 reads it.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D2: SCHED_OK at the Stop names the passed-over pick and the guard names the next ranked work",
+     "summary": "The escape names the pick, matched whole, and its ground, recorded as 'escaped'; the Stop then names the next ranked work or stays quiet.",
+     "class": "within",
+     "why": "This is the FR-011 escape as written: the ground is stated and recorded, and the tool takes it without judging it because FR-011 defines it as a reason the tool cannot see."
+    },
+    {
+     "id": "T82 D3: listed work outranked by an unlisted task above it is named by no handout path",
+     "summary": "No command is printed whose brief the refusal would turn away; builder-next names the held-back READY entry.",
+     "class": "within",
+     "why": "It follows from the policy itself: the outranking class or form task is the pick, so naming the listed work instead would be the departure FR-011 refuses."
+    },
+    {
+     "id": "T82 D4: a re-brief of tasks a held tree already holds is no departure",
+     "summary": "Re-briefing a tree with the tasks it already holds is not refused.",
+     "class": "narrowing",
+     "why": "Narrows the literal refusal. Legitimate: US6, FR-011 and the block's goal are about where FREE builders go. A re-brief hands out no free builder and moves no work between features or classes, and its tasks are limited to those the tree already holds, so no new work can come in this way. Refusing it would turn away continuation of work already handed out, which redirects nothing and serves no priority.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 D5: a REPAIR= brief is asked with its own tasks",
+     "summary": "A repair pick briefed is the pick itself.",
+     "class": "within",
+     "why": "This is how a repair is identified. It changes no rank or refusal."
+    },
+    {
+     "id": "T82 D6: F= on builder-next and queue prefers, never restricts",
+     "summary": "The pick is the whole clone's; F= is step 3 and the queue listed.",
+     "class": "within",
+     "why": "This implements FR-011's 'every handout path reads the one policy' and retires the per-queue pick that FR-011 lists as a rule it replaces."
+    },
+    {
+     "id": "T82 D7: a ready repair after the pick is no longer listed",
+     "summary": "Only repairs passed over are listed, with why; a repair is ranked work like any other.",
+     "class": "within",
+     "why": "This follows FR-011 retiring repairs-first (LANE_REPAIR_FIRST): a repair ranks by its own task's class and feature."
+    },
+    {
+     "id": "T82 SCOPE: set-down start-the-next and make task-start split to T104",
+     "summary": "Two of the paths T82's box names still read next_performance, with PERF_LATER_OK as their escape, until T104 (filed, lands after T82).",
+     "class": "narrowing",
+     "why": "This narrows T82's box and leaves, for an interval, the second rule FR-011 says none may be left as. Legitimate as a split, not an exception: the work stays inside 461, is filed as T104, and the block states it plainly. In the interval those paths still enforce performance first, a subset of the policy, so no GM priority is reversed. Unbounded: the block orders T104 after T82 but not before T83, and SC-007's replay is of EVERY handout path. T83 must not be counted as meeting SC-007 until T104 has landed, or it must replay those two paths after T104.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T82 Found-and-left: Source::Repair ordered as text (r10 before r2), T105",
+     "summary": "Deferred to T105, lands before T83.",
+     "class": "within",
+     "why": "Filed in the form the template asks for, and lands before the replay. It is step 5 of T81's rank, and no clone has ten repairs, so no wrong handout has happened yet. It is not a defect carried past its step."
+    },
+    {
+     "id": "T82 Found-and-left: stale prose in four documents, T106",
+     "summary": "rust/gate/CLAUDE.md task row, builder-brief.md, guards.md pool-idle row and process-decisions.md still say performance first with no SCHED_OK; deferred to T106, lands before T83.",
+     "class": "within",
+     "why": "Filed and ordered before the replay. In the meantime the tool itself refuses and names the pick and the escape, so a session that reads the stale prose is corrected by the refusal."
+    },
+    {
+     "id": "T94 D1: a wait's read error names the task",
+     "summary": "unwrap_or(false): an unreadable wait record leaves the task as a candidate.",
+     "class": "within",
+     "why": "Errs toward showing the session a pick rather than hiding one, the same as next_performance_in. Both arms are pinned."
+    },
+    {
+     "id": "T94 D2a: an unlisted [perf] task that waits is not named",
+     "summary": "Narrows 451 T313 round 3, which named waiting performance tasks so their waits= line got written.",
+     "class": "narrowing",
+     "why": "Legitimate: the GM's 'priority over everything else' is a priority for work a builder can take. A task that waits cannot be worked now, so naming it would put a free builder on work that cannot start. FR-011's escape ground ('it waits on another task's landing') shows the spec already treats a wait as a reason to pass over a pick, and here the tool can see the wait, so it needs no escape. The block's ground is overstated: 'the task line already says it waits' holds for only two of waits_on's four arms (the (waits:) tag and an open 'after T<n>'). The other two are another box's 'lands before' and an open GM-review question. The ruling stands because all four are records the tool reads, so the wait is recorded and readable either way, and nothing T313's naming secured is lost.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T94 D2b: an unlisted [bugfix] task that waits is not named",
+     "summary": "The same skip, applied to the process-bugfix class.",
+     "class": "narrowing",
+     "why": "Legitimate on the same grounds as D2a: a process bugfix that waits cannot be started now, and its wait is a record the tool reads. The bugfix class is new in FR-011, so no earlier rule named waiting bugfix tasks.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "T94 D3: the held-feature skip has no prefer exception, and holds::named is always skipped",
+     "summary": "A feature a GM hold holds names no unlisted task, whichever feature the caller prefers.",
+     "class": "within",
+     "why": "This carries out the GM's own holds: the ranking ranks the work a free builder could take, and a hold holds new work. Taking out next_performance_in's prefer exception narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach (the fix itself)",
+     "summary": "A hand-in whose every task origin/main ticks is read as landed: never carried or run, never ejected; a repair entry whose tasks all landed closes (rule 4).",
+     "class": "within",
+     "why": "A defect fix (constitution XIV): the lane ejected as red a change the first pass refuses for a bookkeeping reason it can never clear, and filed a repair with nothing to repair, offered first to every free builder (462-2 attempt 4, 462-4 stuck). The request's lane ejects a FAILING change and returns it as a repair; a change refused only because its task already landed is not a failing change. The red tests are reduced from the incident."
+    },
+    {
+     "id": "1",
+     "summary": "Fed through World::on_main; lane_log's state() unchanged and does no git.",
+     "class": "within",
+     "why": "Implementation route; keeps D8's computed states and the Stop rule's cost. Narrows nothing asked."
+    },
+    {
+     "id": "2",
+     "summary": "Every task of a bundle ticked, or not landed.",
+     "class": "within",
+     "why": "The conservative reading: a change with any task still open stays on the lane and goes through the gate as before (FR-008). Narrows nothing."
+    },
+    {
+     "id": "3",
+     "summary": "A ticked task's hand-in is read landed even where its commit never reached origin/main; deviation from data-model.md's landed (its commit held).",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows what the lane carries and departs from a spec artifact's definition, so it is ruled. The literal rule - carry and gate it - cannot be completed: the first pass refuses any hand-in for a task already ticked (`already ticked`), so the lane can never land it, and a repair builder's hand-in for the same task is refused the same way. Carrying it only spends a batch attempt and files an empty repair, which defeats the request's purpose (the rest of the batch lands, only a failing change is returned). FR-008 holds: nothing reaches main without the gate and push checks - the commit is not pushed, and the task's work landed under the commit that ticked it, by the existing route. The cost (a task ticked by hand without its code loses the hand-in's code) is stated, visible on the batch's landed line or make lane, and is the record's own authority: the task is ticked."
+    },
+    {
+     "id": "4",
+     "summary": "The step deletes the done ref of a hand-in it reads landed, so the Stop rule (which asks no rev) does not hold forever on a hand-in no batch will take.",
+     "class": "within",
+     "why": "A defect fix (a hold with no end, confirmed by reading holds_at), and the same deletion D8 gives a landed change's done ref."
+    },
+    {
+     "id": "5",
+     "summary": "Rule 4 is never asked of an arbiter's entry (why arbiter).",
+     "class": "within",
+     "why": "Keeps D7's arbiter repair open - its ruling may ask a process repair that no tick answers; the narrower closing leaves the spec's behavior as written."
+    },
+    {
+     "id": "6",
+     "summary": "Rule 4 reads origin/main as last fetched; no fetch in a reader the Stop guard asks.",
+     "class": "within",
+     "why": "Implementation route preserving the Stop rule's cost; a stale fetch yields at worst today's behavior for that entry, never a wrong landing."
+    },
+    {
+     "id": "7",
+     "summary": "The HEAD check is asked of each set run_batch runs, halving sets too, not once a batch.",
+     "class": "within",
+     "why": "Implementation placement beside T24's held_by; widens correctness to tasks ticked between sets. Narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T79-1",
+     "summary": "landed-by-ticks fed through World::on_main by the callers; lane_log's state() unchanged and does no git",
+     "class": "within",
+     "why": "Where the reading is computed; FR-003/FR-005 behavior unchanged, the Stop rule's reader kept free of git."
+    },
+    {
+     "id": "T79-2",
+     "summary": "a hand-in is landed by ticks only when every task of its bundle is ticked on origin/main",
+     "class": "within",
+     "why": "The stricter reading: one open task keeps the change on the lane, so nothing the lane owes is dropped (FR-003, FR-004)."
+    },
+    {
+     "id": "T79-3",
+     "summary": "a hand-in whose tasks origin/main ticks is read landed even where its commit never reached origin/main (deviation from data-model.md's landed)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows which hand-ins the lane carries and gates. Physically impossible otherwise without dropping a check: the first pass refuses an already-ticked task whatever its code, so the change can never land through the lane, and making it land would mean dropping that refusal, which FR-008 forbids. Ejecting it instead files a repair no builder can satisfy and pins a red on the task (D6 step 4) for a red that is not the change's, which defeats FR-004/US4's purpose (eject the failing change). The task is recorded done on main by a commit that passed today's checks, so nothing lands ungated. The cost (a hand-ticked task whose code never reached main is dropped) is stated and shown on the batch's landed line or in make lane, not hidden."
+    },
+    {
+     "id": "T79-4",
+     "summary": "the step deletes the done ref of a hand-in it reads landed, with or without a batch",
+     "class": "within",
+     "why": "Defect fixed (an endless Stop-rule hold on a hand-in no batch will take); the same deletion a landing already makes (FR-003, FR-005)."
+    },
+    {
+     "id": "T79-5",
+     "summary": "repairs rule 4 (LANDED closes an entry) is never asked of an arbiter's entry",
+     "class": "within",
+     "why": "Keeps D7's arbiter entries open, since the ruling may ask a process repair no tick answers; narrows nothing that was asked."
+    },
+    {
+     "id": "T79-6",
+     "summary": "rule 4 reads origin/main as last fetched, no fetch in a Stop-guard reader",
+     "class": "within",
+     "why": "Implementation route; a stale read only leaves an entry open one turn longer, as make lane already reads it."
+    },
+    {
+     "id": "T79-7",
+     "summary": "the HEAD landed check asked before each set, halving sets included, not once a batch",
+     "class": "within",
+     "why": "Placed where T24 put held_by; a task ticked between sets is read landed at the next, so no set is run on a change already on main."
+    },
+    {
+     "id": "T79-8",
+     "summary": "Halving::landed drops a halving's set wholly landed before its run and turns a waiting sibling Unknown (it runs) rather than Inferred",
+     "class": "within",
+     "why": "Defect fixed: run_batch skipped such a set without telling the halving, which then looped on bring forever. Unknown over Inferred is D6 step 3's own premise: the left-last inference holds only when everything else in the red batch was gated green on main, and a set dropped for its ticks never ran, so the sibling is gated rather than ejected without a run. That keeps FR-004 (eject the failing change) and FR-008 (nothing pushes ungated); it costs at most one more run than US4's bound counts, on a batch the bound did not contemplate (a set leaving mid-batch), and no change is dropped or landed ungated."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Landed-by-ticks fed through World::on_main; lane_log/state() does no git",
+     "class": "within",
+     "why": "An implementation route that keeps D8's computed states and the Stop rule's no-git cost; it changes nothing the request or spec settles."
+    },
+    {
+     "id": "2",
+     "summary": "A bundle is read landed only when every one of its tasks is ticked on origin/main",
+     "class": "within",
+     "why": "Conservative. A partly ticked bundle stays on the lane exactly as D6/D7 already treat it, so nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "3a",
+     "summary": "A hand-in whose ticked task's work landed under another commit (462 T278's closing half) is read landed though its own commit is not held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from data-model.md's landed (commit held), and from D7's eject-to-repair as it stands. Applying the literal rule here is impossible and defeats the purpose. The first pass refuses `already ticked` whatever the code, so the change can never land through the lane, and the repair it is ejected to has nothing to repair. That was measured on 2026-11-28 as r2, offered first to every free builder, with batch 462-2's fourth attempt spent on the refusal and 462-4 stuck. Sketch item 1's ejected-task-returns-as-repair presumes a repair that can land, and a lane that jams on a done task contradicts FR-003/SC-001 (a batch runs with no coordinator turn). The work is on main, so landed is true of it."
+    },
+    {
+     "id": "3b",
+     "summary": "The same rule's priced cost: a hand-in whose task was ticked by hand WITHOUT its code is dropped, shown landed, and its done ref deleted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately from 3a because the work is not on main. The literal alternative is equally impossible: ejected, it becomes a repair whose hand-in the first pass refuses `already ticked` in the same way, which is the r2 jam again. Rule 4 would close that entry anyway, because the tasks are ticked. The lane cannot tell 3b from 3a without judging content, and the plan labels and prices the case. It stays visible and recoverable: its sha goes on the batch's landed line, or make lane shows it landed. The defect is the by-hand tick, which is outside the lane, and no route through the lane repairs it. This is not a known defect left: no instance is recorded, and the cost is stated in the block."
+    },
+    {
+     "id": "4",
+     "summary": "run::step deletes the done ref of a hand-in it reads landed, so the Stop rule (lane_wake::holds, no rev) holds nothing",
+     "class": "within",
+     "why": "A defect fixed (a hold with no end, confirmed by reading holds_at). It is D8's own deletion of a landed change's done ref, applied to what decision 3 reads landed, and it inherits 3a/3b's rulings. Without it the Stop rule would hold a hand-in no batch will take."
+    },
+    {
+     "id": "5",
+     "summary": "Rule 4 (LANDED closes a repair entry) is never asked of an arbiter's entry (why arbiter)",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It narrows T79's own goal (a repair whose tasks landed is offered to no builder), so I checked both kinds D7's table gives an arbiter entry. (i) A process fault to repair: by D7's own words a tick does not answer it, so closing it on ticks would defeat D7. (ii) Continue with a fix: this entry exists only because D6 step 4's tripwire fired, and FR-008/D6 keep the recorded escapes the arbiter's. A by-hand tick that silently closed an arbiter's ruling would be an unrecorded escape from the tripwire, so keeping the entry open serves the requirement's purpose. The exception is implied by D6 step 4 and FR-008 for both kinds, not by preference."
+    },
+    {
+     "id": "6",
+     "summary": "Rule 4 reads origin/main as last fetched (no fetch in a reader the Stop guard asks)",
+     "class": "within",
+     "why": "The same reading make lane uses. A stale read only delays a closure, and it keeps the Stop rule's cost that D8/lane_wake require."
+    },
+    {
+     "id": "7",
+     "summary": "The HEAD-held/ticked check runs for each set run_batch runs, halving sets included",
+     "class": "within",
+     "why": "It sits where T24 put held_by and catches a task ticked between sets. It serves D6/FR-008: a change already on main is never carried again."
+    },
+    {
+     "id": "8",
+     "summary": "A halving's set wholly landed before its run is dropped with no result, and its waiting sibling turns Unknown and runs",
+     "class": "within",
+     "why": "A defect fixed (the batch looped on bring forever). D6 step 3 ejects the last one unrun only when the rest landed GREEN. A dropped set never ran, so the inference has no basis, and running the sibling gates it on the main it lands on (FR-008, Zuul's rule), so no inference is drawn from a run that never happened. This does not narrow D6."
+    },
+    {
+     "id": "9",
+     "summary": "(unlabeled) Rule 4 closes a repair entry with no superseding hand-in",
+     "class": "within",
+     "why": "D7 says a repair's hand-in supersedes the ejected ref. It does not make that the only way an entry closes (T76's rule 3 already closes on a later hand-in). An entry whose tasks are ticked on main has no work left for its builder, and closing it serves US4/US5 (no fresh builder spent on nothing)."
+    },
+    {
+     "id": "10",
+     "summary": "(unlabeled) l7r_shared::speckit::tasks::all_text_at at a rev; joined/archive::text/archived folded over one reader; rule 4 placed after rules 1-3 so a Stop with no open entry runs no git",
+     "class": "within",
+     "why": "Implementation routes and an ordering that keep the Stop rule's cost. Nothing the request or spec settles is changed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Landed-by-ticks fed through World::on_main; lane_log/state() does no git",
+     "class": "within",
+     "why": "An implementation route that keeps D8's computed states and the Stop rule's no-git cost; it changes nothing the request or spec settles."
+    },
+    {
+     "id": "2",
+     "summary": "A bundle is read landed only when every one of its tasks is ticked on origin/main",
+     "class": "within",
+     "why": "Conservative. A partly ticked bundle stays on the lane exactly as D6/D7 already treat it, so nothing the GM asked for is narrowed."
+    },
+    {
+     "id": "3a",
+     "summary": "A hand-in whose ticked task's work landed under another commit (462 T278's closing half) is read landed though its own commit is not held",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "It departs from data-model.md's landed (commit held), and from D7's eject-to-repair as it stands. Applying the literal rule here is impossible and defeats the purpose. The first pass refuses `already ticked` whatever the code, so the change can never land through the lane, and the repair it is ejected to has nothing to repair. That was measured on 2026-11-28 as r2, offered first to every free builder, with batch 462-2's fourth attempt spent on the refusal and 462-4 stuck. Sketch item 1's ejected-task-returns-as-repair presumes a repair that can land, and a lane that jams on a done task contradicts FR-003/SC-001 (a batch runs with no coordinator turn). The work is on main, so landed is true of it."
+    },
+    {
+     "id": "3b",
+     "summary": "The same rule's priced cost: a hand-in whose task was ticked by hand WITHOUT its code is dropped, shown landed, and its done ref deleted",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged separately from 3a because the work is not on main. The literal alternative is equally impossible: ejected, it becomes a repair whose hand-in the first pass refuses `already ticked` in the same way, which is the r2 jam again, and rule 4 would close that entry because the tasks are ticked. The plan labels and prices the case, and the block says it is listed as landed on the batch's landed line or shown landed by make lane. The bundle does not show that the change's sha is written, and decision 4 deletes its done ref, so recoverability is NOT shown. That gap is a non-blocking objection. The defect is the by-hand tick outside the lane, and no route through the lane repairs it. No instance is recorded, so this is not a known defect left."
+    },
+    {
+     "id": "4",
+     "summary": "run::step deletes the done ref of a hand-in it reads landed, so the Stop rule (lane_wake::holds, no rev) holds nothing",
+     "class": "within",
+     "why": "A defect fixed (a hold with no end, confirmed by reading holds_at). It is D8's own deletion of a landed change's done ref, applied to what decision 3 reads landed, and it inherits 3a/3b's rulings. Without it the Stop rule would hold a hand-in no batch will take."
+    },
+    {
+     "id": "5a",
+     "summary": "Rule 4 withheld from an arbiter entry whose ruling asked for a process fault to be repaired",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Implied by D7's own words: the ruling may ask a repair of the process, which no tick on tasks.md answers. Closing such an entry on ticks would defeat D7's arbiter row."
+    },
+    {
+     "id": "5b",
+     "summary": "Rule 4 withheld from an arbiter entry whose ruling asked to continue with a fix",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Read by the reviewer, not the block, which argues only the process-fault kind. The entry exists because D6 step 4's tripwire fired, and FR-008/D6 keep the recorded escapes the arbiter's. A by-hand tick of a task with a pending arbiter ruling is the tripwire bypassed, and closing the entry silently on that tick would make the bypass an unrecorded escape. The bundle shows no route that closes such an entry other than the plan's red exit (make arbiter-ask). Leaving it open is therefore loud rather than silent, and the entry is the arbiter's to dispose of. Unlike 3b, a ruling is pending. Non-blocking objection: the plan does not say what closes this entry."
+    },
+    {
+     "id": "6",
+     "summary": "Rule 4 reads origin/main as last fetched (no fetch in a reader the Stop guard asks)",
+     "class": "within",
+     "why": "The same reading make lane uses. A stale read only delays a closure, and it keeps the Stop rule's cost that D8/lane_wake require."
+    },
+    {
+     "id": "7",
+     "summary": "The HEAD-held/ticked check runs for each set run_batch runs, halving sets included",
+     "class": "within",
+     "why": "It sits where T24 put held_by and catches a task ticked between sets. It serves D6/FR-008: a change already on main is never carried again."
+    },
+    {
+     "id": "8",
+     "summary": "A halving's set wholly landed before its run is dropped with no result, and its waiting sibling turns Unknown and runs",
+     "class": "within",
+     "why": "A defect fixed (the batch looped on bring forever). D6 step 3 ejects the last one unrun only when the rest landed GREEN. A dropped set never ran, so the inference has no basis, and running the sibling gates it on the main it lands on (FR-008, Zuul's rule), so no inference is drawn from a run that never happened. This does not narrow D6."
+    },
+    {
+     "id": "9",
+     "summary": "(unlabeled) Rule 4 closes a repair entry with no superseding hand-in",
+     "class": "within",
+     "why": "D7 says a repair's hand-in supersedes the ejected ref. It does not make that the only way an entry closes (T76's rule 3 already closes on a later hand-in). An entry whose tasks are ticked on main has no work left for its builder, and closing it serves US4/US5 (no fresh builder spent on nothing)."
+    },
+    {
+     "id": "10",
+     "summary": "(unlabeled) l7r_shared::speckit::tasks::all_text_at at a rev; joined/archive::text/archived folded over one reader; rule 4 placed after rules 1-3 so a Stop with no open entry runs no git",
+     "class": "within",
+     "why": "Implementation routes and an ordering that keep the Stop rule's cost. Nothing the request or spec settles is changed."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T79 (a batch's change whose task origin/main already ticks was ejected as a red: attempt 4 of batch 462-2 refused `T278 is already ticked` - T278 landed by hand from its closing half cf6a3887ee - and the lane filed repair r2 for 0075e5fa37, `.git/l7r-lane/attempts/462-2-4.log`, 2026-11-28T03:15Z; batch 462-4 stuck on the same case, 462 T321's build half in an open batch with T321 ticked)",
+    "### T79 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "1",
+     "summary": "Landed-by-ticks fed to lane_log through World::on_main by its callers; state() unchanged and does no git",
+     "class": "within",
+     "why": "An implementation route for reading a hand-in's state; it settles nothing the request or spec leaves open about what the lane does (D8: states computed from done refs, origin/main and the log)."
+    },
+    {
+     "id": "2",
+     "summary": "A bundle's change is read landed only when every one of its tasks is ticked on origin/main",
+     "class": "within",
+     "why": "The conservative reading: a change with an open task stays on the lane and goes through the gate as FR-003/FR-008 require; nothing is dropped that the request expects landed."
+    },
+    {
+     "id": "3",
+     "summary": "A hand-in whose tasks origin/main all ticks is read landed even if its commit never reached origin/main; cost: a hand-in of a task ticked by hand without its code is dropped and shown landed",
+     "class": "narrowing",
+     "why": "Narrows D8's landed (a landed change's done ref is deleted after its push) and the sketch's two outcomes (a change lands, or returns to the queue as a repair entry). Ruled as two cases. (a) The task was ticked by the commit that carried its work (462 T278's closing half): the work is on main, so landed is true in substance, not a carve-out. (b) The task was ticked by hand with no code: the general rule cannot be applied at all here. The existing first pass refuses an already-ticked task whatever its code, at the lane and at FR-002's hand-in alike (a check FR-008 keeps), so neither this change nor any repair builder's hand-in for its task can ever land. A repair entry would spend a fresh builder on a refusal and pin the task toward the arbiter, and leaving it waiting is decision 4's hold with no end. Nothing is pushed ungated (FR-008). The dropped change is still visible: it is named on its batch's landed line, or shown by make lane, and the cost is labeled at log::landed_on. Whether such a change is better shown as landed or as superseded is presentation, not fidelity.",
+     "ruling": "LEGITIMATE"
+    },
+    {
+     "id": "4",
+     "summary": "run::step deletes the done ref of a hand-in it reads landed with no batch, so the Stop rule never holds a hand-in no batch will take",
+     "class": "within",
+     "why": "A defect fix (a hold with no end) by the same deletion D8 gives a landed change's done ref; it serves FR-005's purpose that the lane not sit silent or stuck."
+    },
+    {
+     "id": "5",
+     "summary": "Repair rule 4 (LANDED closes an entry) is never asked of an arbiter's entry (why arbiter)",
+     "class": "within",
+     "why": "Keeps D7 as written: what an arbiter's ruling asks (possibly a process fault to repair) is a repair entry taken by a fresh builder, and a tick does not answer it. Closing such an entry on ticks would contradict D7; leaving it open is the spec's behavior, not a carve-out from the request."
+    },
+    {
+     "id": "rule-4",
+     "summary": "Repair entries gain rule 4, LANDED: an entry whose every task origin/main ticks closes and is offered to no builder",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Narrows D7 (an ejected change becomes an entry a fresh builder takes). Judged by each entry kind in D7's table. For a red fix, a carry conflict, a whole-batch unplaced entry whose tasks are all ticked, and an integrate/push entry whose named changes' tasks are all ticked: once a task is ticked on origin/main, the first pass refuses any hand-in for it, so a repair builder's fix cannot land. The entry cannot be answered at all, which is more than awkward, and that holds even where the ejected code never reached main (the same seam as decision 3, case b). Keeping such an entry open defeats D7's own purpose and FR-006's token goal: r2 was offered first to every free builder with nothing to repair. An entry with any task still open stays open (decision 2's rule). Arbiter entries are excluded (decision 5), so D7's arbiter route is untouched."
+    },
+    {
+     "id": "rule-4-order",
+     "summary": "Rule 4 is asked last, after T76's SUPERSEDED, only of entries rules 1-3 leave open, so a Stop with no open entry runs no git",
+     "class": "within",
+     "why": "Ordering and cost placement inside the plan's own repair reader. It changes no outcome the spec fixes and keeps the Stop rule's cost (D8, lane_wake)."
+    },
+    {
+     "id": "tasks-at-rev",
+     "summary": "New l7r_shared::speckit::tasks::all_text_at reads tasks.md and the archived tasks (parts too) at a rev via git ls-tree/git show, the one tasks reader over them",
+     "class": "within",
+     "why": "An implementation route for reading ticks at origin/main. Reading the archived parts too keeps an archived tick from being read as open, which is the conservative direction."
+    },
+    {
+     "id": "6",
+     "summary": "Rule 4 reads origin/main as the clone last fetched it, no fetch in the Stop guard's reader",
+     "class": "within",
+     "why": "Implementation route, as make lane reads it; a staler read only leaves an entry open a while longer, the existing behavior, and narrows nothing asked."
+    },
+    {
+     "id": "7",
+     "summary": "The HEAD/ticks check is asked of each set run_batch runs, halving sets included, not once a batch",
+     "class": "within",
+     "why": "Implementation placement beside T24's held_by; it widens the fix to tasks ticked mid-batch and narrows nothing."
+    },
+    {
+     "id": "8",
+     "summary": "A halving's set wholly landed before its run is dropped with no result, and a waiting sibling becomes Unknown and runs rather than being inferred red",
+     "class": "within",
+     "why": "A defect fix: run_batch looped on bring forever. D6 step 3 ejects the last change with no run of its own because everything else in the red batch is on main, having landed green through the halving. A set dropped because its tasks are ticked did not land that way, and its code may not be on main (decision 3), so D6's inference does not reach the sibling. Running the sibling (Unknown, not Inferred) is D6's own reading of an untested half, applied inside the halving the spec specifies."
+    },
+    {
+     "id": "9",
+     "summary": "The riders of a narrowed halving are cleared when the set they rode with is read wholly landed",
+     "class": "within",
+     "why": "A defect fix (a landed rider asked for again); the set read wholly landed is the set run_batch would have run, riders included, so clearing them is the same reading a green run makes under D6 step 2. Within the halving the spec specifies."
+    },
+    {
+     "id": "10",
+     "summary": "A change read landed is added to its batch's landed line once",
+     "class": "within",
+     "why": "A defect fix in the lane's own report (a duplicate entry); it serves FR-005's short status and narrows nothing."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T79 to T79, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

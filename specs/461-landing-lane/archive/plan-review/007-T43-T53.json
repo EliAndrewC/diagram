@@ -1,0 +1,975 @@
+{
+ "blocks": {
+  "### T43 (phase 1: the builder runs its own hand-in, US2; found by T08's builder)": {
+   "sha256": "3dd835e5d037903fd69360cda495a6bafc7d7f3ff1761a018d39b5d198e5b43a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T43 Approach (checklist part A)": {
+   "sha256": "45f1c9162ab8d238a5ffb4d262251412cce9139beee6e3cd58431218660a16d9",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T44 (phase 1: a build half's and a measurement's hand-in passes its own first pass; found by T43's builder)": {
+   "sha256": "3f38fb972b8ef59c2d6a671f9e854f4f89c4e9a588ff98a3b29f2377a51c22e1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T44 Approach (checklist part A)": {
+   "sha256": "783d22b13b79e38e7eecd61c58705367ff1184f42a1c8c7b3dfd45057996b5c8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T45 (T13's found-and-left: the lane's tree and its warm cache unguarded against a hand removal)": {
+   "sha256": "1c4039dbbfe3d0ce30c6eaea00978b152d36268cabc6ddb1d789b85744960242",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T45 Approach (checklist part A)": {
+   "sha256": "36a78979106301e36ce83c19bfa126a1d40066ded947911e1d3e3194c4dc2782",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T46 (T13's found-and-left: the builder-tree help lines said nothing of the lane)": {
+   "sha256": "2268750fec4a2cf5d018275143966735d7d541b277cabb04161e050cd7fe23c6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T46 Approach (checklist part A)": {
+   "sha256": "66c8a4b524966d6f73df1f49c520157dab560a1bd5969cf1b76d97646b2c194a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T47 Approach (checklist part A)": {
+   "sha256": "4a0a190c281f4094d9ff4a94344aa59308d951379839d831ab8fdd047af002ef",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T47 (D9, FR-005: the watchdog's long-run warning passes over the coordinator's own `make lane-wait`; lands with T20, before T22)": {
+   "sha256": "5040339a4c64c0db8f36a5d86c9711c345c2bd4c9deff156f1b133a02a97bd22",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T48 (T09's found-and-left: the queue read a closing half as waiting on its own task's carry)": {
+   "sha256": "4a1eeec83fecdda4dfdc0b76c4eaa1e4112e88b96de89bb1866d96c1fb86a066",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T48 Approach (checklist part A)": {
+   "sha256": "30a3f9efe38e11b488b3453c6ebd4740b5851f7f14a36c1cfad78a37c5ebcaed",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T49 (T45's found-and-left: the drop of the lane's tree was a dead end)": {
+   "sha256": "51e1ca29fdd4c28c5fa104aaf1e94e8bdc5c82f2699e8a1ab8531700ebb7f725",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T49 Approach (checklist part A)": {
+   "sha256": "cfb0764ccdac324c286d7b1d2bcd96be0a7f319b54fbf677550a17037014da37",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T50 (T49's found-and-left: the lane's tree gone from disk mid-batch was a dead end)": {
+   "sha256": "8ac4e19eed486701f277114b86350a8bcfb914ad0f912dfe3df1ded127b5eca7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T50 Approach (checklist part A)": {
+   "sha256": "344fc9ed5acd07aed98f99f2642f47fb2ad38b9e2c270c95fb796559ca30d0ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T51 (T14's start through the lane tree's launcher could say \"holds no lock\" of a runner still building; filed at T14's build half)": {
+   "sha256": "ac9571c6b0db870477c9e21278eb51b9a9e0c2e468b2bbf47476b553a0ee58a3",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T51 Approach (checklist part A)": {
+   "sha256": "0c8c0b768a631a2a973d5bb9cb19b963fcdb0a6c463ee53957944d3a61d1dc37",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T52 (T14's build half, its decision 1: `make land`'s carry of the done refs read live carried a later hand-in into a lane batch)": {
+   "sha256": "0889cce0b209db2ac37ac5b8578a9789cec38978378d8f7a2d37a4c4ee6a0021",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T52 Approach (checklist part A)": {
+   "sha256": "089f0e6560d4aa826bf6a598b7555506efcbc066cd64af8aacb2f35a1ad4aa8f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T53 (found by 461 T14's build half: `make lane` misstates an open batch's change as superseded)": {
+   "sha256": "b19685f910f3912e7ac3158ba363658d28d2f049d7c16326936b1f7a46b8ec70",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  },
+  "### T53 Approach (checklist part A)": {
+   "sha256": "02b6cff435be3f7e22d23ad41e1eba0b051ddcc38cb9d4ec3316b6c2021bdcd6",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T43": {
+   "section_sha256": "80930507e36217acf449b1f8c68e2d92382c1b4fae28c6a903a2434081965ce0",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T43-D1 hand-in for a fix and a closing half only",
+     "summary": "Only fix and closing-half builders run make builder-done; build halves and measurements keep 'Do NOT stage, commit, land or push' and the session hands them in as before; the gap is filed as T44, landing before T10.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approved sketch (item 2) and US2 say builders hand in their own work, and this task leaves two kinds of task out. The literal rule cannot be met for those kinds right now. The hand-in's first pass runs the tick check's approach_refusal, which refuses a stub Approach block. A build half always has one and a measurement writes no plan section, so their hand-in is refused whoever runs it, and a builder told to run it would only get the refusal. The carve-out does not defeat the request's purpose of having refusals met by the builder with the context. It is temporary and tracked: T44 is filed in this feature and must land before T10, so the known defect is fixed before the next step and is not carried past it. The block's own label of 'easier' is not what justifies it. The impossibility does."
+    },
+    {
+     "id": "T43-D2 the block's new HAND IN line and last line",
+     "summary": "fix and closing-half blocks gain the make builder-done line (conflict resolved in the tree, refusal answered and rerun, outcome and done ref reported); the last line becomes 'Commit only by make builder-done; never land or push; never rewrite history.'; the other lines are kept within the 2,000-character cap.",
+     "class": "within",
+     "why": "This is US2 and FR-002 as written: builders hand in once ready and fix conflicts and refusals in their own tree. Landing and pushing stay with the lane and session (FR-003), and the brief's other rules are kept."
+    },
+    {
+     "id": "T43-D3 a claims refusal reported verbatim, not answered",
+     "summary": "The builder answers a refusal and reruns, except a claims refusal, which it reports verbatim.",
+     "class": "within",
+     "why": "The sketch hands 'conflicts and bookkeeping refusals' to the builder. A claims refusal is neither, and the brief's existing claims exit is kept rather than changed. Nothing that was asked is withheld."
+    },
+    {
+     "id": "T43-D4 builder-done added to the wrap-up band; a conflict past the cap goes to the handoff",
+     "summary": "The context-cap band lets a builder past 300k run make builder-done. A conflict there needs an edit the band refuses, so it goes to the handoff.",
+     "class": "within",
+     "why": "This enforces the requested hand-in for a capped builder (the probe found the band refusing it). Keeping the band's existing refusal of edits only preserves behavior the GM did not ask to change."
+    },
+    {
+     "id": "T43-D5 the one git add a pool tree allows",
+     "summary": "Builders may git add only a hand-in conflict's paths.",
+     "class": "within",
+     "why": "Without it the builder cannot resolve its own conflicts (US2). The allowance is limited to that case."
+    },
+    {
+     "id": "T43-D6 docs and report format",
+     "summary": "builder-brief.md gains THE BUILDER HANDS IN ITSELF; the report's STATE carries the hand-in outcome and COMMIT the next-dispatch line; builder_done.rs step 6 and the efficiency-tooling row say who runs it.",
+     "class": "within",
+     "why": "These document the requested behavior and fix a stale row. No new scope."
+    },
+    {
+     "id": "T43-D7 no coverage at hand-in; coverage stays the gate's at landing",
+     "summary": "The exits run the crates' tests and make builder-checks. Coverage runs at the landing.",
+     "class": "within",
+     "why": "FR-002 says so verbatim, following the struck 'coverage for its own crates'."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T45": {
+   "section_sha256": "52fddbabbae9207e7a1b70278191b0076f3538f0dd399739315eea6e4752fd46",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T45-pools_all",
+     "summary": "shared::builder_pool gains pools_all (every clone's registry read whole via read_all, the lane's tree included) beside pools (read, builders only), both through one private across; builder_pool_hooks::refusal protects pools_all, so a hand worktree remove/move/rm of <clone>-land or rm of its warm cache is refused",
+     "class": "within",
+     "why": "Enforces D1 (the lane's tree kept, its cache warm), which serves FR-003 (the lane runs in its own worktree) and the request's item 1; a guard that blocks only hand removal of the exact tree and cache the lane needs is enforcement of what was asked, with no reach to other agents, commands or defaults."
+    },
+    {
+     "id": "T45-other-readers-keep-pools",
+     "summary": "builder_brief_hooks and workflow_hooks keep reading pools, so every count of builders' trees still leaves the lane out",
+     "class": "within",
+     "why": "Leaves the brief and Workflow verdicts as they are; the lane is not a builder's tree, so including it there would change behavior nobody asked to change. Search space stated (grep -rn \"pools(\" rust, three callers, each judged)."
+    },
+    {
+     "id": "T45-membership-is-registry",
+     "summary": "Membership stays the registry: a -land tree no clone's registry names still passes",
+     "class": "within",
+     "why": "The lane's tree is registered (T13, Tree::lane), so it is protected; an unregistered tree that merely has the name's shape is not the lane's tree, and keeping membership on the registry follows the standing rule (451 T285). Nothing the request or D1 asks for is cut."
+    },
+    {
+     "id": "T45-message-unchanged",
+     "summary": "The refusal reuses the guard's existing REMOVE message unchanged",
+     "class": "within",
+     "why": "No new behavior or wording; the same escape as for a builder's tree."
+    },
+    {
+     "id": "T45-found-and-left-T49",
+     "summary": "The REMOVE message's make builder-tree-drop is a dead end for the held lane tree (drop_tree refuses held trees, T13 refuses releasing lane); not fixed here, filed as T49, landing before T22, BUILDER_TREE_OK escape meanwhile",
+     "class": "within",
+     "why": "A real defect, but it is scheduled inside this feature as its own task and lands before the next dependent task (T22), so it is not carried into the next step; the escape keeps the lane's tree removable in the interim. Splitting a gate crate's command out of a guard brief narrows nothing the GM asked for."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T46": {
+   "section_sha256": "258c7d4dc9d38c3331f4f2eb80d64c316fb6b4478bcb033a1671fb369bc41e76",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T46-help-lines",
+     "summary": "Restate the ## help lines of builder-tree-adopt, builder-tree-drop and builder-trees in the root Makefile (via make guard-edit) to describe the lane's tree as T13/T49/T50 built it, and regenerate docs/make-targets.html with make docs",
+     "class": "within",
+     "why": "Documents the landing lane's own worktree (FR-003, the GM's 'a landing lane of its own ... in its own worktree' sketch item 1) as already built; adds no behavior and narrows nothing the request or spec asks for."
+    },
+    {
+     "id": "T46-no-code",
+     "summary": "No code changes; the lines are restated to what builder_tree.rs does now, read 2026-11-27",
+     "class": "within",
+     "why": "A documentation-only correction of a found-and-left gap; the code's behavior is the spec's, and leaving it unchanged removes nothing asked for."
+    },
+    {
+     "id": "T46-no-red-test",
+     "summary": "No red-first test, since no test pins the help lines' words (grep of tests/ and rust/ for the three target names, 2026-11-27, search space stated)",
+     "class": "within",
+     "why": "Not adding a test for help text drops no requested behavior or check (FR-008 concerns the gate and push checks, untouched); the exit is make docs reporting 0 undocumented."
+    },
+    {
+     "id": "T46-order",
+     "summary": "Runs after T12, T13, T49 and T50 (T12 holds the Makefile) and before T22",
+     "class": "within",
+     "why": "Sequencing only; describes the lane after its parts land, narrows nothing."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T48": {
+   "section_sha256": "acf24ec9fab0e63ceb7a821558f228884da00d5ba3bb77bccdbc99da5d603446",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T48-1 remove item-5 branch",
+     "summary": "builder_queue::state() no longer returns waiting for an entry whose OWN task's done commit is uncarried; the closing half is READY once its build half is done.",
+     "class": "within",
+     "why": "Fixes a found-and-left defect (a free tree stood idle over work that was ready, since T09's builder-tree applies the done commit onto the handout). Removing a needless wait in the builders' loop serves the request's throughput/blocking concern (the GM's 84%-of-blocking message) and D14; it removes no check FR-008 protects - the gate and push are untouched."
+    },
+    {
+     "id": "T48-2 waits= carry still holds",
+     "summary": "An entry that waits= on another task still waits for that task's carry (the waits closure's uncarried test unchanged).",
+     "class": "within",
+     "why": "Not a carve-out from the change: the removed wait was needless only because the entry's own handout builds on the commit; a waits= entry's tree does not, so its wait still guards something. Keeping it narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T48-3 built state words kept",
+     "summary": "The built state's text ('the carry of <task>'s done commit owed') and make builder-trees' listing are unchanged.",
+     "class": "within",
+     "why": "The build half's entry does still owe its carry; the wording stays true. Nothing asked is left undone."
+    },
+    {
+     "id": "T48-4 one branch, three readers",
+     "summary": "Change confined to the guard's shared crate; make builder-next, builder-done's next-dispatch line and the pool-idle Stop guard change through shared::builder_queue (next, idle); no gate or guard file edited; module doc item 5 restated.",
+     "class": "within",
+     "why": "Implementation placement; consistent with FR-008 (no check dropped) and with the goal stated in part A item 1."
+    },
+    {
+     "id": "T48-5 red-first tests and exits",
+     "summary": "Two tests pin the behavior (closing half READY with T1 uncarried while a waits=T1 entry still waits; a real-clone idle test); exits are builder-checks for shared and guard plus the pool-idle hook suite.",
+     "class": "within",
+     "why": "Enforcement of the decided behavior, carrying one-shot labels on every figure (17/2 red, 19 after, 603/629/33 passed). Verification of what was asked, not new scope."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T49": {
+   "section_sha256": "c7e9cbaa71dd3fa2743612408679d923155216d1ac66d7ee75e119dfa2f23a1c",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T49-drop-lane-tree",
+     "summary": "drop_tree takes the lane's tree (held by builder_pool::LANE): refused while the lane's runner lives (lane.lock held, flock -n probe, names make lane-stop) or a batch of lane.jsonl is open (names the batch and make lane-start); otherwise removed as any free tree is (REASON owed, worktree, cache and registry line gone, drop logged) and adoptable again; no BUILDER_TREE_OK escape.",
+     "class": "within",
+     "why": "Tooling for the lane's own worktree (FR-003: the lane runs in its own worktree). It adds a safe route to retire that tree and keeps the refusals the task's brief names (runner alive, batch open). It removes no check (FR-008) and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T49-log-reading",
+     "summary": "The open-batch test follows the lane's own grouping (log::batches/state_of): a batch line opens, landed/stop end, carry/eject/run/attribute/push reopen, batch-less stop and torn lines change nothing. It is read privately in the task crate, not by depending on the lane crate or making tree's helpers public.",
+     "class": "within",
+     "why": "An implementation choice about how to read whether a batch is open. It matches the lane's semantics and is forced by crate dependency direction. The request and spec do not settle it, and it narrows nothing."
+    },
+    {
+     "id": "T49-other-trees-unchanged",
+     "summary": "Every other builder tree's rules and the not-free branch's message are unchanged. No guard-rendered message changes, because the REMOVE message (T45) already names make builder-tree-drop.",
+     "class": "within",
+     "why": "Keeps existing behavior outside the lane's tree. Nothing is narrowed or added beyond the task."
+    },
+    {
+     "id": "T49-found-and-left-T50",
+     "summary": "A lane tree gone from disk mid-batch is still a dead end: the gone-from-disk refusal names the drop, which stays refused while the runner lives or a batch is open. Not fixed here: filed as T50, to land before T22.",
+     "class": "within",
+     "why": "Fixing it here would contradict this task's own brief (refuse the drop while a batch is open), and it needs a separate route decision. The defect is not left unfixed or carried past the next step: it is filed as T50 and ordered to land before T22, as fix-as-we-go requires. That defers a defect to a scheduled task rather than narrowing the request."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T50": {
+   "section_sha256": "0a4e5e54a089267cc9b72db552f48b963c220ec75626b6b2289630123f912803",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T50-route",
+     "summary": "lane_start, finding the registry's lane tree gone from disk, prunes and re-makes the worktree at the registry's path from the clone's HEAD, logs a remake line, and falls through to the usual fetch/reset/clean/detach at origin/main, instead of refusing with the drop T49 now refuses.",
+     "class": "within",
+     "why": "Serves FR-003 (the lane runs in its own worktree) and the request's purpose that the lane run without coordinator turns or hand steps (sketch item 1, FR-005/SC-001): a dead end that needs a hand step is the failure being fixed. It drops no check (FR-008): the tree is reset to origin/main exactly as before, so the batch's gate and push are unchanged."
+    },
+    {
+     "id": "T50-no-stop-writer",
+     "summary": "Does not write a stop of the open batch from the task crate (the brief's example), to avoid a second writer of l7r-lane/lane.jsonl beside the lane crate's own.",
+     "class": "within",
+     "why": "A design choice between two routes to the same end. It leaves nothing the request or spec asks for undone: the batch carries on, which is more of what was asked than stopping it."
+    },
+    {
+     "id": "T50-cache-kept",
+     "summary": "The re-made tree keeps its build cache (builder_pool::cache keyed by the tree's name); D1's rule against making the lane's tree is held not to apply to one re-made at the same path.",
+     "class": "within",
+     "why": "Keeps D1's own purpose (a new tree starts cold) rather than excepting it: the re-made tree is warm where the cache survived. Nothing the GM asked is narrowed; FR-006's token and throughput goal is served, not cut."
+    },
+    {
+     "id": "T50-scope-gone-only",
+     "summary": "T13's 'refused, never made' stands for a lane tree never adopted; only the gone-from-disk case changes.",
+     "class": "within",
+     "why": "Bounds the fix to the found-and-left defect T49 named. Nothing in request.md or the spec index requires the lane to make a never-adopted tree, and the never-adopted refusal is not a dead end the block reports, so no known defect is carried forward."
+    },
+    {
+     "id": "T50-path-blocked",
+     "summary": "When git cannot make the tree because something stands at the path, the refusal names what is in the way and the git worktree add's message, no longer the drop; the next batch start makes it once the path is clear.",
+     "class": "within",
+     "why": "Replaces a refusal that sent the session to a refused command with one that names the actual obstruction. That serves FR-002's own standard that a refusal names its fix, and it narrows nothing asked."
+    },
+    {
+     "id": "T50-builders-left",
+     "summary": "The builders' own gone-from-disk note (take's, naming the drop) is left as it is, as is the drop (T49), and no lane-crate edit is made.",
+     "class": "within",
+     "why": "A free builder tree is one the drop takes. T49's refusal covers only the lane tree while the runner lives or a batch is open, so the builders' note is not the dead end and leaving it unchanged leaves no defect. Not touching the lane crate leaves nothing of the request undone."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T52": {
+   "section_sha256": "7c38192087f7b21293f34f5f4a08ddcab2f1f4dba332f1e70ddd917b6d4582c1",
+   "reviewed": "2026-11-27",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T52-1 filter",
+     "summary": "Under L7R_LANE_BATCH, carry_done keeps only done commits whose sha matches a change the batch's batch line names (full or short prefix); the rest are left with their refs kept and named on one 'left' line for a later batch.",
+     "class": "within",
+     "why": "Carries D14 (a batch takes its changes' shas when it forms; a later hand-in changes no open batch) for FR-003's lane, which takes hand-ins from the done refs; nothing is dropped - the left commits keep their refs and land in the next batch through the same gate (FR-008)."
+    },
+    {
+     "id": "T52-2 which line",
+     "summary": "The LAST batch line naming the batch is read; a torn line is skipped, as the lane's log::batches does.",
+     "class": "within",
+     "why": "Reads the batch the same way the lane writes and reads it; settles nothing the request or spec asked otherwise."
+    },
+    {
+     "id": "T52-3 landed ends it",
+     "summary": "A landed line for the batch after its batch line ends the filter: a by-hand make land with a finished batch's id exported carries as before.",
+     "class": "within",
+     "why": "Keeps a landing outside the lane unchanged and never leaves a task's commits uncarried; FR-008 (nothing of the existing landing dropped). Restores existing behavior only where no lane batch is open, so it narrows no requested behavior."
+    },
+    {
+     "id": "T52-4 stop does not end it",
+     "summary": "A stop line naming the batch does not end the filter (the lane resumes the batch), so T17's landed|stop rule is not copied.",
+     "class": "within",
+     "why": "Keeps D14 holding over a resumed batch's whole window; widens, not narrows, the requirement's reach."
+    },
+    {
+     "id": "T52-5 private reader in land crate",
+     "summary": "The log is read by a small private reader in the land crate, not through the lane crate and not by making T17's state::batch_open public.",
+     "class": "within",
+     "why": "A placement and structure choice inside T17's rule (log read in the land crate without the lane crate); not a fidelity matter."
+    },
+    {
+     "id": "T52-6 fix chosen",
+     "summary": "Of the brief's two fixes ('carries nothing' or 'only the batch line's shas'), the second.",
+     "class": "within",
+     "why": "Both options were the brief's; the chosen one holds D14 whether or not the lane carried first and keeps make land's carry verifying a batch's commit is in HEAD, so no existing check is dropped (FR-008)."
+    },
+    {
+     "id": "T52-7 unnamed batch / unset variable",
+     "summary": "A batch id no batch line names, or the variable unset, carries as before.",
+     "class": "within",
+     "why": "The lane writes the batch line before make land (runner/run.rs, read 2026-11-27), so inside the lane every batch is named; the fallback is the unchanged landing outside the lane, which the brief and FR-008 require."
+    },
+    {
+     "id": "T52-8 done in use",
+     "summary": "Measured done is the red-then-green tests now; in use, the lane's first real batch (T23) with a later hand-in left waiting and its left line in the attempt file.",
+     "class": "within",
+     "why": "A verification schedule for the requested behavior; defers no requested part and leaves no known defect (Found and left: none)."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T43 (phase 1: the builder runs its own hand-in, US2; found by T08's builder)",
+    "### T43 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T43-D1 hand-in for a fix and a closing half only",
+     "summary": "Only fix and closing-half builders run make builder-done; build halves and measurements keep 'Do NOT stage, commit, land or push' and the session hands them in as before; the gap is filed as T44, landing before T10.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The approved sketch (item 2) and US2 say builders hand in their own work, and this task leaves two kinds of task out. The literal rule cannot be met for those kinds right now. The hand-in's first pass runs the tick check's approach_refusal, which refuses a stub Approach block. A build half always has one and a measurement writes no plan section, so their hand-in is refused whoever runs it, and a builder told to run it would only get the refusal. The carve-out does not defeat the request's purpose of having refusals met by the builder with the context. It is temporary and tracked: T44 is filed in this feature and must land before T10, so the known defect is fixed before the next step and is not carried past it. The block's own label of 'easier' is not what justifies it. The impossibility does."
+    },
+    {
+     "id": "T43-D2 the block's new HAND IN line and last line",
+     "summary": "fix and closing-half blocks gain the make builder-done line (conflict resolved in the tree, refusal answered and rerun, outcome and done ref reported); the last line becomes 'Commit only by make builder-done; never land or push; never rewrite history.'; the other lines are kept within the 2,000-character cap.",
+     "class": "within",
+     "why": "This is US2 and FR-002 as written: builders hand in once ready and fix conflicts and refusals in their own tree. Landing and pushing stay with the lane and session (FR-003), and the brief's other rules are kept."
+    },
+    {
+     "id": "T43-D3 a claims refusal reported verbatim, not answered",
+     "summary": "The builder answers a refusal and reruns, except a claims refusal, which it reports verbatim.",
+     "class": "within",
+     "why": "The sketch hands 'conflicts and bookkeeping refusals' to the builder. A claims refusal is neither, and the brief's existing claims exit is kept rather than changed. Nothing that was asked is withheld."
+    },
+    {
+     "id": "T43-D4 builder-done added to the wrap-up band; a conflict past the cap goes to the handoff",
+     "summary": "The context-cap band lets a builder past 300k run make builder-done. A conflict there needs an edit the band refuses, so it goes to the handoff.",
+     "class": "within",
+     "why": "This enforces the requested hand-in for a capped builder (the probe found the band refusing it). Keeping the band's existing refusal of edits only preserves behavior the GM did not ask to change."
+    },
+    {
+     "id": "T43-D5 the one git add a pool tree allows",
+     "summary": "Builders may git add only a hand-in conflict's paths.",
+     "class": "within",
+     "why": "Without it the builder cannot resolve its own conflicts (US2). The allowance is limited to that case."
+    },
+    {
+     "id": "T43-D6 docs and report format",
+     "summary": "builder-brief.md gains THE BUILDER HANDS IN ITSELF; the report's STATE carries the hand-in outcome and COMMIT the next-dispatch line; builder_done.rs step 6 and the efficiency-tooling row say who runs it.",
+     "class": "within",
+     "why": "These document the requested behavior and fix a stale row. No new scope."
+    },
+    {
+     "id": "T43-D7 no coverage at hand-in; coverage stays the gate's at landing",
+     "summary": "The exits run the crates' tests and make builder-checks. Coverage runs at the landing.",
+     "class": "within",
+     "why": "FR-002 says so verbatim, following the struck 'coverage for its own crates'."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T44 (phase 1: a build half's and a measurement's hand-in passes its own first pass; found by T43's builder)",
+    "### T44 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T44 section mode (Later for build-half and measurement hand-ins)",
+     "summary": "At hand-in (Pass::HandIn) a build half's or a measurement's tick puts off exactly two asks - the plan gate's ask of the task and the Approach block's ask - keeping every other ask; fix, closing half and an unbriefed tree stay Owed; Pass::Landing and make tick/make land always Owed.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "The request's item 2 has builders run 'the landing's first pass' before handing in, and FR-002 carries it. Run literally on a build half or a measurement it is impossible to pass, not merely awkward: the measured probe on T44's own stub shows the refusal is the unwritten section itself (tick_gate_in on the stub's unreviewed blocks, approach_refusal on part A), and a build half's section is by its kind written later by its closing half, so the hand-in would be refused whoever ran it - which defeats the request's purpose (builders hand in their own work so the coordinator stays thin; refusals fixed by the builder with the context). Judged per kind: build half - its section is the closing half's to write; measurement - its record stands in (next decision). The narrowing is confined to the hand-in pre-check: the landing still owes every section through the same gate and push checks (FR-008), pinned by a_build_half_s_tree_still_owes_its_section_at_the_landing, and the strict kinds pinned by their own test. Nothing reserved at hand-in escapes the landing, so the carve-out does not gut the rule's purpose."
+    },
+    {
+     "id": "Decision: the kind from the pool's log, never an argument or the environment",
+     "summary": "section_of derives the mode from the tree's last brief line in the pool's log since its take; no KIND= argument and no environment variable.",
+     "class": "within",
+     "why": "Chooses the source of the mode so that a fix's builder cannot skip its own review and an exported value cannot loosen make land; it narrows nothing the GM asked and protects FR-008."
+    },
+    {
+     "id": "Decision: a measurement's record stands in for its section",
+     "summary": "A measurement's hand-in is refused while the staged work holds nothing under dev/measurements/, the fix printed; a build half gets no stand-in.",
+     "class": "within",
+     "why": "Adds a hand-in refusal with its fixing command (FR-002's shape) in place of the asks put off; it tightens the Later mode rather than narrowing the request. The build half's lack of a stand-in is the Later decision already ruled, and its handoff living in the git directory is a stated fact of the existing brief."
+    },
+    {
+     "id": "The brief's HAND IN line per kind, and the wording cuts to fit the 2,000-character cap",
+     "summary": "Every kind's block carries a HAND IN line after its stop point and ends 'Never land or push; never rewrite history.'; to fit the cap the coverage-repair exception becomes a fix's alone, 'Report the outcome and the done ref' dropped (the report's STATE carries it), a reference and some lines shortened; 1,982 characters measured after.",
+     "class": "within",
+     "why": "Wording that tells each kind of builder to hand in itself serves item 2; the cuts remove nothing a builder needs (what was dropped is carried elsewhere, T43), and no coverage is added at hand-in (FR-002)."
+    },
+    {
+     "id": "Docs updated; the Makefile's builder-done line left",
+     "summary": "builder-brief.md, builder_done.rs and hand_in.rs step 6 describe the kinds, the two asks put off, the kind's source, the record and the cap; the Makefile line is still true and left.",
+     "class": "within",
+     "why": "Documentation of the behavior above; leaving a line that is still true is no defect left."
+    },
+    {
+     "id": "Approach part A: exits, order, budget",
+     "summary": "After T43, before T10; green is the task and land crates' tests and make builder-checks, coverage left to the gate at the landing; one landing.",
+     "class": "within",
+     "why": "Coverage at the landing only is FR-002 and the 2026-11-26 reversal the request records; order and budget settle nothing the GM asked."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T45 (T13's found-and-left: the lane's tree and its warm cache unguarded against a hand removal)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-a",
+     "summary": "The builder-pool removal guard protects every registry entry (new pools_all over read_all), so a hand worktree remove/move/rm of the lane's tree <clone>-land, or an rm of its warm cargo cache, is refused with the guard's existing message and escape.",
+     "class": "within",
+     "why": "The request's item 1 (FR-003) is a landing lane running in its own worktree, and D1 keeps that tree and its cache warm. Losing the tree or the 39 GB cache to a hand removal defeats both. This extends an existing guard to cover the lane's own tree and nothing else. It refuses only the removal of the thing the feature builds, and it stops nothing the GM asked for."
+    },
+    {
+     "id": "T45-b",
+     "summary": "The other two readers of pools (builder_brief_hooks, workflow_hooks) keep the builders-only reading, so every count of builders' trees still leaves the lane out.",
+     "class": "within",
+     "why": "Those readers judge whether a tree is a builder's tree for its task. The lane is not a builder, so leaving it out keeps the behavior they had and narrows nothing the GM asked for. The search space is stated (grep -rn \"pools(\" rust, three callers, each judged)."
+    },
+    {
+     "id": "T45-c",
+     "summary": "Membership stays the registry: a -land tree that no clone's registry names is not protected.",
+     "class": "within",
+     "why": "This keeps the guard's standing rule (451 T285: membership is the registry, never a name's shape) rather than carving out a case. T13 registers the lane's tree under the lane holder, so the tree the feature builds is covered. The GM's request asks for no name-based protection, so nothing asked for is narrowed."
+    },
+    {
+     "id": "T45-d",
+     "summary": "The refusal message is unchanged, and the lane's protection takes the same escape as a builder's tree.",
+     "class": "within",
+     "why": "This reuses existing behavior and adds no new refusal text or new bypass. FR-008 (no existing check dropped) holds."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T45 (T13's found-and-left: the lane's tree and its warm cache unguarded against a hand removal)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-1",
+     "summary": "shared::builder_pool gains pools_all (every clone's registry read whole via read_all, the lane's tree included) beside pools; builder_pool_hooks::refusal reads pools_all, so a hand worktree remove/move or rm of <clone>-land, or an rm of its warm cargo cache, is refused with the existing REMOVE message and escape",
+     "class": "within",
+     "why": "Keeps the landing lane's own worktree and warm cache standing (the GM's sketch item 1, FR-003, plan D1). It narrows nothing the GM asked for. It only lets the existing hand-removal guard reach one more registered tree, and the escape and message are unchanged."
+    },
+    {
+     "id": "T45-2",
+     "summary": "builder_brief_hooks and workflow_hooks keep pools (builders' trees only), so every count of builders' trees still leaves the lane out",
+     "class": "within",
+     "why": "Leaves the existing behavior of those readers as it is. The lane is not a builder (sketch items 1-2, FR-003), and excluding it from builder counts narrows no clause of the request."
+    },
+    {
+     "id": "T45-3",
+     "summary": "Membership stays the registry: a -land-named tree no clone's registry names still passes the guard",
+     "class": "within",
+     "why": "Keeps the guard's standing rule (451 T285: membership is the registry, never a name's shape). The lane's real tree is registered by T13 and protected, so the GM's lane is fully covered, and an unregistered tree is not the lane the request describes."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-found-and-left-T49",
+     "summary": "The guard's REMOVE message sends a session retiring the lane's tree to `make builder-tree-drop`, which refuses a held tree and points to a release T13 refuses (a dead end); T45 leaves the message unchanged and files the fix as T49, landing before T22.",
+     "class": "within",
+     "why": "The dead end is a real defect, a tool that directs to a command that refuses, and the feature's own T13/T45 hold on the lane tree created it. It is not dropped or carried past the step: it is filed inside this feature as T49 and ordered before T22, the same boundary T45 itself lands before. Nothing the GM asked for (the landing lane, builders handing in ready changes, the thin coordinator, FR-001..FR-010) is narrowed: T45's own goal of keeping the lane's tree and its warm cache, and its unchanged-message constraint in item 12, stand as they were judged CLEAR. Moving the fix to its own task, because it belongs to a gate crate's command and tests, is a sequencing choice and narrows no scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T45 (T13's found-and-left: the lane's tree and its warm cache unguarded against a hand removal)",
+    "### T45 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T45-pools_all",
+     "summary": "shared::builder_pool gains pools_all (every clone's registry read whole via read_all, the lane's tree included) beside pools (read, builders only), both through one private across; builder_pool_hooks::refusal protects pools_all, so a hand worktree remove/move/rm of <clone>-land or rm of its warm cache is refused",
+     "class": "within",
+     "why": "Enforces D1 (the lane's tree kept, its cache warm), which serves FR-003 (the lane runs in its own worktree) and the request's item 1; a guard that blocks only hand removal of the exact tree and cache the lane needs is enforcement of what was asked, with no reach to other agents, commands or defaults."
+    },
+    {
+     "id": "T45-other-readers-keep-pools",
+     "summary": "builder_brief_hooks and workflow_hooks keep reading pools, so every count of builders' trees still leaves the lane out",
+     "class": "within",
+     "why": "Leaves the brief and Workflow verdicts as they are; the lane is not a builder's tree, so including it there would change behavior nobody asked to change. Search space stated (grep -rn \"pools(\" rust, three callers, each judged)."
+    },
+    {
+     "id": "T45-membership-is-registry",
+     "summary": "Membership stays the registry: a -land tree no clone's registry names still passes",
+     "class": "within",
+     "why": "The lane's tree is registered (T13, Tree::lane), so it is protected; an unregistered tree that merely has the name's shape is not the lane's tree, and keeping membership on the registry follows the standing rule (451 T285). Nothing the request or D1 asks for is cut."
+    },
+    {
+     "id": "T45-message-unchanged",
+     "summary": "The refusal reuses the guard's existing REMOVE message unchanged",
+     "class": "within",
+     "why": "No new behavior or wording; the same escape as for a builder's tree."
+    },
+    {
+     "id": "T45-found-and-left-T49",
+     "summary": "The REMOVE message's make builder-tree-drop is a dead end for the held lane tree (drop_tree refuses held trees, T13 refuses releasing lane); not fixed here, filed as T49, landing before T22, BUILDER_TREE_OK escape meanwhile",
+     "class": "within",
+     "why": "A real defect, but it is scheduled inside this feature as its own task and lands before the next dependent task (T22), so it is not carried into the next step; the escape keeps the lane's tree removable in the interim. Splitting a gate crate's command out of a guard brief narrows nothing the GM asked for."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T46 (T13's found-and-left: the builder-tree help lines said nothing of the lane)",
+    "### T46 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T46-help-lines",
+     "summary": "Restate the ## help lines of builder-tree-adopt, builder-tree-drop and builder-trees in the root Makefile (via make guard-edit) to describe the lane's tree as T13/T49/T50 built it, and regenerate docs/make-targets.html with make docs",
+     "class": "within",
+     "why": "Documents the landing lane's own worktree (FR-003, the GM's 'a landing lane of its own ... in its own worktree' sketch item 1) as already built; adds no behavior and narrows nothing the request or spec asks for."
+    },
+    {
+     "id": "T46-no-code",
+     "summary": "No code changes; the lines are restated to what builder_tree.rs does now, read 2026-11-27",
+     "class": "within",
+     "why": "A documentation-only correction of a found-and-left gap; the code's behavior is the spec's, and leaving it unchanged removes nothing asked for."
+    },
+    {
+     "id": "T46-no-red-test",
+     "summary": "No red-first test, since no test pins the help lines' words (grep of tests/ and rust/ for the three target names, 2026-11-27, search space stated)",
+     "class": "within",
+     "why": "Not adding a test for help text drops no requested behavior or check (FR-008 concerns the gate and push checks, untouched); the exit is make docs reporting 0 undocumented."
+    },
+    {
+     "id": "T46-order",
+     "summary": "Runs after T12, T13, T49 and T50 (T12 holds the Makefile) and before T22",
+     "class": "within",
+     "why": "Sequencing only; describes the lane after its parts land, narrows nothing."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T48 (T09's found-and-left: the queue read a closing half as waiting on its own task's carry)",
+    "### T48 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T48-1 remove item-5 branch",
+     "summary": "builder_queue::state() no longer returns waiting for an entry whose OWN task's done commit is uncarried; the closing half is READY once its build half is done.",
+     "class": "within",
+     "why": "Fixes a found-and-left defect (a free tree stood idle over work that was ready, since T09's builder-tree applies the done commit onto the handout). Removing a needless wait in the builders' loop serves the request's throughput/blocking concern (the GM's 84%-of-blocking message) and D14; it removes no check FR-008 protects - the gate and push are untouched."
+    },
+    {
+     "id": "T48-2 waits= carry still holds",
+     "summary": "An entry that waits= on another task still waits for that task's carry (the waits closure's uncarried test unchanged).",
+     "class": "within",
+     "why": "Not a carve-out from the change: the removed wait was needless only because the entry's own handout builds on the commit; a waits= entry's tree does not, so its wait still guards something. Keeping it narrows nothing the GM or the spec asked."
+    },
+    {
+     "id": "T48-3 built state words kept",
+     "summary": "The built state's text ('the carry of <task>'s done commit owed') and make builder-trees' listing are unchanged.",
+     "class": "within",
+     "why": "The build half's entry does still owe its carry; the wording stays true. Nothing asked is left undone."
+    },
+    {
+     "id": "T48-4 one branch, three readers",
+     "summary": "Change confined to the guard's shared crate; make builder-next, builder-done's next-dispatch line and the pool-idle Stop guard change through shared::builder_queue (next, idle); no gate or guard file edited; module doc item 5 restated.",
+     "class": "within",
+     "why": "Implementation placement; consistent with FR-008 (no check dropped) and with the goal stated in part A item 1."
+    },
+    {
+     "id": "T48-5 red-first tests and exits",
+     "summary": "Two tests pin the behavior (closing half READY with T1 uncarried while a waits=T1 entry still waits; a real-clone idle test); exits are builder-checks for shared and guard plus the pool-idle hook suite.",
+     "class": "within",
+     "why": "Enforcement of the decided behavior, carrying one-shot labels on every figure (17/2 red, 19 after, 603/629/33 passed). Verification of what was asked, not new scope."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T49 (T45's found-and-left: the drop of the lane's tree was a dead end)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-drop-lane-tree",
+     "summary": "drop_tree takes the lane's tree (held by builder_pool::LANE): refused while the lane's runner lives (lane.lock held, flock -n probe, names make lane-stop) or a batch of lane.jsonl is open (names the batch and make lane-start); otherwise removed as any free tree is (REASON owed, worktree, cache and registry line gone, drop logged) and adoptable again; no BUILDER_TREE_OK escape.",
+     "class": "within",
+     "why": "Tooling for the lane's own worktree (FR-003: the lane runs in its own worktree). It adds a safe route to retire that tree and keeps the refusals the task's brief names (runner alive, batch open). It removes no check (FR-008) and narrows nothing the GM asked for."
+    },
+    {
+     "id": "T49-log-reading",
+     "summary": "The open-batch test follows the lane's own grouping (log::batches/state_of): a batch line opens, landed/stop end, carry/eject/run/attribute/push reopen, batch-less stop and torn lines change nothing. It is read privately in the task crate, not by depending on the lane crate or making tree's helpers public.",
+     "class": "within",
+     "why": "An implementation choice about how to read whether a batch is open. It matches the lane's semantics and is forced by crate dependency direction. The request and spec do not settle it, and it narrows nothing."
+    },
+    {
+     "id": "T49-other-trees-unchanged",
+     "summary": "Every other builder tree's rules and the not-free branch's message are unchanged. No guard-rendered message changes, because the REMOVE message (T45) already names make builder-tree-drop.",
+     "class": "within",
+     "why": "Keeps existing behavior outside the lane's tree. Nothing is narrowed or added beyond the task."
+    },
+    {
+     "id": "T49-found-and-left-T50",
+     "summary": "A lane tree gone from disk mid-batch is still a dead end: the gone-from-disk refusal names the drop, which stays refused while the runner lives or a batch is open. Not fixed here: filed as T50, to land before T22.",
+     "class": "within",
+     "why": "Fixing it here would contradict this task's own brief (refuse the drop while a batch is open), and it needs a separate route decision. The defect is not left unfixed or carried past the next step: it is filed as T50 and ordered to land before T22, as fix-as-we-go requires. That defers a defect to a scheduled task rather than narrowing the request."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T49 (T45's found-and-left: the drop of the lane's tree was a dead end)",
+    "### T49 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T49-D1",
+     "summary": "drop_tree accepts the lane's tree (held by builder_pool::LANE): refused while the lane's runner lives (lane.lock held, refusal names make lane-stop) or a batch of lane.jsonl is open (refusal names the batch and make lane-start); otherwise removed like any free tree, REASON owed, drop logged, adoptable again; no BUILDER_TREE_OK escape.",
+     "class": "within",
+     "why": "Repairs a defect T45 found and left: the guard's REMOVE message names make builder-tree-drop, which refused the lane's tree with a release T13 refuses, a dead end. Fixing a tool that refuses valid work serves the lane of FR-003 and drops no check (FR-008). The refusals are the brief's own words."
+    },
+    {
+     "id": "T49-D2",
+     "summary": "The log is read in the task crate by a private third reader that mirrors lane/src/log.rs batches/state_of grouping (batch, landed/stop ends, carry/eject/run/attribute/push reopen, batch-less runner stop and torn lines change nothing), rather than depending on the lane crate or making tree's one-batch helpers public.",
+     "class": "within",
+     "why": "An implementation choice under T17's constraint (the lane crate builds on task). It narrows nothing the GM or spec asked for."
+    },
+    {
+     "id": "T49-D3",
+     "summary": "Every other builder tree's rules unchanged: the not-free branch and its message as before; no guard-rendered message changed.",
+     "class": "within",
+     "why": "Keeps existing behavior where the task did not ask for change. Nothing requested is cut."
+    },
+    {
+     "id": "T49-D4",
+     "summary": "Found and left: the lane's tree gone from disk mid-batch stays a dead end (builder-tree lane's gone-from-disk refusal names the drop, refused while the runner lives or the batch stays open). Not fixed in T49 and filed as T50, to land before T22.",
+     "class": "within",
+     "why": "Nothing the GM or the spec asked for is cut. The defect is not carried past the step: it is filed as its own task and set to land before T22. T49's own brief refuses the drop while a batch is open, so a fix through the drop would contradict the brief, and the route a gone tree needs is a separate decision. It would be NOT LEGITIMATE only if T50 were not ordered ahead of the work that relies on it."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T50 (T49's found-and-left: the lane's tree gone from disk mid-batch was a dead end)",
+    "### T50 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T50-route",
+     "summary": "lane_start, finding the registry's lane tree gone from disk, prunes and re-makes the worktree at the registry's path from the clone's HEAD, logs a remake line, and falls through to the usual fetch/reset/clean/detach at origin/main, instead of refusing with the drop T49 now refuses.",
+     "class": "within",
+     "why": "Serves FR-003 (the lane runs in its own worktree) and the request's purpose that the lane run without coordinator turns or hand steps (sketch item 1, FR-005/SC-001): a dead end that needs a hand step is the failure being fixed. It drops no check (FR-008): the tree is reset to origin/main exactly as before, so the batch's gate and push are unchanged."
+    },
+    {
+     "id": "T50-no-stop-writer",
+     "summary": "Does not write a stop of the open batch from the task crate (the brief's example), to avoid a second writer of l7r-lane/lane.jsonl beside the lane crate's own.",
+     "class": "within",
+     "why": "A design choice between two routes to the same end. It leaves nothing the request or spec asks for undone: the batch carries on, which is more of what was asked than stopping it."
+    },
+    {
+     "id": "T50-cache-kept",
+     "summary": "The re-made tree keeps its build cache (builder_pool::cache keyed by the tree's name); D1's rule against making the lane's tree is held not to apply to one re-made at the same path.",
+     "class": "within",
+     "why": "Keeps D1's own purpose (a new tree starts cold) rather than excepting it: the re-made tree is warm where the cache survived. Nothing the GM asked is narrowed; FR-006's token and throughput goal is served, not cut."
+    },
+    {
+     "id": "T50-scope-gone-only",
+     "summary": "T13's 'refused, never made' stands for a lane tree never adopted; only the gone-from-disk case changes.",
+     "class": "within",
+     "why": "Bounds the fix to the found-and-left defect T49 named. Nothing in request.md or the spec index requires the lane to make a never-adopted tree, and the never-adopted refusal is not a dead end the block reports, so no known defect is carried forward."
+    },
+    {
+     "id": "T50-path-blocked",
+     "summary": "When git cannot make the tree because something stands at the path, the refusal names what is in the way and the git worktree add's message, no longer the drop; the next batch start makes it once the path is clear.",
+     "class": "within",
+     "why": "Replaces a refusal that sent the session to a refused command with one that names the actual obstruction. That serves FR-002's own standard that a refusal names its fix, and it narrows nothing asked."
+    },
+    {
+     "id": "T50-builders-left",
+     "summary": "The builders' own gone-from-disk note (take's, naming the drop) is left as it is, as is the drop (T49), and no lane-crate edit is made.",
+     "class": "within",
+     "why": "A free builder tree is one the drop takes. T49's refusal covers only the lane tree while the runner lives or a batch is open, so the builders' note is not the dead end and leaving it unchanged leaves no defect. Not touching the lane crate leaves nothing of the request undone."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T52 (T14's build half, its decision 1: `make land`'s carry of the done refs read live carried a later hand-in into a lane batch)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-1",
+     "summary": "Under L7R_LANE_BATCH, carry_done carries only the done commits whose sha the batch's `batch` line in l7r-lane/lane.jsonl names (short sha matches), leaves the rest with their refs kept for a later batch, and says them on one line.",
+     "class": "within",
+     "why": "Makes a lane batch land exactly the hand-ins it formed with (D14), which is what FR-003's lane taking hand-ins from the done refs in order requires; it drops no check (FR-008) and keeps make land's carry as the step that verifies a batch's commit reaches HEAD."
+    },
+    {
+     "id": "T52-2",
+     "summary": "The batch line read is the LAST `batch` line naming the batch; a torn line is skipped, as the lane's own reader does.",
+     "class": "within",
+     "why": "Matches the lane's own reading of its log (T49, log::batches), so the land crate and the lane agree on a batch's changes. Implementation detail inside what was asked."
+    },
+    {
+     "id": "T52-3",
+     "summary": "The log is read by a private reader in the land crate, not through the lane crate and not by making T17's batch_open helper public.",
+     "class": "within",
+     "why": "Code structure (T17's rule that the land crate reads the log without the lane crate). Narrows nothing the GM or the spec asked for."
+    },
+    {
+     "id": "T52-4",
+     "summary": "Of the brief's two fixes ('carries nothing' or 'only the batch line's shas'), take the second.",
+     "class": "within",
+     "why": "Both answer D14. The chosen one keeps make land's existing carry-and-verify in the path (FR-008), so it is no narrowing."
+    },
+    {
+     "id": "T52-5",
+     "summary": "A batch no line names (variable exported by hand, no log) carries as before; a landing outside the lane (variable unset) is unchanged.",
+     "class": "within",
+     "why": "Not an exception to D14. D14 governs batches the lane formed and logged, and a batch with no logged line has no named set to hold to. Leaving landings outside the lane as they are is FR-003/FR-008's 'existing make land checks ... unchanged', and is not behavior the GM asked to change."
+    },
+    {
+     "id": "T52-6",
+     "summary": "Exits and done: red-then-green carry_done tests and builder-checks for the land crate, with in-use confirmation at the lane's first real batch (T23).",
+     "class": "within",
+     "why": "Verification of the requested behavior only. Figures (5 passed / 1 failed, 6 of 6, 221 of 221) carry their date and command."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T52 (T14's build half, its decision 1: `make land`'s carry of the done refs read live carried a later hand-in into a lane batch)",
+    "### T52 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T52-1 filter",
+     "summary": "Under L7R_LANE_BATCH, carry_done keeps only done commits whose sha matches a change the batch's batch line names (full or short prefix); the rest are left with their refs kept and named on one 'left' line for a later batch.",
+     "class": "within",
+     "why": "Carries D14 (a batch takes its changes' shas when it forms; a later hand-in changes no open batch) for FR-003's lane, which takes hand-ins from the done refs; nothing is dropped - the left commits keep their refs and land in the next batch through the same gate (FR-008)."
+    },
+    {
+     "id": "T52-2 which line",
+     "summary": "The LAST batch line naming the batch is read; a torn line is skipped, as the lane's log::batches does.",
+     "class": "within",
+     "why": "Reads the batch the same way the lane writes and reads it; settles nothing the request or spec asked otherwise."
+    },
+    {
+     "id": "T52-3 landed ends it",
+     "summary": "A landed line for the batch after its batch line ends the filter: a by-hand make land with a finished batch's id exported carries as before.",
+     "class": "within",
+     "why": "Keeps a landing outside the lane unchanged and never leaves a task's commits uncarried; FR-008 (nothing of the existing landing dropped). Restores existing behavior only where no lane batch is open, so it narrows no requested behavior."
+    },
+    {
+     "id": "T52-4 stop does not end it",
+     "summary": "A stop line naming the batch does not end the filter (the lane resumes the batch), so T17's landed|stop rule is not copied.",
+     "class": "within",
+     "why": "Keeps D14 holding over a resumed batch's whole window; widens, not narrows, the requirement's reach."
+    },
+    {
+     "id": "T52-5 private reader in land crate",
+     "summary": "The log is read by a small private reader in the land crate, not through the lane crate and not by making T17's state::batch_open public.",
+     "class": "within",
+     "why": "A placement and structure choice inside T17's rule (log read in the land crate without the lane crate); not a fidelity matter."
+    },
+    {
+     "id": "T52-6 fix chosen",
+     "summary": "Of the brief's two fixes ('carries nothing' or 'only the batch line's shas'), the second.",
+     "class": "within",
+     "why": "Both options were the brief's; the chosen one holds D14 whether or not the lane carried first and keeps make land's carry verifying a batch's commit is in HEAD, so no existing check is dropped (FR-008)."
+    },
+    {
+     "id": "T52-7 unnamed batch / unset variable",
+     "summary": "A batch id no batch line names, or the variable unset, carries as before.",
+     "class": "within",
+     "why": "The lane writes the batch line before make land (runner/run.rs, read 2026-11-27), so inside the lane every batch is named; the fallback is the unchanged landing outside the lane, which the brief and FR-008 require."
+    },
+    {
+     "id": "T52-8 done in use",
+     "summary": "Measured done is the red-then-green tests now; in use, the lane's first real batch (T23) with a later hand-in left waiting and its left line in the attempt file.",
+     "class": "within",
+     "why": "A verification schedule for the requested behavior; defers no requested part and leaves no known defect (Found and left: none)."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-27",
+   "blocks": [
+    "### T53 (found by 461 T14's build half: `make lane` misstates an open batch's change as superseded)",
+    "### T53 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T53-order",
+     "summary": "log::state asks `in batch <b>` (open batch's batch line names the sha, no later eject) right after `landed` and before `superseded`; superseded, ejected, waiting keep their old order",
+     "class": "within",
+     "why": "Fixes a wrong outcome: `make lane` reported the change an open batch is landing as superseded, so the coordinator misread what the batch carries (FR-005's short status, D8's computed states). The reordering departs from data-model.md's numbered list only to honor that same document's own paragraph on a batch; the data model is a design artifact, not the GM's request, and nothing the GM asked for or the accepted spec requires is narrowed. Labeled as a deliberate deviation in the module doc."
+    },
+    {
+     "id": "T53-later-hand-in-waiting",
+     "summary": "A later hand-in of a batched task reads `waiting` until the batch ends; an ejected change of an open batch, or a stopped batch's, with a later hand-in reads `superseded` as before",
+     "class": "within",
+     "why": "Follows data-model.md's prose and D14 (a batch takes its shas when it forms; a later hand-in moves no open batch). batch::form's waiting filter is unchanged and nothing that lands is altered; FR-008's checks are untouched."
+    },
+    {
+     "id": "T53-on-lane-test",
+     "summary": "Test only: new runner/on_lane_tests.rs covers runner.rs on_lane's `.map(|h| h.commit)` that no test reached",
+     "class": "within",
+     "why": "A test whose only effect is to verify the lane's existing behavior (which commit it treats as on the lane); no behavior changed, no refusal or rewrite added. Enforcement of what was asked, not unrequested scope. It sits in a new module, not in runner/run.rs that T15 edits."
+    },
+    {
+     "id": "T53-done-measured",
+     "summary": "Done when the red test is green; in use, checked by `make lane` over the first lane batch with a later hand-in of a batched task",
+     "class": "within",
+     "why": "Exit and in-use check for the fix itself; nothing deferred is a known defect left (Found and left: none)."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T43 to T53, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}

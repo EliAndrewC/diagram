@@ -1,0 +1,655 @@
+{
+ "blocks": {
+  "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)": {
+   "sha256": "f4f90861e7ef777d2bdad80e3ffeb6e27af209e3545692b1de96a1f3474ee921",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T120 Approach (checklist part A)": {
+   "sha256": "2f7baa5db413c2c73a8ffe30b00b58226bc6628c062c1715d2477ff1e7b816a4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T121 (<why: the finding or measurement that files it>)": {
+   "sha256": "7794f43b448468fe6ad12b20d4e73c508b35c1e956e91168d7d1bc01d9e5eebc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T121 Approach (checklist part A)": {
+   "sha256": "fc6be30e3edf26bd86cdec53e3c904eb1abd6751368618fc39b70d726090805d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T122 (batch 461-7 stopped at attempts 2 and 3 and batch 462-10 at attempt 1, 2026-11-28, on the coordinator's own check passes with no ledger row)": {
+   "sha256": "fe7554879d5c94ecc81a1127d60016a480ec4f26f30db8c23380989e1b84fc4d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T122 Approach (checklist part A)": {
+   "sha256": "8b190b7962600d547b0ea0d15a5fd8b864765761d56d639af2d4b1f571467b26",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T124 (461 T122's own hand-in refused, 2026-11-28 about 15:30Z, on the coordinating session's escalation-check with no ledger row)": {
+   "sha256": "42eed1420168d1940051db8647ad396d15b2152fa44d04baa935a546d2213faf",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T124 Approach (checklist part A)": {
+   "sha256": "c90806ca73124b702b5a64a4e81741165f9cfd86b6d7ee48d4d5b5655dc340a8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T125 (the round arbiter's tooling fix on `ask:lane-T82-T94`: batch 461-10's attempt 2 was red in one hook case of 119, l7r-guard.sh's load-timed `slow: one build tried`, and the lane ejected 461 T82/T94 for it at a second pin, observed 2026-11-28, method: `l7r-lane/attempts/461-10-2.log`, the lane's log and the ruling in `arbiter.jsonl`)": {
+   "sha256": "b2d97bc60c8c672c212a86f0ce87f72f2389315c814c23000fe3d004d503690d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  },
+  "### T125 Approach (checklist part A)": {
+   "sha256": "4c289191579343a2d1b4a075ce4850623afccc14da70979dd37b6759163aae66",
+   "verdict": "CLEAR",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity"
+  }
+ },
+ "tasks": {
+  "T122": {
+   "section_sha256": "1db4f4b24843c2b2c83b29a0fa4c7fd36bd0e29b726c6bc3cea616ce91a36de6",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach-scope",
+     "summary": "The one rule reaches all three ledger asks under the lane: land's first pass, its ask after the claims wait, and the push's ledger-owed --refuse row (cohort push.rs, run from sync-with-main.sh done), not the first pass alone.",
+     "class": "within",
+     "why": "The goal is that a lane batch is not stopped on passes none of its tasks owes. Narrowing only the first pass would move the same refusal to the push, and the batch would still stop with a coordinator turn between hand-in and push, which SC-001 and FR-005 forbid (index lines). Covering every ask the lane makes is what the task needs to do its job, not added scope."
+    },
+    {
+     "id": "Approach-identity",
+     "summary": "At the push, which names no landing, the batch's feature and tasks are read from the inherited SPECIFY_FEATURE and L7R_LAND_TICKS.",
+     "class": "within",
+     "why": "This is how the rule finds the batch's tasks in a subprocess. It changes nothing about what is checked."
+    },
+    {
+     "id": "Approach-other",
+     "summary": "Passes tied to another open task (Side::Other) are treated as before.",
+     "class": "within",
+     "why": "Read as unchanged: whatever today's ledger_passes does with another open task's passes (451 T147/T157/T305, which the block cites but the bundle does not carry), it keeps doing. Nothing is relaxed for this side, so nothing is narrowed."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews' ledger_passes, not in land or behind a --lane flag passed by land and cohort.",
+     "class": "within",
+     "why": "Where the code goes is a design choice. It stays out of rust/gate/crates/lane, as the brief asks, and asks for nothing the spec did not."
+    },
+    {
+     "id": "D2",
+     "summary": "A run counts as the lane's only when L7R_LANE_BATCH is set, the ledger's repository is the registry's lane tree, and that batch is open in lane.jsonl (the tripwire's stand-down reading).",
+     "class": "within",
+     "why": "This tightens the rule: an environment variable alone cannot switch it on. So the narrower counting reaches only real lane runs, and every other run, the session's push included, keeps today's full refusal. That supports FR-008."
+    },
+    {
+     "id": "D3a",
+     "summary": "Under the lane, an Unowned pass with no task readable (the coordinator's own escalation-check and verify rounds) is left by the lane's asks and still refused at the session's own push.",
+     "class": "within",
+     "why": "These passes are not part of any change in the batch. The batch cannot write their rows, and no builder holds them. FR-008's index line (not cut) asks that a change land only through the same gate and push checks as today. The changes in the batch still meet every check that bears on them. The coordinator's rows are still refused, unchanged, at the push that carries the coordinator's own work, so no check is dropped. It is asked at the push of the work that owes it. Holding the batch on them is the stop SC-001 and FR-005 rule out ('no coordinator turn between the hand-ins and the push')."
+    },
+    {
+     "id": "D3b",
+     "summary": "At the lane's push, a pass of a batch task already ticked reads Unowned and is left too; the session's push refuses it as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from D3a. This IS the batch's own task's pass. Today the lane's push row would refuse it, and now it lands without that refusal at that push. So it narrows FR-008's 'same gate and push checks' at the lane's push. It stands on the purpose test, using only request.md and the index lines. (1) The check is not dropped: the session's push, which D2 keeps at full refusal, still refuses the row, so the row cannot go missing. That is what the ledger check is for. (2) The batch's own passes were already asked as Own at the first pass and again after the claims wait, so only a pass raised after the last pre-gate ask reaches this case. (3) Applying the rule literally at the lane's push would stop the lane after its gate, once every task is ticked and no builder holds the batch. The only one who can write the row then is the coordinator, which is the coordinator turn between hand-in and push that SC-001 and FR-005 forbid. Literal application would defeat the lane's stated purpose. 451 T413 (no ledger refusal after the gate) points the same way, but this ruling does not rest on it, since the bundle does not carry it. The ruling holds only if the session's push really does refuse such a pass. The task's tests should pin that case."
+    },
+    {
+     "id": "D4",
+     "summary": "Env gains a lane field (Lane, of_process); the two struct literals outside reviews (pages runner/work.rs, measure feature_report tests) name its default, no lane.",
+     "class": "within",
+     "why": "A mechanical result of D1. The no-lane default keeps those callers' behavior unchanged."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T124": {
+   "section_sha256": "37531b77ba1f9f34ba5e08a17a513e9d0aa560075278654b2f195a16a42019b5",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A hand-in's ledger-owed refusal counts only the passes tied to the tasks handed in (Side::Own); another open task's left as before; the coordinating session's own passes left to the session's own push, said on a note line.",
+     "class": "within",
+     "why": "Spec D4 splits the hand-in's first pass by who can answer: the ledger rows owed are the builder's to answer, and a pass the coordinating session owes (its escalation-checks) is not the builder's. The request's item 2 has bookkeeping refusals fixed by the builder that has the context; the session's rows are not in that context. Nothing is dropped (FR-008): the passes are still refused at the session's push (D3), as T122 already does for a lane batch."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews beside T122's, not in land; land's ask unchanged; a --hand-in flag from cheap.rs rejected.",
+     "class": "within",
+     "why": "Where the rule is coded; settles nothing the request or spec asked about."
+    },
+    {
+     "id": "D2",
+     "summary": "No variable or flag marks a hand-in; the pool registry does: the ask names its landing and the ledger's repository is a tree the registry holds for that feature and every task named (lane tree excluded).",
+     "class": "within",
+     "why": "Mechanism choice that keeps the narrowed refusal from becoming an escape a caller can set, which serves FR-008 (a change lands only through the same checks) rather than narrowing anything."
+    },
+    {
+     "id": "D3",
+     "summary": "The push is unchanged from every tree: it names no landing, so a by-hand make land in a pool tree is still refused on every pass at its push.",
+     "class": "within",
+     "why": "Keeps the existing push checks whole (FR-008)."
+    },
+    {
+     "id": "D4",
+     "summary": "The tasks named are a subset of the tree's hold: a bundle's tree handing in one of its tasks is that task's hand-in; the other task's passes are left as another open task's already are; a task the tree does not hold is not a hand-in.",
+     "class": "within",
+     "why": "Applies the same who-can-answer split to a bundle tree; the other task's passes keep the existing treatment, and a task outside the hold refuses as before."
+    },
+    {
+     "id": "D5",
+     "summary": "An Unowned pass (including a plan review of a task ticked since) is left at hand-in, never refused there, as under the lane (T122 D3); the session's push refuses it.",
+     "class": "within",
+     "why": "The builder cannot write such a row, so under spec D4 it is not the hand-in's to ask; it is still refused at the session's push, so no check is dropped (FR-008)."
+    },
+    {
+     "id": "D6",
+     "summary": "Env is unchanged; the registry is read from the ledger's repository, so no crate outside reviews changes but land's comment.",
+     "class": "within",
+     "why": "Implementation scope only."
+    }
+   ],
+   "verdict": "CLEAR"
+  },
+  "T125": {
+   "section_sha256": "08c8a4c470ce21ea3b18e908a912287ed6b8af62ec56bdb46f57f8dc89d966fd",
+   "reviewed": "2026-11-28",
+   "declared": "spec-fidelity",
+   "decisions": [
+    {
+     "id": "T125 Approach (one call point, make hooks-test re-run)",
+     "summary": "A new flaky.rs called from run_batch's Attempt::Red arm before Run::red places, halves or ejects; the re-run is a second `make hooks-test` in the lane's tree under the batch step's tree lock, which (by the content-keyed stamps) runs only the failed suites, its output kept as its own attempt file.",
+     "class": "within",
+     "why": "The arbiter's tooling_fix on ask:lane-T82-T94: 'the runner re-runs, once and alone, the failed suites the hooks runner names, before placing the red or ejecting', in run.rs's FR-004 eject path. One match arm before Run::red is that point; the re-run runs the failed suites and nothing else of the gate; its own log file keeps plan D6 step 1 (attempt files never overwritten). Touching one arm also answers the ruling's 'settle the eject path's shape before editing it'."
+    },
+    {
+     "id": "T125 Approach item 5 (the order; the eject path's shape)",
+     "summary": "run.rs is edited while the T77/T79 repair and T101, which also edit it, are off main; the task touches one match arm, one doc line and one mod line there, puts the new logic in its own module, and leaves Run::red (the place/halve/eject path) as it stands.",
+     "class": "within",
+     "why": "The ruling: 'the bundle shows edits there that put back text an earlier edit had replaced, so settle the eject path's shape before editing it.' The plan settles it by not reshaping it: the new step is a guard in front of Run::red in a module of its own, and the eject path's text is not rewritten, so there is no earlier replacement for this edit to put back. That 'their carries meet it cleanly' is asserted in the block, not measured; if they do not, the carry's conflict route (plan D7) handles it, and nothing the ruling or FR-004 asks is narrowed."
+    },
+    {
+     "id": "T125 table rows 3-4 (no re-run cases)",
+     "summary": "A gate red in another phase too, or a hooks red naming no suite, gets no re-run; a re-run red in every suite, naming no suite, or unwritable goes on as the red it was (FR-004).",
+     "class": "within",
+     "why": "The tooling_fix applies 'when make done's only red is hooks-test' to 'the failed suites the hooks runner names'; a red in another phase is outside its condition and a red naming no suite leaves nothing to re-run. 'A suite red again goes on as FR-004 says' is the arbiter's own words."
+    },
+    {
+     "id": "D1",
+     "summary": "'Only red is hooks-test' is read from make done's last GATE FAILED line naming hooks-test alone, or from the stale-stamp path's line where only the suites ran; not from the units.",
+     "class": "within",
+     "why": "It implements the tooling_fix's condition 'make done's only red is hooks-test' from make done's own report. Reading the units alone would treat a red static/format/seeds plus a suite as hooks-only, widening the exemption past the arbiter's words. The stale-stamp path is one where the rest of the gate was already verified and only the suites ran, so a red there is a hooks-only red by the same condition."
+    },
+    {
+     "id": "D2",
+     "summary": "A suite green alone makes the same set run again whole as the next attempt, so the push still rests on a green make land; nothing writes the gate's green record by hand.",
+     "class": "within",
+     "why": "The arbiter's 'the batch lands' is reached, one gate later, and FR-008 ('a change lands only through the same gate and push checks as today') stays whole. Writing green-local by hand for one kind of red would drop a check. Cost noted as a guide (one observation, labeled)."
+    },
+    {
+     "id": "D3",
+     "summary": "Every hooks-only red has its one re-run, bounded by content: once per HEAD^{tree} of the lane's tree, read from the batch's flaky lines; a hooks red again on content a flaky line already names is read as a red; new content (a half, the rest after an ejection, a carry onto moved main) gets its own.",
+     "class": "within",
+     "why": "Applies the tooling_fix's 'once' to each occasion its condition holds. It narrows nothing the arbiter asked (every hooks-only red reaching FR-004 has its re-run first) and keeps the loop finite, so the 'once' is not turned into a retry loop."
+    },
+    {
+     "id": "D4",
+     "summary": "The flaky-suite row is a new `flaky` event on the lane's log (log.rs EVENTS and data-model.md), not a repairs.jsonl entry; it writes no owed line.",
+     "class": "within",
+     "why": "The tooling_fix asks for 'a flaky-suite row with its kept log' and leaves where to the plan; a repair entry would pin a task and hand it to a builder, which the ruling says the flake is not ('make NO code change to 461 T82/T94'). No wake is within FR-005, which lists the coordinator's wakes and not this one. It is a record, not a list of suites skipped, so the ruling's 'Do not add a list of known-flaky suites' is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "Where some suites pass alone and others stay red, a flaky line names those that passed and the red is narrowed to the re-run's units before FR-004; where the re-run names no suite, the first reading stands.",
+     "class": "within",
+     "why": "The tooling_fix: 'a suite green alone is filed as a flaky-suite row ... a suite red again goes on as FR-004 says'. Narrowing the red to the still-red suites is that split; keeping the first reading when the re-run places nothing lets no red escape for want of evidence."
+    },
+    {
+     "id": "D6",
+     "summary": "A re-run that cannot be written or started leaves the red as it was, never an error that stops the runner.",
+     "class": "within",
+     "why": "The exemption the arbiter granted rests on a suite shown green alone; with no re-run there is no such showing, so the red is FR-004's as before. It drops no check and widens nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "Plan D6 step 5 ('No retry of a flake') is superseded for this one red only; halve::LANE_RETRY stays 0 and keeps its meaning because the re-run happens before the halving hears of the red; every other red is still read red at once.",
+     "class": "within",
+     "why": "The round arbiter's ruling, which stands where the GM was asked (feature 379), orders this re-run; superseding the plan's rule exactly as far as the ruling reaches and no further is the ruling applied, not a carve-out of the request."
+    },
+    {
+     "id": "Found and left (a): the flaky row read by no status",
+     "summary": "`make lane` and the batch's owed line do not show the flaky line; a suite filed flaky is seen only in l7r-lane/lane.jsonl until T127.",
+     "class": "within",
+     "why": "The tooling_fix asks that a suite green alone be 'filed as a flaky-suite row with its kept log', not that it be surfaced; FR-005 lists no wake for it; the ruling puts the suite's root fix on 462 T573 and 461 T112. Leaving the display to T127 leaves nothing asked undone."
+    },
+    {
+     "id": "Found and left (b): state_of reads `halving` between a flaky line and the next carry line",
+     "summary": "rust/guard/shared/src/lane_log.rs's state_of shows the batch as `halving` for the seconds between the new flaky line and the set's next carry line; left to T127.",
+     "class": "within",
+     "why": "Judged as a difference, not a defect, on what the bundle states: the reading lasts the seconds until the runner's next line (the block's words), and the one lane rule the bundle shows standing down on a halving - second_red_gate's tripwire (plan D6 step 4) - keys on a batch open in lane.jsonl (a batch line with no landed or stop) or the runner's lock, not on state_of's `halving`; pins are read from eject lines. Not verified in the repository (the bundle bars it): if any guard or wake acts on state_of's `halving`, the reading is a wrong outcome and this task, not T127, owes the fix."
+    }
+   ],
+   "verdict": "CLEAR"
+  }
+ },
+ "block_reviews": [
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T120 (the GM, 2026-11-28, on a lane that ejected each coverage gap to a repair builder and a gate of its own: \"I would have expected that we'd be doing something like \"6 tasks landed, so let's fix all the coverage issues allat once\"\" - `request.md`; batch 461-6's one coverage gap ejected 461 T82/T94 as repair r12, observed 2026-11-28, method: the `eject` line of `l7r-lane/lane.jsonl`)",
+    "### T120 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "D1",
+     "summary": "'placed' means a red names at least one change, so a red placed on several changes asks the fix-up rather than being halved",
+     "class": "within",
+     "why": "the GM's 'fix all the coverage issues all at once'; FR-004's placed reds and US4's 'however many of its changes the reds touch' read literally"
+    },
+    {
+     "id": "D2",
+     "summary": "a batch red in both kinds settles the other kind first, then asks the one fix-up; a change whose only reds are placed one-pass reds is never ejected (FR-004's closed list stated as the rule); only the one-change-each case is built here, the other mixed cases and reds inside a halving named a defect against FR-004 and filed as T165 in the one landing of T120/T155/T156",
+     "class": "within",
+     "why": "the order is something the request and spec leave open, and it ejects nothing FR-004 keeps. The previous round's item 1 is answered: the rule is now FR-004's, unnarrowed, and the unbuilt cases are a defect that lands in the same landing as the fix-up path, so it never goes live, rather than a decision. T165's four cases cover every route by which a one-pass-only change could reach a halving; a one-pass red naming no change alone is FR-004's own 'bisect a red placed on no change'"
+    },
+    {
+     "id": "D3",
+     "summary": "format read as an attribution unit (attribute::STEPS gains format), a labeled deviation from the plan's D6 step 2 as first written",
+     "class": "within",
+     "why": "the deviation is from the plan, toward FR-004, which names 'a format' among the reds one pass fixes; without the unit a format red could never reach the fix-up"
+    },
+    {
+     "id": "D4",
+     "summary": "what one pass fixes is read from the red's kind, not its unit's words (a crate's failed cover-run is a failing test, not a gap)",
+     "class": "within",
+     "why": "keeps correctness failures out of the fix-up, as FR-004's 'any other placed red' requires"
+    },
+    {
+     "id": "D5",
+     "summary": "the batch is kept at refs/l7r/batch/<id> (D22's name) at the origin setting, written when the fix-up is asked and deleted when the batch ends",
+     "class": "within",
+     "why": "a mechanism the spec's D5 amendment and D22 already name; it narrows nothing"
+    },
+    {
+     "id": "D5b",
+     "summary": "a ref that cannot be written asks no fix-up: the red goes on by ejection",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "this is an exception to D2's 'never ejected' and to FR-004's closed eject list, and D2's 'never' does not name it. It is legitimate because the general rule cannot work here: the fix-up commit can only be delivered on that ref (D7, fixup::arrived), so without it no fix-up can happen at all. Holding the batch open instead would freeze every later hand-in behind a fault nothing ends (or re-gate it on every start), which is the lane-as-bottleneck and 'landing forever' the GM's own words warn against. It is a fault path at the origin setting, not an ordinary condition, and it falls back to the pre-T120 behavior rather than inventing a new one"
+    },
+    {
+     "id": "D6",
+     "summary": "the wait is a state read from the log (batch open, no stopped line), passed by at a start until the commit arrives",
+     "class": "within",
+     "why": "a mechanism for D5's hold and FR-004's 'one more gate'; it stops later hand-ins re-gating a stopped batch"
+    },
+    {
+     "id": "D7",
+     "summary": "the next attempt carries again from origin/main, then cherry-picks the fix-up commit; arrival is one commit whose first parent is the fixup line's base",
+     "class": "within",
+     "why": "the attempt passes the same make land gate (FR-008); the narrow arrival form's wrong-word case is filed as T156 in the same landing"
+    },
+    {
+     "id": "D8",
+     "summary": "one fix-up a batch, counted from the log; the commit rides every later set of the batch",
+     "class": "within",
+     "why": "FR-004's 'one fix-up builder ... then one more gate', and US4's 'only what one such pass cannot fix leaves the batch'"
+    },
+    {
+     "id": "D8b",
+     "summary": "a carry of the fix-up commit onto a later set that stops drops it for the rest of the batch; that set's one-pass reds then fall to the ordinary rules",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "judged as two cases. The tree-fault case (the carry fails for the tree's own reasons) is not a decision: the section names it a defect and files it as T156 in the same landing. The real-conflict case is legitimate: a commit that conflicts with the smaller set cannot be carried, and the only other route is a second fix-up, which the GM's own words exclude ('we could end up in a state where we are just landing forever'). What is left is what one pass did not fix, which US4 lets leave the batch"
+    },
+    {
+     "id": "D9",
+     "summary": "the fixup repair entry has ejected: [] and no eject line, so the queue does not offer it as an ordinary fix before T155's brief kind",
+     "class": "within",
+     "why": "bookkeeping that keeps the 'nothing ejected' outcome true"
+    },
+    {
+     "id": "D10",
+     "summary": "the waiting batch gets a bound of its own (LANE_FIXUP_STALL_S, 3 hours, GUESS) with one line under the stall wake's why; the death line and LANE_STALL_S stay off it",
+     "class": "within",
+     "why": "this narrows nothing and adds no net wake. It takes the place of the death line it suppresses, and it serves the GM's stall words ('things look like they've been idle since 3am', 'our tooling needs a fix for that!'): with no bound, a fix-up builder that was never briefed, or that died, would leave the lane silent for good. The 3-hour seed is a labeled GUESS with an audit to set it"
+    },
+    {
+     "id": "D11",
+     "summary": "the queue's copy of STEPS (builder_queue::repairs) gains format, with a test",
+     "class": "within",
+     "why": "fixes a defect D3 would otherwise cause (constitution XIV)"
+    },
+    {
+     "id": "D12",
+     "summary": "red-first evidence for each suite as run (stubs of the code each pins)",
+     "class": "within",
+     "why": "verification that enforces the requested behavior"
+    },
+    {
+     "id": "FL-unserved",
+     "summary": "unserved stays quiet behind a batch awaiting its fix-up, as behind any open batch",
+     "class": "within",
+     "why": "D5's freeze holds as for any open batch; it adds no wake FR-005 does not list"
+    },
+    {
+     "id": "FL-staged",
+     "summary": "the staged setting's fix-up is left to D22/T138/T139",
+     "class": "within",
+     "why": "phasing across tasks the spec already assigns, not a narrowing of what the feature delivers"
+    },
+    {
+     "id": "ORDER",
+     "summary": "T120 lands in one landing with T155, T156 and T165, never before them; T156 and T165 land no later than the fix-up path",
+     "class": "within",
+     "why": "the previous round's item 2 is answered: the Approach, checklist items 5 and 8, and every Found-and-left entry agree, and no known defect goes live with the fix-up path"
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T122 (batch 461-7 stopped at attempts 2 and 3 and batch 462-10 at attempt 1, 2026-11-28, on the coordinator's own check passes with no ledger row)",
+    "### T122 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach-scope",
+     "summary": "The one rule reaches all three ledger asks under the lane: land's first pass, its ask after the claims wait, and the push's ledger-owed --refuse row (cohort push.rs, run from sync-with-main.sh done), not the first pass alone.",
+     "class": "within",
+     "why": "The goal is that a lane batch is not stopped on passes none of its tasks owes. Narrowing only the first pass would move the same refusal to the push, and the batch would still stop with a coordinator turn between hand-in and push, which SC-001 and FR-005 forbid (index lines). Covering every ask the lane makes is what the task needs to do its job, not added scope."
+    },
+    {
+     "id": "Approach-identity",
+     "summary": "At the push, which names no landing, the batch's feature and tasks are read from the inherited SPECIFY_FEATURE and L7R_LAND_TICKS.",
+     "class": "within",
+     "why": "This is how the rule finds the batch's tasks in a subprocess. It changes nothing about what is checked."
+    },
+    {
+     "id": "Approach-other",
+     "summary": "Passes tied to another open task (Side::Other) are treated as before.",
+     "class": "within",
+     "why": "Read as unchanged: whatever today's ledger_passes does with another open task's passes (451 T147/T157/T305, which the block cites but the bundle does not carry), it keeps doing. Nothing is relaxed for this side, so nothing is narrowed."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews' ledger_passes, not in land or behind a --lane flag passed by land and cohort.",
+     "class": "within",
+     "why": "Where the code goes is a design choice. It stays out of rust/gate/crates/lane, as the brief asks, and asks for nothing the spec did not."
+    },
+    {
+     "id": "D2",
+     "summary": "A run counts as the lane's only when L7R_LANE_BATCH is set, the ledger's repository is the registry's lane tree, and that batch is open in lane.jsonl (the tripwire's stand-down reading).",
+     "class": "within",
+     "why": "This tightens the rule: an environment variable alone cannot switch it on. So the narrower counting reaches only real lane runs, and every other run, the session's push included, keeps today's full refusal. That supports FR-008."
+    },
+    {
+     "id": "D3a",
+     "summary": "Under the lane, an Unowned pass with no task readable (the coordinator's own escalation-check and verify rounds) is left by the lane's asks and still refused at the session's own push.",
+     "class": "within",
+     "why": "These passes are not part of any change in the batch. The batch cannot write their rows, and no builder holds them. FR-008's index line (not cut) asks that a change land only through the same gate and push checks as today. The changes in the batch still meet every check that bears on them. The coordinator's rows are still refused, unchanged, at the push that carries the coordinator's own work, so no check is dropped. It is asked at the push of the work that owes it. Holding the batch on them is the stop SC-001 and FR-005 rule out ('no coordinator turn between the hand-ins and the push')."
+    },
+    {
+     "id": "D3b",
+     "summary": "At the lane's push, a pass of a batch task already ticked reads Unowned and is left too; the session's push refuses it as before.",
+     "class": "narrowing",
+     "ruling": "LEGITIMATE",
+     "why": "Judged on its own, apart from D3a. This IS the batch's own task's pass. Today the lane's push row would refuse it, and now it lands without that refusal at that push. So it narrows FR-008's 'same gate and push checks' at the lane's push. It stands on the purpose test, using only request.md and the index lines. (1) The check is not dropped: the session's push, which D2 keeps at full refusal, still refuses the row, so the row cannot go missing. That is what the ledger check is for. (2) The batch's own passes were already asked as Own at the first pass and again after the claims wait, so only a pass raised after the last pre-gate ask reaches this case. (3) Applying the rule literally at the lane's push would stop the lane after its gate, once every task is ticked and no builder holds the batch. The only one who can write the row then is the coordinator, which is the coordinator turn between hand-in and push that SC-001 and FR-005 forbid. Literal application would defeat the lane's stated purpose. 451 T413 (no ledger refusal after the gate) points the same way, but this ruling does not rest on it, since the bundle does not carry it. The ruling holds only if the session's push really does refuse such a pass. The task's tests should pin that case."
+    },
+    {
+     "id": "D4",
+     "summary": "Env gains a lane field (Lane, of_process); the two struct literals outside reviews (pages runner/work.rs, measure feature_report tests) name its default, no lane.",
+     "class": "within",
+     "why": "A mechanical result of D1. The no-lane default keeps those callers' behavior unchanged."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T124 (461 T122's own hand-in refused, 2026-11-28 about 15:30Z, on the coordinating session's escalation-check with no ledger row)",
+    "### T124 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "Approach",
+     "summary": "A hand-in's ledger-owed refusal counts only the passes tied to the tasks handed in (Side::Own); another open task's left as before; the coordinating session's own passes left to the session's own push, said on a note line.",
+     "class": "within",
+     "why": "Spec D4 splits the hand-in's first pass by who can answer: the ledger rows owed are the builder's to answer, and a pass the coordinating session owes (its escalation-checks) is not the builder's. The request's item 2 has bookkeeping refusals fixed by the builder that has the context; the session's rows are not in that context. Nothing is dropped (FR-008): the passes are still refused at the session's push (D3), as T122 already does for a lane batch."
+    },
+    {
+     "id": "D1",
+     "summary": "The rule lives in reviews beside T122's, not in land; land's ask unchanged; a --hand-in flag from cheap.rs rejected.",
+     "class": "within",
+     "why": "Where the rule is coded; settles nothing the request or spec asked about."
+    },
+    {
+     "id": "D2",
+     "summary": "No variable or flag marks a hand-in; the pool registry does: the ask names its landing and the ledger's repository is a tree the registry holds for that feature and every task named (lane tree excluded).",
+     "class": "within",
+     "why": "Mechanism choice that keeps the narrowed refusal from becoming an escape a caller can set, which serves FR-008 (a change lands only through the same checks) rather than narrowing anything."
+    },
+    {
+     "id": "D3",
+     "summary": "The push is unchanged from every tree: it names no landing, so a by-hand make land in a pool tree is still refused on every pass at its push.",
+     "class": "within",
+     "why": "Keeps the existing push checks whole (FR-008)."
+    },
+    {
+     "id": "D4",
+     "summary": "The tasks named are a subset of the tree's hold: a bundle's tree handing in one of its tasks is that task's hand-in; the other task's passes are left as another open task's already are; a task the tree does not hold is not a hand-in.",
+     "class": "within",
+     "why": "Applies the same who-can-answer split to a bundle tree; the other task's passes keep the existing treatment, and a task outside the hold refuses as before."
+    },
+    {
+     "id": "D5",
+     "summary": "An Unowned pass (including a plan review of a task ticked since) is left at hand-in, never refused there, as under the lane (T122 D3); the session's push refuses it.",
+     "class": "within",
+     "why": "The builder cannot write such a row, so under spec D4 it is not the hand-in's to ask; it is still refused at the session's push, so no check is dropped (FR-008)."
+    },
+    {
+     "id": "D6",
+     "summary": "Env is unchanged; the registry is read from the ledger's repository, so no crate outside reviews changes but land's comment.",
+     "class": "within",
+     "why": "Implementation scope only."
+    }
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T125 (the round arbiter's tooling fix on `ask:lane-T82-T94`: batch 461-10's attempt 2 was red in one hook case of 119, l7r-guard.sh's load-timed `slow: one build tried`, and the lane ejected 461 T82/T94 for it at a second pin, observed 2026-11-28, method: `l7r-lane/attempts/461-10-2.log`, the lane's log and the ruling in `arbiter.jsonl`)",
+    "### T125 Approach (checklist part A)"
+   ],
+   "verdict": "BLOCKED",
+   "decisions": [
+    {
+     "id": "Approach-callpoint",
+     "summary": "A new flaky.rs called from one point, run_batch's Attempt::Red arm, before Run::red places, halves or ejects; under the tree lock the step already holds; output kept as <batch>-<n>-hooks.log",
+     "class": "within",
+     "why": "The arbiter's tooling_fix puts the re-run in the FR-004 eject path 'before placing the red or ejecting'; one call point also answers its 'settle the eject path's shape before editing run.rs'. A new attempt-side file keeps D6.1's never-overwritten attempt files."
+    },
+    {
+     "id": "Approach-rerun-mechanism",
+     "summary": "The failed suites are run alone by a second make hooks-test on the same tree: green suites are stamped at their content key and skipped, so only the failed suites run",
+     "class": "within",
+     "why": "The tooling_fix asks the failed suites re-run 'once and alone', i.e. apart from the rest of the gate; a second make hooks-test runs exactly the unstamped (failed) suites and nothing else of the gate. A mechanism, not a narrowing."
+    },
+    {
+     "id": "D1-read",
+     "summary": "'Only red is hooks-test' is read from make done's GATE FAILED: line, not from the units",
+     "class": "within",
+     "why": "This is the tooling_fix's own condition ('when make done's only red is hooks-test'), read from the gate's own line; units alone would misread a static/format/seeds red as hooks-only and widen the fix past its condition."
+    },
+    {
+     "id": "D1-stale-stamp",
+     "summary": "The landing's stale-stamp refusal ('make done: ...but the hooks stamp is stale', no GATE FAILED: line) is left as it was",
+     "class": "within",
+     "why": "The tooling_fix's object is 'the failed suites the hooks runner names'; as the block quotes it, the stale-stamp path prints no GATE FAILED: hooks-test line and names no failed suite, the case the table's row 4 already sends on unchanged (nothing named, nothing to re-run). Classed within on that ground only; the block's own ground ('the algorithmically easier route') is not one, and the block should state the real one."
+    },
+    {
+     "id": "D2",
+     "summary": "A suite green alone makes the same set run again whole as the next attempt; the red gate's record is never rewritten green; the push rests on the next attempt's own make land",
+     "class": "within",
+     "why": "The tooling_fix's 'the batch lands' is reached through FR-008 ('a change lands only through the same gate and push checks as today'): the push needs a green make done over the content. The alone re-run stamps the suite at its content key, so the whole re-run of the same set skips it and the 461-10 case lands one gate later. Writing the record by hand would drop a check, which FR-008 forbids."
+    },
+    {
+     "id": "D3",
+     "summary": "The re-run is once a BATCH (RETRIES=1), counted from the batch's flaky lines with again true; a batch's later hooks-only red is read as a red with no re-run",
+     "class": "narrowing",
+     "ruling": "NOT LEGITIMATE",
+     "why": "The tooling_fix re-runs the failed suites 'once and alone ... before placing the red or ejecting', a bound on each red's re-run; limiting it to the first hooks-only red of a batch is the block's addition. Ground 1, loop termination, supports A bound, not this one: by the block's own D2 an alone re-run stamps the suite at its content key and the same set's whole re-run skips it, so a once-per-red re-run cannot repeat on the same content, and the block shows no case where it would not end. Ground 2, 'would double a halving's runs', is cost, not a ground. The leftover reach is a later hooks-only red on new content in the same batch (a halving half, the rest after an ejection, a fix-up's gate). It goes to FR-004 unretried and ejects and pins a change for a flaky suite, which is the outcome the ruling and the block's own goal (item 1: 'no change is ejected, pinned or sent to the arbiter for it') exist to end. Fix: bound the re-run per hooks-only red (each such red re-runs its named suites once, alone), with termination argued from the stamp, or a bound that does not leave a hooks-only red on new content to FR-004 without its re-run."
+    },
+    {
+     "id": "D4",
+     "summary": "The flaky row is a new flaky event on the lane's log (EVENTS and data-model.md gain it), not repairs.jsonl; no owed line",
+     "class": "within",
+     "why": "The tooling_fix asks 'filed as a flaky-suite row with its kept log' and leaves where to the task; a repair entry would pin a task, which the ruling forbids for this case. No wake: FR-005 lists the lane's wakes and this is not one of them."
+    },
+    {
+     "id": "D5",
+     "summary": "Some suites green alone, others red again: the green ones are filed flaky (again false), and the red's units and verdict are read again from the re-run's output, so only still-red suites name a change; a re-run naming no suite keeps the first reading",
+     "class": "within",
+     "why": "The tooling_fix: 'a suite red again goes on as FR-004 says'; the suites green alone are filed and no longer name a change. Keeping the first reading where the re-run names nothing leaves the red as FR-004's rather than inventing a placement."
+    },
+    {
+     "id": "D6",
+     "summary": "A re-run that cannot be written or started goes on as the red it was, never an error that stops the runner",
+     "class": "within",
+     "why": "The ruling lands the batch only on a suite green alone. Without a re-run that green does not exist, so the red stays FR-004's, as the table's row 3 says."
+    },
+    {
+     "id": "Table-row4-exclusions",
+     "summary": "No re-run for a gate red in another phase too, a hooks red naming no suite, or a batch that has had its one retry",
+     "class": "within",
+     "why": "The first two are the tooling_fix's own condition ('only red is hooks-test', 'the failed suites the hooks runner names'). The third is D3's bound and is ruled there."
+    },
+    {
+     "id": "No-flaky-list",
+     "summary": "The retry is generic, with no list of known-flaky suites",
+     "class": "within",
+     "why": "The ruling: 'Do not add a list of known-flaky suites.'"
+    },
+    {
+     "id": "Supersedes-D6.5",
+     "summary": "Adds a flake re-run (RETRIES=1) where accepted D6 step 5 says 'No retry of a flake (LANE_RETRY = 0)'",
+     "class": "within",
+     "why": "The arbiter's tooling_fix, which stands where the GM was asked, orders the re-run, so reversing D6.5 is within what was asked. But the block's item 3 ('the spec says nothing of a flaky suite') and item 10 ('no claim moves') are wrong against D6.5. The block must name D6.5 as superseded and say what becomes of LANE_RETRY beside the new RETRIES."
+    },
+    {
+     "id": "Found-and-left",
+     "summary": "Nothing reads the flaky line (make lane and owed do not show it); state_of reads the batch as halving for the seconds between the flaky line and the next carry; filed as T127, which lands before T30",
+     "class": "within",
+     "why": "The ruling asks the suite be FILED as a row with its kept log, not surfaced, and puts the root fix in 462 T573, so the unread row is not a narrowing. The halving label lasts seconds, between two log lines, and no reader at make lane would act on it: by the defect definition (constitution XIV v2.36.0) a gap no reader sees, not a wrong outcome. The block's deferral reason (two more crates, urgency) is cost and carries no weight either way."
+    }
+   ],
+   "tasks": [
+    "T125"
+   ]
+  },
+  {
+   "reviewed": "2026-11-28",
+   "blocks": [
+    "### T125 (the round arbiter's tooling fix on `ask:lane-T82-T94`: batch 461-10's attempt 2 was red in one hook case of 119, l7r-guard.sh's load-timed `slow: one build tried`, and the lane ejected 461 T82/T94 for it at a second pin, observed 2026-11-28, method: `l7r-lane/attempts/461-10-2.log`, the lane's log and the ruling in `arbiter.jsonl`)",
+    "### T125 Approach (checklist part A)"
+   ],
+   "verdict": "CLEAR",
+   "decisions": [
+    {
+     "id": "T125 Approach (one call point, make hooks-test re-run)",
+     "summary": "A new flaky.rs called from run_batch's Attempt::Red arm before Run::red places, halves or ejects; the re-run is a second `make hooks-test` in the lane's tree under the batch step's tree lock, which (by the content-keyed stamps) runs only the failed suites, its output kept as its own attempt file.",
+     "class": "within",
+     "why": "The arbiter's tooling_fix on ask:lane-T82-T94: 'the runner re-runs, once and alone, the failed suites the hooks runner names, before placing the red or ejecting', in run.rs's FR-004 eject path. One match arm before Run::red is that point; the re-run runs the failed suites and nothing else of the gate; its own log file keeps plan D6 step 1 (attempt files never overwritten). Touching one arm also answers the ruling's 'settle the eject path's shape before editing it'."
+    },
+    {
+     "id": "T125 Approach item 5 (the order; the eject path's shape)",
+     "summary": "run.rs is edited while the T77/T79 repair and T101, which also edit it, are off main; the task touches one match arm, one doc line and one mod line there, puts the new logic in its own module, and leaves Run::red (the place/halve/eject path) as it stands.",
+     "class": "within",
+     "why": "The ruling: 'the bundle shows edits there that put back text an earlier edit had replaced, so settle the eject path's shape before editing it.' The plan settles it by not reshaping it: the new step is a guard in front of Run::red in a module of its own, and the eject path's text is not rewritten, so there is no earlier replacement for this edit to put back. That 'their carries meet it cleanly' is asserted in the block, not measured; if they do not, the carry's conflict route (plan D7) handles it, and nothing the ruling or FR-004 asks is narrowed."
+    },
+    {
+     "id": "T125 table rows 3-4 (no re-run cases)",
+     "summary": "A gate red in another phase too, or a hooks red naming no suite, gets no re-run; a re-run red in every suite, naming no suite, or unwritable goes on as the red it was (FR-004).",
+     "class": "within",
+     "why": "The tooling_fix applies 'when make done's only red is hooks-test' to 'the failed suites the hooks runner names'; a red in another phase is outside its condition and a red naming no suite leaves nothing to re-run. 'A suite red again goes on as FR-004 says' is the arbiter's own words."
+    },
+    {
+     "id": "D1",
+     "summary": "'Only red is hooks-test' is read from make done's last GATE FAILED line naming hooks-test alone, or from the stale-stamp path's line where only the suites ran; not from the units.",
+     "class": "within",
+     "why": "It implements the tooling_fix's condition 'make done's only red is hooks-test' from make done's own report. Reading the units alone would treat a red static/format/seeds plus a suite as hooks-only, widening the exemption past the arbiter's words. The stale-stamp path is one where the rest of the gate was already verified and only the suites ran, so a red there is a hooks-only red by the same condition."
+    },
+    {
+     "id": "D2",
+     "summary": "A suite green alone makes the same set run again whole as the next attempt, so the push still rests on a green make land; nothing writes the gate's green record by hand.",
+     "class": "within",
+     "why": "The arbiter's 'the batch lands' is reached, one gate later, and FR-008 ('a change lands only through the same gate and push checks as today') stays whole. Writing green-local by hand for one kind of red would drop a check. Cost noted as a guide (one observation, labeled)."
+    },
+    {
+     "id": "D3",
+     "summary": "Every hooks-only red has its one re-run, bounded by content: once per HEAD^{tree} of the lane's tree, read from the batch's flaky lines; a hooks red again on content a flaky line already names is read as a red; new content (a half, the rest after an ejection, a carry onto moved main) gets its own.",
+     "class": "within",
+     "why": "Applies the tooling_fix's 'once' to each occasion its condition holds. It narrows nothing the arbiter asked (every hooks-only red reaching FR-004 has its re-run first) and keeps the loop finite, so the 'once' is not turned into a retry loop."
+    },
+    {
+     "id": "D4",
+     "summary": "The flaky-suite row is a new `flaky` event on the lane's log (log.rs EVENTS and data-model.md), not a repairs.jsonl entry; it writes no owed line.",
+     "class": "within",
+     "why": "The tooling_fix asks for 'a flaky-suite row with its kept log' and leaves where to the plan; a repair entry would pin a task and hand it to a builder, which the ruling says the flake is not ('make NO code change to 461 T82/T94'). No wake is within FR-005, which lists the coordinator's wakes and not this one. It is a record, not a list of suites skipped, so the ruling's 'Do not add a list of known-flaky suites' is kept."
+    },
+    {
+     "id": "D5",
+     "summary": "Where some suites pass alone and others stay red, a flaky line names those that passed and the red is narrowed to the re-run's units before FR-004; where the re-run names no suite, the first reading stands.",
+     "class": "within",
+     "why": "The tooling_fix: 'a suite green alone is filed as a flaky-suite row ... a suite red again goes on as FR-004 says'. Narrowing the red to the still-red suites is that split; keeping the first reading when the re-run places nothing lets no red escape for want of evidence."
+    },
+    {
+     "id": "D6",
+     "summary": "A re-run that cannot be written or started leaves the red as it was, never an error that stops the runner.",
+     "class": "within",
+     "why": "The exemption the arbiter granted rests on a suite shown green alone; with no re-run there is no such showing, so the red is FR-004's as before. It drops no check and widens nothing."
+    },
+    {
+     "id": "D7",
+     "summary": "Plan D6 step 5 ('No retry of a flake') is superseded for this one red only; halve::LANE_RETRY stays 0 and keeps its meaning because the re-run happens before the halving hears of the red; every other red is still read red at once.",
+     "class": "within",
+     "why": "The round arbiter's ruling, which stands where the GM was asked (feature 379), orders this re-run; superseding the plan's rule exactly as far as the ruling reaches and no further is the ruling applied, not a carve-out of the request."
+    },
+    {
+     "id": "Found and left (a): the flaky row read by no status",
+     "summary": "`make lane` and the batch's owed line do not show the flaky line; a suite filed flaky is seen only in l7r-lane/lane.jsonl until T127.",
+     "class": "within",
+     "why": "The tooling_fix asks that a suite green alone be 'filed as a flaky-suite row with its kept log', not that it be surfaced; FR-005 lists no wake for it; the ruling puts the suite's root fix on 462 T573 and 461 T112. Leaving the display to T127 leaves nothing asked undone."
+    },
+    {
+     "id": "Found and left (b): state_of reads `halving` between a flaky line and the next carry line",
+     "summary": "rust/guard/shared/src/lane_log.rs's state_of shows the batch as `halving` for the seconds between the new flaky line and the set's next carry line; left to T127.",
+     "class": "within",
+     "why": "Judged as a difference, not a defect, on what the bundle states: the reading lasts the seconds until the runner's next line (the block's words), and the one lane rule the bundle shows standing down on a halving - second_red_gate's tripwire (plan D6 step 4) - keys on a batch open in lane.jsonl (a batch line with no landed or stop) or the runner's lock, not on state_of's `halving`; pins are read from eject lines. Not verified in the repository (the bundle bars it): if any guard or wake acts on state_of's `halving`, the reading is a wrong outcome and this task, not T127, owes the fix."
+    }
+   ]
+  }
+ ],
+ "part": "461-landing-lane - plan-review.json, the closed tasks' entries T120 to T125, cut by `make archive-split` (462 T545); what is where: archive/INDEX.md"
+}
