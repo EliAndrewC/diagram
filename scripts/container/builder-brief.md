@@ -93,7 +93,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   reading, briefs from 21:40 UTC that day added `make crate-checks` after the first tier, 7 to 111 s on every builder's critical
   path, and that was withdrawn (451 T381). THE ONE EXCEPTION: a builder whose JOB is the coverage repair of a red batch gate
   runs `make crate-checks CRATE="<the crates its brief names>"` - coverage is what it was sent to mend. In the session clone the
-  check of a repair is the batch gate itself: the order notice at `make decide` says the lane runs the staged batch there (`make lane-start`),
+  check of a repair is the batch gate itself: the order notice at `make decide` names `make land` for the staged batch there,
   and says nothing while a landing runs (451 T308).
 - A builder ENDS at its report and is not kept for follow-up (the GM 2026-11-26): what a successor needs is in its plan
   section, its commit and its report, and a later fix - a gate failure, even a design that proved wrong - goes to a fresh
@@ -131,8 +131,9 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   hand-in line, a build half's block with every option given ran past the 2,000-character cap (2,256 in the test, 2026-11-27).
 - AT A BUILDER'S END, your steps in this order (451 T394): where the builder has not handed in (a builder stopped short), `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]`,
   as above; THEN THE NEXT DISPATCH (`make builder-brief` for the queue's next task no tree holds, the one `make builder-done` printed,
-  or `make builder-next`); the lane lands it (`make lane-start`; a hand-in starts it), carrying the commit itself
-  (`make carry FROM=<the tree> COMMIT=<the commit>` by hand, or after a carry stopped), while the next builder works; `make land` is refused outside the lane's tree (461 T97). Never a hand `git commit` in a pool tree (nor a hand `git add` but a hand-in's conflict's paths), and never the
+  or `make builder-next`), and only then - in phase 1, until the lane runs it - the landing, `make land F= T=`, which
+  carries the commit itself (`make carry FROM=<the tree> COMMIT=<the commit>` by hand, or after a carry stopped), while the next
+  builder works. Never a hand `git commit` in a pool tree (nor a hand `git add` but a hand-in's conflict's paths), and never the
   carry before the dispatch: measured 2026-11-27, the three warm trees stood idle 23% of an eight-hour window with the queue never
   short, because the tree waited on the carry, its conflicts, the gate and the landing
   (`dev/measurements/2026-11-27/tree-idle/results.md`). `make builder-trees` lists every done commit not yet carried, each with

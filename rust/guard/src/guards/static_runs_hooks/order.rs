@@ -20,7 +20,7 @@
 //!   A BUILDER (a caller with an `agent_id`) is told both tiers' runs, the first tier's `make builder-checks` first, and a
 //!   `builder-checks` it started since its last code edit is a start as `closing-checks` is (451 T308). THE MAIN SESSION is told
 //!   the closing run - unless work is carried in its clone for a batch landing ([`staged`]: a `make carry` it ran since the last
-//!   landing that went out), where the batch gate is the check (the second tier) and it is told the lane runs it (`make lane-start`), since `make land` is refused outside the lane (461 T97); and it
+//!   landing that went out), where the batch gate is the check (the second tier) and it is told `make land` for the batch; and it
 //!   is told nothing while a landing it started since the edit runs ([`landing_runs`]). WHY: on 2026-11-26/27 the notice told the
 //!   coordinating session, after each one-line repair of a red batch gate, to start `make closing-checks T=<task>` - the full
 //!   rigor a second time, on a tree whose gate was about to run or was running.
@@ -173,10 +173,11 @@ fn decide(input: &Value, root: &str, lines: &[Value], run: &dyn Fn() -> String) 
             .trim_start_matches('/');
         let (at, run) = (text(edit, "t"), run());
         Told::Decide(if staged {
+            let feature = run.split(" F=").nth(1).unwrap_or("<feature>");
             format!(
                 "T55 order: your last code edit not landed ({rel}, {at}) has no check started after it, and work is carried here for a \
-                 batch landing: the batch gate is its check, and the lane runs it (`make lane-start`; a `make builder-done` hand-in starts it too). \
-                 Write the plan section and run `make decide` while it runs; nothing here is landed with `make land`."
+                 batch landing: the batch gate is its check. Start `make land F={feature} T=\"<the staged tasks>\" NOTE=\"<what lands>\"` \
+                 with run_in_background: true, and write the plan section and run `make decide` while it runs."
             )
         } else if builder {
             format!(

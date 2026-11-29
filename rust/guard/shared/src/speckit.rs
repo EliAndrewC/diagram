@@ -620,7 +620,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
         .iter()
         .filter(|(t, _)| own.contains(t))
         .map(|(task, line)| {
-            format!("{line}  <- the active task (make task-start), open: hand it in with make builder-done F={shown} T={task}")
+            format!("{line}  <- the active task (make task-start), open: land it with make land F={shown} T={task}")
         })
         .collect();
     let others: Vec<&(String, String)> = open.iter().filter(|(t, _)| !own.contains(t)).collect();
@@ -650,7 +650,7 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
             continue;
         };
         out.push(format!(
-            "{line}  <- started (make task-start), its edit of {file} in this push: hand it in with make builder-done F={shown} T={task}"
+            "{line}  <- started (make task-start), its edit of {file} in this push: land it with make land F={shown} T={task}"
         ));
     }
     Ok(out)

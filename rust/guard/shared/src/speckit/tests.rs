@@ -339,7 +339,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     // plan review, round 2)
     mark(&at, &at, "007-x", "T7701", "2026-11-25T10:00:00Z");
     assert_eq!(active_task(&d).unwrap(), "T7701");
-    let own = ["T7701 the open one  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7701"];
+    let own = ["T7701 the open one  <- the active task (make task-start), open: land it with make land F=7 T=T7701"];
     assert_eq!(holding(&d).unwrap(), own);
     put(&at, "a.rs", "fn a() {}\n");
     git(&at, &["add", "-A"]);
@@ -379,7 +379,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     mark(&at, &at, "007-x", "T7702", "2026-11-25T11:00:00Z");
     assert_eq!(
         holding(&d).unwrap(),
-        ["a pass under it (open under T7702)  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7702"]
+        ["a pass under it (open under T7702)  <- the active task (make task-start), open: land it with make land F=7 T=T7702"]
     );
     marks::remove(&at.join(".git"), "007", &["T7702".to_owned()]);
     // ANOTHER WORKTREE'S started task: its start moves no mark of this tree, and it holds this push only by its own files, its edit
@@ -405,7 +405,7 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     edited(&at, &other, "007-x", "T7707", "b.rs");
     assert_eq!(
         holding(&d).unwrap(),
-        ["T7707 the other tree's  <- started (make task-start), its edit of b.rs in this push: hand it in with make builder-done F=7 T=T7707"]
+        ["T7707 the other tree's  <- started (make task-start), its edit of b.rs in this push: land it with make land F=7 T=T7707"]
     );
     // 451 T437: once that worktree is removed its mark holds nothing - nor once its path is a plain directory again, a tree of
     // this repository no more
