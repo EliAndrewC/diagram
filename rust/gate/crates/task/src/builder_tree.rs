@@ -393,6 +393,22 @@ fn lane_path(p: &Pool, env: &Env) -> PathBuf {
     clones.join(&env.lane_tree)
 }
 
+/// The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
+fn at_cap(trees: &[Tree], cap: usize, mut notes: String) -> Reply {
+    let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {cap} (L7R_BUILDER_POOL) and none is free:");
+    for t in trees.iter().filter(|t| !t.lane()) {
+        let _ = writeln!(
+            notes,
+            "  {}  held by {} since {}",
+            t.tree.display(),
+            t.holder(),
+            t.since
+        );
+    }
+    notes.push_str("builder-tree: free one with make builder-tree-release T=<task> (make land frees a landed task's), or raise the cap\n");
+    refused(notes)
+}
+
 fn take(
     p: &Pool,
     tasks: &[String],
@@ -487,18 +503,7 @@ fn take(
         return refused(notes);
     }
     if builders(&trees) >= env.cap {
-        let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {} (L7R_BUILDER_POOL) and none is free:", env.cap);
-        for t in trees.iter().filter(|t| !t.lane()) {
-            let _ = writeln!(
-                notes,
-                "  {}  held by {} since {}",
-                t.tree.display(),
-                t.holder(),
-                t.since
-            );
-        }
-        notes.push_str("builder-tree: free one with make builder-tree-release T=<task> (make land frees a landed task's), or raise the cap\n");
-        return refused(notes);
+        return at_cap(&trees, env.cap, notes);
     }
     let cold = make_cold(p, trees, tasks, feature, env, notes, turn);
     let cold = base::cold_based(p, cold, tasks, feature, &start, env);
