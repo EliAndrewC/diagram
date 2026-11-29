@@ -104,7 +104,12 @@ fn median(values: &mut [f64]) -> f64 {
 fn the_floor_catches_the_known_dry_runs_in_the_recorded_history() {
     let repo = repository();
     let mut rows = Vec::new();
-    walk(&repo.join("dev/run-log"), &mut rows);
+    // the recorded history is the clone's run records' store since 462 T595 (`make records-move` filled it; `make state-restore`
+    // brings it to a fresh clone)
+    walk(
+        &l7r_shared::records::log_dir(&repo, l7r_shared::records::RUN),
+        &mut rows,
+    );
     // an incremental run is held only to ABSOLUTE_MIN, as `check` holds it: a gate whose every check reuses its kept result runs in
     // seconds (2026-11-22T13:36:46, 9 s at 22e9da99db, the tree unchanged since the run before it), and is no dry run
     rows.retain(|d| {
@@ -113,7 +118,7 @@ fn the_floor_catches_the_known_dry_runs_in_the_recorded_history() {
             && d["utc"].is_string()
             && d["mode"] != "incremental"
     });
-    assert!(rows.len() > 100);
+    assert!(rows.len() > 100, "{} green full gate runs in the run records' store: make records-move or make state-restore fills it", rows.len());
     let seconds = |d: &serde_json::Value| d["seconds"].as_f64().unwrap_or(0.0);
     let mut by_day: std::collections::HashMap<String, Vec<f64>> = std::collections::HashMap::new();
     for d in &rows {

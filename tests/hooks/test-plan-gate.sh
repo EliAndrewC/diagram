@@ -17,6 +17,8 @@ run() { ( cd "$FIX/repo" && env -u PLAN_REVIEW_OK "$@" "$GATE" "$BASE..HEAD" >/d
 run_with() { ( cd "$FIX/repo" && PLAN_REVIEW_OK="$1" "$GATE" "$BASE..HEAD" >/dev/null 2>&1 ); echo $?; }
 
 mkdir -p "$FIX/repo/dev" && g init -q
+# the builder's review tier, the process these cases were written for (461 T173): past it the plan gate owes nothing of a tick
+printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/dev/switches.json"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
 D="$FIX/repo/specs/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }
@@ -47,7 +49,7 @@ ok "$(run)" 0 "a current CLEAR review passes"
 said="$(cd "$FIX/repo" && PLAN_REVIEW_OK='unfilled template sections of tasks not started' "$GATE" "$BASE..HEAD" 2>&1)"; ok $? 0 "a clean gate with an escape passes"
 ok "$said" "plan-gate: the plan gate owes nothing - drop PLAN_REVIEW_OK" "the escape is told to go"
 ok "$(run_with x)" 0 "a bare token on a clean gate is told the same, not asked for a reason"
-ok "$(find "$FIX/repo/dev/bypass-log/" -name '*.json' 2>/dev/null | wc -l)" 0 "no bypass record on a clean gate"
+ok "$(find "$FIX/repo/.git/l7r-records/bypass-log/" -name '*.json' 2>/dev/null | wc -l)" 0 "no bypass record on a clean gate"
 ok "$(grep -l 'plan-review-ok\|PLAN_REVIEW_OK-no-reason' "$GUARD_LOG_DIR"/*.json 2>/dev/null | wc -l)" 0 "no escape in the guard log on a clean gate"
 
 # 6. a plan edited after its review refuses (FR-004)
@@ -56,7 +58,7 @@ ok "$(run)" 1 "a stale review refuses"
 # 6b. an honored escape's record carries what the gate held: the feature, its rule and the blocks' headings (feature 451 T262)
 printf '# plan\n\n## The bath house\n\n**P9 - a later narrowing.**\n' > "$D/plan.md"; commit heading
 ok "$(run_with 'the later narrowing is withdrawn next')" 0 "a stale review is escaped with a reason"
-record="$(find "$FIX/repo/dev/bypass-log/" -name '*.json' | head -1)"
+record="$(find "$FIX/repo/.git/l7r-records/bypass-log/" -name '*.json' | head -1)"
 grep -q '"feature": "specs/243-x"' "$record" && grep -q '"rule": "plan-review-stale"' "$record" && grep -q '"## The bath house"' "$record"; ok $? 0 "the record names the feature, the rule and the block held"
 
 
@@ -64,10 +66,10 @@ grep -q '"feature": "specs/243-x"' "$record" && grep -q '"rule": "plan-review-st
 review BLOCKED; commit blocked
 ok "$(run)" 1 "a BLOCKED review refuses"
 
-# 8. the escape must SAY WHY, and a reason discharges it and is recorded in the repository's bypass log
+# 8. the escape must SAY WHY, and a reason discharges it and is recorded in the clone's bypass records
 ok "$(run_with x)" 1 "a bare token is refused"
 ok "$(run_with 'a superseded plan nobody will implement')" 0 "a reason discharges it"
-[ -n "$(find "$FIX/repo/dev/bypass-log/" -name '*.json' 2>/dev/null)" ]; ok $? 0 "the reason lands in dev/bypass-log/"   # GUARD_EDIT_OK: 2026-10-02 - in its month folder now
+[ -n "$(find "$FIX/repo/.git/l7r-records/bypass-log/" -name '*.json' 2>/dev/null)" ]; ok $? 0 "the reason lands in the clone's run records (.git/l7r-records/bypass-log/)"   # GUARD_EDIT_OK: 2026-10-02 - in its month folder now
 grep -lq '"rule": "plan-review-ok"' "$GUARD_LOG_DIR"/*.json 2>/dev/null; ok $? 0 "the escape is recorded"
 
 printf 'test-plan-gate: %d passed, %d failed\n' "$pass" "$fail"

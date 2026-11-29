@@ -1,9 +1,0 @@
-{
-  "utc": "2026-08-26T17:27:34Z",
-  "target": "done",
-  "scope": "reference",
-  "seconds": 42,
-  "result": "green",
-  "commit": "5b394444",
-  "commit_before_rewrite": "20015e72"
-}

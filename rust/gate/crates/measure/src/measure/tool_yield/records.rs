@@ -304,10 +304,13 @@ pub fn tally_arbiter(t: &mut Tools, root: &Path) -> bool {
 ///
 /// A bypass record that is no object: the Python's `AttributeError`.
 pub fn tally_bypass(t: &mut Tools, root: &Path) -> Result<(), Raised> {
-    for e in std::fs::read_dir(root.join("dev/bypass-log"))
-        .into_iter()
-        .flatten()
-        .flatten()
+    for e in std::fs::read_dir(l7r_shared::records::log_dir(
+        root,
+        l7r_shared::records::BYPASS,
+    ))
+    .into_iter()
+    .flatten()
+    .flatten()
     {
         for p in ending(&e.path(), ".json") {
             let Ok(text) = read_text(&p) else {

@@ -7,7 +7,7 @@ use serde_json::json;
 use super::{class_count, cli, median_seconds};
 
 fn put(root: &Path, name: &str, row: &serde_json::Value) {
-    let path = root.join("dev/run-log").join(name);
+    let path = root.join(".git/l7r-records/run-log").join(name);
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, row.to_string()).unwrap();
 }
@@ -34,7 +34,7 @@ fn the_median_ignores_short_circuits_failures_and_other_scopes() {
         }
     }
     put(&root, "broken.json", &json!(null));
-    std::fs::write(root.join("dev/run-log/notjson.json"), "x").unwrap();
+    std::fs::write(root.join(".git/l7r-records/run-log/notjson.json"), "x").unwrap();
     assert_eq!(
         median_seconds(&root, "done", Some("reference"), None),
         Some(100)

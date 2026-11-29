@@ -23,7 +23,7 @@ check() { if eval "$2"; then ok; else bad "$1"; fi; }
 # one trap for both: a second `trap ... EXIT` replaces the first, which left the guard log behind (feature 449 T101)
 TMP=$(mktemp -d); trap 'rm -rf "$GUARD_LOG_ROOT" "$TMP"' EXIT
 CLONE="$TMP/clone"; SKILL="$CLONE"
-mkdir -p "$SKILL/dev/bypass-log" "$CLONE/scripts" "$TMP/proj/sid-1/subagents"
+mkdir -p "$CLONE/scripts" "$TMP/proj/sid-1/subagents"
 (cd "$CLONE" && git init -q)
 : > "$TMP/proj/sid-1.jsonl"
 KEY=deadbeefcafe0000
@@ -183,7 +183,7 @@ case_05() {  # 1 s measured alone 2026-10-12
 rm -f "$CLONE/.git/pairing-state.json" "$CLONE/.git/verification-state.json" "$CLONE/.git/stub-gate-green"
 OVER=$(stdin_for Bash '{"command":"PAIR_OK=\"docs only, no map ink\" make done"}')
 check "the gate with PAIR_OK runs" '[ "$(rc_pretool "$OVER")" -eq 0 ]'
-check "...and logs no bypass: there was nothing to escape" '! grep -rql "docs only, no map ink" "$SKILL/dev/bypass-log" 2>/dev/null'
+check "...and logs no bypass: there was nothing to escape" '! grep -rql "docs only, no map ink" "$SKILL/.git/l7r-records/bypass-log" 2>/dev/null'
 }
 
 case_06() {  # 3 s of its chain, measured as one 2026-10-12
@@ -245,7 +245,7 @@ RED_ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_O
 refused_for "a review escaped with PAIR_OK and REVIEW_PREREQ_OK on a red paired gate is refused, naming the gate to fix first" "$RED_ESC" "make review-paired-gate"
 check "...under its own rule" 'grep -rq "review-gate-red" "$GUARD_LOG_ROOT"'
 RED_OK=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"PAIR_OK GATE_RED_OK=\"a fixture read with no verdict wanted\" review the map"}')
-check "...and GATE_RED_OK with a reason lets it run" '[ "$(rc_pretool "$RED_OK")" -eq 0 ] && grep -rql "a fixture read with no verdict wanted" "$SKILL/dev/bypass-log"'
+check "...and GATE_RED_OK with a reason lets it run" '[ "$(rc_pretool "$RED_OK")" -eq 0 ] && grep -rql "a fixture read with no verdict wanted" "$SKILL/.git/l7r-records/bypass-log"'
 rm -f "$CLONE/.git/pairing-state.json"
 # GUARD_EDIT_OK: 451 T170's landing - the wait lasts while the held run lives and ends when it reads running, and the case first
 # checks that it did, so a probe that cannot see the run fails here by name, not as a refused review. Before the suite exported
@@ -337,7 +337,7 @@ BARE=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PR
 refused_for "REVIEW_PREREQ_OK with no real reason is refused" "$BARE" "needs a REASON"
 ESC=$(stdin_for Agent '{"subagent_type":"settlement-review","prompt":"REVIEW_PREREQ_OK=\"a negative fixture left bad on purpose\" the caption clears by 14 ft"}')
 check "REVIEW_PREREQ_OK with a reason runs the review" '[ "$(rc_pretool "$ESC")" -eq 0 ]'
-check "...and logs its reason for the audit" 'grep -rql "a negative fixture left bad on purpose" "$SKILL/dev/bypass-log"'
+check "...and logs its reason for the audit" 'grep -rql "a negative fixture left bad on purpose" "$SKILL/.git/l7r-records/bypass-log"'
 check "...and the escape is recorded under its own rule" 'grep -rq "review-prereq-ok" "$GUARD_LOG_ROOT"'
 
 # FR-002: a dispatch is permitted on a green gate (whether a verdict closes the unit is asked at the push, by review-gate.sh,

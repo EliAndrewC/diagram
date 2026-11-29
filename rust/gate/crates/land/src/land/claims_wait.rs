@@ -124,7 +124,8 @@ impl Land {
                 self.file_known()?; // ...and a known drift recorded, not ruled on (feature 430 T06)
                 (rc, out) = self.run(&[&gate], &env)?;
             }
-            self.commit_escape_records()?;
+            // an escape's record is written to the run records' store, outside the tree, so nothing of the landing's own is
+            // committed here (462 T595; feature 408 committed them)
             let dirty = self.dirty(&[])?;
             if rc == 0 && dirty.is_empty() {
                 return Ok(String::new());

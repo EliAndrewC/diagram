@@ -10,7 +10,7 @@
 #
 #   guard_log <guard> <blocked|escaped|rewrote|reminded> <detail>
 #
-# ONE FILE PER ENTRY, never an appended shared file - the reason is `dev/run-log/README.md`'s: several
+# ONE FILE PER ENTRY, never an appended shared file - the reason is `docs/records/perf-log.md`'s: several
 # clones work at once and a shared append conflicts on every push. HOST-WIDE (~/.claude/guard-log/)
 # rather than in a clone, because a hook fires for commands that name no working tree at all and
 # main's tree is never written by a session. The cost, stated rather than hidden: the log is not

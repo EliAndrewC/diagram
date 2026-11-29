@@ -85,10 +85,8 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     // the builder's work, carried to the clone and landed there: the tree still holds the same edits, uncommitted
     put(&b1, "scripts/a.py", "x = 2\n");
     put(&b1, "scripts/new.py", "y = 1\n");
-    std::fs::remove_file(b1.join("dev/bypass-log/.keep")).unwrap();
     put(&root, "scripts/a.py", "x = 2\n");
     put(&root, "scripts/new.py", "y = 1\n");
-    std::fs::remove_file(root.join("dev/bypass-log/.keep")).unwrap();
     commit(&root, "scripts/landed.py", "z = 1\n");
     std::fs::create_dir_all(e.cache.join("repo-b1/tool")).unwrap();
     let landed = run(&words(&["landed", "9001", "T01", "T02"]), &root, &e);

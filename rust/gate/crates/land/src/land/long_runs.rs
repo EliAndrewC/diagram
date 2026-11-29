@@ -119,7 +119,8 @@ impl Land {
         if ran? != 0 {
             return Ok(1);
         }
-        self.commit_records()?;
+        // the gate's and the cohort's run records are written to the run records' store, outside the tree: nothing to commit
+        // (462 T595)
         self.commit_regenerated("gate")?;
         Ok(0)
     }
@@ -228,27 +229,6 @@ impl Land {
             );
         }
         Ok(String::new())
-    }
-
-    /// A run record the gate or the cohort could not commit - two commits at once, one lost the index lock - committed here.
-    fn commit_records(&self) -> Result<(), String> {
-        if !self.dirty(&["dev/cohort-log", "dev/run-log"])?.is_empty() {
-            self.run(&["git", "add", "--", "dev/cohort-log", "dev/run-log"], &[])?;
-            self.run(
-                &[
-                    "git",
-                    "commit",
-                    "-q",
-                    "-m",
-                    "the run records (make land)",
-                    "--",
-                    "dev/cohort-log",
-                    "dev/run-log",
-                ],
-                &[],
-            )?;
-        }
-        Ok(())
     }
 
     /// What a gate run regenerated under `pool/` (T12: Kuwabata's manifest), committed so the push carries it.

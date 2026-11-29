@@ -86,13 +86,13 @@ pub(super) fn change_size(args: &[String], root: &Path, out: &mut String) -> Ran
 }
 
 /// `l7r-gate measure spec 430 full-reasons` (`m:full-plan-reasons`): each 2026-10-26 `make done` run planned full, by its reason's file,
-/// read from the working directory's `dev/run-log/` as the Python's relative glob read it.
+/// read from the working directory's run records (`l7r_shared::records`, its `run-log/`).
 #[expect(
     clippy::case_sensitive_file_extension_comparisons,
     reason = "the Python's `glob(\"20261026*.json\")` is case-sensitive"
 )]
 pub(super) fn full_reasons(cwd: &Path, out: &mut String) -> Ran {
-    let dir = cwd.join("dev/run-log/2026-10");
+    let dir = l7r_shared::records::log_dir(cwd, l7r_shared::records::RUN).join("2026-10");
     let mut names: Vec<String> = std::fs::read_dir(&dir)
         .into_iter()
         .flatten()

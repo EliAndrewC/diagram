@@ -261,7 +261,7 @@ fn approach_owed(repo: &Repo<'_>, recs: &[Value]) -> String {
 
 /// Mark the newest record rolled over an uncommitted engine diff with that tree's engine key, so it is never read as its commit's baseline.
 fn stamp(repo: &Repo<'_>) -> String {
-    let log = repo.root.join("dev/cohort-log");
+    let log = l7r_shared::records::log_dir(repo.root, l7r_shared::records::COHORT);
     let mut names: Vec<_> = std::fs::read_dir(&log)
         .into_iter()
         .flatten()

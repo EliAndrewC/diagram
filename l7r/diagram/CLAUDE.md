@@ -57,7 +57,8 @@ last efficient stage parked in `rust/parked/`), and the stage-by-stage reference
 | [`dev/interactive-page.md`](../../dev/interactive-page.md) | page or raster performance, or the wet-paddy modal's two tint rules |
 
 Deferred engineering is filed as spec-kit features; `make speckit-todo` lists the open ones. The append-only run
-records are `dev/run-log/`, `dev/perf-log/` and `dev/bypass-log/`, each with its own `CLAUDE.md`.
+records (run, perf, bypass and cohort logs) are the clone's store, `<git common dir>/l7r-records/`, outside the tree (462 T595);
+their documentation is `docs/records/`.
 
 ## The always-on rules
 

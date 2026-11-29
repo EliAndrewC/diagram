@@ -93,7 +93,7 @@ pub fn diff_lines(root: &Path, shas: &[&str]) -> Result<u64, Raised> {
     Ok(total)
 }
 
-/// Every `*.json` under `dev/run-log/`, a symlinked directory not walked (`rglob`).
+/// Every `*.json` under the run records' `run-log/` (`l7r_shared::records`), a symlinked directory not walked (`rglob`).
 fn json_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for name in super::super::events::names(dir) {
         let p = dir.join(&name);
@@ -119,7 +119,10 @@ fn runs(
     until: &str,
 ) -> Result<Vec<(String, Value)>, Raised> {
     let mut files = Vec::new();
-    json_files(&root.join("dev").join("run-log"), &mut files);
+    json_files(
+        &l7r_shared::records::log_dir(root, l7r_shared::records::RUN),
+        &mut files,
+    );
     let mut out = Vec::new();
     for p in files {
         // an unreadable file, one that is not UTF-8 or not JSON is skipped (`except (OSError, ValueError)`); one that is JSON but no

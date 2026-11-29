@@ -235,7 +235,6 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
 #[test]
 fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
-    std::fs::create_dir_all(escaped.clone.join("dev/bypass-log")).unwrap();
     escaped.set("early", "");
     assert!(escaped.judge().is_empty() && escaped.has("glyph-g1-escaped"));
     let bare = glyph("glyph-bare", "GLYPH_DUE_OK=now");

@@ -1,6 +1,6 @@
 //! Pass 1: every refusal the landing would meet that costs seconds to ask, all of them (`land.py`'s `cheap_refusals` and what it calls) -
 //! and the records the landing writes for itself on the way: the ledger rows, the make-targets page, the claims' moved rows, the carries,
-//! the known drifts and its own escape records.
+//! the known drifts (its own escape records are written to the run records' store, outside the tree, 462 T595).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -547,7 +547,7 @@ impl Land {
     }
 
     /// The records the first pass writes and commits for itself: the ledger, the make-targets page, the claims' moved rows, the
-    /// carries, the known drifts and its own escape records.
+    /// carries and the known drifts.
     fn records_on_the_way(&self, groups: &[Group]) -> Result<(), String> {
         for g in groups {
             self.write_ledger(&g.d, &g.tasks)?;
@@ -607,8 +607,7 @@ impl Land {
         for g in groups {
             self.file_carries(&g.d)?;
         }
-        self.file_known()?;
-        self.commit_escape_records()
+        self.file_known()
     }
 
     /// A feature-444 phase task (`phase: <stage>` in its lines) lands only with its checklist, `phases/<stage>.md`, holding every box

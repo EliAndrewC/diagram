@@ -96,9 +96,9 @@ pub(super) fn tree(root: &Path) {
         ("pool/hamlets/one/bad.json", "{"),
         ("pool/hamlets/stray.json", "{\"stray_key\": 1}"),
         ("tests/fixtures/budget.json", "{\"per_thing\": 3}"),
-        ("dev/perf-log/20261102T000000Z-fanout-old.txt", "old\n"),
-        ("dev/perf-log/notes.txt", "x\n"),
-        ("dev/perf-log/20261103T000000Z-fanout-adhoc.txt", "hem: the chains\n  a -> b\nsink: other\nzz\n"),
+        (".git/l7r-records/perf-log/20261102T000000Z-fanout-old.txt", "old\n"),
+        (".git/l7r-records/perf-log/notes.txt", "x\n"),
+        (".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt", "hem: the chains\n  a -> b\nsink: other\nzz\n"),
     ];
     for (rel, text) in files {
         put(root, rel, text.as_bytes());
@@ -115,7 +115,7 @@ pub(super) fn tree(root: &Path) {
     }
     let report = std::fs::File::options()
         .append(true)
-        .open(root.join("dev/perf-log/20261103T000000Z-fanout-adhoc.txt"))
+        .open(root.join(".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
         .unwrap();
     // an hour ahead, so a source a test writes after this is still older than the report: stamped `now`, a source written a clock tick
     // later was newer, and the audit refused with "older than the engine" - 6 of 96 runs of the crate's tests eight at a time (feature
@@ -128,7 +128,8 @@ pub(super) fn tree(root: &Path) {
 
 /// The tree a git repository and its run keyed on the code it holds now (feature 449 T259): the audit reads only a run of this code.
 pub(super) fn rekey(root: &Path) {
-    if !root.join(".git").exists() {
+    // `.git/HEAD`, not `.git`: the perf records written above made `.git/l7r-records/` already (462 T595)
+    if !root.join(".git/HEAD").exists() {
         let done = std::process::Command::new("git")
             .args(["init", "-q"])
             .current_dir(root)
@@ -152,7 +153,7 @@ pub(super) fn rekey(root: &Path) {
 fn stale(root: &Path) {
     let report = std::fs::File::options()
         .append(true)
-        .open(root.join("dev/perf-log/20261103T000000Z-fanout-adhoc.txt"))
+        .open(root.join(".git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt"))
         .unwrap();
     report
         .set_modified(SystemTime::now() - Duration::from_secs(5000))
@@ -528,7 +529,7 @@ fn an_audit_bundles_the_stage_its_counters_and_its_calls() {
     assert!(counts.starts_with("{\n \"run\": \"20261102T000000Z-b.json\",\n \"summary\": {\n  \"per\": {\n   \"40\": {\n    \"ops\": 1"), "{counts}");
     assert_eq!(
         std::fs::read_to_string(out.join("chains.txt")).unwrap(),
-        "from dev/perf-log/20261103T000000Z-fanout-adhoc.txt (history: nothing regenerates it, so it may describe an older engine)\n\nhem: the chains\n  a -> b\n"
+        "from .git/l7r-records/perf-log/20261103T000000Z-fanout-adhoc.txt (history: nothing regenerates it, so it may describe an older engine)\n\nhem: the chains\n  a -> b\n"
     );
     assert_eq!(
         std::fs::read_to_string(out.join("budget.json")).unwrap(),
@@ -689,7 +690,7 @@ fn an_audit_reads_an_old_report_as_history_and_refuses_a_missing_run() {
     assert!(std::fs::read_to_string(d.join("out/chains.txt"))
         .unwrap()
         .contains("history"));
-    std::fs::remove_dir_all(d.join("dev/perf-log")).unwrap();
+    std::fs::remove_dir_all(d.join(".git/l7r-records/perf-log")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 0);
     assert_eq!(
         std::fs::read_to_string(d.join("out/chains.txt")).unwrap(),

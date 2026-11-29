@@ -290,7 +290,7 @@ fn ruling(desc: &str, lines: &[String]) -> String {
     if lines.is_empty() {
         return format!("no modal's research section moved against {desc}");
     }
-    format!("research moved under {} unchanged modal(s) against {desc} - dispatch `entry-drift` at each, then rewrite the prose or record why not in dev/bypass-log/", lines.len())
+    format!("research moved under {} unchanged modal(s) against {desc} - dispatch `entry-drift` at each, then rewrite the prose or record why not in the bypass records", lines.len())
 }
 
 /// `record entry-owed [--root DIR] [--why]` (`entry_owed.py`'s own command line): one line per named class, or with `--why` the ruling;

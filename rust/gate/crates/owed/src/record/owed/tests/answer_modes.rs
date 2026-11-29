@@ -57,10 +57,13 @@ fn answers_are_recorded_and_refused_as_the_python_did() {
                 .stdout
                 .contains("record-checked: 1 unit(s) answered - record-format:0094")
     );
-    assert!(std::fs::read_dir(root.join("dev/bypass-log"))
-        .unwrap()
-        .next()
-        .is_some());
+    assert!(!root.join("dev/bypass-log").exists());
+    assert!(
+        std::fs::read_dir(l7r_shared::records::log_dir(&root, "bypass-log"))
+            .unwrap()
+            .next()
+            .is_some()
+    );
     assert_eq!(
         run(
             &root,

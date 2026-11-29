@@ -231,31 +231,31 @@ fn the_red_gates() {
     let root = scratch("arbiter-red");
     assert!(red_gate_runs(&root)[0].contains("- (no red make done in the run log)"));
     let head = git(&root, &["rev-parse", "HEAD"]);
-    put(&root, "dev/run-log/a/1.json", &json!({"target": "done", "result": "failed: 2 tests", "commit": head, "utc": "t1", "failed_tests": 2, "failed_names": ["t::a"]}).to_string());
+    put(&root, ".git/l7r-records/run-log/a/1.json", &json!({"target": "done", "result": "failed: 2 tests", "commit": head, "utc": "t1", "failed_tests": 2, "failed_names": ["t::a"]}).to_string());
     put(
         &root,
-        "dev/run-log/a/2.json",
+        ".git/l7r-records/run-log/a/2.json",
         &json!({"target": "done", "result": "failed", "commit": head, "utc": "t2"}).to_string(),
     );
     put(
         &root,
-        "dev/run-log/a/3.json",
+        ".git/l7r-records/run-log/a/3.json",
         &json!({"target": "done", "result": "failed: tree moved"}).to_string(),
     );
     put(
         &root,
-        "dev/run-log/a/4.json",
+        ".git/l7r-records/run-log/a/4.json",
         &json!({"target": "done", "result": "failed", "commit": "deadbeef"}).to_string(),
     );
     put(
         &root,
-        "dev/run-log/a/5.json",
+        ".git/l7r-records/run-log/a/5.json",
         &json!({"target": "done", "result": "failed", "utc": "t5"}).to_string(),
     );
-    put(&root, "dev/run-log/a/6.json", "bad");
+    put(&root, ".git/l7r-records/run-log/a/6.json", "bad");
     put(
         &root,
-        "dev/run-log/a/7.json",
+        ".git/l7r-records/run-log/a/7.json",
         &json!({"target": "quick", "result": "failed"}).to_string(),
     );
     let text = &red_gate_runs(&root)[0];

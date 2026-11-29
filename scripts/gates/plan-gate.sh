@@ -14,7 +14,7 @@
 # It is deliberately coarse, like review-gate.sh: it checks that the review was RECORDED and current,
 # never that it was good. The judgment is `spec-fidelity`'s, in its PLAN REVIEW mode.
 #
-# ESCAPE: PLAN_REVIEW_OK with a reason, recorded to the guard log and dev/bypass-log/ with what the gate held.
+# ESCAPE: PLAN_REVIEW_OK with a reason, recorded to the guard log and the bypass records (<common .git>/l7r-records) with what the gate held.
 #
 # THE GATE IS ASKED BEFORE THE ESCAPE IS READ (feature 451 T262). The escape was honored first, so a standing reason carried from
 # push to push was recorded where the gate owed nothing: 7 of 12 escape records replayed at their commits (451 T261's builder,
@@ -47,7 +47,7 @@ if [ -n "${PLAN_REVIEW_OK:-}" ]; then
   guard_log plan-gate escaped "$PLAN_REVIEW_OK" plan-review-ok
   "$PG_HERE/l7r-gate.sh" plan door bypass-record "$ROOT" push "$PLAN_REVIEW_OK" "$RANGE" >/dev/null || true
   printf 'plan-gate: BYPASSED - %s\n' "$PLAN_REVIEW_OK"
-  printf '  recorded in dev/bypass-log/ - `make audit` lists it\n'
+  printf '  recorded in the bypass records (<common .git>/l7r-records) - `make audit` lists it\n'
   exit 0
 fi
 

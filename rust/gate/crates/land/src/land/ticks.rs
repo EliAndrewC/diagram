@@ -125,9 +125,10 @@ impl Land {
         let mut shas: Vec<String> = Vec::new();
         for (i, (g, s)) in groups.iter().zip(settled).enumerate() {
             let rel = rel_of(&self.root, &g.d);
-            // a tick's honored escape writes its record too (feature 408), and a fix's row its home's log (451 T182)
+            // a fix's row is written to its home's log (451 T182); a tick's honored escape writes its record to the run records'
+            // store, outside the tree, so the add names no record (462 T595)
             let homes: Vec<String> = s.homes.iter().map(|(p, _)| rel_of(&self.root, p)).collect();
-            let mut add = vec!["git", "add", "--", &rel, "dev/bypass-log"];
+            let mut add = vec!["git", "add", "--", &rel];
             add.extend(homes.iter().map(String::as_str));
             let message = format!(
                 "{}: {} ticked (make land)",
@@ -147,8 +148,6 @@ impl Land {
                     for s in settled {
                         s.undo()?;
                     }
-                    // the tick's own escape record, as the first pass commits one (feature 408)
-                    self.commit_escape_records()?;
                     self.warn(&format!("land: the tick's commit failed ({why}) - its ticks put back, nothing staged, nothing landed{earlier}; land again"));
                     return Ok(None);
                 }

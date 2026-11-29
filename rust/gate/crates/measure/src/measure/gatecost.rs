@@ -24,7 +24,10 @@ fn runs(root: &Path, target: &str, scope: Option<&str>, cache: Option<&str>) -> 
         vec![top, mirror]
     };
     for tree in tops {
-        for path in json_files(&Path::new(&tree).join("dev/run-log")) {
+        for path in json_files(&l7r_shared::records::log_dir(
+            Path::new(&tree),
+            l7r_shared::records::RUN,
+        )) {
             let Ok(rec) =
                 serde_json::from_str::<Value>(&std::fs::read_to_string(&path).unwrap_or_default())
             else {

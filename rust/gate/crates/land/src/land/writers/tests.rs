@@ -125,16 +125,19 @@ fn a_commit_a_lock_held_once_is_tried_again_and_lands() {
 
 #[test]
 fn a_tick_whose_add_fails_is_put_back() {
-    // the add names dev/bypass-log, which this clone does not hold: git refuses the whole add
+    // after the gate the object store is made read-only, so the add cannot write the ticked tasks.md's blob: git refuses the add
     let fx = fx("writers-add");
-    git(&fx.root, &["rm", "-q", "dev/bypass-log/.keep"]);
-    git(&fx.root, &["commit", "-qm", "no bypass log"]);
-    assert_eq!(land(&fx), Ok(2));
-    has(
-        &fx.said().1,
-        "land: the tick's commit failed (git add: fatal: pathspec 'dev/bypass-log' did not match any files)",
-    );
+    writer_during_the_gate(&fx, "chmod -R a-w .git/objects\n");
+    let landed = land(&fx);
+    let said = fx.said().1;
     let (status, staged, tasks, _) = left(&fx);
+    let objects = git(&fx.root, &["rev-parse", "--git-path", "objects"]);
+    let _ = std::process::Command::new("chmod")
+        .args(["-R", "u+w"])
+        .arg(fx.root.join(objects.trim()))
+        .status();
+    assert_eq!(landed, Ok(2));
+    has(&said, "land: the tick's commit failed (git add: ");
     assert_eq!((status.as_str(), staged.as_str()), ("", ""));
     assert_eq!(tasks, TASKS);
 }

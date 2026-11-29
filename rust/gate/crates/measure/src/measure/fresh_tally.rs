@@ -144,7 +144,10 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             .find(|w| w[0] == name)
             .map(|w| w[1].as_str())
     };
-    let log = flag("--log").map_or_else(|| root.join("dev/cohort-log"), std::path::PathBuf::from);
+    let log = flag("--log").map_or_else(
+        || l7r_shared::records::log_dir(root, l7r_shared::records::COHORT),
+        std::path::PathBuf::from,
+    );
     let records = load(&log);
     let pool = pooled(
         &records,

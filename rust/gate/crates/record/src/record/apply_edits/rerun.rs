@@ -107,7 +107,7 @@ pub(super) fn hold(
     let units: Vec<&str> = held.iter().map(|h| h.slug.as_str()).collect();
     if !reason.is_empty() {
         if !enough(reason) {
-            return Err("apply-edits: RERUN_OK needs a reason of two words or more - it is logged in dev/bypass-log/".to_owned());
+            return Err("apply-edits: RERUN_OK needs a reason of two words or more - it is logged in the bypass records for `make audit`".to_owned());
         }
         owed::answers::bypass_log(
             root,

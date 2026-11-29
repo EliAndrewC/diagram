@@ -30,12 +30,12 @@ pub(super) fn taken(env: Env<'_>, verb: &str) -> Result<Option<String>, String> 
     Err(format!("{verb}: DEFER_FORM_OK needs a REASON, not just a value - two words and eight characters: why this section's found-and-left items keep their form (feature 451 T17)\n"))
 }
 
-/// The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in `dev/bypass-log/`.
+/// The escape recorded in the guard log, naming the feature and `what` (a task, or `plan-delta`), and in the bypass records (`l7r_shared::records`).
 pub(super) fn record(root: &Path, dir: &Path, what: &str, why: &str) {
     record_as(root, dir, what, why, RULE);
 }
 
-/// [`record`] under `rule` (the guard log's) and its place in `dev/bypass-log/` - `decide-defer` for [`RULE`], else `rule` itself:
+/// [`record`] under `rule` (the guard log's) and its place in the bypass records - `decide-defer` for [`RULE`], else `rule` itself:
 /// `approach-withdraw`'s owing withdrawn records so (461 T87).
 pub(super) fn record_as(root: &Path, dir: &Path, what: &str, why: &str, rule: &str) {
     let name = dir.file_name().unwrap_or_default().to_string_lossy();

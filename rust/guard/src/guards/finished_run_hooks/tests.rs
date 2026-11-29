@@ -88,7 +88,7 @@ impl World {
     }
 
     fn record(&self, name: &str, utc: &str, result: &str) {
-        let log = self.clone.join("dev/run-log/2026-11");
+        let log = crate::shared::records::log_dir(&self.clone, "run-log").join("2026-11");
         std::fs::create_dir_all(&log).unwrap();
         std::fs::write(
             log.join(name),
@@ -129,7 +129,11 @@ fn a_finished_run_is_surfaced_once_with_its_age() {
     let w = world("report");
     assert!(w.run("UserPromptSubmit").is_empty());
     w.record("a.json", "2001-09-09T01:46:40Z", "failed");
-    std::fs::write(w.clone.join("dev/run-log/2026-11/note.txt"), "").unwrap();
+    std::fs::write(
+        crate::shared::records::log_dir(&w.clone, "run-log").join("2026-11/note.txt"),
+        "",
+    )
+    .unwrap();
     assert!(report(&w.clone, false, 1_000_000_060)
         .unwrap()
         .contains("finished 60s ago and it is failed (47s) - NOT still running."));
@@ -696,10 +700,29 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         std::fs::read_to_string(own.join("finished-run.seen")).unwrap(),
         "a.json"
     );
-    let log = clone.join("dev/run-log/2026-11");
-    std::fs::create_dir_all(&log).unwrap();
-    std::fs::write(log.join("a.json"), r#"{"result": "green"}"#).unwrap();
-    assert!(report(&clone, true, 1_000_000_060).is_some());
+    // one store for the clone and its trees (462 T595): the clone's newer run, a record of its own, is not the tree's - the tree's
+    // gate named its own last run in the tree's git dir
+    let log = crate::shared::records::log_dir(&clone, "run-log").join("2026-11");
+    assert_eq!(
+        log,
+        crate::shared::records::log_dir(&tree, "run-log").join("2026-11")
+    );
+    std::fs::write(
+        own.join("last-run-record"),
+        log.join("a.json").display().to_string(),
+    )
+    .unwrap();
+    std::fs::write(log.join("b.json"), r#"{"result": "green"}"#).unwrap();
+    assert!(report(&clone, true, 1_000_000_060)
+        .unwrap()
+        .contains("green"));
+    assert_eq!(
+        std::fs::read_to_string(
+            crate::guards::event_log_hooks::own_git_dir(&clone).join("finished-run.seen")
+        )
+        .unwrap(),
+        "b.json"
+    );
     assert!(report(&tree, true, 1_000_000_060).is_none());
     let out = w.root.join("run.log");
     std::fs::write(&out, "").unwrap();

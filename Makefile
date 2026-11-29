@@ -98,7 +98,7 @@ done:            ## [tests] tier 3, the whole gate: lint, the static checks, the
 	par=$(if $(filter rust-only,$(PORT)),yes,); \
 	if [ -n "$$par" ]; then ( statics; printf '%s' "$$fail" > "$$G/static-fail" ) > "$$G/static.log" 2>&1 & spid=$$!; else statics; fi; \
 	if [ -z "$$par" ] && [ -n "$$fail" ]; then RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" "failed:$$fail"; $(COMMIT_RUN_RECORD) red; $(STATE) failed-gate $(DONE_NAME); printf '\n\033[1mGATE FAILED:%s\033[0m (the static checks run FIRST now, so the map roll has not happened - fix these and re-run)\n' "$$fail"; exit 1; fi; \
-	tr=$$(date +%s); $(if $(filter rust-only,$(PORT)),printf '\nreference step SKIPPED - the port switch stands at rust-only (feature 444 FR-023): make done rolls no map\n';,$(if $(REF_OK),$(LOGESCAPE) REF_OK "$$REF_WHY"; $(LOGBYPASS) permitted "REF_OK - reference step skipped: $$REF_WHY"; printf '\nreference step SKIPPED (REF_OK, logged to dev/bypass-log/ and the firing log)\n';,$(MAKE) --no-print-directory _reference || { $(RUNSTATS) fail "$$G" reference 2>/dev/null; RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" "failed: reference"; $(COMMIT_RUN_RECORD) red; $(STATE) failed-gate $(DONE_NAME); exit 1; };)) $(RUNSTATS) phase "$$G" reference $$(( $$(date +%s) - tr )) "$(CURDIR)" 2>/dev/null || true; \
+	tr=$$(date +%s); $(if $(filter rust-only,$(PORT)),printf '\nreference step SKIPPED - the port switch stands at rust-only (feature 444 FR-023): make done rolls no map\n';,$(if $(REF_OK),$(LOGESCAPE) REF_OK "$$REF_WHY"; $(LOGBYPASS) permitted "REF_OK - reference step skipped: $$REF_WHY"; printf '\nreference step SKIPPED (REF_OK, logged to .git/l7r-records/bypass-log/ and the firing log)\n';,$(MAKE) --no-print-directory _reference || { $(RUNSTATS) fail "$$G" reference 2>/dev/null; RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" "failed: reference"; $(COMMIT_RUN_RECORD) red; $(STATE) failed-gate $(DONE_NAME); exit 1; };)) $(RUNSTATS) phase "$$G" reference $$(( $$(date +%s) - tr )) "$(CURDIR)" 2>/dev/null || true; \
 	for phase in hooks-test counters-inert; do \
 	  printf '\n\033[1m== %s ==\033[0m\n' "$$phase"; \
 	  if [ "$$phase" = hooks-test ] && root=$$(git rev-parse --show-toplevel 2>/dev/null) && "$$root/scripts/gates/l7r-gate.sh" stamp --fresh hooks; then \
@@ -228,12 +228,12 @@ cohort:         ## [maps] roll N cohort seeds through the Rust driver, one line 
 	@$(call TIMED,cohort,cohort,$(HAMLET_RUN) --cohort $(or $(SEED),1) $(or $(N),48) $(FIELD))
 
 # THE LANDING COHORT HAS NO ROLLER WHILE THE PORT SWITCH STANDS AT rust-only (feature 449 T223): its recipe rolled the Python cohort and
-# wrote the dev/cohort-log/ record `l7r-gate cohort check` reads, and went with the Python driver (feature 444 T39), leaving a .PHONY name
+# wrote the .git/l7r-records/cohort-log/ record `l7r-gate cohort check` reads, and went with the Python driver (feature 444 T39), leaving a .PHONY name
 # with no rule - `make land` at `integrated` ran it, passed having rolled nothing, and landed. `make cohort` (the Rust driver) writes no
 # such record, so it cannot stand in. Feature 444 FR-023 brings the landing cohort back when the switch is thrown to `integrated`; until a
 # roller writes that record, the target refuses rather than pass. At rust-only nothing calls it: `make land` skips it, cohort-gate.sh notes it.
-cohort-landing: ## [maps] the landing cohort a GATED landing owes at the port switch's `integrated` (feature 386, 444 FR-023): REFUSES - no roller writes its dev/cohort-log/ record since the Python driver was deleted (444 T39); at rust-only nothing owes it (449 T223)
-	@printf 'cohort-landing: REFUSED - no landing cohort can be rolled. The Python driver that rolled it and wrote its dev/cohort-log/ record is deleted (feature 444 T39), and `make cohort` (the Rust driver) writes no record `l7r-gate cohort check` reads.\nThe port switch stands at %s. At rust-only no landing owes the cohort (444 FR-023) and nothing runs this; at integrated a landing owes it, so a roller writing that record is owed before one can land (or the switch goes back to rust-only: make switches).\n' "$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" cohort port)" >&2; exit 2
+cohort-landing: ## [maps] the landing cohort a GATED landing owes at the port switch's `integrated` (feature 386, 444 FR-023): REFUSES - no roller writes its .git/l7r-records/cohort-log/ record since the Python driver was deleted (444 T39); at rust-only nothing owes it (449 T223)
+	@printf 'cohort-landing: REFUSED - no landing cohort can be rolled. The Python driver that rolled it and wrote its .git/l7r-records/cohort-log/ record is deleted (feature 444 T39), and `make cohort` (the Rust driver) writes no record `l7r-gate cohort check` reads.\nThe port switch stands at %s. At rust-only no landing owes the cohort (444 FR-023) and nothing runs this; at integrated a landing owes it, so a roller writing that record is owed before one can land (or the switch goes back to rust-only: make switches).\n' "$$("$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" cohort port)" >&2; exit 2
 
 hamlet:         ## [maps] roll one pool hamlet with the Rust driver (feature 444 T42): its map and record written beside the spec, the wall time printed   SPEC=pool/hamlets/<name>/<name>.spec.json
 	@if [ -z "$(SPEC)" ]; then printf 'make hamlet: SPEC=pool/hamlets/<name>/<name>.spec.json is required\n' >&2; exit 2; fi
@@ -522,7 +522,9 @@ RUNSTATS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure
 # $(call TIMED,<src>,<step>,<command>) runs the command, then hands its span and exit to the one Phase writer, and exits as it did
 # (its lines feed the task time breakdown, make task-time, 451 T243)
 TIMED = t0=$$(date +%s.%N); $(3); rc=$$?; "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure event-log phase --root "$$(git rev-parse --show-toplevel)" --src $(1) "$(2):$$t0:$$(date +%s.%N):$$rc" >/dev/null 2>&1; exit $$rc
-COMMIT_RUN_RECORD = bash "$$(git rev-parse --show-toplevel)/scripts/gates/commit-run-record.sh"
+# A RUN'S RECORD IS NO LONGER COMMITTED (462 T595): it is written to the run records' store, <common .git>/l7r-records, outside the
+# tree, so scripts/gates/commit-run-record.sh (feature 375 amendment 7) went and its call sites do nothing
+COMMIT_RUN_RECORD = :
 
 LOGBYPASS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" log bypass '$(MAKECMDGOALS)$(if $(FULL), FULL,)'
 
@@ -649,10 +651,12 @@ land-tooling:  ## [project] land the named TOOLING files on main by themselves, 
 
 # THE TOOLING STATE (feature 451 T258): a landing's own push made, the clone's check answers and event logs follow it to the private
 # tooling-state repository, detached - the landing's exit is its own, and a failed state push is one line at the next landing.
-state-push:     ## [project] push this clone's check answers and event logs (.git/record-checks, .git/l7r-events) to the private tooling-state repository, on the clone's branch - what make land and make land-tooling run, detached, after their own push; never a refusal (feature 451 T258)
+state-push:     ## [project] push this clone's check answers, event logs and run records (.git/record-checks, .git/l7r-events, .git/l7r-records, 462 T595) to the private tooling-state repository, on the clone's branch - what make land and make land-tooling run, detached, after their own push; never a refusal (feature 451 T258)
 	@"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" push
-state-restore:  ## [project] bring the check answers and event logs back from the private tooling-state repository into this clone (a fresh clone, a lost container's replacement): merged, an answer by its record's utc and a log by the lines it lacks, nothing newer here overwritten (feature 451 T258)   [FROM=<another clone's name>]
+state-restore:  ## [project] bring the check answers, event logs and run records back from the private tooling-state repository into this clone (a fresh clone, a lost container's replacement): merged, an answer by its record's utc, a log by the lines it lacks and a run record the store lacks added, nothing newer here overwritten (feature 451 T258)   [FROM=<another clone's name>]
 	@"$$(git rev-parse --show-toplevel)/scripts/state-sync.sh" restore $(FROM)
+records-move:   ## [project] the ONE-TIME move of the run records (bypass, run, perf, cohort) from the tracked dev/<log>/ directories - or the last commit that held them - into this clone's store, <common .git>/l7r-records: none lost, a record already there kept, counts said per log (feature 462 T595)
+	@bash "$$(git rev-parse --show-toplevel)/scripts/records-move.sh"
 
 arbiter-fix-declined:  ## [project] the round arbiter's tooling fix OVERHAULS a process: declined, never filed - a question for the GM owed escalation-check (features 379, 432)   ID=<trigger> REASON="<why>"
 	@if [ -z "$(ID)" ] || [ -z "$$REASON" ]; then printf 'make arbiter-fix-declined: ID= and REASON= are required\n' >&2; exit 2; fi
@@ -819,7 +823,7 @@ task-withdraw:  ## [project] close a filed task found to be a duplicate or no de
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-withdraw "$(F)" "$(T)"
 
 approach-withdraw: export APPROACH_WHY = $(WHY)
-approach-withdraw: ## [project] withdraw a part B owing a misfiled round arbiter's ruling charged: the one row of the clone's .git/approach-owed.json named by feature, task and trigger removed, the reason recorded in the guard log and dev/bypass-log/; refused for no such row, a trigger no ruling owes, or a ruling that still stands for the task (its tasks name it, or an hour ruling of that feature) (461 T87)   F=462 T=T22 TRIGGER="red-gate@2026-11-28T03:47:58Z" WHY="<two words or more>"
+approach-withdraw: ## [project] withdraw a part B owing a misfiled round arbiter's ruling charged: the one row of the clone's .git/approach-owed.json named by feature, task and trigger removed, the reason recorded in the guard log and .git/l7r-records/bypass-log/; refused for no such row, a trigger no ruling owes, or a ruling that still stands for the task (its tasks name it, or an hour ruling of that feature) (461 T87)   F=462 T=T22 TRIGGER="red-gate@2026-11-28T03:47:58Z" WHY="<two words or more>"
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(TRIGGER)" ]; then printf 'make approach-withdraw: F=<feature>, T=<task id>, TRIGGER="<trigger>" and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan approach withdraw "$(F)" "$(T)" "$(TRIGGER)"
 
@@ -995,7 +999,7 @@ record-owed: ## [project] every record check this delta owes (intro-check, recor
 
 record-checked: ## [project] record that a record check returned on the units it read - what answers an owed unit at the push   CHECK=<check> RESULT="<counts>" (BUNDLE=<dir> | Q=<NNNN> NOTES=<k,k> for source-reader | ... REASON="<why>")
 ##  BUNDLE=<dir>    the bundle the check read: its units, at the content it read
-##  Q= NOTES= KEY= KIND=  the units the tree owes on that subject, at today's content - source-reader on named notes, or any check with REASON= (written to dev/bypass-log/)
+##  Q= NOTES= KEY= KIND=  the units the tree owes on that subject, at today's content - source-reader on named notes, or any check with REASON= (written to .git/l7r-records/bypass-log/)
 ##  REPLY=<file>    the check's reply: its OUTSIDE THE CHANGE findings are filed as open rows of the feature (feature 375), each only where it names the wrong outcome a reader of the map, sheet or page meets, or a tool's user - `| effect: <map|sheet|page|tool> - ...`; the rest, and its NOTED, NOT FILED lines, are printed and kept in the feature's noted.jsonl, never filed (451 T219, T229)
 ##  FIXED_BY="<check>: <its finding>"  CHECK=quote-check Q= NOTES=: a fix made by hand for ANOTHER check's finding, outside the quotation and its claim - the tool verifies both unchanged, else refuses (feature 399); no RESULT needed
 	@if [ -z "$(CHECK)" ] || { [ -z "$$RESULT" ] && [ -z "$$FIXED_BY" ]; }; then printf 'make record-checked: CHECK=<check> and RESULT="<its counts>" are required\n' >&2; exit 2; fi
@@ -1277,7 +1281,7 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 	fi; \
 	mkdir -p dev; \
 	$(LOGBYPASS) permitted "$$why"; \
-	printf '\nlogged to dev/bypass-log/ - proceeding\n\n'
+	printf '\nlogged to .git/l7r-records/bypass-log/ - proceeding\n\n'
 
 _reference:
 	@:

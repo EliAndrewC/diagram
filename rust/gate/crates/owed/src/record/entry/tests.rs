@@ -313,7 +313,7 @@ fn the_command_line_names_the_kinds() {
     move_findings(&root);
     let named = cli(&args(&["--root", &root.to_string_lossy(), "--why"]));
     assert!(named.stdout.starts_with("research moved under 4 unchanged modal(s) against origin/main (merge base ")
-        && named.stdout.ends_with(" - dispatch `entry-drift` at each, then rewrite the prose or record why not in dev/bypass-log/\n"));
+        && named.stdout.ends_with(" - dispatch `entry-drift` at each, then rewrite the prose or record why not in the bypass records\n"));
 }
 
 #[test]

@@ -1,5 +1,5 @@
-//! `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (`dev/run-log/`,
-//! `dev/bypass-log/`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
+//! `l7r-gate measure audit runs|guards|claims` - three of `make audit`'s four sections: the gate runs and the bypasses (the run records'
+//! store's `run-log/` and `bypass-log/`, `l7r_shared::records`), the guard firings (`~/.claude/guard-log/`), and the feature numbers claimed (`.specify/feature-numbers.jsonl` of
 //! main's mirror). Ported from the Makefile's inline `python3 -c` recipes by feature 449 T121: `ask:449-T83-scope` places T83's three
 //! `make audit` recipes, the three that do not read `CLASSES`, each with the slice whose module it calls or with T121 when it calls none,
 //! and none calls one. The fourth, the class entries with no research section, reads the registry and stays a phase-4 remainder.
@@ -240,8 +240,13 @@ fn json_under(dir: &Path) -> Vec<PathBuf> {
 
 /// The gate runs and the bypasses.
 fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
-    let rows = by_utc(load(&json_under(&cwd.join("dev/run-log")))?)?;
-    out.line(&format!("\n{BOLD}Gate runs{PLAIN} (dev/run-log/)"));
+    let rows = by_utc(load(&json_under(&l7r_shared::records::log_dir(
+        cwd,
+        l7r_shared::records::RUN,
+    )))?)?;
+    out.line(&format!(
+        "\n{BOLD}Gate runs{PLAIN} (the run records' store, run-log/)"
+    ));
     let last = &rows[rows.len().saturating_sub(25)..];
     for r in last {
         let mode = match get(r, "mode")? {
@@ -281,9 +286,12 @@ fn runs(cwd: &Path, out: &mut Out) -> Result<(), String> {
             .collect();
         out.line(&format!("  {} runs: {}", rows.len(), parts.join(", ")));
     }
-    let bypasses = by_utc(load(&json_under(&cwd.join("dev/bypass-log")))?)?;
+    let bypasses = by_utc(load(&json_under(&l7r_shared::records::log_dir(
+        cwd,
+        l7r_shared::records::BYPASS,
+    )))?)?;
     out.line(&format!(
-        "\n{BOLD}Bypasses{PLAIN} (dev/bypass-log/) - a FULL run is only justified at the END of a feature"
+        "\n{BOLD}Bypasses{PLAIN} (the run records' store, bypass-log/) - a FULL run is only justified at the END of a feature"
     ));
     let last = &bypasses[bypasses.len().saturating_sub(15)..];
     for r in last {

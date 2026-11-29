@@ -25,7 +25,6 @@ pub mod seeds;
 
 /// The name its runs are recorded under in the `usage_log`.
 pub const USAGE_LOG_TOOL: &str = "cohort_gate";
-const LOG: &str = "dev/cohort-log";
 const RUST_LOG: &str = "dev/rust-gate";
 /// What stands where the Rust stage gate's record was rolled: its writer, `make rust-gate`, left with the Python driver (feature 444 T39),
 /// so a message names what judges a Rust stage now (feature 449 T225).
@@ -361,19 +360,22 @@ impl<'a> Repo<'a> {
 /// Every cohort record, oldest first; a record that does not parse is skipped.
 #[must_use]
 pub fn records(root: &Path) -> Vec<Value> {
-    let mut names: Vec<_> = std::fs::read_dir(root.join(LOG))
-        .into_iter()
-        .flatten()
-        .flatten()
-        .map(|e| e.path())
-        .filter(|p| {
-            let name = p
-                .file_name()
-                .map(|n| n.to_string_lossy().into_owned())
-                .unwrap_or_default();
-            name.starts_with(|c: char| c.is_ascii_digit()) && crate::checks::has_ext(&name, "json")
-        })
-        .collect();
+    let mut names: Vec<_> = std::fs::read_dir(l7r_shared::records::log_dir(
+        root,
+        l7r_shared::records::COHORT,
+    ))
+    .into_iter()
+    .flatten()
+    .flatten()
+    .map(|e| e.path())
+    .filter(|p| {
+        let name = p
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default();
+        name.starts_with(|c: char| c.is_ascii_digit()) && crate::checks::has_ext(&name, "json")
+    })
+    .collect();
     names.sort();
     names
         .iter()

@@ -27,18 +27,22 @@ fn the_commits_their_lines_and_their_gates_are_read() {
     assert_eq!(g.items().len(), 3);
     assert_eq!(plan_blocks(&d, "901-s", &set).unwrap(), 1);
     // what the run log skips, and what it raises on
-    put(&d, "dev/run-log/bad.json", "not json");
-    std::fs::write(d.join("dev/run-log/latin.json"), b"\xff").unwrap();
-    std::fs::create_dir_all(d.join("dev/run-log/dir.json")).unwrap();
+    put(&d, ".git/l7r-records/run-log/bad.json", "not json");
+    std::fs::write(d.join(".git/l7r-records/run-log/latin.json"), b"\xff").unwrap();
+    std::fs::create_dir_all(d.join(".git/l7r-records/run-log/dir.json")).unwrap();
     put(
         &d,
-        "dev/run-log/n.json",
+        ".git/l7r-records/run-log/n.json",
         &json!({"target": "done", "commit": null, "utc": "2026-11-01T08:00:00Z", "result": null})
             .to_string(),
     );
-    std::os::unix::fs::symlink(d.join("dev/run-log/m"), d.join("dev/run-log/linked")).unwrap();
+    std::os::unix::fs::symlink(
+        d.join(".git/l7r-records/run-log/m"),
+        d.join(".git/l7r-records/run-log/linked"),
+    )
+    .unwrap();
     assert_eq!(gates(&d, &set, "", "").unwrap().items().len(), 3);
-    put(&d, "dev/run-log/list.json", "[1]");
+    put(&d, ".git/l7r-records/run-log/list.json", "[1]");
     assert!(gates(&d, &set, "", "")
         .unwrap_err()
         .starts_with("AttributeError"));

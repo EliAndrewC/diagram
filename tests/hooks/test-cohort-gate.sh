@@ -17,7 +17,7 @@ g() { git -C "$T" -c user.name=t -c user.email=t@t "$@" >/dev/null 2>&1; }
 # rec <utc> <commit> <first seed> <failing seeds, comma-separated or empty>: a record as cohort_audit.write_record writes it - 48
 # fixed seeds, the pinned rows and a 48-seed fresh block from 12345
 rec() {
-  mkdir -p "$T/dev/cohort-log"
+  mkdir -p "$T/.git/l7r-records/cohort-log"
   jq -n --arg utc "$1" --arg commit "$2" --argjson first "$3" --arg bad "$4" '
     ($bad | split(",") | map(select(. != "") | tonumber)) as $b
     | def seed($n; extra): ($b | index($n)) as $hit
@@ -25,7 +25,7 @@ rec() {
           + {failures: (if $hit then ["lane_knots"] else [] end), counts: (if $hit then {lane_knots: 1} else {} end), form: "linear"};
     (([range($first; $first + 48), range(901; 907)] | map(seed(.; {}))) + ([range(12345; 12345 + 48)] | map(seed(.; {fresh: true})))) as $seeds
     | {utc: $utc, clone: "t", feature: "", commit: $commit, first_seed: $first, households: null, count: ($seeds | length), served: 0, seeds: $seeds}
-  ' > "$T/dev/cohort-log/$1-t-1.json"
+  ' > "$T/.git/l7r-records/cohort-log/$1-t-1.json"
 }
 
 # a tree with no cohort-landing target: silent
@@ -45,10 +45,10 @@ printf 'X = 2\n' > "$T/l7r/diagram/hamletgen/rows.py"; g commit -qam "the work's
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "no landing record refuses"
 case "$out" in *"no landing cohort"*"make cohort-landing"*) ok y y "names the missing record and the command" ;; *) ok n y "names the missing record and the command" ;; esac
 
-# the escape: no reason refused, a reason passes and is logged in the tree's bypass log
+# the escape: no reason refused, a reason passes and is logged in the clone's run records (.git/l7r-records)
 ( cd "$T" && COHORT_OK=1 "$GATE" >/dev/null 2>&1 ); ok "$?" 1 "COHORT_OK without a reason"
 ( cd "$T" && COHORT_OK="a fixture with nothing rolled" "$GATE" >/dev/null 2>&1 ); ok "$?" 0 "COHORT_OK with a reason"
-ok "$(find "$T/dev/bypass-log" -name '*.json' | wc -l | tr -d ' ')" 1 "the reason is in the bypass log"
+ok "$(find "$T/.git/l7r-records/bypass-log" -name '*.json' | wc -l | tr -d ' ')" 1 "the reason is in the bypass log"
 
 # a record of MAIN's engine is not the landing record
 rec 20261001T000000Z "$base" 1 ""

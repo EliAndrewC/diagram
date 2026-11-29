@@ -35,6 +35,7 @@ pub mod plan_text;
 pub mod protocol;
 pub mod py_text;
 pub mod pyjson;
+pub mod records;
 pub mod regex;
 pub mod session;
 pub mod sha1;

@@ -196,6 +196,26 @@ OUT=$(await "the file to go" test ! -e "$T/late"); RC=$?
 OUT=$(WAIT=0 await "a file nobody writes" test -e "$T/never"); RC=$?
 [ "$RC" = 1 ] && seen "$OUT" 'FAIL    waited 0 s for a file nobody writes, which never came' && ok "a condition that never comes ends the wait as a FAIL, saying what it waited for" || no "a wait that runs out says what it waited for" "rc=$RC $OUT"
 
+echo "17. the run records (<common .git>/l7r-records, 462 T595) are pushed and restored, a file the local store lacks added"
+R="$T/r/.clones/delta"; clone "$R"
+mkdir -p "$R/.git/l7r-records/run-log/2026-11" "$R/.git/l7r-records/bypass-log/2026-11"
+echo '{"target": "done"}' > "$R/.git/l7r-records/run-log/2026-11/a.json"
+echo '{"why": "pushed"}' > "$R/.git/l7r-records/bypass-log/2026-11/b.json"
+echo half > "$R/.git/l7r-records/run-log/2026-11/c.json.tmp"
+OUT=$(run "$R" push)
+TREE=$(rgit ls-tree -r --name-only delta 2>/dev/null)
+seen "$TREE" '^l7r-records/run-log/2026-11/a.json$' && seen "$TREE" '^l7r-records/bypass-log/2026-11/b.json$' && ok "a push carries every record, in its month folder" || no "a push carries the records" "$OUT $TREE"
+seen "$TREE" 'c.json.tmp' && no "a half-written record was pushed" || ok "no half-written record is pushed"
+R2="$T/s/.clones/delta"; clone "$R2"
+mkdir -p "$R2/.git/l7r-records/bypass-log/2026-11" "$R2/.git/l7r-records/perf-log"
+echo '{"why": "kept here"}' > "$R2/.git/l7r-records/bypass-log/2026-11/b.json"   # the same name, other bytes: kept
+echo 'only here' > "$R2/.git/l7r-records/perf-log/p.txt"
+OUT=$(run "$R2" restore); RC=$?
+[ "$RC" = 0 ] && seen "$OUT" '1 record' && cmp -s "$R/.git/l7r-records/run-log/2026-11/a.json" "$R2/.git/l7r-records/run-log/2026-11/a.json" && ok "a restore adds the record the store lacks, and says how many" || no "a restore adds the missing record" "rc=$RC $OUT"
+seen "$(cat "$R2/.git/l7r-records/bypass-log/2026-11/b.json")" 'kept here' && [ -f "$R2/.git/l7r-records/perf-log/p.txt" ] && ok "a record already here is never overwritten, and none is removed" || no "the local records stand"
+OUT=$(run "$R2" restore)
+seen "$OUT" '0 records' && ok "a second restore adds nothing" || no "a second restore adds nothing" "$OUT"
+
 echo
 echo "state-sync: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

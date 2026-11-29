@@ -40,8 +40,8 @@ const FEATURE_RECORDS: [&str; 5] = [
     "claims-carried.jsonl",
     "tasks.md",
 ];
-/// The landing cohort's records: a NEW one is a run beside the gate committing its result (405 T48, D21).
-const COHORT_LOG: &str = "dev/cohort-log/";
+// The landing cohort's records were seen here as unseen when new (405 T48, D21); they are written to the run records' store,
+// outside the tree, since 462 T595, so no change of the tree is one.
 
 /// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 const USAGE_LOG_TOOL: &str = "preflight";
@@ -156,10 +156,7 @@ type Change = (String, Option<Vec<u8>>, Option<Vec<u8>>);
 /// statement lines were unchanged was one too, asked of `codeid.py`, until feature 449 T247 deleted it with the last `.py` file.)
 fn plainly_unseen(change: &Change, active: &BTreeSet<String>) -> bool {
     let (path, old, new) = change;
-    if old == new || RECORDS.contains(&path.as_str()) || active.contains(path) {
-        return true;
-    }
-    old.is_none() && path.starts_with(COHORT_LOG) && crate::checks::has_ext(path, "json")
+    old == new || RECORDS.contains(&path.as_str()) || active.contains(path)
 }
 
 /// The paths of `changes` the gate does not see (405 T41, D15): the same bytes; one of the claims round's records.

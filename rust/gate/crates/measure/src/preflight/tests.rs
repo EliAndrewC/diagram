@@ -221,17 +221,12 @@ fn a_change_the_gate_does_not_see_does_not_move_the_tree() {
         Some(b"{1}")
     )));
     assert!(is(change("specs/405-x/found.jsonl", None, Some(b"r"))));
-    assert!(is(change(
+    // a cohort record is written to the run records' store, outside the tree (462 T595): a file under the old folder is seen
+    assert!(!is(change(
         "dev/cohort-log/20261021T1046Z-x.json",
         None,
         Some(b"{}")
     )));
-    assert!(!is(change(
-        "dev/cohort-log/20261021T1046Z-x.json",
-        Some(b"{}"),
-        Some(b"{1}")
-    )));
-    assert!(!is(change("dev/cohort-log/CLAUDE.md", None, Some(b"x"))));
     assert!(!is(change("notes.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/405-x/plan.md", Some(b"a"), Some(b"b"))));
     assert!(!is(change("specs/406-y/tasks.md", Some(b"a"), Some(b"b"))));

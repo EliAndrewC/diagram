@@ -101,14 +101,15 @@ fn rounds_count_each_new_key_once_since_the_tasks_landed() {
 }
 
 #[test]
-fn a_bypass_is_logged_only_where_the_clone_keeps_the_log() {
-    let c = clone("bypass");
+fn a_bypass_is_logged_only_where_the_tree_has_a_git_directory() {
+    let bare = crate::shared::tempdir::TempDir::new("guard-state-bypass-bare");
     let at = UNIX_EPOCH + Duration::from_secs(1_794_112_496);
-    log_bypass(&c, "why", "what", at);
-    assert!(!c.join("dev/bypass-log").exists());
-    std::fs::create_dir_all(c.join("dev/bypass-log")).unwrap();
+    log_bypass(&bare, "why", "what", at);
+    assert!(!bare.join(".git").exists() && !bare.join("dev").exists());
+    let c = clone("bypass");
     log_bypass(&c, "named in the dispatch", "review alone", at);
-    let month = c.join("dev/bypass-log/2026-11");
+    assert!(!c.join("dev/bypass-log").exists());
+    let month = crate::shared::records::log_dir(&c, "bypass-log").join("2026-11");
     let files: Vec<_> = std::fs::read_dir(&month)
         .unwrap()
         .filter_map(Result::ok)

@@ -36,10 +36,9 @@ const COMMIT_POLL_MS: u64 = 500;
 const HANDOFF_FRESH_S: u64 = 24 * 3600;
 
 impl Land {
-    /// The changes in the clone that are not this landing's own - each `git status --porcelain` line, stripped - asked after the
-    /// landing's own escape records are committed (feature 408), so what is left is another writer's.
+    /// The changes in the clone that are not this landing's own - each `git status --porcelain` line, stripped: the landing's own
+    /// escape records are written to the run records' store, outside the tree (462 T595), so what is here is another writer's.
     fn foreign(&self) -> Result<Vec<String>, String> {
-        self.commit_escape_records()?;
         let out = self.run(&["git", "status", "--porcelain"], &[])?.1;
         Ok(out
             .lines()

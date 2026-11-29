@@ -20,8 +20,8 @@ HOOK_ERR=$(mktemp)
 trap 'rm -rf "$GUARD_LOG_ROOT" "$HOOK_ERR"' EXIT
 
 # GUARD_EDIT_OK: feature 328 (2026-10-08) - every event names a throwaway tree as its cwd: the cadence rule reads that
-# tree's dev/run-log, and the repository's own log (whatever gate ran last) must not decide a vector here.
-setup() { STATE_DIR=$(mktemp -d); export MEASURE_STATE_DIR="$STATE_DIR"; EV_CWD=$(mktemp -d); export EV_CWD; }
+# tree's run records (its .git/l7r-records/run-log, 462 T595), and the repository's own log (whatever gate ran last) must not decide a vector here.
+setup() { STATE_DIR=$(mktemp -d); export MEASURE_STATE_DIR="$STATE_DIR"; EV_CWD=$(mktemp -d); mkdir -p "$EV_CWD/.git"; export EV_CWD; }
 teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 
 # GUARD_EDIT_OK: feature 164 - a REAL json encode. The old printf left a multi-line command as raw
@@ -29,7 +29,7 @@ teardown() { rm -rf "$STATE_DIR" "$EV_CWD"; }
 # command and every heredoc vector here passed for the wrong reason.
 bash_ev() { CMD="$1" jq -nc '{"session_id":"m1","cwd":(env.EV_CWD // "/nonexistent"),"tool_name":"Bash","tool_input":{"command":env.CMD}}'; }
 # a run-log record in the event tree: gate_rec <minutes ago> <result> [target]
-gate_rec() { mkdir -p "$EV_CWD/dev/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" '{"utc": $u, "target": $t, "seconds": 300, "result": $r}' > "$EV_CWD/dev/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
+gate_rec() { mkdir -p "$EV_CWD/.git/l7r-records/run-log/2026-10"; local at=$(( $(date +%s) - 60 * $1 - 300 )); jq -nc --arg u "$(date -u -d "@$at" +%Y-%m-%dT%H:%M:%SZ)" --arg t "${3:-done}" --arg r "$2" '{"utc": $u, "target": $t, "seconds": 300, "result": $r}' > "$EV_CWD/.git/l7r-records/run-log/2026-10/$(date -u -d "@$at" +%Y%m%dT%H%M%S)-1.json"; }
 edit_ev() { printf '{"session_id":"m1","tool_name":"Edit","tool_input":{"file_path":"%s"}}' "$1"; }
 run() { "$HOOK" pretool <<<"$1" 2>"$HOOK_ERR"; }
 

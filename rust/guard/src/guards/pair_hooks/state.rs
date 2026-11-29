@@ -1,6 +1,6 @@
 //! The pairing's own state (plan T006 decision (c)): what `pair-hooks.sh` kept through inline Python, ported over the same files and
 //! formats - the pairing state (`.git/pairing-state.json`), the review rounds (`.git/review-rounds.json`), the dispatch record, the
-//! bypass log (`dev/bypass-log/<YYYY-MM>/`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
+//! bypass log (the run records' `bypass-log/<YYYY-MM>/`, `shared::records`), the engine key's cache (`.git/pairing-key`) and the gate's freshness.
 
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
@@ -193,12 +193,13 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
     let _ = std::fs::write(&p, dumps(&Value::Object(d), 1));
 }
 
-/// The override's reason, where `make bypass-audit` reads it (`log_bypass`): only where the clone keeps a bypass log.
+/// The override's reason, where `make audit` reads it (`log_bypass`): the run records' store (462 T595), only where the tree has a
+/// git directory to keep it in.
 pub fn log_bypass(clone: &Path, why: &str, what: &str, at: SystemTime) {
-    let dir = clone.join("dev/bypass-log");
-    if !dir.is_dir() {
+    if !crate::shared::checks::common_dir(clone).is_dir() {
         return;
     }
+    let dir = crate::shared::records::log_dir(clone, crate::shared::records::BYPASS);
     let secs = at.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
     let (y, mo, d, h, mi, s) = crate::shared::log::civil(secs);
     let dir = dir.join(format!("{y:04}-{mo:02}"));

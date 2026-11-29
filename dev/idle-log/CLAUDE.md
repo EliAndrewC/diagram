@@ -6,6 +6,6 @@ Written by `l7r-guard --idle-tests timer` (`rust/guard/src/guards/idle_tests_hoo
 prompt's hook prints the newest record once, and the session ACTS on a red - a red here is a
 regression found on the night it was made, which is the whole point.
 
-A directory and not one file, for the reason [`../perf-log/CLAUDE.md`](../perf-log/CLAUDE.md)
+A directory and not one file, for the reason [`docs/records/perf-log.md`](../../docs/records/perf-log.md)
 records: several clones append at once and disjoint new files never conflict. Never edit or
 delete an entry; a record is the measurement, not a report to tidy.

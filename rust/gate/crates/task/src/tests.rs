@@ -79,7 +79,6 @@ pub(crate) fn repo(tag: &str) -> TempDir {
         "docs/approach-checklist.md",
         "## A. the approach\n\n1. one\n",
     );
-    put(&root, "dev/bypass-log/.keep", "");
     // the builder's review tier, the process these tests were written for (461 T173): `at_tier` moves it
     at_tier(&root, "builder");
     put(&root, "scripts/a.py", "x = 1\n");
