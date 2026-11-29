@@ -15,7 +15,7 @@
 //! other order would leave an ejection naming a repair no file holds.
 
 pub use l7r_shared::lane_log::write::{
-    file, repairs as read, repairs_path as path, Entry, REPAIRS as FILE,
+    file, file_with, repairs as read, repairs_path as path, Entry, REPAIRS as FILE,
 };
 
 #[cfg(test)]

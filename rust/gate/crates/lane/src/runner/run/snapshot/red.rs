@@ -738,7 +738,9 @@ pub(in crate::runner::run) fn unmerged_key(d: &str, main: &str) -> String {
 }
 
 /// The candidate's merge of `origin/main` that does not end clean: ONE `integrate` entry `why` `main` (its `batch`
-/// `main-<snapshot>-<main>`, filed once), the batch's end line.
+/// `main-<snapshot>-<main>`, filed once), the batch's end line. 464 T51: the entry names both ends (`snapshot`, `main`), which the
+/// queue closes once `staging` holds them (`builder_queue::repairs::staged`), and is a conflict's - its units the files `git
+/// merge-tree` finds in conflict, its attempt the merge - since the tree keeps none: r39 read as a red merge with no gate output.
 pub(in crate::runner::run) fn unmerged(
     l: &Lane,
     id: &str,
@@ -747,6 +749,18 @@ pub(in crate::runner::run) fn unmerged(
     todo: &[HandIn],
 ) -> Result<String, String> {
     let main = head(tree);
+    let files = git(
+        tree,
+        &[
+            "merge-tree",
+            "--write-tree",
+            "--name-only",
+            "--no-messages",
+            d,
+            &main,
+        ],
+    )
+    .1;
     let first = todo.first().map_or("", |h| h.feature.as_str());
     let entry = crate::repairs::Entry {
         feature: spec_of(tree, id, first)?,
@@ -755,10 +769,17 @@ pub(in crate::runner::run) fn unmerged(
         ejected: Vec::new(),
         batch: unmerged_key(d, &main),
         why: "main".to_owned(),
-        units: Vec::new(),
-        attempt: String::new(),
+        // the first line is the tree written, the rest the conflicting paths
+        units: files.lines().skip(1).map(str::to_owned).collect(),
+        attempt: format!(
+            "git merge of origin/main {} into develop's snapshot {}, aborted",
+            short(&main),
+            short(d)
+        ),
     };
-    let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let now = l7r_gate_core::record::repo::utc_now();
+    let ends = [("snapshot", d), ("main", main.as_str())];
+    let repair = crate::repairs::file_with(l.common, &now, &entry, &ends)?;
     Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/main {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main)))
 }
 

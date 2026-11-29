@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::{append, file, path, repairs, repairs_path, Entry};
+use super::{append, file, file_with, path, repairs, repairs_path, Entry};
 use crate::tempdir::TempDir;
 
 #[test]
@@ -62,4 +62,30 @@ fn a_repair_entry_takes_the_next_id_and_the_same_batch_and_changes_are_filed_onc
             "ejected": [], "batch": "b2", "why": "main", "units": ["rust/lib.rs"], "attempt": "the merge's words"})
     );
     assert!(repairs_path(common).ends_with("l7r-lane/repairs.jsonl"));
+}
+
+/// 464 T51: an unmerged snapshot's entry carries its two ends after the entry's own keys, filed once as any other.
+#[test]
+fn a_repair_entry_filed_with_keys_carries_them() {
+    let dir = TempDir::new("lane-write-repairs-keys");
+    let common = dir.path();
+    let entry = Entry {
+        feature: String::new(),
+        tasks: Vec::new(),
+        kind: "integrate".to_owned(),
+        ejected: Vec::new(),
+        batch: "main-d-m".to_owned(),
+        why: "main".to_owned(),
+        units: vec!["a.txt".to_owned()],
+        attempt: "git merge".to_owned(),
+    };
+    let ends = [("snapshot", "d"), ("main", "m")];
+    assert_eq!(file_with(common, "t1", &entry, &ends), Ok("r1".to_owned()));
+    assert_eq!(file_with(common, "t2", &entry, &ends), Ok("r1".to_owned()));
+    let all = repairs(common);
+    assert_eq!(all.len(), 1);
+    assert_eq!(
+        (&all[0]["snapshot"], &all[0]["main"]),
+        (&json!("d"), &json!("m"))
+    );
 }

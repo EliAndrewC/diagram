@@ -9,7 +9,9 @@
 //!   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it). A red merge is already on
 //!   `staging`; it is open until answered. ITS HOLDER, a DECISION of T03 (the record silent): no task is its own, so the entry's id
 //!   is its task and [`MAIN_KEY`] its feature - `make builder-brief T=r<n> F=main KIND=fix REPAIR=r<n>` - which the pool holds as
-//!   any hold and frees at its hand-in (no tasks.md ticks it).
+//!   any hold and frees at its hand-in (no tasks.md ticks it). A THIRD WRITER (464 T51), the lane's `unmerged` (develop's snapshot
+//!   that does not merge clean with `origin/main`, `batch` `main-<snapshot>-<main>`), is closed once `staging` holds both ends - its
+//!   `snapshot` and `main` keys, or the batch's two shas for an entry filed before them (r39) - and read as a conflict to merge again.
 //! - `why` `revert` (`eject_revert.rs`, `cannot`): an `eject` line names it, so rules 1-4 read it as any fix's; briefed as a fix,
 //!   read from the revert's output and its stopping paths ([`Repair::read`]).
 //! - `why` `with` (`eject_revert.rs`, a change reverted with a failing one whose carry back stopped): open by rules 1-4, but READY
@@ -113,6 +115,12 @@ pub(super) fn main_open(
     if took.is_some() && holds(common, &main, STAGING) {
         return None;
     }
+    // 464 T51: develop's snapshot that did not merge clean with main is closed once `staging` holds both ends (the taking merged them)
+    let (snapshot, main) = match unmerged_ends(e) {
+        Some((d, m)) if holds(common, &d, STAGING) && holds(common, &m, STAGING) => return None,
+        Some((d, m)) => (d, m),
+        None => (String::new(), main),
+    };
     let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
     Some(Repair {
         id: id.to_owned(),
@@ -124,8 +132,24 @@ pub(super) fn main_open(
         units: super::strings(&e["units"]),
         attempt: text("attempt"),
         main,
+        snapshot,
         ..Repair::default()
     })
+}
+
+/// The two ends of a `why` `main` entry the lane's `unmerged` filed (464 T51): its `snapshot` and `main` keys, else - an entry filed
+/// before it named them (r39) - its batch `main-<snapshot>-<main>`, two full shas; none for a red merge's or a taking's batch.
+fn unmerged_ends(e: &Value) -> Option<(String, String)> {
+    let key = |k: &str| e[k].as_str().filter(|s| !s.is_empty()).map(str::to_owned);
+    if let (Some(d), Some(m)) = (key("snapshot"), key("main")) {
+        return Some((d, m));
+    }
+    let full = |s: &str| s.len() == 40 && s.bytes().all(|b| b.is_ascii_hexdigit());
+    let (d, m) = e["batch"]
+        .as_str()?
+        .strip_prefix("main-")?
+        .split_once('-')?;
+    (full(d) && full(m)).then(|| (d.to_owned(), m.to_owned()))
 }
 
 /// The revert that ejected the failing change a `why` `with` entry's `changes` were reverted with: the `to` of the last `revert`

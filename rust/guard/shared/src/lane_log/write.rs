@@ -126,6 +126,21 @@ pub fn repairs(common: &Path) -> Vec<Value> {
 ///
 /// The directory or the file that cannot be written, as a line naming it.
 pub fn file(common: &Path, now: &str, e: &Entry) -> Result<String, String> {
+    file_with(common, now, e, &[])
+}
+
+/// [`file`], the line carrying `keys` after the entry's own (464 T51: an unmerged snapshot's `snapshot` and `main`, the two ends its
+/// closing reads); the filed-once rule is [`file`]'s.
+///
+/// # Errors
+///
+/// As [`file`]'s.
+pub fn file_with(
+    common: &Path,
+    now: &str,
+    e: &Entry,
+    keys: &[(&str, &str)],
+) -> Result<String, String> {
     let all = repairs(common);
     let mut wanted = e.ejected.clone();
     wanted.sort();
@@ -149,10 +164,13 @@ pub fn file(common: &Path, now: &str, e: &Entry) -> Result<String, String> {
         .max()
         .unwrap_or(0);
     let id = format!("r{}", n + 1);
-    let text = json!({
+    let mut text = json!({
         "utc": now, "repair": id, "feature": e.feature, "tasks": e.tasks, "kind": e.kind, "ejected": e.ejected,
         "batch": e.batch, "why": e.why, "units": e.units, "attempt": e.attempt,
     });
+    for (k, v) in keys {
+        text[*k] = Value::from(*v);
+    }
     line(common, &repairs_path(common), &text)?;
     Ok(id)
 }

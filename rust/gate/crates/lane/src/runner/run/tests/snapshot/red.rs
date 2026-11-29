@@ -546,6 +546,19 @@ fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 1, "{entries:?}");
     assert_eq!(entries[0]["why"], "main");
+    // 464 T51: both ends named, a conflict's files and its merge, so the queue closes it once staging holds both
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    let d = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    assert_eq!(entries[0]["main"], json!(main.trim()), "{entries:?}");
+    assert_eq!(entries[0]["snapshot"], json!(d.trim()), "{entries:?}");
+    assert_eq!(entries[0]["units"], json!(["a.txt"]));
+    assert!(
+        entries[0]["attempt"]
+            .as_str()
+            .unwrap()
+            .starts_with("git merge of origin/main "),
+        "{entries:?}"
+    );
     assert!(
         w.owed()[0].contains("does not merge clean with origin/main"),
         "{:?}",

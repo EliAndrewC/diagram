@@ -279,3 +279,93 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
     );
     assert!(open(&common).is_empty());
 }
+
+/// `git commit-tree` of `tree` over `parents` in `clone`: the new commit's sha.
+fn commit_tree(clone: &std::path::Path, tree: &str, parents: &[&str], m: &str) -> String {
+    let mut args: Vec<&str> = WHO.to_vec();
+    args.extend(["commit-tree", tree, "-m", m]);
+    for p in parents {
+        args.extend(["-p", p]);
+    }
+    let o = std::process::Command::new("git")
+        .arg("-C")
+        .arg(clone)
+        .args(&args)
+        .output()
+        .unwrap();
+    String::from_utf8(o.stdout).unwrap().trim().to_owned()
+}
+
+/// RED FIRST (464 T51): the lane's `unmerged` (`runner/run/snapshot/red.rs`: develop's snapshot does not merge clean with
+/// `origin/main`) filed r39 as `why` `main`, batch `main-<snapshot>-<main>`, no units and no attempt - and no `take-main` line, so
+/// `main_open` never closed it though staging took that main 76 s before (b76f3ebcec, parents the snapshot and that tip), and it was
+/// briefed as a red merge with no gate output ("the gate's output "). Closed once staging holds both ends; read as the conflict.
+#[test]
+fn an_unmerged_snapshot_closes_once_staging_holds_both_ends_and_is_read_as_a_conflict() {
+    let (_dir, common, base, main) = clone("unmerged");
+    let clone = common.parent().unwrap();
+    let snap = commit_tree(
+        clone,
+        &format!("{base}^{{tree}}"),
+        &[&base],
+        "develop's snapshot",
+    );
+    // r39's shape, as the old lane filed it: the two ends in the batch alone
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!(
+            "{}\n",
+            main_entry("r39", &format!("main-{snap}-{main}"), "", "")
+        ),
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), "");
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r39"]);
+    let r = &all[0];
+    assert_eq!(
+        (r.main.as_str(), r.snapshot.as_str()),
+        (main.as_str(), snap.as_str())
+    );
+    assert_eq!(
+        r.read(),
+        format!(
+            "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",
+            &main[..10],
+            &snap[..10]
+        )
+    );
+    assert!(r.crates().is_empty());
+    // staging holds one end only: open
+    git(clone, &["branch", "-f", "staging", &main]);
+    assert_eq!(ids(&open(&common)), ["r39"]);
+    git(clone, &["branch", "-f", "staging", &snap]);
+    assert_eq!(ids(&open(&common)), ["r39"]);
+    // staging takes main over the snapshot (b76f3ebcec's shape): closed
+    let took = commit_tree(
+        clone,
+        &format!("{main}^{{tree}}"),
+        &[&snap, &main],
+        "take main",
+    );
+    git(clone, &["branch", "-f", "staging", &took]);
+    assert!(open(&common).is_empty());
+    // the entry as the lane files it now: both ends named, the conflicting files its units
+    git(clone, &["branch", "-f", "staging", &base]);
+    let now = format!(
+        r#"{{"utc": "2026-11-29T12:00:00Z", "repair": "r40", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-x-y", "why": "main", "units": ["a.txt"], "attempt": "git merge of origin/main 1234567890 into develop's snapshot abcdefabcd, aborted", "main": "{main}", "snapshot": "{snap}"}}"#
+    );
+    put(&common.join("l7r-lane/repairs.jsonl"), &format!("{now}\n"));
+    let r = &open(&common)[0];
+    assert!(
+        r.read()
+            .ends_with("merge them again in your tree); in conflict: a.txt"),
+        "{}",
+        r.read()
+    );
+    git(clone, &["branch", "-f", "staging", &took]);
+    assert!(open(&common).is_empty());
+    // a red merge's batch (`main-<the merge>`) and a taking's (`main-<main>`) name no two ends
+    let one = main_entry("r41", &format!("main-{main}"), "", "/a.log");
+    put(&common.join("l7r-lane/repairs.jsonl"), &format!("{one}\n"));
+    assert!(open(&common)[0].snapshot.is_empty());
+}

@@ -104,6 +104,9 @@ pub struct Repair {
     pub at: String,
     /// For a `why` `main` conflict the taking of main filed (464 T03, `staged.rs`): that tip of main; empty for any other.
     pub main: String,
+    /// For a `why` `main` entry the lane's `unmerged` filed (464 T51, `staged.rs`): develop's snapshot that did not merge clean with
+    /// [`Repair::main`]; empty for any other.
+    pub snapshot: String,
     /// For a `why` `with` entry (464 T03): the revert that ejected its failing change, which must be on `develop` before it is
     /// ready; empty for any other.
     pub revert: String,
@@ -216,6 +219,12 @@ impl Repair {
         // cannot be made from its revert, each with its stopping paths as a carry's conflict is
         let log = match self.why.as_str() {
             "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
+            // 464 T51: develop's snapshot that did not merge clean with main - the lane's tree keeps no conflict, so it is redone
+            "main" if !self.snapshot.is_empty() => format!(
+                "the merge of origin/main {} into develop's snapshot {}, which did not end clean (no conflict is kept: merge them again in your tree)",
+                self.main.get(..10).unwrap_or(&self.main),
+                self.snapshot.get(..10).unwrap_or(&self.snapshot)
+            ),
             "main" => format!("the merge {}", self.attempt),
             "revert" => format!("the revert {}", self.attempt),
             _ => format!("the carry's log {}", self.attempt),
