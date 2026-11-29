@@ -43,6 +43,7 @@ use serde_json::Value;
 use super::super::events::{
     cmp_f, fixed, get, is, names, or_s, re, t_of, ts, Event, Raised, Tally,
 };
+use super::super::lean;
 use super::task_at;
 
 /// The runs table's buckets, in the guard's table's order, compile after tests, the hook suites and map generation after it (451 T153).
@@ -286,36 +287,27 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
                         || l.contains("\"queued_command\"")
                         || l.contains("\"Bash\"")
                 }) {
-                    let Ok(row) = serde_json::from_str::<Value>(line) else {
+                    // read for these fields alone (462 T571): a tool result's text is scanned, never built
+                    let Some(row) = lean::tool_row(line) else {
                         continue;
                     };
-                    let note = |k: &str| {
-                        row.pointer(&format!("/attachment/{k}"))
-                            .and_then(Value::as_str)
-                    };
                     if let (Some("queued_command"), Some(prompt), Some(Ok(at))) =
-                        (note("type"), note("prompt"), note("timestamp").map(ts))
+                        (row.kind.get(), row.prompt.get(), row.at.get().map(ts))
                     {
                         if let Ok(Some(c)) = TOOL_USE.captures(prompt) {
                             queued.entry(c[1].to_owned()).or_insert(at);
                         }
                     }
-                    let blocks = row.pointer("/message/content").and_then(Value::as_array);
-                    for b in blocks.into_iter().flatten() {
-                        if let (Some("Bash"), Some(id), Some(cmd)) = (
-                            b.get("name").and_then(Value::as_str),
-                            b.get("id").and_then(Value::as_str),
-                            b.pointer("/input/command").and_then(Value::as_str),
-                        ) {
+                    for b in &row.blocks {
+                        if let (Some("Bash"), Some(id), Some(cmd)) =
+                            (b.name.get(), b.id.get(), b.command.get())
+                        {
                             commands.insert(id.to_owned(), cmd.to_owned());
                             continue;
                         }
-                        let input =
-                            |k: &str| b.pointer(&format!("/input/{k}")).and_then(Value::as_str);
-                        if let (Some(id), Some(task)) = (
-                            b.get("id").and_then(Value::as_str),
-                            input("task_id").or_else(|| input("shell_id")),
-                        ) {
+                        if let (Some(id), Some(task)) =
+                            (b.id.get(), b.task_id.get().or_else(|| b.shell_id.get()))
+                        {
                             out.insert(id.to_owned(), task.to_owned());
                         }
                     }

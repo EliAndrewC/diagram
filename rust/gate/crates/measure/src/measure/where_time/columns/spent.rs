@@ -46,6 +46,7 @@ use serde_json::Value;
 
 use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};
 use super::super::super::feature_report::tables::round_key;
+use super::super::super::lean;
 use super::super::task_at;
 use super::Agent;
 
@@ -175,14 +176,6 @@ pub fn add_models(a: &mut Models, b: &Models) {
     }
 }
 
-/// The model a transcript row's call ran on (451 T532), [`NO_MODEL`] where it names none.
-fn model_of(row: &Value) -> String {
-    row.pointer("/message/model")
-        .and_then(Value::as_str)
-        .unwrap_or(NO_MODEL)
-        .to_owned()
-}
-
 /// One of a main session's model calls (451 T512, T513): its time, its tokens, and each tool call it made - its tool-use id and the
 /// tasks its input names itself (`event_log_hooks::session_names`), every row of its message id read, since each content block is a
 /// row of its own.
@@ -198,9 +191,9 @@ pub struct Call {
     pub model: String,
 }
 
-/// A transcript row's tool calls: (tool-use id, the tasks its input names), in order.
-fn uses_of(row: &Value) -> Vec<(String, Vec<String>)> {
-    let blocks = row.pointer("/message/content").and_then(Value::as_array);
+/// A transcript row's tool calls, from its `message.content`: (tool-use id, the tasks its input names), in order.
+fn uses_of(content: Option<&Value>) -> Vec<(String, Vec<String>)> {
+    let blocks = content.and_then(Value::as_array);
     blocks
         .into_iter()
         .flatten()
@@ -214,23 +207,40 @@ fn uses_of(row: &Value) -> Vec<(String, Vec<String>)> {
         .collect()
 }
 
-/// A transcript's usage rows inside the window: (message id, time, tokens, the row itself).
-fn usage_rows(text: &str, (lo, hi): (f64, f64)) -> Vec<(String, f64, Tok, Value)> {
+/// One usage row inside the window: its message id, time, tokens, the model it names ([`NO_MODEL`] none) and, where asked, its
+/// `message.content`.
+struct Usage {
+    id: String,
+    at: f64,
+    tok: Tok,
+    model: String,
+    content: Option<Value>,
+}
+
+/// A transcript's usage rows inside the window, each `message.content` read where `content` (a session's own transcript: its tool
+/// calls). Each row is read for those fields alone ([`lean::usage_row`], 462 T571): a subagent's content, its longest part, is
+/// scanned and never built.
+fn usage_rows(text: &str, (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
     let mut out = Vec::new();
     for line in text.lines().filter(|l| l.contains("\"usage\"")) {
-        let Ok(row) = serde_json::from_str::<Value>(line) else {
+        let Some(row) = lean::usage_row(line, content) else {
             continue;
         };
         let (Some(id), Some(u), Some(Ok(at))) = (
-            row.pointer("/message/id").and_then(Value::as_str),
-            row.pointer("/message/usage"),
-            row.get("timestamp").and_then(Value::as_str).map(ts),
+            row.id.get(),
+            row.usage.as_ref(),
+            row.timestamp.get().map(ts),
         ) else {
             continue;
         };
         if (lo..=hi).contains(&at) {
-            let tok = Tok::of_usage(u);
-            out.push((id.to_owned(), at, tok, row));
+            out.push(Usage {
+                id: id.to_owned(),
+                at,
+                tok: Tok::of_usage(u),
+                model: row.model.get().unwrap_or(NO_MODEL).to_owned(),
+                content: row.content,
+            });
         }
     }
     out
@@ -249,19 +259,19 @@ impl Tokens {
         };
         if let Some(aid) = stem.strip_prefix("agent-") {
             let msgs = self.by_aid.entry(aid.to_owned()).or_default();
-            for (id, _, tok, row) in usage_rows(text, window) {
-                msgs.entry(id).or_insert_with(|| (tok, model_of(&row)));
+            for u in usage_rows(text, window, false) {
+                msgs.entry(u.id).or_insert((u.tok, u.model));
             }
         } else {
             let msgs = self.by_sid.entry(stem.to_owned()).or_default();
-            for (id, at, tok, row) in usage_rows(text, window) {
-                let call = msgs.entry(id).or_insert_with(|| Call {
-                    at,
-                    tok,
+            for u in usage_rows(text, window, true) {
+                let call = msgs.entry(u.id).or_insert_with(|| Call {
+                    at: u.at,
+                    tok: u.tok,
                     uses: Vec::new(),
-                    model: model_of(&row),
+                    model: u.model,
                 });
-                call.uses.extend(uses_of(&row));
+                call.uses.extend(uses_of(u.content.as_ref()));
             }
         }
     }

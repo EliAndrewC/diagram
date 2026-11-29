@@ -18,6 +18,8 @@ use l7r_shared::log::civil;
 use l7r_shared::py_text::{repr, strip};
 use serde_json::{Map, Value};
 
+use super::lean;
+
 pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
@@ -567,6 +569,24 @@ pub fn load_events(
     Ok(load_all(logs, transcripts, since, until)?.stream)
 }
 
+/// `read_jsonl` of an event log, a line whose top-level `t` is a text outside [since, until] (or empty) left unparsed: the loop of
+/// [`load_all`] drops it, so it is never built (462 T571: the logs are read whole, days of lines, for a window of hours). A line whose
+/// `t` is missing or no text is parsed whole, so its error is raised as before.
+fn read_window(path: &Path, since: &str, until: &str) -> std::io::Result<Vec<Value>> {
+    let bytes = std::fs::read(path)?;
+    let outside = |l: &str| {
+        lean::top_text(l, "t").is_some_and(|t| {
+            t.is_empty() || (!since.is_empty() && *t < *since) || (!until.is_empty() && *t > *until)
+        })
+    };
+    Ok(universal(&String::from_utf8_lossy(&bytes))
+        .split('\n')
+        .map(strip)
+        .filter(|l| !l.is_empty() && !outside(l))
+        .filter_map(|l| serde_json::from_str(l).ok())
+        .collect())
+}
+
 /// The events of every source and the lines set aside from them ([`Loaded`]).
 ///
 /// # Errors
@@ -581,7 +601,9 @@ pub fn load_all(
     let open = |p: &Path| read_jsonl(p).map_err(|e| format!("OSError: {}: {e}", p.display()));
     let mut rows: Vec<Event> = Vec::new();
     for p in logs {
-        for v in open(p)? {
+        let lines =
+            read_window(p, since, until).map_err(|e| format!("OSError: {}: {e}", p.display()))?;
+        for v in lines {
             match v {
                 Value::Object(m) => rows.push(m),
                 _ => return Err("AttributeError: an event log line is no object".to_owned()),

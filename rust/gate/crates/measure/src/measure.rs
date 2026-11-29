@@ -13,6 +13,7 @@ pub mod fix_yield;
 pub mod fresh_tally;
 pub mod gatecost;
 pub mod guard_log;
+pub mod lean;
 pub mod maps_moved;
 pub mod push_check_times;
 pub mod review_yield;
