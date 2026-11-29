@@ -193,7 +193,8 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let batches = log::batches(&lane);
     if let Some(open) = batches.iter().find(|b| b.open()) {
         // an open batch is run by its resume alone - but one whose fix-up's commit arrived is taken here (461 T120)
-        return Ok(fixup::poll(l, open)? || filed);
+        // ... and one held for its tier review whose reply is recorded (464 T09)
+        return Ok(fixup::poll(l, open)? || snapshot::review::poll(l, open)? || filed);
     }
     let named = done_refs(l.common);
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
@@ -260,7 +261,7 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
         b.id,
         std::process::id()
     );
-    if fixup::waits(l, b) {
+    if fixup::waits(l, b) || snapshot::review::waits(l.common, b) {
         return Ok(());
     }
     let _held = tree_lock::wait(l.common, &who)?;
@@ -975,7 +976,7 @@ mod eject;
 mod fixup;
 mod flaky;
 mod names;
-mod snapshot;
+pub(crate) mod snapshot;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub use fixup::REF as BATCH_REF;

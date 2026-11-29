@@ -14,13 +14,21 @@ make: *** [Makefile:662: land] Error 2
 ";
 
 impl World {
-    /// The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main`.
+    /// The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
+    /// `review-tier` `builder`, so no tier review is asked (464 T09's are `snapshot/review.rs`, [`Self::reviewed`]).
     fn staged(&self) {
-        put(
-            &self.clone,
-            "dev/switches.json",
-            r#"{"hand-in-base": {"state": "staged"}}"#,
+        self.switches(
+            r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
         );
+    }
+
+    /// The staged setting with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review (464 T09).
+    fn reviewed(&self) {
+        self.switches(r#"{"hand-in-base": {"state": "staged"}}"#);
+    }
+
+    fn switches(&self, record: &str) {
+        put(&self.clone, "dev/switches.json", record);
         let main = git(&self.clone, &["rev-parse", "origin/main"]);
         git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);
@@ -302,3 +310,4 @@ fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_la
 }
 
 mod red;
+mod review;

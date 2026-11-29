@@ -13,6 +13,8 @@ reads = ["docs/approach-checklist.md", ".specify/templates/"]
 fancy-regex = { workspace = true }
 l7r_gate_core = { path = "../core" }
 l7r_gate_tree = { path = "../tree" }
+# the tier review's findings log, which `tier_review_owed` asks at the push (464 T09); it builds on nothing of the plan
+l7r_gate_reviews = { path = "../reviews" }
 l7r_shared = { path = "../../../guard/shared" }
 serde = { workspace = true }
 serde_json = { workspace = true }

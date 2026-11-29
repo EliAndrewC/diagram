@@ -734,17 +734,56 @@ fn answer(
     }
 }
 
-/// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening): what the plan gate owes at a review tier past the
-/// builder's - each feature, its rule and its reason, as [`task::push_owed`]'s rows. 461 T172 asks the tier's one plan-review
-/// dispatch over the Decisions lists of the changes the tier lands, and its findings, here; until it lands nothing is owed, so a
-/// builder's task with no plan section passes the push (461 T173).
+/// THE SEAM OF THE BATCHED REVIEW (FR-012 as amended 2026-11-28, late evening; 461 T173's seam, wired by 464 T09): what the plan
+/// gate owes at a review tier past the builder's - each row, its rule and its reason, as [`task::push_owed`]'s rows. A builder's task
+/// owes no plan section there; the tier's one batched review is owed in its place, and this asks it of the push the lane makes for a
+/// batch (`L7R_LANE_BATCH`, which the lane's landing is given): [`tier_review_owed_for`].
 #[must_use]
 pub fn tier_review_owed(
-    _root: &Path,
+    root: &Path,
     _range: &str,
-    _tier: l7r_shared::tiers::ReviewTier,
+    tier: l7r_shared::tiers::ReviewTier,
 ) -> Vec<(String, &'static str, String)> {
-    Vec::new()
+    tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
+}
+
+/// [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main`, `hand-in-base` is `staged` and the lane's
+/// log reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), ONE row while its review is owed
+/// (`tier-review-owed`) or has findings open (`tier-review-red`, its units named) - "`main` moves only on a green batch, the review
+/// included". Nothing otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner
+/// asks the same state before it gates (`runner::run::snapshot::review`), so this refuses only a push that went round it.
+#[must_use]
+pub fn tier_review_owed_for(
+    root: &Path,
+    tier: l7r_shared::tiers::ReviewTier,
+    batch: Option<&str>,
+) -> Vec<(String, &'static str, String)> {
+    use l7r_gate_reviews::reviews::tier_review::{self, State};
+    if tier != l7r_shared::tiers::ReviewTier::DevelopToMain {
+        return Vec::new();
+    }
+    let (Some(batch), Some(common)) = (batch, l7r_shared::tiers::common_of(root)) else {
+        return Vec::new();
+    };
+    if !matches!(
+        l7r_shared::tiers::hand_in_base(&common),
+        Ok(l7r_shared::builder_pool::Base::Staged)
+    ) {
+        return Vec::new();
+    }
+    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(&common));
+    let snapshot = l7r_shared::lane_log::batches(&lane)
+        .iter()
+        .any(|b| b.id == batch && b.lines.first().is_some_and(|x| x["mode"] == "snapshot"));
+    if !snapshot {
+        return Vec::new();
+    }
+    let row = format!("lane batch {batch}");
+    match tier_review::state(&tier_review::read(&common), batch) {
+        State::Green => Vec::new(),
+        State::Owed => vec![(row, "tier-review-owed", format!("the develop-to-main tier's review of batch {batch} is owed - make tier-review DO=bundle BATCH={batch}, dispatch the one spec-fidelity agent it names, then make tier-review DO=record BATCH={batch} REPLY=<its reply>"))],
+        red @ State::Red(_) => vec![(row, "tier-review-red", format!("batch {batch} has tier review findings open ({}) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>", red.units().join("; ")))],
+    }
 }
 
 /// `l7r-gate plan <verb> ...`.
