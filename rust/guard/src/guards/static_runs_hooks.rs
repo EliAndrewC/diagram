@@ -461,7 +461,7 @@ pub(crate) fn refusal(feature: &str, task: &str, runs: usize, crates: &[String])
     format!(
         "\n\u{1b}[1mBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\u{1b}[0m\n\n\
 `make static` is the pre-landing check, not the edit loop. While iterating, run:\n\n{checks}\n\
-then `make static` once, before `make land` (or `{run}` in the background: it runs make static, make hooks-test\n\
+then `make static` once, before your hand-in (`make builder-done`; or `{run}` in the background: it runs make static, make hooks-test\n\
 and make quick at once, and is one run of `make static`). A landing resets the count.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the command.\n"
     )

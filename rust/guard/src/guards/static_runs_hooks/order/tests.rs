@@ -224,8 +224,7 @@ fn the_main_session_with_a_batch_staged_is_told_the_landing_and_nothing_while_on
     for want in [
         "T55 order: your last code edit not landed (rust/guard/src/x.rs, 2026-11-27T01:10:00.000Z)",
         "the batch gate is its check",
-        "`make land F=451 T=\"<the staged tasks>\" NOTE=\"<what lands>\"`",
-        "run_in_background: true",
+        "the lane runs it (`make lane-start`",
     ] {
         assert!(text.contains(want), "{want} in {text}");
     }

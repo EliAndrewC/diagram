@@ -321,7 +321,7 @@ push_cmd() {
       printf 'Neither route lands a feature in progress, and there is no flag. The one exception is a push of\n' >&2
       printf 'that feature'"'"'s own specs/ directory ALONE (the spec-number claim); this delta also touches:\n' >&2
       printf '%s\n' "$outside" | sed 's/^/  /' >&2
-      printf 'Land the task with `make land F=<n> T=<id>` (it checks the task'"'"'s tick, runs what the landing owes, pushes\nand ticks it), or move the unrelated change to another clone. The work stays here - mid-task work is sacred.\n\n' >&2
+      printf 'Hand the task in with `make builder-done F=<n> T=<id> MSG="<subject>"` (the lane lands it: it runs what the landing owes, pushes\nand ticks it), or move the unrelated change to another clone. The work stays here - mid-task work is sacred.\n\n' >&2
       exit 1
     fi
     echo "sync-with-main: feature $active is in progress - this push is its specs/ directory alone (the claim), allowed"
