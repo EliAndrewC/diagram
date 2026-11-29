@@ -55,3 +55,15 @@ audit entries, the hook suites in full, the dependents' tests, the message check
 
 > yes please make that change also in the way that bypasses our usual processes, i.e. expiditing it, sincethat willspeed everything else up too
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> please bypass the normall process for #16 - I don't want to wait so long for no good reason
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I also think that tooling probably should come from develop - do we have a lot of examples of our tooling changes being bugged in significant ways that main would catch but develop would not?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> yes please make that change also in the way that bypasses our usual processes, i.e. expiditing it, sincethat willspeed everything else up too
+<!-- END SOURCE -->
