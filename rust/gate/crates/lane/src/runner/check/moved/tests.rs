@@ -242,6 +242,31 @@ fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head
     assert_eq!(seen.as_deref(), Some(head.as_str()));
 }
 
+/// THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, so the ask is keyed on develop's
+/// tip, made though the lane's tree stands at an open batch's carry origin/main lacks, and made again only once develop moves.
+#[test]
+fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
+    let w = world("check-outrun-develop");
+    let clone = w.common.parent().unwrap();
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::write(
+        clone.join("dev/switches.json"),
+        r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
+    )
+    .unwrap();
+    let mut seen = None;
+    commit(&w.land, "carried.txt", "a batch's carry\n");
+    let develop = git(&w.land, &["rev-parse", "refs/heads/develop"]);
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert_eq!(seen.as_deref(), Some(develop.as_str()));
+    // the lane's tree moves again, develop does not: not asked
+    commit(&w.land, "again.txt", "another carry\n");
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    // develop moves: asked
+    git(&w.land, &["update-ref", "refs/heads/develop", "HEAD"]);
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+}
+
 /// An `exec` that fails, as one whose launcher is gone.
 fn refused(_: &Path, _: &Path, _: i32) -> std::io::Error {
     std::io::Error::other("no such launcher")

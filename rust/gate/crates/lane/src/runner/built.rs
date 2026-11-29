@@ -8,17 +8,19 @@ use super::{holder, run, same, BUILD_LOG, LAUNCHER};
 use crate::log;
 
 /// The launcher `exe` run as `L7R_GATE_PRINT_FRESH=1 <exe>` and waited for ([`super::prebuild`]'s doc): it builds its tree's `l7r-gate`
-/// where stale and prints the binary's path.
+/// where stale and prints the binary's path - or, with the tools from develop on (464 T62, [`super::TOOLS`]), waits for develop's
+/// tools build and prints that.
 pub(super) fn build(exe: &Path) -> std::io::Result<std::process::Output> {
     let mut c = std::process::Command::new(exe);
     c.env("L7R_GATE_PRINT_FRESH", "1")
         .env_remove("L7R_GATE_STALE_OK")
-        .env_remove("L7R_GATE_NO_BUILD")
-        .stdin(std::process::Stdio::null());
+        .env_remove("L7R_GATE_NO_BUILD");
     for k in run::STRIPPED {
         c.env_remove(k);
     }
-    c.output()
+    // the tools' build, not the tree's (464 T62, `super::TOOLS`), set after the strip
+    c.env(super::TOOLS, "1");
+    c.stdin(std::process::Stdio::null()).output()
 }
 
 /// A failed build's `words` kept in [`super::BUILD_LOG`] of `common`'s lane directory: the file's path.
@@ -103,12 +105,28 @@ pub(crate) fn tool_moved(
     Ok(Some(Moved { launcher, why }))
 }
 
-/// `make lane`'s line of the running runner's build (461 T153): the commit its tool was built from (its `start` line's `built`,
-/// the last of the pid holding the lock) beside `main`, `origin/main`'s, where the two differ - any landing since moves
-/// `origin/main` past it, and where that moved the tree's tool the runner starts again on it before its next batch
-/// ([`tool_moved`]). Empty with no runner, a `start` line with no `built`, or the two the same.
+/// The ref the runners' tools follow (464 T62), as a name and a rev: `develop` under the staged tiers (the clone's record reads
+/// `hand-in-base` `staged`), `origin/main` otherwise.
 #[must_use]
-pub fn built_line(common: &Path, lane: &[serde_json::Value], main: Option<&str>) -> String {
+pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
+    if l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged) {
+        ("develop", "refs/heads/develop")
+    } else {
+        ("origin/main", "origin/main")
+    }
+}
+
+/// `make lane`'s line of the running runner's build (461 T153): the commit its tool was built from (its `start` line's `built`,
+/// the last of the pid holding the lock) beside `tip`, the commit of `name` the tools follow - `origin/main`, or `develop` with the
+/// tools from develop on (464 T62) - where the two differ: where that moved the tool the runner serves, it starts again on it
+/// before its next batch ([`tool_moved`]). Empty with no runner, a `start` line with no `built`, or the two the same.
+#[must_use]
+pub fn built_line(
+    common: &Path,
+    lane: &[serde_json::Value],
+    name: &str,
+    tip: Option<&str>,
+) -> String {
     let Some(pid) = holder(common) else {
         return String::new();
     };
@@ -117,9 +135,9 @@ pub fn built_line(common: &Path, lane: &[serde_json::Value], main: Option<&str>)
         .rev()
         .find(|l| l["event"] == "start" && l["pid"] == pid)
         .and_then(|l| l["built"].as_str());
-    match (built, main) {
+    match (built, tip) {
         (Some(b), Some(m)) if !same(b, m) => format!(
-            "lane: the runner (pid {pid}) is the build of {}; origin/main is at {} - where the lane tree's tool moved with it, the runner starts again on that build before its next batch\n",
+            "lane: the runner (pid {pid}) is the build of {}; {name} is at {} - where the tool it serves moved with it, the runner starts again on that build before its next batch\n",
             b.get(..10).unwrap_or(b),
             m.get(..10).unwrap_or(m)
         ),

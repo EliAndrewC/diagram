@@ -56,7 +56,7 @@ pub mod run;
 
 pub(crate) use built::tool_moved;
 use built::{build, keep};
-pub use built::{built_from, built_line, Moved};
+pub use built::{built_from, built_line, tools_ref, Moved};
 
 /// The `why` of the `stop` line of a runner a hold ended (461 T152), and of one that left at its start under a hold.
 pub const HELD: &str = "make lane-hold";
@@ -94,6 +94,12 @@ pub const STOP_WAIT_S: f64 = 10.0;
 /// is none. The runner drops both at once ([`work_cli`]) - nothing it runs inherits them - and rebuilds its tool once it holds the
 /// lock, replacing itself where the build moved (461 T153's [`tool_moved`]).
 pub const UNBUILT: [&str; 2] = ["L7R_GATE_STALE_OK", "L7R_GATE_NO_BUILD"];
+
+/// THE TOOLS FROM DEVELOP (464 T62; `scripts/hooks/lib/tool-source.sh`): set on the runner's spawn, its `exec` and its build's query
+/// ([`built::build`]), so the launcher of the lane's tree runs - and, querying, waits for and names - develop's tools build where the
+/// clone's record reads `hand-in-base` `staged`, and the tree's own build where it does not. Taken out of the runner's own environment
+/// at once ([`work_cli`], `check::work_cli`): the batch's `make`s judge the batch by its tree's own build.
+pub const TOOLS: &str = "L7R_GATE_TOOLS";
 
 /// The variable a runner replacing itself hands its lock's descriptor down in ([`work_cli`], [`adopt`]; 461 T153). Among
 /// [`run::STRIPPED`]: no start's spawn and no `make` of a batch inherits it.
@@ -285,6 +291,7 @@ fn exec_words(words: &[String], fd: i32) -> std::io::Error {
     std::process::Command::new(&words[0])
         .args(&words[1..])
         .env(LOCK_FD, fd.to_string())
+        .env(TOOLS, "1")
         .env_remove(UNBUILT[0])
         .env_remove(UNBUILT[1])
         .exec()
@@ -306,6 +313,8 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     for k in run::STRIPPED {
         c.env_remove(k);
     }
+    // the tools' build runs the runner (464 T62, [`TOOLS`]), set after the strip
+    c.env(TOOLS, "1");
     c
 }
 
@@ -778,7 +787,7 @@ fn on_lane(common: &Path) -> BTreeSet<String> {
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // 461 T115: a start under a held tree's spawn (`UNBUILT`) reaches no make, build or launcher this runner runs
-    for k in UNBUILT {
+    for k in UNBUILT.iter().chain(&[TOOLS]) {
         std::env::remove_var(k);
     }
     work_cli_with(common, env, exec_live)

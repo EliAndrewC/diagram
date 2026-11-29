@@ -41,3 +41,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T62 rust/guard/shared's coverage is red on main's own lines, none of 464 T61's: builder_queue/repairs.rs 84-86 and tree/written.rs 34, 75 reach no test (make crate-checks CRATE=rust/guard/shared, 2026-11-29 evening) - test them from the crate's own tests
       research: rendering
+- [ ] T62 Under the staged tiers the tools build from develop's tip: the hook's guard, the clone's l7r-gate and l7r-rust, and the lane's and the correctness tier's runners run one build of develop (scripts/hooks/lib/tool-source.sh), a build failing to compile, l7r-guard --self-check or l7r-gate --version kept off with the last good in use; builder, check and lane trees and every tool test still build their own; the GM 2026-11-29 evening, expedited
+      research: rendering

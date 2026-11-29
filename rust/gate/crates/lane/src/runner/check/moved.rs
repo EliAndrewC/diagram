@@ -38,9 +38,23 @@ pub(super) fn outrun(
     seen: &mut Option<String>,
 ) -> Option<Moved> {
     let tree = tree?;
-    let head = crate::lane::git(tree, &["rev-parse", "HEAD"])?
-        .trim()
-        .to_owned();
+    // THE TOOLS FROM DEVELOP (464 T62): under the staged tiers the runner is develop's tools build, which moves with develop and
+    // never with the lane's tree - so it is asked once a tip of develop, and no landed-code check applies (the build is not the tree's)
+    let develop =
+        l7r_shared::tiers::hand_in_base(common) == Ok(l7r_shared::builder_pool::Base::Staged);
+    let head = crate::lane::git(
+        tree,
+        &[
+            "rev-parse",
+            if develop {
+                "refs/heads/develop"
+            } else {
+                "HEAD"
+            },
+        ],
+    )?
+    .trim()
+    .to_owned();
     if seen.as_deref() == Some(head.as_str()) || crate::hold::standing(common).is_some() {
         return None;
     }
@@ -50,15 +64,17 @@ pub(super) fn outrun(
     );
     let _held = crate::tree_lock::take(common, &who).ok().flatten()?;
     // a HEAD origin/main does not hold is unlanded code (an open batch's carry, its lock let go): put off, not marked seen
-    crate::lane::git(
-        tree,
-        &[
-            "merge-base",
-            "--is-ancestor",
-            &head,
-            "refs/remotes/origin/main",
-        ],
-    )?;
+    if !develop {
+        crate::lane::git(
+            tree,
+            &[
+                "merge-base",
+                "--is-ancestor",
+                &head,
+                "refs/remotes/origin/main",
+            ],
+        )?;
+    }
     *seen = Some(head);
     tool_moved(common, tree, own).ok().flatten()
 }

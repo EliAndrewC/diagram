@@ -35,6 +35,20 @@ HEALED="$TARGET/guard.healed"  # a link failure's heal tried (451 T449), cleared
 LOG="$TARGET/build.log"
 SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml")
 
+# THE TOOLS FROM DEVELOP (feature 464 T62; `lib/tool-source.sh`'s header): a HOOK's call, where develop's tools are on and their
+# good build holds a guard, runs that guard - not this tree's (the mirror's, main's) - and builds nothing here. Two stats, no
+# process: every hook call pays it. Not a print-fresh call, a call that sets its build limit, or one with the target or cargo seam
+# (tests; `L7R_TOOLS_DIR` opts a test in): those ask for THIS tree's build, or no tier would ever run a guard edit.
+if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
+  && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
+  tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
+  # (`on` names the clone the tools come from: one that is gone, a fixture's, turns nothing on)
+  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -d "$on/.git" ] && [ -x "$tools/good/l7r-guard" ]; then
+    export L7R_GUARD_TREE="$TREE"
+    exec "$tools/good/l7r-guard" "$@"
+  fi
+fi
+
 # newer <stamp>: true when a source is newer than <stamp>, or <stamp> is missing; a directory counts, so a file added or removed is a
 # change too. ONE `find -newer -print -quit` (451 T439): bash's `-nt` over a globstar walk was chosen to save find's fork when the walk
 # was small, but at 449 paths it cost 8.8 ms a call in place and find 4.7 (20 and 40 runs, load 23, 2026-11-27,

@@ -232,8 +232,9 @@ fn status(cwd: &Path) -> Reply {
     let repairs = l7r_shared::builder_queue::repairs::open(&common);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
-    let main = git(cwd, &["rev-parse", "origin/main"]);
-    let built = runner::built_line(&common, &lane, main.as_deref().map(str::trim));
+    let (name, rev) = runner::tools_ref(&common);
+    let tip = git(cwd, &["rev-parse", rev]);
+    let built = runner::built_line(&common, &lane, name, tip.as_deref().map(str::trim));
     // the correctness tier's lines (461 T135, plan D20), after the lane's
     let check = runner::check::status(&common);
     // the lane's tree's lock held by another (461 T116): why a hand-in shows waiting with no batch formed

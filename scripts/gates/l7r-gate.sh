@@ -60,6 +60,32 @@ if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   SOURCES=("$TREE"/rust/phases)
   GUARD_SRC=()
 fi
+# THE TOOLS FROM DEVELOP (feature 464 T62; `../hooks/lib/tool-source.sh`'s header): `l7r-gate` and `l7r-rust` run from develop's
+# good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
+# them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
+# its query, spawn and exec; with PRINT_FRESH that query waits for the refresh). A builder's, check or lane tree's own make, a
+# print-fresh call (hooks-test), a fresh-binary call and the seams (tests; `L7R_TOOLS_DIR` opts one in) build their own tree, as before.
+# The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
+# A fresh-binary call is hooks-test's naming of THIS tree's build (`L7R_GATE_FRESH` equal to it); the tools' own run exports theirs, so a
+# gate process's later calls (the guard library's `tool.rs` seeds the variable only where none is exported) stay on the tools.
+if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ "${L7R_GATE_FRESH:-}" != "$BIN" ] \
+  && { [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; } \
+  && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
+  . "$HERE/../hooks/lib/tool-source.sh"
+  tools_at "$real"; tools_clone_of "$TREE"
+  if [ -n "$TOOLS_CLONE" ] && { [ "$TREE" = "$TOOLS_CLONE" ] || [ -n "${L7R_GATE_TOOLS:-}" ]; }; then
+    tools_check "$TOOLS_CLONE" ${L7R_GATE_PRINT_FRESH:+wait}
+    tools_use "$TOOLS_CLONE" "${BIN##*/}"
+    if [ -n "$TOOLS_BIN" ]; then
+      # the failed build's one line, said once by the next call that runs the tools (not by a runner's query, whose stderr is kept)
+      [ -z "${L7R_GATE_PRINT_FRESH:-}" ] && [ -e "$TOOLS/notice" ] && { cat "$TOOLS/notice" >&2; rm -f "$TOOLS/notice"; }
+      [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
+      L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
+      export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
+      exec "$TOOLS_BIN" "$@"
+    fi
+  fi
+fi
 cargo=${L7R_GATE_CARGO:-}
 [ -n "$cargo" ] || { [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo" || cargo=cargo; }
 # every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `l7r-gate` stale

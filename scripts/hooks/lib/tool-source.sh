@@ -1,0 +1,149 @@
+# scripts/hooks/lib/tool-source.sh - THE TOOLS BUILD FROM DEVELOP (feature 464 T62; the GM 2026-11-29, evening: "I also think that
+# tooling probably should come from develop ... yes please make that change also in the way that bypasses our usual processes").
+#
+# WHY: a tooling fix waited for the lane to land develop on main before any session or runner ran it. The measurement behind the
+# ruling (tier 3's reds on 2026-11-29): coverage (most) and lint (~10), ~6 hook or test reds the correctness tier's narrower run
+# missed, ~4 review findings none breaking a session; the one tooling bug that stopped work (a short-commit stall) was on main. So
+# under `hand-in-base` `staged` the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
+# clone's own make runs, the lane's and the correctness tier's runners - are one build of develop's tip, shared by the account; a
+# tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a revert on develop in
+# minutes (docs/session-clones.md, "The three branches and the switch").
+#
+# WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
+# `L7R_*_FRESH`, the target and cargo seams - and every builder's, check or lane tree's own make: a candidate change is tested by
+# the build of the tree it is in, or no tier would ever run it. Under `origin` nothing here acts: the record off, every call as before.
+#
+# THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
+# private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
+# (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that
+# passed (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`); `failed` the sha whose
+# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads
+# `staged`; `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
+#
+# KEEP THE LAST GOOD BUILD: a develop that does not compile, or whose `l7r-guard --self-check` or `l7r-gate --version` fails, is
+# stamped `failed` and leaves `good` where it was; with no good build yet every call runs its tree's own build, as before.
+#
+# A call that uses the tools never waits for their build (462 T573's rule): the gate's own call starts the refresh detached and runs
+# the last good build; only the runners' query (`L7R_GATE_TOOLS=1` with `L7R_GATE_PRINT_FRESH=1`, the lane crate's `built::build`)
+# waits, since it compares builds.
+
+# tools_at <home>: TOOLS, the tools' directory
+tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
+
+# tools_clone_of <tree>: TOOLS_CLONE, the clone (the main worktree) a tree belongs to, read from `.git` with no process started;
+# empty where it is in no repository it can read
+tools_clone_of() {
+  local g=
+  TOOLS_CLONE=
+  if [ -d "$1/.git" ]; then TOOLS_CLONE=$1
+  elif [ -f "$1/.git" ]; then
+    read -r g < "$1/.git"; g=${g#gitdir: }
+    case $g in */.git/worktrees/*) TOOLS_CLONE=${g%/.git/worktrees/*} ;; esac
+  fi
+}
+
+# tools_develop <clone>: TOOLS_WANT, develop's tip where the clone's record (`dev/switches.json`, as the tiers' reader reads it) holds
+# `hand-in-base` `staged` and `refs/heads/develop` exists (loose, else packed); empty otherwise. Read with no process started: the
+# gate's every call in the clone asks it.
+tools_develop() {
+  local c=$1 line in= state= s r
+  TOOLS_WANT=
+  [ -r "$c/dev/switches.json" ] || return 0
+  while IFS= read -r line; do
+    case $line in *'"hand-in-base": {'*) in=1 ;; esac
+    if [ -n "$in" ]; then case $line in *'"state": "'*) state=${line#*\"state\": \"}; state=${state%%\"*}; break ;; esac; fi
+  done < "$c/dev/switches.json"
+  [ "$state" = staged ] || return 0
+  if [ -r "$c/.git/refs/heads/develop" ]; then read -r TOOLS_WANT < "$c/.git/refs/heads/develop"
+  elif [ -r "$c/.git/packed-refs" ]; then
+    while read -r s r; do [ "$r" = refs/heads/develop ] && { TOOLS_WANT=$s; break; }; done < "$c/.git/packed-refs"
+  fi
+}
+
+# tools_first <file>: TOOLS_LINE, the file's first line, empty where it is missing
+tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
+
+# tools_check <clone> [wait]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
+# clone is removed, and every call is its tree's own again. On: `on` names the clone, and where develop's tip is neither the good
+# build's nor the failed one's, the refresh runs - detached (the gate's call goes on with the last good build), or with `wait`
+# in the foreground, under the lock, for the runners' query.
+tools_check() {
+  local clone=$1 lib=${BASH_SOURCE[0]}
+  tools_develop "$clone"
+  tools_first "$TOOLS/on"
+  if [ -z "$TOOLS_WANT" ]; then
+    [ "$TOOLS_LINE" = "$clone" ] && rm -f "$TOOLS/on"
+    return 0
+  fi
+  # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone stands (a second staged clone, or a fixture with the
+  # real launcher, would else move every session's tools); one whose clone is gone is
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && [ -d "$TOOLS_LINE/.git" ] && return 0
+  mkdir -p "$TOOLS" || return 0
+  [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/on"
+  tools_first "$TOOLS/good/commit"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
+  tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0
+  if [ -n "${2:-}" ]; then
+    L7R_TOOLS_DIR="$TOOLS" flock -w "${L7R_TOOLS_WAIT_SECS:-1800}" "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" >> "$TOOLS/build.log" 2>&1
+  else
+    L7R_TOOLS_DIR="$TOOLS" setsid flock -n "$TOOLS/lock" bash "$lib" refresh "$clone" "$TOOLS_WANT" < /dev/null >> "$TOOLS/build.log" 2>&1 &
+  fi
+  return 0
+}
+
+# tools_use <clone> <name>: TOOLS_BIN, the good build's binary <name> where the tools are on for that clone; empty otherwise
+tools_use() {
+  TOOLS_BIN=
+  tools_first "$TOOLS/on"
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" = "$1" ] && [ -x "$TOOLS/good/$2" ] && TOOLS_BIN=$TOOLS/good/$2
+  return 0
+}
+
+# tools_refresh <clone> <sha>: develop's <sha> checked out into src, built, checked and made the good build - or stamped failed, the
+# good build left as it was, with one line saying so. Run under the lock by tools_check.
+tools_refresh() {
+  local clone=$1 sha=$2 src="$TOOLS/src" tgt="$TOOLS/target" cargo=${L7R_TOOLS_CARGO:-} why= good= new rc
+  tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE
+  [ "$good" = "$sha" ] && return 0
+  tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
+  [ -n "$cargo" ] || { [ -x "$HOME/.cargo/bin/cargo" ] && cargo="$HOME/.cargo/bin/cargo" || cargo=cargo; }
+  echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ))"
+  mkdir -p "$src"
+  if ! GIT_INDEX_FILE="$TOOLS/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
+    why="could not be checked out"
+  else
+    # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
+    ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
+      -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
+      -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR CARGO_TARGET_DIR="$tgt" \
+      "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" -p l7r_guard -p l7r_gate -p l7r_gate_rustc ) 9>&-
+    rc=$?
+    if [ "$rc" -ne 0 ]; then why="did not build (cargo exit $rc; $TOOLS/build.log)"
+    elif ! "$tgt/tool/l7r-guard" --self-check < /dev/null > /dev/null 9>&-; then why="failed l7r-guard --self-check"
+    elif ! "$tgt/tool/l7r-gate" --version < /dev/null > /dev/null 9>&-; then why="failed l7r-gate --version"
+    elif [ ! -x "$tgt/tool/l7r-rust" ]; then why="built no l7r-rust"
+    fi
+  fi
+  if [ -n "$why" ]; then
+    printf '%s\n' "$sha" > "$TOOLS/failed"
+    local stay="each tree's own build"; [ -n "$good" ] && stay="develop's ${good:0:10}"
+    printf "l7r-tools: develop's %s %s, so it is kept off: the tools stay on %s (feature 464 T62)\n" "${sha:0:10}" "$why" "$stay" | tee "$TOOLS/notice"
+    return 1
+  fi
+  new="$TOOLS/good.$sha"
+  rm -rf "$new" && mkdir -p "$new" || return 1
+  cp "$tgt/tool/l7r-guard" "$tgt/tool/l7r-gate" "$tgt/tool/l7r-rust" "$new/" || return 1
+  printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-gate.build.json"
+  printf '{"commit": "%s", "dirty": {}}' "$sha" > "$new/l7r-rust.build.json"
+  printf '%s\n' "$sha" > "$new/commit"
+  # the link swapped in one rename: a call never finds no good build mid-move; the build before is kept (a runner may still run it)
+  ln -sfn "good.$sha" "$TOOLS/good.link" && mv -T "$TOOLS/good.link" "$TOOLS/good" || return 1
+  for d in "$TOOLS"/good.*/; do d=${d%/}; case ${d##*/} in "good.$sha"|"good.$good") ;; *) rm -rf "$d" ;; esac; done
+  rm -f "$TOOLS/failed" "$TOOLS/notice"
+  echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
+}
+
+if [ "${1:-}" = refresh ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_at "$HOME"
+  tools_refresh "$2" "$3"
+  exit $?
+fi
