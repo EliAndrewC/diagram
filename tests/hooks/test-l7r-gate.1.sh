@@ -273,6 +273,25 @@ OUT=$(L7R_GATE_TARGET="$HT" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_PRINT_FRESH=1 "
 [ "$OUT" = "$HT/tool/hamlet" ]; check "hamlet: ...by its path ($OUT)" 0 $?
 OUT=$(L7R_GATE_TARGET="$HT" L7R_GATE_CARGO="$TMP/cargo" "$STAMP" rust hamlet --crate x 2>&1)
 [ "$OUT" = "l7r-rust hamlet --crate x" ]; check "rust hamlet: the Rust checks' runner, not the hamlet arm ($OUT)" 0 $?
+# the hamlet arm walks rust/phases and the workspace's files alone (462 T591): rust/phases names no path crate, so a guard edit left the
+# hamlet binary stale and every live hamlet's legend not current, though `make map` served them cached - a copy of the launcher in a toy
+# tree, its sources (and their directories) dated 2000 and its binary 2010, each case one file moved to 2020
+HK="$TMP/hamlet-tree"; mkdir -p "$HK/scripts/gates" "$HK/rust/phases/src" "$HK/rust/guard/src" "$HK/rust/gate/src" "$HK/.cargo" "$HK/target/tool"
+cp "$STAMP" "$HK/scripts/gates/l7r-gate.sh"
+touch "$HK"/rust/{phases,guard,gate}/src/lib.rs "$HK"/rust/Cargo.{toml,lock} "$HK/.cargo/config.toml"
+find "$HK/rust" "$HK/.cargo" -exec touch -d '2000-01-01' {} +  # the directories too: the walk sees their times
+for b in hamlet l7r-gate; do printf '#!/usr/bin/env bash\n' > "$HK/target/tool/$b"; chmod +x "$HK/target/tool/$b"; touch -d '2010-01-01' "$HK/target/tool/$b"; done
+hamlet_fresh() { L7R_GATE_TARGET="$HK/target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_STALE_OK=1 L7R_GATE_PRINT_FRESH=1 "$HK/scripts/gates/l7r-gate.sh" "$@" >/dev/null 2>&1; }
+hamlet_fresh hamlet; check "hamlet walk: nothing newer, fresh" 0 $?
+touch -d '2020-01-01' "$HK/rust/guard/src/lib.rs"
+hamlet_fresh hamlet; check "hamlet walk: a guard edit leaves the hamlet driver fresh (it builds on no guard crate)" 0 $?
+hamlet_fresh; check "hamlet walk: ...while l7r-gate, which builds on the guard, is stale" 1 $?
+touch -d '2000-01-01' "$HK/rust/guard/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/gate/src/lib.rs"
+hamlet_fresh hamlet; check "hamlet walk: a gate edit leaves the hamlet driver fresh" 0 $?
+touch -d '2000-01-01' "$HK/rust/gate/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/phases/src/lib.rs"
+hamlet_fresh hamlet; check "hamlet walk: a rust/phases edit makes it stale" 1 $?
+touch -d '2000-01-01' "$HK/rust/phases/src/lib.rs"; touch -d '2020-01-01' "$HK/rust/Cargo.lock"
+hamlet_fresh hamlet; check "hamlet walk: a workspace lock edit makes it stale" 1 $?
 
 # ---- the build an answer was judged by (feature 451 T197): a build writes its id beside the binary - the tree's HEAD and each uncommitted
 # file it is built from at its blob - and every run hands it to the binary in L7R_GATE_BUILD, so a recorded answer can say what judged it --

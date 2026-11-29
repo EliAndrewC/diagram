@@ -210,7 +210,8 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 /// research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
 /// these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
 /// (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
-/// out but for `shared`, the one guard crate an engine links: the launcher's walk counts all of it, which errs toward a rebuild.
+/// out but for `shared`, the one guard crate an engine links (Mode A's; the hamlet driver links none): the launcher's `mode-a` walk
+/// counts all of `rust/guard`, which errs toward a rebuild, and its `hamlet` walk none of it (462 T591).
 pub const DRAWN_FROM: [&str; 12] = [
     "rust/mode_a/",
     "rust/phases/",

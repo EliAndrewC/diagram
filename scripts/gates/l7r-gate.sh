@@ -19,6 +19,8 @@ BIN="$TARGET/tool/l7r-gate"
 # of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
 PKG=(-p l7r_gate)
 SOURCES=("$TREE"/rust/gate)
+# the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
+GUARD=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/l7r-rust"; PKG=(-p l7r_gate_rustc --bin l7r-rust)
   SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc)
@@ -53,16 +55,19 @@ fi
 # (only as the first word: `rust hamlet ...`, the Rust checks' counting runs, has shifted `rust` off above and is `l7r-rust`'s)
 if [ "${1:-}" = hamlet ] && [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   shift; BIN="$TARGET/tool/hamlet"; PKG=(-p l7r_phases --bin hamlet)
+  # rust/phases names no path crate, so the walk is it and the workspace's files alone (462 T591): a guard edit, or a checkout moving
+  # rust/guard/shared, read every live hamlet not current while `make map` served it cached, its legend unknown until a redraw
   SOURCES=("$TREE"/rust/phases)
+  GUARD=()
 fi
 cargo=${L7R_GATE_CARGO:-}
 [ -n "$cargo" ] || { [ -x "$real/.cargo/bin/cargo" ] && cargo="$real/.cargo/bin/cargo" || cargo=cargo; }
-# every source the binary builds from: the guard crate's too, which both build on - before T93 a guard edit left `l7r-gate` stale
+# every source the binary builds from: the guard crate's too, which all but the hamlet driver build on - before T93 a guard edit left `l7r-gate` stale
 # - one find, stopping at the first newer path, where a bash glob walk of the same 835 paths cost about 1.5 ms more a call (feature 449,
 # observed 2026-11-12); it also sees dot files, which the glob skipped, so it errs toward a rebuild
 stale() {
   [ -x "$BIN" ] || return 0
-  [ -n "$(find "${SOURCES[@]}" "$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
+  [ -n "$(find "${SOURCES[@]}" "${GUARD[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" \
     -newer "$BIN" -print -quit 2>/dev/null)" ]
 }
 # L7R_GATE_STALE_OK=1 runs the binary there is, stale or not, and builds none (feature 449 T129): the Makefile's parse-time goals line
@@ -79,7 +84,7 @@ stale() {
 # Another binary - a variant (rust, browser, embed, mode-a) or another target - walks as before.
 if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$BIN" ] && [ -x "$BIN" ]; then
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then
-    for p in "${SOURCES[@]}" "$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do
+    for p in "${SOURCES[@]}" "${GUARD[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do
       printf '%s\tc-tree\t%s\n' "${L7R_TEST_DEP_FILE:-}" "$p"
     done >> "$L7R_TEST_DEP_LOG"
   fi
@@ -171,7 +176,7 @@ elif stale; then
     while IFS= read -r p; do
       b=deleted; [ -e "$TREE/$p" ] && b=$(git -C "$TREE" hash-object -- "$TREE/$p")
       p=${p//\\/\\\\}; printf '%s"%s": "%s"' "$sep" "${p//\"/\\\"}" "$b"; sep=', '
-    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${SOURCES[@]}" "$TREE/rust/guard" "$TREE/rust/Cargo.toml" \
+    done < <(git -C "$TREE" -c core.quotePath=false status --porcelain=v1 -uall -- "${SOURCES[@]}" "${GUARD[@]}" "$TREE/rust/Cargo.toml" \
       "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml" 2>/dev/null | cut -c4- | sed 's/.* -> //')
     printf '}}'
   } > "$BIN.build.json"
