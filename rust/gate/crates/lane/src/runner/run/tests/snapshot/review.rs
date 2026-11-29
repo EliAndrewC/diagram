@@ -22,7 +22,8 @@ fn review_world(tag: &str) -> World {
 fn review_world_with(tag: &str, gap: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let makefile = makefile.replace("land:\n", &format!("land:\n{gap}"));
+    // the landing's own branch, not its first pass alone (464 T67, `FIRST_LINES`)
+    let makefile = makefile.replacen("\nelse\n", &format!("\nelse\n{gap}"), 1);
     put(&w.clone, "Makefile", &format!("{makefile}done:\n{gap}"));
     git(&w.clone, &["commit", "-qam", "the gap's stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
@@ -339,6 +340,60 @@ fn a_red_review_beside_a_green_gate_is_the_fix_up_s_alone() {
     assert!(owed.last().unwrap().contains("KIND=fixup"), "{owed:?}");
 }
 
+/// THE FIRST PASS BESIDE THE GATED ATTEMPT (464 T67, batch lane-24 on 2026-11-29: an open arbiter fix, two `Built here` hosts and
+/// an audit entry met only at attempts 2 and 3, the one fix-up spent): under a red review the candidate's `make land` first pass runs
+/// with its `make done`, at the attempt the fix-up is owed from - a row naming no change stops the runner there, no fix-up asked; a
+/// row naming a change ejects that change `refusal` at that attempt, and the rest's one-pass reds go to the one fix-up.
+#[test]
+fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() {
+    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  @ROW@\n";
+    let w = review_world("lane-snapshot-review-first-pass");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    let row = "push-checks: an audit entry is owed";
+    std::fs::write(w.common.join("refuse"), refusal.replace("@ROW@", row)).unwrap();
+    let said = step(&l).unwrap_err();
+    assert!(
+        said.contains("make land's first pass refused at attempt 1"),
+        "{said}"
+    );
+    assert!(said.contains(row), "{said}");
+    let passes = std::fs::read_to_string(w.common.join("first-passes")).unwrap();
+    assert!(passes.contains("T01 T02"), "{passes}");
+    let runs = of(&w, "run");
+    assert_eq!(runs[0]["gate"], "done");
+    assert_eq!(runs[0]["first_pass"], 2);
+    assert!(of(&w, "fixup").is_empty());
+    assert!(open(&w).open());
+    // a row naming T01 at the first gated attempt ejects its change there, `refusal`, the fix-up not yet asked
+    let w = review_world("lane-snapshot-review-first-pass-named");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    let named = "T01: tick: refused - its host's section carries no current CLEAR verdict";
+    std::fs::write(w.common.join("refuse-T01"), refusal.replace("@ROW@", named)).unwrap();
+    let _ = step(&l);
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects[0]["change"], json!(one), "{:?}", w.lane());
+    assert_eq!(ejects[0]["why"], "refusal");
+    assert_eq!(of(&w, "run")[0]["n"], 1);
+}
+
 /// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
 /// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
 #[test]
@@ -585,7 +640,7 @@ fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
 #[test]
 fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     let kill =
-        "\t@if [ -f \"$$(git rev-parse --git-common-dir)/kill\" ]; then kill -9 $$PPID; fi\n";
+        "\t@if [ -z \"$$L7R_LAND_FIRST_PASS\" ] && [ -f \"$$(git rev-parse --git-common-dir)/kill\" ]; then kill -9 $$PPID; fi\n";
     let w = review_world_with("lane-snapshot-review-killed", kill);
     w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");

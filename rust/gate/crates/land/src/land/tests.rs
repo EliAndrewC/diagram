@@ -510,6 +510,24 @@ fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
 }
 
 #[test]
+fn a_first_pass_alone_runs_no_gate_and_ticks_nothing() {
+    // the lane's gated attempt asks the first pass beside its own `make done` (464 T67): clean, it ends 0 having run nothing long
+    let mut fx = fx("land-first-pass");
+    fx.land.first_pass_only = true;
+    assert_eq!(land(&fx), Ok(0));
+    let (out, err) = fx.said();
+    assert!(out.contains("land: the first pass is clean"), "{out}");
+    assert!(err.is_empty());
+    assert!(!fx.log().contains("stamp --check"));
+    assert!(!fx.log().contains("sync-with-main.sh done"));
+    assert!(!fx.subjects().contains("ticked (make land)"));
+    // ...and refused, its rows said as a landing's are, the same exit
+    put(&fx.root, "untracked.txt", "x");
+    assert_eq!(land(&fx), Ok(2));
+    assert!(fx.said().1.contains("land: refused before anything ran"));
+}
+
+#[test]
 fn a_claims_round_owed_runs_beside_the_gate_and_its_wait_can_stop_the_landing() {
     let fx = fx("land-claims-owed");
     fx.answers.flight.borrow_mut().push("bundle".to_owned());

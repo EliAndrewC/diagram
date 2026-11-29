@@ -302,7 +302,10 @@ fn inside_refusal(
     if l7r_gate_plan::plan::template::without_stub(plan, task).is_err() {
         whys.push(format!("its own plan section has been filled in ({name}/plan.md), and a section somebody filled is a decision its landing would remove - decide it on its own and drop the `Built here: {task}` line from {h}'s section, or empty it back to its template"));
     }
-    if !host.clear {
+    // past the builder's review tier no section owes a verdict (461 T173, FR-012 as amended 2026-11-28): the tier's batched review
+    // reads the host's work, so its missing CLEAR refuses nothing (464 T67: 461 T154 and T158 refused at lane-24 for T152's, whose
+    // `Built here:` lines were written after its review)
+    if !host.clear && l7r_shared::tiers::review_tier_at(ask.root).at_builder() {
         whys.push(format!("{h}'s section carries no current CLEAR verdict - make decide F={number} T={h}, then its plan review"));
     }
     let line = super::text::task_line("[xX]", h);

@@ -213,6 +213,51 @@ fn a_red_run_s_own_line_tells_the_death_so_one_red_wakes_once() {
     assert!(!log::read(c).iter().any(|l| l["why"] == DEAD));
 }
 
+/// 464 T67: a runner that stops on an error while the wait runs wakes it, though its own `owed` line was shown first at a prompt
+/// (the mark moved past it) - lane-24's runner stopped at 21:45Z on 2026-11-29 and the wait blocked on; an idle stop stays quiet.
+#[test]
+fn a_runner_stopping_on_an_error_during_the_wait_wakes_it_though_the_prompt_took_its_line() {
+    let t = TempDir::new("lane-wake-stopped");
+    let c = t.path();
+    line(c, "start", &json!({"pid": 7, "why": "make lane-start"}));
+    line(
+        c,
+        "stop",
+        &json!({"pid": 7, "why": "error: an earlier stop"}),
+    );
+    line(c, "start", &json!({"pid": 8, "why": "resume 461-1"}));
+    line(
+        c,
+        "batch",
+        &json!({"batch": "461-1", "changes": ["a1b2c3d4e5"]}),
+    );
+    let (got, sleeps) = run(c, false, &|n| {
+        if n == 1 {
+            line(c, "stop", &json!({"pid": 8, "why": "idle"}));
+        }
+        if n == 2 {
+            line(
+                c,
+                "owed",
+                &json!({"batch": "461-1", "stopped": true, "line": "lane: batch 461-1: make land's first pass refused at attempt 2"}),
+            );
+            line(
+                c,
+                "stop",
+                &json!({"pid": 8, "why": "error: lane: batch 461-1: refused"}),
+            );
+            // the prompt hook shows the owed line first
+            let _ = l7r_shared::lane_wake::take_unread(c);
+        }
+    });
+    let got = got.unwrap();
+    assert_eq!(sleeps, 2);
+    assert_eq!(got.len(), 1);
+    let said = &got[0];
+    let both = said.contains("the runner stopped (error: lane: batch 461-1: refused)");
+    assert!(both && said.contains("make lane"), "{got:?}");
+}
+
 /// 461 T15: a red attempt's ejection owes its line while the runner goes on to the next attempt, so it tells no death - a runner
 /// killed after it leaves the batch open, and that death is said once.
 #[test]

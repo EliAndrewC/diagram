@@ -364,6 +364,16 @@ pub fn lane_only(all: Vec<serde_json::Value>) -> Vec<serde_json::Value> {
         .collect()
 }
 
+/// The `why` of each `stop` line of `lane` that ended its runner on an error (`work`'s `error: ...`), in order: an `idle`, a
+/// `make lane-stop` or a hold's end is the lane's own and wakes no one.
+fn error_stops(lane: &[serde_json::Value]) -> Vec<&str> {
+    lane.iter()
+        .filter(|l| l["event"] == "stop")
+        .filter_map(|l| l["why"].as_str())
+        .filter(|w| w.starts_with("error"))
+        .collect()
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -372,6 +382,7 @@ pub fn lane_only(all: Vec<serde_json::Value>) -> Vec<serde_json::Value> {
 pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
     // when the runner was first seen gone over a batch it stranded; reset whenever it is seen again or nothing is stranded
     let mut since: Option<f64> = None;
+    let stops_before = error_stops(&lane_only(log::read(w.common))).len();
     loop {
         let lines = take_unread(w.common);
         if !lines.is_empty() {
@@ -379,6 +390,18 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
         let all = lane_only(log::read(w.common));
+        // THE RUNNER STOPPED ON AN ERROR WHILE THIS WAIT RAN (464 T67): its own `owed` line may have been shown first at a prompt,
+        // which moves the same mark, and its `stopped` field tells the death, so nothing else would come - lane-24's runner stopped
+        // at 21:45Z on 2026-11-29 and the wait blocked on. Said as the wait's own line, never written: the log already holds the stop
+        // the lock asked once a poll, as every branch below reads it
+        let alive = (w.alive)();
+        if !alive {
+            if let Some(why) = error_stops(&all).get(stops_before) {
+                return Ok(vec![format!(
+                    "lane: the runner stopped ({why}) - make lane shows the lane's state; make lane-start resumes it"
+                )]);
+            }
+        }
         if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
             let said = awaiting_line(w.common, &b, waited, &repair);
             let fields = json!({"batch": b.id, "why": STALLED, "line": said});
@@ -386,7 +409,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             log::append(w.common, &now, "owed", &fields)?;
             continue;
         }
-        let stranded = if (w.alive)() {
+        let stranded = if alive {
             // a live runner's batch silent past the bound: said at once, no grace - the bound is the grace (461 T107)
             if let Some((b, quiet)) = stalled(&all, (w.now)(), w.stall_s) {
                 let said = stalled_line(w.common, &b, quiet);

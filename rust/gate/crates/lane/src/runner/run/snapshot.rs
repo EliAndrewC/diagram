@@ -338,7 +338,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             }
             review::Ask::Red(r) => {
                 runs += 1;
-                Attempt::Red(r)
+                r
             }
         };
         let out = match attempt {

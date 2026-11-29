@@ -74,6 +74,8 @@ use l7r_shared::py_text::strip;
 use crate::Reply;
 use l7r_gate_reviews::reviews::closing::landing;
 
+/// The variable that ends a landing after its first pass (464 T67, [`Land`]'s `first_pass_only`): the lane's gated attempt sets it.
+pub const FIRST_PASS: &str = "L7R_LAND_FIRST_PASS";
 /// How long the landing waits for the claims round after its gate, asking every `CLAIMS_POLL_S` (405 T50, D23).
 const CLAIMS_WAIT_S: f64 = 1200.0;
 const CLAIMS_POLL_S: f64 = 15.0;
@@ -139,6 +141,11 @@ pub struct Land {
     box_open: RefCell<Vec<String>>,
     /// `ARBITER_OK` set: the red-gate tripwire's hold not asked.
     arbiter_ok: bool,
+    /// `L7R_LAND_FIRST_PASS` set (464 T67): the landing ends after its first pass - clean, exit 0 with nothing gated, ticked or
+    /// pushed; refused, its rows as ever. WHY: the lane's snapshot batch gates a candidate whose tier review is red with `make done`
+    /// alone, so the first pass's refusals (an open arbiter fix, a `Built here` host, an audit entry) were first met at the attempt
+    /// after its one fix-up, spent (batch lane-24, attempts 2 and 3, 2026-11-29); the lane asks this beside that gate.
+    first_pass_only: bool,
     /// What the landing asks in process ([`inproc`]).
     inproc: Box<dyn inproc::Inproc>,
     /// `origin` fetched once this landing: the delta is read up to six times a landing, each read a fetch of ~10 ms, and only the first
@@ -195,6 +202,7 @@ impl Land {
             boxes: set(root, "LAND_BOXES"),
             box_open: RefCell::new(Vec::new()),
             arbiter_ok: !root.var("ARBITER_OK").is_empty(),
+            first_pass_only: set(root, FIRST_PASS),
             inproc: Box::new(inproc::Real),
             fetched: std::cell::Cell::new(false),
             make_target: phase::run_target(Path::new("/proc"), std::process::id()),
@@ -393,6 +401,12 @@ impl Land {
                 rows(&every)
             ));
             return Ok(2);
+        }
+        if self.first_pass_only {
+            self.say(&format!(
+                "land: the first pass is clean - {FIRST_PASS}=1 asks no more: nothing gated, ticked or pushed"
+            ));
+            return Ok(0);
         }
         if let Some(first) = claims.first() {
             self.say(&format!(

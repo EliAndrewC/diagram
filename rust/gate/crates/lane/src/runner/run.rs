@@ -741,37 +741,16 @@ fn attempt_file(
 fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<Attempt, String> {
     // the run's own minutes, from here: the batch's are their sum (`ended_batch`, 461 T99)
     let began = (l.now)();
-    // every feature of the set has its spec directory in the tree, asked before anything runs; the first is the filing feature
-    let features = features(todo);
-    let specs = features
-        .iter()
-        .map(|f| spec_of(tree, id, f))
-        .collect::<Result<Vec<_>, _>>()?;
-    let spec = specs.into_iter().next().unwrap_or_default();
-    let mixed = features.len() > 1;
+    let args = LandArgs::of(tree, id, todo)?;
+    let (spec, mixed) = (args.spec.as_str(), args.mixed);
     let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
-    let note = note_of(tree, id, &shas);
-    let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
-    let f_arg = format!("F={}", features.join(" "));
-    let t_arg = format!("T={}", tasks.join(" "));
     let (attempt, file, err) = attempt_file(l, id, n)?;
-    let spec_dir = format!("specs/{spec}");
-    let env = [
-        ("SPECIFY_FEATURE", spec.as_str()),
-        ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
-        ("L7R_LANE_BATCH", id),
-        ("L7R_LAND_ALONE", "1"),
-        ("SYNC_BACKUP", "off"),
-    ];
     let t0 = now_stamp(SystemTime::now());
-    let status = in_tree(
-        tree,
-        &["--no-print-directory", "land", &f_arg, &t_arg, &note],
-        &env,
-    )
-    .stdout(file)
-    .stderr(err)
-    .status();
+    let status = args
+        .command(tree, id, &[])
+        .stdout(file)
+        .stderr(err)
+        .status();
     let t1 = now_stamp(SystemTime::now());
     // a make that cannot be started, or one killed, is exit -1: no change's fault, so nothing is ejected - the runner stops, the batch
     // open
@@ -786,7 +765,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         .flatten()
         .map(|x| x.trim().to_owned());
     let red = (!pushed && code != -1 && push_failed.is_none()).then(|| {
-        let events = log::lines_of(&log_path_in(tree, &spec, l.env));
+        let events = log::lines_of(&log_path_in(tree, spec, l.env));
         let reds = attribute::reds(&events, (&t0, &t1), tree, &output);
         let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
         let verdict = attribute::attribute(&reds, &changes);
@@ -837,6 +816,59 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
             stray,
         },
     )
+}
+
+/// `make land`'s arguments over `todo`, as step 3 runs it in `tree` (and the snapshot's gated attempt its first pass, 464 T67).
+struct LandArgs {
+    /// The filing feature's spec directory's name: every feature of the set has its spec directory in the tree, asked before
+    /// anything runs; the first is the filing feature.
+    spec: String,
+    /// The set holds several features' changes (461 T101).
+    mixed: bool,
+    f_arg: String,
+    t_arg: String,
+    note: String,
+}
+
+impl LandArgs {
+    fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
+        let features = features(todo);
+        let specs = features
+            .iter()
+            .map(|f| spec_of(tree, id, f))
+            .collect::<Result<Vec<_>, _>>()?;
+        let mixed = features.len() > 1;
+        let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
+        let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
+        Ok(Self {
+            spec: specs.into_iter().next().unwrap_or_default(),
+            mixed,
+            f_arg: format!("F={}", features.join(" ")),
+            t_arg: format!("T={}", tasks.join(" ")),
+            note: note_of(tree, id, &shas),
+        })
+    }
+
+    /// `make land` in `tree` for batch `id`, its environment the module's doc's and `more`.
+    fn command(&self, tree: &Path, id: &str, more: &[(&str, &str)]) -> Command {
+        let spec_dir = format!("specs/{}", self.spec);
+        let mut env = vec![
+            ("SPECIFY_FEATURE", self.spec.as_str()),
+            ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
+            ("L7R_LANE_BATCH", id),
+            ("L7R_LAND_ALONE", "1"),
+            ("SYNC_BACKUP", "off"),
+        ];
+        env.extend(more.iter().copied());
+        let args = [
+            "--no-print-directory",
+            "land",
+            &self.f_arg,
+            &self.t_arg,
+            &self.note,
+        ];
+        in_tree(tree, &args, &env)
+    }
 }
 
 /// A red attempt's first-pass refusal and its landing's output read for the road it takes (the module's doc, 461 T15, T109): the

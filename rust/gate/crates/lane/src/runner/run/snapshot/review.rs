@@ -40,11 +40,13 @@ use l7r_shared::tiers::ReviewTier;
 use serde_json::{json, Value};
 
 use super::super::{
-    attempt_file, change_of, features, fixup, in_tree, spec_of, stopped, HandIn, Lane, Redden,
+    attempt_file, change_of, fixup, in_tree, read_refusal, stopped, Attempt, HandIn, LandArgs,
+    Lane, Redden,
 };
 use super::red::Snap;
 use crate::attribute::{self, Verdict};
 use crate::log::{self, Batch};
+use l7r_gate_land::land::FIRST_PASS;
 
 /// The `owed` line's field that names the bundle of a review the batch waits for: the one [`log::BatchState::Reviewing`] reads.
 pub const FIELD: &str = l7r_shared::lane_log::REVIEW_FIELD;
@@ -57,8 +59,9 @@ pub(in crate::runner::run) enum Ask {
     Owed,
     /// Green: run the attempt.
     Land,
-    /// Red: the candidate gated alone, its red with the review's units for the run's reading.
-    Red(Redden),
+    /// Red: the candidate gated alone, its red with the review's units for the run's reading - or its first pass's refusal, read
+    /// as `make land`'s is (464 T67).
+    Red(Attempt),
 }
 
 /// Whether the clone `common` asks the review at this tier.
@@ -303,48 +306,70 @@ pub(in crate::runner::run) fn placements(
 }
 
 /// THE CANDIDATE GATED ALONE (`make done`, nothing pushed) while the review is red, attempt `n`: its `run` line, and its red as
-/// `make land`'s is read, with the review's units added (the module's doc).
-fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<Redden, String> {
+/// `make land`'s is read, with the review's units added (the module's doc). THE LANDING'S FIRST PASS RUNS BESIDE IT (464 T67:
+/// `make land` with [`FIRST_PASS`], ahead of the gate in the same attempt file): a refusal is read as `make land`'s is
+/// (`read_refusal`) - a row naming no change stops the runner, a hold waits, a named row routes its change - at the attempt the
+/// fix-up is owed from, not the one after it. WHY: batch lane-24 met an open arbiter fix, two `Built here` hosts and an audit entry
+/// only at attempts 2 and 3, its one fix-up spent (2026-11-29). Both always run, so one attempt reports every red.
+fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<Attempt, String> {
     let began = (l.now)();
-    let feats = features(todo);
-    let spec = spec_of(s.tree, s.id, feats.first().map_or("", String::as_str))?;
+    let args = LandArgs::of(s.tree, s.id, todo)?;
+    let (spec, mixed) = (args.spec.as_str(), args.mixed);
     let spec_dir = format!("specs/{spec}");
     let (attempt, file, err) = attempt_file(l, s.id, n)?;
     let env = [
-        ("SPECIFY_FEATURE", spec.as_str()),
+        ("SPECIFY_FEATURE", spec),
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", s.id),
     ];
+    let clone = |f: &std::fs::File| {
+        f.try_clone()
+            .map_err(|e| format!("lane: {}: {e}", attempt.display()))
+    };
+    let (file2, err2) = (clone(&file)?, clone(&err)?);
     let t0 = now_stamp(SystemTime::now());
-    let code = in_tree(s.tree, &["--no-print-directory", "done"], &env)
+    let first = args
+        .command(s.tree, s.id, &[(FIRST_PASS, "1")])
         .stdout(file)
         .stderr(err)
         .status()
         .map_or(-1, |x| x.code().unwrap_or(-1));
+    let done = in_tree(s.tree, &["--no-print-directory", "done"], &env)
+        .stdout(file2)
+        .stderr(err2)
+        .status()
+        .map_or(-1, |x| x.code().unwrap_or(-1));
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
-    if code == -1 {
+    if first == -1 || done == -1 {
+        let what = if first == -1 {
+            "make land's first pass"
+        } else {
+            "make done"
+        };
         return stopped(
             l,
             s.id,
-            format!("lane: batch {}: make done ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id),
+            format!("lane: batch {}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id),
         );
     }
+    let code = if done == 0 { first } else { done };
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let mixed = feats.len() > 1;
-    let (mut units, mut one_pass, mut verdict, own, stray) = if code == 0 {
+    let (mut units, mut one_pass, mut verdict, own, stray, refused) = if code == 0 {
         (
             Vec::new(),
             Vec::new(),
             Verdict::Placed(Vec::new()),
             Vec::new(),
             Verdict::Placed(Vec::new()),
+            attribute::Refusal::None,
         )
     } else {
-        let events = log::lines_of(&log_path_in(s.tree, &spec, l.env));
+        let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
         let reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
         let changes: Vec<_> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
         let verdict = attribute::attribute(&reds, &changes);
+        let refused = attribute::refusal(&reds, &changes);
         let one = fixup::one_pass(&reds);
         let own = fixup::own(l, s.id, s.tree, &reds, &changes);
         let stray = fixup::stray(&reds, &changes);
@@ -354,6 +379,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
             verdict,
             own,
             stray,
+            refused,
         )
     };
     let rides = placements(l.common, s.id, red, todo);
@@ -386,9 +412,9 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     l.append(
         "run",
         &json!({"batch": s.id, "n": n, "set": set, "code": code, "minutes": minutes, "attempt": at, "red": units,
-                "gate": "done", FIELD: review}),
+                "gate": "done", "first_pass": first, FIELD: review}),
     )?;
-    Ok(Redden {
+    let red = Redden {
         n,
         attempt: at,
         units,
@@ -397,5 +423,9 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         review: rides,
         own,
         stray,
-    })
+    };
+    if matches!(refused, attribute::Refusal::None) {
+        return Ok(Attempt::Red(red));
+    }
+    read_refusal(l, s.id, n, &output, refused, red)
 }

@@ -552,6 +552,17 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
     );
     let refused = tick(&ask(&root, &d, "T05", "n"), false, true);
     assert_eq!(refused.code, 2);
+    // past the builder's review tier no section owes a review (464 T67: 461 T154 and T158 refused at lane-24 for T152's): the host's
+    // missing CLEAR refuses nothing, its own filled section still does
+    put(&root, "specs/9001-x/plan.md", &plan);
+    crate::tests::at_tier(&root, "develop-to-main");
+    assert_eq!(first(&["T05"])[0].refusal, "");
+    put(&root, "specs/9001-x/plan.md", &filled);
+    let own = first(&["T05"]).remove(0).refusal;
+    let said = own.contains("its own plan section has been filled in") && !own.contains("CLEAR");
+    assert!(said, "{own}");
+    crate::tests::at_tier(&root, "builder");
+    put(&root, "specs/9001-x/plan.md", &plan);
     // a task no section names is asked as before: its own Approach block
     put(
         &root,

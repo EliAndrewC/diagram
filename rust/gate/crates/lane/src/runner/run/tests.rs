@@ -73,7 +73,16 @@ const PROBE_LINES: &str = concat!(
     "\n"
 );
 
-const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/arrives\" ]; then mv \"$$c/arrives\" \"$$c/builder-pool.log\"; fi\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do case $$t in *:*) d=$$(ls -d specs/$${t%%:*}-*); t=$${t#*:};; *) d=$$(ls -d specs/$(F)-*);; esac; sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" $$d/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\n";
+/// `make land`'s first pass alone (`L7R_LAND_FIRST_PASS`, 464 T67, as the snapshot's gated attempt asks it): each run's tasks kept in
+/// the common directory's `first-passes`, and the `refuse` and `refuse-<task>` files' refusals said there as the landing's first pass
+/// says them; else clean.
+const FIRST_LINES: &str = concat!(
+    "\t",
+    r#"@c=$$(git rev-parse --git-common-dir); echo "$(T)" >> "$$c/first-passes"; if [ -f "$$c/refuse" ]; then cat "$$c/refuse"; if [ -f "$$c/refuse-once" ]; then rm "$$c/refuse" "$$c/refuse-once"; fi; exit 1; fi; for t in $(T); do if [ -f "$$c/refuse-$$t" ]; then cat "$$c/refuse-$$t"; exit 1; fi; done; echo "land: the first pass is clean""#,
+    "\n"
+);
+
+const MAKEFILE: &str = "carry:\n@CARRY@\tgit cherry-pick $(COMMIT)\nland:\nifdef L7R_LAND_FIRST_PASS\n@FIRST@else\n\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/arrives\" ]; then mv \"$$c/arrives\" \"$$c/builder-pool.log\"; fi\n@PROBE@@RED@\t@if [ -f \"$$(git rev-parse --git-common-dir)/red\" ]; then echo red; exit 1; fi\n\t@echo \"land F=$(F) T=$(T) NOTE=$(NOTE) batch=$$L7R_LANE_BATCH spec=$$SPECIFY_FEATURE alone=$$L7R_LAND_ALONE backup=$$SYNC_BACKUP\"\n\tfor t in $(T); do case $$t in *:*) d=$$(ls -d specs/$${t%%:*}-*); t=$${t#*:};; *) d=$$(ls -d specs/$(F)-*);; esac; sed -i \"s/^- \\[ \\] $$t /- [x] $$t /\" $$d/tasks.md; done\n\tgit commit -qam \"461-x: $(T) ticked (make land)\"\n@PUSH@\tgit push -q origin HEAD:main\n\t@if [ -f \"$$(git rev-parse --git-common-dir)/merged\" ]; then exit 3; fi\nendif\n";
 
 /// The round arbiter's ask (461 T18), as the lane runs it in its tree: its words kept in the common directory's `asked` file, the
 /// bundle named on stdout; with an `ask-fails` file there, refused; with an `ask-silent` file, done with no bundle named.
@@ -112,6 +121,7 @@ fn world(tag: &str) -> World {
         &clone,
         "Makefile",
         &(MAKEFILE
+            .replace("@FIRST@", FIRST_LINES)
             .replace("@RED@", RED_LINES)
             .replace("@PUSH@", PUSH_LINES)
             .replace("@CARRY@", CARRY_LINES)
