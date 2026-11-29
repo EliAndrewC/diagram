@@ -171,6 +171,27 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 }
 
 #[test]
+fn the_hooks_key_is_one_for_every_tree_at_that_content() {
+    // 464 T65 part (2): the correctness tier stamps hooks in its own tree and the lane's batch gate reads the stamp in another, so a
+    // key naming each file by its absolute path never matched across them (three trees at 7b313090ee gave three keys, 2026-11-29)
+    let (one, two) = (repo("hooks-tree-a"), repo("hooks-tree-b"));
+    for dir in [&one, &two] {
+        put(dir, "Makefile", "land:\n");
+        put(dir, "scripts/a.sh", "echo\n");
+        commit(dir);
+    }
+    let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
+    assert_eq!(key(&one), key(&two));
+    put(&two, "scripts/a.sh", "echo 2\n");
+    assert_ne!(key(&one), key(&two), "an edit still moves the key");
+    assert!(call(&one, &["--write", "hooks"]).code == 0);
+    put(&two, "scripts/a.sh", "echo\n");
+    let fresh = |dir: &Path| call(dir, &["--fresh", "hooks"]).code;
+    // each fixture has its own git directory, so only the one stamped is fresh
+    assert_eq!((fresh(&one), fresh(&two)), (0, 1));
+}
+
+#[test]
 fn the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file() {
     let dir = repo("hash");
     let gone = [dir.join("gone.txt")];
