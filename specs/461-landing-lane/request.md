@@ -311,3 +311,9 @@ The precedent, read 2026-11-29 from every red correctness-tier attempt that nigh
 <!-- SOURCE: GM NOTES -->
 > This is obviously the kind of decision / setting that the process reviewer should eventually measure and evaluate, but for now doing it at the develop to main level seems sensible to me unless you have data indicating otherwise.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (afternoon): work until 461 and 464 are closed out, or the soft cap
+
+<!-- SOURCE: GM NOTES -->
+> Okay, I think we're efficient enough for you to proceed with not only doing the next dozen tasks.  Please continue working until those two features are closed out, or until you hit the soft cap, whichever comes first.
+<!-- END SOURCE -->
