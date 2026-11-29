@@ -248,12 +248,12 @@ pub(super) fn step(
         return Ok(false);
     }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
-    let mut line = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
+    let mut entry = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
     let review = review_only(l.common, &clone, &d);
     if !review.is_empty() {
-        line[REVIEW_ONLY] = json!(review);
+        entry[REVIEW_ONLY] = json!(review);
     }
-    l.append("batch", &line)?;
+    l.append("batch", &entry)?;
     run(l, &id, &d, &changes)?;
     Ok(true)
 }

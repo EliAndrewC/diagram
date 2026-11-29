@@ -129,7 +129,8 @@ these two because no session creates them by hand.
 **What is in flight at the switch lands, each way** (the lane crate's `runner/run/tests/switch.rs`, end to end on a scratch
 world). To `staged`: a tree handed out at `origin/main` hands in onto `staging`'s tip; a batch open at the switch is resumed and
 lands as an `origin` batch, and the lane lands every hand-in made at `origin` before it takes `develop`'s snapshot. Back to
-`origin`: a tree handed out at `develop` hands in onto `origin/main`; an open snapshot batch is resumed and lands; then the lane
-batches every hand-in still waiting by its done ref - one on `staging` the correctness tier has not run among them, gated by the
-lane's own full gate - and the correctness tier takes main into `staging` and moves `develop` until all three hold the same
+`origin`: a tree handed out at `develop` hands in onto `staging` all the same, since its work may rest on code main lacks (the
+hand-in reads its tree's registry start, 461 plan D18 and D24's row; a tree handed out at `origin/main` after the switch hands in
+there); an open snapshot batch is resumed and lands; then the lane batches every hand-in still waiting by its done ref - those on
+`staging` the correctness tier has not run among them, gated by the lane's own full gate - and the correctness tier takes main into `staging` and moves `develop` until all three hold the same
 hand-ins. `staging` and `develop` are left standing; `make tiers-staged` later finds them holding main.

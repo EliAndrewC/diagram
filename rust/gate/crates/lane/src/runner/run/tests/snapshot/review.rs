@@ -331,17 +331,18 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
     git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T02"]);
     // its done line as `Found::integrated` writes it: the repair it answers, `base` `staged`, no `handed_in`
     let log = w.common.join(l7r_shared::builder_queue::LOG);
-    let text: String = std::fs::read_to_string(&log)
+    let text = std::fs::read_to_string(&log)
         .unwrap()
         .lines()
-        .map(|x| {
+        .fold(String::new(), |mut out, x| {
             let mut v: Value = serde_json::from_str(x).unwrap();
             if v["commit"] == json!(merge) {
                 v = json!({"utc": "u", "event": "done", "base": "staged", "detail": "main r9", "repair_of": "r9", "commit": merge});
             }
-            format!("{v}\n")
-        })
-        .collect();
+            out.push_str(&v.to_string());
+            out.push('\n');
+            out
+        });
     std::fs::write(&log, text).unwrap();
     let two = w.on_develop("T03", "b.txt", "b\n");
     let l = lane_of(&w);

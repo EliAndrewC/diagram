@@ -316,3 +316,33 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
         git(&root, &["rev-parse", "refs/l7r/done/9001-T02"])
     );
 }
+
+/// 461 plan D18, D24's way-back row (464's tier review f5): a tree the registry records started at `develop` hands in onto
+/// `staging`'s tip at the knob `origin` - no fetch asked - while the knob's own base stands for a tree started at `origin`.
+#[test]
+fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
+    let (_dir, root, t01, t02) = two("staged-start-develop");
+    let common = root.join(".git");
+    let at = |tree: &Path, start: &str| {
+        let s = builder_pool::Started {
+            start: start.to_owned(),
+            base: git(&root, &["rev-parse", "HEAD"]),
+        };
+        builder_pool::set_started(&common, tree, &s).unwrap();
+    };
+    at(&t01, "develop");
+    at(&t02, "origin");
+    let was = tip(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    let said = handed(&t01, "origin", &clear);
+    landed(&said);
+    has(&said.stdout, ", refs/heads/staging moved to it\n");
+    assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
+    assert_eq!(events(&root, "done").pop().unwrap()["base"], "staged");
+    // the tree started at origin keeps the knob's base: origin/main after a fetch, which this clone has no remote to answer
+    put(&t02, "rust/b.rs", "fn b() {}\n");
+    let args = ["T02".to_owned(), "9001".to_owned()];
+    let said = run(&args, &t02, "9001 T02: b", "", &Ok(Base::Origin), &clear);
+    has(&said.stderr, "git fetch origin failed");
+    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
+}

@@ -23,6 +23,10 @@ fn run(args: &[&str], common: &Path, tree: &Path) -> l7r_gate_core::Reply {
 }
 
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one batch through the tier review's whole life, bundled, recorded red and green once fixed"
+)]
 fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_classified_findings_and_green_once_fixed(
 ) {
     let dir = repo("lane-review");

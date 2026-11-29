@@ -12,7 +12,8 @@
 //! 2. the base is found FIRST - the knob `hand-in-base` (a GUESS knob, `dev/audits/hand-in-base.md`, read by [`base`] from the
 //!    clone's switch record, `l7r_shared::tiers::hand_in_base`, 461 T22 and T130): `origin` (the default since T22, phase 2) `origin/main` after `git fetch
 //!    origin`, `clone` (phase 1) the clone's HEAD, `staged` `staging`'s tip (461 T133, plan D17: [`staged`], where a build half's
-//!    base is its own tree's HEAD, kept off `staging`) - so a fetch that fails refuses with nothing done (the
+//!    base is its own tree's HEAD, kept off `staging`) - but a tree the registry records started at `develop` goes onto `staging`
+//!    whatever the knob says ([`followed`], plan D18 and D24's way-back row) - so a fetch that fails refuses with nothing done (the
 //!    plan's step 3 fetches after the scratch commit; fetching first changes nothing else and leaves no scratch commit to undo). The
 //!    fetch is asked only for `origin`: in phase 1 nothing reads `origin/main`, and the clone's HEAD is in the shared object store;
 //! 3. the work is committed as a SCRATCH commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>` (one ref a task, as
@@ -472,7 +473,18 @@ fn base_now(f: &Found, tree: &Path, base: Base) -> Result<Result<String, Reply>,
     }
 }
 
+/// THE BASE THE TREE'S START NAMES (461 plan D18, D24's way-back row; 464's tier review f5): a tree the registry records started at
+/// `develop` rests on work develop holds and `origin/main` may lack, so it hands in onto `staging` whatever the knob `hand-in-base`
+/// says; any other tree, or one the registry records no start for, hands in where the knob names.
+fn followed(f: &Found, knob: Base) -> Base {
+    match builder_pool::started(f.common(), f.tree()) {
+        Some(at) if at.start == "develop" => Base::Staged,
+        _ => knob,
+    }
+}
+
 fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
+    let base = followed(f, base);
     let tree = f.tree().to_path_buf();
     let key = format!("{}-{}", f.feature(), f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);

@@ -1,18 +1,20 @@
 //! THE SWITCH END TO END (464 T05, moved from 461 T142; 461 plan D24, FR-012) on a scratch world: the clone, its bare `origin`, the
 //! lane's tree and the correctness tier's tree in the pool, `staging` and `develop` made by `make tiers-init`'s own function. Each
-//! way, two pool trees are in flight at the switch (handed out at the start base as the record then named it, handed in after it,
-//! onto the base the record names by then) and a batch is open at it (its runner killed mid-landing); the switch is the command
+//! way, two pool trees are in flight at the switch (handed out at the start base as the record then named it, handed in after it:
+//! a tree started at `origin` onto the base the record names by then, one started at `develop` onto `staging` whatever it names,
+//! 461 plan D18 and D24's way-back row) and a batch is open at it (its runner killed mid-landing); the switch is the command
 //! line's (`l7r-gate lane tiers staged|origin --why`), the correctness tier's step and the lane's step and resume the runners' own,
 //! and at the end every hand-in is on main, its task ticked, and no done ref stands.
 //!
-//! The hand-in is a stand-in that reads the record as the real one does (`l7r_shared::tiers::hand_in_base`): its work picked onto
+//! The hand-in is a stand-in that reads the record and the tree's registry start as the real one does (`l7r_shared::tiers::hand_in_base`,
+//! `l7r_shared::builder_pool::started`; the land crate's `followed`): its work picked onto
 //! `origin/main` after a fetch, or onto `staging`'s tip with `staging` moved by the swap, and its `done` line naming that base. The
 //! real apply, its conflicts and its first pass are the land crate's (`land/hand_in/tests.rs`, `tests/staged.rs`).
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_shared::builder_pool::Base;
+use l7r_shared::builder_pool::{self, Base, Started, Tree};
 use l7r_shared::tiers::{self, Start};
 
 use super::*;
@@ -52,27 +54,44 @@ fn switched(w: &World, way: &str) -> String {
     said.stdout
 }
 
-/// A pool tree handed out for `task` at the start base the record names now, `file` written and committed there.
+/// A pool tree handed out for `task` at the start base the record names now, held in the registry with that start recorded (as the
+/// handout records it, 461 T134), `file` written and committed there.
 fn handed_out(w: &World, task: &str, file: &str) -> PathBuf {
     git(&w.clone, &["fetch", "-q", "origin"]);
-    let at = match tiers::start_base(&w.common) {
-        Ok(Start::Develop) => "refs/heads/develop",
-        _ => "origin/main",
+    let (start, at) = match tiers::start_base(&w.common) {
+        Ok(Start::Develop) => ("develop", "refs/heads/develop"),
+        _ => ("origin", "origin/main"),
     };
     let tree = w.dir.path().join(format!("p-{task}"));
     let t = tree.to_string_lossy();
     git(&w.clone, &["worktree", "add", "-q", "--detach", &t, at]);
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(Tree {
+        tree: tree.clone(),
+        feature: "461".to_owned(),
+        tasks: vec![task.to_owned()],
+        since: "2026-11-29T00:00:00Z".to_owned(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let base = git(&w.clone, &["rev-parse", at]);
+    let started = Started {
+        start: start.to_owned(),
+        base,
+    };
+    builder_pool::set_started(&w.common, &tree, &started).unwrap();
     put(&tree, file, &format!("{task}\n"));
     git(&tree, &["add", "-A"]);
     git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
     tree
 }
 
-/// `make builder-done` of `task` from `tree` at the hand-in base the record names now: the work picked onto that base, kept under
-/// its done ref and on the pool's log with the base's word; the commit's sha.
+/// `make builder-done` of `task` from `tree` at the hand-in base the record names now - `staging` for a tree the registry records
+/// started at `develop`, whatever the record names: the work picked onto that base, kept under its done ref and on the pool's log
+/// with the base's word, the tree released; the commit's sha.
 fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let work = git(tree, &["rev-parse", "HEAD"]);
-    let staged = matches!(tiers::hand_in_base(&w.common), Ok(Base::Staged));
+    let from_develop = builder_pool::started(&w.common, tree).is_some_and(|s| s.start == "develop");
+    let staged = from_develop || matches!(tiers::hand_in_base(&w.common), Ok(Base::Staged));
     git(&w.clone, &["fetch", "-q", "origin"]);
     let base = if staged {
         git(&w.clone, &["rev-parse", "refs/heads/staging"])
@@ -95,6 +114,11 @@ fn handed_in(w: &World, tree: &Path, task: &str) -> String {
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");
     std::fs::write(&log, text).unwrap();
+    let held: Vec<Tree> = builder_pool::read_all(&w.common)
+        .into_iter()
+        .filter(|t| t.tree != tree)
+        .collect();
+    builder_pool::write(&w.common, &held).unwrap();
     sha
 }
 
@@ -218,20 +242,19 @@ fn staged_to_origin_with_two_trees_in_flight_and_a_batch_open_lands_every_hand_i
         said.contains("tiers: staging and develop stand; both tiers keep running"),
         "{said}"
     );
-    // the trees in flight, handed out at develop, hand in onto origin/main
+    // the trees in flight, handed out at develop, hand in onto staging all the same (D18, D24's way-back row): their work may rest
+    // on code main lacks
     let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
     let three = handed_in(&w, &t03, "T03");
     let four = handed_in(&w, &t04, "T04");
-    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), staging);
-    let main = git(&w.clone, &["rev-parse", "origin/main"]);
-    for sha in [&three, &four] {
-        assert_eq!(git(&w.clone, &["rev-parse", &format!("{sha}^")]), main);
-    }
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{three}^")]), staging);
+    assert_eq!(git(&w.clone, &["rev-parse", &format!("{four}^")]), three);
+    assert_eq!(git(&w.clone, &["rev-parse", "refs/heads/staging"]), four);
     // the open snapshot batch resumed: T01 lands
     let l = lane_of(&w);
     resume(&l, &b, &b.changes).unwrap();
     assert_eq!(w.origin_holds("T01.txt"), "T01");
-    // the lane at origin takes every hand-in still waiting - T02 from staging among them - as one batch
+    // the lane at origin takes every hand-in still waiting - T02, T03 and T04 from staging - as one batch
     assert_eq!(step(&l), Ok(true));
     all_on_main(&w, &["T01", "T02", "T03", "T04"]);
     // staging and develop drain: the correctness tier takes main into staging and moves develop, so all three hold the same

@@ -3,7 +3,7 @@ kind: adopted
 title: where a builder's tree starts - origin/main or develop's tip
 for: make builder-tree hands a tree out at the commit the knob start-base names - origin, the clone's HEAD held equal to origin/main (the default, D13), or develop, develop's tip, the hand-ins the correctness tier has run green (461 T134, plan D18) - read from the clone's dev/switches.json by l7r_shared::tiers::start_base; set to develop only beside hand-in-base staged (the set's clash rule), and both together by make tiers-staged and make tiers-origin (464 T05, 461 plan D24)
 measured: 2026-11-29
-measurement: none yet - a setting by phase, not a measured value; the switch's two end-to-end tests (2026-11-29) hold that a tree handed out at either base before a switch hands in onto the base the record names after it and reaches main
+measurement: none yet - a setting by phase, not a measured value; the switch's two end-to-end tests (2026-11-29) hold that a tree handed out at origin before a switch hands in onto the base the record names after it, one handed out at develop onto staging whatever the record names (its registry start, 461 plan D18 and D24's row), and each reaches main
 command: make rust-test CRATE=rust/gate/crates/lane ONLY="runner::run::tests::switch tiers::switch"; make rust-test CRATE=rust/gate/crates/task ONLY="builder_tree"
 falsifier: at develop, a builder's hand-in onto staging that conflicts with work develop's tip did not yet hold more often than one at origin conflicted with main (the base is behind where work lands); or a handout at develop that waits on the correctness tier's run
 threshold: one such conflict a week (GUESS; it reopens the knob)
