@@ -134,7 +134,7 @@ thread_local! {
 }
 
 #[cfg(test)]
-fn between() {
+pub(super) fn between() {
     // taken out while it runs, so a hand-in it runs itself meets no seam
     let seam = BETWEEN.with(|b| b.borrow_mut().take());
     if let Some(seam) = seam {
@@ -144,4 +144,4 @@ fn between() {
 }
 
 #[cfg(not(test))]
-fn between() {}
+pub(super) fn between() {}

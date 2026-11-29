@@ -21,3 +21,9 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T06 [perf] FR-012 as amended 2026-11-28 (late evening): the task review batched at the tier review-tier names (develop-to-main to start) - one plan-review dispatch over the Decisions lists of every change the tier lands, beside lint, coverage and the other standards checks; each finding recorded in a findings log of the lane with its class (edge case inside the task, the mechanism redone, an interface others use changed, scope only, prose only), whether a dependent had to change, and whether the wrong case had occurred before the fix - never a bare count; a finding is a red of the develop-to-main tier - main moves only on a green batch, the review included - fixed by the one fix-up builder on top of the batch as coverage and lint reds are (FR-004); the counts by class in the process reviewer's figures. Red first: a batch of three hand-ins, one finding of each of two classes. Crates: rust/gate/crates/lane, reviews, measure. Waits on T171 (moved from 461 T172, 2026-11-29)
       research: rendering
+- [ ] T15 464 T03 follow-up: test the lost-swap carry that is refused or not verified (Carry::Back in rust/gate/crates/land/src/land/hand_in/integrate.rs) - no fixture yet makes keep::merge fail to start or carry::apply refuse after a clean checkout; its lines are uncovered (land crate owes 100%)
+      research: rendering
+- [x] T16 x Withdrawn 2026-11-29: filed by mistake: a builder's stray probe of make task-add, titled x, no defect
+      research: rendering
+- [ ] T17 464 T03 follow-up: split rust/gate/crates/task/src/builder_tree.rs (1003 lines after T03 job 2, +3 past the 1,000-line bar; file-scale red in make quick) into a directory-module of about 666-line files, before T03 lands
+      research: rendering

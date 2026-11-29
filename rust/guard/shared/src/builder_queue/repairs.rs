@@ -99,6 +99,11 @@ pub struct Repair {
     /// kept at, `refs/l7r/batch/<id>` - where its builder's tree is handed out and its one commit goes; empty for any other.
     pub base: String,
     pub at: String,
+    /// For a `why` `main` conflict the taking of main filed (464 T03, `staged.rs`): that tip of main; empty for any other.
+    pub main: String,
+    /// For a `why` `with` entry (464 T03): the revert that ejected its failing change, which must be on `develop` before it is
+    /// ready; empty for any other.
+    pub revert: String,
 }
 
 impl Repair {
@@ -114,7 +119,9 @@ impl Repair {
         let mut out: Vec<String> = Vec::new();
         // an arbiter's units are its ruling's words (`continue: fix the test`), and an integrate entry's its conflicting files, its
         // carry's stop lines or its push line (461 T95) - never red units, whatever their last word
-        let units = if self.why == "arbiter" || self.kind == INTEGRATE {
+        // ... save a red merge that took main (464 T03), whose units are the gate's red units
+        let red_main = self.why == "main" && self.main.is_empty();
+        let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
         } else {
             &self.units[..]
@@ -192,8 +199,17 @@ impl Repair {
         if self.why == "push" {
             return format!("the push's output {}", self.attempt);
         }
-        let log = format!("the carry's log {}", self.attempt);
-        if self.why != "conflict" || self.units.is_empty() {
+        // 464 T03: a red merge that took main is read from the gate's output; a taking's conflict from its merge, a revert that
+        // cannot be made from its revert, each with its stopping paths as a carry's conflict is
+        let log = match self.why.as_str() {
+            "main" if self.main.is_empty() => return format!("the gate's output {}", self.attempt),
+            "main" => format!("the merge {}", self.attempt),
+            "revert" => format!("the revert {}", self.attempt),
+            _ => format!("the carry's log {}", self.attempt),
+        };
+        if !["conflict", "main", "revert", "with"].contains(&self.why.as_str())
+            || self.units.is_empty()
+        {
             return log;
         }
         let shown = self.units.iter().take(NAMED).cloned().collect::<Vec<_>>();
@@ -356,6 +372,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
             out.extend(fixup(common, &e, &lane, &dones));
             continue;
         }
+        // a `why` `main` entry is filed with no eject line and no task (464 T03, `staged.rs`)
+        if staged::is_main(&e) {
+            out.extend(staged::main_open(common, &e, &lane, &dones));
+            continue;
+        }
         let id = e["repair"].as_str().unwrap_or_default();
         let ejects: Vec<&Value> = lane
             .iter()
@@ -435,6 +456,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
         if r.why == "arbiter" {
             ruled(&mut r, common, &lane, feature);
         }
+        r.revert = staged::revert_of(&r, &lane);
         out.push(r);
     }
     out
@@ -454,7 +476,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
                 t.tree.display()
             ))
         } else if crate::builder_brief::KINDS.contains(&r.brief_kind()) {
-            None
+            // a `with` entry waits until its failing change's revert is on `develop` (464 T03)
+            staged::waits(common, &r)
         } else {
             Some(format!(
                 "kind {} is no kind make builder-brief takes: brief its builder by hand",
@@ -468,6 +491,8 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     }
     o
 }
+
+pub mod staged;
 
 #[cfg(test)]
 mod tests;

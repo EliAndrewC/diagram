@@ -1,0 +1,209 @@
+//! The staged setting's integrate repairs (feature 464 T03; 461 plan D18, D21 step 5, D7's table): a `why` `main` entry - filed with
+//! no `eject` line and no task - offered while unanswered and, for a conflict the taking of main filed, while `staging` lacks that
+//! tip of main; a `why` `revert` entry briefed as a fix with its stopping paths; a `why` `with` entry passed over until the revert that
+//! ejected its failing change is on `develop`.
+
+use std::path::PathBuf;
+
+use super::super::*;
+use super::{git, put, sha};
+use crate::tempdir::TempDir;
+
+const WHO: [&str; 4] = ["-c", "user.name=t", "-c", "user.email=t@t"];
+
+/// A clone with `staging` and `develop` at one commit, and `main` a commit ahead of both (what the taking would merge).
+fn clone(tag: &str) -> (TempDir, PathBuf, String, String) {
+    let dir = TempDir::new(&format!("builder-queue-repairs-staged-{tag}"));
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q", "-b", "trunk"]);
+    let commit = |m: &str| {
+        git(
+            &clone,
+            &[&WHO[..], &["commit", "-q", "--allow-empty", "-m", m]].concat(),
+        );
+        sha(&clone, "HEAD")
+    };
+    let base = commit("base");
+    git(&clone, &["branch", "staging", &base]);
+    git(&clone, &["branch", "develop", &base]);
+    let main = commit("a filing on main");
+    let common = clone.join(".git");
+    (dir, common, base, main)
+}
+
+fn ids(rs: &[Repair]) -> Vec<&str> {
+    rs.iter().map(|r| r.id.as_str()).collect()
+}
+
+fn main_entry(id: &str, batch: &str, units: &str, attempt: &str) -> String {
+    format!(
+        r#"{{"utc": "2026-11-29T01:00:00Z", "repair": "{id}", "feature": "", "tasks": [], "kind": "integrate", "ejected": [], "batch": "{batch}", "why": "main", "units": [{units}], "attempt": "{attempt}"}}"#
+    )
+}
+
+/// RED FIRST: before T03 a `why` `main` entry had no `eject` line, so rule 1 never offered it - the conflict the taking of main filed
+/// waited for nobody.
+#[test]
+fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
+    let (_dir, common, _base, main) = clone("main");
+    let attempt = "git merge of origin/main 1234567890 into staging abcdefabcd, aborted";
+    let units = r#""rust/lib.rs (a line that is not prose)""#;
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!(
+            "{}\n",
+            main_entry("r1", &format!("main-{main}"), units, attempt)
+        ),
+    );
+    let took = format!(
+        r#"{{"utc": "2026-11-29T01:00:00Z", "event": "take-main", "main": "{main}", "conflict": ["rust/lib.rs"], "repair": "r1"}}"#
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{took}\n"));
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r1"]);
+    let r = &all[0];
+    // no task of its own: the entry's id is its task, the word `main` its feature, as the pool holds its tree
+    assert_eq!(
+        (r.key.as_str(), r.tasks.clone()),
+        ("main", vec!["r1".to_owned()])
+    );
+    assert_eq!(r.main, main);
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=r1 F=main KIND=fix REPAIR=r1"
+    );
+    assert_eq!(
+        r.read(),
+        format!("the merge {attempt}; in conflict: rust/lib.rs (a line that is not prose)")
+    );
+    assert!(r.crates().is_empty());
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r1"]);
+    // its tree held: in flight
+    let held = vec![crate::builder_pool::Tree {
+        tree: common.join("x"),
+        feature: "main".to_owned(),
+        tasks: vec!["r1".to_owned()],
+        since: String::new(),
+    }];
+    assert!(offer(&common, &held).ready.is_empty());
+    // staging takes that tip of main (the repair's merge moved onto it, or a later taking): closed
+    let clone = common.parent().unwrap();
+    git(&clone, &["branch", "-f", "staging", &main]);
+    assert!(open(&common).is_empty());
+    git(&clone, &["branch", "-f", "staging", &format!("{main}~1")]);
+    assert_eq!(ids(&open(&common)), ["r1"]);
+    // answered: closed
+    put(
+        &common.join("builder-pool.log"),
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "main r1", "commit": "fff", "repair_of": "r1"}
+"#,
+    );
+    assert!(open(&common).is_empty());
+}
+
+/// A merge that took main found red by the correctness tier's bisection (the lane's `snapshot/red.rs`, `main_red`): already on
+/// `staging`, so it is open until answered, read from the gate's output.
+#[test]
+fn a_red_merge_that_took_main_is_open_until_answered() {
+    let (_dir, common, _base, main) = clone("red");
+    let clone = common.parent().unwrap();
+    git(&clone, &["branch", "-f", "staging", &main]);
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!(
+            "{}\n",
+            main_entry(
+                "r2",
+                &format!("main-{main}"),
+                r#""rust/gate/crates/land test""#,
+                "/a/9-3.log"
+            )
+        ),
+    );
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r2"]);
+    assert!(all[0].main.is_empty());
+    assert_eq!(all[0].read(), "the gate's output /a/9-3.log");
+    // a red unit names its crate, as a fix's does
+    assert_eq!(all[0].crates(), ["rust/gate/crates/land"]);
+}
+
+/// A revert that cannot be made (D21 step 5): its `eject` line opens it as any other; briefed as a fix, read from the revert's
+/// output with its stopping paths.
+#[test]
+fn a_revert_that_cannot_be_made_is_briefed_with_its_stopping_paths() {
+    let (_dir, common, _base, _main) = clone("revert");
+    let entry = r#"{"utc": "2026-11-29T01:00:00Z", "repair": "r3", "feature": "462-x", "tasks": ["T5"], "kind": "integrate", "ejected": ["aaa"], "batch": "check-4", "why": "revert", "units": ["rust/a.rs"], "attempt": "git revert --no-commit of aaa on refs/heads/staging, newest first with the later hand-ins it stops on: rust/a.rs"}"#;
+    let eject = r#"{"utc": "2026-11-29T01:00:01Z", "event": "eject", "batch": "check-4", "change": "aaa", "repair": "r3", "why": "revert"}"#;
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &format!("{entry}\n"),
+    );
+    put(&common.join("l7r-lane/lane.jsonl"), &format!("{eject}\n"));
+    let o = offer(&common, &[]);
+    assert_eq!(ids(&o.ready), ["r3"]);
+    let r = &o.ready[0];
+    assert_eq!(
+        r.command(),
+        "make builder-brief T=T5 F=462 KIND=fix REPAIR=r3"
+    );
+    assert!(
+        r.read()
+            .starts_with("the revert git revert --no-commit of aaa"),
+        "{}",
+        r.read()
+    );
+    assert!(
+        r.read().ends_with("; in conflict: rust/a.rs"),
+        "{}",
+        r.read()
+    );
+}
+
+/// RED FIRST: a `why` `with` entry was offered at once - before the revert that took its failing change out had reached `develop`,
+/// so its fresh builder, branching from `develop`, met a conflict that was not yet its own.
+#[test]
+fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
+    let (_dir, common, base, revert) = clone("with");
+    let clone = common.parent().unwrap();
+    let entries = concat!(
+        r#"{"utc": "2026-11-29T01:00:00Z", "repair": "r4", "feature": "462-x", "tasks": ["T5"], "kind": "fix", "ejected": ["fff"], "batch": "check-4", "why": "red", "units": [], "attempt": "/a4.log"}"#,
+        "\n",
+        r#"{"utc": "2026-11-29T01:00:02Z", "repair": "r5", "feature": "462-x", "tasks": ["T6"], "kind": "integrate", "ejected": ["www"], "batch": "check-4", "why": "with", "units": ["rust/b.rs"], "attempt": "reverted with fff (repair r4) and carried back onto refs/heads/staging 1234, it stops - it rests on that change's lines"}"#,
+        "\n",
+    );
+    let lane = format!(
+        "{}\n{}\n{}\n",
+        format_args!(
+            r#"{{"utc": "2026-11-29T01:00:00Z", "event": "revert", "branch": "refs/heads/staging", "reverted": "fff", "to": "{revert}", "snapshot": "s", "with": ["www"]}}"#
+        ),
+        r#"{"utc": "2026-11-29T01:00:01Z", "event": "eject", "batch": "check-4", "change": "fff", "repair": "r4", "why": "red"}"#,
+        r#"{"utc": "2026-11-29T01:00:03Z", "event": "eject", "batch": "check-4", "change": "www", "repair": "r5", "why": "with", "with": "r4"}"#,
+    );
+    put(&common.join("l7r-lane/repairs.jsonl"), entries);
+    put(&common.join("l7r-lane/lane.jsonl"), &lane);
+    let r5 = open(&common).into_iter().find(|r| r.id == "r5").unwrap();
+    assert_eq!(r5.revert, revert);
+    let o = offer(&common, &[]);
+    assert_eq!(ids(&o.ready), ["r4"]);
+    let (passed, why) = &o.passed[0];
+    assert_eq!(passed.id, "r5");
+    assert_eq!(
+        why,
+        &format!(
+            "waits on develop: the revert {} that ejected its failing change is not on develop yet",
+            &revert[..10]
+        )
+    );
+    // develop moves to a snapshot holding the revert: ready
+    git(&clone, &["branch", "-f", "develop", &revert]);
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r4", "r5"]);
+    // a with entry whose revert line names no commit develop could hold waits (never offered on a guess)
+    git(&clone, &["branch", "-f", "develop", &base]);
+    put(
+        &common.join("l7r-lane/lane.jsonl"),
+        &lane.replace(&revert, "0000000000"),
+    );
+    assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
+}

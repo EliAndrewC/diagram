@@ -1,0 +1,411 @@
+//! RED FIRST (464 T03): a staged setting's integrate repair handed in - a taking's conflict as a MERGE commit onto `staging` (parents
+//! its tip and the entry's tip of main), a red merge's and a revert's repair as one plain commit there, a lost swap carried onto the
+//! tip that stands (cleanly, or stopped for the builder and resumed), no done ref and no `handed_in` kept, a revert's hand-in not
+//! refused for the failing change's uncarried done ref - and each way it refuses with nothing done.
+
+use std::cell::Cell;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::Reply;
+use l7r_shared::builder_pool::{self, Base};
+use l7r_shared::builder_queue::repairs;
+use l7r_shared::tempdir::TempDir;
+use serde_json::Value;
+
+use super::super::super::tests::has;
+use super::super::staged::{BETWEEN, HAND_IN_TRIES};
+use super::super::{none as clear, run};
+use super::{commit, held, holds, pool};
+
+const STAGING: &str = "refs/heads/staging";
+const SCRATCH: &str = "refs/l7r/hand-in/main-r1";
+
+/// The seam between a commit and its swap, cleared at the end.
+struct Seam;
+
+impl Seam {
+    fn set(seam: impl Fn() + 'static) -> Self {
+        BETWEEN.with(|b| *b.borrow_mut() = Some(Box::new(seam)));
+        Self
+    }
+}
+
+impl Drop for Seam {
+    fn drop(&mut self) {
+        BETWEEN.with(|b| *b.borrow_mut() = None);
+    }
+}
+
+/// A commit of `files` on `parent` in `root`, made without moving any ref.
+fn on(root: &Path, parent: &str, subject: &str, files: &[(&str, &str)]) -> String {
+    let side = root.join("../side");
+    if !side.exists() {
+        git(
+            root,
+            &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+        );
+    }
+    git(&side, &["checkout", "-q", "-f", "--detach", parent]);
+    commit(&side, subject, files);
+    git(&side, &["rev-parse", "HEAD"])
+}
+
+fn tip(root: &Path) -> String {
+    git(root, &["rev-parse", STAGING])
+}
+
+fn parents(root: &Path, sha: &str) -> Vec<String> {
+    git(root, &["rev-list", "--parents", "-n1", sha])
+        .split_whitespace()
+        .skip(1)
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The pool's log lines of `event`.
+fn events(root: &Path, event: &str) -> Vec<Value> {
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap_or_default();
+    log.lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter(|l| l["event"] == event)
+        .collect()
+}
+
+/// The tree held by `feature` `task`, briefed as a fix for `repair`.
+fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
+    let held = builder_pool::Tree {
+        tree: tree.to_path_buf(),
+        feature: feature.to_owned(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&root.join(".git"), &[held]).unwrap();
+    let brief = format!("{{\"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"{feature} {task}\", \"kind\": \"fix\", \"repair\": \"{repair}\"}}\n", tree.display());
+    let log = root.join(".git/builder-pool.log");
+    let had = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, had + &brief).unwrap();
+}
+
+/// The hand-in of `task` `feature` at `staged`, its message `msg`.
+fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
+    let args = [task.to_owned(), feature.to_owned()];
+    run(&args, tree, msg, "", &Ok(Base::Staged), &clear)
+}
+
+/// [`said_as`] with a Decisions list, which the default review tier asks.
+fn handed(tree: &Path, task: &str, feature: &str) -> Reply {
+    said_as(tree, task, feature, "the repair\n\nDecisions: none")
+}
+
+/// A world with a taking's conflict filed as r1: `staging` and main each changed `rust/lib.rs` from the clone's HEAD, the tree held
+/// for `main r1` and standing at `staging`'s tip with main merged in uncommitted, in conflict (as `land --keep merge` leaves it).
+/// With `taken` false the entry is a red merge's: no `take-main` line, the tree clean at the tip.
+fn main_world(tag: &str, taken: bool) -> (TempDir, PathBuf, PathBuf, String, String) {
+    let (dir, root, tree) = pool(tag);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let staging = on(&root, &base, "staging's", &[("rust/lib.rs", "fn s() {}\n")]);
+    git(&root, &["update-ref", STAGING, &staging]);
+    let main = on(&root, &base, "main's", &[("rust/lib.rs", "fn m() {}\n")]);
+    let entry = format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [], \"attempt\": \"a\"}}\n");
+    put(&root, ".git/l7r-lane/repairs.jsonl", &entry);
+    if taken {
+        let took = format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n");
+        put(&root, ".git/l7r-lane/lane.jsonl", &took);
+    }
+    hold(&root, &tree, "main", "r1", "r1");
+    git(&tree, &["checkout", "-q", "-f", "--detach", &staging]);
+    if taken {
+        let (rc, _) = super::super::super::unfinished::git(
+            &tree,
+            &["merge", "--no-commit", "--no-ff", &main],
+        )
+        .unwrap();
+        assert_ne!(rc, 0);
+    }
+    (dir, root, tree, staging, main)
+}
+
+/// The builder's resolution of the merge: both sides kept, added.
+fn resolved(tree: &Path) {
+    put(tree, "rust/lib.rs", "fn s() {}\nfn m() {}\n");
+    git(tree, &["add", "-A"]);
+}
+
+/// The repair kept: the `done` line answers it, `base` staged, no done ref, no `handed_in`, the entry closed and the tree free.
+fn answered(root: &Path, id: &str) {
+    let done = events(root, "done").pop().unwrap();
+    assert_eq!(
+        (&done["repair_of"], &done["base"], done.get("handed_in")),
+        (&Value::from(id), &Value::from("staged"), None)
+    );
+    assert_eq!(
+        git(
+            root,
+            &["for-each-ref", "--format=%(refname)", "refs/l7r/done"]
+        ),
+        ""
+    );
+    assert!(!holds(root, SCRATCH));
+    assert!(repairs::open(&root.join(".git")).iter().all(|r| r.id != id));
+    assert!(!held(root));
+}
+
+#[test]
+fn a_taking_s_conflict_hands_in_as_a_merge_of_staging_s_tip_and_that_tip_of_main() {
+    let (_dir, root, tree, staging, main) = main_world("integrate-main", true);
+    resolved(&tree);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(
+        &said.stdout,
+        &format!(
+            "hand-in: repair r1 (main) committed as the merge of main {} ",
+            &main[..10]
+        ),
+    );
+    has(
+        &said.stdout,
+        ", refs/heads/staging moved to it\nbuilder-done: ",
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [staging, main.clone()]);
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/lib.rs")]),
+        "fn s() {}\nfn m() {}"
+    );
+    // the merge left in progress was quit, nothing of it left in the tree
+    let merging = git(&tree, &["rev-parse", "--git-path", "MERGE_HEAD"]);
+    assert!(!tree.join(merging).exists());
+    answered(&root, "r1");
+    // staging holds main: the queue's own rule closes the conflict
+    assert_eq!(
+        git(&root, &["merge-base", "--is-ancestor", &main, STAGING]),
+        ""
+    );
+}
+
+#[test]
+fn a_red_merge_s_repair_is_one_plain_commit_on_staging_s_tip() {
+    let (_dir, root, tree, staging, _main) = main_world("integrate-red", false);
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(
+        &said.stdout,
+        "hand-in: repair r1 (main) committed as the commit ",
+    );
+    has(
+        &said.stdout,
+        ", 1 file(s), refs/heads/staging moved to it\n",
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [staging]);
+    assert_eq!(
+        git(&root, &["show", "--name-only", "--format=", &now]),
+        "rust/fix.rs"
+    );
+    answered(&root, "r1");
+}
+
+#[test]
+fn a_revert_s_repair_is_not_held_by_the_failing_change_s_uncarried_done_ref() {
+    let (_dir, root, tree) = pool("integrate-revert");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    // the failing change C on staging, kept at its done ref and not carried; a later change touching its lines on top
+    let c = on(
+        &root,
+        &base,
+        "9001 T01: the change",
+        &[("rust/lib.rs", "fn c() {}\n")],
+    );
+    let later = on(&root, &c, "later", &[("rust/lib.rs", "fn later() {}\n")]);
+    git(&root, &["update-ref", STAGING, &later]);
+    let done = "refs/l7r/done/9001-T01";
+    git(&root, &["update-ref", done, &c]);
+    put(&root, ".git/builder-pool.log", &format!("{{\"utc\": \"2026-11-29T00:00:00Z\", \"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"{c}\", \"handed_in\": true}}\n"));
+    put(&root, ".git/l7r-lane/repairs.jsonl", "{\"utc\": \"2026-11-29T01:00:00Z\", \"repair\": \"r2\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"9001-4\", \"why\": \"revert\", \"units\": [\"rust/lib.rs\"], \"attempt\": \"a\"}\n");
+    put(&root, ".git/l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-29T01:00:00Z\", \"event\": \"eject\", \"batch\": \"9001-4\", \"change\": \"{c}\", \"repair\": \"r2\", \"why\": \"revert\"}}\n"));
+    hold(&root, &tree, "9001", "T01", "r2");
+    git(&tree, &["checkout", "-q", "-f", "--detach", &later]);
+    let (rc, _) =
+        super::super::super::unfinished::git(&tree, &["revert", "--no-commit", &c]).unwrap();
+    assert_ne!(rc, 0);
+    put(&tree, "rust/lib.rs", "fn later_without_c() {}\n");
+    git(&tree, &["add", "-A"]);
+    let said = handed(&tree, "T01", "9001");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(
+        &said.stdout,
+        "hand-in: repair r2 (revert) committed as the commit ",
+    );
+    let now = tip(&root);
+    assert_eq!(parents(&root, &now), [later]);
+    // the failing change's done ref is left as it was, for its own repair to build on
+    assert_eq!(git(&root, &["rev-parse", done]), c);
+    let line = events(&root, "done").pop().unwrap();
+    assert_eq!(
+        (&line["repair_of"], line.get("handed_in")),
+        (&Value::from("r2"), None)
+    );
+    assert!(repairs::open(&root.join(".git")).is_empty());
+}
+
+#[test]
+fn a_lost_swap_carries_the_merge_onto_the_tip_that_stands() {
+    let (_dir, root, tree, _staging, main) = main_world("integrate-race", true);
+    resolved(&tree);
+    let once = Rc::new(Cell::new(false));
+    let (root_, once_) = (root.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let t = tip(&root_);
+            let other = on(
+                &root_,
+                &t,
+                "another hand-in",
+                &[("rust/other.rs", "fn o() {}\n")],
+            );
+            git(&root_, &["update-ref", STAGING, &other]);
+        }
+    });
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    has(
+        &said.stdout,
+        "(carried onto its new tip 1 time(s) after a lost swap)",
+    );
+    let now = tip(&root);
+    let ps = parents(&root, &now);
+    assert_eq!(ps[1], main);
+    assert_eq!(
+        git(&root, &["log", "-1", "--format=%s", &ps[0]]),
+        "another hand-in"
+    );
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/other.rs")]),
+        "fn o() {}"
+    );
+    assert_eq!(
+        git(&root, &["show", &format!("{now}:rust/lib.rs")]),
+        "fn s() {}\nfn m() {}"
+    );
+    answered(&root, "r1");
+}
+
+#[test]
+fn a_carry_that_stops_is_left_for_the_builder_and_the_next_run_commits_it() {
+    let (_dir, root, tree, staging, _main) = main_world("integrate-race-stop", false);
+    put(&tree, "rust/lib.rs", "fn fixed() {}\n");
+    let once = Rc::new(Cell::new(false));
+    let (root_, once_) = (root.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let t = tip(&root_);
+            let other = on(&root_, &t, "another", &[("rust/lib.rs", "fn other() {}\n")]);
+            git(&root_, &["update-ref", STAGING, &other]);
+        }
+    });
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "stops in conflict: rust/lib.rs");
+    let other = tip(&root);
+    assert_ne!(other, staging);
+    assert!(holds(&root, SCRATCH) && held(&root));
+    assert_eq!(events(&root, "hand-in-conflict").len(), 1);
+    // the builder resolves on the new tip; the next run commits there (the carry's pick quit first)
+    put(&tree, "rust/lib.rs", "fn fixed_on_other() {}\n");
+    git(&tree, &["add", "-A"]);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(
+        (said.code, said.stderr.as_str()),
+        (0, ""),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(parents(&root, &tip(&root)), [other]);
+    answered(&root, "r1");
+}
+
+#[test]
+fn past_the_bound_on_lost_swaps_the_work_is_left_uncommitted_on_its_head() {
+    let (_dir, root, tree, staging, _main) = main_world("integrate-bound", false);
+    put(&tree, "rust/fix.rs", "fn fix() {}\n");
+    let root_ = root.clone();
+    let _seam = Seam::set(move || {
+        let t = tip(&root_);
+        let n = git(&root_, &["rev-list", "--count", &t]);
+        let other = on(
+            &root_,
+            &t,
+            "another",
+            &[(&format!("rust/o{n}.rs"), "fn o() {}\n")],
+        );
+        git(&root_, &["update-ref", STAGING, &other]);
+    });
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    has(
+        &said.stderr,
+        &format!("was lost {} times running", HAND_IN_TRIES + 1),
+    );
+    // the work is uncommitted on the HEAD the last carry stood on, kept at the scratch ref too
+    assert!(holds(&root, SCRATCH) && held(&root));
+    assert_ne!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    has(&git(&tree, &["status", "--porcelain"]), "rust/fix.rs");
+}
+
+#[test]
+fn an_integrate_hand_in_refuses_with_nothing_done() {
+    let (_dir, root, tree, staging, main) = main_world("integrate-refused", true);
+    // an unmerged path still stands: the merge is quit, the path still unmerged, nothing committed
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "an unmerged path stands: rust/lib.rs");
+    assert_eq!(tip(&root), staging);
+    resolved(&tree);
+    // a commit made by hand off staging's chain
+    let away = on(&root, &main, "away", &[("rust/away.rs", "fn a() {}\n")]);
+    git(&tree, &["update-ref", "--no-deref", "HEAD", &away]);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "a commit made by hand stands there");
+    git(&tree, &["update-ref", "--no-deref", "HEAD", &staging]);
+    // no staging at all
+    git(&root, &["update-ref", "-d", STAGING]);
+    let said = handed(&tree, "r1", "main");
+    has(&said.stderr, "refs/heads/staging does not exist");
+    git(&root, &["update-ref", STAGING, &staging]);
+    // the review tier past the builder's (the default): a message with no Decisions list
+    let said = said_as(&tree, "r1", "main", "the repair");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "carries no Decisions: list");
+    assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
+    // the entry no longer open: staging holds that tip of main
+    git(&root, &["update-ref", STAGING, &main]);
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2);
+    has(&said.stderr, "and that entry is no longer open");
+    assert!(held(&root));
+}

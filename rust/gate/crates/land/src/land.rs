@@ -41,6 +41,7 @@ mod hand_in;
 pub use hand_in::base as hand_in_base;
 pub use hand_in::lane_started as hand_in_lane_started;
 mod inproc;
+mod keep;
 mod long_runs;
 mod memory;
 mod named;
@@ -778,6 +779,10 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
             )
         }
         // a builder's own base at start-base develop (461 T134): origin/main merged onto develop's tip, no branch moved
+        // a staged integrate repair's handout (464 T03): main merged, or a change reverted, uncommitted, its conflict kept
+        Some("--keep") if args.len() == 3 => {
+            return keep::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1], &args[2])
+        }
         Some("--merge-main") if args.len() == 2 => {
             return take_main::base::cli(&l7r_gate_task::tick::repo_root(cwd), &args[1])
         }

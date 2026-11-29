@@ -669,3 +669,163 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
         "{measured}"
     );
 }
+
+/// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id
+/// its task, no feature directory read, no task line, no departure asked - its tree handed out at `staging` with the land crate's
+/// `--keep merge <main>` door run there, its block exporting no feature and naming no plan section; a revert that cannot be made
+/// and a red merge each say where the tree stands; a `with` entry's line names its carry back.
+#[test]
+fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
+    let (dir, root) = world("brief-main");
+    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let staging = git(
+        &root,
+        &["commit-tree", &tree_of, "-p", "HEAD", "-m", "staging"],
+    );
+    git(&root, &["update-ref", "refs/heads/staging", &staging]);
+    let main = git(
+        &root,
+        &[
+            "commit-tree",
+            &tree_of,
+            "-p",
+            "HEAD",
+            "-m",
+            "a filing on main",
+        ],
+    );
+    let attempt = format!(
+        "git merge of origin/main {} into staging {}, aborted",
+        &main[..10],
+        &staging[..10]
+    );
+    put(
+        &root,
+        ".git/l7r-lane/repairs.jsonl",
+        &format!("{{\"repair\": \"r1\", \"feature\": \"\", \"tasks\": [], \"kind\": \"integrate\", \"ejected\": [], \"batch\": \"main-{main}\", \"why\": \"main\", \"units\": [\"rust/lib.rs (both changed)\"], \"attempt\": \"{attempt}\"}}\n"),
+    );
+    put(
+        &root,
+        ".git/l7r-lane/lane.jsonl",
+        &format!("{{\"event\": \"take-main\", \"main\": \"{main}\", \"conflict\": [\"rust/lib.rs\"], \"repair\": \"r1\"}}\n"),
+    );
+    let door = dir.join("keep-door");
+    let args = dir.join("keep-args");
+    write_executable(
+        &door,
+        &format!(
+            "#!/bin/sh\necho \"$@\" > {}\necho rust/lib.rs\nexit 3\n",
+            args.display()
+        ),
+    );
+    let e = Env {
+        land: vec![door.to_string_lossy().into_owned(), "land".to_owned()],
+        ..env(&dir)
+    };
+    let r = run(
+        &words(&["r1", "main", "fix", "", "", "", "", "", "", "r1"]),
+        &root,
+        &e,
+        "",
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = dir.join("repo-b1");
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    assert_eq!(
+        std::fs::read_to_string(&args).unwrap(),
+        format!("land --keep merge {main}\n")
+    );
+    let line = format!("REPAIR r1 (batch main-{main}, integrate: main not taken): your tree stands at staging's tip, origin/main {} merged in uncommitted - resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge. Read first: the merge {attempt}; in conflict: rust/lib.rs (both changed)\n", &main[..10]);
+    assert!(r.stdout.contains(&line), "{}", r.stdout);
+    assert!(!r.stdout.contains("SPECIFY_FEATURE"), "{}", r.stdout);
+    assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
+    assert!(
+        r.stdout.contains("`make builder-done T=r1 F=main MSG="),
+        "{}",
+        r.stdout
+    );
+    assert!(
+        r.stderr
+            .contains("left unmerged for the builder: rust/lib.rs"),
+        "{}",
+        r.stderr
+    );
+    assert_eq!(pool_of(&root)[0].holder(), "main r1");
+    let n = real_length(&r.stdout, &dir);
+    assert!(n < 2000, "{n}");
+    // the other staged entries' lines and handouts
+    let revert = Repair {
+        id: "r3".to_owned(),
+        kind: "integrate".to_owned(),
+        batch: "9001-4".to_owned(),
+        why: "revert".to_owned(),
+        attempt: "git revert --no-commit of x on staging".to_owned(),
+        units: vec!["rust/lib.rs".to_owned()],
+        changes: vec!["c".repeat(40)],
+        ..Repair::default()
+    };
+    assert_eq!(super::repair_line(&revert), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
+    fn a(t: &str) -> super::Ask<'_> {
+        super::Ask {
+            task: t,
+            feature: "9001",
+            kind: "fix",
+            jobs: 1,
+            measures: "",
+            crates: "",
+            blocks: "",
+            load: false,
+            entry: "",
+            repair: "r3",
+            sweep: false,
+        }
+    }
+    assert_eq!(
+        super::take(&a("T01"), "9001", Some(&revert)),
+        words(&[
+            "take",
+            "T01",
+            "9001",
+            "at=refs/heads/staging",
+            &format!("keep=revert:{}", "c".repeat(40))
+        ])
+    );
+    let red = Repair {
+        why: "main".to_owned(),
+        attempt: "/l/main-1.log".to_owned(),
+        units: vec!["rust/x test".to_owned()],
+        ..revert.clone()
+    };
+    assert!(super::repair_line(&red).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
+    assert_eq!(
+        super::take(&a("r3"), "main", Some(&red)),
+        words(&["take", "r3", "main", "at=refs/heads/staging"])
+    );
+    let with = Repair {
+        why: "with".to_owned(),
+        ..revert
+    };
+    assert!(super::repair_line(&with).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
+    assert_eq!(
+        super::take(&a("T01"), "9001", Some(&with)),
+        words(&["take", "T01", "9001", "conflict-kept"])
+    );
+    // its end, as the land crate's hand-in keeps it: the entry answered, `base` staged, no done ref, no `handed_in`
+    let f = crate::builder_done::found(&words(&["r1", "main"]), &root, "main r1: the merge", "")
+        .ok()
+        .unwrap();
+    let kept = f.integrated(&"c".repeat(40), "refs/heads/staging");
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    let said = format!("builder-done: {} committed as cccccccccc (\"main r1: the merge\"), the integrate repair's commit: refs/heads/staging moved onto it - no done ref, no hand-in for the lane to batch\n", tree.display());
+    assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done = log
+        .lines()
+        .rfind(|l| l.contains("\"event\":\"done\""))
+        .unwrap();
+    let answers = done.ends_with("\"repair_of\":\"r1\",\"base\":\"staged\"}");
+    assert!(answers && !done.contains("handed_in"), "{done}");
+    let refs = ["for-each-ref", "--format=%(refname)", "refs/l7r/done"];
+    assert_eq!(git(&root, &refs), "");
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+}
