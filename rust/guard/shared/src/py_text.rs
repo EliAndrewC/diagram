@@ -39,7 +39,15 @@ pub fn split(text: &str) -> Vec<&str> {
 /// `" ".join(text.split())`.
 #[must_use]
 pub fn collapse(text: &str) -> String {
-    split(text).join(" ")
+    // GUARD_EDIT_OK: 462 T566 - the words joined as they are found, no list of them built first (the research page reader's words)
+    let mut out = String::with_capacity(text.len());
+    for word in text.split(is_space).filter(|p| !p.is_empty()) {
+        if !out.is_empty() {
+            out.push(' ');
+        }
+        out.push_str(word);
+    }
+    out
 }
 
 /// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read (moved here from the gate's
