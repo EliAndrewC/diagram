@@ -1,0 +1,31 @@
+part 1 breakdown, 2026-11-28 (134 briefs), under the record plus `461 all`
+   28 briefed 461 of class bugfix: departure
+   53 briefed 461 of class none: departure
+    4 briefed 461 of class perf: match
+   10 briefed 461 of class perf: tie-break
+    2 briefed 462 of class bugfix: departure
+   18 briefed 462 of class none: departure
+    1 briefed 462 of class none: match
+    2 briefed 462 of class perf: departure
+    2 briefed 462 of class perf: match
+   14 briefed 462 of class perf: tie-break
+the picks, in runs (first and last brief each stood first for):
+  00:02:05Z-04:14:36Z  35 briefs  pick 462 T377  (class perf first, then feature 462 (share))
+  04:26:39Z-05:39:42Z   8 briefs  pick 462 T543,T545,T555,T146,T206,T107,T173,T120,T544  (class perf first, then feature 462 (share))
+  05:49:36Z-06:41:46Z  10 briefs  pick 462 T377  (class perf first, then feature 462 (share))
+  07:12:03Z-12:03:30Z   7 briefs  pick 462 T379  (class perf first, then feature 462 (share))
+  13:44:40Z-15:59:58Z  13 briefs  pick 462 T547  (class perf first, then feature 462 (share))
+  15:59:59Z-16:00:03Z   2 briefs  pick 462 T379  (class perf first, then feature 462 (share))
+  16:10:35Z-16:10:35Z   1 briefs  pick 462 T565  (class perf first, then feature 462 (share))
+  16:15:37Z-16:49:17Z   7 briefs  pick 462 T379  (class perf first, then feature 462 (share))
+  17:06:03Z-17:15:12Z   2 briefs  pick 461 T126  (class perf first, then feature 461 (all: every builder it can use))
+  17:16:34Z-18:51:18Z  19 briefs  pick 462 T379  (class perf first, then feature 462 (share))
+  19:28:28Z-19:28:28Z   2 briefs  pick 461 T130  (class perf first, then feature 461 (all: every builder it can use))
+  19:30:49Z-20:24:35Z   7 briefs  pick 461 T131  (class perf first, then feature 461 (all: every builder it can use))
+  20:39:57Z-20:53:49Z   6 briefs  pick 461 T130  (class perf first, then feature 461 (all: every builder it can use))
+  21:29:21Z-22:47:38Z   7 briefs  pick 461 T131  (class perf first, then feature 461 (all: every builder it can use))
+  23:06:07Z-23:18:45Z   2 briefs  pick 461 T132  (class perf first, then feature 461 (all: every builder it can use))
+  23:27:03Z-23:29:08Z   6 briefs  pick 461 T131  (class perf first, then feature 461 (all: every builder it can use))
+the replay's departure verdict against the live tool (a brief row's sched_ok is written only where the tool found a departure): none of 2026-11-28's rows carries one - the record took effect 05:49Z and no feature line was ever written, so no 461 brief was asked under `461 all`
+462 briefs that rank below a ready 461 task under `461 all` (class none, form share): 19
+462 briefs of a class (perf or bugfix), which `461 all` does not outrank: 20

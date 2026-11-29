@@ -1,0 +1,55 @@
+source replay-window-asrecorded.jsonl, form of 461: share, briefs: 59
+briefs by feature: {'461': 26, '462': 11, '464': 21, 'main': 1}
+picks by class: {'perf': 59}
+picks by feature: {'461': 59}
+verdicts: {'tie-break': 15, 'departure': 42, 'match': 2}
+verdicts by briefed feature:
+  461 {'tie-break': 3, 'match': 2, 'departure': 21}
+  462 {'tie-break': 10, 'departure': 1}
+  464 {'departure': 20, 'tie-break': 1}
+  main {'tie-break': 1}
+verdicts, briefs with SCHED_OK: {'departure': 41}
+verdicts, briefs without SCHED_OK: {'tie-break': 15, 'departure': 1, 'match': 2}
+departures:
+  2026-11-29T09:12:37Z t271 briefed 464 T05,T13,T21,T22,T19,T12,T11,T15,T29,T14,T27,T24,T28,T36 (none/2, fixup r34) | pick 461 T157 (class perf first, then feature 461 (share))
+  2026-11-29T09:51:46Z t271 briefed 464 T41 (bugfix/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks ever
+  2026-11-29T09:58:03Z t270 briefed 464 T42 (bugfix/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks ever
+  2026-11-29T10:12:07Z t269 briefed 464 T43 (bugfix/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks ever
+  2026-11-29T10:22:38Z t270 briefed 464 T45 (bugfix/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; lane-13's end owes T45 and T4
+  2026-11-29T10:24:58Z t271 briefed 464 T44 (bugfix/2, build-half) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; lane-13's end owes T44 (the r
+  2026-11-29T10:38:19Z t269 briefed 464 T44 (bugfix/2, closing-half) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; T44's closing half puts lane-
+  2026-11-29T10:52:57Z t269 briefed 464 T44 (bugfix/2, fix r36) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; repair r36 is the tier's own 
+  2026-11-29T11:05:13Z t269 briefed 464 T20 (none/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; T20 is lane-15's stop (a revi
+  2026-11-29T11:28:55Z t269 briefed 464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11, (none/2, fixup r38) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; r38 is the open batch's one f
+  2026-11-29T11:56:15Z t269 briefed 462 T612 (bugfix/2, fix) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; this entry is lane-16's block
+  2026-11-29T12:05:48Z t269 briefed 464 464:T05,464:T13,464:T21,464:T22,464:T19,464:T12,464:T11, (none/2, fixup r40) | pick 461 T157 (class perf first, then feature 461 (share)) | SCHED_OK 461 T157 edits ~/.claude/settings.json, the GM's to approve; r40 is the open batch's one f
+  2026-11-29T14:16:46Z t269 briefed 464 T40 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; 462 T572, T582, T604, T609 are 
+  2026-11-29T14:16:47Z t270 briefed 464 T48 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; 462 T572, T582, T604, T609 are 
+  2026-11-29T14:27:09Z t269 briefed 464 T18,T23,T26,T34,T39,T47,T49 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; these seven are done and owe on
+  2026-11-29T14:31:51Z t269 briefed 464 T51 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T14:34:31Z t270 briefed 464 T37 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T14:34:35Z t271 briefed 464 T35 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T14:43:47Z t269 briefed 461 T91,T99,T105,T106,T112,T117,T119,T154,T158 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; these nine are done and owe onl
+  2026-11-29T14:48:22Z t269 briefed 461 T91,T99,T105,T106,T112,T119,T154,T158 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; these eight are done and owe on
+  2026-11-29T14:50:32Z t269 briefed 461 T30 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; T30 is the original plan's Phas
+  2026-11-29T15:03:05Z t270 briefed 464 464:T48,464:T18,464:T23,464:T26,464:T34,464:T39,464:T47, (none/2, fixup r41) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; r41 is the open batch's one fix
+  2026-11-29T15:07:54Z t271 briefed 461 T97,T183 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:14:12Z t270 briefed 461 T185,T186 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:18:44Z t269 briefed 461 T128,T80 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:19:12Z t271 briefed 461 T111,T114 (none/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:35:09Z t270 briefed 461 T97,T183 (none/2, fix r42) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; r42 is the tier's own ejection
+  2026-11-29T15:42:00Z t271 briefed 461 T127,T115 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:43:45Z t269 briefed 461 T184 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T15:49:23Z t270 briefed 461 T187 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T16:01:05Z t271 briefed 461 T123,T116 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T16:08:37Z t269 briefed 461 T174 (bugfix/2, fix) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief
+  2026-11-29T16:19:46Z t270 briefed 464 464:T51,461:T91,461:T99,461:T105,461:T106,461:T112,461:T (none/2, fixup r43) | pick 461 T162 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; r43 is the open batch's one fix
+  2026-11-29T16:23:06Z t269 briefed 461 T156 (bugfix/2, fix) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T162 refused as too large a measurement for one brief; T161 a new mechanism, last
+  2026-11-29T16:35:39Z t269 briefed 461 T100 (none/2, fix) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the G
+  2026-11-29T16:38:25Z t270 briefed 461 T102 (none/2, fix) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the G
+  2026-11-29T16:46:54Z t270 briefed 461 T168 (bugfix/2, fix) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the G
+  2026-11-29T16:48:20Z t269 briefed 461 T31 (none/2, measurement) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the G
+  2026-11-29T17:05:29Z t270 briefed 464 464:T51,461:T91,461:T99,461:T105,461:T106,461:T112,461:T (none/2, fixup r45) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap - the GM's; r45
+  2026-11-29T17:07:53Z t269 briefed 461 T165 (bugfix/2, fix) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap - the GM's
+  2026-11-29T17:20:22Z t269 briefed 461 T83 (none/2, measurement) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap - the GM's
+  2026-11-29T17:21:17Z t270 briefed 461 T92,T148 (none/2, measurement) | pick 461 T159 (class perf first, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five while memguard killed at the cap - the GM's

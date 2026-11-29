@@ -1,0 +1,26 @@
+== [2026-11-29T08:46:00Z, 2026-11-29T16:46:00Z): 53 briefs (a free tree given each)
+  verdicts: {'tie-break': 15, 'departure': 36, 'match': 2}
+  departures: 36; with an escape: 35; with none: 1
+     11  pick 461 T157: waits on the GM: it edits ~/.claude/settings.json, his to approve  (09:51Z-12:05Z)
+      2  pick 461 T159: the GM's: it raises the builder count past the memguard cap  (16:35Z-16:38Z)
+     22  pick 461 T162: its own brief is refused by the sizing rule (too large a measurement for one brief)  (14:16Z-16:23Z)
+    none: 2026-11-29T09:12:37Z 464 T05,T13,T21,T22,T19,T12,T11,T15,T29,T14,T27,T24,T28,T36 (fixup r34) below the pick 461 T157 (class perf first, then feature 461 (share))
+  escapes on a brief that is no departure in the replay: 15 {'461 T135 - tie-break': 4, '462 T572 - tie-break': 2, '461 T157 - tie-break': 7, '461 T162 - tie-break': 2}
+== [2026-11-29T16:46:00Z, end]: 6 briefs (a free tree given each)
+  verdicts: {'departure': 6}
+  departures: 6; with an escape: 6; with none: 0
+      6  pick 461 T159: the GM's: it raises the builder count past the memguard cap  (16:46Z-17:21Z)
+  escapes on a brief that is no departure in the replay: 0 {}
+== escapes with no brief row within 3 s (a refused or repeated brief, or another command): 12
+      1  pick (no pick named): not a departure's ground: the close-out's changes saved as a patch, re-applied after the tree is
+      3  pick 461 T135: built and on main, owed only its tick (ticks are the develop-to-main tier's)
+      4  pick 461 T157: waits on the GM: it edits ~/.claude/settings.json, his to approve
+      1  pick 461 T159: the GM's: it raises the builder count past the memguard cap
+      3  pick 461 T162: its own brief is refused by the sizing rule (too large a measurement for one brief)
+== every escape since 2026-11-29T08:46:00Z: 68
+      1  pick (no pick named): not a departure's ground: the close-out's changes saved as a patch, re-applied after the tree is
+      7  pick 461 T135: built and on main, owed only its tick (ticks are the develop-to-main tier's)
+     22  pick 461 T157: waits on the GM: it edits ~/.claude/settings.json, his to approve
+      9  pick 461 T159: the GM's: it raises the builder count past the memguard cap
+     27  pick 461 T162: its own brief is refused by the sizing rule (too large a measurement for one brief)
+      2  pick 462 T572: measured not-to-build in its plan section, superseded

@@ -1,0 +1,68 @@
+{"utc": "2026-11-29T08:48:25Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:48:25Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:48:26Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:48:53Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:48:53Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:48:55Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main (bb7fb7c5c7, 443d439ba2), unticked only because ticks are the develop-to-main tier's; T136, T137 the same"}
+{"utc": "2026-11-29T08:51:44Z", "guard": "make", "rule": "sched-ok", "detail": "461 T135 built and on main, unticked only because ticks are the develop-to-main tier's; T136, T137 the same; 462 T572 measured not-to-build in its own plan section, superseded by T574"}
+{"utc": "2026-11-29T08:53:57Z", "guard": "make", "rule": "sched-ok", "detail": "462 T572 measured not-to-build in its own plan section, superseded by T574 (building)"}
+{"utc": "2026-11-29T08:59:00Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, outside the repository - the GM's to approve; 462 T572 measured not-to-build, superseded by T574"}
+{"utc": "2026-11-29T09:18:37Z", "guard": "make", "rule": "sched-ok", "detail": "462 T572 measured not-to-build in its own plan section, superseded by T574 (building); 461 T157 edits ~/.claude/settings.json, the GM's to approve"}
+{"utc": "2026-11-29T09:24:06Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T162 traces builds the slots do not bound, run after the night's load settles; 462 T572 superseded by T574 (landed on staging)"}
+{"utc": "2026-11-29T09:47:28Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; 462 T572 superseded by T574 (on staging)"}
+{"utc": "2026-11-29T09:47:28Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; 462 T572 superseded by T574 (on staging)"}
+{"utc": "2026-11-29T09:47:45Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T162 refused as too large a measurement for one brief; 462 T572 superseded by T574 (on staging)"}
+{"utc": "2026-11-29T09:51:46Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks every develop-to-main batch (lane-13 attempt 2)"}
+{"utc": "2026-11-29T09:58:02Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks every develop-to-main batch (lane-13 attempt 2)"}
+{"utc": "2026-11-29T10:12:07Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; the coverage debt blocks every develop-to-main batch (lane-13 attempt 2)"}
+{"utc": "2026-11-29T10:22:37Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; lane-13's end owes T45 and T44 (the round arbiter's ask:lane-13-t25)"}
+{"utc": "2026-11-29T10:24:50Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; lane-13's end owes T44 (the round arbiter's ask:lane-13-t25)"}
+{"utc": "2026-11-29T10:24:58Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; lane-13's end owes T44 (the round arbiter's ask:lane-13-t25)"}
+{"utc": "2026-11-29T10:28:53Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; 462 T572 superseded by T574 (on staging); T582 (lint inside builders) moot since builders lint no more"}
+{"utc": "2026-11-29T10:38:18Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T44's closing half puts lane-end onto staging"}
+{"utc": "2026-11-29T10:52:57Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; repair r36 is the tier's own ejection"}
+{"utc": "2026-11-29T11:05:13Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T20 is lane-15's stop (a review red beside a gate red went to a landing, not the fix-up)"}
+{"utc": "2026-11-29T11:06:55Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T162 refused as too large a measurement for one brief; 462 T572 superseded by T574; T582 moot (builders lint no more); T604 closed by its b"}
+{"utc": "2026-11-29T11:06:56Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; T162 refused as too large a measurement for one brief; 462 T572 superseded by T574; T582 moot (builders lint no more); T604 closed by its b"}
+{"utc": "2026-11-29T11:28:55Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; r38 is the open batch's one fix-up"}
+{"utc": "2026-11-29T11:55:47Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; this entry is lane-16's blocker"}
+{"utc": "2026-11-29T11:56:15Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; this entry is lane-16's blocker"}
+{"utc": "2026-11-29T11:57:43Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; r39 is the batch's merge of main"}
+{"utc": "2026-11-29T12:05:48Z", "guard": "make", "rule": "sched-ok", "detail": "461 T157 edits ~/.claude/settings.json, the GM's to approve; r40 is the open batch's one fix-up"}
+{"utc": "2026-11-29T14:16:46Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; 462 T572, T582, T604, T609 are closed by record later in this dozen"}
+{"utc": "2026-11-29T14:16:47Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; 462 T572, T582, T604, T609 are closed by record later in this dozen"}
+{"utc": "2026-11-29T14:16:48Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; 462 T572, T582, T604, T609 are closed by record later in this dozen"}
+{"utc": "2026-11-29T14:27:09Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; these seven are done and owe only their record"}
+{"utc": "2026-11-29T14:31:51Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T14:34:31Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T14:34:34Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T14:43:47Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; these nine are done and owe only their record"}
+{"utc": "2026-11-29T14:48:09Z", "guard": "discard", "rule": "discard-ok", "detail": "the close-out's changes saved as a patch, re-applied after the tree is re-held for eight tasks"}
+{"utc": "2026-11-29T14:48:21Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; these eight are done and owe only their record"}
+{"utc": "2026-11-29T14:50:32Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; T30 is the original plan's Phase 4"}
+{"utc": "2026-11-29T14:53:28Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:03:05Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; r41 is the open batch's one fix-up"}
+{"utc": "2026-11-29T15:07:54Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:14:03Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:14:12Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:18:44Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:19:12Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:35:09Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; r42 is the tier's own ejection"}
+{"utc": "2026-11-29T15:42:00Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:43:45Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T15:49:22Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T16:01:05Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T16:08:37Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T16:19:46Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; r43 is the open batch's one fix-up"}
+{"utc": "2026-11-29T16:21:26Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief"}
+{"utc": "2026-11-29T16:23:00Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:23:06Z", "guard": "make", "rule": "sched-ok", "detail": "461 T162 refused as too large a measurement for one brief; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:35:39Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the GM's; T162 refused as too large a measurement; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:37:54Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the GM's; T162 refused as too large a measurement; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:38:25Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the GM's; T162 refused as too large a measurement; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:46:54Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the GM's; T162 refused as too large a measurement; T161 a new mechanism, last"}
+{"utc": "2026-11-29T16:48:20Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap (11:01) - the GM's; T31 is the original plan's Phase 5, its window now met"}
+{"utc": "2026-11-29T17:05:29Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap - the GM's; r45 is the open batch's one fix-up"}
+{"utc": "2026-11-29T17:07:53Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap - the GM's"}
+{"utc": "2026-11-29T17:20:22Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap - the GM's"}
+{"utc": "2026-11-29T17:21:17Z", "guard": "make", "rule": "sched-ok", "detail": "461 T159 raises the builder count to five while memguard killed at the cap - the GM's"}
