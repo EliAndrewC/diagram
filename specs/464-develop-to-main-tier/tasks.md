@@ -40,3 +40,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T17 464 T03 follow-up: split rust/gate/crates/task/src/builder_tree.rs (1003 lines after T03 job 2, +3 past the 1,000-line bar; file-scale red in make quick) into a directory-module of about 666-line files, before T03 lands
       research: rendering
+- [ ] T18 record the knob DIFF_CAP (40,000, rust/gate/crates/lane/src/review.rs, 464 T06) in dev/audits/ with its covers: line: the audit-register check over origin/main..staging names it unrecorded beside T08's two
+      research: rendering
