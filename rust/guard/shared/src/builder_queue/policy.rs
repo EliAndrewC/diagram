@@ -243,7 +243,7 @@ pub enum Source {
     Repair(String),
     /// A queue entry, by its line.
     Entry(usize),
-    /// An open task no queue line names, by its place among the feature's boxes: named with the `make queue-add` that writes its line.
+    /// An open task no queue line names, by its place among the feature's boxes: named with the `make builder-brief` that hands it out (461 T178).
     Unlisted(usize),
 }
 
@@ -280,7 +280,7 @@ pub struct Work {
     pub key: String,
     pub tasks: Vec<String>,
     pub source: Source,
-    /// The command that hands it out (`make builder-brief ...`), or for an unlisted task the `make queue-add` that lists it.
+    /// The command that hands it out (`make builder-brief ...`), an unlisted task's too (461 T178).
     pub command: String,
     /// The classes its tasks are in.
     pub perf: bool,
@@ -447,7 +447,7 @@ pub struct Ground<'a> {
 }
 
 /// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
-/// open boxes no queue line names, no tree holds and no done ref keeps, each named by the `make queue-add` that lists it.
+/// open boxes no queue line names, no tree holds and no done ref keeps, each named by the `make builder-brief` that hands it out.
 fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     let names = listed(boards);
     let mut count: BTreeMap<&str, usize> = BTreeMap::new();
@@ -513,7 +513,9 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 key: key.clone(),
                 tasks: vec![id.clone()],
                 source: Source::Unlisted(k),
-                command: format!("make queue-add F={key} T={id} KIND={kind}"),
+                // GUARD_EDIT_OK: feature 461 T178 - the brief that hands it out, as a READY entry's command is (FR-012's builder
+                // tier briefs a task directly; a queue line is written only to quiet one that waits)
+                command: format!("make builder-brief T={id} F={key} KIND={kind}"),
                 perf: is_perf,
                 bugfix: bugfix(title),
             });
@@ -611,22 +613,24 @@ pub fn departs(r: &Ranking, w: Work) -> Option<&Ranked> {
 
 // GUARD_EDIT_OK: feature 461 T82 - one split of the ranking into the lines owed and the work to hand out, which the Stop guard and
 // the gate's three commands share, so none names a brief its departure test refuses
-/// WHAT A HANDOUT PATH NAMES (461 T82), of `work` - a ranking, best first, less any work a `SCHED_OK` ground passed over: the work no
-/// queue line names that ranks above the first listed work (each owed its `make queue-add` line first, best first), and that listed
-/// work - the queue entry or repair to hand out - unless an unlisted task above it outranks it by class or form (the module's steps
-/// 1 and 2). Such listed work is a DEPARTURE [`departs`] refuses at its brief, so it is not named: the step is the line owed, and once
-/// it is written its entry ranks first.
+// GUARD_EDIT_OK: feature 461 T178 - the first unlisted task is the pick itself, briefed as a READY entry is: under FR-012's builder
+// tier nothing is queued, and naming only its queue line left builder-next saying "the queue is empty" over 20-odd open class tasks
+/// WHAT A HANDOUT PATH NAMES (461 T82, T178), of `work` - a ranking, best first, less any work a `SCHED_OK` ground passed over: the
+/// pick, the ranking's first whatever its source - a queue entry, a repair, or an unlisted task offered by its `make builder-brief`,
+/// which [`departs`] never refuses (it shares the pick's task) - and, where the pick is unlisted, the other unlisted work ranked above
+/// every listed piece, best first. Listed work an unlisted task outranks is not named: its brief is a departure while that one stands.
 #[must_use]
 pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<&'a Ranked>) {
-    let at = work
-        .iter()
-        .position(|w| !matches!(w.work.source, Source::Unlisted(_)));
-    let unlisted = work[..at.unwrap_or(work.len())].to_vec();
-    let tier = |w: &Ranked| (w.key.0, w.key.1);
-    let pick = at
-        .map(|i| work[i])
-        .filter(|l| unlisted.first().is_none_or(|u| tier(u) == tier(l)));
-    (unlisted, pick)
+    let unlisted = |w: &&&Ranked| matches!(w.work.source, Source::Unlisted(_));
+    let Some(pick) = work.first().copied() else {
+        return (Vec::new(), None);
+    };
+    let rest = if unlisted(&&pick) {
+        work[1..].iter().take_while(unlisted).copied().collect()
+    } else {
+        Vec::new()
+    };
+    (rest, Some(pick))
 }
 
 /// THE ONE READER every handout path asks (FR-011): the clone at `clone`'s record, queues, pool, done refs, lane repairs and

@@ -327,9 +327,9 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     assert_eq!(
         said,
         vec![
-            "462 T550 Unlisted(2) make queue-add F=462 T=T550 KIND=fix",
-            "461 T82 Unlisted(2) make queue-add F=461 T=T82 KIND=fix",
-            "461 T81 Unlisted(1) make queue-add F=461 T=T81 KIND=fix",
+            "462 T550 Unlisted(2) make builder-brief T=T550 F=462 KIND=fix",
+            "461 T82 Unlisted(2) make builder-brief T=T82 F=461 KIND=fix",
+            "461 T81 Unlisted(1) make builder-brief T=T81 F=461 KIND=fix",
             "462 T301 Repair(\"r1\") make builder-brief T=T301 F=462 KIND=fix REPAIR=r1",
             "462 T533 Entry(2) make builder-brief T=T533 F=462 KIND=fix ENTRY=1",
             "462 T301 Entry(3) make builder-brief T=T301 F=462 KIND=fix ENTRY=1",
@@ -413,7 +413,7 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
     );
     assert_eq!(
         r.work[1].work.command,
-        "make queue-add F=461 T=T81 KIND=build-half"
+        "make builder-brief T=T81 F=461 KIND=build-half"
     );
     // met, and a feature the record names with no directory: neither names an unlisted task
     put(
@@ -496,14 +496,24 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
     let i = idle_of(crate::builder_queue::idle(&clone, 3)).unwrap();
     let first: Vec<&str> = i.unlisted.iter().map(|u| u.tasks.as_str()).collect();
     assert_eq!(first, ["461 T81", "461 T82"]);
-    assert_eq!(i.unlisted[0].command, "make queue-add F=461 T=T81 KIND=fix");
+    // 461 T178: the first unlisted task is the pick, offered by its brief as a READY entry is (FR-012's builder tier queues nothing)
+    assert_eq!(
+        i.unlisted[0].command,
+        "make builder-brief T=T81 F=461 KIND=fix"
+    );
     // GUARD_EDIT_OK: feature 461 T82 - 462's READY work, which 461's unlisted work outranks by form, is never named: its brief departs
     assert_eq!((i.tasks.as_str(), i.command.as_str()), ("", ""));
-    // the split itself: 461's two unlisted tasks hold 462's work back; past them (as a SCHED_OK ground passes them over) it is named
+    // the split itself: 461's first unlisted task is the pick, its second the rest ranked above 462's work; past them (as a
+    // SCHED_OK ground passes them over) 462's is named
     let r = ranked(&clone, "");
     let all: Vec<&Ranked> = r.work.iter().collect();
     let (above, pick) = handout(&all);
-    assert_eq!((above.len(), pick), (2, None));
+    let pick = pick.map(|p| p.work.name());
+    let above: Vec<String> = above.iter().map(|w| w.work.name()).collect();
+    assert_eq!(
+        (above, pick),
+        (vec!["461 T82".to_owned()], Some("461 T81".to_owned()))
+    );
     let (above, pick) = handout(&all[2..]);
     assert_eq!(
         (above.len(), pick.map(|p| p.work.key.as_str())),
@@ -573,4 +583,43 @@ fn the_stop_guard_passes_over_the_work_a_sched_ok_line_names() {
     let quiet = crate::builder_queue::idle_past(&clone, 3, all);
     assert_eq!(quiet, crate::builder_queue::Verdict::Quiet);
     assert_eq!(idle_of(quiet), None);
+}
+
+// GUARD_EDIT_OK: feature 461 T178 - the red-first case: a feature with a builders' queue and no live start still has its class work
+/// 461 T178 (found 2026-11-29): under FR-012's builder tier nothing runs `make task-start`, so a feature worked by builders has no
+/// live start (461's one start, T107, was unstarted) and the class walk, which read only started features, named none of its open
+/// bugfix and performance tasks to a caller preferring no feature - `make builder-next` and the pool-idle Stop guard - while
+/// `make builder-done`, preferring its own feature, named them all. A feature holding a builders' queue is walked too.
+#[test]
+fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_every_caller() {
+    let (_dir, clone) = world("queued-unstarted", "");
+    put(
+        &clone.join(".git/task-starts.jsonl"),
+        "{\"feature\": \"461-landing-lane\", \"task\": \"T107\", \"utc\": \"2026-11-28T11:42:55Z\"}\n{\"unstart\": {\"feature\": \"461-landing-lane\", \"task\": \"T107\"}, \"utc\": \"2026-11-28T12:23:42Z\"}\n",
+    );
+    let r = ranked(&clone, "");
+    let classed: Vec<String> = r
+        .work
+        .iter()
+        .filter(|w| w.class.is_some())
+        .map(|w| w.work.name())
+        .collect();
+    assert_eq!(classed, ["462 T550", "461 T82"]);
+    // a queue of another form (a page session's) walks no feature in: 9003's bugfix stays unnamed
+    put(
+        &clone.join("specs/9003-pages/tasks.md"),
+        "- [ ] T1 [bugfix] a page defect\n",
+    );
+    put(
+        &clone.join("specs/9003-pages/queue.txt"),
+        "not a builders' queue\n",
+    );
+    let r = ranked(&clone, "");
+    assert!(r.work.iter().all(|w| w.work.key != "9003"));
+    // a feature set down, its set-down after no start, stays set down
+    put(
+        &clone.join(".git/set-downs.jsonl"),
+        "{\"feature\": \"461-landing-lane\", \"utc\": \"2026-11-28T13:00:00Z\"}\n",
+    );
+    assert!(ranked(&clone, "").work.iter().all(|w| w.work.key != "461"));
 }

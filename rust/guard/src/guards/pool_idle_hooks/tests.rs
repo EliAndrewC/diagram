@@ -164,8 +164,9 @@ fn the_guard_blocks_a_stop_and_records_each_verdict() {
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }
 
-/// 451 T313's round-3 ruling (T421): an open performance task with no queue line is named FIRST, with the command that writes its
-/// line, whether or not an entry is READY; a line for it, `waits=` among them, quiets it.
+/// 451 T313's round-3 ruling (T421): an open performance task with no queue line is named FIRST, whether or not an entry is READY,
+/// since 461 T178 as the policy's pick with its `make builder-brief` (FR-012's builder tier queues nothing); a line for it,
+/// `waits=` among them, quiets it.
 #[test]
 fn an_open_performance_task_with_no_queue_line_is_named_first() {
     let (dir, clone) = world("unlisted", "T3 fix crates=rust/guard files=-\n");
@@ -181,7 +182,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
     // GUARD_EDIT_OK: feature 461 T82 - T3, classless, ranks below the unlisted performance work, so its brief would be a departure
     // make builder-brief refuses: the block names the lines owed and not T3 (policy::handout)
-    let want = format!("pool-idle: {} is free. FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first (1 more: make builder-next names them). Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  make queue-add F=451 T=T6 KIND=fix CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (class perf first, then share) (1 more: make builder-next names them); no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
@@ -189,7 +190,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
         "T3 fix files=- waits=GM\nT7 fix files=- waits=GM\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first. Write its line, CRATE= and FILES= from its task line, WAITS= only where it waits:\n  make queue-add F=451 T=T6 KIND=fix CRATE=\"<crates>\" FILES=\"<paths>\" [WAITS=\"<T<n> GM alone>\"]\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (class perf first, then share); no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // its line written with waits=: quiet
     put(
