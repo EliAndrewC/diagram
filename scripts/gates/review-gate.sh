@@ -179,9 +179,15 @@ fi
 # integrated) on a push that changes no drawing. The engine paths are the route's one list (`delta engine-paths`, `tree/delta.rs`
 # `is_engine`), which holds every file a drawing is drawn from; what only the page reads (feature 188) changes no legend. A map left
 # not current reads as a problem line, never as a legend, so nothing stale is owed or missed.
+# GUARD_EDIT_OK: 462 T590 - NOR DOES A PUSH THAT TOUCHES NOTHING A DRAWING IS DRAWN FROM: the route's list counts every `rust/**/*.rs`, so
+# 461 T169's hand-in (rust/gate/crates/lane alone, 2026-11-29) asked `--undrawn`, which named all seven live maps not current - the
+# tree's checkout had moved rust/guard/shared past both engine binaries - and the redraw rebuilt the Mode A engine and drew the two
+# compounds, 23.6 of the hand-in's 42 s. The redraw is asked only for a path an engine is built from or a map's spec
+# (`l7r-gate pool drawn-from`, `rust/gate/crates/pool/src/cache/engine.rs`'s `DRAWN_FROM`); a map left not current is a problem line.
 port=""
 undrawn=""
-if [ -n "$(printf '%s\n' "$changed" | "$RG_HERE/l7r-gate.sh" delta engine-paths 2>/dev/null)" ]; then
+mapfile -t delta_paths <<<"$changed"
+if [ -n "$("$RG_HERE/l7r-gate.sh" pool drawn-from "${delta_paths[@]}" 2>/dev/null)" ]; then
   undrawn="$("$RG_HERE/l7r-gate.sh" reviews owed --root "$ROOT" --undrawn 2>/dev/null)"
 fi
 unknown=()   # GUARD_EDIT_OK: feature 449 T232 - the hamlets whose units are not known at rust-only, recorded with the set-aside units

@@ -202,5 +202,35 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
     })
 }
 
+/// WHAT A LIVE MAP'S DRAWING IS DRAWN FROM (462 T590), as path prefixes from the tree's root: each engine's build sources (the
+/// launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates `rust/mode_a`'s Cargo.toml names, and
+/// the workspace's manifest, lock and linker config), and what the engines read that changes a drawing - the pool (its specs, hand
+/// sheets and notes) and the building types' declaration. A crate's every file counts, not its `.rs` alone: what is compiled in (the
+/// hamlet's knobs and tables) moves the binary's build id as its code does. What only the page reads (modal texts, `knobs.json`, the
+/// research fragments, feature 188) changes no legend and is left out. The review gate redraws a map only for a delta holding one of
+/// these: the route's engine list (`tree`'s `is_engine`, every `rust/**/*.rs`) counted a tooling crate's change, and 461 T169's hand-in
+/// (rust/gate/crates/lane alone) drew every map a stale engine binary left not current, 23.6 of its 42 s. `rust/guard` is left whole
+/// out but for `shared`, the one guard crate an engine links: the launcher's walk counts all of it, which errs toward a rebuild.
+pub const DRAWN_FROM: [&str; 12] = [
+    "rust/mode_a/",
+    "rust/phases/",
+    "rust/gate/crates/core/",
+    "rust/gate/crates/pool/",
+    "rust/gate/crates/registry/",
+    "rust/gate/crates/research/",
+    "rust/guard/shared/",
+    "rust/Cargo.toml",
+    "rust/Cargo.lock",
+    ".cargo/config.toml",
+    "pool/",
+    "l7r/diagram/buildings/types.json",
+];
+
+/// Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]).
+#[must_use]
+pub fn drawn_from(path: &str) -> bool {
+    DRAWN_FROM.iter().any(|p| path.starts_with(p))
+}
+
 #[cfg(test)]
 mod tests;

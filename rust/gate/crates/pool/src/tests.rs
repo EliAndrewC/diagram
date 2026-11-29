@@ -171,3 +171,30 @@ fn currency_asks_each_engine_once_and_answers_as_is_current() {
     f.edit("pool/magistracies/c/c.compound.json", "{\"edited\": 1}");
     assert!(!c.of("c"));
 }
+
+/// `drawn-from` prints the paths given that a live map's drawing is drawn from, a line each, and nothing for none (462 T590).
+#[test]
+fn drawn_from_names_the_paths_a_drawing_reads() {
+    let root = std::path::Path::new(".");
+    assert_eq!(
+        run(
+            root,
+            &[
+                "drawn-from",
+                "rust/gate/crates/lane/src/lane.rs",
+                "pool/hamlets/m/m.spec.json",
+                "rust/phases/src/lib.rs"
+            ]
+        ),
+        (
+            "pool/hamlets/m/m.spec.json\nrust/phases/src/lib.rs\n".to_owned(),
+            String::new(),
+            0
+        )
+    );
+    assert_eq!(
+        run(root, &["drawn-from", "rust/gate/crates/lane/src/lane.rs"]),
+        (String::new(), String::new(), 0)
+    );
+    assert!(run(root, &["nothing"]).1.contains("drawn-from <path>..."));
+}
