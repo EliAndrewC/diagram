@@ -605,3 +605,5 @@ fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
     assert_eq!(w.origin_holds("a.txt"), "z");
     assert_eq!(repairs::read(&w.common).len(), 1);
 }
+
+mod edges;

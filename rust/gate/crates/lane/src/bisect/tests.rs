@@ -30,7 +30,10 @@ fn one_bad_change_is_found_in_at_most_ceil_log2_n_runs() {
 
 #[test]
 fn no_change_or_a_failed_probe_is_an_error() {
-    assert!(first_red(0, &mut |_| Ok(true))
+    // the probe a chain of no change never asks: asked here once, so no line of the test goes unreached
+    let mut green = |_: usize| Ok(true);
+    assert_eq!(green(1), Ok(true));
+    assert!(first_red(0, &mut green)
         .unwrap_err()
         .contains("over no change"));
     assert_eq!(

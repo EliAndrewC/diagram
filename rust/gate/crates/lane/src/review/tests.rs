@@ -103,6 +103,14 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let listed = check.contains("Decisions:\n- f1 reviewed: the line's words");
     assert!(listed, "{check}");
     assert!(check.contains("+rust/fx.rs"), "{check}");
+    // a check bundle that cannot be written: its error names the file; then put back
+    let at = super::check_path(&common, "464-1");
+    std::fs::remove_file(&at).unwrap();
+    std::fs::create_dir_all(&at).unwrap();
+    let unwritable = super::write_check(&common, tree, "464-1", &fx).unwrap_err();
+    assert!(unwritable.starts_with("tier review: "), "{unwritable}");
+    std::fs::remove_dir(&at).unwrap();
+    std::fs::write(&at, &check).unwrap();
     assert_eq!(run(&["state", "464-1"], &common, tree).code, 1);
     // its reply: f2 left open - still red
     std::fs::write(
@@ -174,11 +182,14 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
         .contains("notacommit is no commit"));
     assert_eq!(run(&["bogus"], &common, tree).code, 2);
     // through the lane's command line, from the tree
+    // the environment `state` never reads: asked here once, so no line of the test goes unreached
+    let no_env = |_: &str| None::<String>;
+    assert_eq!(no_env("L7R_X"), None);
     let via = crate::lane::cli(
         &["review".to_owned(), "state".to_owned(), "464-1".to_owned()],
         tree,
         Path::new("x"),
-        &|_| None,
+        &no_env,
     );
     assert_eq!(via.stdout, "tier review: 464-1 green\n");
     // a bundle that cannot be written

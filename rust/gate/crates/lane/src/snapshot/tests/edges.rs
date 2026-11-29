@@ -1,0 +1,184 @@
+//! THE CORRECTNESS TIER'S EDGES (feature 464 T42, the night's coverage debt): the step's loop at rest after an ejection and its
+//! `staging` gone, an attempt file that cannot be made, `develop` moved by another writer during a run and during a bisection, a
+//! red the record places on several changes, a bisection ending on a change it cannot eject, and a revert that cannot be made.
+
+use std::cell::Cell;
+
+use super::*;
+
+/// One step with a tree that runs `on_tree` before each bringing and a make that runs `on_make(tree, attempt)` after `m`'s own.
+fn hooked(
+    w: &World,
+    m: &ByFile,
+    on_tree: &dyn Fn(),
+    on_make: &dyn Fn(&Path, &Path),
+) -> Result<bool, String> {
+    let checks = checks();
+    let clock = || 100.0;
+    let t = |c: &str| {
+        on_tree();
+        tree(&w.common, c)
+    };
+    let make = |tree: &Path, target: &str, attempt: &Path| {
+        let code = m.run(tree, target, attempt);
+        on_make(tree, attempt);
+        code
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &clock,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &make,
+    };
+    step(&tier, &mut None)
+}
+
+fn nothing() {}
+
+fn no_make(_: &Path, _: &Path) {}
+
+fn owed_lines(w: &World) -> Vec<String> {
+    of(w, "owed")
+        .iter()
+        .map(|l| l["line"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn the_loop_rests_where_staging_and_develop_meet_after_an_ejection_and_fails_where_staging_is_gone()
+{
+    // develop brought to staging's tip once the ejection is made: the loop's rest
+    let w = World::new("check-edge-rest");
+    let m = ByFile::new(&["bad.txt"]);
+    w.hand_in("bad.txt");
+    let moved = Cell::new(false);
+    let meet = || {
+        if !moved.get() && !of(&w, "eject").is_empty() {
+            moved.set(true);
+            git(&w.root, &["update-ref", DEVELOP, STAGING]);
+        }
+    };
+    assert_eq!(hooked(&w, &m, &meet, &no_make), Ok(true));
+    assert!(moved.get());
+    assert_eq!(of(&w, "snapshot").len(), 1);
+    // staging gone once the ejection is made: the step's error names it
+    let w = World::new("check-edge-gone");
+    w.hand_in("bad.txt");
+    let gone = Cell::new(false);
+    let drop_staging = || {
+        if !gone.get() && !of(&w, "eject").is_empty() {
+            gone.set(true);
+            git(&w.root, &["update-ref", "-d", STAGING]);
+        }
+    };
+    let e = hooked(&w, &m, &drop_staging, &no_make).unwrap_err();
+    assert!(e.contains("names no commit - make tiers-init"), "{e}");
+}
+
+#[test]
+fn an_attempt_file_that_cannot_be_made_is_the_step_s_error() {
+    let w = World::new("check-edge-attempt");
+    let m = ByFile::new(&["bad.txt"]);
+    w.hand_in("a2.txt");
+    let attempts = w
+        .common
+        .join(crate::log::DIR)
+        .join(crate::runner::run::ATTEMPTS);
+    std::fs::create_dir_all(attempts.join("check-1.log")).unwrap();
+    let e = hooked(&w, &m, &nothing, &no_make).unwrap_err();
+    assert!(e.contains("check-1.log"), "{e}");
+    // a prefix's attempt file that cannot be made: the bisection's error
+    let w = World::new("check-edge-prefix-attempt");
+    w.hand_in("a2.txt");
+    w.hand_in("bad.txt");
+    let attempts = w
+        .common
+        .join(crate::log::DIR)
+        .join(crate::runner::run::ATTEMPTS);
+    std::fs::create_dir_all(attempts.join("check-1-p1.log")).unwrap();
+    let e = hooked(&w, &m, &nothing, &no_make).unwrap_err();
+    assert!(e.contains("check-1-p1.log"), "{e}");
+}
+
+#[test]
+fn develop_moved_by_another_writer_during_a_run_or_a_bisection_is_an_error() {
+    // a green snapshot: develop moved while it ran
+    let w = World::new("check-edge-lost");
+    let m = ByFile::new(&["bad.txt"]);
+    w.hand_in("a2.txt");
+    let other = |_: &Path, _: &Path| {
+        git(&w.root, &["update-ref", DEVELOP, STAGING]);
+    };
+    let e = hooked(&w, &m, &nothing, &other).unwrap_err();
+    assert!(e.contains("while snapshot check-1 ran"), "{e}");
+    // a green prefix: develop moved while it was bisected
+    let w = World::new("check-edge-lost-prefix");
+    w.hand_in("a2.txt");
+    w.hand_in("bad.txt");
+    let prefix_moves = |_: &Path, attempt: &Path| {
+        if attempt.to_string_lossy().ends_with("-p1.log") {
+            git(&w.root, &["update-ref", DEVELOP, STAGING]);
+        }
+    };
+    let e = hooked(&w, &m, &nothing, &prefix_moves).unwrap_err();
+    assert!(e.contains("while snapshot check-1 was bisected"), "{e}");
+}
+
+#[test]
+fn a_red_the_record_places_on_several_changes_is_bisected_among_them() {
+    let w = World::new("check-edge-candidates");
+    let mut m = ByFile::new(&["crate_b/bad.rs"]);
+    m.phase = Some(("crate_b", w.common.clone()));
+    let a = w.hand_in("crate_b/a.rs");
+    let b = w.hand_in("crate_b/bad.rs");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let attribute = of(&w, "attribute");
+    assert_eq!(attribute[0]["how"], "candidates");
+    assert_eq!(attribute[0]["candidates"], serde_json::json!([a, b]));
+    assert_eq!(of(&w, "eject")[0]["change"], b.as_str());
+}
+
+#[test]
+fn a_bisection_ending_on_a_change_already_ejected_owes_one_line_and_moves_nothing() {
+    // red whatever is taken out: the base holds the bad file
+    let w = World::new("check-edge-unejectable");
+    let m = ByFile::new(&["a.txt"]);
+    let before = w.tip(DEVELOP);
+    let c = w.hand_in("c.txt");
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    assert_eq!(of(&w, "eject").len(), 1);
+    assert_eq!(of(&w, "eject")[0]["change"], c.as_str());
+    let said = owed_lines(&w);
+    let cannot = said
+        .iter()
+        .find(|l| l.contains("which it cannot eject"))
+        .unwrap();
+    assert!(cannot.contains(&c[..10]), "{cannot}");
+    assert_eq!(w.tip(DEVELOP), before);
+}
+
+#[test]
+fn a_revert_that_cannot_be_made_is_filed_and_develop_stays() {
+    let w = World::new("check-edge-cannot");
+    let mut m = ByFile::new(&["crate_b/m.rs"]);
+    m.phase = Some(("crate_b", w.common.clone()));
+    let before = w.tip(DEVELOP);
+    let c = w.hand_in("crate_b/m.rs");
+    // main's own change to the same file, on top of the change: the merge that takes it is never reverted with it
+    git(&w.root, &["merge", "-q", "--ff-only", &c]);
+    commit(&w.root, "crate_b/m.rs", "main\n");
+    git(&w.root, &["update-ref", MAIN, "HEAD"]);
+    assert_eq!(hooked(&w, &m, &nothing, &no_make), Ok(true));
+    let eject = of(&w, "eject");
+    assert_eq!(eject[0]["why"], "revert");
+    assert_eq!(eject[0]["change"], c.as_str());
+    let said = owed_lines(&w);
+    assert!(
+        said.iter()
+            .any(|l| l.contains("whose revert cannot be made")),
+        "{said:?}"
+    );
+    assert_eq!(w.tip(DEVELOP), before);
+}

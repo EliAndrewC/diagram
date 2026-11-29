@@ -210,7 +210,7 @@ fn main_is_taken_into_staging_before_the_snapshot() {
 fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     let w = World::new("check-errors");
     let m = Make {
-        codes: Vec::new(),
+        codes: vec![("hooks-test", 0)],
         calls: RefCell::new(Vec::new()),
     };
     let checks = checks();
@@ -240,6 +240,13 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
     let e = step(&tier, &mut None).unwrap_err();
     let took = "the correctness tier could not take main";
     assert!(e.starts_with(took), "{e}");
+    // main back and a change to run: the clock and the stand-in make asked, each target's exit read from its codes
+    git(&w.root, &["update-ref", MAIN, "HEAD"]);
+    w.hand_in("b.txt");
+    assert_eq!(step(&tier, &mut None), Ok(true));
+    assert_eq!(m.calls.borrow().len(), 2);
+    // a pool that refuses the production tree: its words the error
+    assert!(tree(&w.root.join("nowhere/.git"), "").is_err());
 }
 
 #[test]
@@ -581,4 +588,5 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     let _ = RED;
 }
 
+mod edges;
 mod pin;

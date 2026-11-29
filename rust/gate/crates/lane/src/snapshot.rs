@@ -244,13 +244,11 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
             .append(true)
             .open(attempt)
     };
-    let Ok(mut out) = open() else {
+    // the file and its second handle, for stderr, got together: a clone that fails is the open's -1 (464 T42: one exit, one line)
+    let Some((mut out, err)) = open().and_then(|o| o.try_clone().map(|e| (o, e))).ok() else {
         return -1;
     };
     let _ = writeln!(out, "== make {GOAL} {target} ==");
-    let Ok(err) = out.try_clone() else {
-        return -1;
-    };
     let mut c = std::process::Command::new("make");
     c.args(["--no-print-directory", GOAL, target])
         .current_dir(tree)

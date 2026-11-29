@@ -260,6 +260,11 @@ fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
     let read = Fix::read(&l, "lane-1");
     assert!(read.spent && !read.waiting);
     assert_eq!(read.commit, None);
+    // a drop with no commit to drop writes nothing
+    let mut none = read;
+    let n = w.lane().len();
+    assert_eq!(none.drop_off(&l, "lane-1"), Ok(()));
+    assert_eq!(w.lane().len(), n);
     // a batch that asked none
     assert!(!Fix::read(&l, "lane-9").spent);
 }

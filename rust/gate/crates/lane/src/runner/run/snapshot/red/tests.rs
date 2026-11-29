@@ -1,0 +1,306 @@
+//! The snapshot batch's red helpers on their own (feature 464 T42, the night's coverage debt): the candidate's revert when the
+//! ejection's commits do not pick (the change reverted alone, or neither, or its commit refused, or the ref moved), the cut's
+//! candidate formed again where a pick stops, a span's revert at a prefix's gate, the pool's line that cannot be written, the trees
+//! no ejection touches, a merge that took main found red, and a checkout that fails.
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+use l7r_shared::builder_pool::{self, Started, Tree};
+use serde_json::json;
+
+use super::super::super::{Lane, Redden};
+use super::*;
+use crate::attribute::Verdict;
+
+/// A clone whose base holds the feature's spec directory and a `make done` that passes; `f.txt` then written `x` by `e`, `y`, `z`,
+/// with `r1` (made at `y`) and `r2` (made at `z`) each its deletion, the stand-in of an ejection's revert.
+struct World {
+    _dir: l7r_shared::tempdir::TempDir,
+    root: PathBuf,
+    common: PathBuf,
+    base: String,
+    e: String,
+    y: String,
+    r1: String,
+    r2: String,
+}
+
+fn at(root: &Path, rel: &str, text: &str) -> String {
+    commit(root, rel, text);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+fn gone(root: &Path, from: &str) -> String {
+    git(root, &["checkout", "-q", "--detach", from]);
+    git(root, &["rm", "-q", "f.txt"]);
+    git(root, &["commit", "-qm", "revert"]);
+    git(root, &["rev-parse", "HEAD"])
+}
+
+fn world(tag: &str) -> World {
+    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let root = dir.join("clone");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    commit(&root, "specs/461-x/tasks.md", "- [ ] T01 one\n");
+    let base = at(&root, "Makefile", "done:\n\t@true\n");
+    // e's record file beside its code: a revert of e alone puts it back as the tree has it
+    put(&root, "specs/461-x/notes.md", "n\n");
+    let e = at(&root, "f.txt", "x\n");
+    let y = at(&root, "f.txt", "y\n");
+    let r1 = gone(&root, &y);
+    git(&root, &["checkout", "-q", "--detach", &y]);
+    let z = at(&root, "f.txt", "z\n");
+    let r2 = gone(&root, &z);
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    let common = root.join(".git");
+    World {
+        _dir: dir,
+        root,
+        common,
+        base,
+        e,
+        y,
+        r1,
+        r2,
+    }
+}
+
+fn lane(w: &World) -> Lane<'_> {
+    Lane {
+        common: &w.common,
+        now: &|| 0.0,
+        env: &|_| None,
+        moved: Box::leak(Box::default()),
+    }
+}
+
+fn hand_in(commit: &str) -> HandIn {
+    HandIn {
+        feature: "461".to_owned(),
+        tasks: vec!["T01".to_owned()],
+        commit: commit.to_owned(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    }
+}
+
+fn reset(w: &World, to: &str) {
+    clean(&w.root);
+    git(&w.root, &["checkout", "-q", "--detach", to]);
+}
+
+#[test]
+fn the_candidate_s_revert_falls_back_to_the_change_alone_and_each_way_it_cannot_be_made_is_said() {
+    let w = world("lane-red-onto");
+    let h = hand_in(&w.e);
+    let name = ref_of("lane-1");
+    let s = Snap {
+        id: "lane-1",
+        d: &w.y,
+        tree: &w.root,
+    };
+    // no candidate
+    let e = onto_candidate(&s, &h, &[], "r").unwrap_err();
+    assert!(e.contains("names no commit"), "{e}");
+    // a candidate that is no commit: it cannot be checked out
+    let tree_obj = git(&w.root, &["rev-parse", &format!("{}^{{tree}}", w.base)]);
+    git(&w.root, &["update-ref", &name, &tree_obj]);
+    let e = onto_candidate(&s, &h, &[], "r").unwrap_err();
+    assert!(e.contains("could not be checked out"), "{e}");
+    // at e: r1 (made at y) does not pick, so e is reverted alone and committed
+    git(&w.root, &["update-ref", &name, &w.e]);
+    let (first, gained) = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap();
+    assert_eq!(gained, [first.clone()]);
+    assert_eq!(git(&w.root, &["rev-parse", &name]), first);
+    assert!(!w.root.join("f.txt").exists());
+    // at y: neither r2 (made at z) nor a revert of e applies
+    reset(&w, &w.base);
+    git(&w.root, &["update-ref", &name, &w.y]);
+    let e = onto_candidate(&s, &h, &[w.r2.clone()], &w.r2).unwrap_err();
+    assert!(e.starts_with("neither "), "{e}");
+    // at e again, the commit refused by a hook
+    reset(&w, &w.base);
+    git(&w.root, &["update-ref", &name, &w.e]);
+    let hook = w.common.join("hooks/pre-commit");
+    l7r_gate_core::write_executable(&hook, "#!/bin/sh\nexit 1\n");
+    let e = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    assert!(e.contains("could not be committed"), "{e}");
+    std::fs::remove_file(&hook).unwrap();
+    // the ref locked by another writer: it cannot be moved
+    reset(&w, &w.base);
+    let lock = w.common.join(format!("{name}.lock"));
+    std::fs::write(&lock, "").unwrap();
+    let e = onto_candidate(&s, &h, &[w.r1.clone()], &w.r1).unwrap_err();
+    assert!(e.contains("moved while it was reverted"), "{e}");
+    std::fs::remove_file(&lock).unwrap();
+}
+
+#[test]
+fn the_cut_s_candidate_takes_an_ejection_again_by_reverting_it_alone_and_says_what_it_cannot() {
+    let w = world("lane-red-reform");
+    let l = lane(&w);
+    let line = |id: &str, fields: serde_json::Value| {
+        let mut v = fields;
+        v["batch"] = json!(id);
+        crate::log::append(&w.common, "2026-11-29T00:00:00Z", "revert", &v).unwrap();
+    };
+    // a cut that cannot be checked out
+    let e = reform(&l, "lane-1", &w.root, "nosuchcommit", None).unwrap_err();
+    assert!(e.contains("could not be checked out"), "{e}");
+    // at e: a revert line of a change the cut does not hold passed by; e's line, with no `commits`, its `to` r1 - which does not
+    // pick at e, so e is reverted alone
+    line(
+        "lane-2",
+        json!({"branch": ref_of("lane-2"), "reverted": w.r2, "to": w.r2}),
+    );
+    line(
+        "lane-2",
+        json!({"branch": ref_of("lane-2"), "reverted": w.e, "to": w.r1}),
+    );
+    assert_eq!(reform(&l, "lane-2", &w.root, &w.e, None), Ok(false));
+    let formed = git(&w.root, &["rev-parse", &ref_of("lane-2")]);
+    assert_eq!(git(&w.root, &["rev-parse", &format!("{formed}^")]), w.e);
+    // at y: neither r2 nor e's revert applies - the ejected code would return
+    line(
+        "lane-3",
+        json!({"branch": ref_of("lane-3"), "reverted": w.e, "commits": [w.r2]}),
+    );
+    let e = reform(&l, "lane-3", &w.root, &w.y, None).unwrap_err();
+    assert!(e.contains("cannot be made again at its cut"), "{e}");
+    // the ref locked: the cut's candidate cannot be moved
+    line(
+        "lane-4",
+        json!({"branch": ref_of("lane-4"), "reverted": w.e, "commits": [w.r1]}),
+    );
+    let lock = w.common.join(format!("{}.lock", ref_of("lane-4")));
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    std::fs::write(&lock, "").unwrap();
+    let e = reform(&l, "lane-4", &w.root, &w.e, None).unwrap_err();
+    assert!(e.contains("could not be moved"), "{e}");
+}
+
+#[test]
+fn a_span_s_revert_at_a_prefix_s_gate_falls_back_to_the_change_s_and_else_reads_red() {
+    let w = world("lane-red-gate");
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    let todo = [&h];
+    // no session's environment reaches the test (451 T38)
+    assert_eq!((l.env)("L7R_EVENTS_DIR"), None);
+    // at e: r1 does not pick, e's revert does; the gate runs, green
+    reset(&w, &w.e);
+    let span = (0, w.e.clone(), 1, w.r1.clone());
+    assert_eq!(
+        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.e, 1, 1),
+        Ok(true)
+    );
+    let run = crate::log::read(&w.common).pop().unwrap();
+    assert_eq!(run["reverted"], json!([w.r1]));
+    // at y: neither applies - read red, nothing run
+    reset(&w, &w.y);
+    let span = (0, w.e.clone(), 1, w.r2.clone());
+    assert_eq!(
+        gate(&l, "lane-1", &w.root, &todo, &[&span], &w.y, 1, 2),
+        Ok(false)
+    );
+}
+
+#[test]
+fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
+    let w = world("lane-red-main");
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    let snap = Snap {
+        id: "lane-1",
+        d: &w.y,
+        tree: &w.root,
+    };
+    let red = Redden {
+        n: 1,
+        attempt: "/a/lane-1-1.log".to_owned(),
+        units: vec!["lib/two test".to_owned()],
+        one_pass: Vec::new(),
+        verdict: Verdict::Unplaced,
+    };
+    let said = main_red(&l, &snap, &[&h], &w.y, &red).unwrap();
+    assert!(said.contains("the merge that took main"), "{said}");
+    let entry = &crate::repairs::read(&w.common)[0];
+    assert_eq!(entry["why"], "main");
+    assert_eq!(entry["batch"], format!("main-{}", w.y).as_str());
+}
+
+#[test]
+fn the_pool_s_line_that_cannot_be_written_and_the_trees_no_ejection_touches() {
+    let w = world("lane-red-pool");
+    // trees not started, or started on a base without the change: no line
+    let tree = |name: &str| Tree {
+        tree: w.root.with_file_name(name),
+        feature: "461".to_owned(),
+        tasks: vec!["T09".to_owned()],
+        since: "2026-11-29T00:00:00Z".to_owned(),
+    };
+    builder_pool::write(&w.common, &[tree("unstarted"), tree("before")]).unwrap();
+    let start = Started {
+        start: "develop".to_owned(),
+        base: w.base.clone(),
+    };
+    builder_pool::set_started(&w.common, &w.root.with_file_name("before"), &start).unwrap();
+    assert_eq!(built_on_refused(&w.common, &w.root, "lane-1", &w.e), Ok(()));
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let refused = std::fs::read_to_string(&log).unwrap_or_default();
+    assert!(!refused.contains(BUILT_ON_REFUSED), "{refused}");
+    // the pool's log a directory: its line cannot be written
+    let _ = std::fs::remove_file(&log);
+    std::fs::create_dir_all(&log).unwrap();
+    assert!(pool_line(&w.common, &json!({}))
+        .unwrap_err()
+        .starts_with("lane: "));
+    // a tip that cannot be checked out is not brought onto main
+    assert!(!onto_main(&w.root, "nosuchcommit"));
+}
+
+#[test]
+fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_taken_and_a_hold_with_no_command(
+) {
+    let w = world("lane-red-batch-edges");
+    let l = lane(&w);
+    let h = hand_in(&w.e);
+    // no develop: no batch
+    let none = std::collections::BTreeSet::new();
+    let ran = super::super::step(&l, &[h.clone()], &[h.clone()], &none, &[]);
+    assert_eq!(ran, Ok(false));
+    // a held change the snapshot's chain does not hold: the cut's error names it
+    git(
+        &w.root,
+        &["update-ref", "refs/remotes/origin/main", &w.base],
+    );
+    let e = super::super::ahead_of(&w.root, &w.base, &w.e).unwrap_err();
+    assert!(e.contains("is not on develop's snapshot"), "{e}");
+    // main that cannot be taken into staging after a push (no staging): its own owed line
+    reset(&w, &w.base);
+    assert_eq!(super::super::after_push(&l, "lane-1", &w.root), Ok(()));
+    let owed = crate::log::read(&w.common).pop().unwrap();
+    let said = owed["line"].as_str().unwrap();
+    let untaken = said.contains("main could not be taken into staging");
+    assert!(untaken, "{said}");
+    // a hold whose rows name no command: its line names none
+    let held = super::super::Held {
+        rows: vec!["held by T09".to_owned()],
+        commands: Vec::new(),
+        changes: vec![h],
+        attempt: "/a/lane-2-1.log".to_owned(),
+    };
+    assert_eq!(
+        super::super::ended_by_hold(&l, "lane-2", &w.y, &w.root, &held, 1),
+        Ok(())
+    );
+    let line = crate::log::read(&w.common).pop().unwrap();
+    let said = line["line"].as_str().unwrap();
+    let named = said.contains("is held (held by T09) - the next snapshot forms");
+    assert!(named, "{said}");
+}

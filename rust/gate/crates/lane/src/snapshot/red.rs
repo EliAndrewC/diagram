@@ -460,3 +460,6 @@ fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> 
         short(h.d)
     ))
 }
+
+#[cfg(test)]
+mod tests;

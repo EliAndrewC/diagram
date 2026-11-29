@@ -299,3 +299,67 @@ fn the_lane_s_wake_reads_none_of_the_tier_s_lines() {
     ];
     assert_eq!(crate::wake::lane_only(all.clone()), all[..1]);
 }
+
+/// A stand-in runner that ignores TERM (`trap '' TERM`, kept across its `exec`) and holds the tier's lock.
+fn deaf_launcher(dir: &Path) -> PathBuf {
+    let exe = dir.join("l7r-gate-deaf.sh");
+    l7r_gate_core::write_executable(
+        &exe,
+        "#!/bin/sh\ntrap '' TERM\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nexec sleep 30\n",
+    );
+    exe
+}
+
+/// A stand-in runner that holds the tier's lock until its stop request is left, then ends.
+fn heeding_launcher(dir: &Path) -> PathBuf {
+    let exe = dir.join("l7r-gate-heeds.sh");
+    l7r_gate_core::write_executable(
+        &exe,
+        "#!/bin/sh\nexec 9<>\"$5/l7r-lane/check.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$5/l7r-lane/check.lock\"\nwhile [ ! -f \"$5/l7r-lane/check-stop-request\" ]; do sleep 0.05; done\n",
+    );
+    exe
+}
+
+#[test]
+fn a_runner_deaf_to_term_is_killed_and_a_stop_line_that_cannot_be_written_is_said() {
+    let w = world("check-runner-deaf", true);
+    let exe = deaf_launcher(&w.root);
+    assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
+    let pid = holder(&w.common).unwrap();
+    // the lane's log a directory: the stop line cannot be written
+    let log = w.common.join("l7r-lane/lane.jsonl");
+    let _ = std::fs::remove_file(&log);
+    std::fs::create_dir_all(&log).unwrap();
+    let now = stop(&w.common, true, 0.5);
+    assert_eq!(
+        now.stdout,
+        format!("lane: the correctness tier's runner (pid {pid}) stopped at once (NOW=1)\n")
+    );
+    assert!(!now.stderr.is_empty());
+    assert!(holder(&w.common).is_none());
+}
+
+#[test]
+fn a_runner_that_heeds_its_stop_request_is_said_stopped_after_its_snapshot() {
+    let w = world("check-runner-heeds", true);
+    let exe = heeding_launcher(&w.root);
+    assert_eq!(start(&w.common, &exe, "setsid", WAIT_S).code, 0);
+    let pid = holder(&w.common).unwrap();
+    let asked = stop(&w.common, false, 5.0);
+    assert_eq!(
+        asked.stdout,
+        format!("lane: the correctness tier's runner (pid {pid}) stopped after its snapshot in flight\n")
+    );
+}
+
+#[test]
+fn the_detached_runner_sleeps_its_poll_between_steps_until_idle() {
+    let w = world("check-runner-polls", true);
+    let env = |k: &str| Some(if k == "LANE_IDLE_S" { "3" } else { "0.2" }.to_owned());
+    let said = work_cli(&w.common, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        said.stdout,
+        "lane: the correctness tier's runner stopped (idle)\n"
+    );
+}

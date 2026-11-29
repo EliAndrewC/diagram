@@ -1,0 +1,211 @@
+//! A SNAPSHOT BATCH'S RED, ITS EDGES (feature 464 T42, the night's coverage debt): a first-pass row naming two changes, the second
+//! reverted with the first and so passed by; a green prefix whose push fails; a prefix that cannot take main; and a bisection that
+//! ends on a merge that took main.
+
+use super::*;
+
+const REFUSED: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01, T02: owe their claims round (specs/461-x/notes.md)\n";
+
+fn ejected(w: &World) -> Vec<String> {
+    of(w, "eject")
+        .iter()
+        .map(|x| x["change"].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[test]
+fn a_row_naming_two_changes_ejects_the_first_and_passes_by_the_second_reverted_with_it() {
+    let w = bad_world("lane-snapshot-refused-with");
+    let one = w.on_develop_all("T01", &[("a.txt", "a\n"), ("specs/461-x/notes.md", "n\n")]);
+    let two = w.on_develop("T02", "a.txt", "b\n");
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    for t in ["T01", "T02"] {
+        std::fs::write(w.common.join(format!("refuse-{t}")), REFUSED).unwrap();
+    }
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let gone = ejected(&w);
+    assert!(gone.contains(&one) && gone.contains(&two), "{gone:?}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([three]));
+}
+
+#[test]
+fn a_green_prefix_whose_push_fails_still_reads_green_and_the_bad_change_is_ejected() {
+    let w = bad_world("lane-snapshot-prefix-push");
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "c.txt", "c\n");
+    std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
+    std::fs::write(w.common.join("push-fail"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(ejected(&w)[0], two);
+    let failed = of(&w, "push");
+    assert!(failed.iter().any(|x| x["failed"] == true), "{failed:?}");
+}
+
+#[test]
+fn a_prefix_that_cannot_take_main_reads_red() {
+    let w = bad_world("lane-snapshot-prefix-main");
+    let one = w.on_develop("T01", "f.txt", "t\n");
+    w.on_develop_all("T02", &[("f.txt", "m\n"), ("bad.txt", "b\n")]);
+    std::fs::write(w.common.join("bad"), "bad.txt\n").unwrap();
+    // main's own f.txt, as the whole snapshot has it: the snapshot takes main clean, its first change alone does not
+    put(&w.clone, "f.txt", "m\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main's f.txt"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(ejected(&w)[0], one);
+}
+
+#[test]
+fn a_bisection_ending_on_a_merge_that_took_main_files_one_integrate_entry() {
+    let w = bad_world("lane-snapshot-bisect-merge");
+    w.on_develop("T01", "a.txt", "a\n");
+    // a side commit of main's, merged into develop with a file of the merge's own
+    let side = w.dir.path().join("side");
+    git(
+        &w.clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &side.to_string_lossy(),
+            "origin/main",
+        ],
+    );
+    put(&side, "s.txt", "s\n");
+    git(&side, &["add", "-A"]);
+    git(&side, &["commit", "-qm", "main's side"]);
+    let s = git(&side, &["rev-parse", "HEAD"]);
+    let develop = git(&w.clone, &["rev-parse", "refs/heads/develop"]);
+    git(&side, &["checkout", "-q", "--detach", &develop]);
+    git(&side, &["merge", "-q", "--no-ff", "--no-commit", &s]);
+    put(&side, "evil.txt", "e\n");
+    git(&side, &["add", "-A"]);
+    git(&side, &["commit", "-qm", "take main"]);
+    let merge = git(&side, &["rev-parse", "HEAD"]);
+    for b in ["refs/heads/staging", "refs/heads/develop"] {
+        git(&w.clone, &["update-ref", b, &merge]);
+    }
+    w.on_develop("T02", "b.txt", "b\n");
+    std::fs::write(w.common.join("bad"), "evil.txt\n").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let entries = repairs::read(&w.common);
+    assert!(
+        entries
+            .iter()
+            .any(|x| x["why"] == "main" && x["batch"] == format!("main-{merge}").as_str()),
+        "{entries:?}"
+    );
+}
+
+/// The gate's red record placing the change that touches `lib/two` (the batch's [`super::super::super::PHASE`]).
+fn placed_on(w: &World, task: &str) {
+    std::fs::write(
+        w.common.join(format!("phase-{task}")),
+        super::super::super::PHASE,
+    )
+    .unwrap();
+}
+
+#[test]
+fn a_task_pinned_red_before_is_ejected_and_held_for_the_round_arbiter() {
+    let w = bad_world("lane-snapshot-held");
+    // its earlier hand-in, ejected red in another batch: its first pin
+    let earlier = w.on_develop("T01", "lib/two/old.rs", "o\n");
+    let main = tip(&w, "origin/main");
+    for b in ["refs/heads/staging", "refs/heads/develop"] {
+        git(&w.clone, &["update-ref", b, &main]);
+    }
+    log::append(
+        &w.common,
+        "2026-11-28T00:00:00Z",
+        "eject",
+        &json!({"batch": "lane-0", "change": earlier, "why": "red", "repair": "r0", "attempt": "/a/lane-0-1.log"}),
+    )
+    .unwrap();
+    let one = w.on_develop("T01", "lib/two/x.rs", "x\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    placed_on(&w, "T01");
+    let l = lane_of(&w);
+    let ran = step(&l);
+    let stops = of(&w, "stop");
+    assert!(
+        stops
+            .iter()
+            .any(|x| x["why"] == "arbiter" && x["held"] == json!([one])),
+        "{ran:?} {:?}",
+        w.lane()
+    );
+    let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
+    assert!(asked.contains("SUBJECT=lane-T01"), "{asked}");
+    assert!(!ejected(&w).contains(&two));
+}
+
+#[test]
+fn a_change_whose_revert_on_staging_cannot_be_made_ends_the_batch() {
+    let w = bad_world("lane-snapshot-cannot");
+    let one = w.on_develop("T01", "lib/two/x.rs", "x\n");
+    placed_on(&w, "T01");
+    // on staging past the snapshot: a merge bringing main's own change to the same file, which no revert is made with
+    let side = w.dir.path().join("side-cannot");
+    git(
+        &w.clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &side.to_string_lossy(),
+            &one,
+        ],
+    );
+    put(&side, "lib/two/x.rs", "m\n");
+    git(&side, &["commit", "-qam", "main's own"]);
+    let s = git(&side, &["rev-parse", "HEAD"]);
+    git(&side, &["checkout", "-q", "--detach", &one]);
+    git(&side, &["merge", "-q", "--no-ff", "-m", "take main", &s]);
+    let merge = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &merge]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let eject = of(&w, "eject");
+    assert_eq!(eject[0]["why"], "revert", "{eject:?}");
+    let owed = of(&w, "owed");
+    assert!(
+        owed.iter().any(|x| x["line"]
+            .as_str()
+            .unwrap()
+            .contains("whose revert on staging cannot be made")),
+        "{owed:?}"
+    );
+}
+
+#[test]
+fn a_change_reverted_on_staging_but_not_on_the_candidate_ends_the_batch() {
+    let w = bad_world("lane-snapshot-candidate");
+    w.on_develop("T01", "x.txt", "x\n");
+    w.on_develop("T02", "x.txt", "y\n");
+    // past the snapshot, on staging alone: a third change to the same file
+    let develop = tip(&w, "refs/heads/develop");
+    w.on_develop("T03", "x.txt", "s\n");
+    git(&w.clone, &["update-ref", "refs/heads/develop", &develop]);
+    let row = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  T01: owes its claims round\n";
+    std::fs::write(w.common.join("refuse-T01"), row).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = of(&w, "owed");
+    assert!(
+        owed.iter().any(|x| x["line"]
+            .as_str()
+            .unwrap()
+            .contains("but its revert on the candidate cannot be made")),
+        "{owed:?}"
+    );
+}

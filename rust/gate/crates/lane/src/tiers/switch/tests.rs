@@ -279,3 +279,33 @@ fn a_record_that_does_not_read_and_a_set_that_fails_are_said() {
         failed.stderr
     );
 }
+
+#[test]
+fn with_both_runners_running_the_switch_names_none_to_start() {
+    let dir = l7r_shared::tempdir::TempDir::new("tiers-both-run");
+    let common = dir.join("common");
+    std::fs::create_dir_all(common.join(log::DIR)).unwrap();
+    // a stand-in holder of each runner's lock: the lock taken, its pid written
+    let hold = |lock: std::path::PathBuf| {
+        std::process::Command::new("sh")
+            .args([
+                "-c",
+                "exec 9<>\"$0\"; flock -w 1 9 || exit 1; echo $$ > \"$0\"; exec sleep 30",
+            ])
+            .arg(&lock)
+            .spawn()
+            .unwrap()
+    };
+    let mut lane = hold(crate::runner::lock_path(&common));
+    let mut check = hold(crate::runner::check::lock_path(&common));
+    let up = crate::runner::within(5.0, || {
+        crate::runner::holder(&common).is_some() && crate::runner::check::holder(&common).is_some()
+    });
+    let said = super::after(&common, "staged");
+    for c in [&mut lane, &mut check] {
+        let _ = c.kill();
+        let _ = c.wait();
+    }
+    assert!(up);
+    assert!(!said.contains("not running"), "{said}");
+}

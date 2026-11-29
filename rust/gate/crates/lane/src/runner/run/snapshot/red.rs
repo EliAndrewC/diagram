@@ -338,7 +338,8 @@ fn onto_candidate(
         tree,
         &["--first-parent", "--reverse", &format!("{cand}..{to}")],
     );
-    let first = gained.first().cloned().unwrap_or_else(|| to.clone());
+    // never empty past the move (its commit is new), so `to` stands in only as the type asks (464 T42: no closure left unreached)
+    let first = gained.first().cloned().unwrap_or(to);
     Ok((first, gained))
 }
 
@@ -749,3 +750,6 @@ pub(in crate::runner::run) fn unmerged(
     let repair = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
     Ok(format!("lane: batch {id}: develop's snapshot {} does not merge clean with origin/main {} - filed as integrate repair {repair}; the batch ends, nothing landed", short(d), short(&main)))
 }
+
+#[cfg(test)]
+mod tests;
