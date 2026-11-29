@@ -412,7 +412,7 @@ fn block(
             first_tier,
         ),
         repairs::FIXUP => (
-            "STOP POINT (fix-up): fix EVERY red the REPAIR line and the gate's output name - a test reaching each line no test reaches, each lint, each format (`make rust-fmt`) - and NOTHING else: no behavior changed, no task of the batch reopened. No plan section, `make decide`, plan review or claims step; no task-start. A red one pass cannot fix: stop and report it.".to_owned(),
+            "STOP POINT (fix-up): fix EVERY red the REPAIR line and the gate's output name - a test reaching each line no test reaches, each lint, each format (`make format FILE=<path>`) - and NOTHING else: no behavior changed, no task of the batch reopened. No plan section, `make decide`, plan review or claims step; no task-start. A red one pass cannot fix: stop and report it.".to_owned(),
             format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, one crate at a time, each clean: coverage is your job."),
         ),
         // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the

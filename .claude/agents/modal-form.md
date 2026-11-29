@@ -288,7 +288,7 @@ first (`make modal-triage`, rule (D)); the form bundle shows the item in `drawin
 drawing page otherwise owes only `modal-depiction`, whose contract is the Depiction tab, so a new guess the map draws reached no
 check of the Guesses tab). Answer them with `make modal-bundle KIND=<key> FOR=modal-research` (or `FOR=modal-form`),
 the dispatch, then `make record-checked`. **The push REFUSES** (`scripts/gates/entry-gate.sh`, the record gate) until every owed unit
-is answered, or discharged with `RECORD_CHECKS_OK="<why>"`, which goes to `dev/bypass-log/` and `make audit`. A modal still
+is answered, or discharged with `RECORD_CHECKS_OK="<why>"`, which goes to `.git/l7r-records/bypass-log/` and `make audit`. A modal still
 in the old form owes `entry-drift` instead (`l7r-gate record entry-owed`, `rust/gate/crates/owed/src/record/entry.rs`), which `ENTRY_DRIFT_OK="<what moved, and why no modal
 is now wrong>"` discharges. It is enforced on the GM's ruling: *"I don't believe that we should have any such thing as an
 unenforced doctrine. If it is unenforced, then it is not a doctrine. something should either not be considered doctrinal or
