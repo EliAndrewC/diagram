@@ -48,6 +48,7 @@ use serde_json::{json, Value};
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
 
 mod red;
+pub(crate) mod review;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
 
@@ -246,14 +247,25 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             said = Some(line);
             break;
         }
-        runs += 1;
         let set: Vec<&HandIn> = todo.iter().collect();
         let s = red::Snap {
             id,
             d: &d,
             tree: &tree,
         };
-        let out = match land(l, id, &tree, &set, runs)? {
+        // THE TIER REVIEW (464 T09, [`review`]): owed holds the batch open before its gate; red is a red of the gate's kind
+        let attempt = match review::ask(l, &s, &set, &fix, runs + 1)? {
+            review::Ask::Owed => return Ok(()),
+            review::Ask::Land => {
+                runs += 1;
+                land(l, id, &tree, &set, runs)?
+            }
+            review::Ask::Red(r) => {
+                runs += 1;
+                Attempt::Red(r)
+            }
+        };
+        let out = match attempt {
             Attempt::Pushed => red::Out {
                 landed: todo.iter().map(|h| h.commit.clone()).collect(),
                 ..red::Out::default()

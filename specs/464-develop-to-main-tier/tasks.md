@@ -41,4 +41,7 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
 - [ ] T17 464 T03 follow-up: split rust/gate/crates/task/src/builder_tree.rs (1003 lines after T03 job 2, +3 past the 1,000-line bar; file-scale red in make quick) into a directory-module of about 666-line files, before T03 lands
       research: rendering
 - [ ] T18 record the knob DIFF_CAP (40,000, rust/gate/crates/lane/src/review.rs, 464 T06) in dev/audits/ with its covers: line: the audit-register check over origin/main..staging names it unrecorded beside T08's two
+- [ ] T19 the lane's batch state has no 'awaiting its tier review': a snapshot batch held by its owed review (464 T09, an owed line carrying review) reads 'carrying' in make lane - l7r_shared::lane_log::state_of (rust/guard/shared/src/lane_log.rs) and wake.rs's dead/stalled read it by snapshot::review::held instead
+      research: rendering
+- [ ] T20 a red tier review beside a gate red the record cannot place (Unplaced) goes to the snapshot's bisection, whose green prefixes land and push with the review's findings open - only plan.rs's tier_review_owed at the push stands in the way, untested end to end (rust/gate/crates/lane/src/runner/run/snapshot/review.rs gated, red.rs bisect)
       research: rendering

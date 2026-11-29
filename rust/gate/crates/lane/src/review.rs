@@ -223,21 +223,36 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
     }
 }
 
-fn bundle(
+/// The bundle of `batch` written (the module's doc): its file, its changes and those with a Decisions list - what the command and the
+/// snapshot batch's ask (464 T09, `runner::run::snapshot::review`) both say.
+///
+/// # Errors
+///
+/// No commits to read, a commit the tree does not hold, or the file that cannot be written.
+pub fn write_bundle(
     common: &Path,
     tree: &Path,
     batch: &str,
     named: &[String],
-) -> Result<(String, i32), String> {
+) -> Result<(PathBuf, usize, usize), String> {
     let shown = shown(common, tree, &commits(common, batch, named)?)?;
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
         .and_then(|()| std::fs::write(&file, text(batch, &shown)))
         .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
+    Ok((file, shown.len(), listed))
+}
+
+fn bundle(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    named: &[String],
+) -> Result<(String, i32), String> {
+    let (file, count, listed) = write_bundle(common, tree, batch, named)?;
     Ok((format!(
-        "tier review: {} change(s), {listed} with a Decisions list, bundled at {}\n  dispatch ONE `{AGENT}` agent (run_in_background), its prompt: `MODE 4, batched: read {} and reply as it says`; save its reply to a file, then\n  make tier-review DO=record BATCH={batch} REPLY=<the reply's file>\n",
-        shown.len(),
+        "tier review: {count} change(s), {listed} with a Decisions list, bundled at {}\n  dispatch ONE `{AGENT}` agent (run_in_background), its prompt: `MODE 4, batched: read {} and reply as it says`; save its reply to a file, then\n  make tier-review DO=record BATCH={batch} REPLY=<the reply's file>\n",
         file.display(),
         file.display()
     ), 0))
