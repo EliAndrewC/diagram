@@ -62,11 +62,3 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T29 a snapshot batch cut by a hold whose prefix then cannot merge origin/main is not quiet: red::unmerged keys its entry main-<cut tip>-<main> while snapshot.rs quiet asks main-<develop tip>-<main>, so a batch forms every poll in that case (rust/gate/crates/lane/src/runner/run/snapshot.rs quiet, snapshot/red.rs unmerged_key; 464 T11 left it). Crates: rust/gate/crates/lane
       research: rendering
-- [ ] T23 rust/guard/shared/src/tiers.rs: its module doc still says staged is READABLE AND NOT YET BUILT and refused by name (false since 461 T133-T141 landed), and l7r_shared::tiers::unbuilt has no caller but its own test - restate the doc, delete unbuilt and its test (guard file: make guard-edit)
-      research: rendering
-- [ ] T24 dev/audits/: no entry covers the tiers knobs check-tier-checks, check-tier-wait-s (a GUESS, 0), land-tier-checks and review-tier (rust/guard/shared/src/tiers.rs KNOBS); write one entry each with its falsifier, as T05 did for start-base (dev/audits/start-base.md) and hand-in-base
-      research: rendering
-- [x] T25 x Withdrawn 2026-11-29: filed by mistake while reading a task-add refusal, no task
-      research: rendering
-- [ ] T26 [bugfix] l7r_shared::tool::flock (rust/guard/shared/src/tool.rs:324) reads a flock child that could not be spawned (EAGAIN, EMFILE on try_clone) as a lock held, so every flock_within caller (backup push, attempts log, claim-feature) waits out or refuses on a failure no one holds; return the spawn error apart (seen behind 464 T22's check-40 Busy, load average 50 on 22 cores)
-      research: rendering
