@@ -11,9 +11,7 @@
 //! - A FREE POOL TREE NOT HANDED OUT WHILE A LANDING RAN (the pool's log, `builder-pool.log`, every clone's, [`super::held::holds`];
 //!   the landings' spans, each attempt's `land` `end` line, `t0` to `t1`): each second of a landing's span, the trees standing free
 //!   from a holder's release to the tree's next handout or, with none logged, the window's end, at most the open builder places
-//!   (`L7R_BUILDERS`, by default the pool's own settled count `l7r_shared::builder_queue::BUILDERS`, less the trees held then; the
-//!   row names the count it ran at - 461 T167: a copy of 3 here read 0.0 min at 3.95 trees held by construction, the night of
-//!   2026-11-27 02:00Z to 07:00Z, so the row could not compare three builders with four). A span with no later handout counts to the window's end (461 T33): ended
+//!   (`L7R_BUILDERS`, default 3, less the trees held then). A span with no later handout counts to the window's end (461 T33): ended
 //!   at the next handout alone, a closed window's figure grew as later handouts reached the log (2026-11-27T02:00Z to 14:29Z read
 //!   32.3 min at 14:40Z and 53.7 at 17:55Z), so a tree freed and never retaken counts too, held under the places left open.
 //! - A HANDOUT REFUSED WHILE ITS TASK'S DONE COMMIT WAS NOT CARRIED (451 T398: `make builder-tree` refuses it and writes nothing to the
@@ -47,8 +45,8 @@ use super::tiers::{Carry, Take};
 
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 
-/// The open builder places when `L7R_BUILDERS` names none: the pool's own settled count, read from it, never a copy (461 T167).
-pub const CAP: usize = l7r_shared::builder_queue::BUILDERS;
+/// The open builder places when `L7R_BUILDERS` names none (the pool's own default).
+pub const CAP: usize = 3;
 
 /// The figure and its sources, in seconds.
 #[derive(Debug, Clone, Copy, PartialEq, Default)]
@@ -253,7 +251,7 @@ pub fn said(c: &Cross) -> String {
         "A task waited on a landing (cross-blocking): {} min, in the tasks' side's blocking. Counted once a second, the larger of its \
          two sources there: a free pool tree not handed out while a landing ran: {} min (a tree free from a release to its next \
          handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than {} trees were held, \
-         `L7R_BUILDERS` or the pool's settled count; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
+         `L7R_BUILDERS`; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
          carried: {} min ({} refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` \
          row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY \
          entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to \

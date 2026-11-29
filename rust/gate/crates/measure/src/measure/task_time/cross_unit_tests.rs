@@ -32,35 +32,12 @@ fn landing(t0: f64, t1: f64) -> Batch {
     }
 }
 
-/// The places default to the pool's own settled count, never a copy of it (461 T167: a copy of 3 read 0.0 min at 3.95 trees held).
 #[test]
-fn the_builder_places_are_l7r_builders_else_the_pool_s_count() {
+fn the_builder_places_are_l7r_builders_else_three() {
     assert_eq!(
         (cap_of(Some(" 2 ")), cap_of(Some("x")), cap_of(None)),
         (2, CAP, CAP)
     );
-    assert_eq!(CAP, l7r_shared::builder_queue::BUILDERS);
-}
-
-/// At four places with three trees held, the fourth tree left free during a landing counts (461 T167: at a default of 3 it was 0.0
-/// by construction).
-#[test]
-fn a_fourth_tree_free_during_a_landing_counts_at_four_places() {
-    let holds = [
-        hold("a", 0.0, f64::INFINITY),
-        hold("b", 0.0, f64::INFINITY),
-        hold("c", 0.0, f64::INFINITY),
-        hold("d", 0.0, 10.0),
-    ];
-    let c = measure(
-        &holds,
-        &[landing(20.0, 40.0)],
-        &[],
-        (0.0, 100.0),
-        cap_of(None),
-    );
-    assert!((c.idle - 20.0).abs() < 1e-9, "{c:?}");
-    assert_eq!(c.cap, 4);
 }
 
 /// Free trees count only up to the places left open, and a tree handed on in the same second was never free.

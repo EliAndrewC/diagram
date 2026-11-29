@@ -59,9 +59,8 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
     side_table(out, "the tasks' side", (&tasks, d.tasks), "the tasks'");
     let _ = writeln!(
         out,
-        "| a task waited on a landing (cross-blocking, at {} builder places) | - | | {} | {} |\n\
+        "| a task waited on a landing (cross-blocking) | - | | {} | {} |\n\
          | the tasks' side, working (all but waiting on the GM) | {} | 100.0% | {} | 100.0% |\n\n{}",
-        cross.cap,
         m(cross.both),
         pct(cross.both, d.tasks.block),
         m(d.tasks.min),
