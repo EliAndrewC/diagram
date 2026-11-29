@@ -333,3 +333,9 @@ The precedent, read 2026-11-29 from every red correctness-tier attempt that nigh
 <!-- END SOURCE -->
 
 Measured when he said it (2026-11-29 ~20:45Z): 207 GB used of 461 (231 GB free); the build cache 103 GB, 12-18 GB a pool tree.
+
+<!-- SOURCE: GM NOTES -->
+> (I meant both disk space and also disk throughput like being limited on journal writes or whatever.)
+<!-- END SOURCE -->
+
+Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.58%, full 1.01%; 462 T604 measured full avg10 16.9% under swap at ~09:20Z. The sampler records no IO pressure.
