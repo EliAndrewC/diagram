@@ -16,6 +16,7 @@
 //! back at its tip). A DECISION of T03: the whole resolution or none, as the carry's no-commit form leaves a conflict (`carry::apply`):
 //! the rules' partial work is not undone, but what stops is left as git left it.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -122,7 +123,10 @@ pub(super) fn cli(tree: &Path, form: &str, sha: &str) -> Reply {
             )
         }
         Ok((left, _)) => out(
-            left.iter().map(|p| format!("{p}\n")).collect(),
+            left.iter().fold(String::new(), |mut o, p| {
+                let _ = writeln!(o, "{p}");
+                o
+            }),
             format!(
                 "keep: {} {what} uncommitted, IN CONFLICT - left unmerged: {}\n",
                 short(sha),

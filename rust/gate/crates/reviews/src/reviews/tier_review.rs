@@ -148,7 +148,10 @@ pub fn read(common: &Path) -> Vec<Value> {
 
 fn append(common: &Path, lines: &[Value]) -> Result<(), String> {
     let file = path(common);
-    let text: String = lines.iter().map(|l| format!("{l}\n")).collect();
+    let text = lines.iter().fold(String::new(), |mut t, l| {
+        let _ = writeln!(t, "{l}");
+        t
+    });
     std::fs::create_dir_all(file.parent().unwrap_or(common))
         .and_then(|()| {
             std::fs::OpenOptions::new()

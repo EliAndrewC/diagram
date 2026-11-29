@@ -32,7 +32,7 @@ pub(super) fn keep_in(tree: &Path, keep: Option<&str>, env: &Env) -> Result<Stri
         }
         3 => {
             let paths = out.split_whitespace().collect::<Vec<_>>().join(" ");
-            let _ = writeln!(said, "builder-tree: {}builder-tree: left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done hands it in)", err);
+            let _ = writeln!(said, "builder-tree: {err}builder-tree: left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done hands it in)");
         }
         _ => {
             return Err(format!(

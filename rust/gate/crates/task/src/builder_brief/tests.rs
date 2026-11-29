@@ -753,63 +753,6 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     assert_eq!(pool_of(&root)[0].holder(), "main r1");
     let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
-    // the other staged entries' lines and handouts
-    let revert = Repair {
-        id: "r3".to_owned(),
-        kind: "integrate".to_owned(),
-        batch: "9001-4".to_owned(),
-        why: "revert".to_owned(),
-        attempt: "git revert --no-commit of x on staging".to_owned(),
-        units: vec!["rust/lib.rs".to_owned()],
-        changes: vec!["c".repeat(40)],
-        ..Repair::default()
-    };
-    assert_eq!(super::repair_line(&revert), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
-    fn a(t: &str) -> super::Ask<'_> {
-        super::Ask {
-            task: t,
-            feature: "9001",
-            kind: "fix",
-            jobs: 1,
-            measures: "",
-            crates: "",
-            blocks: "",
-            load: false,
-            entry: "",
-            repair: "r3",
-            sweep: false,
-        }
-    }
-    assert_eq!(
-        super::take(&a("T01"), "9001", Some(&revert)),
-        words(&[
-            "take",
-            "T01",
-            "9001",
-            "at=refs/heads/staging",
-            &format!("keep=revert:{}", "c".repeat(40))
-        ])
-    );
-    let red = Repair {
-        why: "main".to_owned(),
-        attempt: "/l/main-1.log".to_owned(),
-        units: vec!["rust/x test".to_owned()],
-        ..revert.clone()
-    };
-    assert!(super::repair_line(&red).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
-    assert_eq!(
-        super::take(&a("r3"), "main", Some(&red)),
-        words(&["take", "r3", "main", "at=refs/heads/staging"])
-    );
-    let with = Repair {
-        why: "with".to_owned(),
-        ..revert
-    };
-    assert!(super::repair_line(&with).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
-    assert_eq!(
-        super::take(&a("T01"), "9001", Some(&with)),
-        words(&["take", "T01", "9001", "conflict-kept"])
-    );
     // its end, as the land crate's hand-in keeps it: the entry answered, `base` staged, no done ref, no `handed_in`
     let f = crate::builder_done::found(&words(&["r1", "main"]), &root, "main r1: the merge", "")
         .ok()
@@ -828,4 +771,68 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     let refs = ["for-each-ref", "--format=%(refname)", "refs/l7r/done"];
     assert_eq!(git(&root, &refs), "");
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+}
+
+/// 464 T03: the other staged entries' lines and handouts - a revert that cannot be made, a red merge of main, a `with` entry's
+/// carry back.
+#[test]
+fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
+    let revert = Repair {
+        id: "r3".to_owned(),
+        kind: "integrate".to_owned(),
+        batch: "9001-4".to_owned(),
+        why: "revert".to_owned(),
+        attempt: "git revert --no-commit of x on staging".to_owned(),
+        units: vec!["rust/lib.rs".to_owned()],
+        changes: vec!["c".repeat(40)],
+        ..Repair::default()
+    };
+    assert_eq!(super::repair_line(&revert), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
+    assert_eq!(
+        super::take(&ask_of("T01"), "9001", Some(&revert)),
+        words(&[
+            "take",
+            "T01",
+            "9001",
+            "at=refs/heads/staging",
+            &format!("keep=revert:{}", "c".repeat(40))
+        ])
+    );
+    let red = Repair {
+        why: "main".to_owned(),
+        attempt: "/l/main-1.log".to_owned(),
+        units: vec!["rust/x test".to_owned()],
+        ..revert.clone()
+    };
+    assert!(super::repair_line(&red).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
+    assert_eq!(
+        super::take(&ask_of("r3"), "main", Some(&red)),
+        words(&["take", "r3", "main", "at=refs/heads/staging"])
+    );
+    let with = Repair {
+        why: "with".to_owned(),
+        ..revert
+    };
+    assert!(super::repair_line(&with).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
+    assert_eq!(
+        super::take(&ask_of("T01"), "9001", Some(&with)),
+        words(&["take", "T01", "9001", "conflict-kept"])
+    );
+}
+
+/// A fix's ask of 9001 for repair r3.
+fn ask_of(t: &str) -> super::Ask<'_> {
+    super::Ask {
+        task: t,
+        feature: "9001",
+        kind: "fix",
+        jobs: 1,
+        measures: "",
+        crates: "",
+        blocks: "",
+        load: false,
+        entry: "",
+        repair: "r3",
+        sweep: false,
+    }
 }

@@ -279,7 +279,9 @@ impl ByFile {
 
     fn run(&self, tree: &Path, target: &str, attempt: &Path) -> i32 {
         let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-        text.push_str(&format!("ran {target}\n"));
+        text.push_str("ran ");
+        text.push_str(target);
+        text.push('\n');
         std::fs::write(attempt, text).unwrap();
         if target != "rust-test" {
             return 0;

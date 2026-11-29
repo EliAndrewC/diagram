@@ -188,14 +188,14 @@ fn a_hold_cut_after_an_ejection_keeps_the_candidate_s_revert_and_the_prefix_land
     let w = bad_world("lane-snapshot-cut-revert");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
-    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let t03 = w.on_develop("T03", "f/T03.txt", "3\n");
     std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
     w.held("T03");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
     let cut = of(&w, "snapshot");
-    assert_eq!(cut[0]["held"], json!([three]));
+    assert_eq!(cut[0]["held"], json!([t03]));
     assert_eq!(cut[0]["snapshot"], json!(two));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one]));
@@ -214,7 +214,7 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
     std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
-    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let t03 = w.on_develop("T03", "f/T03.txt", "3\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "fixup").len(), 1);
@@ -232,7 +232,7 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
     let fixed = git(&tree, &["rev-parse", "HEAD"]);
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([t03]));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
     assert_eq!(landed[0]["ejected"], json!([]));
@@ -258,7 +258,7 @@ fn a_hold_cut_whose_candidate_cannot_take_the_fix_up_again_records_its_drop() {
     std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
     let one = w.on_develop("T01", "a.txt", "a\n");
     w.on_develop("T02", "b.txt", "b\n");
-    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let t03 = w.on_develop("T03", "f/T03.txt", "3\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let name = "refs/l7r/batch/lane-1";
@@ -274,7 +274,7 @@ fn a_hold_cut_whose_candidate_cannot_take_the_fix_up_again_records_its_drop() {
     git(&w.clone, &["update-ref", name, &fixed]);
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([t03]));
     let codes: Vec<Value> = of(&w, "fixed").iter().map(|x| x["code"].clone()).collect();
     assert_eq!(codes, [json!(0), json!(1)]);
     assert_eq!(of(&w, "fixed")[1]["commit"], json!(fixed));
@@ -293,7 +293,7 @@ fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_
     let w = bad_world("lane-snapshot-bisect");
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
-    let three = w.on_develop("T03", "c.txt", "c\n");
+    let t03 = w.on_develop("T03", "c.txt", "c\n");
     let four = w.on_develop("T04", "d.txt", "d\n");
     std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
     let (staging, develop, main) = (
@@ -312,7 +312,7 @@ fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_
     assert_eq!(pushes[1]["set"], json!([&four[..10]]));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two, four]));
-    assert_eq!(landed[0]["ejected"], json!([three]));
+    assert_eq!(landed[0]["ejected"], json!([t03]));
     git(&w.clone, &["fetch", "-q", "origin"]);
     for f in ["a.txt", "b.txt", "d.txt"] {
         assert!(tree_holds(&w, "origin/main", f), "{f}");
@@ -356,7 +356,7 @@ fn a_prefix_inside_a_span_is_gated_with_that_ejection_s_revert_applied_and_never
         &json!({"batch": "check-1", "change": e, "repair": "r9", "why": "red", "revert": r}),
     )
     .unwrap();
-    let three = w.on_develop("T03", "c.txt", "c\n");
+    let t03 = w.on_develop("T03", "c.txt", "c\n");
     let four = w.on_develop("T04", "d.txt", "d\n");
     std::fs::write(w.common.join("bad"), "e.txt c.txt\n").unwrap();
     let l = lane_of(&w);
@@ -372,7 +372,7 @@ fn a_prefix_inside_a_span_is_gated_with_that_ejection_s_revert_applied_and_never
     assert_eq!(pushes[0]["set"], json!([&one[..10]]));
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, four]));
-    assert_eq!(landed[0]["ejected"], json!([three]));
+    assert_eq!(landed[0]["ejected"], json!([t03]));
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(&w, "origin/main", "e.txt"));
     assert!(!tree_holds(&w, "origin/main", "c.txt"));
@@ -419,7 +419,7 @@ fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_
     w.staged();
     let one = w.on_develop("T01", "f/T01.txt", "1\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
-    let three = w.on_develop("T03", "c.txt", "c\n");
+    let t03 = w.on_develop("T03", "c.txt", "c\n");
     let four = w.on_develop("T04", "d.txt", "d\n");
     std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
     // T01 is held wherever the set lacks T04: every prefix shorter than the chain
@@ -429,7 +429,7 @@ fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_
     assert_eq!(step(&l), Ok(true));
     let ejects = of(&w, "eject");
     assert_eq!(ejects.len(), 1, "{ejects:?}");
-    assert_eq!(ejects[0]["change"], json!(three));
+    assert_eq!(ejects[0]["change"], json!(t03));
     // each held prefix gated alone (make done), green at k = 2, red at k = 3
     let gated: Vec<(Value, Value)> = of(&w, "run")
         .into_iter()
@@ -441,7 +441,7 @@ fn a_prefix_the_first_pass_holds_is_gated_alone_not_read_red_and_the_bad_change_
     assert_eq!(pushes.len(), 1, "{pushes:?}");
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two, four]));
-    assert_eq!(landed[0]["ejected"], json!([three]));
+    assert_eq!(landed[0]["ejected"], json!([t03]));
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert!(!tree_holds(&w, "origin/main", "c.txt"));
     assert!(tree_holds(&w, "origin/main", "f/T01.txt"));
@@ -466,7 +466,7 @@ fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_delet
             ("docs/notes.md", "The slow brown fox jumps.\n"),
         ],
     );
-    let three = w.on_develop("T03", "docs/notes.md", "The slow brown fox leaps.\n");
+    let t03 = w.on_develop("T03", "docs/notes.md", "The slow brown fox leaps.\n");
     std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
@@ -474,9 +474,9 @@ fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_delet
     assert_eq!(ejects.len(), 1, "{ejects:?}");
     assert_eq!(ejects[0]["change"], json!(two));
     let staging = &of(&w, "revert")[0];
-    assert_eq!(staging["with"], json!([three]), "{staging}");
+    assert_eq!(staging["with"], json!([t03]), "{staging}");
     let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, three]));
+    assert_eq!(landed[0]["landed"], json!([one, t03]));
     assert_eq!(landed[0]["ejected"], json!([two]));
     git(&w.clone, &["fetch", "-q", "origin"]);
     assert_eq!(

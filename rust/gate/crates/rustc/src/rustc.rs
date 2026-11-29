@@ -660,6 +660,18 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             );
         }
     }
+    summed(world, cmd, (found.len(), bad, apart), stdout, stderr)
+}
+
+/// The run's closing lines: red with the fix where a counted crate failed, else the clean count, a crate red on another task's
+/// files alone reported apart.
+fn summed(
+    world: &World,
+    cmd: &str,
+    (found, bad, apart): (usize, usize, usize),
+    mut stdout: String,
+    mut stderr: String,
+) -> Reply {
     if bad > 0 {
         let _ = writeln!(
             stderr,
@@ -672,7 +684,7 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             code: 1,
         };
     }
-    let clean = found.len() - apart;
+    let clean = found - apart;
     let _ = match apart {
         0 => writeln!(stdout, "rust-checks: {cmd} clean on {clean} crate(s)"),
         _ => writeln!(stdout, "rust-checks: {cmd} clean on {clean} crate(s) of this task's; {apart} red on another task's files alone, reported apart"),

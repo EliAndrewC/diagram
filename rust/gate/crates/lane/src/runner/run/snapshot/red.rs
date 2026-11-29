@@ -150,10 +150,10 @@ fn eject_twice(
 ) -> Result<Out, String> {
     let tree = s.tree;
     clean(tree);
-    let lane = log::read(l.common);
+    let log_lines = log::read(l.common);
     let hand_ins = super::super::all_hand_ins(l.common);
     let trips = tripwire::trips(
-        &lane,
+        &log_lines,
         &crate::repairs::read(l.common),
         &hand_ins,
         &h.feature,
@@ -163,7 +163,7 @@ fn eject_twice(
     let subject = tripwire::subject(&trips);
     let feature = spec_of(tree, s.id, &h.feature)?;
     let old = branches::tip(tree, STAGING)?.unwrap_or_default();
-    let e = Ejection {
+    let ejection = Ejection {
         branch: STAGING.to_owned(),
         change: h.commit.clone(),
         feature: feature.clone(),
@@ -177,9 +177,9 @@ fn eject_twice(
         owners: Vec::new(),
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
     };
-    let now = l7r_gate_core::record::repo::utc_now();
+    let stamp = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));
-    let (revert, repair, with) = match eject(tree, &now, &e)? {
+    let (revert, repair, with) = match eject(tree, &stamp, &ejection)? {
         Ejected::Reverted {
             revert,
             repair,
@@ -205,22 +205,22 @@ fn eject_twice(
             )
         }
         Ejected::Cannot { repair, stops } => {
-            let line = format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; the batch ends with what landed: {attempt}", s.id, short(s.d), units.join(", "), stops.join("; "));
+            let said = format!("lane: batch {} (develop's snapshot {}) red in {} on {whose}, whose revert on staging cannot be made ({}) - filed as integrate repair {repair}; the batch ends with what landed: {attempt}", s.id, short(s.d), units.join(", "), stops.join("; "));
             return Ok(Out {
-                end: Some(line),
+                end: Some(said),
                 ..Out::default()
             });
         }
     };
-    let new = branches::tip(tree, STAGING)?.unwrap_or_default();
-    let (on_candidate, commits) = match onto_candidate(s, h, &old, &new, &revert) {
-        Ok(c) => c,
+    let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
+    let (on_candidate, commits) = match onto_candidate(s, h, &old, &tip, &revert) {
+        Ok(picked) => picked,
         Err(why) => {
-            let line = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
+            let said = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
             return Ok(Out {
                 gone: vec![h.commit.clone()],
                 carried: carried(&with),
-                end: Some(line),
+                end: Some(said),
                 ..Out::default()
             });
         }
@@ -236,8 +236,8 @@ fn eject_twice(
                 "staging": revert, "commits": commits}),
     )?;
     built_on_refused(l.common, tree, s.id, &h.commit)?;
-    let line = format!("lane: batch {} (develop's snapshot {}) red in {} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), short(&on_candidate), short(&revert));
-    l.append("owed", &json!({"batch": s.id, "line": line}))?;
+    let said = format!("lane: batch {} (develop's snapshot {}) red in {} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), short(&on_candidate), short(&revert));
+    l.append("owed", &json!({"batch": s.id, "line": said}))?;
     Ok(Out {
         gone,
         carried: carried(&with),
@@ -604,7 +604,10 @@ pub(in crate::runner::run) fn bisect(
 
 /// A prefix gated alone (`make done`), each span's revert applied uncommitted, nothing pushed: its `run` line, and whether it was
 /// green.
-#[allow(clippy::too_many_arguments)]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "a prefix's gate reads the batch, its tree, its set, the spans inside it and the attempt's count, each its caller's own (464 T12)"
+)]
 fn gate(
     l: &Lane,
     id: &str,

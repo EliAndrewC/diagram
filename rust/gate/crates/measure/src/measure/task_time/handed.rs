@@ -77,7 +77,7 @@ fn row(step: &str, mut xs: Vec<f64>) -> Row {
     let median = if n % 2 == 1 {
         xs[n / 2]
     } else {
-        (xs[n / 2 - 1] + xs[n / 2]) / 2.0
+        f64::midpoint(xs[n / 2 - 1], xs[n / 2])
     };
     Row {
         step: step.to_owned(),

@@ -89,9 +89,9 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
     assert!(offer(&common, &held).ready.is_empty());
     // staging takes that tip of main (the repair's merge moved onto it, or a later taking): closed
     let clone = common.parent().unwrap();
-    git(&clone, &["branch", "-f", "staging", &main]);
+    git(clone, &["branch", "-f", "staging", &main]);
     assert!(open(&common).is_empty());
-    git(&clone, &["branch", "-f", "staging", &format!("{main}~1")]);
+    git(clone, &["branch", "-f", "staging", &format!("{main}~1")]);
     assert_eq!(ids(&open(&common)), ["r1"]);
     // answered: closed
     put(
@@ -108,7 +108,7 @@ fn a_main_conflict_is_offered_until_staging_holds_that_tip_of_main() {
 fn a_red_merge_that_took_main_is_open_until_answered() {
     let (_dir, common, _base, main) = clone("red");
     let clone = common.parent().unwrap();
-    git(&clone, &["branch", "-f", "staging", &main]);
+    git(clone, &["branch", "-f", "staging", &main]);
     put(
         &common.join("l7r-lane/repairs.jsonl"),
         &format!(
@@ -197,10 +197,10 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
         )
     );
     // develop moves to a snapshot holding the revert: ready
-    git(&clone, &["branch", "-f", "develop", &revert]);
+    git(clone, &["branch", "-f", "develop", &revert]);
     assert_eq!(ids(&offer(&common, &[]).ready), ["r4", "r5"]);
     // a with entry whose revert line names no commit develop could hold waits (never offered on a guess)
-    git(&clone, &["branch", "-f", "develop", &base]);
+    git(clone, &["branch", "-f", "develop", &base]);
     put(
         &common.join("l7r-lane/lane.jsonl"),
         &lane.replace(&revert, "0000000000"),
@@ -224,7 +224,7 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
         &format!("{entry}\n"),
     );
     put(&common.join("l7r-lane/lane.jsonl"), "");
-    git(&clone, &["update-ref", "refs/remotes/origin/main", &base]);
+    git(clone, &["update-ref", "refs/remotes/origin/main", &base]);
     let o = offer(&common, &[]);
     assert_eq!(ids(&o.ready), ["r6"]);
     let r = &o.ready[0];
@@ -242,12 +242,12 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
     );
     assert!(r.crates().is_empty());
     // no rows on the entry: the output alone
-    let bare = Repair {
+    let no_rows = Repair {
         units: Vec::new(),
         attempt: "/a/x.log".to_owned(),
         ..r.clone()
     };
-    assert_eq!(bare.read(), "the first pass's output /a/x.log");
+    assert_eq!(no_rows.read(), "the first pass's output /a/x.log");
     // its task's tree held: in flight
     let tree = crate::builder_pool::Tree {
         tree: common.join("x"),
@@ -257,12 +257,12 @@ fn a_hold_entry_is_offered_until_answered_or_its_held_change_is_on_origin_main()
     };
     assert!(offer(&common, &[tree]).ready.is_empty());
     // the held change lands (origin/main holds it): closed
-    git(&clone, &["update-ref", "refs/remotes/origin/main", &held]);
+    git(clone, &["update-ref", "refs/remotes/origin/main", &held]);
     assert!(open(&common).is_empty());
-    git(&clone, &["update-ref", "refs/remotes/origin/main", &base]);
+    git(clone, &["update-ref", "refs/remotes/origin/main", &base]);
     assert_eq!(ids(&open(&common)), ["r6"]);
     // with no origin/main the clone has not fetched, still open
-    git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    git(clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
     assert_eq!(ids(&open(&common)), ["r6"]);
     // answered: closed
     put(

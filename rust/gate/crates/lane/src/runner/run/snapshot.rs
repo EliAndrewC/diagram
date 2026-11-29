@@ -255,13 +255,16 @@ pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), Str
 struct Held {
     rows: Vec<String>,
     commands: Vec<String>,
-    held: Vec<HandIn>,
+    changes: Vec<HandIn>,
     attempt: String,
 }
 
 /// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
 /// it has none); a hold cuts it (b) or ends it (c); a red is read by [`red`] (464 T02).
-#[allow(clippy::too_many_lines)]
+#[expect(
+    clippy::too_many_lines,
+    reason = "the batch's one loop: each attempt's outcome read in place, its state carried round (464 T02, T10, T12)"
+)]
 fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let earlier = log::batches(&log::read(l.common))
         .into_iter()
@@ -332,17 +335,17 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 hold = Some(Held {
                     rows,
                     commands,
-                    held: cut,
+                    changes: cut,
                     attempt,
                 });
                 if todo.is_empty() {
                     break;
                 }
-                let held = hold.as_ref().map_or("", |h| h.held[0].commit.as_str());
-                d = ahead_of(&tree, &d, held)?;
+                let first_held = hold.as_ref().map_or("", |h| h.changes[0].commit.as_str());
+                d = ahead_of(&tree, &d, first_held)?;
                 let shas: Vec<&str> = hold
                     .iter()
-                    .flat_map(|h| &h.held)
+                    .flat_map(|h| &h.changes)
                     .map(|h| h.commit.as_str())
                     .collect();
                 l.append(
@@ -364,9 +367,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     return Ok(());
                 }
                 match &r.verdict {
-                    crate::attribute::Verdict::Placed(p) => {
-                        let p = p.clone();
-                        red::placed(l, &s, &set, &r, &p, "red")?
+                    crate::attribute::Verdict::Placed(on) => {
+                        let on = on.clone();
+                        red::placed(l, &s, &set, &r, &on, "red")?
                     }
                     _ => red::bisect(l, &s, &set, &r, &mut runs)?,
                 }
@@ -491,10 +494,10 @@ fn ended_by_hold(
     h: &Held,
     runs: usize,
 ) -> Result<(), String> {
-    let lane = log::read(l.common);
-    let held: Vec<&str> = h.held.iter().map(|x| x.commit.as_str()).collect();
-    let same = |x: &&Value| x["rows"] == json!(h.rows) && x["held"].get(0) == Some(&json!(held[0]));
-    let earlier: Vec<(&Value, &Value)> = lane
+    let log_lines = log::read(l.common);
+    let shas: Vec<&str> = h.changes.iter().map(|x| x.commit.as_str()).collect();
+    let same = |x: &&Value| x["rows"] == json!(h.rows) && x["held"].get(0) == Some(&json!(shas[0]));
+    let earlier: Vec<(&Value, &Value)> = log_lines
         .iter()
         .filter(|x| x["event"] == "landed")
         .filter_map(|x| Some((x, x.get("hold")?)))
@@ -505,7 +508,7 @@ fn ended_by_hold(
         .first()
         .and_then(|(_, x)| x["since"].as_f64())
         .unwrap_or(now);
-    let minutes: f64 = log::batches(&lane)
+    let minutes: f64 = log::batches(&log_lines)
         .into_iter()
         .rev()
         .find(|b| b.id == id)
@@ -513,14 +516,14 @@ fn ended_by_hold(
         .iter()
         .filter(|x| x["event"] == "run")
         .filter_map(|x| x["minutes"].as_f64())
-        .fold(0.0, |a, m| a + m);
+        .sum();
     let minutes = (minutes * 10.0).round() / 10.0;
-    let hold = json!({"rows": h.rows, "held": held, "commands": h.commands, "snapshot": d, "since": since, "at": now});
+    let hold = json!({"rows": h.rows, "held": shas, "commands": h.commands, "snapshot": d, "since": since, "at": now});
     l.append(
         "landed",
         &json!({"batch": id, "landed": [], "ejected": [], "runs": runs, "minutes": minutes, "hold": hold}),
     )?;
-    let set: Vec<&HandIn> = h.held.iter().collect();
+    let set: Vec<&HandIn> = h.changes.iter().collect();
     let land = if h.commands.is_empty() {
         String::new()
     } else {
@@ -538,19 +541,19 @@ fn ended_by_hold(
     if now - since <= HOLD_WAIT_S || filed {
         return Ok(());
     }
-    let x = &h.held[0];
+    let change = &h.changes[0];
     let entry = repairs::Entry {
-        feature: spec_of(tree, id, &x.feature)?,
-        tasks: x.tasks.clone(),
+        feature: spec_of(tree, id, &change.feature)?,
+        tasks: change.tasks.clone(),
         kind: "integrate".to_owned(),
-        ejected: vec![x.commit.clone()],
+        ejected: vec![change.commit.clone()],
         batch: key,
         why: WHY_HOLD.to_owned(),
         units: h.rows.iter().chain(&h.commands).cloned().collect(),
         attempt: h.attempt.clone(),
     };
-    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let repair = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
     let waited = ((now - since) / 60.0).round();
-    let line = format!("lane: {} held on develop for {waited} minutes ({}) - filed as repair {r} (integrate, hold): a fresh agent runs the row's own command{land}", named(&set[..1]), h.rows.join("; "));
+    let line = format!("lane: {} held on develop for {waited} minutes ({}) - filed as repair {repair} (integrate, hold): a fresh agent runs the row's own command{land}", named(&set[..1]), h.rows.join("; "));
     l.append("owed", &json!({"batch": id, "line": line}))
 }

@@ -74,7 +74,7 @@ pub fn decisions(message: &str) -> Option<String> {
         }
         let item = t.starts_with("- ") || t.starts_with("* ");
         // an item, or a line indented under one, carries the list on
-        if !item && !(items && l.starts_with(char::is_whitespace)) {
+        if !(item || items && l.starts_with(char::is_whitespace)) {
             break;
         }
         items = true;

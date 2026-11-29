@@ -130,8 +130,8 @@ fn r0_rows(r0: &Value) -> Result<Vec<&serde_json::Map<String, Value>>, String> {
 }
 
 /// THE FINDING A ROW RECORDS, the key a reader counts a row by (461 T166): every cell but `acted on`. WHY: the clone's pass log is
-/// every worktree's, so two writers in two trees - a `make ledger-owed WRITE=` and the task's own landing or hand-in (451 T105's kind)
-/// - each wrote a row of one pass, the merge kept both, and this census and `make review-yield` counted the finding twice (57 rows on
+/// every worktree's, so two writers in two trees - a `make ledger-owed WRITE=` and the task's own landing or hand-in (451 T105's kind) -
+/// each wrote a row of one pass, the merge kept both, and this census and `make review-yield` counted the finding twice (57 rows on
 /// 2026-11-29, one pass four times). A second finding of one pass (another finding cell) stays a row of its own, as the ledger's head
 /// asks; of the repeats, the first row read stands.
 #[must_use]

@@ -185,10 +185,10 @@ fn switch(common: &Path, cwd: &Path, why: &str, now: &str, to: &[(&str, &str)]) 
             to[0].0, to[1].0
         ));
     }
-    let who = user(cwd);
+    let user_name = user(cwd);
     let by = By {
         why,
-        who: &who,
+        who: &user_name,
         utc: now,
     };
     let mut err = String::new();

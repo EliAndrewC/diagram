@@ -366,6 +366,28 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
     })
 }
 
+/// The tasks an entry's ejected `changes` hand in, by their done lines, once each in order; the entry's own `tasks` where no done
+/// line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29).
+fn tasks_of(changes: &[String], dones: &[&Value], e: &Value) -> Vec<String> {
+    let mut tasks: Vec<String> = Vec::new();
+    for c in changes {
+        let named = dones.iter().find(|d| d["commit"] == c.as_str());
+        for t in named
+            .and_then(|d| done_of(d))
+            .map(|(_, t)| t)
+            .unwrap_or_default()
+        {
+            if !tasks.contains(&t) {
+                tasks.push(t);
+            }
+        }
+    }
+    if tasks.is_empty() {
+        tasks = strings(&e["tasks"]);
+    }
+    tasks
+}
+
 /// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
 /// module's 1-3), in the order filed.
 #[must_use]
@@ -409,22 +431,7 @@ pub fn open(common: &Path) -> Vec<Repair> {
         }
         let feature = e["feature"].as_str().unwrap_or_default();
         let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
-        let mut tasks: Vec<String> = Vec::new();
-        for c in &changes {
-            let named = dones.iter().find(|d| d["commit"] == c.as_str());
-            for t in named
-                .and_then(|d| done_of(d))
-                .map(|(_, t)| t)
-                .unwrap_or_default()
-            {
-                if !tasks.contains(&t) {
-                    tasks.push(t);
-                }
-            }
-        }
-        if tasks.is_empty() {
-            tasks = strings(&e["tasks"]);
-        }
+        let tasks = tasks_of(&changes, &dones, &e);
         // later than the ejected changes' own hand-ins, else than the last `eject` line where no done line names them (461 T26, D14):
         // a hand-in of the task made while the batch was still open, before the eject, supersedes it as one made after does
         let own = changes

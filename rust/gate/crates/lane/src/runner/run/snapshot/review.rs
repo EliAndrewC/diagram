@@ -205,14 +205,14 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     units.extend(review.iter().cloned());
     one_pass.extend(review.iter().cloned());
     match &mut verdict {
-        Verdict::Placed(p) => {
+        Verdict::Placed(on) => {
             for (i, unit) in placed {
-                match p.iter_mut().find(|(j, _)| *j == i) {
-                    Some((_, u)) => u.push(unit),
-                    None => p.push((i, vec![unit])),
+                match on.iter_mut().find(|(j, _)| *j == i) {
+                    Some((_, its)) => its.push(unit),
+                    None => on.push((i, vec![unit])),
                 }
             }
-            p.sort_by_key(|(i, _)| *i);
+            on.sort_by_key(|(i, _)| *i);
         }
         Verdict::Candidates(c) => {
             c.extend(placed.into_iter().map(|(i, _)| i));

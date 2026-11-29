@@ -19,6 +19,7 @@
 //! Rust behind a launcher is the crates' tests' at this tier, and every suite runs at the develop-to-main promotion.
 // GUARD_EDIT_OK: feature 461 T182 - the own-source selection of the correctness tier's hook suites
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use crate::protocol::Reply;
@@ -136,8 +137,10 @@ pub(super) fn cli(root: &Path, list: &str, guards: &[String]) -> Reply {
         .collect();
     let stdout = select(root, &changed, guards)
         .iter()
-        .map(|g| format!("{g}\n"))
-        .collect();
+        .fold(String::new(), |mut out, g| {
+            let _ = writeln!(out, "{g}");
+            out
+        });
     Reply {
         stdout,
         stderr: String::new(),

@@ -3,7 +3,7 @@
 //! `make rust-changed` is `make rust-test RUST_OWN=develop`, `l7r-gate rust test --own develop`: the tests of the crates whose OWN
 //! inputs changed since the merge base of the revision and HEAD, not of every crate built on them. check-32 (2026-11-29), one change to
 //! `rust/guard/shared`, built and tested 34 crates (583 s of builds, 359 s of tests summed, 12.6 min wall), and that night's seven
-//! rust-test reds at the tier were all repository-wide tests reading the tree (reviews' agent_sync, checks' file_scale), none a
+//! rust-test reds at the tier were all repository-wide tests reading the tree (reviews' `agent_sync`, checks' `file_scale`), none a
 //! dependent broken by a crate it builds on. The dependents, and every crate, run at the develop-to-main promotion (`make done`).
 //!
 //! A crate's own inputs: a file its directory holds most nearly (the gate's `crates/*` sit inside the binary's), a workspace manifest

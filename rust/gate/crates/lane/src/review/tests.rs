@@ -2,6 +2,7 @@
 //! diff, the reviewer's reply with one finding of each of two classes recorded, the batch red until its fix-up answers them, then
 //! green; through the lane's own command line.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, repo};
@@ -30,10 +31,12 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let a = hand_in(tree, "rust/a.rs", "464: T01 a\n\nDecisions:\n- the snapshot frozen at idle: the task line\n- a knob: none named\n\nCo-Authored-By: x");
     let b = hand_in(tree, "rust/b.rs", "464: T02 b\n\nDecisions: none");
     let c = hand_in(tree, "rust/c.rs", "464: T03 c, no list");
-    let pool: String = [(&a, "T01"), (&b, "T02"), (&c, "T03")]
+    let pool = [(&a, "T01"), (&b, "T02"), (&c, "T03")]
         .iter()
-        .map(|(sha, t)| format!("{}\n", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"})))
-        .collect();
+        .fold(String::new(), |mut out, (sha, t)| {
+            let _ = writeln!(out, "{}", json!({"event": "done", "handed_in": true, "detail": format!("464 {t}"), "commit": sha, "utc": "u"}));
+            out
+        });
     put(&common, l7r_shared::builder_queue::LOG, &pool);
     crate::log::append(
         &common,

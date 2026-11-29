@@ -103,7 +103,7 @@ fn pushed(lane: &[(f64, Value)], sha: &str, after: f64) -> Option<f64> {
 /// hand, 35 superseded.
 fn landed(logs: &Logs, lane: &[Value], all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
     let sha = h.commit.as_str();
-    let line = logs
+    let listed = logs
         .lane
         .iter()
         .find(|(t, v)| {
@@ -114,7 +114,7 @@ fn landed(logs: &Logs, lane: &[Value], all: &[HandIn], h: &HandIn, after: f64) -
                     .is_some_and(|a| a.iter().filter_map(Value::as_str).any(|s| names(sha, s)))
         })
         .map(|(t, _)| *t);
-    let held = [line, logs.main.get(sha).copied()]
+    let held = [listed, logs.main.get(sha).copied()]
         .into_iter()
         .flatten()
         .reduce(f64::min)
@@ -190,7 +190,7 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     for (t, v) in logs.lane.iter().filter(|(t, _)| inside(*t)) {
         match v["event"].as_str() {
             Some("eject") if returned.contains(&word(v, "why").as_str()) => {
-                c.returned.push(word(v, "why"))
+                c.returned.push(word(v, "why"));
             }
             Some("built-on-refused") => c.built_on.push(became(v)),
             Some("landed") if v["hold"].is_object() => hold(logs, (*t, v), &mut c.hold),

@@ -89,8 +89,8 @@ fn handed_in(w: &World, tree: &Path, task: &str) -> String {
         &w.clone,
         &["update-ref", &format!("refs/l7r/done/461-{task}"), &sha],
     );
-    let word = if staged { "staged" } else { "origin" };
-    let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": word, "detail": format!("461 {task}"), "commit": sha});
+    let base_word = if staged { "staged" } else { "origin" };
+    let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": base_word, "detail": format!("461 {task}"), "commit": sha});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
     let _ = writeln!(text, "{line}");

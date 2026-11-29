@@ -513,6 +513,37 @@ fn beside(out: &mut String, l: &Ledger) {
     );
 }
 
+/// The biggest blocking categories of the tasks' side, five at most, each with whether it could run in parallel.
+fn biggest(out: &mut String, l: &Ledger, d: &Sides) {
+    out.push_str(
+        "## The biggest blocking on the tasks' side, and whether it could run in parallel\n\n",
+    );
+    let mut by_block = sums(l, &|x| !is_tier(x)).0;
+    by_block.sort_by(|a, b| b.1.block.total_cmp(&a.1.block));
+    for (cat, c) in by_block
+        .iter()
+        .filter(|(cat, c)| c.block > 0.0 && !is_gm(cat) && cat != CARRY)
+        .take(5)
+    {
+        let how = if c.fg > 0.0 {
+            format!(
+                "{} of it a foreground run its actor waited on, which could run in the background beside other work; the rest already in the background and waited on",
+                pct(c.fg, c.block)
+            )
+        } else {
+            "serial in its actor (a model's turn, an agent's span or a wait): parallel only across more actors".to_owned()
+        };
+        let _ = writeln!(
+            out,
+            "- {cat}: {} min blocking ({} of the tasks' side's working blocking) - {how}",
+            m(c.block),
+            pct(c.block, d.tasks.block)
+        );
+    }
+    out.push_str("\n(the parallel reading is a proxy, measured: the share of a category's blocking that was a foreground run in its actor; \
+                   the landings' side is in the second tier's section)\n\n");
+}
+
 /// The report (the module's doc): the window, its table in two sides (451 T510), a line a landed task and the second tier's section
 /// (451 T298, `top`), the biggest blocking categories and whether each could run in parallel, each landed task's tables, the rest of
 /// the window's, and the footnote naming what could not be booked.
@@ -560,33 +591,7 @@ pub fn render(
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
     handed::table(&mut out, &more.hand_ins);
-    out.push_str(
-        "## The biggest blocking on the tasks' side, and whether it could run in parallel\n\n",
-    );
-    let mut by_block = sums(l, &|x| !is_tier(x)).0;
-    by_block.sort_by(|a, b| b.1.block.total_cmp(&a.1.block));
-    for (cat, c) in by_block
-        .iter()
-        .filter(|(cat, c)| c.block > 0.0 && !is_gm(cat) && cat != CARRY)
-        .take(5)
-    {
-        let how = if c.fg > 0.0 {
-            format!(
-                "{} of it a foreground run its actor waited on, which could run in the background beside other work; the rest already in the background and waited on",
-                pct(c.fg, c.block)
-            )
-        } else {
-            "serial in its actor (a model's turn, an agent's span or a wait): parallel only across more actors".to_owned()
-        };
-        let _ = writeln!(
-            out,
-            "- {cat}: {} min blocking ({} of the tasks' side's working blocking) - {how}",
-            m(c.block),
-            pct(c.block, d.tasks.block)
-        );
-    }
-    out.push_str("\n(the parallel reading is a proxy, measured: the share of a category's blocking that was a foreground run in its actor; \
-                   the landings' side is in the second tier's section)\n\n");
+    biggest(&mut out, l, &d);
     for (t, k) in landed {
         let _ = writeln!(
             out,

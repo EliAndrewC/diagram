@@ -829,12 +829,15 @@ fn main(
     main_held(args, cwd, note, (scripts, catch_term), base, &NoHold)
 }
 
+/// The landing's two doors: where a tree's scripts are, and the TERM handler's install.
+type Doors<'a> = (&'a dyn Fn(&Path) -> PathBuf, &'a dyn Fn());
+
 /// `main`: the arguments, the note and the feature checked, then the landing - a hand landing's under its own hold (461 T160).
 fn main_held(
     args: &[String],
     cwd: &Path,
     note: &str,
-    (scripts, catch_term): (&dyn Fn(&Path) -> PathBuf, &dyn Fn()),
+    (scripts, catch_term): Doors<'_>,
     base: &Rooted,
     hold: &dyn HandHold,
 ) -> Result<i32, String> {

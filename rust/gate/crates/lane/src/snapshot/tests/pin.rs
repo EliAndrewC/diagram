@@ -30,7 +30,8 @@ fn hand_in_as(w: &World, task: &str, file: &str) -> String {
         "utc": l7r_gate_core::record::repo::utc_now()});
     let log = w.common.join(l7r_shared::builder_queue::LOG);
     let mut text = std::fs::read_to_string(&log).unwrap_or_default();
-    text.push_str(&format!("{line}\n"));
+    text.push_str(&line.to_string());
+    text.push('\n');
     std::fs::write(&log, text).unwrap();
     sha
 }

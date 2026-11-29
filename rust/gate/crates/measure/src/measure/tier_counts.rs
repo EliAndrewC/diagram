@@ -258,6 +258,11 @@ pub fn concurrency(logs: &Logs, pieces: &[(f64, f64)]) -> (f64, f64, Option<f64>
     (secs / 3600.0, trees, median, n)
 }
 
+/// A column of the report: its setting, the spans of the window it held, and its counts.
+type Column<'a> = (&'a str, Vec<(f64, f64)>, Counts);
+/// A row's cell, from a column's setting, spans and counts.
+type CellOf<'a> = dyn Fn(&str, &[(f64, f64)], &Counts) -> String + 'a;
+
 /// The report over the window `(lo, hi)`.
 #[must_use]
 pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
@@ -271,7 +276,7 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
             .collect::<Vec<_>>()
             .join("; ")
     );
-    let cols: Vec<(&str, Vec<(f64, f64)>, Counts)> = SETTINGS
+    let cols: Vec<Column> = SETTINGS
         .iter()
         .map(|s| {
             let mine: Vec<(f64, f64)> = cut
@@ -299,7 +304,7 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
         })
         .collect();
     let _ = writeln!(out, "| count | {} |\n|---|---|---|", head.join(" | "));
-    let row = |out: &mut String, name: &str, f: &dyn Fn(&str, &[(f64, f64)], &Counts) -> String| {
+    let row = |out: &mut String, name: &str, f: &CellOf<'_>| {
         let cells: Vec<String> = cols.iter().map(|(s, m, c)| f(s, m, c)).collect();
         let _ = writeln!(out, "| {name} | {} |", cells.join(" | "));
     };

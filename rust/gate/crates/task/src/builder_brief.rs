@@ -558,6 +558,25 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     hinted(args, cwd, &Env::live(), &ok, sweep)
 }
 
+/// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`); a `why` `main` repair's, `main` and none.
+fn spec_of(clone: &Path, key: &str, main: bool) -> Result<(String, String), String> {
+    if main {
+        return Ok((MAIN_KEY.to_owned(), String::new()));
+    }
+    let Some(dir) = feature_dir(clone, key) else {
+        return Err(format!(
+            "builder-brief: refused - no specs/{key}-* in {}\n",
+            clone.display()
+        ));
+    };
+    let name = dir
+        .file_name()
+        .unwrap_or_default()
+        .to_string_lossy()
+        .into_owned();
+    Ok((name, tasks::all_text(&dir).unwrap_or_default()))
+}
+
 /// [`hinted`] with no sweep hint, as the crate's tests ask it.
 #[cfg(test)]
 pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Reply {
@@ -607,30 +626,10 @@ pub(crate) fn hinted(
     };
     // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
-    let dir = if main {
-        None
-    } else {
-        let Some(dir) = feature_dir(&clone, &key) else {
-            return refused(format!(
-                "builder-brief: refused - no specs/{key}-* in {}\n",
-                clone.display()
-            ));
-        };
-        Some(dir)
+    let (name, all) = match spec_of(&clone, &key, main) {
+        Ok(read) => read,
+        Err(why) => return refused(why),
     };
-    let name = dir.as_ref().map_or_else(
-        || MAIN_KEY.to_owned(),
-        |d| {
-            d.file_name()
-                .unwrap_or_default()
-                .to_string_lossy()
-                .into_owned()
-        },
-    );
-    let all = dir
-        .as_deref()
-        .and_then(|d| tasks::all_text(d).ok())
-        .unwrap_or_default();
     let mut lines = Vec::new();
     // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
     let read = if a.kind == repairs::FIXUP || main {
