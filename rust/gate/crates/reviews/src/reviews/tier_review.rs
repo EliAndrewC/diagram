@@ -494,17 +494,7 @@ pub fn state(log: &[Value], batch: &str) -> State {
     if !own.iter().any(|l| l["event"] == "reviewed") {
         return State::Owed;
     }
-    let voided: Vec<&Value> = own
-        .iter()
-        .filter(|l| l["event"] == "voided")
-        .map(|l| &l["commit"])
-        .collect();
-    let answered: Vec<&str> = own
-        .iter()
-        .filter(|l| l["event"] == "fixed" && !voided.contains(&&l["commit"]))
-        .flat_map(|l| l["ids"].as_array().into_iter().flatten())
-        .filter_map(Value::as_str)
-        .collect();
+    let answered = answered(&own);
     let open: Vec<(String, Class)> = own
         .iter()
         .filter(|l| l["event"] == "finding")
@@ -521,6 +511,63 @@ pub fn state(log: &[Value], batch: &str) -> State {
     } else {
         State::Red(open)
     }
+}
+
+/// The ids the `fixed` lines of one batch's lines `own` answer, a voided fix-up's none.
+fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
+    let voided: Vec<&Value> = own
+        .iter()
+        .filter(|l| l["event"] == "voided")
+        .map(|l| &l["commit"])
+        .collect();
+    own.iter()
+        .filter(|l| l["event"] == "fixed" && !voided.contains(&&l["commit"]))
+        .flat_map(|l| l["ids"].as_array().into_iter().flatten())
+        .filter_map(Value::as_str)
+        .collect()
+}
+
+/// A change's EARLIER REVIEW (464 T50): the latest `reviewed` line of another batch naming it, and that batch's findings on it
+/// still open (id and text). None open: the change is carried into a later batch's bundle as one line naming that review; some
+/// open: it is bundled whole with them listed, for the reviewer to carry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Earlier {
+    pub batch: String,
+    pub open: Vec<(String, String)>,
+}
+
+/// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled); none where no other batch's
+/// `reviewed` line names it. WHY the latest review and not any clear one: a finding a later review filed on a change an earlier
+/// one passed is still owed, and carrying from the earlier would drop it.
+#[must_use]
+pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
+    let last = log.iter().rev().find(|l| {
+        l["event"] == "reviewed"
+            && l["batch"] != batch
+            && l["changes"]
+                .as_array()
+                .is_some_and(|c| c.iter().any(|x| x == commit))
+    })?;
+    let at = last["batch"].as_str().unwrap_or_default();
+    let own: Vec<&Value> = log.iter().filter(|l| l["batch"] == at).collect();
+    let answered = answered(&own);
+    let open = own
+        .iter()
+        .filter(|l| l["event"] == "finding" && l["commit"] == commit)
+        .filter_map(|l| {
+            let id = l["id"].as_str()?;
+            (!answered.contains(&id)).then(|| {
+                (
+                    id.to_owned(),
+                    l["text"].as_str().unwrap_or_default().to_owned(),
+                )
+            })
+        })
+        .collect();
+    Some(Earlier {
+        batch: at.to_owned(),
+        open,
+    })
 }
 
 /// One class's figures: its findings, how many a dependent had to change for, how many had occurred before the fix.

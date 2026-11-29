@@ -295,3 +295,37 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
         .unwrap_err()
         .contains("no finding open"));
 }
+
+#[test]
+fn a_changes_earlier_review_is_the_latest_other_batchs_and_names_its_findings_still_open() {
+    use super::{earlier, Earlier};
+    use serde_json::json;
+    let log = vec![
+        json!({"event": "finding", "id": "f1", "batch": "b1", "commit": "aaa", "text": "one"}),
+        json!({"event": "finding", "id": "f2", "batch": "b1", "commit": "bbb", "text": "two"}),
+        json!({"event": "reviewed", "batch": "b1", "changes": ["aaa", "bbb", "ccc"]}),
+        json!({"event": "fixed", "batch": "b1", "ids": ["f1", "f2"], "commit": "fx"}),
+        json!({"event": "voided", "batch": "b1", "commit": "fx"}),
+        json!({"event": "finding", "id": "f3", "batch": "b2", "commit": "aaa", "text": "three"}),
+        json!({"event": "reviewed", "batch": "b2", "changes": ["aaa"]}),
+        json!({"event": "fixed", "batch": "b2", "ids": ["f3"], "commit": "fy"}),
+        json!({"event": "reviewed", "batch": "b3", "changes": ["ccc"]}),
+    ];
+    let at = |batch: &str, open: &[(&str, &str)]| {
+        Some(Earlier {
+            batch: batch.to_owned(),
+            open: open
+                .iter()
+                .map(|(i, t)| ((*i).to_owned(), (*t).to_owned()))
+                .collect(),
+        })
+    };
+    // the latest review, its finding answered: carried
+    assert_eq!(earlier(&log, "b9", "aaa"), at("b2", &[]));
+    // b1's fix-up voided: its finding open again
+    assert_eq!(earlier(&log, "b9", "bbb"), at("b1", &[("f2", "two")]));
+    // the batch being bundled is not its own earlier review
+    assert_eq!(earlier(&log, "b3", "ccc"), at("b1", &[]));
+    assert_eq!(earlier(&log, "b9", "ccc"), at("b3", &[]));
+    assert_eq!(earlier(&log, "b9", "ddd"), None);
+}

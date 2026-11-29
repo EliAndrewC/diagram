@@ -53,7 +53,9 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert_eq!(run(&["state", "464-1"], &common, tree).code, 3);
     let said = run(&["bundle", "464-1"], &common, tree);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains("3 change(s), 2 with a Decisions list"));
+    assert!(said
+        .stdout
+        .contains("3 change(s), 2 with a Decisions list, 0 carried by reference"));
     assert!(said
         .stdout
         .contains("make tier-review DO=record BATCH=464-1"));
@@ -242,7 +244,80 @@ fn a_decisions_list_ends_at_its_items_and_a_long_diff_is_cut_at_a_char_boundary(
             decisions: None,
             diff: String::new(),
             repair_of: None,
+            earlier: None,
         }],
     );
     assert!(t.contains("## abc - s\n\nFeature -, tasks (no hand-in names it)."));
+}
+
+/// Lane-16's shape (464 T50): 26 changes reviewed before - lane-13's 14 (its one finding answered by a fix-up), then lane-14 and
+/// lane-15 over all 26 (three findings each, never answered) - and 3 new. The 23 answered are carried as a line each naming the
+/// review that passed them; the 3 with findings open are bundled whole with the latest review's findings listed; the 3 new whole.
+#[test]
+fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bundles_those_with_findings_open(
+) {
+    use l7r_gate_reviews::reviews::tier_review;
+    let dir = repo("lane-review-carry");
+    let tree = dir.path();
+    let common = tree.join(".git");
+    let all: Vec<String> = (0..29)
+        .map(|n| {
+            hand_in(
+                tree,
+                &format!("rust/c{n}.rs"),
+                &format!("464: T{n} change {n}\n\nDecisions: none"),
+            )
+        })
+        .collect();
+    let line = |v: serde_json::Value| format!("{v}\n");
+    let mut log = String::new();
+    log.push_str(&line(json!({"event": "finding", "id": "f5", "batch": "lane-13", "commit": all[0], "class": "edge", "text": "the way back"})));
+    log.push_str(&line(
+        json!({"event": "reviewed", "batch": "lane-13", "changes": all[..14], "findings": ["f5"]}),
+    ));
+    log.push_str(&line(
+        json!({"event": "fixed", "batch": "lane-13", "ids": ["f5"], "commit": "fx13"}),
+    ));
+    let mut n = 6;
+    for b in ["lane-14", "lane-15"] {
+        for at in [22, 23, 24] {
+            log.push_str(&line(json!({"event": "finding", "id": format!("f{n}"), "batch": b, "commit": all[at], "class": "edge", "text": format!("open in {b} on c{at}")})));
+            n += 1;
+        }
+        log.push_str(&line(
+            json!({"event": "reviewed", "batch": b, "changes": all[..26], "findings": []}),
+        ));
+    }
+    put(
+        &common,
+        &format!("{}/{}", l7r_shared::lane_wake::DIR, tier_review::FILE),
+        &log,
+    );
+    crate::log::append(
+        &common,
+        "u",
+        "batch",
+        &json!({"batch": "lane-16", "changes": all}),
+    )
+    .unwrap();
+
+    let said = run(&["bundle", "lane-16"], &common, tree);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let counted = "29 change(s), 29 with a Decisions list, 23 carried by reference";
+    assert!(said.stdout.contains(counted), "{}", said.stdout);
+    let bundled = std::fs::read_to_string(bundle_path(&common, "lane-16")).unwrap();
+    let whole = bundled.matches("```diff").count();
+    let carried = bundled.matches(": reviewed in batch ").count();
+    assert_eq!((whole, carried), (6, 23), "{bundled}");
+    let ref_of = |n: usize| {
+        format!("- {} - 464: T{n} change {n} (feature -, tasks (no hand-in names it)): reviewed in batch lane-15", &all[n][..10])
+    };
+    let (first, fourteenth) = (ref_of(0), ref_of(14));
+    assert!(bundled.contains(&first), "{bundled}");
+    assert!(bundled.contains(&fourteenth), "{bundled}");
+    let listed = "still open there:\n\n- f9: open in lane-15 on c22\n";
+    assert!(bundled.contains(listed), "{bundled}");
+    assert!(!bundled.contains("open in lane-14"), "{bundled}");
+    assert!(bundled.contains("+rust/c28.rs"), "{bundled}");
+    assert!(!bundled.contains("+rust/c0.rs"), "{bundled}");
 }

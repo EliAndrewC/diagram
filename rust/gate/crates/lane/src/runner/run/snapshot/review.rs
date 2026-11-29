@@ -236,7 +236,7 @@ pub(in crate::runner::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     if said {
         return Ok(());
     }
-    let (file, count, _) = crate::review::write_bundle(l.common, s.tree, s.id, &[])?;
+    let (file, count, _, _) = crate::review::write_bundle(l.common, s.tree, s.id, &[])?;
     let at = file.to_string_lossy().into_owned();
     let line = format!(
         "lane: batch {} (develop's snapshot {}) waits - its tier review is owed (review-tier develop-to-main, FR-012), {count} change(s) bundled at {at}: dispatch ONE `{}` agent (run_in_background), its prompt `MODE 4, batched: read {at} and reply as it says`; save its reply to a file, then make tier-review DO=record BATCH={} REPLY=<the reply's file> - the lane's runner takes the batch at its next poll (make lane-start where none runs)",

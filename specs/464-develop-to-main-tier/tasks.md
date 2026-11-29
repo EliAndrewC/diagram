@@ -36,3 +36,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T52 no-branch descent check covers git update-ref only: a NO_BRANCH_OK hand 'git branch -f staging|develop <new>' (and 'git update-ref --stdin') still moves the ref without the tip-descends check 464 T35 added (rust/guard/src/guards/no_branch_hooks/descent.rs, moved())
       research: rendering
+- [ ] T53 [perf] a batch's fix-up commit, read by its fix-up check (a checked 'fixed' line, 464 T28), is bundled whole again by a later batch's tier review: T50's carry (rust/gate/crates/reviews/src/reviews/tier_review.rs earlier) counts only 'reviewed' lines - count a checked 'fixed' line with nothing left open on its commit as that commit's review (live: lane-16's fix-up 809997ce, lane-17's 2987b432)
+      research: rendering

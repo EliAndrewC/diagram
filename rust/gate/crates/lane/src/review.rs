@@ -7,7 +7,10 @@
 //!   its feature and tasks (the pool log's `done` line), its subject, its Decisions list and its diff against its first parent, cut at
 //!   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
 //!   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
-//!   commit, shown with the repair it answers and never ticked).
+//!   commit, shown with the repair it answers and never ticked). A change another batch's review already read (the latest `reviewed`
+//!   line naming it, `tier_review::earlier`, 464 T50) is CARRIED as one line naming that review where its findings there are all
+//!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
+//!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
 //!   answers, refused whole where any finding is unclassified.
 //! - `fixed <batch> <commit>` writes the FIX-UP CHECK's bundle (464 T28, the tier review's 5bd10f8d1c),
@@ -24,7 +27,9 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_gate_reviews::reviews::tier_review::{self, Change, Class, State, FINDING, VERDICT};
+use l7r_gate_reviews::reviews::tier_review::{
+    self, Change, Class, Earlier, State, FINDING, VERDICT,
+};
 
 use crate::lane::git;
 use crate::log;
@@ -50,6 +55,9 @@ pub struct Shown {
     pub diff: String,
     /// The repair an integrate hand-in's commit answers: a review-only change (464 T28).
     pub repair_of: Option<String>,
+    /// Its review in an earlier batch (464 T50; set by [`write_bundle`] alone): its findings there answered, it is carried as one
+    /// line naming that review; some open, it is shown whole with them listed.
+    pub earlier: Option<Earlier>,
 }
 
 /// The `Decisions:` list of a commit's `message` (the hand-in's form, `land`'s `hand_in::decisions`): its opening line and the
@@ -156,6 +164,7 @@ pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown
                 decisions: decisions(&message),
                 repair_of: if h.is_none() { repair_of(&full) } else { None },
                 diff,
+                earlier: None,
             })
         })
         .collect()
@@ -164,8 +173,12 @@ pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown
 /// The bundle's text (the module's doc).
 #[must_use]
 pub fn text(batch: &str, shown: &[Shown]) -> String {
+    let (carried, whole): (Vec<&Shown>, Vec<&Shown>) = shown.iter().partition(|s| is_carried(s));
     let mut out = format!("# The tier review of batch {batch}\n\n");
     let _ = writeln!(out, "MODE 4 (plan review), batched (feature 464 T06; FR-012 as amended 2026-11-28): no builder of these {} change(s) wrote a plan section; each commit's `Decisions:` list stands in its place. Judge each list and the code against the task line it names (read the task's line in its feature's tasks.md, and the spec it cites). Find what is WRONG - a defect, a decision the task line or the GM's words do not allow - never a difference of taste.\n", shown.len());
+    if !carried.is_empty() {
+        let _ = writeln!(out, "{} of them, listed last under \"Changes already reviewed\", were read by the earlier batch review each names, and its findings on them are answered (464 T50): pass each on that review - file a finding on one only where a change shown here breaks it. A change shown whole with an earlier review's findings still open: carry each still true as a finding line of this reply.\n", carried.len());
+    }
     out.push_str("Classify every finding, one line each, exactly so:\n\n");
     let _ = writeln!(out, "    {FINDING}<commit, 7 or more hex> | <class> | dependent: yes|no | occurred: yes|no | <what is wrong and the fix>\n");
     out.push_str("The class, one of:\n");
@@ -177,10 +190,46 @@ pub fn text(batch: &str, shown: &[Shown]) -> String {
         out,
         "`{VERDICT} CLEAR` (no finding line) or `{VERDICT} FINDINGS`.\n"
     );
-    for s in shown {
+    for s in whole {
         section(&mut out, s);
     }
+    if !carried.is_empty() {
+        out.push_str("## Changes already reviewed\n\n");
+    }
+    for s in carried {
+        let c = &s.change;
+        let at = s.earlier.as_ref().map_or("", |e| e.batch.as_str());
+        let _ = writeln!(
+            out,
+            "- {} - {} (feature {}, tasks {}): reviewed in batch {at}, its findings on it answered",
+            &c.commit[..c.commit.len().min(10)],
+            s.subject,
+            or_dash(&c.feature),
+            tasks(c)
+        );
+    }
     out
+}
+
+/// Whether `s` was reviewed in an earlier batch with nothing of it open: one line, not its diff (464 T50).
+fn is_carried(s: &Shown) -> bool {
+    s.earlier.as_ref().is_some_and(|e| e.open.is_empty())
+}
+
+fn tasks(c: &Change) -> String {
+    if c.tasks.is_empty() {
+        "(no hand-in names it)".to_owned()
+    } else {
+        c.tasks.join(", ")
+    }
+}
+
+fn or_dash(s: &str) -> &str {
+    if s.is_empty() {
+        "-"
+    } else {
+        s
+    }
 }
 
 /// One change's section of a bundle: its heading, feature and tasks, Decisions list and diff.
@@ -195,17 +244,23 @@ fn section(out: &mut String, s: &Shown) {
     if let Some(r) = &s.repair_of {
         let _ = writeln!(out, "Review only: an integrate repair's commit, answering repair {r} - it asked no first pass, so this review is its one read; it is never ticked.\n");
     }
-    let tasks = if c.tasks.is_empty() {
-        "(no hand-in names it)".to_owned()
-    } else {
-        c.tasks.join(", ")
-    };
-    let feature = if c.feature.is_empty() {
-        "-"
-    } else {
-        &c.feature
-    };
-    let _ = writeln!(out, "Feature {feature}, tasks {tasks}.\n");
+    let _ = writeln!(
+        out,
+        "Feature {}, tasks {}.\n",
+        or_dash(&c.feature),
+        tasks(c)
+    );
+    if let Some(e) = &s.earlier {
+        let _ = writeln!(
+            out,
+            "Reviewed before in batch {}, its findings on it still open there:\n",
+            e.batch
+        );
+        for (id, text) in &e.open {
+            let _ = writeln!(out, "- {id}: {text}");
+        }
+        out.push('\n');
+    }
     match &s.decisions {
         Some(d) => {
             let _ = writeln!(out, "{d}\n");
@@ -247,8 +302,9 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
     }
 }
 
-/// The bundle of `batch` written (the module's doc): its file, its changes and those with a Decisions list - what the command and the
-/// snapshot batch's ask (464 T09, `runner::run::snapshot::review`) both say.
+/// The bundle of `batch` written (the module's doc): its file, its changes, those with a Decisions list and those carried by reference
+/// from an earlier review (464 T50, [`tier_review::earlier`]) - what the command and the snapshot batch's ask (464 T09,
+/// `runner::run::snapshot::review`) both say.
 ///
 /// # Errors
 ///
@@ -258,14 +314,19 @@ pub fn write_bundle(
     tree: &Path,
     batch: &str,
     named: &[String],
-) -> Result<(PathBuf, usize, usize), String> {
-    let shown = shown(common, tree, &commits(common, batch, named)?)?;
+) -> Result<(PathBuf, usize, usize, usize), String> {
+    let log = tier_review::read(common);
+    let mut shown = shown(common, tree, &commits(common, batch, named)?)?;
+    for s in &mut shown {
+        s.earlier = tier_review::earlier(&log, batch, &s.change.commit);
+    }
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
         .and_then(|()| std::fs::write(&file, text(batch, &shown)))
         .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
-    Ok((file, shown.len(), listed))
+    let carried = shown.iter().filter(|s| is_carried(s)).count();
+    Ok((file, shown.len(), listed, carried))
 }
 
 fn bundle(
@@ -274,9 +335,9 @@ fn bundle(
     batch: &str,
     named: &[String],
 ) -> Result<(String, i32), String> {
-    let (file, count, listed) = write_bundle(common, tree, batch, named)?;
+    let (file, count, listed, carried) = write_bundle(common, tree, batch, named)?;
     Ok((format!(
-        "tier review: {count} change(s), {listed} with a Decisions list, bundled at {}\n  dispatch ONE `{AGENT}` agent (run_in_background), its prompt: `MODE 4, batched: read {} and reply as it says`; save its reply to a file, then\n  make tier-review DO=record BATCH={batch} REPLY=<the reply's file>\n",
+        "tier review: {count} change(s), {listed} with a Decisions list, {carried} carried by reference from an earlier review, bundled at {}\n  dispatch ONE `{AGENT}` agent (run_in_background), its prompt: `MODE 4, batched: read {} and reply as it says`; save its reply to a file, then\n  make tier-review DO=record BATCH={batch} REPLY=<the reply's file>\n",
         file.display(),
         file.display()
     ), 0))
