@@ -27,3 +27,9 @@ audit entries, the hook suites in full, the dependents' tests, the message check
 <!-- SOURCE: GM NOTES -->
 > sounds good, please proceed and I'll check on your progress in the morning
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (afternoon): work until 461 and 464 are closed out, or the soft cap
+
+<!-- SOURCE: GM NOTES -->
+> Okay, I think we're efficient enough for you to proceed with not only doing the next dozen tasks.  Please continue working until those two features are closed out, or until you hit the soft cap, whichever comes first.
+<!-- END SOURCE -->
