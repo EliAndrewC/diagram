@@ -99,6 +99,7 @@ key	verdict	chars	guard	kind	by	over	head
 2efaa0516998e7dc	BASELINE	562	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): the process pattern [m]izN.log matches this command's own text -
 2efebc510e869864	BASELINE	525	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: DETACH_OK with no reason given. An escape is a workaround, and
 2fd1398e9d6eee5a	PASS	826	context-cap-hooks	refuse	ae10733670bca1dd3		BLOCKED: this builder's context is N tokens, past the cap of N:
+3056d43c7ee86d9c	PASS	463	static-runs-hooks	notice	a4f24d4e46aad9884		TN order: your last code edit not landed (<path>, N-N-NTN:N:N.NZ) has no
 3065dd44dfa1f2e8	PASS	259	pool-idle-hooks	block	ac036fe6c7f77c2e2		pool-idle: <path> is free and N TN is READY, overlapping no task
 310068fe2b29c41a	BASELINE	291	engine-freeze-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: an engine edit while a Rust gate, cohort or work-budget roll
 31da3fd69f0d4046	PASS	708	coordinator-hooks	refuse	message-check a86b8c8350a9b5e20		BLOCKED: <path> - a spec or plan is drafted by an agent,
