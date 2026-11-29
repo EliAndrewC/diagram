@@ -358,7 +358,12 @@ pub fn status(common: &Path) -> String {
     let last = own.iter().rev().find(|l| l["event"] == "snapshot");
     if let Some(s) = last {
         let id = s["id"].as_str().unwrap_or_default();
-        let of = |e: &str| own.iter().rev().find(|l| l["event"] == e && l["id"] == id);
+        // a prefix's run or move (461 T137's bisection) is not the snapshot's own
+        let of = |e: &str| {
+            own.iter()
+                .rev()
+                .find(|l| l["event"] == e && l["id"] == id && l["prefix"].is_null())
+        };
         let state = match (of("moved"), of("run")) {
             (Some(_), _) => "green, develop moved to it".to_owned(),
             (None, Some(r)) if r["code"] != 0 => format!(
