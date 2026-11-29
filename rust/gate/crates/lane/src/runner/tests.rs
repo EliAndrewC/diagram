@@ -677,6 +677,9 @@ fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_
     for k in ["MSG", "GUARD", "T", "F", "L7R_GATE_TREE", "MAKEFLAGS"] {
         assert!(removed.iter().any(|r| r == k), "{k}");
     }
+    // the runner is the tools' build (464 T62): its spawn asks the launcher for it
+    let tools = c.get_envs().find(|(k, _)| *k == super::TOOLS);
+    assert_eq!(tools.and_then(|(_, v)| v), Some(std::ffi::OsStr::new("1")));
 }
 
 /// A copy of the probe's or the runner's descriptor kept past its close - as a child another thread forks holds one until its `exec`
@@ -788,22 +791,49 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         started(1, Some("cccccccccccc3333")),
     ];
     // no runner: nothing said
-    assert_eq!(built_line(&common, &lane, Some("bbbbbbbbbbbb2222")), "");
+    assert_eq!(
+        built_line(&common, &lane, "origin/main", Some("bbbbbbbbbbbb2222")),
+        ""
+    );
     std::fs::create_dir_all(lock_path(&common).parent().unwrap()).unwrap();
     let lock = l7r_shared::tool::flock_within(&lock_path(&common), 1.0)
         .unwrap()
         .unwrap();
     std::fs::write(lock_path(&common), me.to_string()).unwrap();
     assert_eq!(
-        built_line(&common, &lane, Some("bbbbbbbbbbbb2222")),
-        format!("lane: the runner (pid {me}) is the build of aaaaaaaaaa; origin/main is at bbbbbbbbbb - where the lane tree's tool moved with it, the runner starts again on that build before its next batch\n")
+        built_line(&common, &lane, "origin/main", Some("bbbbbbbbbbbb2222")),
+        format!("lane: the runner (pid {me}) is the build of aaaaaaaaaa; origin/main is at bbbbbbbbbb - where the tool it serves moved with it, the runner starts again on that build before its next batch\n")
+    );
+    // the tools from develop (464 T62): the ref they follow is develop's under the staged tiers, origin/main's otherwise
+    assert_eq!(super::tools_ref(&common), ("origin/main", "origin/main"));
+    let clone = common.parent().unwrap();
+    std::fs::create_dir_all(clone.join("dev")).unwrap();
+    std::fs::write(
+        clone.join("dev/switches.json"),
+        r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
+    )
+    .unwrap();
+    assert_eq!(super::tools_ref(&common), ("develop", "refs/heads/develop"));
+    // and the line names develop, the ref they follow
+    assert!(
+        built_line(&common, &lane, "develop", Some("bbbbbbbbbbbb2222"))
+            .contains("; develop is at bbbbbbbbbb - ")
     );
     // origin/main at its build (a short name of it too), origin/main unknown, or a start line with no build: nothing said
-    assert_eq!(built_line(&common, &lane, Some("aaaaaaaaaaaa1111")), "");
-    assert_eq!(built_line(&common, &lane, Some("aaaaaaaaaaaa")), "");
-    assert_eq!(built_line(&common, &lane, None), "");
+    assert_eq!(
+        built_line(&common, &lane, "origin/main", Some("aaaaaaaaaaaa1111")),
+        ""
+    );
+    assert_eq!(
+        built_line(&common, &lane, "origin/main", Some("aaaaaaaaaaaa")),
+        ""
+    );
+    assert_eq!(built_line(&common, &lane, "origin/main", None), "");
     let bare = [started(me, None)];
-    assert_eq!(built_line(&common, &bare, Some("bbbbbbbbbbbb2222")), "");
+    assert_eq!(
+        built_line(&common, &bare, "origin/main", Some("bbbbbbbbbbbb2222")),
+        ""
+    );
     release(lock);
 }
 

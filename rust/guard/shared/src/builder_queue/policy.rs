@@ -44,6 +44,9 @@ use std::path::{Path, PathBuf};
 use super::{Board, Unlisted, DONE_REFS};
 use crate::builder_pool::Tree;
 
+// GUARD_EDIT_OK: feature 464 T37 - work whose hand-in is already on origin/main is passed over and named owed its tick
+pub mod on_main;
+
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
 /// The bugfix class's tag on a task's box, among the bracketed tags after its id (FR-011).
@@ -446,6 +449,8 @@ pub struct Ground<'a> {
     pub bugfixes: BTreeSet<String>,
     /// The Makefile's targets, by which an unlisted task's kind is read ([`crate::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
+    /// The tasks owed their tick, `<key> <task>`: their hand-in is on origin/main and their box open ([`on_main`], 464 T37).
+    pub on_main: BTreeSet<String>,
 }
 
 /// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
@@ -559,6 +564,14 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     let mut out = repairs_of(g);
     out.extend(entries(boards));
     out.extend(unlisted_of(p, g, boards));
+    // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
+    // a repair stays: the lane's own entry, answered by its own hand-in
+    let done = |w: &Work| {
+        w.tasks
+            .iter()
+            .all(|t| g.on_main.contains(&format!("{} {t}", w.key)))
+    };
+    out.retain(|w| matches!(w.source, Source::Repair(_)) || !done(w));
     out
 }
 
@@ -577,6 +590,8 @@ pub struct Ranking {
     pub boards: Vec<Board>,
     /// The trees held when it was read.
     pub held: Vec<Tree>,
+    /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37), in each feature's `tasks.md` order.
+    pub owed: Vec<on_main::Owed>,
 }
 
 /// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -692,6 +707,14 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
+    // GUARD_EDIT_OK: feature 464 T37 - the tasks whose hand-in is on origin/main, read once for the ground and the list
+    let open_of = |k: &str| -> Vec<String> {
+        let dir = dir_of(clone, k);
+        dir.as_deref()
+            .map(|d| boxes(d).0.into_iter().map(|(id, _)| id).collect())
+            .unwrap_or_default()
+    };
+    let owed = on_main::read(clone, &common, &open_of);
     let ground = Ground {
         clone,
         held: &held,
@@ -710,6 +733,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         known: crate::builder_brief::targets(
             &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
         ),
+        on_main: owed.iter().map(on_main::Owed::name).collect(),
     };
     let work = gather(&read.policy, &ground, &boards);
     Ranking {
@@ -718,6 +742,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         unread,
         boards,
         held,
+        owed,
     }
 }
 

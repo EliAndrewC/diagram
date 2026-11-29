@@ -246,6 +246,30 @@ fn the_detached_runner_takes_its_lock_runs_the_step_and_ends_idle() {
     );
 }
 
+/// The lock handed down by the image this one replaced (461 T184) is adopted: the runner works under it and lets it go at its end.
+#[test]
+fn the_detached_runner_adopts_the_lock_handed_down() {
+    use std::os::fd::IntoRawFd as _;
+    let w = world("check-runner-adopt", true);
+    let fd = l7r_shared::tool::flock_within(&lock_path(&w.common), 1.0)
+        .unwrap()
+        .unwrap()
+        .into_raw_fd()
+        .to_string();
+    let env = |k: &str| match k {
+        "LANE_IDLE_S" => Some("0".to_owned()),
+        "L7R_LANE_LOCK_FD" => Some(fd.clone()),
+        _ => None,
+    };
+    let said = work_cli(&w.common, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        said.stdout,
+        "lane: the correctness tier's runner stopped (idle)\n"
+    );
+    assert!(!super::super::held_at(&lock_path(&w.common)));
+}
+
 #[test]
 fn a_lock_another_runner_holds_is_left_to_it() {
     let w = world("check-runner-raced", true);

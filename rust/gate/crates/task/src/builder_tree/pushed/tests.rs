@@ -38,16 +38,13 @@ fn a_push_that_lands_a_held_tree_s_work_releases_it_and_the_list_names_it_first(
     assert!(!run(&words(&["list"]), &root, &e).stdout.contains("LANDED"));
     git(&root, &["push", "-q", "origin", "main"]);
     let listed = run(&words(&["list"]), &root, &e).stdout;
-    assert!(
-        listed.contains("9001 T01  since")
-            && listed.contains(
-                "LANDED - its work is on origin/main: make builder-tree-release T=T01 F=9001"
-            )
-            && listed.contains("make builder-tree-release T=T02 F=9001")
-            && !listed.contains("T=T03")
-            && !listed.contains("T=T04"),
-        "{listed}"
-    );
+    let landed = "LANDED - its work is on origin/main: make builder-tree-release T=T01 F=9001";
+    let ok = listed.contains("9001 T01  since")
+        && listed.contains(landed)
+        && listed.contains("make builder-tree-release T=T02 F=9001")
+        && !listed.contains("T=T03")
+        && !listed.contains("T=T04");
+    assert!(ok, "{listed}");
     let pushed = run(&words(&["pushed"]), &root, &e);
     assert_eq!(pushed.code, 0, "{}", pushed.stderr);
     for (t, b) in [("T01", &b1), ("T02", &b2)] {

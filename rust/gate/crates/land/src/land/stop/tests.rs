@@ -7,9 +7,23 @@ use std::time::Duration;
 
 use l7r_gate_core::ci::fixtures::{put, scratch};
 
+use crate::land::HandHold as _;
+
 use super::{
     catch_term, ended, hold, kill_group, landing_pids, release, stop, stop_within, stopped,
 };
+
+/// A hold that counts the stopped landings' lifts it is asked, and nothing else.
+#[derive(Default)]
+struct Lifts(std::cell::Cell<u32>);
+
+impl crate::land::HandHold for Lifts {
+    fn place(&self, _: &str) {}
+    fn lift(&self) {}
+    fn lift_stopped(&self) {
+        self.0.set(self.0.get() + 1);
+    }
+}
 
 /// A `stop` that prints nothing a test reads.
 fn quiet(_: &str) {}
@@ -58,17 +72,20 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
     assert!(landing_pids(&root, &dir.join("none")).is_empty());
     let mut said = Vec::new();
     // with no landing stopped, no hold is lifted
-    let lifted = std::cell::Cell::new(0);
+    let lifted = Lifts::default();
     assert_eq!(
         stop(
             &root,
             &dir.join("none"),
             &mut |l| said.push(l.to_owned()),
-            &|| lifted.set(lifted.get() + 1)
+            &lifted
         ),
         Ok(0)
     );
-    assert_eq!(lifted.get(), 0);
+    // a landing's own place and lift are no stopped landing's lift
+    lifted.place("x");
+    lifted.lift();
+    assert_eq!(lifted.0.get(), 0);
     assert_eq!(
         said,
         vec![format!(
@@ -76,8 +93,10 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
             root.display()
         )]
     );
-    // pid 999999999 is no process here: os.kill raised
-    assert!(stop(&root, &proc, &mut quiet, &|| unreachable!()).is_err());
+    // pid 999999999 is no process here: os.kill raised, and a stop that fails lifts no hold
+    let none = Lifts::default();
+    assert!(stop(&root, &proc, &mut quiet, &none).is_err());
+    assert_eq!(none.0.get(), 0);
 }
 
 #[test]
@@ -95,14 +114,13 @@ fn a_running_landing_is_sent_term() {
     );
     let mut said = Vec::new();
     // the stopped landing's hold is lifted once it has ended (461 T186): its fake `/proc` entry holds no `stat`, so it reads ended
-    let lifted = std::cell::Cell::new(0);
+    let lifted = Lifts::default();
     assert_eq!(
-        stop(&root, &proc, &mut |l| said.push(l.to_owned()), &|| lifted
-            .set(lifted.get() + 1)),
+        stop(&root, &proc, &mut |l| said.push(l.to_owned()), &lifted),
         Ok(0)
     );
     assert_eq!(said, vec![format!("land-stop: stopped {}", child.id())]);
-    assert_eq!(lifted.get(), 1);
+    assert_eq!(lifted.0.get(), 1);
     // The sleep ends by the TERM in milliseconds; the wait is bounded at 5 s (a GUESS cap) and the sleep then killed, so a TERM
     // that missed (one the test was started ignoring: `SIG_IGN` passes through exec) is red in seconds, not green after the
     // sleep's 30 s (451 T469).

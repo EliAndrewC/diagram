@@ -426,7 +426,7 @@ pub const PHASE_COLUMNS: [&str; 8] = [
 ];
 
 /// A `Phase` line's category, or None for a step that holds others and is booked by its run (a landing's `end`, `make done`'s
-/// `static` or `hooks-test`, a lint): the checks' `build` and `cover-build` compile (D4) and their `test` and `cover-run` tests; a
+/// `static` or `hooks-test`, a lint): the checks' `build` and `cover-build` and a launcher's `tool-build` compile (D4, 461 T207) and their `test` and `cover-run` tests; a
 /// hook suite (`src: hooks`); a map's `generate`, `render`, `page` and `cached` (`src: map`), a cohort, the gate's seeds and its
 /// reference map (each rolls maps); `make quick`, `make preflight` and the gate's `counters-inert` and preflight tests; a landing's
 /// `gate` and `cohort` gate; `make record` docs; a page session's write docs and its check review.
@@ -435,7 +435,8 @@ pub fn category(p: &Event) -> Option<&'static str> {
     let (src, step) = (or_s(p, "src"), or_s(p, "step"));
     Some(match (src.as_str(), step.as_str()) {
         ("rust", "slot-wait") => SLOT_WAIT,
-        (_, "build" | "cover-build") => "compile",
+        // a launcher's `tool-build` (feature 461 T207, `scripts/hooks/lib/build-slot.sh`): the tool a make runs, built on its path
+        (_, "build" | "cover-build") | ("rust", "tool-build") => "compile",
         ("rust", "test" | "cover-run")
         | ("quick" | "preflight", _)
         | ("gate", "counters-inert" | "preflight") => "tests",

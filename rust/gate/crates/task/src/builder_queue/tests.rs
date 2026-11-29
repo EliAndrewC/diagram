@@ -560,3 +560,30 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     assert!(!quiet.contains("repair"), "{quiet}");
     assert!(super::dispatch(&p, "9001").starts_with("make builder-brief T=T03 F=9001 KIND=fix ENTRY=1   (9001 T03, line 1 of specs/9001-x/queue.txt: the scheduling policy's pick - feature 9001 (share))\n"));
 }
+
+/// 464 T37: a task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
+#[test]
+fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
+    let (_dir, root, _e, _tree) = queued("queue-owed");
+    let git = |args: &[&str]| {
+        let o = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(o.status.success());
+        String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    };
+    let sha = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let lines = std::fs::read_to_string(&log).unwrap()
+        + &format!(
+            "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
+        );
+    std::fs::write(&log, lines).unwrap();
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    let want = format!("  owed its tick, passed over - its hand-in already on origin/main, its box open:\n    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on origin/main)\n", &sha[..10]);
+    assert!(said.contains(&want), "{said}");
+}

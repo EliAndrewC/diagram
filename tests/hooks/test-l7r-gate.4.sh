@@ -1,0 +1,124 @@
+#!/usr/bin/env bash
+# test-l7r-gate.4.sh - the fourth shard of l7r-gate.sh's suite: THE TOOLS FROM DEVELOP (feature 464 T62; scripts/hooks/lib/tool-source.sh).
+# A scratch clone (its main worktree, a pool-style linked tree, a `develop` branch and the tiers' record) beside two fake cargos - the
+# tree's own build answers `own`, the tools' build answers `develop <the VERSION file it was built from>` - so the redirect, the record
+# switching it on and off, the refresh never waited on but by the runners' query, and a develop that does not pass kept off with the
+# last good build in use, are each decided in milliseconds.
+set -uo pipefail
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd "$HERE/../.." && pwd)"
+TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
+FAILED=0
+is() { # label wanted got
+  if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\n      wanted [%s]\n      got    [%s]\n' "$1" "$2" "$3"; FAILED=1; fi
+}
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
+
+C="$TMP/clone"; mkdir -p "$C/scripts/gates" "$C/scripts/hooks/lib" "$C/rust/gate" "$C/dev"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$C/scripts/gates/"
+cp "$ROOT/scripts/hooks/lib/tool-source.sh" "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$C/scripts/hooks/lib/"
+: > "$C/rust/Cargo.toml"; : > "$C/rust/Cargo.lock"; echo v1 > "$C/VERSION"; : > "$C/rust/gate/lib.rs"
+record() { printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "$1" > "$C/dev/switches.json"; }
+record origin
+git init -q -b main "$C" && git -C "$C" add -A && git -C "$C" commit -qm base && git -C "$C" branch develop
+# develop <version> [file]: develop moved one commit, its VERSION <version>, with [file] (BREAK: does not compile; BADCHECK: fails the
+# guard's self-check) and without the others
+develop() {
+  local w="$TMP/dw"; rm -rf "$w"; git -C "$C" worktree add -q "$w" develop 2>/dev/null
+  echo "$1" > "$w/VERSION"; rm -f "$w/BREAK" "$w/BADCHECK"; [ -n "${2:-}" ] && : > "$w/$2"
+  git -C "$w" add -A && git -C "$w" commit -q --allow-empty -m "$1"; git -C "$C" worktree remove --force "$w"
+}
+
+# the tree's own cargo: `own`
+cat > "$TMP/cargo-own" <<'EOF'
+#!/usr/bin/env bash
+mkdir -p "$CARGO_TARGET_DIR/tool"
+for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "own $*"\n' > "$CARGO_TARGET_DIR/tool/$b"; chmod +x "$CARGO_TARGET_DIR/tool/$b"; done
+EOF
+# the tools' cargo: a build of what its working directory (the tools' src) holds, each call counted
+cat > "$TMP/cargo-tools" <<'EOF'
+#!/usr/bin/env bash
+echo build >> "$CALLS"
+[ -e BREAK ] && { echo "error[E0308]: mismatched types" >&2; exit 101; }
+v=$(cat VERSION); check=0; [ -e BADCHECK ] && check=1
+mkdir -p "$CARGO_TARGET_DIR/tool"
+printf '#!/usr/bin/env bash\n[ "$1" = --self-check ] && exit %s\necho "develop %s guard"\n' "$check" "$v" > "$CARGO_TARGET_DIR/tool/l7r-guard"
+for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "develop %s %s $*"\n' "$v" "$b" > "$CARGO_TARGET_DIR/tool/$b"; done
+chmod +x "$CARGO_TARGET_DIR/tool/"*
+EOF
+chmod +x "$TMP/cargo-own" "$TMP/cargo-tools"
+TOOLS="$TMP/tools"
+unset L7R_GATE_FRESH  # make hooks-test names its own tree's build so; the cases below say when a call carries it
+export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
+  L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
+gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
+settle() { flock -w 30 "$TOOLS/lock" true 2>/dev/null; }  # the detached refresh ended
+calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
+
+# 1. under origin nothing moves: the tree's own build, no tools on
+is "origin: the tree's own gate" "own x" "$(gate x)"
+[ -e "$TOOLS/on" ]; is "origin: no tools on" 1 $?
+
+# 2. staged: the first call starts the refresh and does not wait for it - its own build answers; the next, after it, develop's
+record staged; develop v1
+dev1=$(git -C "$C" rev-parse develop)
+out=$(gate x); settle
+is "staged, none built yet: the call runs its own build, never waiting" "own x" "$out"
+is "staged: the refresh built develop's tip" "develop v1 l7r-gate x" "$(gate x)"
+is "staged: the rust verb is develop's l7r-rust" "develop v1 l7r-rust y" "$(gate rust y)"
+is "staged: built once" 1 "$(calls)"
+is "staged: the good build's id names develop's tip" "{\"commit\": \"$dev1\", \"dirty\": {}}" "$(cat "$TOOLS/good/l7r-gate.build.json")"
+
+# 3. what asks for THIS tree's build is not redirected: a print-fresh (hooks-test), a fresh-binary call, a linked tree's own make
+is "print-fresh: the tree's own binary" "$TMP/own-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 gate)"
+L=$TMP/linked; git -C "$C" worktree add -q --detach "$L" develop 2>/dev/null
+mkdir -p "$L/scripts/gates" "$L/scripts/hooks/lib"; cp "$C/scripts/gates/l7r-gate.sh" "$L/scripts/gates/"; cp "$C/scripts/hooks/lib/"*.sh "$L/scripts/hooks/lib/"
+echo edit >> "$L/rust/gate/lib.rs"  # a tree whose tool sources match a good build shares it (461 T213, test-l7r-gate.6.sh)
+is "a linked tree that edits a tool source: its own build" "own x" "$(L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
+is "fresh-binary call naming this tree's build (hooks-test): its own" "own x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
+is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
+# a second staged clone does not take the tools while the first stands
+C2="$TMP/clone2"; git clone -q "$C" "$C2" 2>/dev/null; git -C "$C2" branch -q develop origin/develop
+mkdir -p "$C2/dev"; cp "$C/dev/switches.json" "$C2/dev/"
+L7R_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; settle
+is "a second clone: the tools stay the first's" "$C" "$(cat "$TOOLS/on")"
+# 4. the runners' query and run (L7R_GATE_TOOLS=1) are the tools', from any tree of the clone
+is "a runner's query from a linked tree: the tools' binary" "$TOOLS/good/l7r-gate" "$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$L/scripts/gates/l7r-gate.sh" 2>/dev/null)"
+is "a runner's run from a linked tree: develop's" "develop v1 l7r-gate lane" "$(L7R_GATE_TOOLS=1 "$L/scripts/gates/l7r-gate.sh" lane 2>/dev/null)"
+
+# 5. develop that does not compile: the runners' query waits for it, it is kept off, the last good build stays in use, one line says
+# so once, and it is not built again until develop moves
+develop v2 BREAK; dev2=$(git -C "$C" rev-parse develop)
+is "broken develop: the query waits and names the last good build" "$TOOLS/good/l7r-gate" "$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate)"
+is "broken develop: still v1's" "develop v1 l7r-gate x" "$(gate x)"
+is "broken develop: stamped failed" "$dev2" "$(cat "$TOOLS/failed")"
+err=$(L7R_GATE_TOOLS=1 "$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)
+is "broken develop: one line says so (said already by the call before)" "" "$err"
+develop v2b BREAK
+err=$(L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 "$C/scripts/gates/l7r-gate.sh" 2>/dev/null >/dev/null; "$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)
+case $err in *"did not build"*"kept off: the tools stay on develop's ${dev1:0:10}"*) is "broken develop: the notice" ok ok ;; *) is "broken develop: the notice" "...kept off..." "$err" ;; esac
+is "broken develop: the notice said once" "" "$("$C/scripts/gates/l7r-gate.sh" x 2>&1 >/dev/null)"
+n=$(calls); gate x >/dev/null; gate x >/dev/null; settle
+is "broken develop: not built again until develop moves" "$n" "$(calls)"
+
+# 6. a build that fails the guard's self-check is kept off the same way
+develop v3 BADCHECK
+L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate >/dev/null
+is "self-check failed: v1's still" "develop v1 l7r-gate x" "$(gate x)"
+case $(cat "$TOOLS/build.log") in *"failed l7r-guard --self-check"*) is "self-check failed: said" ok ok ;; *) is "self-check failed: said" said "$(tail -2 "$TOOLS/build.log")" ;; esac
+
+# 7. a good develop again: the tools move, and a file develop did not change keeps its time (no full rebuild)
+was=$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")
+develop v4
+L7R_GATE_TOOLS=1 L7R_GATE_PRINT_FRESH=1 gate >/dev/null
+is "good develop: the tools move" "develop v4 l7r-gate x" "$(gate x)"
+is "good develop: an unchanged file is not rewritten" "$was" "$(stat -c %Y.%y "$TOOLS/src/rust/Cargo.toml")"
+[ -e "$TOOLS/src/BADCHECK" ]; is "good develop: a file develop removed is removed" 1 $?
+
+# 8. back to origin: the tools go off and every call is its tree's own again
+record origin
+is "origin again: the tree's own gate" "own x" "$(gate x)"
+[ -e "$TOOLS/on" ]; is "origin again: the tools are off" 1 $?
+
+[ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
+exit "$FAILED"
