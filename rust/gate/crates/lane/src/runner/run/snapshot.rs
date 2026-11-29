@@ -32,9 +32,10 @@
 //! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
 //! neither's - its closing half's hand-in supersedes it.
 //!
-//! LEFT TO 464 T02 (its task line): a red, a first-pass refusal naming a change, and a push that fails twice stop the runner with the
-//! batch open (`stopped`), naming that task; a merge of D onto `origin/main` that does not end clean (D18's rules under a merge are the
-//! taking of main's, `take_main`) stops it the same way.
+//! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
+//! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
+//! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
+//! `integrate` entry each and the batch's end.
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -44,7 +45,9 @@ use l7r_gate_land::land::take_main::take_main;
 use l7r_shared::builder_pool::Base;
 use serde_json::{json, Value};
 
-use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, stopped, Attempt, Lane};
+use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
+
+mod red;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
 
@@ -163,6 +166,7 @@ pub(super) fn step(
     on_main: &std::collections::BTreeSet<String>,
     lane: &[Value],
 ) -> Result<bool, String> {
+    red::hand_ins_built_on(l.common)?;
     let clone = l.clone_dir();
     let Some(d) = branches::tip(&clone, DEVELOP)? else {
         return Ok(false);
@@ -217,8 +221,9 @@ struct Held {
     attempt: String,
 }
 
-/// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate formed anew; a hold cuts it (b) or
-/// ends it (c).
+/// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
+/// it has none); a hold cuts it (b) or ends it (c); a red is read by [`red`] (464 T02).
+#[allow(clippy::too_many_lines)]
 fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let earlier = log::batches(&log::read(l.common))
         .into_iter()
@@ -230,24 +235,37 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         .iter()
         .filter(|x| x["event"] == "push" && x["failed"] == true)
         .count();
+    let mut fix = fixup::Fix::read(l, id);
     let (mut todo, mut d, mut hold) = (changes.to_vec(), d.to_owned(), None::<Held>);
     let mut landed: Vec<String> = Vec::new();
+    let mut said: Option<String> = None;
     let mut tree = l.clone_dir();
     while !todo.is_empty() {
         tree = bring(l, id)?;
-        candidate(l, id, &tree, &d)?;
+        if let Some(line) = candidate(l, id, &tree, &d, &todo)? {
+            said = Some(line);
+            break;
+        }
         runs += 1;
         let set: Vec<&HandIn> = todo.iter().collect();
-        match land(l, id, &tree, &set, runs)? {
-            Attempt::Pushed => {
-                landed = todo.iter().map(|h| h.commit.clone()).collect();
-                after_push(l, id, &tree)?;
-                break;
-            }
+        let s = red::Snap {
+            id,
+            d: &d,
+            tree: &tree,
+        };
+        let out = match land(l, id, &tree, &set, runs)? {
+            Attempt::Pushed => red::Out {
+                landed: todo.iter().map(|h| h.commit.clone()).collect(),
+                ..red::Out::default()
+            },
             Attempt::PushFailed { line, attempt } => {
                 push_failures += 1;
-                if push_failures >= 2 {
-                    return stopped(l, id, format!("lane: batch {id} (develop's snapshot {}) green but its push failed twice ({line}) - a snapshot's repair is 464 T02's, not built: the runner stopped, the batch open: {attempt}", short(&d)));
+                if push_failures < 2 {
+                    continue;
+                }
+                red::Out {
+                    end: Some(red::push_failed(l, &s, &set, &line, &attempt)?),
+                    ..red::Out::default()
                 }
             }
             Attempt::Held {
@@ -278,42 +296,66 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     "snapshot",
                     &json!({"batch": id, "snapshot": d, "held": shas}),
                 )?;
+                // the cut is formed again at its tip (the module's doc, (b))
+                let _ = git(l.common, &["update-ref", "-d", &red::ref_of(id)]);
+                continue;
             }
-            Attempt::Refused(r, _) | Attempt::Red(r) => {
-                return stopped(l, id, format!("lane: batch {id} (develop's snapshot {}) red at attempt {} ({}) - a red under a snapshot is 464 T02's, not built: the runner stopped, the batch open: {}", short(&d), r.n, r.units.join("; "), r.attempt));
+            Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
+            Attempt::Red(mut r) => {
+                if super::flaky::alone(l, id, &tree, &set, &mut r)? {
+                    continue;
+                }
+                if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
+                    return Ok(());
+                }
+                match &r.verdict {
+                    crate::attribute::Verdict::Placed(p) => {
+                        let p = p.clone();
+                        red::placed(l, &s, &set, &r, &p, "red")?
+                    }
+                    _ => red::bisect(l, &s, &set, &r, &mut runs)?,
+                }
             }
+        };
+        landed.extend(out.landed.iter().cloned());
+        todo.retain(|h| !out.landed.contains(&h.commit) && !out.gone.contains(&h.commit));
+        if out.end.is_some() {
+            said = out.end;
+            break;
         }
+    }
+    if !landed.is_empty() {
+        let _ = git(&tree, &["reset", "-q", "--hard"]);
+        after_push(l, id, &tree)?;
     }
     fixup::ended(l, id);
     match hold {
-        Some(h) if landed.is_empty() => ended_by_hold(l, id, &d, &tree, &h, runs),
-        _ => ended_batch(l, id, changes, &landed, None, runs),
+        Some(h) if landed.is_empty() && said.is_none() => ended_by_hold(l, id, &d, &tree, &h, runs),
+        _ => ended_batch(l, id, changes, &landed, said, runs),
     }
 }
 
-/// THE CANDIDATE (step 1): the lane's `tree`, at `origin/main`, brought to `d` - a fast-forward where `d` holds it, else `d` merged
-/// in - and kept at `refs/l7r/batch/<id>`.
-fn candidate(l: &Lane, id: &str, tree: &Path, d: &str) -> Result<(), String> {
-    let merged = if holds(tree, d, "HEAD") {
-        git(tree, &["checkout", "-q", "--detach", d])
-    } else {
-        let msg = format!(
-            "lane: batch {id} - develop's snapshot {} merged onto main",
-            short(d)
-        );
-        git(
-            tree,
-            &["merge", "-q", "--no-ff", "--no-edit", "-m", &msg, d],
-        )
-    };
-    if merged.0 != Some(0) {
-        let _ = git(tree, &["merge", "--abort"]);
-        return stopped(l, id, format!("lane: batch {id}: develop's snapshot {} did not merge clean onto origin/main ({}) - D18's rules under a merge for a snapshot are 464 T02's, not built: the runner stopped, the batch open", short(d), merged.2.trim()));
+/// THE CANDIDATE (step 1): the lane's `tree`, at `origin/main`, brought to the batch's ref where it stands, else to `d` - a checkout
+/// where that tip holds main, else main merged into it, its first parent the tip, so the batch's chain stays its first-parent line
+/// (464 T02: a bisection reads it) - and the ref moved there. A merge that does not end clean is ONE `integrate` entry `why` `main`:
+/// the batch's end line, returned.
+fn candidate(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    d: &str,
+    todo: &[HandIn],
+) -> Result<Option<String>, String> {
+    let name = red::ref_of(id);
+    let at = git(l.common, &["rev-parse", "--verify", "-q", &name]).1;
+    let tip = if at.trim().is_empty() { d } else { at.trim() };
+    if !red::onto_main(tree, tip) {
+        let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+        return red::unmerged(l, id, tree, d, todo).map(Some);
     }
     let head = git(tree, &["rev-parse", "HEAD"]).1;
-    let name = format!("{}{id}", super::BATCH_REF);
     git(l.common, &["update-ref", &name, head.trim()]);
-    Ok(())
+    Ok(None)
 }
 
 /// The cut's tip (b): the first-parent commit of `d`'s chain just ahead of the one that brings `held` in.

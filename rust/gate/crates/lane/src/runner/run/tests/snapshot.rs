@@ -1,8 +1,8 @@
 //! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH end to end (feature 464 T01; 461 plan D22 steps 1 to 3 and its hold rule): under the
 //! staged setting `develop`'s tip frozen as one batch, its candidate gated and pushed, main taken into `staging` after; the hand-ins
 //! made at `origin` landed first as an `origin` batch; a first-pass hold cutting the batch at the held change, or ending it with
-//! one `owed` line a hold, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red left to
-//! 464 T02, the runner stopped with the batch open.
+//! one `owed` line a hold, rechecked after `HOLD_RECHECK_S` and filed as one `integrate` entry past `HOLD_WAIT_S`; a red on a
+//! lone change ejected (464 T02; its other reds in `snapshot/red.rs`).
 
 use super::*;
 use crate::runner::run::snapshot::{HOLD_RECHECK_S, HOLD_WAIT_S, MODE};
@@ -272,25 +272,33 @@ fn a_hold_on_the_first_change_ends_the_batch_with_one_owed_line_a_hold_rechecked
     assert_eq!(w.origin_holds("f/T01.txt"), "1");
 }
 
+/// A red on a lone change, placed on none: its bisection runs no prefix (the one change is the red), and the change is ejected by a
+/// revert on the candidate and on `staging` - the batch ends, nothing landed, the runner going on (464 T02, in place of T01's stop).
 #[test]
-fn a_red_snapshot_stops_the_runner_with_the_batch_open_left_to_464_t02_and_its_resume_runs_the_same_snapshot(
-) {
+fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_landed() {
     let w = world("lane-snapshot-red");
     w.staged();
-    w.on_develop("T01", "a.txt", "a\n");
+    let one = w.on_develop("T01", "a.txt", "a\n");
     std::fs::write(w.common.join("red"), "").unwrap();
     let l = lane_of(&w);
-    let err = step(&l).unwrap_err();
-    assert!(err.contains("464 T02"), "{err}");
-    let b = open(&w);
-    assert!(git(
-        &w.clone,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/batch/"]
-    )
-    .contains("lane-1"));
-    std::fs::remove_file(w.common.join("red")).unwrap();
-    let left = crate::runner::remaining(&b, &std::collections::BTreeSet::new());
-    resume(&l, &b, &left).unwrap();
-    assert_eq!(w.origin_holds("a.txt"), "a");
+    assert_eq!(step(&l), Ok(true));
+    let runs = w.lane().iter().filter(|x| x["event"] == "run").count();
+    assert_eq!(runs, 1);
+    let landed = w
+        .lane()
+        .into_iter()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["landed"], json!([]));
+    assert_eq!(landed["ejected"], json!([one]));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+    assert_eq!(repairs::read(&w.common)[0]["why"], "red");
+    // staging no longer holds the change's code
+    assert!(!git(
+        &w.clone,
+        &["ls-tree", "--name-only", "-r", "refs/heads/staging"]
+    )
+    .contains("a.txt"));
 }
+
+mod red;

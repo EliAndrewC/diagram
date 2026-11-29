@@ -106,7 +106,7 @@ pub(super) fn red(
         return Ok(());
     }
     // what is still red after the re-run: a batch red only in what one pass fixes waits for its fix-up (461 T120)
-    if super::fixup::owed(l, id, tree, todo, &mut out, b)? {
+    if super::fixup::owed(l, id, tree, todo, &mut out, b.halving.is_some(), &mut b.fix)? {
         return Ok(());
     }
     b.red(l, id, tree, todo, out)
@@ -118,7 +118,7 @@ pub(super) fn red(
 /// # Errors
 ///
 /// A `flaky` line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
-fn alone(
+pub(super) fn alone(
     l: &Lane,
     id: &str,
     tree: &Path,

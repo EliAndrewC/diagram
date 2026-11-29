@@ -1,0 +1,292 @@
+//! A RED AT THE DEVELOP-TO-MAIN TIER UNDER A SNAPSHOT end to end (feature 464 T02; 461 plan D22's reds): a red only in what one pass
+//! fixes waits for ONE fix-up on the candidate's ref and the batch lands whole; a placed red ejects its change by a revert on the
+//! candidate AND on `staging`, which the taking of main after the push merges as one; one bad change among four, placed on none,
+//! is found by prefix, the green prefix pushed at once, the rest landing within ceil(log2 n) + 1 further runs and no ref rewritten;
+//! a prefix inside a span is gated with that ejection's revert applied and never pushed; a push that fails twice is one
+//! `integrate` entry with no `eject` line; and a tree started on the ejected code has its `built-on-refused` lines.
+
+use super::*;
+use l7r_shared::builder_pool::{self, Started, Tree};
+
+/// The landing and the gate (`make done`) red while the tree holds any path the common directory's `bad` file names.
+const BAD: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/bad\" ]; then for p in $$(cat \"$$c/bad\"); do if [ -f \"$$p\" ]; then echo \"bad: $$p\"; exit 1; fi; done; fi\n";
+
+/// T120's stand-in cover step (`tests/fixup.rs`'s): red with the `gap` file's text while the tree holds no `fixed.txt`.
+const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ ! -f fixed.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
+
+/// A staged world whose landing and gate read [`BAD`] and [`GAP`], on `origin/main` before `staging` and `develop` are made there.
+fn bad_world(tag: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let makefile = makefile.replace("land:\n", &format!("land:\n{BAD}{GAP}"));
+    put(&w.clone, "Makefile", &format!("{makefile}done:\n{BAD}"));
+    git(&w.clone, &["commit", "-qam", "the bad paths' stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    w
+}
+
+fn of(w: &World, event: &str) -> Vec<Value> {
+    w.lane()
+        .into_iter()
+        .filter(|x| x["event"] == event)
+        .collect()
+}
+
+fn tip(w: &World, name: &str) -> String {
+    git(&w.clone, &["rev-parse", name])
+}
+
+fn ancestor(w: &World, old: &str, new: &str) -> bool {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(&w.clone)
+        .args(["merge-base", "--is-ancestor", old, new])
+        .status()
+        .unwrap()
+        .success()
+}
+
+fn tree_holds(w: &World, rev: &str, path: &str) -> bool {
+    git(&w.clone, &["ls-tree", "--name-only", "-r", rev])
+        .lines()
+        .any(|p| p == path)
+}
+
+#[test]
+fn a_red_only_in_what_one_pass_fixes_waits_for_one_fix_up_on_the_candidate_and_the_batch_lands_whole(
+) {
+    let w = bad_world("lane-snapshot-fixup");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    let b = open(&w);
+    assert_eq!(b.state.to_string(), "awaiting its fix-up");
+    // the fix-up's tree starts at the candidate: develop's snapshot, its ref
+    let name = "refs/l7r/batch/lane-1";
+    assert_eq!(tip(&w, name), two);
+    let owed = of(&w, "owed")[0]["line"].as_str().unwrap().to_owned();
+    assert!(
+        owed.contains("KIND=fixup") && owed.contains("REPAIR=r1"),
+        "{owed}"
+    );
+    // its one commit on the ref is the batch's next attempt
+    let tree = w.dir.path().join("fix-lane-1");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    put(&tree, "fixed.txt", "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    git(
+        &w.clone,
+        &["update-ref", name, &git(&tree, &["rev-parse", "HEAD"])],
+    );
+    assert_eq!(step(&l), Ok(true));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, two]));
+    assert_eq!(landed[0]["ejected"], json!([]));
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert!(of(&w, "eject").is_empty());
+    assert!(w.holds_main("refs/heads/staging"));
+}
+
+#[test]
+fn a_placed_red_ejects_its_change_by_a_revert_on_the_candidate_and_on_staging_merged_as_one_when_main_is_taken(
+) {
+    let w = bad_world("lane-snapshot-placed");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
+    // a hand-in that reached staging after the snapshot: it stays there through the revert
+    let staging_only = {
+        let develop = tip(&w, "refs/heads/develop");
+        let s = w.on_develop("T03", "c.txt", "c\n");
+        git(&w.clone, &["update-ref", "refs/heads/develop", &develop]);
+        s
+    };
+    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
+    // a builder's tree started on develop's tip, which holds the change
+    let other = w.dir.path().join("pool-t09");
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(Tree {
+        tree: other.clone(),
+        feature: "461".to_owned(),
+        tasks: vec!["T09".to_owned()],
+        since: "2026-11-29T00:00:00Z".to_owned(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let start = Started {
+        start: "develop".to_owned(),
+        base: two.clone(),
+    };
+    builder_pool::set_started(&w.common, &other, &start).unwrap();
+    let staging_before = tip(&w, "refs/heads/staging");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1);
+    assert_eq!(ejects[0]["change"], json!(two));
+    assert_eq!(ejects[0]["why"], "red");
+    let reverts = of(&w, "revert");
+    let branches: Vec<&str> = reverts
+        .iter()
+        .map(|x| x["branch"].as_str().unwrap())
+        .collect();
+    assert_eq!(branches, ["refs/heads/staging", "refs/l7r/batch/lane-1"]);
+    assert_eq!(reverts[1]["staging"], reverts[0]["to"]);
+    assert_eq!(repairs::read(&w.common).len(), 1);
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one]));
+    assert_eq!(landed[0]["ejected"], json!([two]));
+    assert_eq!(w.origin_holds("a.txt"), "a");
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(!tree_holds(&w, "origin/main", "lib/two/x.rs"));
+    // THE TWO REVERTS MERGE AS ONE: main taken into staging clean, staging moved forward only
+    let take = of(&w, "take-main");
+    assert!(
+        take.last().is_some_and(|x| x.get("conflict").is_none()),
+        "{take:?}"
+    );
+    assert!(w.holds_main("refs/heads/staging"));
+    let staging = tip(&w, "refs/heads/staging");
+    assert!(ancestor(&w, &staging_before, &staging));
+    assert!(!tree_holds(&w, &staging, "lib/two/x.rs"));
+    assert!(tree_holds(&w, &staging, "c.txt"));
+    assert!(ancestor(&w, &staging_only, &staging));
+    // built on refused: at the ejection, and at that tree's hand-in
+    let pool = || log::lines_of(&w.common.join(l7r_shared::builder_queue::LOG));
+    let refused = |at: &str| -> Vec<Value> {
+        pool()
+            .into_iter()
+            .filter(|x| x["event"] == "built-on-refused" && x["at"] == at)
+            .collect()
+    };
+    let at_eject = refused("eject");
+    assert_eq!(at_eject.len(), 1);
+    assert_eq!(at_eject[0]["change"], json!(two));
+    assert_eq!(at_eject[0]["detail"], "461 T09");
+    let done = json!({"utc": "2026-11-29T01:00:00Z", "event": "done", "handed_in": true, "base": "start", "tree": other,
+                      "detail": "461 T09", "commit": one});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let text = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, format!("{text}{done}\n")).unwrap();
+    step(&l).unwrap();
+    step(&l).unwrap();
+    let at_hand_in = refused("hand-in");
+    assert_eq!(at_hand_in.len(), 1);
+    assert_eq!(at_hand_in[0]["commit"], json!(one));
+}
+
+#[test]
+fn one_bad_change_among_four_is_found_by_prefix_the_green_prefix_pushed_at_once_and_the_rest_lands_in_log2_n_plus_one_runs(
+) {
+    let w = bad_world("lane-snapshot-bisect");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let four = w.on_develop("T04", "d.txt", "d\n");
+    std::fs::write(w.common.join("bad"), "c.txt\n").unwrap();
+    let (staging, develop, main) = (
+        tip(&w, "refs/heads/staging"),
+        tip(&w, "refs/heads/develop"),
+        tip(&w, "origin/main"),
+    );
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let runs = of(&w, "run");
+    // the first red, then at most ceil(log2 4) + 1 = 3 further runs
+    assert!(runs.len() - 1 <= 3, "{runs:?}");
+    let pushes = of(&w, "push");
+    assert_eq!(pushes.len(), 2);
+    assert_eq!(pushes[0]["set"], json!([&one[..10], &two[..10]]));
+    assert_eq!(pushes[1]["set"], json!([&four[..10]]));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, two, four]));
+    assert_eq!(landed[0]["ejected"], json!([three]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    for f in ["a.txt", "b.txt", "d.txt"] {
+        assert!(tree_holds(&w, "origin/main", f), "{f}");
+    }
+    assert!(!tree_holds(&w, "origin/main", "c.txt"));
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [x] T01 one\n- [x] T02 two\n- [ ] T03 three\n- [x] T04 four\n"));
+    // no ref rewritten: each moved forward
+    assert!(ancestor(&w, &staging, &tip(&w, "refs/heads/staging")));
+    assert!(ancestor(&w, &develop, &tip(&w, "refs/heads/develop")));
+    assert!(ancestor(&w, &main, &tip(&w, "origin/main")));
+    assert!(w.holds_main("refs/heads/staging"));
+}
+
+#[test]
+fn a_prefix_inside_a_span_is_gated_with_that_ejection_s_revert_applied_and_never_pushed() {
+    let w = bad_world("lane-snapshot-span");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let e = w.on_develop("T02", "e.txt", "e\n");
+    // an earlier ejection of T02: its revert on staging and develop, its lines on the lane's log
+    let tree = w.dir.path().join("revert-t02");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &e]);
+    git(&tree, &["revert", "--no-edit", &e]);
+    let r = git(&tree, &["rev-parse", "HEAD"]);
+    for b in ["refs/heads/staging", "refs/heads/develop"] {
+        git(&w.clone, &["update-ref", b, &r]);
+    }
+    log::append(
+        &w.common,
+        "2026-11-29T00:00:02Z",
+        "revert",
+        &json!({"branch": "refs/heads/staging", "reverted": e, "to": r, "snapshot": e, "with": []}),
+    )
+    .unwrap();
+    log::append(
+        &w.common,
+        "2026-11-29T00:00:02Z",
+        "eject",
+        &json!({"batch": "check-1", "change": e, "repair": "r9", "why": "red", "revert": r}),
+    )
+    .unwrap();
+    let three = w.on_develop("T03", "c.txt", "c\n");
+    let four = w.on_develop("T04", "d.txt", "d\n");
+    std::fs::write(w.common.join("bad"), "e.txt c.txt\n").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    // the chain [T01, T02, revert, T03, T04]: prefix 2 lies inside the span, gated with the revert applied, green, not pushed
+    let runs = of(&w, "run");
+    let inside: Vec<&Value> = runs.iter().filter(|x| x["k"] == 2).collect();
+    assert_eq!(inside.len(), 1);
+    assert_eq!(inside[0]["reverted"], json!([r]));
+    assert_eq!(inside[0]["gate"], "done");
+    assert_eq!(inside[0]["code"], 0);
+    let pushes = of(&w, "push");
+    assert_eq!(pushes[0]["set"], json!([&one[..10]]));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, four]));
+    assert_eq!(landed[0]["ejected"], json!([three]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(!tree_holds(&w, "origin/main", "e.txt"));
+    assert!(!tree_holds(&w, "origin/main", "c.txt"));
+    assert!(tree_holds(&w, "origin/main", "d.txt"));
+}
+
+#[test]
+fn a_push_that_fails_twice_is_one_integrate_entry_with_no_eject_line_and_the_batch_ends() {
+    let w = bad_world("lane-snapshot-push");
+    w.on_develop("T01", "a.txt", "a\n");
+    std::fs::write(w.common.join("push-fail"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["kind"], "integrate");
+    assert_eq!(entries[0]["why"], "push");
+    assert!(of(&w, "eject").is_empty());
+    assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+    assert!(of(&w, "owed").last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .contains("push failed twice"));
+}

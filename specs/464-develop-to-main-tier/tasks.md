@@ -25,3 +25,9 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T08 record the GUESS knob HOLD_RECHECK_S (300 s, rust/gate/crates/lane/src/runner/run/snapshot.rs, 464 T01) and HOLD_WAIT_S (3600 s, D22) in dev/audits/ and make tunables: the seconds a snapshot a hold ended waits, develop unmoved, before the next asks the row again (one first pass each, 12 an hour to the bound)
       research: rendering
+- [ ] T10 a snapshot batch's hold cut re-forms the candidate at the cut's tip with the ref deleted, so the reverts and the fix-up commit the batch already put on refs/l7r/batch/<id> are lost: a change ejected earlier in the batch returns to the candidate (rust/gate/crates/lane/src/runner/run/snapshot.rs run's Held arm; re-apply the batch's own revert lines of that ref whose reverted change the cut holds, and its fix-up, by cherry-pick). Crates: rust/gate/crates/lane
+      research: rendering
+- [ ] T11 a snapshot batch whose candidate cannot merge origin/main files its integrate entry once (batch main-<snapshot>-<main>) but a new batch forms and ends on every poll until develop or main moves (rust/gate/crates/lane/src/runner/run/snapshot/red.rs unmerged; snapshot.rs quiet reads only a hold) - give it the quiet rule's wait. Crates: rust/gate/crates/lane
+      research: rendering
+- [ ] T12 in a snapshot bisection a prefix's landing that is held or refused (Attempt::Held, Refused) is read as a red prefix, and a change reverted with an ejected one and carried back keeps its old sha on the landed line, so its moved done ref is not deleted at the batch's end (rust/gate/crates/lane/src/runner/run/snapshot/red.rs bisect, eject_twice). Crates: rust/gate/crates/lane
+      research: rendering
