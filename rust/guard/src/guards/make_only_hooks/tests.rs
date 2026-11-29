@@ -794,6 +794,28 @@ fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     assert_eq!(beside, "ok");
 }
 
+/// 462 T570 (found by T565): a scratch write of a guard file's name whose statement runs past the walk's 120-character segment cut
+/// is still no guard write - the hit pairs with the segment whole, so its last word, the path, is not lost to the cut (the test
+/// above failed for every `TMPDIR` of 49 characters or more, measured 2026-11-28); a long statement into a project tree stays one.
+#[test]
+fn a_scratch_write_past_the_segments_cut_is_no_guard_write() {
+    let deep = format!("/tmp/{}", "d".repeat(130));
+    for cmd in [
+        format!("printf x > {deep}/Makefile"),
+        format!("sed -i s/a/b/ {deep}/Makefile"),
+        format!("cp /tmp/x {deep}/rust/guard/src/guards/a.rs"),
+    ] {
+        assert!(cmd.chars().count() > 120);
+        let got = v(&cmd);
+        assert_eq!(got, "ok", "{cmd}");
+    }
+    let tree = v(&format!(
+        "printf x > /diagram/.clones/s/{}/../Makefile",
+        "d".repeat(130)
+    ));
+    assert_eq!(tree, "guard-write");
+}
+
 /// 451 T306, measured on the code as T295 left it: `cargo` by its path, behind a `\` or behind `command`, `exec`, `sudo` or `builtin`
 /// is a bare cargo run, as T295's census held it was not - `CARGO`'s `(?:\S*/)?` reads the path and `POS` has read the four wrappers
 /// since T295's D2, so the claim is restated and the code stands.
