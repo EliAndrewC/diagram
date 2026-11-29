@@ -585,14 +585,14 @@ fn ended_batch(
         "landed",
         &json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
     )?;
-    let line = said.unwrap_or_else(|| {
+    let words = said.unwrap_or_else(|| {
         let on: Vec<&HandIn> = changes
             .iter()
             .filter(|h| landed.contains(&h.commit))
             .collect();
         ended(id, &on, ejected.len(), runs, minutes)
     });
-    l.append("owed", &json!({"batch": id, "line": line}))
+    l.append("owed", &json!({"batch": id, "line": words}))
 }
 
 /// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.

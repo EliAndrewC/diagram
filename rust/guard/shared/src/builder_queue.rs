@@ -57,8 +57,6 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
-
 use crate::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 461 T16 - the lane's repair entries, offered before the queue's (D7)
@@ -66,8 +64,8 @@ pub mod repairs;
 // GUARD_EDIT_OK: feature 461 T81 - the scheduling policy record and its one reader (FR-011)
 mod facts;
 pub mod policy;
-use facts::*;
 pub use facts::{facts, filed_in};
+use facts::{key_of, perf_of};
 
 /// The queue's file, in a feature's directory.
 pub const FILE: &str = "queue.txt";

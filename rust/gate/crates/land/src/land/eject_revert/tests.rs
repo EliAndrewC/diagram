@@ -541,8 +541,8 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
                 }
                 continue;
             }
-            let test = name == "tests.rs" || name.ends_with("_tests.rs");
-            if test || !name.ends_with(".rs") {
+            let is_test = name == "tests.rs" || name.ends_with("_tests.rs");
+            if is_test || path.extension().is_none_or(|ext| ext != "rs") {
                 continue;
             }
             let text = std::fs::read_to_string(&path).unwrap_or_default();

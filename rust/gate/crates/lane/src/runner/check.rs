@@ -248,7 +248,10 @@ pub fn work(run: &mut Run) -> Result<String, String> {
 /// A record or value the knob refuses, as its reader says it.
 pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
     use l7r_shared::tiers::{seconds, targets, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S};
-    #[allow(clippy::cast_precision_loss)]
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a wait in seconds, far below the 2^52 an f64 holds exactly"
+    )]
     let wait = seconds(common, CHECK_TIER_WAIT_S)? as f64;
     Ok((wait, targets(common, CHECK_TIER_CHECKS)?))
 }

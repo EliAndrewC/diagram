@@ -1,6 +1,12 @@
-//! The facts a queue's states are computed from (split out of builder_queue.rs at the 1,000-line bar, 2026-11-29).
+//! The facts a queue's states are computed from (split out of `builder_queue.rs` at the 1,000-line bar, 2026-11-29).
 
-use super::*;
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::Path;
+
+use serde_json::Value;
+
+use super::{is_task, list, Entry, Facts, State, DONE_REFS, LOG};
+use crate::builder_pool::Tree;
 
 /// A feature directory's key: the number its name opens with.
 pub(super) fn key_of(dir: &Path) -> String {
