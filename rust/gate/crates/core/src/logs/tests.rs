@@ -139,10 +139,8 @@ fn a_bypass_records_its_outcome_and_why() {
         0
     );
     let r = one_record(&root, "bypass-log");
-    assert!(
-        !root.join("dev").exists(),
-        "a record lands in the store, never the tree"
-    );
+    let in_tree = root.join("dev").exists();
+    assert!(!in_tree, "a record lands in the store, never the tree");
     assert_eq!(
         (
             r["target"].as_str(),

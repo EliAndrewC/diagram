@@ -141,3 +141,11 @@ fn the_command_line_reads_the_paths_from_a_file() {
     assert_eq!(none.code, 2);
     assert!(none.stderr.contains("/no/such/list"));
 }
+
+#[test]
+fn a_python_hook_s_suite_selects_it() {
+    let root = tree("python");
+    let guards = vec!["record-lint.py".to_owned(), "parts.sh".to_owned()];
+    let changed = vec!["tests/hooks/test-record-lint.sh".to_owned()];
+    assert_eq!(select(&root, &changed, &guards), ["record-lint.py"]);
+}

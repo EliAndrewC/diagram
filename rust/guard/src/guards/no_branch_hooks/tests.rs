@@ -82,6 +82,18 @@ fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
         ("git push origin --delete staging", "make land"),
         ("git push --all origin", "pushes"),
         ("env GIT_TRACE=1 git branch -D staging", "writes `staging`"),
+        (
+            "if true; then git branch -D staging; fi",
+            "writes `staging`",
+        ),
+        (
+            "git worktree add -b staging /tmp/w origin/main",
+            "checks out `staging`",
+        ),
+        (
+            "git push -o ci.skip origin HEAD:develop",
+            "pushes `develop`",
+        ),
     ] {
         let got = run(cmd);
         assert!(refused(&got, words), "{cmd}: {got:?}");

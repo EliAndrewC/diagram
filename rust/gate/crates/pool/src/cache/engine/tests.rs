@@ -207,9 +207,7 @@ fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
     let manifest = std::fs::read_to_string(tree.join("rust/mode_a/Cargo.toml")).unwrap();
     for dep in manifest.split("path = \"../").skip(1) {
         let dir = &dep[..dep.find('"').unwrap()];
-        assert!(
-            super::drawn_from(&format!("rust/{dir}/src/lib.rs")),
-            "{dir}"
-        );
+        let drawn = super::drawn_from(&format!("rust/{dir}/src/lib.rs"));
+        assert!(drawn, "{dir}");
     }
 }

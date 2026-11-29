@@ -280,10 +280,8 @@ fn the_figure_is_read_in_process_for_each_piece() {
     let got = super::waited(&root, &spans, 48.0, (&dirs.0, &dirs.1)).unwrap();
     assert!((got[0].both - 210.0).abs() < 1e-6, "{got:?}");
     assert_eq!(got[0].n_refused, 1);
-    assert!(
-        (got[1].both + got[2].both - got[0].both).abs() < 1e-6,
-        "{got:?}"
-    );
+    let split = got[1].both + got[2].both - got[0].both;
+    assert!(split.abs() < 1e-6, "{got:?}");
     assert!(super::waited(&root, &[], 48.0, (&dirs.0, &dirs.1))
         .unwrap()
         .is_empty());

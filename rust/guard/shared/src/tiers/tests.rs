@@ -270,11 +270,9 @@ fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_secon
     let (t, common) = clone("tiers-clash", &json!({}));
     // the default hand-in base is origin: develop is refused first, nothing written
     let err = set(t.path(), START_BASE, "develop", BY).unwrap_err();
-    assert!(
-        err.starts_with("start-base develop with hand-in-base origin makes no sense, and hand-in-base is origin: a tree started at develop's tip")
-            && err.contains("set hand-in-base=staged before start-base=develop"),
-        "{err}"
-    );
+    let said = err.starts_with("start-base develop with hand-in-base origin makes no sense, and hand-in-base is origin: a tree started at develop's tip")
+        && err.contains("set hand-in-base=staged before start-base=develop");
+    assert!(said, "{err}");
     assert_eq!(start_base(&common), Ok(Start::Origin));
     // staged first, then develop; then origin is refused while develop stands, and allowed once start-base is origin again
     set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();

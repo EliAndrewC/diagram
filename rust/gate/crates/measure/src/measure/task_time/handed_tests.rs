@@ -41,6 +41,8 @@ fn a_hand_ins_lines_are_one_row_a_step() {
         line("T1", "pass:push-checks", ("01:00:05", "01:00:08"), 0),
         line("T1", "keep", ("01:00:08", "01:00:09"), 0),
         line("T1", "end", ("01:00:00", "01:00:10"), 0),
+        // the same hand-in's line outside its end's span is another run's, never this one's step
+        line("T1", "found", ("01:00:20", "01:00:21"), 0),
         // the second, refused at once: found 3 s of 4
         line("T2", "found", ("02:00:00", "02:00:03"), 2),
         line("T2", "end", ("02:00:00", "02:00:04"), 2),

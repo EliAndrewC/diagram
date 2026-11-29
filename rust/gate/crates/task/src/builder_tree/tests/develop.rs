@@ -202,6 +202,28 @@ fn a_develop_handout_is_refused_released_where_develop_is_missing_or_its_base_wi
         "{}",
         blind.stderr
     );
+    // a binary named that cannot be started: refused naming it
+    let gone = dir.join("no-such-gate");
+    let missing = Env {
+        land: vec![gone.to_string_lossy().into_owned(), "land".to_owned()],
+        ..at_develop(&dir, 0)
+    };
+    let lost = run(&words(&["take", "T01", "9001"]), &root, &missing);
+    let said = format!("{} could not run: ", gone.display());
+    assert!(lost.stderr.contains(&said), "{}", lost.stderr);
+}
+
+#[test]
+fn a_start_on_a_tree_no_entry_holds_is_said_not_recorded() {
+    let (dir, root) = world("pool-unrecorded");
+    let p = crate::builder_tree::pool(&root).unwrap();
+    let said =
+        crate::builder_tree::base::record(&p, &env(&dir), &dir.join("nowhere"), "origin", "abc");
+    assert!(
+        said.starts_with("builder-tree: the start is not recorded: "),
+        "{said}"
+    );
+    assert!(said.contains("is held in no entry of the pool"), "{said}");
 }
 
 #[test]

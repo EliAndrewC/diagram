@@ -800,4 +800,12 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     git(&clone, &["update-ref", "refs/heads/develop", &repair]);
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
+    // the ejected hand-in newest again, but its task ticked: the boxes it filed wait on nothing
+    put(&common.join(LOG), &done(&change));
+    put(
+        &dir.join("tasks.md"),
+        "- [x] T3 ticked\n- [ ] T7 filed by T3's builder\n",
+    );
+    let f = facts(&clone, &common, &dir, &trees);
+    assert!(f.filed.is_empty(), "{f:?}");
 }

@@ -206,6 +206,13 @@ fn a_with_entry_waits_until_its_failing_change_s_revert_is_on_develop() {
         &lane.replace(&revert, "0000000000"),
     );
     assert_eq!(ids(&offer(&common, &[]).ready), ["r4"]);
+    // no revert line at all: it waits, saying no line names the revert
+    let no_revert = lane.split_once('\n').unwrap().1;
+    put(&common.join("l7r-lane/lane.jsonl"), no_revert);
+    let o = offer(&common, &[]);
+    let said =
+        "waits on develop: the revert no revert line names it that ejected its failing change";
+    assert!(o.passed[0].1.starts_with(said), "{:?}", o.passed);
 }
 
 /// RED FIRST (464 T07): the develop-to-main tier's hold entry (the lane's `runner/run/snapshot.rs`, `why` `hold`, batch

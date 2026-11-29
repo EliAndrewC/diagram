@@ -272,10 +272,15 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
     assert!(check(all, &open, "fff")
         .unwrap_err()
         .contains("no `VERDICT: CLEAR`"));
+    // a line of prose beside the named ones is read past
     assert_eq!(
-        check(&format!("{all}VERDICT: CLEAR\n"), &open, "fff")
-            .unwrap()
-            .answered,
+        check(
+            &format!("Read the fix-up.\n{all}VERDICT: CLEAR\n"),
+            &open,
+            "fff"
+        )
+        .unwrap()
+        .answered,
         ["f1", "f2"]
     );
     assert!(check(

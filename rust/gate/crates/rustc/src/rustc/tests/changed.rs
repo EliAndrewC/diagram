@@ -206,3 +206,24 @@ fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read
     assert_eq!(answer(&whole, "lint", &[], false).code, 0);
     assert_eq!(linted(&whole, before), ["b"]);
 }
+
+#[test]
+fn a_file_a_crate_compiles_in_is_its_own() {
+    let (root, world) = based("compiled");
+    std::fs::create_dir_all(root.join("data")).unwrap();
+    std::fs::write(root.join("data/table.tsv"), "one\n").unwrap();
+    std::fs::write(
+        root.join("rust/a/src/lib.rs"),
+        "const T: &str = include_str!(\"../../../data/table.tsv\");\n",
+    )
+    .unwrap();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a compiles in a table"]);
+    git(&root, &["branch", "-f", "base"]);
+    // the table outside every crate's directory and declared reads moves: the crate that compiles it in alone
+    std::fs::write(root.join("data/table.tsv"), "two\n").unwrap();
+    let done = answer(&world, "test", &[], false);
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    let picked = ": 1 of 2 crate(s) whose own files changed since its merge base - rust/a;";
+    assert!(done.stdout.contains(picked), "{}", done.stdout);
+}

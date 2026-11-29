@@ -261,10 +261,8 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
     let next = ask("builder-next", &["9001"], &root).stdout;
     assert!(next.starts_with(block), "{next}");
     let listed = ask("queue", &["9001"], &root).stdout;
-    assert!(
-        listed.contains(&block.replace("builder-next: ", "queue: ")),
-        "{listed}"
-    );
+    let same = listed.contains(&block.replace("builder-next: ", "queue: "));
+    assert!(same, "{listed}");
     // with no feature named, as the session asks it: the same pick (the 2026-11-29 case named the queues empty)
     assert!(ask("builder-next", &[], &root).stdout.starts_with(block));
     // the command as printed
@@ -278,10 +276,8 @@ fn an_open_performance_task_with_no_line_is_the_pick_and_its_brief_runs_as_print
     let added = ask("queue-add", &["T06", "9001", "fix"], &root);
     assert_eq!(added.code, 0, "{}", added.stderr);
     let next = ask("builder-next", &["9001"], &root).stdout;
-    assert!(
-        next.contains("  make builder-brief T=T06 F=9001 KIND=fix ENTRY=1\n"),
-        "{next}"
-    );
+    let entry = next.contains("  make builder-brief T=T06 F=9001 KIND=fix ENTRY=1\n");
+    assert!(entry, "{next}");
     assert!(!next.contains("with no queue line"), "{next}");
     drop(dir);
 }

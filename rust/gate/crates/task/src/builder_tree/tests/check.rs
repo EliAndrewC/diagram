@@ -161,3 +161,18 @@ fn a_correctness_tier_s_tree_that_cannot_be_made_is_refused_naming_it() {
     assert!(said.stderr.contains("could not be made"), "{}", said.stderr);
     assert!(!registry(&root).contains("\"check\""));
 }
+
+#[test]
+fn the_correctness_tier_s_tree_made_with_its_registry_unwritable_is_refused_naming_the_file() {
+    let (dir, root) = world("pool-check-unwritable");
+    // the registry's temporary file a directory: the write fails
+    std::fs::create_dir_all(root.join(".git/builder-pool.json.tmp/x")).unwrap();
+    let said = run(&words(&["check"]), &root, &env(&dir));
+    assert_ne!(said.code, 0, "{}", said.stdout);
+    assert!(said.stderr.contains("builder-pool.json"), "{}", said.stderr);
+    assert!(
+        !said.stderr.contains("is made, held by check"),
+        "{}",
+        said.stderr
+    );
+}

@@ -639,10 +639,9 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     let listed = "a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
     let fix = ask(&["T01", "9001", "fix"]);
     assert!(fix.contains(&format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {listed}\n")), "{fix}");
-    assert!(
-        fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done"),
-        "{fix}"
-    );
+    let hand_in =
+        fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done");
+    assert!(hand_in, "{fix}");
     assert!(!fix.contains("make plan-delta"), "{fix}");
     // 462 T599: the coordinator's sweep hint, given by SWEEP=1, follows the SHAPE line; it holds the block under the cap
     let swept = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
@@ -658,16 +657,12 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(n < 2000, "{n}");
     assert!(!fix.contains(HINT), "{fix}");
     let measured = ask(&["T01", "9001", "measurement", "1", "2"]);
-    assert!(
-        measured.contains(&format!("file each lever you price; then {listed}\n")),
-        "{measured}"
-    );
+    let lever = measured.contains(&format!("file each lever you price; then {listed}\n"));
+    assert!(lever, "{measured}");
     // 462 T599: a measurement changes no source, so it is given no SHAPE line, nor the hint
     assert!(!measured.contains("SHAPE:"), "{measured}");
-    assert!(
-        measured.contains("HAND IN last, the record written, your one commit"),
-        "{measured}"
-    );
+    let hand_in = measured.contains("HAND IN last, the record written, your one commit");
+    assert!(hand_in, "{measured}");
 }
 
 /// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id

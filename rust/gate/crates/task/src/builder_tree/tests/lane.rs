@@ -100,6 +100,11 @@ fn the_lane_s_tree_is_adopted_under_a_holder_no_handout_takes_and_the_cap_does_n
     assert_eq!(run(&words(&["release", "T01", "9001"]), &root, &e).code, 0);
     let next = run(&words(&["take", "T04", "9001"]), &root, &e);
     assert_eq!(next.stdout, b1.stdout);
+    // the correctness tier's tree beside the lane's: the listing names both
+    assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
+    let both = run(&words(&["list"]), &root, &e).stdout;
+    let said = "(the cap, L7R_BUILDER_POOL), and the lane's and the correctness tier's trees, of ";
+    assert!(both.contains(said), "{both}");
 }
 
 /// THE LANE'S TREE GONE FROM DISK MID-BATCH (feature 461 T50): `lane` - the runner's call at a batch's start, a resumed batch's too -

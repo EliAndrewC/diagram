@@ -681,10 +681,8 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
     for tier in ["develop-to-main", "staged-to-develop"] {
         crate::tests::at_tier(&root, tier);
         let got = asked();
-        assert!(
-            !got.contains("CLEAR review") && !got.contains("Approach"),
-            "{got}"
-        );
+        let asks = got.contains("CLEAR review") || got.contains("Approach");
+        assert!(!asks, "{got}");
     }
 }
 
@@ -718,6 +716,17 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
         "{}",
         refused.stderr
     );
+    // a newer hand-in ejected with no repair named on its line: refused, naming the repair it waits on by no id
+    let c = "cccccccccc3333333333333333333333333333333";
+    let mut three = done(a);
+    three.push_str(&done(c));
+    std::fs::write(&pool, three).unwrap();
+    let bare = serde_json::json!({"batch": "check-2", "change": c, "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
+    let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    let said = "ticked only by its repair's hand-in landing";
+    assert!(refused.stderr.contains(said), "{}", refused.stderr);
     let mut both = done(a);
     both.push_str(&done("bbbbbbbbbb2222222222222222222222222222222"));
     std::fs::write(&pool, both).unwrap();

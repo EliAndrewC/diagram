@@ -174,6 +174,15 @@ fn the_origin_counts_read_its_own_hand_ins_and_returned_conflicts() {
     assert_eq!(c.returned, vec!["conflict".to_owned()]);
     assert_eq!(c.conflicts_in, vec!["464 T02".to_owned()]);
     assert_eq!(c.hold.said(), "0");
+    // a hand-in line naming no task is no hand-in the lane's state reads: only a batch's push could land it, and none holds it
+    let mut l = day();
+    let bare = json!({"utc":"2026-11-29T00:25:00Z","event":"done","commit":"dddd","handed_in":true,"base":"origin"});
+    l.pool.push((at("2026-11-29T00:25:00Z"), bare));
+    let c = counts(&l, "origin", &origin);
+    assert_eq!(
+        (c.hand_in_to_main.minutes.clone(), c.hand_in_to_main.open),
+        (vec![30.0], 2)
+    );
 }
 
 /// Origin hand-ins landed outside a batch's green push (464 T13): D by a `landed` line after a push that exited 2; E superseded by
@@ -393,6 +402,12 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     assert_eq!(ask(&["--nope"]).code, 2);
     // with no --common the tree's own git directory is read: a scratch tree has none, so an empty report
     assert_eq!(ask(&["--since", "1h"]).code, 0);
+    // an event log the reader cannot read: the cross-blocking cell says why, and the report still prints
+    std::fs::create_dir_all(dir.join(".git/l7r-events/unreadable.jsonl")).unwrap();
+    let r = ask(&["--common", &there, "--since", "2h"]);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let why = "| tasks that waited on a landing | - | not read (";
+    assert!(r.stdout.contains(why), "{}", r.stdout);
 }
 
 /// `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
@@ -457,6 +472,12 @@ fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
     run_git(
         "2026-11-29T00:50:00Z",
         &["update-ref", "refs/remotes/origin/main", &carried],
+    );
+    // a later move of main, once every hand-in is found, is never read
+    let later = commit("2026-11-29T01:00:00Z", "e");
+    run_git(
+        "2026-11-29T01:00:00Z",
+        &["update-ref", "refs/remotes/origin/main", &later],
     );
     let done = |utc: &str, sha: &str| json!({"utc":utc,"event":"done","detail":"464 T01","commit":sha,"handed_in":true});
     let pool = lines(&jl(&[
