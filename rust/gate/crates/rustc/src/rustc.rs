@@ -21,6 +21,7 @@ use crate::Reply;
 
 mod alive;
 mod assertline;
+mod changed;
 mod cover;
 mod drain;
 mod fmtfile;
@@ -84,6 +85,9 @@ pub struct World {
     /// A `test` run's filter words (`--only`, `make rust-test ONLY=`, feature 451 T435, `only.rs`): handed to each test binary, the
     /// run kept as no crate's green and its `test` Phase line marked; empty for every other run.
     only: Vec<String>,
+    /// A `test` run's revision (`--own`, `make rust-test RUST_OWN=`, feature 461 T188, `changed.rs`): only the crates whose own files
+    /// changed since its merge base with HEAD are tested; none for every other run.
+    own: Option<String>,
     /// Whether the test runs' TMPDIR is a tmpfs in namespaces of their own (`tmpfs.rs`, feature 462 T565; `L7R_TESTS_TMPFS=0` none).
     tmpfs: tmpfs::Tmpfs,
 }
@@ -580,6 +584,20 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
         }
     }
     let inputs = reads.map(|r| Kept::read(world, cmd, r, &found));
+    // the correctness tier's crates (feature 461 T188, `changed.rs`): those whose own files changed, not the crates built on them
+    let found = match changed::pick(world, inputs.as_ref(), found) {
+        Ok((picked, line)) => {
+            stdout.push_str(&line);
+            picked
+        }
+        Err(why) => {
+            return Reply {
+                stdout,
+                stderr: why,
+                code: 1,
+            }
+        }
+    };
     let (mut bad, mut apart) = (0, 0);
     // every crate's kept result asked first, so the coverage the rest owe is built together (T105) and run side by side (T108)
     let asked: Vec<(&PathBuf, Option<(Verdict, bool)>)> = found
@@ -713,6 +731,10 @@ fn parse(args: &[String]) -> Option<(&str, Vec<String>, bool)> {
             only::FLAG if cmd == "test" => {
                 only::words(rest.next()?)?;
             }
+            // the correctness tier's crates (`changed.rs`, feature 461 T188): a `test` run's alone, and names a revision
+            changed::FLAG if cmd == "test" => {
+                (!rest.next()?.trim().is_empty()).then_some(())?;
+            }
             _ => return None,
         }
     }
@@ -776,6 +798,7 @@ fn world_here(make: String) -> World {
         tmpfs: tmpfs::Tmpfs::of(&|k| std::env::var(k).ok()),
         root,
         only: Vec::new(),
+        own: None,
     }
 }
 
@@ -800,7 +823,7 @@ fn dispatch(world: &World, args: &[String]) -> Reply {
         return Reply {
             stdout: String::new(),
             stderr: only::uncrated(args).unwrap_or_else(|| format!(
-                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
+                "usage: l7r-gate rust {{{}}} [--crate DIR]... [--check]\n       l7r-gate rust test --crate DIR... --only \"FILTER ...\"\n       l7r-gate rust test [--crate DIR]... --own REV\n       l7r-gate rust format --file PATH... [--check]\n       l7r-gate rust test-times --crate DIR...\n",
                 COMMANDS.join(",")
             )),
             code: 2,
@@ -865,6 +888,7 @@ pub fn cli(args: &[String]) -> Reply {
     // `make rust-test` hands it on (feature 451 T435)
     let world = World {
         only: only::of(args),
+        own: changed::of(args),
         ..world_here(phase::run_target(&taker.run_what, cmd))
     };
     let reply = locked_dispatch(&world, args, &taker);

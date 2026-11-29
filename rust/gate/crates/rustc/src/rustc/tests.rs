@@ -18,6 +18,7 @@ mod alone;
 mod assertline;
 mod caller;
 mod ceiling;
+mod changed;
 mod compiled;
 mod cover;
 mod drain;
@@ -73,6 +74,7 @@ fn world_with(root: &Path, body: &str) -> Held<World> {
         small: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        own: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
     };
     target.hold(world)
@@ -613,6 +615,7 @@ fn the_real_cargo_tests_a_real_crate() {
         small: super::slot::Slots::off(),
         target: target.to_path_buf(),
         only: Vec::new(),
+        own: None,
         tmpfs: super::tmpfs::Tmpfs::off(),
     };
     let got = answer(&world, "test", &[], false);

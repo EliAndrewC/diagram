@@ -17,7 +17,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
-.PHONY: hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
+.PHONY: rust-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
 	 switches _switch research-deferred research-open tiers tiers-init \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
@@ -1359,9 +1359,13 @@ static:        ## [static] the static checks: file-scale, the Rust crates' check
 	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" make-docs . --check
 	bash scripts/reviews/layout_carry.sh --selftest
 
-rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435)   [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [FRESH=1 REASON="..."]
+rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 2026-11-29: "That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent"): make rust-test RUST_OWN=develop, only the crates whose own files (their sources, a workspace manifest, a declared read, a file they compile in) changed since develop, not the crates built on them; every crate runs at the develop-to-main promotion
+rust-changed: RUST_OWN = develop
+rust-changed: rust-test
+
+rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435); RUST_OWN=<rev> tests only the crates whose own files changed since its merge base with HEAD, not the crates built on them (461 T188)   [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [RUST_OWN=<rev>] [FRESH=1 REASON="..."]
 	$(FRESH_ESCAPE)
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test $(if $(CRATE),--crate "$(CRATE)",) $(if $(ONLY),--only "$$ONLY",)
+	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust test $(if $(CRATE),--crate "$(CRATE)",) $(if $(ONLY),--only "$$ONLY",) $(if $(RUST_OWN),--own "$(RUST_OWN)",)
 
 # A FAILURE REPRODUCED UNDER LOAD, BOUNDED (462 T321): builders held the machine at a load of 240 to 400 for over an hour by hand
 # (451 T104, T304, 2026-11-26). CMD goes through the environment, as ONLY does, so its quotes and `$` reach the shell whole.
