@@ -188,31 +188,28 @@ fn a_test_names_its_own_log() {
 /// nothing else: a session's real log, a name of another form, a path gone or a file are replaced.
 #[test]
 fn a_child_keeps_only_a_test_processs_log() {
+    // this process's own number in the accepted form: another copy of this binary under one TMPDIR never meets these fixtures
+    let n = 1_000_000_000 + std::process::id();
     let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
-    let parents = shared.join("l7r-guard-tests-log-p4194303-0");
+    let parents = shared.join(format!("l7r-guard-tests-log-p{n}-0"));
     std::fs::create_dir_all(&parents).unwrap();
-    assert!(
-        a_test_log(&parents),
-        "another process's, as a child's parent's is"
-    );
-    std::fs::remove_dir_all(&parents).unwrap();
+    assert!(a_test_log(&parents), "another process's");
+    let _ = std::fs::remove_dir_all(&parents);
     assert!(!a_test_log(&parents), "gone");
     let held = crate::tempdir::TempDir::new("log-forms");
-    std::fs::create_dir_all(held.join("l7r-guard-tests-log-p1-0")).unwrap();
-    assert!(
-        !a_test_log(&held.join("l7r-guard-tests-log-p1-0")),
-        "not under the run's shared directory"
-    );
+    let outside = held.join("l7r-guard-tests-log-p1-0");
+    std::fs::create_dir_all(&outside).unwrap();
+    assert!(!a_test_log(&outside), "not under the shared directory");
     for name in [
-        "guard-tests-log",
-        "l7r-guard-tests-log-px-0",
-        "l7r-guard-tests-log-p1-1",
-        "l7r-other-p1-0",
+        format!("guard-tests-log-{n}"),
+        format!("l7r-guard-tests-log-px{n}-0"),
+        format!("l7r-guard-tests-log-p{n}-1"),
+        format!("l7r-other-p{n}-0"),
     ] {
-        let d = shared.join(name);
+        let d = shared.join(&name);
         std::fs::create_dir_all(&d).unwrap();
         assert!(!a_test_log(&d), "{name}");
-        std::fs::remove_dir_all(&d).unwrap();
+        let _ = std::fs::remove_dir_all(&d);
     }
     assert!(!a_test_log(&super::dir().join("a-file-not-a-dir")));
     assert!(!a_test_log(std::path::Path::new("/")));

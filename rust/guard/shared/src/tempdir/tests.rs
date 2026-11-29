@@ -252,14 +252,12 @@ fn a_directory_beside_the_binary_is_emptied_for_each_process() {
     assert_eq!(dir, again);
     assert!(again.is_dir() && !again.join("old").exists());
     // under the temp directory, which `make rust-test` makes the run's own and removes whole when the run ends
-    assert_eq!(
-        again,
-        std::env::temp_dir().join(format!(
-            "l7r-test-scratch/l7r-tempdir-beside-p{}-0",
-            std::process::id()
-        )),
-        "the process's own (464 T48)"
+    // the process's own (464 T48)
+    let own = format!(
+        "l7r-test-scratch/l7r-tempdir-beside-p{}-0",
+        std::process::id()
     );
+    assert_eq!(again, std::env::temp_dir().join(own));
     std::fs::remove_dir_all(&again).unwrap();
 }
 
