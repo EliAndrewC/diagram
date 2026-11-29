@@ -115,7 +115,7 @@ impl Land {
 ///   origin`), `base` (at `staged`, `staging`'s tip read), `resume` (a standing hand-in's stop read again: its base file, the paths
 ///   still unmerged resolved by their rules, its end verified), `apply` (the scratch commit, the tree detached at the base, the work
 ///   applied there), `settle` (the apply's outcome settled: the re-run's form, the rules' list, everything staged and the markers
-///   scanned; a fix-up's engine edits, an integrate repair's Decisions list - its code the refusal's), `first-pass` (the landing's
+///   scanned; an integrate repair's Decisions list - its code the refusal's), `first-pass` (the landing's
 ///   first pass whole, its code 1 where it refused), `commit` (the work staged and committed on the base), `swap` (at `staged`, 461
 ///   T133: `staging` moved to the commit, its code 1 where the swap was lost; a fix-up's batch ref moved), `carry` (a lost swap's
 ///   commit applied onto the tip that stands, before its `settle` or `commit` again), `keep` (the commit kept, the tree released,

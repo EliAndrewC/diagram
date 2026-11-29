@@ -82,6 +82,8 @@ const HOLD: &str = "held by ";
 const BESIDE: &str = " cannot land beside it";
 /// A first-pass row's unit is cut to this many characters (the line `make lane-wait` prints stays one line).
 const ROW_CUT: usize = 120;
+/// A first-pass row's unit opens with this, the row's text after it.
+pub const ROW_UNIT: &str = "first-pass ";
 /// A several-crate unit names this many of its crates and counts the rest, so the owed line stays one line (GUESS knob, a reading aid).
 const NAMED: usize = 3;
 
@@ -106,6 +108,14 @@ impl Red {
                 .any(|s| self.unit.strip_suffix(s).is_some_and(|u| u.ends_with(' '))),
             _ => false,
         }
+    }
+
+    /// Whether it is a first-pass row - no hold - whose text names a file of `change` (461 T168): read against a batch's fix-up's
+    /// delta, a row its engine edit left (an owed claim's `path::qualname#label`, a declaration) is the fix-up's own, whether or not a
+    /// change of the batch holds that file too.
+    #[must_use]
+    pub fn row_naming(&self, change: &Change) -> bool {
+        matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD)) && touches(self, change)
     }
 }
 
@@ -215,7 +225,7 @@ pub fn reds(events: &[Value], span: (&str, &str), tree: &Path, output: &str) -> 
     let mut open: Option<String> = None;
     let row = |text: String| Red {
         unit: format!(
-            "first-pass {}",
+            "{ROW_UNIT}{}",
             text.chars().take(ROW_CUT).collect::<String>()
         ),
         kind: Kind::Row(text),

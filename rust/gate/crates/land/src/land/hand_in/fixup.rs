@@ -11,13 +11,13 @@
 //!    `awaiting its fix-up`, the ref still at the `fixup` line's base), and the tree's HEAD that base - else refused, nothing done;
 //! 2. the tree's own refusals (`Found::unfit`: an unfinished operation, an unmerged path, a conflict's markers, nothing to commit,
 //!    a guard file with no `GUARD=`) - not the tasks' done commits not yet carried, which are the batch's and wait on the lane;
-//! 3. AN ENGINE EDIT IS REFUSED ([`engine`]; 461 T168's simplest sound answer, 2026-11-28): a fix-up fixes coverage, lint and
-//!    format in the batch's own tests and tooling. A change to engine code - the landing's own list of engine paths
-//!    (`cohort::is_landing_engine`, `delta::is_engine`'s paths), less the `rust/` crates the claims walk never reads
-//!    (`claims::walked`: the gate, the guard, the browser program, the embedder) - owes a claim or a review-gate declaration no
-//!    fix-up builder answers, and the claims row it would leave names a file a change of the batch holds, ejecting that change
-//!    for the fix-up's fault. It goes back as a repair. Its cost, accepted for now (T168 stays open for the fuller answer): a
-//!    batch whose reds sit in an engine crate has a fix-up nobody can hand in, and nothing yet routes it back to a repair;
+//! 3. AN ENGINE EDIT IS RULED ON BY THE FIRST PASS, never refused by its path (461 T168): a coverage gap in an engine crate is
+//!    closed by a test there, a lint by an edit of its code, and what such an edit owes - a claim (`claims-gate.sh`: a new unit, a
+//!    claimed item's code changed), a review-gate declaration (drawing or placement code moved) - is what the first pass's gates
+//!    already ask over the fix-up's own delta (step 4). A refusal there is the builder's to report verbatim (an owed claim's round is
+//!    the session's); a row that still reaches the batch's landing (a round in flight at the hand-in) is read by the lane as the
+//!    fix-up's own and drops it (the lane's `runner/run/fixup.rs`), never ejecting a change for its fault. WHY not refused by path,
+//!    as T155 first did: every engine coverage gap then had a fix-up nobody could hand in;
 //! 4. THE FIRST PASS IS ASKED, as of every hand-in (FR-002; the plan review of 2026-11-28 blocked a fix-up that asked none):
 //!    over the fix-up's own delta, the work staged against the `fixup` line's base, in the pass's delta-wide form
 //!    (`Land::fixup_refusals`: the gates and the push's table; no task's rows - the tasks are the batch's, in a mixed batch
@@ -48,14 +48,6 @@ pub(super) fn is(f: &Found) -> bool {
     f.kind().as_deref() == Some(repairs::FIXUP)
 }
 
-/// Whether `path` is engine code a fix-up may not edit (the module's doc, step 3).
-fn engine(path: &str) -> bool {
-    l7r_gate_cohort::cohort::is_landing_engine(path)
-        && path
-            .strip_prefix("rust/")
-            .is_none_or(l7r_gate_claims::claims::walked)
-}
-
 /// The fix-up handed in (the module's doc), each step its own Phase line (462 T610: `ready`, `settle`, `first-pass`, `commit`, `swap`,
 /// `keep`, as a queue hand-in's are named).
 pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
@@ -81,23 +73,14 @@ pub(super) fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
         Err(refusal) => return Ok(refusal),
     };
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
+    // the work staged whole, engine code too: what it owes is the first pass's to rule (the module's doc, step 3)
     let settled = lined(f, "settle", || {
         f.sweep();
         let message = git_dir(tree)?.join(MESSAGE);
         io(std::fs::write(&message, f.message()))?;
-        must(tree, &["add", "-A"])?;
-        let staged = must(tree, &["diff", "--cached", "--name-only", base, "--"])?;
-        let edits: Vec<&str> = staged.lines().filter(|p| engine(p)).collect();
-        if edits.is_empty() {
-            return Ok(Ok(message));
-        }
-        must(tree, &["reset", "-q"])?;
-        Ok(Err(said(format!("hand-in: refused - nothing committed: a fix-up fixes coverage, lint and format in the batch's own tests and tooling; an engine edit ({}) goes back as a repair - put each back as the batch has it (git -C {at} restore --source {base} -- <path>; a file of your own: remove it) and report the red as one a fix-up cannot fix, or, with other fixes left, run it again: {again}\n", edits.join(", ")), 2)))
+        must(tree, &["add", "-A"]).map(|_| Ok(message))
     })?;
-    let message = match settled {
-        Ok(message) => message,
-        Err(refusal) => return Ok(refusal),
-    };
+    let message = settled.unwrap_or_default();
     let subject = f.message();
     let began = SystemTime::now();
     let reasons = first(&Asked {

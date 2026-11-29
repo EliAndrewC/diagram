@@ -54,8 +54,11 @@ lane carried it (`refs/l7r/batch/<id>`); it fixes every coverage gap, lint and f
 `make crate-checks` (coverage is its job), writes no plan section and starts no task, and its `make builder-done` makes its one
 commit on the batch's base and moves the ref onto it - the batch's next attempt, not a hand-in the lane batches. That hand-in
 asks the landing's first pass over the fix-up's own delta (the gates and the push's table; no task's rows) - a refusal is answered
-and the hand-in rerun - and refuses a commit that edits engine code (anything the route calls engine but the tooling crates no
-claim walks: `rust/gate`, `rust/guard`, the browser program, the embedder): that red goes back as a repair (461 T168, open).
+and the hand-in rerun. An engine edit (a test closing an engine crate's gap, a lint fixed in its code) is ruled on by that pass's
+claims and review gates, never refused by its path: an owed claim or declaration it refuses is reported verbatim (the claims round
+is the session's), and a row that still reaches the batch's landing naming a file of the fix-up's delta is the fix-up's own - the
+lane drops the commit and runs the set again, ejecting no change for it (461 T168; T155 refused every engine edit, so an engine
+crate's gap had a fix-up nobody could hand in).
 
 SIZING, before you write the brief (the GM 2026-11-25, pre-approving the talk's item 12; `docs/process-decisions.md`, "The
 builders' context cap stays at 300k, builders stay, and briefs are sized"; audited as `dev/audits/builder-brief-sizing.md`):

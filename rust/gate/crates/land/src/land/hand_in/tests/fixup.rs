@@ -1,5 +1,5 @@
 //! A batch's fix-up handed in (461 T155): one commit on the batch as carried, the batch's ref moved onto it - no done ref, no
-//! hand-in line - the first pass asked over its delta, an engine edit refused, and each way it refuses with the work left in the
+//! hand-in line - the first pass asked over its delta, an engine edit ruled on by it (461 T168), and each way it refuses with the work left in the
 //! tree.
 
 use std::path::{Path, PathBuf};
@@ -204,31 +204,38 @@ fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
 }
 
-/// 461 T168's answer for now: a fix-up whose delta touches engine code - a crate the claims walk reads, the pool - is refused
-/// before the first pass is asked, the ref unmoved; the tooling crates are not engine code to it.
+/// 461 T168: a fix-up's engine edit - a test reaching an engine crate's lines, a lint fixed in its code - is no longer refused by its
+/// path: the first pass is asked over it as over any other edit, its claims and review gates ruling on what it owes (an owed claim,
+/// a declaration), a refusal said with the work left in the tree, a clear pass committed and moved onto the ref.
 #[test]
-fn a_fix_up_that_edits_engine_code_is_refused_and_goes_back_as_a_repair() {
+fn a_fix_up_s_engine_edit_is_ruled_on_by_the_first_pass_not_refused_by_its_path() {
     let (_dir, root, tree, base) = awaiting("fixup-engine");
-    let never = |_: &Asked| -> Vec<String> { panic!("the first pass was asked of an engine edit") };
-    for path in [
-        "rust/phases/src/seat.rs",
-        "rust/mode_a/tests/plan.rs",
-        "pool/x.json",
-    ] {
-        put(&tree, REACH, "fn reach() {}\n");
+    let engine = ["rust/mode_a/tests/plan.rs", "rust/phases/src/seat.rs"];
+    for path in engine {
         put(&tree, path, "fn moved() {}\n");
-        let said = handed(&tree, "origin", &never);
-        let why = format!("hand-in: refused - nothing committed: a fix-up fixes coverage, lint and format in the batch's own tests and tooling; an engine edit ({path}) goes back as a repair - put each back as the batch has it (git -C {} restore --source {base} -- <path>; a file of your own: remove it)", tree.display());
-        refused(&root, &tree, &base, &said, 2, &why);
-        assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
-        std::fs::remove_file(tree.join(path)).unwrap();
     }
-    // the tooling crates' sources and tests are the fix-up's to edit
-    put(&tree, "rust/gate/crates/x/src/lib.rs", "fn lint() {}\n");
+    let owed =
+        "claims-gate.sh: a claim owed (rust/phases/src/seat.rs::moved#seat): make claims-owed";
+    let asked = std::cell::RefCell::new(Vec::new());
+    let said = handed(&tree, "origin", &|a: &Asked| {
+        asked
+            .borrow_mut()
+            .push(git(a.tree, &["diff", "--cached", "--name-only", a.base]));
+        vec![owed.to_owned()]
+    });
+    let why = format!(
+        "hand-in: refused by the first pass - nothing committed, {AT} still at the batch's base {}",
+        &base[..10]
+    );
+    refused(&root, &tree, &base, &said, 2, &why);
+    has(&said.stderr, &format!("\n  {owed}\n"));
+    assert_eq!(asked.into_inner(), [engine.join("\n")]);
+    // answered, it is committed whole and the ref moved onto it
     let said = handed(&tree, "origin", &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
     let names = git(&root, &["show", "--name-only", "--format=", AT]);
-    assert_eq!(names, format!("rust/gate/crates/x/src/lib.rs\n{REACH}"));
+    assert_eq!(names, engine.join("\n"));
 }
 
 /// The REAL first pass asked as a fix-up (`pass`, `Land::fixup_refusals`): the delta-wide part alone - a task token no tasks file

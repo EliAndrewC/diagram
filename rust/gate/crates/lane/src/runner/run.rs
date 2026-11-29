@@ -691,7 +691,8 @@ struct Redden {
     /// The tier review's units of `units` (464 T20, T32: a red review the snapshot gated alone, `snapshot::review`), each with the
     /// index among the set of the change its finding names, where the set holds it; empty outside a red review.
     review: Vec<(Option<usize>, String)>,
-    /// Those of `units` the batch's fix-up's own delta names and no change does (461 T156, `fixup::own`).
+    /// Those of `units` the batch's fix-up's own delta names and no change does, and the first-pass rows naming a file of it (461
+    /// T156, T168, `fixup::own`).
     own: Vec<String>,
 }
 
@@ -837,6 +838,13 @@ fn read_refusal(
     red: Redden,
 ) -> Result<Attempt, String> {
     let at = red.attempt.clone();
+    // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs
+    // the set again (`flaky::red`), before any row is routed to a change or stops the runner
+    if !matches!(refused, Refusal::None)
+        && red.own.iter().any(|u| u.starts_with(attribute::ROW_UNIT))
+    {
+        return Ok(Attempt::Red(red));
+    }
     // A FIRST-PASS REFUSAL NAMING NO CHANGE EJECTS NOTHING (461 T15's plan review, round 1): a lock or an owed round is no change's
     // fault and refuses their repairs again - and every half a halving ran, so halving it would eject every change one by one (461
     // T24) - so the runner stops with the batch open, as at exit -1; a hold waits, and a refusal whose rows name changes routes them

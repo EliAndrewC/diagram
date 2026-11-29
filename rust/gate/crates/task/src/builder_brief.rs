@@ -551,7 +551,7 @@ fn block(
     };
     if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
-        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it - the batch's next attempt. A refusal: answer, rerun. No engine edit, hand `git commit` or second commit.", a.task, r.at);
+        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it - the batch's next attempt. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim. No hand `git commit` or second commit.", a.task, r.at);
     } else {
         let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
     }

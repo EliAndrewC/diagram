@@ -38,6 +38,13 @@
 //! no conflict) stops the runner with the batch open, the commit kept ([`Fix::top`]), as a change's carry so stopped does. And the
 //! long wait's line reads the ref ([`holds`]): a ref moved to anything but the one commit the lane takes says what it holds.
 //!
+//! A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, with T156's first): a fix-up that edits engine code can
+//! leave the batch's landing a row its hand-in's own first pass did not refuse - an owed claim (`path::qualname#label`) whose round
+//! was in flight at the hand-in, a review-gate declaration - naming a file its commit holds. Such a row ([`own`]) drops the commit
+//! and the set runs again, as a red of its own does, though a change holds the file too: WHY, the row was routed to that change as
+//! its refusal, ejecting it for the fix-up's fault, and a row naming only the fix-up's files stopped the runner. A row the fix-up
+//! did not cause comes back on the run without it, read by the rules before it - one more first pass, its cost.
+//!
 //! A BATCH RED IN BOTH KINDS (the plan is silent on the order; the brief's: eject first, then fix up what is left): where the
 //! record places every red on one change each, the changes holding a red of another kind are ejected as today and a change red
 //! only in what one pass fixes STAYS - the rest runs again, and where that run is red only in one-pass reds the fix-up follows.
@@ -70,7 +77,8 @@ pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
 }
 
 /// THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
-/// the batch has one not dropped - names and no change of `changes` does, read as [`attribute::attribute`] places a red.
+/// the batch has one not dropped - names and no change of `changes` does, read as [`attribute::attribute`] places a red; and every
+/// first-pass row naming a file of that delta, whatever change holds it too (461 T168, [`Red::row_naming`]).
 pub(super) fn own(
     l: &Lane,
     id: &str,
@@ -83,14 +91,16 @@ pub(super) fn own(
     };
     let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", &commit];
     let files = git(tree, &args).1.lines().map(str::to_owned).collect();
-    let mut all = changes.to_vec();
-    all.push(Change {
+    let fix = Change {
         files,
         tasks: Vec::new(),
-    });
+    };
+    let mut all = changes.to_vec();
+    all.push(fix.clone());
+    // a first-pass row over its delta is its own though a change holds the file too (461 T168), else a red placed on it alone
     let on_it = |r: &&Red| {
         let one = attribute::attribute(std::slice::from_ref(*r), &all);
-        one == Verdict::Placed(vec![(changes.len(), vec![r.unit.clone()])])
+        r.row_naming(&fix) || one == Verdict::Placed(vec![(changes.len(), vec![r.unit.clone()])])
     };
     reds.iter().filter(on_it).map(|r| r.unit.clone()).collect()
 }
