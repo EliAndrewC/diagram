@@ -566,75 +566,6 @@ impl Run {
     }
 }
 
-/// The batch's end: each landed change's done ref deleted, the `landed` line and its one `owed` line (`said`, an `integrate`
-/// repair's, else the landed line's). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
-/// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
-fn ended_batch(
-    l: &Lane,
-    id: &str,
-    changes: &[HandIn],
-    landed: &[String],
-    said: Option<String>,
-    runs: usize,
-) -> Result<(), String> {
-    // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
-    let lane = log::read(l.common);
-    let gone = l7r_shared::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
-    for (name, sha) in done_refs(l.common) {
-        if gone.contains(&sha) {
-            let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
-        }
-    }
-    let lines = log::batches(&lane)
-        .into_iter()
-        .rev()
-        .find(|b| b.id == id)
-        .map_or(Vec::new(), |b| b.lines);
-    let ejected: Vec<String> = lines
-        .iter()
-        .filter(|x| x["event"] == "eject")
-        .filter_map(|x| x["change"].as_str().map(str::to_owned))
-        .collect();
-    let minutes: f64 = lines
-        .iter()
-        .filter(|x| x["event"] == "run")
-        .filter_map(|x| x["minutes"].as_f64())
-        // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
-        .fold(0.0, |a, m| a + m);
-    let minutes = (minutes * 10.0).round() / 10.0;
-    l.append(
-        "landed",
-        &json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
-    )?;
-    let words = said.unwrap_or_else(|| {
-        let on: Vec<&HandIn> = changes
-            .iter()
-            .filter(|h| landed.contains(&h.commit))
-            .collect();
-        ended(id, &on, ejected.len(), runs, minutes)
-    });
-    l.append("owed", &json!({"batch": id, "line": words}))
-}
-
-/// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.
-fn ended(id: &str, on: &[&HandIn], ejected: usize, runs: usize, minutes: f64) -> String {
-    let out = if ejected == 0 {
-        String::new()
-    } else {
-        format!(", {ejected} ejected")
-    };
-    if on.is_empty() {
-        return format!(
-            "lane: batch {id} ended - nothing landed{out} ({runs} run(s), {minutes} minutes)"
-        );
-    }
-    format!(
-        "lane: batch {id} landed - {} ({} change(s){out}, {runs} run(s), {minutes} minutes)",
-        named(on),
-        on.len()
-    )
-}
-
 /// Step 2: each of `todo` carried onto `tree`, oldest first, by `make carry COMMIT=`; one `carry` line, its `conflict` the paths of
 /// every change ejected. A CARRY THAT STOPS IN CONFLICT (461 T25, D7's table): the tree put back where that carry found it, then the
 /// change ejected by [`conflicted`] and the next carried - the changes carried, returned; a carry that failed with no unmerged path
@@ -975,11 +906,14 @@ mod bring;
 mod eject;
 mod fixup;
 mod flaky;
+mod landed;
 mod names;
 pub(crate) mod snapshot;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub use fixup::REF as BATCH_REF;
+use landed::ended_batch;
+pub(crate) use landed::landed_line;
 use names::{features, named, tokens};
 
 #[cfg(test)]

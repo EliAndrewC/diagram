@@ -1,0 +1,92 @@
+//! THE BATCH'S END, moved out of `run.rs` whole (464 T44's split: `run.rs` stood at 1,001 lines, one past the file-scale bar):
+//! [`ended_batch`] writes a batch's `landed` line and its one `owed` line, and [`landed_line`] is the `landed` line's one form,
+//! shared with `make lane-end` (`crate::end`).
+
+use serde_json::{json, Value};
+
+use super::{done_refs, git, named, Lane};
+use crate::log::{self, HandIn};
+
+/// The batch's end: each landed change's done ref deleted, the `landed` line and its one `owed` line (`said`, an `integrate`
+/// repair's, else the landed line's). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
+/// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
+pub(super) fn ended_batch(
+    l: &Lane,
+    id: &str,
+    changes: &[HandIn],
+    landed: &[String],
+    said: Option<String>,
+    runs: usize,
+) -> Result<(), String> {
+    // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
+    let lane = log::read(l.common);
+    let gone = l7r_shared::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
+    for (name, sha) in done_refs(l.common) {
+        if gone.contains(&sha) {
+            let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
+        }
+    }
+    let lines = log::batches(&lane)
+        .into_iter()
+        .rev()
+        .find(|b| b.id == id)
+        .map_or(Vec::new(), |b| b.lines);
+    let (fields, ejected, minutes) = landed_line(&lines, id, landed, runs);
+    l.append("landed", &fields)?;
+    let words = said.unwrap_or_else(|| {
+        let on: Vec<&HandIn> = changes
+            .iter()
+            .filter(|h| landed.contains(&h.commit))
+            .collect();
+        ended(id, &on, ejected, runs, minutes)
+    });
+    l.append("owed", &json!({"batch": id, "line": words}))
+}
+
+/// THE `landed` LINE of batch `id` (its `lines`, from its `batch` line on) ended with `landed`: every change its `eject` lines name
+/// listed as ejected, its `runs` and the sum of its runs' minutes - with that count of ejected and those minutes. The one form
+/// [`ended_batch`] and `make lane-end` (`crate::end`, 464 T44) both write, so every reader of the lane's log reads either ended.
+pub(crate) fn landed_line(
+    lines: &[Value],
+    id: &str,
+    landed: &[String],
+    runs: usize,
+) -> (Value, usize, f64) {
+    let ejected: Vec<String> = lines
+        .iter()
+        .filter(|x| x["event"] == "eject")
+        .filter_map(|x| x["change"].as_str().map(str::to_owned))
+        .collect();
+    let minutes: f64 = lines
+        .iter()
+        .filter(|x| x["event"] == "run")
+        .filter_map(|x| x["minutes"].as_f64())
+        // a fold from 0.0: an empty `sum` is -0.0, which prints `-0 minutes`
+        .fold(0.0, |a, m| a + m);
+    let minutes = (minutes * 10.0).round() / 10.0;
+    let n = ejected.len();
+    (
+        json!({"batch": id, "landed": landed, "ejected": ejected, "runs": runs, "minutes": minutes}),
+        n,
+        minutes,
+    )
+}
+
+/// The `owed` line of batch `id` ended with `on` landed and `ejected` changes ejected.
+fn ended(id: &str, on: &[&HandIn], ejected: usize, runs: usize, minutes: f64) -> String {
+    let out = if ejected == 0 {
+        String::new()
+    } else {
+        format!(", {ejected} ejected")
+    };
+    if on.is_empty() {
+        return format!(
+            "lane: batch {id} ended - nothing landed{out} ({runs} run(s), {minutes} minutes)"
+        );
+    }
+    format!(
+        "lane: batch {id} landed - {} ({} change(s){out}, {runs} run(s), {minutes} minutes)",
+        named(on),
+        on.len()
+    )
+}
