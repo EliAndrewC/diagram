@@ -17,6 +17,9 @@
 //!   `l7r-lane/reviews/<batch>-fixup.md`: the open findings, then the fix-up's commit as a change is shown - and prints its ONE
 //!   dispatch, exit 3 (owed); `fixed <batch> <commit> <reply>` records that reply (`tier_review::fixed`): the findings it answered,
 //!   those it left open (still red) and any it filed on the fix-up's own commit. No `fixed` line comes of the commit's arrival alone.
+//!   A finding on the fix-up's own commit marked `stops: no` (464 T64, the round arbiter's ask:lane-24-fixup) is CARRIED: the batch
+//!   stays green for it, so the runner lands it, and each is filed as a task line (`make task-add`'s own code, [`file_task`]) under
+//!   the feature the answered findings share, else [`HOME`] - in place of the hand-written `fixed` line of 2026-11-29 (lane-24).
 //! - `state <batch>`: `owed`, `red` with its units (`review <id> <class>`, each one a fix-up pass fixes, FR-004) or `green`, exit
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
@@ -42,6 +45,9 @@ pub const DIR: &str = "reviews";
 pub const DIFF_CAP: usize = 40_000;
 /// The agent the dispatch names: the plan review's.
 pub const AGENT: &str = "spec-fidelity";
+/// The feature a carried finding is filed under where the findings its fix-up answered name no one feature (464 T64): the tier's
+/// own, whose tooling the batch's landing runs.
+pub const HOME: &str = "464";
 
 const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=])\n";
 
@@ -293,7 +299,7 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
         }
         ["fixed", batch, commit] => check_bundle(common, tree, batch, commit),
         ["fixed", batch, commit, reply] => fixup_commit(common, tree, batch, commit)
-            .and_then(|c| fixed(common, now, batch, &c, Path::new(reply))),
+            .and_then(|c| fixed((common, tree), now, batch, &c, Path::new(reply), &file_task)),
         ["state", batch] => Ok(state(common, batch)),
         _ => return out(String::new(), USAGE.to_owned(), 2),
     };
@@ -430,12 +436,49 @@ fn fixup_commit(common: &Path, tree: &Path, batch: &str, commit: &str) -> Result
     }
 }
 
+/// A carried finding filed as a task (464 T64): the tree it is filed in, `feature` and the task's `title`; the id it was filed
+/// under, or why not.
+type FileTask<'a> = &'a dyn Fn(&Path, &str, &str) -> Result<String, String>;
+
+/// `make task-add F=<feature> TITLE=<title>`'s own code run in `tree` (the session's clone, where `make tier-review` runs): the id
+/// its reply names, or the reply's words where it filed nothing.
+fn file_task(tree: &Path, feature: &str, title: &str) -> Result<String, String> {
+    let said = l7r_gate_task::task_add::cli(&[feature.to_owned()], tree, title);
+    filed_id(&said.stdout)
+        .ok_or_else(|| format!("{}{}", said.stdout, said.stderr).trim().to_owned())
+}
+
+/// The id a `task-add` reply says it filed (`task-add: T<n> filed in ...`).
+fn filed_id(stdout: &str) -> Option<String> {
+    stdout.lines().find_map(|l| {
+        let (id, _) = l.strip_prefix("task-add: ")?.split_once(" filed in ")?;
+        Some(id.to_owned())
+    })
+}
+
+/// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, else [`HOME`].
+fn home(log: &[serde_json::Value], batch: &str, answered: &[String]) -> String {
+    let mut features: Vec<&str> = log
+        .iter()
+        .filter(|l| l["event"] == "finding" && l["batch"] == batch)
+        .filter(|l| answered.iter().any(|a| l["id"] == a.as_str()))
+        .filter_map(|l| l["feature"].as_str())
+        .collect();
+    features.sort_unstable();
+    features.dedup();
+    match features.as_slice() {
+        [one] => (*one).to_owned(),
+        _ => HOME.to_owned(),
+    }
+}
+
 fn fixed(
-    common: &Path,
+    (common, tree): (&Path, &Path),
     now: &str,
     batch: &str,
     commit: &str,
     reply: &Path,
+    file: FileTask,
 ) -> Result<(String, i32), String> {
     let text = std::fs::read_to_string(reply)
         .map_err(|e| format!("tier review: {}: {e}\n", reply.display()))?;
@@ -444,9 +487,23 @@ fn fixed(
         "tier review: {batch}'s fix-up {commit} checked - answered: {}",
         list(&c.answered)
     );
-    if c.open.is_empty() && ids.is_empty() {
+    let stops: Vec<&String> = ids
+        .iter()
+        .zip(&c.found)
+        .filter(|(_, f)| f.stops != Some(false))
+        .map(|(id, _)| id)
+        .collect();
+    if c.open.is_empty() && stops.is_empty() {
         said.push_str(" - the review green\n");
-        return Ok((said, 0));
+        return Ok(carry(
+            &tier_review::read(common),
+            batch,
+            commit,
+            &c,
+            &ids,
+            (tree, file),
+            said,
+        ));
     }
     let _ = writeln!(
         said,
@@ -455,6 +512,39 @@ fn fixed(
         list(&ids)
     );
     Ok((said, 1))
+}
+
+/// A green fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task
+/// named, and where a filing failed, the `make task-add` to run by hand - exit 1, the batch still green.
+fn carry(
+    log: &[serde_json::Value],
+    batch: &str,
+    commit: &str,
+    c: &tier_review::Checked,
+    ids: &[String],
+    (tree, file): (&Path, FileTask),
+    mut said: String,
+) -> (String, i32) {
+    let feature = home(log, batch, &c.answered);
+    let mut code = 0;
+    for (id, f) in ids.iter().zip(&c.found) {
+        let title = format!(
+            "the tier review of batch {batch}: the fix-up {}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
+            &commit[..commit.len().min(10)],
+            f.class.word(),
+            f.text
+        );
+        match file(tree, &feature, &title) {
+            Ok(task) => {
+                let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");
+            }
+            Err(why) => {
+                code = 1;
+                let _ = writeln!(said, "  carried: {id} NOT filed ({why}) - file it by hand: make task-add F={feature} TITLE=\"{}\"", title.replace('"', "'"));
+            }
+        }
+    }
+    (said, code)
 }
 
 fn list(ids: &[String]) -> String {

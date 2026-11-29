@@ -59,3 +59,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T71 the correctness tier starts the tools' refresh (scripts/hooks/lib/tool-source.sh) right after it moves develop, not at the next gate call or runner query (464 T62's candidate); take_main::verified's failure text names staging, not origin/main, for a file-staged merge; the root CLAUDE.md's stop-work sentence says make file-staged under the staged tiers (464 T61's notes)
       research: rendering
+- [ ] T72 a voided fix-up's own findings stay red: tier_review::state reads a finding filed on a fix-up commit that a cut voided (dropped from the batch) as open, so the next fix-up is briefed to fix code the batch no longer holds (rust/gate/crates/reviews/src/reviews/tier_review.rs state/answered; its test a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a_voided_fix_up_answers_nothing asserts review f3 scope red after the void) - decide whether a voided commit's own findings are moot, found by 464 T64
+      research: rendering
