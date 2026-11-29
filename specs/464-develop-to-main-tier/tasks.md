@@ -68,3 +68,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T34 specs/464-develop-to-main-tier/plan.md holds the T23, T24 and T26 plan stubs twice (lines ~246/398, ~272/425, ~300/452 at 0e16c8857e), left by the origin/main c5eeebb8cc carry of T23-T26 merged into staging (6b21d52be5); the hand-in's plan rule refuses a resolve over the doubled heading (464 T26's hand-in stopped on it); drop the second copy of each
       research: rendering
+- [ ] T32 [bugfix] a spent tier review red beside a gate red placed on no change goes to bisection (red.rs bisect), which gates prefixes and never reads a review unit, so the finding's change is not ejected and the next attempt asks the same - place the review units on their changes before bisecting, or eject them first (lane snapshot/review.rs gated, snapshot.rs run's Attempt::Red arm; found by 464 T28)
+      research: rendering

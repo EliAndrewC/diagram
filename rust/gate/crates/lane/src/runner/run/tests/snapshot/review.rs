@@ -2,7 +2,8 @@
 //! a green batch, the review included"): at `review-tier` `develop-to-main` an owed review holds the batch before its gate - its
 //! bundle written, ONE `owed` line naming the dispatch, neither a step nor a resume running it and no death read while it waits - and a
 //! CLEAR reply recorded lets the next step land it; a red review's findings join the gate's one-pass reds to ONE fix-up builder,
-//! whose commit's arrival records them fixed, and the batch lands whole.
+//! whose commit's arrival owes its CHECK (464 T28): answered, the batch lands whole; a finding left open ejects its change; and a
+//! fix-up a cut drops is voided, so its findings are red again and their change ejected.
 
 use super::*;
 use crate::review::cli as review_cli;
@@ -45,15 +46,43 @@ fn record(w: &World, id: &str, reply: &str) {
     assert_eq!(said.code, 0, "{}", said.stderr);
 }
 
+/// The fix-up check's `reply` for batch `id`'s fix-up `commit`, as `make tier-review DO=fixed ... REPLY=` records it; its exit.
+fn check(w: &World, id: &str, commit: &str, reply: &str) -> i32 {
+    let file = w.dir.path().join(format!("check-{id}.md"));
+    std::fs::write(&file, reply).unwrap();
+    let said = review_cli(
+        &["fixed", id, commit, &file.to_string_lossy()],
+        &w.common,
+        &w.clone,
+        "2026-11-29T04:00:00Z",
+    );
+    assert!(said.stderr.is_empty(), "{}", said.stderr);
+    said.code
+}
+
 /// The fix-up builder's one commit on the batch's ref, adding `fixed.txt`.
 fn fix_up(w: &World, id: &str) -> String {
+    fix_up_with(w, id, &[("fixed.txt", "fixed\n")])
+}
+
+/// [`fix_up`] writing each of `files`.
+fn fix_up_with(w: &World, id: &str, files: &[(&str, &str)]) -> String {
     let name = format!("refs/l7r/batch/{id}");
     let tree = w.dir.path().join(format!("fix-{id}"));
     let at = tree.to_string_lossy().into_owned();
     git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
-    put(&tree, "fixed.txt", "fixed\n");
+    for (file, text) in files {
+        put(&tree, file, text);
+    }
     git(&tree, &["add", "-A"]);
-    git(&tree, &["commit", "-qm", "the fix-up"]);
+    git(
+        &tree,
+        &[
+            "commit",
+            "-qm",
+            "the fix-up\n\nDecisions:\n- the gap covered",
+        ],
+    );
     let sha = git(&tree, &["rev-parse", "HEAD"]);
     git(&w.clone, &["update-ref", &name, &sha]);
     sha
@@ -140,8 +169,36 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     let entry = &repairs::read(&w.common)[0];
     assert_eq!(entry["kind"], "fixup");
     assert_eq!(entry["units"], json!(["a.txt cover-run", "review f1 edge"]));
-    // its commit arrives: the findings recorded fixed by it, the review green, the batch landed whole
+    // its commit arrives: its check owed (464 T28), nothing recorded fixed and nothing run until its reply answers the finding
     let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    assert!(tier_review::read(&w.common)
+        .iter()
+        .all(|x| x["event"] != "fixed"));
+    let owed = w.owed();
+    assert!(
+        owed.last().unwrap().contains("is owed its check"),
+        "{owed:?}"
+    );
+    assert_eq!(of(&w, "owed").last().unwrap()["fixup"], json!(fixed));
+    let bundle = std::fs::read_to_string(crate::review::check_path(&w.common, "lane-1")).unwrap();
+    assert!(
+        bundle.contains("- f1 (on ") && bundle.contains("- the gap covered"),
+        "{bundle}"
+    );
+    assert_eq!(open(&w).state.to_string(), "awaiting its tier review");
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    assert_eq!(
+        check(
+            &w,
+            "lane-1",
+            &fixed,
+            "ANSWERED f1 | covered\nVERDICT: CLEAR\n"
+        ),
+        0
+    );
     assert_eq!(step(&l), Ok(true));
     let log = tier_review::read(&w.common);
     let line = log.iter().find(|x| x["event"] == "fixed").unwrap();
@@ -174,4 +231,159 @@ fn a_red_review_beside_a_green_gate_is_the_fix_up_s_alone() {
     assert!(of(&w, "push").is_empty());
     let owed = w.owed();
     assert!(owed.last().unwrap().contains("KIND=fixup"), "{owed:?}");
+}
+
+/// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
+/// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
+#[test]
+fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands() {
+    let w = review_world("lane-snapshot-review-check-open");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        check(
+            &w,
+            "lane-1",
+            &fixed,
+            "OPEN f1 | the empty case still fails\nVERDICT: FINDINGS\n"
+        ),
+        1
+    );
+    assert_eq!(step(&l), Ok(true));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1);
+    assert_eq!(ejects[0]["change"], json!(two));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one]));
+    assert_eq!(landed[0]["ejected"], json!([two]));
+    assert_eq!(of(&w, "fixup").len(), 1);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let main = git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]);
+    assert!(!main.lines().any(|p| p == "b.txt"), "{main}");
+}
+
+/// A FIX-UP A CUT DROPS IS VOIDED (464 T28, the tier review's 8fce3dbb2f): its `fixed` line answers nothing, so the finding on a change
+/// of the prefix is red again, the fix-up spent - that change ejected and the rest of the prefix landed, never the finding on main
+/// with its fix gone.
+#[test]
+fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
+    let w = review_world("lane-snapshot-review-voided");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops
+    let fixed = fix_up_with(
+        &w,
+        "lane-1",
+        &[("fixed.txt", "fixed\n"), ("f/T03.txt", "3 fixed\n")],
+    );
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        check(
+            &w,
+            "lane-1",
+            &fixed,
+            "ANSWERED f1 | fixed\nVERDICT: CLEAR\n"
+        ),
+        0
+    );
+    w.held("T03");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    let log = tier_review::read(&w.common);
+    let voided: Vec<&Value> = log.iter().filter(|x| x["event"] == "voided").collect();
+    assert_eq!(voided.len(), 1);
+    assert_eq!(voided[0]["commit"], json!(fixed));
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1);
+    assert_eq!(ejects[0]["change"], json!(one));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([two]));
+    assert_eq!(landed[0]["ejected"], json!([one]));
+}
+
+/// AN INTEGRATE REPAIR'S COMMIT IS REVIEW-ONLY (464 T28, the tier review's 0118756191): its hand-in asked no first pass on the ground
+/// that this review reads it, and with no `handed_in` it is no change of the batch - so the snapshot's batch line lists it under
+/// `review_only`, the bundle shows it with its repair, a finding may name it, and it is never ticked.
+#[test]
+fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never_ticked() {
+    let w = review_world("lane-snapshot-review-integrate");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let merge = w.on_develop("T02", "m.txt", "resolved\n");
+    git(&w.clone, &["update-ref", "-d", "refs/l7r/done/461-T02"]);
+    // its done line as `Found::integrated` writes it: the repair it answers, `base` `staged`, no `handed_in`
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let text: String = std::fs::read_to_string(&log)
+        .unwrap()
+        .lines()
+        .map(|x| {
+            let mut v: Value = serde_json::from_str(x).unwrap();
+            if v["commit"] == json!(merge) {
+                v = json!({"utc": "u", "event": "done", "base": "staged", "detail": "main r9", "repair_of": "r9", "commit": merge});
+            }
+            format!("{v}\n")
+        })
+        .collect();
+    std::fs::write(&log, text).unwrap();
+    let two = w.on_develop("T03", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let batch = &of(&w, "batch")[0];
+    assert_eq!(batch["changes"], json!([one, two]));
+    assert_eq!(batch["review_only"], json!([merge]));
+    let bundle = std::fs::read_to_string(crate::review::bundle_path(&w.common, "lane-1")).unwrap();
+    assert!(bundle.contains(&merge[..10]), "{bundle}");
+    assert!(
+        bundle.contains("Review only: an integrate repair's commit, answering repair r9"),
+        "{bundle}"
+    );
+    assert!(bundle.contains("3 change(s)"), "{bundle}");
+    // a finding may name it
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the merge kept a marker\nVERDICT: FINDINGS\n", &merge[..10]),
+    );
+    assert_eq!(tier_review::read(&w.common)[0]["commit"], json!(merge));
+    // its fix-up's check leaves it open: no ejection takes a review-only commit out, so the runner stops, the batch open
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        check(
+            &w,
+            "lane-1",
+            &fixed,
+            "OPEN f1 | still there\nVERDICT: FINDINGS\n"
+        ),
+        1
+    );
+    assert!(step(&l).unwrap_err().contains("no ejection takes out"));
+    assert!(of(&w, "eject").is_empty());
+    assert!(of(&w, "landed").is_empty());
+    let owed = w.owed();
+    assert!(
+        owed.last()
+            .unwrap()
+            .contains("make tier-review DO=state BATCH=lane-1"),
+        "{owed:?}"
+    );
 }

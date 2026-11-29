@@ -102,6 +102,13 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     let rows = owed(Some("lane-1"));
     assert_eq!(rows[0].1, "tier-review-red");
     assert!(rows[0].2.contains("review f1 scope"), "{}", rows[0].2);
-    tier_review::fixed(&common, "u", "lane-1", "fff").unwrap();
+    tier_review::fixed(
+        &common,
+        "u",
+        "lane-1",
+        "fff",
+        "ANSWERED f1 | x\nVERDICT: CLEAR\n",
+    )
+    .unwrap();
     assert!(owed(Some("lane-1")).is_empty());
 }

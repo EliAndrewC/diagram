@@ -8,10 +8,11 @@
 //! - ANY OTHER PLACED RED, a first-pass row naming a change (`why` `refusal`) and the change a bisection finds are EJECTED BY A REVERT
 //!   MADE TWICE ([`eject_twice`]): first on `staging`'s tip by `eject_revert::eject` - the correctness tier's ejection whole: the
 //!   record put back, the later hand-ins it meets reverted with it and carried back, the ONE repair filed before the `eject` line, the
-//!   tripwire's hold - and then the same commits picked onto the candidate (`git cherry-pick` of `staging`'s new first-parent
-//!   commits), so the two reverts are the same change on two chains and the taking of main after the push merges them as one. Where
-//!   that pick stops (a change reverted with it is not in the snapshot) the candidate takes `git revert` of the failing commit alone,
-//!   its record put back as the candidate has it. A `revert` line of the candidate's ref (`batch`, `staging` the other revert) names
+//!   tripwire's hold - and then the same commits picked onto the candidate (`git cherry-pick` of the commits the ejection made: its
+//!   revert and each change it carried back, never a hand-in that reached `staging` meanwhile, 464 T28), so the two reverts are the
+//!   same change on two chains and the taking of main after the push merges them as one. Where that pick stops (a change reverted
+//!   with it is not in the snapshot) the candidate takes `git revert` of the failing commit alone, its record put back as the
+//!   candidate has it. A `revert` line of the candidate's ref (`batch`, `staging` the other revert) names
 //!   it, so a later bisection reads the span. No ref is rewritten: each of `staging` and the candidate gains commits.
 //! - A RED PLACED ON NO CHANGE (or on several) is BISECTED BY PREFIX over the candidate's first-parent chain less what `origin/main`
 //!   holds ([`bisect`], `crate::bisect`): each prefix brought onto `origin/main` as the candidate is, and landed - a GREEN PREFIX IS
@@ -29,7 +30,7 @@
 
 use std::path::Path;
 
-use l7r_gate_land::land::branches::{self, short, STAGING};
+use l7r_gate_land::land::branches::{short, STAGING};
 use l7r_gate_land::land::eject_revert::{eject, of_record, Back, Ejected, Ejection};
 use l7r_shared::builder_pool;
 use serde_json::{json, Value};
@@ -162,7 +163,6 @@ fn eject_twice(
     );
     let subject = tripwire::subject(&trips);
     let feature = spec_of(tree, s.id, &h.feature)?;
-    let old = branches::tip(tree, STAGING)?.unwrap_or_default();
     let ejection = Ejection {
         branch: STAGING.to_owned(),
         change: h.commit.clone(),
@@ -212,8 +212,12 @@ fn eject_twice(
             });
         }
     };
-    let tip = branches::tip(tree, STAGING)?.unwrap_or_default();
-    let (on_candidate, commits) = match onto_candidate(s, h, &old, &tip, &revert) {
+    after_eject();
+    // ONLY THE COMMITS EJECT MADE (464 T28, the tier review's 2c6061153b): its revert, then each change it carried back, in its order -
+    // never `staging`'s whole span since before it, which a hand-in reaching `staging` meanwhile would join
+    let mut made = vec![revert.clone()];
+    made.extend(carried(&with).into_iter().map(|(_, new)| new));
+    let (on_candidate, commits) = match onto_candidate(s, h, &made, &revert) {
         Ok(picked) => picked,
         Err(why) => {
             let said = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
@@ -245,6 +249,23 @@ fn eject_twice(
     })
 }
 
+// The test seam between the ejection and the candidate's pick: a hand-in reaching `staging` meanwhile.
+#[cfg(test)]
+thread_local! {
+    pub(in crate::runner::run) static AFTER_EJECT: std::cell::RefCell<Option<Box<dyn Fn()>>> =
+        const { std::cell::RefCell::new(None) };
+}
+
+#[cfg(test)]
+fn after_eject() {
+    if let Some(seam) = AFTER_EJECT.with(|b| b.borrow_mut().take()) {
+        seam();
+    }
+}
+
+#[cfg(not(test))]
+const fn after_eject() {}
+
 /// The changes of `with` carried back onto `staging`: each one's old commit and the new one its done refs moved to.
 fn carried(with: &[Back]) -> Vec<(String, String)> {
     with.iter()
@@ -255,14 +276,13 @@ fn carried(with: &[Back]) -> Vec<(String, String)> {
         .collect()
 }
 
-/// `staging`'s new first-parent commits `old`..`new` picked onto the candidate's ref, else `h` reverted there alone with its record
-/// put back: the candidate's revert commit (the first new one) and every commit it gained (a cut takes them again, [`reform`]), the
-/// ref moved forward.
+/// The commits `made` on `staging` by the ejection (its revert, then each change it carried back) picked onto the candidate's ref,
+/// else `h` reverted there alone with its record put back: the candidate's revert commit (the first new one) and every commit it
+/// gained (a cut takes them again, [`reform`]), the ref moved forward.
 fn onto_candidate(
     s: &Snap,
     h: &HandIn,
-    old: &str,
-    new: &str,
+    made: &[String],
     revert: &str,
 ) -> Result<(String, Vec<String>), String> {
     let tree = s.tree;
@@ -278,11 +298,7 @@ fn onto_candidate(
     if !checkout(&cand) {
         return Err(format!("{name} could not be checked out"));
     }
-    let picks = rev_list(
-        tree,
-        &["--first-parent", "--reverse", &format!("{old}..{new}")],
-    );
-    let picked = picks
+    let picked = made
         .iter()
         .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
     if !picked {
@@ -347,7 +363,8 @@ fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
 /// alone, its record put back) and the fix-up's commit `fix` at its `fixup` line - so a change ejected earlier in the batch stays out,
 /// and the one pass stays fixed. Nothing to take again: the ref deleted, the cut formed at `d` as before. A pick that stops is
 /// undone; a revert that cannot be made at all is an error (the ejected code would return); a fix-up that no longer applies is
-/// dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop).
+/// dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop, and
+/// voids the tier review's `fixed` line of it, 464 T28, so a review red is read again too).
 ///
 /// # Errors
 ///

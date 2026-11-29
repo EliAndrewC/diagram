@@ -13,12 +13,19 @@
 //!   `review` the units) and its red read as `make land`'s is, the review's units added to its units and one-pass units and placed on
 //!   the changes their findings name - then the snapshot run reads the red as any other (`fixup::owed` first). A gate red of another
 //!   kind goes by today's rules and the review is asked again at the next attempt.
-//! - The fix-up's commit, ARRIVED at the batch's ref (`Fix::commit`), answers every finding open: `tier_review::fixed` records it -
-//!   at a snapshot nothing is carried, so its arrival in the candidate is its carry - and the review reads green.
+//! - The fix-up's commit, ARRIVED at the batch's ref (`Fix::commit`), answers NOTHING YET (464 T28, the tier review's 5bd10f8d1c):
+//!   its CHECK is owed - the bundle written (`crate::review::write_check`: the open findings, then the fix-up's own Decisions list
+//!   and diff) and ONE `owed` line carrying `review` and `fixup` (the commit), naming the ONE dispatch and the `make tier-review
+//!   DO=fixed ... REPLY=` that records it; the batch held as an owed review is ([`waits`], [`poll`]). The reply recorded, a finding it
+//!   ANSWERED is fixed; one it left OPEN, or filed on the fix-up's own commit, stays red.
+//! - RED WITH THE FIX-UP SPENT ([`spent`]): an open finding is the red the fix-up's gate repeats (FR-004) - a finding on a change of
+//!   the set is gated as above and placed on that change, which the run then EJECTS (`fixup::owed` asks no second fix-up); a finding
+//!   on a change already ejected, or on one a cut left out of the candidate, holds nothing; one on a commit the candidate holds that
+//!   no ejection takes out (the fix-up's own, a review-only change) stops the runner with the batch open, its line naming
+//!   `make tier-review DO=state`.
+//! - A FIX-UP A CUT DROPS ([`dropped`], 464 T28, the review's 8fce3dbb2f): its commit voided (`tier_review::void`), so its `fixed` line
+//!   answers nothing and the next ask reads the findings red, the fix-up spent.
 //! - GREEN: the attempt runs as before.
-//!
-//! A batch whose fix-up was spent with findings still open (none such order arises - the review is asked before the first gate - but
-//! the log could be edited by hand) stops the runner with the batch open, its line naming `make tier-review DO=state`.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -37,6 +44,8 @@ use crate::log::{self, Batch};
 
 /// The `owed` line's field that names the bundle of a review the batch waits for: the one [`log::BatchState::Reviewing`] reads.
 pub const FIELD: &str = l7r_shared::lane_log::REVIEW_FIELD;
+/// The `owed` line's field that names the fix-up whose check the batch waits for (464 T28).
+pub const FIXUP: &str = "fixup";
 
 /// What the attempt does after asking the review.
 pub(in crate::runner::run) enum Ask {
@@ -73,25 +82,105 @@ pub(in crate::runner::run) fn ask(
     if !asked_here(l.common) {
         return Ok(Ask::Land);
     }
-    let mut state = tier_review::state(&tier_review::read(l.common), s.id);
+    let log = tier_review::read(l.common);
+    let state = tier_review::state(&log, s.id);
     if let (State::Red(_), Some(commit)) = (&state, &fix.commit) {
-        tier_review::fixed(
-            l.common,
-            &l7r_gate_core::record::repo::utc_now(),
-            s.id,
-            commit,
-        )?;
-        state = tier_review::state(&tier_review::read(l.common), s.id);
+        if !tier_review::checked(&log, s.id, commit) {
+            return check_owed(l, s, commit).map(|()| Ask::Owed);
+        }
     }
     match state {
         State::Green => Ok(Ask::Land),
         State::Owed => owed(l, s).map(|()| Ask::Owed),
-        State::Red(_) if fix.spent => stopped(
+        State::Red(open) if fix.spent => spent(l, s, todo, &open, n),
+        red @ State::Red(_) => gated(l, s, todo, &red, n).map(Ask::Red),
+    }
+}
+
+/// THE FIX-UP CHECK OWED (the module's doc) for the fix-up's `commit`: its bundle and ONE `owed` line - none where one names it already.
+fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
+    let said = log::read(l.common).iter().any(|x| {
+        x["event"] == "owed" && x["batch"] == s.id && x[FIELD].is_string() && x[FIXUP] == commit
+    });
+    if said {
+        return Ok(());
+    }
+    let file = crate::review::write_check(l.common, s.tree, s.id, commit)?;
+    let line = format!(
+        "lane: batch {} (develop's snapshot {}) waits - its fix-up {} is owed its check before it answers any tier review finding (464 T28, FR-004): {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
+        s.id,
+        l7r_gate_land::land::branches::short(s.d),
+        l7r_gate_land::land::branches::short(commit),
+        crate::review::check_dispatch(&file, s.id, commit)
+    );
+    let at = file.to_string_lossy().into_owned();
+    l.append(
+        "owed",
+        &json!({"batch": s.id, "line": line, FIELD: at, FIXUP: commit}),
+    )
+}
+
+/// RED WITH THE FIX-UP SPENT (the module's doc): the `open` findings on a change of `todo` gated and placed, to be ejected; none
+/// such, the attempt lands; one the candidate holds that no ejection takes out, the runner stopped.
+fn spent(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    open: &[(String, tier_review::Class)],
+    n: usize,
+) -> Result<Ask, String> {
+    let log = tier_review::read(l.common);
+    let lane = log::read(l.common);
+    let (mut live, mut stuck) = (Vec::new(), Vec::new());
+    for (id, class) in open {
+        let commit = commit_of(&log, s.id, id).unwrap_or_default();
+        let one = std::collections::BTreeSet::from([commit.clone()]);
+        if todo.iter().any(|h| h.commit == commit) {
+            live.push((id.clone(), *class));
+        } else if !l7r_shared::lane_log::less_ejected(one, &lane).is_empty()
+            && super::super::git(s.tree, &["merge-base", "--is-ancestor", &commit, "HEAD"]).0
+                == Some(0)
+        {
+            stuck.push(format!("review {id} {}", class.word()));
+        }
+    }
+    if !stuck.is_empty() {
+        return stopped(
             l,
             s.id,
-            format!("lane: batch {} has tier review findings open ({}) and its one fix-up is spent - the runner stopped, the batch open: make tier-review DO=state BATCH={}", s.id, state.units().join("; "), s.id),
-        ),
-        red @ State::Red(_) => gated(l, s, todo, &red, n).map(Ask::Red),
+            format!("lane: batch {} has tier review findings open ({}) on a commit its candidate holds that no ejection takes out (the fix-up's own, or a review-only change), and its one fix-up is spent - the runner stopped, the batch open: make tier-review DO=state BATCH={}", s.id, stuck.join("; "), s.id),
+        );
+    }
+    if live.is_empty() {
+        return Ok(Ask::Land);
+    }
+    gated(l, s, todo, &State::Red(live), n).map(Ask::Red)
+}
+
+/// The commit batch `id`'s finding `fid` is on.
+fn commit_of(log: &[Value], id: &str, fid: &str) -> Option<String> {
+    let line = log
+        .iter()
+        .find(|x| x["event"] == "finding" && x["batch"] == id && x["id"] == fid)?;
+    line["commit"].as_str().map(str::to_owned)
+}
+
+/// THE DROPPED FIX-UP VOIDED (the module's doc): where a cut's candidate could not take batch `id`'s fix-up `commit` again, its
+/// `fixed` line answers nothing.
+///
+/// # Errors
+///
+/// The findings log that cannot be written.
+pub(in crate::runner::run) fn dropped(
+    l: &Lane,
+    id: &str,
+    commit: Option<&str>,
+) -> Result<(), String> {
+    match commit {
+        Some(c) if asked_here(l.common) => {
+            tier_review::void(l.common, &l7r_gate_core::record::repo::utc_now(), id, c)
+        }
+        _ => Ok(()),
     }
 }
 
@@ -117,12 +206,23 @@ fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
 }
 
 /// Whether the open batch `b` waits for its review's reply: held by its `owed` line (its state `awaiting its tier review`, the lane
-/// log's one mapping, 464 T19) and the reply not recorded. A resume passes it by; `make lane-wait` reads the state alone as neither
+/// log's one mapping, 464 T19) and the reply not recorded - where that line names a fix-up ([`FIXUP`], 464 T28), its check's reply. A resume passes it by; `make lane-wait` reads the state alone as neither
 /// dead nor stalled (`crate::wake`, which asks no reply: a held batch whose reply is recorded is the next step's at once).
 #[must_use]
 pub fn waits(common: &Path, b: &Batch) -> bool {
-    b.state == log::BatchState::Reviewing
-        && tier_review::state(&tier_review::read(common), &b.id) == State::Owed
+    if b.state != log::BatchState::Reviewing {
+        return false;
+    }
+    let log = tier_review::read(common);
+    let last = b
+        .lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "owed" && x[FIELD].is_string());
+    match last.and_then(|x| x[FIXUP].as_str()) {
+        Some(commit) => !tier_review::checked(&log, &b.id, commit),
+        None => tier_review::state(&log, &b.id) == State::Owed,
+    }
 }
 
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it was held for its review and the reply is now
@@ -145,15 +245,9 @@ fn placements(common: &Path, id: &str, red: &State, todo: &[&HandIn]) -> Vec<(us
         return Vec::new();
     };
     let lines = tier_review::read(common);
-    let commit_of = |fid: &str| -> Option<String> {
-        let line = lines
-            .iter()
-            .find(|x: &&Value| x["event"] == "finding" && x["batch"] == id && x["id"] == fid)?;
-        line["commit"].as_str().map(str::to_owned)
-    };
     open.iter()
         .filter_map(|(fid, class)| {
-            let commit = commit_of(fid)?;
+            let commit = commit_of(&lines, id, fid)?;
             let i = todo.iter().position(|h| h.commit == commit)?;
             Some((i, format!("review {fid} {}", class.word())))
         })

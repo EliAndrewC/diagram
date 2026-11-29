@@ -25,8 +25,8 @@
 //!    failing change's task, whose done ref stands uncarried (its own repair builds on it), and the tree never built on it;
 //! 4. no first pass ([`super::pass`] needs a spec directory a `main` entry has none of, and its review-again rule reads a revert's
 //!    record, put back unchanged, as a section owing its review): only the commit message's Decisions list (`decisions::refusal`),
-//!    which the develop-to-main promotion's review reads - a decision, the record silent, the staged hand-in's own asks less the
-//!    two that do not fit;
+//!    which the develop-to-main promotion's review reads (464 T28: the snapshot batch lists such a commit under `review_only`, so its
+//!    bundle shows it) - a decision, the record silent, the staged hand-in's own asks less the two that do not fit;
 //! 5. committed (`git commit-tree`, the parents named), `staging` moved by the swap; a LOST swap carries the commit onto the tip that
 //!    stands - a merge by merging it in uncommitted with the taking's rules first (`keep::merge`), parents that tip and the same tip of
 //!    main; a plain commit by the no-commit carry (`carry::apply`) - at most `HAND_IN_TRIES` times; a carry that stops is left in the

@@ -6,10 +6,14 @@
 //! - `bundle <batch> [<commit>...]` writes `l7r-lane/reviews/<batch>.md`: the rubric and the reply's form, then a section a change -
 //!   its feature and tasks (the pool log's `done` line), its subject, its Decisions list and its diff against its first parent, cut at
 //!   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
-//!   the batch's `changes` (the lane's log) where none are named.
+//!   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
+//!   commit, shown with the repair it answers and never ticked).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
 //!   answers, refused whole where any finding is unclassified.
-//! - `fixed <batch> <commit>`: the fix-up builder's commit answers every finding still open.
+//! - `fixed <batch> <commit>` writes the FIX-UP CHECK's bundle (464 T28, the tier review's 5bd10f8d1c),
+//!   `l7r-lane/reviews/<batch>-fixup.md`: the open findings, then the fix-up's commit as a change is shown - and prints its ONE
+//!   dispatch, exit 3 (owed); `fixed <batch> <commit> <reply>` records that reply (`tier_review::fixed`): the findings it answered,
+//!   those it left open (still red) and any it filed on the fix-up's own commit. No `fixed` line comes of the commit's arrival alone.
 //! - `state <batch>`: `owed`, `red` with its units (`review <id> <class>`, each one a fix-up pass fixes, FR-004) or `green`, exit
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
@@ -24,6 +28,7 @@ use l7r_gate_reviews::reviews::tier_review::{self, Change, Class, State, FINDING
 
 use crate::lane::git;
 use crate::log;
+use crate::runner::run::snapshot::REVIEW_ONLY;
 
 /// The bundles' directory, in the lane's directory of the git common directory.
 pub const DIR: &str = "reviews";
@@ -33,7 +38,7 @@ pub const DIFF_CAP: usize = 40_000;
 /// The agent the dispatch names: the plan review's.
 pub const AGENT: &str = "spec-fidelity";
 
-const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=])\n";
+const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=])\n";
 
 /// A change as the bundle shows it.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -43,6 +48,8 @@ pub struct Shown {
     /// The `Decisions:` list as the message writes it, from its line to the message's end or its next blank line after an item.
     pub decisions: Option<String>,
     pub diff: String,
+    /// The repair an integrate hand-in's commit answers: a review-only change (464 T28).
+    pub repair_of: Option<String>,
 }
 
 /// The `Decisions:` list of a commit's `message` (the hand-in's form, `land`'s `hand_in::decisions`): its opening line and the
@@ -91,7 +98,12 @@ fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, 
     log::batches(&log::read(common))
         .into_iter()
         .find(|b| b.id == batch)
-        .map(|b| b.changes)
+        .map(|b| {
+            let review = b.lines.first().and_then(|x| x[REVIEW_ONLY].as_array().cloned());
+            let mut all = b.changes;
+            all.extend(review.into_iter().flatten().filter_map(|c| c.as_str().map(str::to_owned)));
+            all
+        })
         .filter(|c| !c.is_empty())
         .ok_or_else(|| format!("tier review: the lane's log holds no batch {batch} with changes - name its commits\n"))
 }
@@ -102,7 +114,17 @@ fn commits(common: &Path, batch: &str, named: &[String]) -> Result<Vec<String>, 
 ///
 /// A commit `tree`'s objects do not hold.
 pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown>, String> {
-    let hand_ins = log::hand_ins(&log::lines_of(&common.join(l7r_shared::builder_queue::LOG)));
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let hand_ins = log::hand_ins(&pool);
+    // an integrate repair's `done` line: no hand-in, the repair it answers (464 T28)
+    let repair_of = |full: &str| -> Option<String> {
+        let line = pool.iter().rev().find(|l| {
+            l["event"] == "done"
+                && l["handed_in"] != true
+                && l["commit"].as_str().is_some_and(|c| log::names(full, c))
+        })?;
+        line["repair_of"].as_str().map(str::to_owned)
+    };
     commits
         .iter()
         .map(|c| {
@@ -132,6 +154,7 @@ pub fn shown(common: &Path, tree: &Path, commits: &[String]) -> Result<Vec<Shown
                 },
                 subject: message.lines().next().unwrap_or_default().to_owned(),
                 decisions: decisions(&message),
+                repair_of: if h.is_none() { repair_of(&full) } else { None },
                 diff,
             })
         })
@@ -155,33 +178,41 @@ pub fn text(batch: &str, shown: &[Shown]) -> String {
         "`{VERDICT} CLEAR` (no finding line) or `{VERDICT} FINDINGS`.\n"
     );
     for s in shown {
-        let c = &s.change;
-        let _ = writeln!(
-            out,
-            "## {} - {}\n",
-            &c.commit[..c.commit.len().min(10)],
-            s.subject
-        );
-        let tasks = if c.tasks.is_empty() {
-            "(no hand-in names it)".to_owned()
-        } else {
-            c.tasks.join(", ")
-        };
-        let feature = if c.feature.is_empty() {
-            "-"
-        } else {
-            &c.feature
-        };
-        let _ = writeln!(out, "Feature {feature}, tasks {tasks}.\n");
-        match &s.decisions {
-            Some(d) => {
-                let _ = writeln!(out, "{d}\n");
-            }
-            None => out.push_str("(no Decisions: list in the message)\n\n"),
-        }
-        let _ = writeln!(out, "```diff\n{}\n```\n", s.diff.trim_end());
+        section(&mut out, s);
     }
     out
+}
+
+/// One change's section of a bundle: its heading, feature and tasks, Decisions list and diff.
+fn section(out: &mut String, s: &Shown) {
+    let c = &s.change;
+    let _ = writeln!(
+        out,
+        "## {} - {}\n",
+        &c.commit[..c.commit.len().min(10)],
+        s.subject
+    );
+    if let Some(r) = &s.repair_of {
+        let _ = writeln!(out, "Review only: an integrate repair's commit, answering repair {r} - it asked no first pass, so this review is its one read; it is never ticked.\n");
+    }
+    let tasks = if c.tasks.is_empty() {
+        "(no hand-in names it)".to_owned()
+    } else {
+        c.tasks.join(", ")
+    };
+    let feature = if c.feature.is_empty() {
+        "-"
+    } else {
+        &c.feature
+    };
+    let _ = writeln!(out, "Feature {feature}, tasks {tasks}.\n");
+    match &s.decisions {
+        Some(d) => {
+            let _ = writeln!(out, "{d}\n");
+        }
+        None => out.push_str("(no Decisions: list in the message)\n\n"),
+    }
+    let _ = writeln!(out, "```diff\n{}\n```\n", s.diff.trim_end());
 }
 
 /// The bundle's file for `batch` under `common`.
@@ -205,15 +236,8 @@ pub fn cli(args: &[&str], common: &Path, tree: &Path, now: &str) -> Reply {
         ["record", batch, reply, ..] => {
             record(common, tree, now, batch, Path::new(reply), &rest(3))
         }
-        ["fixed", batch, commit] => tier_review::fixed(common, now, batch, commit).map(|ids| {
-            (
-                format!(
-                    "tier review: {batch}'s findings {} answered by {commit}\n",
-                    ids.join(", ")
-                ),
-                0,
-            )
-        }),
+        ["fixed", batch, commit] => check_bundle(common, tree, batch, commit),
+        ["fixed", batch, commit, reply] => fixed(common, now, batch, commit, Path::new(reply)),
         ["state", batch] => Ok(state(common, batch)),
         _ => return out(String::new(), USAGE.to_owned(), 2),
     };
@@ -258,6 +282,108 @@ fn bundle(
     ), 0))
 }
 
+/// The fix-up check's bundle file of `batch`.
+#[must_use]
+pub fn check_path(common: &Path, batch: &str) -> PathBuf {
+    common
+        .join(log::DIR)
+        .join(DIR)
+        .join(format!("{batch}-fixup.md"))
+}
+
+/// THE FIX-UP CHECK'S BUNDLE written (the module's doc): batch `batch`'s open findings and its fix-up's `commit`, read in `tree`; its
+/// file.
+///
+/// # Errors
+///
+/// No finding open, a commit the tree does not hold, or the file that cannot be written.
+pub fn write_check(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    commit: &str,
+) -> Result<PathBuf, String> {
+    let open = tier_review::open_findings(&tier_review::read(common), batch);
+    if open.is_empty() {
+        return Err(format!("tier review: batch {batch} has no finding open\n"));
+    }
+    let mut shown_text = String::new();
+    for s in shown(common, tree, &[commit.to_owned()])? {
+        section(&mut shown_text, &s);
+    }
+    let file = check_path(common, batch);
+    std::fs::create_dir_all(file.parent().unwrap_or(common))
+        .and_then(|()| {
+            std::fs::write(
+                &file,
+                tier_review::check_text(batch, commit, &open, &shown_text),
+            )
+        })
+        .map_err(|e| format!("tier review: {}: {e}\n", file.display()))?;
+    Ok(file)
+}
+
+/// The fix-up check's dispatch, as the command and the snapshot batch's ask both say it.
+#[must_use]
+pub fn check_dispatch(file: &Path, batch: &str, commit: &str) -> String {
+    format!(
+        "dispatch ONE `{AGENT}` agent (run_in_background), its prompt `MODE 4, the fix-up check: read {} and reply as it says`; save its reply to a file, then make tier-review DO=fixed BATCH={batch} COMMIT={commit} REPLY=<the reply's file>",
+        file.display()
+    )
+}
+
+fn check_bundle(
+    common: &Path,
+    tree: &Path,
+    batch: &str,
+    commit: &str,
+) -> Result<(String, i32), String> {
+    let file = write_check(common, tree, batch, commit)?;
+    Ok((
+        format!(
+            "tier review: {batch}'s fix-up {commit} is owed its check before it answers any finding (464 T28), bundled at {}\n  {}\n",
+            file.display(),
+            check_dispatch(&file, batch, commit)
+        ),
+        3,
+    ))
+}
+
+fn fixed(
+    common: &Path,
+    now: &str,
+    batch: &str,
+    commit: &str,
+    reply: &Path,
+) -> Result<(String, i32), String> {
+    let text = std::fs::read_to_string(reply)
+        .map_err(|e| format!("tier review: {}: {e}\n", reply.display()))?;
+    let (c, ids) = tier_review::fixed(common, now, batch, commit, &text)?;
+    let mut said = format!(
+        "tier review: {batch}'s fix-up {commit} checked - answered: {}",
+        list(&c.answered)
+    );
+    if c.open.is_empty() && ids.is_empty() {
+        said.push_str(" - the review green\n");
+        return Ok((said, 0));
+    }
+    let _ = writeln!(
+        said,
+        "; still open: {}; filed on the fix-up: {} - red, the fix-up spent: an open finding is the red its gate repeats, which ejects its change (FR-004)",
+        list(&c.open),
+        list(&ids)
+    );
+    Ok((said, 1))
+}
+
+fn list(ids: &[String]) -> String {
+    if ids.is_empty() {
+        "none".to_owned()
+    } else {
+        ids.join(", ")
+    }
+}
+
 fn record(
     common: &Path,
     tree: &Path,
@@ -277,7 +403,7 @@ fn record(
         return Ok((format!("tier review: {batch} CLEAR - recorded\n"), 0));
     }
     Ok((format!(
-        "tier review: {batch} has {} finding(s), {} - a red of the tier, the batch's fix-up builder's to fix (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>\n",
+        "tier review: {batch} has {} finding(s), {} - a red of the tier, the batch's fix-up builder's to fix (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>, which bundles the fix-up's check (464 T28)\n",
         ids.len(),
         ids.join(", ")
     ), 0))

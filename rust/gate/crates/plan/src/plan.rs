@@ -782,7 +782,7 @@ pub fn tier_review_owed_for(
     match tier_review::state(&tier_review::read(&common), batch) {
         State::Green => Vec::new(),
         State::Owed => vec![(row, "tier-review-owed", format!("the develop-to-main tier's review of batch {batch} is owed - make tier-review DO=bundle BATCH={batch}, dispatch the one spec-fidelity agent it names, then make tier-review DO=record BATCH={batch} REPLY=<its reply>"))],
-        red @ State::Red(_) => vec![(row, "tier-review-red", format!("batch {batch} has tier review findings open ({}) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>", red.units().join("; ")))],
+        red @ State::Red(_) => vec![(row, "tier-review-red", format!("batch {batch} has tier review findings open ({}) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH={batch} COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)", red.units().join("; ")))],
     }
 }
 

@@ -206,6 +206,42 @@ fn a_hold_cut_after_an_ejection_keeps_the_candidate_s_revert_and_the_prefix_land
     assert!(!tree_holds(&w, "origin/main", "f/T03.txt"));
 }
 
+/// THE CANDIDATE TAKES ONLY THE EJECTION'S OWN COMMITS (464 T28, the tier review's 2c6061153b): a hand-in that reaches `staging`
+/// between the ejection's revert and the candidate's pick stays on `staging` and never joins the batch - where `staging`'s whole new
+/// span was picked, it rode the candidate to main outside the batch's changes.
+#[test]
+fn a_hand_in_reaching_staging_during_an_ejection_is_not_picked_onto_the_candidate() {
+    let w = bad_world("lane-snapshot-eject-window");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
+    std::fs::write(w.common.join("phase-T02"), super::super::PHASE).unwrap();
+    let (clone, late) = (w.clone.clone(), w.dir.path().join("late"));
+    crate::runner::run::snapshot::red::AFTER_EJECT.with(|s| {
+        *s.borrow_mut() = Some(Box::new(move || {
+            let tip = git(&clone, &["rev-parse", "refs/heads/staging"]);
+            let at = late.to_string_lossy().into_owned();
+            git(&clone, &["worktree", "add", "-q", "--detach", &at, &tip]);
+            put(&late, "late.txt", "late\n");
+            git(&late, &["add", "-A"]);
+            git(&late, &["commit", "-qm", "461 T09: a late hand-in"]);
+            let sha = git(&late, &["rev-parse", "HEAD"]);
+            git(&clone, &["update-ref", "refs/heads/staging", &sha]);
+        }));
+    });
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let reverts = of(&w, "revert");
+    assert_eq!(reverts[1]["branch"], "refs/l7r/batch/lane-1");
+    assert_eq!(reverts[1]["commits"].as_array().map(Vec::len), Some(1));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one]));
+    assert_eq!(landed[0]["ejected"], json!([two]));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert!(tree_holds(&w, "origin/main", "a.txt"));
+    assert!(!tree_holds(&w, "origin/main", "late.txt"));
+    assert!(tree_holds(&w, "refs/heads/staging", "late.txt"));
+}
+
 /// A hold that cuts the batch after its fix-up arrived keeps the fix-up's commit on the cut's candidate (464 T10), so the prefix lands
 /// fixed instead of going red again in what the one pass fixed.
 #[test]

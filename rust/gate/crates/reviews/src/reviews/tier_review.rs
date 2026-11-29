@@ -6,12 +6,22 @@
 //! - `reviewed` - `batch`, `changes` (the done commits read), `findings` (the ids it filed), `verdict` (`CLEAR` or `FINDINGS`);
 //! - `finding` - `id` (`f<n>`, one past the file's highest), `batch`, `commit`, `feature`, `tasks`, `class` ([`Class`]), `dependent`
 //!   (a change built on it had to change), `occurred` (the wrong case had happened before the fix), `text`;
-//! - `fixed` - `batch`, `ids`, `commit` (the fix-up's commit that answered them).
+//! - `fixed` - `batch`, `ids` (the findings the fix-up answered), `open` (those it left open), `findings` (the ids filed on the
+//!   fix-up's own commit), `commit` (the fix-up's commit), `checked` true;
+//! - `voided` - `batch`, `commit`: the fix-up's commit dropped from the batch (a cut's candidate could not take it again), so its
+//!   `fixed` line answers nothing.
 //!
 //! A FINDING IS A RED of the tier (FR-012: "`main` moves only on a green batch, the review included"), fixed by FR-004's one fix-up
 //! builder on top of the batch as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a
-//! finding no `fixed` line answers) or `Green`. A fixed batch is not reviewed again: the fix-up's delta is gated by the checks the
-//! batch runs again (the algorithmically easier route; the record is silent on a second round).
+//! finding no `fixed` line answers) or `Green`.
+//!
+//! THE FIX-UP IS CHECKED BEFORE IT ANSWERS ANYTHING (464 T28, the tier review's 5bd10f8d1c): a `fixed` line is written only from a
+//! reply to the fix-up check ([`check_text`], one smaller read than the batch's review: the open findings, then the fix-up's own
+//! `Decisions:` list and diff) that names each open finding `ANSWERED` or `OPEN` and may file `FINDING` lines on the fix-up's own
+//! commit ([`check`]). A finding left `OPEN` stays red: the fix-up being spent, it is the red the fix-up's gate repeats, which ejects
+//! its change (FR-004). WHY a reply and not the fix-up's arrival: an arrival says nothing of whether the finding was answered, and
+//! the fix-up's own code and Decisions list are a change the tier lands. A `fixed` line written before 464 T28 (no `checked`) still
+//! answers its ids. A `voided` commit's `fixed` line answers nothing (464 T28, the review's 8fce3dbb2f): its findings are red again.
 //!
 //! NEVER A BARE COUNT (the GM, 2026-11-28: "number of code changes is the wrong metric unless we are classifying those code
 //! changes"): a finding is refused unless its reply line names its class and both yes/no answers, and [`counts`] gives the process
@@ -32,6 +42,10 @@ pub const FILE: &str = "findings.jsonl";
 pub const FINDING: &str = "FINDING ";
 /// A reply's verdict line opens so: `VERDICT: CLEAR` or `VERDICT: FINDINGS`.
 pub const VERDICT: &str = "VERDICT:";
+/// A fix-up check's line for an open finding it answered: `ANSWERED <id> | <how>`.
+pub const ANSWERED: &str = "ANSWERED ";
+/// A fix-up check's line for an open finding it left open: `OPEN <id> | <what is still wrong>`.
+pub const OPEN: &str = "OPEN ";
 
 /// A finding's class (FR-012's five, in its order).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -258,22 +272,7 @@ pub fn record(
     reply: &str,
 ) -> Result<Vec<String>, String> {
     let found = parse(reply, changes)?;
-    let log = read(common);
-    let highest = log
-        .iter()
-        .filter_map(|l| l["id"].as_str()?.strip_prefix('f')?.parse::<u64>().ok())
-        .max()
-        .unwrap_or(0);
-    let mut lines = Vec::new();
-    let mut ids = Vec::new();
-    for (n, f) in (highest + 1..).zip(&found) {
-        let id = format!("f{n}");
-        let change = changes.iter().find(|c| c.commit == f.commit);
-        lines.push(json!({"utc": now, "event": "finding", "id": id, "batch": batch, "commit": f.commit,
-            "feature": change.map(|c| c.feature.clone()), "tasks": change.map(|c| c.tasks.clone()),
-            "class": f.class.word(), "dependent": f.dependent, "occurred": f.occurred, "text": f.text}));
-        ids.push(id);
-    }
+    let (mut lines, ids) = filed(&read(common), now, batch, changes, &found);
     let verdict = if ids.is_empty() { "CLEAR" } else { "FINDINGS" };
     let commits: Vec<&str> = changes.iter().map(|c| c.commit.as_str()).collect();
     lines.push(json!({"utc": now, "event": "reviewed", "batch": batch, "changes": commits, "findings": ids, "verdict": verdict}));
@@ -281,21 +280,211 @@ pub fn record(
     Ok(ids)
 }
 
-/// The fix-up's `commit` recorded as answering every finding of `batch` still open; the ids it answered.
+/// The `finding` lines of `found` for `batch`, their ids one past the highest of `log`, each with its change of `changes`.
+fn filed(
+    log: &[Value],
+    now: &str,
+    batch: &str,
+    changes: &[Change],
+    found: &[Finding],
+) -> (Vec<Value>, Vec<String>) {
+    let highest = log
+        .iter()
+        .filter_map(|l| l["id"].as_str()?.strip_prefix('f')?.parse::<u64>().ok())
+        .max()
+        .unwrap_or(0);
+    let mut lines = Vec::new();
+    let mut ids = Vec::new();
+    for (n, f) in (highest + 1..).zip(found) {
+        let id = format!("f{n}");
+        let change = changes.iter().find(|c| c.commit == f.commit);
+        lines.push(json!({"utc": now, "event": "finding", "id": id, "batch": batch, "commit": f.commit,
+            "feature": change.map(|c| c.feature.clone()), "tasks": change.map(|c| c.tasks.clone()),
+            "class": f.class.word(), "dependent": f.dependent, "occurred": f.occurred, "text": f.text}));
+        ids.push(id);
+    }
+    (lines, ids)
+}
+
+/// A fix-up check's reply, parsed: the open findings it answered and those it left open, by id, and its findings on the fix-up's
+/// own commit.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Checked {
+    pub answered: Vec<String>,
+    pub open: Vec<String>,
+    pub found: Vec<Finding>,
+}
+
+/// The fix-up check's reply (the module's doc): every id of `open` named once, `ANSWERED` or `OPEN`, each `FINDING` line on the
+/// fix-up's `commit`, and its verdict - `CLEAR` only where every finding is answered and none is filed.
 ///
 /// # Errors
 ///
-/// A batch with no finding open, or the log that cannot be written.
-pub fn fixed(common: &Path, now: &str, batch: &str, commit: &str) -> Result<Vec<String>, String> {
-    let State::Red(open) = state(&read(common), batch) else {
+/// An open finding named twice or not at all, an id that is not open, a finding line [`parse`] would refuse or that names another
+/// commit, no verdict, or a verdict the lines do not bear out - every such line named.
+pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Checked, String> {
+    let fixup = [Change {
+        commit: commit.to_owned(),
+        feature: String::new(),
+        tasks: Vec::new(),
+    }];
+    let mut out = Checked::default();
+    let mut wrong = Vec::new();
+    let mut verdict = None;
+    for line in reply.lines().map(str::trim) {
+        if let Some(v) = line.strip_prefix(VERDICT) {
+            verdict = Some(v.trim().to_owned());
+        } else if let Some(rest) = line.strip_prefix(FINDING) {
+            match finding(rest, &fixup) {
+                Ok(f) => out.found.push(f),
+                Err(e) => wrong.push(format!("  {line}\n    {e}")),
+            }
+        } else if let Some((said, rest)) = line
+            .strip_prefix(ANSWERED)
+            .map(|r| (true, r))
+            .or_else(|| line.strip_prefix(OPEN).map(|r| (false, r)))
+        {
+            let id = rest.split('|').next().unwrap_or_default().trim().to_owned();
+            if !open.iter().any(|(o, _)| *o == id) {
+                wrong.push(format!("  {line}\n    `{id}` is no finding open"));
+            } else if out.answered.contains(&id) || out.open.contains(&id) {
+                wrong.push(format!("  {line}\n    `{id}` is named twice"));
+            } else if said {
+                out.answered.push(id);
+            } else {
+                out.open.push(id);
+            }
+        }
+    }
+    for (id, _) in open {
+        if !out.answered.contains(id) && !out.open.contains(id) {
+            wrong.push(format!("  no `{ANSWERED}{id}` or `{OPEN}{id}` line"));
+        }
+    }
+    let clear = out.open.is_empty() && out.found.is_empty();
+    match verdict.as_deref() {
+        Some("CLEAR") if clear => {}
+        Some("FINDINGS") if !clear => {}
+        Some(v @ ("CLEAR" | "FINDINGS")) => wrong.push(format!(
+            "  `{VERDICT} {v}` beside {} open and {} finding line(s)",
+            out.open.len(),
+            out.found.len()
+        )),
+        Some(v) => wrong.push(format!("  `{VERDICT} {v}` is neither CLEAR nor FINDINGS")),
+        None => wrong.push(format!(
+            "  no `{VERDICT} CLEAR` or `{VERDICT} FINDINGS` line"
+        )),
+    }
+    if wrong.is_empty() {
+        return Ok(out);
+    }
+    Err(format!(
+        "tier review: the fix-up check's reply is not recorded - each open finding `{ANSWERED}<id> | <how>` or `{OPEN}<id> | <what is still wrong>`, a finding on the fix-up's own commit `{FINDING}<commit> | <class> | dependent: yes|no | occurred: yes|no | <what is wrong>`:\n{}\n",
+        wrong.join("\n")
+    ))
+}
+
+/// The fix-up check of batch `batch` (the module's doc) for its open findings `open` and the fix-up's commit, `commit`, `shown` its
+/// subject, Decisions list and diff as the batch's bundle shows a change: the text its one dispatch reads.
+#[must_use]
+pub fn check_text(
+    batch: &str,
+    commit: &str,
+    open: &[(String, String, String)],
+    shown: &str,
+) -> String {
+    let mut out = format!("# The fix-up check of batch {batch}\n\n");
+    let _ = writeln!(out, "MODE 4 (plan review), the fix-up check (feature 464 T28; FR-004, FR-012): the batch's tier review filed the finding(s) below, and the batch's ONE fix-up builder's commit {commit} claims to answer them. Read the fix-up against each finding: has it fixed what the finding names? Then judge the fix-up's own `Decisions:` list and code as the batch's review judges a change - find what is WRONG, never a difference of taste.\n");
+    out.push_str("Reply with one line an open finding, exactly so:\n\n");
+    let _ = writeln!(
+        out,
+        "    {ANSWERED}<id> | <how the fix-up answers it>\n    {OPEN}<id> | <what is still wrong>\n"
+    );
+    let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | <what is wrong and the fix>` (the class one of {}). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
+    out.push_str("## The open findings\n\n");
+    for (id, on, text) in open {
+        let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
+    }
+    let _ = writeln!(out, "\n{shown}");
+    out
+}
+
+/// The fix-up check's `reply` recorded for `batch` (the module's doc): its findings on the fix-up's `commit`, then ONE `fixed` line
+/// naming the open findings it answered and those it left open; the check as parsed, and the ids its findings were filed under.
+///
+/// # Errors
+///
+/// A batch with no finding open, a reply [`check`] refuses, or the log that cannot be written.
+pub fn fixed(
+    common: &Path,
+    now: &str,
+    batch: &str,
+    commit: &str,
+    reply: &str,
+) -> Result<(Checked, Vec<String>), String> {
+    let log = read(common);
+    let State::Red(open) = state(&log, batch) else {
         return Err(format!("tier review: batch {batch} has no finding open\n"));
     };
-    let ids: Vec<String> = open.into_iter().map(|(id, _)| id).collect();
+    let checked = check(reply, &open, commit)?;
+    let fixup = [Change {
+        commit: commit.to_owned(),
+        feature: String::new(),
+        tasks: Vec::new(),
+    }];
+    let (mut lines, ids) = filed(&log, now, batch, &fixup, &checked.found);
+    lines.push(json!({"utc": now, "event": "fixed", "batch": batch, "ids": checked.answered, "open": checked.open,
+        "findings": ids, "commit": commit, "checked": true}));
+    append(common, &lines)?;
+    Ok((checked, ids))
+}
+
+/// Whether batch `batch`'s fix-up `commit` has had its check recorded, or was voided: nothing more is owed of it.
+#[must_use]
+pub fn checked(log: &[Value], batch: &str, commit: &str) -> bool {
+    log.iter().any(|l| {
+        l["batch"] == batch
+            && l["commit"] == commit
+            && (l["event"] == "fixed" || l["event"] == "voided")
+    })
+}
+
+/// The fix-up's `commit` VOIDED for `batch` (the module's doc): dropped from the batch, its `fixed` line answers nothing, so the
+/// findings it answered are red again. One line, where none voids it yet.
+///
+/// # Errors
+///
+/// The log that cannot be written.
+pub fn void(common: &Path, now: &str, batch: &str, commit: &str) -> Result<(), String> {
+    let log = read(common);
+    let voided = |l: &Value| l["event"] == "voided" && l["batch"] == batch && l["commit"] == commit;
+    if log.iter().any(voided) {
+        return Ok(());
+    }
     append(
         common,
-        &[json!({"utc": now, "event": "fixed", "batch": batch, "ids": ids, "commit": commit})],
-    )?;
-    Ok(ids)
+        &[json!({"utc": now, "event": "voided", "batch": batch, "commit": commit})],
+    )
+}
+
+/// Each open finding of `batch` with the commit it is on and its text, for the fix-up check's bundle.
+#[must_use]
+pub fn open_findings(log: &[Value], batch: &str) -> Vec<(String, String, String)> {
+    let State::Red(open) = state(log, batch) else {
+        return Vec::new();
+    };
+    open.iter()
+        .filter_map(|(id, _)| {
+            let l = log.iter().find(|l| {
+                l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str()
+            })?;
+            Some((
+                id.clone(),
+                l["commit"].as_str().unwrap_or_default().to_owned(),
+                l["text"].as_str().unwrap_or_default().to_owned(),
+            ))
+        })
+        .collect()
 }
 
 /// `batch`'s review as the log `log` reads it (the module's doc).
@@ -305,9 +494,14 @@ pub fn state(log: &[Value], batch: &str) -> State {
     if !own.iter().any(|l| l["event"] == "reviewed") {
         return State::Owed;
     }
+    let voided: Vec<&Value> = own
+        .iter()
+        .filter(|l| l["event"] == "voided")
+        .map(|l| &l["commit"])
+        .collect();
     let answered: Vec<&str> = own
         .iter()
-        .filter(|l| l["event"] == "fixed")
+        .filter(|l| l["event"] == "fixed" && !voided.contains(&&l["commit"]))
         .flat_map(|l| l["ids"].as_array().into_iter().flatten())
         .filter_map(Value::as_str)
         .collect();

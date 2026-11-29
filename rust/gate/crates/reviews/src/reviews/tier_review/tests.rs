@@ -3,7 +3,10 @@
 
 use l7r_gate_core::ci::fixtures::scratch;
 
-use super::{counts, figures, fixed, parse, read, record, state, Change, Class, Count, State};
+use super::{
+    check, check_text, checked, counts, figures, fixed, open_findings, parse, read, record, state,
+    void, Change, Class, Count, State,
+};
 
 fn three() -> Vec<Change> {
     ["aaa111", "bbb222", "ccc333"]
@@ -57,9 +60,13 @@ fn a_batch_of_three_hand_ins_with_a_finding_of_each_of_two_classes_is_red_until_
         Vec::<String>::new()
     );
     assert_eq!(state(&read(common), "464-2"), State::Green);
-    assert_eq!(fixed(common, "t", "464-1", "fff999").unwrap(), ["f1", "f2"]);
+    let both =
+        "ANSWERED f1 | the empty batch reviewed\nANSWERED f2 | renamed back\nVERDICT: CLEAR\n";
+    let (c, filed) = fixed(common, "t", "464-1", "fff999", both).unwrap();
+    assert_eq!(c.answered, ["f1", "f2"]);
+    assert!(c.open.is_empty() && filed.is_empty());
     assert_eq!(state(&read(common), "464-1"), State::Green);
-    assert!(fixed(common, "t", "464-1", "fff999")
+    assert!(fixed(common, "t", "464-1", "fff999", both)
         .unwrap_err()
         .contains("no finding open"));
     let (by, reviewed) = counts(&read(common));
@@ -166,4 +173,120 @@ fn a_log_that_cannot_be_written_is_said() {
     assert!(record(&common, "t", "b", &three(), "VERDICT: CLEAR\n")
         .unwrap_err()
         .starts_with("tier review: "));
+}
+
+/// THE FIX-UP CHECK (464 T28, the tier review's 5bd10f8d1c): a finding the check leaves OPEN stays red, a finding it files on the
+/// fix-up's own commit is red with it, a commit's check recorded is `checked`; and a VOIDED fix-up's `fixed` line answers nothing, so
+/// the findings it answered are red again (the review's 8fce3dbb2f).
+#[test]
+fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a_voided_fix_up_answers_nothing(
+) {
+    let dir = scratch("tier-review-check");
+    let common = dir.path();
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    let log = read(common);
+    assert!(!checked(&log, "464-1", "fff999"));
+    let open = open_findings(&log, "464-1");
+    assert_eq!(
+        open[0],
+        (
+            "f1".to_owned(),
+            "aaa111".to_owned(),
+            "an empty batch is not reviewed".to_owned()
+        )
+    );
+    let text = check_text("464-1", "fff999", &open, "## fff999 - the fix-up\n");
+    let named = text.contains("- f2 (on bbb222): the run line's red renamed");
+    assert!(named, "{text}");
+    let form = text.contains("ANSWERED <id>") && text.contains("FINDING fff999 |");
+    assert!(form, "{text}");
+    let reply = "ANSWERED f1 | reviewed\nOPEN f2 | the red still renamed\n\
+                 FINDING fff | scope | dependent: no | occurred: no | it also renamed the log\nVERDICT: FINDINGS\n";
+    let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
+    assert_eq!(
+        (c.answered, c.open),
+        (vec!["f1".to_owned()], vec!["f2".to_owned()])
+    );
+    assert_eq!(filed, ["f3"]);
+    let log = read(common);
+    assert!(checked(&log, "464-1", "fff999"));
+    let line = log.iter().find(|l| l["event"] == "fixed").unwrap();
+    assert_eq!(line["checked"], true);
+    assert_eq!(line["open"], serde_json::json!(["f2"]));
+    assert_eq!(
+        log.iter().find(|l| l["id"] == "f3").unwrap()["commit"],
+        "fff999"
+    );
+    assert_eq!(
+        state(&log, "464-1"),
+        State::Red(vec![
+            ("f2".to_owned(), Class::Interface),
+            ("f3".to_owned(), Class::Scope)
+        ])
+    );
+    // voided: f1 open again; voiding twice writes one line
+    void(common, "v", "464-1", "fff999").unwrap();
+    void(common, "v", "464-1", "fff999").unwrap();
+    let log = read(common);
+    assert_eq!(log.iter().filter(|l| l["event"] == "voided").count(), 1);
+    assert!(checked(&log, "464-1", "fff999"));
+    assert_eq!(
+        state(&log, "464-1").units(),
+        ["review f1 edge", "review f2 interface", "review f3 scope"]
+    );
+    assert!(open_findings(&log, "464-2").is_empty());
+    // a fixed line from before the check (no `checked`) still answers its ids
+    let file = super::path(common);
+    let before = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, format!("{before}{{\"event\":\"fixed\",\"batch\":\"464-1\",\"ids\":[\"f1\",\"f2\",\"f3\"],\"commit\":\"eee\"}}\n")).unwrap();
+    assert_eq!(state(&read(common), "464-1"), State::Green);
+}
+
+#[test]
+fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_line_by_line() {
+    let open = [
+        ("f1".to_owned(), Class::Edge),
+        ("f2".to_owned(), Class::Redo),
+    ];
+    let said = check(
+        "ANSWERED f1 | x\nOPEN f1 | y\nANSWERED f9 | z\nFINDING aaa | edge | dependent: no | occurred: no | w\nVERDICT: CLEAR\n",
+        &open,
+        "fff999",
+    )
+    .unwrap_err();
+    for wrong in [
+        "`f1` is named twice",
+        "`f9` is no finding open",
+        "`aaa` names no one change",
+        "no `ANSWERED f2` or `OPEN f2` line",
+    ] {
+        assert!(said.contains(wrong), "{wrong}: {said}");
+    }
+    let all = "ANSWERED f1 | x\nANSWERED f2 | y\n";
+    assert!(check(&format!("{all}VERDICT: FINDINGS\n"), &open, "fff")
+        .unwrap_err()
+        .contains("beside 0 open"));
+    assert!(check(&format!("{all}VERDICT: maybe\n"), &open, "fff")
+        .unwrap_err()
+        .contains("neither CLEAR nor FINDINGS"));
+    assert!(check(all, &open, "fff")
+        .unwrap_err()
+        .contains("no `VERDICT: CLEAR`"));
+    assert_eq!(
+        check(&format!("{all}VERDICT: CLEAR\n"), &open, "fff")
+            .unwrap()
+            .answered,
+        ["f1", "f2"]
+    );
+    assert!(check(
+        "ANSWERED f1 | x\nOPEN f2 | y\nVERDICT: CLEAR\n",
+        &open,
+        "fff"
+    )
+    .unwrap_err()
+    .contains("`VERDICT: CLEAR` beside 1 open and 0 finding line(s)"));
+    let dir = scratch("tier-review-check-none");
+    assert!(fixed(dir.path(), "t", "b", "fff", "VERDICT: CLEAR\n")
+        .unwrap_err()
+        .contains("no finding open"));
 }

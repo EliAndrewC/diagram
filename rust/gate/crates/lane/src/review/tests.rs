@@ -82,13 +82,70 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let log = l7r_gate_reviews::reviews::tier_review::read(&common);
     assert_eq!(log[1]["tasks"], json!(["T03"]));
     assert_eq!(log[1]["commit"], json!(c));
-    let fixed = run(&["fixed", "464-1", "abc"], &common, tree);
+    // THE FIX-UP CHECK (464 T28): the commit alone answers nothing - its check is bundled and owed (exit 3)
+    let fx = hand_in(
+        tree,
+        "rust/fx.rs",
+        "464: the fix-up\n\nDecisions:\n- f1 reviewed: the line's words\n",
+    );
+    let owed = run(&["fixed", "464-1", &fx], &common, tree);
+    assert_eq!(owed.code, 3, "{}", owed.stderr);
+    assert!(owed.stdout.contains("owed its check"), "{}", owed.stdout);
+    assert!(
+        owed.stdout.contains(&format!(
+            "make tier-review DO=fixed BATCH=464-1 COMMIT={fx} REPLY="
+        )),
+        "{}",
+        owed.stdout
+    );
+    let check = std::fs::read_to_string(super::check_path(&common, "464-1")).unwrap();
+    assert!(check.contains("- f1 (on "), "{check}");
+    let listed = check.contains("Decisions:\n- f1 reviewed: the line's words");
+    assert!(listed, "{check}");
+    assert!(check.contains("+rust/fx.rs"), "{check}");
+    assert_eq!(run(&["state", "464-1"], &common, tree).code, 1);
+    // its reply: f2 left open - still red
+    std::fs::write(
+        tree.join("check.txt"),
+        "ANSWERED f1 | reviewed\nOPEN f2 | not redone\nVERDICT: FINDINGS\n",
+    )
+    .unwrap();
+    let check = tree.join("check.txt").to_string_lossy().into_owned();
+    let said = run(&["fixed", "464-1", &fx, &check], &common, tree);
+    assert_eq!(said.code, 1, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("answered: f1; still open: f2; filed on the fix-up: none - red"),
+        "{}",
+        said.stdout
+    );
     assert_eq!(
-        fixed.stdout,
-        "tier review: 464-1's findings f1, f2 answered by abc\n"
+        run(&["state", "464-1"], &common, tree).stdout,
+        "tier review: 464-1 red - review f2 redo\n"
+    );
+    std::fs::write(
+        tree.join("check2.txt"),
+        "ANSWERED f2 | redone\nVERDICT: CLEAR\n",
+    )
+    .unwrap();
+    let check2 = tree.join("check2.txt").to_string_lossy().into_owned();
+    let said = run(&["fixed", "464-1", "abc", &check2], &common, tree);
+    assert_eq!(
+        said.stdout,
+        "tier review: 464-1's fix-up abc checked - answered: f2 - the review green\n"
     );
     assert_eq!(run(&["state", "464-1"], &common, tree).code, 0);
-    assert_eq!(run(&["fixed", "464-1", "abc"], &common, tree).code, 1);
+    assert_eq!(
+        run(&["fixed", "464-1", "abc", &check2], &common, tree).code,
+        1
+    );
+    assert!(run(&["fixed", "464-1", "abc"], &common, tree)
+        .stderr
+        .contains("no finding open"));
+    assert_eq!(
+        run(&["fixed", "464-1", "abc", "/nowhere/r"], &common, tree).code,
+        1
+    );
 
     // a clear reply over named commits; a bad reply refused; a reply file missing; a batch the log does not hold
     std::fs::write(tree.join("clear.txt"), "VERDICT: CLEAR\n").unwrap();
@@ -169,6 +226,7 @@ fn a_decisions_list_ends_at_its_items_and_a_long_diff_is_cut_at_a_char_boundary(
             subject: "s".to_owned(),
             decisions: None,
             diff: String::new(),
+            repair_of: None,
         }],
     );
     assert!(t.contains("## abc - s\n\nFeature -, tasks (no hand-in names it)."));

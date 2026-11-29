@@ -7,6 +7,9 @@
 //!    already holds, those the lane's log reads ejected (a revert on `staging` took their code out, 461 T136) and those a later hand-in
 //!    of their task superseded (its commit is in the snapshot too, and its tasks are the one tick). Read ONCE: a hand-in reaching
 //!    `develop` while the batch is open is in the next snapshot, never this one (FR-004: "not [pulling] in more things mid-landing").
+//!    The batch line's `review_only` (464 T28, the tier review's 0118756191) lists the INTEGRATE REPAIRS' commits in the same span
+//!    ([`review_only`]: a `done` line with `repair_of`, `base` `staged` and no `handed_in` - a why-main merge, a revert made by hand),
+//!    which the batch lands with its changes but no hand-in names: the tier review reads them, they are never ticked.
 //!    The CANDIDATE is the lane's tree brought to `origin/main` with D merged in - a fast-forward where D holds main (the usual case:
 //!    `staging` took main before D was frozen), else a merge commit - kept at `refs/l7r/batch/<id>` ([`super::BATCH_REF`]) while the
 //!    batch is open, deleted when it ends.
@@ -49,7 +52,7 @@ use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
 
-mod red;
+pub(in crate::runner::run) mod red;
 pub(crate) mod review;
 use crate::log::{self, Batch, HandIn};
 use crate::{batch, repairs};
@@ -140,6 +143,33 @@ fn of_snapshot(
     out.into_iter().map(|(_, h)| h).collect()
 }
 
+/// The batch line's field of the review-only changes (the module's doc, step 1).
+pub const REVIEW_ONLY: &str = "review_only";
+
+/// THE REVIEW-ONLY CHANGES (the module's doc, step 1): the commits between `origin/main` and `d`, in chain order, that an integrate
+/// repair's hand-in kept (`Found::integrated`'s `done` line: `repair_of`, `base` `staged`, no `handed_in`) - read in the review's
+/// bundle, never ticked. WHY: such a hand-in asks no first pass (`hand_in::integrate` step 4) on the ground that this review reads its
+/// Decisions list, and with no `handed_in` it is no change of the batch.
+fn review_only(common: &Path, dir: &Path, d: &str) -> Vec<String> {
+    let integrated: Vec<String> = log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+        .iter()
+        .filter(|l| l["event"] == "done" && l["handed_in"] != true && l["base"] == "staged")
+        .filter(|l| l["repair_of"].is_string())
+        .filter_map(|l| l["commit"].as_str().map(str::to_owned))
+        .collect();
+    if integrated.is_empty() {
+        return Vec::new();
+    }
+    let chain = rev_list(
+        dir,
+        &["--topo-order", "--reverse", &format!("origin/main..{d}")],
+    );
+    chain
+        .into_iter()
+        .filter(|c| integrated.contains(c))
+        .collect()
+}
+
 /// The `hold` of the last snapshot batch's `landed` line, where a hold ended it.
 fn last_hold(lane: &[Value]) -> Option<&Value> {
     let last = lane
@@ -218,10 +248,12 @@ pub(super) fn step(
         return Ok(false);
     }
     let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
-    l.append(
-        "batch",
-        &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas}),
-    )?;
+    let mut line = json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas});
+    let review = review_only(l.common, &clone, &d);
+    if !review.is_empty() {
+        line[REVIEW_ONLY] = json!(review);
+    }
+    l.append("batch", &line)?;
     run(l, &id, &d, &changes)?;
     Ok(true)
 }
@@ -354,6 +386,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 )?;
                 // the cut is formed again at its tip (the module's doc, (b)), the batch's own reverts and fix-up taken again (464 T10)
                 if red::reform(l, id, &tree, &d, fix.commit.as_deref())? {
+                    // its findings red again, the fix-up spent (464 T28, the tier review's 8fce3dbb2f)
+                    review::dropped(l, id, fix.commit.as_deref())?;
                     fix.drop_off(l, id)?;
                 }
                 continue;
