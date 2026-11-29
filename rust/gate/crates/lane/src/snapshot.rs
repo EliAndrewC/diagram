@@ -13,21 +13,26 @@
 //!    goal), which T141 books as a category of its own; the goal itself does nothing. Every target runs, a red one too, so the
 //!    `run` line names each red target.
 //! 4. GREEN: `develop` moved to S by the swap (`branches::advance`, forward only: S holds `develop`, because nothing else writes
-//!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: `develop` unmoved and ONE
-//!    `owed` line naming the snapshot, its red targets and its attempt file; the red is left to plan D21 (T137: placed from the
-//!    record, else bisected by prefix). A snapshot that ended red is not run again: the tier waits for `staging` to move.
+//!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: the
+//!    red is placed from the record, else bisected by prefix, and its change ejected from `staging` by a revert, ONE `owed` line an
+//!    ejection (plan D21 steps 1 and 2, 461 T137: `red.rs`), and the snapshot is run again at once over `staging` as the ejection
+//!    left it - so `develop` is not left behind while a red waits on its repair. A snapshot that ended red with nothing ejected (a
+//!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
 //!
 //! Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
 
-use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::time::SystemTime;
 
 use l7r_gate_land::land::branches::{self, Swap, DEVELOP, STAGING};
 use l7r_gate_land::land::take_main::{take_main, Took};
+use l7r_shared::guards::event_log_hooks::now_stamp;
 use serde_json::{json, Value};
 
 use crate::log;
+
+mod red;
 
 /// Every line of the correctness tier carries this as its `tier`.
 pub const TIER: &str = "check";
@@ -60,7 +65,7 @@ pub struct Seen {
 }
 
 /// A line of the tier's: `tier` first, then `fields`.
-fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
+pub(crate) fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
     let mut v = json!({ "tier": TIER });
     for (k, x) in fields.as_object().into_iter().flatten() {
         v[k] = x.clone();
@@ -138,11 +143,31 @@ pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     if (t.now)() - since < t.wait_s {
         return Ok(false);
     }
-    run(t, &own, &s, &d).map(|()| true)
+    let (mut own, mut s, mut d) = (own, s, d);
+    // each run again follows an ejection, which takes a change of the chain out: the chain's length bounds them
+    for _ in 0..=chain(&tree, &d, &s).len() {
+        if !run(t, &own, &s, &d)? {
+            return Ok(true);
+        }
+        let tree = (t.tree)("")?;
+        (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
+        own = lines(t.common);
+        if s == d || ran_red(&own, &s) {
+            break;
+        }
+    }
+    *seen = None;
+    Ok(true)
 }
 
-/// Steps 2 to 4 over the snapshot `s` of `develop` `d`.
-fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<(), String> {
+fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
+    branches::tip(tree, name)?.ok_or_else(|| {
+        format!("{name} names no commit - make tiers-init makes the tiers' branches")
+    })
+}
+
+/// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again.
+fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
     let began = (t.now)();
     let n = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
     let id = format!("check-{n}");
@@ -161,6 +186,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<(), String> {
     std::fs::create_dir_all(attempt.parent().unwrap_or(t.common))
         .and_then(|()| std::fs::File::create(&attempt).map(drop))
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    let t0 = now_stamp(SystemTime::now());
     let mut red = Vec::new();
     let mut code = 0;
     for target in t.checks {
@@ -172,6 +198,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<(), String> {
             }
         }
     }
+    let t1 = now_stamp(SystemTime::now());
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
     line(
@@ -180,28 +207,25 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<(), String> {
         &json!({"id": id, "snapshot": s, "code": code, "red": red, "minutes": minutes, "attempt": at}),
     )?;
     if code != 0 {
-        let mut said = format!(
-            "lane: the correctness tier's snapshot {id} ({}) is red in {}",
-            branches::short(s),
-            red.join(", ")
-        );
-        let _ = write!(
-            said,
-            " - develop stays at {}; its output {at}",
-            branches::short(d)
-        );
-        return line(
-            t.common,
-            "owed",
-            &json!({"id": id, "snapshot": s, "why": RED, "line": said}),
-        );
+        let snap = red::Snap {
+            id: &id,
+            s,
+            d,
+            tree: &tree,
+            attempt: &attempt,
+            span: (&t0, &t1),
+            red: &red,
+            chain: &changes,
+        };
+        return red::red(t, &snap);
     }
     match branches::advance(&tree, DEVELOP, s, d)? {
         Swap::Moved => line(
             t.common,
             "moved",
             &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
-        ),
+        )
+        .map(|()| false),
         Swap::Lost(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
             branches::short(&stands)

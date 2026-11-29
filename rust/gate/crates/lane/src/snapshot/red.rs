@@ -1,0 +1,379 @@
+//! A RED SNAPSHOT (feature 461 T137, plan D21 steps 1 and 2; FR-012): what the correctness tier does where a snapshot's checks end
+//! red, in place of T135's one owed line with `develop` left behind (2026-11-28: five snapshots behind until the reds were fixed by
+//! hand).
+//!
+//! 1. PLACED FROM THE RECORD, as the lane places a batch's red (`crate::attribute`, as it is): the red Phase lines of the run's
+//!    span in the tier's tree (every event log of the clone's `l7r-events/`, the checks running under no feature of their own), the
+//!    attempt file's own red lines, each read against the chain's hand-ins - a change's paths its commit's against its first
+//!    parent, its tasks its hand-in's (the pool log's `done` line). A merge that took main, a change already ejected and a revert
+//!    the tier made are given no paths: no red is placed on them. Every placed change is ejected (`why` `red`, its units).
+//! 2. ELSE BISECTED BY PREFIX over the first-parent chain `develop`..S (`crate::bisect`): each prefix run as the snapshot was, its
+//!    own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a GREEN prefix moves `develop` to its last commit
+//!    at once (a `moved` line with `prefix`) - but never to a commit INSIDE A SPAN, between an earlier ejected commit and the revert
+//!    that ejected it (the revert lines of the lane's log on `staging`): such a prefix is run with that revert applied uncommitted
+//!    (`git cherry-pick --no-commit` of the revert, else `git revert --no-commit` of the ejected commit), and `develop` is not moved
+//!    there. The first red prefix's last commit is the failing change, ejected `why` `red`, its units the red targets.
+//! 3. THE EJECTION is `l7r_gate_land::land::eject_revert::eject` on `staging` in the tier's tree (a revert commit, the fix repair
+//!    filed before its `eject` line - a pin, `crate::tripwire`'s count by task, the `eject` line's `batch` the snapshot's id), and
+//!    ONE `owed` line an ejection. A merge that took main found red by the bisection is no change to eject: ONE `integrate` entry
+//!    `why` `main` (its `batch` `main-<the merge>`) and its owed line, `develop` left at the last green prefix. A red the bisection
+//!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert, a flaky red's reading) owes its one line and
+//!    ejects nothing.
+//!
+//! After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
+
+use std::path::{Path, PathBuf};
+
+use l7r_gate_land::land::branches::{self, short, Swap, DEVELOP, STAGING};
+use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
+use l7r_shared::lane_log::{ejected, write};
+use serde_json::{json, Value};
+
+use super::{line, Tier, RED};
+use crate::attribute::{self, Change, Verdict};
+use crate::log;
+
+/// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
+const EVENTS_DIR: &str = "l7r-events";
+
+/// A red snapshot as its run left it.
+pub(super) struct Snap<'a> {
+    pub id: &'a str,
+    pub s: &'a str,
+    pub d: &'a str,
+    pub tree: &'a Path,
+    pub attempt: &'a Path,
+    pub span: (&'a str, &'a str),
+    pub red: &'a [String],
+    pub chain: &'a [String],
+}
+
+/// A span of the chain: the indexes of an ejected commit and of its revert.
+type Span = (usize, String, usize, String);
+
+fn git(tree: &Path, args: &[&str]) -> Option<String> {
+    crate::lane::git(tree, args)
+}
+
+fn is_merge(tree: &Path, sha: &str) -> bool {
+    git(tree, &["rev-parse", "-q", "--verify", &format!("{sha}^2")]).is_some()
+}
+
+/// The spans of `chain` (the module's doc, step 2): each `revert` line on `staging` whose reverted commit and revert both lie on it.
+fn spans(chain: &[String], lane: &[Value]) -> Vec<Span> {
+    let at = |sha: &str| chain.iter().position(|c| log::names(c, sha));
+    lane.iter()
+        .filter(|l| l["event"] == "revert" && l["branch"] == STAGING)
+        .filter_map(|l| {
+            let (e, r) = (l["reverted"].as_str()?, l["to"].as_str()?);
+            let (i, j) = (at(e)?, at(r)?);
+            (i < j).then(|| (i, chain[i].clone(), j, chain[j].clone()))
+        })
+        .collect()
+}
+
+/// The spans the prefix ending at chain index `last` lies inside.
+fn inside(spans: &[Span], last: usize) -> Vec<&Span> {
+    spans
+        .iter()
+        .filter(|(i, _, j, _)| *i <= last && last < *j)
+        .collect()
+}
+
+/// The tier's own reverts on `staging`: the `to` of every `revert` line.
+fn reverts(lane: &[Value]) -> Vec<String> {
+    lane.iter()
+        .filter(|l| l["event"] == "revert")
+        .filter_map(|l| l["to"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// Whether a change of the chain can be placed or ejected: no merge, not ejected, no revert of the tier's.
+fn ejectable(tree: &Path, sha: &str, lane: &[Value]) -> bool {
+    !is_merge(tree, sha) && !ejected(sha, lane) && !reverts(lane).iter().any(|r| log::names(sha, r))
+}
+
+/// The chain's changes as attribution reads them (the module's doc, step 1).
+fn changes(tree: &Path, chain: &[String], lane: &[Value], hand_ins: &[log::HandIn]) -> Vec<Change> {
+    chain
+        .iter()
+        .map(|c| {
+            let files = if ejectable(tree, c, lane) {
+                git(
+                    tree,
+                    &["diff-tree", "--no-commit-id", "--name-only", "-r", c],
+                )
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect()
+            } else {
+                Vec::new()
+            };
+            Change {
+                files,
+                tasks: hand_in(hand_ins, c).map_or(Vec::new(), |h| h.tasks.clone()),
+            }
+        })
+        .collect()
+}
+
+fn hand_in<'a>(hand_ins: &'a [log::HandIn], sha: &str) -> Option<&'a log::HandIn> {
+    hand_ins.iter().rev().find(|h| log::names(&h.commit, sha))
+}
+
+/// Every line of the clone's event logs (the module's doc, step 1): the reds are those of the run's span and tree.
+fn events(common: &Path) -> Vec<Value> {
+    let Ok(dir) = std::fs::read_dir(common.join(EVENTS_DIR)) else {
+        return Vec::new();
+    };
+    let mut files: Vec<PathBuf> = dir
+        .filter_map(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
+        .collect();
+    files.sort();
+    files.iter().flat_map(|f| log::lines_of(f)).collect()
+}
+
+/// The red snapshot `snap` read, placed or bisected, and its change ejected (the module's doc): true where `staging` moved by an
+/// ejection, so the caller runs the snapshot again.
+///
+/// # Errors
+///
+/// A tree that could not be brought, a line or entry that could not be written, `develop` moved by another writer, or the
+/// ejection's own error.
+pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
+    let lane = log::read(t.common);
+    let hand_ins = log::hand_ins(&log::lines_of(
+        &t.common.join(l7r_shared::builder_queue::LOG),
+    ));
+    let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
+    let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
+    let reds = attribute::reds(&events(t.common), snap.span, snap.tree, &output);
+    let verdict = attribute::attribute(&reds, &changes);
+    let how = match &verdict {
+        Verdict::Placed(_) => "record",
+        Verdict::Candidates(_) => "candidates",
+        Verdict::Unplaced => "none",
+    };
+    let named: Vec<&str> = match &verdict {
+        Verdict::Placed(p) => p.iter().map(|(i, _)| snap.chain[*i].as_str()).collect(),
+        Verdict::Candidates(c) => c.iter().map(|i| snap.chain[*i].as_str()).collect(),
+        Verdict::Unplaced => Vec::new(),
+    };
+    line(
+        t.common,
+        "attribute",
+        &json!({"id": snap.id, "snapshot": snap.s, "how": how, "candidates": named}),
+    )?;
+    if let Verdict::Placed(placed) = verdict {
+        let mut moved = false;
+        for (i, units) in placed {
+            moved |= one(t, snap, &hand_ins, &snap.chain[i], &units, snap.d)?;
+        }
+        return Ok(moved);
+    }
+    bisect(t, snap, &lane, &hand_ins)
+}
+
+/// Step 2: the prefixes run, `develop` moved on each green one outside a span, and the first red change ejected.
+fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Result<bool, String> {
+    let spans = spans(snap.chain, lane);
+    let mut d = snap.d.to_owned();
+    let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
+        let (green, tree) = prefix(t, snap, &spans, k)?;
+        let p = &snap.chain[k - 1];
+        if green && inside(&spans, k - 1).is_empty() {
+            match branches::advance(&tree, DEVELOP, p, &d)? {
+                Swap::Moved => {}
+                Swap::Lost(stands) => {
+                    return Err(format!(
+                        "develop was moved by another writer (to {}) while snapshot {} was bisected - the correctness tier is its one writer",
+                        short(&stands),
+                        snap.id
+                    ))
+                }
+            }
+            line(
+                t.common,
+                "moved",
+                &json!({"id": snap.id, "snapshot": snap.s, "to": p, "from": d, "prefix": k}),
+            )?;
+            d.clone_from(p);
+        }
+        Ok(green)
+    })?;
+    let bad = &snap.chain[found];
+    if is_merge(snap.tree, bad) {
+        return main_red(t, snap, bad, &d).map(|()| false);
+    }
+    if !ejectable(snap.tree, bad, lane) {
+        let said = format!(
+            "lane: the correctness tier's snapshot {} ({}) is red in {}; its bisection ends on {}, which it cannot eject (an earlier ejection or its revert: a flaky red?) - develop stays at {}; its output {}",
+            snap.id,
+            short(snap.s),
+            snap.red.join(", "),
+            short(bad),
+            short(&d),
+            snap.attempt.display()
+        );
+        line(
+            t.common,
+            "owed",
+            &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "line": said}),
+        )?;
+        return Ok(false);
+    }
+    one(t, snap, hand_ins, bad, snap.red, &d)
+}
+
+/// One prefix of length `k` run (step 2): whether it was green, and the tier's tree, left clean at the prefix.
+fn prefix(t: &Tier, snap: &Snap, spans: &[Span], k: usize) -> Result<(bool, PathBuf), String> {
+    let began = (t.now)();
+    let p = &snap.chain[k - 1];
+    let tree = (t.tree)(p)?;
+    let applied: Vec<String> = inside(spans, k - 1)
+        .iter()
+        .map(|(_, e, _, r)| apply_revert(&tree, e, r).map(|()| r.clone()))
+        .collect::<Result<_, _>>()?;
+    let attempt = snap.attempt.with_file_name(format!("{}-p{k}.log", snap.id));
+    std::fs::File::create(&attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    let mut red = Vec::new();
+    let mut code = 0;
+    for target in t.checks {
+        let c = (t.make)(&tree, target, &attempt);
+        if c != 0 {
+            red.push(target.clone());
+            if code == 0 {
+                code = c;
+            }
+        }
+    }
+    let _ = git(&tree, &["reset", "-q", "--hard"]);
+    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    line(
+        t.common,
+        "run",
+        &json!({"id": snap.id, "snapshot": snap.s, "prefix": p, "k": k, "code": code, "red": red, "minutes": minutes,
+                "attempt": attempt.to_string_lossy(), "reverted": applied}),
+    )?;
+    Ok((code == 0, tree))
+}
+
+/// The revert `r` of the ejected commit `e` applied uncommitted in `tree` (step 2): its own diff picked, else `e` reverted.
+fn apply_revert(tree: &Path, e: &str, r: &str) -> Result<(), String> {
+    if git(tree, &["cherry-pick", "--no-commit", r]).is_some() {
+        return Ok(());
+    }
+    let _ = git(tree, &["cherry-pick", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    if git(tree, &["revert", "--no-commit", e]).is_some() {
+        return Ok(());
+    }
+    let _ = git(tree, &["revert", "--abort"]);
+    let _ = git(tree, &["reset", "-q", "--hard"]);
+    Err(format!(
+        "neither the revert {} nor a revert of {} applies at this prefix - the bisection cannot run it without that change's code",
+        short(r),
+        short(e)
+    ))
+}
+
+/// A merge that took main found red (step 3): one `integrate` entry `why` `main` and its owed line.
+fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
+    let now = l7r_gate_core::record::repo::utc_now();
+    let repair = write::file(
+        t.common,
+        &now,
+        &write::Entry {
+            feature: String::new(),
+            tasks: Vec::new(),
+            kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
+            ejected: Vec::new(),
+            batch: format!("main-{merge}"),
+            why: "main".to_owned(),
+            units: snap.red.to_vec(),
+            attempt: snap.attempt.to_string_lossy().into_owned(),
+        },
+    )?;
+    let said = format!(
+        "lane: the correctness tier's snapshot {} ({}) turns red at {}, the merge that took main, in {} - filed as integrate repair {repair}; develop stays at {}; its output {}",
+        snap.id,
+        short(snap.s),
+        short(merge),
+        snap.red.join(", "),
+        short(d),
+        snap.attempt.display()
+    );
+    line(
+        t.common,
+        "owed",
+        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "repair": repair, "line": said}),
+    )
+}
+
+/// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved.
+fn one(
+    t: &Tier,
+    snap: &Snap,
+    hand_ins: &[log::HandIn],
+    sha: &str,
+    units: &[String],
+    d: &str,
+) -> Result<bool, String> {
+    let h = hand_in(hand_ins, sha);
+    let tasks = h.map_or(Vec::new(), |h| h.tasks.clone());
+    let tree = (t.tree)("")?;
+    let feature = h
+        .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
+        .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
+        .unwrap_or_default();
+    let e = Ejection {
+        branch: STAGING.to_owned(),
+        change: sha.to_owned(),
+        feature: feature.clone(),
+        tasks: tasks.clone(),
+        snapshot: snap.s.to_owned(),
+        batch: snap.id.to_owned(),
+        why: "red".to_owned(),
+        units: units.to_vec(),
+        attempt: snap.attempt.to_string_lossy().into_owned(),
+        record_red: Vec::new(),
+        owners: Vec::new(),
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
+    let (moved, said) = match eject(&tree, &now, &e)? {
+        Ejected::Reverted { revert, repair, .. } => (
+            true,
+            format!(
+                "lane: the correctness tier's snapshot {} ({}) is red in {} - {whose} ejected from staging by the revert {} as repair {repair} - make builder-next hands it to a fresh builder; develop at {}; its output {}",
+                snap.id,
+                short(snap.s),
+                units.join(", "),
+                short(&revert),
+                short(d),
+                snap.attempt.display()
+            ),
+        ),
+        Ejected::Cannot { repair, stops } => (
+            false,
+            format!(
+                "lane: the correctness tier's snapshot {} ({}) is red in {} on {whose}, whose revert cannot be made ({}) - filed as integrate repair {repair}; develop stays at {}; its output {}",
+                snap.id,
+                short(snap.s),
+                units.join(", "),
+                stops.join("; "),
+                short(d),
+                snap.attempt.display()
+            ),
+        ),
+    };
+    line(
+        t.common,
+        "owed",
+        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said}),
+    )?;
+    Ok(moved)
+}
