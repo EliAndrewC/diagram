@@ -114,3 +114,8 @@ The builder's tier and the correctness tier (461's, built); 461's other open tas
   staged and the `origin/main` settings, each with its window's concurrency.
 
 ## Review history
+
+- 2026-11-29, round 1 (spec-fidelity, MODE 2 against request.md and 461's request.md): FAITHFUL, no changes required. Two notes,
+  neither required: FR-012's list under "What runs at develop-to-main" names each item's source, not every check `full` runs (the
+  task-rows check, the claims gate and the record check run under `full` too); the moved lines' `Waits on` still name 461 ids, which
+  the mapping note in tasks.md explains.
