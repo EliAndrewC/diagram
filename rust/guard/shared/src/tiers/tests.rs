@@ -7,10 +7,10 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    clone_of, common_of, describe, env_refusal, hand_in_base, knob, review_tier, review_tier_at,
-    seconds, set, start_base, targets, value, By, ReviewTier, Start, CHECK_TIER_CHECKS,
-    CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S, REVIEW_TIER,
-    START_BASE,
+    builders_at, clone_of, common_of, describe, env_refusal, hand_in_base, knob, review_tier,
+    review_tier_at, seconds, set, start_base, targets, value, By, ReviewTier, Start, BUILDER_COUNT,
+    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_BASE, KNOBS, LAND_TIER_CHECKS, LAND_TIER_WAIT_S,
+    REVIEW_TIER, START_BASE,
 };
 use crate::builder_pool::Base;
 use crate::switches::FILE;
@@ -52,7 +52,8 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "0",
             "full",
             "0",
-            "develop-to-main"
+            "develop-to-main",
+            "4"
         ]
     );
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
@@ -138,7 +139,7 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     }
     // a name that is no knob lists the knobs
     let err = value(t.path(), "tier").unwrap_err();
-    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier");
+    assert_eq!(err, "no knob \"tier\": the knobs are hand-in-base, start-base, check-tier-checks, check-tier-wait-s, land-tier-checks, land-tier-wait-s, review-tier, builders");
 }
 
 #[test]
@@ -229,7 +230,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
-    assert_eq!(lines.len(), 15);
+    assert_eq!(lines.len(), 17);
     assert_eq!(
         lines[13],
         "  review-tier        develop-to-main        (default)"
@@ -351,4 +352,42 @@ fn a_worktree_s_common_directory_is_found_from_its_git_file_and_commondir() {
     )
     .unwrap();
     assert_eq!(review_tier_at(&tree), ReviewTier::Builder);
+}
+
+/// 461 T161: the builder count is a knob of the record - the settled count by default, the pool's cap the same - read from any tree
+/// of the clone; a count it does not take, or a tree with no git directory, reads none, so each reader keeps its own default.
+#[test]
+fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
+    let k = knob(BUILDER_COUNT).unwrap();
+    assert_eq!(
+        k.default.parse::<usize>(),
+        Ok(crate::builder_queue::BUILDERS)
+    );
+    assert_eq!(crate::builder_pool::CAP, crate::builder_queue::BUILDERS);
+    for bad in ["0", "-1", "five", ""] {
+        assert!(k.takes(bad).is_err(), "{bad}");
+    }
+    assert_eq!(
+        k.takes("0").unwrap_err(),
+        "builders takes a whole number of builders, at least 1, not \"0\""
+    );
+    assert_eq!(k.takes("5"), Ok(()));
+    let (t, common) = clone("tiers-builders", &json!({"builders": {"state": "5"}}));
+    std::fs::create_dir_all(&common).unwrap();
+    assert_eq!(builders_at(t.path()), Some(5));
+    assert_eq!(builders_at(&t.path().join("dev")), Some(5));
+    write(
+        t.path(),
+        &json!({"builders": {"state": "many"}}).to_string(),
+    );
+    assert_eq!(builders_at(t.path()), None);
+    write(t.path(), "{}");
+    assert_eq!(builders_at(t.path()), Some(4));
+    let none = TempDir::new("tiers-builders-none");
+    assert_eq!(builders_at(none.path()), None);
+    // set like every knob, and refused at a count it does not take
+    assert!(set(t.path(), BUILDER_COUNT, "0", BY).is_err());
+    let done = set(t.path(), BUILDER_COUNT, "5", BY).unwrap();
+    assert_eq!((done.from.as_str(), done.to.as_str()), ("4", "5"));
+    assert_eq!(builders_at(t.path()), Some(5));
 }

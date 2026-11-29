@@ -36,7 +36,7 @@ fn world() -> (TempDir, Config) {
     let base = TempDir::new("guard-sweep-evict");
     let mut c = Config::from_env(&|_| None, 4242);
     // the count these cases are written for, whatever the default (an interim 4 since 2026-11-28)
-    c.builders = 3;
+    c.builders = Some(3);
     c.cargo = base.join("cargo");
     c.clones = base.join("clones");
     c.mirror = base.join("diagram");
@@ -211,8 +211,33 @@ fn past_the_count_a_held_or_busy_tree_is_kept_and_the_knob_moves_the_line() {
     let of = ["p1", "p2", "p3", "p4", "p5"];
     assert_eq!(taken(&c, &[], &of), ["p5"]);
     assert!(taken(&c, &[c.cargo.join("p5/debug/x")], &of).is_empty());
-    c.builders = 2;
+    c.builders = Some(2);
     assert_eq!(taken(&c, &[], &of), ["p3", "p5"]);
+}
+
+/// 461 T161: where the environment names no count, each clone's recorded count (`make builders-set`) moves its line: at a recorded
+/// two, the third tree is taken; with none recorded, the settled count keeps the first four.
+#[test]
+fn with_no_count_in_the_environment_the_clone_s_recorded_count_moves_the_line() {
+    let (_base, mut c) = world();
+    c.builders = None;
+    pool(
+        &c,
+        "busy",
+        &[
+            ("p1", false),
+            ("p2", false),
+            ("p3", false),
+            ("p4", false),
+            ("p5", false),
+        ],
+    );
+    let of = ["p1", "p2", "p3", "p4", "p5"];
+    assert_eq!(taken(&c, &[], &of), ["p5"]);
+    let record = c.clones.join("busy").join(crate::shared::switches::FILE);
+    std::fs::create_dir_all(record.parent().unwrap()).unwrap();
+    std::fs::write(&record, r#"{"builders": {"state": "2"}}"#).unwrap();
+    assert_eq!(taken(&c, &[], &of), ["p3", "p4", "p5"]);
 }
 
 /// The landing lane's tree (feature 461 D1) is kept wherever it stands and is not counted, whether its name or its holder marks it;

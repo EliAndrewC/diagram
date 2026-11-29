@@ -476,7 +476,7 @@ fn add(p: &Pool, args: &[String], note: &str) -> Reply {
 #[must_use]
 pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
     let note = std::env::var("NOTE").unwrap_or_default();
-    run(verb, args, cwd, &note, queue::builders())
+    run(verb, args, cwd, &note, queue::builders(Some(cwd)))
 }
 
 pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize) -> Reply {

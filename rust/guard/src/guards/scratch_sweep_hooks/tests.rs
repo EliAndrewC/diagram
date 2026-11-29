@@ -403,9 +403,9 @@ fn the_environment_sets_the_paths_and_the_command_line_its_modes() {
         1,
     );
     // the pool's count read through the seam (451 T526), and a value that does not parse taking the default
-    assert_eq!(set.builders, 5);
+    assert_eq!(set.builders, Some(5));
     let junk = Config::from_env(&|k| (k == "L7R_BUILDERS").then(|| "many".to_owned()), 1);
-    assert_eq!(junk.builders, crate::shared::builder_queue::BUILDERS);
+    assert_eq!(junk.builders, None);
     assert!(
         set.root == Path::new("/r")
             && set.projects == Path::new("/p")

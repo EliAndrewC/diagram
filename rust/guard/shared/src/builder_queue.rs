@@ -738,10 +738,25 @@ pub fn flagged(b: &Board, i: usize, known: &BTreeSet<String>, pad: &str) -> Stri
     }
 }
 
-/// The settled builder count: `L7R_BUILDERS`, else [`BUILDERS`].
+/// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else
+/// [`BUILDERS`].
 #[must_use]
-pub fn builders() -> usize {
-    crate::env::var("L7R_BUILDERS").parse().unwrap_or(BUILDERS)
+pub fn builders(at: Option<&Path>) -> usize {
+    count(&crate::env::var("L7R_BUILDERS"), at, BUILDERS)
+}
+
+/// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the
+/// environment still over the record - else [`recorded`].
+#[must_use]
+pub fn count(var: &str, at: Option<&Path>, default: usize) -> usize {
+    var.parse().unwrap_or_else(|_| recorded(at, default))
+}
+
+/// The count recorded in the clone holding `at` (`make builders-set`, `crate::tiers::builders_at`), else `default`: before 461
+/// T161 the count was two environment knobs, which a running session cannot raise for its hooks.
+#[must_use]
+pub fn recorded(at: Option<&Path>, default: usize) -> usize {
+    at.and_then(crate::tiers::builders_at).unwrap_or(default)
 }
 
 /// A pool tree standing idle: the free tree, the entry that would fill it and its command (both empty where no queue has one), and
