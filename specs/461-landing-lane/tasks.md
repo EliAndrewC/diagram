@@ -107,3 +107,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T213 [perf] a pool tree whose rust/gate, rust/guard and workspace files equal develop's runs the shared tools' build (scripts/hooks/lib/tool-source.sh) instead of building its own: a tree's own l7r-gate.sh builds were 43.8% of compiler looks (869 of 1,986), one build up to 11 rustc and 2.54 GiB, 2-4 trees at once in 110 of 416 looks, 2026-11-29 22:54Z-23:08Z, after 464 T62 (dev/measurements/2026-11-29/461-t207-tool-slots/results.md); price the tree-hash compare a make pays against the builds saved
       research: rendering
+- [ ] T211 [perf] make builder-done flags a copied measurement script (T210's line, its fourth part, not in T210's three jobs): a hand-in whose delta adds a .py or .sh under dev/measurements/ whose analysis repeats an earlier record's script or a measure subcommand (make measure-compare, make census, make task-time) is told to promote it to a measure subcommand (rust/gate/crates/measure/) instead; 249 scripts saved in November, none reused as a tool
+      research: rendering
