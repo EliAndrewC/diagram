@@ -3,7 +3,11 @@
 Load this file when: you need feature 461's after figures beside the night's, or you are rerunning them over a later window.
 
 Measured 2026-11-29 by the 461 T31 builder in diagram-backlog-t269 (at 13dddd689f), from the clone's sources under
-`/diagram/.clones/diagram-backlog/.git`. Nothing in the engine or the tooling changed. The before figures are the night's, 2026-11-27
+`/diagram/.clones/diagram-backlog/.git`. The after window's `make task-time` was rerun at 5f7e5e9f5f (batch lane-23's fix-up r46),
+which holds 461 T100 (918f1ff639), so the landings' side books the lane's batch runs: `task-time-0846-1646.txt`,
+`output-figures-0846-1646.txt` and `after-0846-1646.json` are that rerun's. Only the landings' side moved (103.5 to 206.9 min, the
+lane's runs 103.4 of it) and the machine minutes with it (1,449.7 to 1,553.0); the tasks' side, the cross-blocking, the GM's rows and
+the token tables read the same (observed 2026-11-29, method: `diff` of each output against the first run's). Nothing in the engine or the tooling changed. The before figures are the night's, 2026-11-27
 04:30Z to 14:29Z, from `dev/measurements/2026-11-27/461-t01-night-tokens/results.md` (461 T01 and T02).
 
 **The window.** 2026-11-29T08:46:00Z to 16:46:00Z, 8.00 h. The route became the three tiers at 08:46Z, when 464's switch moved
@@ -21,7 +25,7 @@ restates the band.
 From the tree's root, with `R=dev/measurements/2026-11-29/461-t31-after`, `N=dev/measurements/2026-11-27/461-t01-night-tokens`,
 `W="2026-11-29T08:46:00Z 2026-11-29T16:46:00Z"`:
 
-    make task-time SINCE=2026-11-29T08:46:00Z UNTIL=2026-11-29T16:46:00Z > $R/task-time-0846-1646.txt   # cut before the per-task sections
+    make task-time SINCE=2026-11-29T08:46:00Z UNTIL=2026-11-29T16:46:00Z > $R/task-time-0846-1646.txt   # cut before the per-task sections; rerun at 5f7e5e9f5f (461 T100 in it)
     make task-time SINCE=2026-11-27T04:30:00Z UNTIL=2026-11-27T14:29:00Z BACK=72h > $R/task-time-night-0430-1429-rerun.txt   # cut likewise
     make tier-counts SINCE=2026-11-29T08:46:00Z UNTIL=2026-11-29T16:46:00Z > $R/tier-counts-0846-1646.txt
     make tier-findings > $R/tier-findings.txt
@@ -97,7 +101,7 @@ In every row, the night ran 3.19 trees at load 14.1 and the after window 1.51 tr
 | landed per wall hour | 12.0 | 5.1 on main; 7.0 handed in | the same over wall hours |
 | cross-blocking (a task waited on a landing), same tool | 178.6 min of 254.1 tasks' side blocking (17.9 min a wall hour) | 89.5 of 1,055.3 (11.2 min a wall hour) | the task-time headers, both run 2026-11-29 |
 | cross-blocking, the before figure as T02 read it | 53.7 min (at eb205722a4, three builder places) | - | `$N/ref-0430-1429.json` |
-| landings' side blocking | 522.4 of 599.8 min | 0.2 of 103.5 min | the task-time headers |
+| landings' side blocking | 522.4 of 599.8 min | 0.2 of 206.9 min (the lane's batch runs 103.4, the correctness tier 80.6) | the task-time headers (the after window's rerun at 5f7e5e9f5f, with 461 T100) |
 | landing attempts | 39 `make land` attempts | 16 develop-to-main batch runs over 10 batches; 10 of them reached `make land` | the event log; the lane log (`output-lane-0846-1646.txt`) |
 | landed | 11 attempts, 120 tasks | 4 batches, 35 changes, 41 tasks | the same |
 | refused before a gate (US2) | 17 of 39 (44%) | 4 of 16 runs (25%) | the same |
@@ -208,3 +212,12 @@ This is the on-main reading, from `output-tokens-main-0846-1646.txt`. Its per-un
   field. This is a change from T01's description-only rule. Applied to the night, it finds nothing new: the night had no such brief.
 - **Models.** Builders used Opus 5.5 for 2,083 calls and Sonnet 5.5 for 62. The coordinator used Opus for all 403. Tokens are not
   normalized across models.
+
+## Where the open parts live
+
+The batch's landing ticks T31 with the rest of its hand-ins: the record is T31's work, done over the one 8 h window the switch
+allows. What a tick cannot close is carried by open tasks:
+
+- **The like window.** This window is NOT LIKE (above). The rerun over the first like window, or the GM's restated band, is
+  **461 T198**, open.
+- **Task size.** T512's 13 rows with no lines are **461 T196**, open.
