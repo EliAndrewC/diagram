@@ -474,3 +474,5 @@ fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
     put(&pool, &format!("{own}{answer}\n"));
     assert!(open(&common).is_empty());
 }
+
+mod staged;

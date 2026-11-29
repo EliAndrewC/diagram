@@ -65,7 +65,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref>] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha>]] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -76,6 +76,9 @@ pub(crate) const CONFLICT_KEPT: &str = "conflict-kept";
 /// `take`'s last word for a batch's fix-up handout (461 T155), the ref after it: the tree is handed out at that ref's commit and
 /// builds on no done commit (the module's doc).
 pub(crate) const AT: &str = "at=";
+/// `take`'s word after `at=` for a staged integrate repair's handout (464 T03): `keep=merge:<main>` or `keep=revert:<change>`, done
+/// in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
+pub(crate) const KEEP: &str = "keep=";
 
 /// The clone a command runs in: its git common directory, its main worktree and that tree's HEAD.
 pub(crate) struct Pool {
@@ -417,6 +420,7 @@ fn take(
     feature: &str,
     kept: bool,
     at: Option<&str>,
+    keep: Option<&str>,
     env: &Env,
 ) -> Reply {
     if reserved(tasks) {
@@ -491,7 +495,7 @@ fn take(
         let built = if start.builds {
             crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
         } else {
-            Ok(String::new())
+            keep::keep_in(&tree, keep, env)
         };
         if let Err(why) = built.map(|said| notes.push_str(&said)) {
             let _ = release(p, tasks, feature, env);
@@ -513,7 +517,7 @@ fn take(
     if start.builds {
         return built_cold(p, cold, tasks, feature, kept, env);
     }
-    cold_at(cold, &start)
+    keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
@@ -948,7 +952,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
         ("take", t) if !t.is_empty() => {
             let (tasks, feature) = (task_list(t), feature_key(arg(2)));
             let at = arg(3).strip_prefix(AT);
-            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, env);
+            let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
+            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, keep, env);
             if r.code == 0 {
                 // the tasks in flight its queue entry overlaps, said and never refused (451 T408)
                 r.stderr
@@ -983,6 +988,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 mod base;
 mod check;
 mod env;
+mod keep;
 mod large;
 mod settled;
 mod start;

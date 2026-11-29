@@ -816,3 +816,100 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
         "true"
     );
 }
+
+/// The stand-in for the gate binary's `land --keep` door (464 T03): its words written to `keep-args` beside the tree's clone, the
+/// path `rust/lib.rs` on stdout and `code` its exit.
+fn keep_door(dir: &Path, code: i32) -> Vec<String> {
+    let script = dir.join(format!("keep-door-{code}"));
+    let args = dir.join("keep-args");
+    write_executable(
+        &script,
+        &format!(
+            "#!/bin/sh\necho \"$@\" > {}\necho rust/lib.rs\necho \"keep: said\" >&2\nexit {code}\n",
+            args.display()
+        ),
+    );
+    vec![script.to_string_lossy().into_owned(), "land".to_owned()]
+}
+
+/// 464 T03: a staged integrate repair's handout stands AT `staging` (`at=refs/heads/staging`), builds on no done commit - a
+/// revert's failing change's would be applied - and runs the land crate's `--keep` door in the tree, its conflict left and said;
+/// a door that refuses, or a keep of no form, hands nothing out and holds nothing, cold or warm.
+#[test]
+fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_conflict() {
+    let (dir, root) = world("keep-staged");
+    let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let made = |m: &str| git(&root, &["commit-tree", &tree_of, "-p", "HEAD", "-m", m]);
+    let done = made("9001 T01: the failing change");
+    git(&root, &["update-ref", "refs/l7r/done/9001-T01", &done]);
+    let staging = made("staging's tip");
+    git(&root, &["update-ref", "refs/heads/staging", &staging]);
+    let main = "a".repeat(40);
+    let e = |code: i32| Env {
+        // an apply that never ends verified: a handout that built on T01's done commit would be refused
+        apply: vec!["false".to_owned()],
+        land: keep_door(&dir, code),
+        ..env(&dir)
+    };
+    let take = |t: &str, f: &str, keep: &str, e: &Env| {
+        run(
+            &words(&["take", t, f, "at=refs/heads/staging", keep]),
+            &root,
+            e,
+        )
+    };
+    let args = || std::fs::read_to_string(dir.join("keep-args")).unwrap_or_default();
+    // a refusing door, cold: nothing handed out, nothing held
+    let no = take("r1", "main", &format!("keep=merge:{main}"), &e(2));
+    assert_eq!(no.code, 2, "{}", no.stderr);
+    assert!(
+        no.stderr
+            .contains("the repair's merge of aaaaaaaaaa could not be applied in"),
+        "{}",
+        no.stderr
+    );
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    // a main conflict, warm: at staging, the door asked to merge main, its paths said
+    let r = take("r1", "main", &format!("keep=merge:{main}"), &e(3));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let tree = PathBuf::from(r.stdout.trim());
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+    assert_eq!(args(), format!("land --keep merge {main}\n"));
+    assert!(
+        r.stderr
+            .contains(&format!("at refs/heads/staging's tip ({})", &staging[..10])),
+        "{}",
+        r.stderr
+    );
+    assert!(r.stderr.contains("builder-tree: keep: said\nbuilder-tree: left unmerged for the builder: rust/lib.rs (resolve each"), "{}", r.stderr);
+    assert_eq!(pool_of(&root)[0].holder(), "main r1");
+    run(&words(&["release", "r1", "main"]), &root, &e(0));
+    // a revert, the failing change's own task: no build on its done commit, the door asked to revert it
+    let r = take("T01", "9001", &format!("keep=revert:{done}"), &e(0));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(args(), format!("land --keep revert {done}\n"));
+    assert!(!r.stderr.contains("builds on"), "{}", r.stderr);
+    assert!(
+        r.stderr.contains("builder-tree: keep: said\n"),
+        "{}",
+        r.stderr
+    );
+    run(&words(&["release", "T01", "9001"]), &root, &e(0));
+    // a keep of no form: refused, the hold released
+    let odd = take("T01", "9001", "keep=revert", &e(0));
+    assert_eq!(odd.code, 2);
+    assert!(
+        odd.stderr.contains("keep=revert is no form"),
+        "{}",
+        odd.stderr
+    );
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    // a red merge's: at staging, nothing kept, nothing built on
+    let red = run(
+        &words(&["take", "r2", "main", "at=refs/heads/staging"]),
+        &root,
+        &e(2),
+    );
+    assert_eq!(red.code, 0, "{}", red.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+}
