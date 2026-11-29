@@ -8,3 +8,7 @@ T301 fix crates=- files=-
 T374 fix crates=- files=- waits=T301 note=built inside 462 T301 parts 3 and 4 (handed in, on the lane); its box ticks with T301's landing
 T278 fix crates=- files=-
 T371 fix crates=- files=-
+T603 fix crates=- files=-
+T587 fix crates=- files=-
+T570 fix crates=- files=-
+T379 fix crates=- files=-
