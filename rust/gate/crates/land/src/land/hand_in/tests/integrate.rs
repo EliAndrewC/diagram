@@ -448,6 +448,28 @@ fn back(tree: &Path, root: &Path, broken: impl Fn(&Path, &Path) + 'static) -> (R
 }
 
 #[test]
+fn a_lost_swap_whose_merge_stops_in_conflict_is_left_for_the_builder() {
+    let (_dir, root, tree, staging, _main) = main_world("integrate-race-merge-stop", true);
+    resolved(&tree);
+    // another hand-in changes the merged file meanwhile: the merge carried onto its tip stops there
+    let once = Rc::new(Cell::new(false));
+    let (root_, once_) = (root.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            let t = tip(&root_);
+            let other = on(&root_, &t, "another", &[("rust/lib.rs", "fn other() {}\n")]);
+            git(&root_, &["update-ref", STAGING, &other]);
+        }
+    });
+    let said = handed(&tree, "r1", "main");
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    has(&said.stderr, "stops in conflict: rust/lib.rs");
+    assert_ne!(tip(&root), staging);
+    assert!(holds(&root, SCRATCH) && held(&root));
+    assert_eq!(events(&root, "hand-in-conflict").len(), 1);
+}
+
+#[test]
 fn a_lost_swap_whose_merge_does_not_start_puts_the_work_back_on_its_head() {
     let (_dir, root, tree, _staging, main) = main_world("integrate-back-merge", true);
     resolved(&tree);

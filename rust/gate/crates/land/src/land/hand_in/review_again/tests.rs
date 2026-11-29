@@ -63,12 +63,9 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     let why =
         refusal(&asked(&root, &tasks), &d, true).expect("the section is the ejected change's");
     let short = &change[..10];
-    assert!(
-        why.starts_with(&format!(
-            "T03's plan section is the ejected change {short}'s, unchanged (repair r5)"
-        )),
-        "{why}"
-    );
+    let opens =
+        format!("T03's plan section is the ejected change {short}'s, unchanged (repair r5)");
+    assert!(why.starts_with(&opens), "{why}");
     // the section rewritten for the repair passes; another task's is not asked
     put(
         &root,

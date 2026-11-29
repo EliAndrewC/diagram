@@ -286,7 +286,7 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
 }
 
 /// A hook of the clone's that acts once, while `flag` stands in the common git directory, then removes it.
-fn hook(root: &Path, name: &str, flag: &str, act: &str) {
+pub(in crate::land) fn hook(root: &Path, name: &str, flag: &str, act: &str) {
     let body = format!("#!/bin/sh\nf=\"$(git rev-parse --git-common-dir)/{flag}\"\n[ -f \"$f\" ] || exit 0\nrm -f \"$f\"\n{act}\n");
     std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
     write_executable(&root.join(".git/hooks").join(name), &body);

@@ -283,3 +283,36 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
         "plan-gate.sh: T1's plan review is owed - make plan-delta F=449",
     );
 }
+
+#[test]
+fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base() {
+    let (_dir, root, t01, t02) = two("staged-unplaced");
+    let base = tip(&root);
+    put(&t01, "rust/a.rs", "fn a() {}\n");
+    put(&t02, "rust/b.rs", "fn b() {}\n");
+    // T02 hands in between T01's commit and its swap, and the file the carry keeps its base in cannot be written
+    let once = Rc::new(Cell::new(false));
+    let (t01_, t02_, once_) = (t01.clone(), t02.clone(), Rc::clone(&once));
+    let _seam = Seam::set(move || {
+        if !once_.replace(true) {
+            landed(&second(&t02_));
+            let dir = git(&t01_, &["rev-parse", "--absolute-git-dir"]);
+            let file = Path::new(&dir).join("l7r-hand-in/9001-T01.base");
+            let _ = std::fs::remove_file(&file);
+            std::fs::create_dir_all(&file).unwrap();
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    assert_ne!(said.code, 0);
+    has(
+        &said.stderr,
+        " - the work is back in the tree uncommitted, on its old base",
+    );
+    // T01's work uncommitted on the base it stood on, staging T02's
+    assert_eq!(git(&t01, &["rev-parse", "HEAD"]), base);
+    has(&git(&t01, &["status", "--porcelain"]), "rust/a.rs");
+    assert_eq!(
+        tip(&root),
+        git(&root, &["rev-parse", "refs/l7r/done/9001-T02"])
+    );
+}

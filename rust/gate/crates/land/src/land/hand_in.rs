@@ -728,4 +728,4 @@ mod review_again;
 mod staged;
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

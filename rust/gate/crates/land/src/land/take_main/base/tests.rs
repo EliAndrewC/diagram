@@ -147,3 +147,38 @@ fn a_conflict_is_aborted_nothing_filed_and_a_dirty_tree_or_a_missing_ref_refused
     assert_eq!(dirty.code, 2);
     assert!(dirty.stderr.contains("is not clean"), "{}", dirty.stderr);
 }
+
+#[test]
+fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a_refused_checkout_is_refused(
+) {
+    let (_dir, root, tree) = world("base-clean");
+    let develop = commit_to(&tree, DEVELOP, &[("rust/ran.rs", "fn ran() {}\n")], DEVELOP);
+    commit_to(
+        &tree,
+        MAIN_REF,
+        &[("rust/filed.rs", "fn filed() {}\n")],
+        MAIN_REF,
+    );
+    git(&tree, &["checkout", "-q", "--detach", &develop]);
+    let said = super::super::super::cli(&["--merge-main".to_owned(), DEVELOP.to_owned()], &tree);
+    let base = said.stdout.trim().to_owned();
+    let line = format!(
+        "merge-main: origin/main merged onto {DEVELOP} as {} - verified, no branch moved\n",
+        &base[..10]
+    );
+    assert_eq!((said.code, said.stderr), (0, line));
+    // develop holds main once it stands at that merge: a checkout git refuses is said with its words
+    git(&root, &["update-ref", DEVELOP, &base]);
+    let lock = root.join(".git/worktrees/tool/index.lock");
+    std::fs::write(&lock, "").unwrap();
+    let why = merge_main(&tree, DEVELOP).unwrap_err();
+    let opens = format!("git checkout --detach {} failed in ", &base[..10]);
+    let said = why.starts_with(&opens) && why.contains("index.lock");
+    assert!(said, "{why}");
+    std::fs::remove_file(&lock).unwrap();
+    git(&root, &["update-ref", "-d", MAIN_REF]);
+    assert_eq!(
+        merge_main(&tree, DEVELOP),
+        Err("origin/main names no commit".to_owned())
+    );
+}

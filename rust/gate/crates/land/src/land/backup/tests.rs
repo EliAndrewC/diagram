@@ -316,3 +316,50 @@ fn the_command_line_takes_one_branch_of_the_two() {
     std::fs::create_dir_all(&gone).unwrap();
     assert_eq!(cli(&["staging".to_owned()], &gone).code, 2);
 }
+
+#[test]
+fn a_state_file_that_cannot_be_written_is_an_error() {
+    let (_dir, root, _origin) = with_origin("backup-nostate");
+    ahead(&root, 1);
+    let c = common(&root).unwrap();
+    std::fs::create_dir_all(c.join(DIR).join(STATE)).unwrap();
+    let got = push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u");
+    let named = got
+        .as_ref()
+        .is_err_and(|e| e.starts_with("backup-push: ") && e.contains(STATE));
+    assert!(named, "{got:?}");
+}
+
+#[test]
+fn a_branch_whose_history_git_cannot_read_is_never_due() {
+    // staging names a commit whose parent no object holds: the log of what main lacks fails, and no push is due
+    let (_dir, root, _origin) = with_origin("backup-unreadable");
+    let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+    let body = format!(
+        "tree {tree}\nparent {}\nauthor A <a@b> 0 +0000\ncommitter A <a@b> 0 +0000\n\nno parent\n",
+        "1".repeat(40)
+    );
+    let mut child = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args([
+            "hash-object",
+            "-t",
+            "commit",
+            "-w",
+            "--literally",
+            "--stdin",
+        ])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    std::io::Write::write_all(&mut child.stdin.take().unwrap(), body.as_bytes()).unwrap();
+    let out = child.wait_with_output().unwrap();
+    let odd = String::from_utf8_lossy(&out.stdout).trim().to_owned();
+    git(&root, &["update-ref", STAGING, &odd]);
+    assert_eq!(
+        due(&root, "staging", now_s() + 2 * STAGE_BACKUP_S),
+        Ok(None)
+    );
+}

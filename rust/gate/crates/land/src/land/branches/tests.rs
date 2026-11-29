@@ -47,12 +47,8 @@ fn init_makes_both_refs_at_origin_main_after_a_fetch_and_a_second_init_is_a_no_o
     assert_eq!(advance(&root, STAGING, &next, &main), Ok(Swap::Moved));
     let again = init_cli(&root);
     assert_eq!(again.code, 0, "{}", again.stderr);
-    assert_eq!(
-        again.stdout.matches(" - nothing to do").count(),
-        2,
-        "{}",
-        again.stdout
-    );
+    let nothing = again.stdout.matches(" - nothing to do").count();
+    assert_eq!(nothing, 2, "{}", again.stdout);
     assert_eq!(tip(&root, STAGING), Ok(Some(next.clone())));
     assert_eq!(tip(&root, DEVELOP), Ok(Some(main)));
     assert_eq!(tip(&root, MAIN), Ok(Some(next)));
@@ -103,12 +99,22 @@ fn a_ref_moves_forward_by_the_swap_and_a_lost_swap_or_a_move_back_is_refused() {
     assert_eq!(advance(&root, STAGING, &two, &one), Ok(Swap::Moved));
     // never back, and never sideways
     let back = advance(&root, STAGING, &one, &two).unwrap_err();
-    assert!(
-        back.starts_with("refs/heads/staging moves only forward: "),
-        "{back}"
-    );
+    let forward = back.starts_with("refs/heads/staging moves only forward: ");
+    assert!(forward, "{back}");
     assert_eq!(tip(&root, STAGING), Ok(Some(two.clone())));
     // a swap git refuses with the ref where the caller said: its words, not a lost swap
     let odd = advance(&root, "refs/heads/bad..name", &two, &one).unwrap_err();
     assert!(odd.starts_with("git update-ref refs/heads/bad..name "));
+}
+
+#[test]
+fn a_ref_git_will_not_make_is_refused_with_its_words() {
+    // a ref under staging's name as a directory: git cannot make staging itself
+    let (_dir, root) = with_origin("tiers-init-blocked");
+    let main = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging/old", &main]);
+    let why = init(&root).unwrap_err();
+    let said = why.starts_with("git update-ref refs/heads/staging failed: ");
+    assert!(said, "{why}");
+    assert_eq!(tip(&root, STAGING), Ok(None));
 }

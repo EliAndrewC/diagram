@@ -141,11 +141,12 @@ fn record(task: Option<&str>) -> String {
     serde_json::to_string_pretty(&json!({"tasks": tasks})).unwrap() + "\n"
 }
 
-/// The files a taking resolved, of a taking that merged.
-fn resolved(took: Result<Took, String>) -> Vec<String> {
-    match took {
-        Ok(Took::Merged { resolved, .. }) => resolved,
-        other => panic!("not merged: {other:?}"),
+/// The taking that merged `main` into staging where it stands now, resolving `resolved`.
+fn merged(w: &World, main: String, resolved: Vec<String>) -> Took {
+    Took::Merged {
+        main,
+        to: w.staging(),
+        resolved,
     }
 }
 
@@ -216,10 +217,8 @@ fn a_spec_file_conflict_the_carrys_rules_resolve_is_merged_and_named() {
         )
     );
     let tasks = w.text(TASKS_MD);
-    assert!(
-        tasks.contains("- none: T7 - tooling only\n- none: T8 - tooling only\n"),
-        "{tasks}"
-    );
+    let both = tasks.contains("- none: T7 - tooling only\n- none: T8 - tooling only\n");
+    assert!(both, "{tasks}");
     assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
     assert_eq!(w.head(), to);
     assert_eq!(w.lines()[0]["to"], to.as_str());
@@ -324,18 +323,13 @@ fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_given_up_after_its_tries
         w.race();
     })
     .unwrap_err();
-    assert!(
-        lost.starts_with(&format!(
-            "the swap of refs/heads/staging was lost {TAKE_TRIES} times running - main not taken"
-        )),
-        "{lost}"
+    let opens = format!(
+        "the swap of refs/heads/staging was lost {TAKE_TRIES} times running - main not taken"
     );
+    assert!(lost.starts_with(&opens), "{lost}");
     assert_eq!(w.head(), w.staging());
-    assert_ne!(
-        git(&w.root, &["merge-base", &main, &w.staging()]),
-        main,
-        "staging took main"
-    );
+    // staging did not take main
+    assert_ne!(git(&w.root, &["merge-base", &main, &w.staging()]), main);
     assert_eq!(w.lines().len(), 1);
 }
 
@@ -431,10 +425,15 @@ fn a_review_record_is_merged_by_its_own_form_keeping_the_entries_main_gained_bef
     );
     w.on_staging(&[(REVIEW, &record(Some("T7")))]);
     w.on_main(&[(REVIEW, &record(Some("T5")))]);
-    w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    let took = take_main(&w.tree, NOW);
     assert_eq!(
-        resolved(take_main(&w.tree, NOW)),
-        [format!("{REVIEW} (the record's merge)")]
+        took,
+        Ok(merged(
+            &w,
+            main,
+            vec![format!("{REVIEW} (the record's merge)")]
+        ))
     );
     let merged: Value = serde_json::from_str(&w.text(REVIEW)).unwrap();
     let mut held: Vec<&String> = merged["tasks"].as_object().unwrap().keys().collect();
@@ -448,20 +447,28 @@ fn a_record_no_merge_can_take_stops_the_taking() {
     // one side's record is no JSON
     let w = World::new("take-main-record-odd", &[(REVIEW, &record(None))]);
     let old = w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    w.on_main(&[(REVIEW, "not JSON\n")]);
-    let Ok(Took::Conflict { files, .. }) = take_main(&w.tree, NOW) else {
-        panic!("taken");
-    };
-    assert_eq!(files, [format!("{REVIEW} (a side is not JSON)")]);
+    let main = w.on_main(&[(REVIEW, "not JSON\n")]);
+    assert_eq!(
+        take_main(&w.tree, NOW),
+        Ok(Took::Conflict {
+            main,
+            files: vec![format!("{REVIEW} (a side is not JSON)")],
+            repair: "r1".to_owned()
+        })
+    );
     assert_eq!((w.staging(), w.head()), (old.clone(), old));
     // one side deleted it, the other changed it
     let w = World::new("take-main-record-gone", &[(REVIEW, &record(None))]);
     w.on_staging(&[(REVIEW, &record(Some("T7")))]);
-    w.on_main(&[(REVIEW, "")]);
-    let Ok(Took::Conflict { files, .. }) = take_main(&w.tree, NOW) else {
-        panic!("taken");
-    };
-    assert_eq!(files, [format!("{REVIEW} (added or deleted by one side)")]);
+    let main = w.on_main(&[(REVIEW, "")]);
+    assert_eq!(
+        take_main(&w.tree, NOW),
+        Ok(Took::Conflict {
+            main,
+            files: vec![format!("{REVIEW} (added or deleted by one side)")],
+            repair: "r1".to_owned()
+        })
+    );
     assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
 }
 
@@ -477,10 +484,118 @@ fn the_review_ledger_is_merged_by_its_rows_each_kept_once() {
         ],
     );
     w.on_staging(&[(LEDGER, OURS)]);
-    w.on_main(&[(LEDGER, THEIRS)]);
+    let main = w.on_main(&[(LEDGER, THEIRS)]);
+    let took = take_main(&w.tree, NOW);
     assert_eq!(
-        resolved(take_main(&w.tree, NOW)),
-        [format!("{LEDGER} (each row kept once)")]
+        took,
+        Ok(merged(
+            &w,
+            main,
+            vec![format!("{LEDGER} (each row kept once)")]
+        ))
     );
     assert_eq!(w.text(LEDGER), RESOLVED);
+}
+
+#[test]
+fn a_clean_merge_through_the_gate_says_it_was_verified_with_nothing_resolved() {
+    let w = World::new("take-main-cli-clean", &[]);
+    let said = super::super::cli(&["--take-main".to_owned()], &w.tree);
+    assert_eq!(
+        (said.code, said.stdout.as_str()),
+        (
+            0,
+            "take-main: staging already holds origin/main - nothing to take\n"
+        )
+    );
+    w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
+    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    let said = cli(&w.tree, NOW);
+    let to = w.staging();
+    let line = format!(
+        "take-main: origin/main {} merged into staging as {} - verified\n",
+        &main[..10],
+        &to[..10]
+    );
+    assert_eq!((said.code, said.stdout), (0, line));
+}
+
+#[test]
+fn a_merge_git_will_not_start_is_filed_as_a_conflict_and_staging_is_not_moved() {
+    // main adds a file the tree holds untracked: git refuses the merge with no path unmerged
+    let w = World::new("take-main-untracked", &[]);
+    let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
+    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    put(&w.tree, "rust/filed.rs", "fn mine() {}\n");
+    assert_eq!(
+        take_main(&w.tree, NOW),
+        Ok(Took::Conflict {
+            main,
+            files: vec!["no unmerged path: the merge did not start".to_owned()],
+            repair: "r1".to_owned()
+        })
+    );
+    assert_eq!((w.staging(), w.head()), (old.clone(), old));
+}
+
+#[test]
+fn a_checkout_git_refuses_stops_the_taking_with_its_words() {
+    let w = World::new("take-main-locked", &[]);
+    let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
+    w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    let lock = w.common().join("worktrees/tool/index.lock");
+    std::fs::write(&lock, "").unwrap();
+    let why = take_main(&w.tree, NOW).unwrap_err();
+    let opens = format!("git checkout --detach {} failed in ", &old[..10]);
+    let said = why.starts_with(&opens) && why.contains("index.lock");
+    assert!(said, "{why}");
+    assert_eq!(w.staging(), old);
+}
+
+#[test]
+fn a_resolved_merge_whose_commit_git_refuses_is_aborted_and_filed() {
+    let w = World::new("take-main-commit-refused", &[]);
+    let old = w.on_staging(&[(TASKS_MD, &with_line("T7"))]);
+    let main = w.on_main(&[(TASKS_MD, &with_line("T8"))]);
+    super::super::hand_in::tests::hook(
+        &w.root,
+        "pre-commit",
+        "no-commit",
+        "echo refused by the hook >&2; exit 1",
+    );
+    std::fs::write(w.common().join("no-commit"), "").unwrap();
+    assert_eq!(
+        take_main(&w.tree, NOW),
+        Ok(Took::Conflict {
+            main,
+            files: vec!["the merge's commit failed: refused by the hook".to_owned()],
+            repair: "r1".to_owned()
+        })
+    );
+    assert_eq!((w.staging(), w.head()), (old.clone(), old));
+    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
+}
+
+#[test]
+fn a_merge_whose_end_does_not_verify_moves_nothing() {
+    // a hook that edits a tracked file once the merge is made: the tree is not clean after the merge's commit
+    let w = World::new("take-main-not-verified", &[]);
+    let old = w.on_staging(&[("rust/staged.rs", "fn staged() {}\n")]);
+    let main = w.on_main(&[("rust/filed.rs", "fn filed() {}\n")]);
+    super::super::hand_in::tests::hook(
+        &w.root,
+        "post-merge",
+        "dirty",
+        "echo edited >> rust/staged.rs",
+    );
+    std::fs::write(w.common().join("dirty"), "").unwrap();
+    let why = take_main(&w.tree, NOW).unwrap_err();
+    let opens = format!(
+        "NOT VERIFIED - origin/main {} into staging {}, staging not moved: ",
+        &main[..10],
+        &old[..10]
+    );
+    let dirty = why.contains("the tree holds staged or changed files");
+    assert!(why.starts_with(&opens) && dirty, "{why}");
+    assert_eq!(w.staging(), old);
 }

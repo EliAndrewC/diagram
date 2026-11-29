@@ -57,10 +57,8 @@ fn past_the_builder_s_tier_a_hand_in_with_no_list_is_refused_and_one_with_it_acc
         let why = refusal(&asked(t.path(), "461 T171: the knob\n", "fix")).unwrap();
         let word = tier.unwrap_or("develop-to-main");
         assert!(why.starts_with(&format!("review-tier is {word} (make tiers): the commit's message carries no Decisions: list")), "{why}");
-        assert!(
-            why.contains("MSG=\"$(printf '461 T171: the knob\\n\\nDecisions:\\n- "),
-            "{why}"
-        );
+        let printf = why.contains("MSG=\"$(printf '461 T171: the knob\\n\\nDecisions:\\n- ");
+        assert!(printf, "{why}");
         // a fix-up's commit is the batch's: no list asked
         assert_eq!(refusal(&asked(t.path(), "f\n", "fixup")), None);
     }

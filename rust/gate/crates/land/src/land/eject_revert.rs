@@ -358,6 +358,23 @@ fn owner(tree: &Path, e: &Ejection, sha: &str) -> Result<(String, Vec<String>), 
     Ok((String::new(), tasks))
 }
 
+/// The commit `e`'s branch names, or that it names none.
+fn branch_tip(tree: &Path, e: &Ejection) -> Result<String, String> {
+    branches::tip(tree, &e.branch)?.ok_or_else(|| format!("{} names no commit", e.branch))
+}
+
+/// What a carry back's apply came to: verified (none), the paths that stop it (a conflict, or an end that did not verify), or why it
+/// was refused. Its own function so the end that does not verify is asked by its answer handed in: no `-n` pick in a scratch
+/// repository reaches it (as `hand_in::integrate::of`).
+fn stopped(applied: Applied) -> Result<Option<Vec<String>>, String> {
+    match applied {
+        Applied::Verified { .. } => Ok(None),
+        Applied::Conflict(stops) => Ok(Some(stops)),
+        Applied::NotVerified { fails, .. } => Ok(Some(fails)),
+        Applied::Refused(why) => Err(why),
+    }
+}
+
 /// One change reverted with the failing one carried back onto the branch's tip (the module's doc).
 fn carried_back(
     tree: &Path,
@@ -368,11 +385,10 @@ fn carried_back(
     repair: &str,
 ) -> Result<Back, String> {
     for _ in 0..TAKE_TRIES {
-        let tip = branches::tip(tree, &e.branch)?
-            .ok_or_else(|| format!("{} names no commit", e.branch))?;
+        let tip = branch_tip(tree, e)?;
         back_to(tree, &tip)?;
-        let stops = match apply(tree, sha, false)? {
-            Applied::Verified { .. } => {
+        let stops = match stopped(apply(tree, sha, false)?) {
+            Ok(None) => {
                 must(tree, &["-c", "core.editor=true", "commit", "-q", "-C", sha])?;
                 let moved_to = branches::tip(tree, "HEAD")?.unwrap_or_default();
                 between();
@@ -389,9 +405,8 @@ fn carried_back(
                     Swap::Lost(_) => continue,
                 }
             }
-            Applied::Conflict(stops) => stops,
-            Applied::NotVerified { fails, .. } => fails,
-            Applied::Refused(why) => {
+            Ok(Some(stops)) => stops,
+            Err(why) => {
                 back_to(tree, &tip)?;
                 return Err(format!(
                     "the carry back of {} was refused: {why}",
@@ -488,8 +503,7 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             [stops, lines(&dirty)].concat().join("; ")
         ));
     }
-    let mut old =
-        branches::tip(tree, &e.branch)?.ok_or_else(|| format!("{} names no commit", e.branch))?;
+    let mut old = branch_tip(tree, e)?;
     let mut tries = 0;
     let (revert, withs) = loop {
         if tries == TAKE_TRIES {

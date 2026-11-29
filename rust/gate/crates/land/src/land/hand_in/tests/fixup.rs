@@ -259,3 +259,54 @@ fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
         "ARBITER_FIX=cap-3: a batch's fix-up carries no round arbiter's fix",
     );
 }
+
+#[test]
+fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_asked() {
+    let (fx, tree) = at_hand_in("fixup-real-refusals");
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    let tasks = ["T1".to_owned()];
+    let asked = Asked {
+        tree: &tree,
+        base: &base,
+        feature: "449",
+        tasks: &tasks,
+        note: "449 T1: the fix-up",
+        message: "449 T1: the fix-up",
+        kind: "fixup",
+        staged: false,
+    };
+    // a stale exempt entry and the push's table, each said
+    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    fx.answer(&stale, "out", "a.py\n");
+    let push = format!(
+        "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
+        tool("gates/l7r-gate.sh"),
+        tree.display()
+    );
+    fx.answer(&push, "rc", "1");
+    fx.answer(&push, "err", "file-scale: a file past the bar\n");
+    let said = pass(&fx.land, &asked);
+    let both = [
+        "dev/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
+            .to_owned(),
+        "push-checks: file-scale: a file past the bar".to_owned(),
+    ];
+    assert_eq!(said, both);
+    // a pass that cannot be asked (the stale check's words no UTF-8): said as a reason, never a clear
+    fx.answer(&stale, "sh", "printf '\\377'; exit 0");
+    let said = pass(&fx.land, &asked);
+    assert_eq!(said.len(), 1);
+    has(
+        &said[0],
+        "the first pass could not be asked: UnicodeDecodeError",
+    );
+    // a tree on a history main no longer shares: said alone
+    git(&tree, &["checkout", "-q", "--orphan", "old"]);
+    git(&tree, &["commit", "-qm", "the old history"]);
+    let said = pass(&fx.land, &asked);
+    assert_eq!(said.len(), 1);
+    has(
+        &said[0],
+        "this clone's history shares no commit with main's",
+    );
+}

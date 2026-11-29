@@ -129,6 +129,20 @@ fn parent(w: &World, rev: &str) -> String {
     git(&w.root, &["rev-parse", &format!("{rev}^1")])
 }
 
+/// A revert that moved the branch to `revert`, filed as `repair`, with `with` carried back or not.
+fn reverted(revert: &str, repair: &str, with: Vec<Back>) -> Ejected {
+    Ejected::Reverted {
+        revert: revert.to_owned(),
+        repair: repair.to_owned(),
+        with,
+    }
+}
+
+/// The units of the repairs' file's `n`th entry.
+fn units(w: &World, n: usize) -> Vec<String> {
+    serde_json::from_value(w.repairs()[n]["units"].clone()).unwrap()
+}
+
 fn events(w: &World) -> Vec<String> {
     w.log()
         .iter()
@@ -158,17 +172,10 @@ fn one_change_among_several_is_reverted_its_record_kept() {
     );
     w.on_staging("451 T3: b", &[("rust/b.rs", "fn b() {}\n")]);
     let tip = w.staging();
-    let Ejected::Reverted {
-        revert,
-        repair,
-        with,
-    } = eject(&w.tree, NOW, &w.ejection(&c)).unwrap()
-    else {
-        panic!("not reverted")
-    };
-    assert_eq!(w.staging(), revert);
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    let (revert, repair) = (w.staging(), "r1".to_owned());
+    assert_eq!(got, Ok(reverted(&revert, &repair, Vec::new())));
     assert_eq!(parent(&w, &revert), tip, "the swap moved staging forward");
-    assert!(with.is_empty());
     assert_eq!(w.at(&revert, "rust/c.rs"), None, "the code reverted");
     assert!(w.at(&revert, "rust/a.rs").is_some() && w.at(&revert, "rust/b.rs").is_some());
     assert_eq!(w.at(&revert, PLAN), w.at(&tip, PLAN), "the plan kept");
@@ -185,16 +192,11 @@ fn one_change_among_several_is_reverted_its_record_kept() {
     assert_eq!(events(&w), ["revert", "eject"]);
     let log = w.log();
     assert_eq!(log[0]["reverted"], c.as_str());
-    assert!(
-        log[0].get("change").is_none(),
-        "the eject stays the last line naming it"
-    );
+    // the eject stays the last line naming it
+    assert!(log[0].get("change").is_none());
     assert_eq!(log[1]["change"], c.as_str());
     assert_eq!(log[1]["revert"], revert.as_str());
-    assert!(
-        git(&w.tree, &["status", "--porcelain"]).is_empty(),
-        "the tree left clean"
-    );
+    assert_eq!(git(&w.tree, &["status", "--porcelain"]), "");
     assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), revert);
 }
 
@@ -212,19 +214,12 @@ fn a_record_file_the_red_was_placed_on_is_reverted_too() {
     );
     let mut e = w.ejection(&c);
     e.record_red = vec![TASKS_MD.to_owned()];
-    let Ejected::Reverted { revert, .. } = eject(&w.tree, NOW, &e).unwrap() else {
-        panic!("not reverted")
-    };
-    assert_eq!(
-        w.at(&revert, TASKS_MD),
-        Some(before),
-        "the red record file reverted"
-    );
-    assert_eq!(
-        w.at(&revert, PLAN),
-        Some("### T2\n".to_owned()),
-        "the rest kept"
-    );
+    let got = eject(&w.tree, NOW, &e);
+    let revert = w.staging();
+    assert_eq!(got, Ok(reverted(&revert, "r1", Vec::new())));
+    // the red record file reverted, the rest kept
+    assert_eq!(w.at(&revert, TASKS_MD), Some(before));
+    assert_eq!(w.at(&revert, PLAN), Some("### T2\n".to_owned()));
     assert!(git(&w.root, &["log", "-1", "--format=%B", &revert]).contains("reverted"));
 }
 
@@ -246,14 +241,10 @@ fn a_lost_swap_reverts_again_on_the_tip_that_stands() {
     });
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     BETWEEN.with(|b| *b.borrow_mut() = None);
-    let Ejected::Reverted { revert, .. } = got.unwrap() else {
-        panic!("not reverted")
-    };
-    assert_eq!(
-        parent(&w, &revert),
-        *other.borrow(),
-        "built again on the raced tip"
-    );
+    let revert = w.staging();
+    assert_eq!(got, Ok(reverted(&revert, "r1", Vec::new())));
+    // built again on the raced tip
+    assert_eq!(parent(&w, &revert), *other.borrow());
     assert_eq!(w.at(&revert, "rust/c.rs"), None);
     assert_eq!(events(&w), ["revert", "eject"], "one revert line");
 }
@@ -298,26 +289,20 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
         tasks: vec!["T3".to_owned()],
     }];
     let tip = w.staging();
-    let Ejected::Reverted { revert, with, .. } = eject(&w.tree, NOW, &e).unwrap() else {
-        panic!("not reverted")
+    let got = eject(&w.tree, NOW, &e);
+    let new = &w.staging();
+    let revert = parent(&w, new);
+    let back = Back::Carried {
+        old: l.clone(),
+        new: new.clone(),
     };
+    assert_eq!(got, Ok(reverted(&revert, "r1", vec![back])));
     assert_eq!(parent(&w, &revert), tip);
-    let [Back::Carried { old, new }] = with.as_slice() else {
-        panic!("{with:?}")
-    };
-    assert_eq!(old, &l);
-    assert_eq!(w.staging(), *new);
-    assert_eq!(parent(&w, new), revert);
-    assert_eq!(
-        w.at(new, "docs/notes.md").as_deref(),
-        Some("The quick brown fox leaps.\n"),
-        "the failing change's words out, the later one's back"
-    );
-    assert_eq!(
-        git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]),
-        *new,
-        "its done ref moved"
-    );
+    // the failing change's words out, the later one's back
+    let words = w.at(new, "docs/notes.md");
+    assert_eq!(words.as_deref(), Some("The quick brown fox leaps.\n"));
+    // its done ref moved
+    assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), *new);
     assert_eq!(
         git(&w.root, &["log", "-1", "--format=%s", new]),
         "451 T3: l"
@@ -343,20 +328,17 @@ fn a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger() 
     );
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-T2".to_owned());
-    let Ejected::Held {
-        revert,
-        trigger,
-        with,
-    } = eject(&w.tree, NOW, &e).unwrap()
-    else {
-        panic!("not held")
+    let got = eject(&w.tree, NOW, &e);
+    let new = &w.staging();
+    let held = Ejected::Held {
+        revert: parent(&w, new),
+        trigger: "ask:lane-T2".to_owned(),
+        with: vec![Back::Carried {
+            old: l.clone(),
+            new: new.clone(),
+        }],
     };
-    assert_eq!(trigger, "ask:lane-T2");
-    let [Back::Carried { old, new }] = with.as_slice() else {
-        panic!("{with:?}")
-    };
-    assert_eq!((old, parent(&w, new)), (&l, revert.clone()));
-    assert_eq!(w.staging(), *new);
+    assert_eq!(got, Ok(held));
     assert!(w.repairs().is_empty(), "no repair filed");
     assert_eq!(events(&w), ["revert", "eject"]);
     let held = &w.log()[1];
@@ -377,48 +359,36 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_with() {
     w.on_staging("451 T4: d", &[("rust/d.rs", "fn d() {}\n")]);
     let l = w.on_staging("451 T3: l", &[("rust/c.rs", "fn c() { 2 }\n")]);
     git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
-    let Ejected::Reverted {
-        revert,
-        repair,
-        with,
-    } = eject(&w.tree, NOW, &w.ejection(&c)).unwrap()
-    else {
-        panic!("not reverted")
-    };
-    let [Back::With {
-        old,
-        repair: r,
-        stops,
-    }] = with.as_slice()
-    else {
-        panic!("{with:?}")
-    };
-    assert_eq!(old, &l);
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    // nothing carried back: staging stands at the revert
+    let (revert, repair) = (w.staging(), "r1".to_owned());
+    let stops = units(&w, 1);
     assert!(stops.iter().any(|s| s.contains("rust/c.rs")), "{stops:?}");
-    assert_eq!(w.staging(), revert, "nothing carried back");
+    let back = Back::With {
+        old: l.clone(),
+        repair: "r2".to_owned(),
+        stops,
+    };
+    assert_eq!(got, Ok(reverted(&revert, &repair, vec![back])));
     assert_eq!(w.at(&revert, "rust/c.rs").as_deref(), Some("fn c() {}\n"));
-    assert!(
-        w.at(&revert, "rust/d.rs").is_some(),
-        "the hand-in between untouched"
-    );
+    // the hand-in between untouched
+    assert!(w.at(&revert, "rust/d.rs").is_some());
     let entry = &w.repairs()[1];
-    assert_eq!(entry["repair"], r.as_str());
+    assert_eq!(entry["repair"], "r2");
     assert_eq!(
         (entry["kind"].as_str(), entry["why"].as_str()),
         (Some("integrate"), Some("with"))
     );
-    assert_eq!(entry["tasks"][0], "T3", "its tasks from its done ref");
+    // its tasks from its done ref
+    assert_eq!(entry["tasks"][0], "T3");
     assert!(entry["attempt"]
         .as_str()
         .unwrap()
         .contains(&format!("repair {repair}")));
     assert_eq!(events(&w), ["revert", "eject", "eject"]);
     assert_eq!(w.log()[2]["change"], l.as_str());
-    assert_eq!(
-        git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]),
-        l,
-        "its ref kept"
-    );
+    // its ref kept
+    assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), l);
 }
 
 #[test]
@@ -439,16 +409,16 @@ fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     );
     git(&w.tree, &["update-ref", STAGING, "HEAD"]);
     let tip = w.staging();
-    let Ejected::Cannot { repair, stops } = eject(&w.tree, NOW, &w.ejection(&c)).unwrap() else {
-        panic!("reverted")
-    };
-    assert_eq!(w.staging(), tip, "staging unmoved");
-    assert!(
-        stops[0].starts_with("rust/m.rs (the revert of"),
-        "{stops:?}"
-    );
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    let stops = units(&w, 0);
+    let opens = stops[0].starts_with("rust/m.rs (the revert of");
+    assert!(opens, "{stops:?}");
+    let repair = "r1".to_owned();
+    assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
+    // staging unmoved
+    assert_eq!(w.staging(), tip);
     let entry = &w.repairs()[0];
-    assert_eq!(entry["repair"], repair.as_str());
+    assert_eq!(entry["repair"], "r1");
     assert_eq!(
         (entry["kind"].as_str(), entry["why"].as_str()),
         (Some("integrate"), Some("revert"))
@@ -479,6 +449,245 @@ fn refusals_move_nothing() {
         .contains("names no commit"));
     assert!(w.log().is_empty());
     assert!(Path::new(&w.tree).exists());
+}
+
+/// The seam between a commit and its swap, run with its call's number (1 the ejection's own swap, 2 on the carries back's).
+fn seam(act: impl Fn(usize) + 'static) {
+    let calls = Rc::new(Cell::new(0));
+    BETWEEN.with(|b| {
+        *b.borrow_mut() = Some(Box::new(move || {
+            calls.set(calls.get() + 1);
+            act(calls.get());
+        }));
+    });
+}
+
+fn unseam() {
+    BETWEEN.with(|b| *b.borrow_mut() = None);
+}
+
+#[test]
+fn a_git_call_that_fails_stops_the_ejection_with_its_words() {
+    let w = World::new("eject-locked", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    std::fs::write(w.common().join("worktrees/tool/index.lock"), "").unwrap();
+    let why = eject(&w.tree, NOW, &w.ejection(&c)).unwrap_err();
+    let said = why.starts_with("git reset -q --hard failed: ") && why.contains("index.lock");
+    assert!(said, "{why}");
+    assert!(w.log().is_empty());
+}
+
+#[test]
+fn a_record_file_the_change_removed_stays_removed_and_a_record_conflict_is_put_back() {
+    // the change removes the plan: its revert would bring it back, and the record is kept as the tip has it - removed
+    let w = World::new("eject-record-gone", &[(PLAN, "### T1\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n"), (PLAN, "")]);
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    let revert = w.staging();
+    assert_eq!(got, Ok(reverted(&revert, "r1", Vec::new())));
+    assert_eq!(
+        (w.at(&revert, PLAN), w.at(&revert, "rust/c.rs")),
+        (None, None)
+    );
+    // a later hand-in changed the plan line the change wrote: the record's conflict is the tip's, no later hand-in reverted
+    let w = World::new("eject-record-conflict", &[(PLAN, "### T1\n")]);
+    let c = w.on_staging(
+        "451 T2: c",
+        &[("rust/c.rs", "fn c() {}\n"), (PLAN, "### T2\n")],
+    );
+    w.on_staging("451 T3: l", &[(PLAN, "### T3\n")]);
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    let revert = w.staging();
+    assert_eq!(got, Ok(reverted(&revert, "r1", Vec::new())));
+    assert_eq!(w.at(&revert, PLAN).as_deref(), Some("### T3\n"));
+    assert_eq!(w.at(&revert, "rust/c.rs"), None);
+}
+
+#[test]
+fn a_revert_git_will_not_start_is_refused_with_its_words() {
+    // the change removed a file the tree now holds untracked: git refuses the revert with no path unmerged
+    let w = World::new("eject-untracked", &[("rust/x.rs", "fn x() {}\n")]);
+    let c = w.on_staging("451 T2: c", &[("rust/x.rs", "")]);
+    put(&w.tree, "rust/x.rs", "fn mine() {}\n");
+    let why = eject(&w.tree, NOW, &w.ejection(&c)).unwrap_err();
+    let opens = format!("git revert --no-commit {} said: ", &c[..10]);
+    assert!(why.starts_with(&opens), "{why}");
+    assert!(w.log().is_empty() && w.repairs().is_empty());
+}
+
+#[test]
+fn later_hand_ins_are_reverted_with_it_newest_first_passing_one_that_touches_no_stopping_path() {
+    let w = World::new("eject-with-two", &[("docs/x.md", "a\n")]);
+    let c = w.on_staging("451 T2: c", &[("docs/x.md", "b\n")]);
+    let l1 = w.on_staging("451 T3: l1", &[("docs/x.md", "c\n")]);
+    let l2 = w.on_staging("451 T4: l2", &[("docs/x.md", "d\n")]);
+    w.on_staging("451 T5: y", &[("docs/y.md", "y\n")]);
+    let mut e = w.ejection(&c);
+    e.owners = vec![Owner {
+        commit: l1.clone(),
+        feature: "451-x".to_owned(),
+        tasks: vec!["T3".to_owned()],
+    }];
+    let got = eject(&w.tree, NOW, &e).unwrap();
+    // both carried back oldest first, each stopping on the failing change's line: two `with` entries
+    let revert = w.staging();
+    assert_eq!(w.at(&revert, "docs/x.md").as_deref(), Some("a\n"));
+    let back = |old: &str, repair: &str, n: usize| Back::With {
+        old: old.to_owned(),
+        repair: repair.to_owned(),
+        stops: units(&w, n),
+    };
+    let with = vec![back(&l1, "r2", 1), back(&l2, "r3", 2)];
+    assert_eq!(got, reverted(&revert, "r1", with));
+    assert_eq!(w.log()[0]["with"], serde_json::json!([l1, l2]));
+    let owned = (
+        w.repairs()[1]["feature"].clone(),
+        w.repairs()[1]["tasks"].clone(),
+    );
+    assert_eq!(owned, ("451-x".into(), serde_json::json!(["T3"])));
+}
+
+#[test]
+fn a_later_hand_in_whose_own_revert_stops_on_a_merge_is_a_revert_that_cannot_be_made() {
+    let w = World::new("eject-with-merge", &[("docs/x.md", "a\n")]);
+    let c = w.on_staging("451 T2: c", &[("docs/x.md", "b\n")]);
+    let l1 = w.on_staging("451 T3: l1", &[("docs/x.md", "c\n")]);
+    // main's own change to the line, merged in: never reverted with it
+    let side = w.on_staging("main's own", &[("docs/x.md", "d\n")]);
+    git(&w.tree, &["checkout", "-q", "--detach", &l1]);
+    git(
+        &w.tree,
+        &["merge", "-q", "--no-ff", "-m", "take main", &side],
+    );
+    git(&w.tree, &["update-ref", STAGING, "HEAD"]);
+    let tip = w.staging();
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    let stops = vec![format!(
+        "docs/x.md (the revert of {} stops; no later hand-in to revert with it)",
+        &l1[..10]
+    )];
+    assert_eq!(
+        got,
+        Ok(Ejected::Cannot {
+            repair: "r1".to_owned(),
+            stops
+        })
+    );
+    assert_eq!(w.staging(), tip);
+}
+
+#[test]
+fn a_revert_whose_end_does_not_verify_moves_nothing() {
+    // a hook leaves a path staged once the revert is committed
+    let w = World::new("eject-not-verified", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let act = "echo staged > rust/staged.rs && git add rust/staged.rs";
+    super::super::hand_in::tests::hook(&w.root, "post-commit", "standing", act);
+    std::fs::write(w.common().join("standing"), "").unwrap();
+    let tip = w.staging();
+    let why = eject(&w.tree, NOW, &w.ejection(&c)).unwrap_err();
+    let opens = format!(
+        "NOT VERIFIED - the revert of {} on {}: ",
+        &c[..10],
+        &tip[..10]
+    );
+    let said = why.starts_with(&opens) && why.contains("staged path(s)");
+    assert!(said, "{why}");
+    assert_eq!(
+        (w.staging(), git(&w.tree, &["rev-parse", "HEAD"])),
+        (tip.clone(), tip)
+    );
+}
+
+/// The world of a later hand-in reverted with the failing change and carried back clean: the world, the change and the hand-in.
+fn carried_world(tag: &str) -> (Rc<World>, String, String) {
+    let w = World::new(tag, &[("docs/notes.md", "The quick brown fox jumps.\n")]);
+    let c = w.on_staging(
+        "451 T2: c",
+        &[("docs/notes.md", "The slow brown fox jumps.\n")],
+    );
+    let l = w.on_staging(
+        "451 T3: l",
+        &[
+            ("docs/notes.md", "The slow brown fox leaps.\n"),
+            ("docs/l.md", "l\n"),
+        ],
+    );
+    (Rc::new(w), c, l)
+}
+
+#[test]
+fn a_carry_back_whose_swap_is_lost_is_carried_again_on_the_tip_that_stands() {
+    let (w, c, l) = carried_world("eject-carry-lost");
+    let world = Rc::clone(&w);
+    seam(move |n| {
+        if n == 2 {
+            world.race();
+        }
+    });
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    unseam();
+    let new = w.staging();
+    // the carried commit stands on the other writer's tip, which stands on the revert
+    let raced = parent(&w, &new);
+    let revert = parent(&w, &raced);
+    let back = Back::Carried { old: l, new };
+    assert_eq!(got, Ok(reverted(&revert, "r1", vec![back])));
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s", &raced]),
+        "another hand-in"
+    );
+}
+
+#[test]
+fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
+    let (w, c, l) = carried_world("eject-carry-lost-all");
+    let world = Rc::clone(&w);
+    seam(move |n| {
+        if n > 1 {
+            world.race();
+        }
+    });
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    unseam();
+    let said = format!(
+        "the swap of {STAGING} was lost 3 times running while {} was carried back",
+        &l[..10]
+    );
+    assert_eq!(got, Err(said));
+}
+
+#[test]
+fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
+    // a file the hand-in adds stands untracked once the revert is made: the pick of its carry back will not start
+    let (w, c, l) = carried_world("eject-carry-refused");
+    let tree = w.tree.clone();
+    seam(move |n| {
+        if n == 1 {
+            put(&tree, "docs/l.md", "mine\n");
+        }
+    });
+    let got = eject(&w.tree, NOW, &w.ejection(&c));
+    unseam();
+    let why = got.unwrap_err();
+    let opens = format!(
+        "the carry back of {} was refused: git cherry-pick -n said: ",
+        &l[..10]
+    );
+    assert!(why.starts_with(&opens), "{why}");
+    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), w.staging());
+}
+
+#[test]
+fn an_apply_whose_end_did_not_verify_stops_its_carry_back_as_a_conflict_does() {
+    // no `-n` pick in a scratch repository reaches the end that does not verify: its answer handed in
+    use super::super::carry::apply::Applied;
+    let fails = vec!["docs/l.md is not in the working tree".to_owned()];
+    let applied = Applied::NotVerified {
+        fails: fails.clone(),
+        resolved: Vec::new(),
+    };
+    assert_eq!(super::stopped(applied), Ok(Some(fails)));
 }
 
 /// 461 T136, plan D21 step 3's rule (v): A LEDGER ROW IS THE HISTORY OF A PASS THAT RAN, read by no check as a task's state - so the

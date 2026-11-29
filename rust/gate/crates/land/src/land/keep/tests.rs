@@ -7,7 +7,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
-use super::super::unfinished::tests::repo;
+use super::super::unfinished::tests::{repo, TASKS};
 use super::cli;
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
@@ -150,4 +150,34 @@ fn a_revert_that_cannot_be_made_is_applied_uncommitted_its_record_put_back_and_i
         std::fs::read_to_string(root.join("rust/lib.rs")).unwrap(),
         "fn changed() {}\n"
     );
+}
+
+#[test]
+fn a_main_conflict_the_takings_rules_resolve_is_left_staged_and_named_and_no_tree_is_refused() {
+    let (_dir, root) = repo("keep-resolved");
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let line = |t: &str| {
+        TASKS.replace(
+            "tooling only\n",
+            &format!("tooling only\n- none: {t} - tooling only\n"),
+        )
+    };
+    let main = commit_on(&root, &base, &[(TASKS_MD, &line("T8"))], "main");
+    commit_on(&root, &base, &[(TASKS_MD, &line("T7"))], "staging");
+    // through the gate's door: both sides' list lines kept, nothing left unmerged, the merge still uncommitted
+    let r = super::super::cli(
+        &["--keep".to_owned(), "merge".to_owned(), main.clone()],
+        &root,
+    );
+    let said = format!("keep: {} merged uncommitted, nothing left unmerged; resolved {TASKS_MD} (both sides' list lines)\n", &main[..10]);
+    assert_eq!((r.code, r.stdout.as_str(), r.stderr), (0, "", said));
+    assert_eq!(unmerged(&root), "");
+    assert_eq!(git(&root, &["rev-parse", "MERGE_HEAD"]), main);
+    // outside any repository: refused, its words
+    let nowhere = l7r_shared::tempdir::TempDir::new("keep-nowhere");
+    let r = cli(nowhere.path(), "merge", &main);
+    let refused =
+        r.stderr.starts_with("keep: refused - ") && r.stderr.contains(" is no git tree: ");
+    assert_eq!(r.code, 2);
+    assert!(refused, "{}", r.stderr);
 }
