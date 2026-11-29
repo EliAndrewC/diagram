@@ -307,3 +307,7 @@ Measured beside it (2026-11-29, the event log's hook-suite Phase lines under mak
 <!-- END SOURCE -->
 
 The precedent, read 2026-11-29 from every red correctness-tier attempt that night (check-1 to check-32): seven rust-test reds, every one a repository-wide test - reviews' agent_sync (agent files against their docs) three times, checks' file_scale (the 1,000-line bar) four times - and none a dependent crate broken by a change to a crate it builds on; no compile break.
+
+<!-- SOURCE: GM NOTES -->
+> This is obviously the kind of decision / setting that the process reviewer should eventually measure and evaluate, but for now doing it at the develop to main level seems sensible to me unless you have data indicating otherwise.
+<!-- END SOURCE -->
