@@ -69,6 +69,9 @@ whether a dependent had to change and whether the wrong case had occurred.
     whether the wrong case had occurred before the fix; never a bare count ("number of code changes is the wrong metric unless we
     are classifying those code changes", the GM, 2026-11-28). A finding is a red of this tier, fixed by FR-004's one fix-up
     builder; `main` moves only on a green batch, the review included.
+  - **The integrate repairs** of the staged setting - `staging` unable to take `main`, a merge that took `main` where a prefix
+    turns red, a revert that cannot be made - each handed to a fresh builder as a queue entry (461 US5; 461 plan D18 and D21
+    step 5).
   - **The counts** of 461 US7 under both settings (461 plan D23), each stated as FR-010 says.
   - **The switch** to the staged setting and back, and its documents (461 plan D24).
 
@@ -77,8 +80,8 @@ whether a dependent had to change and whether the wrong case had occurred.
 - **Coverage**: the GM, 2026-11-28 (evening, 461 `request.md`): uncovered code is a standards gap, not a correctness one.
 - **Lint and format**: 461 US7's acceptance, "a change with only a standards gap (lines no test reaches, a lint, a format) reaches
   `develop`"; the GM had taken "lengthy checks like our landing gates and linting" from the builders (2026-11-28, late evening).
-- **File length and the other record checks** (research pointers, money mentions, partial citations, attributions, entry
-  headings): the GM, 2026-11-29 (early, 462 `request.md`): "that is something that we should be checking when we move from develop
+- **File length, and the checks he listed beside it** (in his words, "research pointers ... money mentions, partial citations,
+  attributions to be, entry headings, the file length checks, etc."): the GM, 2026-11-29 (early, 462 `request.md`): "that is something that we should be checking when we move from develop
   to main. Same thing with ... the file length checks, etc."
 - **Audit entries**: no words of the GM's name them; they run here as part of `full` (461 FR-008), and 464's `request.md` lists
   them in the session's context.
@@ -90,8 +93,8 @@ whether a dependent had to change and whether the wrong case had occurred.
   reading (462 T603).
 - **The dependents' tests** (the crates built on a changed crate): the GM, 2026-11-29 (461 `request.md`): "for now doing it at the
   develop to main level seems sensible to me unless you have data indicating otherwise", and "the kind of decision / setting that
-  the process reviewer should eventually measure and evaluate". The full `rust-test` of `full` runs them; that no knob of its own
-  is built for them here is the simpler route, the session's choice.
+  the process reviewer should eventually measure and evaluate". `full` runs `make done`, "every test" (its Makefile
+  line), and so runs them; that no knob of their own is built here is the simpler route, the session's choice.
 - **The task review**: the GM, 2026-11-28 (late evening): "I agree that develop to main is the correct place to put this".
 
 ## Out of scope
