@@ -213,7 +213,7 @@ pub(super) fn shown(units: &[String]) -> String {
 /// THE FIX-UP ASKED (the module's doc): true where the red attempt `out` of `todo` in `tree` is red only in what one pass fixes,
 /// each red naming a change - the batch as carried kept at its ref, the one entry filed, the `fixup` line and the one `owed` line
 /// written, the fix told to end the run with the batch open (`halving`: a halving under way; 464 T02 asks it of a snapshot batch too). False where the red goes on by today's rules: a halving under way, a fix-up
-/// already asked, a red the record places on no change, a ref that cannot be kept, or a red of another kind - where the record
+/// already asked, a red the record places on no change (but one a red tier review rides, 464 T20), a ref that cannot be kept, or a red of another kind - where the record
 /// places every red on one change, `out`'s verdict narrowed to the changes holding one (the module's doc, both kinds).
 ///
 /// # Errors
@@ -229,7 +229,10 @@ pub(super) fn owed(
     fix: &mut Fix,
 ) -> Result<bool, String> {
     let one = out.one_pass.clone();
-    if halving || fix.spent || one.is_empty() || out.verdict == Verdict::Unplaced {
+    // a red review's units ride the red (464 T20): the fix-up answers them and every one-pass red, placed or not, since a
+    // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29)
+    let unplaced = out.verdict == Verdict::Unplaced && out.review.is_empty();
+    if halving || fix.spent || one.is_empty() || unplaced {
         return Ok(false);
     }
     if out.units.iter().any(|u| !one.contains(u)) {

@@ -12,7 +12,11 @@
 //!   (FR-004), beside the gate's: the candidate gated alone ([`gated`], `make done`, nothing pushed; the `run` line's `gate` `done` and
 //!   `review` the units) and its red read as `make land`'s is, the review's units added to its units and one-pass units and placed on
 //!   the changes their findings name - then the snapshot run reads the red as any other (`fixup::owed` first). A gate red of another
-//!   kind goes by today's rules and the review is asked again at the next attempt.
+//!   kind goes by today's rules and the review is asked again at the next attempt. A gate red the record places on NO change still
+//!   goes to that fix-up where every red is one pass's (464 T20, batch lane-15: `lane.rs`'s coverage, no change's), and a red no
+//!   fix-up takes that would be bisected first ejects each change a finding names ([`first_out`], 464 T32) - a bisection gates
+//!   prefixes and reads no review unit, so it pushed one with the findings open; a later attempt's findings on an ejected change
+//!   hold nothing ([`unejected`]).
 //! - The fix-up's commit, ARRIVED at the batch's ref (`Fix::commit`), answers NOTHING YET (464 T28, the tier review's 5bd10f8d1c):
 //!   its CHECK is owed - the bundle written (`crate::review::write_check`: the open findings, then the fix-up's own Decisions list
 //!   and diff) and ONE `owed` line carrying `review` and `fixup` (the commit), naming the ONE dispatch and the `make tier-review
@@ -93,8 +97,47 @@ pub(in crate::runner::run) fn ask(
         State::Green => Ok(Ask::Land),
         State::Owed => owed(l, s).map(|()| Ask::Owed),
         State::Red(open) if fix.spent => spent(l, s, todo, &open, n),
-        red @ State::Red(_) => gated(l, s, todo, &red, n).map(Ask::Red),
+        State::Red(open) => {
+            let standing = unejected(l.common, s.id, open);
+            if standing.is_empty() {
+                return Ok(Ask::Land);
+            }
+            gated(l, s, todo, &State::Red(standing), n).map(Ask::Red)
+        }
     }
+}
+
+/// The `open` findings of batch `id` but those on a change the batch ejected (464 T32: an ejection taken before a bisection, which a
+/// later attempt's fix-up is not asked to answer - as [`spent`] holds them).
+fn unejected(
+    common: &Path,
+    id: &str,
+    open: Vec<(String, tier_review::Class)>,
+) -> Vec<(String, tier_review::Class)> {
+    let log = tier_review::read(common);
+    let lane = log::read(common);
+    open.into_iter()
+        .filter(|(fid, _)| {
+            commit_of(&log, id, fid).is_none_or(|c| !l7r_shared::lane_log::ejected(&c, &lane))
+        })
+        .collect()
+}
+
+/// THE REVIEW'S CHANGES EJECTED BEFORE A BISECTION (464 T20, T32): a red whose review units the gate's red leaves unplaced or on
+/// several changes, and that no fix-up took, is not bisected while a finding names a change of the set - a bisection gates prefixes
+/// and reads no review unit, so it pushed one with the finding open (batch lane-15, 2026-11-29) - but each such change ejected first,
+/// its review units its own, and the rest run again. None such: the bisection goes on as before.
+pub(in crate::runner::run) fn first_out(r: &Redden) -> Vec<(usize, Vec<String>)> {
+    let mut on: Vec<(usize, Vec<String>)> = Vec::new();
+    for (i, unit) in &r.review {
+        let Some(i) = *i else { continue };
+        match on.iter_mut().find(|(j, _)| *j == i) {
+            Some((_, its)) => its.push(unit.clone()),
+            None => on.push((i, vec![unit.clone()])),
+        }
+    }
+    on.sort_by_key(|(i, _)| *i);
+    on
 }
 
 /// THE FIX-UP CHECK OWED (the module's doc) for the fix-up's `commit`: its bundle and ONE `owed` line - none where one names it already.
@@ -239,17 +282,22 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
     super::again(l, b, &left).map(|()| true)
 }
 
-/// Each open finding of batch `id` with the index among `todo` of the change it names.
-fn placements(common: &Path, id: &str, red: &State, todo: &[&HandIn]) -> Vec<(usize, String)> {
+/// Each open finding of batch `id` as its unit, with the index among `todo` of the change it names where `todo` holds it.
+fn placements(
+    common: &Path,
+    id: &str,
+    red: &State,
+    todo: &[&HandIn],
+) -> Vec<(Option<usize>, String)> {
     let State::Red(open) = red else {
         return Vec::new();
     };
     let lines = tier_review::read(common);
     open.iter()
-        .filter_map(|(fid, class)| {
-            let commit = commit_of(&lines, id, fid)?;
-            let i = todo.iter().position(|h| h.commit == commit)?;
-            Some((i, format!("review {fid} {}", class.word())))
+        .map(|(fid, class)| {
+            let commit = commit_of(&lines, id, fid);
+            let i = commit.and_then(|c| todo.iter().position(|h| h.commit == c));
+            (i, format!("review {fid} {}", class.word()))
         })
         .collect()
 }
@@ -294,7 +342,8 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         let one = fixup::one_pass(&reds);
         (reds.into_iter().map(|r| r.unit).collect(), one, verdict)
     };
-    let placed = placements(l.common, s.id, red, todo);
+    let rides = placements(l.common, s.id, red, todo);
+    let placed = rides.iter().filter_map(|(i, u)| i.map(|i| (i, u.clone())));
     let review: Vec<String> = red.units();
     units.extend(review.iter().cloned());
     one_pass.extend(review.iter().cloned());
@@ -309,7 +358,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
             on.sort_by_key(|(i, _)| *i);
         }
         Verdict::Candidates(c) => {
-            c.extend(placed.into_iter().map(|(i, _)| i));
+            c.extend(placed.map(|(i, _)| i));
             c.sort_unstable();
             c.dedup();
         }
@@ -331,5 +380,6 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         units,
         one_pass,
         verdict,
+        review: rides,
     })
 }

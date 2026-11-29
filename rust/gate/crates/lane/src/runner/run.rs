@@ -684,6 +684,9 @@ struct Redden {
     /// Those of `units` one pass of a fix-up builder fixes (461 T120, `attribute::Red::one_pass`).
     one_pass: Vec<String>,
     verdict: Verdict,
+    /// The tier review's units of `units` (464 T20, T32: a red review the snapshot gated alone, `snapshot::review`), each with the
+    /// index among the set of the change its finding names, where the set holds it; empty outside a red review.
+    review: Vec<(Option<usize>, String)>,
 }
 
 /// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -810,6 +813,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
             units,
             one_pass,
             verdict,
+            review: Vec::new(),
         },
     )
 }

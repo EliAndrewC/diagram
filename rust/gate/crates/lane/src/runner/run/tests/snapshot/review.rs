@@ -15,10 +15,15 @@ const GAP: &str = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir
 
 /// A staged world at `review-tier` `develop-to-main` whose landing and gate read [`GAP`].
 fn review_world(tag: &str) -> World {
+    review_world_with(tag, GAP)
+}
+
+/// [`review_world`] whose landing and gate run `gap`.
+fn review_world_with(tag: &str, gap: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
-    let makefile = makefile.replace("land:\n", &format!("land:\n{GAP}"));
-    put(&w.clone, "Makefile", &format!("{makefile}done:\n{GAP}"));
+    let makefile = makefile.replace("land:\n", &format!("land:\n{gap}"));
+    put(&w.clone, "Makefile", &format!("{makefile}done:\n{gap}"));
     git(&w.clone, &["commit", "-qam", "the gap's stand-in"]);
     git(&w.clone, &["push", "-q", "origin", "main"]);
     git(&w.clone, &["fetch", "-q", "origin"]);
@@ -208,6 +213,107 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
     let landed = of(&w, "landed");
     assert_eq!(landed[0]["landed"], json!([one, two]));
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+}
+
+/// A RED REVIEW BESIDE A GATE RED THE RECORD PLACES ON NO CHANGE (464 T20, batch lane-15 at 11:02Z on 2026-11-29: its cover step
+/// listed `lane.rs`, which no change of the batch touched) is still ONE fix-up's - every red one pass fixes - never a bisection,
+/// whose prefixes `make land` pushes with the review's findings open.
+#[test]
+fn a_red_review_beside_a_gate_red_placed_on_no_change_goes_to_one_fix_up_not_a_bisection() {
+    let w = review_world("lane-snapshot-review-unplaced");
+    std::fs::write(w.common.join("gap"), "z.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "run").len(), 1);
+    let fixups = of(&w, "fixup");
+    assert_eq!(fixups.len(), 1);
+    assert_eq!(
+        fixups[0]["units"],
+        json!(["z.txt cover-run", "review f1 edge"])
+    );
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    assert!(of(&w, "push").is_empty() && of(&w, "eject").is_empty());
+}
+
+/// A SPENT RED REVIEW BESIDE A GATE RED PLACED ON NO CHANGE (464 T32): the finding's change is ejected FIRST, before any bisection -
+/// which gates prefixes and reads no review unit, so it pushed a prefix with the finding open - and the rest runs again.
+#[test]
+fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s_change_before_any_bisection(
+) {
+    // the gate red on `z.txt`, no change's, while the tree holds `b.txt`: the finding's change's ejection is what greens it
+    let gap = "\t@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f \"$$c/gap\" ] && [ -f b.txt ]; then cat \"$$c/gap\"; exit 1; fi\n";
+    let w = review_world_with("lane-snapshot-review-spent-unplaced", gap);
+    std::fs::write(w.common.join("gap"), "z.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {0} | edge | dependent: no | occurred: no | the empty case\nFINDING {0} | prose | dependent: no | occurred: no | the word\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up_with(&w, "lane-1", &[("other.txt", "x\n")]);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        check(
+            &w,
+            "lane-1",
+            &fixed,
+            "OPEN f1 | still\nOPEN f2 | still\nVERDICT: FINDINGS\n"
+        ),
+        1
+    );
+    assert_eq!(step(&l), Ok(true));
+    let lane = w.lane();
+    let first = |e: &str| lane.iter().position(|x| x["event"] == e);
+    let ejects = of(&w, "eject");
+    assert_eq!(ejects.len(), 1);
+    assert_eq!(ejects[0]["change"], json!(two));
+    // both findings the change's own units, in one ejection
+    let entry = repairs::read(&w.common)
+        .into_iter()
+        .find(|x| x["kind"] != "fixup")
+        .unwrap();
+    assert_eq!(entry["units"], json!(["review f1 edge", "review f2 prose"]));
+    assert!(first("eject") < first("push"), "{lane:?}");
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one]));
+    assert_eq!(of(&w, "fixup").len(), 1);
+}
+
+/// A FINDING ON A CHANGE THE BATCH EJECTED HOLDS NOTHING before the fix-up too (464 T32): its change ejected ahead of a bisection,
+/// the next attempt asks no fix-up to answer it - with no other finding open, the attempt runs as a green review's.
+#[test]
+fn a_finding_on_a_change_the_batch_ejected_asks_no_fix_up() {
+    let w = review_world_with("lane-snapshot-review-ejected", "\t@true\n");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    l.append(
+        "eject",
+        &json!({"batch": "lane-1", "change": two, "why": "red"}),
+    )
+    .unwrap();
+    // the batch's next attempt over what the ejection left, as a resume runs it
+    assert_eq!(resume(&l, &open(&w), &[one.clone()]), Ok(()));
+    assert!(of(&w, "fixup").is_empty());
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
 }
 
 #[test]

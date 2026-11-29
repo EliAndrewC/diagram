@@ -226,6 +226,7 @@ fn a_merge_that_took_main_found_red_files_one_integrate_entry() {
         units: vec!["lib/two test".to_owned()],
         one_pass: Vec::new(),
         verdict: Verdict::Unplaced,
+        review: Vec::new(),
     };
     let said = main_red(&l, &snap, &[&h], &w.y, &red).unwrap();
     assert!(said.contains("the merge that took main"), "{said}");
