@@ -128,11 +128,12 @@ fn lock(common: &Path, tries: u32) -> Lock {
     Lock(path)
 }
 
-/// A line of the pool's log.
+/// A line of the pool's log, with the builder count the pool runs at (461 T189: `make task-time`'s cross-blocking row read the knob
+/// at report time, so the 2026-11-27 stretch at three builders read 81.6 min at the new default 4 against 16.9 at 3).
 fn note(p: &Pool, env: &Env, event: &str, tree: &Path, detail: &str) {
     log_line(
         p,
-        &json!({"utc": env.now, "event": event, "tree": tree, "detail": detail}),
+        &json!({"utc": env.now, "event": event, "tree": tree, "detail": detail, "builders": env.builders}),
     );
 }
 

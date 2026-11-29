@@ -217,19 +217,32 @@ pub fn quiet() {
     // run's own temp directory, which `make rust-test` removes whole when the run ends (feature 449 T101)
     ONCE.call_once(|| {
         // a hang pin's child run of this binary (`passes_in_time`) inherits its parent's log, still being read: emptying it again
-        // deleted the parent's records under load (451 T207). Only this run's own path is kept so; any other inherited value, a
-        // session's real log among them, is replaced.
-        let own = std::env::temp_dir()
-            .join(crate::tempdir::SHARED)
-            .join("guard-tests-log");
-        let inherited = std::env::var_os("GUARD_LOG_DIR").is_some_and(|d| Path::new(&d) == own);
-        if !(inherited && own.is_dir()) {
+        // deleted the parent's records under load (451 T207). Only a test process's own log under this run's temp directory is kept
+        // so - its parent's, the pid in its name another's since the directory became each process's own (464 T48); any other
+        // inherited value, a session's real log among them, is replaced.
+        let inherited =
+            std::env::var_os("GUARD_LOG_DIR").is_some_and(|d| a_test_log(Path::new(&d)));
+        if !inherited {
             std::env::set_var(
                 "GUARD_LOG_DIR",
                 crate::tempdir::beside_binary("guard-tests-log"),
             );
         }
     });
+}
+
+/// Whether `d` is a test process's guard log under this run's temp directory, still there: `beside_binary("guard-tests-log")` of any
+/// process (`l7r-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent (464 T48).
+#[cfg(any(test, feature = "test-env"))]
+fn a_test_log(d: &Path) -> bool {
+    let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
+    let named = d.file_name().is_some_and(|n| {
+        n.to_string_lossy()
+            .strip_prefix("l7r-guard-tests-log-p")
+            .and_then(|r| r.strip_suffix("-0"))
+            .is_some_and(|pid| pid.parse::<u32>().is_ok())
+    });
+    d.parent() == Some(shared.as_path()) && named && d.is_dir()
 }
 
 #[cfg(test)]

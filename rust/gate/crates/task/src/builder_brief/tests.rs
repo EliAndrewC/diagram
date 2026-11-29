@@ -27,6 +27,7 @@ fn env(dir: &Path) -> Env {
     Env {
         cache: dir.join("cache"),
         cap: 1,
+        builders: 3,
         now: "2026-11-26T12:00:00Z".to_owned(),
         lock_tries: 1,
         discard: String::new(),

@@ -45,7 +45,7 @@ use serde_json::Value;
 use super::events::{fixed, ts};
 use super::reply;
 use super::sampler;
-use super::task_time::cross::Cross;
+use super::task_time::cross::{self, Cross};
 use super::task_time::{self, held, iso_of, since_of};
 use crate::Reply;
 
@@ -365,18 +365,16 @@ fn waited(logs: &Logs, mine: &[(f64, f64)]) -> String {
                 iso_of(piece.1)
             );
         };
-        sum.both += c.both;
-        sum.idle += c.idle;
-        sum.refused += c.refused;
-        sum.n_refused += c.n_refused;
+        sum.add(c);
     }
     let m = |x: f64| fixed(x / 60.0, 1);
     format!(
-        "{} min (a free tree during a landing {} min; a handout refused uncarried {} min, {} refused)",
+        "{} min (a free tree during a landing {} min; a handout refused uncarried {} min, {} refused; builder places {})",
         m(sum.both),
         m(sum.idle),
         m(sum.refused),
-        sum.n_refused
+        sum.n_refused,
+        cross::ran_said(&sum.ran)
     )
 }
 

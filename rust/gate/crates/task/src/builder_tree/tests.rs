@@ -19,6 +19,7 @@ pub(crate) fn env(dir: &Path) -> Env {
     Env {
         cache: dir.join("cache"),
         cap: 2,
+        builders: 3,
         now: "2026-11-26T12:00:00Z".to_owned(),
         lock_tries: 1,
         discard: String::new(),
@@ -129,6 +130,8 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     );
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     assert_eq!(log.lines().count(), 3, "{log}");
+    // each line names the builder count the pool ran at (461 T189), so a later report reads it, not the knob then
+    assert!(log.lines().all(|l| l.contains("\"builders\":3")), "{log}");
 }
 
 #[test]

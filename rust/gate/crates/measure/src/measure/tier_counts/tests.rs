@@ -72,12 +72,19 @@ fn day() -> Logs {
             (
                 at("2026-11-29T00:00:00Z"),
                 at("2026-11-29T02:00:00Z"),
-                cross(300.0, 120.0, 1),
+                // the count each ran at (461 T189): the origin piece's logged, the staged piece's the knob's
+                Cross {
+                    ran: vec![(3, true, 7200.0)],
+                    ..cross(300.0, 120.0, 1)
+                },
             ),
             (
                 at("2026-11-29T02:00:00Z"),
                 at("2026-11-29T04:00:00Z"),
-                cross(90.0, 0.0, 0),
+                Cross {
+                    ran: vec![(4, false, 7200.0)],
+                    ..cross(90.0, 0.0, 0)
+                },
             ),
         ],
         waited_why: String::new(),
@@ -288,8 +295,9 @@ fn the_report_prints_a_column_a_setting_and_names_what_other_commands_count() {
             "| hand-in to develop | 2, median 20.0 min, total 40.0 min | - |",
             "| develop to main | 1, median 30.0 min, total 30.0 min (1 open) | - |",
             // the cross-blocking figure computed, not a command named (464 T14)
-            "| tasks that waited on a landing | 1.5 min (a free tree during a landing 1.5 min; a handout refused uncarried 0.0 min, 0 refused) \
-             | 5.0 min (a free tree during a landing 5.0 min; a handout refused uncarried 2.0 min, 1 refused) |",
+            "| tasks that waited on a landing | 1.5 min (a free tree during a landing 1.5 min; a handout refused uncarried 0.0 min, 0 refused; \
+             builder places 4 unlogged for 120.0 min) | 5.0 min (a free tree during a landing 5.0 min; a handout refused uncarried 2.0 min, \
+             1 refused; builder places 3 for 120.0 min) |",
             "| conflicts met at hand-in | 0 | 1 (464 T02) |",
             "| conflicts returned later | 2 (with 1, integrate main 1) | 1 (conflict 1) |",
             "| 1 (a conflict 1) | 0 (none by construction",

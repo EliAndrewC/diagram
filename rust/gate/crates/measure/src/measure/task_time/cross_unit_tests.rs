@@ -7,7 +7,9 @@ use serde_json::json;
 use super::super::super::where_time::columns::{Run, Runs, Split};
 use super::super::book::{Attempt, Batch};
 use super::super::held::Hold;
-use super::{cap_of, dones, measure, refusals, Records, CAP};
+use super::{
+    cap_of, dones, measure, measure_at, places, places_in, ran_said, refusals, Cross, Records, CAP,
+};
 
 fn hold(tree: &str, from: f64, until: f64) -> Hold {
     Hold {
@@ -109,6 +111,75 @@ fn a_free_span_open_at_the_windows_end_counts_to_it_whatever_follows() {
     let (read_then, read_later) = (at(&before), at(&after));
     let both = (read_then - 50.0).abs() < 1e-9 && (read_later - 50.0).abs() < 1e-9;
     assert!(both, "{read_then} {read_later}");
+}
+
+/// The places a second are the count its window ran at, read from the pool's handout lines, not the knob at report time (461
+/// T189: the stretch at three builders of 2026-11-27 read 81.6 min at the new default 4 against 16.9 at 3).
+#[test]
+fn the_places_each_second_are_the_count_the_latest_handout_line_names() {
+    let log = [
+        json!({"utc": "2026-11-27T00:00:10Z", "event": "take", "tree": "/c/a", "detail": "451 T1", "builders": 3}),
+        // a release names no holder: not a handout, its count not read
+        json!({"utc": "2026-11-27T00:00:20Z", "event": "release", "tree": "/c/a", "detail": "451 T1", "builders": 9}),
+        json!({"utc": "2026-11-27T00:00:50Z", "event": "take", "tree": "/c/b", "detail": "451 T2", "builders": 4}),
+        // a line before the count was logged
+        json!({"utc": "2026-11-27T00:00:05Z", "event": "take", "tree": "/c/c", "detail": "451 T3"}),
+    ]
+    .map(|v| v.to_string())
+    .join("\n");
+    let logged = places_in(&[log]);
+    let t0 = super::ts("2026-11-27T00:00:00Z").unwrap();
+    let rel: Vec<(f64, usize)> = logged.iter().map(|(t, n)| (t - t0, *n)).collect();
+    assert_eq!(rel, vec![(10.0, 3), (50.0, 4)]);
+    // three trees held throughout, the fourth free 0 to 100 during a landing: it counts only once four places are logged
+    let holds = [
+        hold("a", 0.0, f64::INFINITY),
+        hold("b", 0.0, f64::INFINITY),
+        hold("c", 0.0, f64::INFINITY),
+        hold("d", -10.0, 0.0),
+    ];
+    let at = [(10.0, 3), (50.0, 4)];
+    let c = measure_at(&holds, &[landing(0.0, 100.0)], &[], (0.0, 100.0), (4, &at));
+    assert!((c.idle - 60.0).abs() < 1e-9, "{c:?}");
+    assert_eq!(
+        c.ran,
+        vec![(4, false, 10.0), (3, true, 40.0), (4, true, 50.0)]
+    );
+    assert_eq!(places(&c), "4 unlogged, 3, 4");
+    assert_eq!(
+        ran_said(&c.ran),
+        "4 unlogged for 0.2 min, 3 for 0.7 min, 4 for 0.8 min"
+    );
+    // no line names a count: the knob, said unlogged
+    let none = measure(&holds, &[landing(0.0, 100.0)], &[], (0.0, 100.0), 3);
+    let ok = none.idle.abs() < 1e-9 && none.ran == vec![(3, false, 100.0)];
+    assert!(ok, "{none:?}");
+    // a sum keeps each count's seconds
+    let mut sum = Cross::default();
+    sum.add(&c);
+    sum.add(&none);
+    assert_eq!(
+        sum.ran,
+        vec![
+            (4, false, 10.0),
+            (3, true, 40.0),
+            (4, true, 50.0),
+            (3, false, 100.0)
+        ]
+    );
+    assert!((sum.held - c.held - none.held).abs() < 1e-9);
+    let mut twice = c.clone();
+    twice.add(&c);
+    assert!((twice.ran[0].2 - 20.0).abs() < 1e-9 && (twice.idle - 120.0).abs() < 1e-9);
+    // nothing read at all: the knob alone
+    let empty = Cross {
+        cap: 4,
+        ..Cross::default()
+    };
+    assert_eq!(
+        (places(&empty), ran_said(&empty.ran)),
+        ("4".to_owned(), "none read".to_owned())
+    );
 }
 
 fn run(id: &str, by: &str, make: &str) -> Run {

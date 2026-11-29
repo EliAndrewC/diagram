@@ -13,6 +13,9 @@ pub(crate) struct Env {
     pub cache: PathBuf,
     /// The most trees the pool holds.
     pub cap: usize,
+    /// The builders at once the pool runs at (`L7R_BUILDERS`, else the settled count, `builder_queue::builders`), written on each
+    /// line of the pool's log so a report reads the count a window ran at, not the knob at report time (461 T189).
+    pub builders: usize,
     /// The time, as the registry writes it.
     pub now: String,
     /// The tenths of a second a command waits its turn on the registry before taking a dead holder's.
@@ -65,6 +68,7 @@ impl Env {
                 &format!("{}/.cache/l7r-cargo-target", var("HOME")),
             )),
             cap: var("L7R_BUILDER_POOL").parse().unwrap_or(builder_pool::CAP),
+            builders: l7r_shared::builder_queue::builders(),
             now: crate::utc_text(crate::now_secs()),
             lock_tries: 100,
             discard: var("DISCARD"),

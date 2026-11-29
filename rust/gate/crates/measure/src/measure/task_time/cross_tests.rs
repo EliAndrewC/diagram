@@ -233,7 +233,7 @@ fn the_window_s_table_is_in_two_parts_each_its_own_denominator() {
             "| the landings' side, working | ",
             // the cross-blocking row: 02:00 to 04:30, a tree free while a landing ran and the refused handout, counted once a second -
             // two trees, pa and pc, 03:00 to 04:00 (461 T33)
-            "| a task waited on a landing (cross-blocking, at 4 builder places) | - | | 3.5 | ",
+            "| a task waited on a landing (cross-blocking, at 4 unlogged builder places) | - | | 3.5 | ",
             // the GM's row as before: of the whole
             "| the GM | 0.0 | 0.0% | 0.2 | ",
         ],
