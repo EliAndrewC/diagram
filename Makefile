@@ -18,7 +18,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: rust-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
-	 switches _switch research-deferred research-open tiers tiers-init \
+	 switches _switch research-deferred research-open tiers tiers-init tiers-staged tiers-origin _tiers-switch \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
@@ -159,6 +159,19 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  if [ -z "$$SET" ]; then "$$gate" lane tiers; exit $$?; fi; \
 	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
 	  git add dev/switches.json && git commit -q -m "chore: tiers $$SET - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$$SET" "$$REASON" || exit 1; \
+	  exit $$rc
+# THE SWITCH (464 T05, 461 plan D24): both bases at once, one commit of the switch record each way.
+tiers-staged:   ## [project] THE SWITCH TO THE TIERS - hand-in-base staged, then start-base develop, one commit of the switch record (feature 464 T05, 461 plan D24); refused, nothing written, naming every ground that does not stand with its fix: staging and develop exist and hold origin/main as last fetched (make tiers-init), the correctness tier's tree in the pool, and both runners able to start (the lane's tree in the pool with its launcher, no make lane-hold standing); a knob already at its value left as it is, both already refused   REASON="<why>"
+##  REASON=<text>  why the switch - recorded with who and when on each knob it sets
+	@$(MAKE) --no-print-directory _tiers-switch WAY=staged
+tiers-origin:   ## [project] THE SWITCH BACK - start-base origin, then hand-in-base origin, one commit of the switch record; refuses nothing of the branches or the runners: what staging and develop hold drains through both tiers, and new handouts start at origin/main (feature 464 T05, 461 plan D24)   REASON="<why>"
+##  REASON=<text>  why the switch back - recorded with who and when on each knob it sets
+	@$(MAKE) --no-print-directory _tiers-switch WAY=origin
+_tiers-switch:
+	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make tiers-$(WAY) REASON="..."\n\n'; exit 1; }
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	  "$$gate" lane tiers $(WAY) --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  git add dev/switches.json && git commit -q -m "chore: tiers $(WAY) - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$(WAY)" "$$REASON" || exit 1; \
 	  exit $$rc
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }

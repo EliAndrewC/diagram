@@ -21,7 +21,7 @@ use crate::log::{self, HandInState, World};
 use crate::runner;
 use crate::wake;
 
-const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=], make tier-review)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|release|tiers [set <knob>=<value> --why <reason> | staged --why <reason> | origin --why <reason>]|review <verb> <batch> ... (make lane, make lane-start, make lane-stop [NOW=1], make lane-wait, make lane-hold REASON=, make lane-release, make tiers [SET=<knob>=<value> REASON=], make tiers-staged REASON=, make tiers-origin REASON=, make tier-review)\n";
 
 /// `l7r-gate lane <args>` from `cwd`, any tree of the clone; `exe` is this binary, which `start` runs again as the runner, and `env`
 /// the process's environment (the runner's knobs).
@@ -75,6 +75,13 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             })
         }),
         ["tiers"] => in_clone(&crate::tiers::show),
+        // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`
+        ["tiers", "staged", "--why", why] => in_clone(&|c| {
+            crate::tiers::switch::staged(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
+        }),
+        ["tiers", "origin", "--why", why] => in_clone(&|c| {
+            crate::tiers::switch::origin(c, cwd, why, &l7r_gate_core::record::repo::utc_now())
+        }),
         ["tiers", "set", pair, "--why", why] => in_clone(&|c| {
             crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
         }),
