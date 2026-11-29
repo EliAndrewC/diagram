@@ -246,6 +246,37 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
 /// waits whole - and the queue's reader keeps it open while no done line answers it, its batch reads `awaiting its fix-up` and the
 /// batch's ref stands at the `fixup` line's base (`l7r_shared::builder_queue::repairs`, 461 T155); the status names it and the one
 /// command that briefs its builder, and drops both once the fix-up's commit moves the ref.
+/// THE LANE'S FLAKY LINES ARE READ (461 T127): `make lane` lists, under the open batch and under the last landed one, each `flaky`
+/// line of that batch - its attempt, the suites that went green alone, whether the set ran again, the kept logs - and a batch
+/// with none lists nothing more.
+#[test]
+fn status_lists_the_open_and_the_last_landed_batch_s_flaky_suites_with_their_kept_logs() {
+    let lines = [
+        json!({"event": "batch", "batch": "461-1", "changes": ["0000000aaa"]}),
+        json!({"event": "run", "batch": "461-1", "code": 1}),
+        json!({"event": "flaky", "batch": "461-1", "n": 1, "suites": ["set-down-hooks.sh"], "logs": ["/k/a.log"], "again": false}),
+        json!({"event": "landed", "batch": "461-1", "landed": [], "ejected": [], "runs": 1, "minutes": 2.0}),
+        json!({"event": "batch", "batch": "461-2", "changes": ["0000000bbb"]}),
+        json!({"event": "run", "batch": "461-2", "code": 1}),
+        json!({"event": "flaky", "batch": "461-2", "n": 1, "suites": ["l7r-guard.sh", "x.sh"], "logs": [], "again": true}),
+        json!({"event": "batch", "batch": "461-3", "changes": ["0000000ccc"]}),
+    ];
+    let batches = log::batches(&lines);
+    let none = std::collections::BTreeSet::new();
+    let w = log::World {
+        hand_ins: &[],
+        all: &[],
+        on_main: &none,
+        log: &lines,
+        batches: &batches,
+    };
+    let said = super::report(&w, &std::collections::BTreeMap::new(), &[]);
+    assert_eq!(
+        said,
+        "lane: 0 hand-in(s) on the lane, 0 waiting\nlane: batch 461-2 gating 2, 1 change(s)\n  flaky at attempt 1: l7r-guard.sh, x.sh green alone, the set run again (no kept log)\nlane: batch 461-3 carrying, 1 change(s)\nlane: the last landed batch 461-1: 0 landed, 0 ejected, 1 run(s), 2.0 minutes\n  flaky at attempt 1: set-down-hooks.sh green alone (kept: /k/a.log)\nlane: no repair open\n"
+    );
+}
+
 #[test]
 fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     let dir = repo("lane-fixup");

@@ -8,7 +8,7 @@ use super::{done_refs, git, named, Lane};
 use crate::log::{self, HandIn};
 
 /// The batch's end: each landed change's done ref deleted, the `landed` line and its one `owed` line (`said`, an `integrate`
-/// repair's, else the landed line's). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
+/// repair's, else the landed line's, ending with the suites the batch filed flaky, 461 T127). Its minutes are the batch's run minutes - the sum of its `run` lines, an earlier runner's too -
 /// never the time since this runner took it up, which read 0.1 for a batch of 12.9 run minutes once resumed (461 T99).
 pub(super) fn ended_batch(
     l: &Lane,
@@ -39,7 +39,7 @@ pub(super) fn ended_batch(
             .filter(|h| landed.contains(&h.commit))
             .collect();
         ended(id, &on, ejected, runs, minutes)
-    });
+    }) + &log::flaky_said(&lines);
     l.append("owed", &json!({"batch": id, "line": words}))
 }
 

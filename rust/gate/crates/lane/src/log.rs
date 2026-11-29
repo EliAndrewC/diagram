@@ -12,6 +12,7 @@
 //! land crate's taking of main writes the log too, and cannot build on this crate).
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
 use std::path::Path;
 
 pub use l7r_shared::lane_log::{
@@ -56,6 +57,65 @@ pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> B
         }
     }
     l7r_shared::lane_log::less_ejected(out, log)
+}
+
+/// THE `flaky` LINES READ (461 T127; their writer `runner::run::flaky`): before it nothing read them, so a suite filed flaky stayed
+/// unfixed until someone read the log. A batch's lines (`lines`, from its `batch` line on), one indented row each for `make lane`:
+/// its attempt, the suites green alone, whether the set ran again, the kept logs.
+pub(crate) fn flaky_rows(lines: &[Value]) -> String {
+    let strs = |l: &Value, k: &str| -> Vec<String> {
+        l[k].as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    };
+    let mut out = String::new();
+    for l in lines.iter().filter(|l| l["event"] == "flaky") {
+        let again = if l["again"] == true {
+            ", the set run again"
+        } else {
+            ""
+        };
+        let logs = strs(l, "logs");
+        let kept = if logs.is_empty() {
+            "no kept log".to_owned()
+        } else {
+            format!("kept: {}", logs.join(", "))
+        };
+        let _ = writeln!(
+            out,
+            "  flaky at attempt {}: {} green alone{again} ({kept})",
+            l["n"],
+            strs(l, "suites").join(", ")
+        );
+    }
+    out
+}
+
+/// The clause a batch's ending `owed` line ends with (461 T127): the suites its `flaky` lines filed, each once, counted and named -
+/// empty where it filed none.
+pub(crate) fn flaky_said(lines: &[Value]) -> String {
+    let mut suites: Vec<&str> = Vec::new();
+    for s in lines
+        .iter()
+        .filter(|l| l["event"] == "flaky")
+        .flat_map(|l| l["suites"].as_array().into_iter().flatten())
+        .filter_map(Value::as_str)
+    {
+        if !suites.contains(&s) {
+            suites.push(s);
+        }
+    }
+    if suites.is_empty() {
+        return String::new();
+    }
+    format!(
+        "; {} suite(s) flaky, green alone: {} (make lane names the kept logs)",
+        suites.len(),
+        suites.join(", ")
+    )
 }
 
 /// The repair entries open under the git common directory `common`, by id, in the order filed: the queue's reader's

@@ -18,7 +18,8 @@ const WAIT_S: f64 = 3.0;
 
 /// A stand-in for `scripts/gates/l7r-gate.sh`: with `L7R_GATE_PRINT_FRESH` it "builds" - 3.5 s where `<it>.stale` exists, a line
 /// in `<it>.builds` - and prints its path, or fails as cargo does where `<it>.fail` exists; without it, it runs as the runner (the
-/// same build first where still stale), taking the lock and holding it after a slow spawn of 0.5 s, as a loaded machine's (see [`WAIT_S`]).
+/// same build first where still stale, a `run-built` line, but none under `L7R_GATE_STALE_OK`, and with `L7R_GATE_NO_BUILD` where
+/// `<it>.missing` exists it exits 1 unbuilt, as the real launcher does with no binary), taking the lock and holding it after a slow spawn of 0.5 s, as a loaded machine's (see [`WAIT_S`]).
 /// Every start of it gets [`WAIT_S`], which the build outlasts.
 fn fake_launcher(dir: &Path) -> PathBuf {
     let gates = dir.join("gates");
@@ -32,7 +33,8 @@ fn fake_launcher(dir: &Path) -> PathBuf {
            [ -e \"$0.stale\" ] && { sleep 3.5; rm -f \"$0.stale\"; echo built >> \"$0.builds\"; }\n\
            echo \"$0\"; exit 0\n\
          fi\n\
-         [ -e \"$0.stale\" ] && { sleep 3.5; rm -f \"$0.stale\"; }\n\
+         [ -n \"$L7R_GATE_NO_BUILD\" ] && [ -e \"$0.missing\" ] && { echo 'l7r-gate: not built' >&2; exit 1; }\n\
+         [ -z \"$L7R_GATE_STALE_OK\" ] && [ -e \"$0.stale\" ] && { sleep 3.5; rm -f \"$0.stale\"; echo run-built >> \"$0.builds\"; }\n\
          sleep 0.5\n\
          exec 9<>\"$3/l7r-lane/lane.lock\"\nflock -w 1 9 || exit 0\necho $$ > \"$3/l7r-lane/lane.lock\"\nexec sleep 30\n",
     );
@@ -423,6 +425,38 @@ fn a_hand_landing_holding_the_lane_s_tree_is_left_its_tree_by_a_start() {
         )
     );
     assert_eq!(git(&w.land, &["rev-parse", "HEAD"]), old);
+}
+
+/// 461 T115: under a hand landing's hold of the lane's tree the start's spawn builds nothing either - the launcher is told to run
+/// the tool there is (`L7R_GATE_STALE_OK`, `L7R_GATE_NO_BUILD`), so a stale tool is no build outside the lock and no "holds no
+/// lock" of a runner that comes up after it; the runner rebuilds once it holds the lock (461 T153). A tree with no tool built
+/// starts no runner, and the refusal says why.
+#[test]
+fn a_start_under_a_held_lane_tree_spawns_the_launcher_unbuilt() {
+    let dir = repo("lane-start-held-unbuilt");
+    let common = dir.path().join(".git");
+    let exe = fake_launcher(dir.path());
+    std::fs::write(exe.with_extension("sh.stale"), "").unwrap();
+    let held = crate::tree_lock::take(&common, "a hand landing of 461 T115 (pid 1)")
+        .unwrap()
+        .unwrap();
+    let started = start(&common, &exe, "setsid", WAIT_S);
+    let pid = holder(&common);
+    reap(&common);
+    assert_eq!(started.stderr, "");
+    assert_eq!(started.code, 0, "{}", started.stdout);
+    assert!(started.stdout.ends_with(&format!(
+        "lane: the runner started (pid {})\n",
+        pid.unwrap()
+    )));
+    assert!(!exe.with_extension("sh.builds").exists());
+    assert!(exe.with_extension("sh.stale").exists());
+    std::fs::write(exe.with_extension("sh.missing"), "").unwrap();
+    let failed = start(&common, &exe, "setsid", WAIT_S);
+    reap(&common);
+    drop(held);
+    assert_eq!(failed.code, 1);
+    assert!(failed.stderr.ends_with("lane: the lane's tree was held, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once the hand landing ends\n"), "{}", failed.stderr);
 }
 
 #[test]

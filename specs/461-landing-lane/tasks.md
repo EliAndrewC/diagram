@@ -136,3 +136,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T191 gate-write: make targets that write a tracked record outside specs/ or only on a flag still pass into a gated tree - download-add (research/to-download.md), budget-change (dev/work-budget-changes.jsonl), feature-report WRITE=1 (specs/<f>/report.md): each measured seen 2026-11-29 by preflight --tree-check --would-write (exit 1); rust/guard/src/guards/gate_write_hooks.rs MAKE_WRITE holds by target name alone, so feature-report needs its WRITE= read (a plain run is a read) - left by 461 T80
       research: rendering
+- [ ] T192 [bugfix] the correctness tier's start (rust/gate/crates/lane/src/runner/check.rs start, asked by make lane-start and make lane-release right after the lane's start) spawns through the same lane-tree launcher with no lock and no build knob, so under a hand landing's hold of the lane's tree - where 461 T115 now spawns the lane's runner unbuilt - the check tier's spawn still builds a stale l7r-gate outside the lock in the tree the hand landing runs in; found by T115
+      research: rendering

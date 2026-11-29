@@ -239,7 +239,7 @@ fn status(cwd: &Path) -> Reply {
 }
 
 /// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
-/// state; each open batch; the last landed batch's line; the repairs open (`repairs`, the queue's reader's, as
+/// state; each open batch and, under it and under the last landed batch's line, each `flaky` line of that batch (461 T127); the repairs open (`repairs`, the queue's reader's, as
 /// [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
 /// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
 #[must_use]
@@ -281,6 +281,7 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
             b.state,
             b.changes.len()
         );
+        out.push_str(&log::flaky_rows(&b.lines));
     }
     let last = w.log.iter().rev().find(|l| l["event"] == "landed");
     match last {
@@ -295,6 +296,11 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
                 l["runs"],
                 l["minutes"]
             );
+            // 461 T127: its flaky suites, from the lines of the batch that landed (the last of that id)
+            let id = l["batch"].as_str().unwrap_or_default();
+            if let Some(b) = w.batches.iter().rev().find(|b| b.id == id) {
+                out.push_str(&log::flaky_rows(&b.lines));
+            }
         }
         None => out.push_str("lane: no batch landed yet\n"),
     }

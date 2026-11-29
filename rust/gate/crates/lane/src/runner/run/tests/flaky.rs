@@ -85,6 +85,14 @@ fn a_suite_green_alone_is_filed_flaky_with_its_kept_log_and_the_same_set_runs_ag
     assert_eq!(lines[5]["set"], json!([&one[..10]]));
     assert_eq!(lines[7]["landed"], json!([one]));
     assert_eq!(lines[7]["ejected"], json!([]));
+    // 461 T127: the batch's owed line counts the suites filed flaky, so the coordinator's wake names them
+    let said = lines[8]["line"].as_str().unwrap();
+    assert!(
+        said.ends_with(
+            "; 1 suite(s) flaky, green alone: l7r-guard.sh (make lane names the kept logs)"
+        ),
+        "{said}"
+    );
     assert!(repairs::read(&w.common).is_empty());
     assert_eq!(w.origin_holds("a.txt"), "a");
 }

@@ -110,6 +110,12 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     fixing.push(ev("carry", json!({"code": 0})));
     assert_eq!(states(&fixing), BatchState::Gating(2));
     assert_eq!(BatchState::Fixing.to_string(), "awaiting its fix-up");
+    // 461 T127: a `flaky` line whose set runs again gates the next attempt; one that only narrowed the red changes nothing
+    let mut flaky = lines[..3].to_vec();
+    flaky.push(ev("flaky", json!({"n": 1, "again": false})));
+    assert_eq!(states(&flaky), BatchState::Halving);
+    flaky.push(ev("flaky", json!({"n": 1, "again": true})));
+    assert_eq!(states(&flaky), BatchState::Gating(2));
     // 464 T19: an `owed` line carrying `review` (464 T09's hold) awaits the tier review; a plain owed line does not, and the
     // attempt's `run` line reads as any other
     let mut reviewing = lines[..1].to_vec();

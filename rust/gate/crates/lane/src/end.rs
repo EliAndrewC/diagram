@@ -165,7 +165,7 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     let words = format!(
         "lane: batch {} ended by make lane-end on the round arbiter's ruling {trigger} - nothing landed, {out} ({runs} run(s), {minutes} minutes): its {waiting} change(s) wait again, and develop's next snapshot forms a new batch",
         b.id
-    );
+    ) + &log::flaky_said(&b.lines);
     log::append(common, &utc, "owed", &json!({"batch": b.id, "line": words}))?;
     Ok(words)
 }
