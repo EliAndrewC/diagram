@@ -160,6 +160,9 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         assert!(n < 2000, "{n}");
         // `context_cap_hooks/split.rs` knows a code builder by this line
         assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
+        // 462 T589: no consult, and no coverage-as-you-go line (coverage is the landing tier's)
+        assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
+        assert!(!r.stdout.contains("as if coverage ran"));
         // 461 T43, T44: every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
         let end = "read at your stop point. Never land or push; never rewrite history.\n";
         assert!(r.stdout.ends_with(end), "{}", r.stdout);
@@ -200,7 +203,8 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "Read your plan sections with `make plan-section T=T01`, never by grep, sed or a Read over plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
         "CHECKS, the first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite - not closing-checks, static, hooks-test or a coverage run (the one exception: a brief whose JOB is the coverage repair of a red batch gate runs `make crate-checks` on the crates it names).\n".to_owned(),
-        "Test every new line as if coverage ran (each closure counts); an assertion's message stays on its own line or is left out.\n".to_owned(),
+        // 462 T589: no consult, and coverage is the landing tier's, so no coverage-as-you-go line
+        "Make no advisor (consult) call.\n".to_owned(),
         "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id goes in your report's CANDIDATES.\n".to_owned(),
         "Report in the fixed format of scripts/container/builder-report-format.md, read at your stop point.".to_owned(),
         hand_in.to_owned(),
@@ -250,7 +254,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none - you change no source.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none - you change no source.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     let gone = ["no plan section", "claims-triage", "as if coverage ran"];
     assert!(!gone.iter().any(|w| measured.stdout.contains(w)));
 }
@@ -553,6 +557,8 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
     assert!(r.stdout.contains("Prefix scratch files `9001-t01-`."));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
+    assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
+    assert!(!r.stdout.contains("as if coverage ran"));
     let n = r
         .stdout
         .replace(&*dir.to_string_lossy(), "/diagram/.clones")

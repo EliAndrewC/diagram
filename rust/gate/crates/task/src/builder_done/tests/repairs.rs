@@ -312,6 +312,9 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     let said = format!("REPAIR r1 (batch 9001-1, integrate: carry in conflict): the lane ejected {}, applied in your tree uncommitted - resolve what stands unmerged, `git add` it, make it green. Read first: {read}\n", &sha[..10]);
     assert!(r.stdout.contains(&said), "{}", r.stdout);
+    // 462 T589: a fix's block names no consult and no coverage-as-you-go line
+    assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
+    assert!(!r.stdout.contains("as if coverage ran"));
     assert!(r.stderr.contains("not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n"), "{}", r.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
     let n = r

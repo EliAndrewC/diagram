@@ -439,9 +439,9 @@ fn block(
         let _ = writeln!(out, "{}", repair_line(r));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
-    if a.kind != "measurement" {
-        out.push_str("Test every new line as if coverage ran (each closure counts); an assertion's message stays on its own line or is left out.\n");
-    }
+    // 462 T589: a consult cost a small task a median 1.7 builder minutes (0.7 to 4.5) and its reply cannot be read back
+    // (dev/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's (461 T120, T155)
+    out.push_str("Make no advisor (consult) call.\n");
     // 461 T43 (US2: "A refusal a builder can answer is answered by the builder that has the context"): every builder hands in itself,
     // last, so a conflict or a first-pass refusal reaches the builder that holds the context - a fix and a closing half once their
     // review is CLEAR, a build half once its handoff is written (its section's asks put off at its hand-in, 461 T44: `land/hand_in.rs`'s
