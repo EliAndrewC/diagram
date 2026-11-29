@@ -11,6 +11,12 @@
 //! was learning to handle failures - halving, T25's conflict repair, T90's build-half rule): read first, held to the reason floor
 //! (`escape::enough`), and recorded either way in the guard log as `land-here` (`make guard-log GUARD=land-here`). A landing let
 //! through outside the lane goes on as before - a dirty clone still lands alone until T30 retires that route.
+//!
+//! A LANDING LET THROUGH HOLDS THE LANE ITSELF (461 T160, [`HandHold`]): it places the lane's hold (461 T152) at its start where none
+//! stands and lifts what it placed at its end, red or green - where the coordinator ran `make lane-hold` before it and `make
+//! lane-release` after, a forgotten hold caught only by the pool-idle Stop rule past `LANE_HOLD_STALE_S` and a forgotten placing by
+//! nothing. A hold already standing (placed by hand, on purpose) is left standing. The hold's writers are the lane crate's, which builds
+//! on this one, so the binary hands them in; `scripts/land-alone.sh`'s inner landing runs in the lane's tree under the outer one's hold.
 
 use std::path::{Path, PathBuf};
 
@@ -24,6 +30,22 @@ use serde_json::Value;
 pub(super) const ESCAPE: &str = "LAND_HERE_OK";
 /// The guard-log name its firings are recorded under.
 pub(super) const GUARD: &str = "land-here";
+
+/// The lane's hold as a hand landing places and lifts it (461 T160): the lane crate's `hold::Hand`, handed in by the binary.
+pub trait HandHold {
+    /// At the landing's start: the hold placed for `reason` where none stands, a standing one left as it is.
+    fn place(&self, reason: &str);
+    /// At its end, red or green: the hold [`HandHold::place`] placed lifted, and nothing else.
+    fn lift(&self);
+}
+
+/// No hold placed: a landing asked of the land crate alone.
+pub struct NoHold;
+
+impl HandHold for NoHold {
+    fn place(&self, _: &str) {}
+    fn lift(&self) {}
+}
 
 /// What the route rules of a landing: in the lane's tree, let through by the escape (with the line to print), or refused.
 #[derive(Debug, PartialEq, Eq)]

@@ -15,9 +15,17 @@
 //! The hand-ins made under the hold started no runner, so without it they would lie unserved until the next hand-in, and `make
 //! lane-wait` would call it a fault thirty seconds later. A hold left standing over waiting work wakes `make lane-wait` once
 //! at `LANE_HOLD_STALE_S` (`wake::held_stale`).
+//!
+//! A HAND LANDING HOLDS THE LANE ITSELF (461 T160, [`Hand`]): `make land` let through outside the lane's tree (`LAND_HERE_OK`, the land
+//! crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
+//! as `make lane-hold` does), and at its end, red or green, lifts what it placed through [`release`] (so the runner starts where
+//! hand-ins wait). A hold already standing - placed by hand, on purpose - is left standing (a decision: the hand that placed it lifts
+//! it), and so is one that replaced the landing's own while it ran. A landing ended by TERM (`make land-stop`) exits from its signal
+//! handler without its end and leaves its hold, which the pool-idle Stop rule names once stale, as it named a forgotten hand hold.
 
+use std::cell::RefCell;
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
@@ -189,6 +197,61 @@ pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     }
     let started = start();
     reply(out + &started.stdout, started.stderr, started.code)
+}
+
+/// A hand landing's hold on the lane (461 T160, the module's doc): placed where none stands, lifted only where it is the one placed.
+pub struct Hand<'a> {
+    /// The clone's git common directory; none where the landing runs in no repository (nothing is held then).
+    pub common: Option<PathBuf>,
+    /// The tree the landing runs in, which names the holder.
+    pub cwd: PathBuf,
+    /// Phase 2's base: the release starts the runner where work waits.
+    pub serve: bool,
+    /// The runner's start, as `make lane-release` runs it.
+    pub start: &'a dyn Fn() -> Reply,
+    /// How long the placing waits for a running runner's batch in flight.
+    pub wait_s: f64,
+    /// Where each line is said (the landing's stderr).
+    pub say: &'a dyn Fn(&str),
+    /// The hold this landing placed, while it stands.
+    pub placed: RefCell<Option<Hold>>,
+}
+
+impl l7r_gate_land::land::HandHold for Hand<'_> {
+    fn place(&self, reason: &str) {
+        let Some(common) = &self.common else {
+            return;
+        };
+        if let Some(h) = standing(common) {
+            (self.say)(&format!(
+                "lane: a hold stands already ({}) - this hand landing leaves it standing at its end; make lane-release lifts it\n",
+                h.said(now())
+            ));
+            return;
+        }
+        let r = hold(common, &self.cwd, Some(reason), None, self.wait_s);
+        (self.say)(&(r.stdout + &r.stderr));
+        if r.code == 0 {
+            self.placed.replace(standing(common));
+        }
+    }
+
+    fn lift(&self) {
+        let (Some(common), Some(mine)) = (&self.common, self.placed.take()) else {
+            return;
+        };
+        match standing(common) {
+            Some(h) if h == mine => {
+                let r = release(common, self.serve, self.start);
+                (self.say)(&(r.stdout + &r.stderr));
+            }
+            Some(h) => (self.say)(&format!(
+                "lane: the hold this hand landing placed was replaced ({}) - it stands as it is; make lane-release lifts it\n",
+                h.said(now())
+            )),
+            None => (self.say)("lane: the hold this hand landing placed was lifted already\n"),
+        }
+    }
 }
 
 #[cfg(test)]

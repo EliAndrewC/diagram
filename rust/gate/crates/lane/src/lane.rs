@@ -84,6 +84,46 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     }
 }
 
+/// `l7r-gate land ...` under a hand landing's own hold (461 T160, `hold.rs`'s `Hand`): `l7r_gate_land::land::cli_held` from `cwd`,
+/// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
+#[must_use]
+pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
+    let common = common_dir(cwd);
+    let start = || in_lane(common.as_deref(), cwd, exe);
+    let hand = hold::Hand {
+        serve: common.as_deref().is_some_and(|c| {
+            l7r_shared::lane_wake::serves_hand_ins(&l7r_shared::tiers::hand_in_base(c))
+        }),
+        common: common.clone(),
+        cwd: cwd.to_path_buf(),
+        start: &start,
+        wait_s: runner::STOP_WAIT_S,
+        say: &say,
+        placed: std::cell::RefCell::new(None),
+    };
+    l7r_gate_land::land::cli_held(args, cwd, &hand)
+}
+
+/// The lane's runner started in the clone of `common` (else `cwd` is in none), as `make lane-release` starts it.
+fn in_lane(common: Option<&Path>, cwd: &Path, exe: &Path) -> Reply {
+    common.map_or_else(
+        || nowhere(cwd),
+        |c| {
+            runner::start(
+                c,
+                &runner::runner_exe(c, exe),
+                "setsid",
+                runner::START_WAIT_S,
+            )
+        },
+    )
+}
+
+/// A line of the hold's, on stderr.
+fn say(line: &str) {
+    eprint!("{line}");
+}
+
 /// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree.
 pub(crate) fn common_dir(cwd: &Path) -> Option<PathBuf> {
     git(

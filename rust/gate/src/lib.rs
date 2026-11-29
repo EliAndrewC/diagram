@@ -124,7 +124,8 @@ fn exe() -> PathBuf {
 /// `l7r-gate land ...`; a hand-in that succeeded starts the lane's runner where the lane serves hand-ins (feature 461 T12, plan
 /// D2; T130, plan D17).
 fn land_or_hand_in(args: &[String]) -> Reply {
-    let done = land::cli(args, &here());
+    // a hand landing places and lifts the lane's hold itself (461 T160)
+    let done = l7r_gate_lane::lane::land_held(args, &here(), &exe());
     // the land crate's one reading of the hand-in base (461 T22; the clone's switch record since T130), so the hand-in and its
     // runner start agree: `origin` and `staged` start it, `clone` and a refused value do not
     let base = land::hand_in_base(&here());

@@ -175,3 +175,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T185 the reviewer precondition's one-shot label is paragraph-scoped as spec-lint's was before T175: one 'observed <date>' and 'method' anywhere in a dispatch paragraph skips every figure of it (rust/gate/crates/reviews/src/reviews/prereq.rs unresolved_figures, its own ONE_SHOT, case-sensitive unlike core's); scope it to the figure's clause as T175's unlabeled_figure in rust/gate/crates/checks/src/checks/spec_figures.rs does
       research: rendering
+- [ ] T186 a hand landing stopped by TERM (make land-stop) leaves the hold it placed: the land crate's catch_term (land/stop.rs) exits 143 from its signal handler past main_held's lift (461 T160), so the hold stands until the pool-idle Stop rule names it at LANE_HOLD_STALE_S (1800 s) with hand-ins waiting; lift it in the stop path outside the handler (e.g. make land-stop releasing a hold whose who/reason names the stopped landing), rust/gate/crates/land/src/land/stop.rs, rust/gate/crates/lane/src/hold.rs
+      research: rendering

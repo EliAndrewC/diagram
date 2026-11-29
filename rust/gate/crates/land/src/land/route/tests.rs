@@ -7,7 +7,7 @@ use l7r_shared::builder_pool::{write, Tree, LANE};
 use l7r_shared::env::Rooted;
 
 use super::super::tests::{fx, has, NOTE};
-use super::{rule, Route, ESCAPE, GUARD};
+use super::{rule, HandHold as _, Route, ESCAPE, GUARD};
 
 /// The registry of `root`'s clone holding `tree` as the lane's.
 pub(in super::super) fn adopt(root: &Path, tree: &Path) {
@@ -183,4 +183,60 @@ fn main_refuses_outside_the_lane_before_the_landing_and_writes_its_end() {
         &rooted(Path::new("."), &logs, &why)
     )
     .is_err());
+}
+
+/// A hold that records what the landing asked of it.
+#[derive(Default)]
+struct Asked(std::cell::RefCell<Vec<String>>);
+
+impl super::HandHold for Asked {
+    fn place(&self, reason: &str) {
+        self.0.borrow_mut().push(format!("place: {reason}"));
+    }
+    fn lift(&self) {
+        self.0.borrow_mut().push("lift".to_owned());
+    }
+}
+
+#[test]
+fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_green() {
+    let fx = fx("route-hold");
+    let logs = fx.dir.join("logs");
+    let scripts = |_: &Path| fx.dir.join("tree/scripts");
+    let args = vec!["449".to_owned(), "T1".to_owned()];
+    let nothing = || {};
+    let run = |vars: &[(&str, &str)], hold: &Asked| {
+        super::super::main_held(
+            &args,
+            &fx.root,
+            NOTE,
+            (&scripts, &nothing),
+            &rooted(Path::new("."), &logs, vars),
+            hold,
+        )
+    };
+    // refused outside the lane: nothing placed
+    let refused = Asked::default();
+    assert_eq!(run(&[], &refused), Ok(2));
+    assert!(refused.0.borrow().is_empty());
+    // let through by the escape: placed before the landing and lifted after it, though the landing raises (its tasks.md unreadable)
+    std::fs::write(fx.root.join("specs/449-x/tasks.md"), [0xff]).unwrap();
+    let why = [
+        (ESCAPE, "the lane is down for repair"),
+        (super::super::alone::INNER, "1"),
+    ];
+    let hand = Asked::default();
+    assert!(run(&why, &hand).is_err());
+    assert_eq!(
+        *hand.0.borrow(),
+        ["place: the hand landing of 449 T1", "lift"]
+    );
+    // the lane's own landing holds nothing: its runner is the lane
+    adopt(&fx.root, &fx.root);
+    let lane = Asked::default();
+    assert!(run(&[(super::super::alone::INNER, "1")], &lane).is_err());
+    assert!(lane.0.borrow().is_empty());
+    // the plain seam places nothing
+    super::NoHold.place("x");
+    super::NoHold.lift();
 }

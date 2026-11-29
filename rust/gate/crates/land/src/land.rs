@@ -56,6 +56,7 @@ mod writers;
 
 pub use cheap::Pass;
 use groups::Group;
+pub use route::{HandHold, NoHold};
 
 use l7r_shared::env::Rooted;
 use std::cell::RefCell;
@@ -753,6 +754,12 @@ fn finish(done: Result<i32, String>, cwd: &Path) -> Reply {
 /// Run from `cwd`, the process's working directory, where the run is recorded.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
+    cli_held(args, cwd, &NoHold)
+}
+
+/// [`cli`], a hand landing placing and lifting the lane's hold through `hold` (461 T160, [`route`]'s doc): the binary's.
+#[must_use]
+pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
     // what stands unfinished in a tree, asked by the push's scripts, and a builder's commit carried into this one (451 T292): neither
     // is a landing, so neither is recorded as one
     match args.first().map(String::as_str) {
@@ -783,13 +790,13 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
             &mut print_line,
         )
     } else {
-        main(
+        main_held(
             args,
             cwd,
             &std::env::var("LAND_NOTE").unwrap_or_default(),
-            &scripts_of,
-            &stop::catch_term,
+            (&scripts_of, &stop::catch_term),
             &Rooted::process(cwd),
+            hold,
         )
     };
     finish(done, cwd)
@@ -804,7 +811,8 @@ fn task_ids(t: &str) -> Vec<String> {
         .collect()
 }
 
-/// `main`: the arguments, the note and the feature checked, then the landing.
+/// [`main_held`] with no hold to place: a test's.
+#[cfg(test)]
 fn main(
     args: &[String],
     cwd: &Path,
@@ -812,6 +820,18 @@ fn main(
     scripts: &dyn Fn(&Path) -> PathBuf,
     catch_term: &dyn Fn(),
     base: &Rooted,
+) -> Result<i32, String> {
+    main_held(args, cwd, note, (scripts, catch_term), base, &NoHold)
+}
+
+/// `main`: the arguments, the note and the feature checked, then the landing - a hand landing's under its own hold (461 T160).
+fn main_held(
+    args: &[String],
+    cwd: &Path,
+    note: &str,
+    (scripts, catch_term): (&dyn Fn(&Path) -> PathBuf, &dyn Fn()),
+    base: &Rooted,
+    hold: &dyn HandHold,
 ) -> Result<i32, String> {
     let tasks = args.get(1).map_or_else(Vec::new, |t| task_ids(t));
     if args.len() != 2 || tasks.is_empty() {
@@ -858,7 +878,19 @@ fn main(
     // THE ONE ROUTE (461 T29, [`route`]): only the lane's tree lands, but by the recorded escape
     match route::rule(&root, &found[0].0, &tasks) {
         route::Route::Lane => {}
-        route::Route::Escaped(line) => eprintln!("{line}"),
+        route::Route::Escaped(line) => {
+            eprintln!("{line}");
+            // A HAND LANDING HOLDS THE LANE ITSELF (461 T160): placed here where none stands, lifted at its end, red or green
+            hold.place(&format!(
+                "the hand landing of {} {}",
+                found[0].0,
+                tasks.join(" ")
+            ));
+            let done =
+                Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began);
+            hold.lift();
+            return done;
+        }
         route::Route::Refused(why) => {
             eprintln!("{why}");
             return refused(2);

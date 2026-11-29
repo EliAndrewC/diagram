@@ -28,7 +28,7 @@ fn fake_exe(dir: &Path) -> PathBuf {
     exe
 }
 
-fn placed(common: &Path) -> Hold {
+pub(super) fn placed(common: &Path) -> Hold {
     let h = Hold {
         utc: "2026-11-28T19:00:00Z".to_owned(),
         reason: "the hand landing of T101".to_owned(),
@@ -43,7 +43,7 @@ fn words(a: &[&str]) -> Vec<String> {
 }
 
 /// A hand-in of `sha` on the pool's log with its done ref, as `make builder-done` leaves one.
-fn hand_in(root: &Path, sha: &str) {
+pub(super) fn hand_in(root: &Path, sha: &str) {
     git(root, &["update-ref", "refs/l7r/done/461-T12", sha]);
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T19:05:00Z"});
     std::fs::write(root.join(".git/builder-pool.log"), format!("{done}\n")).unwrap();
@@ -483,3 +483,5 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
     assert_eq!(release(&common, true, &start).code, 3);
     assert_eq!(calls.get(), 2);
 }
+
+mod hand;

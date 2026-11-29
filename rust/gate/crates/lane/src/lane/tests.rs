@@ -288,3 +288,25 @@ fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
     let said = ask(&["status"], root);
     assert!(said.stdout.ends_with("lane: no repair open\n"));
 }
+
+#[test]
+fn a_landing_asked_through_the_lane_is_the_land_crate_s_and_its_runner_start_is_the_release_s() {
+    let dir = repo("lane-land-held");
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    // the land crate's own usage refusal, nothing held
+    assert_eq!(
+        super::land_held(&words(&["only-one"]), dir.path(), exe).code,
+        2
+    );
+    assert!(!dir.path().join(".git/l7r-lane/hold.json").exists());
+    // the release's start: outside a repository it names the directory, in one it starts the runner as `make lane-release` does
+    let out = l7r_gate_core::ci::fixtures::scratch("lane-land-held-out");
+    assert_eq!(super::in_lane(None, &out, exe).code, 1);
+    let started = super::in_lane(Some(&dir.path().join(".git")), dir.path(), exe);
+    assert!(
+        started.stderr.contains("/no/such/l7r-gate lane --work"),
+        "{}",
+        started.stderr
+    );
+    super::say("");
+}
