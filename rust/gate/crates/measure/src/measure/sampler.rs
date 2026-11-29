@@ -182,6 +182,47 @@ fn rustc(proc: &Path) -> usize {
         .count()
 }
 
+/// The command names of the builds' own processes: the compiler, cargo, and the linkers it runs.
+const BUILDS: [&str; 9] = [
+    "rustc", "cargo", "cc", "c++", "ld", "ld.lld", "rust-lld", "collect2", "mold",
+];
+
+/// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its command name and resident bytes (`VmRSS` of its `status`), a process of
+/// the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build script) left out - so a
+/// resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4 to 3.2 GiB over six
+/// hours and no sample said so: `dev/measurements/2026-11-28/t35-builders/`). None where no process gives a size.
+fn largest(proc: &Path) -> Option<(String, u64)> {
+    std::fs::read_dir(proc)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| {
+            e.file_name()
+                .to_string_lossy()
+                .bytes()
+                .all(|b| b.is_ascii_digit())
+        })
+        .filter_map(|e| {
+            let dir = e.path();
+            let comm = read(&dir.join("comm")).trim().to_owned();
+            let built = std::fs::read_link(dir.join("exe"))
+                .is_ok_and(|exe| exe.components().any(|c| c.as_os_str() == "target"));
+            if comm.is_empty() || built || BUILDS.contains(&comm.as_str()) {
+                return None;
+            }
+            let status = read(&dir.join("status"));
+            let kb: u64 = status
+                .lines()
+                .find_map(|l| l.strip_prefix("VmRSS:"))?
+                .split_whitespace()
+                .next()?
+                .parse()
+                .ok()?;
+            Some((comm, kb * 1024))
+        })
+        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+}
+
 /// The start time of process `pid` (the 22nd field of its `stat`, read after the command name's last `)`); none where it is gone
 /// or a zombie.
 fn began(proc: &Path, pid: u32) -> Option<u64> {
@@ -219,8 +260,8 @@ fn now() -> u64 {
 
 /// ONE SAMPLE at `secs`: anonymous memory (`anon`, the in-use figure here: shmem and unreclaimable slab are zero, the rest of
 /// `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
-/// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, and who holds each
-/// held pool tree. A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
+/// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
+/// held pool tree, and the largest process outside the builds (`top`, `top_rss`: [`largest`]). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
 /// `/proc/pressure/cpu` is not there).
 #[must_use]
 pub fn sample(env: &Env, secs: u64) -> Value {
@@ -250,6 +291,10 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         "rustc": rustc(&env.proc),
         "held": held,
     });
+    if let (Some((comm, rss)), Some(fields)) = (largest(&env.proc), row.as_object_mut()) {
+        fields.insert("top".to_owned(), Value::from(comm));
+        fields.insert("top_rss".to_owned(), Value::from(rss));
+    }
     if let Some(fields) = row.as_object_mut() {
         fields.retain(|_, v| !v.is_null());
     }

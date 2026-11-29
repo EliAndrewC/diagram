@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::{began, cli, exec_live, sample, verb, work, Env, DIR, FILE, KEPT, PID};
 
-fn put(path: &Path, text: &str) {
+pub(super) fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
@@ -21,14 +21,14 @@ fn told(argv: &[String]) -> std::io::Error {
     std::io::Error::other("told")
 }
 
-fn words(a: &[&str]) -> Vec<String> {
+pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
 /// A clone's git directory with fixture cgroup and `/proc` files: 2 GiB anonymous of 10, two `rustc`, two pool trees held - and the
 /// lane's tree, which `held` leaves out (461 T59: the sampler started 09:44:04Z on 2026-11-27, before T13 landed, listed `lane` in 215
 /// samples).
-fn world(tag: &str) -> (TempDir, Env) {
+pub(super) fn world(tag: &str) -> (TempDir, Env) {
     let dir = TempDir::new(&format!("sampler-{tag}"));
     let (common, cgroup, proc) = (dir.join("git"), dir.join("cgroup"), dir.join("proc"));
     put(
@@ -334,7 +334,7 @@ fn run_is_the_loop_as_this_process_and_the_door_finds_the_clone() {
 }
 
 /// A sampler's line at `secs` past noon: `anon` in GiB, the memory stall so far in seconds, the load, the trees held.
-fn row(secs: u64, anon: f64, stall: f64, load: f64, held: usize) -> String {
+pub(super) fn row(secs: u64, anon: f64, stall: f64, load: f64, held: usize) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -350,7 +350,7 @@ fn row(secs: u64, anon: f64, stall: f64, load: f64, held: usize) -> String {
     .to_string()
 }
 
-fn report(env: &Env, args: &[&str]) -> String {
+pub(super) fn report(env: &Env, args: &[&str]) -> String {
     let r = verb(&words(&[&["report"], args].concat()), env);
     assert_eq!((r.code, r.stderr.as_str()), (0, ""));
     r.stdout
@@ -394,17 +394,17 @@ fn the_report_s_rows_are_the_counts_held_and_its_arithmetic_holds() {
     let got: Vec<&str> = out.lines().collect();
     assert_eq!(got[0], format!("sampler-report: {} - 24 samples, 2026-11-26T12:00:00Z to 2026-11-26T12:07:10Z (7.2 minutes); memory.max 10.00 GiB, 22 cores, margin 7 GiB (L7R_MEM_MARGIN_GIB, a GUESS knob)", env.samples().display()));
     // held 2: median of 1.0..2.9 is the mean of 1.9 and 2.0; the 95th of twenty is the 19th, 2.8; nineteen rises of 0.5 s
-    assert_eq!(got[3], "     2 |      20 | 1.95 / 2.80 / 2.90 | 29% | 0 | 9.5 / 4.8 | 19.0 | 10.5 / 19.0 / 20.0 | 0.9x | 19 | 1");
+    assert_eq!(got[3], "     2 |    2 |      20 | 0.05 | 1.95 / 2.70 / 2.80 / 2.90 | 29% | 0 | 0 | 9.5 / 4.8 | 19.0 | 10.5 / 19.0 / 20.0 | 0.9x | 19 | 1 | 0, 0.00 | 0.00 | -");
     // held 3: the pair across the gap is in no row, so three rises of 1 s; 4.0 and 5.0 are the middle two of four
-    assert_eq!(got[4], "     3 |       4 | 4.50 / 7.50 / 7.50 | 75% | 1 | 3.0 / 1.5 | 6.0 | 44.0 / 44.0 / 44.0 | 2.0x | 43 | 0");
-    assert_eq!(got[2], "   all |      24 | 2.15 / 5.00 / 7.50 | 75% | 1 | 12.5 / 6.2 | 25.0 | 12.5 / 44.0 / 44.0 | 2.0x | 43 | 1");
+    assert_eq!(got[4], "     3 |    3 |       4 | 0.01 | 4.50 / 7.50 / 7.50 / 7.50 | 75% | 0 | 1 | 3.0 / 1.5 | 6.0 | 44.0 / 44.0 / 44.0 | 2.0x | 43 | 0 | 0, 0.00 | 0.00 | -");
+    assert_eq!(got[2], "   all |    - |      24 | 0.06 | 2.15 / 4.00 / 5.00 / 7.50 | 75% | 0 | 1 | 12.5 / 6.2 | 25.0 | 12.5 / 44.0 / 44.0 | 2.0x | 43 | 1 | 0, 0.00 | 0.00 | -");
     // the sampled memory.current peak (twice 7.5 GiB) is over the cgroup's memory.peak of 9 GiB: said
     assert!(got[5].starts_with("  memory.current: sampled peak 15.00 GiB; the cgroup's memory.peak 9.00 GiB at the last sample, risen 0.00 GiB in the window - DISAGREE"), "{}", got[5]);
     assert!(got[6].starts_with("  gaps: 1 (two samples more than 120 s apart"));
     assert!(got[6].ends_with("lines that are no sample: 2"));
     // the whole of both files: the earlier file's sample is the row held 1, its two bad lines counted; a window with nothing
     let whole = report(&env, &[]);
-    assert!(whole.contains("\n     1 |       1 | 0.50 / 0.50 / 0.50 | 5% | 0 | - / - | - | 0.5 / 0.5 / 0.5 | 0.0x | 0 | -\n"), "{whole}");
+    assert!(whole.contains("\n     1 |    1 |       1 | 0.00 | 0.50 / 0.50 / 0.50 / 0.50 | 5% | 0 | 0 | - / - | - | 0.5 / 0.5 / 0.5 | 0.0x | 0 | - | 0, - | - | -\n"), "{whole}");
     assert!(whole.contains("gaps: 2 (") && whole.contains("lines that are no sample: 2\n"),);
     let until = report(
         &env,
@@ -438,12 +438,12 @@ fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     let got: Vec<&str> = out.lines().collect();
     // no memory.max and no cores in a hand log: the machine's, as the cgroup and the sampler's own count give them now
     assert!(got[0].starts_with("sampler-report: mem-samples-two.log - 2 samples, 2026-11-26T12:39:22Z to 2026-11-26T12:39:32Z (0.2 minutes); memory.max 10.00 GiB, 22 cores"), "{}", got[0]);
-    assert_eq!(got[3], "     2 |       2 | 2.00 / 3.00 / 3.00 | 30% | 0 | 2.5 / - | - | 1.9 / 2.5 / 2.5 | 0.1x | - | -");
+    assert_eq!(got[3], "     2 |    ? |       2 | 0.00 | 2.00 / 3.00 / 3.00 / 3.00 | 30% | 0 | 0 | 2.5 / - | - | 1.9 / 2.5 / 2.5 | 0.1x | - | - | 0, 0.00 | 0.00 | -");
     assert!(got[4].starts_with("  memory.current: sampled peak 8.49 GiB; the cgroup's memory.peak 9.99 GiB at the last sample"), "{}", got[4]);
-    assert!(got[7].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
-    assert_eq!(got[10], "     ? |       1 | 2.00 / 2.00 / 2.00 | 20% | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | -");
+    assert!(got[8].starts_with("sampler-report: mem-samples-three.log - 1 samples"));
+    assert_eq!(got[11], "     ? |    ? |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | - / - | - | 0.9 / 0.9 / 0.9 | 0.0x | 4 | - | 0, - | - | -");
     assert_eq!(
-        got[11],
+        got[12],
         "  memory.current: sampled peak 8.68 GiB; no memory.peak in these samples"
     );
     // no limit anywhere, and a sample with no load
@@ -453,7 +453,7 @@ fn the_report_reads_the_hand_logs_of_2026_11_26_a_table_a_file() {
     assert!(
         bare.contains("memory.max - GiB")
             && bare.contains(
-                "\n   all |       1 | 2.00 / 2.00 / 2.00 | - | 0 | - / - | - | - | 0.0x | - | -\n"
+                "\n   all |    - |       1 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | - | 0 | 0 | - / - | - | - | 0.0x | - | - | 0, - | - | -\n"
             ),
     );
     // a log that is not there is named, exit 2, the others still read
@@ -485,7 +485,7 @@ fn a_counter_that_fell_is_a_gap_and_its_pair_is_booked_to_no_row() {
     let out = report(&env, &[]);
     let got: Vec<&str> = out.lines().collect();
     // the fall is booked nowhere, and neither is that pair's rise of CPU stall; the one pair after it is: 2 s, 1 s and 4 s
-    assert_eq!(got[3], "     2 |       3 | 2.00 / 2.00 / 2.00 | 20% | 0 | 2.0 / 1.0 | 4.0 | 1.0 / 1.0 / 1.0 | 0.0x | 2 | 0");
+    assert_eq!(got[3], "     2 |    2 |       3 | 0.00 | 2.00 / 2.00 / 2.00 / 2.00 | 20% | 0 | 0 | 2.0 / 1.0 | 4.0 | 1.0 / 1.0 / 1.0 | 0.0x | 2 | 0 | 0, 0.00 | 0.00 | -");
     assert!(
         got[5].starts_with("  gaps: 1 (two samples more than 120 s apart, or a counter that fell")
     );

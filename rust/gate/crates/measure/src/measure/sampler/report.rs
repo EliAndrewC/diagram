@@ -17,6 +17,15 @@
 //! - AGAINST `memory.peak`: the cgroup's own peak is of `memory.current`, page cache included, so the report sets the sampled
 //!   `cur` peak beside it - a sampled peak over the cgroup's is a broken report - and says how far `memory.peak` rose in the
 //!   window, which is what the samples can have missed between two of them.
+//! - THE BUILDER-COUNT QUESTION IN ONE COMMAND (461 T163; what 461 T35's own script printed, `dev/measurements/2026-11-28/
+//!   t35-builders/t35-analyze.py`): a row is keyed by the trees held AND the code builders among them (`code`: a held tree whose
+//!   brief's kind is not `measurement`, by the pool's log, [`beside`]) - a measurement's tree compiles nothing of its own - and
+//!   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's
+//!   seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no row), the hand-ins (the pool's `done` lines) a
+//!   clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and the largest process outside the builds
+//!   the samples name (`top`, `top_rss`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
+//!   or a wait is booked, as a span's seconds are, to the row of the sample before it, where that span is counted: a hand-in's
+//!   `done` line is written the second before its tree's release, so booking it after would put most at a tree fewer.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -26,6 +35,9 @@ use serde_json::{Map, Value};
 
 use super::{reply, Env, DIR, FILE, KEPT};
 use crate::Reply;
+
+pub mod beside;
+use beside::Beside;
 
 /// The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
 /// load is no gap and a stopped sampler is.
@@ -74,6 +86,9 @@ struct Sample {
     row: Map<String, Value>,
 }
 
+/// A row's key: the trees held, and the code builders among them (none where the sample names no holders).
+type Key = (Option<u64>, Option<u64>);
+
 impl Sample {
     fn num(&self, key: &str) -> Option<f64> {
         self.row.get(key).and_then(Value::as_f64)
@@ -114,17 +129,30 @@ struct Bucket {
     anon: Vec<f64>,
     load: Vec<f64>,
     over: usize,
+    within: usize,
     rustc: Option<f64>,
     stall: BTreeMap<&'static str, f64>,
+    secs: f64,
+    dones: u32,
+    wait_s: f64,
+    top: Option<(String, f64)>,
 }
 
 const COUNTERS: [&str; 4] = ["mem_some_us", "mem_full_us", "cpu_some_us", "oom_kill"];
 
 impl Bucket {
-    fn take(&mut self, s: &Sample, margin: f64) {
+    fn take(&mut self, s: &Sample, margin: f64, max: Option<f64>) {
         let anon = s.num("anon").unwrap_or(0.0);
         self.anon.push(anon);
         self.over += usize::from(anon > margin * GIB);
+        self.within += usize::from(s.num("max").or(max).is_some_and(|m| anon > m - GIB));
+        if let (Some(comm), Some(rss)) =
+            (s.row.get("top").and_then(Value::as_str), s.num("top_rss"))
+        {
+            if self.top.as_ref().is_none_or(|(_, was)| rss > *was) {
+                self.top = Some((comm.to_owned(), rss));
+            }
+        }
         self.load.extend(s.num("load1"));
         self.rustc = s
             .num("rustc")
@@ -142,29 +170,117 @@ fn median(sorted: &[f64]) -> f64 {
     }
 }
 
-/// The nearest-rank 95th percentile: the sample at `ceil(0.95 n)`.
-fn p95(sorted: &[f64]) -> f64 {
-    sorted[(sorted.len() * 95).div_ceil(100) - 1]
+/// The nearest-rank percentile `p`: the sample at `ceil(p n / 100)`.
+fn rank(sorted: &[f64], p: usize) -> f64 {
+    sorted[(sorted.len() * p).div_ceil(100) - 1]
 }
 
-/// `median / 95th / max` of `values` over `unit`, `-` for none.
-fn three(values: &[f64], unit: f64, places: usize) -> String {
+/// `median / <each rank> / max` of `values` over `unit`, `-` for none.
+fn spread(values: &[f64], ranks: &[usize], unit: f64, places: usize) -> String {
     let mut sorted = values.to_vec();
     sorted.sort_by(f64::total_cmp);
     if sorted.is_empty() {
         return "-".to_owned();
     }
     let show = |v: f64| format!("{:.places$}", v / unit);
-    format!(
-        "{} / {} / {}",
-        show(median(&sorted)),
-        show(p95(&sorted)),
-        show(sorted[sorted.len() - 1])
-    )
+    let mut parts = vec![show(median(&sorted))];
+    parts.extend(ranks.iter().map(|p| show(rank(&sorted, *p))));
+    parts.push(show(sorted[sorted.len() - 1]));
+    parts.join(" / ")
+}
+
+/// The code builders among a sample's holders: those whose brief's kind is not `measurement`; none where it names no holders.
+fn code(s: &Sample, beside: &Beside) -> Option<u64> {
+    let held = s.row.get("held")?.as_array()?;
+    let n = held
+        .iter()
+        .filter_map(Value::as_str)
+        .filter(|h| beside.kind(h, s.at) != Some("measurement"))
+        .count();
+    u64::try_from(n).ok()
 }
 
 fn opt(value: Option<f64>, unit: f64, places: usize) -> String {
     value.map_or_else(|| "-".to_owned(), |v| format!("{:.places$}", v / unit))
+}
+
+/// Each hand-in and slot wait of `beside` booked by `booked` (each sample's counted span's row) into `all` and `rows`; the
+/// tree-hours of the rows.
+fn book(
+    window: &[Sample],
+    booked: &[Option<Key>],
+    beside: &Beside,
+    all: &mut Bucket,
+    rows: &mut BTreeMap<Key, Bucket>,
+) -> f64 {
+    let at = |t: f64| {
+        booked
+            .get(window.partition_point(|s| s.at < t))
+            .copied()
+            .flatten()
+    };
+    for t in &beside.dones {
+        if let Some(key) = at(*t) {
+            all.dones += 1;
+            rows.entry(key).or_default().dones += 1;
+        }
+    }
+    let mut tree_hours = 0.0;
+    for ((held, _), b) in rows.iter() {
+        #[expect(clippy::cast_precision_loss, reason = "a count of trees")]
+        let trees = held.unwrap_or(0) as f64;
+        tree_hours += trees * b.secs / 3600.0;
+    }
+    for (t, secs) in &beside.waits {
+        if let Some(key) = at(*t) {
+            all.wait_s += secs;
+            rows.entry(key).or_default().wait_s += secs;
+        }
+    }
+    tree_hours
+}
+
+/// One row of the table into `out`: `tree_h` the tree-hours its slot waits are read over, `limits` memory.max and the cores.
+fn row_line(
+    out: &mut String,
+    label: &str,
+    coded: &str,
+    b: &Bucket,
+    tree_h: f64,
+    limits: (Option<f64>, f64),
+) {
+    let (max, cores) = limits;
+    let peak = b.anon.iter().copied().fold(0.0, f64::max);
+    let top = b.load.iter().copied().fold(0.0, f64::max);
+    let stall = |k: &str| opt(b.stall.get(k).copied(), 1e6, 1);
+    let hours = b.secs / 3600.0;
+    let per = |n: f64, over: f64| {
+        if over > 0.0 {
+            format!("{:.2}", n / over)
+        } else {
+            "-".to_owned()
+        }
+    };
+    let _ = writeln!(
+        out,
+        "  {label:>4} | {coded:>4} | {:>7} | {hours:.2} | {} | {} | {} | {} | {} / {} | {} | {} | {:.1}x | {} | {} | {}, {} | {} | {}",
+        b.anon.len(),
+        spread(&b.anon, &[90, 95], GIB, 2),
+        max.map_or_else(|| "-".to_owned(), |m| format!("{:.0}%", 100.0 * peak / m)),
+        b.within,
+        b.over,
+        stall("mem_some_us"),
+        stall("mem_full_us"),
+        stall("cpu_some_us"),
+        spread(&b.load, &[95], 1.0, 1),
+        top / cores,
+        opt(b.rustc, 1.0, 0),
+        opt(b.stall.get("oom_kill").copied(), 1.0, 0),
+        b.dones,
+        per(f64::from(b.dones), hours),
+        per(b.wait_s / 60.0, tree_h),
+        b.top.as_ref().map_or_else(|| "-".to_owned(), |(comm, rss)| format!("{comm} {:.2} GiB", rss / GIB))
+    );
 }
 
 /// THE TABLE over `list`, named `source`: the head line, a row for all and for each count held, then the lines beneath.
@@ -177,6 +293,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         );
         return out;
     };
+    let beside = &beside::read(&env.common, first.at);
     let live_max = super::read(&env.cgroup.join("memory.max"))
         .trim()
         .parse::<f64>()
@@ -185,13 +302,19 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     #[expect(clippy::cast_precision_loss, reason = "a count of cores")]
     let cores = last.num("cores").unwrap_or(env.cores as f64);
     let mut all = Bucket::default();
-    let mut rows: BTreeMap<Option<u64>, Bucket> = BTreeMap::new();
+    let mut rows: BTreeMap<Key, Bucket> = BTreeMap::new();
     let mut gaps = 0;
     let mut before: Option<&Sample> = None;
+    // each sample's pair with the one before, where counted: the row of the EARLIER sample (what the sampler saw over the span),
+    // which the span's seconds and any hand-in or wait inside it are booked to
+    let mut booked: Vec<Option<Key>> = Vec::with_capacity(window.len());
+    let mut was: Option<Key> = None;
     for s in window {
-        all.take(s, env.margin_gib);
-        let row = rows.entry(s.held).or_default();
-        row.take(s, env.margin_gib);
+        let key = (s.held, code(s, beside));
+        all.take(s, env.margin_gib, max);
+        let row = rows.entry(key).or_default();
+        row.take(s, env.margin_gib, max);
+        let mut counted = None;
         if let Some(b) = before {
             let rises: Vec<(&str, f64)> = COUNTERS
                 .iter()
@@ -204,10 +327,20 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
                     *all.stall.entry(key).or_default() += rise;
                     *row.stall.entry(key).or_default() += rise;
                 }
+                all.secs += s.at - b.at;
+                counted = was;
             }
         }
+        booked.push(counted);
         before = Some(s);
+        was = Some(key);
     }
+    for (i, key) in booked.iter().enumerate() {
+        if let (Some(key), Some(b)) = (key, i.checked_sub(1).and_then(|j| window.get(j))) {
+            rows.entry(*key).or_default().secs += window[i].at - b.at;
+        }
+    }
+    let tree_hours = book(window, &booked, beside, &mut all, &mut rows);
     let _ = writeln!(
         out,
         "sampler-report: {source} - {} samples, {} to {} ({:.1} minutes); memory.max {} GiB, {cores:.0} cores, margin {} GiB (L7R_MEM_MARGIN_GIB, a GUESS knob)",
@@ -218,30 +351,16 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         opt(max, GIB, 2),
         env.margin_gib
     );
-    let _ = writeln!(out, "  held | samples | anon GiB median / 95th / peak | peak of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills");
-    let mut line = |label: String, b: &Bucket| {
-        let peak = b.anon.iter().copied().fold(0.0, f64::max);
-        let top = b.load.iter().copied().fold(0.0, f64::max);
-        let stall = |k: &str| opt(b.stall.get(k).copied(), 1e6, 1);
-        let _ = writeln!(
-            out,
-            "  {label:>4} | {:>7} | {} | {} | {} | {} / {} | {} | {} | {:.1}x | {} | {}",
-            b.anon.len(),
-            three(&b.anon, GIB, 2),
-            max.map_or_else(|| "-".to_owned(), |m| format!("{:.0}%", 100.0 * peak / m)),
-            b.over,
-            stall("mem_some_us"),
-            stall("mem_full_us"),
-            stall("cpu_some_us"),
-            three(&b.load, 1.0, 1),
-            top / cores,
-            opt(b.rustc, 1.0, 0),
-            opt(b.stall.get("oom_kill").copied(), 1.0, 0)
-        );
+    let _ = writeln!(out, "  held | code | samples | hours | anon GiB median / 90th / 95th / peak | peak of max | within 1 GiB of max | over margin | mem stall s some / full | cpu stall s | load median / 95th / max | max over cores | rustc max | OOM kills | hand-ins, a clock hour | slot-wait min a tree-hour | largest outside the builds");
+    let mut line = |label: String, coded: String, b: &Bucket, tree_h: f64| {
+        row_line(&mut out, &label, &coded, b, tree_h, (max, cores));
     };
-    line("all".to_owned(), &all);
-    for (held, b) in &rows {
-        line(held.map_or_else(|| "?".to_owned(), |n| n.to_string()), b);
+    line("all".to_owned(), "-".to_owned(), &all, tree_hours);
+    let shown = |n: Option<u64>| n.map_or_else(|| "?".to_owned(), |n| n.to_string());
+    for ((held, coded), b) in &rows {
+        #[expect(clippy::cast_precision_loss, reason = "a count of trees")]
+        let trees = held.unwrap_or(0) as f64;
+        line(shown(*held), shown(*coded), b, trees * b.secs / 3600.0);
     }
     let cur = window
         .iter()
@@ -265,7 +384,8 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
         }
     }
     let _ = writeln!(out, "  gaps: {gaps} (two samples more than {GAP_S:.0} s apart, or a counter that fell: the stall and OOM kills across one are in no row); lines that are no sample: {skipped}");
-    let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work");
+    let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)");
+    let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top (none before 461 T163)");
     out
 }
 
@@ -322,3 +442,6 @@ fn name(path: &Path) -> String {
         .to_string_lossy()
         .into_owned()
 }
+
+#[cfg(test)]
+mod tests;

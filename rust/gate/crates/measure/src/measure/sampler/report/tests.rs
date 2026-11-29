@@ -1,0 +1,148 @@
+//! The builder-count columns (461 T163): the largest process outside the builds sampled, and the report's code builders, hours,
+//! hand-ins, slot waits and largest process, read from fixture pool and event logs beside fixture samples.
+
+use std::time::{Duration, UNIX_EPOCH};
+
+use serde_json::{json, Value};
+
+use super::super::sample;
+use super::super::tests::{put, report, row, world};
+
+#[test]
+fn a_sample_names_the_largest_process_outside_the_builds() {
+    let (dir, env) = world("largest");
+    let status = |kb: u64| format!("Name:\tx\nVmPeak:\t 99999999 kB\nVmRSS:\t {kb} kB\n");
+    for (pid, comm, kb) in [
+        ("20", "rust-analyzer", 3_000_000),
+        ("21", "claude", 900_000),
+        ("22", "rustc", 9_000_000),
+        ("23", "measure-0a1b2c3", 8_000_000),
+        ("25", "ld.lld", 7_000_000),
+    ] {
+        put(&env.proc.join(pid).join("comm"), &format!("{comm}\n"));
+        put(&env.proc.join(pid).join("status"), &status(kb));
+    }
+    // a test binary: its program under a target directory, whatever its name
+    let bin = dir.join("tree/target/debug/deps/measure-0a1b2c3");
+    put(&bin, "");
+    std::os::unix::fs::symlink(&bin, env.proc.join("23/exe")).unwrap();
+    // a process with no status, and one whose status gives no size: no size, no candidate
+    put(&env.proc.join("24/comm"), "kthreadd\n");
+    put(&env.proc.join("26/comm"), "zombie\n");
+    put(&env.proc.join("26/status"), "Name:\tzombie\n");
+    let got = sample(&env, 1_795_694_400);
+    assert_eq!(
+        (&got["top"], &got["top_rss"]),
+        (&json!("rust-analyzer"), &json!(3_000_000_u64 * 1024))
+    );
+    // none but the builds' own: no field
+    std::fs::remove_dir_all(env.proc.join("20")).unwrap();
+    std::fs::remove_dir_all(env.proc.join("21")).unwrap();
+    let bare = sample(&env, 1_795_694_400);
+    let none = (bare.get("top"), bare.get("top_rss"));
+    assert_eq!(none, (None, None));
+}
+
+/// A sampler's line at `secs` past noon with these holders and, where given, the largest process outside the builds.
+fn held_row(secs: u64, anon: f64, held: &[&str], top: Option<(&str, u64)>) -> String {
+    let mut v: Value = serde_json::from_str(&row(secs, anon, 0.0, 1.0, 0)).unwrap();
+    v["held"] = json!(held);
+    if let Some((comm, rss)) = top {
+        v["top"] = json!(comm);
+        v["top_rss"] = json!(rss);
+    }
+    v.to_string()
+}
+
+#[test]
+fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_largest_process() {
+    let (dir, env) = world("beside");
+    let held = ["461 T1", "461 T2"];
+    let mut text: Vec<String> = (0..13_u64)
+        .map(|i| {
+            let anon = if i == 6 { 9.5 } else { 2.0 };
+            let top = match i {
+                3 => Some(("rust-analyzer", 3 << 30)),
+                5 => Some(("claude", 1 << 30)),
+                _ => None,
+            };
+            held_row(i * 10, anon, &held, top)
+        })
+        .collect();
+    // then T2's tree released: two samples with one held
+    text.extend([130, 140].map(|secs| held_row(secs, 2.0, &held[..1], None)));
+    put(&env.samples(), &(text.join("\n") + "\n"));
+    let tree = |n: &str| dir.join(n).to_string_lossy().into_owned();
+    let pool = [
+        json!({"utc": "2026-11-26T11:59:00Z", "event": "take", "tree": tree("b1"), "detail": "461 T1"}),
+        json!({"utc": "2026-11-26T11:59:00Z", "event": "brief", "tree": tree("b1"), "detail": "461 T1", "kind": "fix"}),
+        json!({"utc": "2026-11-26T11:59:01Z", "event": "brief", "tree": tree("b2"), "detail": "461 T2", "kind": "measurement"}),
+        json!({"utc": "2026-11-26T11:00:00Z", "event": "done", "tree": tree("b9"), "detail": "461 T9"}),
+        json!({"utc": "2026-11-26T12:00:35Z", "event": "done", "tree": tree("b3"), "detail": "461 T3", "handed_in": true}),
+        // T2's hand-in, the second before its release: booked to the sample before it, two held
+        json!({"utc": "2026-11-26T12:02:05Z", "event": "done", "tree": tree("b2"), "detail": "461 T2", "handed_in": true}),
+    ];
+    let lines: Vec<String> = pool.iter().map(Value::to_string).collect();
+    put(
+        &env.common.join("builder-pool.log"),
+        &(lines.join("\n") + "\nnot json\n"),
+    );
+    let wait = |clone: &str, scratch: bool| {
+        let mut v = json!({"ev": "Phase", "src": "rust", "step": "slot-wait", "t0": "2026-11-26T12:00:05.000Z",
+            "t1": "2026-11-26T12:01:05.000Z", "make": "builder-checks", "clone": clone});
+        if scratch {
+            v["scratch"] = json!(true);
+        }
+        v.to_string()
+    };
+    // the pool tree's wait counts, NUL bytes and all; the clone's own, a scratch wait and another step do not
+    let events = env.common.join("l7r-events");
+    put(
+        &events.join("461-landing-lane.jsonl"),
+        &format!(
+            "{}\u{0}\n{}\n{}\n{}\n{{\"slot-wait\" broken\n",
+            wait(&tree("b1"), false),
+            wait(&tree("diagram-backlog"), false),
+            wait(&tree("b1"), true),
+            wait(&tree("b1"), false).replace("\"slot-wait\"", "\"build\""),
+        ),
+    );
+    // a log last written long before the window is not read
+    let old = events.join("400-old.jsonl");
+    put(&old, &(wait(&tree("b1"), false) + "\n"));
+    std::fs::File::options()
+        .write(true)
+        .open(&old)
+        .unwrap()
+        .set_modified(UNIX_EPOCH + Duration::from_secs(1_600_000_000))
+        .unwrap();
+    put(&events.join("samples-note.txt"), &wait(&tree("b1"), false));
+    let out = report(&env, &[]);
+    let got: Vec<&str> = out.lines().collect();
+    let columns = "  held | code | samples | hours | anon GiB median / 90th / 95th / peak |";
+    assert_eq!(&got[1][..columns.len()], columns);
+    // one held after the release: its one span of 10 s, no hand-in; the span into it is the two-held row's
+    let one = (
+        &got[3][..30],
+        got[3].rsplit(" | ").take(3).collect::<Vec<_>>(),
+    );
+    assert_eq!(
+        one,
+        (
+            "     1 |    1 |       2 | 0.00",
+            vec!["-", "0.00", "0, 0.00"]
+        )
+    );
+    // two held, one a measurement; thirteen spans, 130 s; two hand-ins over 130/3600 h; one minute's wait over 260/3600 tree-hours
+    assert_eq!(got[4], "     2 |    1 |      13 | 0.04 | 2.00 / 2.00 / 9.50 / 9.50 | 95% | 1 | 1 | 0.0 / 0.0 | 0.0 | 1.0 / 1.0 / 1.0 | 0.0x | 12 | 1 | 2, 55.38 | 13.85 | rust-analyzer 3.00 GiB");
+    let all: Vec<&str> = got[2].rsplit(" | ").take(3).collect();
+    assert_eq!(all, ["rust-analyzer 3.00 GiB", "13.33", "2, 51.43"]);
+    // the brief comes after the samples: no kind yet, so a code builder
+    let late = pool[2].to_string().replace("11:59:01", "13:00:00");
+    put(
+        &env.common.join("builder-pool.log"),
+        &(lines[..2].join("\n") + "\n" + &late + "\n"),
+    );
+    let out = report(&env, &[]);
+    assert!(out.contains("\n     2 |    2 |      13 | 0.04 | "), "{out}");
+}
