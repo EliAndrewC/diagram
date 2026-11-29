@@ -74,7 +74,9 @@ impl Make {
             .borrow_mut()
             .push((tree.to_path_buf(), target.to_owned()));
         let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
-        text.push_str(&format!("ran {target}\n"));
+        text.push_str("ran ");
+        text.push_str(target);
+        text.push('\n');
         std::fs::write(attempt, text).unwrap();
         self.codes
             .iter()

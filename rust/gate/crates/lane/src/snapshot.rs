@@ -169,8 +169,8 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
 /// Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again.
 fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
     let began = (t.now)();
-    let n = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
-    let id = format!("check-{n}");
+    let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
+    let id = format!("check-{nth}");
     let tree = (t.tree)(s)?;
     let changes = chain(&tree, d, s);
     line(
@@ -190,11 +190,11 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
     let mut red = Vec::new();
     let mut code = 0;
     for target in t.checks {
-        let c = (t.make)(&tree, target, &attempt);
-        if c != 0 {
+        let exit = (t.make)(&tree, target, &attempt);
+        if exit != 0 {
             red.push(target.clone());
             if code == 0 {
-                code = c;
+                code = exit;
             }
         }
     }

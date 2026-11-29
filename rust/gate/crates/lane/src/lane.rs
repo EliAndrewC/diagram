@@ -39,16 +39,16 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             let lane = runner::start(c, &exe, "setsid", runner::START_WAIT_S);
             both(
                 lane,
-                runner::check::start(c, &exe, "setsid", runner::START_WAIT_S),
+                &runner::check::start(c, &exe, "setsid", runner::START_WAIT_S),
             )
         }),
         ["stop"] => in_clone(&|c| {
             let lane = runner::stop(c, false, runner::STOP_WAIT_S);
-            both(lane, runner::check::stop(c, false, runner::STOP_WAIT_S))
+            both(lane, &runner::check::stop(c, false, runner::STOP_WAIT_S))
         }),
         ["stop", "--now"] => in_clone(&|c| {
             let lane = runner::stop(c, true, runner::STOP_WAIT_S);
-            both(lane, runner::check::stop(c, true, runner::STOP_WAIT_S))
+            both(lane, &runner::check::stop(c, true, runner::STOP_WAIT_S))
         }),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them
@@ -102,7 +102,7 @@ fn nowhere(cwd: &Path) -> Reply {
 }
 
 /// Two runners' replies as one: their words in order, the worse exit (461 T135).
-fn both(a: Reply, b: Reply) -> Reply {
+fn both(a: Reply, b: &Reply) -> Reply {
     reply(
         a.stdout + &b.stdout,
         a.stderr + &b.stderr,
