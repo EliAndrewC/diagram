@@ -65,8 +65,8 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref>] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane\n";
-const RESERVED: &str = "builder-tree: refused - `lane` is the landing lane's reserved holder (feature 461 D1): no task takes, frees or adopts a tree by it; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref>] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
+const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
 const LOCK: &str = "builder-pool.lock";
@@ -181,9 +181,9 @@ pub(crate) fn task_list(t: &str) -> Vec<String> {
         .collect()
 }
 
-/// `tree` is held by one of `tasks` (of `feature`, where both name one); the lane's tree by none.
+/// `tree` is held by one of `tasks` (of `feature`, where both name one); a reserved tree (the lane's, the correctness tier's) by none.
 pub(crate) fn holds(tree: &Tree, tasks: &[String], feature: &str) -> bool {
-    !tree.lane()
+    !tree.reserved()
         && tree.tasks.iter().any(|t| tasks.contains(t))
         && (feature.is_empty() || tree.feature.is_empty() || tree.feature == feature)
 }
@@ -373,14 +373,16 @@ pub(crate) fn refused(why: String) -> Reply {
     reply(String::new(), why, 2)
 }
 
-/// The builders' trees of `trees`, the lane's not counted: what the cap holds to.
+/// The builders' trees of `trees`, the reserved ones not counted: what the cap holds to.
 fn builders(trees: &[Tree]) -> usize {
-    trees.iter().filter(|t| !t.lane()).count()
+    trees.iter().filter(|t| !t.reserved()).count()
 }
 
-/// `tasks` names the lane's reserved holder.
+/// `tasks` names a reserved holder: the lane's or the correctness tier's (461 T135).
 fn reserved(tasks: &[String]) -> bool {
-    tasks.iter().any(|t| t == builder_pool::LANE)
+    tasks
+        .iter()
+        .any(|t| t == builder_pool::LANE || t == builder_pool::CHECK)
 }
 
 /// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the clone - else `<clone>-land`.
@@ -488,7 +490,7 @@ fn take(
     }
     if builders(&trees) >= env.cap {
         let _ = writeln!(notes, "builder-tree: refused - the pool is at its cap of {} (L7R_BUILDER_POOL) and none is free:", env.cap);
-        for t in trees.iter().filter(|t| !t.lane()) {
+        for t in trees.iter().filter(|t| !t.reserved()) {
             let _ = writeln!(
                 notes,
                 "  {}  held by {} since {}",
@@ -654,10 +656,11 @@ fn size_word(line: &str) -> String {
 
 fn list(p: &Pool, env: &Env) -> Reply {
     let trees = builder_pool::read_all(&p.common);
-    let lane = if trees.iter().any(Tree::lane) {
-        ", and the lane's tree"
-    } else {
-        ""
+    let lane = match (trees.iter().any(Tree::lane), trees.iter().any(Tree::check)) {
+        (true, true) => ", and the lane's and the correctness tier's trees",
+        (true, false) => ", and the lane's tree",
+        (false, true) => ", and the correctness tier's tree",
+        (false, false) => "",
     };
     let mut out = format!(
         "builder-trees: {} of {} (the cap, L7R_BUILDER_POOL){lane}, of {}\n",
@@ -702,7 +705,13 @@ fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
             "builder-tree-drop: {arg} is not a pool tree (make builder-trees lists them)\n"
         ));
     };
-    if trees[i].lane() {
+    if trees[i].check() {
+        if let Some(why) = check::busy(&p.common) {
+            return refused(format!(
+                "builder-tree-drop: {arg} is the correctness tier's tree and {why} first\n"
+            ));
+        }
+    } else if trees[i].lane() {
         if let Some(why) = lane_busy(&p.common) {
             return refused(format!(
                 "builder-tree-drop: {arg} is the lane's tree and {why} first\n"
@@ -795,7 +804,7 @@ fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &Env) -> Rep
         // the landings' and the review's trees are their tools' (`land-alone.sh`, `land-tooling.sh`, `review-tree.sh`), but the
         // lane's, which joins as its own (feature 461 D1)
         .filter(|w| {
-            lane || !["-land", "-tooling", "-review"]
+            lane || !["-land", "-tooling", "-review", "-check"]
                 .iter()
                 .any(|s| w.ends_with(s))
         })
@@ -960,11 +969,13 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
             adopt(&p, t, &task_list(arg(2)), &feature_key(arg(3)), env)
         }
         ("lane", _) => lane_start(&p, env),
+        ("check", c) => check::check(&p, c, env),
         _ => refused(USAGE.to_owned()),
     }
 }
 
 mod base;
+mod check;
 mod env;
 mod settled;
 mod start;

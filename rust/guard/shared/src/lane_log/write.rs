@@ -19,7 +19,8 @@ use serde_json::{json, Map, Value};
 use crate::lane_wake::{DIR, FILE};
 
 /// The events of data-model.md's tables, the only ones [`append`] writes.
-pub const EVENTS: [&str; 19] = [
+// GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
+pub const EVENTS: [&str; 21] = [
     "start",
     "stop",
     "batch",
@@ -39,6 +40,10 @@ pub const EVENTS: [&str; 19] = [
     "knob",
     // `staging` took main (461 T131, plan D18): `main`, `to`; or could not: `main`, `conflict` (the files), `repair`
     "take-main",
+    // the correctness tier froze `staging`'s tip (461 T135, plan D20): `tier`, `id`, `snapshot`, `develop`, `changes`
+    "snapshot",
+    // the correctness tier moved `develop` to a snapshot it ran green (461 T135): `tier`, `id`, `snapshot`, `from`, `minutes`
+    "moved",
     // a change ejected by a revert commit (461 T136, plan D21 step 3): `branch`, `reverted`, `to`, `snapshot`, `with` - written
     // before its `eject` line and naming the change under `reverted`, never `change`, so the `eject` stays the last line naming it
     "revert",

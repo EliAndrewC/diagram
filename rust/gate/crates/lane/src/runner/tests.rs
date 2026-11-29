@@ -532,17 +532,31 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
 }
 
 #[test]
-fn the_check_tier_s_runner_start_is_a_seam_that_passes_the_hand_in_s_reply_through() {
-    // 461 T133: the correctness tier's runner is 461 T135's; until then nothing is started, at either setting
+fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does() {
+    // 461 T133's seam, filled by 461 T135: only a hand-in that succeeded at `staged` asks the tier's start
+    let dir = repo("lane-hand-in-check");
+    let exe = fake_exe(dir.path());
     let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];
     let done = || l7r_gate_core::Reply {
         stdout: "handed in\n".to_owned(),
         stderr: String::new(),
         code: 0,
     };
-    for staged in [true, false] {
-        assert_eq!(on_hand_in_check_tier(&hand_in, done(), staged), done());
-    }
+    let ask = |land: &[String], d, staged| on_hand_in_check_tier(land, d, staged, dir.path(), &exe);
+    assert_eq!(ask(&hand_in, done(), false), done());
+    assert_eq!(ask(&["T01".to_owned()], done(), true), done());
+    let refused = || l7r_gate_core::Reply { code: 2, ..done() };
+    assert_eq!(ask(&hand_in, refused(), true), refused());
+    // no tiers' branches in this world: the start says so and starts nothing
+    let said = ask(&hand_in, done(), true);
+    assert_eq!(said.code, 0);
+    assert!(said
+        .stdout
+        .starts_with("handed in\nlane: the correctness tier has no staging and develop branches"));
+    assert!(super::check::holder(&common_of(dir.path())).is_none());
+    let nowhere = l7r_gate_core::ci::fixtures::scratch("lane-hand-in-check-norepo");
+    let lost = on_hand_in_check_tier(&hand_in, done(), true, nowhere.path(), &exe);
+    assert_eq!(lost, done());
 }
 
 #[test]

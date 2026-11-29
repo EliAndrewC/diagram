@@ -51,6 +51,7 @@ use serde_json::json;
 use crate::log::{self, Batch};
 
 mod built;
+pub mod check;
 pub mod run;
 
 pub(crate) use built::tool_moved;
@@ -104,7 +105,12 @@ pub fn stop_path(common: &Path) -> PathBuf {
 /// Whether a runner holds the lock: the file opened (never made) and [`free`] asked of it.
 #[must_use]
 pub fn held(common: &Path) -> bool {
-    std::fs::File::open(lock_path(common)).is_ok_and(|f| !free(&f))
+    held_at(&lock_path(common))
+}
+
+/// Whether a runner holds the lock file `lock` (the lane's, or the correctness tier's: `check::LOCK`, 461 T135).
+pub(crate) fn held_at(lock: &Path) -> bool {
+    std::fs::File::open(lock).is_ok_and(|f| !free(&f))
 }
 
 /// The probe: the lock asked for at once on `f`; true where it was got, and then let go at once by `flock -u` rather than by the
@@ -131,16 +137,20 @@ fn release(lock: std::fs::File) {
 /// signalled that dead, possibly reused, pid's group (red 1 of 60 at load 31-86, 2026-11-27). In the window this is `None`.
 #[must_use]
 pub fn holder(common: &Path) -> Option<u32> {
-    let path = lock_path(common);
-    if !held(common) {
+    holder_at(&lock_path(common))
+}
+
+/// [`holder`] of the lock file `path` (the lane's, or the correctness tier's, 461 T135).
+pub(crate) fn holder_at(path: &Path) -> Option<u32> {
+    if !held_at(path) {
         return None;
     }
-    std::fs::read_to_string(&path)
+    std::fs::read_to_string(path)
         .ok()?
         .trim()
         .parse()
         .ok()
-        .filter(|pid| holds(*pid, &path))
+        .filter(|pid| holds(*pid, path))
 }
 
 /// Whether process `pid` holds the `flock` on `lock`: one of its descriptors is that file (by device and inode) and the kernel's
@@ -880,11 +890,26 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 
 /// THE CORRECTNESS TIER'S RUNNER START AT HAND-IN (461 T133, plan D17 step 5, D20): at `staged` (`staged`, the caller's reading of
 /// the clone's `hand-in-base`) a hand-in that succeeded starts both tiers' runners - the lane's by [`on_hand_in`], the correctness
-/// tier's here. THE SEAM 461 T135 FILLS: that runner is T135's to build, and until it lands there is none to start, so the hand-in's
-/// reply passes through unchanged.
+/// tier's here ([`check::start`], 461 T135), through the same program as the lane's, its line after the hand-in's and the lane's.
+/// A hold does not stop it (the tier writes neither main nor the lane's tree: [`check`]'s doc). Any other verb, a refused hand-in or
+/// another base passes the reply through unchanged; the start's failure never changes the hand-in's exit.
 #[must_use]
-pub fn on_hand_in_check_tier(land: &[String], done: Reply, staged: bool) -> Reply {
-    let _ = (land, staged);
+pub fn on_hand_in_check_tier(
+    land: &[String],
+    mut done: Reply,
+    staged: bool,
+    cwd: &Path,
+    exe: &Path,
+) -> Reply {
+    if land.first().map(String::as_str) != Some("--hand-in") || done.code != 0 || !staged {
+        return done;
+    }
+    let Some(common) = crate::lane::common_dir(cwd) else {
+        return done;
+    };
+    let started = check::start(&common, &runner_exe(&common, exe), "setsid", START_WAIT_S);
+    done.stdout += &started.stdout;
+    done.stderr += &started.stderr;
     done
 }
 
