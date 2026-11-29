@@ -133,8 +133,8 @@ fn land_or_hand_in(args: &[String]) -> Reply {
     // the runner start timed as the hand-in's `lane-start` Phase line (feature 462 T586, the land crate's `phase.rs`)
     let (began, started) = (std::time::SystemTime::now(), done.code == 0 && serves);
     let reply = l7r_gate_lane::runner::on_hand_in(args, done, serves, &here(), &exe());
-    // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135 builds it)
-    let reply = l7r_gate_lane::runner::on_hand_in_check_tier(args, reply, staged);
+    // 461 T133, plan D17 step 5: at `staged` the correctness tier's runner too (461 T135)
+    let reply = l7r_gate_lane::runner::on_hand_in_check_tier(args, reply, staged, &here(), &exe());
     land::hand_in_lane_started(args, &here(), began, started);
     reply
 }

@@ -1,0 +1,154 @@
+//! THE CORRECTNESS TIER'S TREE (feature 461 T135, plan D20): `<clone>-check`, made once by `builder-tree check` under the reserved
+//! holder `check` - no handout takes it, the cap does not count it, no task names the word - brought to the commit asked (default
+//! `staging`, else HEAD) over whatever it held, made again where gone from disk, and dropped only while its runner does not live.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{commit, git, put};
+
+use super::{env, pool_of, words, world};
+use crate::builder_tree::run;
+
+fn registry(root: &Path) -> String {
+    std::fs::read_to_string(root.join(".git/builder-pool.json")).unwrap_or_default()
+}
+
+#[test]
+fn the_correctness_tier_s_tree_is_made_once_held_by_check_and_outside_the_cap() {
+    let (dir, root) = world("pool-check");
+    let mut e = env(&dir);
+    e.cap = 1;
+    let tree = dir.join("repo-check");
+    let tree_text = tree.to_string_lossy().into_owned();
+    let made = run(&words(&["check"]), &root, &e);
+    assert_eq!(made.code, 0, "{}", made.stderr);
+    assert_eq!(made.stdout, format!("{tree_text}\n"));
+    assert!(
+        made.stderr.contains("is made, held by check"),
+        "{}",
+        made.stderr
+    );
+    assert!(registry(&root).contains("\"check\""));
+    // no staging branch: the clone's HEAD
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    // the builders' reading leaves it out, and the cap of 1 is one builder's tree beside it
+    assert!(pool_of(&root).is_empty());
+    let b1 = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(b1.code, 0, "{}", b1.stderr);
+    assert_ne!(b1.stdout, made.stdout);
+    let full = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert!(full.stderr.contains("at its cap of 1"), "{}", full.stderr);
+    assert!(!full.stderr.contains("repo-check"), "{}", full.stderr);
+    let listed = run(&words(&["list"]), &root, &e);
+    assert!(
+        listed
+            .stdout
+            .contains("(the cap, L7R_BUILDER_POOL), and the correctness tier's tree"),
+        "{}",
+        listed.stdout
+    );
+    // the word is reserved
+    for asked in [&["take", "check", "9001"][..], &["release", "check"]] {
+        let said = run(&words(asked), &root, &e);
+        assert!(
+            said.stderr.contains("`lane` and `check` are"),
+            "{asked:?}: {}",
+            said.stderr
+        );
+    }
+    // a worktree named -check is no builder's to adopt
+    let other = dir.join("other-check");
+    git(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &other.to_string_lossy(),
+        ],
+    );
+    let adopted = run(
+        &words(&["adopt", &other.to_string_lossy(), "T09", "9001"]),
+        &root,
+        &e,
+    );
+    assert_eq!(adopted.code, 2, "{}", adopted.stdout);
+    // asked again: the same tree, no second made, whatever it held gone, at the commit asked - staging's by default
+    put(&tree, "stray.txt", "left behind\n");
+    commit(&root, "next.txt", "next\n");
+    let next = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/staging", &next]);
+    let again = run(&words(&["check"]), &root, &e);
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    assert_eq!(
+        (again.stdout.as_str(), again.stderr.as_str()),
+        (made.stdout.as_str(), "")
+    );
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), next);
+    assert!(!tree.join("stray.txt").exists());
+    assert_eq!(registry(&root).matches("\"check\"").count(), 1);
+    let at = run(&words(&["check", &head]), &root, &e);
+    assert_eq!(at.code, 0, "{}", at.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    let none = run(&words(&["check", "refs/heads/nothing"]), &root, &e);
+    assert_eq!(none.code, 2);
+    assert!(
+        none.stderr
+            .contains("could not be brought to refs/heads/nothing"),
+        "{}",
+        none.stderr
+    );
+    // gone from disk: made again at its path, its cache kept
+    std::fs::create_dir_all(e.cache.join("repo-check/debug")).unwrap();
+    std::fs::remove_dir_all(&tree).unwrap();
+    let remade = run(&words(&["check"]), &root, &e);
+    assert_eq!(remade.code, 0, "{}", remade.stderr);
+    assert!(
+        remade
+            .stderr
+            .contains("was gone from disk: made again there"),
+        "{}",
+        remade.stderr
+    );
+    assert!(e.cache.join("repo-check/debug").is_dir());
+    // a file in its way: refused, saying so
+    std::fs::remove_dir_all(&tree).unwrap();
+    std::fs::write(&tree, "in the way\n").unwrap();
+    let blocked = run(&words(&["check"]), &root, &e);
+    assert_eq!(blocked.code, 2);
+    assert!(
+        blocked
+            .stderr
+            .contains("is gone from disk and could not be made there again"),
+        "{}",
+        blocked.stderr
+    );
+    std::fs::remove_file(&tree).unwrap();
+    assert_eq!(run(&words(&["check"]), &root, &e).code, 0);
+    // the drop: refused while its runner holds its lock, then it goes
+    e.reason = "the test is done".to_owned();
+    let lock_dir = root.join(".git/l7r-lane");
+    std::fs::create_dir_all(&lock_dir).unwrap();
+    let lock = std::fs::File::create(lock_dir.join("check.lock")).unwrap();
+    assert!(l7r_shared::tool::flock(&lock, "-n"));
+    let held = run(&words(&["drop", &tree_text]), &root, &e);
+    assert_eq!(held.code, 2);
+    assert!(held.stderr.contains("is the correctness tier's tree and the correctness tier's runner lives - make lane-stop first"), "{}", held.stderr);
+    let _ = l7r_shared::tool::flock(&lock, "-u");
+    let dropped = run(&words(&["drop", &tree_text]), &root, &e);
+    assert_eq!(dropped.code, 0, "{}", dropped.stderr);
+    assert!(!registry(&root).contains("\"check\""));
+}
+
+#[test]
+fn a_correctness_tier_s_tree_that_cannot_be_made_is_refused_naming_it() {
+    let (dir, root) = world("pool-check-blocked");
+    let e = env(&dir);
+    std::fs::write(dir.join("repo-check"), "in the way\n").unwrap();
+    let said = run(&words(&["check"]), &root, &e);
+    assert_eq!(said.code, 2);
+    assert!(said.stderr.contains("could not be made"), "{}", said.stderr);
+    assert!(!registry(&root).contains("\"check\""));
+}

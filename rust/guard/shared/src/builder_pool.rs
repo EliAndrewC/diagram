@@ -34,6 +34,12 @@ pub const CAP: usize = 4;
 // GUARD_EDIT_OK: feature 461 T13 - a new operation, the lane's tree in the pool's registry under a reserved holder
 pub const LANE: &str = "lane";
 
+/// THE CORRECTNESS TIER'S RESERVED HOLDER (feature 461 T135, plan D20): its tree, `<clone>-check`, is made once by the pool
+/// (`builder-tree check`) and held by this one word as [`LANE`]'s is - never free, never handed out, outside the cap, kept by the
+/// sweep ([`read_all`]). [`Tree::reserved`] is either word; [`Tree::lane`] still names the lane's alone.
+// GUARD_EDIT_OK: feature 461 T135 - a second reserved holder, the correctness tier's tree in the pool's registry
+pub const CHECK: &str = "check";
+
 /// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
 /// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
 /// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
@@ -93,6 +99,18 @@ impl Tree {
         self.tasks.len() == 1 && self.tasks[0] == LANE
     }
 
+    /// It is the correctness tier's tree: held by [`CHECK`] alone (461 T135).
+    #[must_use]
+    pub fn check(&self) -> bool {
+        self.tasks.len() == 1 && self.tasks[0] == CHECK
+    }
+
+    /// It is a tool's tree, no builder's: the lane's or the correctness tier's ([`LANE`], [`CHECK`]).
+    #[must_use]
+    pub fn reserved(&self) -> bool {
+        self.lane() || self.check()
+    }
+
     /// Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
     #[must_use]
     pub fn holder(&self) -> String {
@@ -106,12 +124,12 @@ impl Tree {
     }
 }
 
-/// The builders' trees of the clone whose git common directory is `common`, the lane's left out ([`LANE`]); empty where none was ever
-/// made or the file cannot be read.
+/// The builders' trees of the clone whose git common directory is `common`, the reserved trees left out ([`LANE`], [`CHECK`]); empty
+/// where none was ever made or the file cannot be read.
 #[must_use]
 pub fn read(common: &Path) -> Vec<Tree> {
     let mut trees = read_all(common);
-    trees.retain(|t| !t.lane());
+    trees.retain(|t| !t.reserved());
     trees
 }
 
@@ -326,6 +344,16 @@ mod tests {
         assert_eq!(pools(&dir), vec![held.clone()]);
         assert_eq!(pools_all(&dir), vec![lane.clone(), held.clone()]);
         assert!(lane.lane() && !held.lane() && !free.lane() && lane.holder() == "lane");
+        // the correctness tier's tree (461 T135): reserved as the lane's is, out of the builders' reading, kept by the whole one
+        let check = Tree {
+            tasks: vec![CHECK.to_owned()],
+            ..lane.clone()
+        };
+        write(&common, &[check.clone(), held.clone()]).unwrap();
+        assert_eq!(read(&common), vec![held.clone()]);
+        assert_eq!(read_all(&common), vec![check.clone(), held.clone()]);
+        assert!(check.check() && check.reserved() && !check.lane() && lane.reserved());
+        assert!(!held.reserved() && !free.reserved() && check.holder() == "check");
         // 461 T134: a held tree's start, kept while the hold is the same, dropped once it is another's or free
         write(&common, &[held.clone(), free.clone()]).unwrap();
         let at = Started {

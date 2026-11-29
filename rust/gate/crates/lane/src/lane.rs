@@ -33,16 +33,23 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["status", ..] => status(cwd),
+        // both tiers' runners (461 T135, plan D20): the lane's first, whose start builds the program the correctness tier's runs
         ["start"] => in_clone(&|c| {
-            runner::start(
-                c,
-                &runner::runner_exe(c, exe),
-                "setsid",
-                runner::START_WAIT_S,
+            let exe = runner::runner_exe(c, exe);
+            let lane = runner::start(c, &exe, "setsid", runner::START_WAIT_S);
+            both(
+                lane,
+                runner::check::start(c, &exe, "setsid", runner::START_WAIT_S),
             )
         }),
-        ["stop"] => in_clone(&|c| runner::stop(c, false, runner::STOP_WAIT_S)),
-        ["stop", "--now"] => in_clone(&|c| runner::stop(c, true, runner::STOP_WAIT_S)),
+        ["stop"] => in_clone(&|c| {
+            let lane = runner::stop(c, false, runner::STOP_WAIT_S);
+            both(lane, runner::check::stop(c, false, runner::STOP_WAIT_S))
+        }),
+        ["stop", "--now"] => in_clone(&|c| {
+            let lane = runner::stop(c, true, runner::STOP_WAIT_S);
+            both(lane, runner::check::stop(c, true, runner::STOP_WAIT_S))
+        }),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them
         ["hold"] => in_clone(&|c| {
@@ -72,6 +79,7 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             crate::tiers::set(c, cwd, pair, why, &l7r_gate_core::record::repo::utc_now())
         }),
         ["--work", common] => runner::work_cli(Path::new(common), env),
+        ["--work", "--tier", "check", common] => runner::check::work_cli(Path::new(common), env),
         _ => reply(String::new(), USAGE.to_owned(), 2),
     }
 }
@@ -90,6 +98,15 @@ fn nowhere(cwd: &Path) -> Reply {
         String::new(),
         format!("lane: {} is in no git repository\n", cwd.display()),
         1,
+    )
+}
+
+/// Two runners' replies as one: their words in order, the worse exit (461 T135).
+fn both(a: Reply, b: Reply) -> Reply {
+    reply(
+        a.stdout + &b.stdout,
+        a.stderr + &b.stderr,
+        a.code.max(b.code),
     )
 }
 
@@ -146,8 +163,10 @@ fn status(cwd: &Path) -> Reply {
     let held = hold::status_line(&common, hold::now());
     let main = git(cwd, &["rev-parse", "origin/main"]);
     let built = runner::built_line(&common, &lane, main.as_deref().map(str::trim));
+    // the correctness tier's lines (461 T135, plan D20), after the lane's
+    let check = runner::check::status(&common);
     reply(
-        held + &report(&world, &subjects, &repairs) + &built,
+        held + &report(&world, &subjects, &repairs) + &built + &check,
         String::new(),
         0,
     )

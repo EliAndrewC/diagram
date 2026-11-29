@@ -179,3 +179,13 @@ The step timeline of the six smallest tasks, what each fixed step bought and the
 <!-- SOURCE: GM NOTES -->
 > Yes, go ahead and make that change now. and then I guess go ahead and run the next trial, which I suppose would just be whatever the one single next task that we would be doing now is, and then let's see how that works.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-28 (late evening): rip out what does not belong, then one measured task to staging, and he reviews it before anything moves toward develop
+
+<!-- SOURCE: GM NOTES -->
+> Okay, so I think that what we should do is rip out the linting, and then after everything that we think needs to be ripped out has been ripped out in a way that bypasses our normal procedures, then we run one single task that is small, and we measure it. And by measure it, I mean just measure the amount of time it takes for it to get to the staging branch. And then we stop and think about whether what we have done is good enough before even moving forward with getting it into develop. because I feel like if we do anything other than that kind of slow and deliberate process, then we're just going to end up jumping right back in and having 6 simultaneous, highly inefficient builders doing the wrong thing again. And since we do not have a process reviewer yet, then I need to be the process reviewer and make sure that what we are doing is sane
+<!-- END SOURCE -->
+
+The trials that followed (the session's figures, from the builders' transcripts and the hand-in's Phase lines, 2026-11-29): 461 T169
+3 min 2 s brief to staging (hand-in 42 s); 462 T591 3 min 15 s (24 s, after T590's no-map fix); 461 T121 3 min 11 s (1.4 s, after
+T592's hand-in with no checks); 462 T601 1 min 29 s (1.0 s, after T595's records move and T599's shape criterion).

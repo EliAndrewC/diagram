@@ -350,6 +350,15 @@ pub fn held_stale(
     })
 }
 
+/// The lane's own lines of `all`: the correctness tier's (`"tier": "check"`, 461 T135) left out, so its runner's `start` and `stop`
+/// lines are never read as the lane runner's death or restart. Its `owed` lines still wake the wait, read past the mark whole.
+#[must_use]
+pub fn lane_only(all: Vec<serde_json::Value>) -> Vec<serde_json::Value> {
+    all.into_iter()
+        .filter(|l| l["tier"] != crate::snapshot::TIER)
+        .collect()
+}
+
 /// The wait itself: the owed lines past the mark once there are any, a dead runner's line written first where it is owed.
 ///
 /// # Errors
@@ -364,7 +373,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             return Ok(lines);
         }
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
-        let all = log::read(w.common);
+        let all = lane_only(log::read(w.common));
         if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
             let said = awaiting_line(&b, waited, &repair);
             let fields = json!({"batch": b.id, "why": STALLED, "line": said});
@@ -392,7 +401,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
             // runner, whose lines wake this wait. A hold gone STALE over waiting work is said once ([`held_stale`]): the log and
             // the hand-ins are read only past the bound
             if h.age_s((w.now)()).is_none_or(|s| s >= w.hold_s) {
-                let lane = log::read(w.common);
+                let lane = lane_only(log::read(w.common));
                 let waiting = w.waiting.map_or_else(Vec::new, |asked| asked());
                 if let Some(line) = held_stale(&lane, &h, (w.now)(), w.hold_s, &waiting) {
                     let fields = json!({"why": HOLD, "held_since": h.utc, "line": line});

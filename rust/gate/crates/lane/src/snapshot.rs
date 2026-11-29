@@ -1,0 +1,261 @@
+//! THE CORRECTNESS TIER'S STEP (feature 461 T135, plan D20; FR-012): what the second runner (`runner::check`) does each poll.
+//!
+//! 1. Its tree, `<clone>-check` (`builder-tree check`, made once by the pool under the reserved holder `check`), brought to
+//!    `staging`'s tip, clean, and main taken into `staging` there (`land`'s `take_main`, plan D18), after a fetch whose failure
+//!    is no stop (the last fetched `origin/main` is taken). A merge the carry's rules cannot finish is filed by the taking itself,
+//!    once a tip of main, as an `integrate` entry; the step goes on over `staging` as it stands.
+//! 2. Where `staging`'s tip S is not `develop`'s and `check-tier-wait-s` has passed since S was first seen, S is FROZEN: a
+//!    `snapshot` line (`id` `check-<n>`, `snapshot` S, `develop`, `changes` - the first-parent chain `develop`..S, oldest first,
+//!    the merges that took main among them). A hand-in that arrives during the run is not in S; it is in the next snapshot.
+//! 3. The tree brought to S, and `check-tier-checks` run there, each `make --no-print-directory check-tier <target>`, every
+//!    target's output in the attempt's ONE file (`l7r-lane/attempts/check-<n>.log`, never overwritten): the goal `check-tier`
+//!    first, so the checks' own Phase lines carry `make=check-tier` (`l7r_shared::make::outermost_goal` reads a run's first
+//!    goal), which T141 books as a category of its own; the goal itself does nothing. Every target runs, a red one too, so the
+//!    `run` line names each red target.
+//! 4. GREEN: `develop` moved to S by the swap (`branches::advance`, forward only: S holds `develop`, because nothing else writes
+//!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: `develop` unmoved and ONE
+//!    `owed` line naming the snapshot, its red targets and its attempt file; the red is left to plan D21 (T137: placed from the
+//!    record, else bisected by prefix). A snapshot that ended red is not run again: the tier waits for `staging` to move.
+//!
+//! Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
+
+use std::fmt::Write as _;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+
+use l7r_gate_land::land::branches::{self, Swap, DEVELOP, STAGING};
+use l7r_gate_land::land::take_main::{take_main, Took};
+use serde_json::{json, Value};
+
+use crate::log;
+
+/// Every line of the correctness tier carries this as its `tier`.
+pub const TIER: &str = "check";
+/// The goal every check of the tier is run under, first (the module's doc, step 3): the Makefile's do-nothing `check-tier`.
+pub const GOAL: &str = "check-tier";
+/// The `why` of a red snapshot's `owed` line.
+pub const RED: &str = "check-red";
+
+/// What one step reads and calls, handed in so a test drives it.
+pub struct Tier<'a> {
+    /// The clone's git common directory.
+    pub common: &'a Path,
+    /// Seconds since the epoch.
+    pub now: &'a dyn Fn() -> f64,
+    /// `check-tier-wait-s`: the seconds a new tip of `staging` waits before it is frozen.
+    pub wait_s: f64,
+    /// `check-tier-checks`: the make targets run on a snapshot, in order.
+    pub checks: &'a [String],
+    /// The tier's tree brought to a commit (`""`: `staging`'s tip), its path: `builder-tree check` in production.
+    pub tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
+    /// One check run: `make ... check-tier <target>` in the tree, its output appended to the attempt file; its exit.
+    pub make: &'a dyn Fn(&Path, &str, &Path) -> i32,
+}
+
+/// The tip of `staging` the tier last saw move, and when: the wait's clock.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Seen {
+    pub tip: String,
+    pub since: f64,
+}
+
+/// A line of the tier's: `tier` first, then `fields`.
+fn line(common: &Path, event: &str, fields: &Value) -> Result<(), String> {
+    let mut v = json!({ "tier": TIER });
+    for (k, x) in fields.as_object().into_iter().flatten() {
+        v[k] = x.clone();
+    }
+    log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v)
+}
+
+/// The tier's own lines of the lane's log.
+#[must_use]
+pub fn lines(common: &Path) -> Vec<Value> {
+    log::read(common)
+        .into_iter()
+        .filter(|l| l["tier"] == TIER)
+        .collect()
+}
+
+/// `sha` already ran red as a snapshot: a `run` line of the tier naming it with a code not 0.
+fn ran_red(own: &[Value], sha: &str) -> bool {
+    own.iter()
+        .any(|l| l["event"] == "run" && l["snapshot"] == sha && l["code"] != 0)
+}
+
+/// The first-parent chain `from`..`to`, oldest first.
+fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
+    crate::lane::git(
+        tree,
+        &[
+            "rev-list",
+            "--first-parent",
+            "--reverse",
+            &format!("{from}..{to}"),
+        ],
+    )
+    .unwrap_or_default()
+    .lines()
+    .map(str::to_owned)
+    .collect()
+}
+
+/// One step of the correctness tier (the module's doc): true where it ran a snapshot.
+///
+/// # Errors
+///
+/// The tree that could not be brought, main that could not be taken (a tree not clean, a missing ref), `staging` or `develop`
+/// missing, `develop` moved by another writer, or a line that could not be written - each naming it.
+pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
+    let tree = (t.tree)("")?;
+    let _ = crate::lane::git(&tree, &["fetch", "-q", "origin", "main"]);
+    let now = l7r_gate_core::record::repo::utc_now();
+    match take_main(&tree, &now) {
+        Ok(Took::Held | Took::Merged { .. } | Took::Conflict { .. }) => {}
+        Err(e) => return Err(format!("the correctness tier could not take main: {e}")),
+    }
+    let tip = |name: &str| {
+        branches::tip(&tree, name)?.ok_or_else(|| {
+            format!("{name} names no commit - make tiers-init makes the tiers' branches")
+        })
+    };
+    let (s, d) = (tip(STAGING)?, tip(DEVELOP)?);
+    if s == d {
+        *seen = None;
+        return Ok(false);
+    }
+    let own = lines(t.common);
+    if ran_red(&own, &s) {
+        return Ok(false);
+    }
+    if seen.as_ref().is_none_or(|x| x.tip != s) {
+        *seen = Some(Seen {
+            tip: s.clone(),
+            since: (t.now)(),
+        });
+    }
+    let since = seen.as_ref().map_or(0.0, |x| x.since);
+    if (t.now)() - since < t.wait_s {
+        return Ok(false);
+    }
+    run(t, &own, &s, &d).map(|()| true)
+}
+
+/// Steps 2 to 4 over the snapshot `s` of `develop` `d`.
+fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<(), String> {
+    let began = (t.now)();
+    let n = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
+    let id = format!("check-{n}");
+    let tree = (t.tree)(s)?;
+    let changes = chain(&tree, d, s);
+    line(
+        t.common,
+        "snapshot",
+        &json!({"id": id, "snapshot": s, "develop": d, "changes": changes}),
+    )?;
+    let attempt = t
+        .common
+        .join(log::DIR)
+        .join(crate::runner::run::ATTEMPTS)
+        .join(format!("{id}.log"));
+    std::fs::create_dir_all(attempt.parent().unwrap_or(t.common))
+        .and_then(|()| std::fs::File::create(&attempt).map(drop))
+        .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
+    let mut red = Vec::new();
+    let mut code = 0;
+    for target in t.checks {
+        let c = (t.make)(&tree, target, &attempt);
+        if c != 0 {
+            red.push(target.clone());
+            if code == 0 {
+                code = c;
+            }
+        }
+    }
+    let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
+    let at = attempt.to_string_lossy().into_owned();
+    line(
+        t.common,
+        "run",
+        &json!({"id": id, "snapshot": s, "code": code, "red": red, "minutes": minutes, "attempt": at}),
+    )?;
+    if code != 0 {
+        let mut said = format!(
+            "lane: the correctness tier's snapshot {id} ({}) is red in {}",
+            branches::short(s),
+            red.join(", ")
+        );
+        let _ = write!(
+            said,
+            " - develop stays at {}; its output {at}",
+            branches::short(d)
+        );
+        return line(
+            t.common,
+            "owed",
+            &json!({"id": id, "snapshot": s, "why": RED, "line": said}),
+        );
+    }
+    match branches::advance(&tree, DEVELOP, s, d)? {
+        Swap::Moved => line(
+            t.common,
+            "moved",
+            &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
+        ),
+        Swap::Lost(stands) => Err(format!(
+            "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
+            branches::short(&stands)
+        )),
+    }
+}
+
+/// The production check run (the module's doc, step 3): `make --no-print-directory check-tier <target>` in `tree`, its standard
+/// streams appended to `attempt` after a header line, the caller's make and session variables removed (`runner::run::STRIPPED`).
+/// A make that cannot start is -1.
+#[must_use]
+pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
+    let open = || {
+        std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(attempt)
+    };
+    let Ok(mut out) = open() else {
+        return -1;
+    };
+    let _ = writeln!(out, "== make {GOAL} {target} ==");
+    let Ok(err) = out.try_clone() else {
+        return -1;
+    };
+    let mut c = std::process::Command::new("make");
+    c.args(["--no-print-directory", GOAL, target])
+        .current_dir(tree)
+        .stdin(std::process::Stdio::null())
+        .stdout(out)
+        .stderr(err);
+    for k in crate::runner::run::STRIPPED {
+        c.env_remove(k);
+    }
+    c.status().map_or(-1, |s| s.code().unwrap_or(-1))
+}
+
+/// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the clone, its path.
+///
+/// # Errors
+///
+/// The pool's refusal, as it said it.
+pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
+    let clone = common.parent().unwrap_or(common);
+    let mut args = vec!["check".to_owned()];
+    if !commit.is_empty() {
+        args.push(commit.to_owned());
+    }
+    let said = l7r_gate_task::builder_tree::cli(&args, clone);
+    if said.code != 0 {
+        return Err(said.stderr.trim_end().to_owned());
+    }
+    Ok(PathBuf::from(said.stdout.trim()))
+}
+
+#[cfg(test)]
+mod tests;
