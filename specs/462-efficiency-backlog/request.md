@@ -169,3 +169,13 @@ The step timeline of the six smallest tasks, what each fixed step bought and the
 <!-- SOURCE: GM NOTES -->
 > I think that changing the paths in the code without symlinks is probably actually best, just because the symlinks seem like an extra level of brittleness, just to avoid a relatively small one-time fix. But other than that, yes, I agree that we can use the existing diagram tooling state repo. So if that sounds good to you, then please go ahead and make that change now, and then we can talk about also potentially cleaning up our Git history if we need to in order to decrease the amount of time that these commands are taking.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29: the builder picks its work's shape by a stated criterion
+
+<!-- SOURCE: GM NOTES -->
+> Okay, I mean, I'm nervous about requiring one batched read and one batch set of writes and one set of tests at the end for every task that we do, even though that is often correct for many tasks. Do you feel like that is something which our checklist-based procedure could be used to select the correct version or something?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Yes, go ahead and make that change now. and then I guess go ahead and run the next trial, which I suppose would just be whatever the one single next task that we would be doing now is, and then let's see how that works.
+<!-- END SOURCE -->
