@@ -1,0 +1,463 @@
+//! THE DEVELOP-TO-MAIN TIER'S SNAPSHOT BATCH (feature 464 T01; FR-012; 461 plan D22 steps 1 to 3 and its hold rule, D5 as amended):
+//! under the staged setting (`hand-in-base` `staged`) the lane's batch step, once no hand-in made at `origin` still waits, freezes
+//! `develop`'s tip D as a batch and lands it.
+//!
+//! 1. FORM. The `batch` line carries `"mode": "snapshot"`, `snapshot` D and `changes` - the hand-ins of the pool's log whose commits
+//!    lie between `origin/main` and D, in chain order (`git rev-list --topo-order --reverse origin/main..D`), less those `origin/main`
+//!    already holds, those the lane's log reads ejected (a revert on `staging` took their code out, 461 T136) and those a later hand-in
+//!    of their task superseded (its commit is in the snapshot too, and its tasks are the one tick). Read ONCE: a hand-in reaching
+//!    `develop` while the batch is open is in the next snapshot, never this one (FR-004: "not [pulling] in more things mid-landing").
+//!    The CANDIDATE is the lane's tree brought to `origin/main` with D merged in - a fast-forward where D holds main (the usual case:
+//!    `staging` took main before D was frozen), else a merge commit - kept at `refs/l7r/batch/<id>` ([`super::BATCH_REF`]) while the
+//!    batch is open, deleted when it ends.
+//! 2. GATE AND PUSH: `make land` over the batch's features and every change's tasks, in the candidate (the run's own `land`, T101's
+//!    several-feature landing) - the first pass, `make done`, the ticks, the push: the route and its lock unchanged. No change is
+//!    carried: the candidate holds them all, and the landing's own carry (`carry_done`) finds each done commit already held.
+//! 3. AFTER THE PUSH main is taken into `staging` in the lane's tree (`take_main`, plan D18), so the ticks and the batch's own commits
+//!    flow back; the landed changes' done refs are deleted and the `landed` line and its ONE `owed` line written (`ended_batch`).
+//!
+//! THE HOLD RULE (D22, "A first-pass hold"), in order: (a) the hold is asked against the candidate - the landing is given every task
+//! of the snapshot, and the first pass's hold exempts a started task the landing itself ticks (`l7r_shared::speckit::holding_for`), so
+//! a task the row waits for that is in the snapshot, ahead of the held change or behind it, satisfies it with no step of the lane's;
+//! (b) a hold that still stands CUTS the batch: the candidate is formed again at the first-parent commit just ahead of the first held
+//! change (a `snapshot` line of the batch: `batch`, `snapshot` the new tip, `held`), and the prefix runs; (c) where the first change
+//! is the held one, THE BATCH ENDS with nothing landed - its `landed` line carrying the `hold` (`rows`, `held`, `snapshot`, `since`,
+//! `at`) - and ONE `owed` line a hold: the first batch a hold ends writes it, every later one the same hold ends writes none. The
+//! next snapshot forms as soon as `develop` moves, or, while it stands, after [`HOLD_RECHECK_S`] - the first pass is the one reader
+//! of whether the row still refuses. A hold that has ended batches for longer than [`HOLD_WAIT_S`] files ONE `integrate` repair
+//! entry, `why` `hold`, naming the held change, the rows and the commands they name (its `batch` `hold-<the first batch it ended>`, so
+//! the writer files it once), and the coordinator's one line - no `eject` line: the held change failed nothing and stays in the chain.
+//!
+//! ORIGIN BATCHES FIRST: a hand-in whose `done` line names a base other than `staged` (or none, a hand-in from before 461 T133) is
+//! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
+//! neither's - its closing half's hand-in supersedes it.
+//!
+//! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
+//! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
+//! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
+//! `integrate` entry each and the batch's end.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use l7r_gate_land::land::branches::{self, short, DEVELOP};
+use l7r_gate_land::land::take_main::take_main;
+use l7r_shared::builder_pool::Base;
+use serde_json::{json, Value};
+
+use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
+
+mod red;
+use crate::log::{self, Batch, HandIn};
+use crate::{batch, repairs};
+
+/// A snapshot batch's `batch` line's `mode`.
+pub const MODE: &str = "snapshot";
+/// The seconds a hold may end batches before it is ONE `integrate` entry, `why` `hold` (D22: 3600 s, a GUESS knob - FR-005's kind of
+/// bound, so a held chain is never silent).
+pub const HOLD_WAIT_S: f64 = 3600.0;
+/// The seconds a snapshot a hold ended waits, `develop` unmoved, before the next is formed to ask the row again (a GUESS knob, this
+/// task's: the first pass alone reads whether a row still refuses, and it runs before the gate, so each recheck costs a pass, not a
+/// gate - 12 an hour to [`HOLD_WAIT_S`]).
+pub const HOLD_RECHECK_S: f64 = 300.0;
+/// The `why` of a hold's `integrate` entry.
+pub const WHY_HOLD: &str = "hold";
+
+/// Whether the clone's record sets the staged hand-in base: the lane is then the develop-to-main tier.
+pub(super) fn staged(common: &Path) -> bool {
+    matches!(l7r_shared::tiers::hand_in_base(common), Ok(Base::Staged))
+}
+
+/// Each hand-in's base, by commit, as its `done` line names it (461 T133's `base`; none on a line from before it).
+fn bases(common: &Path) -> BTreeMap<String, String> {
+    log::lines_of(&common.join(l7r_shared::builder_queue::LOG))
+        .iter()
+        .filter(|l| l["event"] == "done" && l["handed_in"] == true)
+        .filter_map(|l| {
+            let base = l["base"].as_str().unwrap_or_default();
+            Some((l["commit"].as_str()?.to_owned(), base.to_owned()))
+        })
+        .collect()
+}
+
+/// Those of `hand_ins` made at `origin` (or `clone`, or before the base was written): the `origin` setting's batch lands them.
+pub(super) fn at_origin(common: &Path, hand_ins: &[HandIn]) -> Vec<HandIn> {
+    let bases = bases(common);
+    hand_ins
+        .iter()
+        .filter(|h| {
+            !matches!(
+                bases.get(&h.commit).map(String::as_str),
+                Some("staged" | "start")
+            )
+        })
+        .cloned()
+        .collect()
+}
+
+/// Whether `b` is a snapshot batch: its `batch` line's `mode`.
+pub(super) fn is_snapshot(b: &Batch) -> bool {
+    b.lines.first().is_some_and(|x| x["mode"] == MODE)
+}
+
+/// `git rev-list <args>` in `dir`, one commit a line.
+fn rev_list(dir: &Path, args: &[&str]) -> Vec<String> {
+    let mut all = vec!["rev-list"];
+    all.extend(args);
+    git(dir, &all).1.lines().map(str::to_owned).collect()
+}
+
+fn holds(dir: &Path, tip: &str, sha: &str) -> bool {
+    git(dir, &["merge-base", "--is-ancestor", sha, tip]).0 == Some(0)
+}
+
+/// The snapshot's changes (the module's doc, step 1): `hand_ins` between `origin/main` and `d` in chain order, less those `on_main`,
+/// ejected by `lane` or superseded among `all`.
+fn of_snapshot(
+    dir: &Path,
+    d: &str,
+    hand_ins: &[HandIn],
+    all: &[HandIn],
+    on_main: &std::collections::BTreeSet<String>,
+    lane: &[Value],
+) -> Vec<HandIn> {
+    let chain = rev_list(
+        dir,
+        &["--topo-order", "--reverse", &format!("origin/main..{d}")],
+    );
+    let commits = hand_ins.iter().map(|h| h.commit.clone()).collect();
+    let kept = l7r_shared::lane_log::less_ejected(commits, lane);
+    let mut out: Vec<(usize, HandIn)> = hand_ins
+        .iter()
+        .filter(|h| kept.contains(&h.commit) && !on_main.contains(&h.commit))
+        .filter(|h| !log::superseded(h, all))
+        .filter_map(|h| Some((chain.iter().position(|c| *c == h.commit)?, h.clone())))
+        .collect();
+    out.sort_by_key(|(i, _)| *i);
+    out.into_iter().map(|(_, h)| h).collect()
+}
+
+/// The `hold` of the last snapshot batch's `landed` line, where a hold ended it.
+fn last_hold(lane: &[Value]) -> Option<&Value> {
+    let last = lane
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "landed" && l["batch"].is_string())?;
+    last.get("hold").filter(|h| h.is_object())
+}
+
+/// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago.
+fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
+    last_hold(lane).is_some_and(|h| {
+        h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
+    })
+}
+
+/// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
+/// a change for main (the module's doc); true where a batch ran.
+///
+/// # Errors
+///
+/// `develop` unreadable, the run's own, or a line that could not be written.
+pub(super) fn step(
+    l: &Lane,
+    hand_ins: &[HandIn],
+    all: &[HandIn],
+    on_main: &std::collections::BTreeSet<String>,
+    lane: &[Value],
+) -> Result<bool, String> {
+    red::hand_ins_built_on(l.common)?;
+    let clone = l.clone_dir();
+    let Some(d) = branches::tip(&clone, DEVELOP)? else {
+        return Ok(false);
+    };
+    let changes = of_snapshot(&clone, &d, hand_ins, all, on_main, lane);
+    if changes.is_empty() || quiet(l, lane, &d) {
+        return Ok(false);
+    }
+    let id = batch::next_id(lane);
+    if outrun(l, &id)? {
+        return Ok(false);
+    }
+    let shas: Vec<&str> = changes.iter().map(|h| h.commit.as_str()).collect();
+    l.append(
+        "batch",
+        &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": shas}),
+    )?;
+    run(l, &id, &d, &changes)?;
+    Ok(true)
+}
+
+/// RECOVERY's run of an open snapshot batch `b` (`super::again`): its `remaining` changes the tip it last froze holds (the `batch`
+/// line's, or its last cut's), run again as a new attempt.
+///
+/// # Errors
+///
+/// A remaining change no hand-in of the pool's log names, or the run's own.
+pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+    let d = b
+        .lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "snapshot" || x["event"] == "batch")
+        .and_then(|x| x["snapshot"].as_str())
+        .unwrap_or_default()
+        .to_owned();
+    let all = super::all_hand_ins(l.common);
+    let clone = l.clone_dir();
+    let changes: Vec<HandIn> = remaining
+        .iter()
+        .filter_map(|c| all.iter().find(|h| log::names(&h.commit, c)).cloned())
+        .filter(|h| holds(&clone, &d, &h.commit))
+        .collect();
+    run(l, &b.id, &d, &changes)
+}
+
+/// The hold that cut or ended a batch: its rows, the commands they name, the changes it held and its attempt file.
+struct Held {
+    rows: Vec<String>,
+    commands: Vec<String>,
+    held: Vec<HandIn>,
+    attempt: String,
+}
+
+/// Steps 1 to 3 over the snapshot `d` of batch `id`'s `changes`, each attempt on the candidate as its ref stands (formed at `d` where
+/// it has none); a hold cuts it (b) or ends it (c); a red is read by [`red`] (464 T02).
+#[allow(clippy::too_many_lines)]
+fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
+    let earlier = log::batches(&log::read(l.common))
+        .into_iter()
+        .rev()
+        .find(|x| x.id == id)
+        .map_or(Vec::new(), |x| x.lines);
+    let mut runs = earlier.iter().filter(|x| x["event"] == "run").count();
+    let mut push_failures = earlier
+        .iter()
+        .filter(|x| x["event"] == "push" && x["failed"] == true)
+        .count();
+    let mut fix = fixup::Fix::read(l, id);
+    let (mut todo, mut d, mut hold) = (changes.to_vec(), d.to_owned(), None::<Held>);
+    let mut landed: Vec<String> = Vec::new();
+    let mut said: Option<String> = None;
+    let mut tree = l.clone_dir();
+    while !todo.is_empty() {
+        tree = bring(l, id)?;
+        if let Some(line) = candidate(l, id, &tree, &d, &todo)? {
+            said = Some(line);
+            break;
+        }
+        runs += 1;
+        let set: Vec<&HandIn> = todo.iter().collect();
+        let s = red::Snap {
+            id,
+            d: &d,
+            tree: &tree,
+        };
+        let out = match land(l, id, &tree, &set, runs)? {
+            Attempt::Pushed => red::Out {
+                landed: todo.iter().map(|h| h.commit.clone()).collect(),
+                ..red::Out::default()
+            },
+            Attempt::PushFailed { line, attempt } => {
+                push_failures += 1;
+                if push_failures < 2 {
+                    continue;
+                }
+                red::Out {
+                    end: Some(red::push_failed(l, &s, &set, &line, &attempt)?),
+                    ..red::Out::default()
+                }
+            }
+            Attempt::Held {
+                waiting,
+                rows,
+                commands,
+                attempt,
+            } => {
+                let first = waiting.iter().copied().min().unwrap_or(0);
+                let cut = todo.split_off(first);
+                hold = Some(Held {
+                    rows,
+                    commands,
+                    held: cut,
+                    attempt,
+                });
+                if todo.is_empty() {
+                    break;
+                }
+                let held = hold.as_ref().map_or("", |h| h.held[0].commit.as_str());
+                d = ahead_of(&tree, &d, held)?;
+                let shas: Vec<&str> = hold
+                    .iter()
+                    .flat_map(|h| &h.held)
+                    .map(|h| h.commit.as_str())
+                    .collect();
+                l.append(
+                    "snapshot",
+                    &json!({"batch": id, "snapshot": d, "held": shas}),
+                )?;
+                // the cut is formed again at its tip (the module's doc, (b))
+                let _ = git(l.common, &["update-ref", "-d", &red::ref_of(id)]);
+                continue;
+            }
+            Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
+            Attempt::Red(mut r) => {
+                if super::flaky::alone(l, id, &tree, &set, &mut r)? {
+                    continue;
+                }
+                if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
+                    return Ok(());
+                }
+                match &r.verdict {
+                    crate::attribute::Verdict::Placed(p) => {
+                        let p = p.clone();
+                        red::placed(l, &s, &set, &r, &p, "red")?
+                    }
+                    _ => red::bisect(l, &s, &set, &r, &mut runs)?,
+                }
+            }
+        };
+        landed.extend(out.landed.iter().cloned());
+        todo.retain(|h| !out.landed.contains(&h.commit) && !out.gone.contains(&h.commit));
+        if out.end.is_some() {
+            said = out.end;
+            break;
+        }
+    }
+    if !landed.is_empty() {
+        let _ = git(&tree, &["reset", "-q", "--hard"]);
+        after_push(l, id, &tree)?;
+    }
+    fixup::ended(l, id);
+    match hold {
+        Some(h) if landed.is_empty() && said.is_none() => ended_by_hold(l, id, &d, &tree, &h, runs),
+        _ => ended_batch(l, id, changes, &landed, said, runs),
+    }
+}
+
+/// THE CANDIDATE (step 1): the lane's `tree`, at `origin/main`, brought to the batch's ref where it stands, else to `d` - a checkout
+/// where that tip holds main, else main merged into it, its first parent the tip, so the batch's chain stays its first-parent line
+/// (464 T02: a bisection reads it) - and the ref moved there. A merge that does not end clean is ONE `integrate` entry `why` `main`:
+/// the batch's end line, returned.
+fn candidate(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    d: &str,
+    todo: &[HandIn],
+) -> Result<Option<String>, String> {
+    let name = red::ref_of(id);
+    let at = git(l.common, &["rev-parse", "--verify", "-q", &name]).1;
+    let tip = if at.trim().is_empty() { d } else { at.trim() };
+    if !red::onto_main(tree, tip) {
+        let _ = git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+        return red::unmerged(l, id, tree, d, todo).map(Some);
+    }
+    let head = git(tree, &["rev-parse", "HEAD"]).1;
+    git(l.common, &["update-ref", &name, head.trim()]);
+    Ok(None)
+}
+
+/// The cut's tip (b): the first-parent commit of `d`'s chain just ahead of the one that brings `held` in.
+fn ahead_of(tree: &Path, d: &str, held: &str) -> Result<String, String> {
+    let chain = rev_list(
+        tree,
+        &["--first-parent", "--reverse", &format!("origin/main..{d}")],
+    );
+    let at = chain.iter().find(|c| holds(tree, c, held)).ok_or_else(|| {
+        format!(
+            "lane: the held change {} is not on develop's snapshot {}",
+            short(held),
+            short(d)
+        )
+    })?;
+    let parent = git(tree, &["rev-parse", &format!("{at}^1")]);
+    Ok(parent.1.trim().to_owned())
+}
+
+/// Step 3's taking of main into `staging`, in the lane's `tree` after its push: a taking that cannot be made is said on an `owed`
+/// line of its own - the batch has landed, and the correctness tier's next step takes main again (a conflict files its own repair).
+fn after_push(l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
+    let _ = git(tree, &["fetch", "-q", "origin", "main"]);
+    match take_main(tree, &l7r_gate_core::record::repo::utc_now()) {
+        Ok(_) => Ok(()),
+        Err(e) => l.append(
+            "owed",
+            &json!({"batch": id, "line": format!("lane: batch {id} pushed, and main could not be taken into staging: {e} - the correctness tier's next step takes it again")}),
+        ),
+    }
+}
+
+/// THE BATCH A HOLD ENDED (c): its `landed` line, nothing landed, carrying the hold; the hold's ONE `owed` line where no earlier batch
+/// it ended wrote one; past [`HOLD_WAIT_S`] its ONE `integrate` entry and the coordinator's line.
+fn ended_by_hold(
+    l: &Lane,
+    id: &str,
+    d: &str,
+    tree: &Path,
+    h: &Held,
+    runs: usize,
+) -> Result<(), String> {
+    let lane = log::read(l.common);
+    let held: Vec<&str> = h.held.iter().map(|x| x.commit.as_str()).collect();
+    let same = |x: &&Value| x["rows"] == json!(h.rows) && x["held"].get(0) == Some(&json!(held[0]));
+    let earlier: Vec<(&Value, &Value)> = lane
+        .iter()
+        .filter(|x| x["event"] == "landed")
+        .filter_map(|x| Some((x, x.get("hold")?)))
+        .filter(|(_, x)| same(x))
+        .collect();
+    let now = (l.now)();
+    let since = earlier
+        .first()
+        .and_then(|(_, x)| x["since"].as_f64())
+        .unwrap_or(now);
+    let minutes: f64 = log::batches(&lane)
+        .into_iter()
+        .rev()
+        .find(|b| b.id == id)
+        .map_or(Vec::new(), |b| b.lines)
+        .iter()
+        .filter(|x| x["event"] == "run")
+        .filter_map(|x| x["minutes"].as_f64())
+        .fold(0.0, |a, m| a + m);
+    let minutes = (minutes * 10.0).round() / 10.0;
+    let hold = json!({"rows": h.rows, "held": held, "commands": h.commands, "snapshot": d, "since": since, "at": now});
+    l.append(
+        "landed",
+        &json!({"batch": id, "landed": [], "ejected": [], "runs": runs, "minutes": minutes, "hold": hold}),
+    )?;
+    let set: Vec<&HandIn> = h.held.iter().collect();
+    let land = if h.commands.is_empty() {
+        String::new()
+    } else {
+        format!(" ({})", h.commands.join("; "))
+    };
+    if earlier.is_empty() {
+        let line = format!("lane: batch {id} (develop's snapshot {}) ended - nothing landed: its first change, {}, is held ({}) - the next snapshot forms when develop moves or the hold clears{land}: {}", short(d), named(&set[..1]), h.rows.join("; "), h.attempt);
+        return l.append("owed", &json!({"batch": id, "line": line}));
+    }
+    let first = earlier[0].0["batch"].as_str().unwrap_or(id);
+    let key = format!("hold-{first}");
+    let filed = repairs::read(l.common)
+        .iter()
+        .any(|e| e["batch"] == key.as_str());
+    if now - since <= HOLD_WAIT_S || filed {
+        return Ok(());
+    }
+    let x = &h.held[0];
+    let entry = repairs::Entry {
+        feature: spec_of(tree, id, &x.feature)?,
+        tasks: x.tasks.clone(),
+        kind: "integrate".to_owned(),
+        ejected: vec![x.commit.clone()],
+        batch: key,
+        why: WHY_HOLD.to_owned(),
+        units: h.rows.iter().chain(&h.commands).cloned().collect(),
+        attempt: h.attempt.clone(),
+    };
+    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    let waited = ((now - since) / 60.0).round();
+    let line = format!("lane: {} held on develop for {waited} minutes ({}) - filed as repair {r} (integrate, hold): a fresh agent runs the row's own command{land}", named(&set[..1]), h.rows.join("; "));
+    l.append("owed", &json!({"batch": id, "line": line}))
+}

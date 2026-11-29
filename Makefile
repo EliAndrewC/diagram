@@ -18,7 +18,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
 .PHONY: rust-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
-	 switches _switch research-deferred research-open tiers tiers-init \
+	 switches _switch research-deferred research-open tiers tiers-init tiers-staged tiers-origin _tiers-switch \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
 	 notes-census glossary page-lit picture-diff \
@@ -159,6 +159,19 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  if [ -z "$$SET" ]; then "$$gate" lane tiers; exit $$?; fi; \
 	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
 	  git add dev/switches.json && git commit -q -m "chore: tiers $$SET - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$$SET" "$$REASON" || exit 1; \
+	  exit $$rc
+# THE SWITCH (464 T05, 461 plan D24): both bases at once, one commit of the switch record each way.
+tiers-staged:   ## [project] THE SWITCH TO THE TIERS - hand-in-base staged, then start-base develop, one commit of the switch record (feature 464 T05, 461 plan D24); refused, nothing written, naming every ground that does not stand with its fix: staging and develop exist and hold origin/main as last fetched (make tiers-init), the correctness tier's tree in the pool, and both runners able to start (the lane's tree in the pool with its launcher, no make lane-hold standing); a knob already at its value left as it is, both already refused   REASON="<why>"
+##  REASON=<text>  why the switch - recorded with who and when on each knob it sets
+	@$(MAKE) --no-print-directory _tiers-switch WAY=staged
+tiers-origin:   ## [project] THE SWITCH BACK - start-base origin, then hand-in-base origin, one commit of the switch record; refuses nothing of the branches or the runners: what staging and develop hold drains through both tiers, and new handouts start at origin/main (feature 464 T05, 461 plan D24)   REASON="<why>"
+##  REASON=<text>  why the switch back - recorded with who and when on each knob it sets
+	@$(MAKE) --no-print-directory _tiers-switch WAY=origin
+_tiers-switch:
+	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make tiers-$(WAY) REASON="..."\n\n'; exit 1; }
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	  "$$gate" lane tiers $(WAY) --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  git add dev/switches.json && git commit -q -m "chore: tiers $(WAY) - $$REASON" && printf '\ncommitted: tiers %s - %s\n' "$(WAY)" "$$REASON" || exit 1; \
 	  exit $$rc
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
@@ -567,6 +580,9 @@ events-refile:  ## [project] re-file the event-log lines written before 451 T26 
 task-time:      ## [project] the task time breakdown: each task landed in the window, across features, by category and by make target or program - minutes and blocking minutes, each % of the task and of the window; a landed task's tables carry its whole time, read BACK hours before the window (451 T243); it opens with the window's one table, a line a landed task and the second tier's section, a batch landing booked to no task; SINCE=last runs from the end of the last report SINCE=last made and moves that marker, a plain SINCE= does not (451 T298)   [SINCE=24h|<N>h|last|<ISO UTC>] [UNTIL=<ISO UTC>] [F=<feature>] [BACK=48h]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-time --root "$$(git rev-parse --show-toplevel)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",) $(if $(F),--feature "$(F)",) $(if $(BACK),--back "$(BACK)",)
 
+tier-counts:    ## [project] the counts 461 US7 names under both settings of the hand-in-base knob (feature 464 T04, FR-012; 461 plan D23): the window cut at every knob line, a column a setting headed by its hours, pool trees held (time-weighted) and median load (FR-010) - hand-in to develop, develop to main, hand-in to main, the cross-blocking row of make task-time named for each piece, conflicts met at hand-in, conflicts returned later, what broke on work a later tier refused, the minutes main waited behind a hold; the review's findings are make tier-findings'   [SINCE=24h|<N>h|<ISO UTC>] [UNTIL=<ISO UTC>]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-counts --common "$$(git rev-parse --path-format=absolute --git-common-dir)" --since "$(or $(SINCE),24h)" $(if $(UNTIL),--until "$(UNTIL)",)
+
 task-progress:  ## [project] the tasks in flight NOW: a block each pool tree's builders - task, tree, minutes since dispatch, context against the 300k cap, the step open at this moment (the open make run and its last finished phase, else a model turn) and their minutes so far by the task time breakdown's categories - a block each landing in flight, a line each page session, free tree and task carried but not landed; reads only (451 T293)   [BACK=<N>h] [AT=<ISO UTC>]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure task-progress --root "$$(git rev-parse --show-toplevel)" $(if $(BACK),--back "$(BACK)",) $(if $(AT),--at "$(AT)",)
 
@@ -793,6 +809,12 @@ lane-hold:      ## [project] HOLD the landing lane for a landing by hand, record
 
 lane-release:   ## [project] lift make lane-hold's hold (a release line of the lane's log) and, from phase 2's base, start the runner where a hand-in waits or a batch is open - the hand-ins queued under the hold started none; with no hold it says so (feature 461 T152)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane release
+
+tier-review:    ## [project] the tier review of a batch at the tier review-tier names (feature 464 T06; FR-012 as amended 2026-11-28): DO=bundle writes l7r-lane/reviews/<batch>.md in the git common directory - the class rubric and the reply's form, then each change's feature and tasks, its Decisions: list and its diff - and names the ONE spec-fidelity dispatch over it; DO=record records the reply's findings in l7r-lane/findings.jsonl, each with its class (edge, redo, interface, scope, prose), dependent and occurred, a reply with any finding unclassified refused whole; DO=fixed records the batch's fix-up commit as answering its open findings; DO=state says owed (exit 3), red with its units (exit 1) or green (exit 0) - main moves only on green; the commits are the batch line's changes unless COMMITS= names them   DO=bundle|record|fixed|state BATCH=<id> [REPLY=<file>] [COMMIT=<sha>] [COMMITS="<sha> ..."]
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane review $(DO) $(BATCH) $(if $(filter record,$(DO)),$(REPLY),) $(if $(filter fixed,$(DO)),$(COMMIT),) $(if $(filter bundle record,$(DO)),$(COMMITS),)
+
+tier-findings:  ## [project] the tier review's findings a class at a time - findings, how many a dependent had to change for, how many had occurred before the fix - over l7r-lane/findings.jsonl, the process reviewer's figures, never a bare count (feature 464 T06)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-findings
 
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
@@ -1315,7 +1337,7 @@ builder-status:  ## [project] each builder of an open task the session reads as 
 	  "$$(git rev-parse --show-toplevel)/scripts/hooks/l7r-guard.sh" --builder-status "$$t"
 
 .PHONY: builder-status
-.PHONY: review-yield cohort-seeds task-add task-unstart task-withdraw set-down where-time task-time task-progress land-batch fix-yield
+.PHONY: review-yield cohort-seeds task-add task-unstart task-withdraw set-down where-time task-time tier-counts task-progress land-batch fix-yield
 review-yield:     ## [performance] each review check's passes, findings acted on / dismissed / deferred, author-missed, hours and tokens, from the ledger   [SINCE=2026-09-26]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure review-yield $(if $(SINCE),--since $(SINCE),)
 

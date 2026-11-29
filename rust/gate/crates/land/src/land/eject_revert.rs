@@ -157,7 +157,7 @@ fn as_at(tree: &Path, tip: &str, path: &str) -> Result<(), String> {
 }
 
 /// The record put back as `tip` has it (D21 step 3), but the files a first-pass red was placed on.
-fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
+pub(super) fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
     for path in lines(&must(tree, &["diff", "--cached", "--name-only", tip])?) {
         if of_record(&path) && !red.contains(&path) {
             as_at(tree, tip, &path)?;
@@ -167,7 +167,7 @@ fn kept(tree: &Path, tip: &str, red: &[String]) -> Result<(), String> {
 }
 
 /// One revert of the stack: applied (its record conflicts taken as the tip has them), or the paths that stop.
-fn one(
+pub(super) fn one(
     tree: &Path,
     tip: &str,
     sha: &str,

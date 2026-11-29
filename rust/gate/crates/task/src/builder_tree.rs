@@ -65,7 +65,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref>] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha>]] | release <tasks> [feature] | landed <feature> <tasks...> | list | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -76,6 +76,9 @@ pub(crate) const CONFLICT_KEPT: &str = "conflict-kept";
 /// `take`'s last word for a batch's fix-up handout (461 T155), the ref after it: the tree is handed out at that ref's commit and
 /// builds on no done commit (the module's doc).
 pub(crate) const AT: &str = "at=";
+/// `take`'s word after `at=` for a staged integrate repair's handout (464 T03): `keep=merge:<main>` or `keep=revert:<change>`, done
+/// in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
+pub(crate) const KEEP: &str = "keep=";
 
 /// The clone a command runs in: its git common directory, its main worktree and that tree's HEAD.
 pub(crate) struct Pool {
@@ -417,6 +420,7 @@ fn take(
     feature: &str,
     kept: bool,
     at: Option<&str>,
+    keep: Option<&str>,
     env: &Env,
 ) -> Reply {
     if reserved(tasks) {
@@ -491,7 +495,7 @@ fn take(
         let built = if start.builds {
             crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
         } else {
-            Ok(String::new())
+            keep::keep_in(&tree, keep, env)
         };
         if let Err(why) = built.map(|said| notes.push_str(&said)) {
             let _ = release(p, tasks, feature, env);
@@ -513,7 +517,7 @@ fn take(
     if start.builds {
         return built_cold(p, cold, tasks, feature, kept, env);
     }
-    cold_at(cold, &start)
+    keep::cold_kept(p, cold_at(cold, &start), tasks, feature, keep, env)
 }
 
 /// A cold handout built on its tasks' done commits as a warm one is (found by 461 T96: it applied none, so a repair's or a closing
@@ -646,276 +650,6 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
     reply(said, failed, code)
 }
 
-/// The size of a tree's build cache as `du -sh` says it, `none` where there is none.
-fn cache_size(cache: &Path) -> String {
-    if !cache.is_dir() {
-        return "none".to_owned();
-    }
-    let out = Command::new("du").arg("-sh").arg(cache).output();
-    size_word(&out.map(|o| text(&o.stdout)).unwrap_or_default())
-}
-
-/// The first word of `du`'s line, `?` where it printed none.
-fn size_word(line: &str) -> String {
-    line.split_whitespace().next().unwrap_or("?").to_owned()
-}
-
-fn list(p: &Pool, env: &Env) -> Reply {
-    let trees = builder_pool::read_all(&p.common);
-    let lane = match (trees.iter().any(Tree::lane), trees.iter().any(Tree::check)) {
-        (true, true) => ", and the lane's and the correctness tier's trees",
-        (true, false) => ", and the lane's tree",
-        (false, true) => ", and the correctness tier's tree",
-        (false, false) => "",
-    };
-    let mut out = format!(
-        "builder-trees: {} of {} (the cap, L7R_BUILDER_POOL){lane}, of {}\n",
-        builders(&trees),
-        env.cap,
-        p.clone.display()
-    );
-    for t in &trees {
-        let gone = if t.tree.is_dir() {
-            ""
-        } else {
-            "  GONE from disk"
-        };
-        let _ = writeln!(
-            out,
-            "  {}  {}  since {}  cache {}{gone}",
-            t.tree.display(),
-            t.holder(),
-            t.since,
-            cache_size(&builder_pool::cache(&env.cache, &t.tree))
-        );
-    }
-    out.push_str(&crate::builder_done::listed(p, env));
-    reply(out, String::new(), 0)
-}
-
-/// The registered tree `arg` names.
-fn find(trees: &[Tree], arg: &str) -> Option<usize> {
-    trees
-        .iter()
-        .position(|t| marks::same_tree(&t.tree, Path::new(arg)))
-}
-
-fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
-    if !l7r_shared::escape::enough(&env.reason) {
-        return refused("builder-tree-drop: REASON needs two words or more: the tree's build cache goes with it, and the next tree made is cold\n".to_owned());
-    }
-    let _turn = lock(&p.common, env.lock_tries);
-    let mut trees = builder_pool::read_all(&p.common);
-    let Some(i) = find(&trees, arg) else {
-        return refused(format!(
-            "builder-tree-drop: {arg} is not a pool tree (make builder-trees lists them)\n"
-        ));
-    };
-    if trees[i].check() {
-        if let Some(why) = check::busy(&p.common) {
-            return refused(format!(
-                "builder-tree-drop: {arg} is the correctness tier's tree and {why} first\n"
-            ));
-        }
-    } else if trees[i].lane() {
-        if let Some(why) = lane_busy(&p.common) {
-            return refused(format!(
-                "builder-tree-drop: {arg} is the lane's tree and {why} first\n"
-            ));
-        }
-    } else if !trees[i].free() {
-        return refused(format!(
-            "builder-tree-drop: {arg} is held by {} - make builder-tree-release T={} first\n",
-            trees[i].holder(),
-            trees[i].tasks.join(",")
-        ));
-    }
-    let tree = trees.remove(i).tree;
-    let lost = if tree.is_dir() {
-        held(&tree, &p.head)
-    } else {
-        Vec::new()
-    };
-    let tree_text = tree.to_string_lossy().into_owned();
-    git(&p.clone, &["worktree", "remove", "--force", &tree_text]);
-    git(&p.clone, &["worktree", "prune"]);
-    let cache = builder_pool::cache(&env.cache, &tree);
-    let _ = std::fs::remove_dir_all(&cache);
-    note(p, env, "drop", &tree, &env.reason);
-    let mut said = format!(
-        "builder-tree-drop: {tree_text} and its build cache {} are removed ({})\n",
-        cache.display(),
-        env.reason
-    );
-    if !lost.is_empty() {
-        let _ = writeln!(
-            said,
-            "builder-tree-drop: uncommitted work went with it: {}",
-            some(&lost)
-        );
-    }
-    let failed = save(p, &trees);
-    let code = i32::from(!failed.is_empty());
-    reply(said, failed, code)
-}
-
-/// Why the lane's tree may not go yet (feature 461 T49), None when it may: the lane's runner lives (`l7r-lane/lane.lock` held, the
-/// lane's `runner::held`), or a batch of `l7r-lane/lane.jsonl` is open (the lane's `log::batches` and `Batch::open`: a batch's
-/// lines are those naming it after its `batch` line, and only a `landed` or a `stop` naming it ends it - the runner's own `stop`
-/// names none, and its batch is resumed at the next start). Read here as `tree`'s `state::lane_run` reads them (461 T17): the
-/// lane crate builds on this one, so a dependency on it would be a cycle.
-fn lane_busy(common: &Path) -> Option<String> {
-    let dir = common.join("l7r-lane");
-    // the shared probe, which lets the lock it took go by `flock -u`: a probe that only closed its file left the lock held behind a
-    // copy of the descriptor in a child another thread had forked, and the next probe read a runner (462 T567)
-    if l7r_shared::lane_wake::runner_lives(common) {
-        return Some("the lane's runner lives - make lane-stop".to_owned());
-    }
-    let mut batches: Vec<(String, bool)> = Vec::new();
-    let text = std::fs::read_to_string(dir.join("lane.jsonl")).unwrap_or_default();
-    for line in text
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-    {
-        let Some(id) = line["batch"].as_str() else {
-            continue;
-        };
-        let event = line["event"].as_str().unwrap_or_default();
-        if event == "batch" {
-            batches.push((id.to_owned(), true));
-        }
-        if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
-            match event {
-                "landed" | "stop" => b.1 = false,
-                "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
-                _ => {}
-            }
-        }
-    }
-    let open: Vec<String> = batches.into_iter().filter(|b| b.1).map(|b| b.0).collect();
-    (!open.is_empty()).then(|| format!("its batch {} is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
-}
-
-fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &Env) -> Reply {
-    if reserved(tasks) {
-        return refused(RESERVED.to_owned());
-    }
-    let _turn = lock(&p.common, env.lock_tries);
-    let mut trees = builder_pool::read_all(&p.common);
-    let lane = marks::same_tree(Path::new(arg), &lane_path(p, env));
-    let listed = text(&git(&p.clone, &["worktree", "list", "--porcelain"]).1);
-    let known = listed
-        .lines()
-        .filter_map(|l| l.strip_prefix("worktree "))
-        // the landings' and the review's trees are their tools' (`land-alone.sh`, `land-tooling.sh`, `review-tree.sh`), but the
-        // lane's, which joins as its own (feature 461 D1)
-        .filter(|w| {
-            lane || !["-land", "-tooling", "-review", "-check"]
-                .iter()
-                .any(|s| w.ends_with(s))
-        })
-        .find(|w| {
-            marks::same_tree(Path::new(w), Path::new(arg))
-                && !marks::same_tree(Path::new(w), &p.clone)
-        });
-    let Some(tree) = known.map(PathBuf::from) else {
-        return refused(format!("builder-tree-adopt: {arg} is not a builder's worktree of {} (a worktree beside its main tree, not the landing's or the review's)\n", p.clone.display()));
-    };
-    if find(&trees, arg).is_some() || (!lane && builders(&trees) >= env.cap) {
-        return refused(format!("builder-tree-adopt: {arg} is already in the pool, or the pool is at its cap of {} (L7R_BUILDER_POOL)\n", env.cap));
-    }
-    if lane && !tasks.is_empty() {
-        return refused(format!("builder-tree-adopt: {arg} is the lane's tree, held by lane alone: adopt it with no T= (L7R_LANE_TREE names another)\n"));
-    }
-    if let Some(t) = trees.iter().find(|t| lane && t.lane()) {
-        return refused(format!(
-            "builder-tree-adopt: the pool holds the lane's tree already ({}): one lane, one tree\n",
-            t.tree.display()
-        ));
-    }
-    let (feature, tasks) = if lane {
-        (String::new(), vec![builder_pool::LANE.to_owned()])
-    } else {
-        (feature.to_owned(), tasks.to_vec())
-    };
-    trees.push(Tree {
-        tree: tree.clone(),
-        feature,
-        tasks,
-        since: env.now.clone(),
-    });
-    let holder = trees[trees.len() - 1].holder();
-    note(p, env, "adopt", &tree, &holder);
-    let failed = save(p, &trees);
-    let code = i32::from(!failed.is_empty());
-    let how = if lane {
-        "as the lane's tree, held by lane: no handout takes it and the cap (L7R_BUILDER_POOL) does not count it".to_owned()
-    } else {
-        format!("under its own name ({holder})")
-    };
-    reply(
-        format!(
-            "builder-tree-adopt: {} joins the pool {how}, its build cache as it is\n",
-            tree.display()
-        ),
-        failed,
-        code,
-    )
-}
-
-/// THE LANE'S TREE AT A BATCH'S START (feature 461 T13, D1): the registry's lane tree brought to `origin/main`, fetched first, by
-/// `land-alone.sh` step 4's rule (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
-fn lane_start(p: &Pool, env: &Env) -> Reply {
-    let trees = builder_pool::read_all(&p.common);
-    let Some(t) = trees.iter().find(|t| t.lane()) else {
-        return refused(format!("builder-tree lane: no lane's tree is in the pool - make builder-tree-adopt TREE={} (land-alone's worktree, its cache warm; a new tree would start cold, plan D1)\n", lane_path(p, env).display()));
-    };
-    let tree = &t.tree;
-    // gone from disk (461 T50): made again at its path - what it held is reset away below in any case, and its cache lives beside it
-    // by the tree's name, so it stays warm; the drop is no route here, refused while the runner that called this lives (T49)
-    let mut said = String::new();
-    if !tree.is_dir() {
-        let tree_text = tree.to_string_lossy();
-        git(&p.clone, &["worktree", "prune"]);
-        if git(
-            &p.clone,
-            &["worktree", "add", "-q", "--detach", &tree_text, &p.head],
-        )
-        .0 != Some(0)
-        {
-            return refused(format!("builder-tree lane: the lane's tree {tree_text} is gone from disk and git worktree add could not make it there again - clear what stands at that path (git -C {} worktree add --detach {tree_text} says what), and the next batch start makes it\n", p.clone.display()));
-        }
-        note(p, env, "remake", tree, builder_pool::LANE);
-        said = format!("builder-tree lane: the lane's tree {tree_text} was gone from disk: made again there, its build cache kept\n");
-    }
-    let fetched = git(tree, &["fetch", "-q", "origin", "main"]).0 == Some(0);
-    let target = text(
-        &git(
-            tree,
-            &["rev-parse", "-q", "--verify", "refs/remotes/origin/main"],
-        )
-        .1,
-    );
-    let moved = fetched
-        && !target.is_empty()
-        && [
-            &["reset", "-q", "--hard"][..],
-            &["clean", "-fdq"],
-            &["checkout", "-q", "--detach", &target],
-        ]
-        .iter()
-        .all(|a| git(tree, a).0 == Some(0));
-    if !moved {
-        return refused(format!("builder-tree lane: the lane's tree {} could not be brought to origin/main (the fetch, the reset, the clean or the checkout failed: git -C {} status says where it stands)\n", tree.display(), tree.display()));
-    }
-    note(p, env, "lane", tree, &target);
-    reply(
-        format!("{}\n", tree.display()),
-        format!("{said}builder-tree lane: {} is at origin/main ({}), whatever it held gone - it is the lane's, nobody's work lives there\n", tree.display(), target.get(..10).unwrap_or(&target)),
-        0,
-    )
-}
-
 /// `l7r-gate builder-tree <args>` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
@@ -948,7 +682,8 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
         ("take", t) if !t.is_empty() => {
             let (tasks, feature) = (task_list(t), feature_key(arg(2)));
             let at = arg(3).strip_prefix(AT);
-            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, env);
+            let keep = arg(4).strip_prefix(KEEP).filter(|_| at.is_some());
+            let mut r = take(&p, &tasks, &feature, arg(3) == CONFLICT_KEPT, at, keep, env);
             if r.code == 0 {
                 // the tasks in flight its queue entry overlaps, said and never refused (451 T408)
                 r.stderr
@@ -983,15 +718,20 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 mod base;
 mod check;
 mod env;
+mod keep;
 mod large;
 mod settled;
+mod standing;
 mod start;
 
+use standing::{adopt, drop_tree, lane_start, list};
 use start::{cold_at, freed_landed, start_of};
 
 pub(crate) use env::Env;
 #[cfg(test)]
 use env::{apply_words, knobs, land_words, sampler_words};
+#[cfg(test)]
+use standing::size_word;
 
 #[cfg(test)]
 pub(crate) mod tests;

@@ -51,7 +51,12 @@ pub(super) fn start_of(p: &Pool, at: Option<&str>, env: &Env) -> Result<Start, R
     }
     Ok(Start {
         sha: text(&out),
-        name: format!("{name}, the batch as the lane carried it"),
+        // a fix-up's batch, or (464 T03) `staging`, where a staged integrate repair's handout stands
+        name: if name.starts_with("refs/l7r/batch/") {
+            format!("{name}, the batch as the lane carried it")
+        } else {
+            format!("{name}'s tip")
+        },
         builds: false,
         develop: false,
     })

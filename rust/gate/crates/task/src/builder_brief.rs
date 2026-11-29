@@ -46,7 +46,7 @@ use l7r_gate_core::Reply;
 use l7r_shared::builder_brief::{mechanism, targets, Marker, JOBS_MAX, KINDS, MEASURES_MAX};
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
-use l7r_shared::builder_queue::repairs::{self, Repair};
+use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 use l7r_shared::speckit::{marks, tasks};
 use serde_json::json;
 
@@ -273,6 +273,12 @@ fn plan_read(task: &str) -> String {
 /// job (461 T95).
 fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
     let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
+    // the staged setting's integrate repairs stand at `staging` (464 T03): main merged in, or the change reverted, its conflict kept
+    if let Some(keep) = repair.and_then(staged_keep) {
+        words.push(format!("{}{STAGING}", builder_tree::AT));
+        words.extend(keep);
+        return words;
+    }
     if repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
         words.push(builder_tree::CONFLICT_KEPT.to_owned());
     }
@@ -283,12 +289,74 @@ fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
     words
 }
 
+/// The branch a staged integrate repair's handout stands at (464 T03).
+const STAGING: &str = "refs/heads/staging";
+
+/// The handout's keep for a `why` `main` or `revert` entry - none more for a red merge, the merge already on `staging` - or none
+/// where `r` is neither, which builds on its done commits as any repair's handout does (a `with` entry's among them: its base is
+/// the handout's start, `develop`'s tip in the staged setting).
+fn staged_keep(r: &Repair) -> Option<Vec<String>> {
+    if r.kind != repairs::INTEGRATE {
+        return None;
+    }
+    match r.why.as_str() {
+        "main" if r.main.is_empty() => Some(Vec::new()),
+        "main" => Some(vec![format!("{}merge:{}", builder_tree::KEEP, r.main)]),
+        "revert" => Some(
+            r.changes
+                .first()
+                .map(|c| format!("{}revert:{c}", builder_tree::KEEP))
+                .into_iter()
+                .collect(),
+        ),
+        _ => None,
+    }
+}
+
+/// A staged integrate repair's line (464 T03): where the tree stands and what stands in it, or none where `r` is no such entry.
+fn staged_line(r: &Repair) -> Option<String> {
+    let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
+    let (what, stands, todo) = match r.why.as_str() {
+        "main" if r.main.is_empty() => (
+            "red merge of main",
+            "staging's tip, which holds the merge".to_owned(),
+            "fix the red on top",
+        ),
+        "main" => (
+            "main not taken",
+            format!(
+                "staging's tip, origin/main {} merged in uncommitted",
+                short(&r.main)
+            ),
+            "resolve what stands unmerged, `git add` it, make it green; your hand-in is the merge",
+        ),
+        "revert" => (
+            "revert cannot be made",
+            format!(
+                "staging's tip, {} reverted uncommitted, the record put back",
+                r.changes.first().map_or_else(String::new, |c| short(c))
+            ),
+            "resolve what stands unmerged, `git add` it, make it green",
+        ),
+        _ => return None,
+    };
+    Some(format!(
+        "REPAIR {} (batch {}, integrate: {what}): your tree stands at {stands} - {todo}. Read first: {}",
+        r.id,
+        r.batch,
+        r.read()
+    ))
+}
+
 /// The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
 /// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
 /// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
 fn repair_line(r: &Repair) -> String {
     if r.kind == repairs::FIXUP {
         return fixup_line(r);
+    }
+    if let Some(line) = staged_line(r).filter(|_| r.kind == repairs::INTEGRATE) {
+        return line;
     }
     let shas: Vec<&str> = r.changes.iter().map(|c| c.get(..10).unwrap_or(c)).collect();
     let (what, todo) = if r.kind == repairs::INTEGRATE {
@@ -297,6 +365,7 @@ fn repair_line(r: &Repair) -> String {
         let how = match r.why.as_str() {
             "push" => "push failed twice",
             "conflict" => "carry in conflict",
+            "with" => "carried back, it stops",
             _ => "carry failed",
         };
         (
@@ -419,14 +488,20 @@ fn block(
         ),
     };
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`\nRead scripts/container/builder-brief.md first: the rules behind this block. Prefix scratch files `{}-`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: the rules behind this block. Prefix scratch files `{}-`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
         tree.display(),
+        // a `why` `main` repair has no feature directory to export (464 T03)
+        if key == MAIN_KEY {
+            String::new()
+        } else {
+            format!(" `export SPECIFY_FEATURE={name} SPECIFY_FEATURE_DIRECTORY=specs/{name}`")
+        },
         first.to_lowercase().replace(':', "-"),
-        // a fix-up writes no plan section: none to read
-        if a.kind == repairs::FIXUP { String::new() } else { plan_read(a.task) }
+        // a fix-up writes no plan section, nor does a `why` `main` repair: none to read
+        if a.kind == repairs::FIXUP || key == MAIN_KEY { String::new() } else { plan_read(a.task) }
     );
     if a.jobs > 1 {
         let _ = writeln!(out, "ORDER: the {} jobs in the brief's order; short of room, finish one whole, stop, report the rest not started.", a.jobs);
@@ -530,21 +605,35 @@ pub(crate) fn hinted(
         Ok(r) => r,
         Err(why) => return refused(why),
     };
-    let Some(dir) = feature_dir(&clone, &key) else {
-        return refused(format!(
-            "builder-brief: refused - no specs/{key}-* in {}\n",
-            clone.display()
-        ));
+    // A `why` `main` repair (464 T03) is held under the word `main` with its own id as its task: no feature directory, no task line
+    let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
+    let dir = if main {
+        None
+    } else {
+        let Some(dir) = feature_dir(&clone, &key) else {
+            return refused(format!(
+                "builder-brief: refused - no specs/{key}-* in {}\n",
+                clone.display()
+            ));
+        };
+        Some(dir)
     };
-    let name = dir
-        .file_name()
-        .unwrap_or_default()
-        .to_string_lossy()
-        .into_owned();
-    let all = tasks::all_text(&dir).unwrap_or_default();
+    let name = dir.as_ref().map_or_else(
+        || MAIN_KEY.to_owned(),
+        |d| {
+            d.file_name()
+                .unwrap_or_default()
+                .to_string_lossy()
+                .into_owned()
+        },
+    );
+    let all = dir
+        .as_deref()
+        .and_then(|d| tasks::all_text(d).ok())
+        .unwrap_or_default();
     let mut lines = Vec::new();
     // a batch's fix-up reads no task's line: its tasks are the batch's, another feature's among them (the module's doc)
-    let read = if a.kind == repairs::FIXUP {
+    let read = if a.kind == repairs::FIXUP || main {
         &[][..]
     } else {
         &bundle[..]
@@ -572,9 +661,15 @@ pub(crate) fn hinted(
         let _ = writeln!(notes, "builder-brief: {task}'s line names a new mechanism ({what}); briefed as one fix on SIZING_OK: {sizing_ok}");
     }
     // the policy asked before the tree is taken, so a refused departure holds no tree (461 T82)
-    let departed = match departure(&clone, &common, &key, &bundle, &env.sched) {
-        Ok(d) => d,
-        Err(why) => return refused(why),
+    // ...and no departure: no task's class or feature ranks it, and until it is answered no hand-in reaches staging whole (a
+    // DECISION of 464 T03)
+    let departed = if main {
+        None
+    } else {
+        match departure(&clone, &common, &key, &bundle, &env.sched) {
+            Ok(d) => d,
+            Err(why) => return refused(why),
+        }
     };
     if let Some(pick) = &departed {
         let _ = writeln!(notes, "builder-brief: {key} {joined} departs from the scheduling policy's pick, {pick}, on SCHED_OK: {}", env.sched);

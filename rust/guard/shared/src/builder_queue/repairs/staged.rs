@@ -1,0 +1,165 @@
+//! THE STAGED SETTING'S INTEGRATE REPAIRS, AS THE QUEUE READS THEM (feature 464 T03; 461 plan D18, D21 steps 2 and 5, D7's table;
+//! US5: what the tools cannot do goes to a fresh agent, never the coordinator's context). Four writers file them, all built:
+//!
+//! - `why` `main`, filed by the taking of main (the land crate's `take_main.rs`, a merge the rules cannot finish: `batch`
+//!   `main-<origin/main's tip>`, a `take-main` line naming the entry) or by the correctness tier's bisection (the lane's
+//!   `snapshot/red.rs`, `main_red`: a merge that took main is where a prefix turns red, `batch` `main-<the merge>`, no `take-main`
+//!   line). Neither names a task or a feature, and neither writes an `eject` line (nothing is ejected), so rule 1 of the module's
+//!   doc never offered one - [`main_open`] is its own rule: OPEN while no done line answers it and, for a conflict the taking filed,
+//!   while `staging` lacks that tip of main (a later taking or the repair's own merge closes it). A red merge is already on
+//!   `staging`; it is open until answered. ITS HOLDER, a DECISION of T03 (the record silent): no task is its own, so the entry's id
+//!   is its task and [`MAIN_KEY`] its feature - `make builder-brief T=r<n> F=main KIND=fix REPAIR=r<n>` - which the pool holds as
+//!   any hold and frees at its hand-in (no tasks.md ticks it).
+//! - `why` `revert` (`eject_revert.rs`, `cannot`): an `eject` line names it, so rules 1-4 read it as any fix's; briefed as a fix,
+//!   read from the revert's output and its stopping paths ([`Repair::read`]).
+//! - `why` `with` (`eject_revert.rs`, a change reverted with a failing one whose carry back stopped): open by rules 1-4, but READY
+//!   only once the revert that ejected its failing change is on `develop` (T03's line): before, its fresh builder - branching from
+//!   `develop` - would meet the failing change's lines still to come. The revert is the `revert` line whose `with` names the change
+//!   (its `to`), set on the entry as [`Repair::revert`] by [`revert_of`]; [`waits`] asks `develop` for it, one git call an entry.
+//! - `why` `hold` (464 T01, the lane's `runner/run/snapshot.rs`: a first-pass hold that ended batches past `HOLD_WAIT_S`, `batch`
+//!   `hold-<the first batch it ended>`): filed with NO `eject` line by design - the held change failed nothing and stays in the chain,
+//!   and an eject line would read it ejected (`lane_log::less_ejected`) - so rule 1 never offered it (464 T07). [`hold_open`] is its
+//!   own rule: OPEN while no done line answers it and its held change (the entry's `ejected`) is not on `origin/main` as the clone
+//!   last fetched it (one git call a change; a clone with no `origin/main` reads it not landed). Its feature and tasks are the
+//!   entry's (the held change's), briefed as a fix, read from the first pass's output with the rows and the commands they name
+//!   ([`Repair::read`]).
+// GUARD_EDIT_OK: feature 464 T03 - a new operation, the staged setting's integrate repairs offered by the builders' queue
+
+use std::path::Path;
+use std::process::Command;
+
+use serde_json::Value;
+
+use super::Repair;
+
+/// The feature word a `why` `main` entry is held under: it has none of its own (the module's doc).
+pub const MAIN_KEY: &str = "main";
+
+/// The branch a `with` entry's revert must be on before it is ready.
+const DEVELOP: &str = "refs/heads/develop";
+/// The branch a taking's conflict is closed by holding that tip of main.
+const STAGING: &str = "refs/heads/staging";
+/// Where the clone last fetched main: a `hold` entry's held change on it has landed.
+const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
+/// The `why` of a hold's entry (the lane's `snapshot::WHY_HOLD`: a copy, since this crate cannot build on the lane's).
+pub const WHY_HOLD: &str = "hold";
+
+/// Whether `sha` is an ancestor of (or is) `branch` in `common`'s repository; a name git cannot read is not.
+fn holds(common: &Path, sha: &str, branch: &str) -> bool {
+    !sha.is_empty()
+        && Command::new("git")
+            .arg("-C")
+            .arg(common)
+            .args(["merge-base", "--is-ancestor", sha, branch])
+            .output()
+            .is_ok_and(|o| o.status.success())
+}
+
+/// Whether `e` is a `why` `hold` entry (464 T07).
+pub(super) fn is_hold(e: &Value) -> bool {
+    e["kind"] == super::INTEGRATE && e["why"] == WHY_HOLD
+}
+
+/// A `why` `hold` entry `e`, where it is open (the module's doc): unanswered, and its held change not on `origin/main`.
+pub(super) fn hold_open(common: &Path, e: &Value, dones: &[&Value]) -> Option<Repair> {
+    let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
+    if dones.iter().any(|d| d["repair_of"] == id) {
+        return None;
+    }
+    let changes = super::strings(&e["ejected"]);
+    if changes.iter().any(|c| holds(common, c, ORIGIN_MAIN)) {
+        return None;
+    }
+    let feature = e["feature"].as_str().unwrap_or_default();
+    let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
+    Some(Repair {
+        id: id.to_owned(),
+        key: feature.chars().take_while(char::is_ascii_digit).collect(),
+        tasks: super::strings(&e["tasks"]),
+        kind: super::INTEGRATE.to_owned(),
+        batch: text("batch"),
+        why: text("why"),
+        units: super::strings(&e["units"]),
+        attempt: text("attempt"),
+        changes,
+        ..Repair::default()
+    })
+}
+
+/// Whether `e` is a `why` `main` entry.
+pub(super) fn is_main(e: &Value) -> bool {
+    e["kind"] == super::INTEGRATE && e["why"] == "main"
+}
+
+/// A `why` `main` entry `e`, where it is open (the module's doc): its id its task, [`MAIN_KEY`] its feature, and for a conflict the
+/// taking filed, `main` that tip of main.
+pub(super) fn main_open(
+    common: &Path,
+    e: &Value,
+    lane: &[Value],
+    dones: &[&Value],
+) -> Option<Repair> {
+    let id = e["repair"].as_str().filter(|i| !i.is_empty())?;
+    if dones.iter().any(|d| d["repair_of"] == id) {
+        return None;
+    }
+    let took = lane
+        .iter()
+        .find(|l| l["event"] == "take-main" && l["repair"] == id && l.get("conflict").is_some());
+    let main = took
+        .and_then(|l| l["main"].as_str())
+        .unwrap_or_default()
+        .to_owned();
+    if took.is_some() && holds(common, &main, STAGING) {
+        return None;
+    }
+    let text = |k: &str| e[k].as_str().unwrap_or_default().to_owned();
+    Some(Repair {
+        id: id.to_owned(),
+        key: MAIN_KEY.to_owned(),
+        tasks: vec![id.to_owned()],
+        kind: super::INTEGRATE.to_owned(),
+        batch: text("batch"),
+        why: text("why"),
+        units: super::strings(&e["units"]),
+        attempt: text("attempt"),
+        main,
+        ..Repair::default()
+    })
+}
+
+/// The revert that ejected the failing change a `why` `with` entry's `changes` were reverted with: the `to` of the last `revert`
+/// line whose `with` names one of them; empty where none does.
+pub(super) fn revert_of(r: &Repair, lane: &[Value]) -> String {
+    if r.why != "with" {
+        return String::new();
+    }
+    let names = |l: &Value| {
+        l["with"].as_array().is_some_and(|w| {
+            w.iter()
+                .filter_map(Value::as_str)
+                .any(|c| r.changes.iter().any(|x| x == c))
+        })
+    };
+    lane.iter()
+        .rev()
+        .find(|l| l["event"] == "revert" && names(l))
+        .and_then(|l| l["to"].as_str())
+        .unwrap_or_default()
+        .to_owned()
+}
+
+/// Why the open entry `r` is not ready yet: a `with` entry whose revert is not on `develop` (a revert no line names never is).
+pub(super) fn waits(common: &Path, r: &Repair) -> Option<String> {
+    if r.why != "with" || holds(common, &r.revert, DEVELOP) {
+        return None;
+    }
+    let named = if r.revert.is_empty() {
+        "no revert line names it"
+    } else {
+        r.revert.get(..10).unwrap_or(&r.revert)
+    };
+    Some(format!(
+        "waits on develop: the revert {named} that ejected its failing change is not on develop yet"
+    ))
+}

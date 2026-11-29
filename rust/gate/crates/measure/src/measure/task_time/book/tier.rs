@@ -100,10 +100,56 @@ impl Batch {
     }
 }
 
-/// Whether a key is a batch's.
+/// Whether a key is a batch's, or the correctness tier's ([`CHECK_TIER`]).
 #[must_use]
 pub fn is_tier(k: &Key) -> bool {
-    k.1.starts_with(TIER)
+    k.1.starts_with(TIER) || k.1 == CHECK_TIER
+}
+
+/// The correctness tier's key's task name and its category (feature 464 T04, 461 plan D23): its runner's checks, each run under the
+/// goal `make check-tier` (the lane crate's `snapshot::GOAL`), so their `Phase` lines carry `make=check-tier`. The tier holds no
+/// task (461 US7), so its time is booked on the landings' side, a category of its own, as MINUTES only - never blocking: no session
+/// runs it, and what a task waited on a landing is the tasks' side's cross-blocking row.
+pub const CHECK_TIER: &str = "the correctness tier (make=check-tier)";
+
+/// The `make` goal the correctness tier's checks run under.
+pub const CHECK_GOAL: &str = "check-tier";
+
+/// The correctness tier's `Phase` lines of `aside` booked into `l` over `(lo, hi)`: the UNION of their spans (its checks' lines nest -
+/// a crate's build inside its test step - and run side by side, so a sum would count a second more than once), as minutes of
+/// ([`CHECK_TIER`], key `("-", CHECK_TIER)`), no blocking.
+pub fn check_tier(l: &mut super::Ledger, aside: &[super::Event], (lo, hi): (f64, f64)) {
+    use super::super::super::events::{get, is, ts};
+    let mut spans: Vec<(f64, f64)> = aside
+        .iter()
+        .filter(|p| is(p, "ev", "Phase") && is(p, "make", CHECK_GOAL))
+        .filter_map(|p| {
+            let at = |k: &str| get(p, k).as_str().and_then(|t| ts(t).ok());
+            Some((at("t0")?.max(lo), at("t1")?.min(hi)))
+        })
+        .filter(|(a, b)| b > a)
+        .collect();
+    spans.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let mut secs = 0.0;
+    let mut reach = f64::NEG_INFINITY;
+    for (a, b) in spans {
+        let from = a.max(reach);
+        if b > from {
+            secs += b - from;
+        }
+        reach = reach.max(b);
+    }
+    if secs > 0.0 {
+        l.add(
+            &("-".to_owned(), CHECK_TIER.to_owned()),
+            CHECK_TIER,
+            "",
+            super::Cell {
+                min: secs,
+                ..super::Cell::default()
+            },
+        );
+    }
 }
 
 /// What a run blocks when it is waited on with no clue of its own.

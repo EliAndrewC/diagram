@@ -118,7 +118,7 @@ fn records(tree: &Path, unmerged: &[String]) -> Result<Result<Vec<String>, Vec<S
 }
 
 /// The stopped merge's conflicts resolved, all of them - each file with its rule - or the files that stop, each with why.
-fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String>>, String> {
+pub(super) fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec<String>>, String> {
     let unmerged = lines(&git(tree, &["diff", "--name-only", "--diff-filter=U"])?.1);
     if unmerged.is_empty() {
         return Ok(Err(vec![

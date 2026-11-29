@@ -72,6 +72,9 @@
 //! way ends, and the rest run again; at the batch's end, ended so the holding task's own hand-in is not stuck behind it, the runner
 //! stops with one `owed` line naming the waiters and the row's `make land` commands, rather than form them again every poll.
 //!
+//! UNDER THE STAGED SETTING (464 T01, [`snapshot`]): once no hand-in made at `origin` waits, the step's batch is `develop`'s frozen
+//! snapshot, landed from its candidate (origin/main with `develop`'s tip merged in) rather than carried; its resume is the snapshot's.
+//!
 //! THE TRIPWIRE BY TASK (461 T18, `crate::tripwire`): an ejection that pins a task a second time files no repair - the change held by
 //! its `eject` line, the arbiter asked, the batch's `stop` line, the runner stopped ([`trip`]) - and each step first files the repair
 //! of every hold whose ruling the clone now records ([`file_ruled`]).
@@ -202,8 +205,16 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
         let _ = git(l.common, &["update-ref", "-d", name, sha]);
     }
+    // UNDER THE STAGED SETTING (464 T01, [`snapshot`]): the hand-ins made at `origin` still waiting are landed first as `origin`
+    // batches; once none is, the batch is `develop`'s snapshot
+    let staged = snapshot::staged(l.common);
+    let at_origin = if staged {
+        snapshot::at_origin(l.common, &hand_ins)
+    } else {
+        hand_ins.clone()
+    };
     let w = World {
-        hand_ins: &hand_ins,
+        hand_ins: &at_origin,
         all: &all,
         on_main: &on_main,
         log: &lane,
@@ -214,6 +225,12 @@ pub fn step(l: &Lane) -> Result<bool, String> {
         .cloned()
         .collect();
     if picked.is_empty() {
+        if staged {
+            held.name(&format!(
+                "the lane's snapshot of develop (runner pid {pid})"
+            ));
+            return Ok(snapshot::step(l, &hand_ins, &all, &on_main, &lane)? || filed);
+        }
         return Ok(filed);
     }
     let id = batch::next_id(&lane);
@@ -255,6 +272,9 @@ pub fn resume(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
 
 /// [`resume`]'s run, the lane's tree's lock the caller's: the batch's `remaining` changes found in the pool's log and run.
 fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), String> {
+    if snapshot::is_snapshot(b) {
+        return snapshot::again(l, b, remaining);
+    }
     let all = all_hand_ins(l.common);
     let changes = remaining
         .iter()
@@ -955,6 +975,7 @@ mod eject;
 mod fixup;
 mod flaky;
 mod names;
+mod snapshot;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub use fixup::REF as BATCH_REF;

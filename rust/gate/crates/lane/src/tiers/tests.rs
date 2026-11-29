@@ -38,7 +38,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     let line = log::read(&common).pop().unwrap();
     let want = json!({"utc": NOW, "event": "knob", "knob": "hand-in-base", "from": "origin", "to": "clone", "why": "phase 1 again", "who": "Tester"});
     assert_eq!(line, want);
-    // the command line's own form, its time the clock's; a value not yet built is set and said to be
+    // the command line's own form, its time the clock's
     let staged = ask(
         &[
             "tiers",
@@ -50,7 +50,14 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         dir.path(),
     );
     assert_eq!(staged.code, 0);
-    assert!(staged.stdout.starts_with("tiers: hand-in-base clone -> staged\ntiers: note - the staged hand-in is not built yet (461 T133): make builder-done refuses"), "{}", staged.stdout);
+    // built since 461 T133: no note (464 T05 took it out)
+    assert!(
+        staged
+            .stdout
+            .starts_with("tiers: hand-in-base clone -> staged\ntiers ("),
+        "{}",
+        staged.stdout
+    );
     let develop = super::set(&common, dir.path(), "start-base=develop", "w", NOW);
     // built since 461 T134: no note
     assert!(
@@ -121,9 +128,9 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     assert!(unlogged
         .stdout
         .contains("since 2026-11-28T20:00:00Z by unknown: w"));
-    assert!(unlogged
-        .stderr
-        .starts_with("tiers: the record is written and the lane's log has no knob line for it"));
+    assert!(unlogged.stderr.starts_with(
+        "tiers: the record is written and the lane's log has no knob line for land-tier-wait-s"
+    ));
     assert_eq!(
         l7r_shared::tiers::seconds(&common, "land-tier-wait-s"),
         Ok(60)
