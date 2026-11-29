@@ -166,3 +166,18 @@ fn a_bad_command_line_is_argparses_exit_two() {
     assert!(got.stderr.contains("usage: l7r-gate reviews census"));
     assert_eq!(super::super::cli(&args(&["census", "--bogus"])).code, 2);
 }
+
+/// 461 T166: a row repeated under another `acted on` cell (a pass written by two writers) counts its class and author-missed once.
+#[test]
+fn a_pass_written_twice_counts_its_finding_once() {
+    let row = |acted: &str| {
+        format!("| 2026-11-28 | spec-fidelity | plan T1 | BLOCKED | a gap | judgment | yes | {acted} | 60 s | 9k in (1k cached) / 1.0k out |\n")
+    };
+    let text = format!(
+        "{HEAD}{}{}",
+        row("applied or filed as the plan-verdict record records"),
+        row("applied or filed as dev/guard-messages.tsv records")
+    );
+    let t = tally(&json!([]), &text).unwrap();
+    assert!(report(&t).ends_with("\nspec-fidelity | 1 | 0 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0"));
+}

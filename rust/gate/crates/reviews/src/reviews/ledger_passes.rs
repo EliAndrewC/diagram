@@ -507,10 +507,26 @@ fn write_owed(
     // landing alone writes it again in its worktree (measured 2026-11-21 at the T82-T101 landing: four rows on each side, the same four
     // passes with different `applied or filed as` cells, and the clone could not take the tip)
     let mut refused = 0;
+    // ...AND ANOTHER OPEN TASK'S PASS, LEFT BY HAND (461 T166): the clone's pass log is every worktree's, so a write by hand in the
+    // clone or in a builder's tree wrote a pass of a task open there - its plan review above all, whose verdict is in that task's tree,
+    // not this one's record - and the task's own landing or hand-in wrote it again in its tree under its own `acted on` cell: 57 rows
+    // of the ledger on 2026-11-29 (method: every measured row whose cells but `acted on` an earlier row holds), each counted twice by
+    // `make review-yield` and `make review-census`. So a write by hand asks `left.rs` as the push's does and writes no row it leaves;
+    // the row that stands is the one the task's own write gives.
+    let (mut left_to, mut left_passes) = (Vec::new(), 0);
     if o.by_hand {
         let mut kept = Vec::new();
-        for p in mine {
-            if rows::recorded_plan_review(&p, transcripts, repo)? {
+        let none = left::Landing {
+            feature: "",
+            tasks: Vec::new(),
+        };
+        for (p, side) in left::sides(&mine, repo, transcripts, &none) {
+            if let left::Side::Left(whose) = side {
+                left_passes += 1;
+                if !left_to.contains(&whose) {
+                    left_to.push(whose);
+                }
+            } else if rows::recorded_plan_review(&p, transcripts, repo)? {
                 refused += 1;
             } else {
                 kept.push(p);
@@ -524,7 +540,7 @@ fn write_owed(
     for p in &mine {
         write_row(&mut f, &rows::filled_row(p, o.write, transcripts)?)?;
     }
-    let left = owed.len() - mine.len() - refused;
+    let left = owed.len() - mine.len() - refused - left_passes;
     record_usage(env, outcome(mine.is_empty()));
     let whom = if o.session.is_empty() {
         feat.map_or_else(|| "every session".to_owned(), |n| format!("feature {n}"))
@@ -541,9 +557,17 @@ fn write_owed(
     } else {
         String::new()
     };
+    let open = if left_to.is_empty() {
+        String::new()
+    } else {
+        format!(
+            "; {left_passes} pass(es) left to their own landings and sessions ({}), which write their rows in their own trees (461 T166)",
+            left_to.join(", ")
+        )
+    };
     Ok(reply(
         format!(
-            "ledger-owed: {} row(s) written for {whom}{tail}{landing}\n",
+            "ledger-owed: {} row(s) written for {whom}{tail}{landing}{open}\n",
             mine.len()
         ),
         String::new(),

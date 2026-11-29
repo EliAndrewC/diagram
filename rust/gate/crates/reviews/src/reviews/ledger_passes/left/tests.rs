@@ -483,3 +483,31 @@ fn a_started_task_with_no_open_line_leaves_no_check_pass_to_a_landing() {
     let said = got.stdout.contains("the passes of 1 open task(s) left to their own landings and sessions (451 T147, T157), which write their rows: 449-x T2\n");
     assert!(said, "{}", got.stdout);
 }
+
+/// 461 T166's pin: `make ledger-owed WRITE=` (`--write <place> --by-hand`, no landing) leaves another OPEN task's plan review to that
+/// task's landing or hand-in, which writes it in its own tree - written here too, the two rows met at the carry as one pass under two
+/// `acted on` cells (57 such in the ledger, 2026-11-29) - and still writes a pass no open task holds.
+#[test]
+fn a_write_by_hand_leaves_another_open_task_s_plan_review() {
+    let subject = "MODE 4: PLAN REVIEW of one task's section - feature 449-x, task T2 (a decision";
+    let log = [
+        review("r2", subject),
+        pass("message-check", "m1", "guard-messages", &json!({})),
+    ];
+    let (d, env) = world("t166-by-hand", &log);
+    put(&env.cwd, "specs/449-x/tasks.md", "- [ ] T2 two\n");
+    let sub = d.join("home/.claude/projects/p/s/subagents");
+    put(
+        &sub,
+        "agent-r2.jsonl",
+        &transcript(&json!(subject), "CLEAR"),
+    );
+    let by_hand = [&L[..], &["--write", "dev/guard-messages.tsv", "--by-hand"]].concat();
+    let wrote = cli(&args(&by_hand), &env);
+    assert_eq!(wrote.code, 0);
+    assert!(wrote
+        .stdout
+        .contains("1 pass(es) left to their own landings and sessions (449-x T2)"));
+    let rows = std::fs::read_to_string(env.cwd.join("dev/review-ledger.md")).unwrap();
+    assert!(rows.contains("| message-check | guard-messages |") && !rows.contains("task T2"));
+}
