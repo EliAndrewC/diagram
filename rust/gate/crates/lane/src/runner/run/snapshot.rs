@@ -36,7 +36,8 @@
 //! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
 //! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
 //! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
-//! `integrate` entry each and the batch's end - the unmerged one quiet, no batch formed, until `develop` or `origin/main` moves (T11).
+//! `integrate` entry each and the batch's end - the unmerged one quiet, no batch formed, until `develop` or `origin/main` moves (T11),
+//! or, for a hold's cut whose prefix did not merge, until the hold's recheck is due (T29).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -150,7 +151,9 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 
 /// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
 /// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
-/// which waits with no recheck until either tip moves (464 T11): the merge reads only the two tips, so a second asks nothing new.
+/// which waits with no recheck until either tip moves (464 T11): the merge reads only the two tips, so a second asks nothing new; or
+/// the last snapshot batch froze `d`, a hold cut it, and the cut's prefix did not merge clean with main as it stands (its entry keyed by
+/// the cut's tip) under [`HOLD_RECHECK_S`] ago (464 T29): the hold's own recheck, since the hold may clear and `d` whole merge clean.
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
@@ -161,11 +164,31 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
             &["rev-parse", "-q", "--verify", "origin/main"],
         )
         .1;
-        let key = red::unmerged_key(d, main.trim());
-        repairs::read(l.common)
-            .iter()
-            .any(|e| e["batch"] == key.as_str())
+        let filed = |tip: &str| {
+            let key = red::unmerged_key(tip, main.trim());
+            repairs::read(l.common)
+                .iter()
+                .any(|e| e["batch"] == key.as_str())
+        };
+        filed(d)
+            || last_cut(lane, d)
+                .is_some_and(|(tip, at)| (l.now)() - at < HOLD_RECHECK_S && filed(&tip))
     }
+}
+
+/// The last snapshot batch's last cut (its tip and when it was made), where that batch froze `d` (464 T29).
+fn last_cut(lane: &[Value], d: &str) -> Option<(String, f64)> {
+    let b = log::batches(lane).into_iter().rev().find(|b| {
+        b.lines
+            .iter()
+            .any(|x| x["event"] == "batch" && x["mode"] == MODE)
+    })?;
+    let frozen = b.lines.iter().find(|x| x["event"] == "batch")?;
+    if frozen["snapshot"] != d {
+        return None;
+    }
+    let cut = b.lines.iter().rev().find(|x| x["event"] == "snapshot")?;
+    Some((cut["snapshot"].as_str()?.to_owned(), cut["at"].as_f64()?))
 }
 
 /// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds
@@ -324,7 +347,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     .collect();
                 l.append(
                     "snapshot",
-                    &json!({"batch": id, "snapshot": d, "held": shas}),
+                    &json!({"batch": id, "snapshot": d, "held": shas, "at": (l.now)()}),
                 )?;
                 // the cut is formed again at its tip (the module's doc, (b)), the batch's own reverts and fix-up taken again (464 T10)
                 if red::reform(l, id, &tree, &d, fix.commit.as_deref())? {

@@ -530,3 +530,42 @@ fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
     assert_eq!(repairs::read(&w.common).len(), 2);
     assert_eq!(step(&l), Ok(false));
 }
+
+/// A hold's cut whose prefix cannot merge `origin/main` (464 T29: its entry keyed by the cut's tip, the quiet rule asking develop's, so
+/// a batch formed and ended on every poll) is quiet while develop and main stand, until the hold's own recheck is due: then the batch
+/// forms again at develop's tip, and with the hold cleared the whole snapshot - which merges clean - lands.
+#[test]
+fn a_cut_prefix_that_cannot_merge_main_is_quiet_until_the_hold_s_recheck() {
+    let w = world("lane-snapshot-cut-unmerged");
+    w.staged();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "a.txt", "z\n");
+    // main writes a.txt as T02 leaves it: develop's tip merges clean, the prefix at T01 does not
+    put(&w.clone, "a.txt", "z\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.held("T02");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let cut = of(&w, "snapshot");
+    assert_eq!(cut[0]["snapshot"], json!(one));
+    assert_eq!(cut[0]["held"], json!([two]));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "main");
+    // neither tip moved and the recheck not yet due: no batch, no line
+    let lines = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), lines);
+    // the recheck, the hold cleared: develop's whole snapshot lands
+    std::fs::remove_file(w.common.join("refuse-T02")).unwrap();
+    let later = || 1000.0 + crate::runner::run::snapshot::HOLD_RECHECK_S + 1.0;
+    assert_eq!(step(&lane_at(&w, &later)), Ok(true));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[1]["landed"], json!([one, two]));
+    assert_eq!(w.origin_holds("a.txt"), "z");
+    assert_eq!(repairs::read(&w.common).len(), 1);
+}
