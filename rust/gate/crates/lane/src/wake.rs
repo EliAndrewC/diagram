@@ -171,13 +171,14 @@ pub fn awaiting(lane: &[serde_json::Value], now: f64, bound: f64) -> Option<(Bat
 
 /// The line a batch long awaiting its fix-up owes: the batch, its wait, its entry and its ref, and what to look for.
 #[must_use]
-pub fn awaiting_line(b: &Batch, waited: f64, repair: &str) -> String {
+pub fn awaiting_line(common: &Path, b: &Batch, waited: f64, repair: &str) -> String {
+    // what the ref holds, read from it (461 T156: a ref moved to anything but the one commit the lane takes was "none yet")
+    let asked = b.lines.iter().rev().find(|l| l["event"] == "fixup");
+    let holds = runner::run::fixup_holds(common, asked.unwrap_or(&serde_json::Value::Null), &b.id);
     format!(
-        "lane: batch {} has awaited its fix-up builder's commit for {:.0} minutes (repair {repair}, kind fixup): none on {}{} yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives",
+        "lane: batch {} has awaited its fix-up builder's commit for {:.0} minutes (repair {repair}, kind fixup): {holds} Nothing joins the batch, and no later hand-in lands, until that commit arrives",
         b.id,
         waited / 60.0,
-        runner::run::BATCH_REF,
-        b.id
     )
 }
 
@@ -379,7 +380,7 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
         // a batch awaiting its fix-up past its own bound: said once, the runner alive or ended (461 T120)
         let all = lane_only(log::read(w.common));
         if let Some((b, waited, repair)) = awaiting(&all, (w.now)(), w.fixup_stall_s) {
-            let said = awaiting_line(&b, waited, &repair);
+            let said = awaiting_line(w.common, &b, waited, &repair);
             let fields = json!({"batch": b.id, "why": STALLED, "line": said});
             let now = l7r_gate_core::record::repo::utc_now();
             log::append(w.common, &now, "owed", &fields)?;

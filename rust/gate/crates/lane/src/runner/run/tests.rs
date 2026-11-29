@@ -52,15 +52,14 @@ const PUSH_LINES: &str = concat!(
 );
 
 /// A `carry-fails-<sha>` file in the common directory: that commit's carry stops with no conflicting path, as one whose end was not verified; a
-/// `carry-refused` file: the carry refuses the lane's tree before it picks anything, as the real one does a tree holding unfinished
-/// work; a
-/// `clash-<sha>` file holding a count: that commit's carries after that many stop in conflict (461 T25), its first file committed
+/// `carry-refused` file (`carry-refused-<sha>`: that commit's carry alone, 461 T156): the carry refuses the lane's tree before it picks
+/// anything, as the real one does a tree holding unfinished work; a `clash-<sha>` file holding a count: that commit's carries after that many stop in conflict (461 T25), its first file committed
 /// otherwise in the lane's tree just before the pick.
 const CARRY_LINES: &str = concat!(
     "\t",
     r#"@if [ -f "$$(git rev-parse --git-common-dir)/carry-fails-$(COMMIT)" ]; then echo 'land: the carry did not end verified' >&2; exit 1; fi"#,
     "\n\t",
-    r#"@if [ -f "$$(git rev-parse --git-common-dir)/carry-refused" ]; then echo "carry: refused - nothing carried; $$(pwd) holds unfinished work:" >&2; exit 2; fi"#,
+    r#"@c=$$(git rev-parse --git-common-dir); if [ -f "$$c/carry-refused" ] || [ -f "$$c/carry-refused-$(COMMIT)" ]; then echo "carry: refused - nothing carried; $$(pwd) holds unfinished work:" >&2; exit 2; fi"#,
     "\n\t",
     r#"@c=$$(git rev-parse --git-common-dir); k="$$c/clash-$(COMMIT)"; if [ -f "$$k" ]; then n=$$(cat "$$k"); if [ "$$n" -gt 0 ]; then echo $$((n-1)) > "$$k"; else f=$$(git diff-tree --no-commit-id --name-only -r $(COMMIT) | head -1); echo clash > "$$f"; git add -A; git commit -qm clash; fi; fi"#,
     "\n"

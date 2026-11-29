@@ -691,6 +691,8 @@ struct Redden {
     /// The tier review's units of `units` (464 T20, T32: a red review the snapshot gated alone, `snapshot::review`), each with the
     /// index among the set of the change its finding names, where the set holds it; empty outside a red review.
     review: Vec<(Option<usize>, String)>,
+    /// Those of `units` the batch's fix-up's own delta names and no change does (461 T156, `fixup::own`).
+    own: Vec<String>,
 }
 
 /// The landing's `NOTE=`: the subjects of `shas` in `tree`, and the batch `id`.
@@ -779,8 +781,9 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         let verdict = attribute::attribute(&reds, &changes);
         let refused = attribute::refusal(&reds, &changes);
         let one_pass = fixup::one_pass(&reds);
+        let own = fixup::own(l, id, tree, &reds, &changes);
         let units = reds.into_iter().map(|r| r.unit).collect::<Vec<_>>();
-        ((units, one_pass), verdict, refused)
+        ((units, one_pass, own), verdict, refused)
     });
     let units = red.as_ref().map_or(Vec::new(), |(u, _, _)| u.0.clone());
     l.append(
@@ -798,7 +801,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         )?;
         return Ok(Attempt::PushFailed { line, attempt: at });
     }
-    let Some(((units, one_pass), verdict, refused)) = red else {
+    let Some(((units, one_pass, own), verdict, refused)) = red else {
         return stopped(
             l,
             id,
@@ -818,6 +821,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
             one_pass,
             verdict,
             review: Vec::new(),
+            own,
         },
     )
 }
@@ -920,6 +924,7 @@ mod names;
 pub(crate) mod snapshot;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
+pub(crate) use fixup::holds as fixup_holds;
 pub use fixup::REF as BATCH_REF;
 use landed::ended_batch;
 pub(crate) use landed::landed_line;

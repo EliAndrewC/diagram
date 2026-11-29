@@ -30,6 +30,14 @@
 //! leaves the batch"); where its carry onto such a set stops, it is dropped for the rest of the batch (the `fixed` line's code not
 //! 0, the tree put back), and what is then red is read by today's rules.
 //!
+//! THE FIX-UP'S OWN FAULTS (461 T156): a red attempt whose reds name the fix-up's own delta and no change of the set ([`own`]: a
+//! test file it added with a lint, a file it added with lines no test reaches) DROPS the commit for the rest of the batch (a `fixed`
+//! line, `code` 1, its `own` units) and runs the set again by the rules before it ([`Fix::own_red`]) - WHY: the commit is no change
+//! of the set, so the red was placed on none and halved with the commit riding every half, each change ejected for the fix-up's
+//! fault. A carry of the commit that stops on the lane's own tree (a `make` that cannot start, the carry's [`super::CARRY_REFUSED`],
+//! no conflict) stops the runner with the batch open, the commit kept ([`Fix::top`]), as a change's carry so stopped does. And the
+//! long wait's line reads the ref ([`holds`]): a ref moved to anything but the one commit the lane takes says what it holds.
+//!
 //! A BATCH RED IN BOTH KINDS (the plan is silent on the order; the brief's: eject first, then fix up what is left): where the
 //! record places every red on one change each, the changes holding a red of another kind are ejected as today and a change red
 //! only in what one pass fixes STAYS - the rest runs again, and where that run is red only in one-pass reds the fix-up follows.
@@ -41,8 +49,10 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{features, git, in_tree, outcome, spec_of, tokens, HandIn, Lane, Redden};
-use crate::attribute::{Red, Verdict};
+use super::{
+    features, git, in_tree, outcome, short, spec_of, tokens, HandIn, Lane, Redden, CARRY_REFUSED,
+};
+use crate::attribute::{self, Change, Red, Verdict};
 use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
@@ -57,6 +67,66 @@ const NAMED: usize = 5;
 pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
     let fixed = reds.iter().filter(|r| r.one_pass());
     fixed.map(|r| r.unit.clone()).collect()
+}
+
+/// THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
+/// the batch has one not dropped - names and no change of `changes` does, read as [`attribute::attribute`] places a red.
+pub(super) fn own(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    reds: &[Red],
+    changes: &[Change],
+) -> Vec<String> {
+    let Some(commit) = Fix::read(l, id).commit else {
+        return Vec::new();
+    };
+    let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", &commit];
+    let files = git(tree, &args).1.lines().map(str::to_owned).collect();
+    let mut all = changes.to_vec();
+    all.push(Change {
+        files,
+        tasks: Vec::new(),
+    });
+    let on_it = |r: &&Red| {
+        let one = attribute::attribute(std::slice::from_ref(*r), &all);
+        one == Verdict::Placed(vec![(changes.len(), vec![r.unit.clone()])])
+    };
+    reds.iter().filter(on_it).map(|r| r.unit.clone()).collect()
+}
+
+/// WHAT BATCH `id`'S REF HOLDS while it awaits its fix-up (the module's doc, 461 T156), read from its `fixup` line `line` in the
+/// clone's `common` directory: nothing yet, no ref, the one commit the lane takes, or what it holds and why that is not taken.
+pub(crate) fn holds(common: &Path, line: &Value, id: &str) -> String {
+    let name = line["ref"]
+        .as_str()
+        .map_or_else(|| format!("{REF}{id}"), str::to_owned);
+    let base = line["base"].as_str().unwrap_or_default();
+    let tip = git(common, &["rev-parse", "--verify", "-q", &name]).1;
+    let tip = tip.trim();
+    let alive = "is its builder briefed and alive?";
+    if base.is_empty() || tip == base {
+        return format!("none on {name} yet - {alive}");
+    }
+    if tip.is_empty() {
+        return format!("no ref {name} - {alive}");
+    }
+    let parents = git(common, &["rev-list", "--parents", "-n", "1", tip]).1;
+    let parents: Vec<&str> = parents.split_whitespace().skip(1).collect();
+    if parents.first() == Some(&base) {
+        return format!("{name} holds {}, ONE commit on the batch as carried: taken at the runner's next step (make lane-start where none runs).", short(tip));
+    }
+    let on_base = git(common, &["merge-base", "--is-ancestor", base, tip]).0 == Some(0);
+    let why = if parents.len() > 1 {
+        "a merge whose first parent is not".to_owned()
+    } else if on_base {
+        let count = git(common, &["rev-list", "--count", &format!("{base}..{tip}")]).1;
+        format!("{} commits on", count.trim())
+    } else {
+        "a commit not built on".to_owned()
+    };
+    let (tip, base) = (short(tip), short(base));
+    format!("{name} holds {tip}, not taken: {why} the batch as carried ({base}), where the lane takes ONE whose parent is that commit - make it one commit on {base} and move the ref there.")
 }
 
 /// A batch's fix-up, as its run holds it.
@@ -175,12 +245,34 @@ impl Fix {
         l.append("fixed", &json!({"batch": id, "commit": commit, "code": 1}))
     }
 
-    /// The fix-up's commit carried on top of the set just carried onto `tree`, where the batch has one: one `fixed` line. A carry
-    /// that stops drops the commit for the rest of the batch, the tree put back where the set's carries left it (the module's doc).
+    /// THE FIX-UP'S OWN RED DROPS IT (the module's doc, 461 T156): where `own` names units ([`own`]) and the batch has its commit,
+    /// one `fixed` line, `code` 1 and those units as `own`, and the commit dropped for the rest of the batch: the set runs again by
+    /// the rules before it. The dropped commit, else none.
     ///
     /// # Errors
     ///
     /// The line that could not be written.
+    pub(super) fn own_red(
+        &mut self,
+        l: &Lane,
+        id: &str,
+        own: &[String],
+    ) -> Result<Option<String>, String> {
+        let Some(commit) = self.commit.clone().filter(|_| !own.is_empty()) else {
+            return Ok(None);
+        };
+        self.commit = None;
+        let fields = json!({"batch": id, "commit": commit, "code": 1, "own": own});
+        l.append("fixed", &fields).map(|()| Some(commit))
+    }
+
+    /// The fix-up's commit carried on top of the set just carried onto `tree`, where the batch has one: one `fixed` line. A carry
+    /// that stops drops the commit for the rest of the batch, the tree put back where the set's carries left it (the module's doc) -
+    /// but one stopped on the lane's own tree, no conflict, stops the runner with the batch open and the commit kept (461 T156).
+    ///
+    /// # Errors
+    ///
+    /// The line that could not be written; the lane's own stop.
     pub(super) fn top(&mut self, l: &Lane, id: &str, tree: &Path) -> Result<(), String> {
         let Some(commit) = self.commit.clone() else {
             return Ok(());
@@ -188,7 +280,18 @@ impl Fix {
         let before = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
         let arg = format!("COMMIT={commit}");
         let carry = in_tree(tree, &["--no-print-directory", "carry", &arg], &[]).output();
-        let (code, _, _) = outcome(carry);
+        let (code, out, err) = outcome(carry);
+        let conflict = git(tree, &["diff", "--name-only", "--diff-filter=U"]).1;
+        let refused = code == -1 || format!("{out}{err}").contains(CARRY_REFUSED);
+        if code != 0 && conflict.trim().is_empty() && refused {
+            let fields = json!({"batch": id, "code": code, "conflict": [], "fixup": commit});
+            l.append("carry", &fields)?;
+            return Err(format!(
+                "lane: batch {id}: the carry of its fix-up {} stopped (exit {code}) on the lane's own tree, no change named - the batch stays open and the fix-up kept, resumed at the next make lane-start: {}",
+                short(&commit),
+                err.trim()
+            ));
+        }
         if code != 0 {
             let _ = git(tree, &["cherry-pick", "--abort"]);
             let _ = git(tree, &["reset", "-q", "--hard", &before]);

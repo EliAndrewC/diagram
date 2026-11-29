@@ -717,7 +717,7 @@ fn a_batch_awaiting_its_fix_up_is_neither_dead_nor_stalled_and_is_said_once_past
         ("lane-3", 12000.0, "r3")
     );
     assert_eq!(
-        super::awaiting_line(&b, waited, &repair),
+        super::awaiting_line(Path::new("/nonexistent"), &b, waited, &repair),
         "lane: batch lane-3 has awaited its fix-up builder's commit for 200 minutes (repair r3, kind fixup): none on refs/l7r/batch/lane-3 yet - is its builder briefed and alive? Nothing joins the batch, and no later hand-in lands, until that commit arrives"
     );
     // said once

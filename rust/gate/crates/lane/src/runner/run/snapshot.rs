@@ -397,6 +397,12 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 if super::flaky::alone(l, id, &tree, &set, &mut r)? {
                     continue;
                 }
+                // a red the fix-up's own delta holds: the fix-up dropped, the candidate formed again without it (461 T156)
+                if let Some(dropped) = fix.own_red(l, id, &r.own)? {
+                    red::reform(l, id, &tree, &d, None)?;
+                    review::dropped(l, id, Some(&dropped))?;
+                    continue;
+                }
                 if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
                     return Ok(());
                 }

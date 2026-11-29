@@ -332,15 +332,26 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let mixed = feats.len() > 1;
-    let (mut units, mut one_pass, mut verdict) = if code == 0 {
-        (Vec::new(), Vec::new(), Verdict::Placed(Vec::new()))
+    let (mut units, mut one_pass, mut verdict, own) = if code == 0 {
+        (
+            Vec::new(),
+            Vec::new(),
+            Verdict::Placed(Vec::new()),
+            Vec::new(),
+        )
     } else {
         let events = log::lines_of(&log_path_in(s.tree, &spec, l.env));
         let reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
         let changes: Vec<_> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
         let verdict = attribute::attribute(&reds, &changes);
         let one = fixup::one_pass(&reds);
-        (reds.into_iter().map(|r| r.unit).collect(), one, verdict)
+        let own = fixup::own(l, s.id, s.tree, &reds, &changes);
+        (
+            reds.into_iter().map(|r| r.unit).collect(),
+            one,
+            verdict,
+            own,
+        )
     };
     let rides = placements(l.common, s.id, red, todo);
     let placed = rides.iter().filter_map(|(i, u)| i.map(|i| (i, u.clone())));
@@ -381,5 +392,6 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         one_pass,
         verdict,
         review: rides,
+        own,
     })
 }

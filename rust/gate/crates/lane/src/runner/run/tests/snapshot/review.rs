@@ -611,6 +611,7 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
             (Some(0), "review f1 edge".to_owned()),
             (Some(1), "review f4 prose".to_owned()),
         ],
+        own: Vec::new(),
     };
     assert_eq!(
         first_out(&r),

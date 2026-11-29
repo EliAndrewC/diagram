@@ -105,6 +105,10 @@ pub(super) fn red(
     if alone(l, id, tree, todo, &mut out)? {
         return Ok(());
     }
+    // a red the fix-up's own delta holds drops it, the set run again by the rules before it (461 T156)
+    if b.fix.own_red(l, id, &out.own)?.is_some() {
+        return Ok(());
+    }
     // what is still red after the re-run: a batch red only in what one pass fixes waits for its fix-up (461 T120)
     if super::fixup::owed(l, id, tree, todo, &mut out, b.halving.is_some(), &mut b.fix)? {
         return Ok(());
@@ -188,6 +192,7 @@ pub(super) fn alone(
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
     out.verdict = attribute::attribute(&reds, &changes);
     out.one_pass = super::fixup::one_pass(&reds);
+    out.own = super::fixup::own(l, id, tree, &reds, &changes);
     out.units = still;
     Ok(false)
 }
