@@ -327,6 +327,9 @@
       ],
       "T127": [
         "plan-done/017-T127-T127.md"
+      ],
+      "T80": [
+        "plan-done/018-T80-T80.md"
       ]
     },
     "tasks-done.md": {
@@ -866,6 +869,21 @@
       ],
       "T208": [
         "tasks-done/046-T205-T208.md"
+      ],
+      "T80": [
+        "tasks-done/047-T80-T80.md"
+      ],
+      "T115": [
+        "tasks-done/048-T115-T115.md"
+      ],
+      "T116": [
+        "tasks-done/049-T116-T116.md"
+      ],
+      "T183": [
+        "tasks-done/050-T183-T183.md"
+      ],
+      "T186": [
+        "tasks-done/051-T186-T186.md"
       ]
     },
     "plan-review.json": {
@@ -1201,7 +1219,8 @@
       "plan-done/014-T83-T83.md",
       "plan-done/015-T100-T100.md",
       "plan-done/016-T123-T123.md",
-      "plan-done/017-T127-T127.md"
+      "plan-done/017-T127-T127.md",
+      "plan-done/018-T80-T80.md"
     ],
     "tasks-done.md": [
       "tasks-done/001-T01-T59.md",
@@ -1249,7 +1268,12 @@
       "tasks-done/043-T184-T184.md",
       "tasks-done/044-T185-T185.md",
       "tasks-done/045-T187-T187.md",
-      "tasks-done/046-T205-T208.md"
+      "tasks-done/046-T205-T208.md",
+      "tasks-done/047-T80-T80.md",
+      "tasks-done/048-T115-T115.md",
+      "tasks-done/049-T116-T116.md",
+      "tasks-done/050-T183-T183.md",
+      "tasks-done/051-T186-T186.md"
     ],
     "plan-review.json": [
       "plan-review/001-T02-T11.json",
