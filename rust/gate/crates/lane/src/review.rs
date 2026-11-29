@@ -8,7 +8,8 @@
 //!   [`DIFF_CAP`] - and prints the dispatch (`spec-fidelity`, MODE 4's plan review, one agent over the whole batch). The commits are
 //!   the batch's `changes` (the lane's log) where none are named, then its `review_only` commits (464 T28: an integrate repair's
 //!   commit, shown with the repair it answers and never ticked). A change another batch's review already read (the latest `reviewed`
-//!   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53) is CARRIED as one line naming that review where its findings there are all
+//!   line naming it, `tier_review::earlier`, 464 T50; or a fix-up's checked `fixed` line, its check read as its review, 464 T53; a log name matched by its git patch-id where the change was carried onto a new base as a
+//!   new commit or is named short, 464 T73) is CARRIED as one line naming that review where its findings there are all
 //!   answered, and shown whole with them listed where any is open. WHY: a batch formed after an ended one re-bundled the ended
 //!   batch's changes - lane-14 to lane-17 each re-read lane-13's 14 (lane-16: 29 changes, 26 reviewed before, 766 KB).
 //! - `record <batch> <reply> [<commit>...]` records the reviewer's reply: each finding with its class, dependent and occurred
@@ -26,8 +27,11 @@
 //! WHY a bundle and a recorded reply, not an agent the binary runs: the gate starts no agent (a review is the session's dispatch,
 //! `docs/reviews.md`), and a recorded, parsed reply is what keeps every finding classified ("never a bare count").
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
+use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
 use l7r_gate_reviews::reviews::tier_review::{
@@ -324,8 +328,16 @@ pub fn write_bundle(
 ) -> Result<(PathBuf, usize, usize, usize), String> {
     let log = tier_review::read(common);
     let mut shown = shown(common, tree, &commits(common, batch, named)?)?;
+    let mut names: BTreeSet<String> = log_names(&log, batch);
+    names.extend(shown.iter().map(|s| s.change.commit.clone()));
+    let ids = patch_ids(tree, &names);
     for s in &mut shown {
-        s.earlier = tier_review::earlier(&log, batch, &s.change.commit);
+        let full = s.change.commit.as_str();
+        let own = ids.get(full);
+        let same = |c: &str| {
+            (c.len() >= 7 && full.starts_with(c)) || own.is_some_and(|p| ids.get(c) == Some(p))
+        };
+        s.earlier = tier_review::earlier_by(&log, batch, &same);
     }
     let file = bundle_path(common, batch);
     std::fs::create_dir_all(file.parent().unwrap_or(common))
@@ -334,6 +346,91 @@ pub fn write_bundle(
     let listed = shown.iter().filter(|s| s.decisions.is_some()).count();
     let carried = shown.iter().filter(|s| is_carried(s)).count();
     Ok((file, shown.len(), listed, carried))
+}
+
+/// Every commit name the findings log holds outside `batch`'s own lines: the `changes` of a `reviewed` line, the `commit` of a
+/// `finding` or `fixed` line - the names a change of the batch is matched against (464 T73).
+fn log_names(log: &[serde_json::Value], batch: &str) -> BTreeSet<String> {
+    let mut out = BTreeSet::new();
+    for l in log.iter().filter(|l| l["batch"] != batch) {
+        let changes = l["changes"].as_array().into_iter().flatten();
+        out.extend(
+            changes
+                .chain(std::iter::once(&l["commit"]))
+                .filter_map(serde_json::Value::as_str)
+                .map(str::to_owned),
+        );
+    }
+    out
+}
+
+/// Each of `names` that is a commit of `tree` with its `git patch-id --stable` (464 T73), in two programs' runs and one pipe
+/// whatever the count: `git cat-file --batch-check` resolves the names (a short one too; one that is no commit is left out), and
+/// one `git show` of them all is piped into `git patch-id`. A commit with an empty diff has no patch-id and matches only by name.
+/// WHY a patch-id: a re-formed batch carries each change onto a new base as a new commit, so its name is not the one the earlier
+/// review recorded, while its diff - which is what the review read - is; lane-24's bundle re-judged lane-23's changes so.
+fn patch_ids(tree: &Path, names: &BTreeSet<String>) -> BTreeMap<String, String> {
+    let list: Vec<&String> = names.iter().collect();
+    let input = list.iter().fold(String::new(), |mut t, n| {
+        let _ = writeln!(t, "{n}^{{commit}}");
+        t
+    });
+    let resolved =
+        piped(tree, &["cat-file", "--batch-check=%(objectname)"], &input).unwrap_or_default();
+    // a name that is no commit prints `<name> missing` on its line, never a bare id
+    let full: Vec<(&String, &str)> = list
+        .into_iter()
+        .zip(resolved.lines())
+        .filter(|(_, r)| !r.contains(' '))
+        .collect();
+    let mut args = vec!["show", "--first-parent", "-p", "--format=commit %H"];
+    let commits: BTreeSet<&str> = full.iter().map(|(_, f)| *f).collect();
+    args.extend(commits.iter().copied());
+    let by_commit: BTreeMap<String, String> = shown_ids(tree, &args)
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(p, c)| (c.to_owned(), p.to_owned()))
+        .collect();
+    full.into_iter()
+        .filter_map(|(n, f)| Some((n.clone(), by_commit.get(f)?.clone())))
+        .collect()
+}
+
+/// `git -C tree args` with `input` on its standard input: its stdout where it succeeded.
+fn piped(tree: &Path, args: &[&str], input: &str) -> Option<String> {
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(tree)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut stdin = child.stdin.take()?;
+    let text = input.to_owned();
+    // written from a thread of its own, so a large list never fills the pipe while its output waits to be read
+    let writer = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
+    let done = child.wait_with_output().ok()?;
+    let _ = writer.join();
+    done.status
+        .success()
+        .then(|| String::from_utf8_lossy(&done.stdout).into_owned())
+}
+
+/// `git show <args>` piped into `git patch-id --stable` in `tree`: its `<patch-id> <commit>` lines.
+fn shown_ids(tree: &Path, args: &[&str]) -> Option<String> {
+    let git = || {
+        let mut c = Command::new("git");
+        c.arg("-C").arg(tree).stderr(Stdio::null());
+        c
+    };
+    let mut show = git().args(args).stdout(Stdio::piped()).spawn().ok()?;
+    let out = show.stdout.take()?;
+    let ids = git().args(["patch-id", "--stable"]).stdin(out).output();
+    let _ = show.wait();
+    Some(String::from_utf8_lossy(&ids.ok()?.stdout).into_owned())
 }
 
 fn bundle(

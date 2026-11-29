@@ -571,25 +571,34 @@ pub struct Earlier {
     pub open: Vec<(String, String)>,
 }
 
-/// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled); none where no other batch's
-/// `reviewed` line names it and no checked `fixed` line of a fix-up is its commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed on a change an earlier
-/// one passed is still owed, and carrying from the earlier would drop it.
+/// `commit`'s [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled): [`earlier_by`] with the log's
+/// commit names matched exactly.
 #[must_use]
 pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
+    earlier_by(log, batch, &|c| c == commit)
+}
+
+/// The [`Earlier`] review in `log`, a batch other than `batch` (the one being bundled), of the change whose names in the log
+/// `same` says are its own; none where no other batch's `reviewed` line names it and no checked `fixed` line of a fix-up is its
+/// commit (464 T53: the fix-up check is its review). WHY the latest review and not any clear one: a finding a later review filed
+/// on a change an earlier one passed is still owed, and carrying from the earlier would drop it. WHY a predicate (464 T73): a
+/// re-formed batch carries a change onto a new base as a new commit, and a fix-up check is recorded under a short name, so the
+/// lane matches a name by its git patch-id, which this crate cannot ask; the findings on the change are matched the same way.
+#[must_use]
+pub fn earlier_by(log: &[Value], batch: &str, same: &dyn Fn(&str) -> bool) -> Option<Earlier> {
+    let named = |v: &Value| v.as_str().is_some_and(same);
     let last = log.iter().rev().find(|l| {
         l["batch"] != batch
             && ((l["event"] == "reviewed"
-                && l["changes"]
-                    .as_array()
-                    .is_some_and(|c| c.iter().any(|x| x == commit)))
-                || fix_up_checked(log, l, commit))
+                && l["changes"].as_array().is_some_and(|c| c.iter().any(named)))
+                || fix_up_checked(log, l, same))
     })?;
     let at = last["batch"].as_str().unwrap_or_default();
     let own: Vec<&Value> = log.iter().filter(|l| l["batch"] == at).collect();
     let answered = answered(&own);
     let open = own
         .iter()
-        .filter(|l| l["event"] == "finding" && l["commit"] == commit)
+        .filter(|l| l["event"] == "finding" && named(&l["commit"]))
         .filter_map(|l| {
             let id = l["id"].as_str()?;
             (!answered.contains(&id)).then(|| {
@@ -606,17 +615,17 @@ pub fn earlier(log: &[Value], batch: &str, commit: &str) -> Option<Earlier> {
     })
 }
 
-/// Whether `l` is a CHECKED `fixed` line of the fix-up `commit` (464 T53): the fix-up check read that commit's Decisions list and
-/// diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read as a review's are.
-/// WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a voided fix-up was
-/// dropped from its batch, its check answering nothing.
-fn fix_up_checked(log: &[Value], l: &Value, commit: &str) -> bool {
+/// Whether `l` is a CHECKED `fixed` line of a fix-up whose commit `same` names (464 T53): the fix-up check read that commit's
+/// Decisions list and diff as a batch's review reads a change, so it is that commit's review; its findings on the commit are read
+/// as a review's are. WHY not an unchecked line (before 464 T28) or a voided one: the first had no read of the fix-up's code, and a
+/// voided fix-up was dropped from its batch, its check answering nothing.
+fn fix_up_checked(log: &[Value], l: &Value, same: &dyn Fn(&str) -> bool) -> bool {
     l["event"] == "fixed"
         && l["checked"] == true
-        && l["commit"] == commit
-        && !log
-            .iter()
-            .any(|v| v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == commit)
+        && l["commit"].as_str().is_some_and(same)
+        && !log.iter().any(|v| {
+            v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == l["commit"]
+        })
 }
 
 /// One class's figures: its findings, how many a dependent had to change for, how many had occurred before the fix.

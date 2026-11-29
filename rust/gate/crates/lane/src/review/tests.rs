@@ -331,6 +331,93 @@ fn a_batch_after_an_ended_one_carries_its_reviewed_changes_by_reference_and_bund
     assert!(!bundled.contains("+rust/c0.rs"), "{bundled}");
 }
 
+/// Lane-23 to lane-24's shape (464 T73): a re-formed batch carries each change onto a new base as a NEW commit, so no earlier
+/// `reviewed` line names it; its patch-id (`git patch-id --stable`) is the earlier review's. Of lane-23's four: two answered are
+/// carried by reference, one with its finding open is shown whole with it listed, one changed on the way (another patch) is shown
+/// whole as new; the fix-up, checked under its short name and carried as a new commit, is carried by reference too.
+#[test]
+fn a_change_carried_onto_a_new_base_as_a_new_commit_is_found_by_its_patch_id() {
+    let dir = repo("lane-review-patch-id");
+    let tree = dir.path();
+    let common = tree.join(".git");
+    let old: Vec<String> = (0..4)
+        .map(|n| {
+            hand_in(
+                tree,
+                &format!("rust/c{n}.rs"),
+                &format!("464: T{n} change {n}\n\nDecisions: none"),
+            )
+        })
+        .collect();
+    let fixup = hand_in(
+        tree,
+        "rust/fx.rs",
+        "464 batch lane-23 fix-up r46\n\nDecisions: none",
+    );
+    // the new base: the batch re-formed on a commit the old one lacked, each change cherry-picked onto it
+    git(tree, &["checkout", "-q", "-b", "re-formed", "main~5"]);
+    hand_in(tree, "rust/base.rs", "the new base");
+    let mut new = Vec::new();
+    for (n, c) in old.iter().enumerate() {
+        if n == 3 {
+            // changed on the way: another patch, so no earlier review is its
+            put(tree, "rust/c3.rs", "rust/c3.rs\nmore\n");
+            git(tree, &["add", "-A"]);
+            git(
+                tree,
+                &[
+                    "commit",
+                    "-qm",
+                    "464: T3 change 3, redone\n\nDecisions: none",
+                ],
+            );
+            new.push(git(tree, &["rev-parse", "HEAD"]));
+            continue;
+        }
+        git(tree, &["cherry-pick", c]);
+        new.push(git(tree, &["rev-parse", "HEAD"]));
+    }
+    git(tree, &["cherry-pick", &fixup]);
+    new.push(git(tree, &["rev-parse", "HEAD"]));
+    assert!(old.iter().all(|c| !new.contains(c)));
+    let line = |v: serde_json::Value| format!("{v}\n");
+    let mut log = String::new();
+    log.push_str(&line(json!({"event": "finding", "id": "f35", "batch": "lane-23", "commit": old[0], "class": "edge", "text": "answered"})));
+    log.push_str(&line(json!({"event": "finding", "id": "f39", "batch": "lane-23", "commit": old[2], "class": "scope", "text": "still open on c2"})));
+    log.push_str(&line(json!({"event": "reviewed", "batch": "lane-23", "changes": old, "findings": ["f35", "f39"]})));
+    log.push_str(&line(json!({"event": "fixed", "batch": "lane-23", "ids": ["f35"], "open": ["f39"], "findings": [], "commit": &fixup[..10], "checked": true})));
+    put(
+        &common,
+        &format!("{}/{}", l7r_shared::lane_wake::DIR, tier_review::FILE),
+        &log,
+    );
+    crate::log::append(
+        &common,
+        "u",
+        "batch",
+        &json!({"batch": "lane-24", "changes": new}),
+    )
+    .unwrap();
+
+    let said = run(&["bundle", "lane-24"], &common, tree);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let counted = "5 change(s), 5 with a Decisions list, 3 carried by reference";
+    assert!(said.stdout.contains(counted), "{}", said.stdout);
+    let b = std::fs::read_to_string(bundle_path(&common, "lane-24")).unwrap();
+    for n in [0, 1, 4] {
+        let carried = format!("- {}", &new[n][..10]);
+        assert!(b.contains(&carried), "{n}: {b}");
+    }
+    let passed = ": reviewed in batch lane-23, its findings on it answered";
+    assert!(b.contains(passed), "{b}");
+    let listed = "still open there:\n\n- f39: still open on c2\n";
+    assert!(b.contains(listed), "{b}");
+    let (open, redone) = (b.contains("+rust/c2.rs"), b.contains("+more"));
+    assert!(open && redone, "{b}");
+    let (c0, fx) = (b.contains("+rust/c0.rs"), b.contains("+rust/fx.rs"));
+    assert!(!c0 && !fx, "{b}");
+}
+
 /// A FIX-UP'S OWN FINDINGS THAT STOP NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a check whose own findings are all
 /// `stops: no` records the batch green (exit 0) and files each as a task under the feature the answered findings share; one the
 /// filing refuses is named with its `make task-add` and exit 1, the batch still green; a `stops: yes` one keeps it red.
