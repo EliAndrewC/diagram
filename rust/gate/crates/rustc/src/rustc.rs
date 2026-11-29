@@ -350,7 +350,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
             }
         }
         "cover" => {
-            let (mut got, said) = covered_each(world, &[&manifest.to_path_buf()]);
+            let (mut got, said) = covered_each(world, &[&manifest.to_path_buf()], None);
             eprint!("{said}");
             cover_ran(&got.remove(manifest).unwrap_or_default())
         }
@@ -502,9 +502,10 @@ fn owed_together(
     world: &World,
     cmd: &str,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, Ran> {
     match cmd {
-        "cover" => owed_coverage(world, asked)
+        "cover" => owed_coverage(world, asked, inputs)
             .into_iter()
             .map(|(m, got)| (m, cover_ran(&got)))
             .collect(),
@@ -513,17 +514,19 @@ fn owed_together(
     }
 }
 
-/// The coverage of every crate whose kept result does not stand, run together (T105, T108).
+/// The coverage of every crate whose kept result does not stand, run together (T105, T108), each kept by its instrumented binary
+/// too (462 T574).
 fn owed_coverage(
     world: &World,
     asked: &[(&PathBuf, Option<(Verdict, bool)>)],
+    inputs: Option<&Kept>,
 ) -> BTreeMap<PathBuf, (cover::Missed, String)> {
     let owed: Vec<&PathBuf> = asked
         .iter()
         .filter(|(_, a)| a.as_ref().is_some_and(|(_, stands)| !stands))
         .map(|(m, _)| *m)
         .collect();
-    let (got, said) = covered_each(world, &owed);
+    let (got, said) = covered_each(world, &owed, inputs);
     eprint!("{said}");
     got
 }
@@ -613,7 +616,7 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             (manifest, ask)
         })
         .collect();
-    let mut together = owed_together(world, cmd, &asked);
+    let mut together = owed_together(world, cmd, &asked, inputs.as_ref());
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
         let Some((verdict, stands)) = ask else {

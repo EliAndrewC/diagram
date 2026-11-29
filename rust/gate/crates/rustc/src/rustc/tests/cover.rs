@@ -310,3 +310,96 @@ fn a_red_coverage_run_says_whether_its_build_its_tests_or_what_they_left_failed(
     assert!(done.stderr.starts_with(head), "{}", done.stderr);
     assert!(done.stderr.ends_with(&line));
 }
+
+/// The fixture's coverage cargo whose build appends `version`, where the test wrote one, to the instrumented binary: a new binary.
+fn versioned() -> String {
+    super::LCOV_CARGO.replace(
+        "esac\nexit 0",
+        "esac\n[ \"$2\" = --no-run ] && [ -f \"$d/version\" ] && cat \"$d/version\" >> \"$CARGO_TARGET_DIR/debug/deps/l7r_x-keep\"\nexit 0",
+    )
+}
+
+/// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574): a crate whose key moved - a source of its own or of a crate it builds
+/// from - but whose instrumented test binary and every input of its run but its Rust sources already passed coverage clean runs no
+/// test and no report, and is clean; a new binary, a moved input that is no Rust source, a run that was not clean and a fresh run
+/// each run it.
+#[test]
+fn an_instrumented_binary_that_passed_coverage_clean_runs_no_test() {
+    let (root, a, _) = super::kept_crates();
+    let world = world_with(&root, &versioned());
+    let write = |name: &str, text: &str| std::fs::write(world.target.join(name), text).unwrap();
+    write("lcov", "");
+    let runs = || {
+        let text = std::fs::read_to_string(world.target.join("runs")).unwrap_or_default();
+        text.lines().count()
+    };
+    assert_eq!(answer(&world, "cover", &[], false).code, 0);
+    assert_eq!(runs(), 2);
+    // a source moved, the binary did not: built, not run
+    std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved\nfn f() {}\n").unwrap();
+    let kept = answer(&world, "cover", &[], false);
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    assert!(
+        kept.stdout.contains("cover clean on 2 crate(s)"),
+        "{}",
+        kept.stdout
+    );
+    assert_eq!(runs(), 2, "no test ran");
+    assert_eq!(count(&world, "llvm-cov report"), 2, "no report ran");
+    // a new binary runs
+    write("version", "# two\n");
+    std::fs::write(
+        root.join("rust/a/src/lib.rs"),
+        "//! moved again\nfn g() {}\n",
+    )
+    .unwrap();
+    assert_eq!(answer(&world, "cover", &[], false).code, 0);
+    assert_eq!(runs(), 3);
+    // an input no Rust source - the crate's manifest - runs it
+    std::fs::write(&a, "[package]\n# moved\n").unwrap();
+    assert_eq!(
+        answer(&world, "cover", &["rust/a".to_owned()], false).code,
+        0
+    );
+    assert_eq!(runs(), 4);
+    // a run with a line no test reaches keeps nothing: asked again, it runs again
+    write("version", "# three\n");
+    let source = std::fs::canonicalize(root.join("rust/a/src/lib.rs")).unwrap();
+    write(
+        "lcov",
+        &format!("SF:{}\nDA:2,0\nend_of_record\n", source.display()),
+    );
+    std::fs::write(root.join("rust/a/src/lib.rs"), "//! red\nfn h() {}\n").unwrap();
+    assert_eq!(
+        answer(&world, "cover", &["rust/a".to_owned()], false).code,
+        1
+    );
+    assert_eq!(
+        answer(&world, "cover", &["rust/a".to_owned()], false).code,
+        1
+    );
+    assert_eq!(runs(), 6);
+    // a fresh run stands on nothing
+    write("lcov", "");
+    assert_eq!(
+        answer(&world, "cover", &["rust/a".to_owned()], false).code,
+        0
+    );
+    assert_eq!(runs(), 7);
+    let fresh = world.map(|w| super::World {
+        no_reuse: true,
+        ..w
+    });
+    std::fs::write(root.join("rust/a/src/lib.rs"), "//! fresh\nfn i() {}\n").unwrap();
+    assert_eq!(
+        answer(&fresh, "cover", &["rust/a".to_owned()], false).code,
+        0
+    );
+    assert_eq!(
+        std::fs::read_to_string(fresh.target.join("runs"))
+            .unwrap()
+            .lines()
+            .count(),
+        8
+    );
+}

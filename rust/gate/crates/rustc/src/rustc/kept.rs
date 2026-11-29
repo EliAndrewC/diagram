@@ -507,7 +507,6 @@ fn binary_key(
     told: &Told,
     passed: &mut bool,
 ) -> Option<(String, Vec<String>)> {
-    let (all, ids, compiler) = (&kept.all, &kept.ids, &kept.compiler);
     let args = binary_args(cmd);
     let began = std::time::SystemTime::now();
     // in the lane it was told: a build of this crate alone takes the small lane, never a wide slot (feature 451 T347)
@@ -521,17 +520,56 @@ fn binary_key(
     if built.code != 0 || exes.is_empty() {
         return None;
     }
-    let mut hash: Vec<u8> = format!("binary\n{compiler}\n").into_bytes();
-    for exe in &exes {
-        hash.extend(format!("{}\n", hash_file(Path::new(exe))).into_bytes());
+    let exes: Vec<&Path> = exes.iter().map(Path::new).collect();
+    Some((run_key(&world.root, manifest, kept, "binary", &exes), order))
+}
+
+/// A run's key over built binaries: `tag`, the compiler, each binary's bytes, and every input of the crate's tests but its Rust
+/// sources - which the binaries are - and all of what it declares it reads ([`binary_key`]'s, and the coverage run's, 462 T574).
+fn run_key(root: &Path, manifest: &Path, kept: &Kept, tag: &str, exes: &[&Path]) -> String {
+    let mut hash: Vec<u8> = format!("{tag}\n{}\n", kept.compiler).into_bytes();
+    for exe in exes {
+        hash.extend(format!("{}\n", hash_file(exe)).into_bytes());
     }
     let declared = declared_reads(manifest);
-    for (path, id) in inputs(&world.root, manifest, Reads::Tests, all, ids) {
+    for (path, id) in inputs(root, manifest, Reads::Tests, &kept.all, &kept.ids) {
         if !crate::checks::has_ext(path, "rs") || declared.iter().any(|d| under(path, d)) {
             hash.extend(format!("{path} {id}\n").into_bytes());
         }
     }
-    Some((sha256::hex(&hash), order))
+    sha256::hex(&hash)
+}
+
+/// A COVERAGE RUN KEPT BY ITS INSTRUMENTED BINARY (462 T574, the sound form of 462 T572): asked after the coverage build, where the
+/// crate's coverage key moved. Its key is [`run_key`] over the instrumented test binary the build named; one among the last eight
+/// that passed coverage clean stands, so the crate runs no test and no report - the run reads nothing else the key leaves out: its
+/// lines are the binary's coverage map, its tests the binary's code. WHY (measured 2026-11-28 in diagram-backlog-t269, the sha256 of
+/// each crate's newest instrumented test binary before and after): a body edit of `l7r_shared`'s `lane_wake::runner_lives` left 29
+/// of 35 instrumented binaries byte for byte the same, while every one of the 34 owed crates ran its tests and report again, 91 s
+/// wall of a 351 s cover step. A fresh run (`L7R_RUST_FRESH`) stands on nothing, and still keeps what it finds clean.
+pub(super) struct Covered {
+    at: Option<PathBuf>,
+    kept: Vec<String>,
+    key: String,
+}
+
+impl Covered {
+    /// The instrumented binary `exe`'s kept result for `manifest`, and whether it stands.
+    pub(super) fn ask(world: &World, manifest: &Path, kept: &Kept, exe: &Path) -> (Self, bool) {
+        let at = kept_path(&kept.git_dir, "cover-binary", manifest);
+        let covered = Covered {
+            kept: kept_lines(at.as_deref()),
+            at,
+            key: run_key(&world.root, manifest, kept, "cover-binary", &[exe]),
+        };
+        let stands = !world.no_reuse && covered.at.is_some() && covered.kept.contains(&covered.key);
+        (covered, stands)
+    }
+
+    /// A clean coverage run: its binary's key kept.
+    pub(super) fn keep(self) {
+        keep_line(self.at.as_deref(), self.kept, Some(self.key));
+    }
 }
 
 /// The binary key's build: the crate's test build, its binaries named as JSON; the counting build's with every feature. The pre-warm

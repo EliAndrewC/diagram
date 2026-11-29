@@ -3,9 +3,11 @@
 //! each in a report directory of its own.
 
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::time::Instant;
 
+use super::kept::{Covered, Kept};
 use super::{
     alive, crates, family, lcov_missed, leak_checked, own, re, run_in, run_seen, shown, stale,
     tests_tmp, Ran, World,
@@ -316,7 +318,7 @@ pub(super) fn uncovered_each(
     world: &World,
     owed: &[&PathBuf],
 ) -> (BTreeMap<PathBuf, Missed>, String) {
-    let (got, said) = covered_each(world, owed);
+    let (got, said) = covered_each(world, owed, None);
     let mut each = BTreeMap::new();
     for (manifest, (missed, why)) in got {
         eprint!("{why}");
@@ -327,10 +329,12 @@ pub(super) fn uncovered_each(
 
 /// Each owed crate's lines no test reaches, by manifest, and the timing lines to print: the binaries built together a family, then
 /// every crate's tests and report side by side (`run_one`). A crate whose run failed answers its directory and line 0, and what its
-/// red run says (`red::said`, 462 T584), empty for a run that passed.
+/// red run says (`red::said`, 462 T584), empty for a run that passed. Given the run's kept inputs, a crate whose instrumented binary
+/// already passed coverage clean runs nothing and is clean, and a clean run keeps its binary's key ([`Covered`], 462 T574).
 pub(super) fn covered_each(
     world: &World,
     owed: &[&PathBuf],
+    kept: Option<&Kept>,
 ) -> (BTreeMap<PathBuf, (Missed, String)>, String) {
     let mut families: BTreeMap<PathBuf, Vec<&PathBuf>> = BTreeMap::new();
     for manifest in owed {
@@ -341,10 +345,20 @@ pub(super) fn covered_each(
     }
     let mut said = String::new();
     let mut jobs: Vec<Result<Job, (PathBuf, Ran)>> = Vec::new();
+    let (mut skipped, mut covers) = (BTreeMap::new(), BTreeMap::new());
     for (work, group) in families {
         let _ = std::fs::create_dir_all(&work);
         let env = cover_env(world, group[0], &work);
         for (manifest, built) in build(world, &env, (&group, true), &mut said) {
+            if let (Ok(exe), Some(k)) = (&built, kept) {
+                let (covered, stands) = Covered::ask(world, &manifest, k, exe);
+                if stands {
+                    let _ = writeln!(said, "rust-checks: cover of {} stands - its instrumented test binary already passed coverage clean, so no test runs (462 T574)", tag(&manifest));
+                    skipped.insert(manifest, (Missed::new(), String::new()));
+                    continue;
+                }
+                covers.insert(manifest.clone(), covered);
+            }
             jobs.push(match built {
                 Ok(exe) => Ok(Job {
                     manifest,
@@ -380,10 +394,13 @@ pub(super) fn covered_each(
         &format!("tests and reports of {count} crate(s), {width} at a time"),
         began,
     ));
-    let mut got = BTreeMap::new();
+    let mut got = skipped;
     for (manifest, lcov, done, own_said, step) in ran {
         said.push_str(&own_said);
         let missed = missed(world, &manifest, &lcov, (&done, step));
+        if let Some(covered) = covers.remove(&manifest).filter(|_| missed.0.is_empty()) {
+            covered.keep();
+        }
         got.insert(manifest, missed);
     }
     (got, said)
