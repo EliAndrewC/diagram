@@ -287,3 +287,15 @@ of the 17 that changed code the wrong case occurred in 3, was plausible in 8, do
 <!-- SOURCE: GM NOTES -->
 > Okay, yeah. Given that set of findings, then I agree that develop to main is the correct place to put this because, as you say, the number of defects which ended up landing on develop was relatively low, and the cost of preventing them would be disproportionately high. So It sounds like you are currently building the staging versus develop branch thing and that you are doing so, I hope, bypassing our normal procedures rather than just falling back into the exact pattern that I called out a little while ago, where you just hand things off to builders and then have them do the normal thing, even though we have just said that that's not what we want for right now?
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (early): the correctness tier runs the changed crates' tests and only the changed hooks' suites; another dozen small tasks before the develop-to-main tier
+
+<!-- SOURCE: GM NOTES -->
+> Did we run lint 4 times in one builder because that builder was specifically tasked with fixing lint errors, or have we still not moved linting into the correct spot? You say that linting has moved out, so I'm assuming that it is either the former or that it ran before we had moved it.
+>
+> I don't think that the full set of 72 hook suites needs to gate us going from staging to develop. I think it is fine. For us to run the Rust tests of every crate whose source has changed. And I think if we do change a hook, then we should rerun the tests for that specific hook in the same manner. But we certainly don't need to run all 72 every time. That just seems crazy to me given how rarely I would expect something in one of those hooks to break if the source code to the hook itself did not change. I mean, obviously that can happen sometimes, but that seems so rare that gating every promotion from staging to develop on that seems massively inefficient to me.
+>
+> Can we lock in this set of decisions and then queue up another round of a dozen small-ish tasks to run in order to gather real data? It seems like the data that we've gathered so far is encouraging, but the slowest run was because of a cold cache, which kind of throws things off, and then some of them involved linting that we wouldn't be doing now and stuff like that. And so I would feel a little more comfortable if we could queue up another dozen tasks or so prior to doing the landing piece that you are talking about.
+<!-- END SOURCE -->
+
+Measured beside it (2026-11-29, the event log's hook-suite Phase lines under make=check-tier): the promotions re-ran 34 to 136 suites a ten-minute span (one suite 2 to 194 s), because hooks-test re-runs a suite whose traced inputs moved and nearly every suite traces the guard or gate binary, which nearly every task rebuilds.
