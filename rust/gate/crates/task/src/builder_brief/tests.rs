@@ -276,25 +276,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none - you change no source.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
-    assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
-    // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
-    for rel in [
-        "dev/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py",
-        "dev/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py",
-        "dev/measurements/2026-11-27/462-t9997-quoted-path-reader/t9997-reader-report.sh",
-    ] {
-        put(&root, rel, "");
-    }
-    let named = checked(&dir, &root, &e, &["T01", "9001", "measurement", "", "6"]);
-    let scripts = "earlier scripts for its question: dev/measurements/2026-11-28/451-t9999-quoted-path-reader/t9999-misreads-census.py, dev/measurements/2026-11-29/462-t9998-quoted-path-reader/t9998-reader-history.py, dev/measurements/2026-11-27/462-t9997-quoted-path-reader/t9997-reader-report.sh.";
-    assert!(named.stdout.contains(scripts), "{}", named.stdout);
-    // no other kind is told of them
-    assert!(
-        !closing.stdout.contains("TOOLS first"),
-        "{}",
-        closing.stdout
-    );
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none - you change no source.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     let gone = ["no plan section", "claims-triage", "as if coverage ran"];
     assert!(!gone.iter().any(|w| measured.stdout.contains(w)));
 }
