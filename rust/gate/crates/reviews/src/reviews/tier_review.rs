@@ -254,8 +254,12 @@ fn finding(rest: &str, changes: &[Change], stops: bool) -> Result<Finding, Strin
     let n = if stops { 6 } else { 5 };
     let fields: Vec<&str> = rest.splitn(n, '|').map(str::trim).collect();
     let (commit, class, dependent, occurred, said, text) = match fields.as_slice() {
-        [c, k, d, o, t] if !stops => (c, k, d, o, None, t),
-        [c, k, d, o, s, t] if stops => (c, k, d, o, Some(s), t),
+        [commit, class, dependent, occurred, text] if !stops => {
+            (commit, class, dependent, occurred, None, text)
+        }
+        [commit, class, dependent, occurred, said, text] if stops => {
+            (commit, class, dependent, occurred, Some(said), text)
+        }
         _ if stops => return Err(
             "not six fields split by | (a fix-up's finding says `stops: yes|no` before its text)"
                 .to_owned(),
