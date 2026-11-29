@@ -1,8 +1,8 @@
 # The task time breakdown, 2026-11-29T08:46:00Z to 2026-11-29T16:46:00Z UTC (41 tasks landed)
 
-minutes 1449.7 (machine, overlapping), blocking 1087.8 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 134.3)
+minutes 1553.0 (machine, overlapping), blocking 1087.8 (by task and dependency: each task's own turns and what its next step waited on, summed over tasks, so it passes the clock where tasks ran side by side, in one session or across clones; the landed tasks' 134.3)
 
-Waiting on the GM: 121.8 min blocking, 11.2% of the window's blocking. It is left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 1345.0 min, 1055.3 min blocking (89.5 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 103.5 min, 0.2 min blocking.
+Waiting on the GM: 121.8 min blocking, 11.2% of the window's blocking. It is left out of every other percentage: the GM's rows are percentages of the whole (the task's, the window's), every other row's - minutes and blocking, of the task and of the window - of its own side's working time, the GM's less (451 T510: the two sides' denominators are apart): the tasks' side 1345.0 min, 1055.3 min blocking (89.5 of it a task waiting on a landing), the landings' side (every batch landing and every carry) 206.9 min, 0.2 min blocking.
 
 Waited on, blocking no task (a page session or research pass whose brief names none, work whose clue is `Blocks: none`): -0.0 min.
 
@@ -62,19 +62,20 @@ A task waited on a landing (cross-blocking): 89.5 min, in the tasks' side's bloc
 
 | category | minutes | % of the landings' | blocking | % of the landings' |
 |---|---|---|---|---|
-| the correctness tier (make=check-tier) | 80.6 | 77.8% | 0.0 | 0.0% |
-| builders: running a command (the model's turn) | 9.0 | 8.7% | 0.2 | 96.5% |
-| tests | 7.1 | 6.9% | 0.0 | 0.0% |
-| builders: writing code | 3.4 | 3.2% | 0.0 | 0.0% |
-| wait loops (held open, no work) | 1.2 | 1.2% | 0.0 | 0.0% |
-| Makefile targets the guard's table does not book | 1.0 | 1.0% | 0.0 | 0.0% |
-| builders: writing its reply | 0.5 | 0.5% | 0.0 | 0.0% |
-| the gate binary, called directly | 0.3 | 0.3% | 0.0 | 0.0% |
-| shell reads and file edits | 0.2 | 0.2% | 0.0 | 3.5% |
+| the lane's batch runs (its tree's make=done and make=land lines) | 103.4 | 50.0% | 0.0 | 0.0% |
+| the correctness tier (make=check-tier) | 80.6 | 38.9% | 0.0 | 0.0% |
+| builders: running a command (the model's turn) | 9.0 | 4.4% | 0.2 | 96.5% |
+| tests | 7.1 | 3.4% | 0.0 | 0.0% |
+| builders: writing code | 3.4 | 1.6% | 0.0 | 0.0% |
+| wait loops (held open, no work) | 1.2 | 0.6% | 0.0 | 0.0% |
+| Makefile targets the guard's table does not book | 1.0 | 0.5% | 0.0 | 0.0% |
+| builders: writing its reply | 0.5 | 0.2% | 0.0 | 0.0% |
+| the gate binary, called directly | 0.3 | 0.1% | 0.0 | 0.0% |
+| shell reads and file edits | 0.2 | 0.1% | 0.0 | 3.5% |
 | builders: reading code | 0.2 | 0.1% | 0.0 | 0.0% |
-| git | 0.1 | 0.1% | 0.0 | 0.0% |
+| git | 0.1 | 0.0% | 0.0 | 0.0% |
 | python3 | 0.0 | 0.0% | 0.0 | 0.0% |
-| the landings' side, working | 103.5 | 100.0% | 0.2 | 100.0% |
+| the landings' side, working | 206.9 | 100.0% | 0.2 | 100.0% |
 
 (every batch landing's time, booked to no task - its section is below - and every carry into the clone; its blocking is the session's clock, never a task's but where the line above counts one)
 
@@ -85,7 +86,7 @@ Waiting on the GM, apart from both sides:
 | the GM away | 0.0 | 0.0% | 110.8 | 10.2% |
 | the GM | 0.0 | 0.0% | 10.4 | 1.0% |
 | the GM's filter: agents (escalation-check) | 1.1 | 0.1% | 0.7 | 0.1% |
-| the whole (both sides and the GM) | 1449.7 | | 1087.8 | |
+| the whole (both sides and the GM) | 1553.0 | | 1087.8 | |
 
 ## The landed tasks, one line each
 
@@ -395,14 +396,15 @@ Beside its own path, never in it: each builder's STOPPED stretches (its turn end
 
 | batch | landed | gate runs | re-runs | gate minutes | failures and their repair | minutes | blocking |
 |---|---|---|---|---|---|---|---|
-| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 | not landed | 2 | 1 | 13.3 | red at 09:43 after 12.2 min, re-run 3.5 min later; red at 09:49 after 3.3 min, not re-run | 23.0 | 0.2 |
-| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 | not landed | 2 | 1 | 0.0 | red at 09:45 after 0.6 min, re-run 6.0 min later; red at 09:52 after 1.2 min, not re-run | 0.0 | 0.0 |
-| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 | not landed | 1 | 0 | 0.0 | red at 11:04 after 0.6 min, not re-run | 0.0 | 0.0 |
-| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 461:T163 461:T167 | not landed | 1 | 0 | 0.0 | red at 11:48 after 0.9 min, not re-run | 0.0 | 0.0 |
-| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 462:T612 461:T163 461:T167 | 12:14 | 1 | 0 | 5.3 | none | 0.0 | 0.0 |
-| 461-landing-lane T157 | 14:22 | 1 | 0 | 0.0 | none | 0.0 | 0.0 |
-| 464-develop-to-main-tier T40 | 14:36 | 1 | 0 | 1.8 | none | 0.0 | 0.0 |
-| 464-develop-to-main-tier T48 T18 T23 T26 T34 T39 T47 T49 461:T189 | 15:31 | 1 | 0 | 10.1 | none | 0.0 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 | not landed | 2 | 1 | 13.3 | red at 09:43 after 12.2 min, re-run 3.5 min later; red at 09:49 after 3.3 min, not re-run | 47.6 | 0.2 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 | not landed | 2 | 1 | 0.0 | red at 09:45 after 0.6 min, re-run 6.0 min later; red at 09:52 after 1.2 min, not re-run | 1.8 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 | not landed | 1 | 0 | 0.0 | red at 11:04 after 0.6 min, not re-run | 8.5 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 461:T163 461:T167 | not landed | 1 | 0 | 0.0 | red at 11:48 after 0.9 min, not re-run | 3.3 | 0.0 |
+| 464-develop-to-main-tier T05 T13 T21 T22 T19 T12 T11 T15 T29 T14 T27 T24 T28 T36 T41 T42 T45 T43 T44 T20 462:T585 462:T566 462:T564 462:T574 462:T571 462:T581 462:T610 462:T612 461:T163 461:T167 | 12:14 | 1 | 0 | 5.3 | none | 7.5 | 0.0 |
+| 461-landing-lane T157 | 14:22 | 1 | 0 | 0.0 | none | 2.2 | 0.0 |
+| 464-develop-to-main-tier T40 | 14:36 | 1 | 0 | 1.8 | none | 2.6 | 0.0 |
+| 464-develop-to-main-tier T48 T18 T23 T26 T34 T39 T47 T49 461:T189 | 15:31 | 1 | 0 | 10.1 | none | 30.0 | 0.0 |
+| the lane's lane-21 (its runs wrote no landing line) | not landed | - | - | - | - | 22.7 | 0.0 |
 
 The second tier's blocking: 0.2 min, 100.0% of the landings' side's working blocking (the rest of that side is the carries, booked to the tasks they carried, whose own tables end there). Expected near zero - no new task waits on the gate: a gate waited on beside a task's own work blocks nothing, and this counts a repair (the session's turns from a task's carry to the landing, and what they waited on), a gate the session waited on alone, and a gate run in the foreground - only the session's own work: its time stopped waiting on the GM is the GM's row (451 T403). A rise is not by itself a task's wait: what a task waited on a landing is the tasks' side's cross-blocking row.
 
@@ -410,32 +412,33 @@ Its time by what it was, every batch together:
 
 | category | minutes | % of task | % of window | blocking | % of task | % of window |
 |---|---|---|---|---|---|---|
-| the correctness tier (make=check-tier) | 80.6 | 77.8% | 77.8% | 0.0 | 0.0% | 0.0% |
-| builders: running a command (the model's turn) | 9.0 | 8.7% | 8.7% | 0.2 | 96.5% | 96.5% |
-| tests | 7.1 | 6.9% | 6.9% | 0.0 | 0.0% | 0.0% |
-| builders: writing code | 3.4 | 3.2% | 3.2% | 0.0 | 0.0% | 0.0% |
-| wait loops (held open, no work) | 1.2 | 1.2% | 1.2% | 0.0 | 0.0% | 0.0% |
-| Makefile targets the guard's table does not book | 1.0 | 1.0% | 1.0% | 0.0 | 0.0% | 0.0% |
-| builders: writing its reply | 0.5 | 0.5% | 0.5% | 0.0 | 0.0% | 0.0% |
-| the gate binary, called directly | 0.3 | 0.3% | 0.3% | 0.0 | 0.0% | 0.0% |
-| shell reads and file edits | 0.2 | 0.2% | 0.2% | 0.0 | 3.5% | 3.5% |
+| the lane's batch runs (its tree's make=done and make=land lines) | 103.4 | 50.0% | 50.0% | 0.0 | 0.0% | 0.0% |
+| the correctness tier (make=check-tier) | 80.6 | 38.9% | 38.9% | 0.0 | 0.0% | 0.0% |
+| builders: running a command (the model's turn) | 9.0 | 4.4% | 4.4% | 0.2 | 96.5% | 96.5% |
+| tests | 7.1 | 3.4% | 3.4% | 0.0 | 0.0% | 0.0% |
+| builders: writing code | 3.4 | 1.6% | 1.6% | 0.0 | 0.0% | 0.0% |
+| wait loops (held open, no work) | 1.2 | 0.6% | 0.6% | 0.0 | 0.0% | 0.0% |
+| Makefile targets the guard's table does not book | 1.0 | 0.5% | 0.5% | 0.0 | 0.0% | 0.0% |
+| builders: writing its reply | 0.5 | 0.2% | 0.2% | 0.0 | 0.0% | 0.0% |
+| the gate binary, called directly | 0.3 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% |
+| shell reads and file edits | 0.2 | 0.1% | 0.1% | 0.0 | 3.5% | 3.5% |
 | builders: reading code | 0.2 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% |
-| git | 0.1 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% |
+| git | 0.1 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% |
 | python3 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% |
-| all | 103.5 | | 7.1% | 0.2 | | 0.0% |
-| working (all but waiting on the GM) | 103.5 | | 100.0% | 0.2 | | 100.0% |
+| all | 206.9 | | 13.3% | 0.2 | | 0.0% |
+| working (all but waiting on the GM) | 206.9 | | 100.0% | 0.2 | | 100.0% |
 
 | make target or program | books to | runs | minutes | % of task | % of window | blocking | % of task | % of window | minutes per run |
 |---|---|---|---|---|---|---|---|---|---|
-| make crate-checks | tests | 4 | 3.6 | 3.4% | 3.4% | 0.0 | 0.0% | 0.0% | 0.9 |
-| make builder-checks | tests | 5 | 2.1 | 2.1% | 2.1% | 0.0 | 0.0% | 0.0% | 0.4 |
-| make rust-test | tests | 1 | 1.4 | 1.4% | 1.4% | 0.0 | 0.0% | 0.0% | 1.4 |
-| a wait loop (until/while/sleep) | wait loops (held open, no work) | 2 | 1.2 | 1.2% | 1.2% | 0.0 | 0.0% | 0.0% | 0.6 |
-| make builder-done | Makefile targets the guard's table does not book | 3 | 0.7 | 0.7% | 0.7% | 0.0 | 0.0% | 0.0% | 0.2 |
-| l7r-gate.sh | the gate binary, called directly | 1 | 0.3 | 0.3% | 0.3% | 0.0 | 0.0% | 0.0% | 0.3 |
-| shell (grep, sed, cat, ls, ...) | shell reads and file edits | 52 | 0.2 | 0.2% | 0.2% | 0.0 | 3.5% | 3.5% | 0.0 |
-| make task-withdraw | Makefile targets the guard's table does not book | 1 | 0.2 | 0.2% | 0.2% | 0.0 | 0.0% | 0.0% | 0.2 |
-| git | git | 5 | 0.1 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% | 0.0 |
+| make crate-checks | tests | 4 | 3.6 | 1.7% | 1.7% | 0.0 | 0.0% | 0.0% | 0.9 |
+| make builder-checks | tests | 5 | 2.1 | 1.0% | 1.0% | 0.0 | 0.0% | 0.0% | 0.4 |
+| make rust-test | tests | 1 | 1.4 | 0.7% | 0.7% | 0.0 | 0.0% | 0.0% | 1.4 |
+| a wait loop (until/while/sleep) | wait loops (held open, no work) | 2 | 1.2 | 0.6% | 0.6% | 0.0 | 0.0% | 0.0% | 0.6 |
+| make builder-done | Makefile targets the guard's table does not book | 3 | 0.7 | 0.3% | 0.3% | 0.0 | 0.0% | 0.0% | 0.2 |
+| l7r-gate.sh | the gate binary, called directly | 1 | 0.3 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% | 0.3 |
+| shell (grep, sed, cat, ls, ...) | shell reads and file edits | 52 | 0.2 | 0.1% | 0.1% | 0.0 | 3.5% | 3.5% | 0.0 |
+| make task-withdraw | Makefile targets the guard's table does not book | 1 | 0.2 | 0.1% | 0.1% | 0.0 | 0.0% | 0.0% | 0.2 |
+| git | git | 5 | 0.1 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% | 0.0 |
 | make guard-edit | Makefile targets the guard's table does not book | 1 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% | 0.0 |
 | python3 | python3 | 6 | 0.0 | 0.0% | 0.0% | 0.0 | 0.0% | 0.0% | 0.0 |
 

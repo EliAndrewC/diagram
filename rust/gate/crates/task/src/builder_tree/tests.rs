@@ -499,15 +499,16 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     // the tree's own gate was started in the tree, told the commit, and was not waited for
     let marker = dir.join("repo-b1.prewarm");
     let began = std::time::Instant::now();
-    while std::fs::read_to_string(&marker)
-        .unwrap_or_default()
-        .is_empty()
-    {
-        assert!(began.elapsed().as_secs() < 60);
+    // a wait that sleeps before each read, so every line runs whether the marker is written yet or not (lane-23's cover red)
+    let said = loop {
         std::thread::sleep(std::time::Duration::from_millis(5));
-    }
+        let read = std::fs::read_to_string(&marker).unwrap_or_default();
+        if !read.is_empty() || began.elapsed().as_secs() >= 60 {
+            break read;
+        }
+    };
     assert_eq!(
-        std::fs::read_to_string(&marker).unwrap(),
+        said,
         format!("rust prewarm --since {first} in {}\n", b1.display())
     );
     assert!(log.is_file());
