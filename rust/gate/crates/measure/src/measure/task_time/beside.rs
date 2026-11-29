@@ -35,6 +35,8 @@ pub struct Extra {
     pub trees: f64,
     /// The window's hand-ins by step (462 T587, [`handed`](super::handed)).
     pub hand_ins: super::handed::HandIns,
+    /// The window's lint reds by clippy lint (462 T585, [`lints`](super::lints)).
+    pub lint_reds: super::lints::Lints,
 }
 
 /// THE BUNDLES (451 T514): each landed task a pool tree was handed out for together with another (`make builder-tree T=a,b`, the

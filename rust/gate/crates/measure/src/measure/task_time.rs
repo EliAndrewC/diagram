@@ -38,6 +38,7 @@ pub mod book;
 pub mod cross;
 pub mod handed;
 pub mod held;
+pub mod lints;
 mod listed;
 pub mod models;
 pub mod program;
@@ -591,6 +592,7 @@ pub fn render(
     beside::groups(&mut out, (whole, l), landed);
     top::second_tier(&mut out, l, batches, window, &d);
     handed::table(&mut out, &more.hand_ins);
+    lints::table(&mut out, &more.lint_reds);
     biggest(&mut out, l, &d);
     for (t, k) in landed {
         let _ = writeln!(
@@ -842,6 +844,7 @@ pub fn run(
     );
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
+    x.lint_reds = lints::of(&got.aside, window)?;
     let text = render(
         (&l, &whole),
         (&landed, batches),
@@ -884,6 +887,7 @@ fn extra(
         models,
         trees: 0.0,
         hand_ins: handed::HandIns::default(),
+        lint_reds: lints::Lints::default(),
     }
 }
 

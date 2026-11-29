@@ -398,6 +398,48 @@ fn the_window_hand_ins_are_tabled_by_step() {
     }
 }
 
+/// Feature 462 T585: the command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next
+/// lint line in its tree.
+#[test]
+fn the_window_lint_reds_are_tabled_by_lint() {
+    let (d, root) = world();
+    let (projects, clones) = (d.join("home"), d.join("clones"));
+    let log = d.join("root/.git/l7r-events/451-x.jsonl");
+    let lint = |t1: &str, code: i32| {
+        json!({"t": t1, "ev": "Phase", "src": "rust", "step": "lint", "t0": t1, "t1": t1, "code": code, "make": "rust-lint",
+            "clone": "/c/a", "crates": ["rust/x"], "lints": {"similar_names": 2}})
+    };
+    let mut text = std::fs::read_to_string(&log).unwrap();
+    for l in [
+        lint("2026-11-25T10:01:00Z", 101),
+        lint("2026-11-25T10:01:45Z", 0),
+    ] {
+        let _ = writeln!(text, "{l}");
+    }
+    std::fs::write(&log, text).unwrap();
+    let r = cli(
+        &args(&[
+            "--root",
+            &root,
+            "--since",
+            "2026-11-25T10:00:00Z",
+            "--until",
+            "2026-11-25T10:06:50Z",
+        ]),
+        &projects,
+        &clones,
+        ts("2026-11-25T10:30:00Z").unwrap(),
+    );
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    for want in [
+        "## The lint reds, by clippy lint (462 T585)",
+        "1 red lint lines in the window, 0 of them",
+        "| similar_names | 1 | 2 | 45.0 | 45.0 |",
+    ] {
+        assert!(r.stdout.contains(want), "{want}\n---\n{}", r.stdout);
+    }
+}
+
 /// Feature 451 T426: a measurement's wait on a scratch slot directory is booked to no category - not `waiting on a build slot`, not
 /// the compile whose span holds it - and the footnote counts the window's, a line in the read-back left out of that count.
 #[test]
