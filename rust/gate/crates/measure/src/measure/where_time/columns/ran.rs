@@ -184,11 +184,11 @@ pub(super) fn tie(
     for (i, r) in out.runs.iter().enumerate() {
         by_sid.entry(r.sid.as_str()).or_default().push(i);
     }
-    // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them, 464 T04)
-    for p in aside
-        .iter()
-        .filter(|p| is(p, "ev", "Phase") && !is(p, "make", "check-tier"))
-    {
+    // the correctness tier's lines are its runner's, no session's run (`task_time::book::tier::check_tier` books them, 464 T04); the
+    // lane's runs' lines, tagged `lane_run`, the lane runner's (`task_time::book::lane::book`, 461 T100)
+    for p in aside.iter().filter(|p| {
+        is(p, "ev", "Phase") && !is(p, "make", "check-tier") && get(p, "lane_run").is_null()
+    }) {
         let scratch = scratch_wait(p);
         let col = if scratch { Some(SCRATCH) } else { category(p) };
         let counted = kind(p);

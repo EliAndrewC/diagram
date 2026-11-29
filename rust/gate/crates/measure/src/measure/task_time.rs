@@ -702,6 +702,7 @@ struct Gathered {
     takes: Vec<tiers::Take>,
     carried: Vec<tiers::Carry>,
     batches: Vec<Batch>,
+    lanes: Vec<book::lane::LaneRun>,
 }
 
 /// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
@@ -719,6 +720,9 @@ fn gather(
     let pools = held::logs(&bases(root, clones));
     let holds = held::holds_in(&pools);
     held::retask(&mut got.aside, &holds, "");
+    // the lane's runs' lines, before the runs are tied, so no session's run takes them too (461 T100)
+    let lanes = book::lane::of(&bases(root, clones));
+    book::lane::tag(&mut got.aside, &lanes);
     let window = (lo, got.window.1);
     let mut sids: Vec<String> = got.stream.iter().map(|e| s(e, "sid")).collect();
     sids.sort();
@@ -747,6 +751,7 @@ fn gather(
         takes,
         carried,
         batches,
+        lanes,
     })
 }
 
@@ -833,6 +838,9 @@ pub fn run(
     // the correctness tier's checks, a category of their own on the landings' side, never blocking (464 T04)
     book::tier::check_tier(&mut whole, &got.aside, got.window);
     book::tier::check_tier(&mut l, &got.aside, window);
+    // the lane's batch runs, by the lane log's spans, on the landings' side, never blocking (461 T100)
+    book::lane::book(&mut whole, &got.aside, &g.lanes, batches, got.window);
+    book::lane::book(&mut l, &got.aside, &g.lanes, batches, window);
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
     let waited = waited_in(&g, window);
     let landed = landed(&got.aside, window, only)?;

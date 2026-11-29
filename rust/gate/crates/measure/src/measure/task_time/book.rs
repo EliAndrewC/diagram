@@ -938,6 +938,7 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
 
 mod cats;
 mod clue;
+pub mod lane;
 pub mod tier;
 pub use cats::*;
 mod window;
@@ -947,6 +948,8 @@ use window::{at_once, builder_minutes, own_path, span_minutes};
 
 #[cfg(test)]
 mod check_tier_tests;
+#[cfg(test)]
+mod lane_tests;
 #[cfg(test)]
 mod resumed_tests;
 #[cfg(test)]

@@ -222,6 +222,15 @@ pub(super) fn second_tier(
             m(c.block)
         );
     }
+    // a lane batch whose runs no landing's line names (a snapshot's `make done` attempt alone), booked under its own key (461 T100)
+    for (name, c) in super::book::lane::own_rows(l) {
+        let _ = writeln!(
+            out,
+            "| the lane's {name} (its runs wrote no landing line) | not landed | - | - | - | - | {} | {} |",
+            m(c.min),
+            m(c.block)
+        );
+    }
     let (cats, targets) = sums(l, &is_tier);
     let tier = total(&cats);
     let _ = writeln!(

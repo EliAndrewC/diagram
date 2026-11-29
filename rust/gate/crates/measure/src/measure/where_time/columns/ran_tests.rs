@@ -104,6 +104,12 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         held("prewarm", ("02:59:00", "02:59:30")),
         // the correctness tier's line is its runner's, no run's, and never loose (464 T04)
         phase("build", ("03:00:20", "03:00:30"), "check-tier", ""),
+        // a lane run's line, tagged before the tie, is the lane runner's, no run's, and never loose (461 T100)
+        {
+            let mut p = held("build", ("03:00:40", "03:00:45"));
+            p.insert("lane_run".into(), json!("lane-1 1"));
+            p
+        },
     ];
     let (none, no_stops) = (HashMap::new(), HashMap::new());
     let w = Window {

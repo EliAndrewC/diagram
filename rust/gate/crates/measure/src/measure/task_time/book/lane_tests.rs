@@ -1,0 +1,184 @@
+//! Feature 461 T100: the lane's batch runs, read from its log, their tree's lines tagged and booked on the landings' side.
+
+use serde_json::json;
+
+use super::super::super::events::{ts, Event};
+use super::lane::{book, key_of, of, own_rows, read, tag, union, LaneRun, LANE_GATE, TAG};
+use super::tier::{is_tier, Attempt, Batch};
+use super::Ledger;
+
+fn t(hms: &str) -> f64 {
+    ts(&format!("2026-11-29T{hms}Z")).unwrap()
+}
+
+fn phase(tree: &str, t0: &str, t1: &str) -> Event {
+    json!({"ev": "Phase", "src": "rust", "step": "test", "t0": format!("2026-11-29T{t0}Z"), "t1": format!("2026-11-29T{t1}Z"),
+        "make": "done", "clone": format!("/c/{tree}")})
+    .as_object()
+    .unwrap()
+    .clone()
+}
+
+fn run(batch: &str, n: u64, t0: &str, t1: &str) -> LaneRun {
+    LaneRun {
+        tree: "c-land".to_owned(),
+        batch: batch.to_owned(),
+        n,
+        t0: t(t0),
+        t1: t(t1),
+    }
+}
+
+fn batch(tasks: &[&str], t0: &str) -> Batch {
+    Batch {
+        feature: "461-x".to_owned(),
+        tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
+        attempts: vec![Attempt {
+            t0: t(t0),
+            ..Attempt::default()
+        }],
+        carried: Vec::new(),
+    }
+}
+
+#[test]
+fn a_lane_logs_run_lines_are_read_their_span_back_from_their_end() {
+    let text = [
+        json!({"utc": "2026-11-29T09:12:10Z", "event": "run", "batch": "lane-13", "n": 1, "minutes": 13.1}).to_string(),
+        // not a batch's run: the correctness tier's, a line with no minutes, and another event
+        json!({"utc": "2026-11-29T09:12:10Z", "event": "run", "tier": "check", "minutes": 1.0}).to_string(),
+        json!({"utc": "2026-11-29T09:12:10Z", "event": "run", "batch": "lane-13"}).to_string(),
+        json!({"utc": "2026-11-29T09:12:10Z", "event": "landed", "batch": "lane-13", "minutes": 1.0}).to_string(),
+        "{torn".to_owned(),
+    ]
+    .join("\n");
+    let got = read(&text, "c-land");
+    assert_eq!(got.len(), 1);
+    assert_eq!((got[0].batch.as_str(), got[0].n), ("lane-13", 1));
+    assert!((got[0].t1 - got[0].t0 - 786.0).abs() < 1e-6);
+    // read from a clone's git directory, its tree `<clone>-land`; a base with no lane log reads none
+    let d = std::env::temp_dir().join(format!("t100-lane-{}", std::process::id()));
+    let clone = d.join("clone");
+    std::fs::create_dir_all(clone.join(".git/l7r-lane")).unwrap();
+    std::fs::create_dir_all(d.join("other/.git")).unwrap();
+    std::fs::write(clone.join(".git/l7r-lane/lane.jsonl"), &text).unwrap();
+    let runs = of(&[clone, d.join("other")]);
+    std::fs::remove_dir_all(&d).unwrap();
+    assert_eq!(runs.len(), 1);
+    assert_eq!(runs[0].tree, "clone-land");
+}
+
+#[test]
+fn the_lanes_lines_are_tagged_by_tree_and_span_and_booked_as_minutes_of_their_batch() {
+    let runs = [
+        // a snapshot batch: its `make done` first attempt, then a `make land` re-run whose end line is a landing's
+        run("lane-13", 1, "09:00:00", "09:10:00"),
+        run("lane-13", 2, "09:20:00", "09:30:00"),
+        // a batch no landing line names
+        run("lane-21", 1, "10:00:00", "10:05:00"),
+    ];
+    let mut aside = vec![
+        phase("c-land", "09:00:03", "09:05:00"),
+        // nested: counted once
+        phase("c-land", "09:01:00", "09:02:00"),
+        // started a few seconds before its run's rounded start: still its
+        phase("c-land", "08:59:57", "09:00:30"),
+        phase("c-land", "09:20:00", "09:24:00"),
+        phase("c-land", "10:00:00", "10:20:00"),
+        // another tree's, and the lane tree's outside every run
+        phase("c-t269", "09:01:00", "09:02:00"),
+        phase("c-land", "09:15:00", "09:16:00"),
+        json!({"ev": "Phase", "clone": "/c/c-land", "t0": "no time"})
+            .as_object()
+            .unwrap()
+            .clone(),
+        json!({"ev": "BgEnd", "clone": "/c/c-land", "t0": "2026-11-29T09:01:00Z"})
+            .as_object()
+            .unwrap()
+            .clone(),
+    ];
+    tag(&mut aside, &runs);
+    let tags: Vec<Option<&str>> = aside
+        .iter()
+        .map(|e| e.get(TAG).and_then(|v| v.as_str()))
+        .collect();
+    assert_eq!(
+        tags,
+        [
+            Some("lane-13 1"),
+            Some("lane-13 1"),
+            Some("lane-13 1"),
+            Some("lane-13 2"),
+            Some("lane-21 1"),
+            None,
+            None,
+            None,
+            None
+        ]
+    );
+    let landing = batch(&["T05", "T13"], "09:20:01");
+    let batches = vec![landing.clone()];
+    // the `make done` run takes its lane batch's landing; a batch with none its own key
+    assert_eq!(key_of(&runs[0], &runs, &batches), landing.key());
+    assert_eq!(key_of(&runs[1], &runs, &batches), landing.key());
+    let own = key_of(&runs[2], &runs, &batches);
+    assert_eq!(own, ("-".to_owned(), "second tier: lane-21".to_owned()));
+    assert!(is_tier(&own));
+    let mut l = Ledger::default();
+    book(
+        &mut l,
+        &aside,
+        &runs,
+        &batches,
+        (t("09:00:00"), t("10:10:00")),
+    );
+    let cell = |k: &(String, String)| l.cells[&(k.clone(), LANE_GATE.to_owned(), String::new())];
+    // 09:00:00 (clipped) to 09:05:00, and 09:20 to 09:24
+    assert!((cell(&landing.key()).min - 540.0).abs() < 1e-6);
+    assert!(cell(&landing.key()).block.abs() < f64::EPSILON);
+    // cut at the window's end
+    assert!((cell(&own).min - 600.0).abs() < 1e-6);
+    let rows = own_rows(&l);
+    assert_eq!(rows.len(), 1);
+    assert_eq!(rows[0].0, "lane-21");
+    // a window holding no line books nothing
+    let mut none = Ledger::default();
+    book(
+        &mut none,
+        &aside,
+        &runs,
+        &batches,
+        (t("11:00:00"), t("12:00:00")),
+    );
+    assert!(none.cells.is_empty());
+}
+
+#[test]
+fn own_rows_sum_a_batchs_cells_and_leave_a_landings_key_and_other_keys_alone() {
+    let mut l = Ledger::default();
+    let mut put = |k: (&str, &str), cat: &str, min: f64| {
+        l.cells.insert(
+            (
+                (k.0.to_owned(), k.1.to_owned()),
+                cat.to_owned(),
+                String::new(),
+            ),
+            super::Cell {
+                min,
+                block: 1.0,
+                ..super::Cell::default()
+            },
+        );
+    };
+    put(("-", "second tier: lane-9"), LANE_GATE, 60.0);
+    put(("-", "second tier: lane-9"), "tests", 30.0);
+    put(("-", "second tier: lane-2"), LANE_GATE, 6.0);
+    put(("461-x", "second tier: T05"), LANE_GATE, 6.0);
+    put(("-", "-"), "tests", 6.0);
+    let rows = own_rows(&l);
+    let names: Vec<&str> = rows.iter().map(|r| r.0.as_str()).collect();
+    assert_eq!(names, ["lane-2", "lane-9"]);
+    assert!((rows[1].1.min - 90.0).abs() < 1e-6);
+    assert!((rows[1].1.block - 2.0).abs() < 1e-6);
+    assert!((union(vec![(5.0, 1.0), (0.0, 2.0), (1.0, 3.0), (4.0, 5.0)]) - 4.0).abs() < 1e-6);
+}
