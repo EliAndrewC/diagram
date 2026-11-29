@@ -729,3 +729,11 @@ https://github.com/EliAndrewC/diagram-tooling-state, which the GM created 2026-1
 records under `dev/` (bypass-log, run-log, perf-log, cohort-log, about 10,000 files) never moved. The move is that repository's
 second use: about 40 code files name those four directories (16, 16, 4 and 7 - their writers and their readers, `make audit` and
 the measure crate among them), counted 2026-11-29 by grep over rust/ and scripts/.
+
+## His thirty-eighth message (2026-11-29): WHICH TIER A CHECK RUNS AT IS A SETTING TO MEASURE - the dependents' tests the worked case
+
+<!-- SOURCE: GM NOTES -->
+> This is obviously the kind of decision / setting that the process reviewer should eventually measure and evaluate, but for now doing it at the develop to main level seems sensible to me unless you have data indicating otherwise.
+<!-- END SOURCE -->
+
+The case (461 request.md, 2026-11-29): the correctness tier (staging to develop) re-tested the 34 crates built on a changed shared crate, 12.6 minutes for one change; the night's precedent was seven reds, all repository-wide standards tests, none a dependent broken. Settled for now at develop-to-main (461 T188). For the reviewer: each check's tier is a recorded setting (`check-tier-checks`, `land-tier-checks`, `review-tier`, the builder's BUILDER_LINT and its kin), and its measure is what the later tier finds that the earlier would have caught - a dependent red found only at develop-to-main, and what it cost to unwind - against the minutes the earlier tier spent on every promotion.
