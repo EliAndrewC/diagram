@@ -777,9 +777,17 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
         listed.message(),
         format!("the subject\n\nDecisions:\n- one: its why\n\n{TRAILER}\n")
     );
+    // 461 T176: a re-run carries MSG whole - the subject, a blank line and the body - so the Decisions list is not lost
     assert_eq!(
         listed.command(),
-        "make builder-done T=T01 F=9001 MSG='the subject'"
+        "make builder-done T=T01 F=9001 MSG='the subject\n\nDecisions:\n- one: its why'"
+    );
+    assert_eq!(
+        listed.script_command(Path::new("/g.sh"), false),
+        format!(
+            "cd {} && MSG='the subject\n\nDecisions:\n- one: its why' GUARD='' /g.sh land --hand-in T01 9001",
+            b1.display()
+        )
     );
     assert!(f.unready().unwrap().contains("nothing to commit"));
     put(&b1, "default_3.profraw", "");

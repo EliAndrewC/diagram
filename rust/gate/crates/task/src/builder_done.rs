@@ -357,11 +357,13 @@ fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
     out
 }
 
-/// What a caller asks: the tasks, the feature's key, the commit's subject and the guard-edit reason.
+/// What a caller asks: the tasks, the feature's key, the commit's subject, MSG's body (the Decisions list, "" where none) and the
+/// guard-edit reason.
 struct Ask<'a> {
     tasks: &'a [String],
     feature: &'a str,
     subject: &'a str,
+    body: &'a str,
     guard: &'a str,
 }
 
@@ -372,8 +374,18 @@ impl Ask<'_> {
             "make builder-done T={} F={} MSG={}",
             self.tasks.join(","),
             self.feature,
-            quoted(self.subject)
+            quoted(&self.msg())
         )
+    }
+
+    /// MSG whole, as a re-run gives it: the subject, then a blank line and the body where there is one (461 T176). WHY: a re-run
+    /// that carried the subject alone, run verbatim past review-tier builder, lost the Decisions list and was refused for it.
+    fn msg(&self) -> String {
+        if self.body.is_empty() {
+            self.subject.to_owned()
+        } else {
+            format!("{}\n\n{}", self.subject, self.body)
+        }
     }
 
     fn ref_of(&self, task: &str) -> String {
@@ -643,6 +655,7 @@ impl Found {
             tasks: &self.tasks,
             feature: &self.feature,
             subject: &self.subject,
+            body: &self.body,
             guard: &self.guard,
         }
     }
@@ -698,7 +711,7 @@ impl Found {
         format!(
             "cd {} && MSG={} GUARD={}{} {} land --hand-in {} {}",
             self.tree.display(),
-            quoted(&self.subject),
+            quoted(&self.ask().msg()),
             quoted(&self.guard),
             if stale { " L7R_GATE_STALE_OK=1" } else { "" },
             script.display(),
