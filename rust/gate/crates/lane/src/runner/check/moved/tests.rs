@@ -130,19 +130,13 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
         std::thread::sleep(Duration::from_millis(20));
         down.exists() || returned(&w.common).exists()
     });
-    assert!(
-        !returned(&w.common).exists(),
-        "{}",
-        std::fs::read_to_string(returned(&w.common)).unwrap_or_default()
-    );
+    let why = std::fs::read_to_string(returned(&w.common)).unwrap_or_default();
+    assert!(!returned(&w.common).exists(), "{why}");
     assert!(down.exists());
     // the tree's launcher runs as the tier's runner, handed the tier's lock
     let said = std::fs::read_to_string(&down).unwrap();
-    assert!(
-        said.trim_end()
-            .ends_with(&format!("lane --work --tier check {}", w.common.display())),
-        "{said}"
-    );
+    let words = format!("lane --work --tier check {}", w.common.display());
+    assert!(said.trim_end().ends_with(&words), "{said}");
     assert_eq!(holder(&w.common), Some(child.id()));
     let head = git(&w.land, &["rev-parse", "HEAD"]);
     let own = lines(&w.common);
@@ -167,11 +161,8 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
 #[test]
 fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
     let w = world("check-loop-moved");
-    let mut steps = 0;
-    let mut step = || {
-        steps += 1;
-        Ok(false)
-    };
+    let steps = std::cell::Cell::new(0);
+    let mut step = || Ok(steps.replace(steps.get() + 1) > 0);
     let mut moved = || Some("moved under it".to_owned());
     let mut run = crate::runner::check::Run {
         common: &w.common,
@@ -179,7 +170,7 @@ fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
         idle_s: 30.0,
         poll_s: 5.0,
         now: &|| 0.0,
-        sleep: &|_| {},
+        sleep: &|s| assert!(s >= 0.0),
         step: &mut step,
         moved: &mut moved,
     };
@@ -187,7 +178,10 @@ fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
         crate::runner::check::work(&mut run),
         Ok("moved under it".to_owned())
     );
-    assert_eq!(steps, 0);
+    assert_eq!(steps.get(), 0);
+    // the step and the sleep the loop was handed, as the loop would have run them
+    assert_eq!((run.step)(), Ok(false));
+    (run.sleep)(0.0);
     assert_eq!(lines(&w.common).pop().unwrap()["why"], "moved under it");
 }
 
@@ -226,9 +220,26 @@ fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
     // a new HEAD whose build fails: the runner stays on its own build, the HEAD marked asked
     commit(&w.land, "b.txt", "b\n");
+    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     std::fs::write(w.common.join("build-fails"), "").unwrap();
     assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
     assert_eq!(seen, Some(git(&w.land, &["rev-parse", "HEAD"])));
+}
+
+/// A tree whose HEAD origin/main does not hold - an open batch's carry, its lock let go while the batch waits for its review or its
+/// fix-up - is unlanded code: the ask put off, the HEAD not marked seen, and asked once origin/main holds it (lane-22's review, f31).
+#[test]
+fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head() {
+    let w = world("check-outrun-carry");
+    let mut seen = None;
+    commit(&w.land, "carried.txt", "a batch's carry\n");
+    let head = git(&w.land, &["rev-parse", "HEAD"]);
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert_eq!(seen, None);
+    // landed: origin/main at the carry, so the tree is landed code and the ask is made
+    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert_eq!(seen.as_deref(), Some(head.as_str()));
 }
 
 /// An `exec` that fails, as one whose launcher is gone.

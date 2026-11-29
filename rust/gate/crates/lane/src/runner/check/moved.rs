@@ -11,7 +11,9 @@
 //!
 //! It asks only where it costs nothing to the lane and reads landed code: never while the lane's tree is held (`tree_lock`: a batch
 //! or a start writing it - the tree then holds carried, unlanded code - the ask put off to the next poll), never under a standing
-//! hold (a hand landing writes the tree), and once a HEAD of the tree: the launcher rewrites the id only when it rebuilds, which a
+//! hold (a hand landing writes the tree), never where origin/main does not hold the tree's HEAD (an open batch's carry, its lock let
+//! go while the batch waits for its review or its fix-up: the ask put off, the HEAD not marked seen; lane-22's review, f31), and
+//! once a HEAD of the tree: the launcher rewrites the id only when it rebuilds, which a
 //! move of the tree's HEAD comes before. A build that FAILS leaves the runner on its own build (the lane's runner, which serves
 //! the tree, refuses its batch and says why): this tier writes neither main nor the lane's tree, so its snapshots go on.
 
@@ -47,6 +49,16 @@ pub(super) fn outrun(
         std::process::id()
     );
     let _held = crate::tree_lock::take(common, &who).ok().flatten()?;
+    // a HEAD origin/main does not hold is unlanded code (an open batch's carry, its lock let go): put off, not marked seen
+    crate::lane::git(
+        tree,
+        &[
+            "merge-base",
+            "--is-ancestor",
+            &head,
+            "refs/remotes/origin/main",
+        ],
+    )?;
     *seen = Some(head);
     tool_moved(common, tree, own).ok().flatten()
 }

@@ -9,7 +9,9 @@
 //!    `Built here: T23` (451 T307's form, 464 T24's commit), `closes 464 T38` (464 T45's subject) or `(and T32's fix)` (464 T20's
 //!    subject). Only those three forms: a message that merely mentions a task (`T39/T40 placed after T38`) names nothing built.
 //!
-//! It is OWED ITS TICK where that commit is an ancestor of [`MAIN`] and the task's box is open. The LAST, not any: a task handed in
+//! It is OWED ITS TICK where that commit is an ancestor of [`MAIN`], the lane's log has not ejected it
+//! ([`crate::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted - 462 T570, review f25 of lane-21), and
+//! the task's box is open. The LAST, not any: a task handed in
 //! again after a hand-in that reached main (a closing half after its build half, a repair after an ejection) waits on the newer one.
 //! Two git calls for the whole log (one `git log --no-walk` for the messages, one `git rev-list` for what main lacks), so the Stop
 //! guard's reading stays one walk; where [`MAIN`] cannot be read nothing is owed (the safe side: the task is offered, as before).
@@ -203,10 +205,17 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
         return Vec::new();
     };
     let lacks: BTreeSet<&str> = lacks.lines().collect();
-    let on_main: BTreeSet<String> = messages
+    let held: BTreeSet<String> = messages
         .keys()
         .filter(|c| !lacks.contains(c.as_str()))
         .cloned()
         .collect();
+    // an EJECTED hand-in is not on main (review f25 of lane-21): an eject by revert leaves the commit in main's ancestry, reverted
+    let lane = crate::lane_log::lines_of(
+        &common
+            .join(crate::lane_wake::DIR)
+            .join(crate::lane_wake::FILE),
+    );
+    let on_main = crate::lane_log::less_ejected(held, &lane);
     owed(&ours, &open, &messages, &on_main)
 }

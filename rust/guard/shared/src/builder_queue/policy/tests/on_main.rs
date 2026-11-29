@@ -148,3 +148,34 @@ fn a_hand_in_s_message_names_a_task_built_inside_it_by_three_forms_and_a_mention
     );
     assert!(t("464", "closes the box; T38 named here, not ticked\n").is_empty());
 }
+
+/// Review f25 of batch lane-21: 462 T570's only hand-in, 429c76bdb3, was ejected from staging by the revert 37ae9c3181 (repair r31),
+/// and both reached origin/main - the ejected hand-in is not on main for this rule, so T570 is offered, not owed its tick.
+#[test]
+fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
+    let (_dir, clone) = world("ejected", &format!("462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T570 [bugfix] handed in, ejected by a revert\n",
+    );
+    let failed = commit(&clone, "462 T570: the hand-in the lane ejected");
+    let revert = commit(&clone, "Revert \"462 T570\"");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &done("462 T570", &failed),
+    );
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let log = [
+        std::fs::read_to_string(&lane).unwrap(),
+        format!("{{\"event\": \"revert\", \"branch\": \"refs/heads/staging\", \"reverted\": \"{failed}\", \"to\": \"{revert}\", \"with\": []}}\n"),
+        format!("{{\"event\": \"eject\", \"batch\": \"check-32\", \"change\": \"{failed}\", \"repair\": \"r31\", \"revert\": \"{revert}\"}}\n"),
+        format!("{{\"event\": \"snapshot\", \"tier\": \"check\", \"id\": \"check-33\", \"changes\": [\"{failed}\", \"{revert}\"]}}\n"),
+    ]
+    .concat();
+    put(&lane, &log);
+    let r = ranked(&clone, "");
+    assert!(r.owed.is_empty(), "{:?}", r.owed);
+    let offered = names(&r.work);
+    assert!(offered.contains(&"462 T570".to_owned()), "{offered:?}");
+}
