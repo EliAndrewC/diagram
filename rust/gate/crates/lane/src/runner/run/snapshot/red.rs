@@ -210,7 +210,7 @@ fn eject_twice(
         }
     };
     let new = branches::tip(tree, STAGING)?.unwrap_or_default();
-    let on_candidate = match onto_candidate(s, h, &old, &new, &revert) {
+    let (on_candidate, commits) = match onto_candidate(s, h, &old, &new, &revert) {
         Ok(c) => c,
         Err(why) => {
             let line = format!("lane: batch {} (develop's snapshot {}): {whose} ejected from staging by the revert {} {repair}, but its revert on the candidate cannot be made ({why}) - the batch ends with what landed: {attempt}", s.id, short(s.d), short(&revert));
@@ -229,7 +229,7 @@ fn eject_twice(
     l.append(
         "revert",
         &json!({"branch": ref_of(s.id), "reverted": h.commit, "to": on_candidate, "snapshot": s.d, "batch": s.id,
-                "staging": revert}),
+                "staging": revert, "commits": commits}),
     )?;
     built_on_refused(l.common, tree, s.id, &h.commit)?;
     let line = format!("lane: batch {} (develop's snapshot {}) red in {} - {whose} ejected by the revert {} on the candidate and {} on staging, {repair} - make builder-next hands it to a fresh builder; the rest runs again: {attempt}", s.id, short(s.d), units.join(", "), short(&on_candidate), short(&revert));
@@ -241,14 +241,15 @@ fn eject_twice(
 }
 
 /// `staging`'s new first-parent commits `old`..`new` picked onto the candidate's ref, else `h` reverted there alone with its record
-/// put back: the candidate's revert commit (the first new one), the ref moved forward.
+/// put back: the candidate's revert commit (the first new one) and every commit it gained (a cut takes them again, [`reform`]), the
+/// ref moved forward.
 fn onto_candidate(
     s: &Snap,
     h: &HandIn,
     old: &str,
     new: &str,
     revert: &str,
-) -> Result<String, String> {
+) -> Result<(String, Vec<String>), String> {
     let tree = s.tree;
     let name = ref_of(s.id);
     let cand = git(tree, &["rev-parse", "--verify", "-q", &name])
@@ -302,11 +303,108 @@ fn onto_candidate(
     if git(tree, &["update-ref", &name, &to, &cand]).0 != Some(0) {
         return Err(format!("{name} moved while it was reverted"));
     }
-    let first = rev_list(
+    let gained = rev_list(
         tree,
         &["--first-parent", "--reverse", &format!("{cand}..{to}")],
     );
-    Ok(first.into_iter().next().unwrap_or(to))
+    let first = gained.first().cloned().unwrap_or_else(|| to.clone());
+    Ok((first, gained))
+}
+
+/// `h`'s code taken out of `tree`'s HEAD by `git revert`, its record put back as HEAD has it, and committed: false where it cannot be.
+fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
+    if git(tree, &["revert", "--no-commit", h]).0 != Some(0) {
+        return false;
+    }
+    let staged = git(tree, &["diff", "--cached", "--name-only"]).1;
+    for p in staged.lines().filter(|p| of_record(p)) {
+        let _ = git(tree, &["checkout", "HEAD", "--", p]);
+    }
+    let msg = format!(
+        "lane: batch {id} - {} ejected from the candidate ({why})",
+        short(h)
+    );
+    git(tree, &["commit", "-q", "--allow-empty", "-m", &msg]).0 == Some(0)
+}
+
+/// THE CUT'S CANDIDATE (464 T10): batch `id`'s ref formed again at the cut's tip `d` with what the batch already put on it - in the
+/// lane log's order, each `revert` line of the ref whose reverted change `d` holds (its `commits` picked, else that change reverted
+/// alone, its record put back) and the fix-up's commit `fix` at its `fixup` line - so a change ejected earlier in the batch stays out,
+/// and the one pass stays fixed. Nothing to take again: the ref deleted, the cut formed at `d` as before. A pick that stops is
+/// undone; a revert that cannot be made at all is an error (the ejected code would return); a fix-up that no longer applies is
+/// dropped, its red the next gate's to read (the batch's one fix-up spent).
+///
+/// # Errors
+///
+/// `d` cannot be checked out, an ejected change's revert cannot be made at `d`, or the ref cannot be moved.
+pub(in crate::runner::run) fn reform(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    d: &str,
+    fix: Option<&str>,
+) -> Result<(), String> {
+    let name = ref_of(id);
+    clean(tree);
+    if git(tree, &["checkout", "-q", "--detach", d]).0 != Some(0) {
+        return Err(format!(
+            "lane: batch {id}'s cut {} could not be checked out",
+            short(d)
+        ));
+    }
+    let lines: Vec<Value> = log::read(l.common)
+        .into_iter()
+        .filter(|x| x["batch"] == id)
+        .collect();
+    let mut took = false;
+    for x in &lines {
+        let at = head(tree);
+        if x["event"] == "revert" && x["branch"] == name.as_str() {
+            let Some(h) = x["reverted"].as_str().filter(|h| holds(tree, d, h)) else {
+                continue;
+            };
+            let commits: Vec<&str> = x["commits"].as_array().map_or_else(
+                || x["to"].as_str().into_iter().collect(),
+                |a| a.iter().filter_map(Value::as_str).collect(),
+            );
+            let picked = !commits.is_empty()
+                && commits
+                    .iter()
+                    .all(|c| git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0));
+            if !picked {
+                clean(tree);
+                let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+                if !revert_alone(tree, id, h, "taken again at the cut") {
+                    clean(tree);
+                    return Err(format!(
+                        "lane: batch {id}'s ejection of {} cannot be made again at its cut {}",
+                        short(h),
+                        short(d)
+                    ));
+                }
+            }
+            took = true;
+        } else if x["event"] == super::super::fixup::KIND {
+            let Some(c) = fix else { continue };
+            if git(tree, &["cherry-pick", "--allow-empty", c]).0 == Some(0) {
+                took = true;
+            } else {
+                clean(tree);
+                let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+            }
+        }
+    }
+    if !took {
+        let _ = git(l.common, &["update-ref", "-d", &name]);
+        return Ok(());
+    }
+    let to = head(tree);
+    if git(l.common, &["update-ref", &name, &to]).0 != Some(0) {
+        return Err(format!(
+            "lane: {name} could not be moved to the cut's candidate"
+        ));
+    }
+    Ok(())
 }
 
 /// The pool log's line `line`, stamped now, appended.

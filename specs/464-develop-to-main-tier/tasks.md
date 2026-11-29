@@ -45,3 +45,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T20 a red tier review beside a gate red the record cannot place (Unplaced) goes to the snapshot's bisection, whose green prefixes land and push with the review's findings open - only plan.rs's tier_review_owed at the push stands in the way, untested end to end (rust/gate/crates/lane/src/runner/run/snapshot/review.rs gated, red.rs bisect)
       research: rendering
+- [ ] T21 a snapshot batch's fix-up commit is read only while it is its ref's tip with parent the fixup line's base (fixup.rs Fix::read / arrived), so after a revert on the candidate or a T10 cut re-forms the ref, a later run of the batch (resume, the review's poll) reads no fix-up commit: a second cut in that run drops it (snapshot/red.rs reform) and tier_review::fixed is not recorded - record the commit on the log when it arrives and read it from there. Crates: rust/gate/crates/lane
+      research: rendering
