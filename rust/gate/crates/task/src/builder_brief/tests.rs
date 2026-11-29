@@ -16,8 +16,8 @@ use crate::tests::{repo, root_of};
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [x] T09 done\n";
 
 /// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
-const SHAPE: &str = "SHAPE: the same edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, then one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part first, then sweep.\n";
-const HINT: &str = "This task reads as a sweep (the coordinator's hint; overrule it if the code says otherwise).\n";
+const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
+const HINT: &str = "Hint: this task reads as a sweep (overrule it if the code says otherwise).\n";
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -144,19 +144,31 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
     assert!(full.stderr.contains("the pool is at its cap of 1"),);
 }
 
+/// A block's length as a real brief's would be (462 T600): the fixture's tree, feature and task read as a real pool tree's path,
+/// feature directory and task id, each longer than the fixture's (`repo-b1` against `diagram-backlog-t269`, +13 a use, twice; a
+/// real develop-to-main fix brief with SWEEP=1 ran to 2,031 characters while the fixture's counted under 2,000). The fixture's
+/// temp directory reads as the clones directory: its paths under `TempDir`'s own subdirectory (462 T371) are longer than a
+/// real tree's, which is not what the cap is about.
+fn real_length(out: &str, dir: &Path) -> usize {
+    out.replace(
+        &*dir.join("repo-b1").to_string_lossy(),
+        "/diagram/.clones/diagram-backlog-t271",
+    )
+    .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+    .replace("9001-x", "462-efficiency-backlog")
+    .replace("T01", "T600")
+    .replace("t01-", "t600-")
+    .chars()
+    .count()
+}
+
 /// One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
 /// consult, and its hand-in after what its stop point ends at.
 fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply {
     let r = run(&words(a), root, e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted with the
-    // fixture's temp directory read as the clones directory a real brief names: the fixture's paths under `TempDir`'s own
-    // subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about
-    let n = r
-        .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-        .chars()
-        .count();
+    // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted as a real brief
+    let n = real_length(&r.stdout, dir);
     assert!(n < 2000, "{n}");
     // `context_cap_hooks/split.rs` knows a code builder by this line
     assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
@@ -205,14 +217,14 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let t = tree.display();
     for words in [
         "\nBlocks: none\n".to_owned(),
-        format!("Tree (the pool's, held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
+        format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
         "Read scripts/container/builder-brief.md first: the rules behind this block. Prefix scratch files `t01-`.\n".to_owned(),
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
-        "Read your plan sections with `make plan-section T=T01`, never by grep, sed or a Read over plan.md or plan-done.md.\n".to_owned(),
-        "STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, the first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite - not closing-checks, static, hooks-test or a coverage run (but a red batch gate's coverage repair runs `make crate-checks` on its crates).\n".to_owned(),
+        "Read plan sections by `make plan-section T=T01` only, never grep, sed or a Read of plan.md or plan-done.md.\n".to_owned(),
+        "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite; no closing-checks, static, hooks-test or coverage run (a red batch gate's coverage repair: `make crate-checks` on its crates).\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
-        "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id goes in your report's CANDIDATES.\n".to_owned(),
+        "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\n".to_owned(),
         "Report in the fixed format of scripts/container/builder-report-format.md, read at your stop point.".to_owned(),
         hand_in.to_owned(),
     ] {
@@ -234,9 +246,9 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert_eq!(parse(&build.stdout), Some(marker("build-half", 3)));
     for words in [
         "\nBlocks: 9001 T02\n".to_owned(),
-        "ORDER: the 3 jobs in this brief's order; if they will not fit, finish one whole, stop, report the rest as not started.\n".to_owned(),
+        "ORDER: the 3 jobs in the brief's order; short of room, finish one whole, stop, report the rest not started.\n".to_owned(),
         "This task LOADS the machine: it runs ALONE in its batch, bounded.\n".to_owned(),
-        format!("STOP POINT (build half): build and test, red-first, then END at a handoff, {}, by about 200k:", handoff.display()),
+        format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}:", handoff.display()),
         "No plan section, `make decide`, plan review or claims step.\n".to_owned(),
         "`make builder-checks CRATE=\"rust/guard rust/gate/crates/task\"`".to_owned(),
         SHAPE.to_owned(),
@@ -256,7 +268,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS (451 T308): the closing half runs the first tier like every kind, and no coverage - the second tier's alone
     // ...its exception, a batch gate's coverage repair, a fix's alone (461 T44)
-    assert!(closing.stdout.contains("CHECKS, the first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's own suite - not closing-checks, static, hooks-test or a coverage run.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's own suite; no closing-checks, static, hooks-test or coverage run.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
@@ -311,9 +323,9 @@ fn a_bundle_is_briefed_as_one_builder_on_the_tree_held_for_it() {
     assert_eq!(pool_of(&root)[0].tasks, ["T01", "T09"]);
     let handoff = root.join(".git/l7r-handoffs/T01-T09-build.md");
     for words in [
-        "Tree (the pool's, held for T01,T09): ".to_owned(),
+        "Tree (held for T01,T09): ".to_owned(),
         "Prefix scratch files `t01-`.\n".to_owned(),
-        format!("then END at a handoff, {}, by", handoff.display()),
+        format!("END by about 200k at a handoff, {}:", handoff.display()),
     ] {
         assert!(both.stdout.contains(&words), "{words}\n{}", both.stdout);
     }
@@ -567,11 +579,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
-    let n = r
-        .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-        .chars()
-        .count();
+    let n = real_length(&r.stdout, &dir);
     assert!(n < 2000, "{n}");
     // few reds: every one named, none counted
     let few = Repair {
@@ -624,17 +632,13 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     let ask = |a: &[&str]| {
         let r = run(&words(a), &root, &e, "");
         assert_eq!(r.code, 0, "{}", r.stderr);
-        let n = r
-            .stdout
-            .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-            .chars()
-            .count();
+        let n = real_length(&r.stdout, &dir);
         assert!(n < 2000, "{n}");
         r.stdout
     };
-    let listed = "the commit's Decisions list in MSG's body (`Decisions:`, the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
+    let listed = "a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
     let fix = ask(&["T01", "9001", "fix"]);
-    assert!(fix.contains(&format!("STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then {listed}\n")), "{fix}");
+    assert!(fix.contains(&format!("STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then {listed}\n")), "{fix}");
     assert!(
         fix.contains("HAND IN last, the checks clean, your one commit: `make builder-done"),
         "{fix}"
@@ -650,11 +654,7 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
         "{}",
         swept.stdout
     );
-    let n = swept
-        .stdout
-        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-        .chars()
-        .count();
+    let n = real_length(&swept.stdout, &dir);
     assert!(n < 2000, "{n}");
     assert!(!fix.contains(HINT), "{fix}");
     let measured = ask(&["T01", "9001", "measurement", "1", "2"]);
