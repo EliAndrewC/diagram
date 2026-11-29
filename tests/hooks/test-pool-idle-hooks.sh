@@ -92,12 +92,13 @@ expect_block "another feature's queue.txt of another form hides nothing" '451 T3
 queue 'T3 fix files=docs/a.md waits=GM\n'
 expect_allow "another feature's queue.txt of another form holds nobody"
 rm -r "$C/specs/269-pages"
-# --- 451 T313's round-3 ruling (T421): an open performance task of a started feature with no queue line is named FIRST, with the
-# command that writes its line, though nothing is READY; its line with waits= quiets it
+# --- 451 T313's round-3 ruling (T421), as 461 T178 restated it: an open performance task of a started feature with no queue line
+# is named as the scheduling policy's pick, with the make builder-brief command that hands it out, though nothing is READY; its
+# line with waits= quiets it
 printf -- '- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n' > "$C/specs/451-x/tasks.md"
 printf '{"feature": "451-x", "task": "T3", "utc": "2026-11-27T01:00:00Z"}\n' > "$C/.git/task-starts.jsonl"
-expect_block 'an unlisted performance task is named first' 'FIRST, 451 T6 has no queue line, and the scheduling policy (dev/builder-policy.txt) ranks it first'
-expect_block 'with the command that writes its line' 'make queue-add F=451 T=T6 KIND=fix'
+expect_block 'an unlisted performance task is named the pick' "451 T6 has no queue line and is the scheduling policy's pick (class perf first"
+expect_block 'with the command that hands it out' 'make builder-brief T=T6 F=451 KIND=fix'
 queue 'T3 fix files=docs/a.md waits=GM\nT6 fix files=- waits=GM\n'
 expect_allow 'its line with waits= quiets it'
 rm "$C/.git/task-starts.jsonl"

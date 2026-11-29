@@ -84,7 +84,7 @@ previously coming to me"*), so two more kinds of trigger reach you:
   increase too large for what it buys - a stage's calls doubled, or a total up by a quarter, is the scale that asks. Your accept is
   bound to that `-end` commit: a new `-end` needs a new ruling.
 - a BAND-3 PERFORMANCE INCREASE (`ask:perf-band3-<environment>-<binding>`, from the Python engine's `perf-arbiter`, which left with it: no such ask arrives now, and this entry is kept for an old one), asked only in an
-  investigation since feature 375 amendment 5 made the bands a flag, and feature 427 their timings information only: read `perf-report.txt` beside the MANIFEST and the band-2 audit in `dev/perf-log/`.
+  investigation since feature 375 amendment 5 made the bands a flag, and feature 427 their timings information only: read `perf-report.txt` beside the MANIFEST and the band-2 audit in `<git common dir>/l7r-records/perf-log/` (`docs/records/perf-log.md`).
   `accept` lets the increase land - only when it is NECESSARY, COMMENSURATE with what it buys, and has NO GOOD WAY AROUND IT
   (the band-2 standard, held to its strictest); `continue` means keep optimizing; `process-fault` means the measurement or the
   process is wrong, its `tooling_fix` named. Your accept is bound to these exact numbers: new numbers need a new ruling.

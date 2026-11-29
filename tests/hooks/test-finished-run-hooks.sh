@@ -20,6 +20,8 @@ mkdir -p "$LOG"
 rec() { # rec <name> <utc> <target> <result> <seconds>
   printf '{"utc":"%s","target":"%s","scope":"reference","seconds":%s,"result":"%s","commit":"abc1234"}' \
     "$2" "$3" "$5" "$4" > "$LOG/$1.json"
+  # GUARD_EDIT_OK: 462 T598 - the gate names its run in the tree's git dir (`l7r-gate log run`), and the hook reads only that
+  printf '%s' "$LOG/$1.json" > "$CLONE/.git/last-run-record"
 }
 say() { printf '{"session_id":"t","cwd":"%s"}' "$CLONE" | "$HOOK" "$1" 2>&1; }
 check() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; PASS=$((PASS+1));

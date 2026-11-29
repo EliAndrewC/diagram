@@ -95,6 +95,12 @@ impl World {
             json!({"utc": utc, "target": "done", "seconds": 47, "result": result}).to_string(),
         )
         .unwrap();
+        // the gate names its run in the tree's git dir (`l7r-gate log run`); `report` reads only that (462 T598)
+        std::fs::write(
+            crate::guards::event_log_hooks::own_git_dir(&self.clone).join("last-run-record"),
+            log.join(name).display().to_string(),
+        )
+        .unwrap();
     }
 }
 
@@ -713,6 +719,11 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
     )
     .unwrap();
     std::fs::write(log.join("b.json"), r#"{"result": "green"}"#).unwrap();
+    std::fs::write(
+        crate::guards::event_log_hooks::own_git_dir(&clone).join("last-run-record"),
+        log.join("b.json").display().to_string(),
+    )
+    .unwrap();
     assert!(report(&clone, true, 1_000_000_060)
         .unwrap()
         .contains("green"));
@@ -734,4 +745,21 @@ fn in_a_linked_worktree_each_mark_is_kept_in_the_trees_own_git_dir() {
         "100"
     );
     assert!(!clone.join(".git/live-run.told").exists());
+}
+
+/// 462 T598, RED FIRST: the store holds every tree's runs (462 T595), so a tree that names no last run of its own - a fresh pool
+/// tree, or the coordinating clone before its first gate - was told of the store's newest, another tree's `make done`, as its own.
+#[test]
+fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
+    let w = world("unnamed");
+    let (clone, tree) = crate::guards::linked_worktree(&w.root.join("git"));
+    let log = crate::shared::records::log_dir(&clone, "run-log").join("2026-11");
+    std::fs::create_dir_all(&log).unwrap();
+    std::fs::write(
+        log.join("other.json"),
+        r#"{"utc": "2001-09-09T01:46:40Z", "target": "done", "result": "green"}"#,
+    )
+    .unwrap();
+    assert_eq!(report(&tree, true, 1_000_000_060), None);
+    assert_eq!(report(&clone, true, 1_000_000_060), None);
 }

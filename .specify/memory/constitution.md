@@ -972,7 +972,8 @@ artifacts. Specifically:
     each get a row and a named reference map as they gain live scripted gens.
   - **BYPASSING THE GATE COSTS A WRITTEN, AUDITED JUSTIFICATION** (GM 2026-08-24).
     `REF_OK=1` does not merely permit the expensive run: it demands a reason in
-    prose and appends it to `dev/bypass-log.jsonl` with the date, target and
+    prose and appends it to the bypass log (`<git common dir>/l7r-records/bypass-log/`,
+    `docs/records/bypass-log.md`) with the date, target and
     commit. A flag you can type is a speed bump; a reason someone will READ is a
     decision you have to defend.
 
@@ -1087,7 +1088,8 @@ artifacts. Specifically:
   - **The start snapshot is also a health check.** Read the trend before
     beginning: if performance has drifted since the last feature, the first work
     is finding out why, not adding to it.
-  - Snapshots live one-file-per-run in `dev/perf-log/`, so
+  - Snapshots live one-file-per-run in `dev/perf-log/` (since 462 T595
+    `<git common dir>/l7r-records/perf-log/`), so
     concurrent clones never conflict. Never edit or delete one.
   - **History is never rewritten** (this rule STANDS): **no squashing, no rebasing, no amending of
     shared commits, no force pushes** (GM 2026-08-25). Every landing is a real

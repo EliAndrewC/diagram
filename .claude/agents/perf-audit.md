@@ -55,11 +55,11 @@ The main session names the feature (`SPECIFY_FEATURE=NNN-slug`) and the environm
 
 1. `make perf-report AGAINST=<NNN>-start` - the trend, the per-seed and total percentages, the
    BAND, the stages that grew (e.g. `web +11.0s`). Read it first.
-2. `dev/perf-log/*-review-<NNN>-explanation-*.json` - the session's written cause, with the full
+2. `<git common dir>/l7r-records/perf-log/*-review-<NNN>-explanation-*.json` - the session's written cause, with the full
    stage delta pre-populated (`stage_delta`).
 3. `git diff <start commit>..<end commit> -- l7r/` - what actually changed.
 4. If the stage delta cannot explain the change: `make perf-profile SEED=<n> STAGE=<stage>` (about
-   three times that stage's wall time; the derived top-25 table lands in `dev/perf-log/`).
+   three times that stage's wall time; the derived top-25 table lands in `<git common dir>/l7r-records/perf-log/`).
 
 ## FIRST STAGE - the explanation's counterfactual, before anything else (feature 240, GM 2026-09-13)
 

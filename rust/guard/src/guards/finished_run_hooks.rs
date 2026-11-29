@@ -123,48 +123,17 @@ pub(crate) fn human(secs: i64) -> String {
     }
 }
 
-/// The newest run record under the log, by modification time then path: the run log is in month folders.
-fn newest(dir: &Path) -> Option<PathBuf> {
-    let mut best: Option<(std::time::SystemTime, PathBuf)> = None;
-    let mut stack = vec![dir.to_path_buf()];
-    while let Some(d) = stack.pop() {
-        for p in std::fs::read_dir(d)
-            .into_iter()
-            .flatten()
-            .filter_map(Result::ok)
-            .map(|e| e.path())
-        {
-            if p.is_dir() {
-                stack.push(p);
-            } else if p.extension().is_some_and(|x| x == "json") {
-                let at = std::fs::metadata(&p)
-                    .and_then(|m| m.modified())
-                    .unwrap_or(std::time::UNIX_EPOCH);
-                if best.as_ref().is_none_or(|b| (at, &p) > (b.0, &b.1)) {
-                    best = Some((at, p));
-                }
-            }
-        }
-    }
-    best.map(|b| b.1)
-}
-
 /// One line about the newest finished run the session has not been told about, or nothing.
 pub(crate) fn report(clone: &Path, mark: bool, now: i64) -> Option<String> {
     // the run records' store is the clone's, every tree's runs in one (462 T595): the tree's own last run is the one its gate named in
-    // its git dir (`last-run-record`, `l7r-gate log run`), and the store's newest only where the tree names none
-    let pointed = std::fs::read_to_string(
+    // its git dir (`last-run-record`, `l7r-gate log run`). A tree that names none is told of none: the store's newest is another
+    // tree's run as often as not (462 T598: a fresh pool tree and the coordinating clone were told of the lane's `make done`)
+    let last = std::fs::read_to_string(
         crate::guards::event_log_hooks::own_git_dir(clone).join("last-run-record"),
     )
     .ok()
     .map(|p| PathBuf::from(p.trim()))
-    .filter(|p| p.is_file());
-    let last = pointed.or_else(|| {
-        newest(&crate::shared::records::log_dir(
-            clone,
-            crate::shared::records::RUN,
-        ))
-    })?;
+    .filter(|p| p.is_file())?;
     let name = last.file_name()?.to_string_lossy().into_owned();
     // the TREE's mark (451 T441): the run log it names is this tree's, so a linked worktree keeps it in its own git dir
     let seen = crate::guards::event_log_hooks::own_git_dir(clone).join("finished-run.seen");
