@@ -9,6 +9,8 @@ publish = false
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+# the correctness tier takes main into staging and moves develop through the land crate's own functions (461 T135)
+l7r_gate_land = { path = "../land" }
 l7r_gate_task = { path = "../task" }
 l7r_shared = { path = "../../../guard/shared" }
 serde_json = { workspace = true }

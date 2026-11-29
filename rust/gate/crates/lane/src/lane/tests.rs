@@ -62,10 +62,17 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     let failed = ask(&["start"], dir.path());
     assert_eq!(failed.code, 1);
     assert!(failed.stderr.contains("/no/such/l7r-gate lane --work"));
-    assert_eq!(ask(&["stop"], dir.path()).stdout, "lane: no runner\n");
+    // both tiers' runners (461 T135): the correctness tier's has no branches here, so its start says so and starts nothing
+    assert!(failed
+        .stdout
+        .contains("the correctness tier has no staging and develop branches"));
+    let none = "lane: no runner\nlane: no correctness tier's runner\n";
+    assert_eq!(ask(&["stop"], dir.path()).stdout, none);
+    assert_eq!(ask(&["stop", "--now"], dir.path()).stdout, none);
+    let tier = ask(&["--work", "--tier", "check", "/no/such/.git"], dir.path());
     assert_eq!(
-        ask(&["stop", "--now"], dir.path()).stdout,
-        "lane: no runner\n"
+        (tier.code, tier.stderr.as_str()),
+        (1, "lane: /no/such/.git is no git directory\n")
     );
     // `wait` (461 T20) reads the lane of the clone it is run in: an owed line past the mark printed, the mark moved
     crate::log::append(
