@@ -229,6 +229,7 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
         &w.clone,
         &["update-ref", name, &git(&tree, &["rev-parse", "HEAD"])],
     );
+    let fixed = git(&tree, &["rev-parse", "HEAD"]);
     w.held("T03");
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
@@ -237,6 +238,53 @@ fn a_hold_cut_after_the_fix_up_keeps_its_commit_and_the_prefix_lands_fixed() {
     assert_eq!(landed[0]["ejected"], json!([]));
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
     assert_eq!(of(&w, "fixup").len(), 1);
+    // its arrival recorded on the log (464 T21): read from there once the cut moved the ref off it, as a later run reads it
+    let at = of(&w, "fixed");
+    assert_eq!(at.len(), 1);
+    assert_eq!(
+        (&at[0]["commit"], &at[0]["code"]),
+        (&json!(fixed), &json!(0))
+    );
+    let read = crate::runner::run::fixup::Fix::read(&l, "lane-1");
+    assert_eq!(read.commit, Some(fixed));
+    assert!(read.spent);
+}
+
+/// A hold cut whose candidate cannot take the fix-up's commit again drops it for the rest of the batch on the log (464 T21): its
+/// `fixed` line's code 1, so no later cut or run takes it, and the cut's red is read by the rules before it.
+#[test]
+fn a_hold_cut_whose_candidate_cannot_take_the_fix_up_again_records_its_drop() {
+    let w = bad_world("lane-snapshot-cut-fixup-dropped");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let name = "refs/l7r/batch/lane-1";
+    let tree = w.dir.path().join("fix-lane-1");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, name]);
+    // the fix-up edits T03's file, which the cut's tip does not hold: its pick there stops
+    put(&tree, "fixed.txt", "fixed\n");
+    put(&tree, "f/T03.txt", "3 fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "the fix-up"]);
+    let fixed = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", name, &fixed]);
+    w.held("T03");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "snapshot")[0]["held"], json!([three]));
+    let codes: Vec<Value> = of(&w, "fixed").iter().map(|x| x["code"].clone()).collect();
+    assert_eq!(codes, [json!(0), json!(1)]);
+    assert_eq!(of(&w, "fixed")[1]["commit"], json!(fixed));
+    assert_eq!(
+        crate::runner::run::fixup::Fix::read(&l, "lane-1").commit,
+        None
+    );
+    // the prefix red again in the gap, its one fix-up spent: ejected by the rules before it
+    assert_eq!(of(&w, "fixup").len(), 1);
+    assert_eq!(of(&w, "eject")[0]["change"], json!(one));
 }
 
 #[test]

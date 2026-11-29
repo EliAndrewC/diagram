@@ -238,6 +238,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         .filter(|x| x["event"] == "push" && x["failed"] == true)
         .count();
     let mut fix = fixup::Fix::read(l, id);
+    // the commit recorded as it arrives, the candidate holding it, so a later run reads it after a revert or a cut moves the ref (464 T21)
+    fix.on_candidate(l, id)?;
     let (mut todo, mut d, mut hold) = (changes.to_vec(), d.to_owned(), None::<Held>);
     let mut landed: Vec<String> = Vec::new();
     let mut said: Option<String> = None;
@@ -310,7 +312,9 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     &json!({"batch": id, "snapshot": d, "held": shas}),
                 )?;
                 // the cut is formed again at its tip (the module's doc, (b)), the batch's own reverts and fix-up taken again (464 T10)
-                red::reform(l, id, &tree, &d, fix.commit.as_deref())?;
+                if red::reform(l, id, &tree, &d, fix.commit.as_deref())? {
+                    fix.drop_off(l, id)?;
+                }
                 continue;
             }
             Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,

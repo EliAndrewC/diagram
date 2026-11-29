@@ -19,7 +19,10 @@
 //! batch still waiting by ([`waits`]) and runs one whose commit arrived. The attempt is every attempt's: the tree brought to
 //! `origin/main`, each change carried, then the fix-up's commit carried on top by the same `make carry COMMIT=` ([`Fix::top`]; one
 //! `fixed` line, its `code`), then `make land` over the batch's own tasks. WHY re-carried and not the tree set at the commit: a
-//! main that moved meanwhile is met as every other attempt meets it (the easier route, one road for the tree).
+//! main that moved meanwhile is met as every other attempt meets it (the easier route, one road for the tree). A SNAPSHOT batch's
+//! candidate is the ref itself, the commit already on it: its run records the arrival as a `fixed` line, `code` 0
+//! ([`Fix::on_candidate`]), and a cut that cannot take the commit again records its drop, `code` 1 ([`Fix::drop_off`]) - since a
+//! revert or a cut moves the ref off the commit, every read takes the commit from the log's `fixed` line first (464 T21).
 //!
 //! ONE FIX-UP A BATCH ([`Fix::spent`], read from the log so a resumed batch counts it): a red the fix-up's own gate shows again is
 //! read by today's rules - placed ejects, unplaced halves. The commit RIDES every later set of the batch (the rest after an
@@ -89,7 +92,20 @@ fn arrived(l: &Lane, line: &Value) -> Option<String> {
 /// Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
 pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
-    line.is_some_and(|x| arrived(l, x).is_none())
+    line.is_some_and(|x| commit_of(l, &b.lines, &b.id, x).is_none())
+}
+
+/// Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's among `lines` where one records it (464 T21: a snapshot
+/// batch's ref moves once a revert or a cut re-forms its candidate, so a later run of the batch reads the commit from here), else
+/// the commit at the ref as it [`arrived`].
+fn commit_of(l: &Lane, lines: &[Value], id: &str, line: &Value) -> Option<String> {
+    let own = |x: &&Value| x["event"] == "fixed" && x["batch"] == id;
+    let logged = lines
+        .iter()
+        .rev()
+        .find(own)
+        .and_then(|x| x["commit"].as_str());
+    logged.map(str::to_owned).or_else(|| arrived(l, line))
 }
 
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
@@ -119,12 +135,44 @@ impl Fix {
         let dropped = |l: &Value| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0;
         let commit = line
             .filter(|_| !lines.iter().any(dropped))
-            .and_then(|x| arrived(l, x));
+            .and_then(|x| commit_of(l, &lines, id, x));
         Self {
             spent: line.is_some(),
             waiting: false,
             commit,
         }
+    }
+
+    /// THE ARRIVAL RECORDED (464 T21) by a snapshot batch's run, whose candidate is the ref itself and so already holds the commit: one
+    /// `fixed` line, `code` 0, where the batch has a commit no `fixed` line names yet - so a later run reads it after the ref moved.
+    ///
+    /// # Errors
+    ///
+    /// The line that could not be written.
+    pub(super) fn on_candidate(&self, l: &Lane, id: &str) -> Result<(), String> {
+        let Some(commit) = &self.commit else {
+            return Ok(());
+        };
+        let lines = log::read(l.common);
+        let named =
+            |x: &Value| x["event"] == "fixed" && x["batch"] == id && x["commit"] == commit.as_str();
+        if lines.iter().any(named) {
+            return Ok(());
+        }
+        l.append("fixed", &json!({"batch": id, "commit": commit, "code": 0}))
+    }
+
+    /// The commit dropped for the rest of the batch where a cut's candidate could not take it again (464 T21, `red::reform`): one
+    /// `fixed` line, `code` 1, so neither this run's later cuts nor a later run take it, nor record a review's findings fixed by it.
+    ///
+    /// # Errors
+    ///
+    /// The line that could not be written.
+    pub(super) fn drop_off(&mut self, l: &Lane, id: &str) -> Result<(), String> {
+        let Some(commit) = self.commit.take() else {
+            return Ok(());
+        };
+        l.append("fixed", &json!({"batch": id, "commit": commit, "code": 1}))
     }
 
     /// The fix-up's commit carried on top of the set just carried onto `tree`, where the batch has one: one `fixed` line. A carry

@@ -332,7 +332,7 @@ fn revert_alone(tree: &Path, id: &str, h: &str, why: &str) -> bool {
 /// alone, its record put back) and the fix-up's commit `fix` at its `fixup` line - so a change ejected earlier in the batch stays out,
 /// and the one pass stays fixed. Nothing to take again: the ref deleted, the cut formed at `d` as before. A pick that stops is
 /// undone; a revert that cannot be made at all is an error (the ejected code would return); a fix-up that no longer applies is
-/// dropped, its red the next gate's to read (the batch's one fix-up spent).
+/// dropped, its red the next gate's to read (the batch's one fix-up spent): true where it was (464 T21: the run records the drop).
 ///
 /// # Errors
 ///
@@ -343,7 +343,7 @@ pub(in crate::runner::run) fn reform(
     tree: &Path,
     d: &str,
     fix: Option<&str>,
-) -> Result<(), String> {
+) -> Result<bool, String> {
     let name = ref_of(id);
     clean(tree);
     if git(tree, &["checkout", "-q", "--detach", d]).0 != Some(0) {
@@ -356,7 +356,7 @@ pub(in crate::runner::run) fn reform(
         .into_iter()
         .filter(|x| x["batch"] == id)
         .collect();
-    let mut took = false;
+    let (mut took, mut dropped) = (false, false);
     for x in &lines {
         let at = head(tree);
         if x["event"] == "revert" && x["branch"] == name.as_str() {
@@ -391,12 +391,13 @@ pub(in crate::runner::run) fn reform(
             } else {
                 clean(tree);
                 let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+                dropped = true;
             }
         }
     }
     if !took {
         let _ = git(l.common, &["update-ref", "-d", &name]);
-        return Ok(());
+        return Ok(dropped);
     }
     let to = head(tree);
     if git(l.common, &["update-ref", &name, &to]).0 != Some(0) {
@@ -404,7 +405,7 @@ pub(in crate::runner::run) fn reform(
             "lane: {name} could not be moved to the cut's candidate"
         ));
     }
-    Ok(())
+    Ok(dropped)
 }
 
 /// The pool log's line `line`, stamped now, appended.
