@@ -60,22 +60,15 @@ static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"\b\d{3}(?:'s)?\s
 static TASK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"));
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
 
+/// A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
 fn read(path: &Path) -> String {
-    #[cfg(test)]
-    READS.with(|r| *r.borrow_mut().entry(path.to_owned()).or_default() += 1);
-    std::fs::read_to_string(path).unwrap_or_default()
+    l7r_shared::held::text(path)
 }
 
-#[cfg(test)]
-thread_local! {
-    /// Each path's reads through [`read`] on this thread, for the tests (462 T547).
-    static READS: std::cell::RefCell<BTreeMap<PathBuf, usize>> = const { std::cell::RefCell::new(BTreeMap::new()) };
-}
-
-/// This thread's reads through [`read`], by path, since the last call; the count is cleared.
+/// This thread's reads through the shared reader, by path, since the last call; the count is cleared.
 #[cfg(test)]
 fn reads() -> BTreeMap<PathBuf, usize> {
-    READS.with(|r| std::mem::take(&mut *r.borrow_mut()))
+    l7r_shared::held::reads().into_iter().collect()
 }
 
 fn line_at(text: &str, at: usize) -> usize {
@@ -416,8 +409,7 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
     if number < APPROVAL_FIRST || !spec.is_file() {
         return Vec::new();
     }
-    let data = std::fs::read(&spec).unwrap_or_default();
-    let bad = form_problem(&String::from_utf8_lossy(&data));
+    let bad = form_problem(&read(&spec));
     if bad.is_empty() {
         return Vec::new();
     }
@@ -432,8 +424,15 @@ fn check_approval(spec_dir: &Path) -> Vec<String> {
 /// Every complaint about one `specs/NNN-*/` directory; `tree_root` is what check 2 scans. Each file of the feature its own checks
 /// ask is read once, here, and its text handed to every check (462 T547: `make decide F=451` read spec.md 15 times a lint, once more
 /// for each task file, and each of the 10 tasks-done parts twice; `make task-add`'s quick ran the lint four times; observed
-/// 2026-11-28, an `LD_PRELOAD` read counter on a copy).
+/// 2026-11-28, an `LD_PRELOAD` read counter on a copy). The lint is HELD (`l7r_shared::held`, 462 T564): spec.md, read by the
+/// figures', the measured figures' and the approval's checks, and research.md, by the withdrawn text's and the measured figures', are
+/// read once, and a caller holding its own call (`make decide`, `make plan-delta`) shares the reads with the plan crate; the lint
+/// writes nothing it reads.
 fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
+    l7r_shared::held::held(|| lint_held(spec_dir, tree_root))
+}
+
+fn lint_held(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
     let spec = spec_dir.join("spec.md");
     if !spec.is_file() {
         return Vec::new();
@@ -448,7 +447,7 @@ fn lint(spec_dir: &Path, tree_root: &Path) -> Vec<String> {
             files.push(done);
         }
         // a split archive's parts, each a file of the feature's tasks as tasks-done.md was (451 T537)
-        let at = l7r_shared::speckit::archive::files(spec_dir);
+        let at = l7r_shared::held::files(spec_dir);
         files.extend(
             l7r_shared::speckit::archive::paths(&at)
                 .into_iter()

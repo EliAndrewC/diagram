@@ -17,6 +17,8 @@ pub mod context;
 pub mod difflib;
 pub mod env;
 pub mod escape;
+// GUARD_EDIT_OK: feature 462 T564 - adding an operation, one file reader held across the gate's crates in one call
+pub mod held;
 pub mod html_text;
 pub mod iso;
 // GUARD_EDIT_OK: feature 461 T152 - adding an operation, the lane's recorded hold (make lane-hold, make lane-release, the Stop rule)

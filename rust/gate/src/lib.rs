@@ -79,16 +79,20 @@ fn linted_plan(
     let Some(dir) = words.get(1).and_then(|f| plan::resolve_feature(f, root)) else {
         return plan(words);
     };
-    let lint = check(
-        &[
-            "spec-lint".to_owned(),
-            "--delta".to_owned(),
-            root.display().to_string(),
-            dir.display().to_string(),
-        ],
-        root,
-    );
-    let done = plan(words);
+    // ONE READER BOTH (462 T564): the lint and the verb read through `l7r_shared::held`, so the tasks-done parts, the archive index
+    // and tasks.md both read are read once a call; neither writes a file it reads
+    let (lint, done) = l7r_shared::held::held(|| {
+        let lint = check(
+            &[
+                "spec-lint".to_owned(),
+                "--delta".to_owned(),
+                root.display().to_string(),
+                dir.display().to_string(),
+            ],
+            root,
+        );
+        (lint, plan(words))
+    });
     if lint.code == 0 {
         return done;
     }
@@ -365,6 +369,31 @@ mod tests {
         );
         assert!(asked.borrow().is_empty());
         assert_eq!(cli(&words(&["plan"])).code, 2);
+    }
+
+    /// RED FIRST (462 T564): the spec lint and the plan's verb share one reader a call, so a file both read is read once, where
+    /// `make decide F=451` read the ten tasks-done parts and `archive/index.json` twice (1,215,848 bytes of 607,924, observed
+    /// 2026-11-28 and 2026-11-29, an `LD_PRELOAD` read counter on a copy of 451's records); the hold ends with the call.
+    #[test]
+    fn the_lint_and_the_plan_share_one_reader_a_call() {
+        let root = l7r_shared::tempdir::TempDir::new("gate-linted-held");
+        std::fs::create_dir_all(root.join("specs/200-a-feature")).unwrap();
+        let file = root.join("specs/200-a-feature/tasks.md");
+        std::fs::write(&file, "# Tasks\n").unwrap();
+        let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+        let lint = |_: &[String], _: &Path| {
+            let _ = l7r_shared::held::read(&file);
+            said("", "", 0)
+        };
+        let plan = |_: &[String], _: &Path, _: &crate::plan::Claims| {
+            said(&l7r_shared::held::text(&file), "", 0)
+        };
+        let _ = l7r_shared::held::reads();
+        let r = super::linted_plan(&words(&["decide", "200", "T01"]), &root, &plan, &lint);
+        assert_eq!((r.code, r.stdout.as_str()), (0, "# Tasks\n"));
+        assert_eq!(l7r_shared::held::reads().get(&file), Some(&1));
+        let _ = l7r_shared::held::read(&file);
+        assert_eq!(l7r_shared::held::reads().get(&file), Some(&1));
     }
 
     #[test]

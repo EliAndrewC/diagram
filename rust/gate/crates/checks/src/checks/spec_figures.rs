@@ -89,7 +89,7 @@ fn paragraphs_in_scope(spec_dir: &Path) -> Vec<(PathBuf, usize, String, &'static
     let mut out = Vec::new();
     for (name, whole_file) in [("spec.md", false), ("research.md", true)] {
         let path = spec_dir.join(name);
-        let Ok(text) = std::fs::read_to_string(&path) else {
+        let Some(text) = l7r_shared::held::read(&path) else {
             continue;
         };
         let mut blocks: Vec<&str> = Vec::new();
@@ -237,9 +237,9 @@ fn check_entries(spec_dir: &Path, recorded: &Value) -> Vec<String> {
 
 pub(super) fn check_measured_figures(spec_dir: &Path) -> Vec<String> {
     let path = spec_dir.join("measurements.json");
-    let recorded = match std::fs::read_to_string(&path) {
-        Err(_) => Value::Object(serde_json::Map::new()),
-        Ok(text) => match serde_json::from_str(&text) {
+    let recorded = match l7r_shared::held::read(&path) {
+        None => Value::Object(serde_json::Map::new()),
+        Some(text) => match serde_json::from_str(&text) {
             Ok(value) => value,
             Err(e) => return vec![format!("{}: not valid JSON ({e})", path.display())],
         },

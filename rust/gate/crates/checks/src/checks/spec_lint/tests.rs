@@ -514,9 +514,11 @@ fn a_clean_directory_says_nothing_and_a_tree_with_no_base_reads_its_worktree() {
 /// RED FIRST (462 T547): one lint reads each file of a feature once - its spec, tasks.md and every part of a split archive - where
 /// it read spec.md once more for each task file and each task file twice (`make decide F=451` and the push's spec lint: spec.md 15
 /// times and the 10 tasks-done parts twice a lint, observed 2026-11-28, an `LD_PRELOAD` read counter on a copy of 451's records).
+/// RED FIRST (462 T564): spec.md and research.md once too, where the lint read spec.md three times (its own read, the measured
+/// figures' check, the approval's) and research.md twice (the withdrawn text's check, the measured figures').
 #[test]
 fn a_lint_reads_each_file_once_flat_and_split() {
-    let (_root, dir) = feature(GOOD, Some(TASK), None);
+    let (_root, dir) = feature(GOOD, Some(TASK), Some("# research\n\n## R1\n\nA note.\n"));
     std::fs::write(
         dir.join("tasks-done.md"),
         "# Tasks done\n\n- [x] T02 a gate (FR-001)\n- [x] T03 a wall\n",
@@ -539,6 +541,10 @@ fn a_lint_reads_each_file_once_flat_and_split() {
             .keys()
             .any(|p| p.to_string_lossy().contains(archived));
         assert!(named, "{counted:?}");
+        for file in ["spec.md", "research.md", "measurements.json"] {
+            let got = counted.get(&dir.join(file));
+            assert_eq!(got, Some(&1), "{file}: {counted:?}");
+        }
         assert!(counted.values().all(|n| *n == 1), "{counted:?}");
     }
 }

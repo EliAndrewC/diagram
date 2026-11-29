@@ -53,3 +53,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T37 [bugfix] the scheduling policy offers a task whose hand-in is already on origin/main, unticked: 2026-11-29 the session's hand merges of staging into main left 34 tasks built and open (ticked by hand in one commit), and make builder-next handed out 462 T594 (built at c6f5301017, on main since ~03:49Z) to a builder who found it done after 3 minutes. builder_queue's ranking (l7r_shared::builder_queue::policy ranked / handout) passes over a task whose last done line's commit is an ancestor of origin/main, naming it as owed its tick (make tick), and make builder-next prints that list apart. Red-first on T594's shape. A guard file
       research: rendering
+- [ ] T38 [bugfix] the lane crate's lint red on the develop tree (54f1f3b8f9): clippy similar_names, rust/gate/crates/lane/src/runner/run/snapshot.rs:251 binding line beside the parameter lane at :235 (464 T09/T10's snapshot code) - found by 462 T564's builder-checks BUILDER_LINT=1 over rust/gate, 2026-11-29
+      research: rendering
