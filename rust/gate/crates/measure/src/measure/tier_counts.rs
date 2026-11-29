@@ -1,0 +1,330 @@
+//! `l7r-gate measure tier-counts` (`make tier-counts`; feature 464 T04, FR-012's counts, 461 plan D23): the counts 461 US7 names,
+//! under BOTH settings of the `hand-in-base` knob, from lines that exist under both - for the GM and the process reviewer.
+//!
+//! THE WINDOW (`--since`, default the last 24 hours; `--until`, default now) is cut at every `knob` line of the lane's log whose `knob`
+//! is `hand-in-base` (461 D19): each piece is the setting its last knob line set (`to`), the window's first piece the setting the first
+//! knob inside it moved FROM, else `origin`, the knob's default. The pieces of one setting are one COLUMN, and every column is headed
+//! by its concurrency (FR-010: "two windows of unlike concurrency are never compared bare"): the hours it holds, the pool trees held
+//! over them, time-weighted from the pool's log (`builder-pool.log`, `task_time::held`'s holds), and the machine's median load
+//! (`load1` of the sampler's samples, `l7r-events/samples/`, D12's sources).
+//!
+//! THE COUNTS (D23's table), a line each is read in the column its START falls in:
+//! - hand-in to `develop` (staged only, else "-"): a `done` line of the pool's log (`handed_in`, `base` `staged`) to the first
+//!   `moved` line of the correctness tier (`tier` `check`) whose snapshot's `changes` hold its commit;
+//! - `develop` to `main` (staged only): that `moved` line to the successful `push` line (`code` 0, no `failed`) of the batch whose
+//!   `changes` hold the commit;
+//! - hand-in to `main`, the figure the two are read against: the `done` line to that `push` line - in the `origin` column every
+//!   hand-in not made at `staged` or `start` (a build half's, which never lands);
+//! - tasks that waited on a landing: the cross-blocking row of `make task-time` (D12), NAMED for each piece, never computed again here:
+//!   it reads the transcripts, which this command does not;
+//! - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
+//! - conflicts returned later: the lane's `eject` lines whose `why` is `conflict` or `carry` (and, staged, `with`), and, staged, the
+//!   repairs log's `integrate` entries whose `why` is `main`;
+//! - what broke on work a later tier refused: the `built-on-refused` lines (lane or pool log), by what became of each (`became`),
+//!   staged only - none by construction at `origin`, where no tree starts on unlanded work;
+//! - the minutes main waited behind a hold (D22): from the `owed` line of the first batch a hold ended (its `landed` line's `hold`,
+//!   464 T01) to the successful push of a batch holding the held change, or to the repairs log's `integrate` entry (`why` `hold`)
+//!   naming it - one reading under both settings (the `origin` lane writes no such hold, so its column counts none);
+//! - the tier review's findings by class: `make tier-findings` (464 T06), named, not repeated.
+//!
+//! A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_shared::guards::event_log_hooks::common_git_dir;
+use serde_json::Value;
+
+use super::events::{fixed, ts};
+use super::reply;
+use super::sampler;
+use super::task_time::{held, iso_of, since_of};
+use crate::Reply;
+
+mod counts;
+pub use counts::{counts, Counts, Span};
+
+/// The two settings, in the column order.
+pub const SETTINGS: [&str; 2] = ["staged", "origin"];
+
+/// The knob whose lines cut the window.
+pub const KNOB: &str = "hand-in-base";
+
+/// Every log the counts read, each line with its time.
+#[derive(Debug, Default, Clone)]
+pub struct Logs {
+    /// The lane's log (`l7r-lane/lane.jsonl`).
+    pub lane: Vec<(f64, Value)>,
+    /// The builder pool's log (`builder-pool.log`), as text and read.
+    pub pool: Vec<(f64, Value)>,
+    /// The pool's log's text, for the holds.
+    pub pool_text: String,
+    /// The lane's repairs (`l7r-lane/repairs.jsonl`).
+    pub repairs: Vec<(f64, Value)>,
+    /// The sampler's samples: (when, `load1`).
+    pub load: Vec<(f64, f64)>,
+}
+
+/// Each JSON line of `text` with its `utc`, in time order.
+fn lines(text: &str) -> Vec<(f64, Value)> {
+    let mut out: Vec<(f64, Value)> = text
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter_map(|v| Some((ts(v.get("utc")?.as_str()?).ok()?, v)))
+        .collect();
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
+}
+
+/// The logs of the git common directory `common`.
+#[must_use]
+pub fn read(common: &Path) -> Logs {
+    let text = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
+    let pool_text = text(&common.join("builder-pool.log"));
+    let samples = common.join(sampler::DIR);
+    let load = lines(&format!(
+        "{}{}",
+        text(&samples.join(sampler::KEPT)),
+        text(&samples.join(sampler::FILE))
+    ))
+    .into_iter()
+    .filter_map(|(t, v)| Some((t, v.get("load1")?.as_f64()?)))
+    .collect();
+    Logs {
+        lane: lines(&text(&common.join("l7r-lane/lane.jsonl"))),
+        pool: lines(&pool_text),
+        pool_text,
+        repairs: lines(&text(&common.join("l7r-lane/repairs.jsonl"))),
+        load,
+    }
+}
+
+/// The window `(lo, hi)` cut at every `hand-in-base` knob line: (setting, from, to), in time order.
+#[must_use]
+pub fn pieces(lane: &[(f64, Value)], (lo, hi): (f64, f64)) -> Vec<(String, f64, f64)> {
+    let knobs: Vec<(f64, &Value)> = lane
+        .iter()
+        .filter(|(_, v)| v["event"] == "knob" && v["knob"] == KNOB)
+        .map(|(t, v)| (*t, v))
+        .collect();
+    let word = |v: &Value, k: &str| v[k].as_str().unwrap_or("origin").to_owned();
+    let mut at = knobs
+        .iter()
+        .rev()
+        .find(|(t, _)| *t <= lo)
+        .map(|(_, v)| word(v, "to"))
+        .or_else(|| {
+            knobs
+                .iter()
+                .find(|(t, _)| *t > lo)
+                .map(|(_, v)| word(v, "from"))
+        })
+        .unwrap_or_else(|| "origin".to_owned());
+    let mut out = Vec::new();
+    let mut from = lo;
+    for (t, v) in knobs.iter().filter(|(t, _)| *t > lo && *t < hi) {
+        if *t > from {
+            out.push((at.clone(), from, *t));
+        }
+        (at, from) = (word(v, "to"), *t);
+    }
+    if hi > from {
+        out.push((at, from, hi));
+    }
+    out
+}
+
+/// A setting's concurrency over its pieces: (hours, pool trees held time-weighted, median load, samples).
+#[must_use]
+pub fn concurrency(logs: &Logs, pieces: &[(f64, f64)]) -> (f64, f64, Option<f64>, usize) {
+    let secs = pieces.iter().fold(0.0, |s, (a, b)| s + (b - a));
+    let holds = held::holds_in(std::slice::from_ref(&logs.pool_text));
+    let tree_secs: f64 = holds
+        .iter()
+        .flat_map(|h| {
+            pieces
+                .iter()
+                .map(move |(a, b)| (h.until.min(*b) - h.from.max(*a)).max(0.0))
+        })
+        .sum();
+    let mut load: Vec<f64> = logs
+        .load
+        .iter()
+        .filter(|(t, _)| pieces.iter().any(|(a, b)| a <= t && t <= b))
+        .map(|(_, l)| *l)
+        .collect();
+    load.sort_by(f64::total_cmp);
+    let n = load.len();
+    let median = (n > 0).then(|| {
+        if n % 2 == 1 {
+            load[n / 2]
+        } else {
+            f64::midpoint(load[n / 2 - 1], load[n / 2])
+        }
+    });
+    let trees = if secs > 0.0 { tree_secs / secs } else { 0.0 };
+    (secs / 3600.0, trees, median, n)
+}
+
+/// The report over the window `(lo, hi)`.
+#[must_use]
+pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
+    let cut = pieces(&logs.lane, (lo, hi));
+    let mut out = format!(
+        "# The tiers' counts, {} to {} UTC (464 FR-012, 461 US7 and plan D23)\n\nThe window cut at every `{KNOB}` knob line: {}.\n\n",
+        iso_of(lo),
+        iso_of(hi),
+        cut.iter()
+            .map(|(s, a, b)| format!("{s} {} to {}", iso_of(*a), iso_of(*b)))
+            .collect::<Vec<_>>()
+            .join("; ")
+    );
+    let cols: Vec<(&str, Vec<(f64, f64)>, Counts)> = SETTINGS
+        .iter()
+        .map(|s| {
+            let mine: Vec<(f64, f64)> = cut
+                .iter()
+                .filter(|(x, _, _)| x == s)
+                .map(|(_, a, b)| (*a, *b))
+                .collect();
+            let c = counts(logs, s, &mine);
+            (*s, mine, c)
+        })
+        .collect();
+    let head: Vec<String> = cols
+        .iter()
+        .map(|(s, mine, _)| {
+            let (h, trees, load, n) = concurrency(logs, mine);
+            format!(
+                "{s}: {} h, {} trees held, median load {}",
+                fixed(h, 1),
+                fixed(trees, 2),
+                load.map_or_else(
+                    || "- (no samples)".to_owned(),
+                    |l| format!("{} ({n} samples)", fixed(l, 2))
+                )
+            )
+        })
+        .collect();
+    let _ = writeln!(out, "| count | {} |\n|---|---|---|", head.join(" | "));
+    let row = |out: &mut String, name: &str, f: &dyn Fn(&str, &[(f64, f64)], &Counts) -> String| {
+        let cells: Vec<String> = cols.iter().map(|(s, m, c)| f(s, m, c)).collect();
+        let _ = writeln!(out, "| {name} | {} |", cells.join(" | "));
+    };
+    let staged_only = |s: &str, text: String| if s == "staged" { text } else { "-".to_owned() };
+    row(&mut out, "hand-in to develop", &|s, _, c| {
+        staged_only(s, c.to_develop.said())
+    });
+    row(&mut out, "develop to main", &|s, _, c| {
+        staged_only(s, c.to_main.said())
+    });
+    row(&mut out, "hand-in to main (the two summed)", &|_, _, c| {
+        c.hand_in_to_main.said()
+    });
+    row(&mut out, "tasks that waited on a landing", &|_, m, _| {
+        if m.is_empty() {
+            return "-".to_owned();
+        }
+        m.iter()
+            .map(|(a, b)| {
+                format!(
+                    "`make task-time SINCE={} UNTIL={}`'s cross-blocking row",
+                    iso_of(*a),
+                    iso_of(*b)
+                )
+            })
+            .collect::<Vec<_>>()
+            .join("; ")
+    });
+    row(&mut out, "conflicts met at hand-in", &|_, _, c| {
+        tally(c.conflicts_in.len(), &c.conflicts_in)
+    });
+    row(&mut out, "conflicts returned later", &|_, _, c| {
+        tally(c.returned.len(), &by_word(&c.returned))
+    });
+    row(
+        &mut out,
+        "what broke on work a later tier refused",
+        &|s, _, c| {
+            if s == "staged" {
+                tally(c.built_on.len(), &by_word(&c.built_on))
+            } else {
+                "0 (none by construction: no tree starts on unlanded work)".to_owned()
+            }
+        },
+    );
+    row(&mut out, "minutes main waited behind a hold", &|_, _, c| {
+        c.hold.said()
+    });
+    out.push_str(
+        "\nThe tier review's findings, by class, whether a dependent had to change and whether the wrong case had occurred: \
+         `make tier-findings` (464 T06).\n",
+    );
+    out
+}
+
+/// `n` with its parts named, `0` alone where there are none.
+fn tally(n: usize, parts: &[String]) -> String {
+    if n == 0 {
+        "0".to_owned()
+    } else {
+        format!("{n} ({})", parts.join(", "))
+    }
+}
+
+/// Each distinct word of `words` with how many times it came, in first-seen order.
+fn by_word(words: &[String]) -> Vec<String> {
+    let mut seen: Vec<(String, usize)> = Vec::new();
+    for w in words {
+        match seen.iter_mut().find(|(x, _)| x == w) {
+            Some((_, n)) => *n += 1,
+            None => seen.push((w.clone(), 1)),
+        }
+    }
+    seen.into_iter().map(|(w, n)| format!("{w} {n}")).collect()
+}
+
+/// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR]`: the report for the clone `root` belongs to.
+#[must_use]
+pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {
+    let specs = [
+        Spec::value("--since"),
+        Spec::value("--until"),
+        Spec::value("--common"),
+    ];
+    let p = match parse_with(args, &specs, 0) {
+        Ok(p) => p,
+        Err(why) => {
+            return reply(
+                String::new(),
+                format!("usage: l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR]\n{why}\n"),
+                2,
+            )
+        }
+    };
+    let common = match p.text("--common", "") {
+        "" => common_git_dir(root),
+        c => c.into(),
+    };
+    let window = since_of(p.text("--since", "24h"), now).and_then(|since| {
+        let lo = ts(&since)?;
+        let hi = match p.text("--until", "") {
+            "" => now,
+            u => ts(u)?,
+        };
+        Ok((lo, hi))
+    });
+    match window {
+        Ok(w) if w.1 > w.0 => reply(render(&read(&common), w), String::new(), 0),
+        Ok(_) => reply(
+            String::new(),
+            "tier-counts: the window ends before it starts\n".to_owned(),
+            1,
+        ),
+        Err(why) => reply(String::new(), format!("tier-counts: {why}\n"), 1),
+    }
+}
+
+#[cfg(test)]
+mod tests;

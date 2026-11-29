@@ -102,6 +102,8 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
         held("build", ("03:01:10", "03:01:20")),
         held("lint", ("03:00:40", "03:00:50")),
         held("prewarm", ("02:59:00", "02:59:30")),
+        // the correctness tier's line is its runner's, no run's, and never loose (464 T04)
+        phase("build", ("03:00:20", "03:00:30"), "check-tier", ""),
     ];
     let (none, no_stops) = (HashMap::new(), HashMap::new());
     let w = Window {

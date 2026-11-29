@@ -138,7 +138,9 @@ pub fn since_of(text: &str, now: f64) -> Result<String, Raised> {
     }
 }
 
-fn iso_of(t: f64) -> String {
+/// `t` as an ISO UTC time to the second.
+#[must_use]
+pub fn iso_of(t: f64) -> String {
     #[expect(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
@@ -745,8 +747,11 @@ pub fn run(
         batches: &batches,
         carried: &carry_of,
     };
-    let whole = book::book(&world(&flight.agents, got.window))?;
-    let l = book::book(&world(&inside, window))?;
+    let mut whole = book::book(&world(&flight.agents, got.window))?;
+    let mut l = book::book(&world(&inside, window))?;
+    // the correctness tier's checks, a category of their own on the landings' side, never blocking (464 T04)
+    book::tier::check_tier(&mut whole, &got.aside, got.window);
+    book::tier::check_tier(&mut l, &got.aside, window);
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
     let dones = cross::dones_in(&pools);
     let records = cross::Records {
