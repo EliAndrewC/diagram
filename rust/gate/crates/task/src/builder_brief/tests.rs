@@ -15,6 +15,10 @@ use crate::tests::{repo, root_of};
 
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [x] T09 done\n";
 
+/// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
+const SHAPE: &str = "SHAPE: the same edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, then one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part first, then sweep.\n";
+const HINT: &str = "This task reads as a sweep (the coordinator's hint; overrule it if the code says otherwise).\n";
+
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
@@ -140,44 +144,48 @@ fn a_brief_is_sized_before_any_tree_is_taken() {
     assert!(full.stderr.contains("the pool is at its cap of 1"),);
 }
 
+/// One kind's block asked of [`run`], with what every kind's block holds checked: under the cap, its STOP POINT line, no
+/// consult, and its hand-in after what its stop point ends at.
+fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply {
+    let r = run(&words(a), root, e, "");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted with the
+    // fixture's temp directory read as the clones directory a real brief names: the fixture's paths under `TempDir`'s own
+    // subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about
+    let n = r
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+    // `context_cap_hooks/split.rs` knows a code builder by this line
+    assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
+    // 462 T589: no consult, and no coverage-as-you-go line (coverage is the landing tier's)
+    assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
+    assert!(!r.stdout.contains("as if coverage ran"));
+    // 461 T43, T44: every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
+    let end = "read at your stop point. Never land or push; never rewrite history.\n";
+    assert!(r.stdout.ends_with(end), "{}", r.stdout);
+    let after = match a[2] {
+        "build-half" => "the handoff written",
+        "measurement" => "the record written and review CLEAR",
+        _ => "review CLEAR",
+    };
+    let line = format!(
+        "HAND IN last, {after}, your one commit: `make builder-done T={} F=9001 MSG=",
+        a[0]
+    );
+    assert!(r.stdout.contains(&line), "{}", r.stdout);
+    r
+}
+
 #[test]
 fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     let (dir, root) = world("brief-block");
     let e = env(&dir);
     let tree = dir.join("repo-b1");
     let handoff = root.join(".git/l7r-handoffs/T01-build.md");
-    let ask = |a: &[&str]| {
-        let r = run(&words(a), &root, &e, "");
-        assert_eq!(r.code, 0, "{}", r.stderr);
-        // shorter than the block `agent-prefix-hooks` refuses a repeat of (its `SHARED`, 2,000 characters), counted with the
-        // fixture's temp directory read as the clones directory a real brief names: the fixture's paths under `TempDir`'s own
-        // subdirectory (462 T371) are longer than a real tree's, which is not what the cap is about
-        let n = r
-            .stdout
-            .replace(&*dir.to_string_lossy(), "/diagram/.clones")
-            .chars()
-            .count();
-        assert!(n < 2000, "{n}");
-        // `context_cap_hooks/split.rs` knows a code builder by this line
-        assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
-        // 462 T589: no consult, and no coverage-as-you-go line (coverage is the landing tier's)
-        assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
-        assert!(!r.stdout.contains("as if coverage ran"));
-        // 461 T43, T44: every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
-        let end = "read at your stop point. Never land or push; never rewrite history.\n";
-        assert!(r.stdout.ends_with(end), "{}", r.stdout);
-        let after = match a[2] {
-            "build-half" => "the handoff written",
-            "measurement" => "the record written and review CLEAR",
-            _ => "review CLEAR",
-        };
-        let line = format!(
-            "HAND IN last, {after}, your one commit: `make builder-done T={} F=9001 MSG=",
-            a[0]
-        );
-        assert!(r.stdout.contains(&line), "{}", r.stdout);
-        r
-    };
+    let ask = |a: &[&str]| checked(&dir, &root, &e, a);
     // the hand-in line (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context")
     let hand_in = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
     let marker = |kind: &str, jobs: usize| Marker {
@@ -202,9 +210,8 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read your plan sections with `make plan-section T=T01`, never by grep, sed or a Read over plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, the first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite - not closing-checks, static, hooks-test or a coverage run (the one exception: a brief whose JOB is the coverage repair of a red batch gate runs `make crate-checks` on the crates it names).\n".to_owned(),
-        // 462 T589: no consult, and coverage is the landing tier's, so no coverage-as-you-go line
-        "Make no advisor (consult) call.\n".to_owned(),
+        "CHECKS, the first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite - not closing-checks, static, hooks-test or a coverage run (but a red batch gate's coverage repair runs `make crate-checks` on its crates).\n".to_owned(),
+        format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id goes in your report's CANDIDATES.\n".to_owned(),
         "Report in the fixed format of scripts/container/builder-report-format.md, read at your stop point.".to_owned(),
         hand_in.to_owned(),
@@ -232,6 +239,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         format!("STOP POINT (build half): build and test, red-first, then END at a handoff, {}, by about 200k:", handoff.display()),
         "No plan section, `make decide`, plan review or claims step.\n".to_owned(),
         "`make builder-checks CRATE=\"rust/guard rust/gate/crates/task\"`".to_owned(),
+        SHAPE.to_owned(),
     ] {
         assert!(build.stdout.contains(&words), "{words}\n{}", build.stdout);
     }
@@ -624,7 +632,7 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
         assert!(n < 2000, "{n}");
         r.stdout
     };
-    let listed = "the commit's Decisions list in MSG's body (`Decisions:`, then each choice the task line and plan did not dictate, with its why). No plan section, `make decide`, plan review or claims step: review-tier is develop-to-main, whose review reads the list.";
+    let listed = "the commit's Decisions list in MSG's body (`Decisions:`, the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier develop-to-main).";
     let fix = ask(&["T01", "9001", "fix"]);
     assert!(fix.contains(&format!("STOP POINT (fix): red-first - the test failing on the old code, its counts reported - then {listed}\n")), "{fix}");
     assert!(
@@ -632,11 +640,30 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
         "{fix}"
     );
     assert!(!fix.contains("make plan-delta"), "{fix}");
+    // 462 T599: the coordinator's sweep hint, given by SWEEP=1, follows the SHAPE line; it holds the block under the cap
+    let swept = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
+    assert_eq!(swept.code, 0, "{}", swept.stderr);
+    assert!(
+        swept
+            .stdout
+            .contains(&format!("\n{SHAPE}{HINT}Make no advisor")),
+        "{}",
+        swept.stdout
+    );
+    let n = swept
+        .stdout
+        .replace(&*dir.to_string_lossy(), "/diagram/.clones")
+        .chars()
+        .count();
+    assert!(n < 2000, "{n}");
+    assert!(!fix.contains(HINT), "{fix}");
     let measured = ask(&["T01", "9001", "measurement", "1", "2"]);
     assert!(
         measured.contains(&format!("file each lever you price; then {listed}\n")),
         "{measured}"
     );
+    // 462 T599: a measurement changes no source, so it is given no SHAPE line, nor the hint
+    assert!(!measured.contains("SHAPE:"), "{measured}");
     assert!(
         measured.contains("HAND IN last, the record written, your one commit"),
         "{measured}"

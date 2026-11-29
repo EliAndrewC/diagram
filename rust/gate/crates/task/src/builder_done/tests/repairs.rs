@@ -63,13 +63,15 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         "{}",
         r.stderr
     );
+    // 462 T599: a repair's shape is its REPAIR line's, so no SHAPE line
+    assert!(!r.stdout.contains("SHAPE:"), "{}", r.stdout);
     // still under the prefix guard's 2,000 characters with the repair's line (the fixture's paths read as a real tree's)
     let n = r
         .stdout
         .replace(&*dir.to_string_lossy(), "/diagram/.clones")
         .chars()
         .count();
-    assert!(n < 2000, "{n}");
+    assert!(n < 2000, "{n}\n{}", r.stdout);
     let tree = pool_of(&root)
         .into_iter()
         .find(|t| t.tasks == ["T01"])
@@ -132,7 +134,7 @@ fn an_arbiter_repair_is_briefed_with_its_ruling_s_row_and_the_two_red_attempts()
         .replace(&*dir.to_string_lossy(), "/diagram/.clones")
         .chars()
         .count();
-    assert!(n < 2000, "{n}");
+    assert!(n < 2000, "{n}\n{}", r.stdout);
 }
 
 /// The no-commit carry's door as its contract stands (461 T96): refused where the tree holds staged paths and `--stacked` is not
@@ -322,7 +324,7 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
         .replace(&*dir.to_string_lossy(), "/diagram/.clones")
         .chars()
         .count();
-    assert!(n < 2000, "{n}");
+    assert!(n < 2000, "{n}\n{}", r.stdout);
     // resolved and added, its done answers the entry and supersedes the ejected ref
     put(&b1, "scripts/n.py", "n = 4\n");
     git(&b1, &["add", "--", "scripts/n.py"]);

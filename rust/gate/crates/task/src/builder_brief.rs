@@ -71,6 +71,8 @@ struct Ask<'a> {
     entry: &'a str,
     /// The lane's repair entry it serves, `REPAIR=` as `make builder-next` prints it (461 T16): `r<n>`, or empty.
     repair: &'a str,
+    /// `SWEEP=1` (462 T599): the coordinator's hint that the task reads as a sweep, printed under the SHAPE line.
+    sweep: bool,
 }
 
 /// The line of `task` in a feature's tasks, open or archived.
@@ -373,7 +375,7 @@ fn block(
     // THE REVIEW TIER (461 T173, FR-012 as amended 2026-11-28): past the builder's, a builder edits, runs the first tier and commits
     // with a Decisions list - no plan section, `make decide` or plan review, the tier's batched review reading the list instead
     let tier = l7r_shared::tiers::review_tier_at(tree);
-    let listed = format!("the commit's Decisions list in MSG's body (`Decisions:`, then each choice the task line and plan did not dictate, with its why). No plan section, `make decide`, plan review or claims step: review-tier is {}, whose review reads the list.", tier.word());
+    let listed = format!("the commit's Decisions list in MSG's body (`Decisions:`, the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
     let closes = if tier.at_builder() {
         format!("the plan section, `make decide`, the plan review (`make plan-delta F={key}`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.")
     } else {
@@ -385,7 +387,7 @@ fn block(
     // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
     // half's block with every option given ran past the 2,000-character cap once it carried the hand-in line)
     let repair = if a.kind == "fix" {
-        " (the one exception: a brief whose JOB is the coverage repair of a red batch gate runs `make crate-checks` on the crates it names)"
+        " (but a red batch gate's coverage repair runs `make crate-checks` on its crates)"
     } else {
         ""
     };
@@ -439,6 +441,14 @@ fn block(
         let _ = writeln!(out, "{}", repair_line(r));
     }
     let _ = writeln!(out, "{stop}\n{checks}");
+    // 462 T599 (the GM 2026-11-29): the criterion a builder picks its work's shape by, not a rule - T595's builder ran its checks 46
+    // times over a 40-site path change, 26.6 min against about 8-10 batched; a measurement changes no source, a repair's shape is its line's
+    if fixing.is_none() && a.kind != "measurement" {
+        out.push_str("SHAPE: the same edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, then one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part first, then sweep.\n");
+        if a.sweep {
+            out.push_str("This task reads as a sweep (the coordinator's hint; overrule it if the code says otherwise).\n");
+        }
+    }
     // 462 T589: a consult cost a small task a median 1.7 builder minutes (0.7 to 4.5) and its reply cannot be read back
     // (dev/measurements/2026-11-28/small-task-floor); coverage is the landing tier's, its reds the batch's fix-up's (461 T120, T155)
     out.push_str("Make no advisor (consult) call.\n");
@@ -468,10 +478,25 @@ fn block(
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let ok = std::env::var("SIZING_OK").unwrap_or_default();
-    run(args, cwd, &Env::live(), &ok)
+    // 462 T599: `SWEEP=1`, the coordinator's hint that the task reads as a sweep, read from the environment as builder-done reads MSG
+    let sweep = !std::env::var("SWEEP").unwrap_or_default().trim().is_empty();
+    hinted(args, cwd, &Env::live(), &ok, sweep)
 }
 
+/// [`hinted`] with no sweep hint, as the crate's tests ask it.
+#[cfg(test)]
 pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Reply {
+    hinted(args, cwd, env, sizing_ok, false)
+}
+
+/// [`run`] with the coordinator's sweep hint (462 T599).
+pub(crate) fn hinted(
+    args: &[String],
+    cwd: &Path,
+    env: &Env,
+    sizing_ok: &str,
+    sweep: bool,
+) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", |s| s.trim());
     let bundle = builder_tree::task_list(arg(0));
     let joined = bundle.join(",");
@@ -488,6 +513,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Re
         load: !arg(7).is_empty(),
         entry: arg(8),
         repair: arg(9),
+        sweep,
     };
     let key = builder_tree::feature_key(a.feature);
     if a.task.is_empty() || key.is_empty() || a.kind.is_empty() {
