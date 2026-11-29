@@ -1,6 +1,6 @@
 use serde_json::{json, Value};
 
-use super::{by_word, cli, concurrency, counts, lines, pieces, read, render, tally, Logs};
+use super::{by_word, cli, concurrency, counts, lines, pieces, reached, read, render, tally, Logs};
 use crate::measure::events::ts;
 
 fn at(s: &str) -> f64 {
@@ -60,6 +60,7 @@ fn day() -> Logs {
         pool: lines(&pool),
         pool_text: pool,
         repairs: lines(&repairs),
+        main: std::collections::BTreeMap::new(),
         load: vec![
             (at("2026-11-29T00:10:00Z"), 1.0),
             (at("2026-11-29T00:20:00Z"), 3.0),
@@ -142,6 +143,56 @@ fn the_origin_counts_read_its_own_hand_ins_and_returned_conflicts() {
     assert_eq!(c.returned, vec!["conflict".to_owned()]);
     assert_eq!(c.conflicts_in, vec!["464 T02".to_owned()]);
     assert_eq!(c.hold.said(), "0");
+}
+
+/// Origin hand-ins landed outside a batch's green push (464 T13): D by a `landed` line after a push that exited 2; E superseded by
+/// E2 (a later hand-in of its task), which reached main by hand; F reached main and was ejected; G superseded by an open G2.
+fn off_the_lane() -> Logs {
+    let lane = jl(&[
+        json!({"utc":"2026-11-29T00:20:00Z","event":"batch","batch":"lane-2","changes":["dddddddd"]}),
+        json!({"utc":"2026-11-29T00:40:00Z","event":"push","batch":"lane-2","set":["dddddddd"],"code":2}),
+        json!({"utc":"2026-11-29T00:45:00Z","event":"landed","batch":"lane-2","landed":["dddddddd"],"ejected":[]}),
+        json!({"utc":"2026-11-29T00:50:00Z","event":"eject","batch":"lane-3","change":"ffffffff","why":"red"}),
+    ]);
+    let done = |utc: &str, task: &str, sha: &str| json!({"utc":utc,"event":"done","tree":"/c/t1","detail":format!("464 {task}"),"commit":sha,"handed_in":true,"base":"origin"});
+    let pool = jl(&[
+        done("2026-11-29T00:05:00Z", "T07", "dddddddd"),
+        done("2026-11-29T00:10:00Z", "T08", "eeeeeeee"),
+        done("2026-11-29T00:12:00Z", "T09", "ffffffff"),
+        done("2026-11-29T00:14:00Z", "T10", "gggggggg"),
+        done("2026-11-29T00:15:00Z", "T08,T11", "e2e2e2e2"),
+        done("2026-11-29T00:16:00Z", "T10", "g2g2g2g2"),
+    ]);
+    Logs {
+        lane: lines(&lane),
+        pool: lines(&pool),
+        pool_text: pool,
+        ..Logs::default()
+    }
+}
+
+#[test]
+fn a_hand_in_landed_by_a_landed_line_or_superseded_reads_landed() {
+    let l = off_the_lane();
+    let c = counts(&l, "origin", &[window()]);
+    // D: 00:05 -> its landed line 00:45 (the push exited 2); E, F, E2, G, G2 open with nothing on main
+    assert_eq!(
+        (c.hand_in_to_main.minutes.clone(), c.hand_in_to_main.open),
+        (vec![40.0], 5)
+    );
+}
+
+#[test]
+fn a_hand_in_on_main_by_hand_reads_landed_and_its_superseded_one_with_it_but_an_ejected_one_does_not(
+) {
+    let mut l = off_the_lane();
+    l.main.insert("e2e2e2e2".into(), at("2026-11-29T00:35:00Z"));
+    l.main.insert("ffffffff".into(), at("2026-11-29T00:30:00Z"));
+    let c = counts(&l, "origin", &[window()]);
+    // D 40; E 00:10 -> E2's hand landing 00:35, 25; E2 00:15 -> 20; F ejected after main held it, open; G and G2 open
+    let mut m = c.hand_in_to_main.minutes.clone();
+    m.sort_by(f64::total_cmp);
+    assert_eq!((m, c.hand_in_to_main.open), (vec![20.0, 25.0, 40.0], 3));
 }
 
 #[test]
@@ -287,4 +338,92 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
     assert_eq!(ask(&["--nope"]).code, 2);
     // with no --common the tree's own git directory is read: a scratch tree has none, so an empty report
     assert_eq!(ask(&["--since", "1h"]).code, 0);
+}
+
+/// `git -C dir <args>` at the time `when` (its author, committer and reflog time), its stdout.
+fn git_at(dir: &std::path::Path, when: &str, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args([
+            "-c",
+            "user.name=a",
+            "-c",
+            "user.email=a@b",
+            "-c",
+            "core.logAllRefUpdates=always",
+        ])
+        .args(args)
+        .env("GIT_AUTHOR_DATE", when)
+        .env("GIT_COMMITTER_DATE", when)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "{args:?}");
+    String::from_utf8(out.stdout).unwrap().trim().to_owned()
+}
+
+#[test]
+fn origin_mains_reflog_says_when_it_first_held_each_hand_in() {
+    let dir = crate::checks::scratch("tier-counts-reached");
+    let g = |when: &str, args: &[&str]| git_at(&dir, when, args);
+    g("2026-11-28T23:00:00Z", &["init", "-q", "-b", "main"]);
+    let commit = |when: &str, msg: &str| {
+        g(when, &["commit", "-q", "--allow-empty", "-m", msg]);
+        g(when, &["rev-parse", "HEAD"])
+    };
+    let base = commit("2026-11-28T23:00:00Z", "base");
+    g(
+        "2026-11-28T23:01:00Z",
+        &["update-ref", "refs/remotes/origin/main", &base],
+    );
+    let a = commit("2026-11-29T00:05:00Z", "a");
+    let b = commit("2026-11-29T00:06:00Z", "b");
+    // the session's carry of d: a cherry-pick keeps its author time and subject, not its sha
+    g(
+        "2026-11-29T00:07:00Z",
+        &["checkout", "-q", "-b", "side", &base],
+    );
+    let d = commit("2026-11-29T00:07:00Z", "d");
+    let c = commit("2026-11-29T00:08:00Z", "c, never on main");
+    g("2026-11-29T00:09:00Z", &["checkout", "-q", "main"]);
+    g(
+        "2026-11-29T00:20:00Z",
+        &["update-ref", "refs/remotes/origin/main", &a],
+    );
+    g(
+        "2026-11-29T00:30:00Z",
+        &["update-ref", "refs/remotes/origin/main", &b],
+    );
+    g(
+        "2026-11-29T00:40:00Z",
+        &["cherry-pick", "--allow-empty", &d],
+    );
+    let carried = g("2026-11-29T00:40:00Z", &["rev-parse", "HEAD"]);
+    g(
+        "2026-11-29T00:50:00Z",
+        &["update-ref", "refs/remotes/origin/main", &carried],
+    );
+    let done = |utc: &str, sha: &str| json!({"utc":utc,"event":"done","detail":"464 T01","commit":sha,"handed_in":true});
+    let pool = lines(&jl(&[
+        done("2026-11-28T23:30:00Z", &base),
+        done("2026-11-29T00:10:00Z", &a[..10]),
+        done("2026-11-29T00:10:00Z", &b),
+        done("2026-11-29T00:10:00Z", &c),
+        done("2026-11-29T00:10:00Z", &d),
+        json!({"utc":"2026-11-29T00:11:00Z","event":"done","commit":"not handed in"}),
+    ]));
+    let git_dir = dir.join(".git");
+    let r = reached(&git_dir, &pool, at("2026-11-29T00:00:00Z"));
+    let want: std::collections::BTreeMap<String, f64> = [
+        (a[..10].to_owned(), at("2026-11-29T00:20:00Z")),
+        (b, at("2026-11-29T00:30:00Z")),
+        (d, at("2026-11-29T00:50:00Z")),
+    ]
+    .into_iter()
+    .collect();
+    assert_eq!(r, want);
+    // a reflog that starts inside the window reads its first entry's whole history; no hand-in in the window, nothing asked
+    let early = reached(&git_dir, &pool, at("2026-11-28T22:00:00Z"));
+    assert_eq!(early.get(&base), Some(&at("2026-11-28T23:01:00Z")));
+    assert!(reached(&git_dir, &pool, at("2026-11-30T00:00:00Z")).is_empty());
 }

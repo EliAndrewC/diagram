@@ -14,7 +14,9 @@
 //! - `develop` to `main` (staged only): that `moved` line to the successful `push` line (`code` 0, no `failed`) of the batch whose
 //!   `changes` hold the commit;
 //! - hand-in to `main`, the figure the two are read against: the `done` line to that `push` line - in the `origin` column every
-//!   hand-in not made at `staged` or `start` (a build half's, which never lands);
+//!   hand-in not made at `staged` or `start` (a build half's, which never lands); or, where earlier, to a `landed` line listing it,
+//!   to `origin/main`'s first holding it (a hand landing, [`reached`]), or to the landing of the later hand-in superseding it (464
+//!   T13, `counts`' `landed`);
 //! - tasks that waited on a landing: the cross-blocking row of `make task-time` (D12), NAMED for each piece, never computed again here:
 //!   it reads the transcripts, which this command does not;
 //! - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
@@ -29,10 +31,12 @@
 //!
 //! A duration is `n, median, total` in minutes, with the starts that have no end yet named apart ("open").
 
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::record::repo::git;
 use l7r_shared::guards::event_log_hooks::common_git_dir;
 use serde_json::Value;
 
@@ -64,7 +68,84 @@ pub struct Logs {
     pub repairs: Vec<(f64, Value)>,
     /// The sampler's samples: (when, `load1`).
     pub load: Vec<(f64, f64)>,
+    /// Each hand-in commit `origin/main` came to hold, with when (464 T13, [`reached`]): a hand landing's or the session's carry.
+    pub main: BTreeMap<String, f64>,
 }
+
+/// WHEN `origin/main` FIRST HELD each hand-in of `pool` made at or after `lo` (464 T13): the time of the first entry of its reflog in
+/// the git common directory `common` whose history brought in the commit's author time and subject (the carried rule,
+/// `builder_done::held_by`'s, which a cherry-pick or the session's carry keeps). The reflog's time is when this clone saw main move
+/// (its push, or a fetch of another clone's), the nearest the logs hold to the landing; a commit's own times are the builder's.
+/// One `git log` a reflog entry from the one before `lo`, stopped once every hand-in `origin/main` holds is placed.
+#[must_use]
+pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String, f64> {
+    let commits: Vec<&str> = pool
+        .iter()
+        .filter(|(t, v)| *t >= lo && v["event"] == "done" && v["handed_in"] == true)
+        .filter_map(|(_, v)| v["commit"].as_str())
+        .collect();
+    let mut out = BTreeMap::new();
+    if commits.is_empty() {
+        return out;
+    }
+    let mut args = vec![
+        "log",
+        "--no-walk",
+        "--ignore-missing",
+        "--format=%H%x09%at%x09%s",
+    ];
+    args.extend(&commits);
+    let keyed = git(common, &args);
+    let since = format!("--since=@{}", (lo - 1.0).floor());
+    let held = git(common, &["log", "--format=%at%x09%s", &since, MAIN]);
+    let held: BTreeSet<&str> = held.lines().collect();
+    // the hand-ins main holds, by key, each with the sha the pool's line wrote
+    let mut owed: BTreeMap<String, String> = keyed
+        .lines()
+        .filter_map(|l| l.split_once('\t'))
+        .filter(|(_, key)| held.contains(key))
+        .filter_map(|(sha, key)| {
+            let line = commits.iter().find(|c| sha.starts_with(**c))?;
+            Some((key.to_owned(), (*line).to_owned()))
+        })
+        .collect();
+    let reflog = git(
+        common,
+        &["log", "-g", "--date=unix", "--format=%H%x09%gd", MAIN],
+    );
+    let mut entries: Vec<(f64, &str)> = reflog
+        .lines()
+        .filter_map(|l| {
+            let (sha, sel) = l.split_once('\t')?;
+            let at = sel
+                .rsplit_once("@{")?
+                .1
+                .trim_end_matches('}')
+                .parse()
+                .ok()?;
+            Some((at, sha))
+        })
+        .collect();
+    entries.reverse();
+    let first = entries.iter().rposition(|(t, _)| *t < lo).unwrap_or(0);
+    let mut before: Option<&str> = entries.get(first).filter(|(t, _)| *t < lo).map(|(_, s)| *s);
+    for (t, sha) in entries.iter().skip(first) {
+        if owed.is_empty() {
+            break;
+        }
+        let range = before.map_or_else(|| (*sha).to_owned(), |b| format!("{b}..{sha}"));
+        for key in git(common, &["log", "--format=%at%x09%s", &range]).lines() {
+            if let Some(c) = owed.remove(key) {
+                out.insert(c, *t);
+            }
+        }
+        before = Some(sha);
+    }
+    out
+}
+
+/// The ref whose reflog [`reached`] reads.
+const MAIN: &str = "refs/remotes/origin/main";
 
 /// Each JSON line of `text` with its `utc`, in time order.
 fn lines(text: &str) -> Vec<(f64, Value)> {
@@ -97,6 +178,7 @@ pub fn read(common: &Path) -> Logs {
         pool_text,
         repairs: lines(&text(&common.join("l7r-lane/repairs.jsonl"))),
         load,
+        main: BTreeMap::new(),
     }
 }
 
@@ -316,7 +398,11 @@ pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {
         Ok((lo, hi))
     });
     match window {
-        Ok(w) if w.1 > w.0 => reply(render(&read(&common), w), String::new(), 0),
+        Ok(w) if w.1 > w.0 => {
+            let mut logs = read(&common);
+            logs.main = reached(&common, &logs.pool, w.0);
+            reply(render(&logs, w), String::new(), 0)
+        }
         Ok(_) => reply(
             String::new(),
             "tier-counts: the window ends before it starts\n".to_owned(),

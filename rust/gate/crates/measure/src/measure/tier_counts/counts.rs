@@ -1,8 +1,9 @@
 //! The counts of one setting's pieces of the window (the parent module's doc, "THE COUNTS").
 
+use l7r_shared::lane_log::{ejected, hand_ins, names, superseded, HandIn};
 use serde_json::Value;
 
-use super::super::events::fixed;
+use super::super::events::{fixed, ts};
 use super::Logs;
 
 /// A duration count: each start's minutes to its end, and the starts with no end yet.
@@ -93,6 +94,44 @@ fn pushed(lane: &[(f64, Value)], sha: &str, after: f64) -> Option<f64> {
         .reduce(f64::min)
 }
 
+/// WHEN THE HAND-IN `h` (handed in at `after`) REACHED MAIN (464 T13), read from the lane's state (`l7r_shared::lane_log`) as well
+/// as a batch's push - the earliest of: the successful push of a batch holding it ([`pushed`]); a `landed` line listing it, or the
+/// first `origin/main` that held it ([`Logs::main`], a hand `make land` or the session's carry), either unless the lane's log reads it
+/// ejected (`lane_log::ejected`, 461 T136); and, where a later hand-in of its task supersedes it (`lane_log::superseded`), that
+/// later one's landing, whose commit carried its work (461 plan D14). Until T13 the push alone was read, so over 2026-11-28T00:49Z
+/// to 11-29T00:07Z 69 of 111 origin hand-ins read open: 13 landed by a `landed` line after a push that exited 2, 18 on main by
+/// hand, 35 superseded.
+fn landed(logs: &Logs, lane: &[Value], all: &[HandIn], h: &HandIn, after: f64) -> Option<f64> {
+    let sha = h.commit.as_str();
+    let line = logs
+        .lane
+        .iter()
+        .find(|(t, v)| {
+            *t >= after
+                && v["event"] == "landed"
+                && v["landed"]
+                    .as_array()
+                    .is_some_and(|a| a.iter().filter_map(Value::as_str).any(|s| names(sha, s)))
+        })
+        .map(|(t, _)| *t);
+    let held = [line, logs.main.get(sha).copied()]
+        .into_iter()
+        .flatten()
+        .reduce(f64::min)
+        .filter(|_| !ejected(sha, lane));
+    // the first later hand-in `superseded` reads as superseding it, asked one candidate at a time so the rule stays lane_log's
+    let later = all
+        .iter()
+        .skip_while(|o| o.commit != h.commit)
+        .skip(1)
+        .find(|o| superseded(h, &[h.clone(), (*o).clone()]))
+        .and_then(|o| landed(logs, lane, all, o, ts(&o.at).unwrap_or(after)));
+    [pushed(&logs.lane, sha, after), held, later]
+        .into_iter()
+        .flatten()
+        .reduce(f64::min)
+}
+
 /// The first `moved` line of the correctness tier, at or after `after`, whose snapshot's `changes` hold `sha`.
 fn moved(lane: &[(f64, Value)], sha: &str, after: f64) -> Option<f64> {
     lane.iter()
@@ -115,6 +154,9 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
     let word = |v: &Value, k: &str| v[k].as_str().unwrap_or("").to_owned();
     let staged = setting == "staged";
     let mut c = Counts::default();
+    let lane: Vec<Value> = logs.lane.iter().map(|(_, v)| v.clone()).collect();
+    let pool: Vec<Value> = logs.pool.iter().map(|(_, v)| v.clone()).collect();
+    let all = hand_ins(&pool);
     for (t, v) in logs.pool.iter().filter(|(t, _)| inside(*t)) {
         match v["event"].as_str() {
             Some("done") if v["handed_in"] == true => {
@@ -122,7 +164,10 @@ pub fn counts(logs: &Logs, setting: &str, pieces: &[(f64, f64)]) -> Counts {
                 if base == "start" || (base == "staged") != staged {
                     continue;
                 }
-                let landed = pushed(&logs.lane, &sha, *t);
+                let landed = match all.iter().find(|h| h.commit == sha) {
+                    Some(h) => landed(logs, &lane, &all, h, *t),
+                    None => pushed(&logs.lane, &sha, *t),
+                };
                 c.hand_in_to_main.add(*t, landed);
                 if staged {
                     let at = moved(&logs.lane, &sha, *t);
