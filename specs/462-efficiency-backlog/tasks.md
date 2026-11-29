@@ -276,3 +276,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T611 [perf] make task-time's hand-in table orders T610's new steps (ready, base, resume, settle, carry) after lane-start: rust/gate/crates/measure/src/measure/task_time/handed.rs ORDER names only found..end, so a step it does not name ranks 7*2+1 - add the five in the writer's order (phase.rs HAND_IN doc) and pin it in handed_tests.rs
       research: rendering
+- [ ] T612 [bugfix] the audit register's entry for 462 T585's GUESS constant CAP_S (rust/gate/crates/measure/src/measure/task_time/lints.rs, 3600 s: a red whose next lint run comes over an hour later books nothing), owed at develop-to-main: batch lane-16's attempt 2 (2026-11-29) was refused by the audit-register check, the round arbiter's ruling ask:lane-16-route route (3). Write dev/audits/<slug>.md as the others are (threshold GUESS, last-audited never, a cadence in days, covers: CAP_S, its reasoning: T585's measurement, 9 of 92 gaps over an hour held 104,857 of 126,843 seconds). Paths: dev/audits/
+      research: rendering
