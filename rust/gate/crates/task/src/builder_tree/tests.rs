@@ -499,13 +499,11 @@ fn a_warm_handout_starts_the_pre_warm_of_what_moved_since_the_tree_s_last_handou
     let marker = dir.join("repo-b1.prewarm");
     let began = std::time::Instant::now();
     // a wait that sleeps before each read, so every line runs whether the marker is written yet or not (lane-23's cover red)
-    let said = loop {
+    let mut said = String::new();
+    while said.is_empty() && began.elapsed().as_secs() < 60 {
         std::thread::sleep(std::time::Duration::from_millis(5));
-        let read = std::fs::read_to_string(&marker).unwrap_or_default();
-        if !read.is_empty() || began.elapsed().as_secs() >= 60 {
-            break read;
-        }
-    };
+        said = std::fs::read_to_string(&marker).unwrap_or_default();
+    }
     assert_eq!(
         said,
         format!("rust prewarm --since {first} in {}\n", b1.display())
