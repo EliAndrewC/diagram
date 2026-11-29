@@ -69,3 +69,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T47 [bugfix] the rest of T42's coverage debt in rust/gate/crates/lane: 23 lines no test reaches after T42's hand-in - lane.rs:103; runner/run.rs:943; runner/run/snapshot.rs:248, 398; runner/run/snapshot/red.rs:598; runner/run/snapshot/review.rs:106, 194, 245, 279-283, 305, 311-316 - each line's route in /diagram/.clones/diagram-backlog/.git/l7r-handoffs/464-T42-coverage.md. Paths: rust/gate/crates/lane
       research: rendering
+- [ ] T48 [bugfix] l7r_shared log::tests::a_child_run_of_the_tests_keeps_its_parents_log (rust/guard/shared/src/log/tests.rs:170, 'the child emptied its parent's log') fails under load: 4 of 48 and 3 of 48 whole-crate runs of the l7r_shared test binary, 8 copies at once at --test-threads=32 (461 T167's repair r35, 2026-11-29); make it deterministic, red-first by the same parallel runs
+      research: rendering

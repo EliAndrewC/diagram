@@ -431,6 +431,13 @@ mod tests {
         // a lock really held is still none, and a free one taken
         let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
         assert!(within_by("flock", &lock, 0.0).unwrap().is_none());
+        // let go by `flock -u`, not by the drop alone: a copy of the descriptor in a child another test's thread forked before its
+        // exec keeps the lock a moment past the drop, so a zero-wait take read it held (18 of 48 whole-crate runs, 8 at once)
+        let unlocked = Command::new("flock")
+            .args(["-u", "0"])
+            .stdin(held.try_clone().unwrap())
+            .status();
+        assert!(unlocked.is_ok_and(|s| s.success()));
         drop(held);
         assert!(within_by("flock", &lock, 0.0).unwrap().is_some());
         // a child that answers neither taken (0) nor held (1) - `expr -n 0` exits 2 - is the error too
