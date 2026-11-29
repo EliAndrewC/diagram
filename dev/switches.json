@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "461 T159's search, its first step (the GM 2026-11-29: 'starting with 5 builders'); T161 on main at f844f7ffce",
+    "state": "4",
+    "why": "461 T159's search, step 5 stopped on disk throughput (the GM 2026-11-29: 'disk throughput like being limited on journal writes'): /proc/pressure/io full avg300 12.4%, avg60 16.2%, avg10 20.3% at ~23:15Z, past the 5% GUESS; anon memory median 1.6 GiB max 3.9 over 192 samples since 22:45Z; load median 32, p95 52 on 22 cores - step back one",
     "who": "Eli Courtwright",
-    "utc": "2026-11-29T22:35:33Z"
+    "utc": "2026-11-29T23:17:18Z"
   }
 }
