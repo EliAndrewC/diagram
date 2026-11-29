@@ -414,6 +414,21 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
     );
     let apply = format!("git apply {}", base.join("held.patch").display());
     assert!(refused(&bash(&clone, &apply), "BLOCKED: scripts/x.sh"));
+    // batch lane-24's review, f40: the 2026-11-28T17:03:53Z shape, a patch the same command writes, then applies (read at
+    // PreToolUse, before its redirect runs), and a patch the hook cannot read: each a write of the clone
+    let fresh = format!(
+        "git diff -- specs/462-efficiency-backlog/plan.md > {p}; git apply --3way {p}",
+        p = base.join("t572-specs.patch").display()
+    );
+    assert!(refused(&bash(&clone, &fresh), "BLOCKED: . - "));
+    let unread = format!("git apply {}", base.join("gone.patch").display());
+    assert!(refused(&bash(&clone, &unread), "BLOCKED: . - "));
+    // f41: a sole checkout operand on disk is the path it discards to
+    put(&clone.join("scripts/x.sh"), "x\n");
+    assert!(refused(
+        &bash(&clone, "git checkout scripts/x.sh"),
+        "BLOCKED: scripts/x.sh"
+    ));
     // the escape passes it, as any held write's
     assert!(bash(
         &clone,

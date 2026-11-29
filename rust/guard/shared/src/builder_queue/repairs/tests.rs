@@ -475,4 +475,10 @@ fn a_fixup_entry_is_offered_while_its_batch_awaits_it_at_its_base() {
     assert!(open(&common).is_empty());
 }
 
+/// An integrate repair's REST line (461 T102): the change carried through make, never the gate binary itself.
+#[test]
+fn a_rest_line_carries_its_change_through_make() {
+    assert_eq!(rest_line("abc123"), "make carry-stacked COMMIT=abc123");
+}
+
 mod staged;
