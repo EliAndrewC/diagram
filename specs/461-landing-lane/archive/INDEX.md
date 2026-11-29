@@ -58,6 +58,8 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/016-T181-T181.md` | 799 |
 | tasks-done.md | `tasks-done/017-T182-T182.md` | 1552 |
 | tasks-done.md | `tasks-done/018-T188-T188.md` | 1448 |
+| tasks-done.md | `tasks-done/019-T163-T190.md` | 6887 |
+| tasks-done.md | `tasks-done/020-T167-T167.md` | 6278 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |

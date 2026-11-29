@@ -8,7 +8,7 @@ use super::*;
 
 /// Batch 461-10 attempt 2's red (`l7r-lane/attempts/461-10-2.log`, 2026-11-28), cut, its colors kept: one suite, its whole log kept,
 /// and the gate's line naming `hooks-test` alone.
-const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/20261128T165122.521371593Z-l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n  118 passed, 1 failed\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\nverification-state: failed-gate (done) recorded\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
+pub(super) const RED: &str = "\n\u{1b}[1m== hooks-test ==\u{1b}[0m\n\n\u{1b}[1mHOOK TESTS FAILED: l7r-guard.sh (whole log kept: /c/.git/l7r-hooks-failed/20261128T165122.521371593Z-l7r-guard.sh-p4096908.log)\u{1b}[0m\n  FAIL: slow: one build tried: wanted [1], got [0]\n  118 passed, 1 failed\n\n\u{1b}[1mhooks-test FAILED: l7r-guard.sh\u{1b}[0m\n\nverification-state: failed-gate (done) recorded\n\n\u{1b}[1mGATE FAILED: hooks-test\u{1b}[0m (every phase ran - fix them together, then re-run once)\nland: make done is red - nothing landed; fix it and run make land again\n";
 
 /// The suites' stand-in, as the lane runs `make hooks-test` in its tree: each run a line of the common directory's `hooks-ran` (the
 /// batch and the spec it was given); a `hooks-red` file there, its text printed and the run red; a `hooks-heal` file holding a count,
@@ -20,7 +20,7 @@ const SUITES: &str = concat!(
 );
 
 /// A world whose `origin/main` holds the suites' stand-in.
-fn suites(tag: &str) -> World {
+pub(super) fn suites(tag: &str) -> World {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
     put(&w.clone, "Makefile", &(makefile + SUITES));
@@ -31,7 +31,7 @@ fn suites(tag: &str) -> World {
 }
 
 /// The landing red with `text` at the first attempt alone.
-fn red_once(w: &World, text: &str) {
+pub(super) fn red_once(w: &World, text: &str) {
     std::fs::write(w.common.join("refuse"), text).unwrap();
     std::fs::write(w.common.join("refuse-once"), "").unwrap();
 }

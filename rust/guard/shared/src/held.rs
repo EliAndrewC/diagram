@@ -31,12 +31,18 @@ impl Drop for Release {
 
 /// `f`'s value, every read through this module during it held: each file read from disk once. Inside a hold, `f` joins it.
 pub fn held<T>(f: impl FnOnce() -> T) -> T {
+    let _release = begin();
+    f()
+}
+
+/// The outermost hold begun, and its release; none inside a hold, which the call joins. Not generic, so no caller's `T` adds a copy
+/// of it that only a nested hold reaches.
+fn begin() -> Option<Release> {
     if HELD.with(|h| h.borrow().is_some()) {
-        return f();
+        return None;
     }
     HELD.with(|h| *h.borrow_mut() = Some(Texts::new()));
-    let _release = Release;
-    f()
+    Some(Release)
 }
 
 /// The text of `path`, or None where it cannot be read as text.

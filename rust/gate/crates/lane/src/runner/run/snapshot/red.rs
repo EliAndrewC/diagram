@@ -548,6 +548,22 @@ pub(in crate::runner::run) fn onto_main(tree: &Path, tip: &str) -> bool {
     false
 }
 
+/// The lane's tree brought and put at `tip` with `origin/main` merged in, the run counted; none where that merge fails (a prefix's
+/// first bringing and, after a first-pass hold or refusal, its second, one path for both).
+fn brought(
+    l: &Lane,
+    id: &str,
+    tip: &str,
+    runs: &mut usize,
+) -> Result<Option<std::path::PathBuf>, String> {
+    let tree = bring(l, id)?;
+    if !onto_main(&tree, tip) {
+        return Ok(None);
+    }
+    *runs += 1;
+    Ok(Some(tree))
+}
+
 /// A red placed on no change, or on several: the candidate's chain bisected by prefix (the module's doc); `runs` counts each prefix's.
 pub(in crate::runner::run) fn bisect(
     l: &Lane,
@@ -576,11 +592,9 @@ pub(in crate::runner::run) fn bisect(
             .filter_map(|c| of(c))
             .filter(|h| !out.landed.contains(&h.commit))
             .collect();
-        let tree = bring(l, s.id)?;
-        if !onto_main(&tree, &chain[last]) {
+        let Some(tree) = brought(l, s.id, &chain[last], runs)? else {
             return Ok(false);
-        }
-        *runs += 1;
+        };
         if inside.is_empty() && !set.is_empty() {
             match land(l, s.id, &tree, &set, *runs)? {
                 Attempt::Pushed => {
@@ -593,12 +607,9 @@ pub(in crate::runner::run) fn bisect(
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
                 // gated alone, as one inside a span is, and never pushed
                 Attempt::Held { .. } | Attempt::Refused(..) => {
-                    let tree = bring(l, s.id)?;
-                    if !onto_main(&tree, &chain[last]) {
-                        return Ok(false);
-                    }
-                    *runs += 1;
-                    return gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs);
+                    return brought(l, s.id, &chain[last], runs)?.map_or(Ok(false), |tree| {
+                        gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs)
+                    });
                 }
             }
         }

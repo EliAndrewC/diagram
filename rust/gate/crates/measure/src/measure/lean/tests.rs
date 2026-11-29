@@ -109,3 +109,36 @@ fn a_tool_row_takes_its_attachment_and_its_blocks() {
     }
     assert!(tool_row("{").is_none());
 }
+
+/// Every visitor handed each JSON kind, and asked what it expects: every passed-over visit of each one's expansion reached.
+macro_rules! every_kind {
+    ($v:expr) => {{
+        for json in [
+            "true", "-1", "1", "1.5", "null", "\"s\"", "\"s\\n\"", "[1,[2]]", "{}",
+        ] {
+            let mut de = serde_json::Deserializer::from_str(json);
+            let _ = serde::Deserializer::deserialize_any(&mut de, $v);
+        }
+        let e = <serde_json::Error as serde::de::Error>::invalid_type(
+            serde::de::Unexpected::Char('c'),
+            &$v,
+        );
+        assert!(e.to_string().contains("any value"), "{e}");
+    }};
+}
+
+#[test]
+fn each_visitor_passes_over_every_kind_it_does_not_read() {
+    use super::{
+        BlockVisitor, BlocksVisitor, InputSeed, Level, MessageSeed, TextVisitor, ToolVisitor,
+        TopText, UsageSeed,
+    };
+    every_kind!(TextVisitor);
+    every_kind!(TopText("t"));
+    every_kind!(UsageSeed(true));
+    every_kind!(MessageSeed(true));
+    every_kind!(ToolVisitor(Level::Top));
+    every_kind!(BlocksVisitor);
+    every_kind!(BlockVisitor);
+    every_kind!(InputSeed);
+}

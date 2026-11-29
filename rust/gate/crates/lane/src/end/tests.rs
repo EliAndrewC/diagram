@@ -244,23 +244,12 @@ fn each_refusal_names_its_fix_and_writes_nothing() {
 #[test]
 fn a_live_runner_refuses_the_end_naming_make_lane_stop() {
     let s = lane13("lane-end-live", false);
-    let lock = crate::runner::lock_path(&s.common);
-    // `--no-fork`: the sleep is the process holding the lock, so killing it leaves nothing running
-    let mut holder = std::process::Command::new("flock")
-        .arg("--no-fork")
-        .arg(&lock)
-        .args(["sleep", "30"])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .spawn()
+    // the lock held by this process's own open of it: end's open is another, refused it at once
+    let lock = l7r_shared::tool::flock_within(&crate::runner::lock_path(&s.common), 1.0)
+        .unwrap()
         .unwrap();
-    let t0 = std::time::Instant::now();
-    while !crate::runner::held(&s.common) && t0.elapsed().as_secs() < 5 {
-        std::thread::sleep(std::time::Duration::from_millis(20));
-    }
     let said = s.end(Some("lane-13"), Some(REASON));
-    let _ = holder.kill();
-    let _ = holder.wait();
+    drop(lock);
     assert_eq!(said.code, 1);
     assert_eq!(
         said.stderr,

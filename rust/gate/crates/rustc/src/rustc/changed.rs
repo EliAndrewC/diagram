@@ -43,17 +43,27 @@ pub(super) fn of(args: &[String]) -> Option<String> {
         .filter(|r| !r.is_empty())
 }
 
+/// The make variable that sets `--own` for `cmd`: `make static LINT_OWN=` for a lint, `make rust-test RUST_OWN=` for a test.
+fn knob(cmd: &str) -> &'static str {
+    if cmd == "lint" {
+        "LINT_OWN"
+    } else {
+        "RUST_OWN"
+    }
+}
+
 /// The files changed since the merge base of `rev` and HEAD, or why there is none to take them from.
 pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String>, String> {
     let base = crate::plan::git_line(root, &["merge-base", rev, "HEAD"]);
     if base.is_empty() {
+        let knob = knob(cmd);
         let tier = if cmd == "lint" {
             "the landing tier's is main"
         } else {
             "the correctness tier's is develop"
         };
         return Err(format!(
-            "rust-checks: {cmd} RUST_OWN={rev} has no merge base with HEAD - name a commit or branch of this clone ({tier})\n"
+            "rust-checks: {cmd} {knob}={rev} has no merge base with HEAD - name a commit or branch of this clone ({tier})\n"
         ));
     }
     let mut files: BTreeSet<String> =
@@ -112,9 +122,10 @@ pub(super) fn pick(
     let Some(rev) = world.own.as_deref() else {
         return Ok((found, String::new()));
     };
+    let knob = knob(cmd);
     let Some(kept) = kept.filter(|k| !k.ids.is_empty()) else {
         return Err(format!(
-            "rust-checks: {cmd} RUST_OWN={rev} needs a repository - outside one no delta can be taken\n"
+            "rust-checks: {cmd} {knob}={rev} needs a repository - outside one no delta can be taken\n"
         ));
     };
     let files = delta(&world.root, cmd, rev)?;
@@ -130,7 +141,7 @@ pub(super) fn pick(
         "run at the develop-to-main promotion (461 T188)"
     };
     let line = format!(
-        "rust-checks: {cmd} RUST_OWN={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them {rest}\n",
+        "rust-checks: {cmd} {knob}={rev}: {} of {of} crate(s) whose own files changed since its merge base{}{}; the crates built on them {rest}\n",
         picked.len(),
         if names.is_empty() { "" } else { " - " },
         names.join(", ")

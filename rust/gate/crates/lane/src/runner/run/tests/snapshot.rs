@@ -316,5 +316,43 @@ fn a_red_lone_change_is_ejected_with_no_prefix_run_and_the_batch_ends_nothing_la
     .contains("a.txt"));
 }
 
+/// A runner whose tree's tool moved forms no snapshot batch either (461 T153 under the staged setting): no `batch` line, the move
+/// handed to the loop.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_snapshot_batch() {
+    let w = super::outrun::stamped(
+        "lane-snapshot-outrun",
+        r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#,
+    );
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    let moved = std::cell::RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &now,
+        env: &super::outrun::old,
+        moved: &moved,
+    };
+    assert_eq!(step(&l), Ok(false));
+    assert!(w.events().is_empty(), "{:?}", w.lane());
+    assert!(moved.take().is_some());
+}
+
+/// A snapshot batch red only in `hooks-test`: its suite run again alone, green, filed flaky, and the same snapshot run again and
+/// landed (461 T125's rule under the staged setting).
+#[test]
+fn a_snapshot_batch_red_only_in_a_flaky_suite_runs_again_and_lands() {
+    let w = super::flaky::suites("lane-snapshot-flaky");
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    super::flaky::red_once(&w, super::flaky::RED);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let events = w.events();
+    assert!(events.contains(&"flaky".to_owned()), "{events:?}");
+    assert!(events.contains(&"landed".to_owned()), "{events:?}");
+    assert!(w.lane().iter().all(|x| x["event"] != "eject"));
+}
+
 mod red;
 mod review;

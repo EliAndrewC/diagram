@@ -141,7 +141,7 @@ pub(in crate::runner::run) fn first_out(r: &Redden) -> Vec<(usize, Vec<String>)>
 }
 
 /// THE FIX-UP CHECK OWED (the module's doc) for the fix-up's `commit`: its bundle and ONE `owed` line - none where one names it already.
-fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
+pub(in crate::runner::run) fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Result<(), String> {
     let said = log::read(l.common).iter().any(|x| {
         x["event"] == "owed" && x["batch"] == s.id && x[FIELD].is_string() && x[FIXUP] == commit
     });
@@ -228,7 +228,7 @@ pub(in crate::runner::run) fn dropped(
 }
 
 /// The owed review's bundle and its ONE `owed` line - none where the batch already has one (a resume).
-fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
+pub(in crate::runner::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     let lines = log::read(l.common);
     let said = lines
         .iter()
@@ -283,7 +283,7 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
 }
 
 /// Each open finding of batch `id` as its unit, with the index among `todo` of the change it names where `todo` holds it.
-fn placements(
+pub(in crate::runner::run) fn placements(
     common: &Path,
     id: &str,
     red: &State,
