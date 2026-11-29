@@ -840,6 +840,10 @@ carry:           ## [project] carry a builder worktree's HEAD commit (or COMMIT=
 	@if [ -z "$(FROM)" ] && [ -z "$(COMMIT)" ]; then printf 'make carry: FROM=<the builder worktree> is required   [COMMIT=<sha>; its HEAD otherwise] - or COMMIT=<sha> alone, a commit this clone holds (make builder-trees lists the done commits)\n' >&2; exit 2; fi
 	@$(LAND_RUN) --carry "$(if $(FROM),$(abspath $(FROM)))" $(COMMIT)
 
+carry-stacked:   ## [project] apply one change onto this tree uncommitted and stacked over what an earlier apply left staged (the no-commit carry, `land --carry --no-commit --stacked`) - each line of an integrate repair's rest file (461 T102), through make so the make-only guard lets it run   COMMIT=<sha>
+	@if [ -z "$(COMMIT)" ]; then printf 'make carry-stacked: COMMIT=<sha> is required - the change to apply stacked (a line of the rest file the repair brief names)\n' >&2; exit 2; fi
+	@$(LAND_RUN) --carry --no-commit --stacked "" $(COMMIT)
+
 land-stop:       ## [project] stop this tree's running `make land` cleanly - its gate and cohort stop with it (405 T90)
 	@$(LAND_RUN) --stop
 
