@@ -1,5 +1,6 @@
 //! A crate's kept result (feature 449 T93, T110): what moves each check's key, and what a run keeps.
 
+use std::collections::BTreeSet;
 use std::process::Command;
 
 use super::*;
@@ -10,6 +11,7 @@ type Version = (
     BTreeMap<String, String>,
     BTreeMap<String, String>,
     BTreeMap<String, Vec<String>>,
+    BTreeSet<String>,
 );
 
 #[test]
@@ -545,8 +547,8 @@ fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
     let version = |text: &str, id: &str| {
         std::fs::write(&file, text).unwrap();
         let ids = BTreeMap::from([("rust/a/src/lib.rs".to_owned(), id.to_owned())]);
-        let (code, interface, includes) = super::super::kept::code_ids(&root, &ids);
-        (ids, code, interface, includes)
+        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        (ids, code, interface, includes, tests)
     };
     let key = |cmd: &str, reads: Reads, v: &Version| {
         super::super::kept::verdict_key_with(
@@ -557,7 +559,7 @@ fn a_comment_only_edit_moves_no_lint_test_or_coverage_key() {
             &all,
             &v.0,
             "c",
-            Some((&v.1, &v.2, &v.3)),
+            Some((&v.1, &v.2, &v.3, &v.4)),
         )
     };
     let one = version("pub fn f() {}\n", "1");
@@ -645,8 +647,8 @@ fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_inter
     let version = |text: &str, id: &str| {
         std::fs::write(&file, text).unwrap();
         let ids = BTreeMap::from([("rust/g/crates/mid/src/lib.rs".to_owned(), id.to_owned())]);
-        let (code, interface, includes) = super::super::kept::code_ids(&root, &ids);
-        (ids, code, interface, includes)
+        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        (ids, code, interface, includes, tests)
     };
     let key = |manifest: &Path, cmd: &str, reads: Reads, v: &Version| {
         super::super::kept::verdict_key_with(
@@ -657,7 +659,7 @@ fn a_dependency_s_body_edit_moves_its_dependents_lint_key_only_through_its_inter
             &all,
             &v.0,
             "c",
-            Some((&v.1, &v.2, &v.3)),
+            Some((&v.1, &v.2, &v.3, &v.4)),
         )
     };
     let one = version("pub fn mid_only() { low_used(); }\n", "1");
@@ -701,8 +703,8 @@ fn a_test_key_reads_what_the_crate_s_sources_include() {
             ("rust/a/src/lib.rs".to_owned(), "1".to_owned()),
             ("data/table.tsv".to_owned(), id.to_owned()),
         ]);
-        let (code, interface, includes) = super::super::kept::code_ids(&root, &ids);
-        (ids, code, interface, includes)
+        let (code, interface, includes, tests) = super::super::kept::code_ids(&root, &ids);
+        (ids, code, interface, includes, tests)
     };
     let (one, two) = (version("t1"), version("t2"));
     assert_eq!(
@@ -718,7 +720,7 @@ fn a_test_key_reads_what_the_crate_s_sources_include() {
             &all,
             &v.0,
             "c",
-            Some((&v.1, &v.2, &v.3)),
+            Some((&v.1, &v.2, &v.3, &v.4)),
         )
     };
     assert_ne!(

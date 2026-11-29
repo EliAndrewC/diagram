@@ -1,6 +1,6 @@
 //! A Rust file's code: what a comment-only edit leaves the same, and what it does not.
 
-use super::{code_text, interface_text};
+use super::{code_text, interface_text, modules, View};
 
 #[test]
 fn plain_comments_go_and_doc_comments_stay() {
@@ -106,6 +106,48 @@ fn an_unclosed_text_keeps_its_code() {
     ] {
         assert_eq!(interface_text(text), code_text(text), "{text}");
     }
+}
+
+/// The module files a file loads, tagged (feature 464 T65): a test module's, a plain one's, a `#[path]` one's, beside a root or
+/// under the file's own name; nothing for one inside an inline module, one a `cfg_attr` stands on, or a word in a comment or a string.
+#[test]
+fn a_file_s_module_declarations_are_read_and_tagged() {
+    let text = "//! mod in_doc;\n#![allow(dead_code)]\n// mod commented;\n/* mod blocked; */\nconst S: &str = \"mod quoted;\";\nconst C: char = '{';\nlet r#type = 1;\npub(crate) mod plain;\n#[cfg(test)]\nmod tests;\n#[cfg( test )]\n#[path = \"../x_tests.rs\"]\nmod pathed;\n#[path = \"y.rs\"]\nmod other;\n#[cfg_attr(test, path = \"z.rs\")]\nmod ambiguous;\n#[cfg(test)]\nmod inline {\n    mod nested;\n}\n#[cfg(test)]\nfn f() {}\nmod after;\n";
+    assert_eq!(
+        modules("rust/a/src/lib.rs", text),
+        [
+            "m:rust/a/src/plain.rs",
+            "m:rust/a/src/plain/mod.rs",
+            "t:rust/a/src/tests.rs",
+            "t:rust/a/src/tests/mod.rs",
+            "T:rust/a/x_tests.rs",
+            "M:rust/a/src/y.rs",
+            "m:rust/a/src/after.rs",
+            "m:rust/a/src/after/mod.rs",
+        ]
+    );
+    // beside any other file its modules sit under its own name; a binary of src/bin is a root
+    assert_eq!(
+        modules("rust/a/src/x.rs", "#[cfg(test)]\nmod tests;\n"),
+        ["t:rust/a/src/x/tests.rs", "t:rust/a/src/x/tests/mod.rs"]
+    );
+    assert_eq!(
+        modules("rust/a/src/bin/tool.rs", "mod part;\n"),
+        ["m:rust/a/src/bin/part.rs", "m:rust/a/src/bin/part/mod.rs"]
+    );
+    // a `#` that opens no attribute, a `mod` with no name, and an attribute left open
+    assert!(modules(
+        "rust/a/src/lib.rs",
+        "macro_rules! m { ($($t:tt)#*) => {} }\nmod ;\n#[cfg(test)"
+    )
+    .is_empty());
+    // the kept line carries them and reads them back
+    let view = View::of("rust/a/src/lib.rs", "#[cfg(test)]\nmod tests;\n");
+    let line = view.line("rust/a/src/lib.rs 1");
+    assert_eq!(
+        View::parse(line.trim_end()),
+        Some(("rust/a/src/lib.rs 1".to_owned(), view))
+    );
 }
 
 mod reach;

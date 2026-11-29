@@ -42,13 +42,14 @@ fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {
     format!("l7r-rust views {}", sha256::hex(&all))
 }
 
-/// One Rust file's views: its code id, its interface id and the files it compiles in. Built only by `View::of` and read back only by
-/// `View::parse`, both here, so what a kept line holds is computed by the hashed code alone.
+/// One Rust file's views: its code id, its interface id, the files it compiles in and the module files it loads (`modules`). Built
+/// only by `View::of` and read back only by `View::parse`, both here, so what a kept line holds is computed by the hashed code alone.
 #[derive(Clone, PartialEq, Debug)]
 pub(super) struct View {
     code: String,
     interface: String,
     includes: Vec<String>,
+    modules: Vec<String>,
 }
 
 impl View {
@@ -58,6 +59,7 @@ impl View {
             code: format!("code:{}", sha256::hex(code_text(text).as_bytes())),
             interface: format!("interface:{}", sha256::hex(interface_text(text).as_bytes())),
             includes: included(path, text),
+            modules: modules(path, text),
         }
     }
 
@@ -73,12 +75,18 @@ impl View {
         &self.includes
     }
 
-    /// The kept line, `<at>\t<code id>\t<interface id>[\t<included>...]`, `at` the file's `<path> <blob id>`.
+    pub(super) fn modules(&self) -> &[String] {
+        &self.modules
+    }
+
+    /// The kept line, `<at>\t<code id>\t<interface id>\t<modules, space-separated>[\t<included>...]`, `at` the file's `<path> <blob
+    /// id>`.
     pub(super) fn line(&self, at: &str) -> String {
         format!(
-            "{at}\t{}\t{}\t{}\n",
+            "{at}\t{}\t{}\t{}\t{}\n",
             self.code,
             self.interface,
+            self.modules.join(" "),
             self.includes.join("\t")
         )
     }
@@ -89,6 +97,11 @@ impl View {
         let at = parts.next()?.to_owned();
         let code = parts.next()?.to_owned();
         let interface = parts.next()?.to_owned();
+        let modules = parts
+            .next()?
+            .split_whitespace()
+            .map(str::to_owned)
+            .collect();
         let includes = parts.filter(|s| !s.is_empty()).map(str::to_owned).collect();
         Some((
             at,
@@ -96,6 +109,7 @@ impl View {
                 code,
                 interface,
                 includes,
+                modules,
             },
         ))
     }
@@ -112,21 +126,137 @@ fn included(path: &str, text: &str) -> Vec<String> {
     let mut i = 0;
     while i < chars.len() {
         if let Some((name, end)) = include_at(&chars, i) {
-            let mut at: Vec<&str> = dir[..dir.len() - 1].to_vec();
-            for part in name.split('/') {
-                match part {
-                    ".." => drop(at.pop()),
-                    "." => {}
-                    p => at.push(p),
-                }
-            }
-            found.push(at.join("/"));
+            found.push(joined(&dir[..dir.len() - 1], &name));
             i = end;
         } else {
             i += 1;
         }
     }
     found
+}
+
+/// `rel` resolved from the directory whose parts are `dir`: `..` steps up, `.` stays.
+fn joined(dir: &[&str], rel: &str) -> String {
+    let mut at: Vec<&str> = dir.to_vec();
+    for part in rel.split('/') {
+        match part {
+            ".." => drop(at.pop()),
+            "." => {}
+            p => at.push(p),
+        }
+    }
+    at.join("/")
+}
+
+/// THE MODULE FILES A FILE LOADS (feature 464 T65): each file-level `mod name;` declaration's file, tagged `t:` where a
+/// `#[cfg(test)]` stands on it, `m:` where none does, and `T:` or `M:` where a `#[path = ...]` names the file. A plain declaration
+/// names both of its candidates (`name.rs`, `name/mod.rs`) beside a crate root or `mod.rs` (a `lib.rs`, a `main.rs`, a file of
+/// `src/bin/`), or under the file's own name beside any other file; a `#[path]` is read from the file's directory. A declaration a
+/// `cfg_attr` stands on, or one inside an inline module, names nothing, so its file is never taken for a test file (`Kept`'s
+/// test-only files are reached only by these tags). WHY: a crate built on this one never compiles its `cfg(test)` modules, so their
+/// files are left out of its keys (`kept::test_only`).
+fn modules(path: &str, text: &str) -> Vec<String> {
+    let chars: Vec<char> = text.chars().collect();
+    let parts: Vec<&str> = path.split('/').collect();
+    let (dir, file) = (&parts[..parts.len() - 1], parts[parts.len() - 1]);
+    let rooted = matches!(file, "lib.rs" | "main.rs" | "mod.rs") || dir.ends_with(&["src", "bin"]);
+    let base = if rooted {
+        dir.join("/")
+    } else {
+        path.strip_suffix(".rs").unwrap_or(path).to_owned()
+    };
+    let skip = |mut i: usize| {
+        while chars.get(i).is_some_and(|c| c.is_whitespace()) {
+            i += 1;
+        }
+        i
+    };
+    let mut found = Vec::new();
+    let mut attrs: Vec<String> = Vec::new();
+    let mut depth = 0usize;
+    let mut i = 0;
+    while i < chars.len() {
+        let (c, next) = (chars[i], chars.get(i + 1).copied());
+        if c == '/' && next == Some('/') {
+            i = chars[i..]
+                .iter()
+                .position(|&x| x == '\n')
+                .map_or(chars.len(), |p| i + p);
+        } else if c == '/' && next == Some('*') {
+            let mut scratch = (String::new(), String::new(), false);
+            i = block(&chars, i, &mut scratch.0, &mut scratch.1, &mut scratch.2);
+        } else if c == '"' || raw_start(&chars, i) {
+            i = literal_end(&chars, i);
+        } else if c == '\'' {
+            i = char_end(&chars, i);
+        } else if c == '#' {
+            let inner = next == Some('!');
+            let open = skip(i + 1 + usize::from(inner));
+            if chars.get(open) != Some(&'[') {
+                i += 1;
+                continue;
+            }
+            let end = balanced(&chars, open).unwrap_or(chars.len());
+            if depth == 0 && !inner {
+                attrs.push(
+                    chars[open + 1..end.saturating_sub(1).max(open + 1)]
+                        .iter()
+                        .collect(),
+                );
+            }
+            i = end;
+        } else if depth == 0 && word_at(&chars, i, "mod") {
+            let at = skip(i + 3);
+            let len = chars[at.min(chars.len())..]
+                .iter()
+                .take_while(|&&c| ident(c))
+                .count();
+            if len > 0 && chars.get(skip(at + len)) == Some(&';') {
+                let name: String = chars[at..at + len].iter().collect();
+                found.extend(declared(&attrs, (dir, &base), &name));
+            }
+            i = at + len;
+        } else {
+            match c {
+                '{' => depth += 1,
+                '}' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            if matches!(c, '{' | '}' | ';') {
+                attrs.clear();
+            }
+            i += 1;
+        }
+    }
+    found
+}
+
+/// The tagged files one `mod name;` declaration loads, its attributes `attrs` (each the text inside its `#[...]`), from the file's
+/// directory `dir` and its modules' directory `base` (`modules`).
+fn declared(attrs: &[String], (dir, base): (&[&str], &str), name: &str) -> Vec<String> {
+    let squeezed: Vec<String> = attrs
+        .iter()
+        .map(|a| a.chars().filter(|c| !c.is_whitespace()).collect())
+        .collect();
+    if squeezed.iter().any(|a| a.starts_with("cfg_attr(")) {
+        return Vec::new();
+    }
+    let test = squeezed.iter().any(|a| a == "cfg(test)");
+    let named = squeezed
+        .iter()
+        .find_map(|a| a.strip_prefix("path=\"").and_then(|r| r.strip_suffix('"')));
+    if let Some(rel) = named {
+        return vec![format!(
+            "{}:{}",
+            if test { 'T' } else { 'M' },
+            joined(dir, rel)
+        )];
+    }
+    let tag = if test { 't' } else { 'm' };
+    vec![
+        format!("{tag}:{base}/{name}.rs"),
+        format!("{tag}:{base}/{name}/mod.rs"),
+    ]
 }
 
 /// A compiling-in macro's path at `at` - the word `include`, `include_str` or `include_bytes`, then `!`, `(` and a string of one line

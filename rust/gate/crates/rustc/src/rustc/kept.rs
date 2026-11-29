@@ -16,8 +16,10 @@ use super::{crates, own, re, run, rust_text, World};
 
 pub(super) mod alone;
 mod code;
+mod test_files;
 use crate::Reply;
 pub(super) use alone::Told;
+pub(super) use test_files::test_only;
 
 /// The append-only records every run writes in the tree: no test reads them, and keying on them would re-run every crate's tests after
 /// every run. The run, bypass and perf records are written to the run records' store outside the tree since 462 T595, so only the idle
@@ -291,15 +293,26 @@ pub(super) fn verdict_key(
     verdict_key_with(root, manifest, cmd, reads, all, ids, compiler, None)
 }
 
-/// A run's two views of each Rust file (T112, T113): its code id, and its interface id.
+/// A run's two views of each Rust file (T112, T113): its code id, and its interface id; the files each compiles in, and the files only
+/// their own crate's tests compile (feature 464 T65, [`test_only`]).
 pub(super) type Views<'a> = (
     &'a BTreeMap<String, String>,
     &'a BTreeMap<String, String>,
     &'a Includes,
+    &'a BTreeSet<String>,
 );
 
 /// The files each Rust file compiles in (`include_str!`, `include_bytes!`, `include!`), as paths from the tree's root.
 pub(super) type Includes = BTreeMap<String, Vec<String>>;
+
+/// A run's views as [`code_ids_kept`] gives them: each Rust file's code id and interface id, the files each compiles in, and the files
+/// only their own crate's tests compile.
+pub(super) type AllViews = (
+    BTreeMap<String, String>,
+    BTreeMap<String, String>,
+    Includes,
+    BTreeSet<String>,
+);
 
 /// The checks a comment cannot change (T112): clippy, the tests and coverage. rustfmt formats comments, and the dead check counts a
 /// word in one as a use, so they read the whole text.
@@ -345,7 +358,7 @@ pub(super) fn verdict_key_with(
         let read = declared.iter().any(|d| under(path, d));
         // THE DEPENDENCIES' INTERFACE (T113): a lint key reads a file of a crate this one builds from by its interface
         let theirs = cmd == "lint" && owner(path).is_some_and(|o| o != own);
-        let view = views.map(|(code, interface, _)| if theirs { interface } else { code });
+        let view = views.map(|(code, interface, _, _)| if theirs { interface } else { code });
         let id = view
             .and_then(|v| v.get(path))
             .filter(|_| !read)
@@ -367,10 +380,14 @@ fn key_inputs<'a>(
     views: Option<Views<'a>>,
 ) -> Vec<(&'a str, &'a str)> {
     let mut keyed: Vec<(&str, &str)> = inputs(root, manifest, reads, all, ids);
+    // A DEPENDENCY'S TEST FILES (feature 464 T65): never compiled into this crate, so out of its key
+    if let Some((_, _, _, tests)) = views.filter(|v| reads != Reads::Own && !v.3.is_empty()) {
+        test_files::drop_theirs(&mut keyed, (root, manifest, reads), all, tests);
+    }
     // WHAT THE TESTS COMPILE IN (found under T113): a file a crate's sources include sits outside them where it is another crate's
     // (`guard` compiles in the record crate's HTML entity table), and no key of the crate read it, so a kept test result stood over a
     // changed table. A test or coverage key reads every file its Rust files include.
-    if let Some((_, _, includes)) = views.filter(|_| reads == Reads::Tests) {
+    if let Some((_, _, includes, _)) = views.filter(|_| reads == Reads::Tests) {
         let extra: Vec<(&str, &str)> = keyed
             .iter()
             .filter_map(|(p, _)| includes.get(*p))
@@ -425,10 +442,7 @@ pub(super) fn comment_lints(root: &Path, ids: &BTreeMap<String, String>) -> bool
 /// crates' checks, 29 s of `make static` no verdict depended on (2026-11-11). Read from the work tree once a run; a run keeps them by
 /// content (`code_ids_kept`), this the tests' form with nothing kept.
 #[cfg(test)]
-pub(super) fn code_ids(
-    root: &Path,
-    ids: &BTreeMap<String, String>,
-) -> (BTreeMap<String, String>, BTreeMap<String, String>, Includes) {
+pub(super) fn code_ids(root: &Path, ids: &BTreeMap<String, String>) -> AllViews {
     code_ids_kept(root, ids, None)
 }
 
@@ -443,7 +457,7 @@ pub(super) fn code_ids_kept(
     root: &Path,
     ids: &BTreeMap<String, String>,
     cache: Option<&Path>,
-) -> (BTreeMap<String, String>, BTreeMap<String, String>, Includes) {
+) -> AllViews {
     code_ids_kept_by(root, ids, cache, &code::stamp())
 }
 
@@ -453,7 +467,7 @@ pub(super) fn code_ids_kept_by(
     ids: &BTreeMap<String, String>,
     cache: Option<&Path>,
     stamp: &str,
-) -> (BTreeMap<String, String>, BTreeMap<String, String>, Includes) {
+) -> AllViews {
     let text = cache
         .and_then(|c| std::fs::read_to_string(c).ok())
         .unwrap_or_default();
@@ -464,8 +478,12 @@ pub(super) fn code_ids_kept_by(
         BTreeMap::new()
     };
     let mut now: BTreeMap<String, code::View> = BTreeMap::new();
-    let (mut code, mut interface, mut includes) =
-        (BTreeMap::new(), BTreeMap::new(), Includes::new());
+    let (mut code, mut interface, mut includes, mut modules) = (
+        BTreeMap::new(),
+        BTreeMap::new(),
+        Includes::new(),
+        BTreeMap::new(),
+    );
     for (p, id) in ids
         .iter()
         .filter(|(p, id)| !id.is_empty() && crate::checks::has_ext(p, "rs"))
@@ -481,6 +499,9 @@ pub(super) fn code_ids_kept_by(
         if !views.includes().is_empty() {
             includes.insert(p.clone(), views.includes().to_vec());
         }
+        if !views.modules().is_empty() {
+            modules.insert(p.clone(), views.modules().to_vec());
+        }
         now.insert(at, views);
     }
     if let Some(c) = cache.filter(|_| !same || now != kept) {
@@ -491,7 +512,8 @@ pub(super) fn code_ids_kept_by(
             let _ = std::fs::rename(&tmp, c);
         }
     }
-    (code, interface, includes)
+    let tests = test_only(&modules, ids);
+    (code, interface, includes, tests)
 }
 
 /// The second key, asked only when the first moved (feature 449 T93): the crate's compiled test binaries and what its tests read at run
@@ -715,6 +737,8 @@ pub(super) struct Kept {
     pub(super) interface: BTreeMap<String, String>,
     /// The files each Rust file compiles in.
     pub(super) includes: Includes,
+    /// The files only their own crate's tests compile (feature 464 T65, [`test_only`]).
+    pub(super) tests: BTreeSet<String>,
     /// Is a lint that reads plain comments (the `SAFETY:` comment lints) configured anywhere? Then lint keys keep the whole text.
     pub(super) comment_lints: bool,
     pub(super) compiler: String,
@@ -734,12 +758,17 @@ impl Kept {
         let ids = content_ids(&world.root);
         let git_dir = crate::plan::git_line(&world.root, &["rev-parse", "--absolute-git-dir"]);
         // only the checks a comment cannot change read the views (`BY_CODE`): a format or dead key reads the whole text (T160)
-        let (code, interface, includes) = if BY_CODE.contains(&cmd) {
+        let (code, interface, includes, tests) = if BY_CODE.contains(&cmd) {
             let cache =
                 (!git_dir.is_empty()).then(|| Path::new(&git_dir).join("rust-checks/code-views"));
             code_ids_kept(&world.root, &ids, cache.as_deref())
         } else {
-            (BTreeMap::new(), BTreeMap::new(), Includes::new())
+            (
+                BTreeMap::new(),
+                BTreeMap::new(),
+                Includes::new(),
+                BTreeSet::new(),
+            )
         };
         Kept {
             reads,
@@ -748,6 +777,7 @@ impl Kept {
             code,
             interface,
             includes,
+            tests,
             ids,
             compiler: run(&world.cargo, &own(&["--version"]), &BTreeMap::new())
                 .stdout
@@ -766,8 +796,8 @@ impl Kept {
         manifest: &Path,
         files: &BTreeSet<String>,
     ) -> bool {
-        let views =
-            Some((&self.code, &self.interface, &self.includes)).filter(|_| BY_CODE.contains(&cmd));
+        let views = Some((&self.code, &self.interface, &self.includes, &self.tests))
+            .filter(|_| BY_CODE.contains(&cmd));
         key_inputs(root, manifest, cmd, self.reads, &self.all, &self.ids, views)
             .iter()
             .any(|(p, _)| files.contains(*p))
@@ -820,7 +850,7 @@ impl Verdict {
                 &k.all,
                 &k.ids,
                 &k.compiler,
-                Some((&k.code, &k.interface, &k.includes))
+                Some((&k.code, &k.interface, &k.includes, &k.tests))
                     .filter(|_| !(cmd == "lint" && k.comment_lints)),
             )
         });
@@ -883,7 +913,12 @@ impl Verdict {
             &inputs.all,
             &inputs.ids,
             &inputs.compiler,
-            Some((&inputs.code, &inputs.interface, &inputs.includes)),
+            Some((
+                &inputs.code,
+                &inputs.interface,
+                &inputs.includes,
+                &inputs.tests,
+            )),
         );
         keep_line(at.as_deref(), kept_lines(at.as_deref()), Some(key));
     }
