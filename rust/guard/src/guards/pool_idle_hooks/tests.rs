@@ -182,7 +182,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
     // GUARD_EDIT_OK: feature 461 T82 - T3, classless, ranks below the unlisted performance work, so its brief would be a departure
     // make builder-brief refuses: the block names the lines owed and not T3 (policy::handout)
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (class perf first, then share) (1 more: make builder-next names them); no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (1 more: make builder-next names them). Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // T7 lined, waiting; T6 alone unlisted and nothing READY: named alone
     put(
@@ -190,7 +190,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_first() {
         "T3 fix files=- waits=GM\nT7 fix files=- waits=GM\n",
     );
     let block = refusal(&judge(&stop("done"), Some(&clone), 3)).unwrap();
-    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick (class perf first, then share); no line names its files, so they are unchecked against the tasks in flight. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
+    let want = format!("pool-idle: {} is free. 451 T6 has no queue line and is the scheduling policy's pick. Hand it out before this turn ends:\n  make builder-brief T=T6 F=451 KIND=fix\nOr start a line of your final message with: POOL_IDLE_OK: <why not, two words or more>\nOr, where the pick cannot be worked yet for a reason the tool cannot see, with: SCHED_OK: <N TN> <why, two words or more> - the next the policy ranks is named in its place\n", tree.display());
     assert_eq!(block, want);
     // its line written with waits=: quiet
     put(
