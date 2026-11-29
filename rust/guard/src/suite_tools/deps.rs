@@ -400,6 +400,7 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
     match (flag, args.len()) {
         ("--all", _) => say(tree.keys(&tree.roster())),
         ("--keys", 2..) => say(tree.keys(&args[1..])),
+        ("--own", 2..) => own::cli(&tree.root, &args[1], &args[2..]),
         ("--deps", 2..) => {
             let named = tree
                 .deps_for(&args[1])
@@ -413,12 +414,14 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
         (guard, 1..) if !guard.starts_with('-') => say(tree.key_for(guard) + "\n"),
         _ => Reply {
             stdout: String::new(),
-            stderr: "usage: l7r-guard deps --all | --keys <guard>... | --deps <guard> | <guard>\n"
+            stderr: "usage: l7r-guard deps --all | --keys <guard>... | --own <changed-paths file> <guard>... | --deps <guard> | <guard>\n"
                 .to_owned(),
             code: 2,
         },
     }
 }
+
+mod own;
 
 #[cfg(test)]
 mod tests;
