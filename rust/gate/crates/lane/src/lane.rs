@@ -14,6 +14,7 @@ use std::process::Command;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
+use l7r_shared::builder_queue::repairs::{Repair, FIXUP};
 
 use crate::hold;
 use crate::log::{self, HandInState, World};
@@ -140,7 +141,7 @@ fn status(cwd: &Path) -> Reply {
         log: &lane,
         batches: &batches,
     };
-    let repairs = log::repairs_open(&common);
+    let repairs = l7r_shared::builder_queue::repairs::open(&common);
     // a standing hold first (461 T152), with its age and reason
     let held = hold::status_line(&common, hold::now());
     let main = git(cwd, &["rev-parse", "origin/main"]);
@@ -153,9 +154,11 @@ fn status(cwd: &Path) -> Reply {
 }
 
 /// What `make lane` prints of `w`: the hand-ins not yet landed or superseded (the landed are history, the log's), each with its
-/// state; each open batch; the last landed batch's line; the repairs open (`repairs`, [`log::repairs_open`]'s).
+/// state; each open batch; the last landed batch's line; the repairs open (`repairs`, the queue's reader's, as
+/// [`log::repairs_open`] names them), and under them each batch's fix-up entry with the command that briefs its builder (461
+/// T169): a fix-up is briefed by that command alone, and its batch waits whole on it.
 #[must_use]
-pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[String]) -> String {
+pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]) -> String {
     let live: Vec<_> = w
         .hand_ins
         .iter()
@@ -213,7 +216,17 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[String]
     if repairs.is_empty() {
         out.push_str("lane: no repair open\n");
     } else {
-        let _ = writeln!(out, "lane: repairs open: {}", repairs.join(", "));
+        let ids: Vec<&str> = repairs.iter().map(|r| r.id.as_str()).collect();
+        let _ = writeln!(out, "lane: repairs open: {}", ids.join(", "));
+    }
+    for r in repairs.iter().filter(|r| r.kind == FIXUP) {
+        let _ = writeln!(
+            out,
+            "  {} the fix-up of batch {}: {}",
+            r.id,
+            r.batch,
+            r.command()
+        );
     }
     out
 }

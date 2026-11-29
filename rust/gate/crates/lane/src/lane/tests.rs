@@ -234,3 +234,50 @@ fn status_closes_a_repair_a_later_hand_in_of_its_task_superseded_as_the_queue_do
     let last = said.stdout.lines().last();
     assert_eq!(last, Some("lane: repairs open: r2"));
 }
+
+/// A BATCH'S OPEN FIX-UP ENTRY IS LISTED WITH ITS BRIEF'S COMMAND (461 T169): a kind-`fixup` entry is never ejected - its batch
+/// waits whole - and the queue's reader keeps it open while no done line answers it, its batch reads `awaiting its fix-up` and the
+/// batch's ref stands at the `fixup` line's base (`l7r_shared::builder_queue::repairs`, 461 T155); the status names it and the one
+/// command that briefs its builder, and drops both once the fix-up's commit moves the ref.
+#[test]
+fn status_lists_a_batch_s_open_fix_up_entry_with_its_brief_command() {
+    let dir = repo("lane-fixup");
+    let root = dir.path();
+    let common = root.join(".git");
+    let base = git(root, &["rev-parse", "HEAD"]);
+    let at = "refs/l7r/batch/461-12";
+    git(root, &["update-ref", at, &base]);
+    let entry = crate::repairs::Entry {
+        feature: "461-landing-lane".into(),
+        tasks: vec!["T20".into()],
+        kind: "fixup".into(),
+        ejected: Vec::new(),
+        batch: "461-12".into(),
+        why: "fixup".into(),
+        units: vec!["rust/gate/crates/lane format".into()],
+        attempt: "a7.log".into(),
+    };
+    let id = crate::repairs::file(&common, "2026-11-28T05:00:00Z", &entry).unwrap();
+    for (event, fields) in [
+        ("batch", json!({"batch": "461-12", "changes": ["aaa"]})),
+        (
+            "fixup",
+            json!({"batch": "461-12", "n": 1, "repair": id, "base": base, "ref": at, "units": [], "carried": ["aaa"]}),
+        ),
+    ] {
+        log::append(&common, "2026-11-28T05:00:01Z", event, &fields).unwrap();
+    }
+    let said = ask(&["status"], root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let fixing = "lane: batch 461-12 awaiting its fix-up, 1 change(s)\n";
+    assert!(said.stdout.contains(fixing));
+    let listed = "lane: repairs open: r1\n  r1 the fix-up of batch 461-12: make builder-brief T=T20 F=461 KIND=fixup CRATE=\"rust/gate/crates/lane\" REPAIR=r1\n";
+    assert!(said.stdout.ends_with(listed));
+    // the fix-up's commit on the ref: the entry is answered, and neither line stands
+    put(root, "f.txt", "the fix-up");
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the fix-up"]);
+    git(root, &["update-ref", at, "HEAD"]);
+    let said = ask(&["status"], root);
+    assert!(said.stdout.ends_with("lane: no repair open\n"));
+}
