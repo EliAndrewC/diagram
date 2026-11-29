@@ -158,9 +158,3 @@ has no open effect.
 
 T119 ("T104 must land before T83") has had its condition met since 15:22Z on 11-28 (c53d5856b6, 461 T104). Its box is still
 open; the session's to tick.
-
-## Where the open part lives
-
-The batch's landing ticks T83 with the rest of its hand-ins. Part 1, the replay of 2026-11-28, is done as the line asks. Part 2
-was read over a window this record calls NOT LIKE (1.51 builder trees against the night's 3.19), so the line's "first like window
-after parts 1 and 2 land" is still owed: that rerun is **461 T202**, open, and it carries part 2's open reading past the tick.

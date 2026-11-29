@@ -27,8 +27,8 @@ refusal texts as the way to re-take a review snapshot (`reviews/prereq.rs:271,27
 Under the tiers (464), review commits are not the only route to review any more, so the zero count since 2026-11-25 is expected.
 Also, under pool trees a builder's tree holds one task's work, so ROOT's uncommitted files rarely hold another task's change at all.
 
-**Next step:** none now. The condition stays open, as 461 T204 (below), as its line says ("port leaves_change only if a verify bundle meets one"). The
-next `make verify` that takes a file whole from a reverted edit is the trigger. The path is live, so the watch is kept open in T204 past T92's tick.
+**Next step:** none now. T92 stays conditional as its line says ("port leaves_change only if a verify bundle meets one"). The
+next `make verify` that takes a file whole from a reverted edit is the trigger. Neither tick nor withdraw it: the path is live.
 
 ## T148 - coordinator-hooks does not see a git write of a held file: ARISEN
 
@@ -86,17 +86,3 @@ sees them is for rule (c) to treat `git merge|cherry-pick <rev>` in the clone as
 rule (b) to read `checkout <rev> -- <paths>` / `restore` / `apply` by the paths named (for apply, the patch's `+++` lines). The
 other choice is "none": declare git writes outside the guard in its head and docs/guards.md. Either is T148's own build. It is not
 done here.
-
-## Where the open parts live
-
-The batch's landing ticks T92 and T148 with the rest of its hand-ins. Neither open part is lost by the tick:
-
-- **T148's build is filed as 461 T206**, open. The "see them all" shape above is built by **1e99012493** (`461 T148:
-  coordinator-hooks sees a git write of a held file`), on staging and develop, not in the batch that carries this record. Its
-  hand-in names T148 alone, so once this batch ticks T148 the lane would read it landed, drop its done ref and leave it out of the
-  next snapshot's changes: no tier review and no eject handle. T206 carries it past the tick: 1e99012493 is handed in again under
-  T206, a task main does not tick, so the next snapshot reviews and lands it as a change. T148's tick stands on this reading of
-  ARISEN; the build is T206's.
-- **T92's watch is filed as 461 T204**, open, carrying T92's condition word for word: port `leaves_change` only if a verify bundle
-  meets one. T92 is ticked by this reading of NOT ARISEN; the watch for the next `make verify` that takes a file whole from a
-  reverted edit is T204's.
