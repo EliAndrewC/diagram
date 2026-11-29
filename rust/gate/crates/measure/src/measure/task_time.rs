@@ -683,17 +683,26 @@ fn cut_note(start: Option<f64>, from: f64) -> String {
     }
 }
 
-/// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
-///
-/// # Errors
-///
-/// A log, line or transcript the reader cannot read.
-pub fn run(
+/// What the report and [`waited`] both read (464 T14): the window's lines, the pool's logs and holds, the transcripts' subagents, the
+/// runs, the handouts, the carries and the landings' batches.
+struct Gathered {
+    got: Loaded,
+    pools: Vec<String>,
+    holds: Vec<held::Hold>,
+    window: (f64, f64),
+    subs: columns::Subagents,
+    runs: columns::Runs,
+    takes: Vec<tiers::Take>,
+    carried: Vec<tiers::Carry>,
+    batches: Vec<Batch>,
+}
+
+/// The reading [`Gathered`] names, over the window from `since` to `until`, `back_h` hours read before it.
+fn gather(
     root: &Path,
     (since, until, back_h): (&str, &str, f64),
-    only: &str,
     (projects, clones): (&Path, &Path),
-) -> Result<(String, f64), Raised> {
+) -> Result<Gathered, Raised> {
     let logs = all_logs(root, clones);
     // read `back_h` hours before the window, so a landed task's tables carry its time before it (a knob: `BACK=`)
     let lo = ts(since)?;
@@ -710,41 +719,105 @@ pub fn run(
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap_or_default();
     let goal = columns::default_goal(&makefile);
     let subs = columns::read_subagents(&sids, projects, got.window);
-    let queued = &subs.enqueued;
     let w = columns::Window {
         end: got.window.1,
-        enqueued: queued,
+        enqueued: &subs.enqueued,
         stopped: &subs.stopped,
         queued: &subs.queued,
         goal: &goal,
     };
     let runs = columns::runs(&got.stream, &got.aside, &[], &w)?;
+    let takes = tiers::takes_in(&pools);
+    let carried = tiers::carries(&runs, &subs.commands, &takes);
+    let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
+    Ok(Gathered {
+        got,
+        pools,
+        holds,
+        window,
+        subs,
+        runs,
+        takes,
+        carried,
+        batches,
+    })
+}
+
+/// A task's wait on a landing over `window` (451 T510, `cross`), from the pool's log and the event log.
+fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
+    let dones = cross::dones_in(&g.pools);
+    let records = cross::Records {
+        runs: &g.runs,
+        stream: &g.got.stream,
+        commands: &g.subs.commands,
+        dones: &dones,
+        takes: &g.takes,
+        carried: &g.carried,
+    };
+    let refused = cross::refusals(&records, window.1);
+    let cap = cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref());
+    cross::measure(&g.holds, &g.batches, &refused, window, cap)
+}
+
+/// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
+/// prints for each piece, the logs and transcripts read once over the first piece's start to the last's end, `back_h` hours before it.
+///
+/// # Errors
+///
+/// A log, line or transcript the reader cannot read.
+pub fn waited(
+    root: &Path,
+    pieces: &[(f64, f64)],
+    back_h: f64,
+    (projects, clones): (&Path, &Path),
+) -> Result<Vec<cross::Cross>, Raised> {
+    let (Some(lo), Some(hi)) = (
+        pieces.iter().map(|p| p.0).reduce(f64::min),
+        pieces.iter().map(|p| p.1).reduce(f64::max),
+    ) else {
+        return Ok(Vec::new());
+    };
+    let g = gather(root, (&iso_of(lo), &iso_of(hi), back_h), (projects, clones))?;
+    Ok(pieces.iter().map(|p| waited_in(&g, *p)).collect())
+}
+
+/// The report over the clones' logs, with the transcripts under `projects`, and the end of the window it used.
+///
+/// # Errors
+///
+/// A log, line or transcript the reader cannot read.
+pub fn run(
+    root: &Path,
+    (since, until, back_h): (&str, &str, f64),
+    only: &str,
+    (projects, clones): (&Path, &Path),
+) -> Result<(String, f64), Raised> {
+    let g = gather(root, (since, until, back_h), (projects, clones))?;
+    let (got, runs, subs, batches, window) = (&g.got, &g.runs, &g.subs, &g.batches, g.window);
     let agent_lines: Vec<Event> = got
         .stream
         .iter()
         .filter(|e| is(e, "ev", "SubagentStart") || is(e, "ev", "SubagentStop"))
         .cloned()
         .collect();
-    let mut flight = columns::flight(&runs, &agent_lines, &got.stream, got.window.1)?;
+    let mut flight = columns::flight(runs, &agent_lines, &got.stream, got.window.1)?;
     let mut inside = flight.agents.clone();
     spent::clip(&mut flight.agents, got.window);
     spent::clip(&mut inside, window);
     let pages = pages(&got.aside)?;
-    let takes = tiers::takes_in(&pools);
-    let carried = tiers::carries(&runs, &subs.commands, &takes);
-    let batches = tiers::batches((&got.stream, &got.aside), &runs, &subs.commands, &carried)?;
-    let carry_of: HashMap<String, String> = carried
+    let carry_of: HashMap<String, String> = g
+        .carried
         .iter()
         .map(|(id, _, detail)| (id.clone(), detail.clone()))
         .collect();
     let world = |agents, window| book::World {
         stream: &got.stream,
-        runs: &runs,
+        runs,
         commands: &subs.commands,
         agents,
         pages: &pages,
         window,
-        batches: &batches,
+        batches,
         carried: &carry_of,
     };
     let mut whole = book::book(&world(&flight.agents, got.window))?;
@@ -753,33 +826,22 @@ pub fn run(
     book::tier::check_tier(&mut whole, &got.aside, got.window);
     book::tier::check_tier(&mut l, &got.aside, window);
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
-    let dones = cross::dones_in(&pools);
-    let records = cross::Records {
-        runs: &runs,
-        stream: &got.stream,
-        commands: &subs.commands,
-        dones: &dones,
-        takes: &takes,
-        carried: &carried,
-    };
-    let refused = cross::refusals(&records, window.1);
-    let cap = cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref());
-    let waited = cross::measure(&holds, &batches, &refused, window, cap);
+    let waited = waited_in(&g, window);
     let landed = landed(&got.aside, window, only)?;
     let mut x = extra(
         root,
-        (&got, &flight.agents, &pages),
-        &subs,
-        (&landed, &batches, window.0),
-        &holds,
+        (got, &flight.agents, &pages),
+        subs,
+        (&landed, batches, window.0),
+        &g.holds,
     );
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
     let text = render(
         (&l, &whole),
-        (&landed, &batches),
+        (&landed, batches),
         (window, got.window.0, &starts(root, clones)),
-        (&runs, &waited),
+        (runs, &waited),
         &x,
     );
     Ok((text, window.1))

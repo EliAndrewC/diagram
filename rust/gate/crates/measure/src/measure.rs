@@ -67,7 +67,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         ),
         Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
         // the tiers' counts under both settings (feature 464 T04, FR-012)
-        Some("tier-counts") => tier_counts::cli(rest, root, tool_yield::now()),
+        Some("tier-counts") => tier_counts::cli(rest, root, (&home().join(".claude/projects"), Path::new(events::CLONES)), tool_yield::now()),
         Some("task-progress") => task_time::progress::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES), tool_yield::now()),
         Some("where-time") => where_time::cli(rest, &home().join(".claude/projects"), Path::new(events::CLONES)),
         Some("event-log") => event_log::cli(rest, &mut std::io::stdin()),

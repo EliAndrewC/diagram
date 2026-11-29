@@ -2,6 +2,7 @@ use serde_json::{json, Value};
 
 use super::{by_word, cli, concurrency, counts, lines, pieces, reached, read, render, tally, Logs};
 use crate::measure::events::ts;
+use crate::measure::task_time::cross::Cross;
 
 fn at(s: &str) -> f64 {
     ts(s).unwrap()
@@ -61,11 +62,36 @@ fn day() -> Logs {
         pool_text: pool,
         repairs: lines(&repairs),
         main: std::collections::BTreeMap::new(),
+        // the cross-blocking figure of each piece (464 T14): origin 00:00 to 02:00, staged 02:00 to 04:00
+        waited: vec![
+            (
+                at("2026-11-29T00:00:00Z"),
+                at("2026-11-29T02:00:00Z"),
+                cross(300.0, 120.0, 1),
+            ),
+            (
+                at("2026-11-29T02:00:00Z"),
+                at("2026-11-29T04:00:00Z"),
+                cross(90.0, 0.0, 0),
+            ),
+        ],
+        waited_why: String::new(),
         load: vec![
             (at("2026-11-29T00:10:00Z"), 1.0),
             (at("2026-11-29T00:20:00Z"), 3.0),
             (at("2026-11-29T02:30:00Z"), 5.0),
         ],
+    }
+}
+
+/// A cross-blocking figure: its free-tree and refused-handout seconds, the larger counted once a second.
+fn cross(idle: f64, refused: f64, n_refused: usize) -> Cross {
+    Cross {
+        idle,
+        refused,
+        n_refused,
+        both: idle.max(refused),
+        ..Cross::default()
     }
 }
 
@@ -247,12 +273,27 @@ fn the_report_prints_a_column_a_setting_and_names_what_other_commands_count() {
             "| count | staged: 2.0 h, 0.00 trees held, median load 5.00 (1 samples) | origin: 2.0 h, 0.50 trees held",
             "| hand-in to develop | 2, median 20.0 min, total 40.0 min | - |",
             "| develop to main | 1, median 30.0 min, total 30.0 min (1 open) | - |",
-            "UNTIL=2026-11-29T02:00:00Z`'s cross-blocking row",
+            // the cross-blocking figure computed, not a command named (464 T14)
+            "| tasks that waited on a landing | 1.5 min (a free tree during a landing 1.5 min; a handout refused uncarried 0.0 min, 0 refused) \
+             | 5.0 min (a free tree during a landing 5.0 min; a handout refused uncarried 2.0 min, 1 refused) |",
             "| conflicts met at hand-in | 0 | 1 (464 T02) |",
             "| conflicts returned later | 2 (with 1, integrate main 1) | 1 (conflict 1) |",
             "| 1 (a conflict 1) | 0 (none by construction",
             "make tier-findings",
         ],
+    );
+    // a figure not read says why, and a piece with no figure is named
+    let mut torn = day();
+    torn.waited_why = "a torn line".to_owned();
+    has(
+        &render(&torn, window()),
+        &["| not read (a torn line) | not read (a torn line) |"],
+    );
+    torn.waited_why.clear();
+    torn.waited.pop();
+    has(
+        &render(&torn, window()),
+        &["| not read (no figure for 2026-11-29T02:00:00Z to 2026-11-29T04:00:00Z) | 5.0 min"],
     );
     // a setting with no piece of the window: no hours, no samples, its cross-blocking cell "-"
     let late = (at("2026-11-29T03:00:00Z"), at("2026-11-29T04:00:00Z"));
@@ -304,12 +345,21 @@ fn the_command_reads_the_common_directory_and_refuses_a_bad_window() {
         cli(
             &words.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(),
             &dir,
+            (&dir.join("home"), &dir.join("clones")),
             now,
         )
     };
     let r = ask(&["--common", &there, "--since", "2h"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(r.stdout.contains("median load 4.00"), "{}", r.stdout);
+    // no event log, no transcript: the figure read, and nothing waited
+    assert!(
+        r.stdout
+            .contains("| tasks that waited on a landing | - | 0.0 min ("),
+        "{}",
+        r.stdout
+    );
+    assert_eq!(ask(&["--common", &there, "--back", "2d"]).code, 1);
     assert_eq!(
         ask(&[
             "--common",

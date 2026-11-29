@@ -139,7 +139,8 @@ fn pool() -> String {
     })
 }
 
-fn report(name: &str) -> String {
+/// The fixture's clone, event log, pool log and transcripts under a scratch directory `name`, returned.
+fn fixture(name: &str) -> l7r_shared::tempdir::TempDir {
     let d = crate::checks::scratch(name);
     let git = d.join("root/.git");
     std::fs::create_dir_all(git.join("l7r-events")).unwrap();
@@ -166,6 +167,11 @@ fn report(name: &str) -> String {
         .concat(),
     )
     .unwrap();
+    d
+}
+
+fn report(name: &str) -> String {
+    let d = fixture(name);
     let root = d.join("root").display().to_string();
     let list = [
         "--root",
@@ -260,4 +266,24 @@ fn a_task_s_wait_on_a_landing_names_each_source() {
             "Not in the records:",
         ],
     );
+}
+
+/// The figure read in process for `make tier-counts`' pieces (464 T14): the window's figure as the report prints it, and two pieces
+/// that cut it summing to it, each second counted once.
+#[test]
+fn the_figure_is_read_in_process_for_each_piece() {
+    let d = fixture("task-time-cross-waited");
+    let (root, dirs) = (d.join("root"), (d.join("home"), d.join("clones")));
+    let t = |m: &str| ts(&at(m)).unwrap();
+    let (a, b, c) = (t("00:00"), t("03:00"), t("05:30"));
+    let got = super::waited(&root, &[(a, c), (a, b), (b, c)], 48.0, (&dirs.0, &dirs.1)).unwrap();
+    assert!((got[0].both - 210.0).abs() < 1e-6, "{got:?}");
+    assert_eq!(got[0].n_refused, 1);
+    assert!(
+        (got[1].both + got[2].both - got[0].both).abs() < 1e-6,
+        "{got:?}"
+    );
+    assert!(super::waited(&root, &[], 48.0, (&dirs.0, &dirs.1))
+        .unwrap()
+        .is_empty());
 }

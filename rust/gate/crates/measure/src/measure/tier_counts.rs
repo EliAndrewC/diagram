@@ -17,8 +17,10 @@
 //!   hand-in not made at `staged` or `start` (a build half's, which never lands); or, where earlier, to a `landed` line listing it,
 //!   to `origin/main`'s first holding it (a hand landing, [`reached`]), or to the landing of the later hand-in superseding it (464
 //!   T13, `counts`' `landed`);
-//! - tasks that waited on a landing: the cross-blocking row of `make task-time` (D12), NAMED for each piece, never computed again here:
-//!   it reads the transcripts, which this command does not;
+//! - tasks that waited on a landing: the cross-blocking figure of `make task-time` (D12), COMPUTED for each piece in process
+//!   ([`task_time::waited`], 464 T14): the clones' event logs and the transcripts read once over the window, `--back` hours before it
+//!   as task-time's `BACK=`, each piece's figure what `make task-time SINCE=<its start> UNTIL=<its end>` prints, and a column's the
+//!   sum of its pieces' (each second counted once, so the pieces sum to the window's), with its two sources;
 //! - conflicts met at hand-in: the pool's `hand-in-conflict` lines (written under every setting, D17 step 2), with their tasks;
 //! - conflicts returned later: the lane's `eject` lines whose `why` is `conflict` or `carry` (and, staged, `with`), and, staged, the
 //!   repairs log's `integrate` entries whose `why` is `main`;
@@ -43,7 +45,8 @@ use serde_json::Value;
 use super::events::{fixed, ts};
 use super::reply;
 use super::sampler;
-use super::task_time::{held, iso_of, since_of};
+use super::task_time::cross::Cross;
+use super::task_time::{self, held, iso_of, since_of};
 use crate::Reply;
 
 mod counts;
@@ -70,6 +73,10 @@ pub struct Logs {
     pub load: Vec<(f64, f64)>,
     /// Each hand-in commit `origin/main` came to hold, with when (464 T13, [`reached`]): a hand landing's or the session's carry.
     pub main: BTreeMap<String, f64>,
+    /// The cross-blocking figure of each piece of the window, `(from, to, figure)` (464 T14, [`task_time::waited`]).
+    pub waited: Vec<(f64, f64, Cross)>,
+    /// Why the figures were not read, empty where they were.
+    pub waited_why: String,
 }
 
 /// WHEN `origin/main` FIRST HELD each hand-in of `pool` made at or after `lo` (464 T13): the time of the first entry of its reflog in
@@ -179,6 +186,8 @@ pub fn read(common: &Path) -> Logs {
         repairs: lines(&text(&common.join("l7r-lane/repairs.jsonl"))),
         load,
         main: BTreeMap::new(),
+        waited: Vec::new(),
+        waited_why: String::new(),
     }
 }
 
@@ -305,19 +314,7 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
         c.hand_in_to_main.said()
     });
     row(&mut out, "tasks that waited on a landing", &|_, m, _| {
-        if m.is_empty() {
-            return "-".to_owned();
-        }
-        m.iter()
-            .map(|(a, b)| {
-                format!(
-                    "`make task-time SINCE={} UNTIL={}`'s cross-blocking row",
-                    iso_of(*a),
-                    iso_of(*b)
-                )
-            })
-            .collect::<Vec<_>>()
-            .join("; ")
+        waited(logs, m)
     });
     row(&mut out, "conflicts met at hand-in", &|_, _, c| {
         tally(c.conflicts_in.len(), &c.conflicts_in)
@@ -346,6 +343,38 @@ pub fn render(logs: &Logs, (lo, hi): (f64, f64)) -> String {
     out
 }
 
+/// A column's cross-blocking cell (464 T14): its pieces' figures summed, each source named, `-` for a setting with no piece.
+fn waited(logs: &Logs, mine: &[(f64, f64)]) -> String {
+    if mine.is_empty() {
+        return "-".to_owned();
+    }
+    if !logs.waited_why.is_empty() {
+        return format!("not read ({})", logs.waited_why);
+    }
+    let mut sum = Cross::default();
+    for piece in mine {
+        let Some((_, _, c)) = logs.waited.iter().find(|(a, b, _)| (*a, *b) == *piece) else {
+            return format!(
+                "not read (no figure for {} to {})",
+                iso_of(piece.0),
+                iso_of(piece.1)
+            );
+        };
+        sum.both += c.both;
+        sum.idle += c.idle;
+        sum.refused += c.refused;
+        sum.n_refused += c.n_refused;
+    }
+    let m = |x: f64| fixed(x / 60.0, 1);
+    format!(
+        "{} min (a free tree during a landing {} min; a handout refused uncarried {} min, {} refused)",
+        m(sum.both),
+        m(sum.idle),
+        m(sum.refused),
+        sum.n_refused
+    )
+}
+
 /// `n` with its parts named, `0` alone where there are none.
 fn tally(n: usize, parts: &[String]) -> String {
     if n == 0 {
@@ -367,23 +396,30 @@ fn by_word(words: &[String]) -> Vec<String> {
     seen.into_iter().map(|(w, n)| format!("{w} {n}")).collect()
 }
 
-/// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR]`: the report for the clone `root` belongs to.
+/// `l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]`: the report for the clone `root`
+/// belongs to, the cross-blocking figures read from the clones' event logs and pool logs (`clones` beside `root`) and the transcripts
+/// under `projects`, `--back` hours before the window, as `make task-time` reads them (464 T14).
 #[must_use]
-pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {
+pub fn cli(args: &[String], root: &Path, (projects, clones): (&Path, &Path), now: f64) -> Reply {
     let specs = [
         Spec::value("--since"),
         Spec::value("--until"),
         Spec::value("--common"),
+        Spec::value("--back"),
     ];
+    let usage = "usage: l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR] [--back 48h]";
     let p = match parse_with(args, &specs, 0) {
         Ok(p) => p,
-        Err(why) => {
-            return reply(
-                String::new(),
-                format!("usage: l7r-gate measure tier-counts [--since 24h|ISO] [--until ISO] [--common DIR]\n{why}\n"),
-                2,
-            )
-        }
+        Err(why) => return reply(String::new(), format!("{usage}\n{why}\n"), 2),
+    };
+    // the same knob and default as `make task-time`'s `BACK=`, so a piece's figure is the one it prints
+    let back = p.text("--back", "48h");
+    let Some(back_h) = back.strip_suffix('h').and_then(|n| n.parse::<f64>().ok()) else {
+        return reply(
+            String::new(),
+            format!("tier-counts: BACK={back}: <N>h\n"),
+            1,
+        );
     };
     let common = match p.text("--common", "") {
         "" => common_git_dir(root),
@@ -401,6 +437,16 @@ pub fn cli(args: &[String], root: &Path, now: f64) -> Reply {
         Ok(w) if w.1 > w.0 => {
             let mut logs = read(&common);
             logs.main = reached(&common, &logs.pool, w.0);
+            let cut: Vec<(f64, f64)> = pieces(&logs.lane, w)
+                .iter()
+                .map(|(_, a, b)| (*a, *b))
+                .collect();
+            match task_time::waited(root, &cut, back_h, (projects, clones)) {
+                Ok(got) => {
+                    logs.waited = cut.iter().zip(got).map(|((a, b), c)| (*a, *b, c)).collect();
+                }
+                Err(why) => logs.waited_why = why,
+            }
             reply(render(&logs, w), String::new(), 0)
         }
         Ok(_) => reply(
