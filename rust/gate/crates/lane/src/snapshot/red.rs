@@ -32,6 +32,7 @@ use serde_json::{json, Value};
 use super::{line, Tier, RED};
 use crate::attribute::{self, Change, Verdict};
 use crate::log;
+use crate::tripwire::{self, Trip};
 
 /// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
 const EVENTS_DIR: &str = "l7r-events";
@@ -329,6 +330,18 @@ fn one(
         .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
+    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again
+    let trips: Vec<Trip> = h.map_or_else(Vec::new, |h| {
+        tripwire::trips(
+            &log::read(t.common),
+            &crate::repairs::read(t.common),
+            hand_ins,
+            &h.feature,
+            &h.tasks,
+            snap.id,
+        )
+    });
+    let subject = tripwire::subject(&trips);
     let e = Ejection {
         branch: STAGING.to_owned(),
         change: sha.to_owned(),
@@ -341,6 +354,7 @@ fn one(
         attempt: snap.attempt.to_string_lossy().into_owned(),
         record_red: Vec::new(),
         owners: Vec::new(),
+        hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
@@ -356,6 +370,22 @@ fn one(
                 short(d),
                 snap.attempt.display()
             ),
+        ),
+        Ejected::Held {
+            revert, trigger, ..
+        } => (
+            true,
+            held(t, snap, &tree, &Held {
+                sha,
+                feature: &feature,
+                tasks: &tasks,
+                units,
+                trips: &trips,
+                subject: &subject,
+                trigger: &trigger,
+                revert: &revert,
+                d,
+            })?,
         ),
         Ejected::Cannot { repair, stops } => (
             false,
@@ -376,4 +406,57 @@ fn one(
         &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "change": sha, "line": said}),
     )?;
     Ok(moved)
+}
+
+/// A change the tripwire holds (461 T180): what [`held`] says and asks of it.
+struct Held<'a> {
+    sha: &'a str,
+    feature: &'a str,
+    tasks: &'a [String],
+    units: &'a [String],
+    trips: &'a [Trip],
+    subject: &'a str,
+    trigger: &'a str,
+    revert: &'a str,
+    d: &'a str,
+}
+
+/// THE TRIPWIRE'S HOLD AT THE TIER (461 T180, `crate::tripwire`'s doc): the change reverted with no repair (its `eject` line naming
+/// the trigger), `make arbiter-ask` run in the tier's tree with the two attempt files under the held task's own feature, and a
+/// `stop` line of the snapshot (`why` `arbiter`) - the line the lane's next step reads (`tripwire::awaiting`) to file the ruling's
+/// one repair once `make arbiter-ruled` records it; the owed line's words, returned. The tier itself goes on: the change is out
+/// of `staging`.
+fn held(t: &Tier, snap: &Snap, tree: &Path, h: &Held) -> Result<String, String> {
+    let attempt = snap.attempt.to_string_lossy();
+    let files = tripwire::files(h.trips, &attempt).join(" ");
+    let mut before: Vec<&str> = h.trips.iter().map(|x| x.before.batch.as_str()).collect();
+    before.dedup();
+    let pin = h.trips.iter().map(|x| x.n).max().unwrap_or(2);
+    let tasks = h.tasks.join(" ");
+    let why = format!(
+        "{} {tasks} was ejected red again (pin {pin}): batch {}, then the correctness tier's snapshot {} ({}). The tier filed no second repair. Rule: continue (the work its repair then does), accept, or a process fault.",
+        h.feature,
+        before.join(", "),
+        snap.id,
+        h.units.join(", ")
+    );
+    let asked = crate::runner::run::ask_in(tree, h.feature, h.subject, &why, &files, &attempt);
+    line(
+        t.common,
+        "stop",
+        &json!({"batch": snap.id, "id": snap.id, "why": "arbiter", "trigger": h.trigger, "spec": h.feature, "tasks": h.tasks,
+                "held": [h.sha], "attempts": files}),
+    )?;
+    Ok(format!(
+        "lane: the correctness tier's snapshot {} ({}) is red in {} - {} {tasks} ({}) red again (pinned before in batch {}), ejected from staging by the revert {}, no repair filed: the round arbiter is owed {} - {asked}; once make arbiter-ruled records its ruling, make lane-start files its repair (why arbiter); develop at {}; its output {attempt}",
+        snap.id,
+        short(snap.s),
+        h.units.join(", "),
+        h.feature,
+        short(h.sha),
+        before.join(", "),
+        short(h.revert),
+        h.trigger,
+        short(h.d)
+    ))
 }

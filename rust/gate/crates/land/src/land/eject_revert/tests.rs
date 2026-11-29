@@ -328,6 +328,49 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
 }
 
 #[test]
+fn a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger() {
+    let w = World::new(
+        "eject-held",
+        &[("docs/notes.md", "The quick brown fox jumps.\n")],
+    );
+    let c = w.on_staging(
+        "451 T2: c",
+        &[("docs/notes.md", "The slow brown fox jumps.\n")],
+    );
+    let l = w.on_staging(
+        "451 T3: l",
+        &[("docs/notes.md", "The slow brown fox leaps.\n")],
+    );
+    let mut e = w.ejection(&c);
+    e.hold = Some("ask:lane-T2".to_owned());
+    let Ejected::Held {
+        revert,
+        trigger,
+        with,
+    } = eject(&w.tree, NOW, &e).unwrap()
+    else {
+        panic!("not held")
+    };
+    assert_eq!(trigger, "ask:lane-T2");
+    let [Back::Carried { old, new }] = with.as_slice() else {
+        panic!("{with:?}")
+    };
+    assert_eq!((old, parent(&w, new)), (&l, revert.clone()));
+    assert_eq!(w.staging(), *new);
+    assert!(w.repairs().is_empty(), "no repair filed");
+    assert_eq!(events(&w), ["revert", "eject"]);
+    let held = &w.log()[1];
+    assert!(held["repair"].is_null());
+    assert_eq!(held["arbiter"], "ask:lane-T2");
+    assert_eq!(
+        (held["change"].as_str(), held["why"].as_str()),
+        (Some(c.as_str()), Some("red"))
+    );
+    assert_eq!(held["attempt"], "/attempts/tier-1-1.log");
+    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), *new);
+}
+
+#[test]
 fn a_later_hand_in_that_cannot_come_back_is_ejected_with() {
     let w = World::new("eject-with-stops", &[("rust/c.rs", "fn c() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);

@@ -955,6 +955,7 @@ mod eject;
 mod fixup;
 mod flaky;
 mod names;
+pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub use fixup::REF as BATCH_REF;
 use names::{features, named, tokens};

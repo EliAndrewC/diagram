@@ -1,0 +1,94 @@
+//! THE CORRECTNESS TIER'S SECOND PIN (feature 461 T180, plan D6 step 4): a task the tier ejected red once, its repair red again on
+//! `staging`, is ejected by the revert and HELD for the round arbiter - no second repair, the ejection's `eject` line naming the
+//! trigger, a `stop` line the lane's `file_ruled` reads, `make arbiter-ask` run in the tier's tree, one owed line naming the ask -
+//! as the lane's runner does for a batch (`runner::run::eject`'s `file_groups` and `trip`).
+
+use super::*;
+
+/// The round arbiter's ask as the tier runs it in its tree: its words kept in the common directory's `asked` file, a bundle named.
+const ASK: &str = concat!(
+    "arbiter-ask:\n\t",
+    r#"@c=$$(git rev-parse --git-common-dir); printf '%s\n' "SUBJECT=$(SUBJECT) FILES=$(FILES) spec=$$SPECIFY_FEATURE dir=$$SPECIFY_FEATURE_DIRECTORY" >> "$$c/asked"; echo "bundle: /tmp/arbiter-$(SUBJECT)/MANIFEST.md""#,
+    "\n"
+);
+
+/// A world whose base holds the ask's Makefile and the feature's spec directory.
+fn world(tag: &str) -> World {
+    let w = World::new(tag);
+    commit(&w.root, "Makefile", ASK);
+    commit(&w.root, "specs/461-x/spec.md", "spec\n");
+    for r in [STAGING, DEVELOP, MAIN] {
+        git(&w.root, &["update-ref", r, "HEAD"]);
+    }
+    w
+}
+
+/// `file` handed in as 461 `task`: the commit on `staging` and its pool log's `done` line.
+fn hand_in_as(w: &World, task: &str, file: &str) -> String {
+    let sha = w.hand_in(file);
+    let line = serde_json::json!({"event": "done", "handed_in": true, "detail": format!("461 {task}"), "commit": sha,
+        "utc": l7r_gate_core::record::repo::utc_now()});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    text.push_str(&format!("{line}\n"));
+    std::fs::write(&log, text).unwrap();
+    sha
+}
+
+#[test]
+fn a_task_ejected_red_twice_by_the_tier_is_held_for_the_arbiter_with_no_second_repair() {
+    let w = world("check-pin");
+    let m = ByFile::new(&["bad.txt", "bad2.txt"]);
+    let first = hand_in_as(&w, "T02", "bad.txt");
+    assert!(step_by(&w, &m, &mut None));
+    assert_eq!(crate::repairs::read(&w.common).len(), 1);
+    // its repair handed in, red again
+    let again = hand_in_as(&w, "T02", "bad2.txt");
+    assert!(step_by(&w, &m, &mut None));
+    // no second repair: the first alone
+    let repairs = crate::repairs::read(&w.common);
+    assert_eq!(repairs.len(), 1, "{repairs:?}");
+    assert_eq!(repairs[0]["ejected"], serde_json::json!([first]));
+    // ejected by the revert all the same, its eject line naming the trigger and no repair
+    let ejects = of(&w, "eject");
+    let held = ejects
+        .iter()
+        .find(|l| l["change"] == again.as_str())
+        .unwrap();
+    assert!(held["repair"].is_null(), "{held}");
+    assert_eq!(held["arbiter"], "ask:lane-T02");
+    assert_eq!(held["why"], "red");
+    assert!(!holds(&w, &w.tip(STAGING), "bad2.txt"));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+    // the hold the lane's next step reads, filing the ruling's repair
+    let awaited = crate::tripwire::awaiting(&crate::log::read(&w.common));
+    assert_eq!(awaited.len(), 1, "{awaited:?}");
+    let batch = held["batch"].as_str().unwrap();
+    assert_eq!(awaited[0].batch, batch);
+    assert_eq!(awaited[0].trigger, "ask:lane-T02");
+    assert_eq!(awaited[0].spec, "461-x");
+    assert_eq!(awaited[0].tasks, ["T02"]);
+    assert_eq!(awaited[0].changes, [again.clone()]);
+    // the ask run in the tier's tree with the two attempt files, under the feature
+    let asked = std::fs::read_to_string(w.common.join("asked")).unwrap();
+    let one = repairs[0]["attempt"].as_str().unwrap();
+    let two = held["attempt"].as_str().unwrap();
+    assert_ne!(one, two);
+    let words = format!("SUBJECT=lane-T02 FILES={one} {two} spec=461-x dir=specs/461-x");
+    assert!(asked.contains(&words), "{asked}");
+    // one owed line for the hold, naming the trigger and the bundle
+    let owed: Vec<Value> = lines(&w.common)
+        .into_iter()
+        .filter(|l| l["event"] == "owed" && l["change"] == again.as_str())
+        .collect();
+    assert_eq!(owed.len(), 1);
+    let said = owed[0]["line"].as_str().unwrap();
+    let (trigger, bundle) = (
+        said.contains("ask:lane-T02"),
+        said.contains("/tmp/arbiter-lane-T02/MANIFEST.md"),
+    );
+    assert!(
+        trigger && bundle && said.contains("no repair filed"),
+        "{said}"
+    );
+}
