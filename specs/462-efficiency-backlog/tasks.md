@@ -268,3 +268,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T616 a SendMessage carrying a BUILDER-BRIEF marker while the builder-reuse knob is fresh is refused by nothing (builder_brief_hooks.rs reads Agent dispatches only), so the knob's value is held by the doc alone (scripts/container/builder-brief.md, 462 T588); a guard of its own, two builders
       research: rendering
+- [ ] T617 [perf] make task-time after T608 (callgrind 2026-11-27T02:00Z-05:00Z --back 6h, measured 2026-11-29: 43.7 -> 36.9 G): read_subagents 13.9 G - each transcript line is split and searched by str::contains five times (spent::usage_rows' "usage", then the four tool words in where_time/columns.rs read_subagents), contains 4.3 G and memchr 3.9 G; events::window::read copies each log whole twice (from_utf8_lossy 1.1 G, universal 1.1 G) before splitting; one pass over a transcript's lines and a borrowed read of a log that is already UTF-8 with no CR are the levers
+      research: rendering

@@ -18,8 +18,6 @@ use l7r_shared::log::civil;
 use l7r_shared::py_text::{repr, strip};
 use serde_json::{Map, Value};
 
-use super::lean;
-
 pub use l7r_gate_core::cohort::truthy;
 pub use l7r_gate_core::record::bundle::{head, py_str};
 
@@ -569,24 +567,6 @@ pub fn load_events(
     Ok(load_all(logs, transcripts, since, until)?.stream)
 }
 
-/// `read_jsonl` of an event log, a line whose top-level `t` is a text outside [since, until] (or empty) left unparsed: the loop of
-/// [`load_all`] drops it, so it is never built (462 T571: the logs are read whole, days of lines, for a window of hours). A line whose
-/// `t` is missing or no text is parsed whole, so its error is raised as before.
-fn read_window(path: &Path, since: &str, until: &str) -> std::io::Result<Vec<Value>> {
-    let bytes = std::fs::read(path)?;
-    let outside = |l: &str| {
-        lean::top_text(l, "t").is_some_and(|t| {
-            t.is_empty() || (!since.is_empty() && *t < *since) || (!until.is_empty() && *t > *until)
-        })
-    };
-    Ok(universal(&String::from_utf8_lossy(&bytes))
-        .split('\n')
-        .map(strip)
-        .filter(|l| !l.is_empty() && !outside(l))
-        .filter_map(|l| serde_json::from_str(l).ok())
-        .collect())
-}
-
 /// The events of every source and the lines set aside from them ([`Loaded`]).
 ///
 /// # Errors
@@ -598,11 +578,27 @@ pub fn load_all(
     since: &str,
     until: &str,
 ) -> Result<Loaded, Raised> {
+    load_cut(logs, transcripts, (since, until), until)
+}
+
+/// [`load_all`] with the stream cut at `stream_until` and the set-aside lines at `until` (462 T608): `make task-time` reads the
+/// [`ASIDE`] lines to the logs' end but the stream only to its window's end, so a stream line past it is never built. A line of the
+/// stream past `stream_until` takes no part in the deduplication either: it is dropped before it, as the caller dropped it after.
+///
+/// # Errors
+///
+/// As [`load_all`].
+pub fn load_cut(
+    logs: &[PathBuf],
+    transcripts: &[PathBuf],
+    (since, until): (&str, &str),
+    stream_until: &str,
+) -> Result<Loaded, Raised> {
     let open = |p: &Path| read_jsonl(p).map_err(|e| format!("OSError: {}: {e}", p.display()));
     let mut rows: Vec<Event> = Vec::new();
     for p in logs {
-        let lines =
-            read_window(p, since, until).map_err(|e| format!("OSError: {}: {e}", p.display()))?;
+        let lines = window::read(p, (since, until), stream_until)
+            .map_err(|e| format!("OSError: {}: {e}", p.display()))?;
         for v in lines {
             match v {
                 Value::Object(m) => rows.push(m),
@@ -632,7 +628,11 @@ pub fn load_all(
         if !get(&e, "t").is_string() {
             return Err("TypeError: an event's time is no text".to_owned());
         }
-        if ASIDE.iter().any(|k| is(&e, "ev", k)) {
+        let is_aside = ASIDE.iter().any(|k| is(&e, "ev", k));
+        if !is_aside && !stream_until.is_empty() && t.as_str() > stream_until {
+            continue;
+        }
+        if is_aside {
             // a `Phase` line has no id, and two steps of one session can end in one second: kept unless repeated whole
             if aside_seen.insert(Value::Object(e.clone()).to_string()) {
                 aside.push(e);
@@ -656,6 +656,8 @@ pub fn load_all(
     aside.sort_by(|a, b| t_text(a).cmp(t_text(b)));
     Ok(Loaded { stream: out, aside })
 }
+
+mod window;
 
 #[cfg(test)]
 pub mod tests;

@@ -604,3 +604,39 @@ fn an_advisor_calls_tokens_are_booked_beside_the_builders_own() {
         "67.6k tokens in and 3.5k out (0 with no count), the advisor's own 34.4k in and 7.5k out beside them (1 with no count); rework:",
     );
 }
+
+/// A usage row's time read raw first (462 T608): a row whose every `"timestamp":` lies outside the window, or is no text, is passed
+/// over unscanned; one a value inside the window or an escaped text leaves unsettled is read whole, its top-level time deciding.
+#[test]
+fn a_usage_row_outside_the_window_is_passed_over_by_its_raw_time() {
+    let row = |top: Value, nested: Value, id: &str| {
+        json!({"timestamp": top, "message": {"id": id, "usage": {"output_tokens": 1},
+            "content": [{"input": {"timestamp": nested}}]}})
+        .to_string()
+    };
+    let rows = [
+        usage("07:00:00", "before", (0, 0, 0, 1)),
+        usage("08:30:00", "inside", (0, 0, 0, 1)),
+        row(
+            json!(at("07:00:00")),
+            json!(at("08:30:00")),
+            "nested-inside",
+        ),
+        row(
+            json!(at("08:30:00")),
+            json!(at("07:00:00")),
+            "nested-outside",
+        ),
+        row(json!(5), json!(5), "no-text"),
+        row(json!(at("08:30:00")), json!(5), "escaped").replacen("08:30", "08\\u003a30", 1),
+        row(json!("not a time"), json!(5), "no-time"),
+    ]
+    .join("\n");
+    let window = (
+        super::super::super::events::ts(&at("08:00:00")).unwrap(),
+        super::super::super::events::ts(&at("09:00:00")).unwrap(),
+    );
+    let mut tokens = super::spent::Tokens::default();
+    tokens.read(Path::new("subagents/agent-a1.jsonl"), &rows, window);
+    assert_eq!(tokens.calls()["a1"], 3);
+}

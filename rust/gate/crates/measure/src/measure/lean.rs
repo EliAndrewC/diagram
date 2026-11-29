@@ -403,5 +403,7 @@ impl<'de> Visitor<'de> for InputSeed {
     }
 }
 
+pub mod raw;
+
 #[cfg(test)]
 mod tests;

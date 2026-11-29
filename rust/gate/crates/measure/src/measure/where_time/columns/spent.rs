@@ -46,7 +46,7 @@ use serde_json::Value;
 
 use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, Raised};
 use super::super::super::feature_report::tables::round_key;
-use super::super::super::lean;
+use super::super::super::lean::{self, raw::Raw};
 use super::super::task_at;
 use super::Agent;
 
@@ -222,7 +222,17 @@ struct Usage {
 /// scanned and never built.
 fn usage_rows(text: &str, (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
     let mut out = Vec::new();
-    for line in text.lines().filter(|l| l.contains("\"usage\"")) {
+    // a row's time read raw first (462 T608): a row every `"timestamp":` of which is outside the window, no time or no text is one
+    // the reading below drops, so it is never scanned (`lean::raw`'s doc says why its top-level time is among them)
+    let outside = |r: Raw<'_>| match r {
+        Raw::Text(t) => ts(t).map_or(true, |at| !(lo..=hi).contains(&at)),
+        Raw::Other => true,
+        Raw::Escaped => false,
+    };
+    for line in text
+        .lines()
+        .filter(|l| l.contains("\"usage\"") && !lean::raw::every(l, "timestamp", outside))
+    {
         let Some(row) = lean::usage_row(line, content) else {
             continue;
         };

@@ -27,7 +27,7 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_shared::guards::event_log_hooks::common_git_dir;
 use serde_json::Value;
 
-use super::events::{fixed, get, hhmm, is, load_all, names, or_s, s, t_of, ts, Event, Raised};
+use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
 use super::reply;
 use super::where_time::columns;
 use crate::Reply;
@@ -174,7 +174,8 @@ pub struct Loaded {
 pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Loaded, Raised> {
     let (mut stream, mut aside) = (Vec::new(), Vec::new());
     for (feature, p) in logs {
-        let got = load_all(std::slice::from_ref(p), &[], since, "")?;
+        // the stream cut at `until` as it is read, the set-aside lines read to the logs' end (462 T608)
+        let got = load_cut(std::slice::from_ref(p), &[], (since, ""), until)?;
         let tag = |mut e: Event| {
             e.insert("feature".to_owned(), Value::String(feature.clone()));
             e
