@@ -1,1 +1,1 @@
-{"file":"/home/agent/.claude/settings.json","reason":"adding an operation - statusLine.refreshInterval so the status line's page-session segment redraws while a window idles (the GM, 2026-11-24)","at":1795537482.1137745}
+{"file":"/home/agent/.claude/settings.json","reason":"the GM 2026-11-29: turn the rust-analyzer language server off (461 T157) - its plugin set to false","at":1795961326.743619}
