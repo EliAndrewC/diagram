@@ -657,9 +657,6 @@ pub struct Target {
     pub class: &'static str,
     pub how: &'static str,
     pub segment: String,
-    /// The segment uncut (462 T570): make-only pairs a statement's words with it, a long statement's last word, its path, lost to
-    /// `segment`'s cut; `segment` keeps the cut for `readme_hooks`' `SEGMENT_KEPT`.
-    pub whole: String,
     pub program: Option<String>,
     pub head: String,
     /// Whether a redirect (`> f`, `>> f`) is the write, not its program (451 T427: the context cap's wrap-up band judges where a
@@ -933,7 +930,6 @@ fn place(
             path,
             how,
             segment: shown.chars().take(120).collect(),
-            whole: shown.to_string(),
             program: if k == 0 { program.take() } else { None },
             head: command_head(&shown),
             redirect: k >= first_redirect,
