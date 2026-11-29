@@ -492,3 +492,41 @@ fn a_change_carried_back_after_an_ejection_lands_and_its_moved_done_ref_is_delet
         "only the ejected change's ref stays"
     );
 }
+
+/// A candidate that cannot merge `origin/main` files its ONE `integrate` entry and ends its batch; the next poll forms no batch while
+/// neither `develop` nor `origin/main` has moved (464 T11: a batch formed and ended on every poll), and forms one as soon as main moves.
+#[test]
+fn a_snapshot_that_cannot_merge_main_waits_until_develop_or_main_moves() {
+    let w = world("lane-snapshot-unmerged");
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    put(&w.clone, "a.txt", "z\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main writes a.txt too"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "main");
+    assert!(
+        w.owed()[0].contains("does not merge clean with origin/main"),
+        "{:?}",
+        w.owed()
+    );
+    // neither tip moved: no batch, no line
+    let lines = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), lines);
+    // main moves (still in conflict): the next snapshot forms at once and files its own entry
+    put(&w.clone, "b.txt", "b\n");
+    git(&w.clone, &["add", "-A"]);
+    git(&w.clone, &["commit", "-qm", "main moves"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(repairs::read(&w.common).len(), 2);
+    assert_eq!(step(&l), Ok(false));
+}

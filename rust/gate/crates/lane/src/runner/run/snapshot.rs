@@ -36,7 +36,7 @@
 //! A RED (464 T02, [`red`]): a red only in what one pass fixes waits for T120's ONE fix-up builder on the candidate's ref; any other
 //! placed red, a first-pass row naming a change and the change a bisection by prefix finds are ejected by a revert made on the
 //! candidate AND on `staging`'s tip; a push that fails twice, and a candidate whose merge of main does not end clean, are ONE
-//! `integrate` entry each and the batch's end.
+//! `integrate` entry each and the batch's end - the unmerged one quiet, no batch formed, until `develop` or `origin/main` moves (T11).
 
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -148,11 +148,24 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
     last.get("hold").filter(|h| h.is_object())
 }
 
-/// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago.
+/// THE QUIET RULE (the module's doc, (c)): the last batch a hold ended froze `d` and asked its row under [`HOLD_RECHECK_S`] ago; or
+/// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
+/// which waits with no recheck until either tip moves (464 T11): the merge reads only the two tips, so a second asks nothing new.
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
-    last_hold(lane).is_some_and(|h| {
+    let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
-    })
+    });
+    held || {
+        let main = git(
+            &l.clone_dir(),
+            &["rev-parse", "-q", "--verify", "origin/main"],
+        )
+        .1;
+        let key = red::unmerged_key(d, main.trim());
+        repairs::read(l.common)
+            .iter()
+            .any(|e| e["batch"] == key.as_str())
+    }
 }
 
 /// THE STEP under the staged setting, the tree's lock the caller's (`super::step`): `develop`'s snapshot formed and run where it holds

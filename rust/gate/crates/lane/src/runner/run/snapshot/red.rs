@@ -700,6 +700,11 @@ pub(in crate::runner::run) fn push_failed(
     Ok(format!("lane: batch {} (develop's snapshot {}) green but its push failed twice ({line}) - filed as integrate repair {repair}, nothing ejected: the changes stay on develop for the next snapshot: {attempt}", s.id, short(s.d)))
 }
 
+/// The `batch` of [`unmerged`]'s entry for the snapshot `d` and `origin/main` at `main`: the quiet rule reads it (464 T11).
+pub(in crate::runner::run) fn unmerged_key(d: &str, main: &str) -> String {
+    format!("main-{d}-{main}")
+}
+
 /// The candidate's merge of `origin/main` that does not end clean: ONE `integrate` entry `why` `main` (its `batch`
 /// `main-<snapshot>-<main>`, filed once), the batch's end line.
 pub(in crate::runner::run) fn unmerged(
@@ -716,7 +721,7 @@ pub(in crate::runner::run) fn unmerged(
         tasks: Vec::new(),
         kind: l7r_shared::builder_queue::repairs::INTEGRATE.to_owned(),
         ejected: Vec::new(),
-        batch: format!("main-{d}-{main}"),
+        batch: unmerged_key(d, &main),
         why: "main".to_owned(),
         units: Vec::new(),
         attempt: String::new(),
