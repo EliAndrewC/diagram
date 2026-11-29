@@ -708,3 +708,88 @@ fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
     b.states[1] = State::Landed;
     assert_eq!(flagged(&b, 1, &known, ""), "");
 }
+
+/// 461 T136, plan D21 step 3's rules (ii) and (iii): a `waits=` on a task whose newest hand-in is ejected waits whatever its refs
+/// say, and a box the ejected change filed waits on the ejected task as if its line said `waits=`, until the task's repair is on
+/// `develop`; a box the change only edited is not one it filed.
+#[test]
+fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
+    assert_eq!(
+        filed_in("+- [ ] T7 new\n-- [ ] T3 old\n+- [ ] T3 old, edited\n+- [x] T1 x\n+  - [ ] T8 indented\n context"),
+        vec!["T7".to_owned()]
+    );
+    let (_dir, clone) = world(
+        "ejected",
+        "T3 fix files=a\nT7 fix files=b\nT8 fix files=c waits=T3\n",
+        POOL,
+    );
+    let common = clone.join(".git");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "base"]);
+    put(
+        &clone.join("specs/451-x/tasks.md"),
+        "- [x] T1 landed\n  - [X] T2 landed, indented\n- [ ] T3 open, its section written\nT4 no box\n- [x]\n- [ ] T7 filed by T3's builder\n",
+    );
+    git(&clone, &["commit", "-q", "-am", "451 T3: the change"]);
+    let change = String::from_utf8(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_owned();
+    let done = |sha: &str| {
+        format!("{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{sha}\",\"handed_in\":true}}\n")
+    };
+    put(&common.join(LOG), &done(&change));
+    let trees = crate::builder_pool::read(&common);
+    let dir = clone.join("specs/451-x");
+    // nothing ejected: T7 and T8 wait on nothing of this rule (T8 on T3, never done)
+    let f = facts(&clone, &common, &dir, &trees);
+    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
+    let eject =
+        serde_json::json!({"batch": "check-1", "change": change, "repair": "r2", "why": "red"});
+    crate::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    let f = facts(&clone, &common, &dir, &trees);
+    assert_eq!(f.ejected, [("T3".to_owned(), "r2".to_owned())].into());
+    assert_eq!(f.filed, [("T7".to_owned(), "T3".to_owned())].into());
+    let entries = parse(&std::fs::read_to_string(dir.join("queue.txt")).unwrap()).unwrap();
+    let states = states(&entries, &f);
+    assert_eq!(
+        states[1],
+        State::Waiting(
+            "T3 (ejected; its change filed this box - until its repair is on develop)".to_owned()
+        )
+    );
+    // T8's waits=T3 is not met though T3 is done and its ref gone: its hand-in is ejected
+    assert_eq!(states[2], State::Waiting("T3".to_owned()));
+    // the repair's hand-in on develop answers the box; T3 itself, no longer ejected, is the queue's as before
+    git(
+        &clone,
+        &["commit", "-q", "--allow-empty", "-m", "451 T3 repair r2"],
+    );
+    let repair = String::from_utf8(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&clone)
+            .args(["rev-parse", "HEAD"])
+            .output()
+            .unwrap()
+            .stdout,
+    )
+    .unwrap()
+    .trim()
+    .to_owned();
+    put(&common.join(LOG), &(done(&change) + &done(&repair)));
+    // no develop yet: still waiting
+    let waits = facts(&clone, &common, &dir, &trees).filed;
+    assert!(!waits.is_empty());
+    git(&clone, &["update-ref", "refs/heads/develop", &repair]);
+    let f = facts(&clone, &common, &dir, &trees);
+    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
+}

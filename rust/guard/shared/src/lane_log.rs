@@ -302,20 +302,23 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
         .log
         .iter()
         .any(|l| l["event"] == "landed" && listed(l, "landed").any(|s| names(&h.commit, s)));
-    if w.on_main.contains(&h.commit) || landed_line {
+    // EJECTED IS ASKED BEFORE LANDED (461 T136, plan D21's table): a change reverted on a shared branch stays in its ancestry
+    if held_and_not_ejected(
+        &h.commit,
+        w.on_main.contains(&h.commit) || landed_line,
+        w.log,
+    ) {
         return HandInState::Landed;
     }
-    // the last line naming it an `eject`, or the `landed` line that ended its batch listing it as ejected (461 T15: read as `waiting`
-    // there, an ejected hand-in formed a batch again)
-    let last = w.log.iter().rev().find(|l| mentions(l, &h.commit));
-    let ended_out =
-        |l: &&Value| l["event"] == "landed" && listed(l, "ejected").any(|s| names(&h.commit, s));
-    let ejected = last.filter(|l| l["event"] == "eject" || ended_out(l));
+    // the last line settling it an `eject`, or the `landed` line that ended its batch listing it as ejected (461 T15: read as
+    // `waiting` there, an ejected hand-in formed a batch again) - [`ejected`], whose later batch or snapshot line listing the chain
+    // undoes nothing (461 T136: the last line merely NAMING it was asked until then)
+    let ejected = ejected(&h.commit, w.log);
     let open = w
         .batches
         .iter()
         .find(|b| b.open() && b.changes.iter().any(|c| names(&h.commit, c)));
-    if let (Some(b), None) = (open, ejected) {
+    if let (Some(b), false) = (open, ejected) {
         return HandInState::InBatch(b.id.clone());
     }
     if superseded(h, w.all) {
@@ -323,7 +326,7 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
     }
     // 461 T90: a build half batched alone was refused at its tick for the plan section its closing half writes, and the refusal,
     // naming no change, stopped the runner with every later batch behind it (462-4, 2026-11-28)
-    if ejected.is_none() {
+    if !ejected {
         return if h.build_half {
             HandInState::OnClosingHalf
         } else {
@@ -342,6 +345,71 @@ pub fn state(h: &HandIn, w: &World) -> HandInState {
             .unwrap_or_default()
             .to_owned(),
     )
+}
+
+/// WHETHER `commit` IS EJECTED (461 T136, plan D21): the last line of `log` that settles its fate - an `eject` line naming it as its
+/// `change`, or a `landed` line listing it under `ejected` or `landed` - is an ejection. A `batch`, `run`, `carry`, `push` or
+/// `revert` line settles nothing: under the staged setting a change reverted on `staging` stays in the first-parent chain a later
+/// snapshot's or batch's line lists (D21, "the failing commit staying in the ancestry"), and stays ejected there; a `landed` line
+/// listing it as landed (the origin lane's batch that took it again) ends the ejection. A decision where the plan is silent on a
+/// commit ejected and then landed whole by its own sha: the later line wins.
+#[must_use]
+pub fn ejected(commit: &str, log: &[Value]) -> bool {
+    log.iter()
+        .rev()
+        .find_map(|l| match l["event"].as_str().unwrap_or_default() {
+            "eject" if l["change"].as_str().is_some_and(|c| names(commit, c)) => Some(true),
+            "landed" if listed(l, "ejected").any(|s| names(commit, s)) => Some(true),
+            "landed" if listed(l, "landed").any(|s| names(commit, s)) => Some(false),
+            _ => None,
+        })
+        .unwrap_or(false)
+}
+
+/// THE ONE QUESTION "DOES THE BRANCH HOLD THIS HAND-IN" (461 T136, plan D21's table of readers): `held` - the reader's own reading of
+/// the ref (`builder_done::held_by`'s author time and subject, which ancestry implies, or a `landed` line) - AND not [`ejected`].
+/// Every reader of D21's table asks it: [`state`], the lane's `landed_on` (its `on_main`, and so the step's deletion of a landed
+/// change's done ref), the runner's `on_origin` and its batch-end deletion, `builder_done::uncarried` and the queue's `carried`.
+/// Under the staged setting the failing commit and its revert are both in `develop`'s and main's ancestry (D21 step 3), so a
+/// reader asking the ref alone would read an ejected change as landed.
+#[must_use]
+pub fn held_and_not_ejected(commit: &str, held: bool, log: &[Value]) -> bool {
+    held && !ejected(commit, log)
+}
+
+/// [`held_and_not_ejected`] over a set the reader read held: those of `held` not [`ejected`].
+#[must_use]
+pub fn less_ejected(held: BTreeSet<String>, log: &[Value]) -> BTreeSet<String> {
+    held.into_iter()
+        .filter(|c| held_and_not_ejected(c, true, log))
+        .collect()
+}
+
+/// THE EJECTED HAND-IN OF A TASK (461 T136, D21 step 3's rules (i), (ii) and (iii)): the newest hand-in of `all` (the pool log's, in
+/// its order) of `feature`'s `task`, where it is [`ejected`] - with the repair its last `eject` line names (empty where none does).
+/// A later hand-in of the task (its repair's, or any other) answers it: then none.
+#[must_use]
+pub fn ejected_task<'a>(
+    all: &'a [HandIn],
+    log: &[Value],
+    feature: &str,
+    task: &str,
+) -> Option<(&'a HandIn, String)> {
+    let newest = all
+        .iter()
+        .rev()
+        .find(|h| h.feature == feature && h.tasks.iter().any(|t| t == task))?;
+    if !ejected(&newest.commit, log) {
+        return None;
+    }
+    let repair = log
+        .iter()
+        .rev()
+        .find(|l| l["event"] == "eject" && mentions(l, &newest.commit))
+        .and_then(|l| l["repair"].as_str())
+        .unwrap_or_default()
+        .to_owned();
+    Some((newest, repair))
 }
 
 /// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task of its feature: [`state`]'s `superseded`,

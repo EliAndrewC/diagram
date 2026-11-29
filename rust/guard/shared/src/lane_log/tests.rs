@@ -415,3 +415,67 @@ fn a_later_hand_in_off_the_lane_supersedes_and_the_waiting_are_read_with_origin_
         .collect();
     assert_eq!(waits, [B, C]);
 }
+
+/// 461 T136, plan D21: EJECTED IS ASKED BEFORE LANDED. A change reverted on `staging` stays in the ancestry, so the ref reads it held;
+/// the last line settling its fate is its `eject`, which a later batch or snapshot line listing the chain does not undo, and a
+/// `landed` line listing it as landed does.
+#[test]
+fn an_ejected_change_is_not_landed_though_the_ref_holds_it() {
+    use super::{ejected, held_and_not_ejected, less_ejected};
+    let revert =
+        json!({"event": "revert", "branch": "refs/heads/staging", "reverted": A, "to": "r"});
+    let eject =
+        json!({"event": "eject", "batch": "check-1", "change": A, "repair": "r7", "why": "red"});
+    let later = json!({"event": "batch", "batch": "461-2", "changes": [A, B]});
+    assert!(!ejected(A, &[]));
+    assert!(!ejected(A, &[revert.clone()]));
+    assert!(ejected(A, &[revert.clone(), eject.clone()]));
+    assert!(ejected(&A[..10], &[eject.clone()]));
+    assert!(ejected(A, &[eject.clone(), later.clone()]));
+    assert!(!ejected(B, &[eject.clone(), later.clone()]));
+    let out = json!({"event": "landed", "batch": "461-1", "landed": [], "ejected": [&A[..10]]});
+    assert!(ejected(A, &[out]));
+    let took = json!({"event": "landed", "batch": "461-3", "landed": [A], "ejected": []});
+    assert!(!ejected(A, &[eject.clone(), took.clone()]));
+    assert!(held_and_not_ejected(A, true, &[eject.clone(), took]));
+    assert!(!held_and_not_ejected(A, true, &[eject.clone()]));
+    assert!(!held_and_not_ejected(B, false, &[]));
+    let held: BTreeSet<String> = [A.to_owned(), B.to_owned()].into();
+    assert_eq!(
+        less_ejected(held, &[revert.clone(), eject.clone()]),
+        [B.to_owned()].into()
+    );
+    // the state: held by the ref (on `on_main`) and ejected reads ejected, not landed
+    let a = hand_in("461", &["T01"], A);
+    let all = vec![a.clone()];
+    let on_main: BTreeSet<String> = [A.to_owned()].into();
+    let log = [revert, eject, later];
+    let b = batches(&log);
+    let w = World {
+        hand_ins: &all,
+        all: &all,
+        on_main: &on_main,
+        log: &log,
+        batches: &b,
+    };
+    assert_eq!(state(&a, &w), HandInState::Ejected("r7".to_owned()));
+}
+
+/// 461 T136, D21 step 3's rules (i)-(iii): a task's NEWEST hand-in, ejected, with its repair; a later hand-in of the task answers it.
+#[test]
+fn a_task_s_ejected_hand_in_is_its_newest_one_ejected() {
+    use super::ejected_task;
+    let pool = [done("u1", "461 T01", A), done("u2", "461 T02,T03", B)];
+    let all = hand_ins(&pool);
+    let eject =
+        json!({"event": "eject", "batch": "check-1", "change": B, "repair": "r4", "why": "red"});
+    let log = [eject];
+    assert_eq!(ejected_task(&all, &log, "461", "T01"), None);
+    let (h, repair) = ejected_task(&all, &log, "461", "T03").expect("T03's hand-in is ejected");
+    assert_eq!((h.commit.as_str(), repair.as_str()), (B, "r4"));
+    assert_eq!(ejected_task(&all, &log, "451", "T03"), None);
+    assert_eq!(ejected_task(&all, &log, "461", "T09"), None);
+    let again = hand_ins(&[pool[0].clone(), pool[1].clone(), done("u3", "461 T03", C)]);
+    assert_eq!(ejected_task(&again, &log, "461", "T03"), None);
+    assert!(ejected_task(&again, &log, "461", "T02").is_some());
+}

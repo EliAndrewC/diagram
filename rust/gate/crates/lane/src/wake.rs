@@ -307,11 +307,12 @@ pub fn waiting_on(common: &Path) -> Vec<HandIn> {
             .map(str::to_owned)
             .collect();
     // `origin/main` not yet asked: a hand-in it holds reads as waiting here, and is dropped below (the Stop rule's assembly, 461 T63)
-    let waiting = l7r_shared::lane_log::waiting_unasked(&all, &refs, &log::read(common));
+    let lane = log::read(common);
+    let waiting = l7r_shared::lane_log::waiting_unasked(&all, &refs, &lane);
     if waiting.is_empty() {
         return waiting;
     }
-    let on_main = log::landed_on(common, "origin/main", &waiting);
+    let on_main = log::landed_on(common, "origin/main", &waiting, &lane);
     waiting
         .into_iter()
         .filter(|h| !on_main.contains(&h.commit))

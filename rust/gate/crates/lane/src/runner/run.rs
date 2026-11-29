@@ -196,7 +196,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
-    let on_main = log::landed_on(&l.clone_dir(), "origin/main", &hand_ins);
+    let on_main = log::landed_on(&l.clone_dir(), "origin/main", &hand_ins, &lane);
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
@@ -325,7 +325,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         let tree = bring(l, id)?;
         b.tree.clone_from(&tree);
         let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
-        let on_main = log::landed_on(&tree, "HEAD", &set);
+        let on_main = log::landed_on(&tree, "HEAD", &set, &log::read(l.common));
         // read landed ONCE: a halving asks again for a change read landed beside a red sibling (repair r11 of 461 T77/T79)
         let fresh = |s: &&String| on_main.contains(*s) && !b.landed.contains(*s);
         let fresh: Vec<String> = shas.iter().filter(fresh).cloned().collect();
@@ -556,12 +556,15 @@ fn ended_batch(
     said: Option<String>,
     runs: usize,
 ) -> Result<(), String> {
+    // an ejected change's ref stays for its repair to supersede (461 T136, plan D21's table): `landed` asked less the ejected
+    let lane = log::read(l.common);
+    let gone = l7r_shared::lane_log::less_ejected(landed.iter().cloned().collect(), &lane);
     for (name, sha) in done_refs(l.common) {
-        if landed.contains(&sha) {
+        if gone.contains(&sha) {
             let _ = git(l.common, &["update-ref", "-d", &name, &sha]);
         }
     }
-    let lines = log::batches(&log::read(l.common))
+    let lines = log::batches(&lane)
         .into_iter()
         .rev()
         .find(|b| b.id == id)
@@ -680,10 +683,13 @@ fn spec_of(tree: &Path, id: &str, feature: &str) -> Result<String, String> {
 
 /// Whether `origin/main`, fetched, holds every one of `shas` (Recovery's rule): how a landing whose `make` did not end 0 is read -
 /// GNU make ends 2 for any recipe that failed, so the landing's own exit 3 (pushed, other sessions' edits merged) arrives as 2.
-fn on_origin(tree: &Path, shas: &[&str]) -> bool {
+/// EJECTED BEFORE LANDED (461 T136, plan D21's table): held by the ref and not ejected (`lane_log::less_ejected`, over `log`, the
+/// lane's) - under the staged setting an ejected change and its revert both reach main.
+fn on_origin(tree: &Path, shas: &[&str], log: &[Value]) -> bool {
     let _ = git(tree, &["fetch", "-q", "origin", "main"]);
     let wanted: Vec<String> = shas.iter().map(|s| (*s).to_owned()).collect();
-    held_by(tree, "refs/remotes/origin/main", &wanted).len() == wanted.len()
+    let held = held_by(tree, "refs/remotes/origin/main", &wanted);
+    l7r_shared::lane_log::less_ejected(held, log).len() == wanted.len()
 }
 
 /// The carry's own line where the lane's tree held unfinished work before it picked anything (`land/carry.rs`'s `carry: refused -
@@ -801,7 +807,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
     let set: Vec<String> = shas.iter().map(|s| short(s)).collect();
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
-    let pushed = code == 0 || on_origin(tree, &shas);
+    let pushed = code == 0 || on_origin(tree, &shas, &log::read(l.common));
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let push_failed = (!pushed && code != -1)
         .then(|| output.lines().find(|x| x.contains(PUSH_FAILED)))
