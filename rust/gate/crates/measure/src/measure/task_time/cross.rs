@@ -11,8 +11,10 @@
 //! - A FREE POOL TREE NOT HANDED OUT WHILE A LANDING RAN (the pool's log, `builder-pool.log`, every clone's, [`super::held::holds`];
 //!   the landings' spans, each attempt's `land` `end` line, `t0` to `t1`): each second of a landing's span, the trees standing free
 //!   from a holder's release to the tree's next handout or, with none logged, the window's end, at most the open builder places
-//!   (`L7R_BUILDERS`, by default the pool's own settled count `l7r_shared::builder_queue::BUILDERS`, less the trees held then; the
-//!   row names the count it ran at - 461 T167: a copy of 3 here read 0.0 min at 3.95 trees held by construction, the night of
+//!   (each second the count the pool's latest handout line at or before it names - its `builders`, written since 461 T189 - and
+//!   before any line names one `L7R_BUILDERS`, by default the pool's own settled count `l7r_shared::builder_queue::BUILDERS`; less
+//!   the trees held then. 461 T189: read from the knob at report time alone, the stretch at three builders of 2026-11-27 10:00Z to
+//!   13:00Z read 81.6 min at the new default 4 against 16.9 at 3; the row names the counts it ran at - 461 T167: a copy of 3 here read 0.0 min at 3.95 trees held by construction, the night of
 //!   2026-11-27 02:00Z to 07:00Z, so the row could not compare three builders with four). A span with no later handout counts to the window's end (461 T33): ended
 //!   at the next handout alone, a closed window's figure grew as later handouts reached the log (2026-11-27T02:00Z to 14:29Z read
 //!   32.3 min at 14:40Z and 53.7 at 17:55Z), so a tree freed and never retaken counts too, held under the places left open.
@@ -51,7 +53,7 @@ static TASK: LazyLock<Regex> = LazyLock::new(|| re(r#"\sT=["']?([^\s"',]+)"#));
 pub const CAP: usize = l7r_shared::builder_queue::BUILDERS;
 
 /// The figure and its sources, in seconds.
-#[derive(Debug, Clone, Copy, PartialEq, Default)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct Cross {
     /// A free pool tree not handed out while a landing ran.
     pub idle: f64,
@@ -61,10 +63,94 @@ pub struct Cross {
     pub n_refused: usize,
     /// The row's figure: each second once, the larger source there.
     pub both: f64,
-    /// The builder places read.
+    /// The builder places read where no handout line names a count (`L7R_BUILDERS` or the settled count).
     pub cap: usize,
+    /// The window's seconds at each count of builder places: the count, whether a handout line logged it, the seconds (461 T189).
+    pub ran: Vec<(usize, bool, f64)>,
     /// Pool trees held, each second once a tree: the window's tree-seconds (451 T532).
     pub held: f64,
+}
+
+impl Cross {
+    /// `other`'s figures added to these (a column of `make tier-counts` summing its pieces), its counts' seconds with them.
+    pub fn add(&mut self, other: &Self) {
+        self.both += other.both;
+        self.idle += other.idle;
+        self.refused += other.refused;
+        self.n_refused += other.n_refused;
+        self.held += other.held;
+        for &(n, logged, secs) in &other.ran {
+            self.count(n, logged, secs);
+        }
+    }
+
+    /// `secs` more at `n` places, `logged` or not.
+    fn count(&mut self, n: usize, logged: bool, secs: f64) {
+        match self
+            .ran
+            .iter_mut()
+            .find(|(m, l, _)| (*m, *l) == (n, logged))
+        {
+            Some(r) => r.2 += secs,
+            None => self.ran.push((n, logged, secs)),
+        }
+    }
+}
+
+/// The counts the window ran at, as the row and the tier-counts cell name them: `4 for 120.0 min, 3 unlogged for 60.0 min`.
+#[must_use]
+pub fn ran_said(ran: &[(usize, bool, f64)]) -> String {
+    if ran.is_empty() {
+        return "none read".to_owned();
+    }
+    ran.iter()
+        .map(|(n, logged, secs)| {
+            let how = if *logged { "" } else { " unlogged" };
+            format!("{n}{how} for {} min", super::m(*secs))
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// The counts of builder places the window ran at, for the table's row: `4`, or `3, 4 unlogged`; [`Cross::cap`] where none was read.
+#[must_use]
+pub fn places(c: &Cross) -> String {
+    if c.ran.is_empty() {
+        return c.cap.to_string();
+    }
+    c.ran
+        .iter()
+        .map(|(n, logged, _)| {
+            if *logged {
+                n.to_string()
+            } else {
+                format!("{n} unlogged")
+            }
+        })
+        .collect::<Vec<_>>()
+        .join(", ")
+}
+
+/// Each handout line of the pool logs `texts` that names its builder count (`builders`, 461 T189): when, and the count, in time
+/// order.
+#[must_use]
+pub fn places_in(texts: &[String]) -> Vec<(f64, usize)> {
+    let mut out = Vec::new();
+    for text in texts {
+        for v in text
+            .lines()
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        {
+            let field = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
+            let n = v.get("builders").and_then(Value::as_u64);
+            let opens = super::held::opens(&field("event"), &holder(&field("detail")).1);
+            if let (true, Some(n), Ok(at)) = (opens, n, ts(&field("utc"))) {
+                out.push((at, usize::try_from(n).unwrap_or(usize::MAX)));
+            }
+        }
+    }
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    out
 }
 
 /// One task's done commits: when, and the tasks the `done` row names.
@@ -187,14 +273,27 @@ fn gaps(holds: &[Hold]) -> Vec<(f64, f64)> {
     out
 }
 
-/// The figure (the module's doc) over the window `(lo, hi)`, `cap` the builder places.
+/// The figure (the module's doc) over the window `(lo, hi)`, `cap` the builder places throughout.
 #[must_use]
 pub fn measure(
     holds: &[Hold],
     batches: &[Batch],
     refused: &[(f64, f64)],
-    (lo, hi): (f64, f64),
+    window: (f64, f64),
     cap: usize,
+) -> Cross {
+    measure_at(holds, batches, refused, window, (cap, &[]))
+}
+
+/// The figure over the window `(lo, hi)`, the builder places each second the count of the latest of `logged` ([`places_in`]) at or
+/// before it, else `cap` (461 T189).
+#[must_use]
+pub fn measure_at(
+    holds: &[Hold],
+    batches: &[Batch],
+    refused: &[(f64, f64)],
+    (lo, hi): (f64, f64),
+    (cap, logged): (usize, &[(f64, usize)]),
 ) -> Cross {
     let free = gaps(holds);
     let landings: Vec<(f64, f64)> = batches
@@ -206,6 +305,7 @@ pub fn measure(
         cuts.extend([*x, *y]);
     }
     cuts.extend(holds.iter().flat_map(|h| [h.from, h.until]));
+    cuts.extend(logged.iter().map(|(t, _)| *t));
     cuts.retain(|t| t.is_finite() && lo <= *t && *t <= hi);
     cuts.sort_by(f64::total_cmp);
     cuts.dedup();
@@ -217,12 +317,17 @@ pub fn measure(
     };
     for w in cuts.windows(2) {
         let (mid, span) = (f64::midpoint(w[0], w[1]), w[1] - w[0]);
+        let (places, was_logged) = logged
+            .iter()
+            .rfind(|(t, _)| *t <= mid)
+            .map_or((cap, false), |(_, n)| (*n, true));
+        out.count(places, was_logged, span);
         let held = holds
             .iter()
             .filter(|h| h.from <= mid && mid < h.until)
             .count();
         let idle = if inside(&landings, mid) > 0 {
-            inside(&free, mid).min(cap.saturating_sub(held))
+            inside(&free, mid).min(places.saturating_sub(held))
         } else {
             0
         };
@@ -252,8 +357,9 @@ pub fn said(c: &Cross) -> String {
     format!(
         "A task waited on a landing (cross-blocking): {} min, in the tasks' side's blocking. Counted once a second, the larger of its \
          two sources there: a free pool tree not handed out while a landing ran: {} min (a tree free from a release to its next \
-         handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than {} trees were held, \
-         `L7R_BUILDERS` or the pool's settled count; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
+         handout or the window's end, during a landing's span - its `land` end line's start to its end - while fewer than the builder places were held - \
+         {} - each second the count the pool's latest handout line names, before any names one `L7R_BUILDERS` or the pool's settled \
+         count, {}, said unlogged; the pool's log `builder-pool.log` and the event log); a handout refused while its task's done commit was not \
          carried: {} min ({} refused) (a main session's failed `make builder-tree` or `make builder-brief` whose task has a `done` \
          row in the pool's log and no carry since, to its next handout or carry). Not in the records: whether the queue held a READY \
          entry while a tree stood free (its states are never logged, so the first source is an upper bound: a free tree is taken to \
@@ -262,6 +368,7 @@ pub fn said(c: &Cross) -> String {
          not counted again (451 T510).\n",
         m(c.both),
         m(c.idle),
+        ran_said(&c.ran),
         c.cap,
         m(c.refused),
         c.n_refused

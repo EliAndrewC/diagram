@@ -763,7 +763,8 @@ fn waited_in(g: &Gathered, window: (f64, f64)) -> cross::Cross {
     };
     let refused = cross::refusals(&records, window.1);
     let cap = cross::cap_of(std::env::var("L7R_BUILDERS").ok().as_deref());
-    cross::measure(&g.holds, &g.batches, &refused, window, cap)
+    let logged = cross::places_in(&g.pools);
+    cross::measure_at(&g.holds, &g.batches, &refused, window, (cap, &logged))
 }
 
 /// The cross-blocking figure of each of `pieces` (464 T14, for `make tier-counts`): what `make task-time SINCE=<from> UNTIL=<to>`
