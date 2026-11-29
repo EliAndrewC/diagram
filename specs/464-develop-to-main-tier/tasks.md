@@ -61,3 +61,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T72 a voided fix-up's own findings stay red: tier_review::state reads a finding filed on a fix-up commit that a cut voided (dropped from the batch) as open, so the next fix-up is briefed to fix code the batch no longer holds (rust/gate/crates/reviews/src/reviews/tier_review.rs state/answered; its test a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a_voided_fix_up_answers_nothing asserts review f3 scope red after the void) - decide whether a voided commit's own findings are moot, found by 464 T64
       research: rendering
+- [ ] T73 [perf] a tier-review verdict kept per change by its git patch-id (464 T65's part 3, split out; T53 matches only the exact commit): a re-formed batch carries each change onto a new base as a new commit, so the lane's bundle writer looks each up by patch-id and lists a passed one under 'Changes already reviewed' (lane-24's 23 carried changes were the session's prompt, not tooling); an open finding on a change keeps it whole, as T50's rule
+      research: rendering
