@@ -6,9 +6,10 @@
 //! place, and a path that is a directory (a `make`, a `git` subcommand or a Python program writes where the shell stands).
 //! A GIT WRITE BY THE FILES IT NAMES (461 T148: the coordinating session's clone took 4 held files through git the guard never
 //! saw, `dev/measurements/2026-11-29/461-t92-t148/results.md`): `checkout <rev> -- <paths>` (or `checkout <rev> <paths>`,
-//! `--ours`/`--theirs` on paths), `restore <paths>` (not `--staged` alone, the index), `apply <patch>`'s `---`/`+++` files (not
-//! `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git runs and kept even where it names a
-//! directory, since git writes the files under it; and `stash pop|apply`, whose files only git could read, as a write of where git
+//! `--ours`/`--theirs` on paths, a sole `checkout <path>` that is on disk), `restore <paths>` (not `--staged` alone, the index),
+//! `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
+//! runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`
+//! whose patch the hook cannot read or the same command writes first, whose files only git could read, as a write of where git
 //! runs. A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]).
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 // GUARD_EDIT_OK: feature 461 T148 - the coordinator guard sees a git write of a held file
@@ -67,8 +68,9 @@ pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, V
     (ops, flags)
 }
 
-/// The files a git write names, relative to `at` where git runs (the module's head); empty for every other git command.
-fn git_named(sub: &str, args: &[String], at: &str) -> Vec<String> {
+/// The files a git write names, relative to `at` where git runs (the module's head), `earlier` the files the command's
+/// earlier targets write; empty for every other git command.
+fn git_named(sub: &str, args: &[String], at: &str, earlier: &[String]) -> Vec<String> {
     let place = |p: &str| {
         (!p.contains('$')).then(|| {
             if p.starts_with('/') {
@@ -87,6 +89,14 @@ fn git_named(sub: &str, args: &[String], at: &str) -> Vec<String> {
                 args[after..].iter().map(String::as_str).collect()
             } else if has(&flags, &["--ours", "--theirs"]) {
                 ops
+            } else if let [sole] = ops[..] {
+                // a sole operand naming a file or directory on disk where git runs is a path git discards to, as
+                // `checkout -- <path>` does; the hook reads the disk, not the refs, so a branch named like a file is the rare
+                // over-refusal (batch lane-24's review, f41)
+                place(sole)
+                    .filter(|p| Path::new(p).exists())
+                    .map(|_| vec![sole])
+                    .unwrap_or_default()
             } else {
                 ops.into_iter().skip(1).collect()
             };
@@ -110,12 +120,22 @@ fn git_named(sub: &str, args: &[String], at: &str) -> Vec<String> {
                 .iter()
                 .find_map(|f| f.strip_prefix("-p").and_then(|n| n.parse().ok()))
                 .unwrap_or(1);
-            let texts = ops
-                .into_iter()
-                .filter_map(place)
-                .filter_map(|p| std::fs::read_to_string(p).ok());
+            // a patch the hook cannot read, or one an earlier target of the same command writes (`git diff > p; git apply
+            // p`, read at PreToolUse before the redirect runs), is held as a write of where git runs, as stash pop is
+            // (batch lane-24's review, f40)
+            let mut texts = Vec::new();
+            for op in ops {
+                match place(op)
+                    .filter(|p| !earlier.contains(p))
+                    .and_then(|p| std::fs::read_to_string(p).ok())
+                {
+                    Some(text) => texts.push(text),
+                    None => return vec![at.to_owned()],
+                }
+            }
             texts
-                .flat_map(|text| patched(&text, strip))
+                .iter()
+                .flat_map(|text| patched(text, strip))
                 .filter_map(|p| place(&p))
                 .collect()
         }
@@ -150,7 +170,7 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
             .filter(|d| !t.redirect && d.starts_with('/'));
         for path in at
             .zip(git_args(&t.head))
-            .map(|(dir, (sub, args))| git_named(&sub, &args, dir))
+            .map(|(dir, (sub, args))| git_named(&sub, &args, dir, &paths))
             .unwrap_or_default()
         {
             if !paths.contains(&path) {
@@ -230,6 +250,21 @@ mod tests {
         );
         assert_eq!(at("git apply -p2 p.patch"), [format!("{d}/c.md")]);
         assert_eq!(at("git apply --stat --apply p.patch").len(), 2);
+        // f40: a patch the hook cannot read, or one the same command writes first, is a write of where git runs
+        assert_eq!(at("git apply missing.patch"), [d.clone()]);
+        assert_eq!(at("git apply $p"), [d.clone()]);
+        let fresh = at("git diff -- a.md > p.patch; git apply p.patch");
+        assert!(fresh.contains(&d), "{fresh:?}");
+        // f41: a sole checkout operand on disk where git runs is a path, a file's or a directory's; one not on disk a branch
+        std::fs::write(dir.path().join("a.md"), "x").unwrap();
+        assert_eq!(at("git checkout a.md"), [format!("{d}/a.md")]);
+        assert_eq!(at("git checkout sub"), [format!("{d}/sub")]);
+        // an absolute path is placed as itself; a global flag before the subcommand is read past
+        assert_eq!(at("git checkout HEAD -- /x/../y.md"), ["/y.md".to_owned()]);
+        assert_eq!(
+            super::git_args("git --no-pager diff").map(|(s, _)| s),
+            Some("diff".to_owned())
+        );
         for none in [
             "git checkout main",
             "git checkout -b x",
@@ -237,7 +272,6 @@ mod tests {
             "git restore -S a.md",
             "git apply --check p.patch",
             "git apply --cached p.patch",
-            "git apply missing.patch",
             "git stash",
             "git checkout -- $f",
             "git > out.txt",
