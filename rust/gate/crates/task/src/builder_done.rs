@@ -299,64 +299,6 @@ fn carry_command(p: &Pool, sha: &str) -> String {
     format!("make carry FROM={} COMMIT={sha}", tree_of(p, sha).display())
 }
 
-/// What `make builder-trees` says after the trees: each commit done and not yet carried, the tasks it is kept for and its carry. From
-/// phase 2's base (`env.origin`, 461 T22, plan D8) "carried" is asked of `origin/main`, where the lane lands, not of the clone's
-/// HEAD: the list is what waits on the lane, and `make lane` says where each stands (no `make carry`: the lane carries).
-pub(crate) fn listed(p: &Pool, env: &Env) -> String {
-    let dones = dones(&p.clone);
-    let mut open: BTreeMap<&str, Vec<&Done>> = BTreeMap::new();
-    let rev = if env.origin { "origin/main" } else { "HEAD" };
-    for d in uncarried_by(&p.clone, rev, &dones) {
-        open.entry(d.sha.as_str()).or_default().push(d);
-    }
-    if env.origin {
-        return lane_listed(&open);
-    }
-    if open.is_empty() {
-        return "builder-trees: no done commit waits on its carry\n".to_owned();
-    }
-    let mut out = format!(
-        "builder-trees: commits done and not yet carried into {} (make builder-done kept each under {REFS}): {}\n",
-        p.clone.display(),
-        open.len()
-    );
-    for (sha, kept) in open {
-        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
-        let _ = writeln!(
-            out,
-            "  {}  {}  {}\n    {}",
-            sha.get(..10).unwrap_or(sha),
-            names.join(", "),
-            kept[0].subject(),
-            carry_command(p, sha)
-        );
-    }
-    out
-}
-
-/// [`listed`] from phase 2's base: the done commits `origin/main` does not hold yet, which wait on the lane.
-fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
-    if open.is_empty() {
-        return "builder-trees: no done commit waits on the lane (origin/main holds every one)\n"
-            .to_owned();
-    }
-    let mut out = format!(
-        "builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under {REFS}; make lane for where each stands): {}\n",
-        open.len()
-    );
-    for (sha, kept) in open {
-        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
-        let _ = writeln!(
-            out,
-            "  {}  {}  {}",
-            sha.get(..10).unwrap_or(sha),
-            names.join(", "),
-            kept[0].subject()
-        );
-    }
-    out
-}
-
 /// What a caller asks: the tasks, the feature's key, the commit's subject, MSG's body (the Decisions list, "" where none) and the
 /// guard-edit reason.
 struct Ask<'a> {
@@ -1001,6 +943,9 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
         p,
     })
 }
+
+mod listing;
+pub(crate) use listing::listed;
 
 #[cfg(test)]
 mod tests;

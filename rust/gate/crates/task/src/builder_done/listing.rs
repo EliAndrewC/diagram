@@ -1,0 +1,65 @@
+//! What `make builder-trees` says of the done commits not yet carried (split out of `builder_done.rs` at the 1,000-line bar, 2026-11-29).
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+
+use super::{carry_command, dones, uncarried_by, Done, REFS};
+use crate::builder_tree::{Env, Pool};
+
+/// What `make builder-trees` says after the trees: each commit done and not yet carried, the tasks it is kept for and its carry. From
+/// phase 2's base (`env.origin`, 461 T22, plan D8) "carried" is asked of `origin/main`, where the lane lands, not of the clone's
+/// HEAD: the list is what waits on the lane, and `make lane` says where each stands (no `make carry`: the lane carries).
+pub(crate) fn listed(p: &Pool, env: &Env) -> String {
+    let dones = dones(&p.clone);
+    let mut open: BTreeMap<&str, Vec<&Done>> = BTreeMap::new();
+    let rev = if env.origin { "origin/main" } else { "HEAD" };
+    for d in uncarried_by(&p.clone, rev, &dones) {
+        open.entry(d.sha.as_str()).or_default().push(d);
+    }
+    if env.origin {
+        return lane_listed(&open);
+    }
+    if open.is_empty() {
+        return "builder-trees: no done commit waits on its carry\n".to_owned();
+    }
+    let mut out = format!(
+        "builder-trees: commits done and not yet carried into {} (make builder-done kept each under {REFS}): {}\n",
+        p.clone.display(),
+        open.len()
+    );
+    for (sha, kept) in open {
+        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
+        let _ = writeln!(
+            out,
+            "  {}  {}  {}\n    {}",
+            sha.get(..10).unwrap_or(sha),
+            names.join(", "),
+            kept[0].subject(),
+            carry_command(p, sha)
+        );
+    }
+    out
+}
+
+/// [`listed`] from phase 2's base: the done commits `origin/main` does not hold yet, which wait on the lane.
+fn lane_listed(open: &BTreeMap<&str, Vec<&Done>>) -> String {
+    if open.is_empty() {
+        return "builder-trees: no done commit waits on the lane (origin/main holds every one)\n"
+            .to_owned();
+    }
+    let mut out = format!(
+        "builder-trees: commits done and not yet on origin/main, waiting on the lane (make builder-done kept each under {REFS}; make lane for where each stands): {}\n",
+        open.len()
+    );
+    for (sha, kept) in open {
+        let names: Vec<&str> = kept.iter().map(|d| d.name.as_str()).collect();
+        let _ = writeln!(
+            out,
+            "  {}  {}  {}",
+            sha.get(..10).unwrap_or(sha),
+            names.join(", "),
+            kept[0].subject()
+        );
+    }
+    out
+}

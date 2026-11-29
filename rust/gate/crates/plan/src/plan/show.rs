@@ -185,7 +185,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                     _ = writeln!(
                         out,
                         "{task}: no decision of that id in plan.md or plan-done.md"
-                    )
+                    );
                 }
             }
             continue;
