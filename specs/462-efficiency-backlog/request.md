@@ -159,3 +159,13 @@ The step timeline of the six smallest tasks, what each fixed step bought and the
 >
 > I'm surprised that the get actions that you're describing in the REST would take a total of about 2 seconds, even if I'm not actually concerned about this one from a process standpoint per se. Is this because our Git repo has become very large or something? I am accustomed to Git actions being quicker than this. Like, when you say that applying the work onto staging took 0.6 seconds, then that is a noticeable amount of time that I don't feel like my Git actions ever really take. At least not if they are local Git actions rather than networked Git actions. So while I'm not as concerned about this one from a process standpoint, since the things that you're describing do indeed look reasonable in terms of what the builder should be doing, I am slightly troubled about what the length of the Git actions implies.
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (early): the committed run records move to the tooling-state repository now, by changing the paths in the code
+
+<!-- SOURCE: GM NOTES -->
+> https://github.com/EliAndrewC/diagram-tooling-state is the repo I'm talking about - Could we not simply do that now instead of deferring it until later? I mean, we don't have to use that repo specifically if we want to set up another external repo for our logs and timing and stuff. I mean, I guess logs are different than state, but would that work?
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I think that changing the paths in the code without symlinks is probably actually best, just because the symlinks seem like an extra level of brittleness, just to avoid a relatively small one-time fix. But other than that, yes, I agree that we can use the existing diagram tooling state repo. So if that sounds good to you, then please go ahead and make that change now, and then we can talk about also potentially cleaning up our Git history if we need to in order to decrease the amount of time that these commands are taking.
+<!-- END SOURCE -->
