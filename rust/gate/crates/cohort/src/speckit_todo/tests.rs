@@ -175,7 +175,7 @@ fn the_single_answers_come_first_in_mains_order() {
     let held = run(&dir, &["--holding", &at, "--check", "--state", &at]);
     assert_eq!(
         held.stdout,
-        "T2 b  <- the active task (make task-start), open: land it with make land F=3 T=T2\n"
+        "T2 b  <- the active task (make task-start), open: hand it in with make builder-done F=3 T=T2\n"
     );
     assert_eq!(run(&dir, &["--closed-by-status", &at]).stdout, "no\n");
     let done = dir.join("specs/4-done").to_string_lossy().into_owned();

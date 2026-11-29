@@ -265,7 +265,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "STAYS QUIET: 
 ( cd "$D/main/.clones/c" && printf -- '- [ ] T01 open\n- [ ] T99 later batches [lands-open]\n' > specs/140-x/tasks.md && echo m6 > note.md && git add -A && git commit -qm "the task being worked" ); start "$D" T01
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the active task open -> refused" 1 $?
 expect_out "holds: T01 open"
-expect_out "make land F=140 T=T01"
+expect_out "make builder-done F=140 T=T01"
 case "$OUT" in *"conflict-markers:"*) no_ "the holding rule ran after l7r-gate push-checks (405 T34: cheap questions first)" ;; *) yes_ ;; esac
 # 451 T479: the ticks are the landed feature's alone, the one make land names in SPECIFY_FEATURE beside them: another feature's
 # landing of a task of the same id, or ticks naming no feature, leave this one's started T01 holding

@@ -143,7 +143,7 @@ fresh  # feature 451 T308: the main session with work carried for a batch landin
 printf '{"t":"2026-11-27T01:00:00.000Z","ev":"PreToolUse","tool":"Bash","id":"k1","sid":"t","make":"carry"}\n{"t":"2026-11-27T01:00:05.000Z","ev":"PostToolUse","tool":"Bash","id":"k1","sid":"t","make":"carry"}\n' >> "$LOG"
 printf '{"t":"2026-11-27T01:10:00.000Z","ev":"PostToolUse","tool":"Edit","id":"e","sid":"t","path":"%s/rust/guard/src/x.rs"}\n' "$C" >> "$LOG"
 run "make decide F=451 T=T06"
-[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'the batch gate is its check' && seen OUT -q 'make land F=451 T=' && ! seen OUT -q 'closing-checks' && ok "the main session's decide with a batch staged: told the landing, not the closing checks" || no "no batch-landing order notice" "(rc=$RC: $OUT)"
+[ "$RC" -eq 0 ] && seen OUT -q 'additionalContext' && seen OUT -q 'the batch gate is its check' && seen OUT -q 'make lane-start' && ! seen OUT -q 'make land F=' && ! seen OUT -q 'closing-checks' && ok "the main session's decide with a batch staged: told the landing, not the closing checks" || no "no batch-landing order notice" "(rc=$RC: $OUT)"
 printf '{"t":"2026-11-27T01:11:00.000Z","ev":"PreToolUse","tool":"Bash","id":"k2","sid":"t","make":"land"}\n{"t":"2026-11-27T01:11:01.000Z","ev":"PostToolUse","tool":"Bash","id":"k2","sid":"t","make":"land","bg":"b4"}\n' >> "$LOG"
 run "make decide F=451 T=T06"
 [ "$RC" -eq 0 ] && [ -z "$OUT" ] && ok "...silent while a landing started since runs" || no "a notice while the landing runs" "(rc=$RC: $OUT)"

@@ -8,7 +8,7 @@ use super::{open_tasks, started_tasks, Group};
 use l7r_shared::speckit::touch::{edit_lines, last_changes};
 
 const HELD: &str =
-    "T2 two  <- the active task (make task-start), open: land it with make land F=449 T=T2\n";
+    "T2 two  <- the active task (make task-start), open: hand it in with make builder-done F=449 T=T2\n";
 
 /// A file committed on the delta at a time far ahead, so an edit line of 2099-01-01 is in it and one of 2099-12-01 after it.
 fn committed(fx: &Fx, rel: &str) {

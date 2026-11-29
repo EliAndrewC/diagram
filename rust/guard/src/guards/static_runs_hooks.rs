@@ -453,7 +453,8 @@ pub(crate) fn crates_of<'a>(root: &Path, paths: impl Iterator<Item = &'a str>) -
 /// whose key a path would change at every run.
 pub(crate) fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> String {
     let checks = if crates.is_empty() {
-        "  make quick   (the tree this make runs in changes no Rust crate against origin/main's merge base, its uncommitted edits read)\n".to_owned()
+        "  make quick   (this tree has no Rust crate change against origin/main's merge base, uncommitted edits included)\n"
+            .to_owned()
     } else {
         format!("  make crate-checks CRATE=\"{}\"\n", crates.join(" "))
     };
@@ -461,7 +462,7 @@ pub(crate) fn refusal(feature: &str, task: &str, runs: usize, crates: &[String])
     format!(
         "\n\u{1b}[1mBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\u{1b}[0m\n\n\
 `make static` is the pre-landing check, not the edit loop. While iterating, run:\n\n{checks}\n\
-then `make static` once, before `make land` (or `{run}` in the background: it runs make static, make hooks-test\n\
+then `make static` once, before your hand-in (`make builder-done`; or `{run}` in the background: it runs make static, make hooks-test\n\
 and make quick at once, and is one run of `make static`). A landing resets the count.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the command.\n"
     )
