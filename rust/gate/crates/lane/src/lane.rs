@@ -105,6 +105,15 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
 /// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
 #[must_use]
 pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
+    held_by(args, cwd, exe, &l7r_gate_land::land::cli_held)
+}
+
+/// A landing run under a hand hold: `l7r_gate_land::land::cli_held`'s shape.
+type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land::land::HandHold) -> Reply + 'a;
+
+/// [`land_held`] with the landing `land` it holds the lane for: the land crate's in the binary, a stand-in in a test (a whole
+/// landing is no unit test's).
+fn held_by(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> Reply {
     let common = common_dir(cwd);
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
@@ -118,7 +127,7 @@ pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
         say: &say,
         placed: std::cell::RefCell::new(None),
     };
-    l7r_gate_land::land::cli_held(args, cwd, &hand)
+    land(args, cwd, &hand)
 }
 
 /// The lane's runner started in the clone of `common` (else `cwd` is in none), as `make lane-release` starts it.

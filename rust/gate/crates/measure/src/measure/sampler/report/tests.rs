@@ -41,6 +41,44 @@ fn a_sample_names_the_largest_process_outside_the_builds() {
     let bare = sample(&env, 1_795_694_400);
     let none = (bare.get("top"), bare.get("top_rss"));
     assert_eq!(none, (None, None));
+    // two of one size: the name first in order is the one named, whatever the directory's order
+    for (pid, comm) in [("30", "zeta"), ("31", "alpha")] {
+        put(&env.proc.join(pid).join("comm"), &format!("{comm}\n"));
+        put(&env.proc.join(pid).join("status"), &status(500));
+    }
+    let tied = sample(&env, 1_795_694_400);
+    assert_eq!(
+        (&tied["top"], &tied["top_rss"]),
+        (&json!("alpha"), &json!(500_u64 * 1024))
+    );
+}
+
+#[test]
+fn the_waits_beside_are_read_in_time_order_past_a_log_that_cannot_be_read() {
+    let (dir, env) = world("beside");
+    let tree = dir.join("b1").to_string_lossy().into_owned();
+    put(
+        &env.common.join("builder-pool.log"),
+        &(json!({"utc": "2026-11-26T11:59:00Z", "event": "brief", "tree": tree, "detail": "461 T1", "kind": "fix"}).to_string() + "\n"),
+    );
+    let wait = |t0: &str, t1: &str| {
+        json!({"ev": "Phase", "step": "slot-wait", "t0": t0, "t1": t1, "clone": tree}).to_string()
+    };
+    let events = env.common.join("l7r-events");
+    put(
+        &events.join("461-a.jsonl"),
+        &format!(
+            "{}\n{}\n",
+            wait("2026-11-26T12:05:00.000Z", "2026-11-26T12:05:30.000Z"),
+            wait("2026-11-26T12:00:00.000Z", "2026-11-26T12:01:00.000Z")
+        ),
+    );
+    // a directory named as a log: no text to read, passed over
+    std::fs::create_dir_all(events.join("462-b.jsonl")).unwrap();
+    let got = super::beside::read(&env.common, 0.0);
+    let seconds: Vec<f64> = got.waits.iter().map(|w| w.1).collect();
+    assert_eq!(seconds, [60.0, 30.0]);
+    assert!(got.waits[0].0 < got.waits[1].0);
 }
 
 /// A sampler's line at `secs` past noon with these holders and, where given, the largest process outside the builds.

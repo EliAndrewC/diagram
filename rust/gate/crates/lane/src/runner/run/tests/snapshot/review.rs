@@ -494,3 +494,132 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
         "{owed:?}"
     );
 }
+
+/// A finding on the change the gate's own red is placed on rides with that red on the change (`gated`'s `Placed` arm), one fix-up
+/// for both.
+#[test]
+fn a_finding_on_the_change_the_gate_s_red_is_placed_on_rides_with_it() {
+    let w = review_world("lane-snapshot-review-same");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    let fixups = of(&w, "fixup");
+    assert_eq!(fixups.len(), 1, "{:?}", w.lane());
+    assert_eq!(
+        fixups[0]["units"],
+        json!(["a.txt cover-run", "review f1 edge"])
+    );
+}
+
+/// A gate red two changes both touch is read as candidates; a finding's change joins them (`gated`'s `Candidates` arm).
+#[test]
+fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
+    let w = review_world("lane-snapshot-review-candidates");
+    std::fs::write(w.common.join("gap"), "a.txt - lines no test reaches: 3\n").unwrap();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "a.txt", "a2\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    let runs = of(&w, "run");
+    assert_eq!(runs[0]["gate"], "done", "{:?}", w.lane());
+    assert_eq!(runs[0]["red"], json!(["a.txt cover-run", "review f1 edge"]));
+}
+
+/// `make done` killed under a red review: no exit code, the runner stopped with the batch open, its line the step's error.
+#[test]
+fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
+    let kill =
+        "\t@if [ -f \"$$(git rev-parse --git-common-dir)/kill\" ]; then kill -9 $$PPID; fi\n";
+    let w = review_world_with("lane-snapshot-review-killed", kill);
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    std::fs::write(w.common.join("kill"), "").unwrap();
+    let said = step(&l).unwrap_err();
+    assert!(
+        said.contains("make done ended with no exit code at attempt 1"),
+        "{said}"
+    );
+    let owed = of(&w, "owed");
+    assert_eq!(owed.last().unwrap()["stopped"], json!(true), "{owed:?}");
+    assert!(open(&w).open());
+}
+
+/// The helpers' own edges: an owed line already naming the bundle, or the fix-up's check, writes no second; a state that is not
+/// red places nothing; two of the review's units on one change go out together.
+#[test]
+fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_out_by_change() {
+    use crate::attribute::Verdict;
+    use crate::runner::run::snapshot::red::Snap;
+    use crate::runner::run::snapshot::review::{check_owed, first_out, owed, placements};
+    use crate::runner::run::Redden;
+    let w = review_world("lane-snapshot-review-helpers");
+    w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let b = open(&w);
+    let snap = Snap {
+        id: &b.id,
+        d: "0000000000",
+        tree: &w.clone,
+    };
+    let before = w.lane().len();
+    assert_eq!(owed(&l, &snap), Ok(()));
+    assert_eq!(w.lane().len(), before);
+    // the fix-up's check owed once: a second ask writes nothing
+    let commit = "abcdef0123456789abcdef0123456789abcdef01";
+    crate::log::append(
+        &w.common,
+        "2026-11-29T05:00:00Z",
+        "owed",
+        &json!({"batch": b.id, "line": "owed its check", "review": "x.md", "fixup": commit}),
+    )
+    .unwrap();
+    let before = w.lane().len();
+    assert_eq!(check_owed(&l, &snap, commit), Ok(()));
+    assert_eq!(w.lane().len(), before);
+    assert!(placements(&w.common, &b.id, &State::Owed, &[]).is_empty());
+    let r = Redden {
+        n: 1,
+        attempt: String::new(),
+        units: Vec::new(),
+        one_pass: Vec::new(),
+        verdict: Verdict::Placed(Vec::new()),
+        review: vec![
+            (Some(1), "review f2 edge".to_owned()),
+            (None, "review f3 edge".to_owned()),
+            (Some(0), "review f1 edge".to_owned()),
+            (Some(1), "review f4 prose".to_owned()),
+        ],
+    };
+    assert_eq!(
+        first_out(&r),
+        [
+            (0, vec!["review f1 edge".to_owned()]),
+            (
+                1,
+                vec!["review f2 edge".to_owned(), "review f4 prose".to_owned()]
+            )
+        ]
+    );
+}

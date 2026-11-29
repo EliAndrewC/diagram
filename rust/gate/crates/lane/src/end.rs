@@ -16,12 +16,14 @@
 //! (`ask:<...>`, exit 2) - a batch is ended only on a ruling, never as a session's shortcut past a red; a trigger no
 //! `specs/*/arbiter.jsonl` row holds with a ruling, read in the tree the verb runs in and in the clone, where the arbiter records it
 //! uncommitted (exit 1); a ruling whose row does not name the batch (exit 1: the wrong trigger named); a live runner (exit 1: it
-//! would resume the batch under the line); a batch the log has none of, or one not open (exit 1).
+//! would resume the batch under the line) - the runner's lock is TAKEN, not probed, and held until both lines are written and the ref
+//! deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
 use l7r_shared::checks::arbiter::{rulings_of, spec_dirs};
+use l7r_shared::tool::{flock, flock_within};
 use serde_json::{json, Value};
 
 use crate::log;
@@ -105,12 +107,21 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
             1,
         );
     }
-    if runner::held(common) {
+    // the runner's own lock, held until the lines are written and the ref deleted: a probe let go at once let a runner start in the
+    // gap and resume the batch under the line (464 T44's tier review, f-on-062b8e8d5f)
+    let Ok(Some(lock)) = flock_within(&runner::lock_path(common), 0.0) else {
         return refuse(
             format!("lane: the lane's runner is alive, and would resume batch {id} - make lane-stop NOW=1 first, then make lane-end again\n"),
             1,
         );
-    }
+    };
+    let said = ended(common, id, reason, &trigger);
+    let _ = flock(&lock, "-u");
+    said
+}
+
+/// The open batch `id` ended, the runner's lock held by the caller: the log read, the batch found open, its lines written.
+fn ended(common: &Path, id: &str, reason: &str, trigger: &str) -> Reply {
     let lane = log::read(common);
     let Some(b) = log::batches(&lane).into_iter().rev().find(|b| b.id == id) else {
         return refuse(format!("lane: the lane's log has no batch {id}\n"), 1);
@@ -124,7 +135,7 @@ pub fn end(common: &Path, cwd: &Path, batch: Option<&str>, reason: Option<&str>)
             1,
         );
     }
-    match write(common, &b, reason, &trigger) {
+    match write(common, &b, reason, trigger) {
         Ok(words) => Reply {
             stdout: format!("{words}\n"),
             stderr: String::new(),

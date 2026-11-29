@@ -14,12 +14,12 @@ echo \"$c/tool\"\n";
 
 const OLD: &str = r#"{"commit": "aaaaaaaaaaaa1111", "dirty": {}}"#;
 
-fn old(k: &str) -> Option<String> {
+pub(super) fn old(k: &str) -> Option<String> {
     (k == "L7R_GATE_BUILD").then(|| OLD.to_owned())
 }
 
 /// The world with [`STAMPED`] landed as its launcher and the tree's tool's id `stamp`.
-fn stamped(tag: &str, stamp: &str) -> World {
+pub(super) fn stamped(tag: &str, stamp: &str) -> World {
     let w = world(tag);
     let script = w.clone.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();

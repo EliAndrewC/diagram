@@ -310,3 +310,33 @@ fn a_landing_asked_through_the_lane_is_the_land_crate_s_and_its_runner_start_is_
     );
     super::say("");
 }
+
+#[test]
+fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
+    let dir = repo("lane-land-held-lift");
+    let common = dir.path().join(".git");
+    log::append(
+        &common,
+        "2026-11-29T00:00:00Z",
+        "batch",
+        &json!({"batch": "lane-1", "changes": []}),
+    )
+    .unwrap();
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    // the landing's stand-in: the hold placed at its start and lifted at its end, as the land crate's own does
+    let land = |_: &[String], _: &std::path::Path, hold: &dyn l7r_gate_land::land::HandHold| {
+        hold.place("the hand landing of 461 T01");
+        let held = common.join("l7r-lane/hold.json").exists();
+        hold.lift();
+        l7r_gate_core::Reply {
+            stdout: format!("held: {held}\n"),
+            stderr: String::new(),
+            code: 0,
+        }
+    };
+    let said = super::held_by(&words(&["461", "T01"]), dir.path(), exe, &land);
+    assert_eq!(said.stdout, "held: true\n");
+    assert!(!common.join("l7r-lane/hold.json").exists());
+    let lines = log::read(&common);
+    assert!(lines.iter().any(|x| x["event"] == "release"), "{lines:?}");
+}

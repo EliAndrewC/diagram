@@ -33,3 +33,13 @@
       verify: DONE. built by 6d26e607f5, on main by the session's hand merge of staging on 2026-11-29 (the GM's bypass of 2026-11-28); its Decisions list in that commit; 464's batched by-hand review (hand-2026-11-29) for 464's own, findings fixed by 464 T28
 - [x] T25 x Withdrawn 2026-11-29: filed by mistake while reading a task-add refusal, no task
       research: rendering
+- [x] T31 [bugfix] land::backup::try_lock (rust/gate/crates/land/src/land/backup.rs:107-108) still folds flock_within's error into none (.ok().flatten()), so since 464 T26 a flock that could not be started reads as the backup lock held in due()'s cleanup at :141; return or log the error apart Withdrawn 2026-11-29: duplicate of T30, filed twice by T26's builder rerunning task-add
+      research: rendering
+- [x] T32 [bugfix] a spent tier review red beside a gate red placed on no change goes to bisection (red.rs bisect), which gates prefixes and never reads a review unit, so the finding's change is not ejected and the next attempt asks the same - place the review units on their changes before bisecting, or eject them first (lane snapshot/review.rs gated, snapshot.rs run's Attempt::Red arm; found by 464 T28)
+      research: rendering
+      verify: DONE. built by T20 (09206c761c: a review red no fix-up takes ejects its findings' changes before any bisection) in batch lane-16; ticked by its fix-up r38 on the tier review's f-on-09206c761c
+- [x] T38 [bugfix] the lane crate's lint red on the develop tree (54f1f3b8f9): clippy similar_names, rust/gate/crates/lane/src/runner/run/snapshot.rs:251 binding line beside the parameter lane at :235 (464 T09/T10's snapshot code) - found by 462 T564's builder-checks BUILDER_LINT=1 over rust/gate, 2026-11-29
+      research: rendering
+      verify: DONE. built by T45 (lane-13's three lane lints carried onto staging, snapshot.rs's similar_names among them) in batch lane-16; ticked by its fix-up r38 on the tier review's f-on-44cf6336b6
+- [x] T46 [bugfix] the rest of T42's coverage debt in rust/gate/crates/lane: 23 lines no test reaches after T42's hand-in - lane.rs:103; runner/run.rs:943; runner/run/snapshot.rs:248, 398; runner/run/snapshot/red.rs:598; runner/run/snapshot/review.rs:106, 194, 245, 279-283, 305, 311-316 - each line's route in /diagram/.clones/diagram-backlog/.git/l7r-handoffs/464-T42-coverage.md. Paths: rust/gate/crates/lane Withdrawn 2026-11-29: a duplicate of T47, filed twice with the same text and handoff (lane-16 tier review f-on-c6a8eed06f)
+      research: rendering

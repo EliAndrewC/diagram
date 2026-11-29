@@ -139,6 +139,10 @@ fn nothing_changed_tests_nothing_and_an_unknown_revision_is_refused() {
     let refused = answer(&lost, "test", &[], false);
     assert_eq!(refused.code, 1);
     assert_eq!(refused.stderr, "rust-checks: test RUST_OWN=no-such-rev has no merge base with HEAD - name a commit or branch of this clone (the correctness tier's is develop)\n");
+    // a lint names its own knob, make static's LINT_OWN=, and the landing tier's revision
+    let refused = answer(&lost, "lint", &[], false);
+    assert_eq!(refused.code, 1);
+    assert_eq!(refused.stderr, "rust-checks: lint LINT_OWN=no-such-rev has no merge base with HEAD - name a commit or branch of this clone (the landing tier's is main)\n");
 }
 
 #[test]
@@ -151,7 +155,18 @@ fn outside_a_repository_no_delta_can_be_taken() {
     let refused = answer(&world, "test", &[], false);
     assert_eq!(refused.code, 1);
     assert!(
-        refused.stderr.contains("needs a repository"),
+        refused
+            .stderr
+            .contains("test RUST_OWN=develop needs a repository"),
+        "{}",
+        refused.stderr
+    );
+    let refused = answer(&world, "lint", &[], false);
+    assert_eq!(refused.code, 1);
+    assert!(
+        refused
+            .stderr
+            .contains("lint LINT_OWN=develop needs a repository"),
         "{}",
         refused.stderr
     );
@@ -181,7 +196,7 @@ fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read
     assert!(linted(&world, 0).is_empty(), "{:?}", calls(&world));
     assert!(
         done.stdout
-            .contains("rust-checks: lint RUST_OWN=base: 0 of 2 crate(s)"),
+            .contains("rust-checks: lint LINT_OWN=base: 0 of 2 crate(s)"),
         "{}",
         done.stdout
     );
@@ -196,7 +211,7 @@ fn a_crate_s_own_edit_lints_it_and_not_the_crate_built_on_it_nor_a_declared_read
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert_eq!(linted(&world, before), ["a"], "{:?}", calls(&world));
     assert!(
-        done.stdout.contains("rust-checks: lint RUST_OWN=base: 1 of 2 crate(s) whose own files changed since its merge base - rust/a; the crates built on them are not linted here (462 T581)\n"),
+        done.stdout.contains("rust-checks: lint LINT_OWN=base: 1 of 2 crate(s) whose own files changed since its merge base - rust/a; the crates built on them are not linted here (462 T581)\n"),
         "{}",
         done.stdout
     );
