@@ -46,6 +46,12 @@ static ROUND_LABEL: LazyLock<Regex> =
 /// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item (461 T121).
 static CLAUSE_END: LazyLock<Regex> =
     LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
+/// A one-shot label whole, either way round, inside one sentence: the span no clause may end in (461 T175).
+static ONE_SHOT_LABEL: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b[^.!?\n]*?method|\bmethod\b[^.!?\n]*?\bobserved \d{4}-\d{2}-\d{2}\b",
+    )
+});
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^(#{2,})\s+(.*?)\s*$"));
 static BLOCK_BREAK: LazyLock<Regex> = LazyLock::new(|| re(r"\n\s*\n"));
 static HEAD_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6}\s.*$"));
@@ -132,32 +138,21 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     for (path, line, para, kind) in paragraphs_in_scope(spec_dir) {
         let path = path.display();
         let visible = blank_matches(&HEAD_LINE, &blank_matches(&SPAN, &para));
-        let first = FIGURE.find(&visible).ok().flatten();
-        let Some(first) = first else {
+        let Some(first) = unlabeled_figure(&visible, kind == "review") else {
             continue;
         };
-        if ONE_SHOT.is_match(&para).unwrap_or(false) && para.to_lowercase().contains("method") {
-            continue;
-        }
         let keys: Vec<String> = KEY
             .captures_iter(&para)
             .map_while(Result::ok)
             .map(|c| key_of(&c))
             .collect();
         if keys.is_empty() {
-            let first = if kind == "review" {
-                unlabeled_figure(&visible)
+            let round = if kind == "review" {
+                " or as a round's own run"
             } else {
-                Some(first.as_str())
+                ""
             };
-            if let Some(first) = first {
-                let round = if kind == "review" {
-                    " or as a round's own run"
-                } else {
-                    ""
-                };
-                bad.push(format!("{path}:{line}: the figure {} carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same paragraph, e.g. `(observed 2026-11-27, method: a stopwatch)`{round}", py_repr(&Value::from(first.trim()))));
-            }
+            bad.push(format!("{path}:{line}: the figure {} carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`{round}", py_repr(&Value::from(first.trim()))));
             continue;
         }
         for key in keys {
@@ -177,21 +172,32 @@ fn check_paragraphs(spec_dir: &Path, recorded: &Value) -> Vec<String> {
     bad
 }
 
-/// The first figure of a Review history paragraph whose own sentence or clause carries no round's label: a label labels its
-/// clause, not every figure of the list it stands in (461 T121, the `4 h 51 min` an earlier item's label let pass).
-fn unlabeled_figure(visible: &str) -> Option<&str> {
+/// The first figure of a paragraph whose own sentence or clause carries no label: a one-shot observation's `observed <date>` and
+/// `method`, or in the Review history a round's own run. A label labels its clause, not every figure of the list or paragraph it
+/// stands in (461 T121, the `4 h 51 min` an earlier item's round label let pass; 461 T175, the one-shot label likewise). No clause
+/// ends inside a one-shot label, so `(observed <date>; method: <how>)` labels the clause it closes.
+fn unlabeled_figure(visible: &str, review: bool) -> Option<&str> {
+    let labels: Vec<(usize, usize)> = ONE_SHOT_LABEL
+        .find_iter(visible)
+        .map_while(Result::ok)
+        .map(|m| (m.start(), m.end()))
+        .collect();
     let mut at = 0;
     let mut ends: Vec<usize> = CLAUSE_END
         .find_iter(visible)
         .map_while(Result::ok)
         .map(|m| m.end())
+        .filter(|end| !labels.iter().any(|(s, e)| s < end && end < e))
         .collect();
     ends.push(visible.len());
     ends.into_iter().find_map(|end| {
         let clause = &visible[at..end];
         at = end;
         let figure = FIGURE.find(clause).ok().flatten()?;
-        (!ROUND_LABEL.is_match(clause).unwrap_or(false)).then(|| figure.as_str())
+        let one_shot =
+            ONE_SHOT.is_match(clause).unwrap_or(false) && clause.to_lowercase().contains("method");
+        let round = review && ROUND_LABEL.is_match(clause).unwrap_or(false);
+        (!one_shot && !round).then(|| figure.as_str())
     })
 }
 
