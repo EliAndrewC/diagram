@@ -189,3 +189,11 @@ The step timeline of the six smallest tasks, what each fixed step bought and the
 The trials that followed (the session's figures, from the builders' transcripts and the hand-in's Phase lines, 2026-11-29): 461 T169
 3 min 2 s brief to staging (hand-in 42 s); 462 T591 3 min 15 s (24 s, after T590's no-map fix); 461 T121 3 min 11 s (1.4 s, after
 T592's hand-in with no checks); 462 T601 1 min 29 s (1.0 s, after T595's records move and T599's shape criterion).
+
+## The GM, 2026-11-29 (early): where an unchecked guard wording should be caught
+
+<!-- SOURCE: GM NOTES -->
+> What do you mean so a guard task can't hand in with an unchecked warning? Hand in to where? Like, can't land on develop with an unchecked warning, can't land on staging, can't land on main? Landing on main with an unchecked warning is indeed bad. I don't know whether or not we need to get it earlier than that, because it depends on what exactly you're talking about.
+<!-- END SOURCE -->
+
+The session's answer: the message check is a review (an agent reading a guard's refusal text for fidelity and brevity), the same kind as the task review he moved to develop-to-main; today `make hooks-test`'s guard-messages step enforces it and the correctness tier (staging to develop) runs hooks-test, so an unchecked wording holds develop. Its place by his rule is the develop-to-main promotion; the task filed to refuse it at the hand-in is restated so.
