@@ -66,6 +66,11 @@
 //! on the batch as carried, moved onto `refs/l7r/batch/<id>` - no base read, no apply, no done ref; the first pass is asked of it
 //! as of every hand-in (FR-002), in its delta-wide form over the fix-up's own delta ([`pass`], `Land::fixup_refusals`).
 //!
+//! A STAGED SETTING'S INTEGRATE REPAIR IS ITS OWN STEP TOO (464 T03, `hand_in/integrate.rs`): a builder briefed for a `why` `main`
+//! or `why` `revert` entry commits onto its tree's HEAD, `staging`'s tip as handed out - a taking's conflict as a MERGE commit whose
+//! second parent is the entry's tip of main - and moves `staging` by the swap; its base is read from the repair, never from the
+//! registry's start or the knob, and no done ref is kept.
+//!
 //! No history is rewritten: the scratch commit is never moved or amended, only left unreferenced once its work is committed again
 //! on the base.
 
@@ -429,6 +434,9 @@ pub(super) fn run(
     // a batch's fix-up is no hand-in of the queue: one commit moved onto the batch's ref, the first pass asked of it (461 T155, `fixup.rs`)
     let done = if fixup::is(&f) {
         fixup::handed(&f, first)
+    } else if integrate::is(&f) {
+        // a staged setting's `why` `main` or `revert` repair: its own commit onto `staging`, its base the repair's (464 T03, `integrate.rs`)
+        integrate::handed(&f)
     } else {
         handed(&f, base, first)
     };
@@ -715,6 +723,7 @@ fn committed(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
 
 mod decisions;
 mod fixup;
+mod integrate;
 mod review_again;
 mod staged;
 

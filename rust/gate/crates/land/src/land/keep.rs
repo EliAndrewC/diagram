@@ -35,7 +35,7 @@ fn unmerged(tree: &Path) -> Result<Vec<String>, String> {
 }
 
 /// `main` merged into `tree`'s HEAD uncommitted, the taking's rules first (the module's doc).
-fn merge(tree: &Path, main: &str) -> Result<Kept, String> {
+pub(super) fn merge(tree: &Path, main: &str) -> Result<Kept, String> {
     let (rc, out) = git(
         tree,
         &["-c", NO_UNION, "merge", "--no-commit", "--no-ff", main],

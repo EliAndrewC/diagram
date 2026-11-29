@@ -34,4 +34,9 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
 - [ ] T13 make tier-counts: a hand-in landed outside the lane (a hand make land, a later hand-in of its task superseding it) is read 'open' in hand-in to main - 69 of 111 origin hand-ins over 2026-11-28T00:49Z to 11-29T00:07Z; read landed from the lane's state (l7r_shared::lane_log, landed or superseded) rather than only a batch's push (rust/gate/crates/measure/src/measure/tier_counts/counts.rs, pushed)
       research: rendering
 - [ ] T14 make tier-counts names make task-time's cross-blocking row for each piece of the window rather than printing its figure: compute it in process (task_time::cross::measure needs the transcripts' batches) or carry the figure through a shared reader (rust/gate/crates/measure/src/measure/tier_counts.rs render's waited row; 461 plan D23 'tasks that waited on a landing')
+- [ ] T15 464 T03 follow-up: test the lost-swap carry that is refused or not verified (Carry::Back in rust/gate/crates/land/src/land/hand_in/integrate.rs) - no fixture yet makes keep::merge fail to start or carry::apply refuse after a clean checkout; its lines are uncovered (land crate owes 100%)
+      research: rendering
+- [x] T16 x Withdrawn 2026-11-29: filed by mistake: a builder's stray probe of make task-add, titled x, no defect
+      research: rendering
+- [ ] T17 464 T03 follow-up: split rust/gate/crates/task/src/builder_tree.rs (1003 lines after T03 job 2, +3 past the 1,000-line bar; file-scale red in make quick) into a directory-module of about 666-line files, before T03 lands
       research: rendering

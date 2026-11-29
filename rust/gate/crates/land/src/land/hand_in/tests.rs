@@ -17,6 +17,7 @@ use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
 
 mod fix;
 mod fixup;
+mod integrate;
 mod makefile;
 mod moved;
 mod phases;

@@ -810,4 +810,22 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
         super::take(&a("T01"), "9001", Some(&with)),
         words(&["take", "T01", "9001", "conflict-kept"])
     );
+    // its end, as the land crate's hand-in keeps it: the entry answered, `base` staged, no done ref, no `handed_in`
+    let f = crate::builder_done::found(&words(&["r1", "main"]), &root, "main r1: the merge", "")
+        .ok()
+        .unwrap();
+    let kept = f.integrated(&"c".repeat(40), "refs/heads/staging");
+    assert_eq!(kept.code, 0, "{}", kept.stderr);
+    let said = format!("builder-done: {} committed as cccccccccc (\"main r1: the merge\"), the integrate repair's commit: refs/heads/staging moved onto it - no done ref, no hand-in for the lane to batch\n", tree.display());
+    assert!(kept.stdout.starts_with(&said), "{}", kept.stdout);
+    let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
+    let done = log
+        .lines()
+        .rfind(|l| l.contains("\"event\":\"done\""))
+        .unwrap();
+    let answers = done.ends_with("\"repair_of\":\"r1\",\"base\":\"staged\"}");
+    assert!(answers && !done.contains("handed_in"), "{done}");
+    let refs = ["for-each-ref", "--format=%(refname)", "refs/l7r/done"];
+    assert_eq!(git(&root, &refs), "");
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
 }
