@@ -149,7 +149,7 @@ pub(super) fn start(
     }
     // ...THE SCHEDULING POLICY'S CLASS PICK FIRST (461 T104, FR-011), asked of the bundle as ONE piece of work, as 461 T82's brief
     // asks it: a class any member is in is the bundle's, and a bundle holding the pick starts with it
-    if let Some(refused) = perf_first(&common, &d, &name, tasks, perf_later)? {
+    if let Some(refused) = perf_first(&common, &name, tasks, perf_later) {
         return Ok(Some(refused));
     }
     let refs: Vec<&str> = tasks.iter().map(String::as_str).collect();

@@ -612,18 +612,48 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
 }
 
 /// A DEPARTURE FROM THE POLICY (461 T82, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): the
-/// pick, where `w` - the work a brief or a start asks for - ranks below it by the GM's words, its CLASS or its feature's FORM (the
-/// module's steps 1 and 2); none where the ranking is empty, `w` shares a task of its feature with the pick (the pick itself, a bundle
-/// holding it, an unlisted pick being briefed), or the two stand in one class and form. WHY ONLY STEPS 1 AND 2: the caller's feature,
-/// the features' name order and a queue's own order (steps 3-5) are the tooling's tie-breaks, no words of the GM's, so a brief for one
-/// `share` feature's task while another `share` feature's stands first is no departure (a DECISION of T82: the record, with no
-/// feature line, would else refuse every brief but for the lowest-numbered feature).
+/// pick - the ranking's first - and the member that departs, where `tasks` of the feature keyed `key` in the clone at `clone` - the work
+/// a brief asks for - rank below it by the GM's words, its CLASS or its feature's FORM (the module's steps 1 and 2): [`departs_from`]
+/// the ranking's first; none where the ranking is empty.
 #[must_use]
-pub fn departs(r: &Ranking, w: Work) -> Option<&Ranked> {
-    let pick = r.work.first()?;
-    let ours = pick.work.key == w.key && pick.work.tasks.iter().any(|t| w.tasks.contains(t));
-    let me = rank(&r.read.policy, vec![w], &r.held, "").pop()?;
-    (!ours && (pick.key.0, pick.key.1) < (me.key.0, me.key.1)).then_some(pick)
+pub fn departs<'a>(
+    r: &'a Ranking,
+    clone: &Path,
+    key: &str,
+    tasks: &[String],
+) -> Option<(&'a Ranked, Ranked)> {
+    departs_from(r.work.first()?, r, clone, key, tasks)
+}
+
+// GUARD_EDIT_OK: feature 461 T114 - a bundle asked member by member, the one test a brief and a start share (T111)
+/// THE DEPARTURE TEST from `pick` (the ranking's first for a brief, its first class work for a start, 461 T104): none where the work
+/// asked shares a task of its feature with the pick (the pick itself, a bundle holding it, an unlisted pick being briefed); else the
+/// first member, asked ALONE as [`asked`] reads it, that ranks below the pick, with its rank. A BUNDLE IS ASKED BY EACH MEMBER (461
+/// T114, T104's D3): asked as one piece of work it took the class of any member, so a class task bundled beside one of no class hid
+/// the other's departure. WHY ONLY STEPS 1 AND 2: the caller's feature, the features' name order and a queue's own order (steps 3-5)
+/// are the tooling's tie-breaks, no words of the GM's, so a brief for one `share` feature's task while another `share` feature's
+/// stands first is no departure (a DECISION of T82: the record, with no feature line, would else refuse every brief but for the
+/// lowest-numbered feature).
+#[must_use]
+pub fn departs_from<'a>(
+    pick: &'a Ranked,
+    r: &Ranking,
+    clone: &Path,
+    key: &str,
+    tasks: &[String],
+) -> Option<(&'a Ranked, Ranked)> {
+    if pick.work.key == key && pick.work.tasks.iter().any(|t| tasks.contains(t)) {
+        return None;
+    }
+    let member = |t: &String| {
+        let w = asked(clone, key, std::slice::from_ref(t));
+        rank(&r.read.policy, vec![w], &r.held, "").pop()
+    };
+    tasks
+        .iter()
+        .filter_map(member)
+        .find(|me| (pick.key.0, pick.key.1) < (me.key.0, me.key.1))
+        .map(|me| (pick, me))
 }
 
 // GUARD_EDIT_OK: feature 461 T82 - one split of the ranking into the lines owed and the work to hand out, which the Stop guard and

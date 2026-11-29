@@ -218,10 +218,9 @@ fn departure(
         return Ok(None);
     }
     let r = policy::ranked(clone, "");
-    let asked = policy::asked(clone, key, tasks);
-    let name = asked.name();
-    let me = policy::rank(&r.read.policy, vec![asked.clone()], &r.held, "");
-    let Some(pick) = policy::departs(&r, asked) else {
+    let name = format!("{key} {}", tasks.join(","));
+    // a bundle asked member by member (461 T114): the refusal names the member below the pick
+    let Some((pick, me)) = policy::departs(&r, clone, key, tasks) else {
         return Ok(None);
     };
     if l7r_shared::escape::enough(ground) {
@@ -229,11 +228,12 @@ fn departure(
     }
     // an unlisted pick's command is its own brief (461 T178), so every pick is briefed instead
     Err(format!(
-        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {name} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
+        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
         policy::FILE,
         pick.work.name(),
         pick.why,
-        me.first().map_or("", |m| m.why.as_str()),
+        me.work.name(),
+        me.why,
         pick.work.command
     ))
 }

@@ -69,48 +69,29 @@ fn record_as(guard: &str, event: &str, detail: &str, rule: &str) {
 /// refused naming it and its start, the pick the set-down guard's Stop names ([`policy_departure`]). The escape, `SCHED_OK="<reason>"`
 /// (FR-011's: the pick cannot be worked yet for a reason the tool cannot see), or its older name `PERF_LATER_OK`, is read first and
 /// recorded either way.
-fn perf_first(
-    common: &Path,
-    d: &Path,
-    name: &str,
-    tasks: &[String],
-    escape: (&str, &str),
-) -> Raise<Option<String>> {
+fn perf_first(common: &Path, name: &str, tasks: &[String], escape: (&str, &str)) -> Option<String> {
     let (var, why) = (escape.0, strip(escape.1));
     if !why.is_empty() {
         if !enough(why) {
             record("blocked", why, &format!("{var}-no-reason"));
-            return Ok(Some(format!("task-start: {var} needs a REASON, not just a value - two words and eight characters; say why the scheduling policy's pick cannot be worked yet\n")));
+            return Some(format!("task-start: {var} needs a REASON, not just a value - two words and eight characters; say why the scheduling policy's pick cannot be worked yet\n"));
         }
         record(
             "escaped",
             &format!("{name} {}: {why}", tasks.join(",")),
             "sched-ok",
         );
-        return Ok(None);
+        return None;
     }
-    let read = |f: &str| -> Raise<String> {
-        let p = d.join(f);
-        if p.is_file() {
-            read_strict(&p)
-        } else {
-            Ok(String::new())
-        }
-    };
-    let (text, plan) = (read("tasks.md")?, read("plan.md")?);
-    let asked: Vec<(String, String)> = tasks
-        .iter()
-        .map(|t| (t.clone(), title_of(&text, t)))
-        .collect();
     let list = tasks.join(",");
     let number = name.split('-').next().unwrap_or(name);
     // a pick that cannot be read refuses the start, the file named, the escape still open (the plan review of 461 T104, round 1)
-    let pick = match policy_departure(common, name, &asked, &plan) {
+    let pick = match policy_departure(common, name, tasks) {
         Ok(Some(pick)) => pick,
-        Ok(None) => return Ok(None),
+        Ok(None) => return None,
         Err(e) => {
             record("blocked", &format!("{name} {list}: {e}"), "policy-unread");
-            return Ok(Some(format!("task-start: refused - the scheduling policy's pick cannot be read ({e}): mend the file and start again - or, where the start cannot wait, SCHED_OK=\"<why, two words or more>\" make task-start F={number} T={list}\n")));
+            return Some(format!("task-start: refused - the scheduling policy's pick cannot be read ({e}): mend the file and start again - or, where the start cannot wait, SCHED_OK=\"<why, two words or more>\" make task-start F={number} T={list}\n"));
         }
     };
     let picked = pick.tasks.join(",");
@@ -120,26 +101,13 @@ fn perf_first(
         &format!("{name} {list} before {} {picked}", pick.feature),
         "not-policy-first",
     );
-    Ok(Some(format!(
+    Some(format!(
         "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, dev/builder-policy.txt). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, SCHED_OK=\"<why, two words or more>\" make task-start F={} T={list}\n",
         pick.key,
         pick.why,
         pick.key,
         number
-    )))
-}
-
-/// A task's line in tasks.md after its id, or none.
-fn title_of(tasks: &str, task: &str) -> String {
-    let line = re(&format!(
-        r"(?m)^- \[[ xX]\] {} (.*)$",
-        fancy_regex::escape(task)
-    ));
-    line.captures(tasks)
-        .ok()
-        .flatten()
-        .and_then(|c| c.get(1))
-        .map_or(String::new(), |m| m.as_str().to_owned())
+    ))
 }
 
 /// THE PARKED STAGES WAIT FOR THE GM (feature 449 T244; the GM 2026-11-21, `docs/gm-rulings.md`, "Stop before homesteads, and talk
@@ -230,7 +198,7 @@ fn start(
         return Ok(Some(why));
     }
     // the specs read where `resolve_feature` found this one, never the gate's own tree: a fixture clone holds its own
-    if let Some(why) = perf_first(&common, &d, &name, &[task.to_owned()], perf_later)? {
+    if let Some(why) = perf_first(&common, &name, &[task.to_owned()], perf_later) {
         return Ok(Some(why));
     }
     let top = bundle::mark(&common, &d, &name, &[task])?;

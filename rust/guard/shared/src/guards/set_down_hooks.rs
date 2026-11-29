@@ -14,7 +14,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
-use crate::builder_queue::policy::{self, Ranked, Ranking, Source, Work};
+use crate::builder_queue::policy::{self, Ranked, Ranking};
 use crate::log::{self, Entry};
 use crate::protocol::{Answer, Event, Guard};
 use crate::session::Session;
@@ -589,40 +589,18 @@ fn feature_of(clone: &Path, key: &str) -> (String, Vec<(String, String)>) {
     (name, boxes)
 }
 
-/// Can ranked work start now? A queue entry or a repair can (its queue's state says so); an unlisted task cannot where its feature or
-/// itself a ruling holds, it is a parked stage's, or it waits ([`waits`], a read error counted as no wait, as the policy's reader
-/// counts one). 461 T94 puts the same skip into the policy's unlisted walk; once it lands this test is always true.
-fn startable(clone: &Path, git_dir: &Path, w: &Ranked, lands: &mut Lands) -> bool {
-    let (name, boxes) = feature_of(clone, &w.work.key);
-    let named = holds::named(clone, &name);
-    let title = |t: &str| {
-        boxes
-            .iter()
-            .find(|(id, _)| id == t)
-            .map_or("", |(_, x)| x.as_str())
-    };
-    let free = |t: &String| {
-        !named.contains(t)
-            && crate::parked::held_task(clone, git_dir, title(t)).is_none()
-            && !waits(clone, &name, &boxes, (t, title(t)), lands).unwrap_or(false)
-    };
-    !matches!(w.work.source, Source::Unlisted(_))
-        || (holds::held(clone, &name).is_none() && w.work.tasks.iter().all(free))
-}
-
+// GUARD_EDIT_OK: feature 461 T111 - the start-the-next's own skip dropped: the policy's unlisted walk (461 T94) makes it
 /// The ranking of the clone whose git common directory is `git_dir` - its parent, since a pool tree's top is not the clone - with
-/// `prefer` the feature directory whose key it prefers, and the place of its first class work that can start. The policy's reader
-/// reads a file it cannot read as none, so the logs, tasks.md and plan.md its walk of the active features reads are read here first
-/// and an error said (the plan review of 461 T104, round 1: the enforcement is not turned off where the state is broken).
+/// `prefer` the feature directory whose key it prefers, and the place of its first class work. Every piece of it can start: a queue
+/// entry or a repair by its queue's state, an unlisted task by the policy's own walk, which skips one a ruling holds, a parked stage's
+/// or one that waits (461 T94; the hook's own skip of it, 461 T104's `startable`, dropped by 461 T111). The policy's reader reads a
+/// file it cannot read as none, so the logs, tasks.md and plan.md its walk of the active features reads are read here first and an
+/// error said (the plan review of 461 T104, round 1: the enforcement is not turned off where the state is broken).
 fn first_class(git_dir: &Path, prefer: &str) -> Result<(Ranking, Option<usize>), String> {
     let clone = git_dir.parent().unwrap_or(git_dir);
     open_performance(clone, git_dir, prefer)?;
     let r = policy::ranked(clone, &key_of(prefer));
-    let mut lands = Lands::new();
-    let at = r
-        .work
-        .iter()
-        .position(|w| w.class.is_some() && startable(clone, git_dir, w, &mut lands));
+    let at = r.work.iter().position(|w| w.class.is_some());
     Ok((r, at))
 }
 
@@ -654,43 +632,29 @@ pub fn policy_pick(git_dir: &Path, prefer: &str) -> Result<Option<Pick>, String>
     Ok(at.map(|i| pick_of(git_dir, &r.work[i])))
 }
 
-/// `MAKE TASK-START`'S DEPARTURE (461 T104): the policy's class pick where the work asked for - `asked`, the open boxes (id, the rest
-/// of the line) of the feature `prefer` being started, `plan` its plan.md - ranks below it by its class or its feature's form, the
-/// test 461 T82's `policy::departs` makes for a brief (its steps 1 and 2; the caller's feature, name order and queue order are
-/// tie-breaks, never a departure); none where the pick shares a task with the work asked (the pick itself, a bundle holding it). A
-/// BUNDLE IS ASKED BY EACH MEMBER (451 T141's ask; the plan review of 461 T104, round 1): any member below the pick departs, so no
-/// task passes the class rule by being bundled with a class task. ONLY A CLASS PICK DEPARTS HERE: a start is no handout - its builder
-/// was briefed past the form's test already - so the one rule a start ever held, performance first, stays the class's.
+// GUARD_EDIT_OK: feature 461 T111 - the start's departure asks the brief's one test, policy::asked and departs_from, member by member
+/// `MAKE TASK-START`'S DEPARTURE (461 T104): the policy's class pick where the work asked for - `tasks` of the feature `prefer` being
+/// started - ranks below it by its class or its feature's form: 461 T82's `policy::departs_from`, the test a brief makes, from the
+/// class pick (its steps 1 and 2; the caller's feature, name order and queue order are tie-breaks, never a departure); none where the
+/// pick shares a task with the work asked (the pick itself, a bundle holding it). A BUNDLE IS ASKED BY EACH MEMBER (451 T141's ask;
+/// the plan review of 461 T104, round 1): any member below the pick departs, so no task passes the class rule by being bundled with a
+/// class task. ONLY A CLASS PICK DEPARTS HERE: a start is no handout - its builder was briefed past the form's test already - so the
+/// one rule a start ever held, performance first, stays the class's.
 ///
 /// # Errors
 /// As [`policy_pick`].
 pub fn policy_departure(
     git_dir: &Path,
     prefer: &str,
-    asked: &[(String, String)],
-    plan: &str,
+    tasks: &[String],
 ) -> Result<Option<Pick>, String> {
     let (r, at) = first_class(git_dir, prefer)?;
     let Some(pick) = at.map(|i| &r.work[i]) else {
         return Ok(None);
     };
-    let key = key_of(prefer);
-    let ours = pick.work.key == key && asked.iter().any(|(id, _)| pick.work.tasks.contains(id));
-    let held = crate::builder_pool::read(git_dir);
-    let below = |(id, t): &(String, String)| {
-        let w = Work {
-            key: key.clone(),
-            tasks: vec![id.clone()],
-            source: Source::Entry(0),
-            command: String::new(),
-            perf: performance(id, t, plan),
-            bugfix: policy::bugfix(t),
-        };
-        let me = policy::rank(&r.read.policy, vec![w], &held, "");
-        me.first()
-            .is_some_and(|m| (pick.key.0, pick.key.1) < (m.key.0, m.key.1))
-    };
-    Ok((!ours && asked.iter().any(below)).then(|| pick_of(git_dir, pick)))
+    let clone = git_dir.parent().unwrap_or(git_dir);
+    let gone = policy::departs_from(pick, &r, clone, &key_of(prefer), tasks);
+    Ok(gone.map(|(p, _)| pick_of(git_dir, p)))
 }
 
 /// EVERY OPEN PERFORMANCE TASK OF EVERY ACTIVE FEATURE (451 T313's round-3 ruling, `ask:451-T313-plan-round3`; T421): the walk

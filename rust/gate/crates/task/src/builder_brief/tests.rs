@@ -518,6 +518,33 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     drop(dir);
 }
 
+/// 461 T114: a BUNDLE is asked member by member (T104's D3) - a class member beside one of no class hid the other's departure, the
+/// bundle asked as one piece of work taking the class of any member. With 9001 T02 the bugfix pick, a brief of T01 (no class) with
+/// T03 (a bugfix) is refused naming T01 as the member below the pick; T03 alone, and a bundle holding the pick, are no departure.
+#[test]
+fn a_bundle_s_brief_is_asked_member_by_member() {
+    let (dir, root) = world("brief-bundle-departs");
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [ ] T01 the plain work\n- [ ] T02 [bugfix] the pick\n- [ ] T03 [bugfix] another\n",
+    );
+    put(&root, "specs/9001-x/queue.txt", "T01 fix files=-\n");
+    let e = env(&dir);
+    let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
+    let no = brief("T01,T03");
+    assert_eq!(no.code, 2, "{}", no.stderr);
+    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (dev/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n";
+    assert_eq!(no.stderr, said);
+    assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
+    let one = brief("T03");
+    assert_eq!(one.code, 0, "{}", one.stderr);
+    crate::builder_tree::run(&words(&["release", "T03", "9001"]), &root, &e);
+    let holding = brief("T01,T02");
+    assert_eq!(holding.code, 0, "{}", holding.stderr);
+    drop(dir);
+}
+
 /// 461 T155: a red batch's ONE fix-up is briefed for the lane's entry alone (`KIND=fixup REPAIR=`), as filed - its tasks every
 /// task of the batch, another feature's qualified, whose lines are not read; its tree handed out AT the batch's ref; its block
 /// naming where it stands, what is red, the coverage run it owes and the hand-in that makes its one commit. Its done is kept with

@@ -527,39 +527,41 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
 fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie_break() {
     let (dir, clone) = case("case-departs");
     let r = ranked(&clone, "");
-    let asked = |key: &str, tasks: &[&str]| -> Work {
+    // the pick and the member below it, by name
+    let departs = |r: &Ranking, key: &str, tasks: &[&str]| -> Option<(String, String)> {
         let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
-        super::asked(&clone, key, &tasks)
+        departs(r, &clone, key, &tasks).map(|(p, m)| (p.work.name(), m.work.name()))
     };
+    let both = |p: &str, m: &str| Some((p.to_owned(), m.to_owned()));
     // 462's disk task departs from 461's pick; so does a task with no open box
-    let pick = departs(&r, asked("462", &["T533"])).map(|p| p.work.name());
-    assert_eq!(pick.as_deref(), Some("461 T81"));
-    assert!(departs(&r, asked("462", &["T999"])).is_some());
+    assert_eq!(departs(&r, "462", &["T533"]), both("461 T81", "462 T533"));
+    assert!(departs(&r, "462", &["T999"]).is_some());
     // the pick itself (unlisted, its line not yet written), a bundle holding it, and another task of the `all` feature: none
-    assert_eq!(departs(&r, asked("461", &["T81"])), None);
-    assert_eq!(departs(&r, asked("461", &["T82", "T81"])), None);
-    assert_eq!(departs(&r, asked("461", &["T82"])), None);
+    assert_eq!(departs(&r, "461", &["T81"]), None);
+    assert_eq!(departs(&r, "461", &["T82", "T81"]), None);
+    assert_eq!(departs(&r, "461", &["T82"]), None);
     // two `share` features: the name order is a tie-break, no departure
     put(&clone.join(FILE), "");
     let r = ranked(&clone, "");
     assert_eq!(r.work[0].work.key, "462");
-    assert_eq!(departs(&r, asked("461", &["T81"])), None);
+    assert_eq!(departs(&r, "461", &["T81"]), None);
     // a class task outranks a feature's form: a perf box of 462 is no departure from 461's `all`, and 461's work departs from it
     put(&clone.join(FILE), &format!("461 all{WORDS}\n"));
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n",
+        "- [ ] T533 [perf] disk, faster\n- [ ] T301 [bugfix] disk\n- [ ] T534 [perf] more disk\n",
     );
     let r = ranked(&clone, "");
+    assert_eq!(departs(&r, "462", &["T301"]), both("462 T533", "462 T301"));
+    assert!(departs(&r, "461", &["T81"]).is_some());
+    assert_eq!(departs(&r, "462", &["T534"]), None);
+    // GUARD_EDIT_OK: feature 461 T114 - a bundle is asked member by member: a perf member hides no other member's departure
     assert_eq!(
-        departs(&r, asked("462", &["T301"]))
-            .map(|p| p.work.name())
-            .as_deref(),
-        Some("462 T533")
+        departs(&r, "462", &["T534", "T301"]),
+        both("462 T533", "462 T301")
     );
-    assert!(departs(&r, asked("461", &["T81"])).is_some());
     // nothing to rank: no departure
-    assert_eq!(departs(&Ranking::default(), asked("462", &["T533"])), None);
+    assert_eq!(departs(&Ranking::default(), "462", &["T533"]), None);
     drop(dir);
 }
 

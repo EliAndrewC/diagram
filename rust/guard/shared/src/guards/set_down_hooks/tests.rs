@@ -584,7 +584,7 @@ fn the_policy_pick_s_read_errors_are_errors_the_stop_says() {
     std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 [perf] x\n").unwrap();
     std::fs::write(git.join("set-downs.jsonl"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
-    assert!(super::policy_departure(&git, "385-x", &[], "").is_err());
+    assert!(super::policy_departure(&git, "385-x", &[]).is_err());
     std::fs::remove_file(git.join("set-downs.jsonl")).unwrap();
     std::fs::write(git.join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(pick().is_err());
@@ -873,21 +873,21 @@ fn the_stop_s_pick_is_a_start_the_policy_takes_and_a_classless_start_departs_fro
     let git = c.join(".git");
     let boxes = "- [ ] T02 the next thing\n- [ ] T03 [bugfix] the wrong count\n- [ ] T04 [bugfix] another\n";
     std::fs::write(c.join("specs/385-x/tasks.md"), boxes).unwrap();
-    let ask = |id: &str, title: &str| vec![(id.to_owned(), title.to_owned())];
+    let ask = |ids: &[&str]| -> Vec<String> { ids.iter().map(|t| (*t).to_owned()).collect() };
     let p = policy_pick(&git, "385-x").unwrap().unwrap();
     assert_eq!(
         (p.key.as_str(), p.tasks.join(",")),
         ("385", "T03".to_owned())
     );
-    let departs = |a: &[(String, String)]| super::policy_departure(&git, "385-x", a, "").unwrap();
-    assert_eq!(departs(&ask("T03", "[bugfix] the wrong count")), None);
-    assert_eq!(departs(&ask("T04", "[bugfix] another")), None);
+    // GUARD_EDIT_OK: feature 461 T111 - the start asks task ids, each member's class read from its box by the policy
+    let departs = |a: &[String]| super::policy_departure(&git, "385-x", a).unwrap();
+    assert_eq!(departs(&ask(&["T03"])), None);
+    assert_eq!(departs(&ask(&["T04"])), None);
     // a bundle is asked by each member: one of no class beside a class task departs (the plan review, round 1)
-    let mixed = [ask("T02", "the next thing"), ask("T04", "[bugfix] another")].concat();
-    assert_eq!(departs(&mixed), Some(p.clone()));
-    assert_eq!(departs(&ask("T02", "the next thing")), Some(p));
+    assert_eq!(departs(&ask(&["T02", "T04"])), Some(p.clone()));
+    assert_eq!(departs(&ask(&["T02"])), Some(p));
     std::fs::write(c.join("specs/385-x/tasks.md"), "- [ ] T02 the next thing\n").unwrap();
-    assert_eq!(departs(&ask("T02", "the next thing")), None);
+    assert_eq!(departs(&ask(&["T02"])), None);
 }
 
 /// 461 T104: the landings are read once a ranking - two class tasks waiting a day on one landing are both skipped by one read.
