@@ -113,3 +113,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T215 [perf] a lane or check tree's make hooks-test (L7R_GATE_PRINT_FRESH=1, scripts/gates/l7r-gate.sh) still builds its own l7r-gate where its tool sources match a kept good build: 461 T213 left print-fresh on the tree's own build because hooks-test's L7R_GATE_FRESH skip and its recorder's c-tree lines (tests/hooks/hookrun.sh) key on that binary; one tool build (44.4 s measured 2026-11-29 in a pool tree after a touch of rust/gate/Cargo.toml) a make done that runs hooks-test
       research: rendering
+- [ ] T203 coordinator-hooks still does not see git pull, reset, revert, clean, a whole-tree checkout or a patch on stdin in the clone, and reads stash pop|apply as a write of the whole clone (a stash of tasks.md alone is refused): count them in the main session's transcript since T148 landed (dev/measurements/2026-11-29/461-t92-t148/git-writes.py's replay) and build them only if one wrote a held file (rust/guard/shared/src/tree/written.rs, rust/guard/src/guards/coordinator_hooks.rs; found by T148)
+      research: rendering
