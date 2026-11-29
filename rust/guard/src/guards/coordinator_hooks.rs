@@ -17,10 +17,13 @@
 //! not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
 //!
 //! WHAT A WRITE IS: an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
-//! event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals). NOT SEEN: what a
-//! program writes inside itself - `make` and its recipes (`make task-add`, `make use-feature`), `git` (`apply`, `checkout`,
-//! `cherry-pick`, `stash pop`, `merge`), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed
-//! Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
+//! event log's own reading of `writes` (a redirect, `sed -i`, `tee`, `cp`, `mv`, a Python program's literals; since 461 T148 a git
+//! write's files - `checkout <rev> -- <paths>`, `restore`, `apply`'s patch - a directory it names held where a held file can lie
+//! under it, and `stash pop|apply` a write of the clone). And under (c) since 461 T148: `git merge <rev>` and `git cherry-pick
+//! <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
+//! 431 held paths, `dev/measurements/2026-11-29/461-t92-t148/results.md`). NOT SEEN: what a program writes inside itself - `make`
+//! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, a whole-tree
+//! `checkout`), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
 //! scratch match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
@@ -88,26 +91,83 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
     Some((rule, parts.join("/")))
 }
 
-/// Whether the command runs `make carry` in the clone: each make of the walk that names the target, where it runs; a make the walk
-/// cannot place runs where the call stands.
-fn carries_here(cmd: &str, standing: &str, clone: &Path) -> bool {
-    if !cmd.contains("carry") || !crate::shared::make::targets(cmd).contains("carry") {
-        return false;
+/// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
+/// clone itself, `rust`, `scripts`, `specs` or a feature's directory; None for a file or any other directory.
+pub(crate) fn held_under(dir: &str, clone: &Path) -> Option<(Rule, String)> {
+    let real = realpath(Path::new(dir));
+    if !real.is_dir() {
+        return None;
+    }
+    let inside = real
+        .strip_prefix(realpath(clone))
+        .ok()?
+        .to_string_lossy()
+        .into_owned();
+    let parts: Vec<&str> = inside.split('/').filter(|p| !p.is_empty()).collect();
+    let rule = match parts[..] {
+        [] | ["rust" | "scripts"] => Rule::Code,
+        ["specs"] | ["specs", _] => Rule::Spec,
+        _ => return None,
+    };
+    Some((
+        rule,
+        if parts.is_empty() {
+            ".".to_owned()
+        } else {
+            parts.join("/")
+        },
+    ))
+}
+
+/// The carry a walk target's command makes, by its name in a message: `make carry`, or (461 T148) `git merge` or `git cherry-pick`
+/// of a revision - never their `--abort`, `--continue`, `--quit` or `--skip`, which name none.
+fn carry_of(head: &str) -> Option<&'static str> {
+    if crate::shared::make::targets(head).contains("carry") {
+        return Some("make carry");
+    }
+    let (sub, args) = crate::shared::tree::written::git_args(head)?;
+    let valued = [
+        "-m",
+        "-F",
+        "-s",
+        "-X",
+        "--file",
+        "--strategy",
+        "--strategy-option",
+        "--into-name",
+        "--cleanup",
+    ];
+    let (ops, _) = crate::shared::tree::written::git_operands(&args, &valued);
+    match sub.as_str() {
+        "merge" if !ops.is_empty() => Some("git merge"),
+        "cherry-pick" if !ops.is_empty() => Some("git cherry-pick"),
+        _ => None,
+    }
+}
+
+/// The carry the command makes in the clone, if any: each carry of the walk where it runs; one the walk cannot place runs where
+/// the call stands.
+fn carries_here(cmd: &str, standing: &str, clone: &Path) -> Option<&'static str> {
+    if !["carry", "merge", "cherry-pick"]
+        .iter()
+        .any(|w| cmd.contains(w))
+    {
+        return None;
     }
     let home = crate::shared::env::opt("HOME").unwrap_or_default();
     let start = Some(standing).filter(|c| !c.is_empty());
     let walk = crate::shared::tree::walk_judged(cmd, start, "", &home);
     let inside = |dir: &str| realpath(Path::new(dir)).starts_with(realpath(clone));
-    let mut placed = walk
+    let carries: Vec<(&'static str, Option<&str>)> = walk
         .targets
         .iter()
-        .filter(|t| crate::shared::make::targets(&t.head).contains("carry"))
-        .filter_map(|t| t.path.as_deref())
-        .peekable();
-    if placed.peek().is_none() {
-        return inside(standing);
-    }
-    placed.any(inside)
+        .filter(|t| !t.redirect)
+        .filter_map(|t| carry_of(&t.head).map(|k| (k, t.path.as_deref())))
+        .collect();
+    carries
+        .into_iter()
+        .find(|(_, at)| at.map_or_else(|| inside(standing), inside))
+        .map(|(kind, _)| kind)
 }
 
 /// The time a permit is granted and judged at: `L7R_PERMIT_NOW` (the tests' seam, as `guard_file_hooks`'), else the clock.
@@ -167,9 +227,11 @@ pub(crate) fn judge(
         .unwrap_or(field(input, "notebook_path"));
     // the cheap screen, before the pool's registry is read or a command walked: no rule can hold a call naming none of these
     let all = format!("{cmd} {standing} {file}");
-    if !["spec.md", "plan.md", "rust", "scripts", "carry", EDIT_TOKEN]
-        .iter()
-        .any(|w| all.contains(w))
+    if ![
+        "spec.md", "plan.md", "rust", "scripts", "carry", "git", EDIT_TOKEN,
+    ]
+    .iter()
+    .any(|w| all.contains(w))
     {
         return Vec::new();
     }
@@ -208,16 +270,16 @@ pub(crate) fn judge(
             let home = crate::shared::env::opt("HOME").unwrap_or_default();
             let hit = crate::shared::tree::written::written(cmd, standing, &home)
                 .into_iter()
-                .find_map(|p| held(&p, clone));
+                .find_map(|p| held(&p, clone).or_else(|| held_under(&p, clone)));
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
                 return vec![Answer::Refuse(refusal(rule, &rel, true, clone))];
             }
         }
     }
-    if !carries_here(cmd, standing, clone) {
+    let Some(kind) = carries_here(cmd, standing, clone) else {
         return Vec::new();
-    }
+    };
     match escape_or_refuse(cmd, CARRY_TOKEN) {
         Escape::Escaped(why) => {
             record("escaped", &why, "carry-here-ok");
@@ -229,10 +291,15 @@ pub(crate) fn judge(
         }
         Escape::None => {
             record("blocked", cmd, "carry");
+            let sync = if kind == "make carry" {
+                ""
+            } else {
+                "; a sync with main is scripts/sync-with-main.sh sync-in"
+            };
             vec![Answer::Refuse(format!(
-                "BLOCKED: make carry in the coordinating session's clone ({}). A carry is a builder's hand-in \
-                 (make builder-done) or the landing lane's, not the coordinator's.\n\
-                 Only where neither can:  {CARRY_TOKEN}=\"<why, two words or more>\" make carry ...  (recorded)\n",
+                "BLOCKED: {kind} in the coordinating session's clone ({}). A carry is a builder's hand-in \
+                 (make builder-done) or the landing lane's, not the coordinator's{sync}.\n\
+                 Only where neither can:  {CARRY_TOKEN}=\"<why, two words or more>\" {kind} ...  (recorded)\n",
                 clone.display()
             ))]
         }
