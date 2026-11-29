@@ -62,3 +62,9 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T29 a snapshot batch cut by a hold whose prefix then cannot merge origin/main is not quiet: red::unmerged keys its entry main-<cut tip>-<main> while snapshot.rs quiet asks main-<develop tip>-<main>, so a batch forms every poll in that case (rust/gate/crates/lane/src/runner/run/snapshot.rs quiet, snapshot/red.rs unmerged_key; 464 T11 left it). Crates: rust/gate/crates/lane
       research: rendering
+- [ ] T30 [bugfix] land::backup::try_lock (rust/gate/crates/land/src/land/backup.rs:107-108) still folds flock_within's error into none (.ok().flatten()), so since 464 T26 a flock that could not be started reads as the backup lock held in due()'s cleanup at :141; return or log the error apart
+      research: rendering
+- [x] T31 [bugfix] land::backup::try_lock (rust/gate/crates/land/src/land/backup.rs:107-108) still folds flock_within's error into none (.ok().flatten()), so since 464 T26 a flock that could not be started reads as the backup lock held in due()'s cleanup at :141; return or log the error apart Withdrawn 2026-11-29: duplicate of T30, filed twice by T26's builder rerunning task-add
+      research: rendering
+- [ ] T34 specs/464-develop-to-main-tier/plan.md holds the T23, T24 and T26 plan stubs twice (lines ~246/398, ~272/425, ~300/452 at 0e16c8857e), left by the origin/main c5eeebb8cc carry of T23-T26 merged into staging (6b21d52be5); the hand-in's plan rule refuses a resolve over the doubled heading (464 T26's hand-in stopped on it); drop the second copy of each
+      research: rendering

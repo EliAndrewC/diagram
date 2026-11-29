@@ -319,18 +319,28 @@ fn collect<P: Read + Send + 'static>(pipe: Option<P>) -> std::thread::JoinHandle
 }
 
 /// `flock <mode> 0` on an open file handed over as stdin: the lock belongs to that open file, which the caller holds, as a shell's
-/// fd 9 did (`File::try_lock` is past this toolchain, T014 decision (b)).
+/// fd 9 did (`File::try_lock` is past this toolchain, T014 decision (b)). False both where another holds it and where no `flock` could
+/// be started: [`flock_within`] tells the two apart.
 #[must_use]
 pub fn flock(lock: &File, mode: &str) -> bool {
-    lock.try_clone().is_ok_and(|f| {
-        Command::new("flock")
-            .args([mode, "0"])
-            .stdin(f)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .is_ok_and(|s| s.success())
-    })
+    taken("flock", lock, mode).unwrap_or(false)
+}
+
+/// `program <mode> 0` on `lock`: whether it was taken (`flock(1)` exits 1 where another holds it), or the error where no answer came -
+/// the descriptor not cloned or the child not started (EAGAIN, EMFILE under load: 464 T26, behind T22's check-40 Busy), or the child
+/// ending by a signal or a code other than 0 or 1 (`flock(1)`'s usage and OS errors).
+fn taken(program: &str, lock: &File, mode: &str) -> std::io::Result<bool> {
+    let status = Command::new(program)
+        .args([mode, "0"])
+        .stdin(lock.try_clone()?)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()?;
+    match status.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(std::io::Error::other(format!("{program} {mode}: {status}"))),
+    }
 }
 
 /// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
@@ -340,8 +350,14 @@ pub fn flock(lock: &File, mode: &str) -> bool {
 ///
 /// # Errors
 ///
-/// The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised.
+/// The directory cannot be made or the file opened: what the Python's `mkdir` or `os.open` raised; or, at the deadline, no `flock`
+/// could be asked (not started, or no answer of taken or held: 464 T26) - never read as the lock held.
 pub fn flock_within(path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
+    within_by("flock", path, timeout)
+}
+
+/// [`flock_within`] by `program`, so a test can name one that cannot be started.
+fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     use std::os::unix::fs::OpenOptionsExt as _;
     use std::time::Instant;
     std::fs::create_dir_all(path.parent().unwrap_or(Path::new(".")))?;
@@ -361,9 +377,14 @@ pub fn flock_within(path: &Path, timeout: f64) -> std::io::Result<Option<File>> 
             .ok()
             .and_then(|d| Instant::now().checked_add(d))
     };
-    while !flock(&file, "-n") {
+    // a child that could not be started is asked again to the deadline (a load spike passes), then is the error, never a lock held
+    loop {
+        let got = taken(program, &file, "-n");
+        if matches!(got, Ok(true)) {
+            break;
+        }
         if deadline.is_some_and(|d| Instant::now() >= d) {
-            return Ok(None);
+            return got.map(|_| None);
         }
         std::thread::sleep(Duration::from_millis(20));
     }
@@ -395,8 +416,26 @@ mod tests {
 
     use super::{
         ask, ask_gate, ask_gate_within, ask_git_private, ask_started, ask_within, gate_binary,
-        stale, within,
+        stale, within, within_by,
     };
+
+    #[test]
+    fn a_flock_that_cannot_be_started_is_an_error_not_a_lock_held() {
+        let dir = crate::tempdir::TempDir::new("tool-flock-unstarted");
+        let lock = dir.path().join("sub/lock");
+        // no such program: the spawn fails as EAGAIN or EMFILE would, and no one holds the lock
+        let got = within_by("/nonexistent/t26-no-flock", &lock, 0.0);
+        assert!(got.is_err(), "read as held: {got:?}");
+        // the same within a wait: polled to the deadline, then the error, not a timeout
+        assert!(within_by("/nonexistent/t26-no-flock", &lock, 0.05).is_err());
+        // a lock really held is still none, and a free one taken
+        let held = within_by("flock", &lock, 0.0).unwrap().unwrap();
+        assert!(within_by("flock", &lock, 0.0).unwrap().is_none());
+        drop(held);
+        assert!(within_by("flock", &lock, 0.0).unwrap().is_some());
+        // a child that answers neither taken (0) nor held (1) - `expr -n 0` exits 2 - is the error too
+        assert!(within_by("expr", &lock, 0.0).is_err());
+    }
 
     #[test]
     fn a_git_read_on_a_private_index_leaves_the_index_and_meets_no_lock() {
