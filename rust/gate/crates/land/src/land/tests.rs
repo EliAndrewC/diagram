@@ -223,11 +223,6 @@ pub(super) fn after_first_pass(fx: &Fx, after: &str) {
     fx.answer(&push_call(fx), "sh", after);
 }
 
-/// The landing as the landing worktree's own run (451 T88, `L7R_LAND_ALONE`): a dirty tree is refused there, never sent to land alone.
-pub(super) fn inner(fx: &mut Fx) {
-    fx.land.root = l7r_shared::env::Rooted::with(fx.root.clone(), &[(super::alone::INNER, "1")]);
-}
-
 /// A tool of the stub tree as its stub logs it: its file name.
 pub(super) fn tool(rel: &str) -> String {
     rel.rsplit('/').next().unwrap_or_default().to_owned()
@@ -477,8 +472,8 @@ fn a_clean_landing_ticks_pushes_once_and_says_so() {
 
 #[test]
 fn every_cheap_refusal_is_said_together_and_nothing_runs_long() {
-    let mut fx = fx("land-refused");
-    inner(&mut fx); // in the clone, uncommitted work sends the landing to land alone (451 T88)
+    let fx = fx("land-refused");
+    // uncommitted work in the tree is refused with the rest: the dirty-clone route retired (461 T30)
     put(&fx.root, "untracked.txt", "x");
     *fx.answers.holding.borrow_mut() =
         "T9 nine  <- the active task\n  its second line\n".to_owned();
@@ -767,7 +762,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[(super::alone::INNER, "1")])
+            &l7r_shared::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -778,7 +773,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[(super::alone::INNER, "1")])
+            &l7r_shared::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -789,7 +784,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             "  ",
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[(super::alone::INNER, "1")])
+            &l7r_shared::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -800,7 +795,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
             NOTE,
             &scripts,
             &nothing,
-            &l7r_shared::env::Rooted::with(".", &[(super::alone::INNER, "1")])
+            &l7r_shared::env::Rooted::with(".", &[])
         ),
         Ok(2)
     );
@@ -813,7 +808,7 @@ fn main_refuses_what_land_py_refused_before_it_landed() {
         NOTE,
         &scripts,
         &nothing,
-        &l7r_shared::env::Rooted::with(".", &[(super::alone::INNER, "1")])
+        &l7r_shared::env::Rooted::with(".", &[])
     )
     .is_err());
 }

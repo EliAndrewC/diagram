@@ -9,7 +9,8 @@
 //! done` and `make cohort-landing` each started by hand only after a refusal named it - while the checks themselves take seconds
 //! (`specs/405-engine-findings-from-385/landing-analysis.md`).
 //!
-//! First the done commits of the tasks it lands that HEAD lacks are carried ([`carry_done`], 451 T397), before the land-alone choice.
+//! First the done commits of the tasks it lands that HEAD lacks are carried ([`carry_done`], 451 T397), before the first pass. Its tree is
+//! clean or refused (the first pass's uncommitted-work refusal, [`writers`]): the dirty-clone route, `land-alone.sh`, retired with 461 T30.
 //! Pass 1 runs nothing long and prints EVERY refusal together ([`cheap`]): each task's tick refusals but "not landed yet", uncommitted
 //! work, owed ledger rows, the claims gate, what holds the landing (with the tasks named, `L7R_LAND_TICKS`), the review gate and the plan
 //! gate. Pass 2 ([`long_runs`]): `make done` when the green-gate stamp does not cover this content; `make cohort-landing` when the delta
@@ -28,7 +29,6 @@
 //! rust-owed`); `python3 -m ruff`, which committed the gate's own lint, left with ruff (feature 449 T158, its step deleted by T247). `codeid.py` is no longer started: the engine paths are the cohort's one copy of `codeid.ENGINE`
 //! ([`l7r_gate_cohort::cohort::is_landing_engine`]).
 
-mod alone;
 pub mod backup;
 pub mod branches;
 mod carry;
@@ -361,8 +361,8 @@ impl Land {
             .collect();
         self.landing_tasks.replace(asked);
         self.landing_feature.replace(name_of(&first.d));
-        // AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292, [`unfinished`]): asked before the dirty clone is sent to land alone - which
-        // landed T270's HEAD without its staged code - and before the first pass, whose own commits would conclude a stopped pick
+        // AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292, [`unfinished`]): asked before the first pass, whose own commits would conclude
+        // a stopped pick (T270's landing, then sent alone from a dirty clone, pushed its HEAD without its staged code)
         let unfinished = unfinished::refusals(&self.root)?;
         if !unfinished.is_empty() {
             self.warn(&format!(
@@ -371,25 +371,13 @@ impl Land {
             ));
             return Ok(2);
         }
-        // THE TASKS' DONE COMMITS CARRIED FIRST (451 T397, [`carry_done`]): before the land-alone choice, the first pass and the gate,
+        // THE TASKS' DONE COMMITS CARRIED FIRST (451 T397, [`carry_done`]): before the first pass and the gate,
         // so each reads the carried HEAD and no write to the clone lands inside the gate's run
         for g in groups {
             let rc = self.carry_done(&g.d, &g.tasks)?;
             if rc != 0 {
                 return Ok(rc);
             }
-        }
-        if self.alone_owed()? {
-            // SEVERAL FEATURES LAND FROM A CLEAN TREE (461 T101): `land-alone.sh` takes one feature's commit apart from the clone's
-            // uncommitted work, and the lane's tree, the one place such a landing is formed, is clean (`L7R_LAND_ALONE=1`)
-            if groups.len() > 1 {
-                self.warn(&format!(
-                    "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {}",
-                    rows(&[SEVERAL_ALONE.to_owned()])
-                ));
-                return Ok(2);
-            }
-            return self.alone(&first.d, &first.tasks);
         }
         let mut claims: Vec<String> = Vec::new();
         let mut stops: Vec<String> = Vec::new();
@@ -591,9 +579,6 @@ impl Land {
         Ok(log)
     }
 }
-
-/// A mixed landing met with other work uncommitted in its tree.
-const SEVERAL_ALONE: &str = "a landing of several features lands only from a clean tree, and this one holds uncommitted work: land-alone takes one feature's commit apart (451 T88) - commit or set the work aside, or land each feature with its own make land (461 T101)";
 
 /// A task's key among the open research boxes: its feature's directory name and its id.
 fn box_key(d: &Path, task: &str) -> String {
@@ -907,5 +892,7 @@ fn main_held(
     Land::new_in(&root, &scripts(&root)).landing_of(&groups::of(found), &note, began)
 }
 
+#[cfg(test)]
+mod take_tip;
 #[cfg(test)]
 mod tests;

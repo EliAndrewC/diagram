@@ -16,7 +16,8 @@ use crate::record::repo::git;
 
 /// The variable the launcher hands the build's id in.
 pub const ENV: &str = "L7R_GATE_BUILD";
-/// Set in a landing alone's own `make land` (`land::alone::INNER`).
+/// Set in the lane's tree's own `make land` (the lane's runner, `lane/src/runner/run.rs`; named for `land-alone.sh`'s inner landing,
+/// which set it until 461 T30 retired that script).
 pub const LANDING: &str = "L7R_LAND_ALONE";
 /// A dirty path's recorded blob where the file was deleted.
 pub const DELETED: &str = "deleted";

@@ -1,5 +1,5 @@
 //! THE LANE'S TREE (feature 461 T13, plan D1): `<clone>-land` adopted under the reserved holder `lane`, which no handout takes and the
-//! pool's cap does not count, and brought to `origin/main` at a batch's start by land-alone's step 4 rule.
+//! pool's cap does not count, and brought to `origin/main` at a batch's start by the retired land-alone's step 4 rule.
 
 use std::path::Path;
 

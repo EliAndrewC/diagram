@@ -333,7 +333,8 @@ fn prebuild(exe: &Path) -> Result<(), String> {
 /// The open batch whose carry stopped in the lane's tree, with that tree, where the tree still holds the stopped pick (461 T55): the
 /// registry's lane tree has `CHERRY_PICK_HEAD` (asked of the linked tree by `rev-parse`, never a path), and the lane's log's last
 /// batch is open with its last `carry` line's code not 0 (`state_of` reads any `carry` as gating, so the code is asked here). Both
-/// halves: a pick in that tree with no such batch is no stopped carry's - `land-alone.sh` shares the tree - and is left alone.
+/// halves: a pick in that tree with no such batch is no stopped carry's (a hand's, in a tree the retired `land-alone.sh`
+/// shared until 461 T30) and is left alone.
 fn stopped_carry(common: &Path) -> Option<(String, PathBuf)> {
     let tree = l7r_shared::builder_pool::read_all(common)
         .into_iter()
@@ -373,13 +374,13 @@ fn reset_stopped(common: &Path) -> (String, String) {
 }
 
 /// The registry's lane tree with its HEAD's short sha, where that HEAD is a strict ancestor of `origin/main` (fetched first) and
-/// no tracked file is changed or unmerged there: a tree nothing lives in, only left behind. A tree at origin/main, off it (a
-/// landing alone's commits: `land-alone.sh` shares the tree) or holding changes is left as it is, and so is one whose fetch fails.
+/// no tracked file is changed or unmerged there: a tree nothing lives in, only left behind. A tree at origin/main, off it (commits
+/// of a hand's there) or holding changes is left as it is, and so is one whose fetch fails.
 ///
 /// AND AN OPEN BATCH'S FINISHED CARRY (461 T153): a clean tree off origin/main - not behind it - while the log's last batch is
 /// open is that batch's carry, left by a runner killed after it (`make lane-stop NOW=1`); the resume brings it to origin/main in
 /// any case, so the start does first, and builds and spawns that tree's tool. The third value is that batch's id; with no batch
-/// open such a tree is a landing alone's, left.
+/// open such a tree is a hand's, left.
 fn behind(common: &Path) -> Option<(PathBuf, String, Option<String>)> {
     let tree = l7r_shared::builder_pool::read_all(common)
         .into_iter()

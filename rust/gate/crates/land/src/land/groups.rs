@@ -8,7 +8,7 @@
 //! WHAT IS ONE AND WHAT IS A GROUP'S (`land.rs`): the gate, the claims wait and the push run ONCE, over the whole delta, which is
 //! feature-blind. A group's own are its tasks' tick checks and their rows, its ledger rows, its carried claims findings, its hold,
 //! its arbiter fixes, its ticks and its tick commit - one commit a feature, in the subject every reader of a landing's commit parses
-//! the feature from (`task`'s `closing_split.rs`, `measure`'s `task_time/sized.rs`, `scripts/land-alone.sh`). Inside, a group's tasks
+//! the feature from (`task`'s `closing_split.rs`, `measure`'s `task_time/sized.rs`). Inside, a group's tasks
 //! are plain ids; a task is qualified only where a line names it to a reader that must tell two features' `T01` apart - the first
 //! pass's rows and the hold's clause, which the lane's attribution reads (`lane/src/attribute.rs`), and the landing's own lines.
 //!

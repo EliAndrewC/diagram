@@ -1,6 +1,6 @@
 //! `l7r-gate own-split <root> <events dir> <feature> <tasks>` - a bundle's own uncommitted files, for `make verify T=<task(s)>`'s review
 //! commit (`scripts/gates/review-tree.sh` step 2; 461 T36). It was the `split` of `scripts/land-alone.sh`'s Python, which the script read
-//! out of land-alone's text so the rule had one copy; 461 T30 retires that step, and the review tree's attribution reads the closing
+//! out of land-alone's text so the rule had one copy; 461 T30 retired that step, and the review tree's attribution reads the closing
 //! checks' claims ([`closing_split::claims`], 451 T311) instead - their one copy now.
 //!
 //! It prints a line a file: `own\t<path>` (a line filed under one of the tasks, in an event log of the feature, names it), `unnamed\t

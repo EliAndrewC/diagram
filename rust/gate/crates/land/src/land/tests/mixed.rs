@@ -8,7 +8,7 @@ use std::time::SystemTime;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
-use super::{fx, has, inner, push_call, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
+use super::{fx, has, push_call, tasks, Fx, Group, NOTE, PLAN, PLAN_SHA, TASKS};
 
 /// The fixture with further features beside `449-x`, each holding the same `T1` and `T2`, its plan reviewed CLEAR, on origin/main.
 fn several(tag: &str, names: &[&str]) -> Fx {
@@ -100,8 +100,7 @@ fn two_features_land_from_one_gate_and_one_push_each_ticked_in_its_own_commit() 
 
 #[test]
 fn a_row_names_each_task_as_t_named_it_and_nothing_runs() {
-    let mut fx = several("mixed-rows", &["450-y"]);
-    inner(&mut fx);
+    let fx = several("mixed-rows", &["450-y"]);
     // 450's T7 is no task of it, and 449's T1 is: one row, naming 450's task alone
     let both = groups(&fx, &[("449", &["T1"]), ("450", &["T7", "T8"])]);
     assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));
@@ -115,8 +114,7 @@ fn a_row_names_each_task_as_t_named_it_and_nothing_runs() {
 
 #[test]
 fn a_hold_on_one_feature_names_its_task_and_its_directory_is_no_other_feature_in_progress() {
-    let mut fx = several("mixed-hold", &["450-y"]);
-    inner(&mut fx);
+    let fx = several("mixed-hold", &["450-y"]);
     // the delta touches 450's directory, and a started task of it holds
     fx.in_delta("specs/450-y/note.md", "a note\n");
     let held = "T9 nine  <- the active task".to_owned();
@@ -275,21 +273,11 @@ fn a_failed_push_reverts_every_feature_s_tick_commit() {
 }
 
 #[test]
-fn several_features_are_refused_over_uncommitted_work_and_never_sent_to_land_alone() {
-    let fx = several("mixed-alone", &["450-y"]);
-    put(&fx.root, "loose.rs", "x");
-    let both = groups(&fx, &[("449", &["T1"]), ("450", &["T1"])]);
-    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(2));
-    has(&fx.said().1, "\n  a landing of several features lands only from a clean tree, and this one holds uncommitted work");
-    assert_eq!(fx.log(), "");
-}
-
-#[test]
 fn main_reads_several_features_and_refuses_a_task_of_none_or_a_feature_it_cannot_find() {
     let fx = several("mixed-main", &["450-y"]);
     let scripts = |_: &Path| fx.dir.join("tree/scripts");
     let args = |a: &[&str]| a.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    let env = || l7r_shared::env::Rooted::with(".", &[(super::super::alone::INNER, "1")]);
+    let env = || l7r_shared::env::Rooted::with(".", &[]);
     let main = |a: &[&str]| super::super::main(&args(a), &fx.root, NOTE, &scripts, &|| {}, &env());
     // a task naming no feature, and a feature with no directory: refused before the landing, each `end` filed in the first feature's log
     assert_eq!(main(&["449 450", "449:T1 T1"]), Ok(2));

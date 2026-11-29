@@ -38,11 +38,11 @@
 //! - `drop <tree>` with `REASON` (`make builder-tree-drop`): the ONE way a pool tree and its cache are removed.
 //! - `adopt <tree> [tasks] [feature]` (`make builder-tree-adopt`): a worktree of this clone made before the pool joins it under its
 //!   own name, its cache as warm as it was.
-//! - THE LANE'S TREE (feature 461 T13, plan D1): `<clone>-land`, the worktree `land-alone.sh` lands in (`L7R_LANE_TREE` names
+//! - THE LANE'S TREE (feature 461 T13, plan D1): `<clone>-land`, the worktree the retired `land-alone.sh` landed in (`L7R_LANE_TREE` names
 //!   another: a path, or a name beside the clone), is adopted by the same command, with no task, under the reserved holder `lane`
 //!   (`builder_pool::LANE`): never free, so no handout takes it; holding no feature, so no landing frees it; and outside the cap,
 //!   which counts builders' trees. The word is reserved: a take, release, landing or adoption naming it is refused. `lane` (the
-//!   runner's call at each batch's start, through [`cli`]) brings it to `origin/main` by `land-alone.sh` step 4's rule - `reset
+//!   runner's call at each batch's start, through [`cli`]) brings it to `origin/main` by the retired `land-alone.sh` step 4's rule - `reset
 //!   --hard`, `clean -fd`, `checkout --detach`, after a fetch: the tree is the tool's, nobody's work lives there, so whatever it
 //!   holds (a stopped carry's conflict among it) goes. With none adopted it is refused with the adoption to run, never made: a new
 //!   tree is cold, the price D1 declined.

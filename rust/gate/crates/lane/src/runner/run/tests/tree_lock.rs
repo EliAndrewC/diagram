@@ -1,5 +1,5 @@
-//! THE LANE'S TREE HAS ONE LOCK (461 T113): a hand landing holding the lane's tree (`land-alone.sh`'s lock) puts the batch step off -
-//! no `batch` line, the tree not brought - until it lets go; a batch holds the lock while it carries and gates, naming itself; and a
+//! THE LANE'S TREE HAS ONE LOCK (461 T113): a holder of the lane's tree's lock (once `land-alone.sh`'s too, retired by 461 T30) puts
+//! the batch step off - no `batch` line, the tree not brought - until it lets go; a batch holds the lock while it carries and gates, naming itself; and a
 //! resume waits for the lock before it brings the tree.
 
 use super::*;

@@ -2,7 +2,7 @@
 //! and its log with the computed states of a hand-in and a batch ([`log`]); the runner (`runner.rs`, T12), the batch (`batch.rs`,
 //! T14, run by `runner/run.rs`), a red batch's attribution (`attribute.rs`, T15) and its repair entries (`repairs.rs`, T15), the
 //! red-gate tripwire by task (`tripwire.rs`, T18), the halving of a red the record cannot place (`halve.rs`, T24); the wake-up is
-//! `wake.rs` (`make lane-wait`, T20); the lane's tree's one lock, shared with `land-alone.sh`, `tree_lock.rs` (T113); the recorded hold a hand landing places,
+//! `wake.rs` (`make lane-wait`, T20); the lane's tree's one lock, `tree_lock.rs` (T113); the recorded hold a hand landing places,
 //! which no hand-in undoes, `hold.rs` (`make lane-hold`, `make lane-release`, T152).
 
 pub mod attribute;

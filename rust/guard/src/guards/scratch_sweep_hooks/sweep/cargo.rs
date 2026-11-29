@@ -50,8 +50,8 @@ const STORES: [&str; 4] = ["deps", "incremental", ".fingerprint", "build"];
 /// snapshot's side. `tree` and `main-tree`, the model trial's checkouts until 451 T523, are no longer: each arm's checkout has a name
 /// of its own (`trials/src/measure/model_trial/case.rs`, `arm_checkout`), proven dead by its dep-info once its case is deleted.
 pub(crate) const BUILT_INTO: [&str; 1] = ["clone"];
-/// A clone's landing trees beside it: `make land`'s worktree (`scripts/land-alone.sh`, its target "built once and kept"), the tooling
-/// landing's worktree (`scripts/land-tooling.sh`, the gate's build) and that landing's guard build.
+/// A clone's landing trees beside it: `make land`'s worktree, the lane's (once the retired `scripts/land-alone.sh`'s, its target "built
+/// once and kept"), the tooling landing's worktree (`scripts/land-tooling.sh`, the gate's build) and that landing's guard build.
 const LANDING: [&str; 3] = ["-land", "-tooling", "-land-tooling"];
 /// How deep under a build directory a store is looked for (`cover-gate/target/debug/deps` is four down).
 const DEPTH: usize = 5;

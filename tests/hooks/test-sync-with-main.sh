@@ -9,7 +9,7 @@
 # CI_MERGE are the script's test seams - the real route decision calls `make ci-status ROUTE=1`,
 # which needs the whole skill and is tested in tests/ci/; here the seam supplies the answer.
 set -uo pipefail
-# the suite's own runs start clean: a landing worktree's make land (451 T88's land-alone) exports SYNC_BACKUP=off and
+# the suite's own runs start clean: the lane's make land (once 451 T88's land-alone's) exports SYNC_BACKUP=off and
 # L7R_LAND_ALONE=1, which every scratch run here would otherwise inherit (cases 10-11 then saw no backup)
 unset SYNC_BACKUP L7R_LAND_ALONE
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -726,6 +726,27 @@ expect_out "-c core.editor=true cherry-pick --continue"
 case "$OUT" in *"uncommitted changes - commit first"*) no_ "the refusal with the command comes first" ;; *) yes_ ;; esac
 }
 
+case_33() {  # 461 T30: not yet measured
+echo "33. sync-in over an uncommitted sectioned file main changed: take-tip takes main, the edit kept; a piece both changed moves nothing"
+D=$(topology take)
+c="$D/main/.clones/c"
+( cd "$D/seed" && mkdir -p specs/461-x && printf -- '- [ ] T1 one\n- [ ] T2 two\n' > specs/461-x/tasks.md && git add -A && git commit -qm tasks && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in takes the tasks file" 0 $?
+printf -- '- [ ] T1 one\n- [ ] T2 two, the clone'"'"'s\n' > "$c/specs/461-x/tasks.md"
+( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two\n' > specs/461-x/tasks.md && git commit -qam tick && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in over the dirty tasks file" 0 $?
+expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+[ "$(git -C "$c" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the clone did not take GitHub main"
+[ "$(cat "$c/specs/461-x/tasks.md")" = "$(printf -- '- [x] T1 one\n- [ ] T2 two, the clone'"'"'s')" ] && yes_ || no_ "the tick and the clone's edit not both kept: $(cat "$c/specs/461-x/tasks.md")"
+# the same line changed otherwise on both sides: refused, the clone where it was
+before=$(git -C "$c" rev-parse HEAD)
+( cd "$D/seed" && printf -- '- [x] T1 one\n- [ ] T2 two, main'"'"'s\n' > specs/461-x/tasks.md && git commit -qam reword && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "a piece both changed is refused" 1 $?
+expect_out "T2's section, changed otherwise on both sides"
+expect_out "the clone did not take GitHub main"
+[ "$(git -C "$c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "the clone moved on a refused take"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -733,8 +754,8 @@ case "$OUT" in *"uncommitted changes - commit first"*) no_ "the refusal with the
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES

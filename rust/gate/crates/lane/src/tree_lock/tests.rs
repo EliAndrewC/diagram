@@ -1,6 +1,5 @@
-//! The lane's tree's one lock (461 T113): tried, waited for, named for its waiter, let go when dropped; the script takes the same file.
+//! The lane's tree's one lock (461 T113): tried, waited for, named for its waiter, let go when dropped (`land-alone.sh`, which took the same file, retired by 461 T30).
 
-use std::path::Path;
 use std::time::Duration;
 
 use l7r_gate_core::ci::fixtures::scratch;
@@ -67,12 +66,4 @@ fn a_flock_that_could_not_be_run_is_said_naming_the_file() {
     let said = held_by(false, f, dir.path(), "x").unwrap_err();
     let named = said.contains(LOCK) && said.contains("flock could not be run");
     assert!(named, "{said}");
-}
-
-/// The script's step 1 opens the same file under the git common directory: one lock, two takers.
-#[test]
-fn land_alone_sh_takes_this_same_lock() {
-    let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../scripts/land-alone.sh");
-    let text = std::fs::read_to_string(script).unwrap();
-    assert!(text.contains(&format!("L=\"$COMMON/{LOCK}\"")));
 }

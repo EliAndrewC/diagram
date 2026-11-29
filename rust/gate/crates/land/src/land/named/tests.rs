@@ -66,11 +66,11 @@ fn an_occasions_line_names_its_files_by_full_and_short_paths() {
     let held = tree(&[
         "rust/guard/shared/src/guards/set_down_hooks/tests/idle.rs",
         "rust/gate/crates/land/src/land.rs",
-        "scripts/land-alone.sh",
+        "scripts/take-tip.sh",
         "docs/x.rs",
     ]);
     let tasks = "## Occasions\n\n- none: T7 - tooling only: (`rust/gate/crates/land/src/land.rs`, `land/gone.rs`, `tests/idle.rs`, \
-                 `scripts/`, `scripts/land-alone.sh`:, `make land`, `request.md`, `x.rs`, `rust/**/*.rs`)\n  and `rust/wrapped.rs`\n\
+                 `scripts/`, `scripts/take-tip.sh`:, `make land`, `request.md`, `x.rs`, `rust/**/*.rs`)\n  and `rust/wrapped.rs`\n\
                  - none: T8 - `rust/eight.rs`\n- not a declaration `rust/odd.rs`\n\n## Tasks\n\n- [ ] T7 `rust/box.rs`\n";
     // `land/gone.rs` held nowhere, the wrapped continuation read; a short name of another tree (`docs/x.rs`) holds nothing;
     // T8's line, a line of no kind and the task's box are not T7's

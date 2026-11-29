@@ -219,7 +219,19 @@ sync_in() { # [--mirror-only] [--background-render]
   # merge.directoryRenames: a file a clone added under a directory main renamed follows the rename instead of
   # stopping the merge (feature 329 moved the whole project; research.md R5 measured both outcomes). The global git
   # config sets it too, for the clones whose own copy of this script predates the move.
-  git -c merge.directoryRenames=true pull --no-rebase origin main
+  # THE CLONE TAKES MAIN OVER ITS UNCOMMITTED SECTIONED FILES (feature 461 T30, plan D11): `git pull` stops on a file the clone holds
+  # edited that main changed, and the coordinator's clone holds its plan.md, tasks.md, plan-review.json and review ledger edited while
+  # the lane pushes - so where the pull would stop on such a file, take-tip.sh (land-alone's step 7, kept) takes main piece by piece,
+  # the uncommitted work kept; a conflict it cannot resolve moves nothing and is named.
+  local take owed
+  take="$(dirname "${BASH_SOURCE[0]}")/take-tip.sh"
+  owed=$("$take" --owed origin/main) || die "could not read what GitHub main changes under the clone's uncommitted edits (above)"
+  if [ -n "$owed" ]; then
+    echo "sync-with-main: a pull would stop on the clone's uncommitted $(printf '%s ' $owed)- taking GitHub main with that work kept (take-tip.sh)"
+    "$take" origin/main || die "the clone did not take GitHub main (above) - commit or set aside the work named, then sync-in again"
+  else
+    git -c merge.directoryRenames=true pull --no-rebase origin main
+  fi
   "$(dirname "${BASH_SOURCE[0]}")/reviews/layout_carry.sh" "$ROOT"   # this clone's artifacts follow the move (FR-008)
   clone_index_refresh
   clone_page_refresh

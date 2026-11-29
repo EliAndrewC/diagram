@@ -1,12 +1,11 @@
-//! An unfinished carry-over lands nothing (451 T292): T270's state, built by a real `git cherry-pick`, is refused before the landing is
-//! sent to land alone; each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
+//! An unfinished carry-over lands nothing (451 T292): T270's state, built by a real `git cherry-pick`, is refused before the landing's
+//! first pass; each state's printed command, run, finishes it; a linked worktree's own git directory is the one read.
 
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put, scratch};
 use l7r_shared::tempdir::TempDir;
 
-use super::super::alone::SCRIPT;
 use super::super::tests::{fx, has, NOTE};
 use super::{cli, refusals};
 
@@ -64,14 +63,10 @@ fn run_printed(line: &str, after: &str) {
 }
 
 #[test]
-fn t270s_unfinished_cherry_pick_is_refused_before_the_landing_runs_alone() {
-    // RED FIRST (2026-11-26): without the check in `Land::land` the landing answers Ok(0) here, `land-alone.sh 449-x T1` in its log
+fn t270s_unfinished_cherry_pick_is_refused_before_the_landing_runs() {
+    // RED FIRST (2026-11-26): without the check in `Land::land` the landing answered Ok(0) here, `land-alone.sh 449-x T1` in its log (the
+    // dirty-clone route 461 T30 retired)
     let fx = fx("unfinished-t270");
-    std::fs::hard_link(
-        fx.dir.join("tree/scripts/gates/l7r-gate.sh"),
-        fx.dir.join("tree/scripts").join(SCRIPT),
-    )
-    .unwrap();
     put(&fx.root, "specs/451-x/tasks.md", TASKS);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the feature"]);
@@ -92,7 +87,7 @@ fn t270s_unfinished_cherry_pick_is_refused_before_the_landing_runs_alone() {
         &err,
         "-c core.editor=true cherry-pick --continue` (or take it back: `git -C ",
     );
-    // nothing ran: no landing alone, no first pass, no commit of the landing's
+    // nothing ran: no first pass, no commit of the landing's
     assert_eq!(fx.log(), "");
     assert!(fx.root.join(".git/CHERRY_PICK_HEAD").exists());
     assert!(!fx.subjects().contains("make land"));

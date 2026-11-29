@@ -1,11 +1,11 @@
 //! AN UNFINISHED CARRY-OVER LANDS NOTHING (feature 451 T292). WHY: on 2026-11-26 the coordinating session ran `git cherry-pick` of a
 //! builder worktree's commit (558d9af6ea) and `make land F=451 T=T270` in one shell command. The cherry-pick stopped on a tasks.md
 //! conflict - `CHERRY_PICK_HEAD` present, the code staged and uncommitted, one path unmerged - and the landing went through: a dirty
-//! clone sends the landing to `scripts/land-alone.sh` ([`super::alone`], 451 T88), which lands the clone's HEAD apart from the
+//! clone then sent the landing to `scripts/land-alone.sh` (451 T88; retired by 461 T30), which landed the clone's HEAD apart from the
 //! uncommitted work, so it committed T270's plan section and tasks.md lines, ticked T270 and pushed (0526d8b7df) WITHOUT the code
 //! (repaired by 83f65718d7). It was the third landing over an unfinished carry-over, after 451 T235 and T262.
 //!
-//! So, before the landing asks whether it lands alone and before its first pass writes anything, the tree is asked three things, each
+//! So, before its first pass writes anything, the tree is asked three things, each
 //! refusal printing the command that finishes it: (a) is a cherry-pick, merge, revert, rebase or mailbox apply in progress, a pick of several commits paused between two
 //! of them (`sequencer/todo`) among them (its marker in the tree's
 //! OWN git directory - a linked worktree's `.git` is a file, 451 T267, so the directory is `git rev-parse --absolute-git-dir`'s);

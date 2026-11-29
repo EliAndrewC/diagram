@@ -4,19 +4,20 @@
 //! else it is refused before anything runs, naming the route: the work handed in by `make builder-done`, the lane started by
 //! `make lane-start`. WHY a tree and not a variable: `L7R_LANE_BATCH` and `L7R_LAND_ALONE` are plain exports anyone can set, so
 //! letting either through would be an unrecorded escape (as the red-gate tripwire's stand-down reads the tree too, `tree/src/state.rs`'s
-//! `lane_run`). The lane's runner (`lane/src/runner/run.rs`, step 3) and `scripts/land-alone.sh`'s inner landing (step 6, in
-//! `<clone>-land`, the tree D1 adopted as the lane's) both run in that tree and pass unasked.
+//! `lane_run`). The lane's runner (`lane/src/runner/run.rs`, step 3) runs in that tree (`<clone>-land`, the tree D1 adopted as the lane's) and
+//! passes unasked.
 //!
 //! THE ESCAPE, `LAND_HERE_OK="<reason>"`, for the lane's own failure (D11: on 2026-11-28 the coordinator landed by hand while the lane
 //! was learning to handle failures - halving, T25's conflict repair, T90's build-half rule): read first, held to the reason floor
 //! (`escape::enough`), and recorded either way in the guard log as `land-here` (`make guard-log GUARD=land-here`). A landing let
-//! through outside the lane goes on as before - a dirty clone still lands alone until T30 retires that route.
+//! through outside the lane goes on as before, from a clean tree: since T30 retired land-alone a dirty one is refused by the first pass,
+//! naming each change (`writers.rs`).
 //!
 //! A LANDING LET THROUGH HOLDS THE LANE ITSELF (461 T160, [`HandHold`]): it places the lane's hold (461 T152) at its start where none
 //! stands and lifts what it placed at its end, red or green - where the coordinator ran `make lane-hold` before it and `make
 //! lane-release` after, a forgotten hold caught only by the pool-idle Stop rule past `LANE_HOLD_STALE_S` and a forgotten placing by
 //! nothing. A hold already standing (placed by hand, on purpose) is left standing. The hold's writers are the lane crate's, which builds
-//! on this one, so the binary hands them in; `scripts/land-alone.sh`'s inner landing runs in the lane's tree under the outer one's hold.
+//! on this one, so the binary hands them in.
 
 use std::path::{Path, PathBuf};
 

@@ -737,6 +737,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "the taking of main: the file merged by its rows",
     ),
     (
+        "rust/gate/crates/land/src/land/take_tip.rs",
+        "take-tip.sh's tests: a fixture's ledger, merged by its rows",
+    ),
+    (
         "rust/gate/crates/land/src/land/inproc.rs",
         "the landing's in-process fixture: a file written",
     ),

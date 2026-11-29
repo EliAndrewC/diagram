@@ -12,10 +12,9 @@
 //! A task with no done ref carries nothing and writes no `carry` phase line.
 //!
 //! THE ORDER HOLDS BY WHERE IT IS CALLED ([`super::Land::land`]): after the unfinished-work refusal (a pick standing is finished by
-//! hand first - the carry would refuse it anyway) and BEFORE the land-alone choice, the first pass and the gate. Before the gate,
-//! because a write to the clone while its gate runs voids the gate ("tree moved"); before the land-alone choice, because a dirty clone
-//! lands in the landing worktree checked out at the clone's HEAD, which must already hold the carried commits (a carry run in that
-//! linked worktree would keep the ref, 451 T404); before the first pass, so its refusals - each task's tick check, 451 T294's named
+//! hand first - the carry would refuse it anyway) and BEFORE the first pass and the gate (and, until 461 T30 retired it, the land-alone choice, whose
+//! worktree was checked out at the clone's HEAD and needed the carried commits, 451 T404). Before the gate, because a write to the clone
+//! while its gate runs voids the gate ("tree moved"); before the first pass, so its refusals - each task's tick check, 451 T294's named
 //! files - read the carried HEAD, every one of them asking git afresh (nothing of HEAD is read or cached before this step).
 //!
 //! A LANE BATCH CARRIES ONLY WHAT ITS BATCH LINE NAMED (461 T52, plan D14): under `L7R_LANE_BATCH` the done refs are still read live,

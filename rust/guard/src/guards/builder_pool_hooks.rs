@@ -7,7 +7,7 @@
 //!
 //! Refused, each naming the pool's command (`make builder-tree`, `rust/gate/crates/task/src/builder_tree.rs`):
 //! - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
-//!   landing's (`scripts/land-alone.sh`), the tooling landing's (`scripts/land-tooling.sh`), the review's
+//!   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
 //!   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
 //!   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes.
 //! - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to

@@ -2,7 +2,7 @@
 # TOOL_RECORD: each run's record is .git/review-trees/<commit>.json (its gate's pid, state and exit) beside its log, and make verify's run is in the event log (451 T164)
 # review-tree.sh <feature> "<T1 [T2 ...]>" [extra paths...] - A MAP REVIEW'S PAIRED GATE JUDGED ON A SNAPSHOT OF THE BUNDLE'S OWN WORK
 # (feature 451 T164). `make verify T=<task(s)>` runs this: the gate (`make done`) and the review snapshot build in the clone's review
-# tree, a worktree at a commit of the bundle's own files on HEAD, as land-alone's landing worktree does; the snapshot's units are judged
+# tree, a worktree at a commit of the bundle's own files on HEAD, as the lane's landing worktree does; the snapshot's units are judged
 # by that gate's record (`rust/gate/crates/reviews/src/reviews/prereq/tree.rs`), never the clone's green stamp.
 #
 # WHY (observed 2026-11-22): with three builders in one clone the 449 T312 bundle's verify gate went red or "tree moved" four times on

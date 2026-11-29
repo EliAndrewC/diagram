@@ -177,8 +177,8 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     let known = listed
         .lines()
         .filter_map(|l| l.strip_prefix("worktree "))
-        // the landings' and the review's trees are their tools' (`land-alone.sh`, `land-tooling.sh`, `review-tree.sh`), but the
-        // lane's, which joins as its own (feature 461 D1)
+        // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `-land` was the retired
+        // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1)
         .filter(|w| {
             lane || !["-land", "-tooling", "-review", "-check"]
                 .iter()
@@ -234,11 +234,11 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
 }
 
 /// THE LANE'S TREE AT A BATCH'S START (feature 461 T13, D1): the registry's lane tree brought to `origin/main`, fetched first, by
-/// `land-alone.sh` step 4's rule (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
+/// the rule the retired `land-alone.sh` step 4 kept (`reset --hard`, `clean -fdq`, `checkout --detach`), its path on stdout.
 pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
     let trees = builder_pool::read_all(&p.common);
     let Some(t) = trees.iter().find(|t| t.lane()) else {
-        return refused(format!("builder-tree lane: no lane's tree is in the pool - make builder-tree-adopt TREE={} (land-alone's worktree, its cache warm; a new tree would start cold, plan D1)\n", lane_path(p, env).display()));
+        return refused(format!("builder-tree lane: no lane's tree is in the pool - make builder-tree-adopt TREE={} (the landing worktree, its cache warm; a new tree would start cold, plan D1)\n", lane_path(p, env).display()));
     };
     let tree = &t.tree;
     // gone from disk (461 T50): made again at its path - what it held is reset away below in any case, and its cache lives beside it

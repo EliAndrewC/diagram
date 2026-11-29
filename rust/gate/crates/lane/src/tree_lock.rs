@@ -1,23 +1,23 @@
 //! THE LANE'S TREE HAS ONE LOCK (feature 461 T113): `land-alone.lock` of the git common directory, the lock `scripts/land-alone.sh`
-//! has taken since 451 T88 - reused, not a second one. WHY: since T29 a hand landing outside the lane's tree runs land-alone in that
-//! tree (`<clone>-land`, D1's), and the runner carries and gates its batches in the same tree, with nothing between them; the
-//! script's step 4 resets the tree hard and the batch's carry and gate build from it. Observed 2026-11-28 ~13:30Z: the hand landing of
-//! 462 T563 exited 2 after 39 s with the tree's guard build stamped failed while batch 461-6 carried there; the session stopped the
-//! runner by hand (`make lane-stop NOW=1`) three times overnight for the same. WHY NOT `lane.lock`: the runner holds that for its whole
-//! life, its idle hour included, and `make lane-start` and `make lane-stop` read it as "a runner lives".
+//! took from 451 T88 until 461 T30 retired that script - the file's name kept, so a runner started before the retirement and one
+//! after take the same lock. WHY: a hand landing ran land-alone in the lane's tree (`<clone>-land`, D1's) while the runner carried and
+//! gated its batches in the same tree, with nothing between them. Observed 2026-11-28 ~13:30Z: the hand landing of 462 T563 exited 2
+//! after 39 s with the tree's guard build stamped failed while batch 461-6 carried there; the session stopped the runner by hand
+//! (`make lane-stop NOW=1`) three times overnight for the same. WHY NOT `lane.lock`: the runner holds that for its whole life, its
+//! idle hour included, and `make lane-start` and `make lane-stop` read it as "a runner lives".
 //!
 //! Who takes it: the runner's batch step (a try each poll: held, the step is put off to the next poll, so the loop still reaches its
-//! stop request), the runner's resume of an open batch (a wait: the batch is open and only the resume runs it), a start's reset and
-//! build of the tree (a try: held, both are left to the runner, which brings the tree itself once it holds the lock) and
-//! `land-alone.sh` (a bounded wait, then a refusal naming the holder). The holder writes what it is into the file, which the waiter
-//! names. The landing a holder runs as its child (`make land` with `L7R_LAND_ALONE=1`) never takes it: it would wait on its parent.
+//! stop request), the runner's resume of an open batch (a wait: the batch is open and only the resume runs it) and a start's reset
+//! and build of the tree (a try: held, both are left to the runner, which brings the tree itself once it holds the lock). The holder
+//! writes what it is into the file, which a waiter names. The landing a holder runs as its child (`make land` with
+//! `L7R_LAND_ALONE=1`) never takes it: it would wait on its parent.
 
 use std::io::{Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 
 use l7r_shared::tool::flock;
 
-/// The lock's file, in the git common directory: `scripts/land-alone.sh`'s step 1 opens the same (pinned by a test).
+/// The lock's file, in the git common directory (named for the retired `land-alone.sh`, which took it too).
 pub const LOCK: &str = "land-alone.lock";
 
 /// The lock's path under the git common directory `common`.

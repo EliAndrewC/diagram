@@ -127,18 +127,20 @@ fn a_carry_that_stops_lands_nothing_and_names_its_hand_command() {
     assert_eq!(waiting(&fx.root), "refs/l7r/done/449-T2");
 }
 
-/// A dirty clone carries before it is sent to land alone: the landing worktree is checked out at a HEAD that holds the commit.
+/// A dirty clone carries first, then its first pass refuses the uncommitted work, naming it (the dirty-clone route that landed it
+/// alone retired, 461 T30): the carried commit is in HEAD either way.
 #[test]
-fn a_dirty_clone_carries_before_it_lands_alone() {
-    let fx = fx("carry-done-alone");
+fn a_dirty_clone_carries_then_its_uncommitted_work_is_refused() {
+    let fx = fx("carry-done-dirty");
     let tree = side(&fx);
     kept(&fx, &tree, "T1", "notes/built.txt", 1_600_000_000);
     put(&fx.root, "untracked.txt", "x");
-    let _ = landed(&fx, &["T1"]);
-    let out = fx.said().0;
-    let carried = out.find("carry: ").unwrap();
-    let alone = out.find("lands alone").unwrap();
-    assert!(carried < alone);
+    assert_eq!(landed(&fx, &["T1"]), Ok(2));
+    has(&fx.said().0, "carry: ");
+    has(
+        &fx.said().1,
+        "uncommitted changes in the clone, not this landing's: ?? untracked.txt",
+    );
     assert!(fx.root.join("notes/built.txt").is_file());
 }
 

@@ -5,7 +5,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::write_executable;
 
-use super::super::tests::{fx, has, inner, tool, Fx, NOTE, TASKS};
+use super::super::tests::{fx, has, tool, Fx, NOTE, TASKS};
 
 /// The landing of T1.
 fn land(fx: &Fx) -> Result<i32, String> {
@@ -167,8 +167,7 @@ fn a_failed_push_whose_revert_another_writer_blocks_leaves_the_tick_committed() 
 
 #[test]
 fn the_first_pass_names_the_changes_and_an_open_handoff_naming_the_clone() {
-    let mut fx = fx("writers-first");
-    inner(&mut fx); // in the clone, uncommitted work sends the landing to land alone (451 T88)
+    let fx = fx("writers-first");
     put(&fx.root, "a.rs", "x");
     let root = fx.root.display().to_string();
     let handoffs = fx.root.join(".git/l7r-handoffs");
