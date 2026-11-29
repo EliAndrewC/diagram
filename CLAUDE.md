@@ -186,6 +186,10 @@ The full spec and every failure mode: `docs/session-clones.md`.
   also lands alone: `make land-tooling FILES="<paths>"` lands the named `scripts/`,
   `tests/`, agent-instruction, Makefile or settings files as a new commit on main, so a guard fix made mid-feature reaches
   every session's hooks (feature 379; an arbiter's fix is not done until it has).
+- **The three branches** (461 plan D16 to D24, 464 T05): at `hand-in-base` `staged` a hand-in lands on the tools' own `staging`,
+  the correctness tier moves `develop`, and the lane lands `develop`'s snapshot on main; nobody commits to either by hand.
+  `make tiers-staged REASON=` and `make tiers-origin REASON=` switch both bases together; `make tiers` shows them (full text:
+  `docs/session-clones.md`, "The three branches and the switch").
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against
   `/host-l7r-repo`. `git -C <path>` for every git call, one tree per command, no bare `cd`.
 

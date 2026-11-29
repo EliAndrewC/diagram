@@ -28,6 +28,14 @@ Load this file when: coordinating builders with the lane, building as a builder 
 3. Report and end. The lane lands your commit; if your change makes a batch red, a fresh builder gets a repair entry with the
    gate's output.
 
+## The switch (464 T05)
+
+`make tiers-staged REASON="<why>"` moves new hand-ins onto `staging` and new handouts onto `develop` in one commit of the switch
+record; it is refused, naming each fix, until both branches hold `origin/main`, the correctness tier's tree is in the pool and both
+runners can start. `make tiers-origin REASON="<why>"` goes back and refuses nothing. Neither starts a runner: run `make lane-start`
+where the command says one is down. What is in flight at the switch lands either way (`docs/session-clones.md`, "The three
+branches and the switch").
+
 ## How to test
 
 - **The crates**: `make rust-test CRATE="rust/gate/crates/lane rust/gate/crates/land rust/gate/crates/task rust/gate/crates/tree"`
@@ -39,6 +47,9 @@ Load this file when: coordinating builders with the lane, building as a builder 
   red variants: a change breaking one crate's test is attributed and ejected with one further run; a red the record cannot place is
   halved within ceil(log2 n) + 1 runs; a conflict with main becomes a repair entry; a green batch whose push fails twice becomes
   one `integrate` repair entry; the tripwire by task fires when a repaired task is red again and stays quiet through a halving.
+- **The switch, end to end** (464 T05): `make rust-test CRATE=rust/gate/crates/lane ONLY="runner::run::tests::switch
+  tiers::switch"` - each way, two trees in flight and a batch open at the switch, every hand-in ticked on `origin/main` at the end;
+  and the refusals (every ground named at once, nothing written).
 - **On real work** (phases 2 and 3): hand in two of this feature's own tasks, then read `make lane` and
   `<common>/l7r-lane/lane.jsonl`: the batch's runs, minutes and push; `make task-time SINCE=<the batch's start>` shows the landing's
   Phase lines filed under the lane's tree.

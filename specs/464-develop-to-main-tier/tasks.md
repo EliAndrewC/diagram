@@ -47,3 +47,9 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T21 a snapshot batch's fix-up commit is read only while it is its ref's tip with parent the fixup line's base (fixup.rs Fix::read / arrived), so after a revert on the candidate or a T10 cut re-forms the ref, a later run of the batch (resume, the review's poll) reads no fix-up commit: a second cut in that run drops it (snapshot/red.rs reform) and tier_review::fixed is not recorded - record the commit on the log when it arrives and read it from there. Crates: rust/gate/crates/lane
       research: rendering
+- [ ] T23 rust/guard/shared/src/tiers.rs: its module doc still says staged is READABLE AND NOT YET BUILT and refused by name (false since 461 T133-T141 landed), and l7r_shared::tiers::unbuilt has no caller but its own test - restate the doc, delete unbuilt and its test (guard file: make guard-edit)
+      research: rendering
+- [ ] T24 dev/audits/: no entry covers the tiers knobs check-tier-checks, check-tier-wait-s (a GUESS, 0), land-tier-checks and review-tier (rust/guard/shared/src/tiers.rs KNOBS); write one entry each with its falsifier, as T05 did for start-base (dev/audits/start-base.md) and hand-in-base
+      research: rendering
+- [x] T25 x Withdrawn 2026-11-29: filed by mistake while reading a task-add refusal, no task
+      research: rendering

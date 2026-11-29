@@ -2,7 +2,7 @@
 
 *Project reference, split out of [`../CLAUDE.md`](../CLAUDE.md) so it is loaded on demand rather than in every session's context. CLAUDE.md keeps the short always-on version of these rules and points here for the full spec.*
 
-**Load this file when:** setting up a clone for a session, hitting a clone/sync hook block, resolving a push conflict, or anything about render-sync. CLAUDE.md carries the short version that covers the normal path.
+**Load this file when:** setting up a clone for a session, hitting a clone/sync hook block, resolving a push conflict, or anything about render-sync, `staging` and `develop`, or the tiers switch (`make tiers-staged`, `make tiers-origin`). CLAUDE.md carries the short version that covers the normal path.
 
 ---
 
@@ -101,3 +101,35 @@ Note what this is and is not for: actually WRITING in main is already caught (th
 ### No feature branches
 
 **NO FEATURE BRANCHES - spec-kit work included** (GM 2026-07-27). Isolation already comes from the session clone; a branch on top of it is a second axis that buys nothing and broke the stop-work procedure for a whole session. Branch creation is off (`.specify/extensions.yml`, `before_specify`, `enabled: false`) and [`rust/guard/src/guards/no_branch_hooks.rs`](../rust/guard/src/guards/no_branch_hooks.rs) blocks a hand-rolled `git checkout -b` (escape hatch: `NO_BRANCH_OK` in the command, with a reason). Spec-kit still needs to know which feature is active: **`export SPECIFY_FEATURE=NNN-slug`**, which `common.sh`'s `get_current_branch()` returns ahead of asking git, so `check_feature_branch()` in `setup-plan.sh` / `setup-tasks.sh` is satisfied with no branch at all. **Export `SPECIFY_FEATURE_DIRECTORY` alongside it** - `export SPECIFY_FEATURE_DIRECTORY=specs/NNN-slug`. `SPECIFY_FEATURE` alone is NOT enough and the difference is silent: `common.sh` resolves `FEATURE_DIR` from `SPECIFY_FEATURE_DIRECTORY` (priority 1), then `.specify/feature.json` (priority 2), and only then from the branch name that `SPECIFY_FEATURE` supplies (priority 3) - so with a stale pointer present, `SPECIFY_FEATURE=115` yields `CURRENT_BRANCH=115` and `FEATURE_DIR=.../116`, and spec-kit writes into a PEER's feature directory while every log line looks right. `make claim` prints both exports.
+
+### The three branches and the switch
+
+**`staging` and `develop` are the tools' branches, not a session's** (feature 461 plan D16 to D24; the switch 464 T05). `make
+tiers-init` makes both at `origin/main`; from then on only the tools move them, forward and by compare-and-swap
+(`rust/gate/crates/land/src/land/branches.rs`'s `advance`): a hand-in at `hand-in-base` `staged` commits onto `staging`'s tip,
+the correctness tier (`make lane-start` starts it beside the lane) takes main into `staging`, runs its checks
+(`check-tier-checks`) and moves `develop` on green, and the lane freezes `develop`'s tip as one batch and lands it on main. A
+session still commits only on `main` in its clone; "No feature branches" above is unchanged, and the no-branch guard never sees
+these two because no session creates them by hand.
+
+**The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
+(`hand-in-base`) - and commits `dev/switches.json` once:
+
+- `make tiers-staged REASON="<why>"`: `hand-in-base` `staged`, then `start-base` `develop` (the set refuses `develop` beside an
+  `origin` hand-in base). REFUSED, nothing written, while any ground does not stand, every one named with its fix: `origin/main`
+  fetched, both branches made (`make tiers-init`) and holding `origin/main` as last fetched, the correctness tier's tree in the pool
+  (`scripts/gates/l7r-gate.sh builder-tree check`), the lane's tree in the pool with its launcher (`make builder-tree-adopt`), and no
+  `make lane-hold` standing.
+- `make tiers-origin REASON="<why>"`: `start-base` `origin`, then `hand-in-base` `origin`; it refuses nothing of the branches or
+  the runners.
+- A knob already at its value is left and said; both already set is refused (exit 2), so `make` makes no empty commit. Each knob
+  set writes its own `knob` line on the lane's log, as `make tiers SET=` does. After either way the command names each runner
+  that is not running, with `make lane-start`: the switch starts neither.
+
+**What is in flight at the switch lands, each way** (the lane crate's `runner/run/tests/switch.rs`, end to end on a scratch
+world). To `staged`: a tree handed out at `origin/main` hands in onto `staging`'s tip; a batch open at the switch is resumed and
+lands as an `origin` batch, and the lane lands every hand-in made at `origin` before it takes `develop`'s snapshot. Back to
+`origin`: a tree handed out at `develop` hands in onto `origin/main`; an open snapshot batch is resumed and lands; then the lane
+batches every hand-in still waiting by its done ref - one on `staging` the correctness tier has not run among them, gated by the
+lane's own full gate - and the correctness tier takes main into `staging` and moves `develop` until all three hold the same
+hand-ins. `staging` and `develop` are left standing; `make tiers-staged` later finds them holding main.

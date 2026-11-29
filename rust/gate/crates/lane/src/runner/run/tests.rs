@@ -940,5 +940,6 @@ mod hold;
 mod mixed;
 mod outrun;
 mod snapshot;
+mod switch;
 mod tree_lock;
 mod tripwire;
