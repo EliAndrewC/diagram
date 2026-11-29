@@ -236,4 +236,5 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     // the plain seam places nothing
     super::NoHold.place("x");
     super::NoHold.lift();
+    super::NoHold.lift_stopped();
 }

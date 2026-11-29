@@ -38,7 +38,13 @@ pub trait HandHold {
     fn place(&self, reason: &str);
     /// At its end, red or green: the hold [`HandHold::place`] placed lifted, and nothing else.
     fn lift(&self);
+    /// After `make land-stop` stopped this tree's landing and it ended (461 T186): the hold standing lifted where a hand landing
+    /// of this tree placed it ([`HAND_HOLD`] its reason's start), and nothing else; nothing where no hold is placed.
+    fn lift_stopped(&self) {}
 }
+
+/// The start of the reason a hand landing's hold carries: `the hand landing of <feature> <tasks>`.
+pub const HAND_HOLD: &str = "the hand landing of ";
 
 /// No hold placed: a landing asked of the land crate alone.
 pub struct NoHold;

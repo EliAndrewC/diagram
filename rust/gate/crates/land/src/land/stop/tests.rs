@@ -7,7 +7,9 @@ use std::time::Duration;
 
 use l7r_gate_core::ci::fixtures::{put, scratch};
 
-use super::{catch_term, hold, kill_group, landing_pids, release, stop, stopped};
+use super::{
+    catch_term, ended, hold, kill_group, landing_pids, release, stop, stop_within, stopped,
+};
 
 /// A `stop` that prints nothing a test reads.
 fn quiet(_: &str) {}
@@ -55,10 +57,18 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
     assert_eq!(landing_pids(&root, &proc), vec![999_999_999]);
     assert!(landing_pids(&root, &dir.join("none")).is_empty());
     let mut said = Vec::new();
+    // with no landing stopped, no hold is lifted
+    let lifted = std::cell::Cell::new(0);
     assert_eq!(
-        stop(&root, &dir.join("none"), &mut |l| said.push(l.to_owned())),
+        stop(
+            &root,
+            &dir.join("none"),
+            &mut |l| said.push(l.to_owned()),
+            &|| lifted.set(lifted.get() + 1)
+        ),
         Ok(0)
     );
+    assert_eq!(lifted.get(), 0);
     assert_eq!(
         said,
         vec![format!(
@@ -67,7 +77,7 @@ fn the_tree_s_landings_are_the_land_processes_working_in_it() {
         )]
     );
     // pid 999999999 is no process here: os.kill raised
-    assert!(stop(&root, &proc, &mut quiet).is_err());
+    assert!(stop(&root, &proc, &mut quiet, &|| unreachable!()).is_err());
 }
 
 #[test]
@@ -84,8 +94,15 @@ fn a_running_landing_is_sent_term() {
         &root,
     );
     let mut said = Vec::new();
-    assert_eq!(stop(&root, &proc, &mut |l| said.push(l.to_owned())), Ok(0));
+    // the stopped landing's hold is lifted once it has ended (461 T186): its fake `/proc` entry holds no `stat`, so it reads ended
+    let lifted = std::cell::Cell::new(0);
+    assert_eq!(
+        stop(&root, &proc, &mut |l| said.push(l.to_owned()), &|| lifted
+            .set(lifted.get() + 1)),
+        Ok(0)
+    );
     assert_eq!(said, vec![format!("land-stop: stopped {}", child.id())]);
+    assert_eq!(lifted.get(), 1);
     // The sleep ends by the TERM in milliseconds; the wait is bounded at 5 s (a GUESS cap) and the sleep then killed, so a TERM
     // that missed (one the test was started ignoring: `SIG_IGN` passes through exec) is red in seconds, not green after the
     // sleep's 30 s (451 T469).
@@ -166,4 +183,40 @@ fn term_stops_every_held_group_and_exits_143() {
         ended_or_zombie(sleeper)
     });
     assert!(gone);
+}
+
+/// A stopped landing still running past the wait keeps its hold (461 T186): its `/proc` entry's state is running, never zombie.
+#[test]
+fn a_landing_not_ended_in_the_wait_keeps_its_hold() {
+    let dir = scratch("stop-slow");
+    let root = dir.join("root");
+    std::fs::create_dir_all(&root).unwrap();
+    let mut child = Command::new("sleep").arg("30").spawn().unwrap();
+    let proc = dir.join("proc");
+    let pid = child.id().to_string();
+    entry(&proc, &pid, &["/t/l7r-gate", "land"], &root);
+    put(
+        &proc,
+        &format!("{pid}/stat"),
+        &format!("{pid} (l7r-gate) S 1"),
+    );
+    assert!(ended(&proc, 1, Duration::ZERO));
+    let mut said = Vec::new();
+    let waited = stop_within(
+        &root,
+        &proc,
+        &mut |l| said.push(l.to_owned()),
+        &|| unreachable!(),
+        Duration::from_millis(60),
+    );
+    let _ = child.kill();
+    let _ = child.wait();
+    assert_eq!(waited, Ok(0));
+    assert_eq!(said[1], format!("land-stop: {pid} has not ended yet - the hold it placed stands; make lane-release lifts it"));
+    put(
+        &proc,
+        &format!("{pid}/stat"),
+        &format!("{pid} (l7r-gate) Z 1"),
+    );
+    assert!(ended(&proc, child.id().try_into().unwrap(), Duration::ZERO));
 }

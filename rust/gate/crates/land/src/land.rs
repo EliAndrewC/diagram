@@ -57,7 +57,7 @@ mod writers;
 
 pub use cheap::Pass;
 use groups::Group;
-pub use route::{HandHold, NoHold};
+pub use route::{HandHold, NoHold, HAND_HOLD};
 
 use l7r_shared::env::Rooted;
 use std::cell::RefCell;
@@ -778,6 +778,7 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
             &l7r_gate_task::tick::repo_root(cwd),
             Path::new("/proc"),
             &mut print_line,
+            &|| hold.lift_stopped(),
         )
     } else {
         main_held(
@@ -875,7 +876,8 @@ fn main_held(
             eprintln!("{line}");
             // A HAND LANDING HOLDS THE LANE ITSELF (461 T160): placed here where none stands, lifted at its end, red or green
             hold.place(&format!(
-                "the hand landing of {} {}",
+                "{}{} {}",
+                route::HAND_HOLD,
                 found[0].0,
                 tasks.join(" ")
             ));

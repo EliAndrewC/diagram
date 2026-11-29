@@ -20,8 +20,10 @@
 //! crate's `route.rs`) places the hold at its start where none stands, through [`hold`] (so it waits for the runner's batch in flight
 //! as `make lane-hold` does), and at its end, red or green, lifts what it placed through [`release`] (so the runner starts where
 //! hand-ins wait). A hold already standing - placed by hand, on purpose - is left standing (a decision: the hand that placed it lifts
-//! it), and so is one that replaced the landing's own while it ran. A landing ended by TERM (`make land-stop`) exits from its signal
-//! handler without its end and leaves its hold, which the pool-idle Stop rule names once stale, as it named a forgotten hand hold.
+//! it), and so is one that replaced the landing's own while it ran. A landing ended by TERM exits from its signal handler without its
+//! end, so `make land-stop`, once the landing it stopped has ended, lifts a hold standing whose reason is a hand landing's and whose
+//! holder is its own tree (461 T186, `lift_stopped`: before it the hold stood until the pool-idle Stop rule named it stale); a TERM
+//! sent another way still leaves it to that rule.
 
 use std::cell::RefCell;
 use std::fmt::Write as _;
@@ -250,6 +252,23 @@ impl l7r_gate_land::land::HandHold for Hand<'_> {
                 h.said(now())
             )),
             None => (self.say)("lane: the hold this hand landing placed was lifted already\n"),
+        }
+    }
+
+    fn lift_stopped(&self) {
+        let Some(common) = &self.common else {
+            return;
+        };
+        match standing(common) {
+            Some(h) if h.reason.starts_with(l7r_gate_land::land::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
+                let r = release(common, self.serve, self.start);
+                (self.say)(&(r.stdout + &r.stderr));
+            }
+            Some(h) => (self.say)(&format!(
+                "lane: the hold standing ({}) is no stopped landing's of this tree - it stands; make lane-release lifts it\n",
+                h.said(now())
+            )),
+            None => {}
         }
     }
 }

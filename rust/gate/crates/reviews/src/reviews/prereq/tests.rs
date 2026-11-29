@@ -579,3 +579,25 @@ fn the_figure_pattern_is_the_spec_lints() {
     );
     assert!(figure_pattern(&none).is_err());
 }
+
+/// A one-shot label labels its own sentence or clause, not every figure of its paragraph (461 T185, as spec-lint's since 461 T175): a
+/// figure in the next sentence is still unresolved; the label closing its clause in parentheses, with its semicolon, or capitalized,
+/// still labels it; a label quoted in backticks names one and labels nothing.
+#[test]
+fn a_one_shot_label_labels_its_own_clause_not_the_paragraph() {
+    let figure = figure_pattern(&repo("oneshot")).unwrap();
+    let said = |prompt: &str| unresolved_figures(prompt, &[], &figure);
+    assert_eq!(
+        said("It took 17 s, observed 2026-11-11, method: a stopwatch. The gate then ran 40 s."),
+        vec!["40 s"]
+    );
+    assert_eq!(
+        said("- the build took 12 s (observed 2026-11-11; method: a stopwatch)\n- the gate 9 s"),
+        vec!["9 s"]
+    );
+    assert!(said("It took 17 s, Observed 2026-11-11, Method: a stopwatch.").is_empty());
+    assert_eq!(
+        said("It took 17 s, `observed 2026-11-11, method: a stopwatch`."),
+        vec!["17 s"]
+    );
+}

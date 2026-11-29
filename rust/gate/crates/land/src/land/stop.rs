@@ -111,11 +111,34 @@ pub(super) fn landing_pids(root: &Path, proc: &Path) -> Vec<i32> {
     out
 }
 
-/// `make land-stop`: TERM to this tree's landing, whose handler stops its gate and cohort ([`stopped`]).
+/// How long `make land-stop` waits for the landings it sent TERM to end before it lifts their hold: the handler stops its groups and
+/// exits in milliseconds (`a_running_landing_is_sent_term`), so 10 s is a GUESS cap with room for a loaded machine.
+const STOP_WAIT: std::time::Duration = std::time::Duration::from_secs(10);
+
+/// `make land-stop`: TERM to this tree's landing, whose handler stops its gate and cohort ([`stopped`]); then, once every landing it
+/// stopped has ended, `lift` - the hold a hand landing placed (461 T186: the handler exits 143 past `main_held`'s lift, so the hold
+/// stood until the pool-idle Stop rule named it at `LANE_HOLD_STALE_S`). Lifting is the stop's, outside the handler: a release writes
+/// the lane's log and may start its runner, no work for a signal handler.
 ///
 /// # Errors
 /// A landing that ended between the look and the signal, as `os.kill` raised `ProcessLookupError`.
-pub(super) fn stop(root: &Path, proc: &Path, say: &mut dyn FnMut(&str)) -> Result<i32, String> {
+pub(super) fn stop(
+    root: &Path,
+    proc: &Path,
+    say: &mut dyn FnMut(&str),
+    lift: &dyn Fn(),
+) -> Result<i32, String> {
+    stop_within(root, proc, say, lift, STOP_WAIT)
+}
+
+/// [`stop`], its wait for the stopped landings `wait`.
+pub(super) fn stop_within(
+    root: &Path,
+    proc: &Path,
+    say: &mut dyn FnMut(&str),
+    lift: &dyn Fn(),
+    wait: std::time::Duration,
+) -> Result<i32, String> {
     let pids = landing_pids(root, proc);
     for pid in &pids {
         // SAFETY: kill(2) on one process id
@@ -131,7 +154,34 @@ pub(super) fn stop(root: &Path, proc: &Path, say: &mut dyn FnMut(&str)) -> Resul
     } else {
         format!("land-stop: stopped {}", shown.join(", "))
     });
+    // a hold is lifted only for a landing stopped here and ended: with none running, a standing hold is no stopped landing's to lift
+    if let Some(pid) = pids.iter().find(|p| !ended(proc, **p, wait)) {
+        say(&format!("land-stop: {pid} has not ended yet - the hold it placed stands; make lane-release lifts it"));
+    } else if !pids.is_empty() {
+        lift();
+    }
     Ok(0)
+}
+
+/// Whether the process `pid` under `proc` has ended within `wait`: its `stat` gone or unreadable, or its state a zombie's.
+pub(super) fn ended(proc: &Path, pid: i32, wait: std::time::Duration) -> bool {
+    let stat = proc.join(pid.to_string()).join("stat");
+    let gone = || {
+        std::fs::read_to_string(&stat).map_or(true, |s| {
+            s.rsplit_once(')')
+                .is_some_and(|(_, rest)| rest.trim_start().starts_with('Z'))
+        })
+    };
+    let until = std::time::Instant::now() + wait;
+    loop {
+        if gone() {
+            return true;
+        }
+        if std::time::Instant::now() >= until {
+            return false;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(25));
+    }
 }
 
 #[cfg(test)]

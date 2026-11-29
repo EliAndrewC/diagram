@@ -37,8 +37,17 @@ fn re(pattern: &str) -> Regex {
 
 static BACKTICKS: LazyLock<Regex> = LazyLock::new(|| re(r"`[^`\n]*`"));
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)\b"));
-/// Feature 239's dated one-shot label, as this tool reads it (case-sensitive, unlike the spec lint's).
-static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| re(r"\bobserved \d{4}-\d{2}-\d{2}\b"));
+/// Feature 239's dated one-shot label, read as the spec lint reads it (461 T185: its `CLAUSE_END` and `ONE_SHOT_LABEL` in
+/// `l7r_gate_checks`' `spec_figures.rs`, copied - this crate builds on no checks crate): it labels the sentence or clause it stands
+/// in, and no clause ends inside it, so `(observed <date>; method: <how>)` labels the clause it closes.
+static ONE_SHOT: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?i)\bobserved \d{4}-\d{2}-\d{2}\b[^.!?\n]*?method|\bmethod\b[^.!?\n]*?\bobserved \d{4}-\d{2}-\d{2}\b",
+    )
+});
+/// Where a figure's own sentence or clause ends: a sentence's stop, a semicolon, or the start of the next list item.
+static CLAUSE_END: LazyLock<Regex> =
+    LazyLock::new(|| re(r"[.!?;](?=\s)|\n(?=[ \t]*(?:[-*+]|\d+\.)\s)"));
 static NUMBER: LazyLock<Regex> = LazyLock::new(|| re(r"-?\d[\d,]*(?:\.\d+)?"));
 static PARAGRAPH: LazyLock<Regex> = LazyLock::new(|| re(r"\n\s*\n"));
 static UNIT: LazyLock<Regex> = LazyLock::new(|| re(r"\bUNIT:\s*([a-z][a-z0-9-]*)"));
@@ -302,9 +311,6 @@ fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<St
         .collect();
     let mut out = Vec::new();
     for para in PARAGRAPH.split(prompt).map_while(Result::ok) {
-        if ONE_SHOT.is_match(para).unwrap_or(false) && para.to_lowercase().contains("method") {
-            continue;
-        }
         let values: Vec<Option<f64>> = KEY
             .captures_iter(para)
             .map_while(Result::ok)
@@ -315,7 +321,7 @@ fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<St
             })
             .collect();
         let bare = BACKTICKS.replace_all(para, " ");
-        for m in figure.find_iter(&bare).map_while(Result::ok) {
+        for m in unlabeled(&bare, figure) {
             let n = number(m.as_str());
             let backed = n.is_some_and(|n| {
                 values
@@ -329,6 +335,34 @@ fn unresolved_figures(prompt: &str, records: &[Value], figure: &Regex) -> Vec<St
         }
     }
     out
+}
+
+/// Each figure of `bare` (a paragraph, its backtick spans blanked: a label quoted names one and labels nothing) whose own sentence
+/// or clause carries no one-shot label (461 T185: one label anywhere in the paragraph skipped every figure of it).
+fn unlabeled<'a>(bare: &'a str, figure: &'a Regex) -> Vec<fancy_regex::Match<'a>> {
+    let labels: Vec<(usize, usize)> = ONE_SHOT
+        .find_iter(bare)
+        .map_while(Result::ok)
+        .map(|m| (m.start(), m.end()))
+        .collect();
+    let mut ends: Vec<usize> = CLAUSE_END
+        .find_iter(bare)
+        .map_while(Result::ok)
+        .map(|m| m.end())
+        .filter(|end| !labels.iter().any(|(s, e)| s < end && end < e))
+        .collect();
+    ends.push(bare.len());
+    let clauses: Vec<(usize, usize)> = std::iter::once(0).chain(ends.clone()).zip(ends).collect();
+    let labeled = |at: usize| {
+        clauses.iter().any(|(start, end)| {
+            *start <= at && at < *end && labels.iter().any(|(s, e)| start <= s && e <= end)
+        })
+    };
+    figure
+        .find_iter(bare)
+        .map_while(Result::ok)
+        .filter(|m| !labeled(m.start()))
+        .collect()
 }
 
 /// The owed units a dispatch asks a review of (feature 294): its `UNIT:` lines and snapshot folders, else the maps it names.

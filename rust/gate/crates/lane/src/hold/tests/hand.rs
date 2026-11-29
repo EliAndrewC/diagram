@@ -163,3 +163,70 @@ fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
     assert_eq!(standing(&common), None);
     assert!(said.borrow().starts_with("lane: a hold states why"));
 }
+
+/// `make land-stop`'s lift (461 T186): the hold a hand landing of this tree placed is released, starting the runner where work waits;
+/// a hold of another reason or another tree stands, said; nothing standing, or no repository, says nothing.
+#[test]
+fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
+    let dir = repo("lane-hand-hold-stopped");
+    let root = dir.path();
+    let common = root.join(".git");
+    let said = RefCell::new(String::new());
+    let say = |l: &str| said.borrow_mut().push_str(l);
+    let calls = Cell::new(0);
+    let start = || {
+        calls.set(calls.get() + 1);
+        Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 0,
+        }
+    };
+    // the landing that placed it is gone: a fresh hand, as land-stop's own process makes, lifts it
+    hand(Some(&common), root, true, &start, &say).place("the hand landing of 461 T12");
+    git(
+        root,
+        &["commit", "-q", "--allow-empty", "-m", "461 T12: one"],
+    );
+    let sha = git(root, &["rev-parse", "HEAD"]).trim().to_owned();
+    hand_in(root, &sha);
+    let h = hand(Some(&common), root, true, &start, &say);
+    said.borrow_mut().clear();
+    h.lift_stopped();
+    assert_eq!(standing(&common), None);
+    assert_eq!(calls.get(), 1);
+    assert!(
+        said.borrow().starts_with("lane: released (held "),
+        "{}",
+        said.borrow()
+    );
+    // nothing standing: nothing said
+    said.borrow_mut().clear();
+    h.lift_stopped();
+    assert_eq!(said.borrow().as_str(), "");
+    // a hold placed by hand, or a hand landing's of another tree, stands
+    for (reason, who) in [
+        (
+            "the session holds it on purpose",
+            "the coordinator".to_owned(),
+        ),
+        (
+            "the hand landing of 461 T13",
+            "the tree elsewhere".to_owned(),
+        ),
+    ] {
+        let other = Hold {
+            utc: "2026-11-28T19:30:00Z".to_owned(),
+            reason: reason.to_owned(),
+            who,
+        };
+        lane_hold::write(&common, &other).unwrap();
+        h.lift_stopped();
+        assert_eq!(standing(&common), Some(other));
+    }
+    assert!(said
+        .borrow()
+        .contains("is no stopped landing's of this tree - it stands"));
+    hand(None, root, true, &start, &say).lift_stopped();
+    assert_eq!(calls.get(), 1);
+}
