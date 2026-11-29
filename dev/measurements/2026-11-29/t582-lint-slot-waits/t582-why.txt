@@ -1,0 +1,44 @@
+('builder-checks', 'diagram-backlog', 'wide-wait') 1 0.0 min
+('builder-checks', 'pool', 'wide-wait') 19 6.4 min
+('crate-checks', 'pool', 'wide-wait') 2 0.2 min
+('done', 'diagram-backlog-land', 'wide-wait') 8 2.9 min
+('done', 'pool', 'wide-wait') 2 0.7 min
+('land', 'diagram-backlog-land', 'wide-wait') 2 0.2 min
+('rust-lint', 'pool', 'wide-wait') 1 0.3 min
+total lint lines Counter({('done', 'diagram-backlog-land'): 242, ('builder-checks', 'pool'): 212, ('rust-lint', 'pool'): 126, ('land', 'diagram-backlog-land'): 119, ('crate-checks', 'pool'): 51, ('done', 'pool'): 47, ('done', 'diagram-backlog'): 35, ('builder-checks', 'diagram-backlog'): 16})
+tellings inside lint (make,code 0=alone 1=wide): [(('builder-checks', 0), 147), (('builder-checks', 1), 398), (('crate-checks', 0), 39), (('crate-checks', 1), 93), (('done', 0), 42), (('done', 1), 1268), (('land', 0), 15), (('land', 1), 467), (('rust-lint', 0), 12), (('rust-lint', 1), 435)]
+builder-checks diagram-backlog task 1.5 tells0/1=0/1 prevlint=0 prev_ago=4350 None
+done diagram-backlog-t269 cohort 1.0 tells0/1=0/5 prevlint=0 prev_ago=1451 None
+done diagram-backlog-t269 core 40.1 tells0/1=0/7 prevlint=0 prev_ago=1844 None
+builder-checks diagram-backlog-t269 measure 20.8 tells0/1=0/1 prevlint=0 prev_ago=3468 T163
+builder-checks diagram-backlog-t271 guard 1.0 tells0/1=0/2 prevlint=0 prev_ago=1578 T97
+builder-checks diagram-backlog-t269 land 23.0 tells0/1=0/2 prevlint=0 prev_ago=2804 T30
+builder-checks diagram-backlog-t271 task 6.5 tells0/1=0/1 prevlint=0 prev_ago=42433 T111
+builder-checks diagram-backlog-t269 lane 2.6 tells0/1=0/3 prevlint=0 prev_ago=3399 T128
+builder-checks diagram-backlog-t271 task 63.4 tells0/1=0/2 prevlint=0 prev_ago=42590 T111
+builder-checks diagram-backlog-t271 lane 0.5 tells0/1=1/1 prevlint=0 prev_ago=3014 T127
+builder-checks diagram-backlog-t269 lane 39.7 tells0/1=0/1 prevlint=0 prev_ago=4865 T184
+builder-checks diagram-backlog-t269 lane 53.4 tells0/1=0/2 prevlint=0 prev_ago=5122 T184
+land diagram-backlog-land bundle 6.7 tells0/1=0/4 prevlint=None prev_ago=- None
+land diagram-backlog-land cohort 7.1 tells0/1=0/3 prevlint=None prev_ago=- None
+builder-checks diagram-backlog-t270 land 16.9 tells0/1=0/2 prevlint=None prev_ago=- T602
+builder-checks diagram-backlog-t271 shared 2.5 tells0/1=0/3 prevlint=None prev_ago=- T566
+builder-checks diagram-backlog-t270 checks 25.2 tells0/1=0/3 prevlint=0 prev_ago=177 T564
+builder-checks diagram-backlog-t269 rustc 30.1 tells0/1=0/2 prevlint=0 prev_ago=4182 T574
+rust-lint diagram-backlog-t269 archive 15.1 tells0/1=0/5 prevlint=0 prev_ago=6757 T581
+builder-checks diagram-backlog-t270 lane 4.6 tells0/1=0/1 prevlint=0 prev_ago=12594 T11
+done diagram-backlog-land core 0.5 tells0/1=0/5 prevlint=0 prev_ago=20006 None
+done diagram-backlog-land diffrun 0.5 tells0/1=0/7 prevlint=0 prev_ago=20005 None
+done diagram-backlog-land shared 46.0 tells0/1=0/4 prevlint=0 prev_ago=19815 None
+crate-checks diagram-backlog-t271 lane 5.0 tells0/1=0/3 prevlint=None prev_ago=- T05
+crate-checks diagram-backlog-t269 core 5.3 tells0/1=0/4 prevlint=0 prev_ago=605 T43
+builder-checks diagram-backlog-t271 lane 23.9 tells0/1=0/1 prevlint=101 prev_ago=59 T44
+builder-checks diagram-backlog-t270 core 5.6 tells0/1=0/3 prevlint=None prev_ago=- T48
+done diagram-backlog-land gate 15.1 tells0/1=0/5 prevlint=0 prev_ago=715 None
+done diagram-backlog-land gate 48.4 tells0/1=0/5 prevlint=0 prev_ago=715 None
+done diagram-backlog-land arbiter 16.5 tells0/1=0/3 prevlint=0 prev_ago=9457 None
+builder-checks diagram-backlog-t270 guard 1.0 tells0/1=0/2 prevlint=None prev_ago=- T37
+done diagram-backlog-land gate 6.6 tells0/1=0/6 prevlint=0 prev_ago=3781 None
+done diagram-backlog-land archive 42.8 tells0/1=0/5 prevlint=0 prev_ago=3910 None
+builder-checks diagram-backlog-t269 land 11.9 tells0/1=0/2 prevlint=101 prev_ago=82 T61
+builder-checks diagram-backlog-t270 rustc 50.1 tells0/1=0/1 prevlint=None prev_ago=- T65

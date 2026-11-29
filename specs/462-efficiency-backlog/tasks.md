@@ -260,3 +260,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T611 [perf] make task-time's hand-in table orders T610's new steps (ready, base, resume, settle, carry) after lane-start: rust/gate/crates/measure/src/measure/task_time/handed.rs ORDER names only found..end, so a step it does not name ranks 7*2+1 - add the five in the writer's order (phase.rs HAND_IN doc) and pin it in handed_tests.rs
       research: rendering
+- [ ] T613 [perf] builders still lint in their own tree after T583: on 2026-11-29 (00:00-23:07Z, Phase lines of the clone's l7r-events) 57 of the 111 tasks that ran make builder-checks in the pool trees ran its lint too (BUILDER_LINT=1, which the check's own notice line offers), 212 lint lines, 67.2 min, 66 red, and 19 slot waits of 6.4 min inside them - the waits T582 was filed for. Decide whether the knob's offer stays in builder-checks' notice (Makefile builder-checks) or the brief says lint is the landing tier's; method and figures dev/measurements/2026-11-29/t582-lint-slot-waits/results.md
+      research: rendering
