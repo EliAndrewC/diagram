@@ -16,5 +16,11 @@
     "why": "the GM 2026-11-25: We can also handle those open research tasks overnight as well, whenever it is convenient.",
     "who": "Eli Courtwright",
     "utc": "2026-11-26T04:22:44Z"
+  },
+  "hand-in-base": {
+    "state": "staged",
+    "why": "the GM 2026-11-28: one measured task handed in onto staging before anything moves toward develop",
+    "who": "Eli Courtwright",
+    "utc": "2026-11-29T00:07:46Z"
   }
 }
