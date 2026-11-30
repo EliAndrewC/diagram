@@ -161,6 +161,18 @@ fn each_events_line_carries_its_fields() {
         t,
     );
     assert_eq!(review["bundle"], "/c/.git/l7r-lane/reviews/lane-27.md");
+    // 464 T93: 464 T84's dispatch prompt names the bundle as `BUNDLE=<file>`; the mark is the path alone, not its `KEY=`
+    for prompt in [
+        "MODE review: CLONE=/c BATCH=lane-28 BUNDLE=/c/.git/l7r-lane/reviews/lane-28.md",
+        "MODE check: CLONE=/c BATCH=lane-28 COMMIT=abc123 BUNDLE=/c/.git/l7r-lane/reviews/lane-28-fixup.md",
+    ] {
+        let keyed = line(
+            &json!({"tool_name": "Agent", "tool_input": {"prompt": prompt}}),
+            t,
+        );
+        let path = prompt.rsplit("BUNDLE=").next().unwrap_or_default();
+        assert_eq!(keyed["bundle"], path, "{prompt}");
+    }
     assert!(agent.get("bundle").is_none());
     let bare = line(
         &json!({"tool_name": "Agent", "tool_input": "not an object"}),

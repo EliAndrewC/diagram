@@ -23,10 +23,18 @@ pattern!(STATUS, r"<status>([^<]+)</status>");
 pattern!(SUMMARY, r"<summary>([^<]*)</summary>");
 pattern!(EXIT_CODE, r"exit code (-?\d+)");
 pattern!(BLOCKS_LINE, r"(?m)^Blocks:[ \t]*(\S[^\n]*?)[ \t]*$");
+// `=` excluded (464 T93): 464 T84's prompt names the bundle `BUNDLE=<file>`, and a mark carrying the key is no end of the bundle's path
 pattern!(
     REVIEW_BUNDLE,
-    r#"([^\s`"'<>)]*l7r-lane/reviews/[^\s`"'<>)]+\.md)"#
+    r#"([^\s`"'<>)=]*l7r-lane/reviews/[^\s`"'<>)=]+\.md)"#
 );
+/// THE LANE REVIEW BUNDLE A PROMPT READS (464 T85), the path alone: the Agent line's `bundle`, which `lane_wake::owed::logged` matches
+/// as the end of the owed bundle's path. Read by the lane crate's test on `review_dispatch`'s and `check_dispatch`'s own prompts.
+#[must_use]
+pub fn review_bundle(prompt: &str) -> Option<String> {
+    first_group(&REVIEW_BUNDLE, prompt)
+}
+
 pattern!(BLOCKS_ENV, r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 
 /// The task a command's own `T=` names, a heredoc's body left out (it is text written to a file, 451 T53): the one reading the
@@ -202,7 +210,7 @@ pub(super) fn tool_fields(
         }
         // A lane review bundle the prompt reads (464 T85): the mark `lane_wake::owed::logged` reads for a dispatch made before a
         // resume, by another session or by an agent of the session's, none of which its own transcript holds.
-        if let Some(b) = first_group(&REVIEW_BUNDLE, &prompt) {
+        if let Some(b) = review_bundle(&prompt) {
             out.insert("bundle".into(), Value::from(b));
         }
         if prompt.contains("REVIEW_ROUNDS_OK=") {

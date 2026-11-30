@@ -511,3 +511,35 @@ fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_rep
     let why = super::file_task(dir.path(), "9999", "a title").unwrap_err();
     assert!(why.contains("task-add: "), "{why}");
 }
+
+/// 464 T93 (lane-28's review f49): the event log's mark of a review dispatch, read from the very prompts `review_dispatch` and
+/// `check_dispatch` give, is the bundle's path alone - its `BUNDLE=` key left off - so `lane_wake::owed::logged` finds the dispatch.
+#[test]
+fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() {
+    let common = Path::new("/c/clone/.git");
+    let review = bundle_path(common, "lane-28");
+    let check = super::check_path(common, "lane-28");
+    for (said, file) in [
+        (super::review_dispatch(common, &review, "lane-28"), &review),
+        (
+            super::check_dispatch(common, &check, "lane-28", "abc123"),
+            &check,
+        ),
+    ] {
+        let prompt = said
+            .split_once("its prompt `")
+            .and_then(|(_, rest)| rest.split_once('`'))
+            .map(|(p, _)| p)
+            .unwrap_or_default();
+        assert!(prompt.contains("BUNDLE="), "{said}");
+        let path = file.display().to_string();
+        assert_eq!(
+            l7r_shared::guards::event_log_hooks::review_bundle(prompt).as_deref(),
+            Some(path.as_str()),
+            "{prompt}"
+        );
+        assert!(path.ends_with(
+            &l7r_shared::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
+        ));
+    }
+}

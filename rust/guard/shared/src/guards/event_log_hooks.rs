@@ -819,7 +819,7 @@ pub mod read;
 mod reversal;
 
 pub use buckets::{bucket_of, BUCKETS};
-pub use fields::{blocks_line, own_task, session_names};
+pub use fields::{blocks_line, own_task, review_bundle, session_names};
 pub use filed::{brief_feature, every_start, in_force, started, starts, Start};
 
 #[cfg(test)]
