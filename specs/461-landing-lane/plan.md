@@ -503,18 +503,39 @@ sources over both windows:
 | task size beside each per-task figure (FR-007) | T512's test and non-test lines, median and total | from the kept table |
 | concurrency (FR-010) | trees held time-weighted from the pool log; the machine's load: the median of the sampler's `load` field over the window, against the cores (`make sampler-report`'s load column) | three trees, 93/98/83% busy (measured 2026-11-27 (tree-idle.py)); the night's load median read in phase 0 |
 
-A window is LIKE when it holds eight hours or more of builder work, its time-weighted trees held is within 0.5 of the night's
-(a GUESS knob), and its median load is within the LOAD BAND of the night's median, which phase 0 reads from the sampler's file
-(FR-010: trees held AND the machine's load). The load band is a ratio: the window's median load between 0.75 and 1.25 times the
-night's (a GUESS knob, `LIKE_LOAD_BAND`, recorded beside the rule as the other knobs are). A window that misses either band is not
-like: the script prints both concurrencies beside every figure, and where the loads differ (outside the band, or a like window's
-loads not equal), both windows' median loads are stated beside each figure as well as both trees held, so no figure is read bare. **Why.** FR-006 counts a cost "where it
+A window is LIKE when it holds eight hours or more of builder work and its time-weighted trees held is within 0.5 of the night's
+(a GUESS knob, `LIKE_TREES_BAND`). Its median load, read from the sampler's file as phase 0 reads the night's, is stated beside
+it and not tested: the script prints both windows' trees held and median loads beside every figure, so no figure is read bare.
+
+*Amended 2026-11-30 (461 T243):* until then the test held a third condition, the window's median load between 0.75 and 1.25
+times the night's (`LIKE_LOAD_BAND`, a GUESS knob; `after-figures.py` keeps it as `LIKE_LOAD=band`, its default now
+`LIKE_LOAD=report`). Under the three tiers no window passed it: none of the 106 eight-hour windows from 2026-11-29T08:46Z, the 42
+inside the trees band reading median load 21.2-26.0 against the band's 10.6-17.6 (461 T198's scan, filed as T242). The host
+runs at its build-slot ceiling - slot waits 672 min in the 14.8 h after the switch against 16.5 min in the night's 10 h, and
+load with no gate running at 3 trees 28.2 against the night's 10.2 - so load measures the slots, not the work offered, and a
+load band net of the gates passed windows only as a pad moved (first LIKE start 19:26Z at `LIKE_NET_PAD` 0, 20:56Z at 120 s,
+none at 600 s; 461 T242). T242 left two routes, load dropped from the test or slot-wait minutes per tree-hour tested in its
+place. The record is silent between them, so the session took the algorithmically easier route (root CLAUDE.md: "where the
+record is silent on a choice, take a knob or the algorithmically easier route and say which"): load dropped. That is the
+session's choice, not the GM's. Under it the first LIKE window is 2026-11-29T19:26Z to 2026-11-30T03:26Z (2.69 trees, on the
+band's lower edge; median load 21.8 against the night's 14.1; 49 of 113 starts from 08:46Z pass; 461 T243). What it costs: the
+test no longer sees a saturated host - that window ran 5.21 slot-wait minutes a tree-hour against the night's 0.40, 13 times -
+so, by the audit entry `dev/audits/likeness-test-bands.md`, every figure over a LIKE window carries its load and slot waits
+beside it. Declined: a band on slot-wait minutes per tree-hour, a new knob with no reference to set it from (the night's 0.40 is
+near zero, so any band would be a guess about a figure the night barely had). It reopens on one reversed comparison: a figure
+over a window this test calls LIKE that turns from better than the night's to worse, or the reverse, when read over that
+window's samples alone where slot waits ran near the night's rate; the slot-wait band is then priced against the night's 0.40
+(the audit's falsifier and threshold). AN EXCEPTION for `spec-fidelity` to rule on: FR-010 defines a like window by trees held
+"and the machine's load"; this test holds load only to being stated beside each figure, so a window it calls LIKE need not be
+close to the night's in load (the first reads 21.8 against 14.1). FR-010's other sentence, both windows' concurrency stated
+beside each figure where it differs, is kept. **Why.** FR-006 counts a cost "where it
 lands", and 451 T513 showed the coordinator's calls are booked to no task, so only window totals over every actor can count it.
 T512's fill starts at 04:30Z, so the token comparison is over 04:30Z to 14:29Z of the night, said with the figure. The script is
 written and run over the night IN PHASE 0, while the night's transcripts are on disk, so the before figure exists in the form the
 after figure will take; the coordinator's 0.58M / 616M (02:00Z to 15:00Z, another agent's read) is a cross-check, not the
 baseline. Label:
-measured sources; the likeness bands, trees held and load, each a GUESS. Alternative priced: a new `make lane-report` target (a report crate for a one-off
+measured sources; the trees band a GUESS; load out of the test the easier route where the record is silent (amended
+2026-11-30, 461 T243). Alternative priced: a new `make lane-report` target (a report crate for a one-off
 comparison; it reopens if the process reviewer, the next feature, wants it standing).
 
 ### D13 - the coordinator's own commits go out before a builder builds on them
@@ -607,9 +628,9 @@ T525 closed with a pointer to D1 (its removal replaced: the worktree stays as th
 with its command; the lane's next batch green.
 
 **Phase 5 - the after-measurement (FR-006, FR-007, FR-010; D12).** Over the first like window after phase 3 is the route, chosen by
-D12's likeness test: the first span of eight hours or more of builder work whose trees held is within 0.5 of the night's AND whose
-median load is within the load band of the night's (both GUESS knobs, D12). Every figure of D12's table beside the night's, with
-both windows' trees held and median load stated beside each figure where they differ. Verify: the figures re-derived from their recorded command
+D12's likeness test: the first span of eight hours or more of builder work whose trees held is within 0.5 of the night's (a GUESS
+knob, D12; load stated beside, not tested, amended 2026-11-30, 461 T243). Every figure of D12's table beside the night's, with
+both windows' trees held, median load and slot-wait minutes a tree-hour stated beside each figure (D12). Verify: the figures re-derived from their recorded command
 outputs; the GM reads the comparison.
 
 ## What retires (451 T302 part 4) and when
@@ -702,8 +723,9 @@ No Constitution Check violation; the three XVI readings above go to spec-fidelit
 | the trees | `<clone>-land` the lane's (D1), `<clone>-check` the correctness tier's (new 2026-11-28, T126) | the easier route (D1, D20) |
 | `LANE_WAIT_MAX` | none (no ceiling) | priced only if phase 2 measures a time limit on background commands (D9) |
 | `LANE_REPAIR_FIRST` | 1 | GUESS (D7) |
-| like-window band | trees held within 0.5 | GUESS (D12) |
-| `LIKE_LOAD_BAND` | median load 0.75 to 1.25 times the night's | GUESS (D12) |
+| like-window band (`LIKE_TREES_BAND`) | trees held within 0.5 | GUESS (D12) |
+| `LIKE_LOAD` (new 2026-11-30, 461 T243) | `report`: median load stated beside, not tested; `band` kept as a value, the old test | the easier route where the record is silent (D12); reopens on one reversed comparison (D12) |
+| `LIKE_LOAD_BAND` | median load 0.75 to 1.25 times the night's, read only under `LIKE_LOAD=band` (amended 2026-11-30, 461 T243) | GUESS (D12) |
 
 Amended 2026-11-28 (late evening), FR-012 as amended: `review-tier` joins D19's knobs (D19's own table, archived in
 `plan-done.md`, is left as it stood; this row is the live record), set by `make tiers SET=review-tier=<value> REASON=` like the
