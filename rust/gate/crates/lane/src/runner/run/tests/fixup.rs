@@ -362,3 +362,89 @@ fn the_owed_line_names_five_reds_and_counts_the_rest() {
 mod halved;
 mod limits;
 mod rows;
+
+/// A wording the gate names owed its review (464 T142), as batch lane-42's were, in a guard no change of the batch holds.
+const OWED_MESSAGE: &str = "GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";
+
+/// AN OWED GUARD MESSAGE THE BASE HOLDS IS THE FIX-UP'S (464 T142): lane-42's nine wordings were no change's, so read as no unit they
+/// were a red placed on none, and a halving over it ejected both changes for the base's wording; now the ONE fix-up is asked,
+/// nothing ejected, and its brief's units name the wording.
+#[test]
+fn an_owed_guard_message_on_no_change_asks_the_fix_up_and_ejects_nothing() {
+    let w = gapped("lane-fixup-message", OWED_MESSAGE);
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
+    let unit =
+        "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: NEW OR CHANGED, NOT REVIEWED";
+    assert_eq!(of(&w, "fixup")[0]["units"], json!([unit]));
+    assert!(of(&w, "eject").is_empty());
+    assert!(of(&w, "owed")[0]["line"].as_str().unwrap().contains(unit));
+}
+
+/// A WORDING ITS REVIEW FAILED IS ITS CHANGE'S RED (464 T142): placed on the change that carries its guard's source, which is
+/// ejected alone, the message its unit - where read as no unit it was halved over every change.
+#[test]
+fn a_guard_message_its_review_failed_ejects_the_change_carrying_its_guard() {
+    let failed = OWED_MESSAGE.replace("NEW OR CHANGED, NOT REVIEWED", "FAILED ITS REVIEW");
+    let w = gapped("lane-fixup-message-failed", &failed);
+    let one = w.hand_in(
+        "461",
+        "T01",
+        "rust/guard/src/guards/no_branch_hooks.rs",
+        "a\n",
+    );
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    let _ = step(&l);
+    let lines = w.lane();
+    assert_eq!(lines[3]["candidates"], json!([one]));
+    assert_eq!(lines[3]["how"], "record");
+    assert_eq!(lines[4]["event"], "eject");
+    assert_eq!(lines[4]["change"], json!(one));
+    let entries = repairs::read(&w.common);
+    let unit = "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: FAILED ITS REVIEW";
+    assert_eq!(entries[0]["units"], json!([unit]));
+    assert!(of(&w, "fixup").is_empty());
+}
+
+/// THE FIX-UP SPENT, AN OWED GUARD MESSAGE THE BASE HOLDS STOPS THE RUNNER (464 T142): no ejection answers it and a halving would
+/// eject a change for it, so the batch stays open, nothing ejected, the line naming the review in the lane's tree.
+#[test]
+fn an_owed_guard_message_on_no_change_with_the_fix_up_spent_stops_the_runner_naming_the_review() {
+    let w = gapped("lane-fixup-message-spent", OWED_MESSAGE);
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    fix(&w, "lane-1", "other.txt");
+    let stopped = step(&l).unwrap_err();
+    assert!(
+        stopped.contains("its one fix-up spent - the runner stopped"),
+        "{stopped}"
+    );
+    assert!(
+        stopped.contains("make guard-messages BUNDLE=1"),
+        "{stopped}"
+    );
+    assert!(of(&w, "eject").is_empty());
+    assert_eq!(of(&w, "owed").last().unwrap()["stopped"], true);
+}
+
+/// An owed wording a change of the batch carries is one pass's like the base's (464 T142): the fix-up asked, nothing ejected.
+#[test]
+fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
+    let w = gapped("lane-fixup-message-placed", OWED_MESSAGE);
+    w.hand_in(
+        "461",
+        "T01",
+        "rust/guard/src/guards/no_branch_hooks.rs",
+        "a\n",
+    );
+    w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
+}

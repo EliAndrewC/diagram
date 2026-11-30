@@ -575,3 +575,55 @@ fn the_own_review_row_is_read_by_its_batch_id() {
     let mut reds = row(&lane36.replace("plan-gate.sh:", "push-checks:"));
     assert!(!drop_own_review_row(&mut reds, "lane-36"));
 }
+
+/// Two of the nine wordings batch lane-42's gate named, as `l7r-lane/attempts/lane-42-1.log` holds them (464 T142), and the third
+/// form, one whose review failed.
+const LANE_42: &str = "\u{1b}[1m== hooks-test ==\u{1b}[0m\n\
+GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
+  | BLOCKED (no-branch): the guard cannot read what `git update-ref --stdin` moves `staging` to, so cannot tell whether it\n\
+  fix: make guard-messages BUNDLE=1, dispatch message-check on its unit, then record the verdict: make guard-messages KEY=36ecfd27bbce1891 VERDICT=PASS BY=\"<the agent's id>\"\n\
+\n\
+GUARD MESSAGE NEW OR CHANGED AND OVER BUDGET: no-branch-hooks notice, key 43140ba85aff3a84, 1901 characters, budget 900 (a GUESS, suite_tools/messages.rs):\n\
+  | BLOCKED (no-branch): `git push origin HEAD:refs/heads/staging` pushes `staging`.\n\
+GUARD MESSAGE FAILED ITS REVIEW: review-gate refuse, key 97006cc2c4e7d582, 715 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n\
+  | BLOCKED (review-gate): ...\n\
+guard-messages: 3 of 410 wordings owe a review or a cut (451 T170)\n\n\u{1b}[1mhooks-test FAILED: guard-messages\u{1b}[0m\n";
+
+/// A GUARD MESSAGE THE GATE NAMES IS A UNIT (464 T142): batch lane-42's nine no-branch-hooks wordings were read as no unit, a red
+/// the record does not hold; each is one now, naming its change as its guard's suite does - and none of lane-42's seven changes
+/// held the guard, so its wordings are the base's, placed on no change.
+#[test]
+fn a_guard_message_the_gate_names_is_a_unit_naming_the_change_that_carries_its_guard() {
+    let read = reds(&[], SPAN, Path::new("/lane"), LANE_42);
+    let named: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+    assert_eq!(
+        named,
+        [
+            "guard-message 36ecfd27bbce1891 no-branch-hooks refuse: NEW OR CHANGED, NOT REVIEWED",
+            "guard-message 43140ba85aff3a84 no-branch-hooks notice: NEW OR CHANGED AND OVER BUDGET",
+            "guard-message 97006cc2c4e7d582 review-gate refuse: FAILED ITS REVIEW"
+        ]
+    );
+    // a wording no review has ruled on rides to the fix-up, one pass's; one its review failed is its change's
+    let rides: Vec<bool> = read.iter().map(Red::rides).collect();
+    assert_eq!(rides, [true, true, false]);
+    let one_pass: Vec<bool> = read.iter().map(Red::one_pass).collect();
+    assert_eq!(one_pass, [true, true, false]);
+    let changes = [
+        change(&["rust/guard/src/guards/no_branch_hooks.rs"], &["T52"]),
+        change(&["tests/hooks/test-review-gate.sh"], &["T53"]),
+        change(&["specs/464/tasks.md"], &["T54"]),
+    ];
+    assert_eq!(
+        attribute(&read, &changes),
+        Verdict::Placed(vec![
+            (0, vec![named[0].to_owned(), named[1].to_owned()]),
+            (1, vec![named[2].to_owned()])
+        ])
+    );
+    // lane-42's own: no change of the set carries the guard
+    let lane_42 = [change(&["rust/gate/crates/land/src/land.rs"], &["T69"])];
+    assert_eq!(attribute(&read[..1], &lane_42), Verdict::Unplaced);
+    // a line of another form is no unit
+    assert!(units(&[], "GUARD MESSAGE: nothing\nGUARD MESSAGE X: y z\n").is_empty());
+}

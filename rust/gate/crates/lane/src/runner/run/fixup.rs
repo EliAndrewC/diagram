@@ -85,9 +85,10 @@ pub(super) fn one_pass(reds: &[Red]) -> Vec<String> {
 pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
     let placed =
         |r: &Red| attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced;
+    // an owed guard message is the fix-up's wherever it is placed (464 T142, `Red::rides`)
     let left: Vec<Red> = reds
         .iter()
-        .filter(|r| !(r.one_pass() && placed(r)))
+        .filter(|r| !(r.one_pass() && (r.rides() || placed(r))))
         .cloned()
         .collect();
     attribute::attribute(&left, changes)
@@ -97,7 +98,26 @@ pub(super) fn stray(reds: &[Red], changes: &[Change]) -> Verdict {
 /// nothing - read green by the halving, its changes kept for the fix-up (461 T165 (d)).
 pub(super) fn held(out: &Redden) -> bool {
     let only = !out.units.is_empty() && out.units.iter().all(|u| out.one_pass.contains(u));
-    only && out.verdict != Verdict::Unplaced
+    only && (out.verdict != Verdict::Unplaced || !riding(out).is_empty())
+}
+
+/// The owed guard messages among `out`'s units (464 T142, `Red::rides`): one-pass units read by their unit's form.
+fn riding(out: &Redden) -> Vec<&String> {
+    let rides = |u: &&String| u.starts_with(attribute::MESSAGE_UNIT);
+    out.one_pass.iter().filter(rides).collect()
+}
+
+/// The owed guard messages of `out` the record places on no one change: none the run's ejection answers.
+fn unplaced_messages(out: &Redden) -> Vec<String> {
+    let on_one = |u: &String| match &out.verdict {
+        Verdict::Placed(placed) => placed.iter().any(|(_, units)| units.contains(u)),
+        _ => false,
+    };
+    riding(out)
+        .into_iter()
+        .filter(|u| !on_one(u))
+        .cloned()
+        .collect()
 }
 
 /// THE FIX-UP'S OWN RED (the module's doc, 461 T156): the units of `reds` that the batch's fix-up's delta - its commit's files, where
@@ -363,6 +383,20 @@ impl Fix {
     }
 }
 
+/// The runner's line where batch `id`'s red `out` holds owed guard `messages` no ejection answers and its one fix-up is spent (464
+/// T142): nothing ejected - a bisection would eject a change for the base's wording - and the review named whole, run where its
+/// renderings are: the lane's `tree`. Its verdicts reach the candidate only through `origin/main` (the lane's tree is brought there
+/// at every attempt), so the line says so.
+fn spent_on_messages(id: &str, out: &Redden, messages: &[String], tree: &Path) -> String {
+    format!(
+        "lane: batch {id} red at attempt {} in guard message(s) owed a review that no change of the set carries ({}), its one fix-up spent - the runner stopped, the batch open, nothing ejected: in {} run make guard-messages BUNDLE=1, dispatch ONE message-check on its bundle, record each verdict (make guard-messages KEY=<key> VERDICT=PASS|FAIL BY=\"<the agent's id>\"), land that record on main, then make lane-start: {}",
+        out.n,
+        shown(messages),
+        tree.display(),
+        out.attempt
+    )
+}
+
 /// The reds as the `owed` line names them: the first [`NAMED`], the rest counted.
 pub(super) fn shown(units: &[String]) -> String {
     let first = units[..units.len().min(NAMED)].join(", ");
@@ -392,8 +426,15 @@ pub(super) fn owed(
 ) -> Result<bool, String> {
     let one = out.one_pass.clone();
     // a red review's units ride the red (464 T20): the fix-up answers them and every one-pass red, placed or not, since a
-    // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29)
-    let unplaced = out.verdict == Verdict::Unplaced && out.review.is_empty();
+    // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29);
+    // and so does an owed guard message (464 T142): one the base holds is red in every prefix, so a bisection ejects a change of
+    // the set for it - lane-42's nine no-branch-hooks wordings, none of its seven changes' (2026-11-30)
+    let messages = unplaced_messages(out);
+    let unplaced =
+        out.verdict == Verdict::Unplaced && out.review.is_empty() && riding(out).is_empty();
+    if fix.spent && !halving && !messages.is_empty() {
+        return super::stopped(l, id, spent_on_messages(id, out, &messages, tree));
+    }
     if halving || fix.spent || one.is_empty() || unplaced {
         return Ok(false);
     }

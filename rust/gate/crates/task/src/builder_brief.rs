@@ -33,11 +33,12 @@
 //! DECISION, the record being silent on who holds it: no task is the fix-up's own, and the batch's tasks are what it works on. So
 //! no task's line is read (another feature's is in no tasks.md of this one). Its tree is handed out AT `refs/l7r/batch/<id>`,
 //! the batch as carried (`builder_tree`'s `at=`), and its block says what it owes: every red the entry names fixed - each placed
-//! coverage gap, lint and format - and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto
-//! (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks`; it
-//! writes no plan section and files nothing against the batch's tasks. It may RESTATE a task line a tier review's finding names
-//! (464 T124, constitution XIV: a claim the code does not match, the behavior fine, is fixed by restating the claim): lane-34's
-//! f56, a box still claiming a part split to another task, stayed open through its fix-up, whose block forbade any task edit.
+//! coverage gap, lint and format, and each guard message owed its review (464 T142) - and nothing else, in ONE commit on that
+//! base, which its hand-in makes and moves the ref onto (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's
+//! coverage, so its checks are `make crate-checks`; it writes no plan section and files nothing against the batch's tasks. It
+//! may RESTATE a task line a tier review's finding names (464 T124, constitution XIV: a claim the code does not match, the
+//! behavior fine, is fixed by restating the claim): lane-34's f56, a box still claiming a part split to another task, stayed
+//! open through its fix-up, whose block forbade any task edit.
 //!
 //! THE BLOCK IS SHORT ON PURPOSE: `agent-prefix-hooks` refuses a prompt that repeats 2,000 characters of an earlier dispatch of its
 //! type, and every builder is one type - so the whole block stays under that, and the rules a prompt cannot show stay in the file
@@ -470,7 +471,11 @@ fn repair_line(r: &Repair, tree: &Path) -> String {
 }
 
 /// A fix-up's STOP POINT (461 T155): every red one pass fixes and nothing else - but a task line a tier review's finding names
-/// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task).
+/// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task). A guard message
+/// owed its review is one pass's too (464 T142, the lane's `attribute::Red::rides`): its verdicts recorded in the fix-up's one commit
+/// reach the batch's candidate, which a record made anywhere else does not. The block names it in no word of its own - its unit
+/// is on the RED line and its `fix:` line in the gate's output, which the first clause covers: the block stood at 1,990 of the
+/// prefix guard's 2,000 characters (the fix-up test's, 2026-11-30), and a 39-character clause took it to 2,032.
 const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - a test per unreached line, each lint, each format (`make format FILE=`) - and NOTHING else: no behavior changed, no task reopened (a task line a finding names may be restated to match the code, constitution XIV). No plan section, decide, review, claims or task-start. A red past one pass: report it.";
 
 /// The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000

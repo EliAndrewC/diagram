@@ -23,6 +23,13 @@
 //! - a red hook suite, named in the attempt's output by `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, the job its guard's file
 //!   name (`agent-model-hooks.sh`) or a shard of it (`agent-model-hooks.sh.3`; `tests/hooks/hookrun.sh`'s id); D6's spelling
 //!   `test-<name>-hooks.sh` read too; one unit `hooks <guard file>`;
+//! - a guard message the gate's `guard-messages` check names (`hooks-test`'s phase, `l7r-guard messages check`), by its
+//!   `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line, one unit a wording, `guard-message <key> <guard> <kind>: <why>`
+//!   (464 T142: batch lane-42's gate named nine no-branch-hooks wordings so and read none, so they were no unit at all - a red the
+//!   record does not hold, which halves every change - `l7r-lane/attempts/lane-42-1.log`, 2026-11-30); it names its change as its
+//!   guard's suite does. One no review has ruled on yet RIDES ([`Red::rides`]): the batch's ONE fix-up answers it wherever it is
+//!   placed (one message-check, its verdicts recorded in `dev/guard-messages.tsv`, the fix-up's commit the one road a record takes
+//!   onto the batch's candidate); one its review FAILED, or grown past its budget since its PASS, is its change's red, ejected;
 //! - a first-pass refusal row, each line under `make land`'s `Every refusal:` (the first pass refused before anything ran) two spaces
 //!   in, one unit `first-pass <row>`, with the lines after it indented deeper, which are the same refusal's (461 T76: `land.rs`'s
 //!   `rows` indents them so; batch 462-2's first pass, 2026-11-28, refused T278 over five lines - `T278: tick: refused - `, then its
@@ -65,6 +72,15 @@ pub const STEPS: [&str; 6] = [
 const ONE_PASS: [&str; 2] = ["lint", "format"];
 /// `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
 const SUITE: &str = "HOOK TESTS FAILED: ";
+/// The gate's line for a guard message owed a review or a cut (`l7r-guard messages check`, `suite_tools/messages.rs`'s `owes`).
+const MESSAGE: &str = "GUARD MESSAGE ";
+/// The `<why>`s of a wording no review has ruled on yet (`owes`): one message-check, its verdict recorded, answers it.
+const UNREVIEWED: [&str; 2] = [
+    "NEW OR CHANGED, NOT REVIEWED",
+    "NEW OR CHANGED AND OVER BUDGET",
+];
+/// A guard message's unit opens with this, its key after it.
+pub const MESSAGE_UNIT: &str = "guard-message ";
 /// The cover step's line for a file with lines no test reaches (`rustc.rs`'s `cover_ran`): `<path> - lines no test reaches: <lines>`.
 const UNREACHED: &str = " - lines no test reaches: ";
 /// cargo's line for a failing test (`thread '<name>' panicked at <path>:<line>:<col>:`), its path from the workspace's root, [`WORKSPACE`].
@@ -122,8 +138,16 @@ impl Red {
             Kind::Crates(_) => ONE_PASS
                 .iter()
                 .any(|s| self.unit.strip_suffix(s).is_some_and(|u| u.ends_with(' '))),
-            _ => false,
+            _ => self.rides(),
         }
+    }
+
+    /// Whether it is a guard message no review has ruled on yet (464 T142): one pass's, and the batch's fix-up's wherever the record
+    /// places it - a wording no change of the set carries (the base's, lane-42's nine) red in every set, so a halving over it
+    /// ejects every change, one by one.
+    #[must_use]
+    pub fn rides(&self) -> bool {
+        matches!(self.kind, Kind::Message { owed: true, .. })
     }
 
     /// Whether it is a first-pass row - no hold - whose text names a file of `change` (461 T168): read against a batch's fix-up's
@@ -145,6 +169,8 @@ enum Kind {
     Test(String),
     /// A guard's file name.
     Suite(String),
+    /// A guard message's guard (`no-branch-hooks`), and whether no review has ruled on its wording yet (464 T142).
+    Message { guard: String, owed: bool },
     /// A first-pass row, whole.
     Row(String),
 }
@@ -294,6 +320,9 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
             kind: Kind::Test(file),
         });
     }
+    if let Some(red) = message(line) {
+        add(red);
+    }
     if let Some(job) = line.split_once(SUITE).map(|(_, j)| j) {
         let guard = suite_of(job.split_whitespace().next().unwrap_or_default());
         add(Red {
@@ -301,6 +330,22 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
             kind: Kind::Suite(guard),
         });
     }
+}
+
+/// A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line (the module's doc); none for another.
+fn message(line: &str) -> Option<Red> {
+    let (why, rest) = line.strip_prefix(MESSAGE)?.split_once(": ")?;
+    let (head, tail) = rest.split_once(", key ")?;
+    let key = tail.split(',').next()?.trim();
+    let mut words = head.split_whitespace();
+    let (guard, kind) = (words.next()?, words.next()?);
+    Some(Red {
+        unit: format!("{MESSAGE_UNIT}{key} {guard} {kind}: {why}"),
+        kind: Kind::Message {
+            guard: guard.to_owned(),
+            owed: UNREVIEWED.contains(&why),
+        },
+    })
 }
 
 /// `path` from the tree's root where one of `roots` holds it, else whole.
@@ -330,7 +375,7 @@ fn touches(red: &Red, change: &Change) -> bool {
             change.files.iter().any(|f| f.starts_with(&dir))
         }),
         Kind::File(file) | Kind::Test(file) => change.files.iter().any(|f| f == file),
-        Kind::Suite(guard) => {
+        Kind::Suite(guard) | Kind::Message { guard, .. } => {
             let stem = guard.strip_suffix(".sh").unwrap_or(guard);
             let test = format!("tests/hooks/test-{stem}.");
             let snake = stem.replace('-', "_");
