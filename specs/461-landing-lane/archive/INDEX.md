@@ -149,6 +149,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/101-T191-T191.md` | 791 |
 | tasks-done.md | `tasks-done/102-T198-T198.md` | 959 |
 | tasks-done.md | `tasks-done/103-T202-T202.md` | 858 |
+| tasks-done.md | `tasks-done/104-T244-T244.md` | 947 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
