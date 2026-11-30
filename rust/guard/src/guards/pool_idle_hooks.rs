@@ -30,8 +30,8 @@
 //! age, holder and reason, the hand-ins waiting under it and the release command).
 //!
 //! AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
-//! check whose reply is not recorded and this session's transcript holds no dispatch of its bundle (`shared::lane_wake::owed`), the
-//! Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
+//! check whose reply is not recorded and neither this session's transcript nor the clone's event logs (464 T85) hold a dispatch of
+//! its bundle (`shared::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
 //! again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
@@ -50,6 +50,7 @@ use crate::guards::stall_watchdog_hooks::pass;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_queue::{self, Idle, Verdict};
 use crate::shared::escape::enough;
+use crate::shared::guards::event_log_hooks;
 use crate::shared::lane_hold;
 use crate::shared::lane_wake;
 use crate::shared::log::fire;
@@ -150,8 +151,13 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     };
     // GUARD_EDIT_OK: feature 464 T66 - the owed dispatch read first: a lane-wait running does not pass it, the escape only on its ground
     let transcript = Path::new(field(input, "transcript_path"));
-    let owed = lane_wake::owed::dispatch_owed(&clone.join(".git"))
-        .filter(|o| !lane_wake::owed::dispatched(transcript, &o.bundle));
+    // GUARD_EDIT_OK: feature 464 T85 - the dispatch also read from the clone's event logs, any session's or agent's
+    let events = event_log_hooks::log_path(clone, "");
+    let events = events.parent().unwrap_or(clone);
+    let owed = lane_wake::owed::dispatch_owed(&clone.join(".git")).filter(|o| {
+        !lane_wake::owed::dispatched(transcript, &o.bundle)
+            && !lane_wake::owed::logged(events, &o.bundle, &o.since)
+    });
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,

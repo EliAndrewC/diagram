@@ -23,6 +23,10 @@ pattern!(STATUS, r"<status>([^<]+)</status>");
 pattern!(SUMMARY, r"<summary>([^<]*)</summary>");
 pattern!(EXIT_CODE, r"exit code (-?\d+)");
 pattern!(BLOCKS_LINE, r"(?m)^Blocks:[ \t]*(\S[^\n]*?)[ \t]*$");
+pattern!(
+    REVIEW_BUNDLE,
+    r#"([^\s`"'<>)]*l7r-lane/reviews/[^\s`"'<>)]+\.md)"#
+);
 pattern!(BLOCKS_ENV, r#"\bL7R_BLOCKS=(?:"([^"]*)"|'([^']*)'|(\S+))"#);
 
 /// The task a command's own `T=` names, a heredoc's body left out (it is text written to a file, 451 T53): the one reading the
@@ -195,6 +199,11 @@ pub(super) fn tool_fields(
                 "unit".into(),
                 Value::from(u.trim_end_matches([',', ';', '.'])),
             );
+        }
+        // A lane review bundle the prompt reads (464 T85): the mark `lane_wake::owed::logged` reads for a dispatch made before a
+        // resume, by another session or by an agent of the session's, none of which its own transcript holds.
+        if let Some(b) = first_group(&REVIEW_BUNDLE, &prompt) {
+            out.insert("bundle".into(), Value::from(b));
         }
         if prompt.contains("REVIEW_ROUNDS_OK=") {
             out.insert("waiver".into(), Value::from(1));

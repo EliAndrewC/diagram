@@ -155,6 +155,13 @@ fn each_events_line_carries_its_fields() {
             Some("ag")
         )
     );
+    // 464 T85: a lane review bundle the prompt names is the line's `bundle`, the durable mark of the dispatch
+    let review = line(
+        &json!({"tool_name": "Agent", "tool_input": {"prompt": "MODE 4, batched: read `/c/.git/l7r-lane/reviews/lane-27.md` and reply"}}),
+        t,
+    );
+    assert_eq!(review["bundle"], "/c/.git/l7r-lane/reviews/lane-27.md");
+    assert!(agent.get("bundle").is_none());
     let bare = line(
         &json!({"tool_name": "Agent", "tool_input": "not an object"}),
         t,

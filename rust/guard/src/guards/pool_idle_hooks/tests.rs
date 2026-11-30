@@ -640,3 +640,49 @@ fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
     );
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
 }
+
+/// RED FIRST (464 T85): a dispatch this session's transcript does not hold - made before a resume, by another session, or by an agent
+/// the session dispatched (464 T84's tier-cycle agent) - is read from the durable mark every session's event log carries: an Agent
+/// call's launch line (`PostToolUse`) whose `bundle` names the owed bundle, at or after the owed line. A call refused before launch
+/// (its `PreToolUse` alone), another bundle, or one made before the owed line does not count.
+#[test]
+fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
+    let bundle = "/c/.git/l7r-lane/reviews/464-1-fixup.md";
+    let (dir, clone, proc) = owed_world("logged", bundle);
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let text = std::fs::read_to_string(&lane).unwrap().replace(
+        "\"event\":\"owed\"",
+        "\"utc\":\"2026-11-30T02:06:53Z\",\"event\":\"owed\"",
+    );
+    put(&lane, &text);
+    let transcript = dir.join("t.jsonl");
+    put(&transcript, "");
+    let events = crate::shared::guards::event_log_hooks::log_path(&clone, "464-x");
+    let row = |t: &str, ev: &str, b: &str| {
+        json!({"t": t, "sid": "other", "ev": ev, "tool": "Agent", "agent": "spec-fidelity", "bundle": b, "by": "a84"}).to_string()
+    };
+    let held = [
+        row("2026-11-30T02:07:00.000Z", "PreToolUse", bundle),
+        row(
+            "2026-11-30T02:07:00.000Z",
+            "PostToolUse",
+            "/c/.git/l7r-lane/reviews/464-2.md",
+        ),
+        row("2026-11-30T01:00:00.000Z", "PostToolUse", bundle),
+    ];
+    put(&events, &format!("{}\n", held.join("\n")));
+    assert!(matches!(
+        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
+        Lane::Owed(_)
+    ));
+    let made = row(
+        "2026-11-30T02:07:01.000Z",
+        "PostToolUse",
+        ".git/l7r-lane/reviews/464-1-fixup.md",
+    );
+    put(&events, &format!("{}\n{made}\n", held.join("\n")));
+    assert_eq!(
+        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
+        Lane::Quiet
+    );
+}

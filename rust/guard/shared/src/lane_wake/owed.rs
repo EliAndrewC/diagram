@@ -7,10 +7,16 @@
 //!
 //! The reply is read the easier way (labeled): a `reviewed` line of the batch answers the review, a `fixed` or `voided` line under
 //! the fix-up's commit its check - the lane crate's `tier_review::state` and `checked` as far as "is a reply recorded" goes, the
-//! guard reaching no gate crate. The dispatch is read from the session's transcript: an `Agent` (or `Task`) call whose prompt names
-//! the bundle's path, as the `owed` line's dispatch says it.
+//! guard reaching no gate crate. The dispatch is read from the session's transcript - an `Agent` (or `Task`) call whose prompt names
+//! the bundle's path, as the `owed` line's dispatch says it - or from the clone's event logs ([`logged`], 464 T85): an Agent call's
+//! launch line whose `bundle` names it, at or after the `owed` line. WHY the second: a transcript holds only its own session's calls,
+//! so a review dispatched before a resume, by another session, or by an agent the session dispatched (464 T84's tier-cycle agent)
+//! read as not made and held the Stop until the reply was recorded; every session's and every agent's Agent call writes its line.
 
+use std::fs::File;
+use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
+use std::time::UNIX_EPOCH;
 
 use serde_json::Value;
 
@@ -26,6 +32,8 @@ pub struct Owed {
     pub batch: String,
     pub bundle: String,
     pub line: String,
+    /// The `owed` line's `utc` ("" where it has none): a dispatch before it is an earlier ask's (a second fix-up's bundle repeats).
+    pub since: String,
 }
 
 /// The dispatch the lane under the git common directory `common` owes (the module's doc); none where its last open batch awaits no
@@ -54,6 +62,7 @@ pub fn dispatch_owed(common: &Path) -> Option<Owed> {
         batch: b.id.clone(),
         bundle: last[REVIEW_FIELD].as_str().unwrap_or_default().to_owned(),
         line: last["line"].as_str().unwrap_or_default().to_owned(),
+        since: last["utc"].as_str().unwrap_or_default().to_owned(),
     })
 }
 
@@ -79,3 +88,98 @@ pub fn dispatched(transcript: &Path, bundle: &str) -> bool {
                 })
         })
 }
+
+/// How much of an event log is read at a time, from its end back: 256 KiB, an hour or more of the busiest log's lines (461's, 17 MB
+/// over some four days, measured 2026-11-29 by its size and first and last stamps); a CONVENTION, the read stopping at the first
+/// chunk older than the owed line.
+pub(crate) const CHUNK: u64 = 256 * 1024;
+
+/// Whether any event log (`*.jsonl`) in `events` holds an Agent call's launch line (`PostToolUse`: a call refused before launch
+/// writes its `PreToolUse` alone) whose `bundle` names `bundle` - equal to it, or the end of its path - stamped at or after `since`
+/// (any time where `since` is ""). A log last written before `since` is not opened; each other is read from its end back, a chunk at
+/// a time, until its lines are older than `since`. False where nothing can be read.
+#[must_use]
+pub fn logged(events: &Path, bundle: &str, since: &str) -> bool {
+    let Some(name) = Path::new(bundle)
+        .file_name()
+        .map(|n| n.to_string_lossy().into_owned())
+    else {
+        return false;
+    };
+    let floor = crate::checks::arbiter::epoch(since);
+    let Ok(entries) = std::fs::read_dir(events) else {
+        return false;
+    };
+    entries
+        .map_while(Result::ok)
+        .map(|e| e.path())
+        .filter(|p| p.extension().is_some_and(|x| x == "jsonl"))
+        .filter(|p| modified(p) + 1.0 >= floor)
+        .any(|p| in_log(&p, &name, bundle, since) == Some(true))
+}
+
+/// A file's modification time in epoch seconds, 0 where it cannot be read.
+fn modified(path: &Path) -> f64 {
+    std::fs::metadata(path)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
+        .map_or(0.0, |d| d.as_secs_f64())
+}
+
+/// The stamp's second (`YYYY-MM-DDTHH:MM:SS`), which an event line's `t` and a lane line's `utc` share.
+fn second(stamp: &str) -> &str {
+    stamp.get(..19).unwrap_or(stamp)
+}
+
+/// [`logged`] over one log: its lines naming the bundle's file `name`, from its end back; None where it cannot be read.
+fn in_log(path: &Path, name: &str, bundle: &str, since: &str) -> Option<bool> {
+    let mut file = File::open(path).ok()?;
+    let mut end = file.metadata().ok()?.len();
+    let mut carry: Vec<u8> = Vec::new();
+    while end > 0 {
+        let start = end.saturating_sub(CHUNK);
+        let mut buf = vec![0; usize::try_from(end - start).unwrap_or_default()];
+        file.seek(SeekFrom::Start(start)).ok()?;
+        file.read_exact(&mut buf).ok()?;
+        buf.extend_from_slice(&carry);
+        // the chunk's first line is cut short unless the chunk opens the file: it is carried to the next read back
+        let cut = if start == 0 {
+            0
+        } else {
+            buf.iter()
+                .position(|&b| b == b'\n')
+                .map_or(buf.len(), |i| i + 1)
+        };
+        carry = buf[..cut].to_vec();
+        let text = String::from_utf8_lossy(&buf[cut..]);
+        let mut older = false;
+        for l in text.lines().filter(|l| !l.is_empty()) {
+            let Ok(r) = serde_json::from_str::<Value>(l) else {
+                continue;
+            };
+            let t = r["t"].as_str().unwrap_or_default();
+            if !t.is_empty() && second(t) < second(since) {
+                older = true;
+                continue;
+            }
+            if l.contains(name)
+                && r["ev"] == "PostToolUse"
+                && r["tool"] == "Agent"
+                && r["bundle"]
+                    .as_str()
+                    .is_some_and(|b| !b.is_empty() && bundle.ends_with(b))
+            {
+                return Some(true);
+            }
+        }
+        if older {
+            return Some(false);
+        }
+        end = start;
+    }
+    Some(false)
+}
+
+#[cfg(test)]
+mod tests;
