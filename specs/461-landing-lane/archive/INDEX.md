@@ -104,6 +104,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/057-T217-T217.md` | 739 |
 | tasks-done.md | `tasks-done/058-T218-T218.md` | 834 |
 | tasks-done.md | `tasks-done/059-T219-T219.md` | 882 |
+| tasks-done.md | `tasks-done/060-T159-T159.md` | 2881 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
