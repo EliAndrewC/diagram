@@ -840,17 +840,20 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
         }
     }
     let began = SystemTime::now();
+    // a copied measurement script flagged, never refused (461 T211), read before the keep releases the tree
+    let flagged = copied::notice(&hand.tree, &hand.base, &sha);
     let mut kept = hand.f.kept(&sha, Some(staged::word(hand.f, hand.knob)));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
     let moved = staged::said_moved(onto, hand.tries);
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{flagged}{}",
         kept.stdout
     );
     Ok(kept)
 }
 
+mod copied;
 mod decisions;
 mod fixup;
 mod integrate;
