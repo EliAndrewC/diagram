@@ -339,3 +339,7 @@ Measured when he said it (2026-11-29 ~20:45Z): 207 GB used of 461 (231 GB free);
 <!-- END SOURCE -->
 
 Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.58%, full 1.01%; 462 T604 measured full avg10 16.9% under swap at ~09:20Z. The sampler records no IO pressure.
+
+<!-- SOURCE: GM NOTES -->
+> Okay, and you are appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to grant?
+<!-- END SOURCE -->
