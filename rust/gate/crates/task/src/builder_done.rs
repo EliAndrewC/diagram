@@ -378,6 +378,9 @@ fn unfit(tree: &Path, a: &Ask) -> Option<String> {
     if let Some((_, path)) = paths.iter().find(|(_, path)| marked(path)) {
         return Some(format!("builder-done: refused - nothing done: a conflict's markers stand in {path} of {at}; resolve them, then run this again\n"));
     }
+    if let Some(why) = rest::unapplied(tree, &paths) {
+        return Some(why);
+    }
     let guards: Vec<&str> = paths
         .iter()
         .map(|(_, path)| path.as_str())

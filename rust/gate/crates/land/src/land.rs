@@ -776,6 +776,8 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
         Some("--hand-in") => return hand_in::cli(&args[1..], cwd),
         // git's union driver for the pulls of main (461 T187): the review ledger by row, every other union file git's union
         Some("--merge-union") => return carry::ledger::driver(&args[1..]),
+        // git's tasks driver for the pulls of main (461 T240): a tasks.md by the carry's rules
+        Some("--merge-tasks") => return carry::pull_tasks::driver(&args[1..]),
         // the two branches made, and main taken into `staging` (461 T131): neither is a landing
         Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
         // the coordinator's filing onto `staging` under the tiers (464 T61): no landing

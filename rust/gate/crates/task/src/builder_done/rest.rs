@@ -3,6 +3,11 @@
 //! directory, for the builder to run in order once the conflict is resolved and added, each `--stacked` over what the earlier left
 //! staged. The block names the file (`make builder-brief`'s repair line); every handout that builds clears it first, so a stale one
 //! never names another repair's changes.
+//!
+//! THE HAND-IN ASKS IT (461 T193): every change of the rest is logged `builds-on`, so the one done supersedes its ref whether or not
+//! the builder ran its line - a builder who resolved the first conflict and skipped the rest handed in a commit that dropped those
+//! changes and deleted their done refs. So while the file stands, a change it names one of whose files outside `specs/` the tree
+//! leaves unchanged against HEAD refuses the hand-in ([`unapplied`]); a change left out on purpose is the file removed, said in MSG.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -22,6 +27,29 @@ pub(crate) fn path(tree: &Path) -> PathBuf {
 /// `tree`'s rest removed, where one stands.
 pub(super) fn clear(tree: &Path) {
     let _ = std::fs::remove_file(path(tree));
+}
+
+/// The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (the module's doc):
+/// `changed`, the tree's paths against HEAD. None where no rest stands or every change is there.
+pub(super) fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
+    let at = path(tree);
+    let lines = std::fs::read_to_string(&at).ok()?;
+    let held = |f: &str| changed.iter().any(|(_, p)| p == f);
+    for line in lines.lines().filter(|l| !l.trim().is_empty()) {
+        let sha = line.rsplit_once("COMMIT=").map_or(line, |(_, s)| s).trim();
+        let (_, files, _) = super::git(
+            tree,
+            &["diff-tree", "--no-commit-id", "--name-only", "-r", sha],
+        );
+        let missing: Vec<&str> = files
+            .lines()
+            .filter(|f| !f.is_empty() && !f.starts_with("specs/") && !held(f))
+            .collect();
+        if !missing.is_empty() {
+            return Some(format!("builder-done: refused - nothing done: the integrate repair's rest {} stands and its change {} is not in the tree ({} unchanged): its done would supersede the change's ref and drop it. Run each line of the file in {} in order (`{line}`), resolve and `git add`, then run this again; a change left out on purpose: remove the file and say why in MSG's Decisions\n", at.display(), sha.get(..10).unwrap_or(sha), missing.join(", "), tree.display()));
+        }
+    }
+    None
 }
 
 /// The `rest` of `shas` written for `tree`, one `make carry-stacked` line a change (`repairs::rest_line`: the no-commit carry's

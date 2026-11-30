@@ -329,6 +329,22 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     assert!(l7r_shared::builder_queue::repairs::open(&root.join(".git")).is_empty());
 }
 
+/// 461 T193: a hand-in before the rest is applied is refused, nothing done - its done would supersede the rest's ref and drop its
+/// change; the refusal names the change, its file untouched and the line to run.
+fn early_hand_in_refused(root: &Path, e: &Env, (rest, sha, later): (&Path, &str, &str), two: &str) {
+    let early = done(root, e, "T01,T02", "9001 T01 T02: integrated", "");
+    assert_eq!(early.code, 2, "{}", early.stderr);
+    let refusal = format!(
+        "the integrate repair's rest {} stands and its change {} is not in the tree ({later} unchanged)",
+        rest.display(),
+        &sha[..10]
+    );
+    assert!(early.stderr.contains(&refusal), "{}", early.stderr);
+    let line = format!("make carry-stacked COMMIT={sha}");
+    assert!(early.stderr.contains(&line), "{}", early.stderr);
+    assert_eq!(git(root, &["rev-parse", "refs/l7r/done/9001-T02"]), two);
+}
+
 /// 461 T102: an integrate repair of two changes whose FIRST apply conflicts (main moved under both) is handed out, not refused -
 /// the apply stops at that change, its paths left unmerged, and the rest named for the builder to apply stacked once it is
 /// resolved (a file of one command a change, which the block names); every change is logged `builds-on`, so the one done
@@ -396,6 +412,7 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     // resolved and added, the rest applied stacked (in conflict too) and resolved: one done of both, both refs superseded
     put(&b1, first, "x = 4\n");
     git(&b1, &["add", "--", first]);
+    early_hand_in_refused(&root, &e, (rest.as_path(), rest_sha.as_str(), later), &two);
     // the target the line names, a stand-in of the Makefile's: the door stacked, as `make carry-stacked` runs it
     let mk = dir.join("rest.mk");
     let door = e.apply.join(" ");
