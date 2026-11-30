@@ -28,6 +28,7 @@ mod fmtfile;
 mod kept;
 mod left;
 mod lint;
+mod named;
 mod only;
 mod phase;
 mod prewarm;
@@ -818,7 +819,24 @@ fn world_here(make: String) -> World {
     }
 }
 
+/// Each `--crate` word resolved first (`named.rs`, 461 T264): a bare name one crate bears is that crate, any other miss refused with
+/// the `CRATE=` to pass; the lines saying what resolved open the reply.
 fn dispatch(world: &World, args: &[String]) -> Reply {
+    match named::resolve(&world.root, args) {
+        Ok((args, said)) => {
+            let mut reply = routed(world, &args);
+            reply.stdout.insert_str(0, &said);
+            reply
+        }
+        Err(why) => Reply {
+            stdout: String::new(),
+            stderr: why,
+            code: 2,
+        },
+    }
+}
+
+fn routed(world: &World, args: &[String]) -> Reply {
     // the builder tier's format (feature 462 T586): the changed files of the crates named, before its checks
     if args.iter().any(|a| a == fmtfile::CHANGED) {
         return fmtfile::format_changed(world, args);

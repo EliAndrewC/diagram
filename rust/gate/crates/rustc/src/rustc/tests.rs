@@ -26,6 +26,7 @@ mod fmtfile;
 mod kept;
 mod left;
 mod lint;
+mod named;
 mod only;
 mod overflow;
 mod phases;
