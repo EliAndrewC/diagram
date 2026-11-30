@@ -163,11 +163,16 @@ fn beside_if(fresh: bool, l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Res
         .map_or(-1, |x| x.code().unwrap_or(-1));
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
-    l.append(
-        BESIDE,
-        &json!({"batch": s.id, "n": n, "head": head(s.tree), "done": done, "t0": t0, "t1": t1, "minutes": minutes,
-                "attempt": attempt.to_string_lossy()}),
-    )
+    // a gate beside the tree's lock refused is read neither green nor red (464 T88, `gate_lock`): the attempt's landing gates afresh
+    let refused = done != 0
+        && super::super::gate_lock::refusal(&std::fs::read_to_string(&attempt).unwrap_or_default())
+            .is_some();
+    let mut line = json!({"batch": s.id, "n": n, "head": head(s.tree), "done": done, "t0": t0, "t1": t1, "minutes": minutes,
+                "attempt": attempt.to_string_lossy()});
+    if refused {
+        line["dropped"] = json!(true);
+    }
+    l.append(BESIDE, &line)
 }
 
 /// The candidate's commit in `tree`.
@@ -526,6 +531,14 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         own,
         stray,
     };
+    // the gate lock's refusal is no red (464 T88, `gate_lock`): its holder waited out, the attempt run again
+    if let Some(line) = (code != 0)
+        .then(|| super::super::gate_lock::refusal(&output))
+        .flatten()
+    {
+        super::super::gate_lock::wait(l, s.id, n, s.tree, line, &red.attempt)?;
+        return Ok(Attempt::Waited);
+    }
     if matches!(refused, attribute::Refusal::None) {
         return Ok(Attempt::Red(red));
     }

@@ -33,7 +33,12 @@ pub(super) fn before_ticks(
         .into_iter()
         .rev()
         .find(|b| b.id == id)
-        .is_some_and(|b| b.lines.iter().any(|x| x["event"] == "again"));
+        .is_some_and(|b| {
+            // a waited-out gate's `again` (464 T88, `gate_lock`) is no rerun of the ledger row's
+            b.lines
+                .iter()
+                .any(|x| x["event"] == "again" && x["why"] != super::gate_lock::WHY)
+        });
     if line.contains(LEDGER) && !ran {
         l.append(
             "again",

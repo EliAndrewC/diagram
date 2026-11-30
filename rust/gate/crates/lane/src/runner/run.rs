@@ -407,6 +407,8 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
             Attempt::Pushed => b.pushed(&todo, runs),
             // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does
             Attempt::Again => {}
+            // A GATE THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again
+            Attempt::Waited => {}
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
             // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
             // the set is one `integrate` repair and the batch ends, a halving's changes not yet run left `waiting` for the next batch
@@ -678,6 +680,9 @@ enum Attempt {
     /// Its gate green, refused before the ticks on the ledger row's refusal, the batch's first (461 T117, [`again`]): the same set run
     /// again on the tree brought to `origin/main`, carried anew.
     Again,
+    /// Its `make done` refused by the tree's gate lock while another live gate held it (464 T88, [`gate_lock`]): that gate waited
+    /// out, the same set run again - no red, nothing halved or ejected.
+    Waited,
     /// Its push went out.
     Pushed,
     /// Its gate green, its push failed: the landing's [`PUSH_FAILED`] line and the attempt file.
@@ -764,7 +769,11 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
         .then(|| output.lines().find(|x| x.contains(PUSH_FAILED)))
         .flatten()
         .map(|x| x.trim().to_owned());
-    let red = (!pushed && code != -1 && push_failed.is_none()).then(|| {
+    // the gate lock's refusal is no red (464 T88): read before the reds, which it would leave placed on no change
+    let lock = (!pushed && code != -1 && push_failed.is_none())
+        .then(|| gate_lock::refusal(&output))
+        .flatten();
+    let red = (!pushed && code != -1 && push_failed.is_none() && lock.is_none()).then(|| {
         let events = log::lines_of(&log_path_in(tree, spec, l.env));
         let reds = attribute::reds(&events, (&t0, &t1), tree, &output);
         let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
@@ -791,6 +800,9 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
             &json!({"batch": id, "set": set, "code": code, "failed": true}),
         )?;
         return Ok(Attempt::PushFailed { line, attempt: at });
+    }
+    if let Some(line) = lock {
+        return gate_lock::wait(l, id, n, tree, line, &at).map(|()| Attempt::Waited);
     }
     let Some(((units, one_pass, own, stray), verdict, refused)) = red else {
         return stopped(
@@ -968,6 +980,7 @@ mod bring;
 mod eject;
 mod fixup;
 mod flaky;
+mod gate_lock;
 mod held;
 mod landed;
 mod names;

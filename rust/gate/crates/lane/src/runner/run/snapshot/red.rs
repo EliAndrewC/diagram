@@ -626,6 +626,12 @@ pub(in crate::runner::run) fn bisect(
                 // a green gate whose push failed, or refused only on the ledger row before the ticks (461 T117): no red prefix
                 Attempt::PushFailed { .. } | Attempt::Again => return Ok(true),
                 Attempt::Red(_) => return Ok(false),
+                // A PREFIX'S LANDING THE TREE'S GATE LOCK REFUSED (464 T88, `gate_lock`): its holder waited out, the prefix gated
+                // in the same tree, never pushed - the refusal said nothing of its changes
+                Attempt::Waited => {
+                    *runs += 1;
+                    return gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs);
+                }
                 // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
                 // gated alone, as one inside a span is, and never pushed
@@ -704,6 +710,15 @@ fn gate(
         &json!({"batch": id, "n": n, "prefix": prefix, "k": k, "code": code, "minutes": minutes,
                 "attempt": attempt.to_string_lossy(), "reverted": applied, "gate": "done"}),
     )?;
+    // a gate the tree's lock refused is no red prefix (464 T88): its holder waited out, the prefix gated again; none, the runner stops
+    let output = std::fs::read_to_string(&attempt).unwrap_or_default();
+    if let Some(line) = (code != 0)
+        .then(|| super::super::gate_lock::refusal(&output))
+        .flatten()
+    {
+        super::super::gate_lock::wait(l, id, n, tree, line, &attempt.to_string_lossy())?;
+        return gate(l, id, tree, todo, inside, prefix, k, n);
+    }
     Ok(code == 0)
 }
 

@@ -359,6 +359,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         let out = match attempt {
             // the ledger row's refusal before the ticks (461 T117, `again`): the candidate formed again on main taken anew
             Attempt::Again => continue,
+            // a gate the tree's lock refused, its holder waited out (464 T88): the candidate formed again and run
+            Attempt::Waited => continue,
             Attempt::Pushed => red::Out {
                 landed: todo.iter().map(|h| h.commit.clone()).collect(),
                 ..red::Out::default()

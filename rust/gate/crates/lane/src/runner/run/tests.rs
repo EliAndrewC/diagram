@@ -940,6 +940,7 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
         .ends_with("lane-1-2.log"));
 }
 
+mod busy_gate;
 mod conflict;
 mod fixup;
 mod flaky;
