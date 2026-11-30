@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::template::{PERFORMANCE, TEMPLATE};
 
-use super::{cli, cli_with, names, without_stub};
+use super::{cli, cli_with, code_subjects, names, without_stub};
 use crate::tests::{env_of, repo, root_of};
 use crate::{now_secs, utc_text};
 
@@ -164,6 +164,26 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     // 451 T437: a mark of a tree that no longer exists is no start - the refusal is the carried code's alone
     let gone = dir.join("removed-tree").to_string_lossy().into_owned();
     put(&root, ".git/task-marks/9001-x/T02.json", &format!("{{\"feature\": \"9001-x\", \"task\": \"T02\", \"tree\": \"{gone}\", \"utc\": \"2026-11-26T00:00:00Z\"}}\n"));
+    // 464 T156: a commit naming the task that changes only specs/, dev/audits/ and the ledger is a filing or a move, never its code
+    // (461 T251's "461 T251 moved to 462 T625; ..." touched only tasks.md and request.md): T77 holds the run, so nothing is written
+    put(&root, "specs/9001-x/request.md", "moved\n");
+    put(&root, "dev/audits/x.md", "audit\n");
+    put(&root, "dev/review-ledger.md", "row\n");
+    git(
+        &root,
+        &[
+            "add",
+            "specs/9001-x/request.md",
+            "dev/audits/x.md",
+            "dev/review-ledger.md",
+        ],
+    );
+    git(
+        &root,
+        &["commit", "-qm", "9001 T02 moved to 9002 T05; T03 filed"],
+    );
+    let moved = cli_with(&words(&["9001", "T02 T77"]), &root, WHY, &env);
+    assert_eq!(moved.stderr, "task-withdraw: refused, nothing written (451 T359):\n  T77 is no open task of 9001-x/tasks.md\n");
     // its code carried: a commit since origin/main whose head names the feature's number and the task
     put(&root, "scripts/b.py", "y = 2\n");
     git(&root, &["add", "scripts/b.py"]);
@@ -233,6 +253,12 @@ fn a_subject_names_its_task_and_a_stub_is_the_template_alone() {
     assert!(!names("4510 T359: another feature", "451", "T359"));
     assert!(!names("the sampler's log, and T359 filed", "451", "T359"));
     assert!(!names("451 T1: it mentions T359 after", "451", "T359"));
+    // 464 T156: a commit counts as code only by a path outside specs/, dev/audits/ and the ledger; a merge lists none
+    let log = "\u{1}451 T359: built\n\nspecs/451-x/tasks.md\nrust/a.rs\n\u{1}451 T359 moved to 462 T1\n\nspecs/451-x/tasks.md\nspecs/451-x/request.md\n\u{1}451 T359: audited\n\ndev/audits/a.md\ndev/review-ledger.md\n\u{1}Merge main\n\u{1}451 T359: the ledger's neighbor\n\ndev/review-ledger.md.bak\n";
+    assert_eq!(
+        code_subjects(log),
+        "451 T359: built\n451 T359: the ledger's neighbor\n"
+    );
     // no heading of the task, one that only mentions it among them
     let other = "### T180 (449's T351 and T359 bundles)\n\ntext\n";
     assert_eq!(without_stub(other, "T359"), Ok(None));

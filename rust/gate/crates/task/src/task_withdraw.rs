@@ -15,7 +15,8 @@
 //! REFUSED, every task's reasons together and nothing written while one stands: a task started in any tree (a mark, `make
 //! task-unstart` named), held by a builder's pool tree with no start made (the pool's registry, `make builder-tree-release` named:
 //! 451 T366 - on 2026-11-26 `make task-withdraw F=451 T="T322 T359"` named no refusal for T359 while its builder held a tree), already ticked, not filed, with code carried in the clone (a commit since `origin/main` whose subject's head
-//! names the feature's number and the task: `451 T359: ...`), with an open box under its line (a `research: physical` task's boxes: a
+//! names the feature's number and the task: `451 T359: ...`, and that changes a file outside `specs/`, `dev/audits/` and
+//! `dev/review-ledger.md` - a filing or a move stays withdrawable, 464 T156), with an open box under its line (a `research: physical` task's boxes: a
 //! ticked task holding one is never archived), or the feature's last open boxes (the last tick runs the closing check; this does not).
 //! The reserved id stays taken (`task-ids.txt`): a withdrawn id is never filed again. The filing lock (`task_add`'s) is held from the
 //! read to the write, so a `make task-add` beside it loses nothing.
@@ -56,6 +57,24 @@ fn names(subject: &str, number: &str, task: &str) -> bool {
     let head = subject.split(':').next().unwrap_or_default();
     let mut words = head.split(|c: char| !c.is_ascii_alphanumeric());
     words.next() == Some(number) && words.any(|w| w == task)
+}
+
+/// The subjects of the commits that carry code, from `git log --format=%x01%s --name-only`: a commit whose every changed path is under
+/// `specs/` or `dev/audits/`, or is `dev/review-ledger.md`, is a filing, a move or a record, never a task's code (464 T156: on
+/// 2026-11-30 the commit "461 T251 moved to 462 T625; ..." changed only tasks.md and request.md and held T251's withdrawal).
+fn code_subjects(log: &str) -> String {
+    let record = |p: &str| {
+        p.starts_with("specs/") || p.starts_with("dev/audits/") || p == "dev/review-ledger.md"
+    };
+    log.split('\u{1}')
+        .filter_map(|commit| {
+            let mut lines = commit.lines();
+            let subject = lines.next()?;
+            lines
+                .any(|p| !p.is_empty() && !record(p))
+                .then(|| format!("{subject}\n"))
+        })
+        .collect()
 }
 
 /// Why `task` is not withdrawn, or none.
@@ -187,10 +206,13 @@ fn withdraw(
             .unwrap_or(Value::Null),
         marks: started(&PathBuf::from(common_text(&root))),
         pool: builder_pool::read(&PathBuf::from(common_text(&root))),
-        subjects: String::from_utf8_lossy(
-            &git(&root, &["log", "--format=%s", "origin/main..HEAD"]).1,
-        )
-        .into_owned(),
+        subjects: code_subjects(&String::from_utf8_lossy(
+            &git(
+                &root,
+                &["log", "--format=%x01%s", "--name-only", "origin/main..HEAD"],
+            )
+            .1,
+        )),
         plan,
         name,
         number,
