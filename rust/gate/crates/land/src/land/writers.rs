@@ -151,11 +151,16 @@ impl Land {
     /// again (451 T182). The tick's files hold no other writer's edit: the clone held none just before the ticks ([`Land::writer_refusal`]).
     pub(super) fn put_back(&self, d: &Path, staged: &[&str]) -> Result<(), String> {
         let rel = rel_of(&self.root, d);
-        if !staged.is_empty() {
-            let mut reset = vec!["git", "reset", "-q", "--"];
-            reset.extend(staged);
-            self.run(&reset, &[])?;
-        }
+        // the archive's records unstaged too (464 T90): the tick git-adds what its archive steps wrote (464 T81), and a new
+        // tasks-done.md left in the index is one the checkout below keeps (it restores, never removes) and `git clean` skips as tracked
+        let written: Vec<String> = l7r_shared::speckit::archive::WRITTEN
+            .iter()
+            .map(|w| format!("{rel}/{w}"))
+            .collect();
+        let mut reset = vec!["git", "reset", "-q", "--"];
+        reset.extend(staged);
+        reset.extend(written.iter().map(String::as_str));
+        self.run(&reset, &[])?;
         self.run(&["git", "checkout", "HEAD", "--", &rel], &[])?;
         self.run(
             &[
