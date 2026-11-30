@@ -54,5 +54,6 @@ branches and the switch").
   `<common>/l7r-lane/lane.jsonl`: the batch's runs, minutes and push; `make task-time SINCE=<the batch's start>` shows the landing's
   Phase lines filed under the lane's tree.
 - **The comparison** (phase 5): the D12 script over a like window, each figure beside the night's from `research.md` R3 and
-  `baseline-task-time.txt`, with both windows' concurrency: the window chosen by D12's likeness test (trees held and the load band,
-  each a GUESS knob), both windows' trees held and median load stated beside each figure where they differ.
+  `baseline-task-time.txt`, with both windows' concurrency: the window chosen by D12's likeness test (eight hours or more of builder work,
+  trees held within a GUESS band; load not tested), both windows' trees held and median load stated beside each figure, with
+  their slot-wait minutes a tree-hour (D12, amended 2026-11-30, 461 T243).

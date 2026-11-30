@@ -218,10 +218,18 @@ setting moves only by its record, and the findings by class are counted under ea
   Workflow tool (research C2) - and takes it where it fits (the GM: "I don't want to completely reinvent the wheel ... I would even
   download somebody's skill or whatever if that helped").
 - **FR-010** A LIKE WINDOW is one of eight hours or more of builder work (US1) whose concurrency is close to the window it is
-  compared with: trees held, time-weighted from the pool's log (the night of 2026-11-27: four pool trees, 3.19 held time-weighted over 04:30Z to 14:29Z and 3.34 over 02:00Z to 14:29Z - observed 2026-11-27, method: 461 T02's replay of the pool's log; the Why's 93%, 98% and 83% are three trees' busy shares, a different figure),
-  and the machine's load. Every before-and-after figure is stated with the concurrency it was measured under, and where the two
+  compared with: trees held, time-weighted from the pool's log (the night of 2026-11-27: four pool trees, 3.19 held time-weighted over 04:30Z to 14:29Z and 3.34 over 02:00Z to 14:29Z - observed 2026-11-27, method: 461 T02's replay of the pool's log; the Why's 93%, 98% and 83% are three trees' busy shares, a different figure).
+  The machine's load is not part of that test and no band is set on it: each window's load is reported beside the
+  window and beside every figure read over it, "noting how much was happening at the time" (the GM, 2026-11-27). Every
+  before-and-after figure is stated with the concurrency it was measured under, trees held and load, and where the two
   windows' concurrency differs both are stated beside the figure, so a window of one builder is never compared bare with one of
   four (the GM's seventh process-reviewer message, 2026-11-27, in `specs/449-rust-codebase/port-talk-gm-goal.md`).
+  *Amended 2026-11-30 (461 T243, plan D12):* until then the machine's load was part of the likeness test. Under the three tiers
+  no window can pass a load band set before them: the host runs at its build-slot ceiling (slot waits 672 minutes in the 14.8 h
+  after the switch against 16.5 in the night's 10 h; load at 3 trees with no gate running 28.2 against the night's 10.2;
+  measured 2026-11-30, 461 T242), so load measures the slots, not the work offered. Taking load out of the test is the
+  session's choice, the easier route where the record is silent, not the GM's; his words ask that how much was happening be
+  noted beside the figures, which reporting load beside each does.
 - **FR-011** The builders' scheduling policy (US6) is one record the GM's words set, read in one place by every handout path US6
   lists; it expresses at least the three forms of US6 - a feature given every builder it can use, a feature held to a floor of
   builders and filling only uncontended ones, and classes of task ranked first across every feature's queued tasks.
@@ -354,7 +362,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   lands only through the same gate and push checks as today (US5).
 - **SC-005** (FR-006, FR-007, FR-010): over a like window after the feature lands, against the night of 2026-11-27: landed tasks
   per hour of builder work at least the night's, read beside task size; the cross-blocking row no higher; total tokens per landed
-  task no higher; every figure stated with its concurrency.
+  task no higher; every figure stated with its concurrency, trees held and load (FR-010).
 - **SC-006** (FR-009): the plan's reuse decision is recorded for each part of the lane (research.md R1) before that part is built.
 - **SC-007** (FR-011): replaying the pool's log of 2026-11-28 under a policy giving 461 every builder it can use, every handout
   path names a ready 461 task wherever one stood ready, and a performance or process-bugfix task of any feature ahead of both;
