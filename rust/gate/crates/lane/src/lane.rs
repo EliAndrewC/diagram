@@ -48,14 +48,9 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             let lane = runner::start(c, &exe, "setsid", runner::START_WAIT_S);
             both(lane, &check())
         }),
-        ["stop"] => in_clone(&|c| {
-            let lane = runner::stop(c, false, runner::STOP_WAIT_S);
-            both(lane, &runner::check::stop(c, false, runner::STOP_WAIT_S))
-        }),
-        ["stop", "--now"] => in_clone(&|c| {
-            let lane = runner::stop(c, true, runner::STOP_WAIT_S);
-            both(lane, &runner::check::stop(c, true, runner::STOP_WAIT_S))
-        }),
+        // both runners, the lane's first, then one closing line naming what became of each, printed last (464 T58, `stop.rs`)
+        ["stop"] => in_clone(&|c| stop::both(c, false, runner::STOP_WAIT_S)),
+        ["stop", "--now"] => in_clone(&|c| stop::both(c, true, runner::STOP_WAIT_S)),
         ["wait"] => in_clone(&|c| wake::wait_cli(c, env)),
         // 461 T152: the hold's reason and holder from the environment, as `make lane-hold REASON= [WHO=]` exports them
         ["hold"] => in_clone(&|c| {
@@ -339,6 +334,8 @@ pub fn report(w: &World, subjects: &BTreeMap<String, String>, repairs: &[Repair]
     }
     out
 }
+
+mod stop;
 
 #[cfg(test)]
 pub(crate) mod tests;

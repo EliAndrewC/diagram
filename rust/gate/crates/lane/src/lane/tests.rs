@@ -66,7 +66,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert!(failed
         .stdout
         .contains("the correctness tier has no staging and develop branches"));
-    let none = "lane: no runner\nlane: no correctness tier's runner\n";
+    let none = "lane: no runner\nlane: no correctness tier's runner\nlane-stop: the lane's runner was not running; the correctness tier's runner was not running\n";
     assert_eq!(ask(&["stop"], dir.path()).stdout, none);
     assert_eq!(ask(&["stop", "--now"], dir.path()).stdout, none);
     let tier = ask(&["--work", "--tier", "check", "/no/such/.git"], dir.path());
