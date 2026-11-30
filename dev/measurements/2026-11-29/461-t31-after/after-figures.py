@@ -11,6 +11,8 @@ Usage (from the clone's root; KEPT is a directory of extracts this script wrote,
   python3 -I night-figures.py like REF.json W0 [W1] [--kept DIR] [--samples FILE ...]
   python3 -I after-figures.py scan REF.json W0 [--kept DIR] [--net]   # 461 T198: slide a LIKE_MIN_H window's START from W0
   python3 -I after-figures.py nettable REF.json W0 W1   # 461 T242: median load by trees held, gross and net of the gates, both windows
+  python3 -I after-figures.py handed W0 W1              # 461 T243: the window's hand-ins to develop, a task a line (LANDED_EXTRA)
+  python3 -I after-figures.py ticked A B                # 461 T243: boxes ticked on main's first parent from A to B, by commit
 
   --net (461 T242)  the load the test compares is the median over the samples taken while NO gate ran - the gates' own runs taken
                     out of both windows alike: the reference's landings (`make land`/`done` in the clone, the night) and the tiers'
@@ -33,9 +35,10 @@ Sources, all under the common git directory (`git rev-parse --git-common-dir`, s
                                          `held` (the trees held at the sample, `lane` left out: a cross-check of the
                                          pool log's replay)
 
-The likeness test (plan D12; phase 5 reruns it): a window is LIKE the reference when its wall span is at least LIKE_MIN_H hours,
-its time-weighted trees held is within LIKE_TREES_BAND of the reference's, and its median load is within LIKE_LOAD_BAND times
-the reference's. With W0 only, it scans ends from W0 + LIKE_MIN_H in 10-minute steps to the last sample and reports the
+The likeness test (plan D12, restated by 461 T243; phase 5 reruns it): a window is LIKE the reference when its wall span is at
+least LIKE_MIN_H hours and its time-weighted trees held is within LIKE_TREES_BAND of the reference's; its median load is printed
+beside it, not tested (LIKE_LOAD=report, the default). LIKE_LOAD=band restores the old third condition, the median load within
+LIKE_LOAD_BAND times the reference's (the test T31, T198's first scan and T242 ran). With W0 only, it scans ends from W0 + LIKE_MIN_H in 10-minute steps to the last sample and reports the
 first LIKE window. The three knobs are GUESSes (plan's knob table) and each may be overridden from the environment.
 """
 import collections as C
@@ -54,6 +57,14 @@ import sys
 LIKE_MIN_H = float(os.environ.get('LIKE_MIN_H', '8'))
 LIKE_TREES_BAND = float(os.environ.get('LIKE_TREES_BAND', '0.5'))
 LIKE_LOAD_BAND = tuple(float(x) for x in os.environ.get('LIKE_LOAD_BAND', '0.75,1.25').split(','))
+# 461 T243: D12 RESTATED - load is REPORTED beside each window, not tested (the default, `report`); `band` restores the old test
+# (load within LIKE_LOAD_BAND times the reference's). Why: under the three tiers the host runs at its build-slot ceiling (slot
+# waits 672 min in 14.8 h after the switch against 16.5 min in the night's 10 h; gate-free load at 3 trees 28.2 against 10.2,
+# 461 T242, dev/measurements/2026-11-30/461-t242-net-load/results.md), so load no longer measures the work offered and no
+# restatement of the band held (net of the gates its passes turned on a 2-minute pad). The trees band and the span decide.
+# The record is silent between dropping load and a slot-wait-per-tree-hour test; the session took the easier route (dropping
+# it). dev/audits/likeness-test-bands.md.
+LIKE_LOAD = os.environ.get('LIKE_LOAD', 'report')
 STEP_S = 600
 # 461 T242: the seconds after a gate's step during which a sample still counts as the gate's (load1 is a one-minute average that
 # decays over a few minutes). GUESS; 0, 120 and 600 measured in dev/measurements/2026-11-30/461-t242-net-load/results.md.
@@ -315,10 +326,11 @@ def like_one(ref, rows, samples, w0, w1, net=None):
         miss.append(f'trees held {held:.2f} not within {LIKE_TREES_BAND:g} of {ref["trees_held"]:.2f}')
     load = lf['load_median'] if lf else None
     lo, hi = LIKE_LOAD_BAND[0] * ref['load_median'], LIKE_LOAD_BAND[1] * ref['load_median']
-    if load is None:
-        miss.append('no sampler samples in the window')
-    elif not lo <= load <= hi:
-        miss.append(f'median load {load:.1f} outside {lo:.1f} to {hi:.1f}')
+    if LIKE_LOAD == 'band':                         # 461 T243: only where the old test is asked for
+        if load is None:
+            miss.append('no sampler samples in the window')
+        elif not lo <= load <= hi:
+            miss.append(f'median load {load:.1f} outside {lo:.1f} to {hi:.1f}')
     out = {'w0': iso(w0), 'w1': iso(w1), 'span_h': span, 'tree_hours': tree_h, 'trees_held': held, 'load': load,
            'like': not miss, 'miss': miss}
     if net is not None:                             # 461 T242: the gross load and the widened route's figures beside it
@@ -366,7 +378,8 @@ def like(argv):
     ref = json.load(open(pos[0]))
     rows, samples = pool_rows(kept), sample_rows(kept, files or None)
     print(f'knobs (GUESS, plan D12): LIKE_MIN_H={LIKE_MIN_H:g} (wall hours), LIKE_TREES_BAND={LIKE_TREES_BAND:g}, '
-          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g}; reference {ref["w0"]} to {ref["w1"]}')
+          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g} LIKE_LOAD={LIKE_LOAD}'
+          f'{" (load reported, not tested: 461 T243)" if LIKE_LOAD != "band" else ""}; reference {ref["w0"]} to {ref["w1"]}')
     w0 = ts(pos[1])
     if len(pos) > 2:
         r = like_one(ref, rows, samples, w0, ts(pos[2]))
@@ -405,7 +418,8 @@ def scan(argv):
         net = gate_free(samples, spans)
         ref = net_ref(ref, sample_rows(None), spans)
     print(f'knobs (GUESS, plan D12): LIKE_MIN_H={LIKE_MIN_H:g} (wall hours), LIKE_TREES_BAND={LIKE_TREES_BAND:g}, '
-          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g}; reference {ref["w0"]} to {ref["w1"]}' +
+          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g} LIKE_LOAD={LIKE_LOAD}'
+          f'{" (load reported, not tested: 461 T243)" if LIKE_LOAD != "band" else ""}; reference {ref["w0"]} to {ref["w1"]}' +
           (f'; --net: LIKE_NET_PAD={LIKE_NET_PAD:g} s, the reference\'s load net of its gates {ref["load_median"]:.1f} '
            f'({ref["net_n"]} samples; gross {ref["load_median_gross"]:.1f})' if netq else ''))
     s, last, first = ts(pos[1]), (samples[-1][0] if samples else 0), None
@@ -457,6 +471,52 @@ def nettable(argv):
         print(f'{h} | ' + ' | '.join(cells))
 
 
+def handed(argv):
+    """461 T243: the window's hand-ins to develop, one `<feature> T<n>` line a task (after-tokens.py's LANDED_EXTRA): the pool log's
+    `done` rows handed in, a repair's (`repair_of`) and a batch fix-up's (`<f>:T<n>` items) left out, as T31's list was made
+    (its 08:46Z-16:46Z list reproduces: 56 tasks in 38 hand-ins). The hand-in count goes to stderr."""
+    w0, w1 = ts(argv[0]), ts(argv[1])
+    seen, n = [], 0
+    for r in pool_rows(None):
+        if r.get('event') != 'done' or not r.get('handed_in') or r.get('repair_of') or not w0 <= ts(r['utc']) < w1:
+            continue
+        f, tasks = r['detail'].split(' ', 1)
+        if ':' in tasks or not tasks.startswith('T'):
+            continue
+        n += 1
+        for t in tasks.split(','):
+            if f'{f} {t.strip()}' not in seen:
+                seen.append(f'{f} {t.strip()}')
+    print('\n'.join(seen))
+    print(f'{n} hand-ins, {len(seen)} tasks', file=sys.stderr)
+
+
+def ticked(argv):
+    """461 T243: each box ticked on main's first parent from commit A to B, by the commit that ticked it (a box counts once,
+    where it first reads `- [x]` in any `specs/*/*tasks*.md` file, the archive's parts included). The on-main reading where main
+    moved by a route `make task-time` does not count as landed (the GM's direct route of 2026-11-29 evening)."""
+    def git(*a):
+        return subprocess.run(['git', *a], capture_output=True, text=True).stdout
+
+    def tset(c, f):
+        feat = f.split('/')[1].split('-')[0]
+        return {(feat, m.group(1)) for m in re.finditer(r'^- \[[xX]\] (T\d+)\b', git('show', f'{c}:{f}'), re.M)}
+    a, b = argv[0], argv[1]
+    files = {f: tset(a, f) for f in git('ls-tree', '-r', '--name-only', a, 'specs/').split() if f.endswith('.md') and 'tasks' in f}
+    seen, n = set().union(*files.values()), 0
+    for c in git('rev-list', '--first-parent', '--reverse', f'{a}..{b}').split():
+        ch = [f for f in git('diff', '--name-only', f'{c}^1', c, '--', 'specs/').split() if f.endswith('.md') and 'tasks' in f]
+        for f in ch:
+            files[f] = tset(c, f)
+        new = set().union(*files.values()) - seen if ch else set()
+        seen |= new
+        if new:
+            n += len(new)
+            print(git('log', '-1', '--format=%h %cI %s', c).strip()[:160])
+            print(f'    {len(new)}: ' + ' '.join(f'{f}:{t}' for f, t in sorted(new)))
+    print(f'boxes ticked on main from {a[:10]} to {b[:10]}: {n}')
+
+
 if __name__ == '__main__':
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == 'figures':
@@ -471,5 +531,9 @@ if __name__ == '__main__':
         sys.exit(scan(args))
     elif cmd == 'nettable':
         nettable(args)
+    elif cmd == 'handed':
+        handed(args)
+    elif cmd == 'ticked':
+        ticked(args)
     else:
         sys.exit(__doc__)

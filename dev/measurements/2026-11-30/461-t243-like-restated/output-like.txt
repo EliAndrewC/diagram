@@ -1,0 +1,2 @@
+knobs (GUESS, plan D12): LIKE_MIN_H=8 (wall hours), LIKE_TREES_BAND=0.5, LIKE_LOAD_BAND=0.75,1.25 LIKE_LOAD=report (load reported, not tested: 461 T243); reference 2026-11-27T04:30:00Z to 2026-11-27T14:29:00Z
+LIKE: 2026-11-29T19:26:00Z to 2026-11-30T03:26:00Z - span 8.00 h, tree-hours held 21.53, trees held 2.69 (reference 3.19), median load 21.8 (reference 14.1)

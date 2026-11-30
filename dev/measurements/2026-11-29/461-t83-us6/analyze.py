@@ -4,6 +4,8 @@
     python3 -I analyze.py <replay.jsonl> <form461> [--ready <replay-classes-struck.jsonl>] [--json OUT]
 
 <form461> is `all` (part 1, SC-007's hypothetical `461 all`) or `share` (part 2, the record as it stood: no feature line).
+461 T243: a pick that is an owed repair ranks above every class (today's `rank_of`); the perf class's own order by benefit (461
+T220, `departs_from`'s key.1) is NOT modeled, so a perf brief below a perf pick of larger benefit reads as a tie-break here.
 A brief MATCHES the pick where it shares a task of the pick's feature (`departs_from`'s first test); else it is a DEPARTURE where
 its own (class, form) ranks below the pick's - `departs_from`'s steps 1 and 2, the classes perf, bugfix, none, and the forms all
 before share - and a TIE-BREAK difference where they are equal (steps 3-5, the tooling's own order, no words of the GM's).
@@ -89,7 +91,12 @@ def pick_of(out):
             continue
         m = re.match(r"builder-next: (\d+) ([T\d,]+)", line)
         if not m:
-            return None
+            # 461 T243: a repair whose entry names no feature prints its tasks as `<f>:T<n>` after an empty key
+            # (`builder-next:  464:T55 (repair r52)`); the first item's feature is the pick's
+            m2 = re.match(r"builder-next: +(\d+):(T\d+(?:,(?:\d+:)?T\d+)*)", line)
+            if not m2:
+                return None
+            m = m2
         why, at = "", line.find("the scheduling policy's pick (")
         if at >= 0:
             depth, start = 0, at + len("the scheduling policy's pick (") - 1
@@ -98,9 +105,11 @@ def pick_of(out):
                 if depth == 0:
                     why = line[start + 1:i]
                     break
-        c = 0 if "class perf" in why else 1 if "class bugfix" in why else 2
+        # 461 T243: an owed repair ranks first of all (policy.rs `rank_of`, key 0, 461 T234), so a pick that is one is class -1
+        # here and every brief not sharing its task departs from it, as `departs_from` reads it
+        c = -1 if "an owed repair (" in why else 0 if "class perf" in why else 1 if "class bugfix" in why else 2
         tier = 1 if "all:" in why else 0 if "its guarantee" in why else 3 if "uncontended" in why else 2
-        return {"key": m.group(1), "tasks": [t for t in m.group(2).split(",") if t], "why": why, "class": c, "tier": tier,
+        return {"key": m.group(1), "tasks": [t.split(":")[-1] for t in m.group(2).split(",") if t], "why": why, "class": c, "tier": tier,
                 "repair": "(repair r" in line}
     return None
 
@@ -116,7 +125,7 @@ def main():
             r = json.loads(line)
             p = pick_of(r["out"])
             ready[(r["brief"]["utc"], r["brief"]["tree"])] = p
-    rows, tally, cls = [], collections.Counter(), ["perf", "bugfix", "none"]
+    rows, tally, cls = [], collections.Counter(), ["perf", "bugfix", "none", "repair"]   # cls[-1]: 461 T243's repair pick
     for line in open(src):
         r = json.loads(line)
         b, sha = r["brief"], r["commit"]
