@@ -150,12 +150,37 @@ fn a_stop_that_cannot_leave_its_request_says_why() {
     std::fs::create_dir_all(stop_path(&w.common)).unwrap();
     let said = stop(&w.common, false, 0.1);
     let _ = stop(&w.common, true, 5.0);
-    assert_eq!(said.code, 1);
-    assert!(
-        said.stderr.contains("check-stop-request"),
-        "{}",
-        said.stderr
-    );
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.contains("check-stop-request"));
+}
+
+// 464 T108: a stop in the runner's first instant - its lock taken, its pid not yet written there (or its image mid-exec) - read
+// `holder` as None and said "no runner" with exit 0 (the test above, flaked once under load); the window is held open here
+#[test]
+fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
+    let w = world("check-runner-stop-window", true);
+    let lock = lock_path(&w.common);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let mut child = std::process::Command::new("setsid")
+        .args([
+            "sh",
+            "-c",
+            "exec 9<>\"$1\"; flock 9; sleep 0.5; echo $$ > \"$1\"; exec sleep 30",
+            "sh",
+        ])
+        .arg(&lock)
+        .spawn()
+        .unwrap();
+    assert!(crate::runner::within(WAIT_S, || crate::runner::held_at(
+        &lock
+    )));
+    std::fs::create_dir_all(stop_path(&w.common)).unwrap();
+    let said = stop(&w.common, false, 0.1);
+    let _ = stop(&w.common, true, 5.0);
+    let _ = child.kill();
+    let _ = child.wait();
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.contains("check-stop-request"));
 }
 
 /// The loop driven on a clock of its own: `steps` answered in turn, then false.

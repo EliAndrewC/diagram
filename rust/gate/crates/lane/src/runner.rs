@@ -54,6 +54,7 @@ use crate::log::{self, Batch};
 mod built;
 pub mod check;
 pub mod run;
+mod settle;
 mod term;
 
 pub(crate) use built::tool_moved;
@@ -574,7 +575,7 @@ fn kill_group(sig: &str, pid: u32) {
 /// process group ended at once and its `stop` line written here. Exit 0; with no runner, says so.
 #[must_use]
 pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
-    let Some(pid) = holder(common) else {
+    let Some(pid) = settle::settled_holder_at(&lock_path(common), settle::SETTLE_S) else {
         let said = if held(common) {
             "lane: the lock is held, but the lock file names no live holder of it (a runner taking it, not yet written) - nothing signalled; run make lane-stop again\n"
         } else {

@@ -79,7 +79,7 @@ untouched() { # label, command, background(1|0) - permitted with NO rewrite at a
 }
 ceiled_only() { # label, command, background(1|0)
   local out; out=$(bgrun "$2" "$3" 2>/dev/null)
-  local got; got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null | sed -E 's/ (\|\||&&) \{ \[ "\$SECONDS" -(ge|lt) [0-9]+ \] (&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}//g')
+  local got; got=$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null | sed -E 's/ (\|\||&&) \{ \[ "(\$SECONDS|\$\(\( \$\(date \+%s\) - \$\{L7R_WAIT_T0:=\$\(date \+%s\)\} \)\))" -(ge|lt) [0-9]+ \] (&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}//g')
   if [ "$got" = "$2" ] && seen out -q "WAIT TIMED OUT"; then echo "  ok      $1"; PASS=$((PASS+1));
   else echo "  FAIL    $1 (got '${got:-<nothing>}')"; FAIL=$((FAIL+1)); fi
 }
@@ -363,7 +363,7 @@ rewritten "the real one: a make wait with a PATH in its target is scoped, so the
   'l7r-gate.sh own-make map GEN=pool/hamlets/mizuguchi'
 NP_NEVER=$(mktemp)
 np_cmd=$(bgrun "until grep -q NEVER-WRITTEN $NP_NEVER; do sleep 1; done; echo FALSE-SUCCESS" 1 2>/dev/null | jq -r '.hookSpecificOutput.updatedInput.command // empty' 2>/dev/null)
-np_out=$(exec 9>>"$NP_NEVER"; SECONDS_AT=6000 timeout 20 bash -c "SECONDS=6000; $np_cmd" 2>/dev/null); np_rc=$?
+np_out=$(exec 9>>"$NP_NEVER"; L7R_WAIT_T0=1 timeout 20 sh -c "$np_cmd" 2>/dev/null); np_rc=$?
 if [ "$np_rc" -eq 4 ] && seen np_out -q "WAIT TIMED OUT" && ! seen np_out -q FALSE-SUCCESS; then
   echo "  ok      past the ceiling the wait ends with status 4 and says so - nothing after the loop runs"; PASS=$((PASS+1))
 else echo "  FAIL    the ceiling did not end the wait (rc=$np_rc, out='$np_out', cmd='$np_cmd')"; FAIL=$((FAIL+1)); fi

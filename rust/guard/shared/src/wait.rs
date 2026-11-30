@@ -60,9 +60,10 @@ pattern!(
     MAKEWAIT,
     r#"\bpgrep\b(?:\s+-[a-zA-Z]+)*\s+-[a-zA-Z]*f[a-zA-Z]*(?:\s+-[a-zA-Z]+)*\s+(['"]?)(?:\[m\]|m)ake\s+([\w][\w .=/-]*?)\1(?=[\s|;&)]|$)"#
 );
+// The ceiling clause `add_ceiling` adds: its elapsed time [`ELAPSED_S`], or bash's `$SECONDS` as the guard wrote it before 464 T121
 pattern!(
     CEILING_CLAUSE,
-    r#"\s(?:\|\||&&) \{ \[ "\$SECONDS" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
+    r#"\s(?:\|\||&&) \{ \[ "(?:\$SECONDS|\$\(\( \$\(date \+%s\) - \$\{L7R_WAIT_T0:=\$\(date \+%s\)\} \)\))" -(?:ge|lt) \d+ \] (?:&&|\|\|) \{ echo "WAIT TIMED OUT[^"]*"; exit 4; \}; \}"#
 );
 // The proof-of-life clause `proof_of_life` adds, plain or fitted inside double quotes: the guard's own, so a wait given it is still the
 // file watch it was (feature 451 T16: fed back as a new call, the guard's own rewrite was refused as a busy-wait)
@@ -95,6 +96,9 @@ pattern!(BARE_NUMBER, r"(?<![\w./=-])(\d+)(?![\w./])");
 /// The deadline a wait's ceiling sets (s).
 pub const WAIT_CEILING_S: u64 = 90 * 60;
 const TIMED_OUT: &str = "WAIT TIMED OUT";
+/// The seconds since a ceiled wait's first loop test, in POSIX shell: bash's `$SECONDS` is empty under `sh -c` (dash), where the
+/// ceiling printed `[: Illegal number:` on every loop and never fired (464 T121). `L7R_WAIT_T0` is set on the first test.
+const ELAPSED_S: &str = "$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))";
 
 fn found(p: &Regex, text: &str) -> bool {
     p.is_match(text).unwrap_or(false)
@@ -122,11 +126,12 @@ fn split<'t>(p: &Regex, text: &'t str) -> Vec<&'t str> {
 /// The condition as the grammar tests read it - quoted text neutralized, discarded stderr dropped - or None where it carries a
 /// command substitution (`_cond_grammar`).
 fn cond_grammar(cond: &str) -> Option<String> {
+    // the guard's own clauses dropped before the substitution test: the ceiling's carries `$(` (464 T121)
+    let cond = CEILING_CLAUSE.replace_all(cond, " ");
+    let cond = PROOF_CLAUSE.replace_all(&cond, " ");
     if cond.contains("$(") || cond.contains('`') {
         return None;
     }
-    let cond = CEILING_CLAUSE.replace_all(cond, " ");
-    let cond = PROOF_CLAUSE.replace_all(&cond, " ");
     // each quoted string its body, its punctuation dropped: the Python's `QUOTED` read by shape's scan, which answers where the
     // pattern's backtracking search did not - a quote nothing closes before forty escapes held it past 10 s (451 T108)
     let (mut neutral, mut from) = (String::new(), 0);
@@ -351,9 +356,9 @@ pub fn add_ceiling(cmd: &str, seconds: u64) -> Option<String> {
     );
     insert_at_heads(cmd, |kw, _| {
         Some(if kw == "until" {
-            format!(" || {{ [ \"$SECONDS\" -ge {seconds} ] && {{ {note}; exit 4; }}; }}")
+            format!(" || {{ [ \"{ELAPSED_S}\" -ge {seconds} ] && {{ {note}; exit 4; }}; }}")
         } else {
-            format!(" && {{ [ \"$SECONDS\" -lt {seconds} ] || {{ {note}; exit 4; }}; }}")
+            format!(" && {{ [ \"{ELAPSED_S}\" -lt {seconds} ] || {{ {note}; exit 4; }}; }}")
         })
     })
 }

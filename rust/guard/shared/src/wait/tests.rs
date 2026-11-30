@@ -161,15 +161,15 @@ fn a_pattern_that_matches_its_own_command_is_found() {
 fn a_loop_gets_a_ceiling_once() {
     let until = add_ceiling("until grep -q x f; do sleep 1; done", WAIT_CEILING_S).unwrap();
     assert!(
-        until.contains(" || { [ \"$SECONDS\" -ge 5400 ] && { echo \"WAIT TIMED OUT after 90 min")
+        until.contains(" || { [ \"$(( $(date +%s) - ${L7R_WAIT_T0:=$(date +%s)} ))\" -ge 5400 ] && { echo \"WAIT TIMED OUT after 90 min")
     );
     let whiles = add_ceiling("while true; do sleep 1; done", 60).unwrap();
-    assert!(whiles.contains(" && { [ \"$SECONDS\" -lt 60 ] || {"));
+    assert!(whiles.contains(" -lt 60 ] || {"));
     assert_eq!(add_ceiling(&until, WAIT_CEILING_S), None);
     assert_eq!(add_ceiling("echo hi", WAIT_CEILING_S), None);
     assert!(add_ceiling("bash -c \"until x; do sleep 1; done\"", 60)
         .unwrap()
-        .contains("[ \\\"\\$SECONDS\\\" -ge 60 ]"));
+        .contains("[ \\\"\\$(( \\$(date +%s) - \\${L7R_WAIT_T0:=\\$(date +%s)} ))\\\" -ge 60 ]"));
 }
 
 #[test]
@@ -352,4 +352,49 @@ fn a_condition_is_neutralized_as_the_pattern_neutralized_it() {
         let got = super::cond_grammar(text);
         assert_eq!(got.as_deref(), Some(&*want), "{text:?}");
     }
+}
+
+/// Run `script` under `shell -c` with `env`, the run's (status, stdout, stderr).
+fn run_under(shell: &str, script: &str, env: &[(&str, &str)]) -> (i32, String, String) {
+    let out = std::process::Command::new("timeout")
+        .args(["10", shell, "-c", script])
+        .env_remove("L7R_WAIT_T0")
+        .envs(env.iter().copied())
+        .output()
+        .unwrap();
+    let text = |b: &[u8]| String::from_utf8_lossy(b).into_owned();
+    (
+        out.status.code().unwrap_or(-1),
+        text(&out.stdout),
+        text(&out.stderr),
+    )
+}
+
+// 464 T121: the ceiling was `[ "$SECONDS" -ge N ]`, which only bash sets - under `sh -c` (dash) every loop printed
+// `[: Illegal number:` and the ceiling never fired; its clause is POSIX now, so it ends the wait under either shell
+#[test]
+fn the_ceiling_fires_under_sh_as_under_bash() {
+    let ceiled = add_ceiling("until false; do sleep 0.1; done; echo AFTER", 60).unwrap();
+    let once = add_ceiling("until false; do exit 7; done", 60).unwrap();
+    let whiles = add_ceiling("while true; do exit 7; done", 60).unwrap();
+    let past = [("L7R_WAIT_T0", "1")];
+    for shell in ["sh", "bash"] {
+        let (rc, out, err) = run_under(shell, &ceiled, &past);
+        let ended = out.contains("WAIT TIMED OUT") && !out.contains("AFTER");
+        assert_eq!((shell, rc, err.as_str(), ended), (shell, 4, "", true));
+        let (rc, _, err) = run_under(shell, &once, &[]);
+        assert_eq!((shell, rc, err.as_str()), (shell, 7, ""));
+        assert_eq!((shell, run_under(shell, &whiles, &past).0), (shell, 4));
+        assert_eq!((shell, run_under(shell, &whiles, &[]).0), (shell, 7));
+    }
+}
+
+// 464 T121: the POSIX clause carries `$(`, which the grammar reads as a command substitution - it drops the guard's own clause
+// first, so a ceiled file watch is still one
+#[test]
+fn a_ceiled_file_watch_is_still_a_file_watch() {
+    let watch = "until grep -q X /tmp/a.log; do sleep 5; done";
+    let ceiled = add_ceiling(watch, WAIT_CEILING_S).unwrap();
+    assert!(ceiled.contains("WAIT TIMED OUT"));
+    assert!(file_watching_loop(&ceiled));
 }

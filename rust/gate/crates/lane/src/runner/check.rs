@@ -167,7 +167,7 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
 #[must_use]
 pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
     let lock = lock_path(common);
-    let Some(pid) = holder(common) else {
+    let Some(pid) = super::settle::settled_holder_at(&lock, super::settle::SETTLE_S) else {
         return reply(
             "lane: no correctness tier's runner\n".to_owned(),
             String::new(),
