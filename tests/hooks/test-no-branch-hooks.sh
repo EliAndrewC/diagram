@@ -69,6 +69,17 @@ expect_allow "NO_BRANCH_OK=\"drop a bad commit\" NO_BRANCH_REWIND_OK=\"the GM as
 expect_block "NO_BRANCH_OK=\"a hand repair\" git -C \"\$CLONE\" update-ref refs/heads/staging $c"
 expect_block "NO_BRANCH_OK=\"delete it now\" git -C $LANE update-ref -d refs/heads/staging"
 expect_allow "NO_BRANCH_OK=\"delete nothing here\" git -C $LANE update-ref -d refs/heads/develop"
+# 464 T52: a git branch that writes staging, and an update-ref --stdin naming it, are judged too
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE branch -f staging $c"
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE branch -D staging"
+expect_block "printf 'update refs/heads/staging $c\\n' | git -C $LANE update-ref --stdin"
+expect_block "printf 'update refs/heads/staging $c\\n' | git -C $LANE update-ref --stdin  # NO_BRANCH_OK: a hand repair"
+expect_allow "NO_BRANCH_OK=\"a hand repair\" git -C $LANE branch -c staging copy"
+# 464 T70: a move of a tip carries the <old> git swaps on, a git branch move (which takes none) refused for it
+expect_block "NO_BRANCH_OK=\"forward repair here\" git -C $LANE update-ref refs/heads/staging $d"
+expect_block "NO_BRANCH_OK=\"forward repair here\" git -C $LANE branch -f staging $d"
+# 464 T54: ~ and $HOME read as the home
+expect_block "cd ~ && git -C $(realpath --relative-to="$HOME" "$LANE") update-ref refs/heads/staging $c  # NO_BRANCH_OK: a hand repair"
 
 # --- allowed: the visible escape hatch, and other repos
 expect_allow 'git checkout -b bisect-tmp   # NO_BRANCH_OK throwaway bisect'

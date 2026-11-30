@@ -63,7 +63,7 @@ pub(super) fn branch(word: &str) -> Option<&'static str> {
 pub fn hit(cmd: &str) -> Option<Hit> {
     tree::commands(cmd).into_iter().find_map(|seg| {
         let words: Vec<&str> = seg.split_whitespace().collect();
-        let (what, name) = judged(&words)?;
+        let (what, name) = judged(&words, cmd)?;
         Some(Hit {
             what,
             branch: name,
@@ -96,8 +96,9 @@ pub(super) fn git_sub<'a>(words: &[&'a str]) -> Option<(usize, Option<&'a str>)>
     Some((at, dir))
 }
 
-/// One simple command's words judged: past its leaders and git's own options, its subcommand's move on a branch.
-fn judged(words: &[&str]) -> Option<(Move, &'static str)> {
+/// One simple command's words judged: past its leaders and git's own options, its subcommand's move on a branch; `cmd` the whole
+/// command, read for the refs an update-ref's `--stdin` takes.
+fn judged(words: &[&str], cmd: &str) -> Option<(Move, &'static str)> {
     let (at, dir) = git_sub(words)?;
     // another repository under /host-l7r-repo is not this guard's business
     if dir.is_some_and(|p| p.contains("/host-l7r-repo")) {
@@ -107,9 +108,15 @@ fn judged(words: &[&str]) -> Option<(Move, &'static str)> {
     let args = &words[at + 1..];
     match sub {
         "branch" => branch_move(args).map(|b| (Move::Write, b)),
+        // 464 T52: `--stdin` names its refs in its input - a pipe's or a heredoc's text - so the whole command is read for them
         "update-ref" | "symbolic-ref" => args
             .iter()
             .find_map(|a| branch(a))
+            .or_else(|| {
+                args.contains(&"--stdin")
+                    .then(|| super::descent::named(cmd))
+                    .flatten()
+            })
             .map(|b| (Move::Write, b)),
         "checkout" | "switch" => checkout(args, sub == "switch").map(|b| (Move::Checkout, b)),
         "worktree" if args.first() == Some(&"add") => {

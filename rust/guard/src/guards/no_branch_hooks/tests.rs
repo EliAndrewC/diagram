@@ -128,8 +128,8 @@ fn a_mention_a_read_a_detached_checkout_and_the_tools_pass() {
 
 #[test]
 fn the_escape_lets_a_repair_through() {
-    let (_dir, repo, [_, _, _, d]) = lane();
-    let cmd = format!("cd {repo} && git update-ref refs/heads/staging {d}  # NO_BRANCH_OK: repairing a ref the runner left wrong");
+    let (_dir, repo, [_, b, _, d]) = lane();
+    let cmd = format!("cd {repo} && git update-ref refs/heads/staging {d} {b}  # NO_BRANCH_OK: repairing a ref the runner left wrong");
     assert!(run(&cmd).is_empty());
 }
 
@@ -213,7 +213,7 @@ fn a_repair_that_descends_from_the_tip_or_names_the_rewind_escape_passes() {
     let (_dir, repo, [_, b, c, d]) = lane();
     for cmd in [
         format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {b}"),
-        format!("NO_BRANCH_OK=\"tip again here\" git -C {repo} update-ref -m why refs/heads/staging {b}"),
+        format!("NO_BRANCH_OK=\"tip again here\" git -C {repo} update-ref -m why refs/heads/staging {b} {b}"),
         format!("NO_BRANCH_OK=\"delete nothing here\" git -C {repo} update-ref -d refs/heads/develop"),
         format!("NO_BRANCH_OK=\"delete it now\" NO_BRANCH_REWIND_OK=\"the GM asked it\" git -C {repo} update-ref -d refs/heads/staging"),
         format!("NO_BRANCH_OK=\"made fresh here\" git -C {repo} update-ref refs/heads/develop {c}"),
@@ -241,7 +241,9 @@ fn a_new_value_the_guard_cannot_read_is_refused_and_the_rewind_escape_needs_a_re
 /// Review f26 of batch lane-21: a repository the guard cannot read was read as a ref with no tip, a creation, and passed unjudged.
 #[test]
 fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
-    let (_dir, repo, [_, _, c, _]) = lane();
+    let (dir, repo, [_, _, c, _]) = lane();
+    // a home with no clone in it: `~/clone` is read there (464 T54), and no repository stands at it
+    crate::shared::env::set("HOME", dir.path().join("home"));
     for cmd in [
         format!(
             "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
@@ -259,6 +261,7 @@ fn a_repository_the_guard_cannot_read_is_refused_asking_for_a_literal_path() {
         "NO_BRANCH_OK=\"a hand repair\" git -C \"{repo}\" update-ref refs/heads/staging {c}"
     ));
     assert!(refused(&named, "does not descend from"), "{named:?}");
+    crate::shared::env::unset("HOME");
 }
 
 /// Review f27 of batch lane-21: a `-d` of a ref with a tip drops the whole tip, so it is refused unless the rewind escape names it.
@@ -271,4 +274,143 @@ fn a_delete_of_staging_that_has_a_tip_is_refused() {
     let words = format!("deleting `staging` drops its tip {}", &b[..10]);
     assert!(refused(&got, &words), "{got:?}");
     assert!(refused(&got, "NO_BRANCH_REWIND_OK"), "{got:?}");
+}
+
+/// 464 T52: a hand `git branch` that writes `staging` (forced, deleted, renamed or copied onto it, or away from it) is judged as an
+/// update-ref of it is, and one that moves its tip refused with the compare-and-swap that would (464 T70).
+#[test]
+fn a_hand_git_branch_of_staging_is_judged_as_an_update_ref_is() {
+    let (_dir, repo, [_, b, c, d]) = lane();
+    let side = std::process::Command::new("git")
+        .args(["-C", &repo, "update-ref", "refs/heads/side", &c])
+        .status()
+        .unwrap();
+    assert!(side.success());
+    let tip = &b[..10];
+    for (args, words) in [
+        (
+            format!("branch -f staging {c}"),
+            "does not descend from".to_owned(),
+        ),
+        (
+            format!("branch --force staging {c}"),
+            "does not descend from".to_owned(),
+        ),
+        (
+            "branch -M side staging".to_owned(),
+            "does not descend from".to_owned(),
+        ),
+        (
+            "branch -C side staging".to_owned(),
+            "does not descend from".to_owned(),
+        ),
+        (
+            "branch -D staging".to_owned(),
+            format!("deleting `staging` drops its tip {tip}"),
+        ),
+        (
+            "branch -m staging old".to_owned(),
+            format!("deleting `staging` drops its tip {tip}"),
+        ),
+        (
+            "branch -f staging".to_owned(),
+            "cannot read `HEAD`".to_owned(),
+        ),
+        (
+            format!("branch -f staging {d}"),
+            format!("git update-ref refs/heads/staging {} {tip}", &d[..10]),
+        ),
+    ] {
+        let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
+        let got = run(&cmd);
+        assert!(refused(&got, &words), "{cmd}: {got:?}");
+    }
+    // staging only read, or the ref another one
+    for args in [
+        "branch -c staging copy",
+        "branch -f other staging",
+        "branch -m",
+    ] {
+        let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
+        assert!(run(&cmd).is_empty(), "{cmd}");
+    }
+}
+
+/// 464 T52: `git update-ref --stdin` moves whatever its input names, which the guard cannot read: refused where the command names
+/// either branch, escaped or not; one that names neither passes.
+#[test]
+fn an_update_ref_from_stdin_naming_staging_is_refused() {
+    let (_dir, repo, [_, _, c, _]) = lane();
+    let piped =
+        format!("printf 'update refs/heads/staging {c}\\n' | git -C {repo} update-ref --stdin");
+    assert!(refused(&run(&piped), "writes `staging`"), "{piped}");
+    for cmd in [
+        format!("{piped}  # NO_BRANCH_OK: a hand repair"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <<'EOF'\nupdate refs/heads/staging {c}\nEOF"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
+    }
+    assert!(run(&format!(
+        "printf 'update refs/l7r/x {c}\\n' | git -C {repo} update-ref --stdin"
+    ))
+    .is_empty());
+}
+
+/// 464 T54: `~`, `~/<path>`, `$HOME` and `${HOME}` are the shell's own and read as the home they name; a single-quoted one and
+/// `~user` stay unreadable.
+#[test]
+fn a_repository_under_the_home_is_read_where_the_shell_reads_it() {
+    let (_dir, repo, [_, _, c, _]) = lane();
+    let path = std::path::Path::new(&repo);
+    let name = path.file_name().unwrap().to_string_lossy().into_owned();
+    crate::shared::env::set("HOME", path.parent().unwrap());
+    for cmd in [
+        format!("cd ~/{name} && git update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
+        format!("cd ~ && git -C {name} update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
+        format!("cd && cd {name} && git update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C $HOME/{name} update-ref refs/heads/staging {c}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C \"${{HOME}}/{name}\" update-ref refs/heads/staging {c}"),
+        format!("cd \"$HOME\" && git -C {name} update-ref refs/heads/staging {c}  # NO_BRANCH_OK: a hand repair"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "does not descend from"), "{cmd}: {got:?}");
+    }
+    for cmd in [
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C '$HOME/{name}' update-ref refs/heads/staging {c}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C ~nobody/{name} update-ref refs/heads/staging {c}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C \"~/{name}\" update-ref refs/heads/staging {c}"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "cannot read a repository at"), "{cmd}: {got:?}");
+    }
+    crate::shared::env::unset("HOME");
+}
+
+/// 464 T70: the hook reads the tip before the command runs, and a hand-in can move it between (2026-11-29 ~22:30Z, 464 T61's
+/// 90e5c2d3cd dropped): a hand move of a ref with a tip carries `<old>`, so git's own compare-and-swap checks the tip at the moment
+/// it moves, and its descent is judged from that `<old>`.
+#[test]
+fn a_hand_move_of_a_tip_carries_the_old_value_git_swaps_on() {
+    let (_dir, repo, [a, b, c, d]) = lane();
+    let (tip, new) = (&b[..10], &d[..10]);
+    for cmd in [
+        format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d}"),
+        format!("NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} $OLD"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "no <old>"), "{cmd}: {got:?}");
+        let swap = format!("git update-ref refs/heads/staging {new} {tip}");
+        assert!(refused(&got, &swap), "{cmd}: {got:?}");
+    }
+    // judged from the <old> git checks: c descends from a, and git itself refuses the swap while staging stands at b
+    assert!(run(&format!(
+        "NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {c} {a}"
+    ))
+    .is_empty());
+    // a refusal of staging names the filing's own swap
+    let got = run(&format!(
+        "NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging {c} {b}"
+    ));
+    assert!(refused(&got, "make file-staged"), "{got:?}");
 }
