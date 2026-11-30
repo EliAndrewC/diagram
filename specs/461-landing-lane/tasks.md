@@ -86,3 +86,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T259 [perf] [benefit: unknown, GUESS] the 51.2 cover-run wide-slot minutes T249 booked (dev/measurements/2026-11-30/build-slots/holders.txt) look like holders.py's attribution, not a hold: cover.rs build() drops its slot before the runs (drop(slot), rust/gate/crates/rustc/src/rustc/cover.rs) and run_once runs the binaries and llvm-cov report through run_seen/run_in, which take none; recheck which slot-wait lines holders.py ties to cover-run before pricing a lever there (461 T252, INFERRED from the code, not measured)
       research: rendering
+- [ ] T260 the coordinator's shell writes take T255's allow-list: coordinator_hooks.rs judges a Bash write (shared::tree::written) by held() alone, so a heredoc or redirect into dev/audits/, docs/ or the Makefile passes where the Edit tool is refused; extend held_edit to the shell, its .git/ and scratch exemptions kept, after replaying the main session's Bash writes (the measured git discards of dev/guard-messages.tsv, tests.rs 'a_git_write_of_a_held_file' free list, would flip)
+      research: rendering

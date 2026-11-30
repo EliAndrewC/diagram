@@ -24,11 +24,22 @@
 //! 431 held paths, `dev/measurements/2026-11-29/461-t92-t148/results.md`). NOT SEEN: what a program writes inside itself - `make`
 //! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
 //! `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
-//! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
-//! scratch match no rule.
+//! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names.
+//!
+//! - (d) `other` (461 T255; the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): an Edit,
+//!   Write or `NotebookEdit` of ANY file of the clone but the four the coordinator keeps - a feature's `tasks.md` and `request.md`,
+//!   the reviewer notes (`specs/449-rust-codebase/port-talk-gm-goal.md`) and `dev/review-ledger.md` - or its git directory is
+//!   refused, naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
+//!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
+//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the four). The shell's writes keep (a) and (b) alone
+//!   (their allow-list is filed apart: the coordinator's discards of `dev/` files by git pass today);
+//! - (e) `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
+//!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
+//!
+//! Scratch, a pool tree's files and the four kept files match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):
-//! `COORDINATOR_EDIT_OK="<reason>"` for (a) and (b) - in the Bash command that writes, or, for the Edit and Write tools (which
+//! `COORDINATOR_EDIT_OK="<reason>"` for (a), (b), (d) and (e) - in the Bash command that writes, or, for the Edit and Write tools (which
 //! carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
 //! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`); `CARRY_HERE_OK="<reason>"` for (c).
 
@@ -58,12 +69,17 @@ const CARRY_TOKEN: &str = "CARRY_HERE_OK";
 /// window): long enough for the few edits one reason covers, short enough that the next piece of work states its own.
 const PERMIT_SECONDS: f64 = 600.0;
 const PERMIT_FILE: &str = "l7r-coordinator-permit.json";
+/// The tasks that automate the session's hand fixes of tooling gaps (461 T255's line): a refusal names the one to wait on or raise.
+const HAND_FIXES: &str = "A tooling gap's hand fix is its task's: a tasks.md or archive merge 464 T118/T133, a sync merge 464 T130, \
+     a stale done ref 461 T254.";
 
 /// Which rule holds a file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Rule {
     Spec,
     Code,
+    /// (d) 461 T255: any other file of the clone an Edit or Write names - the coordinator keeps four (`kept`).
+    Other,
 }
 
 impl Rule {
@@ -71,6 +87,7 @@ impl Rule {
         match self {
             Self::Spec => "spec",
             Self::Code => "code",
+            Self::Other => "other",
         }
     }
 }
@@ -90,6 +107,34 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
         _ => return None,
     };
     Some((rule, parts.join("/")))
+}
+
+/// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
+/// reviewer notes, the review ledger - and its git directory, the records and reports its make targets write.
+fn kept(parts: &[&str]) -> bool {
+    matches!(
+        parts,
+        ["specs", _, "tasks.md" | "request.md"]
+            | ["specs", "449-rust-codebase", "port-talk-gm-goal.md"]
+            | ["dev", "review-ledger.md"]
+            | [".git", ..]
+    )
+}
+
+/// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255): a spec's or code's rule, else any file of the
+/// clone the coordinator does not keep. The shell's writes keep `held`'s two rules alone.
+pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
+    if let Some(hit) = held(path, clone) {
+        return Some(hit);
+    }
+    let real = realpath(Path::new(path));
+    let inside = real.strip_prefix(realpath(clone)).ok()?;
+    let parts: Vec<String> = inside
+        .components()
+        .map(|c| c.as_os_str().to_string_lossy().into_owned())
+        .collect();
+    let named: Vec<&str> = parts.iter().map(String::as_str).collect();
+    (!named.is_empty() && !kept(&named)).then(|| (Rule::Other, parts.join("/")))
 }
 
 /// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
@@ -226,13 +271,23 @@ pub(crate) fn judge(
     let file = Some(field(input, "file_path"))
         .filter(|p| !p.is_empty())
         .unwrap_or(field(input, "notebook_path"));
-    // the cheap screen, before the pool's registry is read or a command walked: no rule can hold a call naming none of these
-    let all = format!("{cmd} {standing} {file}");
-    if ![
-        "spec.md", "plan.md", "rust", "scripts", "carry", "git", EDIT_TOKEN,
-    ]
-    .iter()
-    .any(|w| all.contains(w))
+    // the cheap screen, before the pool's registry is read or a command walked: no rule can hold a call naming none of these (an
+    // Edit's file is held by where it lies, 461 T255, so the word screen is the shell's)
+    let tool = event.tool() != "Bash";
+    let edit_hit = Some(file)
+        .filter(|f| tool && f.starts_with('/'))
+        .and_then(|f| held_edit(f, clone));
+    if tool && edit_hit.is_none() {
+        return Vec::new();
+    }
+    let all = format!("{cmd} {standing}");
+    if !tool
+        && ![
+            "spec.md", "plan.md", "rust", "scripts", "carry", "git", EDIT_TOKEN,
+        ]
+        .iter()
+        .any(|w| all.contains(w))
+        && !logs::named(cmd)
     {
         return Vec::new();
     }
@@ -244,13 +299,7 @@ pub(crate) fn judge(
         let detail: String = detail.chars().take(400).collect();
         log::fire("coordinator", what, &detail, rule, &event.input, session);
     };
-    if event.tool() != "Bash" {
-        let Some((rule, rel)) = Some(file)
-            .filter(|f| f.starts_with('/'))
-            .and_then(|f| held(f, clone))
-        else {
-            return Vec::new();
-        };
+    if let Some((rule, rel)) = edit_hit {
         if let Some(why) = permit(clone, at) {
             record("escaped", &format!("{rel}: {why}"), "coordinator-permit");
             return Vec::new();
@@ -275,6 +324,10 @@ pub(crate) fn judge(
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
                 return vec![Answer::Refuse(refusal(rule, &rel, true, clone))];
+            }
+            if logs::script(cmd) {
+                record("blocked", cmd, "logs");
+                return vec![Answer::Refuse(logs::refusal(EDIT_TOKEN))];
             }
         }
     }
@@ -339,6 +392,14 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
                 clone.display()
             )
         }
+        Rule::Other => format!(
+            "BLOCKED: {rel} - the coordinating session writes only a feature's tasks.md and request.md, the reviewer notes \
+             (specs/449-rust-codebase/port-talk-gm-goal.md) and dev/review-ledger.md; a source, doc or dev/audits entry goes to \
+             a builder.\n\
+             Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
+             {HAND_FIXES}\n\
+             {escape}\n"
+        ),
         Rule::Code => format!(
             "BLOCKED: {rel} - the coordinating session's own code changes go to a builder.\n\
              Brief one:  make builder-brief T=<task> F=<feature> KIND=fix   (no task yet: make task-add F=<feature> TITLE=\"<title>\")\n\
@@ -346,6 +407,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
         ),
     }
 }
+
+mod logs;
 
 #[cfg(test)]
 mod tests;

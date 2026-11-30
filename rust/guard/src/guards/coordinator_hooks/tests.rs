@@ -150,9 +150,9 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     for free in [
         "specs/461-lane/request.md",
         "specs/461-lane/tasks.md",
-        "specs/449-rust-codebase/port-talk-handoff.md",
+        "specs/449-rust-codebase/port-talk-gm-goal.md",
         "dev/review-ledger.md",
-        "specs/461-lane/plan-done.md",
+        ".git/l7r-reports/461-T1.md",
     ] {
         assert!(edit(&clone, free).is_empty(), "{free}");
     }
@@ -568,4 +568,108 @@ fn a_git_merge_or_cherry_pick_in_the_clone_is_a_carry() {
     ] {
         assert!(bash(&clone, &free).is_empty(), "{free}");
     }
+}
+
+/// 461 T255 (the GM 2026-11-30: "I thought this was just supposed to be orchestration and talking to me"): the main session's Edit
+/// or Write of any file of its clone but the four it keeps is a builder's - the day's dev/audits entry written by hand among them -
+/// and the refusal names the brief, and the tasks that automate the session's hand fixes of tooling gaps.
+#[test]
+fn an_edit_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
+    let (_dir, clone) = world("other");
+    let audit =
+        json!({"file_path": clone.join("dev/audits/lane-end-carry-tries.md"), "content": "x"});
+    let got = ask(&event("Write", &audit, &clone), &clone, 1000.0);
+    assert!(refused(
+        &got,
+        "BLOCKED: dev/audits/lane-end-carry-tries.md - the coordinating session writes only"
+    ));
+    assert!(refused(
+        &got,
+        "make builder-brief T=<task> F=<feature> KIND=fix"
+    ));
+    assert!(refused(&got, "a tasks.md or archive merge 464 T118/T133, a sync merge 464 T130, a stale done ref 461 T254"));
+    assert!(refused(&got, "then edit within 10 minutes"));
+    for other in [
+        "docs/guards.md",
+        "Makefile",
+        "CLAUDE.md",
+        ".gitignore",
+        "specs/461-lane/plan-done.md",
+        "specs/461-lane/archive/INDEX.md",
+        "specs/461-lane/queue.txt",
+        "specs/449-rust-codebase/port-talk-handoff.md",
+        "research/questions/0001-x.html",
+    ] {
+        let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));
+        assert!(refused(&got, &words), "{other}");
+    }
+    // the clone's git directory, scratch and a pool tree stay free; the permit passes the rule as it passes the others
+    let tree = format!("{}-t1/docs/x.md", clone.display());
+    assert!(ask(
+        &event("Edit", &json!({"file_path": tree}), &clone),
+        &clone,
+        0.0
+    )
+    .is_empty());
+    let scratch = json!({"file_path": "/tmp/claude-1000/scratchpad/dev/audits/x.md"});
+    assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
+    assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a typo in docs\" true").is_empty());
+    assert!(edit(&clone, "docs/guards.md").is_empty());
+    // the shell's writes keep their own two rules (the shell side is filed apart)
+    assert!(bash(&clone, "echo x >> dev/notes.md").is_empty());
+}
+
+/// 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
+/// read agent's; a one-line read, a sanctioned make target and a mention pass.
+#[test]
+fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
+    let (_dir, clone) = world("logs");
+    let scripts = [
+        "python3 - <<'PY'\nimport json\nrows=[json.loads(l) for l in open('.git/l7r-events/461-landing-lane.jsonl')]\nprint(len(rows))\nPY",
+        "python3 -c \"import json; print(sum(1 for l in open('.git/l7r-lane/lane.jsonl')))\"",
+        "jq -s 'map(.ms) | add' .git/l7r-events/464-develop-to-main-tier.jsonl",
+        "awk '{s+=$3} END {print s}' .git/builder-pool.log",
+        "grep hand-in .git/builder-pool.log | cut -d' ' -f2 | sort | uniq -c",
+        "tail -n 50 .git/builder-pool.log\nwc -l .git/builder-pool.log",
+        "cat /diagram/.clones/c/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
+        "for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
+        "timeout 20 python3 scripts/count.py .git/l7r-events/461-landing-lane.jsonl",
+    ];
+    for cmd in scripts {
+        let got = bash(&clone, cmd);
+        let named = [
+            "BLOCKED: a script over the lane's logs",
+            "make builder-brief T=<task> F=<feature> KIND=measurement",
+            "model: \"sonnet\"",
+            "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command",
+        ];
+        let missing: Vec<&str> = named.into_iter().filter(|w| !refused(&got, w)).collect();
+        assert!(missing.is_empty(), "{cmd}: {missing:?}");
+    }
+    for read in [
+        "tail -n 20 .git/builder-pool.log",
+        "grep T255 .git/builder-pool.log | tail -3",
+        "wc -l .git/l7r-lane/lane.jsonl",
+        "cd /diagram/.clones/c && tail -5 .git/l7r-lane/repairs.jsonl",
+        "make task-time SINCE=24h",
+        "make lane-status",
+        "make task-add F=461 TITLE=\"a python3 script over .git/l7r-events counted by hand\"",
+        "cat >> specs/461-lane/request.md <<'EOF'\n> a python3 over .git/l7r-events and | sort | uniq\nEOF",
+        "git commit -m \"the jq over .git/builder-pool.log | sort | uniq\"",
+        "python3 - <<'PY'\nprint(1)\nPY",
+        "grep -rn 'builder-pool.log' rust | sort | uniq -c",
+    ] {
+        assert!(bash(&clone, read).is_empty(), "{read}");
+    }
+    // the escape, stated in the command; a bare token is refused; a subagent's script passes
+    let why = "COORDINATOR_EDIT_OK=\"a figure checked twice\" awk '{s+=$3} END {print s}' .git/builder-pool.log";
+    assert!(bash(&clone, why).is_empty());
+    let bare = "COORDINATOR_EDIT_OK=1 awk '{s+=$3} END {print s}' .git/builder-pool.log";
+    assert!(refused(
+        &bash(&clone, bare),
+        "COORDINATOR_EDIT_OK with no reason given"
+    ));
+    let mut sub = event("Bash", &json!({"command": scripts[3]}), &clone);
+    sub.input["agent_id"] = json!("a5dd43c87068bca07");
+    assert!(ask(&sub, &clone, 0.0).is_empty());
 }
