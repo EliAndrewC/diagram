@@ -1451,15 +1451,16 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - test
 # file-scale bar of the delta's files, the one check the hand-in's first pass asks of the whole tree.
 # LINT IS NOT OFFERED, FILE-SCALE RUNS BY DEFAULT (462 T613; dev/measurements/2026-11-29/t582-lint-slot-waits/results.md): on
 # 2026-11-29 57 of 111 tasks in the pool trees turned lint back on with BUILDER_LINT=1, which this notice offered - 212 lint lines,
-# 67.2 min, 19 slot waits - so the notice no longer names the knob (kept for a lint fix's own brief). But the correctness tier's
+# 67.2 min, 19 slot waits - so the notice stopped naming the knob. 464 T123 names it again, in the notice and the brief's CHECKS
+# line: since 464 T101 the correctness tier runs lint-changed and ejects a lint red (T122+T109 as r67, 2026-11-30). The correctness tier's
 # reds that night were lint and file-scale (T605's, T210's), and file-scale is cheap, so it runs unasked: 0.2 s on a built gate,
 # run STALE_OK so a builder's edit of rust/gate or rust/guard does not rebuild l7r-gate for it (117 s measured, a task-crate edit);
 # BUILDER_FILE_SCALE=0 skips it.
-builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then test over each crate, all reported, red if any is and the 1,000-line bar over the delta's files (file-scale --delta, seconds; BUILDER_FILE_SCALE=0 leaves it to the landing tier, 462 T613) - lint (BUILDER_LINT=1, 462 T583: a lint fix's own) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
+builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree - the changed Rust files of every crate CRATE= names formatted first (rustfmt, one line naming what it rewrote; never red on format alone, 462 T586), then test over each crate, all reported, red if any is and the 1,000-line bar over the delta's files (file-scale --delta, seconds; BUILDER_FILE_SCALE=0 leaves it to the landing tier, 462 T613) - lint (BUILDER_LINT=1, which every builder's brief names since 464 T123) and the push's audit-register row over the tree's delta (BUILDER_AUDIT_REGISTER=1, 451 T527) only on their knob, each run at the landing tier otherwise (462 T592, the GM 2026-11-29); no coverage and no hook suites: those run once at the landing's gate over the batch (451 T308)   CRATE="<dir> ..."
 	@if [ -z "$(CRATE)" ]; then printf 'make builder-checks: CRATE="<crate dir> ..." is required - e.g. make builder-checks CRATE="rust/guard rust/guard/shared"\n' >&2; exit 2; fi
 	@top="$$(git rev-parse --show-toplevel)"; g="$$top/scripts/gates/l7r-gate.sh"; rc=0; \
 	for step in "format --changed" test $(if $(filter 1,$(BUILDER_LINT)),lint,); do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; \
-	$(if $(filter 1,$(BUILDER_LINT)),,printf 'builder-checks: lint runs at the landing tier, not here (462 T583, the GM 2026-11-28)\n';) \
+	$(if $(filter 1,$(BUILDER_LINT)),,printf 'builder-checks: lint skipped, but the correctness tier (make lint-changed, 464 T101) ejects a lint red - BUILDER_LINT=1 runs it here, as the brief asks (464 T123)\n';) \
 	$(if $(filter 1,$(BUILDER_AUDIT_REGISTER)),"$$g" check audit-register --delta "$$top" || rc=1;,printf 'builder-checks: audit-register runs at the landing tier (the push table of make land, the develop-to-main promotion), not here (462 T592, the GM 2026-11-29; BUILDER_AUDIT_REGISTER=1 runs it here)\n';) \
 	$(if $(filter 0,$(BUILDER_FILE_SCALE)),,L7R_GATE_STALE_OK=1 "$$g" check file-scale --delta "$$top" || rc=1;) \
 	exit $$rc

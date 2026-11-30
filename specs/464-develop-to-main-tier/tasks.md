@@ -39,3 +39,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T124 [bugfix] a tier review's scope finding that only a restated task line answers has no route: lane-34's f56 (T228's box still claimed part (3), split to 461 T232) stayed OPEN through its fix-up, whose brief forbids reopening or editing a task, and the fix-up check (lane-34-fixup.reply.md, 2026-11-30 ~07:30Z) printed no stops: line (464 T64); the session restated the box and landed by the direct route. Let the fix-up restate a task line a finding names (constitution XIV: a claim the code does not match, the behavior fine, is fixed by restating the claim), and have the check always print stops:
       research: rendering
+- [ ] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
+      research: rendering
