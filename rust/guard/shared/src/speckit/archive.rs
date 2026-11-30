@@ -370,6 +370,55 @@ fn io<T>(p: &Path, r: std::io::Result<T>) -> Result<T, String> {
     r.map_err(|e| format!("{}: {e}", p.display()))
 }
 
+/// The records the archive steps write in a feature directory, feature-relative: the flat tails and the parts' directory.
+pub const WRITTEN: [&str; 3] = [PLAN_DONE, TASKS_DONE, DIR];
+
+/// Stage in git what the archive steps wrote in feature directory `d` (464 T81): each of [`WRITTEN`] that stands or is tracked, so
+/// new parts, a new index and a first flat tail are added and a folded-away tail's removal is staged. Nothing where `d` is in no
+/// repository (git cannot list it).
+///
+/// WHY HERE, not in `make file-staged`: the tick wrote 34 new parts on 2026-11-29/30 that a filing of tracked changes never took
+/// until named by hand; staging at the writer covers every caller (the tick, `make plan-archive`, `make archive-split`) and every
+/// filing route, where teaching one filer the archive's paths covers that filer alone.
+///
+/// # Errors
+/// A `git add` that fails (a held index lock).
+pub fn stage(d: &Path) -> Result<(), String> {
+    let mut list = vec!["ls-files", "--"];
+    list.extend(WRITTEN);
+    let Some(tracked) = git(d, &list).ok().filter(|o| o.status.success()) else {
+        return Ok(());
+    };
+    let tracked = String::from_utf8_lossy(&tracked.stdout).into_owned();
+    let mut add = vec!["add", "-A", "--"];
+    add.extend(WRITTEN.into_iter().filter(|w| {
+        d.join(w).exists()
+            || tracked
+                .lines()
+                .any(|l| l == *w || l.starts_with(&format!("{w}/")))
+    }));
+    if add.len() == 3 {
+        return Ok(());
+    }
+    let done = io(d, git(d, &add))?;
+    if done.status.success() {
+        return Ok(());
+    }
+    Err(format!(
+        "git add in {}: {}",
+        d.display(),
+        String::from_utf8_lossy(&done.stderr).trim()
+    ))
+}
+
+fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(d)
+        .args(args)
+        .output()
+}
+
 /// The reader's note: what is where, how to find one task, and what not to do.
 fn note_text(d: &Path, feature: &str, index: &Value) -> String {
     let number = feature.split('-').next().unwrap_or(feature);

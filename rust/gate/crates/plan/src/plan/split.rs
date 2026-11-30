@@ -222,6 +222,8 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
         if let Ok(text) = std::fs::read_to_string(&report) {
             parts.extend(archive::report::write(dir, &text, true)?);
         }
+        // every part new, staged so a filing of tracked changes carries it (464 T81)
+        archive::stage(dir)?;
         Ok(parts)
     });
     match step {

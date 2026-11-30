@@ -242,6 +242,32 @@ fn a_finished_section_is_archived_at_the_tick() {
     assert!(
         usage.contains("\"tool\": \"tick-archive\", \"kind\": \"step\", \"outcome\": \"changed\"")
     );
+    // 464 T81: the flat records the tick wrote are staged, so a filing of tracked changes carries them
+    assert_eq!(untracked(&root), "");
+    let staged = git(&root, &["diff", "--cached", "--name-only"]);
+    assert!(
+        staged.contains("specs/9001-x/plan-done.md")
+            && staged.contains("specs/9001-x/tasks-done.md"),
+        "{staged}"
+    );
+}
+
+/// The untracked files under the fixture's feature directory (464 T81: none, after a tick).
+fn untracked(root: &Path) -> String {
+    git(
+        root,
+        &[
+            "status",
+            "--porcelain",
+            "--untracked-files=all",
+            "--",
+            "specs/9001-x",
+        ],
+    )
+    .lines()
+    .filter(|l| l.starts_with("??"))
+    .collect::<Vec<_>>()
+    .join("\n")
 }
 
 /// The archive's test's failures, on a repository of their own (feature 449 T167: they read nothing the archive wrote, and the two
@@ -277,7 +303,11 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     std::fs::remove_file(root.join("docs/approach-checklist.md")).unwrap();
     // a task left open, so no tick here closes the feature
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    std::fs::write(d.join("tasks.md"), tasks + "- [ ] T04 left open\n").unwrap();
+    std::fs::write(
+        d.join("tasks.md"),
+        tasks + "- [ ] T04 left open\n- [ ] T05 left open too\n",
+    )
+    .unwrap();
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
     l7r_shared::speckit::archive::fold(&d, true).unwrap();
     let said = tick(&ask(&root, &d, "T01", "n"), false, false);
@@ -289,6 +319,8 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
         said.stdout
     );
     assert!(!d.join("tasks-done.md").exists());
+    // 464 T81: the parts, the index and the note the fold wrote are staged (34 left untracked on 2026-11-29/30)
+    assert_eq!(untracked(&root), "");
     let done = l7r_shared::speckit::tasks::done_text(&d).unwrap();
     assert!(done.contains("- [x] T01 the first") && done.contains("- [x] T09 done"));
     // the parts' directory a file: the fold fails, the tick stands
@@ -302,6 +334,17 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
         kept.stderr
     );
     assert!(d.join("tasks-done.md").is_file());
+    // 464 T81: an index lock held, the tick stands and says what stays unstaged
+    std::fs::write(root.join(".git/index.lock"), "").unwrap();
+    let locked = tick(&ask(&root, &d, "T04", "n"), false, false);
+    assert_eq!(locked.code, 0, "{}", locked.stderr);
+    assert!(
+        locked
+            .stderr
+            .contains("tick: the archive's new files stay unstaged - git add in "),
+        "{}",
+        locked.stderr
+    );
 }
 
 #[test]

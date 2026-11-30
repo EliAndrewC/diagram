@@ -246,3 +246,70 @@ fn a_review_part_is_read_for_its_task_beside_the_live_record() {
         .unwrap_err()
         .contains("archive/plan-review"));
 }
+
+/// `git <args>` in `at`, asserted to succeed.
+fn git_in(at: &Path, args: &[&str]) -> String {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "git {args:?}");
+    String::from_utf8_lossy(&out.stdout).into_owned()
+}
+
+/// 464 T81: what the archive steps wrote is staged - new parts, the index, the note, a first flat tail and a folded tail's removal -
+/// nothing outside a repository, and a held index lock said.
+#[test]
+fn what_the_archive_wrote_is_staged() {
+    // outside a repository: nothing to do
+    let (_t, d) = scratch("stage-bare");
+    stage(&d).unwrap();
+    // a repository whose flat tails are new: both added
+    let (t, d) = scratch("stage");
+    let root = t.join("999-scratch");
+    git_in(&root, &["init", "-q", "-b", "main"]);
+    git_in(&root, &["config", "user.email", "t@t"]);
+    git_in(&root, &["config", "user.name", "t"]);
+    git_in(&root, &["config", "commit.gpgsign", "false"]);
+    git_in(&root, &["commit", "-q", "--allow-empty", "-m", "base"]);
+    std::fs::write(d.join("other.md"), "not the archive's\n").unwrap();
+    stage(&d).unwrap();
+    let staged = git_in(&d, &["diff", "--cached", "--name-only"]);
+    assert_eq!(staged, "plan-done.md\ntasks-done.md\n");
+    git_in(&d, &["commit", "-q", "-m", "tails"]);
+    // folded: the parts, the index and the note added, the tails' removal staged, nothing else
+    fold(&d, true).unwrap();
+    stage(&d).unwrap();
+    let status = git_in(
+        &d,
+        &[
+            "status",
+            "--porcelain",
+            "--no-renames",
+            "--untracked-files=all",
+        ],
+    );
+    let loose: Vec<&str> = status.lines().filter(|l| l.starts_with("??")).collect();
+    assert_eq!(loose, ["?? other.md"]);
+    let staged = [
+        "D  plan-done.md",
+        "A  archive/index.json",
+        "A  archive/INDEX.md",
+    ];
+    let got: Vec<bool> = staged.iter().map(|l| status.contains(l)).collect();
+    assert_eq!(got, [true; 3], "{status}");
+    // nothing of the archive's standing or tracked: nothing to add
+    let (_e, empty) = scratch("stage-empty");
+    std::fs::remove_file(empty.join(PLAN_DONE)).unwrap();
+    std::fs::remove_file(empty.join(TASKS_DONE)).unwrap();
+    git_in(&empty, &["init", "-q", "-b", "main"]);
+    stage(&empty).unwrap();
+    // an index lock held: the add fails, said
+    std::fs::write(d.join(PLAN_DONE), "a new tail\n").unwrap();
+    std::fs::write(d.join(".git/index.lock"), "").unwrap();
+    let why = stage(&d).unwrap_err();
+    let said = why.starts_with("git add in ") && why.contains("index.lock");
+    assert!(said, "{why}");
+}

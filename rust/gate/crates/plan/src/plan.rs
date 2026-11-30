@@ -688,7 +688,10 @@ fn answer(
                         Err(why) => return fail(format!("plan-archive: {why}\n"), 1),
                     };
                     // folded into parts as the tick folds (451 T537)
-                    if let Err(why) = l7r_shared::speckit::archive::fold(&dir, false) {
+                    // ...and staged, as the tick stages them (464 T81)
+                    if let Err(why) = l7r_shared::speckit::archive::fold(&dir, false)
+                        .and_then(|_| l7r_shared::speckit::archive::stage(&dir))
+                    {
                         return fail(format!("plan-archive: {why}\n"), 1);
                     }
                     let tasks = if moved.is_empty() {

@@ -425,6 +425,14 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             let _ = writeln!(err, "tick: the archive stays flat - {why}");
         }
     }
+    // ...AND STAGED (464 T81): the parts, the index and a first flat tail are new files, which a filing of tracked changes (make
+    // file-staged) never took - 34 left untracked on 2026-11-29/30 until named by hand
+    if let Err(why) = l7r_shared::speckit::archive::stage(dir) {
+        let _ = writeln!(
+            err,
+            "tick: the archive's new files stay unstaged - {why}; git add them before filing"
+        );
+    }
     // one step, the plan's archive and the tasks', recorded on every tick (before T142, only where a plan.md stood)
     let outcome = if moved.is_empty() && archived.is_empty() {
         "unchanged"
