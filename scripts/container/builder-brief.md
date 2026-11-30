@@ -117,6 +117,12 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   by its record (`make tiers SET=builder-reuse=<fresh|warm> REASON=`); each brief's line of the pool's log carries it (`reuse`)
   and `make task-time`'s builder-reuse section counts builder minutes, tokens and cache reads under each
   (`dev/audits/builder-reuse.md`).
+- THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104; the GM 2026-11-30: "I still see a ton of chatter in this main
+  session, even though it's supposed to be for orchestration"): the block's REPORT line names `<git common dir>/l7r-reports/
+  <feature>-<task>.md`; the builder writes its full fixed report there (`builder-report-format.md`) after the hand-in, and its final
+  message is STATE, one FOR THE SESSION line (or `nothing owed`) and that path. The coordinating session relays the headline and
+  reads the file only where it flags a need - a refusal, an unmet stop point, something owed. WHY: on 2026-11-30 the 30+ reports of
+  40-80 lines each, re-read on every later turn, were the session's largest share of tokens.
 - THE BUILDER HANDS IN ITSELF (461 T43, US2: "A refusal a builder can answer is answered by the builder that has the context"): a
   `fix` or `closing-half` builder's last step, once its plan review is CLEAR, is `make builder-done T=<task(s)> F=<feature>
   MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]` - the HAND-IN since 461 T08: it applies the tree (found in the pool's
