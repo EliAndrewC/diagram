@@ -9,6 +9,8 @@ publish = false
 fancy-regex = { workspace = true }
 # a hand-in pends the round arbiter's tooling fix through the arbiter's own `fix done ... LANDING=` path (461 T144)
 l7r_gate_arbiter = { path = "../arbiter" }
+# the backup push reads the push credential as sync-with-main does (`l7r-gate github-token`, 464 T136)
+l7r_gate_ci = { path = "../ci" }
 l7r_gate_claims = { path = "../claims" }
 l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core" }

@@ -386,3 +386,114 @@ fn a_branch_whose_history_git_cannot_read_is_never_due() {
         Ok(None)
     );
 }
+
+/// An https `origin` nothing listens on (port 9, discard: refused at once, no DNS, no network).
+fn https_origin(root: &Path) {
+    git(
+        root,
+        &[
+            "remote",
+            "set-url",
+            "origin",
+            "https://127.0.0.1:9/fixture/backup.git",
+        ],
+    );
+}
+
+fn no_token(_: &Path) -> String {
+    String::new()
+}
+
+#[test]
+fn an_https_origin_with_no_credential_is_not_pushed_and_the_line_says_so() {
+    let (_dir, root, _origin) = with_origin("backup-nocred");
+    https_origin(&root);
+    let t = now_s();
+    let tip = ahead(&root, 1);
+    let late = t + STAGE_BACKUP_S + 5;
+    let got = super::push_with(&root, "staging", late, "u", &no_token);
+    assert_eq!(got, Ok(Pushed::NoCredential { commit: tip }));
+    let lines = log_lines(&root);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["ok"], false);
+    let last = lines[0]["last"].as_str().unwrap_or_default().to_owned();
+    assert!(last.contains("no GitHub credential"), "{last}");
+    assert!(last.contains("codebuild_pat"), "{last}");
+    // that bound's push, as a failed one: none again until another bound's worth
+    assert_eq!(
+        super::push_with(&root, "staging", late + 60, "u", &no_token),
+        Ok(Pushed::NotDue)
+    );
+}
+
+#[test]
+fn an_https_origin_with_the_token_or_a_credential_file_is_pushed() {
+    for (tag, token, file) in [
+        ("backup-token", "dummy-token", false),
+        ("backup-credfile", "", true),
+    ] {
+        let (_dir, root, _origin) = with_origin(tag);
+        https_origin(&root);
+        if file {
+            put(
+                &common(&root).unwrap(),
+                "github-credentials",
+                "https://x-access-token:dummy@github.com\n",
+            );
+        }
+        let t = now_s();
+        let tip = ahead(&root, 1);
+        let late = t + STAGE_BACKUP_S + 5;
+        let got = super::push_with(&root, "staging", late, "u", &|_: &Path| token.to_owned());
+        // tried (nothing listens there): never the missing credential, never the terminal's username prompt
+        assert_eq!(tried(got), (tip, false), "{tag}");
+        let last = log_lines(&root)[0]["last"]
+            .as_str()
+            .unwrap_or_default()
+            .to_owned();
+        assert!(
+            !last.contains("credential") && !last.contains("Username"),
+            "{tag}: {last}"
+        );
+    }
+}
+
+#[test]
+fn the_push_s_environment_hands_the_token_to_git_askpass_never_a_prompt() {
+    let root = Path::new("/t");
+    let env = super::push_env(root, "dummy-token");
+    let get = |k: &str| env.iter().find(|(a, _)| a == k).map(|(_, v)| v.clone());
+    assert_eq!(get("GITHUB_TOKEN").as_deref(), Some("dummy-token"));
+    assert_eq!(
+        get("GIT_ASKPASS").as_deref(),
+        Some("/t/scripts/git-askpass-token.sh")
+    );
+    assert_eq!(get("GIT_TERMINAL_PROMPT").as_deref(), Some("0"));
+    // no token: no askpass, still no prompt
+    let none = super::push_env(root, "");
+    assert!(none
+        .iter()
+        .all(|(k, _)| k != "GIT_ASKPASS" && k != "GITHUB_TOKEN"));
+    assert!(none
+        .iter()
+        .any(|(k, v)| k == "GIT_TERMINAL_PROMPT" && v == "0"));
+}
+
+#[test]
+fn the_command_line_says_a_push_not_tried_for_want_of_a_credential() {
+    let r = super::said(
+        "staging",
+        Ok(Pushed::NoCredential {
+            commit: "0123456789abcdef".to_owned(),
+        }),
+    );
+    assert_eq!(r.code, 0);
+    assert!(
+        r.stdout.contains("NOT pushed: no GitHub credential"),
+        "{}",
+        r.stdout
+    );
+    // the real reader runs on a tree with no secrets of its own; its answer (perhaps the host's) is never shown
+    let (_dir, root, _origin) = with_origin("backup-token-read");
+    let _ = super::github_token(&root).len();
+}
