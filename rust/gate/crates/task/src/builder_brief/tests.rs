@@ -225,7 +225,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, first tier only: `BUILDER_LINT=1 make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // 464 T104: the full report to a file, the final message its three-line headline
@@ -254,7 +254,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "This task LOADS the machine: it runs ALONE in its batch, bounded.\n".to_owned(),
         format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}:", handoff.display()),
         "No plan section, `make decide`, plan review or claims step.\n".to_owned(),
-        "`BUILDER_LINT=1 make builder-checks CRATE=\"rust/guard rust/gate/crates/task\"`".to_owned(),
+        "`make builder-checks CRATE=\"rust/guard rust/gate/crates/task\"`".to_owned(),
         SHAPE.to_owned(),
     ] {
         assert!(build.stdout.contains(&words), "{words}\n{}", build.stdout);
@@ -272,7 +272,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS (451 T308): the closing half runs the first tier like every kind, and no coverage - the second tier's alone
     // ...its exception, a batch gate's coverage repair, a fix's alone (461 T44)
-    assert!(closing.stdout.contains("CHECKS, first tier only: `BUILDER_LINT=1 make builder-checks CRATE=\"rust/guard\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
@@ -875,4 +875,39 @@ fn a_fix_up_may_restate_a_task_line_a_finding_names() {
     let restated =
         super::FIXUP_STOP.contains("may be restated to match the code, constitution XIV");
     assert!(restated);
+}
+
+/// 464 T153: lint leaves the builder (the GM for feature 462: "any amount of time that we spend fixing lint errors in the builders
+/// affects our task throughput"; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea"). A brief's
+/// CHECKS line runs `make builder-checks` without lint - 464 T123's `BUILDER_LINT=1` reversed - but for a lint-repair brief, whose
+/// REPAIR line names a lint red: there the lint is the job.
+#[test]
+fn only_a_lint_repair_s_checks_line_turns_lint_on() {
+    let (dir, _root) = world("brief-lint");
+    let at = |repair: Option<&[&str]>| {
+        let r = repair.map(|units| Repair {
+            kind: "fix".to_owned(),
+            units: units.iter().map(|&u| u.to_owned()).collect(),
+            ..Repair::default()
+        });
+        super::block(
+            &ask_of("T01"),
+            ("9001", "9001-x"),
+            &dir.join("repo-b1"),
+            &dir.join("h.md"),
+            (r.as_ref(), ""),
+        )
+    };
+    for plain in [
+        at(None),
+        at(Some(&["rust/x/src/f1.rs cover-run"])),
+        at(Some(&["rust/x test"])),
+    ] {
+        assert!(!plain.contains("BUILDER_LINT"), "{plain}");
+        let off = plain.contains("first tier only: `make builder-checks CRATE=");
+        assert!(off, "{plain}");
+    }
+    let linted = at(Some(&["rust/x lint"]));
+    let on = linted.contains("first tier only: `BUILDER_LINT=1 make builder-checks CRATE=");
+    assert!(on, "{linted}");
 }

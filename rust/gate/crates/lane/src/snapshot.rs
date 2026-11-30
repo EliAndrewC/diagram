@@ -16,7 +16,8 @@
 //!    it) and a `moved` line - and NO `owed` line (FR-012: "a green move to `develop` is no wake"). RED: the
 //!    red is placed from the record, else bisected by prefix, and its change ejected from `staging` by a revert, ONE `owed` line an
 //!    ejection (plan D21 steps 1 and 2, 461 T137: `red.rs`), and the snapshot is run again at once over `staging` as the ejection
-//!    left it - so `develop` is not left behind while a red waits on its repair. A snapshot that ended red with nothing ejected (a
+//!    left it - so `develop` is not left behind while a red waits on its repair. A red of a [`REPORTED`] check (lint-changed, 464
+//!    T153) is no red: named under `reported` on the `run` and `moved` lines, `develop` moved over it. A snapshot that ended red with nothing ejected (a
 //!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
 //!
 //!    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
@@ -54,6 +55,12 @@ pub const GOAL: &str = "check-tier";
 pub const RED: &str = "check-red";
 /// A snapshot's red where it puts a task id on a second task line (464 T131): its `run` line's red unit and its `owed` line's `why`.
 pub const TAKEN: &str = "taken-ids";
+/// THE CHECKS WHOSE RED IS REPORTED, NEVER EJECTED (464 T153): lint-changed's red is named under `reported` on the `run` and `moved`
+/// lines and kept in the attempt file, `develop` moved over it, so the develop-to-main batch's landing gate lints it again and its one
+/// fix-up (461 FR-004) mends it, blocking no builder. The GM for feature 462 (request.md): "any amount of time that we spend fixing
+/// lint errors in the builders affects our task throughput ... Whereas adding more rounds to the lengthier step of having to land
+/// develop branch changes on main is not something that blocks future tasks"; 464 T101 had ejected a lint red at the hand-in.
+pub const REPORTED: [&str; 1] = ["lint-changed"];
 
 /// What one step reads and calls, handed in so a test drives it.
 pub struct Tier<'a> {
@@ -209,10 +216,13 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let t0 = now_stamp(SystemTime::now());
     let mut red = Vec::new();
+    let mut reported = Vec::new();
     let mut code = 0;
     for target in t.checks {
         let exit = (t.make)(&tree, target, &attempt);
-        if exit != 0 {
+        if exit != 0 && REPORTED.contains(&target.as_str()) {
+            reported.push(target.clone());
+        } else if exit != 0 {
             red.push(target.clone());
             if code == 0 {
                 code = exit;
@@ -235,7 +245,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
     line(
         t.common,
         "run",
-        &json!({"id": id, "snapshot": s, "code": code, "red": red, "minutes": minutes, "attempt": at}),
+        &json!({"id": id, "snapshot": s, "code": code, "red": red, "reported": reported, "minutes": minutes, "attempt": at}),
     )?;
     if !taken.is_empty() {
         let said = format!(
@@ -272,7 +282,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
             line(
                 t.common,
                 "moved",
-                &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
+                &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes, "reported": reported}),
             )?;
             (t.refresh)(t.common);
             direct::after(t, &tree, &id, d, s).map(|_| false)

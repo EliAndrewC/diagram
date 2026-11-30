@@ -550,16 +550,22 @@ fn block(
     } else {
         ""
     };
-    // 464 T123: lint is the first tier's again, named BUILDER_LINT=1. 462 T613 named it the landing tier's (57 of 111 builders turned
-    // it on unasked on 2026-11-29, dev/measurements/2026-11-29/t582-lint-slot-waits/results.md), but since 464 T101 the correctness
-    // tier runs lint-changed and ejects a lint red: T122+T109 (f030cd3deb), briefed without it, went out as repair r67 on 2026-11-30
-    // (the why stays here, not in the line: the block sits at its 2,000-character cap, a parenthetical took it to 2,057)
+    // 464 T153: lint is NOT the builder's - BUILDER_LINT=1 is named only on a lint-repair brief, whose REPAIR line names a lint red
+    // (464 T123's default reversed). The GM for feature 462 (request.md): "any amount of time that we spend fixing lint errors in the
+    // builders affects our task throughput ..."; 2026-11-30: "every time we do linting in the builders it ends up being a bad idea".
+    // The correctness tier reports a lint red without ejecting it (lane's snapshot::REPORTED) and the develop-to-main batch's one
+    // fix-up mends it; dev/audits/check-tier-checks.md (the why stays here, not in the line: the block sits at its 2,000-character cap)
+    let lint = if fixing.is_some_and(|r| r.units.iter().any(|u| u.ends_with(" lint"))) {
+        "BUILDER_LINT=1 "
+    } else {
+        ""
+    };
     // 464 T86: the wait a check run is given, in both CHECKS lines that run one. A subagent's foreground Bash call is moved to the
     // background at 180 s whatever its timeout (93 moves in 400 transcripts on 2026-11-29, all at 180 s, 79 asked 600000 ms), so a
     // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
     let wait =
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
-    let first_tier = format!("CHECKS, first tier only: `BUILDER_LINT=1 make builder-checks CRATE=\"{crates}\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's{repair}.{wait}");
+    let first_tier = format!("CHECKS, first tier only: `{lint}make builder-checks CRATE=\"{crates}\"` and a changed guard's suite; closing-checks, static, hooks-test and coverage are the landing tier's{repair}.{wait}");
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing

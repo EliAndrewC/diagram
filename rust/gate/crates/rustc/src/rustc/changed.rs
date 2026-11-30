@@ -29,8 +29,8 @@
 //! 2026-11-29, 24 crate lines, each had its error in a changed crate - lane-26's 14 lines were one error in `reviews`).
 //!
 //! THE CORRECTNESS TIER LINTS THE SAME WAY (464 T101): `make lint-changed`, `l7r-gate rust lint --own develop`, one of
-//! `check-tier-checks`, so a builder's lint red is ejected from `staging` at its hand-in like a test red, not found on `develop` by a
-//! batch's landing (lane-26, -27, -29 and -30 each ended or took a fix-up over one).
+//! `check-tier-checks` (lane-26, -27, -29 and -30 each ended or took a fix-up over one). Since 464 T153 its red is REPORTED, never
+//! ejected (lane's `snapshot::REPORTED`): the develop-to-main batch's one fix-up mends it, blocking no builder (the GM for 462).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
