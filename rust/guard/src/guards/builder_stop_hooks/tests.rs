@@ -4,8 +4,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{judge, judge_at, Said};
-use crate::guards::finished_run_hooks::runs::Procs;
+use super::{judge, Said};
 use crate::protocol::{run, Answer, Event};
 use crate::shared::session::Session;
 use crate::shared::tempdir::TempDir;
@@ -182,7 +181,7 @@ fn the_escape_the_cap_and_a_review_in_flight_pass() {
         Said::Passed("stop-ok", "451 T84: the context cap is near".to_owned())
     );
     assert!(
-        matches!(judge(&w.input("STOP_OK=\"x\""), &w.tree, None, &never), Said::NoReason("STOP_OK", t) if t.contains("STOP_OK with no reason given"))
+        matches!(judge(&w.input("STOP_OK=\"x\""), &w.tree, None, &never), Said::NoReason(t) if t.contains("STOP_OK with no reason given"))
     );
     // past the cap: its last model call's context over CONTEXT_CAP_TOKENS
     let row = json!({"type": "assistant", "message": {"id": "m", "usage": {"input_tokens": 310_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "output_tokens": 5}}});
@@ -325,182 +324,4 @@ fn the_decided_question_rides_an_earlier_fresh_gate_call() {
     assert!(
         matches!(&decide()[..], [Answer::StopBlock(r)] if r.contains("make decide F=451 T=T84"))
     );
-}
-
-/// A background Bash launch's result as the harness writes it into the builder's transcript, its output file named.
-fn launched(id: &str, out: &Path, moved: bool) -> String {
-    let said = if moved {
-        format!("Command was moved to the background (ID: {id}) after running for 180s. Output is being written to: {}. You will be notified when it completes.", out.display())
-    } else {
-        format!("Command running in background with ID: {id}. Output is being written to: {}. You will be notified when it completes.", out.display())
-    };
-    let call = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "id": format!("tu-{id}"), "name": "Bash", "input": {"command": "make builder-checks", "run_in_background": true}}]}});
-    let back = json!({"type": "user", "message": {"content": [{"type": "tool_result", "tool_use_id": format!("tu-{id}"), "content": said}]}});
-    format!("{call}\n{back}\n")
-}
-
-/// 464 T83, RED FIRST: through the hook, on the real `/proc`, a builder whose plan section is decided but whose own background shell
-/// still writes its output file is held and told the foreground wait; once that shell has ended it stops.
-#[test]
-fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
-    let w = World::new("background");
-    put(&w.tree.join("scripts/gates/l7r-gate.sh"), "exit 0\n");
-    let out = w.tree.join("tasks/b83live.output");
-    put(&out, "");
-    let mut child = Reaped(
-        std::process::Command::new("tail")
-            .args(["-f", "/dev/null"])
-            .stdout(std::fs::File::create(&out).unwrap())
-            .spawn()
-            .unwrap(),
-    );
-    put(&w.own, &launched("b83live", &out, false));
-    let e = Event {
-        name: "SubagentStop".to_owned(),
-        input: w.input("checks started, done"),
-    };
-    let decide = || (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
-    let held = decide();
-    let pid = child.0.id();
-    assert!(
-        matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason>\"")),
-        "{held:?}"
-    );
-    child.0.kill().unwrap();
-    child.0.wait().unwrap();
-    assert!(decide().is_empty());
-}
-
-/// A test's child, killed and waited however the test ends (451 T363).
-struct Reaped(std::process::Child);
-
-impl Drop for Reaped {
-    fn drop(&mut self) {
-        let _ = self.0.kill();
-        let _ = self.0.wait();
-    }
-}
-
-/// A stand-in `/proc` under `root`: each (pid, parent, state, the file its fd 1 and 2 name).
-fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
-    for (pid, ppid, state, out) in rows {
-        let dir = root.join(pid.to_string());
-        put(
-            &dir.join("stat"),
-            &format!("{pid} (bash) {state} {ppid} 0 0\n"),
-        );
-        std::fs::create_dir_all(dir.join("fd")).unwrap();
-        std::os::unix::fs::symlink(out, dir.join("fd/1")).unwrap();
-        std::os::unix::fs::symlink(out, dir.join("fd/2")).unwrap();
-    }
-    Procs {
-        root: root.to_path_buf(),
-        mine: 1,
-    }
-}
-
-/// 464 T83: on a stand-in `/proc`, each launch form is read, the wait names the shell at the root of its file's writers, a launch
-/// nothing writes (ended, or its writer a zombie) or one only quoted in text is no live work; the escape with a reason passes, without
-/// one is held, the context cap passes, and the background token escapes nothing but the background rule.
-#[test]
-fn the_background_rule_reads_its_launches_waits_and_exits() {
-    let w = World::new("bg-table");
-    let dir = w.tree.join("tasks");
-    let (a, b, c, d) = (
-        dir.join("ba.output"),
-        dir.join("bb.output"),
-        dir.join("bc.output"),
-        dir.join("bd.output"),
-    );
-    let quoted = json!({"type": "assistant", "message": {"content": [{"type": "text", "text": format!("Output is being written to: {}", d.display())}]}});
-    put(
-        &w.own,
-        &format!(
-            "{}{}{}{quoted}\n{}",
-            launched("ba", &a, false),
-            launched("bb", &b, true),
-            launched("bc", &c, false),
-            launched("ba", &a, false)
-        ),
-    );
-    let procs = table(
-        &w.tree.join("proc"),
-        &[
-            (100, 50, 'S', &a),
-            (101, 100, 'S', &a),
-            (200, 1, 'S', &b),
-            (300, 1, 'Z', &c),
-            (400, 1, 'S', &d),
-        ],
-    );
-    let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
-    let at = |said: &str| judge_at(&w.input(said), &w.tree, None, &gate, &procs);
-    let held = at("done");
-    assert!(
-        matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
-            && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
-            && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
-            && r.ends_with("BACKGROUND_STOP_OK=\"<reason>\".\n")),
-        "{held:?}"
-    );
-    assert_eq!(
-        at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
-        Said::Passed(
-            "background-stop-ok",
-            "451 T84: ba bb: the GM asked to stop".to_owned()
-        )
-    );
-    assert!(
-        matches!(at("BACKGROUND_STOP_OK=\"x\""), Said::NoReason("BACKGROUND_STOP_OK", t) if t.contains("BACKGROUND_STOP_OK with no reason given"))
-    );
-    // STOP_OK is the not-ready rule's: it does not let a builder stop on live work
-    assert!(matches!(
-        at("STOP_OK=\"cannot finish here\""),
-        Said::Running(..)
-    ));
-    let row = json!({"type": "assistant", "message": {"id": "m", "usage": {"input_tokens": 310_000, "cache_read_input_tokens": 0, "cache_creation_input_tokens": 0, "output_tokens": 5}}});
-    let text = std::fs::read_to_string(&w.own).unwrap();
-    put(&w.own, &format!("{text}{row}\n"));
-    assert_eq!(
-        at("done"),
-        Said::Passed(
-            "past-cap",
-            "451 T84: 310000 tokens, ba bb running".to_owned()
-        )
-    );
-    // nothing live: the background token is no STOP_OK, so the section's rule holds the stop
-    put(&w.own, &launched("bc", &c, false));
-    assert!(matches!(
-        at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
-        Said::Held(..)
-    ));
-}
-
-/// 464 T83: through the hook, a live background shell's stop is recorded `background-live`, its escape `escaped` - and the
-/// escape's refusal without a reason names its own token.
-#[test]
-fn the_hook_records_the_background_rule() {
-    let w = World::new("bg-hook");
-    put(&w.tree.join("scripts/gates/l7r-gate.sh"), "exit 0\n");
-    let out = w.tree.join("tasks/b83hook.output");
-    put(&out, "");
-    let _child = Reaped(
-        std::process::Command::new("tail")
-            .args(["-f", "/dev/null"])
-            .stdout(std::fs::File::create(&out).unwrap())
-            .spawn()
-            .unwrap(),
-    );
-    put(&w.own, &launched("b83hook", &out, true));
-    for (said, held) in [
-        ("BACKGROUND_STOP_OK=\"the GM asked to stop\"", false),
-        ("BACKGROUND_STOP_OK=\"x\"", true),
-    ] {
-        let e = Event {
-            name: "SubagentStop".to_owned(),
-            input: w.input(said),
-        };
-        let answers = (super::GUARD.decide)(&e, &Session::with_env(&e.input, |_| None));
-        assert_eq!(!answers.is_empty(), held, "{said}");
-    }
 }

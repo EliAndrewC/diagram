@@ -18,9 +18,6 @@
 //! whose notification has not come passes, recorded - its notification wakes the builder, whose next stop is judged again (measured
 //! 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
 //! gate that cannot answer within [`ASK_LIMIT`] passes, recorded.
-//!
-//! FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
-//! runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
 
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -29,7 +26,6 @@ use serde_json::Value;
 
 use crate::guards::context_cap_hooks::CONTEXT_CAP_TOKENS;
 use crate::guards::event_log_hooks::common_git_dir;
-use crate::guards::finished_run_hooks::runs::Procs;
 use crate::guards::set_down_hooks::builder_brief;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::context::{context, own_transcript};
@@ -61,10 +57,8 @@ pub(crate) enum Said {
     Passed(&'static str, String),
     /// Held: (the reason the builder reads, the detail recorded).
     Held(String, String),
-    /// Held while the builder's own background work runs (464 T83): (the reason, the detail recorded).
-    Running(String, String),
-    /// An escape token with no reason: held, its refusal the escape's - (the token, the refusal).
-    NoReason(&'static str, String),
+    /// `STOP_OK` with no reason: held, its refusal the escape's.
+    NoReason(String),
 }
 
 /// The gate's answer: (exit code, its stdout), asked from `root` with `args`.
@@ -79,11 +73,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         let said = ask_gate_within(root, &script, args, ASK_LIMIT);
         (said.code, said.out)
     };
-    let procs = Procs {
-        root: PathBuf::from("/proc"),
-        mine: std::process::id(),
-    };
-    let said = judge_at(&event.input, &here, clone, &ask, &procs);
+    let said = judge(&event.input, &here, clone, &ask);
     let log = |kind: &str, detail: &str, rule: &str| {
         fire("builder-stop", kind, detail, rule, &event.input, session);
     };
@@ -91,7 +81,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Said::Quiet => Vec::new(),
         Said::Passed(rule, detail) => {
             log(
-                if rule == "stop-ok" || rule == "background-stop-ok" {
+                if rule == "stop-ok" {
                     "escaped"
                 } else {
                     "passed"
@@ -105,16 +95,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             log("blocked", &detail, "not-ready");
             vec![Answer::StopBlock(reason)]
         }
-        Said::Running(reason, detail) => {
-            log("blocked", &detail, "background-live");
-            vec![Answer::StopBlock(reason)]
-        }
-        Said::NoReason(token, text) => {
-            log(
-                "blocked",
-                &format!("{token} with no reason"),
-                &format!("{token}-no-reason"),
-            );
+        Said::NoReason(text) => {
+            log("blocked", "STOP_OK with no reason", "STOP_OK-no-reason");
             vec![Answer::StopBlock(text)]
         }
     }
@@ -134,25 +116,8 @@ fn tree_of(cwd: &Path) -> Option<PathBuf> {
         .map(Path::to_path_buf)
 }
 
-/// The verdict on one stop, on the real `/proc`.
-#[cfg(test)]
+/// The verdict on one stop. `clone` is the session's clone (451 T60: a builder's shell may stand in the mirror); `ask` the gate.
 pub(crate) fn judge(input: &Value, here: &Path, clone: Option<PathBuf>, ask: Ask<'_>) -> Said {
-    let procs = Procs {
-        root: PathBuf::from("/proc"),
-        mine: std::process::id(),
-    };
-    judge_at(input, here, clone, ask, &procs)
-}
-
-/// The verdict on one stop. `clone` is the session's clone (451 T60: a builder's shell may stand in the mirror); `ask` the gate;
-/// `procs` the process table the builder's background shells are looked up in.
-pub(crate) fn judge_at(
-    input: &Value,
-    here: &Path,
-    clone: Option<PathBuf>,
-    ask: Ask<'_>,
-    procs: &Procs,
-) -> Said {
     let agent = field(input, "agent_id");
     if !plain(agent) {
         return Said::Quiet;
@@ -186,43 +151,12 @@ pub(crate) fn judge_at(
     let Some((feature, task)) = brief_of(&own) else {
         return Said::Quiet;
     };
-    let past_cap = || context(&own).filter(|t| *t > CONTEXT_CAP_TOKENS);
-    let live = background::live(&own, procs);
-    if !live.is_empty() {
-        let ids = live
-            .iter()
-            .map(|l| l.id.as_str())
-            .collect::<Vec<_>>()
-            .join(" ");
-        match escape_or_refuse(field(input, "last_assistant_message"), background::TOKEN) {
-            Escape::Escaped(why) => {
-                return Said::Passed(
-                    "background-stop-ok",
-                    format!("{feature} {task}: {ids}: {why}"),
-                )
-            }
-            Escape::Refused(text) => return Said::NoReason(background::TOKEN, text),
-            Escape::None => {}
-        }
-        if let Some(tokens) = past_cap() {
-            return Said::Passed(
-                "past-cap",
-                format!("{feature} {task}: {tokens} tokens, {ids} running"),
-            );
-        }
-        return Said::Running(
-            background::refusal(&live),
-            format!("{feature} {task}: {ids}"),
-        );
-    }
-    // `BACKGROUND_STOP_OK` holds `STOP_OK`: it escapes the background rule alone, never the not-ready one
-    let said = field(input, "last_assistant_message").replace(background::TOKEN, "");
-    match escape_or_refuse(&said, TOKEN) {
+    match escape_or_refuse(field(input, "last_assistant_message"), TOKEN) {
         Escape::Escaped(why) => return Said::Passed("stop-ok", format!("{feature} {task}: {why}")),
-        Escape::Refused(text) => return Said::NoReason(TOKEN, text),
+        Escape::Refused(text) => return Said::NoReason(text),
         Escape::None => {}
     }
-    if let Some(tokens) = past_cap() {
+    if let Some(tokens) = context(&own).filter(|t| *t > CONTEXT_CAP_TOKENS) {
         return Said::Passed("past-cap", format!("{feature} {task}: {tokens} tokens"));
     }
     let Some(dir) = spec_dir(&tree, &feature) else {
@@ -355,8 +289,6 @@ fn refusal(why: &str, feature: &str, _task: &str) -> String {
         "builder-stop: {said}\nA builder that cannot finish ends its final message with {TOKEN}=\"<reason>\"; past the context cap it needs none - write the handoff and stop.\n"
     )
 }
-
-mod background;
 
 #[cfg(test)]
 mod tests;
