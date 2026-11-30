@@ -43,6 +43,7 @@ fn env(dir: &Path) -> Env {
         land: Vec::new(),
         knobs: String::new(),
         sched: String::new(),
+        tools: dir.join("tools"),
     }
 }
 

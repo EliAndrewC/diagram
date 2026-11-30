@@ -55,6 +55,9 @@ pub(crate) struct Env {
     pub land: Vec<String>,
     /// Why the clone's knobs hand no tree out ([`knobs`], 461 T130), a line; empty where they hand one out.
     pub knobs: String,
+    /// The shared tools' directory (`L7R_TOOLS_DIR`, else `~/.cache/l7r-tools`, `scripts/hooks/lib/tool-source.sh`): a freed tree
+    /// is parked at its good build's commit where the tools are on for this clone (461 T216, `park.rs`).
+    pub tools: PathBuf,
     /// `SCHED_OK`: the ground on which `make builder-brief` departs from the scheduling policy's pick (461 T82, FR-011).
     pub sched: String,
 }
@@ -95,6 +98,10 @@ impl Env {
             develop,
             knobs,
             sched: var("SCHED_OK"),
+            tools: PathBuf::from(or(
+                "L7R_TOOLS_DIR",
+                &format!("{}/.cache/l7r-tools", var("HOME")),
+            )),
         }
     }
 }

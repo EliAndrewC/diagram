@@ -31,9 +31,11 @@
 //!   `DISCARD="<reason>"` brings it over them (`git checkout -f`, `git clean -fd`: ignored files stay), the reason on the pool's log.
 //!   A free tree so held is never passed over for a new cold one: the cold tree is the mistake this tool exists to end.
 //! - `release <tasks> [feature]` (`make builder-tree-release`) and `landed <feature> <tasks>` (`make land`, after a landing): the
-//!   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it; a task holding no tree is a quiet
-//!   exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree whose every holding task
-//!   is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is free at the next handout whatever landed it.
+//!   tree freed, it and its build cache left in place, brought to HEAD where nothing holds it - parked at the shared tools' good
+//!   build's commit instead where the tools are on for the clone, so its next make runs that build (461 T216, `park.rs`); a task
+//!   holding no tree is a quiet exit 0, and `landed` exits 0 whatever happens, saying so - a release never fails a landing. A tree
+//!   whose every holding task is ticked in its feature's `tasks.md` (or archived in `tasks-done.md`) is free at the next handout
+//!   whatever landed it.
 //! - `list` (`make builder-trees`): each tree, who holds it, since when, its cache's size, and `LANDED` beside a held tree whose
 //!   work `origin/main` holds (461 T174).
 //! - `pushed` (`scripts/sync-with-main.sh done`, after its push; 461 T174, `pushed.rs`): each builder's tree whose work the push
@@ -626,14 +628,16 @@ pub(crate) fn release(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> R
         t.tasks.clear();
         t.since.clone_from(&env.now);
         let gone = !t.tree.is_dir();
-        let lost = if gone {
-            Vec::new()
+        let (lost, parked) = if gone {
+            (Vec::new(), None)
         } else {
-            bring(&t.tree, &p.head, false)
+            park::park(p, &t.tree, env)
         };
         note(p, env, "release", &t.tree, &was);
         let state = if gone {
             "GONE from disk (make builder-tree-drop takes it out of the pool)".to_owned()
+        } else if let Some(at) = parked {
+            at
         } else if lost.is_empty() {
             "at the clone's HEAD".to_owned()
         } else {
@@ -728,6 +732,7 @@ mod check;
 mod env;
 mod keep;
 mod large;
+mod park;
 mod pushed;
 mod settled;
 mod standing;
