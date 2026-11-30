@@ -320,6 +320,43 @@ fn bugfix_1_tags_the_box_the_policy_reads_as_a_process_bugfix() {
     assert!(usage.contains("[BUGFIX=1]"));
 }
 
+/// 461 T228: BLOCKING=1 tags the box `[blocking]`, the blocking class the scheduling policy ranks above every other; beside BUGFIX=1
+/// both tags are written, blocking first; a title that carries the tag already is not tagged twice.
+#[test]
+fn blocking_1_tags_the_box_the_policy_ranks_above_every_class() {
+    use l7r_shared::builder_queue::policy::{blocking, bugfix};
+    let (_dir, root) = quick_repo("task-add-blocking");
+    let d = root.join("specs/9001-x");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    landed(&root);
+    let file = |flags: &[&str], title: &str| {
+        let mut w = vec!["9001"];
+        w.extend_from_slice(flags);
+        cli(&words(&w), &root, title).code
+    };
+    assert_eq!(file(&["--blocking"], "the runner stops the wrong lane"), 0);
+    assert_eq!(file(&["--blocking", "--bugfix"], "both classes"), 0);
+    assert_eq!(file(&["--blocking"], "[blocking] tagged by its author"), 0);
+    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
+    let titles: Vec<&str> = tasks
+        .lines()
+        .filter_map(|l| l.strip_prefix("- [ ] "))
+        .filter_map(|l| l.split_once(' ').map(|(_, t)| t))
+        .collect();
+    assert_eq!(
+        titles,
+        vec![
+            "[blocking] the runner stops the wrong lane",
+            "[blocking] [bugfix] both classes",
+            "[blocking] tagged by its author"
+        ]
+    );
+    assert!(titles.iter().all(|t| blocking(t)));
+    assert!(!bugfix(titles[0]) && bugfix(titles[1]));
+    let usage = cli(&words(&["9001", "--blocking"]), &root, "").stderr;
+    assert!(usage.contains("[BLOCKING=1]"));
+}
+
 /// `make quick` of a fixture (feature 451 T19): an EARLY check, red where `early-red` exists, as a ruff failure reads; a LINT, red on
 /// each `FR-4nn` of the feature's tasks.md, as spec-lint's check 4 reads a bare id another feature defines, its recipe line continued;
 /// a line `make quick` names ruff by, which leaves a file when it runs (a check that reads no specs/ file is run all the same); the

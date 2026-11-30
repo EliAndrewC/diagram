@@ -18,8 +18,13 @@
 //! A record with no class line keeps the default's two (perf, then bugfix): a line giving one feature its form never silently
 //! drops the standing performance-first rule. `class none note=<his words>`, alone among class lines, ranks no class.
 //!
+//! THE BLOCKING CLASS (461 T228), no record's line: a box tagged [`BLOCKING_TAG`] (make task-add BLOCKING=1) - a defect that breaks
+//! the lane, a runner, a guard's named escape or the tools every session runs - ranks above every class the record names, `class
+//! none` too (the GM's standing direct route, 2026-11-29: "if there are e.g. test failures, future runs will catch them and this is
+//! blocking EVERYTHING"). The record cannot name or move it: `class blocking` is refused as a line.
+//!
 //! THE RANK, the first difference decides ([`Ranked::key`]):
-//! 1. THE CLASS: a class line's work before any other, in the record's order of class lines - "priority over everything else
+//! 1. THE CLASS: blocking work first; then a class line's work before any other, in the record's order of class lines - "priority over everything else
 //!    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //!    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //!        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
@@ -55,12 +60,17 @@ pub mod benefit;
 pub const FILE: &str = "dev/builder-policy.txt";
 /// The bugfix class's tag on a task's box, among the bracketed tags after its id (FR-011).
 pub const BUGFIX_TAG: &str = "[bugfix]";
+// GUARD_EDIT_OK: feature 461 T228 - the blocking class, ranked above every class the record names
+/// The blocking class's tag (461 T228), read as [`BUGFIX_TAG`] is.
+pub const BLOCKING_TAG: &str = "[blocking]";
 
 /// A class of task ranked before every feature's other work.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Class {
     Perf,
     Bugfix,
+    /// A `[blocking]` box (461 T228): above every class the record names, never a record line.
+    Blocking,
 }
 
 impl Class {
@@ -68,6 +78,7 @@ impl Class {
         match self {
             Self::Perf => "perf",
             Self::Bugfix => "bugfix",
+            Self::Blocking => "blocking",
         }
     }
 }
@@ -122,6 +133,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
                 "perf" => Some(Class::Perf),
                 "bugfix" => Some(Class::Bugfix),
                 "none" => None,
+                "blocking" => return Err("class blocking is no record line: a [blocking] task ranks above every class by the GM's standing rule (461 T228), whatever the record says".to_owned()),
                 _ => return Err(format!("`{c}` is no class (perf, bugfix, none)")),
             };
             if *classed && (class.is_none() || p.classes.is_empty()) {
@@ -228,12 +240,24 @@ pub fn read(clone: &Path) -> Read {
 // GUARD_EDIT_OK: feature 461 T81 - a tag holding a space before [bugfix] no longer ends the scan
 #[must_use]
 pub fn bugfix(title: &str) -> bool {
+    tagged(title, BUGFIX_TAG)
+}
+
+// GUARD_EDIT_OK: feature 461 T228 - the blocking tag, read by the bugfix tag's one scan
+/// Is a task blocking (461 T228)? Its line carries [`BLOCKING_TAG`] among the bracketed tags after its id, read as [`bugfix`] reads.
+#[must_use]
+pub fn blocking(title: &str) -> bool {
+    tagged(title, BLOCKING_TAG)
+}
+
+/// Does `title` carry `mark` (`[word]`) among its leading bracketed tags ([`bugfix`]'s reading)?
+fn tagged(title: &str, mark: &str) -> bool {
     let mut rest = title;
     while let Some((tag, after)) = rest.strip_prefix('[').and_then(|r| r.split_once(']')) {
         if !(after.is_empty() || after.starts_with(' ')) {
             return false;
         }
-        if BUGFIX_TAG.get(1..BUGFIX_TAG.len() - 1) == Some(tag) {
+        if mark.get(1..mark.len() - 1) == Some(tag) {
             return true;
         }
         rest = after.trim_start_matches(' ');
@@ -292,6 +316,8 @@ pub struct Work {
     /// The classes its tasks are in.
     pub perf: bool,
     pub bugfix: bool,
+    /// A `[blocking]` task among them (461 T228): above every class.
+    pub blocking: bool,
     // GUARD_EDIT_OK: feature 461 T220 - the expected benefit a [perf] task's line carries, the largest of its tasks'
     /// The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     /// as a reader is told it; none where no task carries one.
@@ -340,14 +366,19 @@ pub struct Ranked {
 
 /// The rank of `w` under `p`, with `held` the trees each feature holds and `prefer` the caller's feature key.
 fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) -> Ranked {
-    let class = p
-        .classes
-        .iter()
-        .position(|c| match c {
-            Class::Perf => w.perf,
-            Class::Bugfix => w.bugfix,
-        })
-        .map(|i| (i, p.classes[i]));
+    // GUARD_EDIT_OK: feature 461 T228 - blocking work ranks 0, before the record's classes, which rank from 1
+    let class = if w.blocking {
+        Some((0, Class::Blocking))
+    } else {
+        p.classes
+            .iter()
+            .position(|c| match c {
+                Class::Perf => w.perf,
+                Class::Bugfix => w.bugfix,
+                Class::Blocking => false,
+            })
+            .map(|i| (i + 1, p.classes[i]))
+    };
     let form = p.form(&w.key);
     let holds = held.get(&w.key).copied().unwrap_or(0);
     let (tier, said) = match form {
@@ -380,7 +411,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         class: class.map(|(_, c)| c),
         form,
         key: (
-            class.map_or(p.classes.len(), |(i, _)| i),
+            class.map_or(p.classes.len() + 1, |(i, _)| i),
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
             prefer.is_empty() || w.key != prefer,
@@ -451,6 +482,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 command: e.command(&b.key),
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
+                blocking: e.tasks.iter().any(|t| blocking(title(t))),
                 benefit: benefit_of(e.tasks.iter().map(title)),
             });
         }
@@ -480,8 +512,9 @@ pub struct Ground<'a> {
     pub repairs: Vec<super::repairs::Repair>,
     /// The open performance tasks no queue line names ([`super::unlisted`]).
     pub unlisted: Vec<Unlisted>,
-    /// The open process bugfixes of every active feature, `<key> <task>` ([`crate::guards::set_down_hooks::open_bugfix`]): the
-    /// class ranks across every feature, so one no queue line names is named as T313 names performance work.
+    /// The open process bugfixes of every active feature, `<key> <task>` ([`crate::guards::set_down_hooks::open_bugfix`]), the
+    /// blocking boxes among them (461 T228): the class ranks across every feature, so one no queue line names is named as T313
+    /// names performance work.
     pub bugfixes: BTreeSet<String>,
     /// The Makefile's targets, by which an unlisted task's kind is read ([`crate::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
@@ -562,6 +595,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 command: format!("make builder-brief T={id} F={key} KIND={kind}"),
                 perf: is_perf,
                 bugfix: bugfix(title),
+                blocking: blocking(title),
                 benefit: benefit_of([title.as_str()]),
             });
         }
@@ -590,6 +624,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             command: r.command(),
             perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
+            blocking: ours(&|_, x| blocking(x)),
             benefit: benefit_of(r.tasks.iter().filter_map(title)),
         });
     }
@@ -651,6 +686,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
         command: String::new(),
         perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
+        blocking: any(&|_, x| blocking(x)),
         benefit: benefit_of(
             tasks
                 .iter()
