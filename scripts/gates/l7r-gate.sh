@@ -113,10 +113,15 @@ stale() {
 # (below) names that build (`<tools>/good.<sha>/<name>`, a path a later refresh never rewrites) and a call handed it runs it the
 # same way, unwalked, its roots written as c-tree lines - a lane's or check tree's make done built its own l7r-gate here before
 # (about 44 s, measured 2026-11-29).
+# NOT FOR A SEAM'S CALL (461 T221): a call with the target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture, and the run's
+# exported shared build reached it here - its own binary unbuilt, its fake cargo never called, its refusals answered by develop's
+# gate (test-l7r-gate.1.sh: 37 of 85 checks red under make hooks-test, 2026-11-30) - the one arm of the redirect without the seam
+# rule the two above carry. A real call names no seam, so it is not touched.
 RUN=$BIN
 case ${L7R_GATE_FRESH:-} in
   "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
-    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] && RUN=$L7R_GATE_FRESH ;;
+    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] \
+      && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; } && RUN=$L7R_GATE_FRESH ;;
 esac
 if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$RUN" ] && [ -x "$RUN" ]; then
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then

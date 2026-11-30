@@ -164,6 +164,21 @@ check "no binary, L7R_GATE_NO_BUILD -> refused" 1 $?
 [ ! -e "$TMP/cargo.calls" ]; check "no binary, L7R_GATE_NO_BUILD -> no build tried" 0 $?
 case $OUT in *"L7R_GATE_NO_BUILD builds none"*) : ;; *) echo "FAIL  the no-build refusal says why: $OUT"; FAILED=1 ;; esac
 
+# ---- a seam's call is never handed the shared build (461 T221): `make hooks-test` exports L7R_GATE_FRESH naming the account's shared
+# build (`~/.cache/l7r-tools/good.<sha>/l7r-gate`, 461 T215) where the tree's sources match it, and the launcher ran it for a fixture's
+# call with the target or cargo seam - 37 of this shard's checks red under hooks-test, green when run alone. Asked here with a real
+# shared build where the account has one, so the shard is red without hooks-test's environment too; an opted-in fixture
+# (`L7R_TOOLS_DIR`, a scratch tools dir) is still handed its own.
+realhome=$(getent passwd "$(id -u)" | cut -d: -f6)
+shared=$(ls -1d "$realhome"/.cache/l7r-tools/good.*/l7r-gate 2>/dev/null | head -1)
+if [ -n "$shared" ] && [ -x "$shared" ]; then
+  OUT=$(L7R_GATE_FRESH="$shared" L7R_GATE_TARGET="$TMP/no-target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_NO_BUILD=1 "$STAMP" --version 2>&1)
+  check "a seam's call with the shared build exported: not handed it (its own, unbuilt, refused)" 1 $?
+else echo "skip  a seam's call with the shared build exported: this account has no shared build"; fi
+ST="$TMP/scratch-tools"; mkdir -p "$ST/good.abc"; printf '#!/usr/bin/env bash\necho "scratch tools $*"\n' > "$ST/good.abc/l7r-gate"; chmod +x "$ST/good.abc/l7r-gate"
+OUT=$(L7R_TOOLS_DIR="$ST" L7R_GATE_FRESH="$ST/good.abc/l7r-gate" L7R_GATE_TARGET="$TMP/no-target" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_NO_BUILD=1 "$STAMP" --version 2>&1)
+[ "$OUT" = "scratch tools --version" ]; check "a seam's call opted in (L7R_TOOLS_DIR): handed its scratch tools' build ($OUT)" 0 $?
+
 # ---- the run's fresh binary (feature 449 T205): `make hooks-test` names the fresh binary once (L7R_GATE_PRINT_FRESH=1) and exports it as
 # L7R_GATE_FRESH; a call whose binary is that one skips the walk of its sources - no build though they are newer - and writes their roots
 # to the read recorder's log as `c-tree` lines; any other binary walks and builds as before ------------------------------------------------
