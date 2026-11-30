@@ -31,7 +31,7 @@ const MODELS: [&str; 2] = ["opus", "sonnet"];
 const EFFORTS: [&str; 5] = ["low", "medium", "high", "xhigh", "max"];
 
 /// agent, model, effort.
-const TIERS: [(&str, &str, &str); 30] = [
+const TIERS: [(&str, &str, &str); 32] = [
     ("record-format", "opus", "medium"), // Sonnet missed at medium (R5) and at high (R7); opus/medium hit everything
     ("source-reader", "opus", "high"),   // Sonnet tried and missed: research R5
     ("quote-check", "opus", "medium"),
@@ -62,6 +62,8 @@ const TIERS: [(&str, &str, &str); 30] = [
     ("message-check", "sonnet", "medium"), // 451 T170: one short guard message against a fixed rubric (the brief: "pin it to the sonnet tier")
     ("size-exception", "opus", "high"), // 451 T184: adversarial judgment that no split keeps a page's content (the GM 2026-11-23)
     ("spec-amend", "opus", "high"), // 461 T129: drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
+    ("spec-cycle", "opus", "medium"), // 464 T84: runs the amend-judge loop, judging nothing itself; no tier measured (a GUESS)
+    ("tier-cycle", "opus", "medium"), // 464 T84: runs one tier review to its recorded reply, judging nothing itself (a GUESS)
 ];
 
 /// agent -> why it KEEPS the CLAUDE.md files. An entry here is a MEASURED case the GM approved, never a session's convenience: the

@@ -47,8 +47,13 @@ pub const DIR: &str = "reviews";
 /// A change's diff is cut at this many bytes, the rest named by its `git show` (GUESS knob: a reading aid for one agent's context
 /// over a whole batch; the median hand-in's diff is well under it).
 pub const DIFF_CAP: usize = 40_000;
-/// The agent the dispatch names: the plan review's.
+/// The agent the review runs on: the plan review's.
 pub const AGENT: &str = "spec-fidelity";
+/// The agent the ONE dispatch names (464 T84; the GM 2026-11-30: "I'm still seeing a LOT of chatter in this session"): it
+/// dispatches [`AGENT`] on the bundle, saves its reply, records it with `make tier-review` and writes its ledger row, and returns
+/// one line - so the coordinating session spends one dispatch and one wake on a review, not the loop's six turns
+/// (`.claude/agents/tier-cycle.md`).
+pub const CYCLE: &str = "tier-cycle";
 /// The feature a carried finding is filed under where the findings its fix-up answered name no one feature (464 T64): the tier's
 /// own, whose tooling the batch's landing runs.
 pub const HOME: &str = "464";
@@ -441,10 +446,25 @@ fn bundle(
 ) -> Result<(String, i32), String> {
     let (file, count, listed, carried) = write_bundle(common, tree, batch, named)?;
     Ok((format!(
-        "tier review: {count} change(s), {listed} with a Decisions list, {carried} carried by reference from an earlier review, bundled at {}\n  dispatch ONE `{AGENT}` agent (run_in_background), its prompt: `MODE 4, batched: read {} and reply as it says`; save its reply to a file, then\n  make tier-review DO=record BATCH={batch} REPLY=<the reply's file>\n",
+        "tier review: {count} change(s), {listed} with a Decisions list, {carried} carried by reference from an earlier review, bundled at {}\n  {}\n",
         file.display(),
-        file.display()
+        review_dispatch(common, &file, batch)
     ), 0))
+}
+
+/// The session's clone of the git common directory `common`: its parent (a clone's `.git`), or `common` where it has none.
+fn clone_of(common: &Path) -> &Path {
+    common.parent().unwrap_or(common)
+}
+
+/// The batch review's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle `file`.
+#[must_use]
+pub fn review_dispatch(common: &Path, file: &Path, batch: &str) -> String {
+    format!(
+        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `MODE review: CLONE={} BATCH={batch} BUNDLE={}` - it runs the `{AGENT}` MODE 4 review on the bundle, saves its reply, records it (make tier-review DO=record BATCH={batch} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        clone_of(common).display(),
+        file.display()
+    )
 }
 
 /// The fix-up check's bundle file of `batch`.
@@ -488,11 +508,13 @@ pub fn write_check(
     Ok(file)
 }
 
-/// The fix-up check's dispatch, as the command and the snapshot batch's ask both say it.
+/// The fix-up check's ONE dispatch, as the command and the snapshot batch's ask both say it: the [`CYCLE`] agent on the bundle
+/// `file`, the fix-up's `commit` as given (the owed line's is the full one, which `make tier-review DO=fixed` matches).
 #[must_use]
-pub fn check_dispatch(file: &Path, batch: &str, commit: &str) -> String {
+pub fn check_dispatch(common: &Path, file: &Path, batch: &str, commit: &str) -> String {
     format!(
-        "dispatch ONE `{AGENT}` agent (run_in_background), its prompt `MODE 4, the fix-up check: read {} and reply as it says`; save its reply to a file, then make tier-review DO=fixed BATCH={batch} COMMIT={commit} REPLY=<the reply's file>",
+        "dispatch ONE `{CYCLE}` agent (run_in_background), its prompt `MODE check: CLONE={} BATCH={batch} COMMIT={commit} BUNDLE={}` - it runs the `{AGENT}` MODE 4 fix-up check on the bundle, saves its reply, records it (make tier-review DO=fixed BATCH={batch} COMMIT={commit} REPLY=<the reply's file>), writes its ledger row and returns one line",
+        clone_of(common).display(),
         file.display()
     )
 }
@@ -508,7 +530,7 @@ fn check_bundle(
         format!(
             "tier review: {batch}'s fix-up {commit} is owed its check before it answers any finding (464 T28), bundled at {}\n  {}\n",
             file.display(),
-            check_dispatch(&file, batch, commit)
+            check_dispatch(common, &file, batch, commit)
         ),
         3,
     ))

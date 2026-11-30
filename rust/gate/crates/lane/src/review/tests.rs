@@ -59,6 +59,8 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     assert!(said
         .stdout
         .contains("make tier-review DO=record BATCH=464-1"));
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE review: CLONE={} BATCH=464-1 BUNDLE={}`", common.parent().unwrap().display(), bundle_path(&common, "464-1").display());
+    assert!(said.stdout.contains(&cycle), "{}", said.stdout);
     let bundled = std::fs::read_to_string(bundle_path(&common, "464-1")).unwrap();
     assert!(bundled.contains(
         "Decisions:\n- the snapshot frozen at idle: the task line\n- a knob: none named\n\n"
@@ -97,6 +99,8 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     let owed = run(&["fixed", "464-1", &fx], &common, tree);
     assert_eq!(owed.code, 3, "{}", owed.stderr);
     assert!(owed.stdout.contains("owed its check"), "{}", owed.stdout);
+    let cycle = format!("`tier-cycle` agent (run_in_background), its prompt `MODE check: CLONE={} BATCH=464-1 COMMIT={fx} BUNDLE=", common.parent().unwrap().display());
+    assert!(owed.stdout.contains(&cycle), "{}", owed.stdout);
     assert!(
         owed.stdout.contains(&format!(
             "make tier-review DO=fixed BATCH=464-1 COMMIT={fx} REPLY="

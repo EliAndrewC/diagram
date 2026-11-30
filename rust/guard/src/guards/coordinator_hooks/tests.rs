@@ -106,8 +106,9 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
     assert!(refused(
         &spec,
-        "subagent_type: \"spec-amend\", prompt: \"Feature 461 in "
+        "subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"CLONE="
     ));
+    assert!(refused(&spec, " FEATURE=461 WHAT=<what to draft> HEADING="));
     assert!(refused(
         &spec,
         "COORDINATOR_EDIT_OK=\"<why, two words or more>\" true  then edit within 10 minutes"
@@ -134,7 +135,7 @@ fn the_main_sessions_edit_of_a_spec_a_plan_or_code_is_refused_naming_its_route()
     ));
     assert!(refused(
         &ask(&event("Write", &write, &clone), &clone, 0.0),
-        &format!("Feature 463 in {}: ", clone.display())
+        &format!("CLONE={} FEATURE=463 ", clone.display())
     ));
     let book = json!({"notebook_path": clone.join("scripts/n.ipynb")});
     assert!(refused(
@@ -223,7 +224,7 @@ fn a_shell_write_is_judged_by_the_same_rule_as_an_edit() {
         "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
     ));
     let heredoc = "cat >> specs/461-lane/spec.md <<'EOF'\n## Amendment 3\nEOF";
-    assert!(refused(&bash(&clone, heredoc), "spec-amend"));
+    assert!(refused(&bash(&clone, heredoc), "spec-cycle"));
     let program =
         "python3 - <<'PY'\np='rust/guard/src/lib.rs'\ns=open(p).read()\nopen(p,'w').write(s)\nPY";
     assert!(refused(
@@ -335,8 +336,8 @@ fn make_carry_in_the_clone_needs_its_recorded_reason() {
 fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     let clone = Path::new("/clones/c");
     let spec = refusal(Rule::Spec, "specs/461-landing-lane/plan.md", true, clone);
-    assert!(spec.contains("Feature 461 in /clones/c: ") && spec.contains("before the command"));
-    assert!(spec.contains("the same agent, which writes its Review history line"));
+    assert!(spec.contains("CLONE=/clones/c FEATURE=461 ") && spec.contains("before the command"));
+    assert!(spec.contains("runs spec-amend and spec-fidelity to FAITHFUL"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
     // both forms of both rules name the repair of a carry's conflict as the escape's case

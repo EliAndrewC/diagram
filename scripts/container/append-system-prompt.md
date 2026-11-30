@@ -5,7 +5,7 @@ subagents**, every one defined in `.claude/agents/`: `building-review`, `claims-
 `entry-drift`, `escalation-check`, `fix-check`, `glyph-check`, `impl-drift`, `intro-check`,
 `modal-depiction`, `modal-form`, `modal-research`, `modal-triage`, `perf-audit`, `quote-check`, `record-format`,
 `record-style`, `research-pass`, `round-arbiter`, `settlement-review`, `size-audit`, `size-exception`, `source-applicability`, `source-filter`, `source-reader`,
-`spec-amend`, `spec-fidelity`, `spec-fidelity-verify`, `translation-check` and `work-budget`. When `CLAUDE.md`, a doc it points
+`spec-amend`, `spec-cycle`, `spec-fidelity`, `spec-fidelity-verify`, `tier-cycle`, `translation-check` and `work-budget`. When `CLAUDE.md`, a doc it points
 to or a `make` target's output calls for one of them, invoke it with the Agent tool without asking first.
 `perf-audit` (feature 129) is the ONLY agent that may pass `AS=perf-audit` to the review-record
 commands, and never writes those records itself; since feature 375 amendment 5 a performance band is a FLAG to

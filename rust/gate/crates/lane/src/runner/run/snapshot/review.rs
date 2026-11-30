@@ -3,7 +3,8 @@
 //! asks the batch's review as the lane crate's `review` records it (`l7r_gate_reviews::reviews::tier_review::state`):
 //!
 //! - OWED (no reply recorded): the bundle written (`crate::review::write_bundle`, `l7r-lane/reviews/<batch>.md`) and ONE `owed` line
-//!   naming the ONE `spec-fidelity` dispatch and the `make tier-review DO=record` that records its reply, the line carrying `review`
+//!   naming the ONE `tier-cycle` dispatch (464 T84: it runs `spec-fidelity` on the bundle and the `make tier-review DO=record` that
+//!   records its reply, and writes the ledger row), the line carrying `review`
 //!   (the bundle's path); the run ends with the batch OPEN - THE GATE RUN BESIDE IT (464 T66, [`beside_if`]): `make done` over the
 //!   candidate after the `owed` line, pushing nothing, its result kept on a `beside` line and read once the reply is recorded
 //!   ([`standing`], [`gated`], [`land_or_beside`]), so one fix-up is asked with both sets of reds. While it is owed a step and a resume pass the batch by
@@ -22,7 +23,8 @@
 //! - The fix-up's commit, ARRIVED at the batch's ref (`Fix::commit`), answers NOTHING YET (464 T28, the tier review's 5bd10f8d1c):
 //!   its CHECK is owed - the bundle written (`crate::review::write_check`: the open findings, then the fix-up's own Decisions list
 //!   and diff) and ONE `owed` line carrying `review` and `fixup` (the commit), naming the ONE dispatch and the `make tier-review
-//!   DO=fixed ... REPLY=` that records it; the batch held as an owed review is ([`waits`], [`poll`]), the second gate run beside the
+//!   DO=fixed ... REPLY=` that records it, both run by that `tier-cycle` agent; the batch held as an owed review is ([`waits`],
+//!   [`poll`]), the second gate run beside the
 //!   check as the first beside the review (464 T66). The reply recorded, a finding it
 //!   ANSWERED is fixed; one it left OPEN, or filed on the fix-up's own commit, stays red.
 //! - RED WITH THE FIX-UP SPENT ([`spent`]): an open finding is the red the fix-up's gate repeats (FR-004) - a finding on a change of
@@ -242,7 +244,7 @@ pub(in crate::runner::run) fn check_owed(l: &Lane, s: &Snap, commit: &str) -> Re
         s.id,
         l7r_gate_land::land::branches::short(s.d),
         l7r_gate_land::land::branches::short(commit),
-        crate::review::check_dispatch(&file, s.id, commit)
+        crate::review::check_dispatch(l.common, &file, s.id, commit)
     );
     let at = file.to_string_lossy().into_owned();
     l.append(
@@ -325,11 +327,10 @@ pub(in crate::runner::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
     let (file, count, _, _) = crate::review::write_bundle(l.common, s.tree, s.id, &[])?;
     let at = file.to_string_lossy().into_owned();
     let line = format!(
-        "lane: batch {} (develop's snapshot {}) waits - its tier review is owed (review-tier develop-to-main, FR-012), {count} change(s) bundled at {at}: dispatch ONE `{}` agent (run_in_background), its prompt `MODE 4, batched: read {at} and reply as it says`; save its reply to a file, then make tier-review DO=record BATCH={} REPLY=<the reply's file> - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
+        "lane: batch {} (develop's snapshot {}) waits - its tier review is owed (review-tier develop-to-main, FR-012), {count} change(s) bundled at {at}: {} - the lane's runner takes the batch at its next poll (make lane-start where none runs)",
         s.id,
         l7r_gate_land::land::branches::short(s.d),
-        crate::review::AGENT,
-        s.id
+        crate::review::review_dispatch(l.common, &file, s.id)
     );
     l.append("owed", &json!({"batch": s.id, "line": line, FIELD: at}))
 }

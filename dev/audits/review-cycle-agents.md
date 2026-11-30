@@ -1,0 +1,27 @@
+---
+kind: adopted
+title: the review loops dispatched once - the spec-cycle and tier-cycle agents
+for: the coordinating session spends one dispatch and one wake on a spec amendment or a batch's tier review, not the loop's turns, because a defined agent runs the loop and returns one line
+measured: 2026-11-29
+measurement: two headless probes (claude -p with --agents, a defined agent whose tools were Agent and Read): a foreground nested Agent call returned its reply in the same turn (PONG); a SendMessage to the nested agent resumed it but its reply came only as a later notice after the prober's turn had ended, the run timing out at 400 s - so each round's spec-amend is a fresh foreground dispatch, never a resumed one
+command: make rust-test CRATE=rust/gate/crates/lane ONLY="review::tests runner::run::tests::snapshot::review" (the owed lines and the DO=bundle and DO=fixed output name the tier-cycle prompt, the full commit in the check's); make rust-test CRATE=rust/guard ONLY=coordinator_hooks and bash tests/hooks/test-coordinator-hooks.sh (the spec refusal names the spec-cycle dispatch); make rust-test CRATE=rust/gate/crates/checks ONLY=checks::documents (both tiers pinned)
+falsifier: a spec-cycle or tier-cycle dispatch that ends STOPPED and the session runs the loop by hand after it more than twice a week, or the coordinator's turns per amendment (from its transcript) not falling below the six of a hand-run loop
+threshold: three hand-run loops after a STOPPED line in a week (a GUESS); both agents' opus at medium effort is a GUESS tier, unmeasured
+cost: per amendment or review one more agent (opus, medium) whose context holds the reviewers' replies; the reviewers' own cost unchanged
+last-audited: 2026-11-29
+cadence-days: 14
+covers: .claude/agents/spec-cycle.md
+covers: .claude/agents/tier-cycle.md
+---
+
+464 T84. The GM, 2026-11-30: "I'm still seeing a LOT of chatter in this session for stuff like > Agent ... is waiting on its own
+background work ... Is that not a change we've made yet?" and "also a lot of stuff about specs and such - I thought that was not a
+job for the main session anymore". 461 T129's thin coordinator refused the session's spec edits but left it running the loop:
+spec-amend, spec-fidelity, the verdict back, the verify round, the ledger rows, the task line - six turns and as many wakes a review.
+
+Weighed and not taken: Workflows in `.claude/workflows/` in the shape of `check-wave` (the probe showed a defined agent may
+dispatch agents, so the loop's judgment - read a verdict word, align a task line - can sit in an agent, which a script cannot do);
+`SendMessage` to keep spec-amend's context across rounds (its reply arrives only after the dispatcher's turn ends).
+
+Known limit: `make ledger-owed WRITE=` writes every owed pass of the session under one description, so either agent writes rows
+only where the passes listed are its own, and otherwise names them in its line for the session.

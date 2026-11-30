@@ -4,8 +4,8 @@
 //! carried, merged and hand-landed five changes itself, then promised to hand such work to agents "starting now". Three rules, each
 //! on the MAIN session alone:
 //!
-//! - (a) `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the dispatch of
-//!   the `spec-amend` agent (`.claude/agents/spec-amend.md`) with the feature;
+//! - (a) `spec`: a write of `specs/<feature>/spec.md` or `specs/<feature>/plan.md` in its clone is refused, naming the ONE dispatch
+//!   of the `spec-cycle` agent (`.claude/agents/spec-cycle.md`, 464 T84), which runs `spec-amend` and `spec-fidelity` to FAITHFUL;
 //! - (b) `code`: a write of a file under `rust/` or `scripts/` in its clone is refused ("the coordinator's own code changes go to a
 //!   builder", plan D13 - stated, unenforced until here), naming `make builder-brief`;
 //! - (c) `carry`: `make carry` run in its clone needs `CARRY_HERE_OK="<reason>"` in the command, as `make land` outside the lane
@@ -331,9 +331,9 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
             format!(
                 "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \
                  amendment, a new feature's first spec and each Review history line.\n\
-                 Dispatch it:  Agent(subagent_type: \"spec-amend\", prompt: \"Feature {feature} in {}: <what to draft, and the \
-                 heading of the request.md section it comes from>\")  then spec-fidelity on its commit, the verdict sent back to \
-                 the same agent, which writes its Review history line.\n\
+                 Dispatch it once:  Agent(subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"CLONE={} \
+                 FEATURE={feature} WHAT=<what to draft> HEADING=<the request.md section it comes from> [TASK=T<n>]\")  - it runs \
+                 spec-amend and spec-fidelity to FAITHFUL, writes the ledger rows, aligns the task line and returns one line.\n\
                  {escape}\n",
                 clone.display()
             )
