@@ -9,7 +9,14 @@ Usage (from the clone's root; KEPT is a directory of extracts this script wrote,
   python3 -I night-figures.py figures W0 W1 TASK_TIME_OUT [--kept DIR] [--json OUT.json]
   python3 -I night-figures.py extract W0 W1 DIR      # keep the night's sources (no content) for a rerun once they are gone
   python3 -I night-figures.py like REF.json W0 [W1] [--kept DIR] [--samples FILE ...]
-  python3 -I after-figures.py scan REF.json W0 [--kept DIR]   # 461 T198: slide a LIKE_MIN_H window's START from W0
+  python3 -I after-figures.py scan REF.json W0 [--kept DIR] [--net]   # 461 T198: slide a LIKE_MIN_H window's START from W0
+  python3 -I after-figures.py nettable REF.json W0 W1   # 461 T242: median load by trees held, gross and net of the gates, both windows
+
+  --net (461 T242)  the load the test compares is the median over the samples taken while NO gate ran - the gates' own runs taken
+                    out of both windows alike: the reference's landings (`make land`/`done` in the clone, the night) and the tiers'
+                    (every non-wait Phase step in a `-check` or `-land` tree, and any `land`, `done`, `check-tier`, `cohort-landing`
+                    step), each span widened by LIKE_NET_PAD seconds for load1's decay. The widened route's figure, the tiers'
+                    share (gross / net) and the band times it, is printed beside it.
 
   W0, W1          UTC ISO bounds, e.g. 2026-11-27T04:30:00Z 2026-11-27T14:29:00Z (half-open [W0, W1))
   TASK_TIME_OUT   a `make task-time SINCE=W0 UNTIL=W1` output, or its kept cut: tasks landed, the cross-blocking row and the
@@ -48,6 +55,10 @@ LIKE_MIN_H = float(os.environ.get('LIKE_MIN_H', '8'))
 LIKE_TREES_BAND = float(os.environ.get('LIKE_TREES_BAND', '0.5'))
 LIKE_LOAD_BAND = tuple(float(x) for x in os.environ.get('LIKE_LOAD_BAND', '0.75,1.25').split(','))
 STEP_S = 600
+# 461 T242: the seconds after a gate's step during which a sample still counts as the gate's (load1 is a one-minute average that
+# decays over a few minutes). GUESS; 0, 120 and 600 measured in dev/measurements/2026-11-30/461-t242-net-load/results.md.
+LIKE_NET_PAD = float(os.environ.get('LIKE_NET_PAD', '120'))
+GATE_MAKES = ('land', 'done', 'check-tier', 'cohort-landing', 'land-tooling')
 # THE LANE'S RESERVED HOLDER (461 T13, `shared::builder_pool::LANE`): its tree is the landing lane's, never a builder's, so neither the
 # replay nor the sampler's `held` counts it (461 T59: with it, 19:57Z-23:03Z on 2026-11-27 read 3.55 trees held against 2.94 builder
 # trees, and the sampler's mean 3.18, its binary started before T13 listing `lane` in 215 of 1,065 samples).
@@ -118,6 +129,44 @@ def sample_rows(kept, files=None):
                 out.append((ts(r['utc']), float(r['load1']), int(r['cores']),
                             sum(1 for h in r.get('held') or [] if h not in (LANE, CHECK))))
     return sorted(set(out))
+
+
+def gate_spans(pad=None):
+    """461 T242: the gates' run spans from the event log's Phase rows, merged, each widened by `pad` seconds: a non-wait step of a
+    gate target (GATE_MAKES) anywhere, or any non-wait step in a tier's tree (a clone ending `-check` or `-land`)."""
+    pad = LIKE_NET_PAD if pad is None else pad
+    sp = []
+    for f in glob.glob(f'{common_dir()}/l7r-events/*.jsonl'):
+        for line in opener(f):
+            if '"Phase"' not in line:
+                continue
+            try:
+                r = json.loads(line)
+            except ValueError:
+                continue
+            if r.get('ev') != 'Phase' or not r.get('t0') or not r.get('t1') or r.get('step') in ('slot-wait', 'slot-tell', 'end'):
+                continue
+            cl = r.get('clone') or ''
+            if r.get('make') in GATE_MAKES or cl.endswith('-check') or cl.endswith('-land'):
+                sp.append((ts(r['t0']), ts(r['t1']) + pad))
+    merged = []
+    for a, b in sorted(sp):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    return merged
+
+
+def gate_free(samples, spans):
+    import bisect
+    starts = [a for a, _ in spans]
+    out = []
+    for smp in samples:
+        i = bisect.bisect_right(starts, smp[0]) - 1
+        if not (i >= 0 and smp[0] < spans[i][1]):
+            out.append(smp)
+    return out
 
 
 # ---- the figures ---------------------------------------------------------------------------------------------------------
@@ -255,9 +304,9 @@ def extract(w0s, w1s, d):
 
 # ---- the likeness test ---------------------------------------------------------------------------------------------------
 
-def like_one(ref, rows, samples, w0, w1):
+def like_one(ref, rows, samples, w0, w1, net=None):
     tree_h, held, _ = concurrency(rows, w0, w1)
-    lf = load_figures(samples, w0, w1)
+    lf = load_figures(net if net is not None else samples, w0, w1)
     span = (w1 - w0) / 3600
     miss = []
     if span < LIKE_MIN_H:
@@ -270,8 +319,29 @@ def like_one(ref, rows, samples, w0, w1):
         miss.append('no sampler samples in the window')
     elif not lo <= load <= hi:
         miss.append(f'median load {load:.1f} outside {lo:.1f} to {hi:.1f}')
-    return {'w0': iso(w0), 'w1': iso(w1), 'span_h': span, 'tree_hours': tree_h, 'trees_held': held, 'load': load,
-            'like': not miss, 'miss': miss}
+    out = {'w0': iso(w0), 'w1': iso(w1), 'span_h': span, 'tree_hours': tree_h, 'trees_held': held, 'load': load,
+           'like': not miss, 'miss': miss}
+    if net is not None:                             # 461 T242: the gross load and the widened route's figures beside it
+        g = load_figures(samples, w0, w1)
+        out['gross'] = g and g['load_median']
+        out['net_n'] = lf['samples'] if lf else 0
+        out['all_n'] = g['samples'] if g else 0
+        share = (out['gross'] / load) if (g and load) else None
+        out['share'] = share
+        out['widened_like'] = bool(share and abs(held - ref['trees_held']) <= LIKE_TREES_BAND and span >= LIKE_MIN_H and
+                                   LIKE_LOAD_BAND[0] * ref['load_median_gross'] * share <= out['gross'] <=
+                                   LIKE_LOAD_BAND[1] * ref['load_median_gross'] * share)
+    return out
+
+
+def net_ref(ref, samples, spans):
+    """461 T242: the reference's load net of its own gates (the night's landings), from the live samples over its window."""
+    ref = dict(ref)
+    ref['load_median_gross'] = ref['load_median']
+    lf = load_figures(gate_free(samples, spans), ts(ref['w0']), ts(ref['w1']))
+    ref['load_median'] = lf['load_median']
+    ref['net_n'] = lf['samples']
+    return ref
 
 
 def show(r, ref):
@@ -323,17 +393,33 @@ def scan(argv):
     """461 T198: `like` anchors the window's start at W0; the first LIKE window after a switch may start later. Slide a window
     of exactly LIKE_MIN_H hours from W0 in STEP_S steps to the last sample; print each start's reading (one line) and the first
     LIKE window, or that none passes."""
+    netq = '--net' in argv
+    argv = [a for a in argv if a != '--net']
     kept = argv[argv.index('--kept') + 1] if '--kept' in argv else None
     pos = [a for i, a in enumerate(argv) if a != '--kept' and (i == 0 or argv[i - 1] != '--kept')]
     ref = json.load(open(pos[0]))
     rows, samples = pool_rows(kept), sample_rows(kept)
+    net = None
+    if netq:
+        spans = gate_spans()
+        net = gate_free(samples, spans)
+        ref = net_ref(ref, sample_rows(None), spans)
     print(f'knobs (GUESS, plan D12): LIKE_MIN_H={LIKE_MIN_H:g} (wall hours), LIKE_TREES_BAND={LIKE_TREES_BAND:g}, '
-          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g}; reference {ref["w0"]} to {ref["w1"]}')
+          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g}; reference {ref["w0"]} to {ref["w1"]}' +
+          (f'; --net: LIKE_NET_PAD={LIKE_NET_PAD:g} s, the reference\'s load net of its gates {ref["load_median"]:.1f} '
+           f'({ref["net_n"]} samples; gross {ref["load_median_gross"]:.1f})' if netq else ''))
     s, last, first = ts(pos[1]), (samples[-1][0] if samples else 0), None
+    widened = None
     while s + LIKE_MIN_H * 3600 <= last:
-        r = like_one(ref, rows, samples, s, s + LIKE_MIN_H * 3600)
+        r = like_one(ref, rows, samples, s, s + LIKE_MIN_H * 3600, net)
         load = 'none' if r['load'] is None else f'{r["load"]:.1f}'
-        print(f'{r["w0"]} {"LIKE" if r["like"] else "-"} trees {r["trees_held"]:.2f} load {load}')
+        extra = ''
+        if netq:
+            extra = (f' (net of gates, {r["net_n"]}/{r["all_n"]} samples) gross {r["gross"] or 0:.1f} share '
+                     f'{r["share"] or 0:.2f} widened {"LIKE" if r["widened_like"] else "-"}')
+            if r['widened_like'] and widened is None:
+                widened = r
+        print(f'{r["w0"]} {"LIKE" if r["like"] else "-"} trees {r["trees_held"]:.2f} load {load}{extra}')
         if r['like'] and first is None:
             first = r
         s += STEP_S
@@ -341,8 +427,34 @@ def scan(argv):
         show(first, ref)
         print(f'the first like {LIKE_MIN_H:g} h window from {pos[1]}')
         return 0
+    if widened:
+        print(f'the widened route alone passes: the first window {widened["w0"]} to {widened["w1"]}')
     print(f'NOT LIKE: no {LIKE_MIN_H:g} h window starting from {pos[1]} and ending by the last sample {iso(last)} passes')
     return 1
+
+
+def nettable(argv):
+    """461 T242: median load by trees held (the sampler's `held`), gross and net of the gates, the reference beside a window."""
+    ref = json.load(open(argv[0]))
+    samples, spans = sample_rows(None), gate_spans()
+    free = set(gate_free(samples, spans))
+    wins = (('reference', ts(ref['w0']), ts(ref['w1'])), ('window', ts(argv[1]), ts(argv[2])))
+    print(f'LIKE_NET_PAD={LIKE_NET_PAD:g} s; reference {ref["w0"]} to {ref["w1"]}; window {argv[1]} to {argv[2]}')
+    print('trees | ' + ' | '.join(f'{n} gross (n) | {n} net (n)' for n, _, _ in wins))
+    tab = {}
+    for n, a, b in wins:
+        S = [x for x in samples if a <= x[0] < b]
+        tab[n] = S
+        print(f'# {n}: {len(S)} samples, {sum(1 for x in S if x not in free)} ({sum(1 for x in S if x not in free) / max(1, len(S)):.0%}) '
+              f'while a gate ran')
+    for h in sorted({x[3] for S in tab.values() for x in S}):
+        cells = []
+        for n, _, _ in wins:
+            g = [x[1] for x in tab[n] if x[3] == h]
+            f = [x[1] for x in tab[n] if x[3] == h and x in free]
+            cells.append(f'{statistics.median(g):.1f} ({len(g)})' if g else '-')
+            cells.append(f'{statistics.median(f):.1f} ({len(f)})' if f else '-')
+        print(f'{h} | ' + ' | '.join(cells))
 
 
 if __name__ == '__main__':
@@ -357,5 +469,7 @@ if __name__ == '__main__':
         sys.exit(like(args))
     elif cmd == 'scan':
         sys.exit(scan(args))
+    elif cmd == 'nettable':
+        nettable(args)
     else:
         sys.exit(__doc__)
