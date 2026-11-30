@@ -133,6 +133,10 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/085-T235-T235.md` | 808 |
 | tasks-done.md | `tasks-done/086-T224-T224.md` | 1007 |
 | tasks-done.md | `tasks-done/087-T229-T229.md` | 1007 |
+| tasks-done.md | `tasks-done/088-T209-T209.md` | 778 |
+| tasks-done.md | `tasks-done/089-T196-T196.md` | 962 |
+| tasks-done.md | `tasks-done/090-T234-T234.md` | 624 |
+| tasks-done.md | `tasks-done/091-T200-T200.md` | 813 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
