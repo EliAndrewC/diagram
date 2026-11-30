@@ -926,6 +926,7 @@ D9's Stop rule (the main session's stop refused while the lane holds a waiting h
 
 ### T255 (<why: the finding or measurement that files it>)
 ### T250 (<why: the finding or measurement that files it>)
+### T254 (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
 
@@ -1127,6 +1128,7 @@ D9's Stop rule (the main session's stop refused while the lane holds a waiting h
 
 ### T258 Approach (checklist part A)
 ### T250 Approach (checklist part A)
+### T254 Approach (checklist part A)
 
 1. **The goal, in the world.** <the place as it should be>
 2. **The constraints.** <the FRs, decisions and pages it holds to>
