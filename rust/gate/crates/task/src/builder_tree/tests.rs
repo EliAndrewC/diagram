@@ -728,6 +728,7 @@ mod develop;
 mod filed;
 mod lane;
 mod park;
+mod repair;
 
 /// 461 T155: a batch's fix-up is handed out AT the batch's ref (`take ... at=<ref>`) - a cold tree and a warm one alike - and
 /// builds on no done commit: the batch's tasks' done refs wait on the lane, and applied over the batch they would stand twice. A

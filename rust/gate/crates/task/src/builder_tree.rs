@@ -70,7 +70,7 @@ use l7r_gate_reviews::reviews::closing::landing;
 
 use crate::{git, reply};
 
-const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha>]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
+const USAGE: &str = "usage: l7r-gate builder-tree take <tasks> <feature> [conflict-kept | at=<ref> [keep=merge|revert:<sha> | keep=pick:<sha>[,<sha>...]]] | release <tasks> [feature] | landed <feature> <tasks...> | list | pushed | drop <tree> | adopt <tree> [<tasks> <feature>] | lane | check [<commit>]\n";
 const RESERVED: &str = "builder-tree: refused - `lane` and `check` are the landing lane's and the correctness tier's reserved holders (feature 461 D1, D20): no task takes, frees or adopts a tree by them; the lane's tree joins by make builder-tree-adopt TREE=<its path> with no T=, the correctness tier's is made by its runner (builder-tree check)\n";
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
@@ -504,7 +504,7 @@ fn take(
         let built = if start.builds {
             crate::builder_done::build_on(p, &tree, tasks, feature, &holder, kept, env)
         } else {
-            keep::keep_in(&tree, keep, env)
+            keep::keep_in(p, &tree, &holder, keep, env)
         };
         if let Err(why) = built.map(|said| notes.push_str(&said)) {
             let _ = release(p, tasks, feature, env);
@@ -732,7 +732,7 @@ mod base;
 mod check;
 pub(crate) mod credentials;
 mod env;
-mod keep;
+pub(crate) mod keep;
 mod large;
 mod park;
 mod pushed;

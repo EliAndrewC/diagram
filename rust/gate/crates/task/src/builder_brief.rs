@@ -310,12 +310,19 @@ fn plan_read(task: &str) -> String {
 
 /// The words that take the brief's tree: an integrate repair's handout leaves its conflict in the tree, resolving it that builder's
 /// job (461 T95).
-fn take(a: &Ask, key: &str, repair: Option<&Repair>) -> Vec<String> {
+fn take(a: &Ask, key: &str, repair: Option<&Repair>, staged: bool) -> Vec<String> {
     let mut words = vec!["take".to_owned(), a.task.to_owned(), key.to_owned()];
     // the staged setting's integrate repairs stand at `staging` (464 T03): main merged in, or the change reverted, its conflict kept
     if let Some(keep) = repair.and_then(staged_keep) {
         words.push(format!("{}{STAGING}", builder_tree::AT));
         words.extend(keep);
+        return words;
+    }
+    // ...and its other repairs too, their ejected changes applied there uncommitted (464 T139: r77 stood at develop's tip, which held
+    // the change committed while staging held it reverted, so its hand-in carried only the fix)
+    if let Some(pick) = repair.filter(|_| staged).and_then(staged_pick) {
+        words.push(format!("{}{STAGING}", builder_tree::AT));
+        words.push(pick);
         return words;
     }
     if repair.is_some_and(|r| r.kind == repairs::INTEGRATE) {
@@ -350,6 +357,19 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
         ),
         _ => None,
     }
+}
+
+/// The keep of a repair's ejected changes at `staged` (464 T139): `keep=pick:<sha>,...`, none for an integrate entry (its own keep or
+/// its conflict-kept build), a fix-up (at its batch) or an entry ejecting nothing.
+fn staged_pick(r: &Repair) -> Option<String> {
+    (r.kind != repairs::INTEGRATE && r.kind != repairs::FIXUP && !r.changes.is_empty()).then(|| {
+        format!(
+            "{}{}:{}",
+            builder_tree::KEEP,
+            builder_tree::keep::PICK,
+            r.changes.join(",")
+        )
+    })
 }
 
 /// A staged integrate repair's line (464 T03): where the tree stands and what stands in it, or none where `r` is no such entry.
@@ -805,7 +825,7 @@ pub(crate) fn hinted(
     if let Some(pick) = &departed {
         let _ = writeln!(notes, "builder-brief: {key} {joined} departs from the scheduling policy's pick, {pick}, on SCHED_OK: {}", env.sched);
     }
-    let took = builder_tree::run(&take(&a, &key, repair.as_ref()), cwd, env);
+    let took = builder_tree::run(&take(&a, &key, repair.as_ref(), env.staged), cwd, env);
     if took.code != 0 {
         return took;
     }

@@ -463,6 +463,47 @@ pub(crate) fn handout_waits(
     Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n"))
 }
 
+/// `sha` built on by `tree`, held for `holder`: its `builds-on` line logged, which [`Found::unready`] reads so the hold's done
+/// supersedes the commit's refs, and an arbiter fix pending on it read in this tree too (461 T151), whose hand-in commits the work
+/// again.
+pub(crate) fn builds_on(p: &Pool, tree: &Path, holder: &str, sha: &str, env: &Env) {
+    builder_tree::log_line(
+        p,
+        &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
+    );
+    let _ = landing::built_on(&p.clone, tree, sha);
+}
+
+/// `sha` applied onto `tree` uncommitted by the no-commit carry's door (`env.apply`), `--stacked` over an earlier apply's staged
+/// paths: None where it ended verified, else what it said.
+pub(crate) fn apply_one(tree: &Path, sha: &str, stacked: bool, env: &Env) -> Option<String> {
+    let (program, args) = env
+        .apply
+        .split_first()
+        .map_or(("", &[][..]), |(p, a)| (p.as_str(), a));
+    let stacked: &[&str] = if stacked { &["--stacked"] } else { &[] };
+    let applied = Command::new(program)
+        .args(args)
+        .args(stacked)
+        .args(["", sha])
+        .current_dir(tree)
+        // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
+        .env_remove("L7R_GATE_TREE")
+        .stdin(std::process::Stdio::null())
+        .output()
+        .map_err(|e| format!("it did not start ({program}: {e})"));
+    match applied {
+        Ok(o) if o.status.success() => None,
+        Ok(o) => Some(format!(
+            "it exited {}:\n{}{}",
+            o.status.code().unwrap_or(-1),
+            String::from_utf8_lossy(&o.stdout),
+            String::from_utf8_lossy(&o.stderr)
+        )),
+        Err(why) => Some(why),
+    }
+}
+
 /// A HANDOUT BUILDS ON ITS TASKS' OWN DONE COMMITS NOT YET CARRIED (461 T09, plan D14): each of [`to_carry`]'s commits, oldest first,
 /// applied onto `tree` - just brought to the clone's HEAD and held for `holder` - uncommitted, by the no-commit carry's door
 /// (`env.apply`, T05's `l7r-gate land --carry --no-commit "" <sha>` run in the tree), and a `builds-on` line logged for each, which
@@ -492,14 +533,7 @@ pub(crate) fn build_on(
     let mut said = String::new();
     rest::clear(tree);
     let all = to_carry(&p.clone, feature, tasks);
-    let logged = |sha: &str| {
-        builder_tree::log_line(
-            p,
-            &json!({"utc": env.now, "event": BUILDS_ON, "tree": tree, "detail": holder, "commit": sha}),
-        );
-        // 461 T151: an arbiter fix pending on that commit is read in this tree too, whose hand-in commits the work again
-        let _ = landing::built_on(&p.clone, tree, sha);
-    };
+    let logged = |sha: &str| builds_on(p, tree, holder, sha, env);
     for (i, (sha, refs)) in all.iter().enumerate() {
         let subject = text(
             git(&p.clone, &["log", "-1", "--format=%s", sha])
@@ -512,31 +546,7 @@ pub(crate) fn build_on(
             sha.get(..10).unwrap_or(sha)
         );
         // (an empty `apply` never reaches here with a commit: [`handout_waits`] refused the handout first)
-        let (program, args) = env
-            .apply
-            .split_first()
-            .map_or(("", &[][..]), |(p, a)| (p.as_str(), a));
-        let stacked: &[&str] = if i == 0 { &[] } else { &["--stacked"] };
-        let applied = Command::new(program)
-            .args(args)
-            .args(stacked)
-            .args(["", sha.as_str()])
-            .current_dir(tree)
-            // the tree's own gate, as the pre-warm runs it: an inherited gate tree would read another tree's scripts
-            .env_remove("L7R_GATE_TREE")
-            .stdin(std::process::Stdio::null())
-            .output()
-            .map_err(|e| format!("it did not start ({program}: {e})"));
-        let failed = match applied {
-            Ok(o) if o.status.success() => None,
-            Ok(o) => Some(format!(
-                "it exited {}:\n{}{}",
-                o.status.code().unwrap_or(-1),
-                String::from_utf8_lossy(&o.stdout),
-                String::from_utf8_lossy(&o.stderr)
-            )),
-            Err(why) => Some(why),
-        };
+        let failed = apply_one(tree, sha, i > 0, env);
         let unmerged = || {
             text(
                 git(tree, &["diff", "--name-only", "--diff-filter=U"])

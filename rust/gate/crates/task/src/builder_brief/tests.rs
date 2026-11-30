@@ -747,7 +747,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     };
     assert_eq!(super::repair_line(&revert, std::path::Path::new("/nowhere")), format!("REPAIR r3 (batch 9001-4, integrate: revert cannot be made): your tree stands at staging's tip, {} reverted uncommitted, the record put back - resolve what stands unmerged, `git add` it, make it green. Read first: the revert git revert --no-commit of x on staging; in conflict: rust/lib.rs", "c".repeat(10)));
     assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&revert)),
+        super::take(&ask_of("T01"), "9001", Some(&revert), true),
         words(&[
             "take",
             "T01",
@@ -764,7 +764,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     };
     assert!(super::repair_line(&red, std::path::Path::new("/nowhere")).starts_with("REPAIR r3 (batch 9001-4, integrate: red merge of main): your tree stands at staging's tip, which holds the merge - fix the red on top. Read first: the gate's output /l/main-1.log"));
     assert_eq!(
-        super::take(&ask_of("r3"), "main", Some(&red)),
+        super::take(&ask_of("r3"), "main", Some(&red), true),
         words(&["take", "r3", "main", "at=refs/heads/staging"])
     );
     let with = Repair {
@@ -773,8 +773,29 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     };
     assert!(super::repair_line(&with, std::path::Path::new("/nowhere")).contains("(batch 9001-4, integrate: carried back, it stops): the lane ejected cccccccccc, applied in your tree uncommitted"));
     assert_eq!(
-        super::take(&ask_of("T01"), "9001", Some(&with)),
+        super::take(&ask_of("T01"), "9001", Some(&with), true),
         words(&["take", "T01", "9001", "conflict-kept"])
+    );
+    // 464 T139: a red repair's ejected changes are picked onto staging at `staged`, and built on at the start elsewhere
+    let fix = Repair {
+        kind: "fix".to_owned(),
+        why: "red".to_owned(),
+        changes: vec!["c".repeat(40), "d".repeat(40)],
+        ..with
+    };
+    assert_eq!(
+        super::take(&ask_of("T01"), "9001", Some(&fix), true),
+        words(&[
+            "take",
+            "T01",
+            "9001",
+            "at=refs/heads/staging",
+            &format!("keep=pick:{},{}", "c".repeat(40), "d".repeat(40))
+        ])
+    );
+    assert_eq!(
+        super::take(&ask_of("T01"), "9001", Some(&fix), false),
+        words(&["take", "T01", "9001"])
     );
 }
 
