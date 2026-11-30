@@ -98,3 +98,7 @@ The context (the session's words): the session had said it would favor landing o
 >
 > Either way, it sounds like you're saying that we're... what, filing a separate task for each issue found?  As opposed to a single builder tasked with "do everything necessary to reconcile these issues and land everything"?  Is that... good?  Like is that the best practice?  I certainly hope we're not doing something like "2 lint errors means 2 builders to fix them", and frankly if we find lint errors and then also a runner bug, then I'd expect those to all be fixed in the same task regardless, since putting up a task only for lint fixes when there are other things as well seems like a waste.  But maybe there's something I'm missing?  Like is this a best practice I'm not aware of?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I still see a ton of chatter in this main session, even though it's supposed to be for orchestration, with most of the stuff I'm seeing happening in subagents.  Why is that?  Are there tasks which are meant to fix that which STILL haven't been worked?
+<!-- END SOURCE -->
