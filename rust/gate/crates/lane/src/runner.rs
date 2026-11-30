@@ -320,6 +320,23 @@ fn spawn_command(launcher: &str, words: &[String]) -> std::process::Command {
     c
 }
 
+/// [`spawn_command`], told to build nothing where `unbuilt` ([`UNBUILT`], 461 T115): the lane's start and the correctness tier's
+/// (461 T192) where another holds the lane's tree.
+fn spawn_unbuilt(launcher: &str, words: &[String], unbuilt: bool) -> std::process::Command {
+    let mut c = spawn_command(launcher, words);
+    if unbuilt {
+        c.envs(UNBUILT.map(|k| (k, "1")));
+    }
+    c
+}
+
+/// The line a start that took no lock adds where the lane's tree was held by `by` ([`spawn_unbuilt`]); empty where it was not.
+fn unbuilt_why(by: Option<&str>) -> String {
+    by.map_or_else(String::new, |by| {
+        format!("lane: the lane's tree was held by {by}, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n")
+    })
+}
+
 /// THE PROGRAM THE RUNNER RUNS (461 T14, T12's "For T14"): the lane's tree's own `scripts/gates/l7r-gate.sh` - which builds that
 /// tree's `l7r-gate` where stale and `exec`s it, so the runner's argv is still `<target>/tool/l7r-gate lane --work <common>`, the
 /// stall watchdog's - where the pool's registry holds a lane's tree with the script; else `fallback`, the caller's binary (no lane's
@@ -520,11 +537,7 @@ fn start_built(
     let _ = std::fs::create_dir_all(common.join(log::DIR));
     close_inherited();
     let words = argv(exe, common);
-    let mut spawn = spawn_command(launcher, &words);
-    if unbuilt.is_some() {
-        spawn.envs(UNBUILT.map(|k| (k, "1")));
-    }
-    let spawned = spawn.spawn();
+    let spawned = spawn_unbuilt(launcher, &words, unbuilt.is_some()).spawn();
     if let Err(e) = spawned {
         return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
     }
@@ -536,9 +549,7 @@ fn start_built(
             0,
         );
     }
-    let why = unbuilt.map_or_else(String::new, |by| {
-        format!("lane: the lane's tree was held by {by}, so its tool was not built before the spawn (461 T115): a tree with no tool built starts no runner - run make lane-start again once its holder lets it go\n")
-    });
+    let why = unbuilt_why(unbuilt);
     reply(
         String::new(),
         format!(

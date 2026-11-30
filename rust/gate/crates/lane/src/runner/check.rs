@@ -3,7 +3,8 @@
 //! pid written there named only while that process holds it: [`super::holder_at`], T62's rule), started and stopped beside the
 //! lane's by `make lane-start` and `make lane-stop` (`lane.rs`), and from the `staged` base by every hand-in ([`super::on_hand_in`]).
 //! Its spawn is the lane's (`setsid`, `/dev/null` streams, none of the caller's descriptors or make variables) through the same
-//! program ([`super::runner_exe`]): the lane's start, just before it, built that program where stale.
+//! program ([`super::runner_exe`]), built where stale under the lane's tree's lock by this start itself - or, where another holds that
+//! tree, spawned told to build nothing, as the lane's start does (461 T115, T192; [`start`]).
 //!
 //! A START WITH NO TIERS' BRANCHES (`staging`, `develop`: `make tiers-init`) starts nothing and says so, exit 0 - the lane's start
 //! beside it stands. THE HOLD (`make lane-hold`) does not hold it: a hold is for a landing by hand, which writes main and the lane's
@@ -111,10 +112,35 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
             0,
         );
     }
+    // THE LANE'S TREE'S LOCK (461 T192, the lane's start's rule, 461 T113 and T115): the launcher spawned is the lane tree's, which
+    // builds a stale `l7r-gate` there before it `exec`s - so the build runs here, under the tree's lock, tried; where another holds
+    // the tree (a hand landing) nothing is built and the launcher is told to build nothing either (`UNBUILT`), the runner's compare
+    // rebuilding once it holds the lock (461 T184, `moved`)
+    let who = format!(
+        "the correctness tier's start (pid {}), building the lane's tree's tool",
+        std::process::id()
+    );
+    let held = match crate::tree_lock::take(common, &who) {
+        Ok(held) => held,
+        Err(e) => return reply(String::new(), e + "\n", 1),
+    };
+    let held_by = held.is_none().then(|| crate::tree_lock::holder(common));
+    let built = if held.is_some() {
+        super::prebuild(exe).map_err(|e| {
+            let log = super::built::keep(common, &e);
+            format!("{e}lane: the build's words are kept in {}\n", log.display())
+        })
+    } else {
+        Ok(())
+    };
+    drop(held);
+    if let Err(e) = built {
+        return reply(String::new(), e, 1);
+    }
     let _ = std::fs::create_dir_all(common.join(log::DIR));
     super::close_inherited();
     let words = argv(exe, common);
-    if let Err(e) = super::spawn_command(launcher, &words).spawn() {
+    if let Err(e) = super::spawn_unbuilt(launcher, &words, held_by.is_some()).spawn() {
         return reply(String::new(), format!("lane: {launcher}: {e}\n"), 1);
     }
     if super::within(wait_s, || holder(common).is_some()) {
@@ -128,8 +154,9 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
     reply(
         String::new(),
         format!(
-            "lane: started `{}`, but it holds no lock after {wait_s} s - run make lane-start again; a second failure is the runner's own (run it by hand to see why)\n",
-            words.join(" ")
+            "lane: started `{}`, but it holds no lock after {wait_s} s - run make lane-start again; a second failure is the runner's own (run it by hand to see why)\n{}",
+            words.join(" "),
+            super::unbuilt_why(held_by.as_deref())
         ),
         1,
     )
@@ -268,7 +295,10 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
 #[must_use]
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // the tools' mark (464 T62, `super::TOOLS`) reaches no check this runner runs: they judge staging by its tree's own build
-    std::env::remove_var(super::TOOLS);
+    // nor the build knobs a start under a held tree spawns it with (461 T192, `super::UNBUILT`): its checks build as they will
+    for k in super::UNBUILT.iter().chain(&[super::TOOLS]) {
+        std::env::remove_var(k);
+    }
     // 464 T89: as the lane's runner, a TERM to this pid alone ends its whole group, the checks it runs with it
     super::term::catch();
     work_cli_with(common, env, moved::exec_live)
@@ -433,3 +463,6 @@ mod moved;
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod start_tests;
