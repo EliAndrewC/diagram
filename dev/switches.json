@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "4",
-    "why": "461 T159's search: step 5 failed twice on disk throughput - first run io full 12-20% (2026-11-29 ~23:15Z); re-run after T213 io full 10.7% over 610 s, 38 of 61 reads past 5%, avg300 8.9 already at its start (461 T214, dev/measurements/2026-11-30/461-t214-tools-share) - the count settles at four",
+    "state": "3",
+    "why": "disk contention: the GM is running unrelated development in another container on the host (2026-11-30 ~05:00Z); io full avg300 9.1%, avg10 30%, past 461 T159's 5% stop at four builders - back to four when io full avg300 falls under 5%",
     "who": "Eli Courtwright",
-    "utc": "2026-11-30T01:00:06Z"
+    "utc": "2026-11-30T04:46:46Z"
   }
 }
