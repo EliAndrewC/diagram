@@ -1,0 +1,25 @@
+looks: 301, 2026-11-30T00:43:45Z to 2026-11-30T00:53:45Z
+
+| origin | compiler-looks | most at once | RSS max GiB | under a slot | episodes (tree: count, seconds each) |
+|---|---|---|---|---|---|
+| tool-rebuild | 968 | 17 | 4.07 | no, yes | ?: 5, 2,14,2,2,28; diagram-backlog: 1, 32; diagram-backlog-b1: 3, 56,42,30; diagram-backlog-b2: 1, 136; diagram-backlog-check: 4, 30,16,10,28; diagram-backlog-t270: 1, 14 |
+| checks:test | 267 | 7 | 1.89 | no, yes | ?: 2, 2,2; diagram-backlog-b2: 4, 36,8,10,18; diagram-backlog-check: 3, 58,104,4; diagram-backlog-t270: 1, 40; diagram-backlog-t271: 1, 52 |
+| prewarm | 176 | 3 | 1.28 | yes | diagram-backlog-b1: 5, 8,22,30,4,2; diagram-backlog-b2: 1, 82; diagram-backlog-t269: 3, 50,10,32 |
+| checks:cover | 20 | 3 | 0.92 | no, yes | ?: 1, 2; diagram-backlog-t271: 2, 14,4 |
+| checks:lint | 14 | 2 | 0.48 | yes | diagram-backlog-t271: 2, 10,16 |
+| guard-rebuild | 1 | 1 | 0.27 | yes | diagram-backlog-check: 1, 2 |
+
+looks with an unslotted compile beside a slotted one: 7 of 301; the most unslotted at once: 1 at 2026-11-30T00:44:41Z (9 compiler processes in all)
+
+l7r-* processes (every `lane` one, any other over 200 MB): pid, comm, args, first and last look, RSS MiB first / max / last
+  857523 l7r-gate lane --work --tier check /diagram/.clones/diagram- 2026-11-30T00:43:45Z - 2026-11-30T00:53:45Z (301 looks)  1291 / 1294 / 1294
+  1387051 l7r-gate lane --work /diagram/.clones/diagram-backlog/.git 2026-11-30T00:43:45Z - 2026-11-30T00:53:45Z (301 looks)  56 / 56 / 56
+  2788594 l7r-guard.good PreToolUse 2026-11-30T00:44:05Z - 2026-11-30T00:44:07Z (2 looks)  231 / 434 / 434
+  2858122 l7r-guard.good PreToolUse 2026-11-30T00:44:59Z - 2026-11-30T00:45:05Z (4 looks)  308 / 434 / 434
+  2871020 l7r-guard.good PreToolUse 2026-11-30T00:46:25Z - 2026-11-30T00:46:27Z (2 looks)  300 / 434 / 434
+  2925964 l7r-embed serve --cache /diagram/.specify/model-cache 2026-11-30T00:50:27Z - 2026-11-30T00:50:43Z (9 looks)  328 / 898 / 898
+  2961560 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p29 2026-11-30T00:50:45Z - 2026-11-30T00:50:51Z (4 looks)  230 / 898 / 649
+  2964243 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p29 2026-11-30T00:50:53Z - 2026-11-30T00:50:55Z (2 looks)  468 / 924 / 924
+  2968603 l7r-embed serve --cache /tmp/l7r-hooks-suite-l7r-gate.sh-p29 2026-11-30T00:50:57Z - 2026-11-30T00:50:59Z (2 looks)  304 / 898 / 898
+  other l7r-* over 200 MB: 12 processes, RSS max 924 MiB, median of their maxima 434 MiB
+  guard hook processes over 200 MB: at most 2 at one look (2026-11-30T00:46:27Z), 0.85 GiB together; looks with any: 11 of 301

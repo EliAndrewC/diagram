@@ -1,0 +1,16 @@
+compiler looks 1446
+gate launcher (a tree's own)     895  61.9%  most at once  16  RSS at once max 4.07 GiB
+slotted: checks:test             267  18.5%  most at once   7  RSS at once max 1.89 GiB
+slotted: prewarm                 176  12.2%  most at once   3  RSS at once max 1.28 GiB
+tools-refresh (develop)           73   5.0%  most at once   9  RSS at once max 1.69 GiB
+slotted: checks:cover             20   1.4%  most at once   3  RSS at once max 0.92 GiB
+slotted: checks:lint              14   1.0%  most at once   2  RSS at once max 0.48 GiB
+guard launcher                     1   0.1%  most at once   1  RSS at once max 0.27 GiB
+one tree's tool build at its most (tree: rustc, GiB):
+  ?: 9, 1.69
+  diagram-backlog: 2, 0.71
+  diagram-backlog-b1: 11, 1.82
+  diagram-backlog-b2: 15, 3.61
+  diagram-backlog-check: 7, 1.10
+  diagram-backlog-t270: 2, 0.42
+looks by trees building tools at once: {0: 113, 1: 158, 2: 28, 3: 2}
