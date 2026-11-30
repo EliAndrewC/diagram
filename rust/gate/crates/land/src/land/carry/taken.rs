@@ -1,4 +1,5 @@
 //! A change APPLIED AGAIN files no task line the base already holds (464 T134): after the no-commit form's pick ([`super::apply`]),
+//! and before the commit form commits (464 T137, [`picked`]),
 //! a `specs/*/tasks.md` the applied commit changes loses each task box the pick ADDED (against HEAD) whose id HEAD already holds
 //! with the same words - the box ticked or open alike - with the lines under it the pick added beside it, so the id stands once.
 //!
@@ -14,8 +15,9 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use super::super::unfinished::{git, lines};
-use super::spec_file;
+use super::super::unfinished::{git, index_paths, lines};
+use super::ledger::NO_UNION;
+use super::{spec_file, NO_DRIVER};
 
 /// A task box's id and its words: `- [ ] T126 words` or `- [x] T126 words` as `("T126", "words")`.
 fn task(line: &str) -> Option<(&str, &str)> {
@@ -136,6 +138,34 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
         ));
     }
     Ok(said)
+}
+
+/// THE COMMIT FORM'S CLEAN PICK (464 T137): `sha` picked onto `root`'s HEAD uncommitted, the boxes it filed again dropped
+/// ([`again`]), then committed as the pick would have - its message and authorship kept (`commit -C`), no hook run - or nothing
+/// committed where nothing is left staged (every change already in HEAD); the files so changed. WHY: `git cherry-pick` commits a
+/// clean pick at once, so T134's drop ran in the no-commit form alone and `make carry` of the r70 re-apply filed T126 twice.
+/// None where the pick did not apply cleanly, the tree as it was: a conflict is undone (`reset --merge`, the abort's own) for the
+/// carry's committed pick to meet it again and leave it standing for `--continue`, as it always has - a `-n` pick writes no
+/// `CHERRY_PICK_HEAD` to continue. Label: the algorithmically easier route (one pick more, on a conflict alone).
+pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
+    let pick = ["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", sha];
+    if git(root, &pick)?.0 != 0 {
+        if !index_paths(root)?.0.is_empty() {
+            git(root, &["reset", "-q", "--merge"])?;
+        }
+        return Ok(None);
+    }
+    let kept = again(root, sha)?;
+    if git(root, &["diff", "--cached", "--quiet"])?.0 != 0 {
+        let (rc, out) = git(root, &["commit", "-q", "--no-verify", "-C", sha])?;
+        if rc != 0 {
+            return Err(format!(
+                "the commit of {sha}'s pick failed: {}",
+                lines(&out).join(" | ")
+            ));
+        }
+    }
+    Ok(Some(kept))
 }
 
 #[cfg(test)]

@@ -560,3 +560,31 @@ fn a_re_applied_tick_and_a_taken_id_with_other_words_are_kept() {
     assert_eq!((boxed(&text, "T1"), boxed(&text, "T3")), (1, 2), "{text}");
     has(&text, "- [x] T1 ");
 }
+
+#[test]
+fn the_commit_form_files_no_task_line_the_base_already_holds() {
+    // RED FIRST (464 T137): `make carry`'s clean pick committed at once, so T134's drop ran in the no-commit form alone - the r70
+    // re-apply carried by the commit form left T126's box twice in the commit it made
+    let (_dir, root, sha) = re_applied("carry-r70", R70);
+    let root = &root;
+    let said = cli(&[String::new(), sha.clone()], root);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    has(
+        &said.stdout,
+        &format!("resolved {R70_TASKS} (a task line the base holds, dropped: T126)"),
+    );
+    let text = git(root, &["show", &format!("HEAD:{R70_TASKS}")]);
+    assert_eq!(boxed(&text, "T126"), 1, "{text}");
+    assert_eq!(text + "\n", R70[2]);
+    // one commit, the builder's: its author and subject kept, nothing left staged or standing
+    assert_eq!(
+        git(root, &["log", "-1", "--format=%an %at %s"]),
+        git(root, &["log", "-1", "--format=%an %at %s", &sha])
+    );
+    assert_eq!(git(root, &["rev-list", "--count", "HEAD^..HEAD"]), "1");
+    assert_eq!(
+        git(root, &["show", "--name-only", "--format=", "HEAD"]),
+        "rust/held.rs"
+    );
+    assert_eq!(git(root, &["status", "--porcelain"]), "");
+}

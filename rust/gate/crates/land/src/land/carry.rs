@@ -4,7 +4,8 @@
 //! carry-over of the parallel trials conflicted in the same two files, each time resolved by hand the same way.
 //!
 //! The commit carried is the tree's HEAD, or the one named; it is cherry-picked, never merged (the worktree's branch is not the
-//! clone's). With no tree and a commit named (`make carry COMMIT=<sha>`, 451 T397) the commit is looked for where the carry runs:
+//! clone's) - picked uncommitted first and committed with its own message and authorship, so a task line the base already holds is
+//! dropped before the commit ([`taken`], 464 T137). With no tree and a commit named (`make carry COMMIT=<sha>`, 451 T397) the commit is looked for where the carry runs:
 //! a linked worktree's commit is in the clone's own objects, and one `make builder-done` kept under `refs/l7r/done/` stays there
 //! after its tree's next handout, so no tree need be named for it. A conflict is resolved here only where keeping both sides is provably what a hand would do:
 //!
@@ -754,6 +755,10 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
         return Ok(0);
     }
     let before = git(root, &["rev-parse", "HEAD"])?.1.trim().to_owned();
+    // a clean pick dropped of the task lines the base holds before it commits (464 T137); a conflict picked below, as it always was
+    if let Some(kept) = taken::picked(root, &sha)? {
+        return end(root, &sha, &before, &kept, said);
+    }
     let (rc, out) = git(
         root,
         &[
@@ -797,6 +802,8 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
             }
             Ok(paths) => kept = paths,
         }
+        // a task line the base holds is not filed again by the resolved pick either (464 T137)
+        kept.extend(taken::again(root, &sha)?);
         let (rc, out) = git(root, &CONTINUE.split(' ').collect::<Vec<_>>())?;
         if rc != 0 && !skipped_empty(root)? {
             let why = lines(&out).join(" | ");
