@@ -50,6 +50,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | plan-done.md | `plan-done/021-T128-T176.md` | 64791 |
 | plan-done.md | `plan-done/022-T177-T214.md` | 64207 |
 | plan-done.md | `plan-done/023-T215-T244.md` | 54702 |
+| plan-done.md | `plan-done/024-T245-T245.md` | 2274 |
 | tasks-done.md | `tasks-done/001-T01-T59.md` | 65614 |
 | tasks-done.md | `tasks-done/002-T60-T152.md` | 64153 |
 | tasks-done.md | `tasks-done/003-T153-T173.md` | 7172 |
@@ -155,6 +156,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/103-T202-T202.md` | 858 |
 | tasks-done.md | `tasks-done/104-T244-T244.md` | 947 |
 | tasks-done.md | `tasks-done/105-T246-T246.md` | 742 |
+| tasks-done.md | `tasks-done/106-T245-T245.md` | 1033 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
