@@ -424,6 +424,24 @@ fn the_recorded_builder_count_is_read_by_the_queue_and_the_pool_and_the_environm
     crate::env::set("L7R_BUILDERS", "2");
     assert_eq!(builders(Some(t.path())), 2);
     crate::env::unset("L7R_BUILDERS");
+    // GUARD_EDIT_OK: feature 461 T231 - a count the clone's living sampler stepped to lowers the queue's count, never the pool's
+    // cap, and never raises it
+    let common = t.path().join(".git");
+    let pid = std::process::id();
+    let start = crate::builder_auto::began(std::path::Path::new("/proc"), pid).unwrap();
+    std::fs::write(
+        common.join(crate::builder_auto::SAMPLER_PID),
+        format!("{pid} {start}"),
+    )
+    .unwrap();
+    std::fs::write(common.join(crate::builder_auto::FILE), r#"{"count": 3}"#).unwrap();
+    assert_eq!(builders(Some(t.path())), 3);
+    assert_eq!(crate::builder_pool::cap("", Some(t.path())), 6);
+    std::fs::write(common.join(crate::builder_auto::FILE), r#"{"count": 9}"#).unwrap();
+    assert_eq!(builders(Some(t.path())), 6);
+    crate::env::set("L7R_BUILDERS", "5");
+    assert_eq!(builders(Some(t.path())), 5);
+    crate::env::unset("L7R_BUILDERS");
 }
 
 #[test]

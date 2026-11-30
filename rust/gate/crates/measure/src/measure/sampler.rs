@@ -24,10 +24,16 @@
 //! step-back bundle read every one, and `make speckit-todo` calls a clone active by the newest file's time - so a file written
 //! every ten seconds beside them would be scanned by every hook and keep an idle clone "active". None of them descends.
 //!
-//! THE SIZE BOUND, [`MAX_BYTES`], is 4 MiB: a line is about 280 bytes with four trees held (11,097 bytes for 40 samples, measured
-//! 2026-11-26), so a twelve-hour run at ten seconds is 4,320 lines, about 1.2 MB, and 4 MiB holds about 42 sampled hours. A start
+//! THE OTHER CONTAINERS (461 T230, `others.rs`): each sample also holds the host's pressure beside this container's own (`host`,
+//! `own`) and every other container's load read through `host-diag` (`others`, or `others_unknown` with why) - the one program a
+//! sample starts, killed past its timeout. THE COUNT'S OWN STEP (461 T231, `adjust.rs`): after each sample the builder count is
+//! stepped down one while another container is busy and back up once none has been; a sampler's end removes its stepped count.
+//!
+//! THE SIZE BOUND, [`MAX_BYTES`], is 16 MiB: a line was about 280 bytes with four trees held (11,097 bytes for 40 samples,
+//! measured 2026-11-26) and is about 1,000 with the host's pressure and four other containers (461 T230), so a twelve-hour run at
+//! ten seconds is 4,320 lines, about 4.3 MB, and 16 MiB holds about 46 sampled hours. A start
 //! that finds the file past the bound moves it to `mem-samples.1.jsonl` (the one before it dropped) and begins a new one, so
-//! sampling never ends for good at the bound and the two files together are at most 8 MiB, about 84 sampled hours; the report
+//! sampling never ends for good at the bound and the two files together are at most 32 MiB, about 92 sampled hours; the report
 //! reads both.
 
 use std::fmt::Write as _;
@@ -35,15 +41,19 @@ use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 
+// a process's start time, which the stepped count's reader shares (461 T231)
+use l7r_shared::builder_auto::{self, began};
 use l7r_shared::builder_pool;
 use serde_json::{json, Value};
 
 use crate::Reply;
 
+pub mod adjust;
+pub mod others;
 pub mod report;
 
 /// The pid file, in the git common directory: `<pid> <start time>`.
-pub const PID: &str = "l7r-sampler.pid";
+pub const PID: &str = builder_auto::SAMPLER_PID;
 /// The samples' folder, under the git common directory.
 pub const DIR: &str = "l7r-events/samples";
 /// The samples being written.
@@ -59,7 +69,7 @@ pub const EVERY_S: u64 = 10;
 /// longest, 2026-11-25/26, about ten hours), so a sampler nobody stops still ends.
 pub const MAX_H: u64 = 12;
 /// The size past which a sampler ends and the next start begins a new file (the module's note has the arithmetic).
-pub const MAX_BYTES: u64 = 4 << 20;
+pub const MAX_BYTES: u64 = 16 << 20;
 /// The anonymous memory, in GiB, a sample is counted over unless `L7R_MEM_MARGIN_GIB` says otherwise. GUESS: 3 GiB under the
 /// 10 GiB limit, the margin the two- and three-builder runs of 2026-11-26 were read against (peaks 6.3 and 6.4 GiB); a knob.
 pub const MARGIN_GIB: f64 = 7.0;
@@ -94,6 +104,12 @@ pub struct Env {
     pub first: Option<u64>,
     /// Replaces this process by the program and arguments given; what it returns is why it could not.
     pub exec: fn(&[String]) -> std::io::Error,
+    /// The `host-diag` client and its words before the host's command (`others.rs`); empty: none, every reading unknown.
+    pub host_diag: Vec<String>,
+    /// The milliseconds a `host-diag` call may take.
+    pub host_timeout_ms: u64,
+    /// The builders' ceiling where a test names it; none: the tiers' setting, read each sample.
+    pub ceiling: Option<usize>,
 }
 
 impl Env {
@@ -124,12 +140,34 @@ impl Env {
             exe: Some(exe),
             first: None,
             exec: exec_live,
+            host_diag: host_diag(std::env::var("L7R_HOST_DIAG").ok().as_deref()),
+            host_timeout_ms: var("L7R_HOST_DIAG_MS")
+                .parse()
+                .unwrap_or(others::TIMEOUT_MS),
+            ceiling: None,
         }
+    }
+
+    /// The builders' ceiling (461 T231): the count the tiers record for this clone (`make builders-set`).
+    fn ceiling(&self) -> usize {
+        self.ceiling.unwrap_or_else(|| {
+            let clone = l7r_shared::tiers::clone_of(&self.common);
+            l7r_shared::builder_queue::recorded(Some(&clone), l7r_shared::builder_queue::BUILDERS)
+        })
     }
 
     fn samples(&self) -> PathBuf {
         self.common.join(DIR).join(FILE)
     }
+}
+
+/// The `host-diag` client: `L7R_HOST_DIAG` where set (empty there: none, `0` too), else [`others::HOST_DIAG`] where it is a file.
+fn host_diag(given: Option<&str>) -> Vec<String> {
+    let path = given.unwrap_or(others::HOST_DIAG);
+    if path.is_empty() || path == "0" || !Path::new(path).is_file() {
+        return Vec::new();
+    }
+    vec![path.to_owned()]
 }
 
 /// This process replaced by `argv`'s program, `exec(3)`: it returns only where that failed.
@@ -223,16 +261,6 @@ fn largest(proc: &Path) -> Option<(String, u64)> {
         .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
 }
 
-/// The start time of process `pid` (the 22nd field of its `stat`, read after the command name's last `)`); none where it is gone
-/// or a zombie.
-fn began(proc: &Path, pid: u32) -> Option<u64> {
-    let text = read(&proc.join(pid.to_string()).join("stat"));
-    let mut fields = text.rsplit_once(')')?.1.split_whitespace();
-    let state = fields.next()?;
-    let start = fields.nth(18)?.parse().ok()?;
-    (state != "Z").then_some(start)
-}
-
 /// What the pid file names: a pid and its start time.
 fn named(env: &Env) -> Option<(u32, u64)> {
     let text = read(&env.common.join(PID));
@@ -295,10 +323,29 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         fields.insert("top".to_owned(), Value::from(comm));
         fields.insert("top_rss".to_owned(), Value::from(rss));
     }
+    let (host, own) = others::psi(&env.proc, &env.cgroup);
     if let Some(fields) = row.as_object_mut() {
         fields.retain(|_, v| !v.is_null());
+        for (key, place) in [("host", host), ("own", own)] {
+            if place.as_object().is_some_and(|o| !o.is_empty()) {
+                fields.insert(key.to_owned(), place);
+            }
+        }
     }
     row
+}
+
+/// The other containers' reading through `host-diag` (`others.rs`), or why there is none.
+fn host_reading(env: &Env) -> Result<String, String> {
+    if env.host_diag.is_empty() {
+        return Err(format!(
+            "no client ({} is not there, or L7R_HOST_DIAG names none)",
+            others::HOST_DIAG
+        ));
+    }
+    let mut argv = env.host_diag.clone();
+    argv.push(others::SCRIPT.to_owned());
+    others::call(&argv, std::time::Duration::from_millis(env.host_timeout_ms))
 }
 
 /// `line` at the end of `path`; a line that cannot be written is lost, never an error of the sampler's - and its folder is not
@@ -379,6 +426,8 @@ pub fn work(
             env.every_s
         ),
     );
+    let mut last = others::Last::new();
+    let mut adjuster = adjust::Adjuster { hist: Vec::new() };
     let why = loop {
         let at = clock();
         if read(&pid) != mine {
@@ -394,11 +443,20 @@ pub fn work(
             // returns only where the re-run failed (a build mid-write): sample on in this code, and ask again at the next sample
             let _ = (env.exec)(&rerun(env, exe, first));
         }
-        append(&env.samples(), &sample(env, at).to_string());
+        let mut row = sample(env, at);
+        let got = host_reading(env);
+        let own_mem = read(&env.cgroup.join("memory.current")).trim().parse().ok();
+        others::add(&mut row, got, own_mem, at, &mut last);
+        append(&env.samples(), &row.to_string());
+        if let Some(said) = adjuster.after(&env.common, &row, at, env.ceiling(), env.every_s) {
+            append(&dir.join(LOG), &said);
+        }
         nap(env.every_s);
     };
     if read(&pid) == mine {
         let _ = std::fs::remove_file(&pid);
+        // its stepped count goes with it (461 T231): the next sampler starts at the ceiling
+        let _ = std::fs::remove_file(builder_auto::path(&env.common));
     }
     append(
         &dir.join(LOG),
@@ -512,9 +570,21 @@ fn status(env: &Env) -> Reply {
         |pid| format!("sampler: running (pid {pid}), a sample every {} s", env.every_s),
     );
     let log = read(&env.common.join(DIR).join(LOG));
+    let stepped = builder_auto::record(&env.common).map_or_else(
+        || "the builder count is not stepped (461 T231): the tiers' setting stands".to_owned(),
+        |r| {
+            format!(
+                "the builder count is stepped to {} of {} since {}: {}",
+                r["count"],
+                r["ceiling"],
+                r["utc"].as_str().unwrap_or("?"),
+                r["why"].as_str().unwrap_or("?")
+            )
+        },
+    );
     reply(
         format!(
-            "{state}\nsampler: {} holds {} lines, {} bytes (its bound {})\nsampler: last, {}\n",
+            "{state}\nsampler: {} holds {} lines, {} bytes (its bound {})\nsampler: last, {}\nsampler: {stepped}\n",
             file.display(),
             read(&file).lines().count(),
             size(&file),

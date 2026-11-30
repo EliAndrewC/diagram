@@ -37,13 +37,14 @@ use super::{reply, Env, DIR, FILE, KEPT};
 use crate::Reply;
 
 pub mod beside;
+pub mod contention;
 use beside::Beside;
 
 /// The seconds between two samples past which the pair is a gap. GUESS: twelve of the default interval, so a late sample under
 /// load is no gap and a stopped sampler is.
 pub const GAP_S: f64 = 120.0;
 
-const GIB: f64 = 1_073_741_824.0;
+pub(super) const GIB: f64 = 1_073_741_824.0;
 
 /// One line of either form as the sampler's fields: the hand loop's `load` is `load1` and its `builders` the count held.
 fn fields(line: &str) -> Option<Map<String, Value>> {
@@ -79,7 +80,7 @@ fn fields(line: &str) -> Option<Map<String, Value>> {
 }
 
 /// A sample as the report reads it: its time, its bucket and its numbers.
-struct Sample {
+pub(super) struct Sample {
     utc: String,
     at: f64,
     held: Option<u64>,
@@ -161,7 +162,7 @@ impl Bucket {
     }
 }
 
-fn median(sorted: &[f64]) -> f64 {
+pub(super) fn median(sorted: &[f64]) -> f64 {
     let n = sorted.len();
     if n % 2 == 1 {
         sorted[n / 2]
@@ -386,7 +387,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     let _ = writeln!(out, "  gaps: {gaps} (two samples more than {GAP_S:.0} s apart, or a counter that fell: the stall and OOM kills across one are in no row); lines that are no sample: {skipped}");
     let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)");
     let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top (none before 461 T163)");
-    out
+    out + &contention::lines(window, &env.common)
 }
 
 /// `report [--since <ISO UTC>] [--until <ISO UTC>] [--log <file>]...`: the clone's samples, or each log, as its table.

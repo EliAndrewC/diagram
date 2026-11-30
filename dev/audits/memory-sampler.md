@@ -7,7 +7,7 @@ measurement: the real sampler in the clone diagram-backlog, 20:52:11 to 21:02:51
 command: make sampler (running or not, lines, size); make sampler-report [SINCE=<ISO UTC>] [UNTIL=<ISO UTC>]; make sampler-report LOG="$(echo dev/measurements/2026-11-26/builder-count/mem-samples-*.log)" (the 2026-11-26 baseline); awk '{print $14+$15}' /proc/$(cut -d' ' -f1 "$(git rev-parse --path-format=absolute --git-common-dir)/l7r-sampler.pid")/stat (its CPU, clock ticks); make rust-test CRATE=rust/gate/crates/measure (measure::sampler::tests)
 falsifier: the sampler's own cost showing in make task-time (a category or a program's minutes that are the sampler's), its CPU past five seconds an hour of sampling, a report that disagrees with the cgroup's memory.peak (its line "memory.current: sampled peak ... DISAGREE", or memory.peak risen in a window far past the sampled peak, which is a spike between two samples), a batch of builders found unsampled, or two samplers of one clone alive at once
 threshold: one DISAGREE line, one batch of builders with no samples in its window, or the sampler's CPU over 5 s an hour (any reopens it); memory.peak risen more than 1 GiB past the sampled memory.current peak in a window reopens the interval, L7R_SAMPLE_S
-cost: one process a clone for at most twelve hours a start, 7.2 MiB resident; a sample is ten small reads of the cgroup's files and /proc, one read of the pool registry and one comm file a process (41 processes here), 0.9 ms of CPU; at most 8 MiB of samples a clone (two files of 4 MiB); a handout runs one more program, the start, 0.39 s where it starts a sampler and less where one runs
+cost: one process a clone for at most twelve hours a start, 7.2 MiB resident; a sample is ten small reads of the cgroup's files and /proc, one read of the pool registry and one comm file a process (41 processes here), 0.9 ms of CPU; at most 8 MiB of samples a clone (two files of 4 MiB); since 461 T230 also one host-diag call a sample (dev/audits/host-contention.md) and at most 32 MiB (two files of 16 MiB, a line about 1,000 bytes); a handout runs one more program, the start, 0.39 s where it starts a sampler and less where one runs
 last-audited: 2026-11-26
 cadence-days: 30
 covers: rust/gate/crates/measure/src/measure/sampler.rs
@@ -28,7 +28,8 @@ and `make sampler-report` reads a window.
 
 **The knobs.** The interval (`L7R_SAMPLE_S`, 10 s) is the hand loop's, kept so the kept logs and the sampler's compare sample
 for sample; it is the knob to lower if `memory.peak` rises past what the samples saw. The hours (`L7R_SAMPLE_MAX_H`, 12) are a
-GUESS: longer than any batch run so far, so a sampler nobody stops still ends. The size bound (4 MiB) is arithmetic: a line is
+GUESS: longer than any batch run so far, so a sampler nobody stops still ends. The size bound (16 MiB since 461 T230, whose host and
+other-container figures bring a line to about 1,000 bytes; before it 4 MiB) was arithmetic: a line is
 about 280 bytes with four trees held, a twelve-hour run 4,320 lines and about 1.2 MB, so one file holds about 42 sampled hours;
 a start that finds the file past the bound moves it to `mem-samples.1.jsonl` and begins a new one, so sampling never ends for
 good at the bound and a clone keeps at most 8 MiB. The margin (`L7R_MEM_MARGIN_GIB`, 7) is a GUESS knob: 3 GiB under the limit,

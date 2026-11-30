@@ -739,10 +739,18 @@ pub fn flagged(b: &Board, i: usize, known: &BTreeSet<String>, pad: &str) -> Stri
 }
 
 /// The settled builder count of the clone holding `at`: `L7R_BUILDERS`, else the count recorded there ([`recorded`]), else
-/// [`BUILDERS`].
+/// [`BUILDERS`] - the recorded one lowered to the count the clone's sampler stepped to while another container is busy
+/// (`crate::builder_auto`, 461 T231), never raised past it; the pool's cap and the sweep's warm trees read [`recorded`] unlowered.
+// GUARD_EDIT_OK: feature 461 T231 - the queue's count lowered to the sampler's stepped count
 #[must_use]
 pub fn builders(at: Option<&Path>) -> usize {
-    count(&crate::env::var("L7R_BUILDERS"), at, BUILDERS)
+    if let Ok(n) = crate::env::var("L7R_BUILDERS").parse() {
+        return n;
+    }
+    let stepped = at
+        .and_then(crate::tiers::common_of)
+        .and_then(|c| crate::builder_auto::read(&c));
+    crate::builder_auto::within(recorded(at, BUILDERS), stepped)
 }
 
 /// A BUILDER COUNT, AS EVERY READER TAKES IT (461 T161): `var`, an environment knob's value, where it names a number - the

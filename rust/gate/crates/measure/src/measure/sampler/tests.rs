@@ -87,6 +87,9 @@ pub(super) fn world(tag: &str) -> (TempDir, Env) {
         exe: None,
         first: None,
         exec: told,
+        host_diag: Vec::new(),
+        host_timeout_ms: 1000,
+        ceiling: Some(4),
     };
     (dir, env)
 }
@@ -103,7 +106,8 @@ fn a_sample_reads_the_cgroup_and_proc_and_leaves_out_what_its_file_does_not_give
         json!({
             "utc": "2026-11-26T12:00:00Z", "anon": 2_147_483_648_u64, "cur": 8_589_934_592_u64, "peak": 9_663_676_416_u64,
             "max": 10_737_418_240_u64, "mem_some_us": 4_000_000, "mem_full_us": 1_000_000, "cpu_some_us": 7_000_000,
-            "load1": 15.74, "cores": 22, "oom_kill": 3, "rustc": 2, "held": ["451 T274", "451 T1,T2"]
+            "load1": 15.74, "cores": 22, "oom_kill": 3, "rustc": 2, "held": ["451 T274", "451 T1,T2"],
+            "host": {"cpu_some": [8.95, 9.13, 8.84]}, "own": {"mem_full": [0.0, 0.0, 0.0]}
         })
     );
     // no limit, no CPU pressure file, no pool, a pressure file with no such line: left out, never a zero
@@ -174,13 +178,13 @@ fn the_loop_samples_until_its_hours_are_up_and_removes_its_pid_file() {
 #[test]
 fn the_loop_ends_at_the_size_bound_and_when_the_pid_file_names_another() {
     let (_dir, mut env) = world("bound");
-    env.max_bytes = 400;
+    env.max_bytes = 800;
     let why = looped(&env, &mut |_| ());
     assert_eq!(
         why,
         "the samples file is past its size bound - the next start begins a new one"
     );
-    // each line is under 400 bytes and two are over: the second sample passed the bound, the third was never taken
+    // each line is under 800 bytes and two are over (461 T230's host and others figures among them): the second sample passed the bound, the third was never taken
     assert_eq!(lines(&env.samples()).len(), 2);
     assert!(!env.common.join(PID).exists());
     // another sampler writes the pid file during the first nap: this one ends and leaves the file to it
@@ -583,3 +587,5 @@ fn the_door_takes_the_first_start_and_the_real_re_run_says_why_it_failed() {
         std::io::ErrorKind::NotFound
     );
 }
+
+mod contention;

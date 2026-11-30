@@ -1,0 +1,182 @@
+//! THE BUILDER COUNT ADJUSTS ITSELF (feature 461 T231; the GM 2026-11-30, on contention between containers; on 2026-11-30 the
+//! session stepped from four builders to three by hand when the GM's other container ran). After each sample the sampler asks
+//! [`decide`] over the samples of the last [`HOST_UP_S`], and a step is written to the stepped count the queue's count reads
+//! (`l7r_shared::builder_auto`), a `knob` line of the lane's log (`knob` `builders-auto`, `from`, `to`, `why`, `who` the sampler,
+//! and its `figures`, as `make builders-set`'s line is written) and a line of `sampler.log`.
+//!
+//! - DOWN ONE while another container is busy - any `others` entry's io full avg60 over [`OTHER_IO_FULL60_PCT`] or its CPU over
+//!   [`OTHER_CPU_CORES`] - or while the host's io full avg300 has stayed over [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`] (461 T159's stop).
+//! - UP ONE once no other container has been busy for [`QUIET_S`] and the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
+//!   [`HOST_UP_S`].
+//! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
+//!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
+//! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
+//!   theirs, still steps the count down. A window held needs samples back to its start: a sampler started or rebuilt (its history
+//!   is in its memory) waits a window out before an up or a host step.
+//!
+//! Every threshold is a GUESS knob (`dev/audits/builder-count-auto.md`).
+
+use std::fmt::Write as _;
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use l7r_shared::builder_auto;
+
+/// Another container's io full avg60, percent, past which it is busy. GUESS (the GM's task line, 461 T231): the GM's other
+/// container read 16.5 while compiling and 1.6 to 4.1 idle-ish on 2026-11-30.
+pub const OTHER_IO_FULL60_PCT: f64 = 3.0;
+/// Another container's CPU, cores, past which it is busy. GUESS (461 T231's line): a build uses many cores, a session at rest a
+/// fraction of one.
+pub const OTHER_CPU_CORES: f64 = 2.0;
+/// The host's io full avg300, percent, over which the count steps down once it has stayed so [`HOST_DOWN_S`]. GUESS: 461 T159's
+/// stop.
+pub const HOST_DOWN_PCT: f64 = 5.0;
+/// The seconds the host's io must stay over [`HOST_DOWN_PCT`]. GUESS (461 T231's line: "for 10 min").
+pub const HOST_DOWN_S: u64 = 600;
+/// The host's io full avg300, percent, under which the count may step back up. GUESS (461 T231's line).
+pub const HOST_UP_PCT: f64 = 3.0;
+/// The seconds the host's io must stay under [`HOST_UP_PCT`]. GUESS (461 T231's line: "under 3% for 20 min").
+pub const HOST_UP_S: u64 = 1200;
+/// The seconds no other container may be busy before a step up. GUESS (461 T231's line: "when none has been for 10 min").
+pub const QUIET_S: u64 = 600;
+/// The fewest seconds between two steps. GUESS: an avg300 needs about five minutes to show a step, so ten lets it settle.
+pub const STEP_GAP_S: u64 = 600;
+
+/// One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
+#[derive(Debug, Clone, PartialEq)]
+pub struct Seen {
+    pub at: u64,
+    pub host300: Option<f64>,
+    /// Each busy other container: its id, io full avg60 and cores.
+    pub busy: Vec<(String, f64, f64)>,
+}
+
+/// A sample's row read as [`Seen`] at `at`.
+#[must_use]
+pub fn seen(row: &Value, at: u64) -> Seen {
+    let host300 = row["host"]["io_full"][2].as_f64();
+    let busy = row["others"]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|o| {
+            let io = o["io_full"][1].as_f64().unwrap_or(0.0);
+            let cores = o["cpu_cores"].as_f64().unwrap_or(0.0);
+            (io > OTHER_IO_FULL60_PCT || cores > OTHER_CPU_CORES)
+                .then(|| (o["id"].as_str().unwrap_or("?").to_owned(), io, cores))
+        })
+        .collect();
+    Seen { at, host300, busy }
+}
+
+/// A step: the count to, and why.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Step {
+    pub to: usize,
+    pub why: String,
+}
+
+/// Whether every sample of `hist` in the `window` seconds before `now` holds `ok`, and the history reaches back that far (its
+/// first sample within `every` of the window's start).
+fn held(hist: &[Seen], now: u64, window: u64, every: u64, ok: impl Fn(&Seen) -> bool) -> bool {
+    let from = now.saturating_sub(window);
+    let reaches = hist.first().is_some_and(|f| f.at <= from + every);
+    reaches && hist.iter().filter(|s| s.at >= from).all(ok)
+}
+
+/// THE RULE (the module's note): `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the tiers'
+/// setting, `last_step` when the last step was (none: never), `every` the interval.
+#[must_use]
+pub fn decide(
+    hist: &[Seen],
+    count: usize,
+    ceiling: usize,
+    last_step: Option<u64>,
+    every: u64,
+) -> Option<Step> {
+    let now = hist.last()?;
+    if last_step.is_some_and(|t| now.at < t + STEP_GAP_S) {
+        return None;
+    }
+    let floor = builder_auto::FLOOR.min(ceiling);
+    let host_hot = held(hist, now.at, HOST_DOWN_S, every, |s| {
+        s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
+    });
+    if count > floor && (!now.busy.is_empty() || host_hot) {
+        let mut why = String::new();
+        for (id, io, cores) in &now.busy {
+            let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
+        }
+        if host_hot {
+            let _ = write!(
+                why,
+                "{}host io full avg300 over {HOST_DOWN_PCT}% for {} min ({:.1}% now)",
+                if why.is_empty() { "" } else { "; " },
+                HOST_DOWN_S / 60,
+                now.host300.unwrap_or(0.0)
+            );
+        }
+        return Some(Step { to: count - 1, why });
+    }
+    let quiet = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
+    let host_calm = held(hist, now.at, HOST_UP_S, every, |s| {
+        s.host300.is_some_and(|h| h < HOST_UP_PCT)
+    });
+    (count < ceiling && quiet && host_calm).then(|| Step {
+        to: count + 1,
+        why: format!("no other container busy for {} min and host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0)),
+    })
+}
+
+/// The adjuster's state across samples: the history and the ceiling's reader.
+pub struct Adjuster {
+    pub hist: Vec<Seen>,
+}
+
+impl Adjuster {
+    /// After the sample `row` at `at`: the history kept to [`HOST_UP_S`], the rule asked against the stepped count under `common`
+    /// (none: the ceiling), and a step recorded. What it said, for `sampler.log`; none where no step.
+    pub fn after(
+        &mut self,
+        common: &Path,
+        row: &Value,
+        at: u64,
+        ceiling: usize,
+        every: u64,
+    ) -> Option<String> {
+        self.hist.push(seen(row, at));
+        let keep_from = at.saturating_sub(HOST_UP_S + every);
+        self.hist.retain(|s| s.at >= keep_from);
+        let record = builder_auto::record(common);
+        let stepped = record
+            .as_ref()
+            .and_then(|r| r["count"].as_u64())
+            .and_then(|n| usize::try_from(n).ok());
+        let count = stepped.unwrap_or(ceiling).min(ceiling);
+        let last_step = record.as_ref().and_then(|r| r["at"].as_u64());
+        let step = decide(&self.hist, count, ceiling, last_step, every)?;
+        Some(write(common, row, at, count, ceiling, &step))
+    }
+}
+
+/// A step recorded (the module's note); the line it says.
+fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step: &Step) -> String {
+    let utc = super::utc(at);
+    let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
+        "others_unknown": row.get("others_unknown")});
+    let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "figures": figures});
+    let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
+    let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
+        "who": "the sampler (461 T231)", "ceiling": ceiling, "figures": figures});
+    let logged = l7r_shared::lane_log::write::append(common, &utc, "knob", &line)
+        .err()
+        .map_or_else(String::new, |e| format!(" (the lane's log: {e})"));
+    format!(
+        "{utc} builders {from} -> {} (ceiling {ceiling}): {}{logged}",
+        step.to, step.why
+    )
+}
+
+#[cfg(test)]
+mod tests;

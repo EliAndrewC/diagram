@@ -4,6 +4,8 @@
 
 pub mod attempts;
 pub mod blocked;
+// GUARD_EDIT_OK: feature 461 T231 - adding an operation, the builder count the sampler steps
+pub mod builder_auto;
 // GUARD_EDIT_OK: feature 451 T334 - adding an operation, the builder brief's marker
 pub mod builder_brief;
 // GUARD_EDIT_OK: feature 451 T285 - adding an operation, the builder pool's registry
