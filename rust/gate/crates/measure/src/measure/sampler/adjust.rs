@@ -6,8 +6,12 @@
 //!
 //! - DOWN ONE while another container is busy - any `others` entry's io full avg60 over [`OTHER_IO_FULL60_PCT`] or its CPU over
 //!   [`OTHER_CPU_CORES`] - or while the host's io full avg300 has stayed over [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`] (461 T159's stop).
-//! - UP ONE once no other container has been busy for [`QUIET_S`] and the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
-//!   [`HOST_UP_S`].
+//! - DOWN ONE, too, while the pool trees' build-slot waits a tree-hour have stayed over [`SLOT_LINE`] for [`SLOT_DOWN_S`] (461
+//!   T244): under the three tiers the host runs at its build-slot ceiling - 672 min of slot waits in the 14.8 h after the switch
+//!   against 16.5 min in the night's 10 h (461 T242) - so a builder past it adds waiting, not throughput. The reading is the
+//!   waits of the last [`SLOT_RATE_S`] (`slots.rs`) over the trees held in its samples, put on the sample's row as `slot_wait`.
+//! - UP ONE once no other container has been busy for [`QUIET_S`], the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
+//!   [`HOST_UP_S`] and the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over).
 //! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
 //!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
 //! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
@@ -42,6 +46,16 @@ pub const HOST_UP_S: u64 = 1200;
 pub const QUIET_S: u64 = 600;
 /// The fewest seconds between two steps. GUESS: an avg300 needs about five minutes to show a step, so ten lets it settle.
 pub const STEP_GAP_S: u64 = 600;
+/// The pool trees' build-slot wait minutes a tree-hour over which the count steps down, under which it may step up. GUESS (461
+/// T244): between the night's 0.4 (14.3 builder minutes in 10 h at about 3.5 trees) and the 9.7 after the switch (429 in 14.8 h
+/// at about 3 trees, 461 T242) - a builder waiting 5% of its time.
+pub const SLOT_LINE: f64 = 3.0;
+/// The seconds of waits and samples one reading spans. GUESS: as long as the hold, so one wait of a few minutes cannot hold it.
+pub const SLOT_RATE_S: u64 = 600;
+/// The seconds the reading must stay over [`SLOT_LINE`]. GUESS (461 T244's line: "for 10 min").
+pub const SLOT_DOWN_S: u64 = 600;
+/// The seconds the reading must stay under [`SLOT_LINE`] before a step up. GUESS (461 T244's line, as the down's).
+pub const SLOT_UP_S: u64 = 600;
 
 /// One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
 #[derive(Debug, Clone, PartialEq)]
@@ -50,6 +64,10 @@ pub struct Seen {
     pub host300: Option<f64>,
     /// Each busy other container: its id, io full avg60 and cores.
     pub busy: Vec<(String, f64, f64)>,
+    /// The pool trees held.
+    pub held: usize,
+    /// The build-slot wait minutes a tree-hour of the last [`SLOT_RATE_S`]; none where no tree was held.
+    pub slot: Option<f64>,
 }
 
 /// A sample's row read as [`Seen`] at `at`.
@@ -67,7 +85,15 @@ pub fn seen(row: &Value, at: u64) -> Seen {
                 .then(|| (o["id"].as_str().unwrap_or("?").to_owned(), io, cores))
         })
         .collect();
-    Seen { at, host300, busy }
+    let held = row["held"].as_array().map_or(0, Vec::len);
+    let slot = row["slot_wait"]["per_tree_hour"].as_f64();
+    Seen {
+        at,
+        host300,
+        busy,
+        held,
+        slot,
+    }
 }
 
 /// A step: the count to, and why.
@@ -103,7 +129,10 @@ pub fn decide(
     let host_hot = held(hist, now.at, HOST_DOWN_S, every, |s| {
         s.host300.is_some_and(|h| h > HOST_DOWN_PCT)
     });
-    if count > floor && (!now.busy.is_empty() || host_hot) {
+    let slot_hot = held(hist, now.at, SLOT_DOWN_S, every, |s| {
+        s.slot.is_some_and(|r| r > SLOT_LINE)
+    });
+    if count > floor && (!now.busy.is_empty() || host_hot || slot_hot) {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
             let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
@@ -117,34 +146,92 @@ pub fn decide(
                 now.host300.unwrap_or(0.0)
             );
         }
+        if slot_hot {
+            let _ = write!(
+                why,
+                "{}build-slot waits over {SLOT_LINE} min a tree-hour for {} min ({:.1} now)",
+                if why.is_empty() { "" } else { "; " },
+                SLOT_DOWN_S / 60,
+                now.slot.unwrap_or(0.0)
+            );
+        }
         return Some(Step { to: count - 1, why });
     }
     let quiet = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
     let host_calm = held(hist, now.at, HOST_UP_S, every, |s| {
         s.host300.is_some_and(|h| h < HOST_UP_PCT)
     });
-    (count < ceiling && quiet && host_calm).then(|| Step {
+    let slot_calm = held(hist, now.at, SLOT_UP_S, every, |s| {
+        !s.slot.is_some_and(|r| r > SLOT_LINE)
+    });
+    let slot_now = now
+        .slot
+        .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
+    (count < ceiling && quiet && host_calm && slot_calm).then(|| Step {
         to: count + 1,
-        why: format!("no other container busy for {} min and host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0)),
+        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now) and build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60),
     })
 }
 
-/// The adjuster's state across samples: the history and the ceiling's reader.
+/// The adjuster's state across samples: the history and the build-slot waits read so far.
+#[derive(Default)]
 pub struct Adjuster {
     pub hist: Vec<Seen>,
+    pub slots: slots::Waits,
 }
 
 impl Adjuster {
-    /// After the sample `row` at `at`: the history kept to [`HOST_UP_S`], the rule asked against the stepped count under `common`
-    /// (none: the ceiling), and a step recorded. What it said, for `sampler.log`; none where no step.
+    /// An adjuster with no history: its first sample takes the event logs' ends.
+    #[must_use]
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The sample `row` at `at` given its `slot_wait` reading (461 T244): the pool trees' wait minutes in the last
+    /// [`SLOT_RATE_S`], over the tree-hours its samples held, this one's included.
+    fn slot_reading(&mut self, common: &Path, row: &mut Value, at: u64, every: u64) {
+        self.slots.scan(common);
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "epoch seconds and sample counts are far under 2^52"
+        )]
+        let (now, from) = (at as f64, at.saturating_sub(SLOT_RATE_S) as f64);
+        self.slots.prune(from);
+        let wait_min = self.slots.within(from, now) / 60.0;
+        let held_now = row["held"].as_array().map_or(0, Vec::len);
+        let tree_s: usize = self
+            .hist
+            .iter()
+            .filter(|s| s.at > at.saturating_sub(SLOT_RATE_S) && s.at < at)
+            .map(|s| s.held)
+            .sum::<usize>()
+            + held_now;
+        #[expect(
+            clippy::cast_precision_loss,
+            reason = "epoch seconds and sample counts are far under 2^52"
+        )]
+        let tree_h = (tree_s as f64) * (every as f64) / 3600.0;
+        let per = (tree_h > 0.0).then(|| wait_min / tree_h);
+        if let Some(fields) = row.as_object_mut() {
+            fields.insert(
+                "slot_wait".to_owned(),
+                json!({"per_tree_hour": per, "wait_min": wait_min, "tree_h": tree_h, "window_s": SLOT_RATE_S, "line": SLOT_LINE}),
+            );
+        }
+    }
+
+    /// After the sample `row` at `at`: its build-slot reading added to it, the history kept to [`HOST_UP_S`], the rule asked
+    /// against the stepped count under `common` (none: the ceiling), and a step recorded. What it said, for `sampler.log`; none
+    /// where no step.
     pub fn after(
         &mut self,
         common: &Path,
-        row: &Value,
+        row: &mut Value,
         at: u64,
         ceiling: usize,
         every: u64,
     ) -> Option<String> {
+        self.slot_reading(common, row, at, every);
         self.hist.push(seen(row, at));
         let keep_from = at.saturating_sub(HOST_UP_S + every);
         self.hist.retain(|s| s.at >= keep_from);
@@ -164,7 +251,7 @@ impl Adjuster {
 fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step: &Step) -> String {
     let utc = super::utc(at);
     let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
-        "others_unknown": row.get("others_unknown")});
+        "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait")});
     let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "figures": figures});
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,
@@ -177,6 +264,8 @@ fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step:
         step.to, step.why
     )
 }
+
+pub mod slots;
 
 #[cfg(test)]
 mod tests;

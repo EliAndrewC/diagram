@@ -27,7 +27,8 @@
 //! THE OTHER CONTAINERS (461 T230, `others.rs`): each sample also holds the host's pressure beside this container's own (`host`,
 //! `own`) and every other container's load read through `host-diag` (`others`, or `others_unknown` with why) - the one program a
 //! sample starts, killed past its timeout. THE COUNT'S OWN STEP (461 T231, `adjust.rs`): after each sample the builder count is
-//! stepped down one while another container is busy and back up once none has been; a sampler's end removes its stepped count.
+//! stepped down one while another container is busy, or while the build slots' waits a tree-hour stay over their line
+//! (461 T244), and back up once neither has been; a sampler's end removes its stepped count.
 //!
 //! THE SIZE BOUND, [`MAX_BYTES`], is 16 MiB: a line was about 280 bytes with four trees held (11,097 bytes for 40 samples,
 //! measured 2026-11-26) and is about 1,000 with the host's pressure and four other containers (461 T230), so a twelve-hour run at
@@ -462,7 +463,7 @@ pub fn work(
         ),
     );
     let mut last = others::Last::new();
-    let mut adjuster = adjust::Adjuster { hist: Vec::new() };
+    let mut adjuster = adjust::Adjuster::new();
     let why = loop {
         let at = clock();
         if read(&pid) != mine {
@@ -482,8 +483,10 @@ pub fn work(
         let got = host_reading(env);
         let own_mem = read(&env.cgroup.join("memory.current")).trim().parse().ok();
         others::add(&mut row, got, own_mem, at, &mut last);
+        // the step asked first: it puts the sample's build-slot reading on the row (461 T244)
+        let said = adjuster.after(&env.common, &mut row, at, env.ceiling(), env.every_s);
         append(&env.samples(), &row.to_string());
-        if let Some(said) = adjuster.after(&env.common, &row, at, env.ceiling(), env.every_s) {
+        if let Some(said) = said {
             append(&dir.join(LOG), &said);
         }
         nap(env.every_s);
