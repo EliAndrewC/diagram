@@ -187,3 +187,65 @@ fn the_replay_counts_a_day_s_final_messages() {
         "promise-scan: /nonexistent cannot be read\n"
     );
 }
+
+/// A FILE ruling ranks the task it names (461 T224): its open box tagged `[bugfix]`, the scheduling policy's class, so the promise is
+/// not left to the queue; a box already in a class is left as it is; a task with no open box, or a NAMED that is a title, is refused
+/// with the filing that ranks it.
+#[test]
+fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
+    let d = world("file-tags");
+    let at = d.to_string_lossy().into_owned();
+    crate::shared::env::set("L7R_OWED_NOW", "86400");
+    let dir = d.join("specs/461-landing-lane");
+    std::fs::create_dir_all(&dir).unwrap();
+    let tasks = "# Tasks\n\n- [ ] T89 restart with lane-stop\n- [ ] T90 [P] [blocking] the lane is down\n- [ ] T91 [perf] [bugfix] faster\n- [x] T92 done already\n";
+    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    let (out, _, code) = run(&[
+        "promise-ruled",
+        &at,
+        "FILE",
+        "restart, never kill",
+        "461 T89",
+    ]);
+    assert_eq!(code, 0);
+    assert!(out.starts_with("promise ruled FILE: restart, never kill\n461 T89 tagged [bugfix] in specs/461-landing-lane/tasks.md"), "{out}");
+    let now = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
+    let tagged = "- [ ] T89 [bugfix] restart with lane-stop\n";
+    assert!(now.contains(tagged), "{now}");
+    assert!(crate::shared::builder_queue::policy::bugfix(
+        "[bugfix] restart with lane-stop"
+    ));
+    // already in a class: nothing written, said so
+    for id in ["T90", "T91", "T89"] {
+        let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", &format!("461 {id}")]);
+        assert_eq!(code, 0);
+        let said = format!("461 {id} is already ranked");
+        assert!(out.contains(&said), "{out}");
+    }
+    assert_eq!(std::fs::read_to_string(dir.join("tasks.md")).unwrap(), now);
+    // no open box: ticked, absent, a feature with no directory
+    for named in ["461 T92", "461 T93", "999 T1"] {
+        let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", named]);
+        assert_eq!(code, 2, "{named}");
+        assert!(err.contains("names no open task"), "{err}");
+        assert!(err.contains("make task-add F="), "{err}");
+    }
+    // a title, or a bare id: refused with the filing and the re-run
+    crate::shared::env::set("SPECIFY_FEATURE", "461-landing-lane");
+    let (_, err, code) = run(&[
+        "promise-ruled",
+        &at,
+        "FILE",
+        "restart, never kill",
+        "a restart rule",
+    ]);
+    assert_eq!(code, 2);
+    let filing = "make task-add F=461 BUGFIX=1 TITLE=\"a restart rule\"";
+    assert!(err.contains(filing), "{err}");
+    let rerun = "RULING=FILE PROMISE=\"restart, never kill\" NAMED=\"461 T<n>\"";
+    assert!(err.contains(rerun), "{err}");
+    let (_, err, _) = run(&["promise-ruled", &at, "FILE", "x y", "T89"]);
+    assert!(err.contains("NAMED=\"461 T89\""), "{err}");
+    // nothing refused was recorded
+    assert_eq!(rulings_since(&d, "").len(), 4);
+}

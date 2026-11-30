@@ -243,6 +243,15 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     if ruling != "NOT-ENFORCED" && named.trim().is_empty() {
         return no(&format!("make promise-ruled: RULING={ruling} names its guard or its task: NAMED=\"<the guard file, or the task's id>\""));
     }
+    // GUARD_EDIT_OK: feature 461 T224 - a FILE ruling ranks the task it names, or is refused with the filing that does
+    let ranked = if ruling == "FILE" {
+        match rank(clone, promise, named.trim()) {
+            Ok(said) => format!("\n{said}"),
+            Err(why) => return no(&why),
+        }
+    } else {
+        String::new()
+    };
     let path = rulings_file(clone);
     let mut all = rows(&path);
     all.push(json!({"utc": stamp(now()), "ruling": ruling, "promise": promise, "named": named}));
@@ -254,7 +263,90 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     } else {
         ""
     };
-    ok(format!("promise ruled {ruling}: {promise}{tail}"))
+    ok(format!("promise ruled {ruling}: {promise}{ranked}{tail}"))
+}
+
+/// A FILE RULING RANKS ITS TASK (461 T224; 2026-11-30: `restart with make lane-stop NOW=1, never kill` was ruled FILE against 464
+/// T89, which the scheduling policy ranked as ordinary work, built within the hour only because the session picked it): NAMED is
+/// `<feature> T<n>`, an open box of that feature's tasks.md, and the box is tagged `[bugfix]` after its id - the policy's bugfix class
+/// (`builder_queue::policy::bugfix`), ranked before ordinary work of any feature. A box already `[bugfix]` or `[blocking]` is left
+/// as it is. A title, a bare id or a task with no open box is refused, naming `make task-add ... BUGFIX=1` and the re-run: the
+/// filing allots its id under the feature's lock (the gate's), which this command does not take, so it files nothing itself.
+fn rank(clone: &Path, promise: &str, named: &str) -> Result<String, String> {
+    use crate::shared::builder_queue::policy;
+    let key = crate::shared::env::opt("SPECIFY_FEATURE").unwrap_or_default();
+    let key: String = key.chars().take_while(char::is_ascii_digit).collect();
+    let feature = if key.is_empty() {
+        "<feature>"
+    } else {
+        key.as_str()
+    };
+    let words: Vec<&str> = named.split_whitespace().collect();
+    let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
+    let is_id = |w: &str| w.strip_prefix('T').is_some_and(digits);
+    let rerun =
+        |id: &str| format!("make promise-ruled RULING=FILE PROMISE=\"{promise}\" NAMED=\"{id}\"");
+    let (f, id) = match words[..] {
+        [f, id] if is_id(id) && digits(f) => (f, id),
+        [id] if is_id(id) => {
+            return Err(format!("make promise-ruled: RULING=FILE names its task with its feature, so the box can be ranked: {}", rerun(&format!("{feature} {id}"))));
+        }
+        _ => {
+            return Err(format!("make promise-ruled: RULING=FILE names a task to rank, and NAMED=\"{named}\" is no `<feature> T<n>`. File it in the bugfix class, then record the ruling on its id:\n  make task-add F={feature} BUGFIX=1 TITLE=\"{named}\"\n  {}", rerun(&format!("{feature} T<n>"))));
+        }
+    };
+    let filing = || {
+        format!("make promise-ruled: RULING=FILE NAMED=\"{f} {id}\" names no open task (no open box in specs/{f}-*/tasks.md): file one in the bugfix class, then record the ruling on its id:\n  make task-add F={f} BUGFIX=1 TITLE=\"<what enforces: {promise}>\"\n  {}", rerun(&format!("{f} T<n>")))
+    };
+    let dirs = std::fs::read_dir(clone.join("specs"))
+        .into_iter()
+        .flatten()
+        .flatten();
+    let prefix = format!("{f}-");
+    let mut found: Vec<PathBuf> = dirs
+        .map(|e| e.path())
+        .filter(|p| {
+            p.file_name()
+                .is_some_and(|n| n.to_string_lossy().starts_with(&prefix))
+        })
+        .filter(|p| p.join("tasks.md").is_file())
+        .collect();
+    found.sort();
+    let Some(dir) = found.first() else {
+        return Err(filing());
+    };
+    let path = dir.join("tasks.md");
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let open = format!("- [ ] {id} ");
+    let Some(at) = text.lines().position(|l| l.trim_start().starts_with(&open)) else {
+        return Err(filing());
+    };
+    let shown = path
+        .strip_prefix(clone)
+        .unwrap_or(&path)
+        .display()
+        .to_string();
+    let line = text.lines().nth(at).unwrap_or_default();
+    let (lead, rest) = line.split_at(line.find(&open).unwrap_or(0) + open.len());
+    if policy::bugfix(rest) || policy::blocking(rest) {
+        return Ok(format!("{f} {id} is already ranked (its box is tagged [bugfix] or [blocking]): nothing written"));
+    }
+    let tagged = format!("{lead}{} {rest}", policy::BUGFIX_TAG);
+    let mut lines: Vec<&str> = text.lines().collect();
+    lines[at] = &tagged;
+    let mut out = lines.join("\n");
+    if text.ends_with('\n') {
+        out.push('\n');
+    }
+    std::fs::write(&path, out).map_err(|e| format!("make promise-ruled: {shown} cannot be written ({e}), so {f} {id} is not ranked; nothing recorded"))?;
+    let staged = crate::shared::tiers::value(clone, crate::shared::tiers::HAND_IN_BASE)
+        .is_ok_and(|v| v == "staged");
+    let then = if staged {
+        "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
+    } else {
+        "commit it with your next filing"
+    };
+    Ok(format!("{f} {id} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}"))
 }
 
 /// THE PROOF'S REPLAY: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a

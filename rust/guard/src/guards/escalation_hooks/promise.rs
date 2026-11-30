@@ -514,13 +514,16 @@ pub(crate) fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer
             session,
         );
     }
-    let rules = [owed_rule, promise_rule];
+    // GUARD_EDIT_OK: feature 461 T229 - a known defect deferred in the final message, held beside the promise
+    let rules = [owed_rule, promise_rule, defer::rule];
     rules
         .iter()
         .filter_map(|rule| rule(&hits, &turn, event, session, clone))
         .map(Answer::Refuse)
         .collect()
 }
+
+mod defer;
 
 #[cfg(test)]
 mod tests;

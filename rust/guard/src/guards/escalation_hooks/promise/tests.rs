@@ -462,6 +462,9 @@ fn detections_holds_and_rulings_are_recorded() {
     );
     run(&d, &["owe", "file the gap", "the landing"]);
     run(&d, &["owed-done", "1", "filed as T150"]);
+    // a FILE ruling ranks an open box of its feature (461 T224)
+    std::fs::create_dir_all(d.join("specs/461-x")).unwrap();
+    std::fs::write(d.join("specs/461-x/tasks.md"), "- [ ] T150 the gap\n").unwrap();
     run(
         &d,
         &["promise-ruled", "FILE", "check the lane hourly", "461 T150"],

@@ -195,7 +195,7 @@ PROMISE CHECK - <n> promises read
 
 1. "<the promise's words>" - <ALREADY ENFORCED | EXTEND | FILE | NOT ENFORCED | NOT A PROMISE - owed list>
    <the guard file and its rule | the guard file and the one-line addition | the task's title and its ground (the earlier break, cited, or the cost, with its figure) | why nothing should hold it>
-   record: make promise-ruled RULING=<ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED> PROMISE="<its words>" NAMED="<the guard file, or the task's title>"
+   record: make promise-ruled RULING=<ALREADY-ENFORCED|EXTEND|FILE|NOT-ENFORCED> PROMISE="<its words>" NAMED="<the guard file, or the task as `<feature> T<n>`>" (a FILE ruling tags that box [bugfix]; a task not yet filed is filed first: make task-add F=<feature> BUGFIX=1 TITLE="<title>")
 ```
 
 The session records each ruling with that command (`make audit` counts promises detected and how each was ruled, for the process
