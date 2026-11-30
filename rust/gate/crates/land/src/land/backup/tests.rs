@@ -206,7 +206,7 @@ fn the_entry_is_cleared_once_main_holds_the_branch() {
     ));
     git(&root, &["push", "-q", "origin", "main"]);
     git(&root, &["fetch", "-q", "origin"]);
-    let held = try_lock(&common(&root).unwrap()).unwrap();
+    let held = try_lock(&common(&root).unwrap()).unwrap().unwrap();
     assert_eq!(due(&root, "staging", t), Ok(None));
     assert!(std::fs::read_to_string(&file).unwrap().contains("staging"));
     drop(held);
@@ -262,6 +262,29 @@ fn a_lock_file_that_cannot_be_opened_is_an_error_not_busy() {
     std::fs::write(c.join(DIR), "a file where the lane's directory stands\n").unwrap();
     let got = push(&root, "staging", now_s() + 2 * STAGE_BACKUP_S, "u");
     assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
+}
+
+/// 464 T30: the cleanup's lock folded a lock that could not be taken (its file unopenable, its `flock` child never started) into
+/// "another holds it", so the entry stayed with nothing said; it is the error, the entry left for a later swap.
+#[test]
+fn a_cleanup_lock_that_cannot_be_taken_is_an_error_not_held() {
+    let (_dir, root, _origin) = with_origin("backup-cleanup-nolock");
+    let t = now_s() + STAGE_BACKUP_S + 5;
+    ahead(&root, 1);
+    assert!(matches!(
+        push(&root, "staging", t, "u"),
+        Ok(Pushed::Tried { ok: true, .. })
+    ));
+    git(&root, &["push", "-q", "origin", "main"]);
+    git(&root, &["fetch", "-q", "origin"]);
+    let c = common(&root).unwrap();
+    // a directory where the lock's file stands: the file cannot be opened
+    std::fs::remove_file(c.join(DIR).join(LOCK)).unwrap();
+    std::fs::create_dir(c.join(DIR).join(LOCK)).unwrap();
+    let got = due(&root, "staging", t);
+    assert!(got.as_ref().is_err_and(|e| e.contains(LOCK)), "{got:?}");
+    let state = std::fs::read_to_string(c.join(DIR).join(STATE)).unwrap();
+    assert!(state.contains("staging"), "{state}");
 }
 
 #[test]

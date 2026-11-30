@@ -103,9 +103,10 @@ fn write_state(common: &Path, state: &Map<String, Value>) -> Result<(), String> 
         .map_err(|e| format!("backup-push: {}: {e}", file.display()))
 }
 
-/// The lock held without waiting: none where another holds it.
-fn try_lock(common: &Path) -> Option<std::fs::File> {
-    lock_within(common, 0.0).ok().flatten()
+/// The lock held without waiting: none where another holds it; a lock that could not be taken (its file unopenable, its `flock`
+/// child never started) is the error, never read as another's (464 T30).
+fn try_lock(common: &Path) -> Result<Option<std::fs::File>, String> {
+    lock_within(common, 0.0)
 }
 
 /// The lock held within `wait` seconds: none where another holds it that long; a lock file that could not be opened is an error,
@@ -122,7 +123,7 @@ fn lock_within(common: &Path, wait: f64) -> Result<Option<std::fs::File>, String
 ///
 /// # Errors
 ///
-/// git that could not be run, or the state file that could not be written.
+/// git that could not be run, the state file that could not be written, or the lock its cleanup asks that could not be taken.
 pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> {
     let branch = short_name(name);
     let full = format!("refs/heads/{branch}");
@@ -138,7 +139,7 @@ pub fn due(root: &Path, name: &str, now: u64) -> Result<Option<String>, String> 
     let mut state = read_state(&common);
     if times.is_empty() {
         if state.contains_key(branch) {
-            if let Some(_held) = try_lock(&common) {
+            if let Some(_held) = try_lock(&common)? {
                 let mut now_state = read_state(&common);
                 now_state.remove(branch);
                 write_state(&common, &now_state)?;
