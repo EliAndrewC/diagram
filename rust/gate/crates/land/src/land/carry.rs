@@ -79,6 +79,7 @@ pub(super) mod pull_tasks;
 mod records;
 mod sections;
 mod settled;
+mod taken;
 mod words;
 
 const USAGE: &str =

@@ -469,3 +469,94 @@ fn the_apply_asks_git_one_tree_wide_question_before_the_pick_and_one_after() {
         "--literal-pathspecs diff --name-only --no-renames HEAD -- rust/held.rs",
     );
 }
+
+/// 464 T134's three sides of `specs/464-develop-to-main-tier/tasks.md`, from the r70 repair: the ejected change's parent
+/// (dacd5fecab), the ejected change bc9b5655b5 filing T126, and develop's tip the repair re-applied it onto (c71fd11b3c), whose
+/// T126 the eject's revert kept (it keeps `specs/`).
+const R70: [&str; 3] = [
+    include_str!("../fixtures/t134-tasks/tasks.md.parent"),
+    include_str!("../fixtures/t134-tasks/tasks.md.commit"),
+    include_str!("../fixtures/t134-tasks/tasks.md.base"),
+];
+const R70_TASKS: &str = "specs/464-develop-to-main-tier/tasks.md";
+
+/// The box lines of `text` that open with `- [ ] <id> ` or `- [x] <id> `.
+fn boxed(text: &str, id: &str) -> usize {
+    text.lines()
+        .filter(|l| {
+            [" ", "x", "X"]
+                .iter()
+                .any(|b| l.starts_with(&format!("- [{b}] {id} ")))
+        })
+        .count()
+}
+
+/// A clone at `parent`'s tasks.md, a builder's commit of `commit`'s over it, and the clone moved on to `base`'s: the builder's
+/// commit's sha.
+fn re_applied(
+    tag: &str,
+    [parent, commit_text, base]: [&str; 3],
+) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
+    let (dir, root, builder) = trees(tag);
+    commit(&root, "the parent", &[(R70_TASKS, parent)]);
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    commit(
+        &builder,
+        "464 T124: the ejected change",
+        &[(R70_TASKS, commit_text), ("rust/held.rs", "fn held() {}\n")],
+    );
+    commit(
+        &root,
+        "develop's tip, the change ejected",
+        &[(R70_TASKS, base)],
+    );
+    let sha = head(&builder);
+    (dir, root, sha)
+}
+
+#[test]
+fn a_re_applied_change_files_no_task_line_the_base_already_holds() {
+    // RED FIRST (464 T134): the r70 repair's re-apply of bc9b5655b5 onto c71fd11b3c - a clean text merge - added T126's box a
+    // second time after T128 while the first stood (develop's snapshot 8ec3d29d88, lines 26 and 30)
+    let (_dir, root, sha) = re_applied("apply-r70", R70);
+    let root = &root;
+    assert_eq!(boxed(R70[2], "T126"), 1);
+    let applied = apply(root, &sha, false);
+    let Ok(Applied::Verified { files: 1, resolved }) = applied else {
+        panic!("{applied:?}")
+    };
+    let text = std::fs::read_to_string(root.join(R70_TASKS)).unwrap();
+    assert_eq!(boxed(&text, "T126"), 1, "{text}");
+    // the box's research line went with it: the file is the base's whole
+    assert_eq!(text, R70[2]);
+    assert_eq!(
+        resolved,
+        [format!(
+            "{R70_TASKS} (a task line the base holds, dropped: T126)"
+        )]
+    );
+    assert_eq!(git(root, &["status", "--porcelain"]), "A  rust/held.rs");
+}
+
+#[test]
+fn a_re_applied_tick_and_a_taken_id_with_other_words_are_kept() {
+    // a box the change TICKS is no second line of it, and a box under an id the base holds with other words is another task -
+    // spec-lint's duplicate-id check names it (464 T131), the apply drops no one's task
+    let parent = boxes(&["1", "2"], &[]);
+    let ticked = parent.replace("- [ ] T1 ", "- [x] T1 ");
+    let commit_text = format!("{ticked}- [ ] T3 the change's own\n      research: rendering\n");
+    let base = format!("{parent}- [ ] T3 another task filed under T3\n      research: rendering\n");
+    let (_dir, root, sha) = re_applied("apply-r70-kept", [&parent, &commit_text, &base]);
+    let root = &root;
+    let applied = apply(root, &sha, false);
+    let Ok(Applied::Verified { resolved, .. }) = applied else {
+        panic!("{applied:?}")
+    };
+    assert!(
+        !resolved.iter().any(|r| r.contains("dropped")),
+        "{resolved:?}"
+    );
+    let text = std::fs::read_to_string(root.join(R70_TASKS)).unwrap();
+    assert_eq!((boxed(&text, "T1"), boxed(&text, "T3")), (1, 2), "{text}");
+    has(&text, "- [x] T1 ");
+}

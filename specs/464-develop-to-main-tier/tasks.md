@@ -33,3 +33,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T136 [bugfix] the backup push (rust/gate/crates/land/src/land/backup.rs, 461 T145) runs a bare git push with no GIT_ASKPASS token, so it depends on <git dir>/github-credentials in whichever tree swapped the branch: all 15 backup pushes of 2026-11-29 from 08:36Z failed 'could not read Username' (lane.jsonl) while every main push went through sync-with-main.sh's GIT_ASKPASS with l7r-gate github-token (codebuild_pat, which a dry-run push still accepts 2026-11-30); hand the backup push the same token as sync-with-main and state-sync do, never on a command line. Found by 464 T60
       research: rendering
+- [ ] T137 [bugfix] the carry's COMMIT form (make carry, land/carry.rs carry()) still files a task line the base holds again: 464 T134's drop (land/carry/taken.rs again) runs in the no-commit form (apply.rs) alone, since a clean committed pick has already committed; run it before the commit form commits (a -n pick then its own commit, or an amend-free second pass)
+      research: rendering

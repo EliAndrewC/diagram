@@ -129,6 +129,8 @@ pub(crate) fn apply(root: &Path, sha: &str, stacked: bool) -> Result<Applied, St
             Ok(paths) => kept = paths,
         }
     }
+    // a task line the base already holds is not filed again (464 T134: a repair's re-apply of an ejected change)
+    kept.extend(super::taken::again(root, &sha)?);
     Ok(ended(verified(root, &sha, &kept)?, kept))
 }
 
