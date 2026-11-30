@@ -53,7 +53,7 @@ tree() {
   git -C "$C" worktree remove --force "$L" 2>/dev/null; rm -rf "$L" "$TMP/linked-target" "$OWN_CALLS"
   git -C "$C" worktree add -q --detach "$L" "${1:-develop}" 2>/dev/null
 }
-lgate() { L7R_GATE_TARGET="$TMP/linked-target" "$L/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
+lgate() { L7R_GATE_TARGET="${LT:-$TMP/linked-target}" "$L/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
 owns() { { wc -l < "$OWN_CALLS"; } 2>/dev/null | tr -d ' ' || echo 0; }
 refresh
 dev1=$(git -C "$C" rev-parse develop)
@@ -99,12 +99,39 @@ is "a tree matching no kept build: its own" "own x" "$(lgate x)"
 # the kept builds (L7R_TOOLS_KEEP, a GUESS knob): a tree two tool changes behind still shares while its build is among them; past
 # them the oldest goes
 dev3=$(git -C "$C" rev-parse develop)
-develop v4 rust/gate/lib.rs d; refresh; tree "$dev2"
+develop v4 rust/gate/lib.rs d; refresh; dev4=$(git -C "$C" rev-parse develop); tree "$dev2"
 is "two tools changes behind, its build kept: shared" "develop v2 l7r-gate x" "$(lgate x)"
+# (the linked tree removed first: a tree standing at a build keeps it, 3b; the clone's own HEAD, main at dev1, keeps dev1's)
+git -C "$C" worktree remove --force "$L"
 L7R_TOOLS_KEEP=2 develop v5 rust/gate/lib.rs e; L7R_TOOLS_KEEP=2 refresh
-is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2" 2 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
+is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2, and the clone's HEAD's" "$(printf '%s\n' "$dev1" "$dev4" "$(git -C "$C" rev-parse develop)" | sort)" \
+  "$(ls -d "$TOOLS"/good.*/ | sed 's|.*/good\.||; s|/$||' | sort)"
 tree "$dev3"
 is "past the kept builds: its own" "own x" "$(lgate x)"
+
+# 3b. A BUILD A LIVE TREE NAMES OUTLASTS THE KEPT BUILDS (461 T217): a tree's `.tools-same.*` stamp, under its own target
+# (L7R_TOOLS_TARGETS/<the tree's name>), and a tree's HEAD each keep the build they name past L7R_TOOLS_KEEP; a removed tree's
+# stamp keeps nothing
+export L7R_TOOLS_TARGETS="$TMP/targets"
+dev5=$(git -C "$C" rev-parse develop)
+tree; echo b > "$L/docs/x.md"; git -C "$L" commit -qam docs   # HEAD names no build, its tool sources dev5's
+is "a tree past develop by a docs commit: shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/linked" lgate x)"
+is "its stamp names develop's build" "$dev5" "$(cat "$TMP/targets/linked/tool/.tools-same.l7r-gate" 2>/dev/null)"
+git -C "$C" worktree add -q --detach "$TMP/parked" "$dev5" 2>/dev/null   # HEAD names dev5's build; no stamp
+L7R_TOOLS_KEEP=2 develop v6 rust/gate/lib.rs f; L7R_TOOLS_KEEP=2 refresh
+dev6=$(git -C "$C" rev-parse develop)
+git -C "$C" worktree remove --force "$TMP/parked"; git -C "$C" worktree add -q --detach "$TMP/parked" "$dev6" 2>/dev/null
+L7R_TOOLS_KEEP=2 develop v7 rust/gate/lib.rs g; L7R_TOOLS_KEEP=2 refresh
+L7R_TOOLS_KEEP=2 develop v8 rust/gate/lib.rs h; L7R_TOOLS_KEEP=2 refresh
+is "a build a live tree's stamp names: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev5" ] && echo yes)"
+is "a build a live tree's HEAD names: kept past L7R_TOOLS_KEEP=2" yes "$([ -d "$TOOLS/good.$dev6" ] && echo yes)"
+is "the stamped tree, three tools changes on: still shared" "develop v5 l7r-gate x" "$(LT="$TMP/targets/linked" lgate x)"
+is "the stamped tree: no build of its own" 0 "$(owns)"
+git -C "$C" worktree remove --force "$L"; git -C "$C" worktree remove --force "$TMP/parked"
+L7R_TOOLS_KEEP=2 develop v9 rust/gate/lib.rs i; L7R_TOOLS_KEEP=2 refresh
+is "a removed tree's stamp and HEAD keep nothing: the newest two and the clone's HEAD's" 3 "$(ls -d "$TOOLS"/good.*/ | wc -l | tr -d ' ')"
+is "a removed tree's stamped build: gone" no "$([ -d "$TOOLS/good.$dev5" ] && echo yes || echo no)"
+unset L7R_TOOLS_TARGETS
 
 # 4. HOOKS-TEST'S PRINT-FRESH (461 T215): a matching tree names the shared build, so its run builds no l7r-gate of its own, and a call
 # handed that name (L7R_GATE_FRESH) runs it unwalked, writing the walk's roots as the recorder's c-tree lines, as one naming the tree's
@@ -114,7 +141,7 @@ shared="$TOOLS/good.$(git -C "$C" rev-parse develop)/l7r-gate"
 is "print-fresh in a matching tree: the shared build's binary" "$shared" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 is "print-fresh in a matching tree: no build of its own" 0 "$(owns)"
 echo b > "$L/rust/gate/lib.rs"
-is "a call handed the shared build: run unwalked (no build though a source moved)" "develop v5 l7r-gate x" \
+is "a call handed the shared build: run unwalked (no build though a source moved)" "develop v9 l7r-gate x" \
   "$(L7R_GATE_FRESH="$shared" L7R_TEST_DEP_LOG="$TMP/dep.log" L7R_TEST_DEP_FILE=s.sh lgate x)"
 is "a call handed the shared build: no build of its own" 0 "$(owns)"
 is "a call handed the shared build: the walk's roots as c-tree lines" "$(printf 's.sh\tc-tree\t%s' "$L/rust/gate")" \

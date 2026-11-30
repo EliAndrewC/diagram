@@ -190,10 +190,24 @@ tools_refresh() {
   # THE KEPT BUILDS (461 T213): the newest L7R_TOOLS_KEEP (a GUESS knob, 8; never under the two above) stay, so a pool tree whose base
   # is a few tool changes behind develop still matches one (`tools_same`) - 156 of develop's 346 commits in the day to 2026-11-29 23:20Z
   # moved a tool source, so with two kept a tree fell to its own build at its second; each is 56 MB
-  local keep=${L7R_TOOLS_KEEP:-8} n=0
+  # A BUILD A LIVE TREE NAMES IS KEPT besides them (461 T217): the refresh built 13 develop tips in 72 minutes on 2026-11-29/30 (one
+  # per ~5.4 min), so the eight lasted about 43 and a tree's stamp outlived its build (the land tree's named 1d58993e0c, evicted by
+  # 00:53Z; its next call a full own build; dev/measurements/2026-11-30/461-t214-tools-share/). Chosen over a bigger knob, which
+  # only moves the horizon: a build any worktree of the clone stands at (HEAD) or whose `.tools-same.*` stamp (under
+  # `L7R_TOOLS_TARGETS`, a test seam, else <home>/.cache/l7r-cargo-target, /<the tree's name>/tool/) names is not counted or
+  # removed; a removed tree pins nothing. Bounded by the trees: at most three builds a tree, in practice one or two in all.
+  local keep=${L7R_TOOLS_KEEP:-8} n=0 pins= w h f targets=${L7R_TOOLS_TARGETS:-$HOME/.cache/l7r-cargo-target}
   [ "$keep" -ge 2 ] 2>/dev/null || keep=2
+  while read -r w h; do
+    case $w in
+      worktree) f=$h ;;
+      HEAD) [ -d "$f" ] || continue; pins="$pins $h"
+        for f in "$targets/${f##*/}"/tool/.tools-same.*; do [ -r "$f" ] && { tools_first "$f"; pins="$pins $TOOLS_LINE"; }; done ;;
+    esac
+  done < <(git -C "$clone" worktree list --porcelain 2>/dev/null)
   while IFS= read -r d; do
     d=${d%/}; case ${d##*/} in "good.$sha"|"good.$good") continue ;; esac
+    case " $pins " in *" ${d##*/good.} "*) continue ;; esac
     n=$((n + 1)); [ "$n" -le $((keep - 2)) ] || rm -rf "$d"
   done < <(ls -1dt "$TOOLS"/good.*/ 2>/dev/null)
   rm -f "$TOOLS/failed" "$TOOLS/notice"
