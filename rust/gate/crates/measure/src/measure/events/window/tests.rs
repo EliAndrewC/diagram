@@ -1,7 +1,7 @@
 //! A log read for a window drops by its time read raw what the loader drops, and only that (462 T608).
 
 use super::super::{load_cut, s, Event};
-use super::dropped;
+use super::{dropped, text};
 
 const W: (&str, &str) = ("2026-11-01T08", "");
 
@@ -85,4 +85,13 @@ fn the_stream_is_cut_at_its_end_and_the_set_aside_lines_read_on() {
         evs(&got.aside),
         ["2026-11-01T10:00:00Z", "2026-11-01T10:00:01Z"]
     );
+}
+
+#[test]
+fn a_log_is_read_as_read_jsonl_reads_it_copied_only_where_that_changes_it() {
+    // already UTF-8 with no carriage return: the bytes themselves
+    assert_eq!(text(b"{\"t\":\"a\"}\n{}".to_vec()), "{\"t\":\"a\"}\n{}");
+    // each \r\n and \r a \n, invalid UTF-8 replaced, as `universal` over `from_utf8_lossy`
+    assert_eq!(text(b"a\r\nb\rc".to_vec()), "a\nb\nc");
+    assert_eq!(text(b"a\xff\r\nb".to_vec()), "a\u{fffd}\nb");
 }

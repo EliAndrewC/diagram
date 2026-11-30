@@ -21,13 +21,25 @@ pub fn read(
     (since, until): (&str, &str),
     stream_until: &str,
 ) -> std::io::Result<Vec<Value>> {
-    let bytes = std::fs::read(path)?;
-    Ok(universal(&String::from_utf8_lossy(&bytes))
+    Ok(text(std::fs::read(path)?)
         .split('\n')
         .map(strip)
         .filter(|l| !l.is_empty() && !dropped(l, (since, until), stream_until))
         .filter_map(|l| serde_json::from_str(l).ok())
         .collect())
+}
+
+/// A log's bytes as `read_jsonl` reads them - invalid UTF-8 replaced, each `\r\n` and `\r` a `\n` - copied only where that changes
+/// them (462 T617): a log written by the hooks is UTF-8 with no `\r`, and `from_utf8_lossy` and `universal` each copied it whole
+/// (1.1 G instructions each over 2026-11-27T02:00Z-05:00Z `--back 6h`, callgrind, measured 2026-11-29).
+fn text(bytes: Vec<u8>) -> String {
+    let text = String::from_utf8(bytes)
+        .unwrap_or_else(|e| String::from_utf8_lossy(e.as_bytes()).into_owned());
+    if text.contains('\r') {
+        universal(&text)
+    } else {
+        text
+    }
 }
 
 /// Whether the loader drops `line` by its time: read raw where every `"t":` it writes is a plain text and the loader drops all of
