@@ -17,6 +17,53 @@ fn read(dir: &Path, name: &str) -> String {
     std::fs::read_to_string(dir.join(name)).unwrap()
 }
 
+/// A cited task's section archived in a split feature is read from the part the archive's index names for it (464 T141: the tick now
+/// moves every ticked task's section), and a plan.md heading that only mentions the task is not its section.
+#[test]
+fn an_archived_task_s_section_is_read_through_the_index() {
+    let root = repo();
+    let (dir, other) = (root.join("specs/461-x"), root.join("specs/451-y"));
+    for d in [&dir, &other, &other.join("archive/plan-done")] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(dir.join("plan.md"), "# Plan\n").unwrap();
+    std::fs::write(dir.join("spec.md"), "## Requirements\n").unwrap();
+    std::fs::write(dir.join("request.md"), "> words\n").unwrap();
+    std::fs::write(
+        other.join("plan.md"),
+        "# Plan\n\n### T300 (after T274)\n\n- **D3. WRONG, T300's.** x\n",
+    )
+    .unwrap();
+    std::fs::write(
+        other.join("archive/plan-done/001-T274-T274.md"),
+        "# 451-y - plan-done.md, part 1\n\n### T274 (the sampler)\n\n- **D3. The sampler names itself.** Its pid file.\n",
+    )
+    .unwrap();
+    std::fs::write(
+        other.join("archive/index.json"),
+        r#"{"parts": {"plan-done.md": ["plan-done/001-T274-T274.md"]}, "tasks": {"plan-done.md": {"T274": ["plan-done/001-T274-T274.md"]}}}"#,
+    )
+    .unwrap();
+    let out = scratch("out");
+    let body = "### T61 (x)\n\n2. **The constraints.** 451 T274's D3; 451 T300's D3.\n";
+    let m = build(
+        &dir,
+        &out,
+        "T61",
+        &under(&[("### T61 (x)", body)]),
+        &[],
+        "h",
+    )
+    .unwrap();
+    let cited = read(m.parent().unwrap(), "spec-cited.md");
+    assert!(
+        cited.contains("<!-- feature 451 T274 -->\n- **D3. The sampler names itself.**"),
+        "{cited}"
+    );
+    assert!(cited.contains("<!-- feature 451 T300 -->\n- **D3. WRONG, T300's.**"));
+    assert!(!cited.contains("<!-- feature 451 T274 -->\n- **D3. WRONG"));
+}
+
 /// A decision named with another feature's task, `451 T274's D3 (its gloss), D13 (...), D5`, is that task's section's, from that feature's
 /// plan.md or plan-done.md, every id of the glossed run; a plan's `### D7 - title` decision is read; a section's own indented `- **D1.`
 /// decisions are its own; a bare id found nowhere is named NOT FOUND (461 T68: 461 T61's bundle carried 451's plan-level D3 for T274's

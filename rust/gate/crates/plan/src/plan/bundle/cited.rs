@@ -8,7 +8,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::{Map, Value};
 
-use super::super::sections::{re, task_sections};
+use super::super::sections::{leading_tasks, re, task_sections};
 use super::section::{is_task, section_ids_out};
 use super::{
     expand_ranges, paragraphs, plans_of, read, requirements, DECISION, IDS, NAMED, QUALIFIED,
@@ -77,10 +77,34 @@ fn lookup(dir: &Path, rid: &str) -> Option<String> {
 }
 
 /// `rid` as `task`'s section in a feature's directory writes it (plan.md, then plan-done.md and its archive), or the line saying where it
-/// is not: never the feature's plan-level decision of that name (461 T68).
+/// is not: never the feature's plan-level decision of that name (461 T68). An archived section is read from the parts the archive's
+/// index names for `task` (464 T141): since the tick moves every ticked task's section, a cited task is mostly an archived one, and
+/// 461's whole archive is megabytes.
 fn in_task(dir: &Path, task: &str, rid: &str) -> String {
+    use l7r_shared::speckit::archive;
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
-    let Some(section) = task_sections(&plans_of(dir)).remove(task) else {
+    // `task_sections` gives a task with no heading of its own the first heading that mentions it: in plan.md that is another task's
+    // section while the task's own stands archived, so a section counts only where its heading leads with the task (as show.rs's)
+    let own = |text: &str| {
+        task_sections(text).remove(task).filter(|s| {
+            leading_tasks(
+                s.lines()
+                    .next()
+                    .unwrap_or("")
+                    .trim_start_matches('#')
+                    .trim(),
+            )
+            .contains(&task)
+        })
+    };
+    let found = own(&read(&dir.join("plan.md"))).or_else(|| {
+        own(&archive::task_text(
+            &archive::files(dir),
+            archive::PLAN_DONE,
+            task,
+        ))
+    });
+    let Some(section) = found else {
         return not_found(
             rid,
             &format!("specs/{name} has no {task} section in its plan.md or plan-done.md"),

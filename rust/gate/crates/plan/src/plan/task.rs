@@ -150,21 +150,15 @@ pub(super) fn heading_ids(heading: &str) -> Vec<String> {
     lead.into_iter().map(str::to_owned).collect()
 }
 
-/// Is `dir`'s feature closed - no open box in tasks.md, and a task ticked? Then a finished section needs no current verdict to move:
-/// no review reads it again (462 T555, `make archive-split` alone).
-pub(super) fn closed(dir: &Path) -> bool {
-    let open = read(&dir.join("tasks.md"));
-    !re(r"(?m)^\s*- \[ \] T\d").is_match(&open).unwrap_or(true) && !ticked(dir).is_empty()
-}
-
-/// The sections that may move; where `closed` (the feature has no open task, 462 T555), every section whose tasks are all ticked,
-/// its verdict unasked.
-fn archivable(dir: &Path, closed: bool) -> Vec<String> {
-    let plan = dir.join("plan.md");
-    let text = read(&plan);
+/// The sections that may move: every section whose tasks are all ticked, its verdict unasked (464 T141). THE TICK IS THE GATE, as it
+/// is for the task's line, which moves to tasks-done.md unasked: at review-tier `builder` a tick is refused an unreviewed section, and
+/// at `develop-to-main` a builder writes no section and asks no plan review, its stub never CLEAR - so until 464 T141 asking a current
+/// verdict here kept every such stub in plan.md: 461's held 110 task sections with 5 tasks open (323 KB), 464's 124 with 10 (240 KB),
+/// on 2026-11-30, and each plan-section, decide, plan-delta and review bundle read them all. 462 T555 had dropped the ask for a closed
+/// feature alone (`make archive-split`).
+fn archivable(dir: &Path) -> Vec<String> {
+    let text = read(&dir.join("plan.md"));
     let done = ticked(dir);
-    let review = review_of(dir);
-    let history = History::new(&plan, "HEAD");
     let mut sections: Vec<String> = Vec::new();
     for (_, sec) in ordered_sections(&text) {
         if !sections.contains(&sec) {
@@ -189,15 +183,10 @@ fn archivable(dir: &Path, closed: bool) -> Vec<String> {
         {
             continue;
         }
-        if closed
-            || ids.iter().any(|i| task_current(&review, &text, i, None))
-            || section_clear(&review, &sec, Some(&history))
-        {
-            if let Some(a) = at {
-                taken.push((a, a + sec.len()));
-            }
-            out.push(sec);
+        if let Some(a) = at {
+            taken.push((a, a + sec.len()));
         }
+        out.push(sec);
     }
     out
 }
@@ -206,10 +195,10 @@ const MARKER: &str = "\0archived\0";
 
 /// Move the archivable sections out of plan.md into plan-done.md (D62), byte for byte, leaving one generated line where each run of
 /// them stood; the task ids moved. Piece by piece, and only what moved; and again until nothing is left (features 449, 444 T20).
-pub(super) fn archive(dir: &Path, when: Option<&str>, closed: bool) -> Vec<String> {
+pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     let plan = dir.join("plan.md");
     let mut text = read(&plan);
-    let sections = archivable(dir, closed);
+    let sections = archivable(dir);
     let done = ticked(dir);
     // a bundle's block (451 T141: `### T158, T197, ... part B`) is in every listed task's section, so it moves only once every task it
     // lists is ticked: 449's batch landing, 2026-11-22, archived T197's section with the shared part B 35 open tasks still owed, and
@@ -290,7 +279,7 @@ pub(super) fn archive(dir: &Path, when: Option<&str>, closed: bool) -> Vec<Strin
             ids.push(id);
         }
     }
-    ids.extend(archive(dir, when, false));
+    ids.extend(archive(dir, when));
     ids
 }
 

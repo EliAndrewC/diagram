@@ -1,5 +1,5 @@
 //! `make archive-split F=<feature>` (`l7r-gate plan split`): a feature's records cut into parts a session can read (451 T537, 462 T545,
-//! T555), rerunnable, in this order - a closed feature's finished plan.md sections moved to plan-done.md, plan-done.md and tasks-done.md
+//! T555), rerunnable, in this order - the finished plan.md sections (every task ticked) moved to plan-done.md, plan-done.md and tasks-done.md
 //! folded into parts (`archive::fold`), the plan review's closed entries cut against the plan.md that results ([`review`]), and the
 //! report cut at its tables' rows (`archive::report`).
 //!
@@ -211,11 +211,7 @@ pub(super) fn review(dir: &Path) -> Result<Vec<String>, String> {
 
 /// The verb: each step in order, its counts said; the first failure is the verb's.
 pub(super) fn split(dir: &Path) -> crate::Reply {
-    let moved = if task::closed(dir) {
-        task::archive(dir, None, true)
-    } else {
-        Vec::new()
-    };
+    let moved = task::archive(dir, None);
     let step = archive::fold(dir, true).and_then(|mut parts| {
         parts.extend(review(dir)?);
         let report = dir.join(archive::report::REPORT);
@@ -238,7 +234,7 @@ pub(super) fn split(dir: &Path) -> crate::Reply {
             if !moved.is_empty() {
                 let _ = writeln!(
                     out,
-                    "split: {} finished section(s) of the closed feature moved from plan.md first: {}",
+                    "split: {} finished section(s) (every task ticked) moved from plan.md first: {}",
                     moved.len(),
                     moved.join(", ")
                 );

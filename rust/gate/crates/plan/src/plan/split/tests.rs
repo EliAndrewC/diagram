@@ -1,5 +1,5 @@
 //! `plan split` over scratch features (462 T545, T555): a closed feature's finished sections moved, its review cut to the live entries
-//! with the closed ones in parts and read back by task, its report cut; an open feature's unreviewed section left; a rerun moves nothing.
+//! with the closed ones in parts and read back by task, its report cut; an open feature's open section left; a rerun moves nothing.
 
 use std::fmt::Write as _;
 
@@ -59,7 +59,7 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
     assert_eq!(split.code, 0, "{}", split.stderr);
     assert!(
         split.stdout.contains(
-            "split: 2 finished section(s) of the closed feature moved from plan.md first: T05, T06"
+            "split: 2 finished section(s) (every task ticked) moved from plan.md first: T05, T06"
         ),
         "{}",
         split.stdout
@@ -133,7 +133,7 @@ fn a_closed_feature_s_split_moves_its_sections_and_cuts_its_review_and_report() 
 }
 
 #[test]
-fn an_open_feature_keeps_an_unreviewed_section_and_a_bad_record_is_named() {
+fn an_open_feature_keeps_its_open_section_and_a_bad_record_is_named() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "451-x");
     std::fs::write(dir.join("tasks.md"), "- [x] T05 five\n- [ ] T06 six\n").unwrap();

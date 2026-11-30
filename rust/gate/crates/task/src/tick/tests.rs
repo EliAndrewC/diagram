@@ -180,12 +180,13 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
     put(&d, "report.md", "# r\n");
     assert_eq!(first(&["T02"])[0].refusal, "");
+    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
     let closed = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(closed.code, 0, "{}", closed.stderr);
     assert!(closed.stdout.contains("0 task(s) still open"));
     // the implementation check, in process since feature 449 T132: the feature is not tagged `research record`, so it owes nothing
     assert_eq!(closed.stderr, "");
-    // the plan's sections stay (no CLEAR review), the two ticked tasks move: the step changed something (feature 449 T142)
+    // the plan's sections and the two ticked tasks move, no review asked (464 T141): the step changed something (feature 449 T142)
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
     assert!(
         usage.contains("\"tool\": \"tick-archive\", \"kind\": \"step\", \"outcome\": \"changed\"")
@@ -193,7 +194,10 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     assert!(closed
         .stdout
         .ends_with("tick: archived the ticked task(s) T01, T02 to tasks-done.md\n"));
-    // a closing check that cannot read its record raises
+    let after = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    assert!(!after.contains("## T02"));
+    // a closing check that cannot read its record raises (T02 reopened with its section back)
+    std::fs::write(d.join("plan.md"), &plan).unwrap();
     std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
     put(&d, "measurements.json", "5");
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);

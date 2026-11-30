@@ -586,7 +586,7 @@ pub fn approach_refusal(spec_dir: &Path, root: &Path, task: &str) -> Option<Stri
 /// The plan's finished sections moved to plan-done.md; the task ids moved (feature 449 T131: the tick's archive, in process).
 #[must_use]
 pub fn archive_finished(dir: &Path) -> Vec<String> {
-    task::archive(dir, None, false)
+    task::archive(dir, None)
 }
 
 /// Does a task section declare wording only (feature 385 D137)? The tick's wording check asks it (feature 449 T131).
@@ -674,7 +674,7 @@ fn answer(
                 // flat tail written since is folded in after the parts
                 "split" => split::split(&dir),
                 "archive" => {
-                    let ids = task::archive(&dir, None, false);
+                    let ids = task::archive(&dir, None);
                     let list = if ids.is_empty() {
                         "none finished".to_owned()
                     } else {
