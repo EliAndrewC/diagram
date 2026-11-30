@@ -109,3 +109,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T236 make task-tag F= T= TAG=blocking|bugfix tags an existing box (461 T224's builder: T229's refusal says to edit the box by hand, and T228's ranking reads the tag)
       research: rendering
+- [ ] T237 [bugfix] the ranking names an unlisted measurement task KIND=fix: 461 T162 ([perf] trace the builds ...) was offered as make builder-brief T=T162 F=461 KIND=fix; the session briefed it KIND=measurement with no MEASURES=, was refused 'a measurement is sized by the THINGS MEASURED' (2026-11-29 09:47Z), read it as 'too large', and passed it on SCHED_OK until 19:53Z, when KIND=measurement MEASURES=4 was taken (rc=0) - l7r_shared::builder_queue::policy::unlisted_of chooses only fix or build-half (builder_brief::mechanism), never measurement; found by 461 T200 (session transcript c6fd72d1, lines 206220 and 214218)
+      research: rendering

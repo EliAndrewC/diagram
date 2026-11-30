@@ -125,6 +125,7 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     assert_eq!(r[3].why, "feature 462 (share)");
     // the departure test, from the clone's boxes
     let (_dir, clone) = world("benefit-departs", "");
+    answered(&clone);
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
         "- [ ] T560 [perf] [benefit: 1 min/day, GUESS] a pass\n- [ ] T561 [perf] [benefit: 40 min/day, GUESS] a stall\n- [ ] T562 [perf] unestimated\n",
