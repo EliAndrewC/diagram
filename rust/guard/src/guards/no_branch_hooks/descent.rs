@@ -24,10 +24,12 @@
 //! Lane-36's review (464 T128): `<old>` is a swap only as a commit id - a ref name (`staging`, `HEAD`, `staging@{0}`) git resolves
 //! again as it runs, so a hand-in landing between becomes the `<old>`; an update-ref `--stdin` judges every branch its input names,
 //! and both where the command does not write that input (a file redirected in, another command's output); and a `git branch` that
-//! only lists or reads a branch is no move.
+//! only lists or reads a branch is no move. Lane-38's review (464 T132): only a `printf` or `echo` piped straight into the
+//! update-ref writes its input - one elsewhere in the command (`cat f | git update-ref --stdin && echo done`) does not.
 // GUARD_EDIT_OK: feature 464 T52 T54 T70 - git branch and --stdin moves judged, the home expanded, an old value required
 // GUARD_EDIT_OK: feature 464 T125 - a new operation: checkout -B, switch -C and push . judged as git branch -f is
 // GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an <old> only as a commit id, an unreadable --stdin input judged, a listing passed
+// GUARD_EDIT_OK: feature 464 T132 - lane-38's f65: a --stdin input written only by a printf or echo piped straight into it
 
 use std::path::{Path, PathBuf};
 
@@ -71,8 +73,7 @@ pub enum How {
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
     let home = crate::shared::env::var("HOME");
     let mut dir = absolute(standing);
-    let segs = tree::commands(cmd);
-    segs.iter().find_map(|seg| {
+    tree::fed(cmd).iter().find_map(|(seg, feeder)| {
         let words: Vec<&str> = seg.split_whitespace().collect();
         let at = spelled::command_at(&words);
         if words.get(at) == Some(&"cd") {
@@ -82,7 +83,7 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
         let (sub, c) = git_sub(&words)?;
         let args = &words[sub + 1..];
         let m = match words.get(sub) {
-            Some(&"update-ref") => updated(args, cmd, written(&words, &segs))?,
+            Some(&"update-ref") => updated(args, cmd, written(&words, feeder.as_deref()))?,
             Some(&"branch") => branched(args)?,
             Some(&"checkout") => reset(args, &["-B"])?,
             Some(&"switch") => reset(args, &["-C", "--force-create"])?,
@@ -112,16 +113,16 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
 }
 
 /// Does the command write the input of the update-ref `--stdin` whose words are `words` (464 T128)? A heredoc or here-string is the
-/// command's own text, and so is a pipe from `printf` or `echo` among `segs`; a file redirected in (`<`, `<(...)`) or any other
-/// command's output is not.
-fn written(words: &[&str], segs: &[String]) -> bool {
+/// command's own text, and so is the output of a `printf` or `echo` piped straight into it (`feeder`, 464 T132: one elsewhere in
+/// the command, `&& echo done`, writes no input); a file redirected in (`<`, `<(...)`) or any other command's output is not.
+fn written(words: &[&str], feeder: Option<&str>) -> bool {
     if words.iter().any(|w| w.starts_with("<<")) {
         return true;
     }
     if words.iter().any(|w| w.starts_with('<')) {
         return false;
     }
-    segs.iter().any(|seg| {
+    feeder.is_some_and(|seg| {
         let ws: Vec<&str> = seg.split_whitespace().collect();
         ws.get(spelled::command_at(&ws))
             .is_some_and(|w| ["printf", "echo"].iter().any(|p| spelled::names(w, p)))

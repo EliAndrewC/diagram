@@ -1,7 +1,7 @@
 //! 451 T417: `commands`, every simple command a command runs as the walk splits it - the context cap's wrap-up band asks each one.
 
 use crate::spelled::program_of;
-use crate::tree::{command_head, commands};
+use crate::tree::{command_head, commands, fed};
 
 fn programs(cmd: &str) -> Vec<String> {
     commands(cmd)
@@ -144,4 +144,26 @@ fn a_cds_redirect_lands_where_the_shell_stood_before_it_moved() {
         (placed, walked.final_dir.as_deref()),
         (vec![("elsewhere", true)], Some("/diagram/x"))
     );
+}
+
+/// 464 T132: `fed` pairs each command with the one a pipe feeds it straight from, and no other.
+#[test]
+fn a_command_is_paired_with_the_command_piped_straight_into_it() {
+    let feeders = |cmd: &str| -> Vec<Option<String>> {
+        fed(cmd)
+            .into_iter()
+            .map(|(_, f)| f.map(|f| program_of(&command_head(&f)).to_owned()))
+            .collect()
+    };
+    assert_eq!(
+        feeders("echo a; cat f | git x && echo b"),
+        [None, None, Some("cat".to_owned()), None]
+    );
+    assert_eq!(
+        feeders("printf x | cat - | sh"),
+        [None, Some("printf".to_owned()), Some("cat".to_owned())]
+    );
+    // a subshell's output feeds no command of its own
+    assert_eq!(feeders("(printf x) | sh"), [None, None]);
+    assert_eq!(fed("ls").len(), commands("ls").len());
 }

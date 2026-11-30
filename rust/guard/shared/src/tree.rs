@@ -757,6 +757,28 @@ pub fn commands(cmd: &str) -> Vec<String> {
     seg_texts(&segments(&text, &mut Vec::new()))
 }
 
+/// Each of [`commands`] with the command whose output a pipe feeds it straight in, where one does (464 T132): `printf x | git ...`
+/// pairs the git with the `printf`; a command after `;` or `&&`, or fed by a subshell's output (`(...) | git ...`), has none.
+#[must_use]
+pub fn fed(cmd: &str) -> Vec<(String, Option<String>)> {
+    let mut programs = Vec::new();
+    let carried = carry_heredocs(cmd, &mut programs);
+    let (text, _) = sanitize(&carried, programs);
+    let pieces = segments(&text, &mut Vec::new());
+    let mut out: Vec<(String, Option<String>)> = Vec::new();
+    let mut prev: Option<&str> = None;
+    for p in &pieces {
+        match p {
+            Piece::Seg(s, piped) => {
+                out.push((s.clone(), prev.filter(|_| *piped).map(str::to_owned)));
+                prev = Some(s);
+            }
+            _ => prev = None,
+        }
+    }
+    out
+}
+
 /// One of [`commands`] as its command wrote it, for a message: the quoted text its stand-ins hold shown again (451 T417).
 #[must_use]
 pub fn shown(command: &str) -> String {

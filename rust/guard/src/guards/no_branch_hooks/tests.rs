@@ -538,6 +538,23 @@ fn an_update_ref_from_an_input_the_guard_cannot_read_is_refused() {
     }
 }
 
+/// 464 T132 (lane-38's f65): an `echo` or `printf` writes the input only where it is the command piped straight into the update-ref;
+/// one elsewhere in the command (`echo start;`, `&& echo done`) leaves another command's output unread, judged against both
+/// branches, escaped or not.
+#[test]
+fn an_echo_elsewhere_in_the_command_does_not_make_a_piped_input_written() {
+    let (_dir, repo, _) = lane();
+    for cmd in [
+        format!("cat moves.txt | git -C {repo} update-ref --stdin && echo done"),
+        format!("echo start; cat moves.txt | git -C {repo} update-ref --stdin"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin < moves.txt && echo done"),
+        format!("printf x | cat moves.txt - | git -C {repo} update-ref --stdin  # NO_BRANCH_OK: a hand repair"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
+    }
+}
+
 /// 464 T128: every branch the input of an update-ref `--stdin` might name is judged, not the first word naming one: a branch with no
 /// tip named first (in the input, an earlier `git log`, the escape's reason) no longer lets a move of the other through.
 #[test]
