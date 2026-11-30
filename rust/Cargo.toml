@@ -21,10 +21,6 @@ resolver = "2"
 [workspace.dependencies]
 fancy-regex = "0.14"
 serde = "1"
-# A TRANSCRIPT'S MARKED LINES FOUND IN ONE PASS (feature 462 T621): `make task-time` finds the words `read_subagents` reads for by
-# `memmem` finders over each transcript's whole text (`measure/where_time/columns/marked.rs`). Already in the lock as the guard's and
-# `regex`'s, at this version, so naming it builds nothing new.
-memchr = "=2.8.3"
 # PINNED TO UNICODE 16.0 (feature 449 T145): `quote_verbatim`'s squeeze folds by NFC and NFKC, and 0.1.24's tables gave CPython 3.14.4's
 # `unicodedata` (16.0.0) on every code point where 0.1.26 (a later Unicode) differed on 69 (observed 2026-11-16, scratchpad t145/encprobe)
 unicode-normalization = "=0.1.24"
