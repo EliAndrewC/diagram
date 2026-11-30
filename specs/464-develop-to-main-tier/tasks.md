@@ -41,3 +41,7 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
       research: rendering
+- [ ] T127 [blocking] [bugfix] 464 T113 routes only the '(tier-review-red)' row to the fix-up: lane-36 (2026-11-30 ~08:35Z, attempt log .git/l7r-lane/attempts/lane-36-1.log) stopped its runner on make land's first-pass row 'batch lane-36 has tier review findings open (review f57 edge; ...)', another form of the same red review (plan-gate.sh) - route every row that names the batch's own open review findings to the one fix-up (FR-004), whatever its wording; read the row's batch id, not its text
+      research: rendering
+- [ ] T128 lane-36's tier review findings f57-f63 (landed by the direct route before their fix-up, 2026-11-30 ~08:40Z): five edge, one prose, one scope - each finding and its suggested fix in .git/l7r-lane/reviews/lane-36.reply.md; fix each or restate its claim
+      research: rendering
