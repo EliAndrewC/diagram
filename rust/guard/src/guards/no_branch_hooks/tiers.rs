@@ -202,10 +202,7 @@ pub fn refusal(hit: &Hit) -> String {
     let (did, route) = match hit.what {
         Move::Write => (
             "writes",
-            format!(
-                "The tools move them: make tiers-init makes both at origin/main, a hand-in (make builder-done) moves staging, the\n\
-                 tiers' runners (make lane-start) move develop and staging. To read one: git log {b}, git show {b}:<path>."
-            ),
+            format!("To read one: git log {b}, git show {b}:<path>."),
         ),
         Move::Checkout => (
             "checks out",

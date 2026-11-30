@@ -404,26 +404,28 @@ pub fn refusal(r: &Rewind) -> String {
                 "{new} does not descend from `{b}`'s tip {tip}: the tip's commits would leave `{b}`.\n\
                  Put the new work on the tip instead, in {repo}:\n  \
                  git switch --detach {tip} && git cherry-pick {tip}..{new}\n  \
-                 NO_BRANCH_OK=\"<why>\" git update-ref refs/heads/{b} HEAD {tip}"
+                 NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/{b} HEAD {tip}"
             )
         }
         How::Unread { tip } => format!(
             "the guard cannot read `{}` as a commit in {repo}, so cannot tell whether moving `{b}` to it\n\
-             keeps the tip {}. Spell the new value as a commit id.",
+             keeps the tip {}. Spell the new value as a commit id:\n  \
+             NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/{b} <commit id> {}",
             r.new,
+            short(tip),
             short(tip)
         ),
         How::Deletes { tip } => {
             let tip = short(tip);
             format!(
                 "deleting `{b}` drops its tip {tip}. Move it forward instead, in {repo}:\n  \
-                 NO_BRANCH_OK=\"<why>\" git update-ref refs/heads/{b} <a commit descending from {tip}> {tip}"
+                 NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/{b} <a commit descending from {tip}> {tip}"
             )
         }
         How::Stdin { tip } => format!(
             "the guard cannot read what `git update-ref --stdin` moves `{b}` to, so cannot tell whether it\n\
              keeps the tip {}. Move it by its own line, in {repo}:\n  \
-             NO_BRANCH_OK=\"<why>\" git update-ref refs/heads/{b} <new> {}",
+             NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/{b} <new> {}",
             short(tip),
             short(tip)
         ),
@@ -432,12 +434,13 @@ pub fn refusal(r: &Rewind) -> String {
             format!(
                 "this move of `{b}` gives git no <old> commit id to swap on, so a hand-in landing after this check\n\
                  would be dropped unseen. Give the tip's id as <old>, in {repo}:\n  \
-                 NO_BRANCH_OK=\"<why>\" git update-ref refs/heads/{b} {new} {tip}"
+                 NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/{b} {new} {tip}"
             )
         }
         How::NoRepo => format!(
             "the guard cannot read a repository at {repo}, so cannot tell whether this\n\
-             moves `{b}` off its tip. Name the repository by a literal path: git -C /the/clone update-ref ..."
+             moves `{b}` off its tip. Name the repository by a literal path:\n  \
+             NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/{b} <new> <old>"
         ),
     };
     let filing = filing(b);
@@ -452,8 +455,7 @@ pub fn refusal(r: &Rewind) -> String {
 /// says so, the first one a session meets (`tiers::refusal`) too (464 T128).
 pub(super) fn filing(b: &str) -> &'static str {
     if b == "staging" {
-        "\n\nTo put the clone's commits on staging, commit them there and run make file-staged: its swap\n\
-         reads the tip as it moves and merges onto a tip a hand-in moved."
+        "\n\nTo put the clone's commits on staging, commit them there and run make file-staged."
     } else {
         ""
     }

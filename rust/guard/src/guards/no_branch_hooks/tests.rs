@@ -55,10 +55,10 @@ fn the_escape_needs_a_reason() {
 #[test]
 fn a_hand_move_of_staging_or_develop_is_refused_with_its_route() {
     for (cmd, words) in [
-        ("git branch -f staging HEAD", "make tiers-init"),
-        ("git branch -D develop", "make builder-done"),
+        ("git branch -f staging HEAD", "git show staging:<path>"),
+        ("git branch -D develop", "git log develop"),
         ("git branch -df staging", "writes `staging`"),
-        ("git branch -m develop old-develop", "make lane-start"),
+        ("git branch -m develop old-develop", "writes `develop`"),
         ("git branch staging origin/main", "writes `staging`"),
         (
             "git update-ref refs/heads/staging abc123",
@@ -596,4 +596,43 @@ fn a_refusal_naming_staging_points_to_make_file_staged() {
         assert!(refused(&run(cmd), "make file-staged"), "{cmd}");
     }
     assert!(!refused(&run("git branch -D develop"), "make file-staged"));
+}
+
+/// 464 T143: every refusal's `NO_BRANCH_OK` command spells the two-word reason, the unreadable value and repository are answered with
+/// the whole command, and the filing's route is named without its mechanism (message-check, 2026-11-30).
+#[test]
+fn every_refusal_spells_its_escape_whole() {
+    let (dir, repo, [a, b, c, _]) = lane();
+    let tip = &b[..10];
+    let mut shapes = vec![
+        "git update-ref refs/heads/staging abc123".to_owned(),
+        "git branch -f staging HEAD".to_owned(),
+        "git push origin HEAD:staging".to_owned(),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging {c} {b}"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging $NEW"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref -d refs/heads/staging"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <<< \"update refs/heads/staging {a}\""),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref refs/heads/staging {b}"),
+    ];
+    crate::shared::env::set("HOME", dir.path().join("home"));
+    shapes.push(format!(
+        "NO_BRANCH_OK=\"a hand repair\" git -C \"$CLONE\" update-ref refs/heads/staging {c}"
+    ));
+    for cmd in &shapes {
+        let got = run(cmd);
+        let [Answer::Refuse(t)] = got.as_slice() else {
+            panic!("{cmd}: {got:?}");
+        };
+        assert!(!t.contains("NO_BRANCH_OK=\"<why>\""), "{cmd}: {t}");
+        assert!(!t.contains("its swap"), "{cmd}: {t}");
+    }
+    crate::shared::env::unset("HOME");
+    let unread = run(&shapes[4]);
+    let whole = format!("NO_BRANCH_OK=\"<why, two words or more>\" git update-ref refs/heads/staging <commit id> {tip}");
+    assert!(refused(&unread, &whole), "{unread:?}");
+    crate::shared::env::set("HOME", dir.path().join("home"));
+    let norepo = run(&shapes[8]);
+    crate::shared::env::unset("HOME");
+    let whole = "NO_BRANCH_OK=\"<why, two words or more>\" git -C /the/clone update-ref refs/heads/staging <new> <old>";
+    assert!(refused(&norepo, whole), "{norepo:?}");
 }
