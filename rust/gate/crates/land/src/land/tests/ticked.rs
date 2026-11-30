@@ -1,0 +1,86 @@
+//! 461 T254, red first on lane-43's case (`l7r-lane/attempts/lane-43-1.log`): a landing of two features, one hand-in naming an open
+//! task (T243) beside two its feature already ticked (T198, T202) - refused `T198 is already ticked` and ejected whole before the fix.
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::{groups, ticked::drop_ticked, Group};
+use super::{fx, has, tasks, Fx, NOTE, PLAN, PLAN_SHA};
+
+/// 450-y beside the fixture's 449-x, its T1 open and its T3 and T4 ticked by an earlier (wrong) auto-tick, on origin/main.
+fn lane_43(tag: &str) -> Fx {
+    let fx = fx(tag);
+    put(&fx.root, "specs/450-y/plan.md", PLAN);
+    let review =
+        format!("{{\"plan_sha256\": \"{PLAN_SHA}\", \"verdict\": \"CLEAR\", \"decisions\": []}}\n");
+    put(&fx.root, "specs/450-y/plan-review.json", &review);
+    put(
+        &fx.root,
+        "specs/450-y/tasks.md",
+        "# Tasks\n\n- [ ] T1 one\n      verify: \n- [ ] T2 two\n- [x] T3 three\n",
+    );
+    put(
+        &fx.root,
+        "specs/450-y/tasks-done.md",
+        "- [x] T4 four\n      verify: DONE. the auto-tick\n",
+    );
+    git(&fx.root, &["add", "-A"]);
+    git(&fx.root, &["commit", "-qm", "450 beside"]);
+    git(&fx.root, &["push", "-q", "origin", "main"]);
+    git(&fx.root, &["fetch", "-q", "origin"]);
+    fx
+}
+
+fn of(fx: &Fx, pairs: &[(&str, &[&str])]) -> Vec<Group> {
+    let found = pairs
+        .iter()
+        .map(|(f, t)| {
+            (
+                (*f).to_owned(),
+                tasks(t),
+                l7r_gate_task::tick::spec_dir(&fx.root, f).unwrap(),
+            )
+        })
+        .collect();
+    groups::of(found)
+}
+
+#[test]
+fn an_already_ticked_task_is_dropped_from_the_tick_with_a_note_and_the_change_lands() {
+    let fx = lane_43("ticked-dropped");
+    let both = of(&fx, &[("449", &["T1"]), ("450", &["T1", "T3", "T4"])]);
+    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(0), "{:?}", fx.said());
+    let (out, err) = fx.said();
+    assert!(!err.contains("already ticked"), "{err}");
+    has(&out, "land: 450:T3 is already ticked - dropped from this landing's tick, its change landed with the rest (461 T254)\n");
+    has(&out, "land: 450:T4 is already ticked - dropped");
+    has(&out, "land: 449:T1 450:T1 landed and ticked\n");
+    let done = std::fs::read_to_string(fx.root.join("specs/450-y/tasks-done.md")).unwrap();
+    // T1 ticked by this landing, T4's earlier tick left as it was and not ticked again
+    has(&done, "- [x] T1 one\n");
+    assert_eq!(done.matches("T4 four").count(), 1, "{done}");
+    assert_eq!(*fx.land.landing_tasks.borrow(), tasks(&["T1", "450:T1"]));
+}
+
+#[test]
+fn a_feature_whose_every_task_is_ticked_leaves_the_landing_and_the_rest_lands() {
+    let fx = lane_43("ticked-group");
+    let both = of(&fx, &[("449", &["T1"]), ("450", &["T3"])]);
+    let (kept, notes) = drop_ticked(&both);
+    assert_eq!(kept.len(), 1);
+    assert_eq!(kept[0].tasks, tasks(&["T1"]));
+    assert_eq!(notes.len(), 1, "{notes:?}");
+    assert_eq!(fx.land.land_groups(&both, NOTE), Ok(0), "{:?}", fx.said());
+}
+
+#[test]
+fn a_landing_whose_every_task_is_ticked_is_refused_as_before() {
+    let fx = lane_43("ticked-all");
+    let one = of(&fx, &[("450", &["T3", "T4"])]);
+    let (kept, notes) = drop_ticked(&one);
+    assert_eq!(kept, one);
+    assert!(notes.is_empty());
+    assert_eq!(fx.land.land_groups(&one, NOTE), Ok(2));
+    let err = fx.said().1;
+    has(&err, "T3: T3 is already ticked");
+    has(&err, "T4: T4 is already ticked");
+}

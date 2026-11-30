@@ -55,6 +55,7 @@ mod route;
 mod stop;
 pub mod take_main;
 pub mod taken_ids;
+mod ticked;
 mod ticks;
 pub mod unfinished;
 mod writers;
@@ -394,6 +395,21 @@ impl Land {
             if rc != 0 {
                 return Ok(rc);
             }
+        }
+        // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
+        // commit too, so its change lands with the rest
+        let (kept, dropped) = ticked::drop_ticked(groups);
+        for line in &dropped {
+            self.say(line);
+        }
+        let groups = kept.as_slice();
+        if !dropped.is_empty() {
+            let asked = groups[0].tasks.iter().cloned();
+            self.landing_tasks.replace(
+                asked
+                    .chain(groups[1..].iter().flat_map(Group::named))
+                    .collect(),
+            );
         }
         let mut claims: Vec<String> = Vec::new();
         let mut stops: Vec<String> = Vec::new();
