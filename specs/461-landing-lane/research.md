@@ -129,9 +129,12 @@ All from the night of 2026-11-27, the spec's comparison window.
   compare over 04:30Z to 14:29Z, not the whole window; and 451 T513 measured 2,808 of 2,910 session calls booked to no task, so the
   coordinator's tokens are missing from the per-task sums. FR-006's figure is therefore a WINDOW TOTAL by actor divided by tasks
   landed (plan D12), with the coordinator's from `port-talk-orchestrator-update.md`: 0.58M output, 616M cache read over 1,007 calls.
-- Concurrency (FR-010): the pool trees busy 93%, 98% and 83% of 02:00Z to 14:29Z (the spec's Why, the session's `tree-idle.py`
-  run about 14:40Z); 451 T401 owns the re-measure tool. The machine's load: `make sampler-report` over the window, read by phase
-  0's task (not read here).
+- Trees held (FR-010's concurrency, the figure the likeness test uses): four pool trees, 3.19 held time-weighted over 04:30Z to
+  14:29Z and 3.34 over 02:00Z to 14:29Z (observed 2026-11-27, method: 461 T02's replay of the pool's log, after this section was
+  first written). The pool trees' busy shares, 93%, 98% and 83% of 02:00Z to 14:29Z (the spec's Why, the session's
+  `tree-idle.py` run about 14:40Z), are three trees' busy shares, a different figure; 451 T401 owns their re-measure tool.
+- Load (FR-010, stated beside each window and figure, not tested): `make sampler-report` over the window, read by phase 0's task
+  (not read here).
 - Token booking caveat measured: the sums above are per-task bookings, so they are a cross-check on the window totals, never the
   FR-006 figure itself.
 - Integration, from the update note: 50 landing attempts, 18 landed, 19 refused before a gate, 10 gates red; 15 of 93 carries

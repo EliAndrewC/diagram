@@ -112,3 +112,7 @@ The context (the session's words): the session had said it would favor landing o
 >
 > As for filing new tasks or features, it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to be  worked because  the develop branch is red!  Whether that's reading tasks from staging, or pushing them directly to develop or something else.
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> since linting is not normally something that builders do, why do 5 of those 6 tasks involve linting?  I understand a task might include it when it's a "fix what's blocking develop landing on main" task, but is that literally 5/6ths of our sample here?
+<!-- END SOURCE -->

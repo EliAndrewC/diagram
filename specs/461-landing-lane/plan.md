@@ -495,13 +495,14 @@ sources over both windows:
 
 | figure | source | night (R3) |
 |---|---|---|
-| tasks landed, builder hours, landed per builder hour | `make task-time` header; pool log's held spans | 130 tasks; tree hours from the busy shares 93/98/83% (measured 2026-11-27 (tree-idle.py)) |
+| tasks landed, builder hours, landed per builder hour | `make task-time` header; pool log's held spans | 130 tasks; builder hours from trees held, 3.34 time-weighted over 02:00Z to 14:29Z (measured 2026-11-27 (461 T02's replay of the pool's log)) |
 | cross-blocking row (US1) | `make task-time` tasks' side | 32.3 min over 130 tasks (measured 2026-11-27 (make task-time)) |
 | landings' side blocking | `make task-time` | 569.1 of 772.5 min (measured 2026-11-27 (make task-time)) |
 | landings refused before a gate (US2) | lane log (after); update note (before) | 19 of 50 |
 | tokens per landed task, by kind and actor (FR-006) | every transcript in the window summed by actor (builders, repair builders, review agents, the coordinator), over tasks landed; the per-task T512 booking a cross-check only | coordinator 0.58M output / 616M cache read; booked to tasks 6,179k output / 1,147M cache read (04:30Z on) (measured 2026-11-27 (the transcripts)) |
 | task size beside each per-task figure (FR-007) | T512's test and non-test lines, median and total | from the kept table |
-| concurrency (FR-010) | trees held time-weighted from the pool log; the machine's load: the median of the sampler's `load` field over the window, against the cores (`make sampler-report`'s load column) | three trees, 93/98/83% busy (measured 2026-11-27 (tree-idle.py)); the night's load median read in phase 0 |
+| trees held (FR-010's concurrency), tested for likeness | time-weighted from the pool log | four pool trees, 3.19 held time-weighted over 04:30Z to 14:29Z, FR-010's figure (measured 2026-11-27 (461 T02's replay of the pool's log)); the Why's 93/98/83% are three trees' busy shares, a different figure |
+| load (FR-010), stated beside, not tested | the machine's load: the median of the sampler's `load` field over the window, against the cores (`make sampler-report`'s load column) | the night's load median read in phase 0 |
 
 A window is LIKE when it holds eight hours or more of builder work and its time-weighted trees held is within 0.5 of the night's
 (a GUESS knob, `LIKE_TREES_BAND`). Its median load, read from the sampler's file as phase 0 reads the night's, is stated beside
@@ -525,10 +526,9 @@ beside it. Declined: a band on slot-wait minutes per tree-hour, a new knob with 
 near zero, so any band would be a guess about a figure the night barely had). It reopens on one reversed comparison: a figure
 over a window this test calls LIKE that turns from better than the night's to worse, or the reverse, when read over that
 window's samples alone where slot waits ran near the night's rate; the slot-wait band is then priced against the night's 0.40
-(the audit's falsifier and threshold). AN EXCEPTION for `spec-fidelity` to rule on: FR-010 defines a like window by trees held
-"and the machine's load"; this test holds load only to being stated beside each figure, so a window it calls LIKE need not be
-close to the night's in load (the first reads 21.8 against 14.1). FR-010's other sentence, both windows' concurrency stated
-beside each figure where it differs, is kept. **Why.** FR-006 counts a cost "where it
+(the audit's falsifier and threshold). FR-010, as amended the same day, names concurrency as trees held alone, tests a like window on it, and states both windows'
+trees held and load beside every figure, whether or not they differ; this test and the script do that. Whether load stated
+beside, not tested, meets the GM's words is FR-010's exception, for `spec-fidelity` to rule on there. **Why.** FR-006 counts a cost "where it
 lands", and 451 T513 showed the coordinator's calls are booked to no task, so only window totals over every actor can count it.
 T512's fill starts at 04:30Z, so the token comparison is over 04:30Z to 14:29Z of the night, said with the figure. The script is
 written and run over the night IN PHASE 0, while the night's transcripts are on disk, so the before figure exists in the form the
@@ -630,7 +630,8 @@ with its command; the lane's next batch green.
 **Phase 5 - the after-measurement (FR-006, FR-007, FR-010; D12).** Over the first like window after phase 3 is the route, chosen by
 D12's likeness test: the first span of eight hours or more of builder work whose trees held is within 0.5 of the night's (a GUESS
 knob, D12; load stated beside, not tested, amended 2026-11-30, 461 T243). Every figure of D12's table beside the night's, with
-both windows' trees held, median load and slot-wait minutes a tree-hour stated beside each figure (D12). Verify: the figures re-derived from their recorded command
+both windows' trees held and median load stated beside each figure, and their slot-wait minutes a tree-hour from
+`make sampler-report` with them (the cost D12's 2026-11-30 amendment names, from `dev/audits/likeness-test-bands.md`). Verify: the figures re-derived from their recorded command
 outputs; the GM reads the comparison.
 
 ## What retires (451 T302 part 4) and when
