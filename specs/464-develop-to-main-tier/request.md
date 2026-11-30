@@ -80,3 +80,11 @@ The context (the session's words): the session had said it would favor landing o
 <!-- SOURCE: GM NOTES -->
 > no, please DO just plow full steam ahead without worrying about usage
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I'm still seeing a LOT of chatter in this session for stuff like
+>
+> > Agent "Build 462 T621: transcript one-pass scan" is waiting on its own background work · 33m 12s
+>
+> and also a lot of stuff about specs and such - I thought that was not a job for the main session anymore.  Is that not a change we've made yet?  Is that coming but not yet done?  Or done but not yet enforced by tooling?
+<!-- END SOURCE -->
