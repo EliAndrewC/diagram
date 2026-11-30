@@ -12,6 +12,9 @@
 # verdict, a ledger row keyed by its pass (the tip's row kept where both answer one), each archive mark a piece of its own (451 T105:
 # the three shapes the take gave up on, 2026-11-21; 451 T202: a piece the clone changed only in its blank lines is no change of its
 # own). Only a piece both changed otherwise conflicts, every conflict named at once, and a conflict moves nothing.
+# The pulls' rules hold here too (464 T135): commits conflicting only in features' archive/index.json and INDEX.md (two ticks' parts
+# numbered alike) are merged in a scratch sparse worktree and finished by `l7r-gate land --merge-archive` (464 T133), and an uncommitted
+# tasks.md whose line merge conflicts goes to the `tasks` driver sync-in names (461 T240) before the piece merge.
 #
 # `--owed <tip>` prints each such file, one a line (nothing: a plain pull serves). Exit 0 taken (or owed read); 1 nothing moved, or
 # a file written while it took conflicts (named, HEAD at the tip, that file as it was); 2 not a git checkout.
@@ -23,11 +26,13 @@ if [ "${1:-}" = "--owed" ]; then MODE=owed; shift; else MODE=take; fi
 TIP=${1:?usage: take-tip.sh [--owed] <tip>}
 
 read -r -d '' PYLIB <<'PY'
-import json, os, re, subprocess, sys, tempfile
+import json, os, re, shutil, subprocess, sys, tempfile
 # a feature's sectioned files, under specs/<feature>/: merged piece by piece where the line merge conflicts
 SECTIONED = re.compile(r'specs/[^/]+/(plan\.md|tasks\.md|plan-review\.json)$')
 # the review ledger, merged at the take by line (451 T105): the clone's `make ledger-owed` rows and the tip's beside them
 LEDGER = ('dev/review-ledger.md', 'review-ledger.md')
+# a feature's archive index and note (464 T133): a merge of commits conflicting only here is finished by the archive's rule
+ARCHIVE = re.compile(r'(specs/[^/]+)/archive/(index\.json|INDEX\.md)$')
 HEADING = re.compile(r'#{2,4}\s')
 # the line a tick leaves where a landed task's section was (`plan/sections.rs`'s ARCHIVE_MARK, feature 375 FR-044): a piece of its
 # own, never the tail of the section before it, which the clone may be editing (451 T105, T113's landing)
@@ -229,6 +234,60 @@ def merge_review(b, o, t):
             out[k] = o[k]
     return dump(out), None
 
+def archive_merge(root, old, tip, msg, conflicted):
+    # THE ARCHIVE'S MERGE RULE (464 T133, here by 464 T135): where the commits conflict only in features' archive/index.json and
+    # INDEX.md - two ticks' parts numbered alike (2026-11-30, merge 2901fef6cb) - the merge is made in a scratch worktree of the
+    # clone, sparse to those features (the merge's drivers passed on as the take's environment holds them), and finished there by
+    # `l7r-gate land --merge-archive`, the rule sync-in's pull runs after a stop: main's parts kept, the clone's renumbered after
+    # them, both indexes in one. The merge's sha, or None where any other path conflicts, the clone has no gate, or the rule refuses.
+    # A scratch worktree, not a merge driver: the rule renames a part (git mv), which a driver cannot; the clone's own tree is never
+    # touched, so a refusal moves nothing.
+    gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
+    if not conflicted or not all(ARCHIVE.match(p) for p in conflicted) or not os.access(gate, os.X_OK):
+        return None
+    common = git(root, 'rev-parse', '--git-common-dir').stdout.decode().strip()
+    at = tempfile.mkdtemp(prefix='take-tip-', dir=os.path.join(root, common))
+    # sparse by the environment's config and the worktree's own pattern file, never `git sparse-checkout set`, which turns on
+    # extensions.worktreeConfig in the clone's shared config for good
+    env, n = dict(os.environ), int(os.environ.get('GIT_CONFIG_COUNT', '0') or 0)
+    for i, (k, v) in enumerate((('core.sparseCheckout', 'true'), ('core.sparseCheckoutCone', 'true')), n):
+        env[f'GIT_CONFIG_KEY_{i}'], env[f'GIT_CONFIG_VALUE_{i}'] = k, v
+    env['GIT_CONFIG_COUNT'], env['L7R_GATE_STALE_OK'] = str(n + 2), '1'
+    try:
+        git(root, 'worktree', 'add', '-q', '--no-checkout', '--detach', at, old)
+        info = os.path.join(git(at, 'rev-parse', '--absolute-git-dir').stdout.decode().strip(), 'info')
+        os.makedirs(info, exist_ok=True)
+        cone = ''.join(f'/{d}/\n' for d in sorted({ARCHIVE.match(p).group(1) for p in conflicted}))
+        open(os.path.join(info, 'sparse-checkout'), 'w').write('/*\n!/*/\n/specs/\n!/specs/*/\n' + cone)
+        git(at, 'read-tree', '-mu', 'HEAD', env=env)
+        if git(at, 'merge', '-q', '--no-ff', '--no-edit', '-m', msg, tip, ok=(0, 1), env=env).returncode:
+            r = subprocess.run(['bash', gate, 'land', '--merge-archive'], cwd=at, capture_output=True, env=env)
+            sys.stderr.write(r.stderr.decode(errors='replace'))
+            if r.returncode:
+                return None
+        return git(at, 'rev-parse', 'HEAD').stdout.decode().strip()
+    finally:
+        git(root, 'worktree', 'remove', '--force', at, ok=(0, 128))
+        shutil.rmtree(at, ignore_errors=True)
+        git(root, 'worktree', 'prune', ok=(0, 128))
+
+def driven(root, path, base, ours, theirs):
+    # a tasks.md by the pulls' `tasks` driver (461 T240; 464 T135), where sync-in names it (merge.tasks.driver, passed on the take's
+    # environment, never the clone's config): the carry's rules - a block one side ticked over the other's edited one taken from the
+    # tick, both sides' filed blocks kept - before the piece merge; None where no driver is named or it does not settle the file
+    cmd = subprocess.run(['git', '-C', root, 'config', '--get', 'merge.tasks.driver'], capture_output=True).stdout.decode().strip()
+    if not cmd:
+        return None
+    with tempfile.TemporaryDirectory() as d:
+        o, a, b = (os.path.join(d, k) for k in ('base', 'ours', 'theirs'))
+        for t, x in ((o, base), (a, ours), (b, theirs)):
+            open(t, 'wb').write(x)
+        q = lambda x: "'" + x.replace("'", "'\\''") + "'"
+        line = cmd.replace('%O', q(o)).replace('%A', q(a)).replace('%B', q(b)).replace('%P', q(path))
+        if subprocess.run(['sh', '-c', line], cwd=root, capture_output=True).returncode:
+            return None
+        return open(a, 'rb').read()
+
 def take(root, tip):
     # the tip, or - the clone holding commits the tip lacks - a merge of the two, made without touching the tree
     old = git(root, 'rev-parse', 'HEAD').stdout.decode().strip()
@@ -239,11 +298,15 @@ def take(root, tip):
     if git(root, 'merge-base', '--is-ancestor', old, tip, ok=(0, 1)).returncode == 0:
         new = tip
     else:
-        r = git(root, 'merge-tree', '--write-tree', old, tip, ok=(0, 1))
+        msg = f'Merge {tip[:10]} into the clone (take-tip, 461 T30)'
+        r = git(root, 'merge-tree', '--write-tree', '--name-only', old, tip, ok=(0, 1))
         if r.returncode:
-            sys.exit(f"take-tip: the clone's commits conflict with {tip[:10]} - nothing moved; commit or set aside the uncommitted work, then git -C {root} pull --no-rebase origin main")
-        tree = r.stdout.decode().split('\n')[0]
-        new = git(root, 'commit-tree', tree, '-p', old, '-p', tip, '-m', f'Merge {tip[:10]} into the clone (take-tip, 461 T30)').stdout.decode().strip()
+            new = archive_merge(root, old, tip, msg, [p for p in r.stdout.decode().split('\n\n')[0].split('\n')[1:] if p])
+            if new is None:
+                sys.exit(f"take-tip: the clone's commits conflict with {tip[:10]} - nothing moved; commit or set aside the uncommitted work, then git -C {root} pull --no-rebase origin main")
+        else:
+            tree = r.stdout.decode().split('\n')[0]
+            new = git(root, 'commit-tree', tree, '-p', old, '-p', tip, '-m', msg).stdout.decode().strip()
     changed = [p for p in git(root, 'diff', '--no-renames', '--name-only', '-z', old, new).stdout.decode().split('\0') if p]
     dirty = dirty_of(root)
     show = lambda c, p: git(root, 'show', f'{c}:{p}', ok=(0, 128)).stdout
@@ -262,6 +325,9 @@ def take(root, tip):
             return out, None
         if name is None:
             return None, 'a hunk both changed otherwise'
+        out = driven(root, p, base, ours, theirs) if name == 'tasks.md' else None
+        if out is not None:
+            return out, None
         text, key = merge_pieces(name, base.decode(), ours.decode(), theirs.decode())
         if text is None:
             return None, piece_name(key)

@@ -785,6 +785,40 @@ expect_out "a pull would stop on the clone's uncommitted dev/review-ledger.md"
 grep -q '^| i | uncommitted |$' "$c/dev/review-ledger.md" && yes_ || no_ "take-tip lost the uncommitted row"
 }
 
+case_36() {  # 464 T135: not yet measured (about 3 s alone)
+echo "36. sync-in's take-tip over the clone's own tick and an uncommitted tasks.md: the archive's rule and the tasks driver (464 T135)"
+# red first (2026-11-30): take-tip refused "the clone's commits conflict" on archive/index.json and INDEX.md - two ticks' parts
+# numbered alike (merge 2901fef6cb, renumbered by hand) - and refused the clone's uncommitted note under a task main ticked, which
+# the pulls' tasks driver (461 T240) settles for the tick
+D=$(topology archive)
+c="$D/main/.clones/c"
+split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/461-x && printf '# plan\n' > specs/461-x/plan.md \
+  && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
+  && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" sync-in); check "sync-in takes the archive" 0 $?
+# the clone ticks T92 (part 002), committed and not pushed; main ticks T240 and T193 (parts 002, 003)
+( cd "$c" && printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T92 ninety-two\n' > specs/461-x/tasks-done.md && split . && git add -A && git commit -qm "tick T92" )
+( cd "$D/seed" && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n' > specs/461-x/tasks.md \
+  && printf '# 461-x - ticked\n\n- [x] T240 two-four-oh\n' > specs/461-x/tasks-done.md && split . \
+  && printf '# 461-x - ticked\n\n- [x] T193 one-nine-three\n' > specs/461-x/tasks-done.md && split . \
+  && git add -A && git commit -qm "tick T240 T193" && git push -q "$D/github.git" HEAD:main )
+# the clone's uncommitted work: a note under T240, which main ticked, and a task filed at the end
+printf -- '- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n      note: the clone'"'"'s\n- [ ] T301 filed\n' > "$c/specs/461-x/tasks.md"
+OUT=$(syncmain "$D" sync-in); check "sync-in over the clone's tick and its uncommitted tasks.md" 0 $?
+expect_out "a pull would stop on the clone's uncommitted specs/461-x/tasks.md"
+git -C "$c" merge-base --is-ancestor "$(git -C "$D/github.git" rev-parse main)" HEAD && yes_ || no_ "the clone did not take GitHub main: $OUT"
+a="$c/specs/461-x/archive"
+[ -f "$a/tasks-done/002-T240-T240.md" ] && [ -f "$a/tasks-done/003-T193-T193.md" ] && [ -f "$a/tasks-done/004-T92-T92.md" ] \
+  && [ ! -e "$a/tasks-done/002-T92-T92.md" ] && yes_ || no_ "main's parts not kept, or T92's not renumbered after them: $(ls "$a/tasks-done" 2>&1)"
+grep -q '"tasks-done/004-T92-T92.md"' "$a/index.json" && grep -q '"tasks-done/002-T240-T240.md"' "$a/index.json" && yes_ || no_ "the index does not hold both sides' parts: $(cat "$a/index.json" 2>&1)"
+[ -z "$(git -C "$c" diff --name-only --diff-filter=U)" ] && [ -z "$(git -C "$c" status --porcelain -- specs/461-x/archive)" ] && yes_ || no_ "the archive left unmerged or uncommitted: $(git -C "$c" status --porcelain)"
+[ "$(cat "$c/specs/461-x/tasks.md")" = "$(printf -- '- [ ] T300 three hundred\n- [ ] T301 filed')" ] && yes_ || no_ "the ticks and the clone's filing not both kept: $(cat "$c/specs/461-x/tasks.md")"
+git -C "$c" worktree list | grep -q take-tip && no_ "take-tip left its merge's worktree: $(git -C "$c" worktree list)" || yes_
+}
+
 case_35() {  # 461 T232: not yet measured
 echo "35. mirror refreshes the mirror alone from GitHub main (the correctness tier's direct push), the clone left alone"
 D=$(topology mirror)
@@ -807,7 +841,7 @@ expect_out "cannot fast-forward to GitHub main"
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
