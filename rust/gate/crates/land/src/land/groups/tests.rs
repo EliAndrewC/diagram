@@ -62,3 +62,17 @@ fn a_task_of_no_named_feature_and_a_feature_of_no_task_are_refused_with_the_form
         format!("land: refused - F= names 462 and T= names no task of it: {form}")
     );
 }
+
+/// 464 T129: a landing of one feature reads a `<feature>:<task>` as that feature's task - another feature's (a repair spanning
+/// features, `make land F=462 T="T621 464:T82"`) its own group after `F=`'s, `F=`'s own qualified as its plain id - so its tick
+/// looks in its own tasks.md.
+#[test]
+fn one_feature_reads_a_qualified_task_as_its_own_feature_s() {
+    assert_eq!(
+        parse("462", &ids(&["T621", "464:T82", "462:T05"])),
+        Ok(vec![
+            ("462".to_owned(), ids(&["T621", "T05"])),
+            ("464".to_owned(), ids(&["T82"])),
+        ])
+    );
+}

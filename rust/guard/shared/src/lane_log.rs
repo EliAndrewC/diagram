@@ -72,6 +72,40 @@ pub struct HandIn {
     pub build_half: bool,
 }
 
+/// A task of `feature`'s hand-in read as ITS OWN feature's (464 T129): `<feature>:<task>` - another feature's task of a repair
+/// spanning features, as `builder_queue::repairs::tasks_of` names it (464 T111) and `make builder-done T=T621,464:T82 F=462` hands
+/// it in - is that feature's task; a bare id is `feature`'s. WHY: the lane, the landing and the tick read a hand-in's tasks against
+/// its one feature, so 464's T82 was looked for in 462's tasks.md, prefixed again as `462:464:T82` in a set of several features, and
+/// kept under the invalid done ref `462-464:T82`. Every reader that matches a task to a tasks.md or a done ref asks here.
+#[must_use]
+pub fn own<'a>(feature: &'a str, task: &'a str) -> (&'a str, &'a str) {
+    task.split_once(':')
+        .filter(|(f, t)| !f.is_empty() && !t.is_empty())
+        .unwrap_or((feature, task))
+}
+
+impl HandIn {
+    /// Each of its tasks with its own feature ([`own`]), in the done line's order.
+    #[must_use]
+    pub fn owned(&self) -> Vec<(String, String)> {
+        self.tasks
+            .iter()
+            .map(|t| {
+                let (f, t) = own(&self.feature, t);
+                (f.to_owned(), t.to_owned())
+            })
+            .collect()
+    }
+
+    /// Whether `other` shares a task with it, each read by its own feature ([`own`]): `464 T82` and `462 T621,464:T82` share one,
+    /// `462 T82` and `464 T82` none.
+    #[must_use]
+    pub fn shares(&self, other: &HandIn) -> bool {
+        let mine = self.owned();
+        other.owned().iter().any(|p| mine.contains(p))
+    }
+}
+
 /// The kind each line's builder was briefed as, by the line's index in `pool`: the last `brief` line's `kind` for the same tree and
 /// holder (`detail`) since that tree was last taken, made or adopted - the reading `task`'s `builder_done::kind_of` makes for the
 /// hand-in's milder mode (461 T44). Why the brief's line and not a field of the done line: `make builder-brief` writes it and the
@@ -446,7 +480,7 @@ pub fn superseded(h: &HandIn, all: &[HandIn]) -> bool {
     all.iter()
         .skip_while(|o| o.commit != h.commit)
         .skip(1)
-        .any(|o| o.feature == h.feature && o.tasks.iter().any(|t| h.tasks.contains(t)))
+        .any(|o| o.shares(h))
 }
 
 /// The hand-ins of `all` (the pool log's, [`hand_ins`]) on the lane (`refs`, the done refs' commits; `lane`, its log) whose state is

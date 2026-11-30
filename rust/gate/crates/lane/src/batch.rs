@@ -56,12 +56,9 @@ pub const LANE_MAX: usize = usize::MAX;
 fn held(h: &HandIn, w: &World) -> bool {
     w.batches.iter().filter(|b| b.open()).any(|b| {
         b.changes.iter().any(|c| {
-            w.hand_ins.iter().any(|o| {
-                log::names(&o.commit, c)
-                    && o.commit != h.commit
-                    && o.feature == h.feature
-                    && o.tasks.iter().any(|t| h.tasks.contains(t))
-            })
+            w.hand_ins
+                .iter()
+                .any(|o| log::names(&o.commit, c) && o.commit != h.commit && o.shares(h))
         })
     })
 }

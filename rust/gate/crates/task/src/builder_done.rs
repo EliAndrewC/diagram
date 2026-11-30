@@ -332,8 +332,11 @@ impl Ask<'_> {
         }
     }
 
+    /// The task's done ref after [`REFS`]: `<feature>-<task>`, another feature's task (`464:T82`, a repair spanning features) under
+    /// its own feature (464 T129: `462-464:T82` is no valid ref name, so git kept none).
     fn ref_of(&self, task: &str) -> String {
-        format!("{}-{task}", self.feature)
+        let (f, t) = l7r_shared::lane_log::own(self.feature, task);
+        format!("{f}-{t}")
     }
 }
 
@@ -400,7 +403,13 @@ fn waits(
     feature: &str,
     on: &[String],
 ) -> Option<String> {
-    let names: Vec<String> = tasks.iter().map(|t| format!("{feature}-{t}")).collect();
+    let names: Vec<String> = tasks
+        .iter()
+        .map(|t| {
+            let (f, t) = l7r_shared::lane_log::own(feature, t);
+            format!("{f}-{t}")
+        })
+        .collect();
     let waiting = uncarried(&p.clone, dones);
     let waits = waiting
         .iter()
