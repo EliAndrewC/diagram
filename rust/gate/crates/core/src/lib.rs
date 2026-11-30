@@ -12,6 +12,7 @@ pub mod delta_base;
 pub mod difflib;
 pub mod logs;
 pub mod measure;
+pub mod pending_message;
 pub mod plan;
 pub mod record;
 

@@ -265,6 +265,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // the pass's own Phase lines name the hand-in's first task and feature (462 T586, `Land::pass_step`)
     land.landing_tasks.replace(asked.tasks.to_vec());
     land.landing_feature.replace(super::name_of(&d));
+    // the message the commit will carry, its `Occasion:` lines read by the review gate as the commit's (461 T194)
+    land.pending_message.replace(asked.message.to_owned());
     // a batch's fix-up: the delta-wide part alone, no task's rows (461 T155)
     if asked.kind == repairs::FIXUP {
         return land

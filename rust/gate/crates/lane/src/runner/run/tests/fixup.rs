@@ -278,7 +278,7 @@ fn a_lint_and_a_format_red_naming_several_changes_ask_the_fix_up_and_halve_nothi
     let w = world("lane-fixup-lint");
     let one = w.hand_in("461", "T01", "lib/two/x.rs", "x\n");
     let two = w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
-    let lint = PHASE.replace("\"test\"", "\"lint\"") + "\n";
+    let lint = PHASE.replace("\"test\"", "\"lint\"");
     let format = PHASE.replace("\"test\"", "\"format\"");
     std::fs::write(w.common.join("phase-T01"), lint).unwrap();
     std::fs::write(w.common.join("phase-T02"), format).unwrap();
@@ -319,7 +319,7 @@ fn a_mixed_red_placed_on_several_changes_bisects_the_other_kind_s_candidates_the
     let two = w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
     let three = w.hand_in("461", "T03", "lib/two/y.rs", "y\n");
     // each run's line its own: the halving reads the red again
-    std::fs::write(w.common.join("phase-T02"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let first = &of(&w, "attribute")[0];

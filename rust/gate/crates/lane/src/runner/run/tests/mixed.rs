@@ -117,13 +117,13 @@ fn a_mixed_batch_naming_a_feature_with_no_spec_directory_is_an_error() {
 fn a_second_pin_in_a_mixed_batch_asks_the_arbiter_under_the_held_task_s_own_feature() {
     let w = world("lane-run-mixed-trip");
     w.hand_in("462", "T02", "lib/two/x.rs", "x\n");
-    std::fs::write(w.common.join("phase-T02"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(repairs::read(&w.common)[0]["feature"], "462-y");
     w.hand_in("461", "T01", "a.txt", "a\n");
     let again = w.hand_in("462", "T02", "lib/two/y.rs", "y\n");
-    std::fs::write(w.common.join("phase-462:T02"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-462:T02"), PHASE).unwrap();
     let err = step(&l).unwrap_err();
     assert!(err.contains("462 T02 red again"));
     let lines = w.lane();

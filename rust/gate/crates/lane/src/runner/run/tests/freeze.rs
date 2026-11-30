@@ -92,7 +92,7 @@ fn a_hand_in_that_arrives_while_a_batch_gates_and_halves_is_in_none_of_its_runs(
 fn a_hand_in_that_arrives_while_a_change_is_held_for_the_arbiter_joins_the_next_batch_without_it() {
     let w = world("lane-freeze-arbiter");
     w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
-    std::fs::write(w.common.join("phase-T02"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     let again = w.hand_in("461", "T02", "lib/two/y.rs", "y\n");

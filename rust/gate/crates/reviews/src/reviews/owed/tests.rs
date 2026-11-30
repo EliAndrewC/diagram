@@ -539,6 +539,26 @@ fn committed_drawing_code_is_refused_until_an_occasion_is_declared() {
     assert_eq!(check_declared(&r2), None);
 }
 
+/// 461 T194: at a hand-in the work stands uncommitted on its base, so the delta's commit messages are none; the `Occasion:` line of
+/// the message its commit will carry (a batch's fix-up's `MSG`, which has no task section to declare in) answers drawing code moved.
+#[test]
+fn at_a_hand_in_the_pending_message_s_occasion_line_answers_drawing_code_moved() {
+    let r = repo("pending");
+    let base = git(&r, &["rev-parse", "HEAD"]).unwrap();
+    put(&r, "l7r/diagram/x.py", "x\n");
+    sh(&r, "git add -A");
+    let asked = |msg: &str| {
+        l7r_gate_core::delta_base::with(&base, || {
+            l7r_gate_core::pending_message::with(msg, || check_declared(&r))
+        })
+    };
+    assert!(asked("fix-up: a gap")
+        .unwrap()
+        .contains("(l7r/diagram/x.py)"));
+    let msg = "fix-up: a gap\n\nOccasion: none: a test closing a coverage gap\n";
+    assert_eq!(asked(msg), None);
+}
+
 /// Code the delta only moved is no change (split as above).
 #[test]
 fn drawing_code_only_moved_is_no_change() {

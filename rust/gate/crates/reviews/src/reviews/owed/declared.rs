@@ -191,12 +191,15 @@ pub fn occasions_section(text: &str) -> Option<Vec<(String, String)>> {
     Some(splitlines(body).into_iter().filter_map(occasion).collect())
 }
 
-/// The `Occasion: <kind>: <argument>` lines of the delta's own commit messages - where a tweak declares.
+/// The `Occasion: <kind>: <argument>` lines of the delta's own commit messages - where a tweak declares - and of the message a
+/// hand-in's commit will carry (`l7r_gate_core::pending_message`, 461 T194: its first pass runs before that commit exists).
 fn commit_occasions(root: &Path, base: &str) -> Vec<(String, String)> {
-    if base.is_empty() {
-        return Vec::new();
-    }
-    let log = git(root, &["log", "--format=%B", &format!("{base}..HEAD")]).unwrap_or_default();
+    let log = if base.is_empty() {
+        String::new()
+    } else {
+        git(root, &["log", "--format=%B", &format!("{base}..HEAD")]).unwrap_or_default()
+    };
+    let log = format!("{log}\n{}", l7r_gate_core::pending_message::text());
     splitlines(&log)
         .into_iter()
         .filter_map(|line| {

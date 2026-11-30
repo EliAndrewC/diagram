@@ -174,6 +174,9 @@ pub struct Land {
     /// The hand-in base while the first pass runs in its hand-in mode ([`Pass::HandIn`], 461 T06): the delta is the working tree
     /// against it, and the records the pass writes are left uncommitted in the tree. `None` outside that pass.
     hand_in: RefCell<Option<String>>,
+    /// The message the hand-in's commit will carry, told to the gates as `l7r_gate_core::pending_message::VAR` (461 T194: a commit
+    /// `Occasion:` line in `MSG` answers the review gate before the commit exists). Empty outside a hand-in's first pass.
+    pending_message: RefCell<String>,
 }
 
 impl Land {
@@ -214,6 +217,7 @@ impl Land {
             ready: RefCell::new(Vec::new()),
             primary: std::cell::Cell::new(0),
             hand_in: RefCell::new(None),
+            pending_message: RefCell::new(String::new()),
         }
     }
 

@@ -332,3 +332,33 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
         "this clone's history shares no commit with main's",
     );
 }
+
+/// 461 T194: the first pass of a fix-up runs before its commit exists, so the review gate is told the message the commit will carry
+/// (`l7r_gate_core::pending_message::VAR`): an `Occasion:` line in `MSG` answers drawing or placement code the fix-up moved.
+#[test]
+fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
+    let (fx, tree) = at_hand_in("fixup-pending-message");
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    let tasks = ["T1".to_owned()];
+    let message = "449 T1: the fix-up\n\nOccasion: none: a test closing a gap\n";
+    let asked = Asked {
+        tree: &tree,
+        base: &base,
+        feature: "449",
+        tasks: &tasks,
+        note: "449 T1: the fix-up",
+        message,
+        kind: "fixup",
+        staged: false,
+    };
+    let told = fx.dir.join("told");
+    let line = format!("{} {base}", tool("gates/review-gate.sh"));
+    let keep = format!(
+        "printf '%s' \"${}\" > '{}'",
+        l7r_gate_core::pending_message::VAR,
+        told.display()
+    );
+    fx.answer(&line, "sh", &keep);
+    assert_eq!(pass(&fx.land, &asked), Vec::<String>::new());
+    assert_eq!(std::fs::read_to_string(&told).unwrap(), message);
+}

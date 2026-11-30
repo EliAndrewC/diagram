@@ -13,8 +13,9 @@
 //!    a guard file with no `GUARD=`) - not the tasks' done commits not yet carried, which are the batch's and wait on the lane;
 //! 3. AN ENGINE EDIT IS RULED ON BY THE FIRST PASS, never refused by its path (461 T168): a coverage gap in an engine crate is
 //!    closed by a test there, a lint by an edit of its code, and what such an edit owes - a claim (`claims-gate.sh`: a new unit, a
-//!    claimed item's code changed), a review-gate declaration (drawing or placement code moved) - is what the first pass's gates
-//!    already ask over the fix-up's own delta (step 4). A refusal there is the builder's to report verbatim (an owed claim's round is
+//!    claimed item's code changed), a review-gate declaration (drawing or placement code moved; answered by an `Occasion:` line
+//!    in `MSG`, which the gates are told as the commit's pending message, 461 T194) - is what the first pass's gates already ask
+//!    over the fix-up's own delta (step 4). A refusal there is the builder's to report verbatim (an owed claim's round is
 //!    the session's); a row that still reaches the batch's landing (a round in flight at the hand-in) is read by the lane as the
 //!    fix-up's own and drops it (the lane's `runner/run/fixup.rs`), never ejecting a change for its fault. WHY not refused by path,
 //!    as T155 first did: every engine coverage gap then had a fix-up nobody could hand in;

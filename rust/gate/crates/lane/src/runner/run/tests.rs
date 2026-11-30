@@ -20,8 +20,13 @@ use crate::repairs;
 
 mod landed;
 
-/// The gate's red test of the crate `lib/two`, as `make done` writes it in the lane's tree (`@T@` and `@TREE@` the stand-in's).
-const PHASE: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#;
+/// The gate's red test of the crate `lib/two`, as `make done` writes it in the lane's tree (`@T@` and `@TREE@` the stand-in's): one
+/// whole line, its newline its own (461 T199: without it a later attempt's line of the same batch was glued onto this one in the
+/// event log and never read, so a test asserting a later run's red read it green unless the test added the newline itself).
+const PHASE: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
+    "\n"
+);
 
 /// A task's `phase-<task>` file in the common directory: its line written to the feature's event log as the checks write theirs,
 /// stamped now and in the tree the landing runs in, and the landing red; a `kill` file: `make` itself killed, so no exit code; a

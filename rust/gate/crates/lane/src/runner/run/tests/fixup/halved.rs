@@ -48,7 +48,7 @@ fn a_red_on_no_change_beside_a_one_pass_red_ejects_the_change_found_and_holds_th
     let two = w.hand_in("461", "T02", "b.txt", "b\n");
     std::fs::write(
         w.common.join("phase-T02"),
-        format!("{}\n", PHASE.replace("lib/two", "lib/zzz")),
+        PHASE.replace("lib/two", "lib/zzz"),
     )
     .unwrap();
     let l = lane_of(&w);
@@ -69,10 +69,10 @@ fn a_one_pass_red_on_several_changes_beside_another_kind_s_red_on_one_ejects_tha
     let three = w.hand_in("461", "T03", "lib/two/y.rs", "y\n");
     std::fs::write(
         w.common.join("phase-T01"),
-        format!("{}\n", PHASE.replace("lib/two", "lib/one")),
+        PHASE.replace("lib/two", "lib/one"),
     )
     .unwrap();
-    let lint = PHASE.replace("\"test\"", "\"lint\"") + "\n";
+    let lint = PHASE.replace("\"test\"", "\"lint\"");
     std::fs::write(w.common.join("phase-T02"), lint).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
@@ -90,7 +90,7 @@ fn a_halving_ejects_no_change_red_only_in_its_own_one_pass_reds_and_hands_them_t
     let w = each("lane-t165-d", "lib/two/y.rs - lines no test reaches: 1\n");
     let one = w.hand_in("461", "T01", "lib/two/x.rs", "x\n");
     let two = w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
-    std::fs::write(w.common.join("phase-T01"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T01"), PHASE).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     assert_eq!(of(&w, "attribute")[0]["how"], "candidates");
@@ -107,8 +107,7 @@ fn a_one_pass_red_on_no_change_is_bisected_alone_and_the_placed_ones_reach_the_f
     let two = w.hand_in("461", "T02", "b.txt", "b\n");
     let lint = PHASE
         .replace("\"test\"", "\"lint\"")
-        .replace("lib/two", "lib/zzz")
-        + "\n";
+        .replace("lib/two", "lib/zzz");
     std::fs::write(w.common.join("phase-T02"), lint).unwrap();
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));

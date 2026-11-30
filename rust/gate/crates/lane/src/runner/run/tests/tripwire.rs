@@ -26,7 +26,7 @@ fn rule(w: &World, trigger: &str, ruling: &str, what: &str) {
 /// T02's landing red in `lib/two` from now on: its Phase line WITH its newline, as the event log's writer ends every line, so the
 /// batches' lines are each their own.
 fn red(w: &World) {
-    std::fs::write(w.common.join("phase-T02"), format!("{PHASE}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
 }
 
 fn attempt_of(lines: &[Value], batch: &str) -> String {

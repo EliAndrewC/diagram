@@ -140,7 +140,7 @@ fn a_hold_met_inside_a_halving_leaves_its_change_waiting_and_the_halving_runs_on
     std::fs::write(w.common.join("refuse-T01"), format!("{bare}\n")).unwrap();
     // T04's red no change's delta touches: the batch is halved, and its first half meets the hold
     let none = PHASE.replace("lib/two", "lib/none");
-    std::fs::write(w.common.join("phase-T04"), format!("{none}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T04"), none).unwrap();
     assert_eq!(step(&lane_of(&w)), Ok(true));
     let said = owed(&w);
     let err = said.last().unwrap();

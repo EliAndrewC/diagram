@@ -487,7 +487,12 @@ impl Land {
                 cmd.push(base);
             }
             // ...and every gate the base its own delta is read from: the hand-in's, else none, so an export never narrows a landing (461 T34)
-            let told = [("L7R_LAND_TICKS", ticks), (DELTA_BASE, base.unwrap_or(""))];
+            let pending = self.pending_message.borrow().clone();
+            let told = [
+                ("L7R_LAND_TICKS", ticks),
+                (DELTA_BASE, base.unwrap_or("")),
+                (l7r_gate_core::pending_message::VAR, pending.as_str()),
+            ];
             let began = std::time::SystemTime::now();
             let (rc, out) = self.run(&cmd, &told)?;
             self.pass_line(gate, began, rc);

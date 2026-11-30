@@ -119,7 +119,10 @@ fn a_change_conflicting_with_an_earlier_one_of_its_batch_is_ejected_and_the_earl
 }
 
 /// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
-const UNPLACED: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#;
+const UNPLACED: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#,
+    "\n"
+);
 
 #[test]
 fn a_conflict_in_a_halving_s_set_ends_the_halving_and_the_rest_runs_as_one() {
@@ -129,7 +132,7 @@ fn a_conflict_in_a_halving_s_set_ends_the_halving_and_the_rest_runs_as_one() {
         .map(|t| w.hand_in("461", t, &format!("f/{t}.txt"), &format!("{t}\n")))
         .collect();
     // T03 red wherever it runs, as a red the record cannot place; T02's carry conflicts from its second on (the halving's)
-    std::fs::write(w.common.join("phase-T03"), format!("{UNPLACED}\n")).unwrap();
+    std::fs::write(w.common.join("phase-T03"), UNPLACED).unwrap();
     std::fs::write(w.common.join(format!("clash-{}", shas[1])), "1").unwrap();
     assert_eq!(step(&lane_of(&w)), Ok(true));
     assert_eq!(

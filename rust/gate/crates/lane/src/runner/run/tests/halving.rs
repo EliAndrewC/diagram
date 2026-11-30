@@ -7,15 +7,14 @@
 use super::*;
 
 /// A red no change's delta touches (the crate `lib/none`): the record cannot place it, so the batch is halved.
-const UNPLACED: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#;
+const UNPLACED: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/none"]}"#,
+    "\n"
+);
 
 /// `task`'s landing red from now on, wherever it runs, as a red the record cannot place.
 fn bad(w: &World, task: &str) {
-    std::fs::write(
-        w.common.join(format!("phase-{task}")),
-        format!("{UNPLACED}\n"),
-    )
-    .unwrap();
+    std::fs::write(w.common.join(format!("phase-{task}")), UNPLACED).unwrap();
 }
 
 /// One hand-in a task of `tasks`, each its own file, in that order; their commits.
@@ -202,7 +201,10 @@ fn a_task_left_last_by_one_halving_and_again_by_a_later_batch_s_stops_the_lane_f
 }
 
 /// A red naming the crate `lib/two`, which only the changes with a file under it touch.
-const UNDER_TWO: &str = r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#;
+const UNDER_TWO: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
+    "\n"
+);
 
 /// Five hand-ins, T02 and T04 under `lib/two/`, the rest elsewhere, and `culprits` red under `lib/two` wherever they run: batch
 /// lane-1 stepped, its sets and its ejections.
@@ -221,11 +223,7 @@ fn two_of_five(tag: &str, culprits: &[&str]) -> (World, Vec<String>, Vec<(String
         })
         .collect();
     for t in culprits {
-        std::fs::write(
-            w.common.join(format!("phase-{t}")),
-            format!("{UNDER_TWO}\n"),
-        )
-        .unwrap();
+        std::fs::write(w.common.join(format!("phase-{t}")), UNDER_TWO).unwrap();
     }
     let _ = step(&lane_of(&w));
     let (runs, out) = (
