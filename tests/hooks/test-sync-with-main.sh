@@ -613,7 +613,9 @@ D=$(topology bh)
 mkdir -p "$D/main/.clones"; flock "$D/main/.clones/.sync.lock" sleep 20 & holder=$!; lock_held "$D/main/.clones/.sync.lock"
 start=$(date +%s); OUT=$(SYNC_LOCK_WAIT=15 syncmain "$D" sync-in); rc=$?; took=$(( $(date +%s) - start ))
 check "sync-in, the mirror at the tip, the lock held" 0 $rc
-[ "$took" -lt 5 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited ${took}s for a lock it did not need (the mirror at the tip)"; FAIL=$((FAIL+1)); }
+# bounded below the 15 s wait it detects, not at 5 s (464 T99): a loaded host (load 19-27) took an honest 4-5 s sync-in in whole
+# seconds and read it as a lock wait (check-213); the "mirror lock stayed busy" line below carries the behavior
+[ "$took" -lt 12 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited ${took}s for a lock it did not need (the mirror at the tip; SYNC_LOCK_WAIT=15)"; FAIL=$((FAIL+1)); }
 case "$OUT" in *"mirror lock stayed busy"*) echo "FAIL  sync-in asked for the lock with the mirror at the tip"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 start=$(date +%s); OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in); rc=$?; took=$(( $(date +%s) - start ))

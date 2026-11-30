@@ -41,7 +41,8 @@ for _ in $(seq 100); do [ -n "$(ls -A "$D/t2")" ] && break; timeout 0.05 tail -f
 check "the run made its work directory" '[ -n "$(ls -A "$D/t2")" ]'
 kill -TERM "$pid"; wait "$pid"; code=$?
 check "a TERM ends the suite with 143 ($code)" '[ "$code" = 143 ]'
-check "a TERM leaves nothing" '[ -z "$(ls -A "$D/t2")" ]'
+left=$(cd "$D/t2" && find . -mindepth 1 | sort | head -20 | tr '\n' ' ')
+check "a TERM leaves nothing (left: ${left:-nothing})" '[ -z "$(ls -A "$D/t2")" ]'
 check "the suite's own EXIT trap runs on a TERM" '[ -f "$D/own-term" ]'
 
 echo "parts.1: $pass passed, $fail failed"

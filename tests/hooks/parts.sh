@@ -22,15 +22,18 @@ run_parts() {
     for c in "${CASES[@]}"; do "$c"; done
     return 0
   fi
-  local W; W=$(mktemp -d)
   # W goes on an exit, an interrupt or a TERM too (feature 449 T101), beside whatever EXIT trap the suite set: appended to it, never
   # replacing it - a second `trap ... EXIT` replacing the first is the leak the discard and pair suites had - and the suite's own put
   # back after. INT and TERM stop the parts (each part's own directory is inside W) and exit through the EXIT trap.
-  local prev=""; [ -n "$(trap -p EXIT)" ] && eval "set -- $(trap -p EXIT)" && prev=$3
-  trap "rm -rf '$W'; $prev" EXIT
+  # The traps are set BEFORE W exists, and W is named before it is made (464 T102): with `W=$(mktemp -d)` ahead of the traps, a TERM
+  # in between left W behind, and a TERM during mktemp itself runs its trap before the assignment, so W's name is chosen first and
+  # the EXIT trap reads it when it runs, removing it if it was made. test-parts.1.sh's 60 concurrent runs went 15 of 60 red without.
+  local W="" prev=""; [ -n "$(trap -p EXIT)" ] && eval "set -- $(trap -p EXIT)" && prev=$3
+  trap "[ -n \"\${W:-}\" ] && rm -rf \"\$W\"; $prev" EXIT
   local -a LOAD PART PIDS=()
   trap 'for p in "${PIDS[@]}"; do pkill -P "$p"; kill "$p"; done 2>/dev/null; exit 130' INT
   trap 'for p in "${PIDS[@]}"; do pkill -P "$p"; kill "$p"; done 2>/dev/null; exit 143' TERM
+  W=$(mktemp -u) && mkdir -m 700 "$W" || { echo "run_parts: could not make its work directory $W" >&2; return 1; }
   for ((k = 0; k < parts; k++)); do LOAD[k]=0; PART[k]=""; done
   while read -r w c; do
     best=0; for ((k = 1; k < parts; k++)); do [ "${LOAD[k]}" -lt "${LOAD[best]}" ] && best=$k; done
