@@ -276,7 +276,7 @@ fn holder_of(
 /// The block's line naming the plan read (451 T502): `make plan-section` (T501) prints a task's sections, where builders read
 /// 3.68 MB of plan text by grep and sed in two days (T499), and a builder reads the rules file's line on it only if it opens that file.
 fn plan_read(task: &str) -> String {
-    format!("Read plan sections by `make plan-section T={task}` only, never grep, sed or a Read of plan.md or plan-done.md.\n")
+    format!("Read plan sections by `make plan-section T={task}` only, never grep, sed or Read plan.md or plan-done.md.\n")
 }
 
 /// The words that take the brief's tree: an integrate repair's handout leaves its conflict in the tree, resolving it that builder's
@@ -470,14 +470,21 @@ fn block(
     // second tier's alone. The one builder that runs coverage is the one whose job is the repair of a batch gate red on it.
     // ...its one exception named in a fix's block alone, since a batch gate's coverage repair is briefed as a fix (461 T44: a build
     // half's block with every option given ran past the 2,000-character cap once it carried the hand-in line)
-    let repair = if a.kind == "fix" {
-        " (a red batch gate's coverage repair: `make crate-checks` on its crates)"
+    // ...and in a repair's own brief only where a red it names is coverage (464 T86, for the cap: its REPAIR line says what it mends)
+    let covers = fixing.is_none_or(|r| r.units.iter().any(|u| u.contains("cover")));
+    let repair = if a.kind == "fix" && covers {
+        " (a batch gate's coverage repair: `make crate-checks`)"
     } else {
         ""
     };
     // 462 T613: lint is named as the landing tier's (462 T583), so a builder no longer turns it back on unasked (57 of 111 did on
     // 2026-11-29, dev/measurements/2026-11-29/t582-lint-slot-waits/results.md); a lint fix's own brief asks BUILDER_LINT=1 itself
-    let first_tier = format!("CHECKS, first tier only: `make builder-checks CRATE=\"{crates}\"` and a changed guard's own suite; no lint (the landing tier's), closing-checks, static, hooks-test or coverage run{repair}.");
+    // 464 T86: the wait a check run is given, in both CHECKS lines that run one. A subagent's foreground Bash call is moved to the
+    // background at 180 s whatever its timeout (93 moves in 400 transcripts on 2026-11-29, all at 180 s, 79 asked 600000 ms), so a
+    // long run is waited on in 170 s blocks repeated, as builder_stop_hooks's background rule (464 T83) tells a held builder
+    let wait =
+        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
+    let first_tier = format!("CHECKS, first tier only: `make builder-checks CRATE=\"{crates}\"` and a changed guard's suite; lint, closing-checks, static, hooks-test and coverage are the landing tier's{repair}.{wait}");
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
@@ -499,7 +506,7 @@ fn block(
         ),
         repairs::FIXUP => (
             "STOP POINT (fix-up): fix EVERY red the REPAIR line and the gate's output name - a test reaching each line no test reaches, each lint, each format (`make format FILE=<path>`) - and NOTHING else: no behavior changed, no task of the batch reopened. No plan section, `make decide`, plan review or claims step; no task-start. A red one pass cannot fix: stop and report it.".to_owned(),
-            format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, one crate at a time, each clean: coverage is your job."),
+            format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, each crate clean.{wait}"),
         ),
         // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the
         // block's lines were trimmed so the longest kind's stays under 2,000 characters on a real pool tree's path (1,972 in the test)
@@ -509,7 +516,7 @@ fn block(
         ),
     };
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: the rules behind this block. Prefix scratch files `{}-`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` into it in every command, work ONLY there, make or remove no worktree.{}\nRead scripts/container/builder-brief.md first: this block's rules. Prefix scratch files `{}-`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         a.task,
@@ -525,7 +532,11 @@ fn block(
         if a.kind == repairs::FIXUP || key == MAIN_KEY { String::new() } else { plan_read(a.task) }
     );
     if a.jobs > 1 {
-        let _ = writeln!(out, "ORDER: the {} jobs in the brief's order; short of room, finish one whole, stop, report the rest not started.", a.jobs);
+        let _ = writeln!(
+            out,
+            "ORDER: the {} jobs in order; short of room, finish one, stop, report the rest.",
+            a.jobs
+        );
     }
     if a.load {
         out.push_str("This task LOADS the machine: it runs ALONE in its batch, bounded.\n");
@@ -540,11 +551,9 @@ fn block(
     // 462 T599 (the GM 2026-11-29): the criterion a builder picks its work's shape by, not a rule - T595's builder ran its checks 46
     // times over a 40-site path change, 26.6 min against about 8-10 batched; a measurement changes no source, a repair's shape is its line's
     if fixing.is_none() && a.kind != "measurement" {
-        out.push_str("SHAPE: one edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
+        out.push_str("SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n");
         if a.sweep {
-            out.push_str(
-                "Hint: this task reads as a sweep (overrule it if the code says otherwise).\n",
-            );
+            out.push_str("Hint: this task reads as a sweep (the code may overrule it).\n");
         }
     }
     // 462 T589: a consult cost a small task a median 1.7 builder minutes (0.7 to 4.5) and its reply cannot be read back
@@ -564,11 +573,11 @@ fn block(
     };
     if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
-        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it - the batch's next attempt. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim. No hand `git commit` or second commit.", a.task, r.at);
+        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim. No hand `git commit` or second commit.", a.task, r.at);
     } else {
         let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
     }
-    let _ = writeln!(out, "FILE what you find and leave, from your tree: `make task-add F={key} TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\nReport in the fixed format of scripts/container/builder-report-format.md, read at your stop point. Never land or push; never rewrite history.");
+    let _ = writeln!(out, "FILE what you find and leave, from your tree: `make task-add F={key} TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\nReport in scripts/container/builder-report-format.md's format, read at your stop point. Never land or push; never rewrite history.");
     out
 }
 

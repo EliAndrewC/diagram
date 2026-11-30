@@ -16,8 +16,8 @@ use crate::tests::{repo, root_of};
 const TASKS: &str = "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n      research: rendering\n- [ ] T02 holds: a guard refuses a hand dispatch, printing the command\n- [x] T09 done\n";
 
 /// 462 T599: the criterion a builder picks its work's shape by (the GM 2026-11-29), and the coordinator's optional hint (SWEEP=1).
-const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path, a repointed call): one search for every site, every edit, one check run; a bug to find or behavior to build: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
-const HINT: &str = "Hint: this task reads as a sweep (overrule it if the code says otherwise).\n";
+const SHAPE: &str = "SHAPE: one edit in many places (a rename, a moved path): one search for every site, every edit, one check run; a bug or new behavior: red-first, then test as you go; both: settle the uncertain part, then sweep.\n";
+const HINT: &str = "Hint: this task reads as a sweep (the code may overrule it).\n";
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -221,14 +221,14 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
-        "Read scripts/container/builder-brief.md first: the rules behind this block. Prefix scratch files `t01-`.\n".to_owned(),
+        "Read scripts/container/builder-brief.md first: this block's rules. Prefix scratch files `t01-`.\n".to_owned(),
         // 451 T502: the block names the plan read (T501), so a builder takes it without opening the rules file
-        "Read plan sections by `make plan-section T=T01` only, never grep, sed or a Read of plan.md or plan-done.md.\n".to_owned(),
+        "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
-        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's own suite; no lint (the landing tier's), closing-checks, static, hooks-test or coverage run (a red batch gate's coverage repair: `make crate-checks` on its crates).\n".to_owned(),
+        "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's suite; lint, closing-checks, static, hooks-test and coverage are the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\n".to_owned(),
-        "Report in the fixed format of scripts/container/builder-report-format.md, read at your stop point.".to_owned(),
+        "Report in scripts/container/builder-report-format.md's format, read at your stop point.".to_owned(),
         hand_in.to_owned(),
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);
@@ -249,7 +249,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert_eq!(parse(&build.stdout), Some(marker("build-half", 3)));
     for words in [
         "\nBlocks: 9001 T02\n".to_owned(),
-        "ORDER: the 3 jobs in the brief's order; short of room, finish one whole, stop, report the rest not started.\n".to_owned(),
+        "ORDER: the 3 jobs in order; short of room, finish one, stop, report the rest.\n".to_owned(),
         "This task LOADS the machine: it runs ALONE in its batch, bounded.\n".to_owned(),
         format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}:", handoff.display()),
         "No plan section, `make decide`, plan review or claims step.\n".to_owned(),
@@ -271,7 +271,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     assert!(closing.stdout.contains(hand_in), "{}", closing.stdout);
     // TWO TIERS (451 T308): the closing half runs the first tier like every kind, and no coverage - the second tier's alone
     // ...its exception, a batch gate's coverage repair, a fix's alone (461 T44)
-    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's own suite; no lint (the landing tier's), closing-checks, static, hooks-test or coverage run.\n"), "{}", closing.stdout);
+    assert!(closing.stdout.contains("CHECKS, first tier only: `make builder-checks CRATE=\"rust/guard\"` and a changed guard's suite; lint, closing-checks, static, hooks-test and coverage are the landing tier's. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"), "{}", closing.stdout);
     let was = ["real coverage", "(tests, lint, format, coverage)"];
     assert!(!was.iter().any(|w| closing.stdout.contains(w)));
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
@@ -625,7 +625,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(r.stdout.contains("\nSTOP POINT (fix-up): fix EVERY red"));
     assert!(r.stdout.contains(
-        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - test, lint, format and COVERAGE"
+        "\nCHECKS: `make crate-checks CRATE=\"rust/x\"` - test, lint, format and COVERAGE, each crate clean. Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n"
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {at} onto it");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
@@ -868,6 +868,38 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
     assert_eq!(
         super::take(&ask_of("T01"), "9001", Some(&with)),
         words(&["take", "T01", "9001", "conflict-kept"])
+    );
+}
+
+/// 464 T86: a check run is waited on in 170 s blocks, since a subagent's foreground call is moved to the background at 180 s; and a
+/// repair's fix block names the coverage repair's `make crate-checks` only where a red its REPAIR line names is coverage (the cap).
+#[test]
+fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_coverage_red() {
+    let (dir, _root) = world("brief-wait");
+    let at = |units: &[&str]| {
+        let r = Repair {
+            kind: "fix".to_owned(),
+            units: units.iter().map(|&u| u.to_owned()).collect(),
+            ..Repair::default()
+        };
+        super::block(
+            &ask_of("T01"),
+            ("9001", "9001-x"),
+            &dir.join("repo-b1"),
+            &dir.join("h.md"),
+            (Some(&r), ""),
+        )
+    };
+    let wait =
+        " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n";
+    let note = " (a batch gate's coverage repair: `make crate-checks`).";
+    let covered = at(&["rust/x/src/f1.rs cover-run"]);
+    assert!(covered.contains(&format!("{note}{wait}")), "{covered}");
+    let linted = at(&["rust/x lint"]);
+    assert!(!linted.contains(note), "{linted}");
+    assert!(
+        linted.contains(&format!("the landing tier's.{wait}")),
+        "{linted}"
     );
 }
 

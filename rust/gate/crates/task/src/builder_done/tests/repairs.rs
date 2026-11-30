@@ -317,6 +317,8 @@ fn an_integrate_repair_is_briefed_as_a_fix_its_conflict_left_in_the_tree() {
     // 462 T589: a fix's block names no consult and no coverage-as-you-go line
     assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
+    // 464 T86: an integrate repair names no red, so no coverage note
+    assert!(!r.stdout.contains("coverage repair"), "{}", r.stdout);
     assert!(r.stderr.contains("not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n"), "{}", r.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
     let n = r

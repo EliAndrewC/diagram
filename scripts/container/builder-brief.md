@@ -97,8 +97,11 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   path, and that was withdrawn (451 T381). THE ONE EXCEPTION: a builder whose JOB is the coverage repair of a red batch gate
   runs `make crate-checks CRATE="<the crates its brief names>"` - coverage is what it was sent to mend.
   FOREGROUND, NOT BACKGROUND (464 T68; the GM 2026-11-29: "is that a good use of a turn? should that be part of our process?"):
-  a builder with nothing to do beside its checks runs them in the foreground (a Bash timeout up to 600000 ms), never in the
-  background and then ending its turn - each interim stop wakes the coordinating session for nothing. The background run stands
+  a builder with nothing to do beside its checks runs them in the foreground, never in the background and then ending its turn -
+  each interim stop wakes the coordinating session for nothing. A foreground call is not a long wait: a subagent's foreground Bash
+  call is moved to the background at 180 s whatever its timeout (464 T86; 93 moves in 400 subagent transcripts on 2026-11-29, all
+  at 180 s, 79 of them asking 600000 ms), so a run past it is waited on in `timeout 170 tail --pid=<pid> -f /dev/null` calls,
+  repeated until it ends - the wait the block's CHECKS line names (464 T83's stop rule names the same). The background run stands
   only where a plan section or `make decide` runs beside it (review-tier `builder`); under a later review tier a builder writes
   neither, so it has none, and `static_runs_hooks/order.rs`'s foreground refusal (451 T55) does not hold such a builder.
   In the session clone the
