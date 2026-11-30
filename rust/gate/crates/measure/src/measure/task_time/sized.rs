@@ -13,6 +13,11 @@
 //! out. A file's lines are TEST under a `tests/` directory, in a `tests.rs` or a `*_tests.rs` sibling module; PROSE under
 //! `specs/` or in any `.md`; else NON-TEST. A `#[cfg(test)] mod x { ... }` block inside a source file is not split out (93 of
 //! the 1,552 `.rs` files held one on 2026-11-27): its lines are non-test, and the files of a task's diff holding one are counted.
+//!
+//! A HAND-IN'S DONE COMMIT whose subject names no task this way (`T36: ...`, no feature number; `464 close-out: record that T18, ...`)
+//! is read under the feature and tasks of the pool log's `done` row naming that commit (461 T238): five of 464's rows read +0 -0
+//! over 2026-11-29T08:46Z-16:46Z without it (T36, and T34, T39, T47, T49 of the close-out bundle). A fix-up's `done` row (its
+//! `repair_of`) is left out: it repairs a whole batch, and no record says which of its lines are whose task's.
 
 use std::collections::HashMap;
 use std::path::Path;
@@ -57,11 +62,13 @@ pub struct Size {
     pub inline: usize,
 }
 
-/// One commit: its subject and each file's (path, added, deleted).
-#[derive(Debug, Clone, PartialEq, Eq)]
+/// One commit: its subject, its hash and each file's (path, added, deleted).
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
 pub struct Commit {
     /// Its subject.
     pub subject: String,
+    /// Its full hash, empty where the log gave none.
+    pub sha: String,
     /// (path, added, deleted) - a binary file's 0 and 0.
     pub files: Vec<(String, u64, u64)>,
 }
@@ -152,14 +159,47 @@ pub fn named(subject: &str) -> Option<(String, Vec<String>)> {
     (!tasks.is_empty()).then_some((num, tasks))
 }
 
-/// `git log --numstat --format=%x1e%s`'s output read: each commit's subject and files.
+/// Each hand-in's done commit (its full hash) -> the (feature number, task) pairs its `done` row in the pool logs `texts` names
+/// (the module's doc): `464 T18,T23` is 464's T18 and T23, `464 461:T189` is 461's T189; a fix-up's row (`repair_of`) is left out.
+#[must_use]
+pub fn handed_in(texts: &[String]) -> HashMap<String, Vec<(String, String)>> {
+    let mut out = HashMap::new();
+    for v in texts
+        .iter()
+        .flat_map(|t| t.lines())
+        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
+    {
+        let field = |k: &str| v.get(k).and_then(serde_json::Value::as_str).unwrap_or("");
+        if field("event") != "done" || field("commit").is_empty() || v.get("repair_of").is_some() {
+            continue;
+        }
+        let (feature, tasks) = super::held::holder(field("detail"));
+        let pairs: Vec<(String, String)> = tasks
+            .iter()
+            .filter_map(|t| match t.split_once(':') {
+                Some((n, id)) => Some((number(n)?, tid(id)?)),
+                None => Some((number(&feature)?, tid(t)?)),
+            })
+            .collect();
+        if !pairs.is_empty() {
+            out.insert(field("commit").to_owned(), pairs);
+        }
+    }
+    out
+}
+
+/// `git log --numstat --format=%x1e%s%n%H`'s output read: each commit's subject, hash and files.
 #[must_use]
 pub fn parse(text: &str) -> Vec<Commit> {
     text.split('\u{1e}')
         .filter(|c| !c.trim().is_empty())
         .map(|c| {
-            let mut lines = c.lines();
+            let mut lines = c.lines().peekable();
             let subject = lines.next().unwrap_or_default().to_owned();
+            let sha = lines
+                .next_if(|l| !l.is_empty() && l.bytes().all(|b| b.is_ascii_hexdigit()))
+                .unwrap_or_default()
+                .to_owned();
             let files = lines
                 .filter_map(|l| {
                     let mut f = l.splitn(3, '\t');
@@ -167,7 +207,11 @@ pub fn parse(text: &str) -> Vec<Commit> {
                     Some((p.to_owned(), a.parse().unwrap_or(0), d.parse().unwrap_or(0)))
                 })
                 .collect();
-            Commit { subject, files }
+            Commit {
+                subject,
+                sha,
+                files,
+            }
         })
         .collect()
 }
@@ -189,16 +233,29 @@ pub fn inline_tests(text: &str) -> bool {
     })
 }
 
-/// Each landed task's size from `commits` (newest first, as git lists them), `root` the tree whose files are read for inline tests.
+/// The (feature number, task) pairs a commit is read under: its subject's ([`named`]), else its hand-in's ([`handed_in`]).
+fn tasks_of(c: &Commit, done: &HashMap<String, Vec<(String, String)>>) -> Vec<(String, String)> {
+    named(&c.subject).map_or_else(
+        || done.get(&c.sha).cloned().unwrap_or_default(),
+        |(num, tasks)| tasks.into_iter().map(|t| (num.clone(), t)).collect(),
+    )
+}
+
+/// Each landed task's size from `commits` (newest first, as git lists them), `root` the tree whose files are read for inline tests,
+/// `done` the hand-ins' done commits ([`handed_in`]) that read a subject naming no task.
 #[must_use]
-pub fn of_commits(commits: &[Commit], landed: &[Key], root: &Path) -> HashMap<Key, Size> {
+#[expect(clippy::implicit_hasher, reason = "the report's own maps, one hasher")]
+pub fn of_commits(
+    commits: &[Commit],
+    landed: &[Key],
+    root: &Path,
+    done: &HashMap<String, Vec<(String, String)>>,
+) -> HashMap<Key, Size> {
     let mut out: HashMap<Key, Size> = HashMap::new();
     let mut inline_seen: HashMap<Key, Vec<String>> = HashMap::new();
     for c in commits {
-        let Some((num, tasks)) = named(&c.subject) else {
-            continue;
-        };
-        for t in &tasks {
+        let tasks = tasks_of(c, done);
+        for (num, t) in &tasks {
             let Some(key) = landed
                 .iter()
                 .find(|k| k.1 == *t && k.0.split('-').next() == Some(num.as_str()))
@@ -207,7 +264,7 @@ pub fn of_commits(commits: &[Commit], landed: &[Key], root: &Path) -> HashMap<Ke
             };
             let s = out.entry(key.clone()).or_default();
             s.commits += 1;
-            for o in tasks.iter().filter(|o| *o != t) {
+            for (_, o) in tasks.iter().filter(|(_, o)| o != t) {
                 if !s.shared.contains(o) {
                     s.shared.push(o.clone());
                 }
@@ -235,19 +292,20 @@ pub fn of_commits(commits: &[Commit], landed: &[Key], root: &Path) -> HashMap<Ke
     out
 }
 
-/// Each landed task's size from the commits of `root`'s HEAD since `since` (an ISO time): none where git cannot be read.
+/// Each landed task's size from the commits of `root`'s HEAD since `since` (an ISO time), `pools` the pool logs' text read for the
+/// hand-ins' done commits: none where git cannot be read.
 #[must_use]
-pub fn sizes(root: &Path, since: &str, landed: &[Key]) -> HashMap<Key, Size> {
+pub fn sizes(root: &Path, since: &str, landed: &[Key], pools: &[String]) -> HashMap<Key, Size> {
     let text = git(
         root,
         &[
             "log",
             "--numstat",
-            "--format=%x1e%s",
+            "--format=%x1e%s%n%H",
             &format!("--since={since}"),
             "HEAD",
         ],
     )
     .unwrap_or_default();
-    of_commits(&parse(&text), landed, root)
+    of_commits(&parse(&text), landed, root, &handed_in(pools))
 }

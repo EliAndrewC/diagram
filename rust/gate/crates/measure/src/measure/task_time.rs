@@ -777,7 +777,7 @@ pub fn run(
         (got, &agents, &pages),
         subs,
         (&landed, batches, window.0),
-        &g.holds,
+        (&g.holds, &g.pools),
     );
     x.trees = models::trees(&waited, window);
     x.hand_ins = handed::of(&got.aside, window)?;
@@ -800,7 +800,7 @@ fn extra(
     (got, agents, pages): (&Loaded, &[columns::Agent], &[Page]),
     subs: &columns::Subagents,
     (landed, batches, lo): (&[(f64, Key)], &[Batch], f64),
-    holds: &[held::Hold],
+    (holds, pools): (&[held::Hold], &[String]),
 ) -> beside::Extra {
     let keys: Vec<Key> = landed.iter().map(|(_, k)| k.clone()).collect();
     let ends: HashMap<Key, f64> = landed
@@ -816,7 +816,7 @@ fn extra(
         paged: &pages.iter().map(|p| p.sid.clone()).collect(),
     };
     let (turns, unbooked, models) = turns::of(&got.stream, agents, &read, (&ends, lo));
-    let sizes = sized::sizes(root, &iso_of(got.window.0), &keys);
+    let sizes = sized::sizes(root, &iso_of(got.window.0), &keys, pools);
     beside::Extra {
         bundles: beside::bundles(holds, landed, (&sizes, &turns)),
         sizes,
