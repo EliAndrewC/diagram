@@ -112,3 +112,64 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
     .unwrap();
     assert!(owed(Some("lane-1")).is_empty());
 }
+
+/// 464 T138 (batch lane-41 on 2026-11-30, attempt log `lane-41-2.log`): the lane ejected the change the review's one finding was on
+/// (f71 on 464 T129, repair r77), and the rest ran again - but the push's plan gate still read the batch's review red and refused
+/// `lane batch lane-41 (tier-review-red)`, so the runner stopped. A finding on a change the batch ejected is answered by the
+/// ejection: with every finding so answered the push owes nothing; a finding on a change still in the batch is still a row.
+#[test]
+fn a_finding_on_a_change_the_batch_ejected_is_answered_and_the_push_owes_nothing() {
+    use l7r_gate_reviews::reviews::tier_review::{self, Change};
+    use l7r_shared::tiers::ReviewTier;
+    let root = repo_at("develop-to-main");
+    let common = root.join(".git");
+    let r = serde_json::json!({"review-tier": {"state": "develop-to-main"}, "hand-in-base": {"state": "staged"}});
+    std::fs::write(root.join(l7r_shared::switches::FILE), r.to_string()).unwrap();
+    let line = |event: &str, fields: serde_json::Value| {
+        l7r_shared::lane_log::write::append(&common, "u", event, &fields).unwrap();
+    };
+    let (kept, faulted) = (
+        "9417e4b5b8e93377f97ecd6ee08debddf4bc54af",
+        "c6aeed6c5481ae6d6a1d12370db8a0dab51ce7c9",
+    );
+    line(
+        "batch",
+        serde_json::json!({"batch": "lane-41", "mode": "snapshot", "changes": [kept, faulted]}),
+    );
+    let change = |commit: &str, task: &str| Change {
+        commit: commit.to_owned(),
+        feature: "464".to_owned(),
+        tasks: vec![task.to_owned()],
+    };
+    let changes = [change(kept, "T132"), change(faulted, "T129")];
+    let reply = format!("FINDING {} | edge | dependent: no | occurred: no | the spanning repair\nVERDICT: FINDINGS\n", &faulted[..10]);
+    tier_review::record(&common, "u", "lane-41", &changes, &reply).unwrap();
+    let owed =
+        || super::super::tier_review_owed_for(&root, ReviewTier::DevelopToMain, Some("lane-41"));
+    assert_eq!(owed()[0].1, "tier-review-red");
+    // another batch's ejection of the change answers nothing here
+    line(
+        "eject",
+        serde_json::json!({"batch": "lane-40", "change": faulted, "repair": "r1", "why": "red"}),
+    );
+    assert_eq!(owed()[0].1, "tier-review-red");
+    // the batch's own ejection of it, as lane-41's attempt 1 wrote it: answered, the push owes nothing
+    line(
+        "eject",
+        serde_json::json!({"batch": "lane-41", "change": faulted, "repair": "r77", "why": "red"}),
+    );
+    assert!(owed().is_empty(), "{:?}", owed());
+    assert_eq!(
+        tier_review::standing(&common, "lane-41"),
+        tier_review::State::Green
+    );
+    // a second finding, on the change still in the batch, is still red - and names only itself
+    let more = format!(
+        "FINDING {} | scope | dependent: no | occurred: no | the box\nVERDICT: FINDINGS\n",
+        &kept[..10]
+    );
+    tier_review::record(&common, "u", "lane-41", &changes, &more).unwrap();
+    let rows = owed();
+    assert_eq!(rows[0].1, "tier-review-red");
+    assert!(rows[0].2.contains("(review f2 scope)"), "{}", rows[0].2);
+}

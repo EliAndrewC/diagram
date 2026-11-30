@@ -574,14 +574,48 @@ pub fn open_findings(log: &[Value], batch: &str) -> Vec<(String, String, String)
 /// `batch`'s review as the log `log` reads it (the module's doc).
 #[must_use]
 pub fn state(log: &[Value], batch: &str) -> State {
+    state_less(log, batch, &[])
+}
+
+/// THE BATCH'S REVIEW AS IT STANDS (464 T138): [`state`] over the findings log of the git common directory `common`, each finding
+/// on a change the batch has EJECTED (an `eject` line of the lane's log naming `batch` and that change, [`ejected_from`]) answered
+/// by the ejection - so a review whose every finding is so answered is `Green`. WHY: the lane ejects the change a finding faults
+/// and runs the rest again, but the push's plan gate (`tier_review_owed_for` in the plan crate) read the findings log alone, still
+/// red, and refused `lane batch lane-41 (tier-review-red)` - a row naming no change, so the runner stopped (2026-11-30, attempt
+/// log `lane-41-2.log`). WHY this batch's ejections only: another batch's ejection of a commit says nothing of whether this batch
+/// still holds it.
+#[must_use]
+pub fn standing(common: &Path, batch: &str) -> State {
+    let lane = l7r_shared::lane_log::lines_of(&l7r_shared::lane_log::write::path(common));
+    state_less(&read(common), batch, &ejected_from(&lane, batch))
+}
+
+/// The changes the lane's log `lane` says batch `batch` ejected: each `eject` line's `change` naming that batch.
+#[must_use]
+pub fn ejected_from(lane: &[Value], batch: &str) -> Vec<String> {
+    lane.iter()
+        .filter(|l| l["event"] == "eject" && l["batch"] == batch)
+        .filter_map(|l| l["change"].as_str().map(str::to_owned))
+        .collect()
+}
+
+/// [`state`] with each finding on a commit of `ejected` answered ([`standing`]).
+#[must_use]
+pub fn state_less(log: &[Value], batch: &str, ejected: &[String]) -> State {
     let own: Vec<&Value> = log.iter().filter(|l| l["batch"] == batch).collect();
     if !own.iter().any(|l| l["event"] == "reviewed") {
         return State::Owed;
     }
     let answered = answered(&own);
+    let out = |l: &&&Value| {
+        ejected
+            .iter()
+            .any(|e| same_commit(&l["commit"], &Value::from(e.as_str())))
+    };
     let open: Vec<(String, Class)> = own
         .iter()
         .filter(|l| l["event"] == "finding")
+        .filter(|l| !out(l))
         .filter_map(|l| {
             Some((
                 l["id"].as_str()?.to_owned(),

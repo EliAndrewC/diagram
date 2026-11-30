@@ -735,7 +735,7 @@ fn record(
 
 /// `state`'s line and exit: 0 green, 1 red, 3 owed.
 fn state(common: &Path, batch: &str) -> (String, i32) {
-    match tier_review::state(&tier_review::read(common), batch) {
+    match tier_review::standing(common, batch) {
         State::Owed => (
             format!("tier review: {batch} owed - make tier-review DO=bundle BATCH={batch}\n"),
             3,

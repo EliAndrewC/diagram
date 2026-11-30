@@ -4,8 +4,8 @@
 use l7r_gate_core::ci::fixtures::scratch;
 
 use super::{
-    check, check_text, checked, counts, figures, fixed, open_findings, parse, read, record, state,
-    void, Change, Class, Count, State,
+    check, check_text, checked, counts, ejected_from, figures, fixed, open_findings, parse, read,
+    record, standing, state, state_less, void, Change, Class, Count, State,
 };
 
 fn three() -> Vec<Change> {
@@ -537,4 +537,39 @@ fn a_fix_up_check_always_says_stops_and_an_open_finding_that_stops_nothing_is_ca
     assert_eq!(line["carried"], serde_json::json!(["f2"]));
     assert_eq!(line["open"], serde_json::json!([]));
     assert_eq!(state(&log, "464-1"), State::Green);
+}
+
+/// 464 T138 (batch lane-41, 2026-11-30): a finding on a change the batch ejected is answered by the ejection - the review stands
+/// green once every finding is so answered; another batch's ejection, or an unreviewed batch, changes nothing.
+#[test]
+fn a_finding_on_a_change_the_batch_ejected_is_answered_by_the_ejection() {
+    let dir = scratch("tier-review-ejected");
+    let common = dir.path();
+    let eject = |batch: &str, change: &str| {
+        let fields =
+            serde_json::json!({"batch": batch, "change": change, "repair": "r1", "why": "red"});
+        l7r_shared::lane_log::write::append(common, "u", "eject", &fields).unwrap();
+    };
+    assert_eq!(standing(common, "464-1"), State::Owed);
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    let log = read(common);
+    // another batch's ejection of aaa111, and a line naming no change, answer nothing
+    eject("464-2", "aaa111");
+    let lane = vec![
+        serde_json::json!({"event": "eject", "batch": "464-1"}),
+        serde_json::json!({"event": "run", "batch": "464-1", "change": "bbb222"}),
+    ];
+    assert!(ejected_from(&lane, "464-1").is_empty());
+    assert_eq!(standing(common, "464-1"), state(&log, "464-1"));
+    eject("464-1", "aaa111");
+    assert_eq!(
+        standing(common, "464-1"),
+        State::Red(vec![("f2".to_owned(), Class::Interface)])
+    );
+    // the log's findings alone still read both open
+    assert_eq!(state(&log, "464-1").units().len(), 2);
+    eject("464-1", "bbb222");
+    assert_eq!(standing(common, "464-1"), State::Green);
+    let gone = ["aaa111".to_owned(), "bbb222".to_owned()];
+    assert_eq!(state_less(&log, "464-1", &gone), State::Green);
 }

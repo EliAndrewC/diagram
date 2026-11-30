@@ -575,6 +575,49 @@ fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
     assert!(open(&w).open());
 }
 
+/// THE EJECTION ANSWERS ITS FINDING (464 T138; batch lane-41 on 2026-11-30, attempt logs `lane-41-1.log` and `lane-41-2.log`):
+/// attempt 1 ejected the change the review's one finding was on (f71 on 464 T129, repair r77) and the rest ran again, but the batch's
+/// review still read red - so attempt 2's landing, whose plan gate asks that state, refused `lane batch lane-41 (tier-review-red)`,
+/// a row naming no change, and the runner stopped. Once the batch ejects it, the finding is answered: `make tier-review DO=state`
+/// (the state the plan gate reads) is green, a finding on the change still in the batch red as before.
+#[test]
+fn a_finding_whose_change_the_batch_ejected_leaves_its_review_green() {
+    let w = review_world("lane-snapshot-review-ejected-green");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the spanning repair\nVERDICT: FINDINGS\n", &two[..10]),
+    );
+    let state = || review_cli(&["state", "lane-1"], &w.common, &w.clone, "t");
+    assert_eq!(
+        (state().code, state().stdout),
+        (1, "tier review: lane-1 red - review f1 edge\n".to_owned())
+    );
+    assert_eq!(step(&l), Ok(true));
+    let fixed = fix_up(&w, "lane-1");
+    assert_eq!(step(&l), Ok(true));
+    let open =
+        "OPEN f1 | stops: yes | the spanning repair still fails\nVERDICT: FINDINGS\nSTOPS: yes\n";
+    assert_eq!(check(&w, "lane-1", &fixed, open), 1);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "eject")[0]["change"], json!(two));
+    assert_eq!(of(&w, "landed")[0]["landed"], json!([one]));
+    // the findings log alone still reads f1 open; the batch's review, its change ejected, is green
+    assert!(matches!(
+        tier_review::state(&tier_review::read(&w.common), "lane-1"),
+        State::Red(_)
+    ));
+    assert_eq!(
+        (state().code, state().stdout),
+        (0, "tier review: lane-1 green\n".to_owned())
+    );
+    assert_eq!(tier_review::standing(&w.common, "lane-1"), State::Green);
+}
+
 /// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
 /// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
 #[test]
