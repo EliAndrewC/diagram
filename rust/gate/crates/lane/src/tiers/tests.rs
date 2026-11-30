@@ -301,6 +301,6 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     );
     // the Makefile's own goal logging (`log goals ...`) aside, the recipe's one call
     let calls = std::fs::read_to_string(&seen).unwrap();
-    let run: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
-    assert_eq!(run, ["rust lint --own develop"], "{calls}");
+    let called: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
+    assert_eq!(called, ["rust lint --own develop"], "{calls}");
 }

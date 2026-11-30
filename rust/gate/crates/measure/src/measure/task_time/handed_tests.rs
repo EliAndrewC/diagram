@@ -168,5 +168,5 @@ fn a_steps_parts_nest_in_it_as_the_first_pass_s_checks_do() {
     ];
     assert_eq!(steps, want);
     let between = h.rows.iter().find(|r| r.step == BETWEEN).unwrap();
-    assert_eq!(between.sum, 2.0);
+    assert!((between.sum - 2.0).abs() < f64::EPSILON, "{}", between.sum);
 }

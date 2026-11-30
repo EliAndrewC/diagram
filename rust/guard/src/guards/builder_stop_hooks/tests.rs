@@ -406,31 +406,31 @@ fn table(root: &Path, rows: &[(u32, u32, char, &Path)]) -> Procs {
 fn the_background_rule_reads_its_launches_waits_and_exits() {
     let w = World::new("bg-table");
     let dir = w.tree.join("tasks");
-    let (a, b, c, d) = (
+    let (ba, bb, bc, bd) = (
         dir.join("ba.output"),
         dir.join("bb.output"),
         dir.join("bc.output"),
         dir.join("bd.output"),
     );
-    let quoted = json!({"type": "assistant", "message": {"content": [{"type": "text", "text": format!("Output is being written to: {}", d.display())}]}});
+    let quoted = json!({"type": "assistant", "message": {"content": [{"type": "text", "text": format!("Output is being written to: {}", bd.display())}]}});
     put(
         &w.own,
         &format!(
             "{}{}{}{quoted}\n{}",
-            launched("ba", &a, false),
-            launched("bb", &b, true),
-            launched("bc", &c, false),
-            launched("ba", &a, false)
+            launched("ba", &ba, false),
+            launched("bb", &bb, true),
+            launched("bc", &bc, false),
+            launched("ba", &ba, false)
         ),
     );
     let procs = table(
         &w.tree.join("proc"),
         &[
-            (100, 50, 'S', &a),
-            (101, 100, 'S', &a),
-            (200, 1, 'S', &b),
-            (300, 1, 'Z', &c),
-            (400, 1, 'S', &d),
+            (100, 50, 'S', &ba),
+            (101, 100, 'S', &ba),
+            (200, 1, 'S', &bb),
+            (300, 1, 'Z', &bc),
+            (400, 1, 'S', &bd),
         ],
     );
     let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
@@ -469,7 +469,7 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
         )
     );
     // nothing live: the background token is no STOP_OK, so the section's rule holds the stop
-    put(&w.own, &launched("bc", &c, false));
+    put(&w.own, &launched("bc", &bc, false));
     assert!(matches!(
         at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
         Said::Held(..)

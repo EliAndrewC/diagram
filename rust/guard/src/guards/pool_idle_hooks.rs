@@ -210,8 +210,8 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
             "pool-idle: {why} on the lane, and no make lane-wait of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why not, two words or more>\n",
             clone.display()
         )),
-        Lane::Owed(line) => Some(format!(
-            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {line}\nDispatch it before this turn ends. {LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n"
+        Lane::Owed(owed) => Some(format!(
+            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {owed}\nDispatch it before this turn ends. {LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n"
         )),
     }
 }
@@ -342,7 +342,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             "LANE_WAIT_OK-no-reason",
         ),
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
-        Lane::Owed(line) => log("blocked", line, "lane-dispatch-owed"),
+        Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
     let hold_said = judge_hold(&event.input, clone, crate::shared::checks::now(), stale_s());

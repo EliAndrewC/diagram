@@ -91,18 +91,17 @@ pub fn of(pools: &[String], landed: &[(f64, Key)], turns: &HashMap<Key, Turns>) 
                 && field(v, "detail") == detail
                 && at(v) >= from
         });
-        let i = match cols.iter().position(|c| c.word == word) {
-            Some(i) => i,
-            None => {
-                cols.push(Column {
-                    word: word.clone(),
-                    briefs: 0,
-                    minutes: Vec::new(),
-                    open: 0,
-                    tok: Tok::default(),
-                });
-                cols.len() - 1
-            }
+        let i = if let Some(i) = cols.iter().position(|c| c.word == word) {
+            i
+        } else {
+            cols.push(Column {
+                word: word.clone(),
+                briefs: 0,
+                minutes: Vec::new(),
+                open: 0,
+                tok: Tok::default(),
+            });
+            cols.len() - 1
         };
         let c = &mut cols[i];
         c.briefs += 1;
@@ -153,6 +152,7 @@ pub fn table(out: &mut String, (cols, none): &Reuse, trees: f64) {
         if *none == 1 { "task" } else { "tasks" }
     );
     for c in cols {
+        #[expect(clippy::cast_precision_loss, reason = "a count of briefs")]
         let n = c.briefs as f64;
         let all = c.tok.fresh + c.tok.cached + c.tok.created + c.tok.out;
         let input = c.tok.fresh + c.tok.cached + c.tok.created;

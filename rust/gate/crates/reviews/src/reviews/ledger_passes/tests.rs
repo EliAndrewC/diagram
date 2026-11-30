@@ -457,11 +457,16 @@ fn a_path_resolves_as_pathlib_resolves_it() {
 /// tier-cycle agent (464 T84) writes its own rows beside the session's.
 #[test]
 fn a_filtered_write_takes_only_the_passes_it_names() {
-    let long = format!(
+    let prompt_head = format!(
         "MODE review: CLONE=/c BATCH=lane-9 BUNDLE=/b.md {}",
         "x ".repeat(60)
     );
-    let logged: String = long.chars().take(100).collect::<String>().trim().to_owned();
+    let logged: String = prompt_head
+        .chars()
+        .take(100)
+        .collect::<String>()
+        .trim()
+        .to_owned();
     let log = [
         pass("spec-fidelity", "c1", &logged, &json!({})),
         pass("spec-fidelity", "c2", &logged, &json!({"wall": "6 s"})),
@@ -481,7 +486,7 @@ fn a_filtered_write_takes_only_the_passes_it_names() {
     ];
     let (_d, env) = world("filtered", &log);
     // the cycle's whole prompt head, longer than the logged 100 characters, with a line after it
-    let head = format!("{long}\nthe rest of the prompt");
+    let head = format!("{prompt_head}\nthe rest of the prompt");
     let got = cli(
         &args(
             &[

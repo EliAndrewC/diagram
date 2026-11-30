@@ -401,7 +401,7 @@ impl Procs {
     /// file under it - or None once every writer has ended. The harness holds no such descriptor itself (measured 2026-11-29 on a
     /// session's own background call: its shell, `timeout` and `tail` held fd 1 and 2, the `claude` process none).
     pub(crate) fn output_writer(&self, file: &Path) -> Option<u32> {
-        let writes = |p: u32| {
+        let holds_file = |p: u32| {
             ["fd/1", "fd/2"]
                 .iter()
                 .any(|fd| self.link(p, fd).as_deref() == Some(file))
@@ -409,7 +409,7 @@ impl Procs {
         let writers: BTreeSet<u32> = self
             .pids()
             .into_iter()
-            .filter(|p| writes(*p) && !self.gone(*p))
+            .filter(|p| holds_file(*p) && !self.gone(*p))
             .collect();
         writers
             .iter()

@@ -1,6 +1,6 @@
 //! 464 T59: the runner's idle clock held while the open batch awaits the session - its tier review, or its fix-up (and so the
 //! fix-up's check) - so a reply recorded an hour after the batch was held is still taken at the next poll. Measured: lane-23 held
-//! for its fix-up's check from 18:22:28Z, its runner stopped `idle` at 19:22:32Z (LANE_IDLE_S), the check recorded after it taken
+//! for its fix-up's check from 18:22:28Z, its runner stopped `idle` at 19:22:32Z (`LANE_IDLE_S`), the check recorded after it taken
 //! by nobody until `make lane-start` at 19:27:43Z (lane.jsonl, 2026-11-29).
 
 use std::cell::Cell;

@@ -405,10 +405,9 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         runs += 1;
         match land(l, id, &tree, &todo, runs)? {
             Attempt::Pushed => b.pushed(&todo, runs),
-            // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does
-            Attempt::Again => {}
-            // A GATE THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again
-            Attempt::Waited => {}
+            // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does; A GATE
+            // THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again
+            Attempt::Again | Attempt::Waited => {}
             // THE PUSH FAILED AFTER A GREEN GATE (461 T19; plan, Risks, "Two writers of main"): the first time, the same set runs again
             // on the tree brought to the new `origin/main` (a halving asks the same set again, its result not recorded); the second,
             // the set is one `integrate` repair and the batch ends, a halving's changes not yet run left `waiting` for the next batch

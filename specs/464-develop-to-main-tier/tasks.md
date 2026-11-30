@@ -59,3 +59,7 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T114 lane-32's tier review f53 and f54 (464 T97's make repair-moot, 12cc71dafa): (f53) a 'why main' entry can be answered moot the moment it is filed, since evidence() passes it when the commits it names are ancestors of origin/main; (f54) a change with no added code lines passes on its patch alone, though the patch passes every ejected change, reverted or not - see .git/l7r-lane/reviews/lane-32.reply.md for each finding's fix
       research: rendering
+- [ ] T115 make hooks-test HOOKS_OWN=<rev> given on the command line reaches tests/hooks/parts.sh's nested make hooks-test runs through MAKEFLAGS, in fixture repos with no such rev, so parts.sh.3 goes 8 passed, 16 failed (each 'HOOKS_OWN=develop has no merge base'); the tier's hooks-changed (a target-specific HOOKS_OWN = develop) does not leak - parts.sh should drop HOOKS_OWN from MAKEFLAGS/env for its fixture runs (found by 464 T101, 2026-11-30)
+      research: rendering
+- [ ] T116 make hooks-test HOOKS_OWN=<rev> given on the command line reaches tests/hooks/parts.sh's nested make hooks-test runs through MAKEFLAGS, in fixture repos with no such rev, so parts.sh.3 goes 8 passed, 16 failed (each 'HOOKS_OWN=develop has no merge base'); the tier's hooks-changed (a target-specific HOOKS_OWN = develop) does not leak - parts.sh should drop HOOKS_OWN from MAKEFLAGS/env for its fixture runs (found by 464 T101, 2026-11-30)
+      research: rendering

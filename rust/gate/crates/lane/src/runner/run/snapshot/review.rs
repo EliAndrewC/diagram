@@ -67,7 +67,7 @@ pub(in crate::runner::run) enum Ask {
     Land,
     /// Red: the candidate gated alone, its red with the review's units for the run's reading - or its first pass's refusal, read
     /// as `make land`'s is (464 T67).
-    Red(Attempt),
+    Red(Box<Attempt>),
 }
 
 /// Whether the clone `common` asks the review at this tier.
@@ -117,7 +117,7 @@ pub(in crate::runner::run) fn ask(
             if standing.is_empty() {
                 return land_or_beside(l, s, todo, n);
             }
-            gated(l, s, todo, &State::Red(standing), n).map(Ask::Red)
+            gated(l, s, todo, &State::Red(standing), n).map(|a| Ask::Red(Box::new(a)))
         }
     }
 }
@@ -200,7 +200,9 @@ fn standing(l: &Lane, s: &Snap, n: usize) -> Option<Value> {
 /// run, which would gate the same tree again); else the landing, which gates and pushes.
 fn land_or_beside(l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<Ask, String> {
     match standing(l, s, n) {
-        Some(b) if b["done"] != 0 => gated(l, s, todo, &State::Green, n).map(Ask::Red),
+        Some(b) if b["done"] != 0 => {
+            gated(l, s, todo, &State::Green, n).map(|a| Ask::Red(Box::new(a)))
+        }
         _ => Ok(Ask::Land),
     }
 }
@@ -294,7 +296,7 @@ fn spent(
     if live.is_empty() {
         return land_or_beside(l, s, todo, n);
     }
-    gated(l, s, todo, &State::Red(live), n).map(Ask::Red)
+    gated(l, s, todo, &State::Red(live), n).map(|a| Ask::Red(Box::new(a)))
 }
 
 /// The commit batch `id`'s finding `fid` is on.
@@ -417,7 +419,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         f.try_clone()
             .map_err(|e| format!("lane: {}: {e}", attempt.display()))
     };
-    let (mut file2, err2) = (clone(&file)?, clone(&err)?);
+    let (file2, err2) = (clone(&file)?, clone(&err)?);
     let beside = standing(l, s, n);
     let t0 = beside
         .as_ref()
@@ -429,22 +431,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         .stderr(err)
         .status()
         .map_or(-1, |x| x.code().unwrap_or(-1));
-    // the gate beside the review read where it stands (464 T66), its output after the first pass's; else `make done` run now
-    let done = match &beside {
-        Some(b) => {
-            let kept = std::fs::read(b["attempt"].as_str().unwrap_or_default()).unwrap_or_default();
-            let _ = std::io::Write::write_all(&mut file2, &kept);
-            b["done"]
-                .as_i64()
-                .and_then(|c| i32::try_from(c).ok())
-                .unwrap_or(-1)
-        }
-        None => in_tree(s.tree, &["--no-print-directory", "done"], &env)
-            .stdout(file2)
-            .stderr(err2)
-            .status()
-            .map_or(-1, |x| x.code().unwrap_or(-1)),
-    };
+    let done = gate_done(beside.as_ref(), s.tree, &env, file2, err2);
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
     if first == -1 || done == -1 {
@@ -461,31 +448,23 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     }
     let code = if done == 0 { first } else { done };
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
-    let (mut units, mut one_pass, mut verdict, own, stray, refused) = if code == 0 {
-        (
-            Vec::new(),
-            Vec::new(),
-            Verdict::Placed(Vec::new()),
-            Vec::new(),
-            Verdict::Placed(Vec::new()),
-            attribute::Refusal::None,
-        )
+    let Read {
+        mut units,
+        mut one_pass,
+        mut verdict,
+        own,
+        stray,
+        refused,
+    } = if code == 0 {
+        Read::green()
     } else {
         let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
-        let reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
-        let changes: Vec<_> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
-        let verdict = attribute::attribute(&reds, &changes);
-        let refused = attribute::refusal(&reds, &changes);
-        let one = fixup::one_pass(&reds);
-        let own = fixup::own(l, s.id, s.tree, &reds, &changes);
-        let stray = fixup::stray(&reds, &changes);
-        (
-            reds.into_iter().map(|r| r.unit).collect(),
-            one,
-            verdict,
-            own,
-            stray,
-            refused,
+        Read::of(
+            l,
+            s,
+            todo,
+            mixed,
+            &attribute::reds(&events, (&t0, &t1), s.tree, &output),
         )
     };
     let rides = placements(l.common, s.id, red, todo);
@@ -493,23 +472,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let review: Vec<String> = red.units();
     units.extend(review.iter().cloned());
     one_pass.extend(review.iter().cloned());
-    match &mut verdict {
-        Verdict::Placed(on) => {
-            for (i, unit) in placed {
-                match on.iter_mut().find(|(j, _)| *j == i) {
-                    Some((_, its)) => its.push(unit),
-                    None => on.push((i, vec![unit])),
-                }
-            }
-            on.sort_by_key(|(i, _)| *i);
-        }
-        Verdict::Candidates(c) => {
-            c.extend(placed.map(|(i, _)| i));
-            c.sort_unstable();
-            c.dedup();
-        }
-        Verdict::Unplaced => {}
-    }
+    place(&mut verdict, placed);
     let earlier = beside.map_or(0.0, |b| b["minutes"].as_f64().unwrap_or(0.0));
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0 + earlier;
     let set: Vec<String> = todo
@@ -543,4 +506,89 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         return Ok(Attempt::Red(red));
     }
     read_refusal(l, s.id, n, &output, refused, red)
+}
+
+/// The gate beside the review read where it stands (464 T66), its output after the first pass's; else `make done` run now in
+/// `tree` - its exit code, -1 where it has none.
+fn gate_done(
+    beside: Option<&Value>,
+    tree: &Path,
+    env: &[(&str, &str)],
+    mut out: std::fs::File,
+    err: std::fs::File,
+) -> i32 {
+    match beside {
+        Some(b) => {
+            let kept = std::fs::read(b["attempt"].as_str().unwrap_or_default()).unwrap_or_default();
+            let _ = std::io::Write::write_all(&mut out, &kept);
+            b["done"]
+                .as_i64()
+                .and_then(|c| i32::try_from(c).ok())
+                .unwrap_or(-1)
+        }
+        None => in_tree(tree, &["--no-print-directory", "done"], env)
+            .stdout(out)
+            .stderr(err)
+            .status()
+            .map_or(-1, |x| x.code().unwrap_or(-1)),
+    }
+}
+
+/// A red attempt's reading: its units, those one fix-up pass fixes, the changes they are placed on, the fix-up's own and the stray
+/// ones, and the first pass's refusal.
+struct Read {
+    units: Vec<String>,
+    one_pass: Vec<String>,
+    verdict: Verdict,
+    own: Vec<String>,
+    stray: Verdict,
+    refused: attribute::Refusal,
+}
+
+impl Read {
+    /// A green attempt's: nothing red, nothing refused.
+    fn green() -> Self {
+        Self {
+            units: Vec::new(),
+            one_pass: Vec::new(),
+            verdict: Verdict::Placed(Vec::new()),
+            own: Vec::new(),
+            stray: Verdict::Placed(Vec::new()),
+            refused: attribute::Refusal::None,
+        }
+    }
+
+    /// The reds `reds` of the set `todo` read against its changes.
+    fn of(l: &Lane, s: &Snap, todo: &[&HandIn], mixed: bool, reds: &[attribute::Red]) -> Self {
+        let changes: Vec<_> = todo.iter().map(|h| change_of(s.tree, h, mixed)).collect();
+        Self {
+            units: reds.iter().map(|r| r.unit.clone()).collect(),
+            one_pass: fixup::one_pass(reds),
+            verdict: attribute::attribute(reds, &changes),
+            own: fixup::own(l, s.id, s.tree, reds, &changes),
+            stray: fixup::stray(reds, &changes),
+            refused: attribute::refusal(reds, &changes),
+        }
+    }
+}
+
+/// The review's units placed on the changes their findings name (`placed`, each with its index in the set), beside the gate's.
+fn place(verdict: &mut Verdict, placed: impl Iterator<Item = (usize, String)>) {
+    match verdict {
+        Verdict::Placed(on) => {
+            for (i, unit) in placed {
+                match on.iter_mut().find(|(j, _)| *j == i) {
+                    Some((_, its)) => its.push(unit),
+                    None => on.push((i, vec![unit])),
+                }
+            }
+            on.sort_by_key(|(i, _)| *i);
+        }
+        Verdict::Candidates(c) => {
+            c.extend(placed.map(|(i, _)| i));
+            c.sort_unstable();
+            c.dedup();
+        }
+        Verdict::Unplaced => {}
+    }
 }

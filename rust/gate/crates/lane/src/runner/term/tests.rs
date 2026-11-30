@@ -23,15 +23,19 @@ fn ended(pid: &str) -> bool {
 /// with it.
 #[test]
 fn a_term_to_the_runner_alone_ends_its_group() {
+    use std::os::unix::process::CommandExt as _;
     if let Some(note) = std::env::var_os("L7R_LANE_TERM_NOTE") {
         super::super::term::catch();
+        #[expect(
+            clippy::zombie_processes,
+            reason = "the child stands as make land does under a runner, for the TERM to end with its group; nothing here may wait on it"
+        )]
         let child = Command::new("sleep").arg("60").spawn().unwrap();
         std::fs::write(note, child.id().to_string()).unwrap();
         loop {
             std::thread::sleep(Duration::from_secs(1));
         }
     }
-    use std::os::unix::process::CommandExt as _;
     let dir = l7r_shared::tempdir::TempDir::new("lane-term");
     let note = dir.join("note");
     let mut runner = Command::new(std::env::current_exe().unwrap())

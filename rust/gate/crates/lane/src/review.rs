@@ -333,9 +333,9 @@ pub fn write_bundle(
 ) -> Result<(PathBuf, usize, usize, usize), String> {
     let log = tier_review::read(common);
     let mut shown = shown(common, tree, &commits(common, batch, named)?)?;
-    let mut names: BTreeSet<String> = log_names(&log, batch);
-    names.extend(shown.iter().map(|s| s.change.commit.clone()));
-    let ids = patch_ids(tree, &names);
+    let mut commits_named: BTreeSet<String> = log_names(&log, batch);
+    commits_named.extend(shown.iter().map(|s| s.change.commit.clone()));
+    let ids = patch_ids(tree, &commits_named);
     for s in &mut shown {
         let full = s.change.commit.as_str();
         let own = ids.get(full);

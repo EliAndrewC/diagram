@@ -627,7 +627,8 @@ fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
     let lane = clone.join(".git/l7r-lane/lane.jsonl");
     let mut text = std::fs::read_to_string(&lane).unwrap();
     let check = json!({"event": "owed", "batch": "464-1", "line": "its fix-up c0ffee is owed its check", "review": bundle, "fixup": "c0ffee"});
-    text.push_str(&format!("{check}\n"));
+    text.push_str(&check.to_string());
+    text.push('\n');
     put(&lane, &text);
     assert!(matches!(
         judge_lane(&stop("done"), Some(&clone), &proc),

@@ -353,14 +353,13 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             }
             review::Ask::Red(r) => {
                 runs += 1;
-                r
+                *r
             }
         };
         let out = match attempt {
-            // the ledger row's refusal before the ticks (461 T117, `again`): the candidate formed again on main taken anew
-            Attempt::Again => continue,
-            // a gate the tree's lock refused, its holder waited out (464 T88): the candidate formed again and run
-            Attempt::Waited => continue,
+            // the ledger row's refusal before the ticks (461 T117, `again`): the candidate formed again on main taken anew; a gate
+            // the tree's lock refused, its holder waited out (464 T88): the candidate formed again and run
+            Attempt::Again | Attempt::Waited => continue,
             Attempt::Pushed => red::Out {
                 landed: todo.iter().map(|h| h.commit.clone()).collect(),
                 ..red::Out::default()
