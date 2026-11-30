@@ -138,8 +138,9 @@ fn masked(body: &[u8]) -> Vec<u8> {
 /// lane's tree while its gate ran passed and voided it; held, as the others, only where the walk places it in a gated tree.
 /// 461 T80: the other targets that write a tracked spec file the gate sees (measured 2026-11-29, `--would-write` exit 1):
 /// `task-withdraw` (its stub out of `plan.md`), `queue-add` (`queue.txt`), `gm-reviewed` and `gm-escalated` (`gm-review.jsonl`).
-/// `make append` stays unseen on purpose (405 T41).
-const MAKE_WRITE: [&str; 8] = [
+/// `make append` stays unseen on purpose (405 T41). 461 T191 (the same measurement): `download-add` (`research/to-download.md`)
+/// and `budget-change` (`dev/work-budget-changes.jsonl`), records outside `specs/`.
+const MAKE_WRITE: [&str; 10] = [
     "record-checked",
     "tick",
     "accept",
@@ -148,7 +149,33 @@ const MAKE_WRITE: [&str; 8] = [
     "queue-add",
     "gm-reviewed",
     "gm-escalated",
+    "download-add",
+    "budget-change",
 ];
+
+/// 461 T191: the targets that write a tracked record only on a flag, a plain run a read - `feature-report WRITE=1`
+/// (`specs/<f>/report.md`; its recipe's `$(if $(WRITE),--write,)`, so any value not empty).
+const MAKE_WRITE_ON_FLAG: [(&str, &str); 1] = [("feature-report", "WRITE")];
+
+/// Whether a segment running `target` gives its flag a value not empty, on make's command line or as a `VAR=` word before it
+/// (461 T191): read by the walk's segments, so a flag in another segment (`| grep WRITE=1`) is none.
+fn flagged(event: &Event, cmd: &str, c: &Gate, target: &str, flag: &str) -> bool {
+    let (here, home) = standing(event, c);
+    crate::shared::tree::walk_judged(cmd, Some(&here), "", &home)
+        .targets
+        .iter()
+        .filter(|t| crate::shared::make::targets(&t.head).contains(target))
+        .any(|t| {
+            // the head whole (the segment is cut at 120 characters), the segment for the `VAR=` words the head drops
+            let head = crate::shared::shape::shlex(&t.head).unwrap_or_default();
+            let lead = t.segment.split_whitespace().map(str::to_owned);
+            head.into_iter().chain(lead).any(|w| {
+                w.strip_prefix(flag)
+                    .and_then(|r| r.strip_prefix('='))
+                    .is_some_and(|v| !v.is_empty())
+            })
+        })
+}
 
 /// What one decision reads: the processes, and the tree the hook's own process stands in.
 pub(crate) struct Ctx {
@@ -335,7 +362,13 @@ fn gate_refusal(event: &Event, c: &Gate) -> Option<String> {
     }
     if let Some(found) = crate::shared::make::invoked(cmd)
         .into_iter()
-        .find(|t| MAKE_WRITE.contains(&t.as_str()))
+        .find(|t| {
+            MAKE_WRITE.contains(&t.as_str())
+                || MAKE_WRITE_ON_FLAG
+                    .iter()
+                    .find(|(m, _)| m == t)
+                    .is_some_and(|(_, flag)| flagged(event, cmd, c, t, flag))
+        })
         .filter(|_| stands_here(event, cmd, c, &|head, _| head == "make"))
     {
         return Some(format!("make {found} (it writes a tracked record)"));

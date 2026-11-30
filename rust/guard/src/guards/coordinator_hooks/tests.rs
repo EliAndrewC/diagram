@@ -422,7 +422,10 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         "git diff -- specs/462-efficiency-backlog/plan.md > {p}; git apply --3way {p}",
         p = base.join("t572-specs.patch").display()
     );
-    assert!(refused(&bash(&clone, &fresh), "BLOCKED: . - "));
+    assert!(refused(
+        &bash(&clone, &fresh),
+        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+    ));
     let unread = format!("git apply {}", base.join("gone.patch").display());
     assert!(refused(&bash(&clone, &unread), "BLOCKED: . - "));
     // f41: a sole checkout operand on disk is the path it discards to
@@ -459,6 +462,59 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         format!("git -C {}-t1 checkout -- rust", clone.display()),
     ] {
         assert!(bash(&clone, &free).is_empty(), "{free}");
+    }
+}
+
+/// 461 T203 (the round arbiter's ask:lane-24-fixup): a patch the same command writes by a lone `git diff -- <files> > p` is read
+/// by those files - 2026-11-28T17:03:53Z's, a pool tree's held plan.md diffed into the clone, stays refused; 2026-11-29T04:44:24Z's,
+/// a free file's, passes; what the diff's paths cannot vouch for stays a write of the clone.
+#[test]
+fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
+    let (dir, clone) = world("git-diffed");
+    let base = dir.path().canonicalize().unwrap();
+    let t1 = format!("{}-t1", clone.display());
+    for f in [
+        ".git/HEAD",
+        "specs/462-efficiency-backlog/plan.md",
+        "dev/guard-messages.tsv",
+    ] {
+        put(&base.join("c-t1").join(f), "x\n");
+    }
+    let p = base.join("t572-specs.patch").display().to_string();
+    let held_diff = format!(
+        "git -C {t1} diff -- specs/462-efficiency-backlog/plan.md specs/462-efficiency-backlog/tasks.md > {p}; \
+         wc -l {p}; git apply --3way {p} 2>&1 | tail -3"
+    );
+    assert!(refused(
+        &bash(&clone, &held_diff),
+        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+    ));
+    // lane-39's f67: an apply from a subdirectory writes the patch's names from the repository's top, as git does
+    let sub_apply = format!(
+        "git -C {t1} diff -- specs/462-efficiency-backlog/plan.md > {p}; cd specs && git apply {p}"
+    );
+    assert!(refused(
+        &bash(&clone, &sub_apply),
+        "BLOCKED: specs/462-efficiency-backlog/plan.md"
+    ));
+    let free_diff = format!(
+        "git diff -- dev/guard-messages.tsv > {p}; git checkout -- dev/guard-messages.tsv; cd {c} && git apply {p}",
+        c = clone.display()
+    );
+    assert!(bash_at(&clone, &base.join("c-t1"), &free_diff, 1000.0).is_empty());
+    // a directory, an appended patch, another strip, no paths, a moved prefix
+    let gm = "dev/guard-messages.tsv";
+    for whole in [
+        format!("git -C {t1} diff -- dev > {p}; git apply {p}"),
+        format!("git -C {t1} diff -- {gm} >> {p}; git apply {p}"),
+        format!("git -C {t1} diff -- {gm} > {p}; git apply -p2 {p}"),
+        format!("git -C {t1} diff > {p}; git apply {p}"),
+        format!("git -C {t1} diff --no-prefix -- {gm} > {p}; git apply {p}"),
+        // lane-39's f66: braces the shell expands to the held plan.md; f67: a root the apply moves
+        format!("git -C {t1} diff -- specs/462-efficiency-backlog/{{plan,tasks}}.md > {p}; git apply {p}"),
+        format!("git -C {t1} diff -- plan.md > {p}; git apply --directory=specs/462-efficiency-backlog {p}"),
+    ] {
+        assert!(refused(&bash(&clone, &whole), "BLOCKED: . - "), "{whole}");
     }
 }
 
