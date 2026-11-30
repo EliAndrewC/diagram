@@ -15,6 +15,15 @@
 //!    line: `tier`, `id`, `develop` (`to`), `main` (what it stood at), `tasks` (`<feature> <tasks>` a blocking hand-in), `pushed`,
 //!    and `why` where it did not push, `mirror` (whether the refresh ended clean) where it did.
 //!
+//! 4. THE TICKS (461 T233): once the push went out, every hand-in of the move's chain - the blocking one and any non-blocking change
+//!    `develop` carried ahead of it, less those superseded or ejected - has each task `to` still holds open ticked in the tier's tree
+//!    by the tick `make land` ticks with (`l7r_gate_task::tick::tick`, `--landing`: the landed check left out, as main holds the work),
+//!    no gate (the tier's checks ran green on `to`), ONE tick commit on `to` pushed to main the same way, its done refs deleted, and
+//!    THEN the mirror refreshed. The `direct` line gains `ticked` (`<feature> <task>`, chain order) and, where any tick or the ticks'
+//!    push did not go, `tick_why` and ONE `owed` line (`why` [`TICK_OWED`]) naming the `make tick` to run. WHY: the develop-to-main
+//!    batch drops every change `origin/main` already holds (`runner/run/snapshot.rs` step 1), so before this a hand-in the route put on
+//!    main was never ticked and its done ref stood (the hand direct routes of 2026-11-29/30 left the same gap, 464 T97).
+//!
 //! WHAT MAIN TAKES where `develop` holds non-blocking work ahead of the blocking hand-in: `develop`'s whole tip. The tier ran that
 //! tip green as one snapshot; a cut at the blocking commit would put on main a commit no check ran alone, and the GM's words accept
 //! what a later run catches. The non-blocking changes it carries reach main ungated by the batch's `make done`, as the hand route did.
@@ -30,6 +39,8 @@ use crate::log;
 
 /// The lane log's event of a direct landing (data-model.md's row).
 pub const EVENT: &str = "direct";
+/// The `why` of the `owed` line a tick the route could not make writes.
+pub const TICK_OWED: &str = "direct-tick";
 
 /// git in `tree`: its exit 0 and its stdout and stderr joined.
 fn git(tree: &Path, args: &[&str]) -> (bool, String) {
@@ -134,6 +145,115 @@ pub fn mirror(tree: &Path) -> Result<(), String> {
         .to_owned())
 }
 
+/// The hand-ins of `chain` (newest hand-in a commit), less those superseded or ejected, in chain order.
+fn on_chain<'h>(
+    common: &Path,
+    chain: &[String],
+    hand_ins: &'h [log::HandIn],
+) -> Vec<&'h log::HandIn> {
+    let found: Vec<&log::HandIn> = chain
+        .iter()
+        .filter_map(|c| hand_ins.iter().rev().find(|h| log::names(&h.commit, c)))
+        .filter(|h| !log::superseded(h, hand_ins))
+        .collect();
+    let commits = found.iter().map(|h| h.commit.clone()).collect();
+    let kept = l7r_shared::lane_log::less_ejected(commits, &log::read(common));
+    found
+        .into_iter()
+        .filter(|h| kept.contains(&h.commit))
+        .collect()
+}
+
+/// One task ticked in `tree` by the landing's tick, in process; `Err` its refusal's last line.
+fn tick_one(tree: &Path, dir: &Path, task: &str, own: &[String], note: &str) -> Result<(), String> {
+    let at = tree.to_string_lossy().into_owned();
+    // nothing of the runner's environment (a session's PLAN_REVIEW_OK) reaches the tick: its tools are the tier's tree's
+    let env = move |k: &str| (k == "L7R_GATE_TREE").then(|| at.clone());
+    let mut ask = l7r_gate_task::tick::Ask::with_env(tree, dir, task, note, &env);
+    ask.landing = own.to_vec();
+    let said = l7r_gate_task::tick::tick(&ask, false, true);
+    if said.code == 0 {
+        return Ok(());
+    }
+    let all = format!("{}\n{}", said.stdout, said.stderr);
+    let last = all.lines().rev().find(|l| !l.trim().is_empty());
+    Err(last.unwrap_or("the tick failed").trim().to_owned())
+}
+
+/// Step 4 (the module's doc): the ticks of the move `from` -> `to` made, committed and pushed; what was ticked, and why any was not.
+fn ticks(
+    t: &Tier,
+    tree: &Path,
+    id: &str,
+    (from, to): (&str, &str),
+    hand_ins: &[log::HandIn],
+) -> (Vec<String>, Vec<String>) {
+    let note = format!(
+        "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
+        short(to)
+    );
+    let (mut done, mut why, mut dirs, mut commits) =
+        (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    for h in on_chain(t.common, &chain(tree, from, to), hand_ins) {
+        let Some(dir) = l7r_gate_task::tick::spec_dir(tree, &h.feature) else {
+            why.push(format!(
+                "{}: no single specs/{}* directory",
+                h.feature, h.feature
+            ));
+            continue;
+        };
+        let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", &h.feature);
+        for task in h
+            .tasks
+            .iter()
+            .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
+        {
+            match tick_one(tree, &dir, task, &h.tasks, &note) {
+                Ok(()) => done.push(format!("{} {task}", h.feature)),
+                Err(e) => why.push(format!("{} {task}: {e}", h.feature)),
+            }
+        }
+        commits.push(h.commit.clone());
+        dirs.push(dir);
+    }
+    if done.is_empty() {
+        return (done, why);
+    }
+    let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
+    add.extend(dirs.iter().map(|d| d.to_string_lossy().into_owned()));
+    let add: Vec<&str> = add.iter().map(String::as_str).collect();
+    let message = format!("{} ticked (the direct route, {id})", done.join(", "));
+    let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
+    let head = git(tree, &["rev-parse", "HEAD"]).1;
+    let pushed = if committed {
+        (t.push)(tree, head.trim())
+    } else {
+        Err("the tick commit could not be made".to_owned())
+    };
+    if let Err(e) = pushed {
+        let _ = git(tree, &["reset", "-q", "--hard", to]);
+        why.push(format!(
+            "the ticks of {} did not reach main: {e}",
+            done.join(", ")
+        ));
+        return (Vec::new(), why);
+    }
+    let (_, refs) = git(
+        t.common,
+        &[
+            "for-each-ref",
+            "--format=%(refname) %(objectname)",
+            l7r_gate_task::builder_done::REFS,
+        ],
+    );
+    for (name, sha) in refs.lines().filter_map(|l| l.split_once(' ')) {
+        if commits.iter().any(|c| c == sha) {
+            let _ = git(t.common, &["update-ref", "-d", name, sha]);
+        }
+    }
+    (done, why)
+}
+
 /// The direct route over `develop`'s move `from` -> `to` of snapshot `id` (the module's doc): true where main was pushed to `to`.
 ///
 /// # Errors
@@ -176,6 +296,21 @@ pub(super) fn after(t: &Tier, tree: &Path, id: &str, from: &str, to: &str) -> Re
     fields["pushed"] = Value::from(pushed.is_ok());
     match &pushed {
         Ok(()) => {
+            let (ticked, why) = ticks(t, tree, id, (from, to), &hand_ins);
+            fields["ticked"] = json!(ticked);
+            if !why.is_empty() {
+                fields["tick_why"] = json!(why);
+                let said = format!(
+                    "lane: the direct route ({id}) put develop {} on main, but not every hand-in's tick: {} - tick each by `make tick F= T= NOTE=`",
+                    short(to),
+                    why.join("; ")
+                );
+                line(
+                    t.common,
+                    "owed",
+                    &json!({"id": id, "why": TICK_OWED, "line": said}),
+                )?;
+            }
             let refreshed = (t.mirror)(tree);
             fields["mirror"] = Value::from(refreshed.is_ok());
             if let Err(e) = refreshed {

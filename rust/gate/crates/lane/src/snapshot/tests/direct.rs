@@ -200,7 +200,9 @@ fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
     );
     let mirror = |_: &Path| Err("mirror busy".to_owned());
     assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
-    assert_eq!(bare_main(&origin), s);
+    // main took the tip, then its tick commit (461 T233)
+    let main = bare_main(&origin);
+    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
     let l = &of(&w, direct::EVENT)[1];
     assert_eq!(l["pushed"], true);
     assert_eq!(l["mirror"], false);
@@ -277,5 +279,161 @@ fn the_production_push_and_mirror_say_their_failures() {
     assert_eq!(
         direct::mirror(&tree),
         Err("the mirror refresh failed".to_owned())
+    );
+}
+
+/// Feature 77's open boxes and its ticked ones (archived in tasks-done.md by the tick) as origin's main holds them.
+fn main_boxes(origin: &Path) -> String {
+    let at = |f: &str| {
+        git(
+            origin,
+            &["show", &format!("refs/heads/main:specs/77-x/{f}")],
+        )
+    };
+    format!("{}\n{}", at("tasks.md"), at("tasks-done.md"))
+}
+
+/// A done ref for `task` at `sha`.
+fn done_ref(w: &World, task: &str, sha: &str) {
+    let name = format!("{}77-{task}", l7r_gate_task::builder_done::REFS);
+    git(&w.root, &["update-ref", &name, sha]);
+}
+
+fn done_refs_left(w: &World) -> String {
+    git(
+        &w.root,
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            l7r_gate_task::builder_done::REFS,
+        ],
+    )
+}
+
+#[test]
+fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs() {
+    let (w, origin) = world("direct-tick");
+    // a non-blocking hand-in develop carried ahead of the blocking one, and a box no hand-in names (left open)
+    let ahead = handed_in(
+        &w,
+        "T02",
+        "- [ ] T02 [bugfix] an ordinary fix\n- [ ] T08 nobody's yet",
+        "",
+    );
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    done_ref(&w, "T02", &ahead);
+    done_ref(&w, "T01", &s);
+    let mirrored = Cell::new(0);
+    let mirror = |_: &Path| {
+        mirrored.set(mirrored.get() + 1);
+        Ok(())
+    };
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
+    // main took develop's tip, then ONE tick commit on it
+    let main = bare_main(&origin);
+    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
+    let boxes = main_boxes(&origin);
+    assert!(boxes.contains("- [x] T01 [blocking]"), "{boxes}");
+    assert!(boxes.contains("- [x] T02 [bugfix]"), "{boxes}");
+    assert!(boxes.contains("- [ ] T08 nobody's yet"), "{boxes}");
+    assert_eq!(mirrored.get(), 1);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T02", "77 T01"]));
+    assert!(l["tick_why"].is_null(), "{l}");
+    assert_eq!(done_refs_left(&w), "");
+}
+
+/// The `owed` lines of the direct route's ticks.
+fn tick_owed(w: &World) -> Vec<Value> {
+    of(w, "owed")
+        .into_iter()
+        .filter(|l| l["why"] == direct::TICK_OWED)
+        .collect()
+}
+
+#[test]
+fn a_tick_refused_is_said_once_and_the_rest_still_tick() {
+    let (w, origin) = world("direct-tick-refused");
+    // a hand-in naming a task with no box: its tick refuses
+    handed_in(&w, "T09", "- [ ] T04 another task's box", "");
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let main = bare_main(&origin);
+    assert_eq!(git(&origin, &["rev-parse", &format!("{main}^")]), s);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]));
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(why.starts_with("77 T09: "), "{why}");
+    let owed = tick_owed(&w);
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    let said = owed[0]["line"].as_str().unwrap();
+    assert!(
+        said.contains("77 T09") && said.contains("make tick"),
+        "{said}"
+    );
+}
+
+#[test]
+fn the_ticks_push_refused_leaves_main_at_the_tip_and_the_done_ref_standing() {
+    let (w, origin) = world("direct-tick-push");
+    // a box left open, so the tick is no feature's last (whose close asks a report.md)
+    let line = format!("- [ ] T08 still open\n{BLOCKING}");
+    let s = handed_in(&w, "T01", &line, "");
+    done_ref(&w, "T01", &s);
+    // the route's push goes; the ticks' push (a commit on the tip) loses a race
+    let push = |tree: &Path, to: &str| {
+        if to == s {
+            direct::push(tree, to)
+        } else {
+            Err("! [rejected] (fetch first)".to_owned())
+        }
+    };
+    assert!(stepped(&w, &|_, _| 0, &push, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), s);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["pushed"], true);
+    assert_eq!(l["ticked"], serde_json::json!([]));
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(
+        why.contains("did not reach main: ! [rejected]") && why.contains("77 T01"),
+        "{why}"
+    );
+    assert_eq!(tick_owed(&w).len(), 1);
+    assert!(!done_refs_left(&w).is_empty());
+}
+
+#[test]
+fn a_hand_in_of_no_feature_and_a_tick_commit_refused_are_each_said() {
+    let (w, origin) = world("direct-tick-commit");
+    handed_in(&w, "T02", "- [ ] T08 still open\n- [ ] T02 a fix", "");
+    // a hand-in of feature 78, which has no spec directory: its done line rewritten so
+    handed_in(&w, "T03", "- [ ] T03 elsewhere", "");
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let text = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, text.replace("\"77 T03\"", "\"78 T03\"")).unwrap();
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    // every commit refused by a hook: the route's push goes, the tick commit is never made
+    let hooks = w.root.with_file_name("hooks");
+    std::fs::create_dir_all(&hooks).unwrap();
+    l7r_gate_core::write_executable(&hooks.join("pre-commit"), "#!/bin/sh\nexit 1\n");
+    git(
+        &w.root,
+        &["config", "core.hooksPath", &hooks.to_string_lossy()],
+    );
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), s);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!([]));
+    let why: Vec<&str> = l["tick_why"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter_map(Value::as_str)
+        .collect();
+    assert_eq!(why[0], "78: no single specs/78* directory", "{why:?}");
+    assert!(why[1].contains("77 T02, 77 T01"), "{why:?}");
+    assert!(
+        why[1].contains("the tick commit could not be made"),
+        "{why:?}"
     );
 }
