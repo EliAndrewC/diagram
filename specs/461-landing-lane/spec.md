@@ -222,18 +222,19 @@ setting moves only by its record, and the findings by class are counted under ea
   2026-11-27, method: 461 T02's replay of the pool's log; the Why's 93%, 98% and 83% are three trees' busy shares, a different
   figure). The machine's LOAD is a second figure, not part of concurrency. A LIKE WINDOW is one of eight hours or more of builder
   work (US1) whose concurrency is close to that of the window it is compared with; load is not part of that test and no band is
-  set on it. Every before-and-after figure is stated with both windows' concurrency and both windows' load beside it, so a
-  window of one builder is never compared bare with one of four (the GM's seventh process-reviewer message, 2026-11-27, in
-  `specs/449-rust-codebase/port-talk-gm-goal.md`: not to compare "without noting how much was happening at the time").
+  set on it. Each window's concurrency and load are stated beside the window, and every before-and-after figure is stated with
+  both windows' concurrency and both windows' load beside it, so a window of one builder is never compared bare with one of
+  four (the GM's seventh process-reviewer message, 2026-11-27, in `specs/449-rust-codebase/port-talk-gm-goal.md`: not to
+  compare "without noting how much was happening at the time").
   AN EXCEPTION for `spec-fidelity` to rule on: whether concurrency tested for likeness, with load only stated beside each window
   and each figure, is the noting "how much was happening at the time" his words ask for, or whether they need load close as well.
-  *Amended 2026-11-30 (461 T243, plan D12):* until then the machine's load was part of the likeness test, and concurrency named
-  trees held in the test and trees held with load in the reporting sentence, where both windows' figures were stated only where
-  they differed. Under the three tiers no window can pass a load band set before them: the host runs at its build-slot ceiling
-  (slot waits 672 minutes in the 14.8 h after the switch against 16.5 in the night's 10 h; load at 3 trees with no gate running
-  28.2 against the night's 10.2; measured 2026-11-30, 461 T242), so load measures the slots, not the work offered. Taking load
-  out of the test, and stating both windows' figures beside every figure whether or not they differ, are the session's choices,
-  the easier route where the record is silent, not the GM's.
+  *Amended 2026-11-30 (461 T243, plan D12):* until then concurrency was trees held and the machine's load, both tested for
+  likeness, and both windows' concurrency was stated beside a figure only where it differed. Under the three tiers no window can
+  pass a load band set before them: the host runs at its build-slot ceiling (slot waits 672 minutes in the 14.8 h after the
+  switch against 16.5 in the night's 10 h; load at 3 trees with no gate running 28.2 against the night's 10.2; measured
+  2026-11-30, 461 T242), so load measures the slots, not the work offered. Taking load out of the test, narrowing concurrency
+  to trees held so the term has one sense, and stating both windows' figures beside every figure whether or not they differ,
+  are the session's choices, the easier route where the record is silent, not the GM's.
 - **FR-011** The builders' scheduling policy (US6) is one record the GM's words set, read in one place by every handout path US6
   lists; it expresses at least the three forms of US6 - a feature given every builder it can use, a feature held to a floor of
   builders and filling only uncontended ones, and classes of task ranked first across every feature's queued tasks.
