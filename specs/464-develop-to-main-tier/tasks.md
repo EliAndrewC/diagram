@@ -53,3 +53,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T96 464 T82's GATE_POLL_S (rust/gate/crates/lane/src/runner/run/bring.rs, 1 s, a GUESS knob) landed with no dev/audits entry covering it: l7r-gate check audit-register --range f9c990482f^ HEAD lists it uncovered; add a covers: GATE_POLL_S line to the lane-hold entry or its own entry
       research: rendering
+- [ ] T97 a lane repair whose change is already on origin/main closes by one make target (make repair-moot R=<id> REASON=): the stale lane-25 eject's repairs r48, r49, r51-r55 (and r60, lane-26's integrate) hold 15+ tasks open - 461 T91 T99 T105 T106 T112 T119 T154 T158 T207 T213 T221, 464 T37 T55 T56 T92 - whose code the session restored onto staging at 66103ae43e and which reached main at 08ad203da2; make tick refuses them 'ejected by the lane ... ticked only by its repair's hand-in landing'. The target checks each repair's change is reachable from origin/main (by patch-id), writes the repair answered (why moot) and lets make tick take its tasks; then run it on those repairs and tick them
+      research: rendering
