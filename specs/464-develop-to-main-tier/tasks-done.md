@@ -322,3 +322,6 @@
 - [x] T123 [bugfix] the builder brief's CHECKS line still says lint is the landing tier's, but since 464 T101 the correctness tier runs lint-changed and ejects a lint red: T122+T109 (f030cd3deb) were briefed without BUILDER_LINT=1, handed in clean of tests, and ejected on one similar_names (tick/refusal.rs:234/255) as repair r67 (2026-11-30 ~07:40Z) - the brief's first-tier checks run BUILDER_LINT=1 (or builder-checks lints by default) so a lint red never reaches the tier
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-36), no gate
+- [x] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
