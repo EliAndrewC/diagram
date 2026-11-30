@@ -361,3 +361,7 @@ Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.5
 <!-- SOURCE: GM NOTES -->
 > I'm continuing to see lots and lots of activity and diffs in this session, even though I thought this was just supposed to be orchestration and talking to me.  What's all of that about?  Is that intentional design, or an oversight?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, and if our only remaining tasks keeping one of these features open are long-running measurement tasks then I'd prefer the features to be closed and for those tasks to be moved into a new or different feature.
+<!-- END SOURCE -->
