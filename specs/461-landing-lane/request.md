@@ -343,3 +343,7 @@ Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.5
 <!-- SOURCE: GM NOTES -->
 > Okay, and you are appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to grant?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> W.r.t. `From now on I restart with make lane-stop NOW=1` - is that enforced in tooling?  And do we have something already in our process reviewer about a new hook to stop you from promising to do something better in the future instead of just making a tooling fix to prevent the bad behavioR?
+<!-- END SOURCE -->
