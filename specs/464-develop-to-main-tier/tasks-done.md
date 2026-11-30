@@ -251,3 +251,6 @@
 - [x] T113 [bugfix] BLOCKING: a batch whose tier review is red stops its runner instead of owing its fix-up: make land's first pass reports the red review as 'plan-gate.sh: ... has no current CLEAR plan review | lane batch <id> (tier-review-red)', a row naming no change of the batch, and 464 T67's routing (read_refusal) stops the runner with the batch open and nothing filed - lane-28 (03:2x Z), lane-31 (04:4x Z), lane-32 (05:10Z), each then landed by the GM's direct route. A tier-review-red row is the batch's own: route it to the one fix-up (FR-004) with the review's findings, as the gate's reds are, never a stop
       research: rendering
       verify: DONE. its change is on origin/main (f570df4c7d, expedited as blocking)
+- [x] T115 make hooks-test HOOKS_OWN=<rev> given on the command line reaches tests/hooks/parts.sh's nested make hooks-test runs through MAKEFLAGS, in fixture repos with no such rev, so parts.sh.3 goes 8 passed, 16 failed (each 'HOOKS_OWN=develop has no merge base'); the tier's hooks-changed (a target-specific HOOKS_OWN = develop) does not leak - parts.sh should drop HOOKS_OWN from MAKEFLAGS/env for its fixture runs (found by 464 T101, 2026-11-30)
+      research: rendering
+      verify: DONE. a duplicate of T116, fixed by its hand-in 258faf85aa
