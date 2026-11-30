@@ -116,3 +116,7 @@ The context (the session's words): the session had said it would favor landing o
 <!-- SOURCE: GM NOTES -->
 > since linting is not normally something that builders do, why do 5 of those 6 tasks involve linting?  I understand a task might include it when it's a "fix what's blocking develop landing on main" task, but is that literally 5/6ths of our sample here?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> wait wait, every time we do lintingin the builders itends up being a bad idea - I'm extremely skeptical of putting it back
+<!-- END SOURCE -->
