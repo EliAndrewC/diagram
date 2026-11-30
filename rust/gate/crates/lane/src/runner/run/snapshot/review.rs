@@ -398,6 +398,17 @@ pub(in crate::runner::run) fn placements(
         .collect()
 }
 
+/// THE BATCH'S OWN TIER-REVIEW ROW IS THE REVIEW'S (464 T113): its findings ride as the review's units ([`placements`]), so the
+/// plan gate's row for batch `id` is dropped from `reds` - never a refusal naming no change, which stopped lane-28, lane-31 and
+/// lane-32 (2026-11-30) - and a first pass whose exit `first` that row alone refused reads as clean, 0.
+fn without_own_row(reds: &mut Vec<attribute::Red>, id: &str, first: i32) -> i32 {
+    if attribute::drop_own_review_row(reds, id) && !reds.iter().any(attribute::Red::is_row) {
+        0
+    } else {
+        first
+    }
+}
+
 /// THE CANDIDATE GATED ALONE (`make done`, nothing pushed) while the review is red, attempt `n`: its `run` line, and its red as
 /// `make land`'s is read, with the review's units added (the module's doc). THE LANDING'S FIRST PASS RUNS BESIDE IT (464 T67:
 /// `make land` with [`FIRST_PASS`], ahead of the gate in the same attempt file): a refusal is read as `make land`'s is
@@ -446,8 +457,11 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
             format!("lane: batch {}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id),
         );
     }
-    let code = if done == 0 { first } else { done };
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
+    let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
+    let mut reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
+    let pass = without_own_row(&mut reds, s.id, first);
+    let code = if done == 0 { pass } else { done };
     let Read {
         mut units,
         mut one_pass,
@@ -458,14 +472,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     } = if code == 0 {
         Read::green()
     } else {
-        let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
-        Read::of(
-            l,
-            s,
-            todo,
-            mixed,
-            &attribute::reds(&events, (&t0, &t1), s.tree, &output),
-        )
+        Read::of(l, s, todo, mixed, &reds)
     };
     let rides = placements(l.common, s.id, red, todo);
     let placed = rides.iter().filter_map(|(i, u)| i.map(|i| (i, u.clone())));

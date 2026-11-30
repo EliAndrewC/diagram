@@ -96,6 +96,12 @@ pub struct Red {
 }
 
 impl Red {
+    /// Whether this is a first-pass row (the `first-pass` unit).
+    #[must_use]
+    pub fn is_row(&self) -> bool {
+        matches!(self.kind, Kind::Row(_))
+    }
+
     /// The crates' directories of a red `test` Phase line (464 T103): what the correctness tier runs again on `develop` alone to
     /// ask whether the red is `develop`'s own; none for any other unit.
     #[must_use]
@@ -400,6 +406,37 @@ fn commands(row: &str, out: &mut Vec<String>) {
             out.push(cmd);
         }
     }
+}
+
+/// THE BATCH'S OWN TIER-REVIEW ROW (464 T113): the plan gate's row whose ONE owed entry is `lane batch <batch> (tier-review-red)`
+/// (`l7r_gate_plan`'s `tier_review_owed_for`) is the review the gated attempt already carries as its units - never a row naming no
+/// change, which stopped the runner on batches lane-28, lane-31 and lane-32 (2026-11-30) with their one fix-up never asked. Each such
+/// row is dropped from `reds`; true where one was. A plan-gate row that also owes another entry stays (the algorithmically easier
+/// route: it is read as before).
+pub fn drop_own_review_row(reds: &mut Vec<Red>, batch: &str) -> bool {
+    let own = format!("lane batch {batch} (tier-review-red)");
+    let before = reds.len();
+    reds.retain(|r| match &r.kind {
+        Kind::Row(text) => {
+            let heads: Vec<&str> = text.split(" | ").filter(|s| entry_head(s)).collect();
+            !(text.starts_with("plan-gate.sh:") && heads == [own.as_str()])
+        }
+        _ => true,
+    });
+    reds.len() != before
+}
+
+/// Whether a plan-gate row's segment is an owed entry's head, `<what> (<rule>)` with the rule lower-case words and hyphens (the
+/// gate's `printf "  %s (%s)"`) - a reason's closing `(464 T28)` or `(FR-004)` is not.
+fn entry_head(segment: &str) -> bool {
+    segment
+        .strip_suffix(')')
+        .and_then(|s| s.rsplit_once(" ("))
+        .is_some_and(|(what, rule)| {
+            !what.is_empty()
+                && !rule.is_empty()
+                && rule.chars().all(|c| c.is_ascii_lowercase() || c == '-')
+        })
 }
 
 /// The first pass's refusal among `reds` over `changes` (the [`Refusal`] cases): a row naming no change stops the batch, though

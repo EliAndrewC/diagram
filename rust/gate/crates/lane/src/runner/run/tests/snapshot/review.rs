@@ -442,6 +442,64 @@ fn a_red_review_s_gated_attempt_asks_the_first_pass_before_its_fix_up_is_owed() 
     assert_eq!(of(&w, "run")[0]["n"], 1);
 }
 
+/// THE BATCH'S OWN TIER-REVIEW ROW ROUTES TO ITS FIX-UP (464 T113; batches lane-28, lane-31 and lane-32 on 2026-11-30, the last's
+/// attempt log `lane-32-1.log`): the gated attempt's first pass refuses with the plan gate's row `lane batch <id> (tier-review-red)`
+/// alone - its findings the review's units the attempt already carries - so the one fix-up is owed with them, never a runner stopped
+/// on a row naming no change; a plan-gate row that owes another entry beside it still stops it, as before.
+#[test]
+fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
+    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: with ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 edge; review f2 edge) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28)@MORE@ | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
+    let findings = |one: &str, two: &str| {
+        format!(
+            "FINDING {} | edge | dependent: no | occurred: no | the empty case\nFINDING {} | edge | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
+            &one[..10],
+            &two[..10]
+        )
+    };
+    let w = review_world("lane-snapshot-review-own-row");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(&w, "lane-1", &findings(&one, &two));
+    std::fs::write(w.common.join("refuse"), refusal.replace("@MORE@", "")).unwrap();
+    assert_eq!(step(&l), Ok(true), "{:?}", w.owed());
+    let runs = of(&w, "run");
+    assert_eq!(
+        runs[0]["first_pass"], 2,
+        "the first pass refused, its row the review's"
+    );
+    assert_eq!(runs[0]["code"], 0);
+    assert_eq!(
+        of(&w, "fixup")[0]["units"],
+        json!(["review f1 edge", "review f2 edge"])
+    );
+    assert!(of(&w, "push").is_empty());
+    assert!(of(&w, "eject").is_empty());
+    let owed = w.owed();
+    assert!(owed.last().unwrap().contains("KIND=fixup"), "{owed:?}");
+    assert!(
+        !owed.iter().any(|x| x.contains("the runner stopped")),
+        "{owed:?}"
+    );
+    assert!(open(&w).open());
+    // the plan gate owing a feature's plan review beside the batch's own row: a row naming no change, the runner stopped as before
+    let w = review_world("lane-snapshot-review-own-row-more");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(&w, "lane-1", &findings(&one, &two));
+    let more = " | 999-elsewhere (no-plan-review) | its plan has no review";
+    std::fs::write(w.common.join("refuse"), refusal.replace("@MORE@", more)).unwrap();
+    let said = step(&l).unwrap_err();
+    assert!(
+        said.contains("a row naming no change of the batch"),
+        "{said}"
+    );
+    assert!(of(&w, "fixup").is_empty());
+}
+
 /// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
 /// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
 #[test]
