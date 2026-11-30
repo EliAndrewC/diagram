@@ -288,6 +288,8 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
     };
     reasons.extend(record_refusal(asked));
+    // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
+    reasons.extend(completes::refusal(asked));
     // a repair's hand-in owes its review again where its section is the ejected change's (461 T136, D21 step 3's rule (iv))
     let at_builder = l7r_shared::tiers::review_tier_at(asked.tree).at_builder();
     reasons.extend(review_again::refusal(asked, &d, at_builder));
@@ -855,6 +857,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
     Ok(kept)
 }
 
+mod completes;
 mod copied;
 mod decisions;
 mod fixup;

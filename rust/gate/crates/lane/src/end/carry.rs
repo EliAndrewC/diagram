@@ -1,0 +1,133 @@
+//! AN ENDED BATCH'S FIX-UP CARRIED ONTO `staging` (464 T69 (4); the GM 2026-11-29: "Are your process mistakes still things you need
+//! to remember not to do ... If not that should be a task"). A batch's fix-up commit lives only at `refs/l7r/batch/<id>`, which
+//! `make lane-end` deletes - so on 2026-11-29 the fix-ups of lane-22 (r45), lane-23 (r46) and lane-24 (r47) were each carried onto
+//! `staging` or `develop` BY HAND, and the next snapshot batch met the same reds without them until they were. Now the verb carries it.
+//!
+//! The fix-up ([`crate::runner::run::fixup::of_ended`]) is read before the ref goes: the commit that arrived, its repair, and whether a run
+//! of the batch dropped it. At `hand-in-base` `staged` its DELTA ALONE (the commit against its parent, the batch as carried - never
+//! the batch's own changes, which `staging` already holds as hand-ins) is merged onto `staging`'s tip in git's object store
+//! (`git merge-tree --write-tree --merge-base=<fix>^`, no work tree touched, so neither the clone's checkout nor the lane's tree
+//! moves), committed there as one commit whose parent is the tip, and `staging` moved by the swap (`branches::advance`, the one
+//! function that moves it), a lost swap done again on the tip that stands at most [`TRIES`] times. The correctness tier then promotes
+//! it with the hand-ins, so develop's next snapshot batch holds it.
+//!
+//! NOT CARRIED, the batch ended all the same (the round arbiter's ruling is carried out either way) and the commit KEPT at
+//! `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the `owed` line with why: a fix-up a run dropped (its own red, or a carry
+//! of it that stopped - carrying it would bring that back), a setting other than `staged` (no `staging` to carry onto), no
+//! `staging`, a merge that stops in conflict (its paths named), or past the tries. A decision: the easier route, no done line
+//! written - the commit reaches `staging` as `make file-staged`'s filings do, so no landing ticks the batch's tasks for it.
+
+use std::path::Path;
+
+use l7r_gate_land::land::branches::{self, Swap, STAGING};
+use l7r_shared::builder_pool::Base;
+
+use crate::runner::run::fixup::{of_ended, Ended};
+
+/// Where a fix-up not carried is kept, the batch's id after it.
+pub const KEPT: &str = "refs/l7r/fixup-ended/";
+/// The swaps tried before the carry gives up (a GUESS knob, as `HAND_IN_TRIES`: a swap is lost only to a hand-in in one commit's
+/// span).
+const TRIES: usize = 3;
+
+/// `git -C dir args`: the exit code and stdout.
+fn git(dir: &Path, args: &[&str]) -> (Option<i32>, String) {
+    std::process::Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .output()
+        .map_or((None, String::new()), |o| {
+            (
+                o.status.code(),
+                String::from_utf8_lossy(&o.stdout).into_owned(),
+            )
+        })
+}
+
+fn short(sha: &str) -> &str {
+    &sha[..sha.len().min(10)]
+}
+
+/// Batch `id`'s fix-up among `lines`, carried or kept, ended on the ruling `trigger`: the words the `owed` line adds, "" where no
+/// fix-up arrived. Called before the batch's ref is deleted.
+pub(super) fn carried(
+    common: &Path,
+    lines: &[serde_json::Value],
+    id: &str,
+    trigger: &str,
+) -> String {
+    let Some(fix) = of_ended(common, lines, id) else {
+        return String::new();
+    };
+    let clone = l7r_shared::tiers::clone_of(common);
+    let why = if fix.dropped {
+        "a run of the batch dropped it".to_owned()
+    } else if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
+        "hand-in-base is not staged".to_owned()
+    } else {
+        match onto(&clone, &fix, id, trigger) {
+            Ok(to) => {
+                return format!(
+                    "; its fix-up {} ({}) carried onto staging as {}",
+                    fix.repair,
+                    short(&fix.commit),
+                    short(&to)
+                )
+            }
+            Err(why) => why,
+        }
+    };
+    let kept = format!("{KEPT}{id}");
+    let _ = git(&clone, &["update-ref", &kept, &fix.commit]);
+    format!(
+        "; its fix-up {} ({}) is kept at {kept}, not carried: {why} - carry it onto staging by hand, then make file-staged",
+        fix.repair,
+        short(&fix.commit)
+    )
+}
+
+/// The fix-up's delta committed on `staging`'s tip and `staging` moved there: the new tip, or why not.
+fn onto(clone: &Path, fix: &Ended, id: &str, trigger: &str) -> Result<String, String> {
+    let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
+    let message = format!(
+        "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended by make lane-end on the round arbiter's ruling {trigger}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
+        fix.repair,
+        short(&fix.commit),
+        subject.trim()
+    );
+    let base = format!("--merge-base={}^", fix.commit);
+    for _ in 0..TRIES {
+        let tip =
+            branches::tip(clone, STAGING)?.ok_or_else(|| format!("{STAGING} does not exist"))?;
+        let (rc, out) = git(
+            clone,
+            &[
+                "merge-tree",
+                "--write-tree",
+                "--name-only",
+                &base,
+                &tip,
+                &fix.commit,
+            ],
+        );
+        let mut said = out.lines();
+        let tree = said.next().unwrap_or_default().trim().to_owned();
+        if rc != Some(0) {
+            let paths: Vec<&str> = said.take_while(|l| !l.is_empty()).collect();
+            return Err(format!(
+                "its carry onto staging stops in conflict on {}",
+                paths.join(", ")
+            ));
+        }
+        let (rc, new) = git(clone, &["commit-tree", &tree, "-p", &tip, "-m", &message]);
+        let new = new.trim().to_owned();
+        if rc != Some(0) || new.is_empty() {
+            return Err("git commit-tree failed".to_owned());
+        }
+        if let Swap::Moved = branches::advance(clone, STAGING, &new, &tip)? {
+            return Ok(new);
+        }
+    }
+    Err(format!("{STAGING} moved under each of {TRIES} swaps"))
+}

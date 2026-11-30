@@ -544,7 +544,8 @@ fn block(
             } else {
                 format!("STOP POINT (measurement, {} things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then {listed}", a.measures)
             },
-            "CHECKS: none - you change no source.".to_owned(),
+            // "none." alone: the STOP POINT already says it changes no source (464 T69 took the words for its account, at the cap)
+            "CHECKS: none.".to_owned(),
         ),
         "build-half" => (
             format!("STOP POINT (build half): build and test red-first; END by about 200k at a handoff, {}: what is built, each decision and why, the red-first counts, what is not done or tested. No plan section, `make decide`, plan review or claims step.", handoff.display()),
@@ -625,7 +626,13 @@ fn block(
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
         let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit, its parent the batch's base, and moves {} onto it. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim. No hand `git commit` or second commit.", a.task, r.at);
     } else {
-        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
+        // 464 T69 (3): a measurement's landing ticks every task of T=, so its MSG accounts for each (`land/hand_in/completes.rs`)
+        let account = if a.kind == "measurement" {
+            " MSG: each task on `Completes: T<n>` or `Leaves open: T<n> -> T<filed>`."
+        } else {
+            ""
+        };
+        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
     }
     // 464 T104 (the GM 2026-11-30: "I still see a ton of chatter in this main session, even though it's supposed to be for
     // orchestration"): the full report goes to a file beside the handoffs, the final message a three-line headline

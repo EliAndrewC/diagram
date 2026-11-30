@@ -213,6 +213,31 @@ fn files_of(row: &Value) -> Raise<Vec<String>> {
     })
 }
 
+/// WHILE THE TIERS ARE LIVE A HAND TICK IS NEVER MADE ON MAIN (464 T69 (2); the GM 2026-11-29: "Are your process mistakes still
+/// things you need to remember not to do ... If not that should be a task"): at `hand-in-base` `staged`, a tree with the branch
+/// `main` checked out is refused a `make tick` - on 2026-11-29 the coordinator ticked and committed on main under the tiers
+/// (c5e9c576da, "23 landed tasks ticked"), so main's tasks.md and `staging`'s diverged. A tick reaches main by a landing (the lane's
+/// `make land` and its direct route tick with `landing`, never asked this) or reaches `staging` by `make file-staged`, which leaves the
+/// clone detached at `staging`'s tip. A decision: the branch checked out is what is read, not where a detached HEAD stands - a clone
+/// with its own commits beside a `staging` a hand-in moved is neither behind nor ahead of it, and is the coordinator's normal state.
+pub(crate) fn on_main(root: &Path) -> Option<String> {
+    let common = crate::common_text(root);
+    if common.is_empty()
+        || l7r_shared::tiers::hand_in_base(Path::new(&common))
+            != Ok(l7r_shared::builder_pool::Base::Staged)
+    {
+        return None;
+    }
+    let (_, branch) = git(root, &["symbolic-ref", "-q", "--short", "HEAD"]);
+    (strip(&String::from_utf8_lossy(&branch)) == "main").then(|| format!(
+        "tick: refused - hand-in-base is staged and {} has main checked out: under the tiers a tick reaches main only by a landing, and \
+         staging by make file-staged - stand the clone at staging's tip (git -C {} checkout --detach refs/heads/staging), tick there, \
+         then make file-staged MSG=\"<subject>\"",
+        root.display(),
+        root.display()
+    ))
+}
+
 /// Does `f` differ from origin/main (`git diff --quiet origin/main -- f` exits nonzero)?
 fn off_main(root: &Path, f: &str) -> bool {
     git(root, &["diff", "--quiet", "origin/main", "--", f]).0 != Some(0)

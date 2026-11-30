@@ -18,6 +18,9 @@
 //! uncommitted (exit 1); a ruling whose row does not name the batch (exit 1: the wrong trigger named); a live runner (exit 1: it
 //! would resume the batch under the line) - the runner's lock is TAKEN, not probed, and held until both lines are written and the ref
 //! deleted, so no runner starts in between; a batch the log has none of, or one not open (exit 1).
+//!
+//! ITS FIX-UP IS NOT LOST WITH THE REF (464 T69 (4), [`carry`]): one that arrived is carried onto `staging` at `hand-in-base`
+//! `staged`, or kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line.
 
 use std::path::{Path, PathBuf};
 
@@ -152,6 +155,8 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     line["ended"] = json!({"by": "make lane-end", "reason": reason, "ruling": trigger});
     let utc = l7r_gate_core::record::repo::utc_now();
     log::append(common, &utc, "landed", &line)?;
+    // its fix-up, read at the ref before it goes: carried onto `staging`, or kept and named (464 T69 (4), [`carry`])
+    let fix = carry::carried(common, &b.lines, &b.id, trigger);
     let _ = crate::lane::git(
         common,
         &["update-ref", "-d", &format!("{BATCH_REF}{}", b.id)],
@@ -163,12 +168,14 @@ fn write(common: &Path, b: &log::Batch, reason: &str, trigger: &str) -> Result<S
     };
     let waiting = b.changes.len() - ejected.min(b.changes.len());
     let words = format!(
-        "lane: batch {} ended by make lane-end on the round arbiter's ruling {trigger} - nothing landed, {out} ({runs} run(s), {minutes} minutes): its {waiting} change(s) wait again, and develop's next snapshot forms a new batch",
+        "lane: batch {} ended by make lane-end on the round arbiter's ruling {trigger} - nothing landed, {out} ({runs} run(s), {minutes} minutes): its {waiting} change(s) wait again, and develop's next snapshot forms a new batch{fix}",
         b.id
     ) + &log::flaky_said(&b.lines);
     log::append(common, &utc, "owed", &json!({"batch": b.id, "line": words}))?;
     Ok(words)
 }
+
+mod carry;
 
 #[cfg(test)]
 mod tests;

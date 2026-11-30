@@ -44,7 +44,9 @@ The block's STOP POINT and HAND IN lines follow the setting.
 
 THE FOUR KINDS: `fix` - red-first, then its own plan section and review; `measurement` - changes no source, writes the record,
 files the levers it priced, then its own plan section (the record's figures its Approach) and review, and its report is the next
-builder's brief; `build-half` - builds and tests a new mechanism and ends at
+builder's brief; its hand-in's MSG accounts for every task of `T=` on a `Completes: T<n>` or `Leaves open: T<n> -> T<m>` line,
+T<m> its rest filed open by `make task-add` (464 T69, `land/hand_in/completes.rs`: the landing ticks every task of a done line, and
+on 2026-11-29 461 T83 and T148 were ticked by measurements that completed neither); `build-half` - builds and tests a new mechanism and ends at
 a handoff file (`<the clone's git dir>/l7r-handoffs/<task>-build.md`) by about 200k; `closing-half` - reads that handoff first, then
 the owed tests, the plan section and the review. Every kind that changes source stops at the FIRST TIER's checks (TWO TIERS, below):
 the closing half too, whose block told it to run `make crate-checks` for real coverage until 451 T308 brought it into line.

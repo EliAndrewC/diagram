@@ -980,7 +980,7 @@ fn change_of(tree: &Path, h: &HandIn, mixed: bool) -> Change {
 mod again;
 mod bring;
 mod eject;
-mod fixup;
+pub(crate) mod fixup;
 mod flaky;
 mod gate_lock;
 mod held;

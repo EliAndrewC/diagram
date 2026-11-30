@@ -333,3 +333,104 @@ fn a_batch_with_an_earlier_ejection_ended_keeps_it_ejected() {
     assert!(standing, "{words}");
     assert!(words.contains("its 1 change(s) wait again"), "{words}");
 }
+
+const KEPT: &str = "refs/l7r/fixup-ended/lane-13";
+
+/// lane-13's shape with its fix-up r34 ARRIVED (one commit on the batch as carried, at the ref) and `staging` one hand-in past the
+/// batch's snapshot; `staged` sets `hand-in-base`; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
+fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
+    let s = lane13(tag, false);
+    let p = s.dir.path();
+    // one path a commit, the ruling's untracked file left out of both
+    let commit = |rel: &str, text: &str| {
+        put(p, rel, text);
+        git(p, &["add", rel]);
+        git(p, &["commit", "-qm", "c"]);
+    };
+    git(p, &["checkout", "-q", "-b", "staging"]);
+    let other = if clash { "rust/fix.rs" } else { "rust/d.rs" };
+    commit(other, "another hand-in\n");
+    let tip = git(p, &["rev-parse", "HEAD"]);
+    git(p, &["checkout", "-q", "main"]);
+    commit("rust/fix.rs", "the fix-up's lines\n");
+    let fix = git(p, &["rev-parse", "HEAD"]);
+    git(p, &["update-ref", REF, &fix]);
+    if staged {
+        put(
+            p,
+            l7r_shared::switches::FILE,
+            &json!({"hand-in-base": {"state": "staged"}}).to_string(),
+        );
+    }
+    (s, tip, fix)
+}
+
+/// 464 T69 (4): an ended batch's ARRIVED fix-up is carried onto `staging` - its delta alone, one commit on the tip that stands - so
+/// the next snapshot batch holds it (three hand carries on 2026-11-29: lane-22's r45, lane-23's r46, lane-24's r47).
+#[test]
+fn an_ended_batch_s_arrived_fix_up_is_carried_onto_staging() {
+    let (s, tip, fix) = arrived("lane-end-fixup", true, false);
+    let p = s.dir.path();
+    let said = s.end(Some("lane-13"), Some(REASON));
+    assert_eq!(said.code, 0, "{said:?}");
+    let now = git(p, &["rev-parse", "refs/heads/staging"]);
+    assert_ne!(now, tip, "staging moved");
+    assert_eq!(git(p, &["rev-parse", "refs/heads/staging^"]), tip);
+    assert_eq!(
+        git(p, &["show", "refs/heads/staging:rust/fix.rs"]),
+        "the fix-up's lines"
+    );
+    assert_eq!(
+        git(p, &["show", "refs/heads/staging:rust/d.rs"]),
+        "another hand-in"
+    );
+    let subject = git(p, &["log", "-1", "--format=%s", "refs/heads/staging"]);
+    let named = subject.contains("lane-13") && subject.contains("r34");
+    assert!(named, "{subject}");
+    let words = s.lane().last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let carried = format!(
+        "its fix-up r34 ({}) carried onto staging as {}",
+        &fix[..10],
+        &now[..10]
+    );
+    assert!(words.contains(&carried), "{words}");
+    assert!(!s.has_ref(REF) && !s.has_ref(KEPT));
+}
+
+/// 464 T69 (4): a carry that stops ends the batch all the same (the ruling carried out), `staging` unmoved, the commit kept under its
+/// own ref and the hand carry named; off `staged` nothing is carried and the commit is kept and named likewise.
+#[test]
+fn a_fix_up_that_cannot_be_carried_is_kept_and_named() {
+    for (tag, staged, clash, why) in [
+        (
+            "lane-end-fixup-clash",
+            true,
+            true,
+            "stops in conflict on rust/fix.rs",
+        ),
+        (
+            "lane-end-fixup-origin",
+            false,
+            false,
+            "hand-in-base is not staged",
+        ),
+    ] {
+        let (s, tip, fix) = arrived(tag, staged, clash);
+        let p = s.dir.path();
+        let said = s.end(Some("lane-13"), Some(REASON));
+        assert_eq!(said.code, 0, "{said:?}");
+        assert_eq!(git(p, &["rev-parse", "refs/heads/staging"]), tip);
+        assert_eq!(git(p, &["rev-parse", KEPT]), fix);
+        assert!(!s.has_ref(REF));
+        let words = s.lane().last().unwrap()["line"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert!(words.contains(why), "{words}");
+        let kept = format!("its fix-up r34 ({}) is kept at {KEPT}", &fix[..10]);
+        assert!(words.contains(&kept), "{words}");
+    }
+}

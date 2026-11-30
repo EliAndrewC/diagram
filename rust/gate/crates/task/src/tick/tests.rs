@@ -810,3 +810,54 @@ fn an_ejected_task_whose_repair_is_moot_is_ticked() {
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
+
+/// 464 T69 (2): while the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused,
+/// naming the filing onto `staging` - the coordinator ticked and committed on main on 2026-11-29 under the tiers, so main and
+/// `staging` diverged in tasks.md; a landing's tick (the lane's) and a tick in a tree detached at `staging`'s tip still tick.
+#[test]
+fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks() {
+    let dir = repo("tick-on-main");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
+    put(&root, l7r_shared::switches::FILE, &switches.to_string());
+    let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    assert!(
+        refused.stderr.contains("has main checked out"),
+        "{}",
+        refused.stderr
+    );
+    assert!(
+        refused.stderr.contains("make file-staged"),
+        "{}",
+        refused.stderr
+    );
+    assert!(std::fs::read_to_string(d.join("tasks.md"))
+        .unwrap()
+        .contains("- [ ] T03"));
+    // detached, as make file-staged leaves the clone at staging's tip: ticked
+    git(&root, &["checkout", "-q", "--detach"]);
+    let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(ticked.code, 0, "{}", ticked.stderr);
+    // a landing's tick on main: ticked
+    git(&root, &["checkout", "-q", "main"]);
+    let landed = tick(&ask(&root, &d, "T09", "n"), true, true);
+    assert!(
+        !landed.stderr.contains("has main checked out"),
+        "{}",
+        landed.stderr
+    );
+    // off staged a hand tick on main: ticked as before
+    put(
+        &root,
+        l7r_shared::switches::FILE,
+        &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
+    );
+    let plain = tick(&ask(&root, &d, "T01", "n"), true, false);
+    assert!(
+        !plain.stderr.contains("has main checked out"),
+        "{}",
+        plain.stderr
+    );
+}

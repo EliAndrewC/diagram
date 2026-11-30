@@ -181,11 +181,11 @@ fn asked<'a>(lines: &'a [Value], id: &str) -> Option<&'a Value> {
 }
 
 /// The fix-up's commit, where it arrived: the commit at the `fixup` line's `ref` whose parent is its `base` (the module's doc).
-fn arrived(l: &Lane, line: &Value) -> Option<String> {
+fn arrived(common: &Path, line: &Value) -> Option<String> {
     let name = line["ref"].as_str()?;
-    let tip = git(l.common, &["rev-parse", "--verify", "-q", name]).1;
+    let tip = git(common, &["rev-parse", "--verify", "-q", name]).1;
     let parent = git(
-        l.common,
+        common,
         &["rev-parse", "--verify", "-q", &format!("{name}^")],
     )
     .1;
@@ -196,20 +196,43 @@ fn arrived(l: &Lane, line: &Value) -> Option<String> {
 /// Whether the open batch `b` still waits for its fix-up's commit: a resume passes it by.
 pub(super) fn waits(l: &Lane, b: &Batch) -> bool {
     let line = asked(&b.lines, &b.id).filter(|_| b.state == BatchState::Fixing);
-    line.is_some_and(|x| commit_of(l, &b.lines, &b.id, x).is_none())
+    line.is_some_and(|x| commit_of(l.common, &b.lines, &b.id, x).is_none())
 }
 
 /// Batch `id`'s fix-up commit asked by `line`: the last `fixed` line's among `lines` where one records it (464 T21: a snapshot
 /// batch's ref moves once a revert or a cut re-forms its candidate, so a later run of the batch reads the commit from here), else
 /// the commit at the ref as it [`arrived`].
-fn commit_of(l: &Lane, lines: &[Value], id: &str, line: &Value) -> Option<String> {
+fn commit_of(common: &Path, lines: &[Value], id: &str, line: &Value) -> Option<String> {
     let own = |x: &&Value| x["event"] == "fixed" && x["batch"] == id;
     let logged = lines
         .iter()
         .rev()
         .find(own)
         .and_then(|x| x["commit"].as_str());
-    logged.map(str::to_owned).or_else(|| arrived(l, line))
+    logged.map(str::to_owned).or_else(|| arrived(common, line))
+}
+
+/// An ENDED batch's fix-up (464 T69 (4), `make lane-end`): the commit that arrived, its repair entry, and whether a run of the batch
+/// dropped it (a `fixed` line, code not 0) - read before the batch's ref is deleted, since an arrival is read at the ref.
+#[derive(Debug)]
+pub(crate) struct Ended {
+    pub commit: String,
+    pub repair: String,
+    pub dropped: bool,
+}
+
+/// Batch `id`'s fix-up among its `lines`, where one was asked and its commit arrived.
+pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended> {
+    let line = asked(lines, id)?;
+    let commit = commit_of(common, lines, id, line)?;
+    let dropped = lines
+        .iter()
+        .any(|l| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0);
+    Some(Ended {
+        commit,
+        repair: line["repair"].as_str().unwrap_or("its repair").to_owned(),
+        dropped,
+    })
 }
 
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
@@ -241,7 +264,7 @@ impl Fix {
         let dropped = |l: &Value| l["event"] == "fixed" && l["batch"] == id && l["code"] != 0;
         let commit = line
             .filter(|_| !lines.iter().any(dropped))
-            .and_then(|x| commit_of(l, &lines, id, x));
+            .and_then(|x| commit_of(l.common, &lines, id, x));
         Self {
             spent: line.is_some(),
             waiting: false,

@@ -278,7 +278,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks (461 T75)
     let measured = ask(&["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker("measurement", 2)));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none - you change no source.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source file. Write the record (commands, figures, units) under dev/measurements/ and file each lever you price; then the plan section (the record's figures its Approach), `make decide` and the plan review (`make plan-delta F=9001`).\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor (consult) call.\nHAND IN last, the record written and review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // 461 T210: the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
@@ -621,6 +621,11 @@ fn past_the_builder_s_review_tier_the_block_ends_at_the_decisions_list() {
     assert!(!measured.contains("SHAPE:"), "{measured}");
     let hand_in = measured.contains("HAND IN last, the record written, your one commit");
     assert!(hand_in, "{measured}");
+    // 464 T69 (3): the measurement's HAND IN line names the account its hand-in refuses without; no other kind's does
+    let account =
+        " MSG: each task on `Completes: T<n>` or `Leaves open: T<n> -> T<filed>`. A conflict";
+    assert!(measured.contains(account), "{measured}");
+    assert!(!fix.contains("Completes:"), "{fix}");
 }
 
 /// 464 T03: a `why` `main` repair (the taking of main could not finish its merge) is briefed as filed - `T=r<n> F=main`, its id

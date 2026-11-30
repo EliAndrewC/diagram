@@ -310,6 +310,10 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     } = *ask;
     let (mut out, mut err) = (String::new(), String::new());
     let path = dir.join("tasks.md");
+    // 464 T69 (2): a hand tick on main under the staged tiers, refused before anything is read
+    if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
+        return reply(out, format!("{why}\n"), 2);
+    }
     let (why, message) = match refusal::refusal(ask, !landing, boxes) {
         Ok(found) => found,
         Err(why) => return raised("tick", out, &err, &why),

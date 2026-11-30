@@ -117,7 +117,19 @@ develop?"): `make file-staged MSG="<subject>" [FILES="<new paths>"]` in the clon
 `staging` by the swap (a fast-forward, or a merge by the taking of main's rules), so `make builder-brief`, `make builder-next` and
 the scheduling policy, which read `develop`'s `tasks.md` and `plan.md` there, offer the task once the correctness tier promotes
 it, and `make builder-tree` refuses only over commits `staging` lacks; the no-branch guard refuses a session's push to main
-(`git push ...:main`, `sync-with-main.sh done|push`, `make land-tooling`) naming it, `MAIN_PUSH_OK` its escape.
+(`git push ...:main`, `sync-with-main.sh done|push`, `make land-tooling`) naming it, `MAIN_PUSH_OK` its escape. A hand
+`make tick` is refused there too, nothing written, in a tree whose checked-out branch is `main` (464 T69; on 2026-11-29
+c5e9c576da ticked 23 landed tasks on main under `staged`), naming `git checkout --detach refs/heads/staging` and `make
+file-staged`; a landing's own ticks (`make land`, the lane's direct route) are never asked. It reads the branch checked out,
+not HEAD's position: the coordinator's clone is normally detached with its own commits beside a `staging` a hand-in moved, so a
+detached HEAD at main's tip is not refused.
+
+**A batch ended by `make lane-end` keeps its fix-up** (464 T69): one that arrived on `refs/l7r/batch/<id>` is carried onto
+`staging` before the ref is deleted - its delta alone (`git merge-tree --merge-base=<fix>^`), committed on the tip and moved by
+the swap, no work tree touched, and the `owed` line names the commit. Where it cannot be (dropped by a run, a base other than
+`staged`, no `staging`, a conflict, lost swaps) the batch still ends, the commit is kept at `refs/l7r/fixup-ended/<id>` and the
+`owed` line says why and to carry it onto `staging` by hand, then `make file-staged`. No done line is written for the carry, so
+no landing ticks the batch's tasks for it.
 
 **The tools build from develop under `staged`** (464 T62; the GM 2026-11-29, evening: "I also think that tooling probably should
 come from develop"): a hook's guard, the clone's own `l7r-gate` and `l7r-rust`, and the lane's and the correctness tier's runners
