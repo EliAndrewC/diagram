@@ -398,11 +398,16 @@ pub(in crate::runner::run) fn placements(
         .collect()
 }
 
-/// THE BATCH'S OWN TIER-REVIEW ROW IS THE REVIEW'S (464 T113): its findings ride as the review's units ([`placements`]), so the
-/// plan gate's row for batch `id` is dropped from `reds` - never a refusal naming no change, which stopped lane-28, lane-31 and
-/// lane-32 (2026-11-30) - and a first pass whose exit `first` that row alone refused reads as clean, 0.
-fn without_own_row(reds: &mut Vec<attribute::Red>, id: &str, first: i32) -> i32 {
-    if attribute::drop_own_review_row(reds, id) && !reds.iter().any(attribute::Red::is_row) {
+/// THE BATCH'S OWN TIER-REVIEW ROW IS THE REVIEW'S (464 T113, T127): while batch `id`'s review is red (`tier_review::state`, read
+/// here, not from the row's text) its findings ride as the review's units ([`placements`]), so the plan gate's row naming batch `id`
+/// is dropped from `reds`, whatever of its wording the first pass's cut left - never a refusal naming no change, which stopped
+/// lane-28, lane-31, lane-32 and lane-36 (2026-11-30) - and a first pass whose exit `first` that row alone refused reads as clean, 0.
+fn without_own_row(common: &Path, reds: &mut Vec<attribute::Red>, id: &str, first: i32) -> i32 {
+    let red = matches!(
+        tier_review::state(&tier_review::read(common), id),
+        State::Red(_)
+    );
+    if red && attribute::drop_own_review_row(reds, id) && !reds.iter().any(attribute::Red::is_row) {
         0
     } else {
         first
@@ -460,7 +465,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
     let mut reds = attribute::reds(&events, (&t0, &t1), s.tree, &output);
-    let pass = without_own_row(&mut reds, s.id, first);
+    let pass = without_own_row(l.common, &mut reds, s.id, first);
     let code = if done == 0 { pass } else { done };
     let Read {
         mut units,

@@ -536,6 +536,45 @@ fn a_red_review_s_own_plan_gate_row_owes_its_fix_up_never_a_stop() {
     assert!(of(&w, "fixup").is_empty());
 }
 
+/// THE BATCH'S OWN REVIEW ROW, WHATEVER ITS WORDING (464 T127; batch lane-36 on 2026-11-30, attempt log `lane-36-1.log`): the first
+/// pass shows a refusal's last 600 characters, so seven findings cut the row's head `lane batch <id> (tier-review-red)` to
+/// `ew-red)` and T113's reading by that head stopped the runner on it. A plan-gate row naming the batch's own id, its review red, is
+/// the review's whatever survives of its text: the one fix-up is owed with the findings, never a stop.
+#[test]
+fn a_red_review_s_own_row_cut_to_its_tail_owes_its_fix_up_never_a_stop() {
+    // lane-36's row verbatim, but its batch id the world's
+    let refusal = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  plan-gate.sh: ew-red) | batch lane-36 has tier review findings open (review f57 edge; review f58 edge; review f59 edge; review f60 edge; review f61 prose; review f62 edge; review f63 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-36 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n"
+        .replace("lane-36", "lane-1");
+    let w = review_world("lane-snapshot-review-own-row-cut");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    record(
+        &w,
+        "lane-1",
+        &format!(
+            "FINDING {} | edge | dependent: no | occurred: no | the empty case\nFINDING {} | edge | dependent: no | occurred: no | the full case\nVERDICT: FINDINGS\n",
+            &one[..10],
+            &two[..10]
+        ),
+    );
+    std::fs::write(w.common.join("refuse"), refusal).unwrap();
+    assert_eq!(step(&l), Ok(true), "{:?}", w.owed());
+    let runs = of(&w, "run");
+    assert_eq!(runs[0]["first_pass"], 2);
+    assert_eq!(runs[0]["code"], 0);
+    assert_eq!(
+        of(&w, "fixup")[0]["units"],
+        json!(["review f1 edge", "review f2 edge"])
+    );
+    assert!(of(&w, "push").is_empty());
+    assert!(of(&w, "eject").is_empty());
+    let owed = w.owed();
+    assert!(owed.last().unwrap().contains("KIND=fixup"), "{owed:?}");
+    assert!(open(&w).open());
+}
+
 /// A FINDING THE FIX-UP CHECK LEAVES OPEN (464 T28, the tier review's 5bd10f8d1c) is the red the fix-up's gate repeats: its change
 /// is ejected, and the rest lands - where the commit's arrival alone recorded it fixed, the change reached main unanswered.
 #[test]

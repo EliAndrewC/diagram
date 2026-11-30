@@ -4,7 +4,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{attribute, reds, refusal, Change, Refusal, Verdict};
+use super::{attribute, drop_own_review_row, reds, refusal, Change, Kind, Red, Refusal, Verdict};
 
 const SPAN: (&str, &str) = ("2026-11-28T03:00:00.000Z", "2026-11-28T03:10:00.000Z");
 
@@ -540,4 +540,38 @@ fn what_one_pass_fixes_is_a_file_no_test_reaches_a_lint_and_a_format() {
             ("first-pass T1: tick: refused", false),
         ]
     );
+}
+
+/// 464 T127: the batch's own review row is read by the batch id it names, its head cut or whole (lane-36's `ew-red)`), never another
+/// batch's, and never where another owed entry's head stands beside it.
+#[test]
+fn the_own_review_row_is_read_by_its_batch_id() {
+    let lane36 = "plan-gate.sh: ew-red) | batch lane-36 has tier review findings open (review f57 edge; review f58 edge; review f59 edge; review f60 edge; review f61 prose; review f62 edge; review f63 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-36 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.";
+    let row = |t: &str| {
+        vec![Red {
+            unit: t.to_owned(),
+            kind: Kind::Row(t.to_owned()),
+        }]
+    };
+    let mut reds = row(lane36);
+    assert!(drop_own_review_row(&mut reds, "lane-36"));
+    assert!(reds.is_empty());
+    // its head cut mid-id: still the batch's
+    let mut reds = row(&lane36.replace("ew-red)", "e-36 (tier-review-red)"));
+    assert!(drop_own_review_row(&mut reds, "lane-36"));
+    // another batch's id, a prefix of it or not
+    for other in ["lane-3", "lane-6"] {
+        let mut reds = row(&lane36.replace("lane-36", other));
+        assert!(!drop_own_review_row(&mut reds, "lane-36"), "{other}");
+        assert_eq!(reds.len(), 1);
+    }
+    // another owed entry's head beside it
+    let mut reds = row(&lane36.replace(
+        "ew-red) |",
+        "ew-red) | 999-elsewhere (no-plan-review) | its plan has no review |",
+    ));
+    assert!(!drop_own_review_row(&mut reds, "lane-36"));
+    // no plan-gate row
+    let mut reds = row(&lane36.replace("plan-gate.sh:", "push-checks:"));
+    assert!(!drop_own_review_row(&mut reds, "lane-36"));
 }

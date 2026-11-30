@@ -408,22 +408,44 @@ fn commands(row: &str, out: &mut Vec<String>) {
     }
 }
 
-/// THE BATCH'S OWN TIER-REVIEW ROW (464 T113): the plan gate's row whose ONE owed entry is `lane batch <batch> (tier-review-red)`
-/// (`l7r_gate_plan`'s `tier_review_owed_for`) is the review the gated attempt already carries as its units - never a row naming no
-/// change, which stopped the runner on batches lane-28, lane-31 and lane-32 (2026-11-30) with their one fix-up never asked. Each such
-/// row is dropped from `reds`; true where one was. A plan-gate row that also owes another entry stays (the algorithmically easier
-/// route: it is read as before).
+/// THE BATCH'S OWN TIER-REVIEW ROW (464 T113, T127): the plan gate's row owing the review of batch `batch` (`l7r_gate_plan`'s
+/// `tier_review_owed_for`, its entry `lane batch <batch> (tier-review-red)`) is the review the gated attempt already carries as its
+/// units - never a row naming no change, which stopped the runner on batches lane-28, lane-31 and lane-32 (2026-11-30) with their
+/// one fix-up never asked. The caller asks it only while the batch's review is red (`tier_review::state`). It is read by the BATCH
+/// ID the row names ([`names_batch`]), not its head: the first pass shows a refusal's last 600 characters, so lane-36's seven
+/// findings cut the head to `ew-red)` and T113's reading by the whole head stopped its runner (2026-11-30). Each such row is dropped
+/// from `reds`; true where one was. A plan-gate row whose readable heads owe another entry stays (the algorithmically easier route:
+/// it is read as before).
 pub fn drop_own_review_row(reds: &mut Vec<Red>, batch: &str) -> bool {
-    let own = format!("lane batch {batch} (tier-review-red)");
+    let own = format!("lane batch {batch}");
     let before = reds.len();
     reds.retain(|r| match &r.kind {
         Kind::Row(text) => {
-            let heads: Vec<&str> = text.split(" | ").filter(|s| entry_head(s)).collect();
-            !(text.starts_with("plan-gate.sh:") && heads == [own.as_str()])
+            let others = text
+                .split(" | ")
+                .filter(|s| entry_head(s))
+                .any(|s| !own_head(s, &own));
+            !(text.starts_with("plan-gate.sh:") && names_batch(text, batch) && !others)
         }
         _ => true,
     });
     reds.len() != before
+}
+
+/// Whether a plan-gate row names batch `batch`'s open review findings by its id: the entry's reason (`batch <id> has tier review
+/// findings open`) or the command it names (`BATCH=<id> `), whichever the cut left.
+fn names_batch(text: &str, batch: &str) -> bool {
+    text.contains(&format!("batch {batch} has tier review findings open"))
+        || text.contains(&format!("BATCH={batch} "))
+}
+
+/// Whether an entry head is the batch's own `<own> (tier-review-red)`, whole or cut from the front (its `what` a suffix of `own`).
+fn own_head(segment: &str, own: &str) -> bool {
+    let what = segment
+        .split_once("plan-gate.sh: ")
+        .map_or(segment, |(_, w)| w);
+    what.strip_suffix(" (tier-review-red)")
+        .is_some_and(|w| !w.is_empty() && own.ends_with(w))
 }
 
 /// Whether a plan-gate row's segment is an owed entry's head, `<what> (<rule>)` with the rule lower-case words and hyphens (the
