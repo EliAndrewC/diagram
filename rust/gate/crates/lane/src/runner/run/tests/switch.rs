@@ -137,6 +137,8 @@ fn checked(w: &World) -> bool {
         checks: &checks,
         tree: &t,
         make: &make,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
     };
     let mut seen: Option<Seen> = None;
     check::step(&tier, &mut seen).unwrap()

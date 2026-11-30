@@ -785,6 +785,21 @@ expect_out "a pull would stop on the clone's uncommitted dev/review-ledger.md"
 grep -q '^| i | uncommitted |$' "$c/dev/review-ledger.md" && yes_ || no_ "take-tip lost the uncommitted row"
 }
 
+case_35() {  # 461 T232: not yet measured
+echo "35. mirror refreshes the mirror alone from GitHub main (the correctness tier's direct push), the clone left alone"
+D=$(topology mirror)
+( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+before=$(git -C "$D/main/.clones/c" rev-parse HEAD)
+OUT=$(syncmain "$D" mirror); check "mirror" 0 $?
+[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "mirror not advanced by mirror"
+[ "$(git -C "$D/main/.clones/c" rev-parse HEAD)" = "$before" ] && yes_ || no_ "clone was touched by mirror"
+# a mirror that cannot fast-forward (a commit made in it by hand) fails, naming why
+( cd "$D/main" && echo stray > s && git add -A && git commit -qm stray )
+( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
+OUT=$(syncmain "$D" mirror); check "mirror refused on a diverged mirror" 1 $?
+expect_out "cannot fast-forward to GitHub main"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -792,7 +807,7 @@ grep -q '^| i | uncommitted |$' "$c/dev/review-ledger.md" && yes_ || no_ "take-t
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35)
 declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite

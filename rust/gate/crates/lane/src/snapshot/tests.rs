@@ -108,6 +108,8 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         checks: &checks,
         tree: &t,
         make: &make,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
     };
     step(&tier, seen).unwrap()
 }
@@ -224,6 +226,8 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         checks: &checks,
         tree: &refused,
         make: &make,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
@@ -329,6 +333,8 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         checks: &checks,
         tree: &t,
         make: &make,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
     };
     step(&tier, seen).unwrap()
 }
@@ -589,5 +595,6 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
 }
 
 mod develop;
+mod direct;
 mod edges;
 mod pin;

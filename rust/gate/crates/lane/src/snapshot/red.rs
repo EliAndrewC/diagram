@@ -279,6 +279,7 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
                 "moved",
                 &json!({"id": snap.id, "snapshot": snap.s, "to": p, "from": d, "prefix": k}),
             )?;
+            super::direct::after(t, &tree, snap.id, &d, p)?;
             d.clone_from(p);
         }
         Ok(green)

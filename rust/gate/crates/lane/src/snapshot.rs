@@ -19,6 +19,9 @@
 //!    left it - so `develop` is not left behind while a red waits on its repair. A snapshot that ended red with nothing ejected (a
 //!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
 //!
+//! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
+//!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
+//!
 //! Every line carries `"tier": "check"` (D8), which the lane's wake (`wake.rs`) and its batches leave out of the lane's own reading.
 
 use std::io::Write as _;
@@ -32,6 +35,7 @@ use serde_json::{json, Value};
 
 use crate::log;
 
+pub mod direct;
 mod red;
 
 /// Every line of the correctness tier carries this as its `tier`.
@@ -55,6 +59,10 @@ pub struct Tier<'a> {
     pub tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
     /// One check run: `make ... check-tier <target>` in the tree, its output appended to the attempt file; its exit.
     pub make: &'a dyn Fn(&Path, &str, &Path) -> i32,
+    /// The direct route's push of a commit to main (461 T232, `direct.rs`): [`direct::push`] in production.
+    pub push: &'a dyn Fn(&Path, &str) -> Result<(), String>,
+    /// The mirror refreshed after a direct push (464 T106's `mirror_refresh`): [`direct::mirror`] in production.
+    pub mirror: &'a dyn Fn(&Path) -> Result<(), String>,
 }
 
 /// The tip of `staging` the tier last saw move, and when: the wait's clock.
@@ -220,12 +228,14 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
         return red::red(t, &snap);
     }
     match branches::advance(&tree, DEVELOP, s, d)? {
-        Swap::Moved => line(
-            t.common,
-            "moved",
-            &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
-        )
-        .map(|()| false),
+        Swap::Moved => {
+            line(
+                t.common,
+                "moved",
+                &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
+            )?;
+            direct::after(t, &tree, &id, d, s).map(|_| false)
+        }
         Swap::Lost(stands) => Err(format!(
             "develop was moved by another writer (to {}) while snapshot {id} ran - the correctness tier is its one writer",
             branches::short(&stands)

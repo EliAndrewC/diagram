@@ -52,6 +52,8 @@ fn stepped_as(w: &World, step_name: &str) -> bool {
         checks: &checks,
         tree: &t,
         make: &m,
+        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
+        mirror: &|_: &Path| Ok(()),
     };
     step(&tier, &mut None).unwrap()
 }

@@ -1,0 +1,281 @@
+//! THE BLOCKING CLASS'S DIRECT ROUTE (feature 461 T232, `direct.rs`): a move of `develop` over a `[blocking]` task's hand-in
+//! fast-forwards main (a fixture bare origin, never the real one) to `develop`'s tip at once - a green snapshot's move and a
+//! bisection's green prefix alike - the mirror refreshed and one `direct` line written; a non-blocking move pushes nothing; main
+//! moved ahead (no ancestor), already holding the tip, or gone, and a refused push each leave it to the batch, the line saying why.
+
+use std::cell::Cell;
+
+use super::super::direct;
+use super::*;
+
+/// The clone with a bare `origin` holding its `main`, fetched into `origin/main`.
+fn world(tag: &str) -> (World, PathBuf) {
+    let w = World::new(tag);
+    let origin = w.root.with_file_name("origin.git");
+    git(
+        &w.root,
+        &[
+            "init",
+            "-q",
+            "--bare",
+            "-b",
+            "main",
+            &origin.to_string_lossy(),
+        ],
+    );
+    git(
+        &w.root,
+        &["remote", "add", "origin", &origin.to_string_lossy()],
+    );
+    git(&w.root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&w.root, &["fetch", "-q", "origin", "main"]);
+    (w, origin)
+}
+
+/// A hand-in of feature 77's `task`: a commit on `staging` holding the feature's tasks.md with `box_line`, its `done` line on the
+/// pool's log.
+fn handed_in(w: &World, task: &str, box_line: &str, extra: &str) -> String {
+    let side = w.root.with_file_name("hand");
+    if !side.is_dir() {
+        git(
+            &w.root,
+            &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+        );
+    }
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    let path = side.join("specs/77-x/tasks.md");
+    let mut text = std::fs::read_to_string(&path).unwrap_or_default();
+    text.push_str(box_line);
+    text.push('\n');
+    if !extra.is_empty() {
+        std::fs::write(side.join(extra), "x\n").unwrap();
+    }
+    commit(&side, "specs/77-x/tasks.md", &text);
+    let sha = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &sha]);
+    let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": format!("77 {task}"),
+        "commit": sha, "handed_in": true});
+    let log = w.common.join(l7r_shared::builder_queue::LOG);
+    let all = format!(
+        "{}{line}\n",
+        std::fs::read_to_string(&log).unwrap_or_default()
+    );
+    std::fs::write(&log, all).unwrap();
+    sha
+}
+
+fn bare_main(origin: &Path) -> String {
+    git(origin, &["rev-parse", "refs/heads/main"])
+}
+
+/// One step: `make` each check's exit (and its side effect), `push` the route's push, the mirror's calls counted.
+fn stepped(
+    w: &World,
+    make: &dyn Fn(&Path, &str) -> i32,
+    push: &dyn Fn(&Path, &str) -> Result<(), String>,
+    mirror: &dyn Fn(&Path) -> Result<(), String>,
+) -> bool {
+    let checks = vec!["rust-test".to_owned()];
+    let clock = || 100.0;
+    let t = |c: &str| tree(&w.common, c);
+    let m = |tree: &Path, target: &str, attempt: &Path| {
+        let text = std::fs::read_to_string(attempt).unwrap_or_default();
+        std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
+        make(tree, target)
+    };
+    let tier = Tier {
+        common: &w.common,
+        now: &clock,
+        wait_s: 0.0,
+        checks: &checks,
+        tree: &t,
+        make: &m,
+        push,
+        mirror,
+    };
+    step(&tier, &mut None).unwrap()
+}
+
+const BLOCKING: &str = "- [ ] T01 [blocking] the lane is broken";
+
+#[test]
+fn a_green_move_over_a_blocking_hand_in_fast_forwards_main_and_refreshes_the_mirror() {
+    let (w, origin) = world("direct-green");
+    let before = bare_main(&origin);
+    // non-blocking work ahead of the blocking hand-in rides with it: main takes develop's whole tip
+    handed_in(&w, "T02", "- [x] T02 [bugfix] an ordinary fix", "");
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    let mirrored = Cell::new(0);
+    let mirror = |_: &Path| {
+        mirrored.set(mirrored.get() + 1);
+        Ok(())
+    };
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
+    assert_eq!(w.tip(DEVELOP), s);
+    assert_eq!(bare_main(&origin), s);
+    assert_eq!(mirrored.get(), 1);
+    let lines = of(&w, direct::EVENT);
+    assert_eq!(lines.len(), 1, "{lines:?}");
+    let l = &lines[0];
+    assert_eq!(l["tier"], TIER);
+    assert_eq!(l["id"], "check-1");
+    assert_eq!(l["develop"], s.as_str());
+    assert_eq!(l["main"], before.as_str());
+    assert_eq!(l["tasks"], serde_json::json!(["77 T01"]));
+    assert_eq!(l["pushed"], true);
+    assert_eq!(l["mirror"], true);
+    assert!(l["why"].is_null());
+}
+
+#[test]
+fn a_move_with_no_blocking_hand_in_pushes_nothing_and_writes_no_line() {
+    let (w, origin) = world("direct-none");
+    let before = bare_main(&origin);
+    // a task that only QUOTES the tag is not blocking; a hand-in whose task has no box neither
+    handed_in(&w, "T03", "- [ ] T03 fix what [blocking] said", "");
+    handed_in(&w, "T09", "- [ ] T04 [blocking] another task's box", "");
+    let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("no push owed") };
+    assert!(stepped(&w, &|_, _| 0, &pushed, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), before);
+    assert!(of(&w, direct::EVENT).is_empty());
+}
+
+#[test]
+fn main_moved_since_staging_took_it_is_no_fast_forward_and_is_left_to_the_batch() {
+    let (w, origin) = world("direct-moved");
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    // while the checks run, another writer moves main on origin
+    let other = w.root.with_file_name("other");
+    git(
+        &w.root,
+        &[
+            "clone",
+            "-q",
+            &origin.to_string_lossy(),
+            &other.to_string_lossy(),
+        ],
+    );
+    git(&other, &["config", "user.email", "t@t"]);
+    git(&other, &["config", "user.name", "t"]);
+    let make = |_: &Path, _: &str| {
+        commit(&other, "moved.txt", "m\n");
+        git(&other, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+        0
+    };
+    let pushed =
+        |_: &Path, _: &str| -> Result<(), String> { panic!("no push where main is no ancestor") };
+    assert!(stepped(&w, &make, &pushed, &|_| Ok(())));
+    assert_eq!(w.tip(DEVELOP), s);
+    let moved = bare_main(&origin);
+    assert_ne!(moved, s);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["pushed"], false);
+    assert_eq!(l["main"], moved.as_str());
+    let why = l["why"].as_str().unwrap();
+    assert!(
+        why.contains("is not an ancestor of develop") && why.contains("left to the batch"),
+        "{why}"
+    );
+    assert!(l["mirror"].is_null());
+}
+
+#[test]
+fn a_refused_push_and_a_failed_mirror_are_each_recorded() {
+    let (w, origin) = world("direct-refused");
+    let before = bare_main(&origin);
+    handed_in(&w, "T01", BLOCKING, "");
+    let refused = |_: &Path, _: &str| Err("! [rejected] (non-fast-forward)".to_owned());
+    assert!(stepped(&w, &|_, _| 0, &refused, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), before);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["pushed"], false);
+    let why = l["why"].as_str().unwrap();
+    assert!(why.contains("refused or failed: ! [rejected]"), "{why}");
+    // the next blocking move pushes, its mirror refresh fails: pushed, mirror false and why
+    let s = handed_in(
+        &w,
+        "T05",
+        "- [ ] T05 [blocking] [bugfix] the runner stops",
+        "",
+    );
+    let mirror = |_: &Path| Err("mirror busy".to_owned());
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &mirror));
+    assert_eq!(bare_main(&origin), s);
+    let l = &of(&w, direct::EVENT)[1];
+    assert_eq!(l["pushed"], true);
+    assert_eq!(l["mirror"], false);
+    assert_eq!(l["mirror_why"], "mirror busy");
+    assert_eq!(l["tasks"], serde_json::json!(["77 T05"]));
+}
+
+#[test]
+fn main_already_holding_the_tip_writes_nothing_and_main_gone_is_left_to_the_batch() {
+    let (w, origin) = world("direct-held");
+    let s = handed_in(&w, "T01", BLOCKING, "");
+    // the tip reaches main by hand while the checks run: nothing to do
+    let to_main = |tree: &Path, _: &str| {
+        git(
+            tree,
+            &["push", "-q", "origin", &format!("{s}:refs/heads/main")],
+        );
+        0
+    };
+    let pushed = |_: &Path, _: &str| -> Result<(), String> { panic!("main holds it") };
+    assert!(stepped(&w, &to_main, &pushed, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), s);
+    assert!(of(&w, direct::EVENT).is_empty());
+    // origin/main gone while the checks run (and origin with no main to fetch)
+    handed_in(&w, "T06", "- [ ] T06 [blocking] again", "");
+    let gone = |tree: &Path, _: &str| {
+        git(&origin, &["update-ref", "-d", "refs/heads/main"]);
+        git(tree, &["update-ref", "-d", MAIN]);
+        0
+    };
+    assert!(stepped(&w, &gone, &pushed, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["pushed"], false);
+    assert_eq!(l["main"], "");
+    assert!(l["why"].as_str().unwrap().contains("names no commit"));
+}
+
+#[test]
+fn a_bisections_green_prefix_over_a_blocking_hand_in_fast_forwards_main_to_it() {
+    let (w, origin) = world("direct-prefix");
+    let good = handed_in(&w, "T01", BLOCKING, "");
+    handed_in(&w, "T07", "- [ ] T07 an ordinary task", "bad.txt");
+    // red wherever the tree holds bad.txt, and no Phase line to place it: bisected by prefix
+    let make = |tree: &Path, _: &str| i32::from(tree.join("bad.txt").exists()) * 2;
+    assert!(stepped(&w, &make, &direct::push, &|_| Ok(())));
+    assert_eq!(bare_main(&origin), good);
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["develop"], good.as_str());
+    assert_eq!(l["pushed"], true);
+    assert_eq!(l["tasks"], serde_json::json!(["77 T01"]));
+}
+
+#[test]
+fn the_production_push_and_mirror_say_their_failures() {
+    let dir = l7r_shared::tempdir::TempDir::new("direct-prod");
+    let tree = dir.join("t");
+    std::fs::create_dir_all(&tree).unwrap();
+    git(&tree, &["init", "-q", "-b", "main"]);
+    // no remote: the push fails, its last line said
+    let e = direct::push(&tree, "HEAD").unwrap_err();
+    assert!(e.contains("origin"), "{e}");
+    // no script: the refresh cannot start
+    assert!(direct::mirror(&tree).is_err());
+    let script = tree.join("scripts/sync-with-main.sh");
+    std::fs::create_dir_all(script.parent().unwrap()).unwrap();
+    l7r_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ] || exit 9\necho 'sync-with-main: mirror cannot fast-forward' >&2\nexit 1\n");
+    assert_eq!(
+        direct::mirror(&tree),
+        Err("sync-with-main: mirror cannot fast-forward".to_owned())
+    );
+    l7r_gate_core::write_executable(&script, "#!/bin/sh\n[ \"$1\" = mirror ]\n");
+    assert_eq!(direct::mirror(&tree), Ok(()));
+    l7r_gate_core::write_executable(&script, "#!/bin/sh\nexit 3\n");
+    assert_eq!(
+        direct::mirror(&tree),
+        Err("the mirror refresh failed".to_owned())
+    );
+}
