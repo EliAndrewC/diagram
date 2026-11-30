@@ -148,6 +148,11 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
 /// carry's committed pick to meet it again and leave it standing for `--continue`, as it always has - a `-n` pick writes no
 /// `CHERRY_PICK_HEAD` to continue. Label: the algorithmically easier route (one pick more, on a conflict alone).
 pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, String> {
+    // a test's stand-in for a `-n` pick that failed where the committed pick then applies (464 T155: the carry's `rc == 0` path)
+    #[cfg(test)]
+    if NOT_PICKED.get() {
+        return Ok(None);
+    }
     let pick = ["-c", NO_DRIVER, "-c", NO_UNION, "cherry-pick", "-n", sha];
     if git(root, &pick)?.0 != 0 {
         if !index_paths(root)?.0.is_empty() {
@@ -166,6 +171,12 @@ pub(super) fn picked(root: &Path, sha: &str) -> Result<Option<Vec<String>>, Stri
         }
     }
     Ok(Some(kept))
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Set by a test: [`picked`] answers None at once, as a `-n` pick that did not apply.
+    pub(super) static NOT_PICKED: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
 }
 
 #[cfg(test)]

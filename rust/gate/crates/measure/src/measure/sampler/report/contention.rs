@@ -185,3 +185,6 @@ fn steps(window: &[Sample], common: &Path) -> String {
     }
     out
 }
+
+#[cfg(test)]
+mod tests;

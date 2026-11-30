@@ -124,7 +124,7 @@ fn t620_the_hand_scans_replace_what_the_patterns_replaced() {
         "c - research/questions/003-short.html research/questions/12345-long.html research/questions/0001-.html",
         "d - research/questions/0001-a.drawing research/questions/0001-a.drawing.htm research/questions/0001-A.html",
         "e - research/questions/research/questions/0009-q.htmlresearch/questions/0010-r.drawing.html.html#x",
-        "f - research/questions/00\u{663}1-arabic.html and research/questions/0001-ok.html",
+        "f - research/questions/00\u{663}1-arabic.html and research/questions/0001-ok.drawing.html",
         "g - - GUESS - UNRESEARCHED x - CONVENTION - DEVIATION y - GUESSX z",
         "h - DEVIATION research/questions/0001-a.html#i1#i2 .html# .html#9 - CONVENTION ",
         "",

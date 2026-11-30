@@ -76,10 +76,9 @@ struct Owed {
 
 /// The open task ids of `feature`'s `tasks.md` in the clone, in its order.
 fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
-    let Some(path) = tasks_of(clone, feature) else {
-        return Vec::new();
-    };
-    std::fs::read_to_string(path)
+    // a feature with no tasks.md reads as an empty one: no open ids
+    tasks_of(clone, feature)
+        .and_then(|path| std::fs::read_to_string(path).ok())
         .unwrap_or_default()
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
@@ -103,11 +102,10 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
 fn built(clone: &Path) -> BTreeSet<String> {
     let common = crate::guards::event_log_hooks::common_git_dir(clone);
     let open_of = |k: &str| {
-        if FEATURES.contains(&k) {
-            open_ids(clone, k)
-        } else {
-            Vec::new()
-        }
+        FEATURES
+            .contains(&k)
+            .then(|| open_ids(clone, k))
+            .unwrap_or_default()
     };
     let mut out: BTreeSet<String> = on_main::read(clone, &common, &open_of)
         .iter()
@@ -124,14 +122,12 @@ fn built(clone: &Path) -> BTreeSet<String> {
         .output()
         .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
         .unwrap_or_default();
-    for line in refs.lines() {
-        let Some((name, commit)) = line.strip_prefix(DONE_REFS).and_then(|l| l.split_once(' '))
-        else {
-            continue;
-        };
-        let Some((key, id)) = name.split_once('-') else {
-            continue;
-        };
+    // each done ref as its feature, task and commit; a name with no `<feature>-` is none
+    let done = refs
+        .lines()
+        .filter_map(|line| line.strip_prefix(DONE_REFS)?.split_once(' '))
+        .filter_map(|(name, commit)| Some((name.split_once('-')?, commit)));
+    for ((key, id), commit) in done {
         if FEATURES.contains(&key)
             && [on_main::MAIN, on_main::STAGING]
                 .iter()
@@ -152,9 +148,8 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
         let id = format!("T{}", c.get(2).map_or("", |m| m.as_str()));
         let given = c.get(1).map(|m| m.as_str());
         for f in FEATURES.iter().filter(|f| given.is_none_or(|g| g == **f)) {
-            let Some(path) = tasks_of(clone, f) else {
-                continue;
-            };
+            // a feature with no tasks.md reads as an empty one (an empty path reads as nothing): no open box, passed over below
+            let path = tasks_of(clone, f).unwrap_or_default();
             let text = std::fs::read_to_string(&path).unwrap_or_default();
             let open = format!("- [ ] {id} ");
             let Some(rest) = text

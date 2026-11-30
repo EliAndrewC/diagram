@@ -8,6 +8,10 @@ fn only_a_term_to_a_group_leader_reaches_the_group() {
     assert!(!super::whole(15, 4241, 4242));
     assert!(!super::whole(2, 4242, 4242));
     assert!(!super::whole(15, 4242, u32::MAX));
+    // a signal not passed on returns at once, nothing sent
+    super::stopped(2);
+    // this process stands, no zombie
+    assert!(!ended(&std::process::id().to_string()));
 }
 
 /// Is the process `pid` gone, or a zombie no one has reaped yet?

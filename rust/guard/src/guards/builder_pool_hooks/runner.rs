@@ -149,8 +149,8 @@ pub(super) fn decide(cmd: &str, event: &Event, session: &Session) -> Option<Vec<
         }
         Escape::None => {}
     }
-    let proc = crate::shared::env::opt("BUILDER_POOL_PROC").unwrap_or_else(|| "/proc".to_owned());
-    let text = refusal(cmd, Path::new(&proc))?;
+    let proc = crate::shared::env::opt("BUILDER_POOL_PROC");
+    let text = refusal(cmd, Path::new(proc.as_deref().unwrap_or("/proc")))?;
     fire("blocked", &shown, "lane-runner-killed");
     Some(vec![Answer::Refuse(text.to_owned())])
 }

@@ -266,6 +266,15 @@ pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
     env
 }
 
+/// Why the push's git did not start.
+#[expect(
+    clippy::needless_pass_by_value,
+    reason = "map_err hands the error over by value"
+)]
+fn spawn_failed(e: std::io::Error) -> String {
+    format!("git: {e}")
+}
+
 /// The `last` of a push not tried for want of a credential: what to give it.
 pub const NO_CREDENTIAL: &str = "no GitHub credential - nothing pushed: fill [github] codebuild_pat in development-secrets.ini (the \
      clone's or its mirror's; `l7r-gate github-token` prints it), or put a non-empty github-credentials in the clone's git directory";
@@ -323,7 +332,7 @@ pub fn push_with(
         .envs(push_env(root, &token))
         .stdin(Stdio::null())
         .output()
-        .map_err(|e| format!("git: {e}"))?;
+        .map_err(spawn_failed)?;
     let seconds = (began.elapsed().as_secs_f64() * 100.0).round() / 100.0;
     let ok = out.status.success();
     let out =

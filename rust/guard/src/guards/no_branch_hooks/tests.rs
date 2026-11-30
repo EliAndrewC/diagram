@@ -316,6 +316,11 @@ fn a_hand_git_branch_of_staging_is_judged_as_an_update_ref_is() {
             "branch -f staging".to_owned(),
             "cannot read `HEAD`".to_owned(),
         ),
+        // HEAD renamed onto staging (464 T155)
+        (
+            "branch -m staging".to_owned(),
+            "cannot read `HEAD`".to_owned(),
+        ),
         (
             format!("branch -f staging {d}"),
             format!("git update-ref refs/heads/staging {} {tip}", &d[..10]),
@@ -463,6 +468,11 @@ fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
             "does not descend from",
         ),
         (format!("push -f . {d}:staging"), "no <old>"),
+        // a valued option before the repository (464 T155)
+        (
+            format!("push -o ci.skip . +{c}:staging"),
+            "does not descend from",
+        ),
         ("push . :staging".to_owned(), deletes.as_str()),
         ("push --delete . staging".to_owned(), deletes.as_str()),
     ] {
@@ -620,11 +630,9 @@ fn every_refusal_spells_its_escape_whole() {
     ));
     for cmd in &shapes {
         let got = run(cmd);
-        let [Answer::Refuse(t)] = got.as_slice() else {
-            panic!("{cmd}: {got:?}");
-        };
-        assert!(!t.contains("NO_BRANCH_OK=\"<why>\""), "{cmd}: {t}");
-        assert!(!t.contains("its swap"), "{cmd}: {t}");
+        assert!(
+            matches!(got.as_slice(), [Answer::Refuse(t)] if !t.contains("NO_BRANCH_OK=\"<why>\"") && !t.contains("its swap"))
+        );
     }
     crate::shared::env::unset("HOME");
     let unread = run(&shapes[4]);

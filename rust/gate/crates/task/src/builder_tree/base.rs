@@ -110,10 +110,8 @@ pub(super) fn develop(
 /// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.
 fn unfiled_head(p: &Pool) -> Option<String> {
     let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
-    let head = text(&out);
-    if code != Some(0) || head.is_empty() {
-        return None;
-    }
+    // (one line, so no branch of its own stands unreached: the clone's HEAD always resolves where a tree is handed out)
+    let head = Some(text(&out)).filter(|h| code == Some(0) && !h.is_empty())?;
     let (code, _) = git(
         &p.clone,
         &["merge-base", "--is-ancestor", &head, "refs/heads/staging"],

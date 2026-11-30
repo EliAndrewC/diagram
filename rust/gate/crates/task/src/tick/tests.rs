@@ -252,7 +252,6 @@ fn a_finished_section_is_archived_at_the_tick() {
     assert!(
         staged.contains("specs/9001-x/plan-done.md")
             && staged.contains("specs/9001-x/tasks-done.md"),
-        "{staged}"
     );
 }
 
@@ -651,9 +650,20 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
         "specs/9001-x/tasks.md",
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
-    // a plan.md with the task's stub that cannot be written: the tick raises with the write's error
+    // a plan.md with the host's section and the task's stub that cannot be written: the tick raises with the write's error (until
+    // 464 T155 the plan.md held the stub alone, so the tick was refused for the host's missing CLEAR and the write never reached)
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
-    put(&root, "specs/9001-x/plan.md", &stub);
+    let plan = format!("{host}{stub}");
+    put(&root, "specs/9001-x/plan.md", &plan);
+    let sec = l7r_shared::plan_text::task_sections(&plan)
+        .remove("T01")
+        .unwrap();
+    let digest = l7r_shared::sha256::hex(sec.as_bytes());
+    put(
+        &root,
+        "specs/9001-x/plan-review.json",
+        &format!("{{\"tasks\": {{\"T01\": {{\"verdict\": \"CLEAR\", \"section_sha256\": \"{digest}\"}}}}}}"),
+    );
     let mut ro = std::fs::metadata(d.join("plan.md")).unwrap().permissions();
     ro.set_readonly(true);
     std::fs::set_permissions(d.join("plan.md"), ro).unwrap();
@@ -666,6 +676,17 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     rw.set_readonly(false);
     std::fs::set_permissions(d.join("plan.md"), rw).unwrap();
     assert_ne!(raised.code, 0);
+    assert!(raised.stderr.contains("Traceback") && raised.stderr.contains("plan.md: "));
+    // a plan.md that is not text: the tick raises naming it (464 T155)
+    put(
+        &root,
+        "specs/9001-x/tasks.md",
+        "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
+    );
+    std::fs::write(d.join("plan.md"), b"\xff\n").unwrap();
+    let raised = tick(&ask(&root, &d, "T05", "landed in batch"), false, true);
+    assert_ne!(raised.code, 0);
+    assert!(raised.stderr.contains("UnicodeDecodeError"));
 }
 
 /// 461 T44: a stub section's two asks - the plan gate's of the task and its Approach block's - are put off at `Section::Closing` (a

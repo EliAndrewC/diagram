@@ -31,6 +31,9 @@ fn a_removed_or_ticked_task_wins_over_an_edit_of_its_open_box_on_either_side() {
     // a removal over a tick: the archive holds it; both removed, nothing
     assert_eq!(tasks(TICKED, OPEN, ""), Ok("top\nend\n".to_owned()));
     assert_eq!(tasks("", OPEN, ""), Ok("top\nend\n".to_owned()));
+    // an edit over the side that kept the box: the edit
+    assert_eq!(tasks(OPEN, OPEN, TAGGED), Ok(format!("top\n{TAGGED}end\n")));
+    assert_eq!(tasks(TAGGED, OPEN, OPEN), Ok(format!("top\n{TAGGED}end\n")));
     // the same edit, or the same tick, on both sides is that one
     assert_eq!(
         tasks(TAGGED, OPEN, TAGGED),

@@ -434,3 +434,22 @@ fn a_fix_up_that_cannot_be_carried_is_kept_and_named() {
         assert!(words.contains(&kept), "{words}");
     }
 }
+
+/// 464 T69 (4): a fix-up a run of the batch dropped (its `fixed` line's code not 0) is kept, never carried, and named so.
+#[test]
+fn a_fix_up_a_run_dropped_is_kept_not_carried() {
+    let (s, tip, fix) = arrived("lane-end-fixup-dropped", true, false);
+    let p = s.dir.path();
+    let log = p.join(".git/l7r-lane/lane.jsonl");
+    let fixed = json!({"utc": "2026-11-29T09:44:00Z", "event": "fixed", "batch": "lane-13", "commit": fix, "code": 2});
+    let text = std::fs::read_to_string(&log).unwrap() + &fixed.to_string() + "\n";
+    std::fs::write(&log, text).unwrap();
+    let said = s.end(Some("lane-13"), Some(REASON));
+    assert_eq!(said.code, 0);
+    assert_eq!(git(p, &["rev-parse", "refs/heads/staging"]), tip);
+    let words = s.lane().last().unwrap()["line"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(words.contains("not carried: a run of the batch dropped it"));
+}

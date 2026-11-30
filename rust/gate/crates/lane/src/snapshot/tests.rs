@@ -111,6 +111,47 @@ fn events(w: &World) -> Vec<String> {
         .collect()
 }
 
+/// The direct route's push, refused in these tests.
+fn no_push(_: &Path, _: &str) -> Result<(), String> {
+    Err("no push in this test".to_owned())
+}
+
+/// The mirror's refresh, a no-op in these tests.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "the Tier's mirror returns a Result"
+)]
+fn no_mirror(_: &Path) -> Result<(), String> {
+    Ok(())
+}
+
+#[test]
+fn the_stand_ins_refuse_the_push_and_pass_the_mirror_and_the_lane_s_io_error_names_its_file() {
+    assert_eq!(
+        no_push(Path::new("/t"), "abc"),
+        Err("no push in this test".to_owned())
+    );
+    assert_eq!(no_mirror(Path::new("/t")), Ok(()));
+    let r: std::io::Result<()> = Err(std::io::Error::other("full"));
+    assert_eq!(
+        super::at(Path::new("/c/a.log"), r),
+        Err("lane: /c/a.log: full".to_owned())
+    );
+    // the file a review's gate clones, said the same way (each type `at` is used with)
+    let f: std::io::Result<std::fs::File> = Err(std::io::Error::other("gone"));
+    assert_eq!(
+        super::at(Path::new("/c/a.log"), f).err(),
+        Some("lane: /c/a.log: gone".to_owned())
+    );
+}
+
+/// The tools' refresh with no script in the clone: no stop.
+#[test]
+fn the_tools_refresh_with_no_script_is_no_stop() {
+    let w = World::new("check-tools");
+    super::tools(&w.common);
+}
+
 fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>) -> bool {
     let checks = checks();
     let clock = move || now;
@@ -123,8 +164,8 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         checks: &checks,
         tree: &t,
         make: &make,
-        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
-        mirror: &|_: &Path| Ok(()),
+        push: &no_push,
+        mirror: &no_mirror,
         refresh: &refreshed,
     };
     step(&tier, seen).unwrap()
@@ -245,8 +286,8 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         checks: &checks,
         tree: &refused,
         make: &make,
-        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
-        mirror: &|_: &Path| Ok(()),
+        push: &no_push,
+        mirror: &no_mirror,
         refresh: &refreshed,
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
@@ -353,8 +394,8 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         checks: &checks,
         tree: &t,
         make: &make,
-        push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
-        mirror: &|_: &Path| Ok(()),
+        push: &no_push,
+        mirror: &no_mirror,
         refresh: &refreshed,
     };
     step(&tier, seen).unwrap()

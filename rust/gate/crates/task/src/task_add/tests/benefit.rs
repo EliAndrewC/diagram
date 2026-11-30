@@ -55,6 +55,16 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
         "{}",
         r.stderr
     );
+    // given beside a title carrying its own field: refused, one estimate asked for (464 T155)
+    let r = add(
+        &["9001"],
+        "[perf] [benefit: 2 min/day, GUESS] a faster loop",
+        &[("TASK_BENEFIT", "30 min/day, GUESS")],
+    );
+    assert_eq!(r.code, 2);
+    assert!(r
+        .stderr
+        .contains("BENEFIT= given, and the title carries its own"));
     // given, it is written after the line's leading tags
     let r = add(
         &["9001"],

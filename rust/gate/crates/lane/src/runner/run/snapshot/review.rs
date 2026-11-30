@@ -141,7 +141,13 @@ fn said(common: &Path, id: &str, fixup: Option<&str>) -> bool {
 /// minutes and the gate after it 1.3 to 17.1 (batches lane-17 to lane-24, the lane log's step times, observed 2026-11-29, T66);
 /// run while the reviewer reads, the gate is off the batch's critical path. `make land` gates and pushes in one run, so the gate
 /// beside is `make done` alone, and the landing's first pass, which reads state outside the tree, is still asked fresh by [`gated`].
-fn beside_if(fresh: bool, l: &Lane, s: &Snap, todo: &[&HandIn], n: usize) -> Result<(), String> {
+pub(in crate::runner::run) fn beside_if(
+    fresh: bool,
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    n: usize,
+) -> Result<(), String> {
     if !fresh {
         return Ok(());
     }
@@ -431,10 +437,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         ("SPECIFY_FEATURE_DIRECTORY", spec_dir.as_str()),
         ("L7R_LANE_BATCH", s.id),
     ];
-    let clone = |f: &std::fs::File| {
-        f.try_clone()
-            .map_err(|e| format!("lane: {}: {e}", attempt.display()))
-    };
+    let clone = |f: &std::fs::File| crate::snapshot::at(&attempt, f.try_clone());
     let (file2, err2) = (clone(&file)?, clone(&err)?);
     let beside = standing(l, s, n);
     let t0 = beside

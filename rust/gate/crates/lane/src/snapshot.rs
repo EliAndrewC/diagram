@@ -345,11 +345,16 @@ pub fn tools(common: &Path) {
 
 /// `text` appended to the attempt file `attempt`.
 fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
-    std::fs::OpenOptions::new()
+    let wrote = std::fs::OpenOptions::new()
         .append(true)
         .open(attempt)
-        .and_then(|mut f| f.write_all(text.as_bytes()))
-        .map_err(|e| format!("lane: {}: {e}", attempt.display()))
+        .and_then(|mut f| f.write_all(text.as_bytes()));
+    at(attempt, wrote)
+}
+
+/// An I/O result on the lane's file `path`, its error said as the lane says one: `lane: <path>: <error>`.
+pub(crate) fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
+    r.map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 
 /// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the clone, its path.
