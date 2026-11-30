@@ -1,0 +1,48 @@
+# 461 T31: the lane log, 2026-11-29T19:26:00Z to 2026-11-30T03:26:00Z
+
+## The develop-to-main batches (lane-13 onward)
+
+| batch | formed | changes | runs (class, minutes) | fix-ups | ended | changes landed | run minutes |
+|---|---|---|---|---|---|---|---|
+| lane-23 |  | - |  | 0 | 20:28 by make lane-end | 0 | 0.0 |
+| lane-24 | 20:37 | 29 | gate red 9.2; refused before a gate 2.3; refused before a gate 3.5; gate red 9.8 | 1 | 22:15 | 0 | 24.8 |
+| lane-25 | 22:19 | 28 | gate red 17.2 | 0 | 23:41 | 0 | 17.2 |
+| lane-26 | 23:41 | 10 | gate red 8.6; gate red 1.2; gate red 1.8; refused before a gate 1.4; gate red 9.1; green 5.3; gate red 0.6; gate red 14.7 | 1 | 02:02 | 1 | 42.7 |
+| lane-27 | 02:06 | 2 | gate red 6.9; gate red 13.3; gate red 7.2; gate red 3.9 | 1 | 03:06 | 0 | 31.3 |
+| lane-28 | 03:07 | 8 | refused before a gate 11.6 | 0 | 03:24 | 8 | 11.6 |
+
+batch runs: 18 - gate red 13, green 1, refused before a gate 4; 127.6 run minutes; 9 changes landed on main in 2 batches
+
+## The correctness tier (staging to develop)
+
+runs: 84, red 8 (check-158 rust-changed, check-166 rust-changed, check-168 rust-changed, check-189 rust-changed, check-192 rust-changed, check-193 rust-changed, check-193 rust-changed, check-195 rust-changed); minutes median 1.8, total 229.1
+ejections (a change reverted off staging, a repair filed): 14 - 22:04 lane-24 f82f9e1dd6 -> r48, 22:15 lane-24 6e1e5f4657 -> r49, 23:30 check-158 9d6c801212 -> r50, 23:37 lane-25 a856c1616b -> r51, 23:37 lane-25 5f7e5e9f5f -> r52, 23:37 lane-25 7df6cdccd7 -> r53, 23:37 lane-25 a4cc140ae5 -> r54, 23:37 lane-25 91d8b44088 -> r55, 00:16 check-166 64fd702bd7 -> r56, 00:22 check-168 1dacc8e125 -> r57, 02:00 check-189 d002ce4fce -> r59, 02:23 check-192 5519118fe3 -> None, 02:27 check-193 2b6fd26321 -> r62, 02:44 check-195 4ebc2e7783 -> r63
+
+## Holds (the lane held by hand)
+
+- 20:27 to 20:37 (9.6 min): the round arbiter's ruling ask:lane-23-stall (its fallback, route a): lane-23 ended, r46's commit and the T92/T148 record carried through staging, the runner's 
+- 22:23 to 22:28 (5.5 min): the GM's drastic route (2026-11-29 evening, 'if this landing doesnt work we should take more drastic action'): lane-24 ended unlanded, develop lands on main dir
+- 23:57 to 23:59 (2.3 min): develop (58337c55ab) holds the stale lane-25 eject's 90-file revert (b0bee691b2) until check-164 promotes staging's restore (66103ae43e); no batch may form from
+- 01:47 to 01:47 (0.2 min): the GM's standing direct route (2026-11-29: 'if there are e.g. test failures, future runs will catch them and this is blocking EVERYTHING'): main fast-forwarded
+- 03:23 to 03:24 (0.9 min): the GM's standing direct route: main fast-forwarded to develop while lane-28's stopped runner owes a fix-up with no repair entry
+
+## The pool's done rows
+
+- hand-in, repair task: 6
+- hand-in, task: 58
+- no hand-in, repair fix-up of a batch: 3
+
+## Reconciliation: the event log's `make land` attempts (D12's source at the night) beside the lane's batch runs
+
+attempts by D12's rule: {'attempts': 11, 'refused before a gate': 5, 'gate red': 6}
+- 21:44:18 to 21:45:10 clone diagram-backlog-land landed=False: lane-24 refused before a gate at 21:45:11
+- 22:02:10 to 22:03:59 clone diagram-backlog-land landed=False: lane-24 refused before a gate at 22:04:01
+- 22:07:37 to 22:15:41 clone diagram-backlog-land landed=False: lane-24 gate red at 22:15:42
+- 01:28:27 to 01:29:11 clone diagram-backlog-land landed=False: lane-26 gate red at 01:29:12
+- 01:30:04 to 01:31:01 clone diagram-backlog-land landed=False: lane-26 gate red at 01:31:02
+- 01:31:46 to 01:32:24 clone diagram-backlog-land landed=False: lane-26 refused before a gate at 01:32:25
+- 01:24:48 to 01:32:31 clone diagram-backlog-land landed=False: lane-26 gate red at 01:29:12; lane-26 gate red at 01:31:02; lane-26 refused before a gate at 01:32:25
+- 01:47:03 to 01:47:31 clone diagram-backlog-land landed=False: lane-26 gate red at 01:47:31
+- 02:16:19 to 02:22:29 clone diagram-backlog-land landed=False: lane-27 gate red at 02:22:34
+- 02:43:37 to 02:55:37 clone diagram-backlog-land landed=False: lane-27 gate red at 02:55:38
+- 03:20:30 to 03:21:34 clone diagram-backlog-land landed=False: lane-28 refused before a gate at 03:21:34

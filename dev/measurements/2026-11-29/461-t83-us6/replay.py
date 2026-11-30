@@ -22,10 +22,33 @@ import sys
 
 CLONE = "/diagram/.clones/diagram-backlog"
 COMMON = CLONE + "/.git"
-BIN = os.path.expanduser("~/.cache/l7r-cargo-target/diagram-backlog-t269/tool/l7r-gate")
-TODAY_POLICY = "/diagram/.clones/diagram-backlog-t269/dev/builder-policy.txt"
+# 461 T243: the binary and today's policy are the running tree's (env REPLAY_BIN, REPLAY_POLICY), T83's t269 paths the default
+BIN = os.path.expanduser(os.environ.get("REPLAY_BIN", "~/.cache/l7r-cargo-target/diagram-backlog-t269/tool/l7r-gate"))
+TODAY_POLICY = os.environ.get("REPLAY_POLICY", "/diagram/.clones/diagram-backlog-t269/dev/builder-policy.txt")
+# 461 T243: `specs/*/archive/` added - the tick archives a ticked box into its parts (451 T537), where `done_text` reads it, so a
+# world without them read no task of the archive as ticked (T83's worlds too: the parts were on main by 2026-11-29)
 KEEP = re.compile(r"^(specs/[^/]+/(tasks|tasks-done|plan|spec)\.md|specs/[^/]+/(queue\.txt|arbiter\.jsonl)|Makefile|"
-                  r"dev/builder-policy\.txt|rust/parked/src/.*)$")
+                  r"specs/[^/]+/archive/.*|dev/builder-policy\.txt|rust/parked/src/.*)$")
+# 461 T243: REPLAY_TIERS=1 builds the world under the three tiers, as the reader of 2026-11-29 evening on reads it: the clone's
+# objects borrowed (alternates), origin/main, develop and staging set from the clone's reflogs at the brief's second, each done
+# ref at its hand-in's own commit (so `on_main`'s ancestry reads it), and the clone's dev/switches.json (hand-in-base staged, so
+# `spec_text` reads develop's tasks). Without it the world is T83's: one commit, no branch but its own, no origin/main.
+TIERS = os.environ.get("REPLAY_TIERS") == "1"
+REFLOGS = {"refs/remotes/origin/main": "refs/remotes/origin/main", "refs/heads/develop": "refs/heads/develop",
+           "refs/heads/staging": "refs/heads/staging"}
+_reflog = {}
+
+
+def ref_at(ref, utc):
+    """The ref's value at `utc` by the clone's reflog (its last move at or before it), or None."""
+    if ref not in _reflog:
+        out = subprocess.run(["git", "-C", CLONE, "reflog", "show", "--date=unix", "--format=%H %gd", ref],
+                             capture_output=True, text=True).stdout.split("\n")
+        _reflog[ref] = [(int(re.search(r"@\{(\d+)\}", x).group(1)), x.split()[0]) for x in out if "@{" in x]
+    import datetime as D
+    t = D.datetime.fromisoformat(utc.replace("Z", "+00:00")).timestamp()
+    best = [(w, h) for w, h in _reflog[ref] if w <= t]
+    return max(best)[1] if best else None
 RESERVED = ("-land", "-check")
 
 
@@ -146,7 +169,10 @@ def build(utc, world, policy_add=None, policy_file=None):
     os.makedirs(os.path.join(g, "l7r-lane"), exist_ok=True)
     for name in ("lane.jsonl", "repairs.jsonl"):
         with open(os.path.join(g, "l7r-lane", name), "w") as f:
-            f.writelines(cut(os.path.join(COMMON, "l7r-lane", name), utc))
+            # 461 T243: REPLAY_NO_REPAIRS=1 leaves the repairs log empty - the ranking with no repair owed, so the pick is the
+            # class or feature work a repair stood above (461 T234 ranked an owed repair first only from 2026-11-30T07:33Z)
+            if not (name == "repairs.jsonl" and os.environ.get("REPLAY_NO_REPAIRS") == "1"):
+                f.writelines(cut(os.path.join(COMMON, "l7r-lane", name), utc))
     # a done ref for each task handed in before utc whose box is still open in the world's checkout (the ref goes at its landing)
     opened = open_boxes(world)
     subprocess.run(["git", "-C", world, "-c", "user.name=replay", "-c", "user.email=replay@localhost", "commit", "-q",
@@ -160,8 +186,26 @@ def build(utc, world, policy_add=None, policy_file=None):
             for k, t in tasks_of(r["detail"]):
                 if t in opened.get(k, ()):
                     refs.add(f"{k}-{t}")
+    if TIERS:
+        with open(os.path.join(g, "objects", "info", "alternates"), "w") as f:
+            f.write(os.path.join(COMMON, "objects") + "\n")
+        for ref in REFLOGS:
+            at = ref_at(ref, utc)
+            if at:
+                subprocess.run(["git", "-C", world, "update-ref", ref, at], check=True)
+        sw = os.path.join(CLONE, "dev", "switches.json")
+        if os.path.exists(sw):
+            shutil.copy(sw, os.path.join(world, "dev", "switches.json"))
+        last = {}
+        for r in pool:
+            if r.get("utc", "") >= utc:
+                break
+            if r["event"] == "done" and r.get("commit"):
+                for k, t in tasks_of(r["detail"]):
+                    last[f"{k}-{t}"] = r["commit"]
     for ref in sorted(refs):
-        subprocess.run(["git", "-C", world, "update-ref", f"refs/l7r/done/{ref}", head], check=True)
+        at = last.get(ref, head) if TIERS else head
+        subprocess.run(["git", "-C", world, "update-ref", f"refs/l7r/done/{ref}", at], check=True)
     return sha, sorted(refs)
 
 

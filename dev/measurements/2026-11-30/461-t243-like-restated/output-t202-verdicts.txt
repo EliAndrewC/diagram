@@ -1,0 +1,79 @@
+source dev/measurements/2026-11-30/461-t243-like-restated/replay-1926-0326-tiers.jsonl, form of 461: share, briefs: 68
+briefs by feature: {'461': 19, '462': 17, '464': 32}
+picks by class: {'repair': 68}
+picks by feature: {'461': 23, '462': 6, '464': 39}
+verdicts: {'departure': 67, 'match': 1}
+verdicts by briefed feature:
+  461 {'departure': 18, 'match': 1}
+  462 {'departure': 17}
+  464 {'departure': 32}
+verdicts, briefs with SCHED_OK: {'departure': 25, 'match': 1}
+verdicts, briefs without SCHED_OK: {'departure': 42}
+departures:
+  2026-11-29T19:53:53Z t269 briefed 461 T162 (perf/2, measurement) | pick 461 T177 (an owed repair (r30) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T19:53:54Z t270 briefed 461 T161 (none/2, build-half) | pick 461 T177 (an owed repair (r30) of the lane, its batch's critical path, first of all, then feature 461 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's, until the first hour at four is read
+  2026-11-29T19:57:52Z t271 briefed 461 T177 (bugfix/2, closing-half) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's
+  2026-11-29T19:58:39Z t271 briefed 461 T117 (bugfix/2, fix) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's
+  2026-11-29T20:09:42Z t270 briefed 461 T161 (none/2, closing-half) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's
+  2026-11-29T20:29:05Z t270 briefed 464 T57 (bugfix/2, fix) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's; T56 and T57 are the arbiter's ask:la
+  2026-11-29T20:29:31Z t271 briefed 464 T56 (bugfix/2, fix) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK 461 T159 raises the builder count to five - the GM's; T56 is the arbiter's ask:lane-23-sta
+  2026-11-29T21:03:33Z t269 briefed 464 464:T51,461:T91,461:T99,461:T105,461:T106,461:T112,461:T (none/2, fixup r47) | pick 462 T600 (an owed repair (r29) of the lane, its batch's critical path, first of all, then feature 462 (share)) | SCHED_OK the lane's owed fix-up r47 for batch lane-24 outranks T159, which waits on T161 reaching m
+  2026-11-29T22:35:46Z t269 briefed 464 T64 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:35:48Z t270 briefed 464 T65 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:35:49Z b1 briefed 464 T67 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:35:52Z b2 briefed 464 T68 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:36:00Z b3 briefed 461 T210 (perf/2, build-half) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:46:50Z b2 briefed 462 T611 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:50:26Z b2 briefed 462 T572 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:51:31Z t269 briefed 461 T207 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:51:33Z b2 briefed 464 T53 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T22:57:00Z t270 briefed 464 T65 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:00:14Z b2 briefed 464 T73 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:04:34Z b1 briefed 462 T582 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:04:46Z b3 briefed 461 T210 (perf/2, closing-half) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:16:15Z t269 briefed 461 T213 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:16:29Z b1 briefed 462 T588 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:16:30Z b2 briefed 462 T604 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:33:48Z t269 briefed 461 T210 (perf/2, fix r50) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:34:03Z t270 briefed 464 T75 (none/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share)) | SCHED_OK T159 the session's own search, run by setting the count and reading the sampler, not a bui
+  2026-11-29T23:37:45Z b2 briefed 462 T605 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-29T23:39:17Z t270 briefed 462 T608 (perf/2, fix) | pick 461 T91,T99,T105,T106,T112,T119,T154,T158 (an owed repair (r48) of the lane, its batch's critical path, first of all, then feature 461 (share))
+  2026-11-30T00:02:42Z t269 briefed 464 T77 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK the GM 2026-11-29: plow full steam ahead; T159 is the session's own search
+  2026-11-30T00:02:45Z t270 briefed 462 T614 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:03:14Z b1 briefed 464 T74 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:05:48Z t270 briefed 462 T617 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:18:44Z t269 briefed 462 T619 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:19:50Z b2 briefed 462 T605 (perf/2, fix r56) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:20:11Z b3 briefed 462 T613 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:26:51Z b1 briefed 464 T77 (bugfix/2, fix r57) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK the GM 2026-11-29: plow full steam ahead; r57 repairs T77, the stale-eject fix
+  2026-11-30T00:27:57Z b3 briefed 462 T609 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:32:07Z t271 briefed 464 464:T68,462:T611,464:T64,464:T53,464:T67,462:T582,464:T7 (none/2, fixup r58) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK lane-26's owed fix-up r58 outranks the policy's pick: the batch waits on it
+  2026-11-30T00:39:24Z b1 briefed 461 T215 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:43:00Z t269 briefed 461 T214 (perf/2, measurement) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:43:28Z b2 briefed 461 T211 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:48:03Z b1 briefed 462 T620 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T00:53:50Z b2 briefed 464 T80 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK the policy's picks above are handed in and waiting to land (T80 itself fixes that)
+  2026-11-30T01:00:10Z t269 briefed 461 T218 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T01:09:51Z t270 briefed 461 T217 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T01:10:42Z b1 briefed 462 T621 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T01:11:34Z t271 briefed 464 T79 (none/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK the policy's picks above are handed in and waiting to land (464 T80, not yet live in the t
+  2026-11-30T01:20:03Z t270 briefed 461 T216 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T01:32:05Z t269 briefed 464 T81 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK the policy's picks above are handed in and waiting to land (464 T80, not yet live in the t
+  2026-11-30T01:32:18Z t270 briefed 461 T219 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T01:43:18Z t271 briefed 464 T66 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T02:01:13Z t269 briefed 462 T621 (perf/2, fix r59) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T02:05:57Z t270 briefed 464 T83 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T02:06:02Z b1 briefed 464 T84 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T02:07:42Z t271 briefed 464 T82 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit (the GM 2026-11-30): T82, a resumed runner dropping a batch's fix-up, co
+  2026-11-30T02:15:13Z t269 briefed 464 T85 (none/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit: T85 keeps T66's turn-hold from holding the session on a review already 
+  2026-11-30T02:31:07Z t269 briefed 464 464:T81,461:T219 (bugfix/2, fixup r61) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK lane-27's owed fix-up r61
+  2026-11-30T02:31:10Z t270 briefed 464 T83 (perf/2, fix r62) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T02:32:15Z t271 briefed 464 T86 (none/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit: T86 makes every brief name the wait that keeps a builder's turn open (t
+  2026-11-30T02:48:51Z t269 briefed 464 T82 (bugfix/2, fix r63) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK repair r63 of T82, the runner fix that cost lane-26 its landing
+  2026-11-30T02:51:04Z t270 briefed 464 T90 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK T90: develop is red since T81 and charges every checked change
+  2026-11-30T02:55:19Z t271 briefed 464 T88 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit: T88, a lane defect behind lane-26's lost landing
+  2026-11-30T02:55:21Z b1 briefed 464 T89 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit: T89, a lane defect behind lane-26's lost landing
+  2026-11-30T02:56:16Z t270 briefed 464 T82 (bugfix/2, fix r63) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK repair r63: T82 was charged with develop's land reds, fixed by T90
+  2026-11-30T02:56:40Z b2 briefed 462 T621 (perf/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share))
+  2026-11-30T03:02:20Z t270 briefed 464 T59 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK ranked by benefit: T59, the runner idling while a batch waits, a lane stall (T614 waits on
+  2026-11-30T03:21:46Z t271 briefed 461 T221 (bugfix/2, fix) | pick 464 T55 (an owed repair (r52) of the lane, its batch's critical path, first of all, then feature  (share)) | SCHED_OK T221: develop's full hooks-test is red, so every batch gate
