@@ -337,7 +337,8 @@ fn the_refusals_name_the_feature_and_the_escape_in_the_calls_own_form() {
     let clone = Path::new("/clones/c");
     let spec = refusal(Rule::Spec, "specs/461-landing-lane/plan.md", true, clone);
     assert!(spec.contains("CLONE=/clones/c FEATURE=461 ") && spec.contains("before the command"));
-    assert!(spec.contains("runs spec-amend and spec-fidelity to FAITHFUL"));
+    assert!(spec.contains("[TASK=T<n>]\")  - it returns one line.\n"));
+    assert!(!spec.contains("(recorded)"));
     let code = refusal(Rule::Code, "scripts/x.sh", false, clone);
     assert!(code.contains("a builder.\n") && code.contains("true  then edit within 10 minutes"));
     // both forms of both rules name the repair of a carry's conflict as the escape's case

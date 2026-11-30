@@ -18,9 +18,9 @@ use crate::shared::shape::shlex;
 use crate::shared::spelled;
 use crate::shared::tree::{commands, shown};
 
-pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree, and no stop line is written.
+pub(super) const KILL: &str = "BLOCKED (builder-pool): don't kill the lane's runner by hand. A plain kill can leave its make land gate running in the lane's tree.
 
-Run: make lane-stop NOW=1 (ends the lane's and the correctness tier's runners, each whole process group, and writes their stop lines; without NOW=1 it stops after the batch in flight).
+Run: make lane-stop NOW=1 (ends the lane's and correctness tier's runners; without NOW=1 it stops after the batch in flight).
 Otherwise append `# LANE_KILL_OK: <reason, two words or more>`.";
 
 /// A live runner: its pid, its command line (spaces for NULs) and its name (`comm`).

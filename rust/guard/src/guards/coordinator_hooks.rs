@@ -317,10 +317,10 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
     let own =
         "truly the coordinator's (the repair of a conflict its own CARRY_HERE_OK carry left is)";
     let escape = if shell {
-        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command (recorded)")
+        format!("A write {own}:  {EDIT_TOKEN}=\"<why, two words or more>\" before the command")
     } else {
         format!(
-            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes (recorded)",
+            "An edit {own}: run  {EDIT_TOKEN}=\"<why, two words or more>\" true  then edit within {} minutes",
             PERMIT_SECONDS / 60.0
         )
     };
@@ -332,8 +332,8 @@ pub(crate) fn refusal(rule: Rule, rel: &str, shell: bool, clone: &Path) -> Strin
                 "BLOCKED: {rel} - a spec or plan is drafted by an agent, not by the coordinating session: an \
                  amendment, a new feature's first spec and each Review history line.\n\
                  Dispatch it once:  Agent(subagent_type: \"spec-cycle\", run_in_background: true, prompt: \"CLONE={} \
-                 FEATURE={feature} WHAT=<what to draft> HEADING=<the request.md section it comes from> [TASK=T<n>]\")  - it runs \
-                 spec-amend and spec-fidelity to FAITHFUL, writes the ledger rows, aligns the task line and returns one line.\n\
+                 FEATURE={feature} WHAT=<what to draft> HEADING=<the request.md section it comes from> [TASK=T<n>]\")  - it \
+                 returns one line.\n\
                  {escape}\n",
                 clone.display()
             )

@@ -147,7 +147,7 @@ pub fn escape_or_refuse(cmd: &str, token: &str) -> Escape {
 fn no_reason(token: &str) -> String {
     format!(
         "BLOCKED: {token} with no reason given. Give one where the token is, two words or more \
-         and eight characters; `make audit` shows it:\n\n    {token}=\"<why this case is legitimate>\"\n"
+         and eight characters:\n\n    {token}=\"<why this case is legitimate>\"\n"
     )
 }
 
