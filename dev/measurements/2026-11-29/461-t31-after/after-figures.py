@@ -9,6 +9,7 @@ Usage (from the clone's root; KEPT is a directory of extracts this script wrote,
   python3 -I night-figures.py figures W0 W1 TASK_TIME_OUT [--kept DIR] [--json OUT.json]
   python3 -I night-figures.py extract W0 W1 DIR      # keep the night's sources (no content) for a rerun once they are gone
   python3 -I night-figures.py like REF.json W0 [W1] [--kept DIR] [--samples FILE ...]
+  python3 -I after-figures.py scan REF.json W0 [--kept DIR]   # 461 T198: slide a LIKE_MIN_H window's START from W0
 
   W0, W1          UTC ISO bounds, e.g. 2026-11-27T04:30:00Z 2026-11-27T14:29:00Z (half-open [W0, W1))
   TASK_TIME_OUT   a `make task-time SINCE=W0 UNTIL=W1` output, or its kept cut: tasks landed, the cross-blocking row and the
@@ -126,6 +127,8 @@ def held_spans(rows, lane=False):
     (an `adopt` of LANE) held only where `lane` asks for it, as a figure beside the builders'."""
     state, spans = {}, C.defaultdict(list)
     for r in rows:
+        if 'tree' not in r:                         # 461 T198: a `moot` row (from 2026-11-30T04:54Z) names no tree and holds none
+            continue
         t, tree, ev, det = ts(r['utc']), r['tree'], r['event'], r.get('detail', '')
         lanes = ev == 'adopt' and det == LANE and not lane
         if det == CHECK:                            # 461 T31: the correctness tier's tree, never a builder's
@@ -316,6 +319,32 @@ def like(argv):
     return 1
 
 
+def scan(argv):
+    """461 T198: `like` anchors the window's start at W0; the first LIKE window after a switch may start later. Slide a window
+    of exactly LIKE_MIN_H hours from W0 in STEP_S steps to the last sample; print each start's reading (one line) and the first
+    LIKE window, or that none passes."""
+    kept = argv[argv.index('--kept') + 1] if '--kept' in argv else None
+    pos = [a for i, a in enumerate(argv) if a != '--kept' and (i == 0 or argv[i - 1] != '--kept')]
+    ref = json.load(open(pos[0]))
+    rows, samples = pool_rows(kept), sample_rows(kept)
+    print(f'knobs (GUESS, plan D12): LIKE_MIN_H={LIKE_MIN_H:g} (wall hours), LIKE_TREES_BAND={LIKE_TREES_BAND:g}, '
+          f'LIKE_LOAD_BAND={LIKE_LOAD_BAND[0]:g},{LIKE_LOAD_BAND[1]:g}; reference {ref["w0"]} to {ref["w1"]}')
+    s, last, first = ts(pos[1]), (samples[-1][0] if samples else 0), None
+    while s + LIKE_MIN_H * 3600 <= last:
+        r = like_one(ref, rows, samples, s, s + LIKE_MIN_H * 3600)
+        load = 'none' if r['load'] is None else f'{r["load"]:.1f}'
+        print(f'{r["w0"]} {"LIKE" if r["like"] else "-"} trees {r["trees_held"]:.2f} load {load}')
+        if r['like'] and first is None:
+            first = r
+        s += STEP_S
+    if first:
+        show(first, ref)
+        print(f'the first like {LIKE_MIN_H:g} h window from {pos[1]}')
+        return 0
+    print(f'NOT LIKE: no {LIKE_MIN_H:g} h window starting from {pos[1]} and ending by the last sample {iso(last)} passes')
+    return 1
+
+
 if __name__ == '__main__':
     cmd, args = sys.argv[1], sys.argv[2:]
     if cmd == 'figures':
@@ -326,5 +355,7 @@ if __name__ == '__main__':
         extract(*args[:3])
     elif cmd == 'like':
         sys.exit(like(args))
+    elif cmd == 'scan':
+        sys.exit(scan(args))
     else:
         sys.exit(__doc__)
