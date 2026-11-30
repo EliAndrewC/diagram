@@ -76,8 +76,10 @@ pub(super) fn develop(
         return Err(refused("main could not be taken into staging", &err));
     }
     let mut said = format!("builder-tree: {out}{err}");
-    // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree
-    if let Some(head) = unfiled_head(p) {
+    // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree -
+    // at `staged` only (lane-40 f69): `develop` with `hand-in-base` `clone` is allowed, its HEAD routinely past staging, and the
+    // door refuses off `staged`, which refused every handout there
+    if let Some(head) = env.staged.then(|| unfiled_head(p)).flatten() {
         let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
         if code != 0 {
             return Err(refused(

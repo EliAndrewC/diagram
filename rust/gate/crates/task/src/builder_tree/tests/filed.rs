@@ -92,3 +92,32 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
 }
+
+/// lane-40 f69, RED FIRST: `start-base` `develop` with `hand-in-base` `clone` is a setting the tiers allow, and there the clone's
+/// HEAD is routinely not under `staging`; the filing is `staged`'s alone, so the handout neither files nor asks the door, whose
+/// real one refuses off `staged` ("hand-in-base is not staged") and would refuse every handout in that setting.
+#[test]
+fn a_develop_start_off_staged_files_nothing_onto_staging() {
+    let (dir, root) = world("pool-develop-clone");
+    let mut e = at_develop(&dir, 0);
+    // the real door's refusal off `staged`; the other doors the stand-in's
+    let refusing = dir.join("land-doors-refusing");
+    l7r_gate_core::write_executable(
+        &refusing,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: refused - hand-in-base is not staged' >&2; exit 2; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = refusing.to_string_lossy().into_owned();
+    // main at the start; staging there too; the clone's HEAD a commit past them, as a clone handing in from itself stands
+    let main = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", &main]);
+    git(&root, &["update-ref", "refs/heads/develop", &main]);
+    git(&root, &["update-ref", STAGING, &main]);
+    commit(&root, "scripts/own.py", "own = 1\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stderr.contains("file-staged"), "{}", said.stderr);
+    assert_eq!(git(&root, &["rev-parse", STAGING]), main);
+}

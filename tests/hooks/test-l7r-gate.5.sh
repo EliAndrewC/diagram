@@ -171,4 +171,20 @@ for _ in $(seq 200); do [ -e "$T12/good/commit" ] && break; sleep 0.1; done
 is "check, staged: develop's tip is the tools' build" "$(git -C "$R" rev-parse refs/heads/develop)" "$(cat "$T12/good/commit" 2>/dev/null)"
 is "check, staged: the tools are on for the clone" "$R" "$(cat "$T12/on" 2>/dev/null)"
 
+# 13. A MOVE WHILE A REFRESH BUILDS IS NOT LOST (464 T71, lane-40 f70): the tier's `check` after a second move finds the lock held by
+# the first tip's refresh (`flock -n`) and exits; the running refresh reads develop again when its build ends and builds the newer tip
+printf '#!/usr/bin/env bash\nwhile [ ! -e "%s" ]; do sleep 0.05; done\nexec "%s" "$@"\n' "$TMP/go13" "$TMP/cargo" > "$TMP/cargo13"
+chmod +x "$TMP/cargo13"; rm -f "$TMP/go13"
+git -C "$R" commit -q --allow-empty -m first13; git -C "$R" update-ref refs/heads/develop HEAD
+first13=$(git -C "$R" rev-parse HEAD)
+L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo13" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
+for _ in $(seq 100); do flock -n "$T12/lock" true 2>/dev/null || break; sleep 0.05; done
+git -C "$R" commit -q --allow-empty -m second13; git -C "$R" update-ref refs/heads/develop HEAD
+second13=$(git -C "$R" rev-parse HEAD)
+L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo13" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
+touch "$TMP/go13"
+flock -w 30 "$T12/lock" true
+has "a move during a refresh: the first tip's build held the lock" "building develop's ${first13:0:10}" "$(cat "$T12/build.log")"
+is "a move during a refresh: the newer tip is the tools' build" "$second13" "$(cat "$T12/good/commit" 2>/dev/null)"
+
 exit $FAILED

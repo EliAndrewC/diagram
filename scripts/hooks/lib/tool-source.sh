@@ -242,8 +242,15 @@ if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   exit 0
 fi
 
+# `refresh <clone> <sha>`, under the lock: after each build develop is read again and its newer tip built (lane-40 f70): a move made
+# while this build ran found the lock held (`check`'s `flock -n`) and left; without the look it waited for the next gate call
 if [ "${1:-}" = refresh ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
-  tools_refresh "$2" "$3"
-  exit $?
+  sha=$3
+  while :; do
+    tools_refresh "$2" "$sha"; rc=$?
+    tools_develop "$2"
+    [ -n "$TOOLS_WANT" ] && [ "$TOOLS_WANT" != "$sha" ] || exit $rc
+    sha=$TOOLS_WANT
+  done
 fi
