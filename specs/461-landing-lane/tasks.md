@@ -107,3 +107,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T234 [bugfix] the scheduling policy's departure check refuses the brief of a fix-up the lane owes (2026-11-30 ~06:45Z: lane-34's r66 refused as departing from the pick 462 T614): an owed fix-up or repair of an open batch is the batch's critical path and outranks every class, [blocking] included - the session escaped with SCHED_OK
       research: rendering
+- [ ] T236 make task-tag F= T= TAG=blocking|bugfix tags an existing box (461 T224's builder: T229's refusal says to edit the box by hand, and T228's ranking reads the tag)
+      research: rendering
