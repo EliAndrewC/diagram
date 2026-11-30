@@ -49,3 +49,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T94 lane-28's tier review f50: dev/audits/review-cycle-agents.md (464 T84) states as measured that a defined agent's foreground nested Agent call returns in the same turn, but the probe's call was seconds long; MODE 4/2 reviews run 5-18 min and a subagent's foreground Bash is moved at 180 s; over 600 transcripts no nested Agent call ran past 62 s - restate the measurement as a short call only and add a >180 s nested call ending as a background notice to its falsifier, or measure one; also its push-checks audit row was refused at lane-28's first pass (attempt log lane-28-1.log) - fix its form
       research: rendering
+- [ ] T95 [bugfix] 464 T81's tick staging and 464 T61's make file-staged clash: a tick now git-adds its archive writes, and file-staged refuses 'unfinished work: N staged path(s) stand uncommitted' (2026-11-30 ~03:35Z, 12 paths after 13 ticks), so the session commits by hand first; file-staged should commit staged paths under specs/*/archive/ (the tick's own) with its MSG, as it does tracked changes
+      research: rendering
