@@ -139,8 +139,25 @@ pub(super) fn resolve(tree: &Path, main: &str) -> Result<Result<Vec<String>, Vec
     Ok(Ok(kept))
 }
 
+/// What a merge takes and where, as its verified end's failure names them (464 T71: a file-staged merge's said `origin/main`, which it
+/// never merges): the merged side (`origin/main`, or the clone's HEAD) and the branch whose tip it merges onto.
+#[derive(Clone, Copy)]
+pub(super) struct Sides<'a> {
+    /// The merged commit's name: [`MAIN`], or the clone's HEAD for a filing.
+    pub taken: &'a str,
+    /// The branch the merge is onto: `staging`, or `develop` for a builder's own base.
+    pub onto: &'a str,
+}
+
 /// THE MERGE'S END, verified, never assumed (the module's doc): what does not hold, none where all does.
-fn verified(tree: &Path, main: &str, old: &str, kept: &[String]) -> Result<Vec<String>, String> {
+fn verified(
+    tree: &Path,
+    main: &str,
+    old: &str,
+    kept: &[String],
+    sides: Sides,
+) -> Result<Vec<String>, String> {
+    let Sides { taken, onto } = sides;
     let mut every = refusals(tree)?;
     if !git(tree, &["status", "--porcelain", "--untracked-files=no"])?
         .1
@@ -151,16 +168,16 @@ fn verified(tree: &Path, main: &str, old: &str, kept: &[String]) -> Result<Vec<S
     }
     if branches::tip(tree, "HEAD^1")?.as_deref() != Some(old) {
         every.push(format!(
-            "the merge's first parent is not staging's tip {}",
+            "the merge's first parent is not {onto}'s tip {}",
             short(old)
         ));
     }
     if git(tree, &["merge-base", "--is-ancestor", main, "HEAD"])?.0 != 0 {
-        every.push(format!("HEAD does not hold {MAIN} {}", short(main)));
+        every.push(format!("HEAD does not hold {taken} {}", short(main)));
     }
     let lacks = carry::missing(tree, main, old, kept, Form::Commit)?.1;
     if !lacks.is_empty() {
-        every.push(format!("HEAD does not hold {MAIN}'s {}", lacks.join(", ")));
+        every.push(format!("HEAD does not hold {taken}'s {}", lacks.join(", ")));
     }
     Ok(every)
 }
@@ -173,16 +190,26 @@ fn merge(tree: &Path, main: &str, old: &str, into: &str) -> Result<Merged, Strin
         short(main),
         short(old)
     );
-    merge_as(tree, main, old, &subject)
+    merge_as(
+        tree,
+        main,
+        old,
+        &subject,
+        Sides {
+            taken: MAIN,
+            onto: into,
+        },
+    )
 }
 
-/// [`merge`] with its commit's subject given: the clone's filing onto `staging` (464 T61, `super::file_staged`) merges the clone's
-/// HEAD there by the same rules and the same verified end.
+/// [`merge`] with its commit's subject and its [`Sides`] given: the clone's filing onto `staging` (464 T61, `super::file_staged`)
+/// merges the clone's HEAD there by the same rules and the same verified end, its failure naming that HEAD, not `origin/main`.
 pub(super) fn merge_as(
     tree: &Path,
     main: &str,
     old: &str,
     subject: &str,
+    sides: Sides,
 ) -> Result<Merged, String> {
     let (rc, out) = git(tree, &["checkout", "-q", "--detach", old])?;
     if rc != 0 {
@@ -234,11 +261,12 @@ pub(super) fn merge_as(
             return Ok(Err(stops));
         }
     }
-    let every = verified(tree, main, old, &kept)?;
+    let every = verified(tree, main, old, &kept, sides)?;
     if !every.is_empty() {
         git(tree, &["checkout", "-q", "--detach", old])?;
+        let Sides { taken, onto } = sides;
         return Err(format!(
-            "NOT VERIFIED - {MAIN} {} into staging {}, staging not moved: {}",
+            "NOT VERIFIED - {taken} {} into {onto} {}, {onto} not moved: {}",
             short(main),
             short(old),
             every.join("; ")

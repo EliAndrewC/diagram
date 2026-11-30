@@ -14,7 +14,13 @@ use super::super::branches::STAGING;
 use super::super::carry::ledger::tests::{BASE, OURS, RESOLVED, THEIRS};
 use super::super::carry::{self, Form};
 use super::super::unfinished::tests::{repo, TASKS};
-use super::{cli, take, take_main, verified, Took, TAKE_TRIES};
+use super::{cli, take, take_main, verified, Sides, Took, MAIN, TAKE_TRIES};
+
+/// What the taking of main names in a failure: `origin/main` onto `staging`.
+const TAKEN: Sides = Sides {
+    taken: MAIN,
+    onto: "staging",
+};
 
 const NOW: &str = "2026-11-28T21:00:00Z";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
@@ -385,7 +391,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
         Ok((1, vec!["rust/filed.rs".to_owned()]))
     );
     assert_eq!(
-        verified(&w.tree, &main, &old, &[]),
+        verified(&w.tree, &main, &old, &[], TAKEN),
         Ok(vec![
             "HEAD does not hold origin/main's rust/filed.rs".to_owned()
         ])
@@ -393,7 +399,7 @@ fn the_carrys_verified_end_holds_under_a_merge() {
     // a merge left uncommitted, asked against another tip: every other thing the end asks
     git(&w.tree, &["checkout", "-q", "--detach", &old]);
     git(&w.tree, &["merge", "-q", "--no-commit", "--no-ff", &main]);
-    let every = verified(&w.tree, &main, &main, &[]).unwrap();
+    let every = verified(&w.tree, &main, &main, &[], TAKEN).unwrap();
     assert!(every[0].contains("merge"), "{every:?}");
     assert_eq!(
         every[every.len() - 3..],

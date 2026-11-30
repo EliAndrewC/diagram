@@ -11,7 +11,7 @@ use l7r_shared::tempdir::TempDir;
 use super::super::branches::STAGING;
 use super::super::take_main::TAKE_TRIES;
 use super::super::unfinished::tests::{repo, TASKS};
-use super::{cli, file};
+use super::{cli, file, file_from};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
@@ -423,4 +423,62 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
     ] {
         assert!(!the_tick_s(no), "{no}");
     }
+}
+
+/// 464 T130: the sync's merge of `origin/main` into the clone - a commit `staging` lacks - filed onto `staging` from a held tool
+/// tree, the clone's HEAD and its uncommitted work untouched; refused in a tree not clean, on a sha naming nothing and off `staged`;
+/// once filed, nothing to file.
+#[test]
+fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
+    let w = World::new("file-staged-from", STAGED);
+    // main gains a commit staging lacks (the lane's tick), then a hand-in moves staging, then the sync merges main into the clone
+    let ticked = hand_in_at(&w.tool, &[("rust/ticked.rs", "fn t() {}\n")]);
+    git(
+        &w.tool,
+        &["update-ref", "refs/remotes/origin/main", &ticked],
+    );
+    git(&w.tool, &["update-ref", STAGING, "HEAD~1"]);
+    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    git(
+        &w.root,
+        &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
+    );
+    let synced = w.rev("HEAD");
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    // a held tree not clean, and a sha naming nothing: refused, nothing done
+    put(&w.tool, "rust/lib.rs", "fn dirty() {}\n");
+    let said = file_from(&w.tool, &synced);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(said.stderr.contains("is not clean"), "{}", said.stderr);
+    git(&w.tool, &["checkout", "-q", "--", "rust/lib.rs"]);
+    let said = file_from(&w.tool, "no-such-commit");
+    assert!(said.stderr.contains("names no commit"), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), handed);
+    // filed: merged onto the tip the hand-in moved, from the held tree
+    let said = file_from(&w.tool, &synced);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert_eq!(w.rev(&format!("{STAGING}^1")), handed);
+    assert_eq!(w.rev(&format!("{STAGING}^2")), synced);
+    // the clone untouched: its HEAD, and its uncommitted filing
+    assert_eq!(w.rev("HEAD"), synced);
+    assert!(std::fs::read_to_string(w.root.join(TASKS_MD))
+        .unwrap()
+        .contains("T10 filed"));
+    // once filed, nothing to file
+    let said = file_from(&w.tool, &synced);
+    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    // off staged
+    put(
+        &w.root,
+        "dev/switches.json",
+        "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
+    );
+    let said = file_from(&w.tool, &synced);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr.contains("hand-in-base is not staged"),
+        "{}",
+        said.stderr
+    );
 }

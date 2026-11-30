@@ -85,6 +85,21 @@ impl Make {
     }
 }
 
+/// The tools' refresh stand-in (464 T71): a line a call, under the clone's common directory.
+fn refreshed(common: &Path) {
+    let file = common.join("t71-refreshed");
+    let text = std::fs::read_to_string(&file).unwrap_or_default();
+    std::fs::write(file, format!("{text}refreshed\n")).unwrap();
+}
+
+/// How many times the tier started the tools' refresh.
+fn refreshes(w: &World) -> usize {
+    std::fs::read_to_string(w.common.join("t71-refreshed"))
+        .unwrap_or_default()
+        .lines()
+        .count()
+}
+
 fn checks() -> Vec<String> {
     vec!["rust-test".to_owned(), "hooks-test".to_owned()]
 }
@@ -110,6 +125,7 @@ fn one_step(w: &World, m: &Make, wait_s: f64, now: f64, seen: &mut Option<Seen>)
         make: &make,
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
+        refresh: &refreshed,
     };
     step(&tier, seen).unwrap()
 }
@@ -133,6 +149,8 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     assert!(one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(w.tip(DEVELOP), s);
     assert_eq!(events(&w), ["snapshot", "run", "moved"]);
+    // the move started the tools' refresh, once (464 T71)
+    assert_eq!(refreshes(&w), 1);
     let own = lines(&w.common);
     assert!(own.iter().all(|l| l["tier"] == TIER));
     assert_eq!(own[0]["id"], "check-1");
@@ -157,6 +175,7 @@ fn a_green_snapshot_moves_develop_and_owes_no_line() {
     // develop at staging again: nothing more
     assert!(!one_step(&w, &m, 0.0, 100.0, &mut seen));
     assert_eq!(lines(&w.common).len(), 3);
+    assert_eq!(refreshes(&w), 1);
 }
 
 #[test]
@@ -228,6 +247,7 @@ fn a_missing_branch_or_a_tree_that_cannot_be_brought_is_an_error() {
         make: &make,
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
+        refresh: &refreshed,
     };
     assert_eq!(step(&tier, &mut None), Err("no tree".to_owned()));
     git(&w.root, &["update-ref", "-d", DEVELOP]);
@@ -335,6 +355,7 @@ fn step_by(w: &World, m: &ByFile, seen: &mut Option<Seen>) -> bool {
         make: &make,
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
+        refresh: &refreshed,
     };
     step(&tier, seen).unwrap()
 }
@@ -408,6 +429,8 @@ fn one_bad_among(n: usize, bad: usize) {
         assert!(at.ends_with(&format!("check-1-p{}.log", r["k"])), "{at}");
         assert!(Path::new(at).is_file());
     }
+    // each move of develop, a green prefix's or the snapshot's run again, started the tools' refresh (464 T71)
+    assert_eq!(refreshes(&w), develop_tips(&w).len(), "n {n} bad {bad}");
     let eject = of(&w, "eject");
     assert_eq!(eject.len(), 1, "n {n} bad {bad}");
     assert_eq!(eject[0]["change"], shas[bad].as_str());

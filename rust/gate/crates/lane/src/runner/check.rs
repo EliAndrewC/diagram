@@ -360,6 +360,7 @@ fn work_cli_with(common: &Path, env: &dyn Fn(&str) -> Option<String>, exec: supe
             make: &snapshot::make,
             push: &snapshot::direct::push,
             mirror: &snapshot::direct::mirror,
+            refresh: &snapshot::tools,
         };
         snapshot::step(&t, &mut seen)
     };

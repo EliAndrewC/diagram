@@ -92,6 +92,7 @@ fn stepped(
         make: &m,
         push,
         mirror,
+        refresh: &|_: &Path| {},
     };
     step(&tier, &mut None).unwrap()
 }

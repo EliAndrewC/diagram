@@ -784,6 +784,10 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
         Some("--file-staged") if args.len() == 1 => {
             return file_staged::cli(&l7r_gate_task::tick::repo_root(cwd))
         }
+        // the clone's sync merge filed onto `staging` from a handout's held tree (464 T130): no landing
+        Some("--file-onto-staging") if args.len() == 2 => {
+            return file_staged::file_from(&l7r_gate_task::tick::repo_root(cwd), &args[1])
+        }
         Some("--take-main") if args.len() == 1 => {
             return take_main::cli(
                 &l7r_gate_task::tick::repo_root(cwd),

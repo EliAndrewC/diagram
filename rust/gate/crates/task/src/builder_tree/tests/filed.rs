@@ -2,8 +2,9 @@
 //! filings `staging` holds is no refusal; one holding commits `staging` lacks is refused naming `make file-staged`; a `staging` the
 //! clone cannot read is refused naming `make tiers-init`.
 
-use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::{commit, git};
 
+use super::develop::at_develop;
 use super::{env, pool_of, words, world};
 use crate::builder_tree::run;
 
@@ -43,4 +44,51 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
         "{}",
         said.stderr
     );
+}
+
+/// 464 T130, RED FIRST: the prompt hook's `sync-in` merged `origin/main` into the clone as a commit `staging` lacks, and every
+/// `make builder-brief` refused until `make file-staged` was run by hand (2026-11-30, three times). At a `develop` start the sync's
+/// merges are no refusal: the tree is handed out and the clone's HEAD filed onto `staging` from it (`land --file-onto-staging`,
+/// the stand-in here); a commit of the clone's own is still refused, naming `make file-staged`.
+#[test]
+fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
+    let (dir, root) = world("pool-sync-merge");
+    let e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    // staging at the clone's HEAD, develop with it; main gains a tick and staging a hand-in; the sync merges main into the clone
+    let filed = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/develop", &filed]);
+    commit(&root, "scripts/ticked.py", "ticked = 1\n");
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &filed]);
+    commit(&root, "scripts/handed.py", "handed = 1\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(
+        &root,
+        &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
+    );
+    let synced = git(&root, &["rev-parse", "HEAD"]);
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains(&format!("file-staged: filed {synced}")),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
+    // a commit of the clone's own under the sync's merge: refused, one commit counted, nothing filed
+    commit(&root, "scripts/own.py", "own = 1\n");
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), synced);
 }

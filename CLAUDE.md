@@ -177,7 +177,8 @@ The full spec and every failure mode: `docs/session-clones.md`.
   (render-sync is the one thing that runs there). `scripts/sync-with-main.sh sync-in` at the start of
   every piece of work; the prompt hook runs it.
 - Stop-work procedure, every time you stop: commit in the clone, then `scripts/sync-with-main.sh
-  done` from inside it. The route is chosen from the delta, never by you: no engine code -> DIRECT (a
+  done` from inside it - under the staged tiers (`make tiers`: `hand-in-base` `staged`), `make file-staged MSG=` in its
+  place, which files onto `staging` and never pushes to main (464 T61, T71). The route is chosen from the delta, never by you: no engine code -> DIRECT (a
   locked fast-forward push); engine code (`l7r/**/*.py`, `l7r/diagram/buildings/types.json`, `rust/**/*.rs`, `pool/*.json|*.svg|*.notes.md` - a map's spec, a hand sheet and its notes; any edit
   counts, a comment's too, since 449 T247) -> GATED on a green local `make done`. **`make land F= T=<task(s)> NOTE=` lands a task and ticks it**: every
   cheap refusal first and together, then `make done` and `make cohort-landing` only where needed (side by side, 405 T48) with the claims round beside them, the

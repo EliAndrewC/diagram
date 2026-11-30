@@ -23,7 +23,7 @@ pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
         return None;
     }
     if env.staged {
-        return unfiled(p);
+        return unfiled(p, env);
     }
     let (rc, out) = git(&p.clone, &["rev-list", "--count", "origin/main..HEAD"]);
     let n = text(&out);
@@ -72,7 +72,14 @@ pub(super) fn settled(
 }
 
 /// [`unpushed`] at `staged`: the clone's commits `refs/heads/staging` lacks, with `make file-staged` that files them.
-fn unfiled(p: &Pool) -> Option<String> {
+///
+/// THE SYNC'S OWN MERGES ARE NO REFUSAL (464 T130): the prompt hook's `sync-in` merges `origin/main` into the clone each turn main
+/// moved, a commit `staging` lacks, and every `make builder-brief` refused on it until the session ran `make file-staged` by hand
+/// (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z). So at a `develop` start the count is of the clone's OWN commits - those
+/// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
+/// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
+/// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts, as before.
+fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(
         &p.clone,
         &["rev-list", "--count", "refs/heads/staging..HEAD"],
@@ -81,5 +88,27 @@ fn unfiled(p: &Pool) -> Option<String> {
     if rc != Some(0) {
         return Some(format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-list refs/heads/staging..HEAD failed), and at hand-in-base staged a handout waits until staging holds the clone's HEAD: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()));
     }
+    let n = match env.develop.then(|| own(p)).flatten() {
+        Some(own) => own,
+        None => n,
+    };
     (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+}
+
+/// The count of the clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left
+/// out (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main`
+/// cannot be read: every commit counts.
+fn own(p: &Pool) -> Option<String> {
+    let (rc, out) = git(
+        &p.clone,
+        &[
+            "rev-list",
+            "--count",
+            "--no-merges",
+            "HEAD",
+            "^refs/heads/staging",
+            "^refs/remotes/origin/main",
+        ],
+    );
+    (rc == Some(0)).then(|| text(&out))
 }

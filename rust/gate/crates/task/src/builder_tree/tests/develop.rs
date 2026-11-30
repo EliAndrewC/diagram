@@ -18,8 +18,9 @@ const STAGING: &str = "refs/heads/staging";
 const BASE: &str = "refs/l7r/base/9001-T01";
 
 /// The stand-in for the gate binary's `land` doors: `--take-main` moves `staging` to `origin/main` and exits `take`;
+/// `--file-onto-staging <sha>` moves `staging` to that sha (464 T130);
 /// `--merge-main <ref>` merges `origin/main` onto that ref in the tree with git's own merge, the base's sha on stdout, 3 on a conflict.
-fn doors(dir: &Path, take: i32) -> Vec<String> {
+pub(super) fn doors(dir: &Path, take: i32) -> Vec<String> {
     let script = dir.join(format!("land-doors-{take}"));
     write_executable(
         &script,
@@ -27,6 +28,7 @@ fn doors(dir: &Path, take: i32) -> Vec<String> {
             "#!/bin/sh\n\
              case \"$2\" in\n\
              --take-main) git update-ref {STAGING} {MAIN}; echo \"take-main: taken\"; exit {take};;\n\
+             --file-onto-staging) git update-ref {STAGING} \"$3\"; echo \"file-staged: filed $3\"; exit 0;;\n\
              --merge-main) git checkout -q -f --detach \"$3\" || exit 2\n\
              if git merge-base --is-ancestor {MAIN} HEAD; then git rev-parse HEAD; echo \"merge-main: held\" >&2; exit 0; fi\n\
              if git merge -q --no-ff --no-edit {MAIN} >/dev/null 2>&1; then git rev-parse HEAD; echo \"merge-main: merged\" >&2; exit 0; fi\n\
@@ -50,7 +52,7 @@ fn branches(root: &Path) -> (String, String) {
     (develop, main)
 }
 
-fn at_develop(dir: &Path, take: i32) -> Env {
+pub(super) fn at_develop(dir: &Path, take: i32) -> Env {
     Env {
         develop: true,
         land: doors(dir, take),

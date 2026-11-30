@@ -76,6 +76,17 @@ pub(super) fn develop(
         return Err(refused("main could not be taken into staging", &err));
     }
     let mut said = format!("builder-tree: {out}{err}");
+    // the clone's HEAD under staging (464 T130): the sync's merges of main, all `settled.rs` let through, filed from this tree
+    if let Some(head) = unfiled_head(p) {
+        let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
+        if code != 0 {
+            return Err(refused(
+                "the clone's sync merge could not be filed onto staging",
+                &format!("{out}{err}file it from the clone: make file-staged in {}, then make builder-tree again\n", p.clone.display()),
+            ));
+        }
+        let _ = write!(said, "builder-tree: {out}{err}");
+    }
     let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
     if code != 0 {
         return Err(refused(
@@ -92,6 +103,20 @@ pub(super) fn develop(
         base.get(..10).unwrap_or(&base)
     );
     Ok((said, base))
+}
+
+/// The clone's HEAD where `refs/heads/staging` lacks it (464 T130), none where staging holds it or either cannot be read.
+fn unfiled_head(p: &Pool) -> Option<String> {
+    let (code, out) = git(&p.clone, &["rev-parse", "-q", "--verify", "HEAD^{commit}"]);
+    let head = text(&out);
+    if code != Some(0) || head.is_empty() {
+        return None;
+    }
+    let (code, _) = git(
+        &p.clone,
+        &["merge-base", "--is-ancestor", &head, "refs/heads/staging"],
+    );
+    (code == Some(1)).then_some(head)
 }
 
 /// The start recorded on the held tree's registry entry, in the registry's turn: what went wrong as a line, empty when nothing did.

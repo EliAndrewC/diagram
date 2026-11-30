@@ -232,6 +232,16 @@ tools_refresh() {
   echo "l7r-tools: develop's ${sha:0:10} is the tools' build"
 }
 
+# `check <clone>`: tools_check from outside a gate call (464 T71) - the correctness tier runs it right after it moves develop, so the
+# refresh of develop's new tip starts then (detached, never waited on), not at the next gate call in the clone or runner's query;
+# under the account's home, as l7r-gate.sh's own call reads it. Off the staged tiers it does nothing.
+if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  tools_cargo
+  tools_at "$TOOLS_REAL"
+  tools_check "$2"
+  exit 0
+fi
+
 if [ "${1:-}" = refresh ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_at "$HOME"
   tools_refresh "$2" "$3"

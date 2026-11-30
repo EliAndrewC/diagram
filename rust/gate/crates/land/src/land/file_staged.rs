@@ -33,6 +33,12 @@ use super::branches::{self, short, Swap, STAGING};
 use super::take_main::{self, common_dir, TAKE_TRIES};
 use super::unfinished::{git, lines, refusals_sparing};
 
+/// What a filing's merge names where its end does not verify (464 T71): the clone's HEAD onto `staging`, never `origin/main`.
+const THE_CLONE_S: take_main::Sides = take_main::Sides {
+    taken: "the clone's HEAD",
+    onto: "staging",
+};
+
 /// A filing's end: `staging`'s tip before, its tip after and how it got there - or the files that stop.
 type Filed = Result<(String, String, String), Vec<String>>;
 
@@ -146,7 +152,7 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 short(head),
                 short(&tip)
             );
-            match take_main::merge_as(tree, head, &tip, &subject)? {
+            match take_main::merge_as(tree, head, &tip, &subject, THE_CLONE_S)? {
                 Ok((to, kept)) if kept.is_empty() => (to, "merged".to_owned()),
                 Ok((to, kept)) => (to, format!("merged, resolved: {}", kept.join(", "))),
                 Err(stops) => {
@@ -235,6 +241,81 @@ fn run(
             1,
         )),
     }
+}
+
+/// THE CLONE'S COMMIT FILED FROM A HELD TREE (464 T130; the task line: "the sync files its own merge onto `staging`, or builder-brief
+/// does so itself before handing out"): `l7r-gate land --file-onto-staging <sha>`, run by a `develop` handout in the tree it holds,
+/// clean, right after it takes main (`builder_tree/base.rs`). Under the staged tiers the prompt hook's `sync-in` merges `origin/main`
+/// into the clone as a commit `staging` lacks, and every `make builder-brief` then refused until `make file-staged` was run by hand
+/// (2026-11-30, three times). The handout refuses only for the clone's OWN commits (`builder_tree/settled.rs`); a clone ahead of
+/// `staging` by the sync's merges alone has its HEAD brought under `staging` here, by [`filed`] - the swap, a fast-forward or a merge
+/// by the taking of main's rules - in the held tree, never the clone's: the clone's uncommitted work and its HEAD are not touched (a
+/// filing in the clone checks out and, on a stop, resets). Refused (2), nothing done, off `staged`, in a tree not clean, with no
+/// `staging` or with `sha` naming no commit; a merge the rules cannot finish stops (1), `staging` unmoved, naming `make file-staged`.
+#[must_use]
+pub fn file_from(tree: &Path, sha: &str) -> Reply {
+    match from(tree, sha) {
+        Ok(reply) => reply,
+        Err(why) => said(String::new(), format!("file-staged: {why}\n"), 1),
+    }
+}
+
+fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
+    let common = common_dir(tree)?;
+    if l7r_shared::tiers::hand_in_base(&common) != Ok(Base::Staged) {
+        return Ok(refused("hand-in-base is not staged, so the clone's commits are not filed onto staging (make tiers says the setting)"));
+    }
+    let mut open = refusals_sparing(tree, &|_| false)?;
+    open.extend(lines(
+        &git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1,
+    ));
+    if !open.is_empty() {
+        return Ok(refused(&format!(
+            "{} is not clean - the clone's commit is filed only from a clean held tree: {}",
+            tree.display(),
+            open.join("; ")
+        )));
+    }
+    if branches::tip(tree, STAGING)?.is_none() {
+        return Ok(refused(&format!(
+            "{STAGING} does not exist - make tiers-init makes it"
+        )));
+    }
+    let Some(head) = branches::tip(tree, sha)? else {
+        return Ok(refused(&format!("{sha} names no commit")));
+    };
+    if git(tree, &["merge-base", "--is-ancestor", &head, STAGING])?.0 == 0 {
+        return Ok(said(
+            format!(
+                "file-staged: nothing to file - {STAGING} already holds the clone's {}\n",
+                short(&head)
+            ),
+            String::new(),
+            0,
+        ));
+    }
+    Ok(match filed(tree, &head, None)? {
+        Ok((before, to, how)) => said(
+            format!(
+                "file-staged: the clone's {} (the sync's merge of origin/main) filed onto {STAGING} from {}, {} -> {} ({how}); the clone itself untouched\n",
+                short(&head),
+                tree.display(),
+                short(&before),
+                short(&to)
+            ),
+            String::new(),
+            0,
+        ),
+        Err(stops) => said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved: the clone's {} merged onto {STAGING} stops on {} - file it from the clone: make file-staged\n",
+                short(&head),
+                lines(&stops.join("\n")).join("; ")
+            ),
+            1,
+        ),
+    })
 }
 
 /// `l7r-gate land --file-staged` (`make file-staged`), from the clone: `MSG` and `FILES` read from the environment, as

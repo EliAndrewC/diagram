@@ -19,6 +19,9 @@
 //!    left it - so `develop` is not left behind while a red waits on its repair. A snapshot that ended red with nothing ejected (a
 //!    merge that took main, a change that cannot be ejected) is not run again: the tier waits for `staging` to move.
 //!
+//!    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
+//!    new tools build begins as it moves, not at the next gate call in the clone or a runner's query.
+//!
 //! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //!
@@ -63,6 +66,9 @@ pub struct Tier<'a> {
     pub push: &'a dyn Fn(&Path, &str) -> Result<(), String>,
     /// The mirror refreshed after a direct push (464 T106's `mirror_refresh`): [`direct::mirror`] in production.
     pub mirror: &'a dyn Fn(&Path) -> Result<(), String>,
+    /// The tools' refresh started each time the tier moves `develop` (464 T71), given the clone's git common directory: [`tools`] in
+    /// production.
+    pub refresh: &'a dyn Fn(&Path),
 }
 
 /// The tip of `staging` the tier last saw move, and when: the wait's clock.
@@ -234,6 +240,7 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
                 "moved",
                 &json!({"id": id, "snapshot": s, "from": d, "minutes": minutes}),
             )?;
+            (t.refresh)(t.common);
             direct::after(t, &tree, &id, d, s).map(|_| false)
         }
         Swap::Lost(stands) => Err(format!(
@@ -271,6 +278,25 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
         c.env_remove(k);
     }
     c.status().map_or(-1, |s| s.code().unwrap_or(-1))
+}
+
+/// THE TOOLS' REFRESH STARTED WHEN `develop` MOVES (464 T71, 464 T62's candidate): `bash <clone>/scripts/hooks/lib/tool-source.sh check
+/// <clone>`, its `tools_check` - the refresh of develop's tip started detached where it is neither the good build's nor the failed
+/// one's, nothing off the staged tiers. Before, the refresh began only at the next gate call in the clone or a runner's query, so a
+/// tooling fix `develop` took waited on some session's next command. The clone's own copy of the script, not the tier's tree's,
+/// which the next snapshot checks out under a running bash. Waited on only for the script's own return (it detaches the build); a
+/// script missing or failing is no stop - the next gate call starts the refresh, as before.
+pub fn tools(common: &Path) {
+    let clone = common.parent().unwrap_or(common);
+    let null = std::process::Stdio::null;
+    let _ = std::process::Command::new("bash")
+        .arg(clone.join("scripts/hooks/lib/tool-source.sh"))
+        .arg("check")
+        .arg(clone)
+        .stdin(null())
+        .stdout(null())
+        .stderr(null())
+        .status();
 }
 
 /// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the clone, its path.

@@ -33,6 +33,7 @@ fn hooked(
         make: &make,
         push: &|_: &Path, _: &str| Err("no push in this test".to_owned()),
         mirror: &|_: &Path| Ok(()),
+        refresh: &|_: &Path| {},
     };
     step(&tier, &mut None)
 }
