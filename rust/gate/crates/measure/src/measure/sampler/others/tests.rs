@@ -163,3 +163,104 @@ fn a_call_is_its_output_or_why_and_a_hang_is_killed_at_its_timeout() {
     assert_eq!(hung, Err("timed out after 300 ms".to_owned()));
     assert!(t0.elapsed() < Duration::from_secs(5), "{:?}", t0.elapsed());
 }
+
+/// The host's reading of 2026-11-30 about 15:10Z (461 T256), cut to two scopes: this container, whose `memory.current` of 9.84 GB
+/// was 7.65 GB of file cache (anon 1.10 + kernel 1.08), and character-sheet; then the containers' slice and its 10 GiB cap.
+const STAT_READING: &str = "scope d0f463e1a7234a02ac34c72514c2d5f750891533e2a0f63e6d74f59c282b5c02
+mem 9844670464
+stat anon 1102364672
+stat kernel 1084866560
+scope 442119b5389474be4259209148c71996c0cc9b1c95520f82c114d29e29b238aa
+mem 496406528
+stat anon 355356672
+stat kernel 72114176
+slice max 10737418240
+slice anon 1654714368
+slice kernel 1124061184
+";
+
+#[test]
+fn each_other_s_process_memory_is_anon_and_kernel_and_the_shared_cap_s_use_is_its_slice_s() {
+    let scopes = parse(STAT_READING);
+    assert_eq!(scopes.len(), 2);
+    assert_eq!(scopes[0].proc(), Some(2_187_231_232));
+    assert_eq!(scopes[1].proc(), Some(427_470_848));
+    let mut row = json!({});
+    add(
+        &mut row,
+        Ok(STAT_READING.to_owned()),
+        Some(9_844_670_464),
+        0,
+        &mut Last::new(),
+    );
+    assert_eq!(row["own_scope"], "d0f463e1a723");
+    assert_eq!(row["others"][0]["proc"], 427_470_848_u64);
+    assert_eq!(row["others"][0]["mem"], 496_406_528_u64);
+    assert_eq!(
+        row["shared"],
+        json!({"max": 10_737_418_240_u64, "used": 2_778_775_552_u64})
+    );
+    // no single own match: the others unknown, the shared cap still read (it needs no match)
+    let mut row = json!({});
+    add(
+        &mut row,
+        Ok(STAT_READING.to_owned()),
+        Some(1),
+        0,
+        &mut Last::new(),
+    );
+    assert!(row.get("others_unknown").is_some());
+    assert_eq!(row["shared"]["used"], 2_778_775_552_u64);
+    // a slice with no cap (`max`) or a reading without one: no `shared`
+    let uncapped = STAT_READING.replace("slice max 10737418240", "slice max max");
+    let mut row = json!({});
+    add(
+        &mut row,
+        Ok(uncapped),
+        Some(9_844_670_464),
+        0,
+        &mut Last::new(),
+    );
+    assert!(row.get("shared").is_none());
+    let mut row = json!({});
+    add(
+        &mut row,
+        Ok(READING.to_owned()),
+        Some(8_929_959_936),
+        0,
+        &mut Last::new(),
+    );
+    assert!(row.get("shared").is_none());
+    assert!(row["others"][0].get("proc").is_none());
+}
+
+#[test]
+fn the_host_s_command_reads_every_scope_s_memory_stat_and_their_slice_once() {
+    // the command run by sh over a fixture tree laid out as the host's (2026-11-30): two container scopes and a conmon one under
+    // user-1001.slice/user@1001.service/claude.slice/claude-containers.slice
+    let dir = l7r_shared::tempdir::TempDir::new("others-script");
+    let slice = dir.join("user-1001.slice/user@1001.service/claude.slice/claude-containers.slice");
+    put(&slice.join("memory.max"), "10737418240\n");
+    put(
+        &slice.join("memory.stat"),
+        "anon 30\nfile 999\nkernel 4\nkernel_stack 1\n",
+    );
+    for (id, cur, anon) in [("aaa", "100", "10"), ("bbb", "200", "20")] {
+        let scope = slice.join(format!("libpod-{id}.scope"));
+        put(&scope.join("memory.current"), cur);
+        put(
+            &scope.join("memory.stat"),
+            &format!("anon {anon}\nfile 900\nkernel 2\n"),
+        );
+    }
+    put(&slice.join("libpod-conmon-aaa.scope/memory.current"), "1");
+    let script = super::SCRIPT.replace("/sys/fs/cgroup/user.slice", &dir.to_string_lossy());
+    let out = call(&words(&["sh", "-c", &script]), Duration::from_secs(10)).unwrap();
+    let mut scopes = parse(&out);
+    scopes.sort_by(|a, b| a.id.cmp(&b.id));
+    assert_eq!(scopes.len(), 2, "{out}");
+    assert_eq!((scopes[0].mem, scopes[0].proc()), (Some(100), Some(12)));
+    assert_eq!((scopes[1].mem, scopes[1].proc()), (Some(200), Some(22)));
+    assert_eq!(super::shared(&out), Some((10_737_418_240, 34)), "{out}");
+    assert_eq!(out.matches("slice max").count(), 1, "{out}");
+}

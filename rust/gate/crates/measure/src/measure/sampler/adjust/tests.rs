@@ -3,8 +3,8 @@
 use serde_json::{json, Value};
 
 use super::{
-    decide, seen, Adjuster, Seen, Step, HOST_DOWN_S, HOST_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE,
-    SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
+    decide, seen, Adjuster, Seen, Step, COMPILE_PEAK_GIB, HOST_DOWN_S, HOST_UP_S, MEM_MARGIN_GIB,
+    MEM_UP_S, QUIET_S, SLOT_DOWN_S, SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
 };
 use l7r_shared::builder_auto;
 
@@ -20,6 +20,7 @@ fn calm(at: u64) -> Seen {
         busy: Vec::new(),
         held: 3,
         slot: Some(0.5),
+        mem: Some((2.6, 10.0)),
     }
 }
 
@@ -129,6 +130,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             busy: vec![("b".to_owned(), 3.5, 0.0), ("c".to_owned(), 0.0, 2.5)],
             held: 0,
             slot: None,
+            mem: None,
         }
     );
     assert_eq!(
@@ -139,6 +141,7 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
             busy: Vec::new(),
             held: 0,
             slot: None,
+            mem: None,
         }
     );
 }
@@ -248,8 +251,8 @@ fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line()
     let h = hist(10_000, HOST_UP_S, calm);
     let up = decide(&h, 3, 4, None, 10).unwrap();
     assert!(
-        up.why.ends_with(&format!(
-            "build-slot waits under {SLOT_LINE} min a tree-hour for 10 min (0.5 now)"
+        up.why.contains(&format!(
+            "build-slot waits under {SLOT_LINE} min a tree-hour for 10 min (0.5 now) and "
         )),
         "{}",
         up.why
@@ -268,7 +271,7 @@ fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line()
     assert!(decide(&empty, 3, 4, None, 10)
         .unwrap()
         .why
-        .ends_with("(none now)"));
+        .contains("(none now) and "));
 }
 
 /// The clone `common` with a pool of `trees` (each held by `461 T1`) and an event log `log` holding `lines`.
@@ -499,4 +502,77 @@ fn a_log_is_read_only_by_its_whole_lines_and_again_from_its_start_once_rewritten
     assert!((w.within(1_795_694_400.0, 1_795_694_430.0) - 60.0).abs() < 1e-6);
     w.prune(1_795_694_461.0);
     assert!(w.waits.is_empty());
+}
+
+/// A calm sample whose shared cap holds `used` of 10 GiB.
+fn filled(at: u64, used: f64) -> Seen {
+    Seen {
+        mem: Some((used, 10.0)),
+        ..calm(at)
+    }
+}
+
+#[test]
+fn the_shared_memory_cap_short_of_a_compile_s_peak_and_margin_steps_down_at_once_and_back_up_once_it_has_room(
+) {
+    // 461 T257: 2026-11-30 12:45:28Z, character-sheet 8.3 GB of the containers' 10.0 GB cap (memwatch: 9.8 in use)
+    let line = COMPILE_PEAK_GIB + MEM_MARGIN_GIB;
+    let full = hist(10_000, 30, |at| filled(at, 9.8));
+    let step = decide(&full, 4, 4, None, 10).unwrap();
+    assert_eq!(step.to, 3);
+    assert_eq!(
+        step.why,
+        format!("the containers' shared memory cap: 9.80 of 10.00 GiB in use (anon + kernel), 0.20 GiB of room, under a compile's peak {COMPILE_PEAK_GIB} + margin {MEM_MARGIN_GIB} GiB")
+    );
+    // never under the floor, never within the gap
+    assert_eq!(decide(&full, 2, 4, None, 10), None);
+    assert_eq!(
+        decide(&full, 3, 4, Some(10_000 - STEP_GAP_S + 10), 10),
+        None
+    );
+    // just over the line: no step down; just under: one
+    let room_at = |r: f64| hist(10_000, 30, move |at| filled(at, 10.0 - r));
+    assert_eq!(decide(&room_at(line + 0.01), 4, 4, None, 10), None);
+    assert_eq!(decide(&room_at(line - 0.01), 4, 4, None, 10).unwrap().to, 3);
+    // back up only once the room has held for its window: one tight sample inside it holds the count
+    let h = hist(10_000, HOST_UP_S, calm);
+    assert!(MEM_UP_S <= HOST_UP_S);
+    assert_eq!(decide(&h, 3, 4, None, 10).unwrap().to, 4);
+    let mut was = h.clone();
+    let n = was.len();
+    was[n - 3] = filled(was[n - 3].at, 9.8);
+    assert_eq!(decide(&was, 3, 4, None, 10), None);
+    let why = decide(&h, 3, 4, None, 10).unwrap().why;
+    let want = "shared memory room over 3.04 GiB for 10 min (7.40 GiB now)";
+    assert!(why.contains(want), "{why}");
+    // an unread cap (host-diag down, an older sample) holds nothing low
+    let unread = hist(10_000, HOST_UP_S, |at| Seen {
+        mem: None,
+        ..calm(at)
+    });
+    assert_eq!(decide(&unread, 3, 4, None, 10).unwrap().to, 4);
+    assert!(decide(&unread, 3, 4, None, 10)
+        .unwrap()
+        .why
+        .contains("(unread now)"));
+}
+
+#[test]
+fn a_row_s_shared_cap_is_read_in_gib_and_a_step_on_it_records_its_figures() {
+    let row = json!({"shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64}});
+    let s = seen(&row, 5);
+    let (used, max) = s.mem.unwrap();
+    let near = (max - 10.0).abs() < 1e-9 && (used - 9.8).abs() < 1e-6;
+    assert!(near, "{used} {max}");
+    assert_eq!(seen(&json!({"shared": {"used": 1}}), 5).mem, None);
+    let dir = l7r_shared::tempdir::TempDir::new("adjust-mem");
+    let common = dir.join("git");
+    std::fs::create_dir_all(&common).unwrap();
+    let mut a = Adjuster::new();
+    let mut tight = json!({"host": {"io_full": [1.0, 2.0, 1.0]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 10_522_669_875_u64}});
+    let said = a.after(&common, &mut tight, 1_795_694_400, 4, 10).unwrap();
+    let want = "builders 4 -> 3 (ceiling 4): the containers' shared memory cap: 9.80 of 10.00 GiB";
+    assert!(said.contains(want), "{said}");
+    let rec = builder_auto::record(&common).unwrap();
+    assert_eq!(rec["figures"]["shared"]["used"], 10_522_669_875_u64);
 }

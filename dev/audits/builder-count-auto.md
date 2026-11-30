@@ -1,12 +1,12 @@
 ---
 kind: adopted
-title: the builder count steps itself down while another container is busy or the build slots' waits run high, and back up once neither is
-for: the builders at once give way when another container on the host contends for disk and CPU, or when the host's build slots keep its builders waiting (461 T244), and take their trees back when it is done, without the session stepping the count by hand
+title: the builder count steps itself down while another container is busy, the build slots' waits run high or the containers' shared memory cap has no room for a compile, and back up once none is
+for: the builders at once give way when another container on the host contends for disk and CPU, or when the host's build slots keep its builders waiting (461 T244), or when the shared 10.0 GB memory cap every Claude container sits under leaves no room for one more compile (461 T257), and take their trees back when it is done, without the session stepping the count by hand
 measured: 2026-11-30
-measurement: on 2026-11-30 the session stepped from four builders to three by hand when the GM's other container ran; the host reading of about 06:35Z put that container at io full avg60 16.51 and the two idler ones at 1.64 and 4.07 (the 3% line falls between the idle and the compiling); 461 T159's search settled four builders and its stop at host io full avg300 5%; every threshold below is the GM's task line's, unmeasured as a rule; 461 T242 measured the pool trees' build-slot waits at 429 min in the 14.8 h after the three tiers' switch (about 9.7 min a tree-hour at about 3 trees) against 14.3 in the night's 10 h (about 0.4), which SLOT_LINE (3) falls between
-command: make sampler (the stepped count, its ceiling, since when and why); grep builders-auto "$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/lane.jsonl" (each step with its figures, `slot_wait` among them); grep -o '"slot_wait":{[^}]*}' the samples file (each sample's reading); make sampler-report (its steps in the window); make rust-test CRATE=rust/gate/crates/measure (measure::sampler::adjust::tests); make rust-test CRATE=rust/guard/shared (builder_auto, builder_queue's count)
-falsifier: a step down with no other container busy by make sampler-report's lines and the host under 5% (a false reading), the count stepping more than twice an hour (the rule hunting), hand-ins a clock hour at the stepped-down count no better than at the ceiling while the other container ran (the step costs and buys nothing), the count held under the ceiling for an hour after every other container went quiet, or a step down on slot waits with make sampler-report's slot-wait minutes a tree-hour no lower an hour after it (the step buys no less waiting)
-threshold: any of the falsifier's reopens the knobs: OTHER_IO_FULL60_PCT (3), OTHER_CPU_CORES (2), HOST_DOWN_PCT (5) and HOST_DOWN_S (600), HOST_UP_PCT (3) and HOST_UP_S (1200), QUIET_S (600), STEP_GAP_S (600), FLOOR (2), SLOT_LINE (3 min a tree-hour), SLOT_RATE_S (600), SLOT_DOWN_S (600), SLOT_UP_S (600) - each a GUESS
+measurement: on 2026-11-30 the session stepped from four builders to three by hand when the GM's other container ran; the host reading of about 06:35Z put that container at io full avg60 16.51 and the two idler ones at 1.64 and 4.07 (the 3% line falls between the idle and the compiling); 461 T159's search settled four builders and its stop at host io full avg300 5%; every threshold below is the GM's task line's, unmeasured as a rule; 461 T242 measured the pool trees' build-slot waits at 429 min in the 14.8 h after the three tiers' switch (about 9.7 min a tree-hour at about 3 trees) against 14.3 in the night's 10 h (about 0.4), which SLOT_LINE (3) falls between; 461 T249 measured a compile's peak anonymous memory at 0.69 GiB (a crate's build), 0.94 (its cover-build) and 2.54 at the most (a wide build, the tool build) - COMPILE_PEAK_GIB, the one measured knob; at 2026-11-30 12:45Z character-sheet's 8.3 GB took the shared cap to 9.8 GB (memwatch) and memguard killed this container's l7r-guard, which neither the io nor the slot reading sees; the cap is claude-containers.slice's memory.max, 10737418240 bytes read through host-diag 2026-11-30 about 15:10Z, its use anon + kernel of the slice's memory.stat as memwatch counts it (461 T256)
+command: make sampler (the stepped count, its ceiling, since when and why); grep builders-auto "$(git rev-parse --path-format=absolute --git-common-dir)/l7r-lane/lane.jsonl" (each step with its figures, `slot_wait` among them); grep -o '"slot_wait":{[^}]*}' the samples file (each sample's reading); grep -o '"shared":{[^}]*}' the samples file (the shared cap's max and used, bytes); make sampler-report (its steps in the window); make rust-test CRATE=rust/gate/crates/measure (measure::sampler::adjust::tests); make rust-test CRATE=rust/guard/shared (builder_auto, builder_queue's count)
+falsifier: a step down with no other container busy by make sampler-report's lines and the host under 5% (a false reading), the count stepping more than twice an hour (the rule hunting), hand-ins a clock hour at the stepped-down count no better than at the ceiling while the other container ran (the step costs and buys nothing), the count held under the ceiling for an hour after every other container went quiet, or a step down on slot waits with make sampler-report's slot-wait minutes a tree-hour no lower an hour after it (the step buys no less waiting), a memguard kill or a memwatch LOW MEMORY WARNING with the count above the floor and its sample's shared room over COMPILE_PEAK_GIB + MEM_MARGIN_GIB (the margin too small or the reading stale), or the count held down on the cap for an hour while memwatch reads under 7 GB in use (the margin too large)
+threshold: any of the falsifier's reopens the knobs: OTHER_IO_FULL60_PCT (3), OTHER_CPU_CORES (2), HOST_DOWN_PCT (5) and HOST_DOWN_S (600), HOST_UP_PCT (3) and HOST_UP_S (1200), QUIET_S (600), STEP_GAP_S (600), FLOOR (2), SLOT_LINE (3 min a tree-hour), SLOT_RATE_S (600), SLOT_DOWN_S (600), SLOT_UP_S (600), MEM_MARGIN_GIB (0.5), MEM_UP_S (600) - each a GUESS - and COMPILE_PEAK_GIB (2.54, measured by 461 T249; re-measure when a wide build's peak moves)
 cost: one read of the stepped count's file and the sampler's pid and /proc stat each time a reader asks the builder count (the pool-idle Stop guard, make builder-next, a handout); a step writes one small file and one line of the lane's log; a builder fewer for at least ten minutes a step; each sample reads only the event logs' lines written since the last (their ends taken at the sampler's start), a few KB
 last-audited: 2026-11-30
 cadence-days: 7
@@ -26,6 +26,9 @@ covers: SLOT_LINE
 covers: SLOT_RATE_S
 covers: SLOT_DOWN_S
 covers: SLOT_UP_S
+covers: COMPILE_PEAK_GIB
+covers: MEM_MARGIN_GIB
+covers: MEM_UP_S
 ---
 
 461 T231 (the GM 2026-11-30, as T230). After each sample the clone's sampler asks the rule over its last twenty minutes of
@@ -40,6 +43,14 @@ past it adds waiting, not throughput. Each sample carries `slot_wait`: the pool 
 hold, not the lane's nor the correctness tier's tree - `make sampler-report`'s column's waits) in the last ten minutes, over the
 tree-hours its samples held. DOWN one when it has stayed over 3 min a tree-hour for ten minutes; an UP also needs it under the
 line for ten. No tree held is no reading, never over. A wait's line is written at its end, so a long wait counts once it ends.
+
+**The shared memory cap (461 T256, T257).** Every Claude container sits in one slice whose `memory.max` is the 10.0 GB cap the
+laptop's memwatch warns at and memguard kills at; each sample reads it through host-diag as `shared` (`max`, and `used`: the
+slice's anon + kernel, never `memory.current`, which counts file cache the kernel frees - this container read 9.84 GB by it
+against 2.19 by anon + kernel at about 15:10Z). DOWN one at once while `max - used` is under a compile's measured peak (2.54 GiB,
+a wide build, 461 T249) plus a 0.5 GiB margin (a GUESS); an UP also needs that room held for ten minutes. An unread cap is no
+reading, never short. Not weighed per builder: a step is one builder fewer, the gap of ten minutes between steps lets the cap's
+use show it.
 
 **What reads it.** `l7r_shared::builder_queue::builders` - the count `make builder-next`, the pool-idle Stop guard and a
 handout keep filled - takes the recorded count lowered to the stepped one, `L7R_BUILDERS` still over both. NOT the pool's cap nor

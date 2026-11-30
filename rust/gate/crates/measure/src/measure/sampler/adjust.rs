@@ -10,15 +10,20 @@
 //!   T244): under the three tiers the host runs at its build-slot ceiling - 672 min of slot waits in the 14.8 h after the switch
 //!   against 16.5 min in the night's 10 h (461 T242) - so a builder past it adds waiting, not throughput. The reading is the
 //!   waits of the last [`SLOT_RATE_S`] (`slots.rs`) over the trees held in its samples, put on the sample's row as `slot_wait`.
+//! - DOWN ONE, too, at once, while the containers' shared memory cap (461 T257; `others.rs`'s `shared`: the slice's `memory.max`
+//!   less its anon + kernel) leaves less room than a compile's measured peak, [`COMPILE_PEAK_GIB`], plus [`MEM_MARGIN_GIB`]: at
+//!   2026-11-30 12:45Z character-sheet's 8.3 GB took the 10.0 GB cap to 9.8 and memguard killed this container's l7r-guard - a
+//!   limit the disk-pressure and slot-wait readings never see. Unread (no `shared` on the row) is no reading, never short.
 //! - UP ONE once no other container has been busy for [`QUIET_S`], the host's io full avg300 has stayed under [`HOST_UP_PCT`] for
-//!   [`HOST_UP_S`] and the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over).
+//!   [`HOST_UP_S`], the slot waits under [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over) and the shared
+//!   cap's room over the compile's peak and margin for [`MEM_UP_S`].
 //! - BETWEEN: never past the tiers' builders setting (`make builders-set`, the ceiling, read each sample) nor under
 //!   `builder_auto::FLOOR` (two), and no step within [`STEP_GAP_S`] of the last, so a pressure average sees a step before the next.
 //! - AN UNKNOWN READING of the others (`others_unknown`) is no other container seen: the host's own pressure, which includes
 //!   theirs, still steps the count down. A window held needs samples back to its start: a sampler started or rebuilt (its history
 //!   is in its memory) waits a window out before an up or a host step.
 //!
-//! Every threshold is a GUESS knob (`dev/audits/builder-count-auto.md`).
+//! Every threshold is a GUESS knob but [`COMPILE_PEAK_GIB`], measured (`dev/audits/builder-count-auto.md`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -57,6 +62,20 @@ pub const SLOT_DOWN_S: u64 = 600;
 /// The seconds the reading must stay under [`SLOT_LINE`] before a step up. GUESS (461 T244's line, as the down's).
 pub const SLOT_UP_S: u64 = 600;
 
+/// A compile's peak anonymous memory, GiB, the room the shared cap must leave for one more builder. MEASURED (461 T249,
+/// `dev/measurements/2026-11-30/build-slots/results.md`): a wide build's peak was 2.54 GiB at the most (the tool build, T207's
+/// census); a crate's build 0.69 and its cover-build 0.94 - the largest taken, as a builder's next compile may be the wide one.
+pub const COMPILE_PEAK_GIB: f64 = 2.54;
+/// The room, GiB, kept past [`COMPILE_PEAK_GIB`] before the cap is called short. GUESS (461 T257): about the gap between
+/// memwatch's warning (9.8 of 10.0 in use) and the kill, twice over, and under one session's resting `claude` process (0.5 to
+/// 0.7 GB in the 2026-11-30 samples' `top_rss`).
+pub const MEM_MARGIN_GIB: f64 = 0.5;
+/// The seconds the shared cap's room must stay over its line before a step up. GUESS (as [`SLOT_UP_S`]): long enough that a
+/// burst's fall (character-sheet 9.24 to 0.60 GB in ten seconds, 2026-11-30 12:45:41Z) is not read as room before it holds.
+pub const MEM_UP_S: u64 = 600;
+/// Bytes in a GiB.
+const GIB: f64 = 1_073_741_824.0;
+
 /// One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Seen {
@@ -68,6 +87,21 @@ pub struct Seen {
     pub held: usize,
     /// The build-slot wait minutes a tree-hour of the last [`SLOT_RATE_S`]; none where no tree was held.
     pub slot: Option<f64>,
+    /// The containers' shared memory cap: `(used, max)` GiB, used its anon + kernel; none where unread (461 T257).
+    pub mem: Option<(f64, f64)>,
+}
+
+impl Seen {
+    /// The shared cap's room, GiB; none where unread.
+    fn room(&self) -> Option<f64> {
+        self.mem.map(|(used, max)| max - used)
+    }
+
+    /// Whether the shared cap leaves less room than a compile's peak plus the margin (unread: never).
+    fn mem_short(&self) -> bool {
+        self.room()
+            .is_some_and(|r| r < COMPILE_PEAK_GIB + MEM_MARGIN_GIB)
+    }
 }
 
 /// A sample's row read as [`Seen`] at `at`.
@@ -87,12 +121,21 @@ pub fn seen(row: &Value, at: u64) -> Seen {
         .collect();
     let held = row["held"].as_array().map_or(0, Vec::len);
     let slot = row["slot_wait"]["per_tree_hour"].as_f64();
+    #[expect(clippy::cast_precision_loss, reason = "bytes as GiB")]
+    let mem = match (
+        row["shared"]["used"].as_u64(),
+        row["shared"]["max"].as_u64(),
+    ) {
+        (Some(used), Some(max)) => Some((used as f64 / GIB, max as f64 / GIB)),
+        _ => None,
+    };
     Seen {
         at,
         host300,
         busy,
         held,
         slot,
+        mem,
     }
 }
 
@@ -132,7 +175,8 @@ pub fn decide(
     let slot_hot = held(hist, now.at, SLOT_DOWN_S, every, |s| {
         s.slot.is_some_and(|r| r > SLOT_LINE)
     });
-    if count > floor && (!now.busy.is_empty() || host_hot || slot_hot) {
+    let mem_short = now.mem_short();
+    if count > floor && (!now.busy.is_empty() || host_hot || slot_hot || mem_short) {
         let mut why = String::new();
         for (id, io, cores) in &now.busy {
             let _ = write!(why, "{}another container ({id}) busy: io full avg60 {io:.1}% (over {OTHER_IO_FULL60_PCT}), {cores:.2} cores (over {OTHER_CPU_CORES})", if why.is_empty() { "" } else { "; " });
@@ -155,6 +199,14 @@ pub fn decide(
                 now.slot.unwrap_or(0.0)
             );
         }
+        if let (true, Some((used, max))) = (mem_short, now.mem) {
+            let _ = write!(
+                why,
+                "{}the containers' shared memory cap: {used:.2} of {max:.2} GiB in use (anon + kernel), {:.2} GiB of room, under a compile's peak {COMPILE_PEAK_GIB} + margin {MEM_MARGIN_GIB} GiB",
+                if why.is_empty() { "" } else { "; " },
+                max - used
+            );
+        }
         return Some(Step { to: count - 1, why });
     }
     let quiet = held(hist, now.at, QUIET_S, every, |s| s.busy.is_empty());
@@ -164,12 +216,16 @@ pub fn decide(
     let slot_calm = held(hist, now.at, SLOT_UP_S, every, |s| {
         !s.slot.is_some_and(|r| r > SLOT_LINE)
     });
+    let mem_roomy = held(hist, now.at, MEM_UP_S, every, |s| !s.mem_short());
+    let room_now = now
+        .room()
+        .map_or_else(|| "unread".to_owned(), |r| format!("{r:.2} GiB"));
     let slot_now = now
         .slot
         .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
-    (count < ceiling && quiet && host_calm && slot_calm).then(|| Step {
+    (count < ceiling && quiet && host_calm && slot_calm && mem_roomy).then(|| Step {
         to: count + 1,
-        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now) and build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60),
+        why: format!("no other container busy for {} min, host io full avg300 under {HOST_UP_PCT}% for {} min ({:.1}% now), build-slot waits under {SLOT_LINE} min a tree-hour for {} min ({slot_now} now) and shared memory room over {:.2} GiB for {} min ({room_now} now)", QUIET_S / 60, HOST_UP_S / 60, now.host300.unwrap_or(0.0), SLOT_UP_S / 60, COMPILE_PEAK_GIB + MEM_MARGIN_GIB, MEM_UP_S / 60),
     })
 }
 
@@ -251,7 +307,7 @@ impl Adjuster {
 fn write(common: &Path, row: &Value, at: u64, from: usize, ceiling: usize, step: &Step) -> String {
     let utc = super::utc(at);
     let figures = json!({"host": row.get("host"), "own": row.get("own"), "others": row.get("others"),
-        "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait")});
+        "others_unknown": row.get("others_unknown"), "slot_wait": row.get("slot_wait"), "shared": row.get("shared")});
     let rec = json!({"count": step.to, "ceiling": ceiling, "at": at, "utc": utc, "from": from, "why": step.why, "figures": figures});
     let _ = std::fs::write(builder_auto::path(common), format!("{rec}\n"));
     let line = json!({"knob": "builders-auto", "from": from.to_string(), "to": step.to.to_string(), "why": step.why,

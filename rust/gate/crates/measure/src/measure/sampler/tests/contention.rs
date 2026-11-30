@@ -100,7 +100,8 @@ fn status_names_the_stepped_count_and_the_report_shows_the_others_beneath_its_ta
         ),
         row(
             10,
-            json!({"others": [{"id": "bbbbbbbbbbbb", "io_full": [0.0, 2.5, 0.0], "cpu_cores": 0.5}]}),
+            json!({"others": [{"id": "bbbbbbbbbbbb", "io_full": [0.0, 2.5, 0.0], "cpu_cores": 0.5}, {"id": "cccccccccccc", "mem": 9_663_676_416_u64, "proc": 2_147_483_648_u64}],
+                "shared": {"max": 10_737_418_240_u64, "used": 9_663_676_416_u64}}),
         ),
         row(
             20,
@@ -121,8 +122,11 @@ fn status_names_the_stepped_count_and_the_report_shows_the_others_beneath_its_ta
     for want in [
         "    io full avg60: host 6.0 / 6.0 %, own 4.0 / 4.0 %, host over own 2.0 / 2.0 %",
         "    cpu some avg60: host 2.0 / 2.0 %, own - %, host over own - %",
-        "1 seen; 1 samples unknown, the last: host-diag: timed out after 5000 ms",
+        "2 seen; 1 samples unknown, the last: host-diag: timed out after 5000 ms",
         "    bbbbbbbbbbbb | 2 | 9.5 / 16.5 | 0.50 / 0.50 | 1.00",
+        // 461 T256: process memory (anon + kernel) where read, never the file cache memory.current holds
+        "    cccccccccccc | 1 | - | - | 2.00",
+        "  the containers' shared memory cap (461 T256; anon + kernel of their slice): 1 samples, used 9.00 / 9.00 GiB median / max of 10.00, least room 1.00 GiB",
         "the lane log's builders-auto lines): 1\n    2026-11-26T12:00:10Z 4 -> 3: busy",
     ] {
         assert!(out.contains(want), "{want}\n{out}");

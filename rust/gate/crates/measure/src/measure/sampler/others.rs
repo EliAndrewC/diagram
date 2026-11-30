@@ -13,6 +13,18 @@
 //!   whose `memory.current` is within [`OWN_WITHIN`] of the cgroup's own, read just after the call; every other is an `others` entry:
 //!   its scope id's first 12, `mem`, `io_full` and `cpu_some` (`[avg10, avg60, avg300]`), `cpu_us` and - from the sampler's last
 //!   reading of the same scope - `cpu_cores`, the cores it used between the two; `rbytes` and `wbytes` summed over its devices.
+//! - THE SHARED MEMORY CAP (461 T256): every Claude container sits in one slice (`claude-containers.slice`) whose `memory.max`
+//!   (10 GiB, read 2026-11-30) is the cap the laptop's memwatch warns at and memguard kills at. What fills it is PROCESS memory:
+//!   `anon` + `kernel` of `memory.stat`, as memwatch counts it ("not counting caches"), never `memory.current`, which counts the
+//!   file cache the kernel frees on demand (2026-11-30 about 15:10Z: this container's `memory.current` 9.84 GB, its anon + kernel
+//!   2.19). Each `others` entry carries `proc` (its anon + kernel) beside `mem`, and the row `shared`: the slice's `max` and
+//!   `used` (its anon + kernel, the conmon scopes' included) - read whether or not this container's scope is matched.
+//!
+//! WHY 461 T256's 8.3 GB SEEMED MISSED: it was not. The reading sees every scope (four libpod scopes, depth 5 under
+//! `user.slice`, inside [`SCRIPT`]'s depth of 7; no second slice): character-sheet (`442119b53894`) read 8.05, 9.20 and 9.24 GB
+//! by `memory.current` at 12:45:17, 12:45:28 and 12:45:41Z, then 0.60 at 12:45:51Z once memguard's kill and the burst ended; the
+//! 12:46:02Z sample the task line compared (0.79) came after the fall, and memwatch's event names its minute only (07:45 local).
+//! What was wrong is the measure: `memory.current` is not what the cap counts.
 //!
 //! UNKNOWN, NEVER A HANG: no `host-diag`, a call that fails, says nothing or runs past [`TIMEOUT_MS`] (its process group killed),
 //! and a reading where no scope or two match this container, is `others_unknown` with why, and no `others`. A sample still lands on
@@ -38,8 +50,9 @@ pub const TIMEOUT_MS: u64 = 5000;
 /// 2%"). GUESS: the two figures are read about 0.2 s apart, and this container's moved under 1% a second in the 2026-11-30 reading.
 pub const OWN_WITHIN: f64 = 0.02;
 
-/// The command the host runs: each scope a `scope <id>` line, then its figures, every figure's line prefixed.
-pub const SCRIPT: &str = r#"for d in $(find /sys/fs/cgroup/user.slice -maxdepth 7 -name 'libpod-*.scope' ! -name '*conmon*' 2>/dev/null); do b=${d##*/libpod-}; echo "scope ${b%.scope}"; echo "mem $(cat $d/memory.current 2>/dev/null)"; sed 's/^/io /' $d/io.pressure 2>/dev/null; sed 's/^/cpu /' $d/cpu.pressure 2>/dev/null; grep '^usage_usec' $d/cpu.stat 2>/dev/null; sed 's/^/iostat /' $d/io.stat 2>/dev/null; done"#;
+/// The command the host runs: each scope a `scope <id>` line, then its figures, every figure's line prefixed; then each slice the
+/// scopes sit in, its `slice max`, `slice anon` and `slice kernel` lines (461 T256).
+pub const SCRIPT: &str = r#"L=$(find /sys/fs/cgroup/user.slice -maxdepth 7 -name 'libpod-*.scope' ! -name '*conmon*' 2>/dev/null); for d in $L; do b=${d##*/libpod-}; echo "scope ${b%.scope}"; echo "mem $(cat $d/memory.current 2>/dev/null)"; grep -E '^(anon|kernel) ' $d/memory.stat 2>/dev/null | sed 's/^/stat /'; sed 's/^/io /' $d/io.pressure 2>/dev/null; sed 's/^/cpu /' $d/cpu.pressure 2>/dev/null; grep '^usage_usec' $d/cpu.stat 2>/dev/null; sed 's/^/iostat /' $d/io.stat 2>/dev/null; done; for p in $(for d in $L; do echo ${d%/*}; done | sort -u); do echo "slice max $(cat $p/memory.max 2>/dev/null)"; grep -E '^(anon|kernel) ' $p/memory.stat 2>/dev/null | sed 's/^/slice /'; done"#;
 
 /// A pressure file's `[avg10, avg60, avg300]` on its `kind` (`some`, `full`) line.
 #[must_use]
@@ -89,6 +102,35 @@ pub struct Scope {
     pub cpu_us: Option<u64>,
     pub rbytes: u64,
     pub wbytes: u64,
+    /// `memory.stat`'s `anon` and `kernel` (461 T256).
+    pub anon: Option<u64>,
+    pub kernel: Option<u64>,
+}
+
+impl Scope {
+    /// Its process memory, as the shared cap counts it: `anon` + `kernel` (the module's note); none where either is unread.
+    #[must_use]
+    pub fn proc(&self) -> Option<u64> {
+        Some(self.anon? + self.kernel?)
+    }
+}
+
+/// The containers' slice as [`SCRIPT`]'s output gives it: `(max, used)`, its `memory.max` and its anon + kernel; none where it
+/// has no cap (`max`), a figure is unread, or the scopes sit in more than one slice (which one caps them is not known).
+#[must_use]
+pub fn shared(text: &str) -> Option<(u64, u64)> {
+    let lines: Vec<&str> = text
+        .lines()
+        .filter_map(|l| l.strip_prefix("slice "))
+        .collect();
+    let get = |key: &str| -> Option<u64> {
+        let mut found = lines
+            .iter()
+            .filter_map(|l| l.strip_prefix(key)?.strip_prefix(' '));
+        let one = found.next()?;
+        found.next().is_none().then(|| one.trim().parse().ok())?
+    };
+    Some((get("max")?, get("anon")? + get("kernel")?))
 }
 
 /// [`SCRIPT`]'s output as its scopes, in order.
@@ -108,6 +150,8 @@ pub fn parse(text: &str) -> Vec<Scope> {
                 cpu_us: None,
                 rbytes: 0,
                 wbytes: 0,
+                anon: None,
+                kernel: None,
             });
             continue;
         }
@@ -117,6 +161,11 @@ pub fn parse(text: &str) -> Vec<Scope> {
             "io" => s.io_full = s.io_full.or_else(|| avgs(rest, "full")),
             "cpu" => s.cpu_some = s.cpu_some.or_else(|| avgs(rest, "some")),
             "usage_usec" => s.cpu_us = rest.trim().parse().ok(),
+            "stat" => match rest.split_once(' ') {
+                Some(("anon", n)) => s.anon = n.trim().parse().ok(),
+                Some(("kernel", n)) => s.kernel = n.trim().parse().ok(),
+                _ => {}
+            },
             "iostat" => {
                 for w in rest.split_whitespace() {
                     let n = |k: &str| w.strip_prefix(k).and_then(|v| v.parse::<u64>().ok());
@@ -204,7 +253,12 @@ pub fn add(
         return;
     };
     let scopes = match got {
-        Ok(text) => parse(&text),
+        Ok(text) => {
+            if let Some((max, used)) = shared(&text) {
+                fields.insert("shared".to_owned(), json!({"max": max, "used": used}));
+            }
+            parse(&text)
+        }
         Err(why) => {
             fields.insert(
                 "others_unknown".to_owned(),
@@ -235,7 +289,7 @@ pub fn add(
     fields.insert("own_scope".to_owned(), Value::from(short(&me)));
     let mut others = Vec::new();
     for s in scopes.iter().filter(|s| s.id != me) {
-        let mut o = json!({"id": short(&s.id), "mem": s.mem, "io_full": s.io_full, "cpu_some": s.cpu_some, "cpu_us": s.cpu_us,
+        let mut o = json!({"id": short(&s.id), "mem": s.mem, "proc": s.proc(), "io_full": s.io_full, "cpu_some": s.cpu_some, "cpu_us": s.cpu_us,
             "rbytes": s.rbytes, "wbytes": s.wbytes});
         if let (Some(us), Some((t0, us0))) = (s.cpu_us, last.get(&s.id)) {
             if at > *t0 && us >= *us0 {

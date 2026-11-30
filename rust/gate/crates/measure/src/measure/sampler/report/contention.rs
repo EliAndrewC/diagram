@@ -1,7 +1,8 @@
 //! THE OTHER CONTAINERS IN THE REPORT (feature 461 T230): beneath the table, the host's pressure beside this container's own and
 //! their gap (host well above own is another container's load), then each other container the samples saw through `host-diag` -
-//! its samples, io full avg60 and CPU cores median and max, its peak memory - and how many samples could not read the others, with
-//! the last reason; and the builder count's steps in the window (461 T231: the lane log's `builders-auto` knob lines).
+//! its samples, io full avg60 and CPU cores median and max, its peak process memory (anon + kernel, 461 T256; `memory.current`
+//! in a sample before it) - and how many samples could not read the others, with the last reason; the containers' shared memory
+//! cap, its use median and max and its least room (461 T256); and the builder count's steps in the window (461 T231: the lane log's `builders-auto` knob lines).
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
@@ -91,7 +92,12 @@ fn others(window: &[Sample]) -> String {
             e.0 += 1;
             e.1.extend(o["io_full"][1].as_f64());
             e.2.extend(o["cpu_cores"].as_f64());
-            e.3 = e.3.max(o["mem"].as_f64().unwrap_or(0.0));
+            e.3 = e.3.max(
+                o["proc"]
+                    .as_f64()
+                    .or_else(|| o["mem"].as_f64())
+                    .unwrap_or(0.0),
+            );
         }
     }
     let last = if why.is_empty() {
@@ -101,7 +107,7 @@ fn others(window: &[Sample]) -> String {
     };
     let _ = writeln!(out, "  other containers (host-diag; this one is the scope whose memory.current matches its own within 2%): {} seen; {unknown} samples unknown{last}", seen.len());
     if !seen.is_empty() {
-        let _ = writeln!(out, "    scope | samples | io full avg60 % median / max | cpu cores median / max | memory GiB peak");
+        let _ = writeln!(out, "    scope | samples | io full avg60 % median / max | cpu cores median / max | process memory GiB peak (anon + kernel)");
     }
     for (id, (n, mut io, mut cores, mem)) in seen {
         let _ = writeln!(
@@ -112,7 +118,32 @@ fn others(window: &[Sample]) -> String {
             mem / GIB
         );
     }
+    out.push_str(&shared(window));
     out
+}
+
+/// The containers' shared memory cap over the window (461 T256): its samples, use median and max, the cap, and the least room.
+fn shared(window: &[Sample]) -> String {
+    let (mut used, mut cap, mut least) = (Vec::new(), 0.0_f64, f64::INFINITY);
+    for s in window {
+        let Some(sh) = s.row.get("shared") else {
+            continue;
+        };
+        let (Some(u), Some(m)) = (sh["used"].as_f64(), sh["max"].as_f64()) else {
+            continue;
+        };
+        used.push(u / GIB);
+        cap = cap.max(m / GIB);
+        least = least.min((m - u) / GIB);
+    }
+    if used.is_empty() {
+        return String::new();
+    }
+    let n = used.len();
+    format!(
+        "  the containers' shared memory cap (461 T256; anon + kernel of their slice): {n} samples, used {} GiB median / max of {cap:.2}, least room {least:.2} GiB\n",
+        mm(&mut used, 2)
+    )
 }
 
 /// The builder count's own steps in the window (the lane log's `builders-auto` knob lines).
