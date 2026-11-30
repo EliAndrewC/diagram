@@ -67,3 +67,13 @@ audit entries, the hook suites in full, the dependents' tests, the message check
 <!-- SOURCE: GM NOTES -->
 > yes please make that change also in the way that bypasses our usual processes, i.e. expiditing it, sincethat willspeed everything else up too
 <!-- END SOURCE -->
+
+## The GM, 2026-11-29 (evening): the develop-to-main promotion's time, and its low-hanging fruit
+
+<!-- SOURCE: GM NOTES -->
+> Okay, can you show me some breakdowns of the time of our develop to main promotions?  I'm interested in whether there is any similar low-hanging fruit there, though I realize the develop to main promotion is still very much a work in progress,.
+<!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> no, please DO just plow full steam ahead without worrying about usage
+<!-- END SOURCE -->
