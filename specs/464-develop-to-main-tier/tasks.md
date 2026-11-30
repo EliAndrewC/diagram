@@ -63,3 +63,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T116 make hooks-test HOOKS_OWN=<rev> given on the command line reaches tests/hooks/parts.sh's nested make hooks-test runs through MAKEFLAGS, in fixture repos with no such rev, so parts.sh.3 goes 8 passed, 16 failed (each 'HOOKS_OWN=develop has no merge base'); the tier's hooks-changed (a target-specific HOOKS_OWN = develop) does not leak - parts.sh should drop HOOKS_OWN from MAKEFLAGS/env for its fixture runs (found by 464 T101, 2026-11-30)
       research: rendering
+- [ ] T117 [bugfix] a builder's Stop is held asking for make decide and a plan review though review-tier develop-to-main owes neither (464 T113's builder, 2026-11-30 ~05:50Z, escaped with STOP_OK): the set-down or builder-stop rule reads a started task's plan section as owed regardless of the tier; at review-tier past builder it owes none (make decide itself says so)
+      research: rendering
