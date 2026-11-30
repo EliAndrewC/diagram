@@ -96,6 +96,13 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/049-T116-T116.md` | 671 |
 | tasks-done.md | `tasks-done/050-T183-T183.md` | 469 |
 | tasks-done.md | `tasks-done/051-T186-T186.md` | 764 |
+| tasks-done.md | `tasks-done/052-T210-T212.md` | 1690 |
+| tasks-done.md | `tasks-done/053-T211-T211.md` | 708 |
+| tasks-done.md | `tasks-done/054-T214-T214.md` | 736 |
+| tasks-done.md | `tasks-done/055-T215-T215.md` | 739 |
+| tasks-done.md | `tasks-done/056-T216-T216.md` | 767 |
+| tasks-done.md | `tasks-done/057-T217-T217.md` | 739 |
+| tasks-done.md | `tasks-done/058-T218-T218.md` | 834 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
