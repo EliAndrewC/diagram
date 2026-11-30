@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "5",
-    "why": "461 T159's search, step 5 re-run (the GM 2026-11-29: 'I thought we were still experimenting with that'): the first run's io full 12-20% was taken under T207's 2-second census and per-tree tool builds, which T213 (now on develop) removes",
+    "state": "4",
+    "why": "461 T159's search: step 5 failed twice on disk throughput - first run io full 12-20% (2026-11-29 ~23:15Z); re-run after T213 io full 10.7% over 610 s, 38 of 61 reads past 5%, avg300 8.9 already at its start (461 T214, dev/measurements/2026-11-30/461-t214-tools-share) - the count settles at four",
     "who": "Eli Courtwright",
-    "utc": "2026-11-30T00:19:30Z"
+    "utc": "2026-11-30T01:00:06Z"
   }
 }
