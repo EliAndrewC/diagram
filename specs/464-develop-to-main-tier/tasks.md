@@ -41,3 +41,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
       research: rendering
+- [ ] T126 [bugfix] a carried stops: no finding on a RED fix-up check is answered but never filed: tier_review::fixed writes every stops: no id (the fix-up's own, and since 464 T124 an OPEN one) into the fixed line's carried, which answered() counts, while the lane's review fixed (rust/gate/crates/lane/src/review.rs) files them through carry() only on the green branch - so beside a stops: yes line they vanish from the record (lane-26's f48 named the same; the code still does it). Fix: file carried findings whenever the fixed line records them, or write carried only on a green check; pin the red-with-carried case in lane/src/review/tests.rs
+      research: rendering

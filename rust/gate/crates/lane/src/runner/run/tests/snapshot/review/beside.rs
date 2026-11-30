@@ -131,7 +131,7 @@ fn the_second_gate_runs_beside_the_fix_up_check_and_an_ejecting_reply_reads_it()
     assert_eq!(beside[1]["n"], 2);
     assert_eq!(beside[1]["done"], 0);
     assert_eq!(open(&w).state.to_string(), "awaiting its tier review");
-    let said = "OPEN f1 | the empty case still fails\nVERDICT: FINDINGS\n";
+    let said = "OPEN f1 | stops: yes | the empty case still fails\nVERDICT: FINDINGS\nSTOPS: yes\n";
     assert_eq!(check(&w, "lane-1", &fixed, said), 1);
     assert_eq!(step(&l), Ok(true));
     // attempt 2 read off the second gate; the rest, attempt 3, gated and pushed by `make land`

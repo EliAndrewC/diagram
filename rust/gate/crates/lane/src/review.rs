@@ -21,6 +21,8 @@
 //!   A finding on the fix-up's own commit marked `stops: no` (464 T64, the round arbiter's ask:lane-24-fixup) is CARRIED: the batch
 //!   stays green for it, so the runner lands it, and each is filed as a task line (`make task-add`'s own code, [`file_task`]) under
 //!   the feature the answered findings share, else [`HOME`] - in place of the hand-written `fixed` line of 2026-11-29 (lane-24).
+//!   An open finding the check leaves `OPEN ... | stops: no` (464 T124: a stale task line, a scope point; lane-34's f56) is carried
+//!   the same way, filed under its own change's feature.
 //! - `state <batch>`: `owed`, `red` with its units (`review <id> <class>`, each one a fix-up pass fixes, FR-004) or `green`, exit
 //!   0 only on green - what the batch asks before it moves `main` ("`main` moves only on a green batch, the review included").
 //!
@@ -634,7 +636,8 @@ fn fixed(
 }
 
 /// A green fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task
-/// named, and where a filing failed, the `make task-add` to run by hand - exit 1, the batch still green.
+/// named, and where a filing failed, the `make task-add` to run by hand - exit 1, the batch still green. The open findings it left
+/// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
 fn carry(
     log: &[serde_json::Value],
     batch: &str,
@@ -644,15 +647,30 @@ fn carry(
     (tree, file): (&Path, FileTask),
     mut said: String,
 ) -> (String, i32) {
-    let feature = home(log, batch, &c.answered);
-    let mut code = 0;
-    for (id, f) in ids.iter().zip(&c.found) {
+    let short = &commit[..commit.len().min(10)];
+    let own = ids.iter().zip(&c.found).map(|(id, f)| {
         let title = format!(
-            "the tier review of batch {batch}: the fix-up {}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
-            &commit[..commit.len().min(10)],
+            "the tier review of batch {batch}: the fix-up {short}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
             f.class.word(),
             f.text
         );
+        (id.clone(), home(log, batch, &c.answered), title)
+    });
+    let left = c.carried.iter().map(|(id, why)| {
+        let line = log
+            .iter()
+            .find(|l| l["event"] == "finding" && l["batch"] == batch && l["id"] == id.as_str());
+        let field = |k: &str| line.and_then(|l| l[k].as_str()).unwrap_or_default().to_owned();
+        let feature = Some(field("feature")).filter(|f| !f.is_empty()).unwrap_or_else(|| HOME.to_owned());
+        let title = format!(
+            "the tier review of batch {batch}: finding {id} ({}, left open by the fix-up {short}, stops: no; carried, 464 T124) - {}; the check: {why}",
+            field("class"),
+            field("text")
+        );
+        (id.clone(), feature, title)
+    });
+    let mut code = 0;
+    for (id, feature, title) in own.chain(left).collect::<Vec<_>>() {
         match file(tree, &feature, &title) {
             Ok(task) => {
                 let _ = writeln!(said, "  carried: {id} filed as {feature} {task}");

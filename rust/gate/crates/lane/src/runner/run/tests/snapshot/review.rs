@@ -285,7 +285,7 @@ fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_recor
             &w,
             "lane-1",
             &fixed,
-            "ANSWERED f1 | covered\nVERDICT: CLEAR\n"
+            "ANSWERED f1 | covered\nVERDICT: CLEAR\nSTOPS: no\n"
         ),
         0
     );
@@ -354,7 +354,7 @@ fn a_spent_red_review_beside_a_gate_red_placed_on_no_change_ejects_the_finding_s
             &w,
             "lane-1",
             &fixed,
-            "OPEN f1 | still\nOPEN f2 | still\nVERDICT: FINDINGS\n"
+            "OPEN f1 | stops: yes | still\nOPEN f2 | stops: yes | still\nVERDICT: FINDINGS\nSTOPS: yes\n"
         ),
         1
     );
@@ -558,7 +558,7 @@ fn a_finding_the_fix_up_check_leaves_open_ejects_its_change_and_the_rest_lands()
             &w,
             "lane-1",
             &fixed,
-            "OPEN f1 | the empty case still fails\nVERDICT: FINDINGS\n"
+            "OPEN f1 | stops: yes | the empty case still fails\nVERDICT: FINDINGS\nSTOPS: yes\n"
         ),
         1
     );
@@ -597,7 +597,7 @@ fn a_restarted_runner_ejects_the_open_finding_s_change_when_the_check_names_the_
     assert_eq!(step(&l), Ok(true));
     let fixed = fix_up(&w, "lane-1");
     assert_eq!(step(&l), Ok(true));
-    let said = "OPEN f1 | still ticked\nVERDICT: FINDINGS\n";
+    let said = "OPEN f1 | stops: yes | still ticked\nVERDICT: FINDINGS\nSTOPS: yes\n";
     // a check under another commit than the fix-up the owed line waits on is refused, saying which
     let file = w.dir.path().join("check-other.md");
     std::fs::write(&file, said).unwrap();
@@ -646,7 +646,7 @@ fn a_fix_up_a_cut_drops_is_voided_and_its_finding_s_change_is_ejected() {
             &w,
             "lane-1",
             &fixed,
-            "ANSWERED f1 | fixed\nVERDICT: CLEAR\n"
+            "ANSWERED f1 | fixed\nVERDICT: CLEAR\nSTOPS: no\n"
         ),
         0
     );
@@ -718,7 +718,7 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
             &w,
             "lane-1",
             &fixed,
-            "OPEN f1 | still there\nVERDICT: FINDINGS\n"
+            "OPEN f1 | stops: yes | still there\nVERDICT: FINDINGS\nSTOPS: yes\n"
         ),
         1
     );
