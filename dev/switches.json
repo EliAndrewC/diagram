@@ -30,9 +30,9 @@
     "utc": "2026-11-29T08:46:52Z"
   },
   "builders": {
-    "state": "3",
-    "why": "disk contention: the GM is running unrelated development in another container on the host (2026-11-30 ~05:00Z); io full avg300 9.1%, avg10 30%, past 461 T159's 5% stop at four builders - back to four when io full avg300 falls under 5%",
+    "state": "4",
+    "why": "the GM's other container finished (its io full avg60 5.11 -> 0.21 via host-diag, 06:02Z); host io full avg300 5.07, 4.34 of it this container's",
     "who": "Eli Courtwright",
-    "utc": "2026-11-30T04:46:46Z"
+    "utc": "2026-11-30T06:03:01Z"
   }
 }
