@@ -121,3 +121,45 @@ fn a_develop_start_off_staged_files_nothing_onto_staging() {
     assert!(!said.stderr.contains("file-staged"), "{}", said.stderr);
     assert_eq!(git(&root, &["rev-parse", STAGING]), main);
 }
+
+/// 464 T155: at `staged`, a sync merge the door refuses to file stops the handout naming `make file-staged`, `staging` unmoved.
+#[test]
+fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
+    let (dir, root) = world("pool-sync-refused");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let refusing = dir.join("land-doors-refusing");
+    l7r_gate_core::write_executable(
+        &refusing,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: STOPPED' >&2; exit 1; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = refusing.to_string_lossy().into_owned();
+    let filed = git(&root, &["rev-parse", "HEAD"]);
+    git(&root, &["update-ref", "refs/heads/develop", &filed]);
+    commit(&root, "scripts/ticked.py", "ticked = 1\n");
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&root, &["reset", "-q", "--hard", &filed]);
+    commit(&root, "scripts/handed.py", "handed = 1\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let handed = git(&root, &["rev-parse", "HEAD"]);
+    git(
+        &root,
+        &["merge", "-q", "--no-edit", "refs/remotes/origin/main"],
+    );
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 2);
+    assert!(said
+        .stderr
+        .contains("the clone's sync merge could not be filed onto staging"));
+    assert!(said.stderr.contains("file-staged: STOPPED"));
+    // the sync merge is not filed (the take of main moved staging on its own)
+    let synced = git(&root, &["rev-parse", "HEAD"]);
+    assert_ne!(git(&root, &["rev-parse", STAGING]), synced);
+    assert_ne!(handed, synced);
+}

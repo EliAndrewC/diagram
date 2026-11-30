@@ -45,3 +45,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T156 [bugfix] make task-withdraw reads a spec-only commit whose subject names the task as that task's code ('T251's code is carried in the clone (the commit "461 T251 moved to 462 T625; ...")', 2026-11-30 ~14:05Z) and refuses, though the commit touched only tasks.md and request.md: count as code only commits that change files outside specs/, dev/audits and the ledger
       research: rendering
+- [ ] T157 develop's own reds at cc8c0845a6, met re-checking T155's hand-in (none in a file T155 changed): land eject_revert/tests.rs:889 no_reader_of_the_review_ledger... fails - 464 T156 made rust/gate/crates/task/src/task_withdraw.rs a dev/review-ledger.md reader not written into LEDGER_READERS; measure lint sampler/adjust/tests.rs:518 assert!(MEM_UP_S <= HOST_UP_S) is clippy::assertions_on_constants (make it a const assert); measure cover sampler/others.rs:167 (the memory.stat tag match's other arm) and sampler/report/contention.rs:133 (a shared row with no used/max); guard cover coordinator_hooks/logs.rs:43
+      research: rendering

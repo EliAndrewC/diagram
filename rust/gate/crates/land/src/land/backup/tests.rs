@@ -451,10 +451,7 @@ fn an_https_origin_with_the_token_or_a_credential_file_is_pushed() {
             .as_str()
             .unwrap_or_default()
             .to_owned();
-        assert!(
-            !last.contains("credential") && !last.contains("Username"),
-            "{tag}: {last}"
-        );
+        assert!(!last.contains("credential") && !last.contains("Username"));
     }
 }
 
@@ -496,4 +493,12 @@ fn the_command_line_says_a_push_not_tried_for_want_of_a_credential() {
     // the real reader runs on a tree with no secrets of its own; its answer (perhaps the host's) is never shown
     let (_dir, root, _origin) = with_origin("backup-token-read");
     let _ = super::github_token(&root).len();
+}
+
+#[test]
+fn a_git_that_does_not_start_is_said() {
+    assert_eq!(
+        super::spawn_failed(std::io::Error::other("gone")),
+        "git: gone"
+    );
 }

@@ -497,8 +497,7 @@ fn the_report_file_passes_as_the_handoff_does() {
             );
             assert_eq!(
                 verdict(&input),
-                Some(Said::Handoff(report.display().to_string())),
-                "{tokens} {tool}"
+                Some(Said::Handoff(report.display().to_string()))
             );
         }
         for file in [
@@ -511,11 +510,7 @@ fn the_report_file_passes_as_the_handoff_does() {
                 "Write",
                 json!({"file_path": file, "content": "x"}),
             );
-            assert!(
-                !matches!(verdict(&input), Some(Said::Handoff(_)) | None),
-                "{tokens} {}",
-                file.display()
-            );
+            assert!(!matches!(verdict(&input), Some(Said::Handoff(_)) | None));
         }
     }
 }

@@ -50,6 +50,8 @@ fn a_kill_of_either_runner_is_refused() {
         "pkill l7r-gate",
         "killall l7r-gate",
         "pkill -f 'lane --wor[k]'",
+        // a line no shell parse reads is read by its words
+        "kill 100 'unclosed",
     ] {
         assert_eq!(ask(cmd, &p), Some(KILL), "{cmd}");
     }
@@ -71,6 +73,9 @@ fn a_kill_of_anything_else_or_a_mention_passes() {
         "grep -n 'kill 100' notes.txt",
         "make lane-stop NOW=1",
         "git commit -m 'kill 100'",
+        // a pattern no regex reads is matched as text; a piece that is all assignments names no command
+        "pkill -f '*lane'",
+        "X=1; kill 300",
     ] {
         assert_eq!(ask(cmd, &p), None, "{cmd}");
     }

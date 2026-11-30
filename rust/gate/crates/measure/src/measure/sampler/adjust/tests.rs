@@ -240,10 +240,7 @@ fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
         ..slotted(at, Some(over))
     });
     let why = decide(&both, 4, 4, None, 10).unwrap().why;
-    assert!(
-        why.starts_with("host io full") && why.contains("; build-slot waits over"),
-        "{why}"
-    );
+    assert!(why.starts_with("host io full") && why.contains("; build-slot waits over"),);
 }
 
 #[test]
@@ -382,13 +379,8 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     assert_eq!(
         r["tree_h"].as_f64().map(|h| (h * 3.0 * 100.0).round()),
         Some(100.0),
-        "{r}"
     );
-    assert_eq!(
-        r["per_tree_hour"].as_f64().map(f64::round),
-        Some(9.0),
-        "{r}"
-    );
+    assert_eq!(r["per_tree_hour"].as_f64().map(f64::round), Some(9.0),);
     assert_eq!(r["line"], SLOT_LINE);
     assert_eq!(a.hist.last().unwrap().slot, r["per_tree_hour"].as_f64());
     // the half line ended: read once it is whole; ten seconds on, the window from 12:00:10 holds 120 + 50 + 50 s of the three
@@ -398,12 +390,7 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     );
     row = json!({"held": ["461 T1", "461 T2"]});
     a.after(&common, &mut row, at + 10, 4, 10);
-    assert_eq!(
-        row["slot_wait"]["wait_min"],
-        220.0 / 60.0,
-        "{}",
-        row["slot_wait"]
-    );
+    assert_eq!(row["slot_wait"]["wait_min"], 220.0 / 60.0,);
     // past the window the waits are gone; no tree held is no reading
     row = json!({"held": []});
     let late = at + SLOT_RATE_S + 200;
@@ -451,23 +438,15 @@ fn a_step_on_slot_waits_records_their_figures() {
     );
     let mut row = json!({"held": ["461 T1", "461 T2", "461 T3"]});
     let said = a.after(&common, &mut row, t, 4, 10).unwrap();
-    assert!(
-        said.contains("builders 4 -> 3 (ceiling 4): build-slot waits over"),
-        "{said}"
-    );
+    assert!(said.contains("builders 4 -> 3 (ceiling 4): build-slot waits over"),);
     let rec = builder_auto::record(&common).unwrap();
     let fig = &rec["figures"]["slot_wait"];
     assert_eq!(
         (fig["line"].as_f64(), fig["wait_min"].as_f64()),
         (Some(SLOT_LINE), Some(4.0)),
-        "{rec}"
     );
     // 600 s of three trees: half a tree-hour, so 8 min a tree-hour
-    assert_eq!(
-        fig["per_tree_hour"].as_f64().map(f64::round),
-        Some(8.0),
-        "{rec}"
-    );
+    assert_eq!(fig["per_tree_hour"].as_f64().map(f64::round), Some(8.0),);
 }
 
 #[test]

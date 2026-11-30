@@ -716,6 +716,10 @@ fn through_the_guard_a_foreground_closing_check_is_refused_beside_the_count() {
         matches!(got.as_slice(), [t] if t.contains("run_in_background: true") && t.contains("FOREGROUND_OK"))
     );
     assert!(at(input(&one, "make static")).is_empty());
+    // a builder's foreground check in a tree past the review tier `builder` (the default): nothing runs beside it, so not refused
+    let mut by_builder = foreground(&one, "make static");
+    by_builder["agent_id"] = json!("a1");
+    assert!(at(by_builder).is_empty());
     assert!(at(foreground(
         &one,
         "FOREGROUND_OK=\"the next edit needs it\" make static"

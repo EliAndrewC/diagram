@@ -647,7 +647,6 @@ fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
     assert_eq!(
         first,
         Some("make builder-brief T=T02 F=9001 KIND=fix ENTRY=1"),
-        "{next}"
     );
     let said = "  set aside, its own brief refused by the sizing rule - mend its queue line (make queue-add) or split the task:\n    make builder-brief T=T01 F=9001 KIND=measurement MEASURES=8 ENTRY=1   (9001 T01: MEASURES=8: a measurement brief measures at most 6 things)\n";
     assert!(next.contains(said), "{next}");

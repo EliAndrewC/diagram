@@ -285,20 +285,12 @@ fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
     assert!(targets.contains(&"lint-changed"), "{default}");
     for t in &targets {
         let dry = make(&["-n", "check-tier", t]);
-        assert_eq!(
-            dry.status.code(),
-            Some(0),
-            "{t}: {}",
-            String::from_utf8_lossy(&dry.stderr)
-        );
+        let (code, err) = (dry.status.code(), String::from_utf8_lossy(&dry.stderr));
+        assert_eq!(code, Some(0), "{t}: {err}");
     }
     let ran = make(&["--no-print-directory", "check-tier", "lint-changed"]);
-    assert_eq!(
-        ran.status.code(),
-        Some(0),
-        "{}",
-        String::from_utf8_lossy(&ran.stderr)
-    );
+    let (code, err) = (ran.status.code(), String::from_utf8_lossy(&ran.stderr));
+    assert_eq!(code, Some(0), "{err}");
     // the Makefile's own goal logging (`log goals ...`) aside, the recipe's one call
     let calls = std::fs::read_to_string(&seen).unwrap();
     let called: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();

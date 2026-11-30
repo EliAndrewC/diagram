@@ -332,10 +332,10 @@ pub struct Work {
     pub touches: Option<BTreeSet<String>>,
 }
 
-/// The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it.
-fn benefit_of<'a>(titles: impl IntoIterator<Item = &'a str>) -> Option<(u64, String)> {
+/// The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it. Over a `dyn` iterator so it is built once,
+/// not once per caller's iterator type (whose copies a caller with no estimated line leaves unreached, 464 T155).
+fn benefit_of(titles: &mut dyn Iterator<Item = &str>) -> Option<(u64, String)> {
     titles
-        .into_iter()
         .filter_map(benefit::of)
         .map(|b| (b.milli(), b.said()))
         .max_by_key(|(m, _)| *m)
@@ -380,11 +380,8 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
     } else {
         p.classes
             .iter()
-            .position(|c| match c {
-                Class::Perf => w.perf,
-                Class::Bugfix => w.bugfix,
-                Class::Blocking => false,
-            })
+            // the blocking class is never the record's (its own branch above): matched by neither
+            .position(|c| (*c == Class::Perf && w.perf) || (*c == Class::Bugfix && w.bugfix))
             .map(|i| (i + 1, p.classes[i]))
     };
     let form = p.form(&w.key);
@@ -538,7 +535,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| blocking(title(t))),
-                benefit: benefit_of(e.tasks.iter().map(title)),
+                benefit: benefit_of(&mut e.tasks.iter().map(title)),
                 touches: None,
             });
         }
@@ -677,7 +674,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 perf: is_perf,
                 bugfix: bugfix(title),
                 blocking: blocking(title),
-                benefit: benefit_of([title.as_str()]),
+                benefit: benefit_of(&mut std::iter::once(title.as_str())),
                 touches: measures
                     .is_none()
                     .then(|| bundle::touches(&line, &g.known))
@@ -710,7 +707,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| blocking(x)),
-            benefit: benefit_of(r.tasks.iter().filter_map(title)),
+            benefit: benefit_of(&mut r.tasks.iter().filter_map(title)),
             touches: None,
         });
     }
@@ -776,7 +773,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
         bugfix: any(&|_, x| bugfix(x)),
         blocking: any(&|_, x| blocking(x)),
         benefit: benefit_of(
-            tasks
+            &mut tasks
                 .iter()
                 .filter_map(title)
                 .collect::<Vec<_>>()

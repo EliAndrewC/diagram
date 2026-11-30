@@ -56,3 +56,30 @@ fn a_hand_in_ticks_what_its_message_completes_and_leaves_none_open() {
     );
     assert_eq!(ticked(&both, "s\n\nCompletes: T202"), tasks(&["T202"]));
 }
+
+/// The hand-in's own reading: the open tasks from the feature's tasks.md in its tree.
+#[test]
+fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
+    let t = l7r_shared::tempdir::TempDir::new("completes-tree");
+    l7r_gate_core::ci::fixtures::put(
+        &t,
+        "specs/461-x/tasks.md",
+        "# Tasks\n\n- [ ] T206 the build\n",
+    );
+    let both = tasks(&["T92", "T148"]);
+    let asked = |message| super::super::Asked {
+        tree: &t,
+        base: "",
+        feature: "461",
+        tasks: &both,
+        note: "",
+        message,
+        kind: M,
+        staged: false,
+    };
+    assert_eq!(
+        super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T206")),
+        None
+    );
+    assert!(super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T207")).is_some());
+}

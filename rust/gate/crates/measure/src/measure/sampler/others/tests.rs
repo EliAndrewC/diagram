@@ -264,3 +264,11 @@ fn the_host_s_command_reads_every_scope_s_memory_stat_and_their_slice_once() {
     assert_eq!(super::shared(&out), Some((10_737_418_240, 34)), "{out}");
     assert_eq!(out.matches("slice max").count(), 1, "{out}");
 }
+
+/// A line of no tag the reading knows is passed over; a group id past a pid's range is sent nothing.
+#[test]
+fn an_unknown_tag_is_passed_over_and_a_group_past_a_pid_is_not_signalled() {
+    let scopes = parse("scope a\nweird 1\nmem 5\n");
+    assert_eq!((scopes.len(), scopes[0].mem), (1, Some(5)));
+    super::kill_group(u32::MAX);
+}
