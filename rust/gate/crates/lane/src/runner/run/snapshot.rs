@@ -319,6 +319,21 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut tree = l.clone_dir();
     while !todo.is_empty() {
         tree = bring(l, id)?;
+        // ALREADY ON MAIN (464 T77): a change `origin/main` holds by now - main moved by another route while the batch was open, as
+        // lane-25's 28 changes reached it by the GM's direct route before its run - is landed with no gate, as the origin batch reads
+        // it (`super::run`'s `landed_on`); a batch whose every change is so ends at once, never gated, so it ejects nothing
+        let on_main = log::landed_on(&tree, "HEAD", &todo, &log::read(l.common));
+        if !on_main.is_empty() {
+            landed.extend(
+                todo.iter()
+                    .map(|h| h.commit.clone())
+                    .filter(|c| on_main.contains(c)),
+            );
+            todo.retain(|h| !on_main.contains(&h.commit));
+            if todo.is_empty() {
+                break;
+            }
+        }
         if let Some(line) = candidate(l, id, &tree, &d, &todo)? {
             said = Some(line);
             break;

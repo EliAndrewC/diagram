@@ -190,9 +190,13 @@ fn a_hold_ends_the_running_runner_and_says_whether_it_is_still_in_its_batch() {
     // a runner that ends inside the wait - here one the test ends, as an idle runner's next tick does
     assert_eq!(runner::start(&common, &exe, "setsid", 5.0).code, 0);
     let pid = runner::holder(&common).unwrap();
+    // the kill waits for the hold to stand, then for the hold to have read the runner and its pid: counted from the start, 200 ms
+    // could pass before `hold` reached the runner (its `tree_of` runs git first), and under the full gate's load it did - the hold
+    // read no runner (check-168, 464 T77's repair; a 0 ms kill fails the same way every run)
     let said = std::thread::scope(|s| {
         s.spawn(|| {
-            std::thread::sleep(std::time::Duration::from_millis(200));
+            assert!(runner::within(10.0, || standing(&common).is_some()));
+            std::thread::sleep(std::time::Duration::from_millis(500));
             let _ = std::process::Command::new("kill")
                 .args(["--", &format!("-{pid}")])
                 .status();
