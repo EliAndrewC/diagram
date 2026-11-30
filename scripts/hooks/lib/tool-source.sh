@@ -12,7 +12,8 @@
 # WHAT IS NOT REDIRECTED: a tree's own TESTS of its tools - `L7R_*_PRINT_FRESH` (but the runners' query, `L7R_GATE_TOOLS=1`),
 # `L7R_*_FRESH`, the target and cargo seams - and a builder's, check or lane tree's own make where its tool sources differ from
 # every kept good build: a candidate change is tested by the build of the tree it is in, or no tier would ever run it. A tree whose
-# sources match one runs that build (461 T213, `tools_same`): the same program, not built again. Under `origin` nothing here acts: the record off, every call as before.
+# sources match one runs that build (461 T213, `tools_same`): the same program, not built again - hooks-test's print-fresh too,
+# which names it as the run's fresh build (461 T215). Under `origin` nothing here acts: the record off, every call as before.
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm

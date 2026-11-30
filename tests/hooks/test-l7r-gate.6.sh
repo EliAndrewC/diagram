@@ -106,9 +106,23 @@ is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2" 2 "$(ls -d "$TOOLS"/go
 tree "$dev3"
 is "past the kept builds: its own" "own x" "$(lgate x)"
 
-# 4. what asks for the tree's own build is not redirected: a print-fresh (hooks-test), and the record at origin
+# 4. HOOKS-TEST'S PRINT-FRESH (461 T215): a matching tree names the shared build, so its run builds no l7r-gate of its own, and a call
+# handed that name (L7R_GATE_FRESH) runs it unwalked, writing the walk's roots as the recorder's c-tree lines, as one naming the tree's
+# own build does; a tree that edited a tool source still names its own
 tree
-is "print-fresh in a linked tree: its own binary" "$TMP/linked-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
+shared="$TOOLS/good.$(git -C "$C" rev-parse develop)/l7r-gate"
+is "print-fresh in a matching tree: the shared build's binary" "$shared" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
+is "print-fresh in a matching tree: no build of its own" 0 "$(owns)"
+echo b > "$L/rust/gate/lib.rs"
+is "a call handed the shared build: run unwalked (no build though a source moved)" "develop v5 l7r-gate x" \
+  "$(L7R_GATE_FRESH="$shared" L7R_TEST_DEP_LOG="$TMP/dep.log" L7R_TEST_DEP_FILE=s.sh lgate x)"
+is "a call handed the shared build: no build of its own" 0 "$(owns)"
+is "a call handed the shared build: the walk's roots as c-tree lines" "$(printf 's.sh\tc-tree\t%s' "$L/rust/gate")" \
+  "$(grep -F "$L/rust/gate" "$TMP/dep.log" | head -1)"
+is "a call handed a binary under no kept build: walks, and builds its own" "own x" \
+  "$(L7R_GATE_FRESH="$TMP/elsewhere/good.x/l7r-gate" lgate x)"
+tree; echo b > "$L/rust/gate/lib.rs"
+is "print-fresh in a tree that edited a tool source: its own binary" "$TMP/linked-target/tool/l7r-gate" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 tree
 printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
 is "origin: its own" "own x" "$(lgate x)"

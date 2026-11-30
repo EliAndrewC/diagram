@@ -64,7 +64,8 @@ fi
 # good build where its tools are on - for a call in the clone's own tree (the main worktree, at origin/main), whose call also keeps
 # them in step with develop (the refresh detached, never waited on), and for a runner's (`L7R_GATE_TOOLS=1`, set by the lane crate on
 # its query, spawn and exec; with PRINT_FRESH that query waits for the refresh). A builder's, check or lane tree's own make, a
-# print-fresh call (hooks-test), a fresh-binary call and the seams (tests; `L7R_TOOLS_DIR` opts one in) build their own tree, as before.
+# print-fresh call (hooks-test), a fresh-binary call and the seams (tests; `L7R_TOOLS_DIR` opts one in) build their own tree, as before,
+# but where its sources match a kept good build (461 T213, T215: the stale arm below).
 # The variants (browser, embed, mode-a, hamlet) are engines and stay their tree's. The develop build that does not pass is kept off.
 # A fresh-binary call is hooks-test's naming of THIS tree's build (`L7R_GATE_FRESH` equal to it); the tools' own run exports theirs, so a
 # gate process's later calls (the guard library's `tool.rs` seeds the variable only where none is exported) stay on the tools.
@@ -108,7 +109,16 @@ stale() {
 # recorder the walk is also what ties a suite to the Rust sources, so the call writes those roots to its log as `c-tree`
 # lines, which tests/hooks/hookrun.sh expands to every path under them before `trace stamp`, as the walk recorded them.
 # Another binary - a variant (rust, browser, embed, mode-a) or another target - walks as before.
-if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$BIN" ] && [ -x "$BIN" ]; then
+# THE SHARED BUILD NAMED FRESH (feature 461 T215): where this tree's sources matched a kept good build at the run's start, print-fresh
+# (below) names that build (`<tools>/good.<sha>/<name>`, a path a later refresh never rewrites) and a call handed it runs it the
+# same way, unwalked, its roots written as c-tree lines - a lane's or check tree's make done built its own l7r-gate here before
+# (about 44 s, measured 2026-11-29).
+RUN=$BIN
+case ${L7R_GATE_FRESH:-} in
+  "${L7R_TOOLS_DIR:-$real/.cache/l7r-tools}"/good.*/"${BIN##*/}")
+    { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -x "$L7R_GATE_FRESH" ] && RUN=$L7R_GATE_FRESH ;;
+esac
+if [ -n "${L7R_GATE_FRESH:-}" ] && [ "$L7R_GATE_FRESH" = "$RUN" ] && [ -x "$RUN" ]; then
   if [ -n "${L7R_TEST_DEP_LOG:-}" ]; then
     for p in "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; do
       printf '%s\tc-tree\t%s\n' "${L7R_TEST_DEP_FILE:-}" "$p"
@@ -123,9 +133,11 @@ elif stale; then
   # this binary (the walk's, above) equal a kept good build's commit - most trees, at each handout, carry and hand-in - would build
   # the same program again: those builds were 43.8% of the machine's compiler looks (T207's census, 2026-11-29). Asked only here,
   # where it would else build, and only where the tree-own rule above did not already send it to the tools; a tree that edits a tool
-  # source differs, and still tests its own build. A print-fresh call (hooks-test's naming of THIS tree's build) and the seams build as
-  # before. The compare's price and its kept answer: `tools_same` in `../hooks/lib/tool-source.sh`.
-  if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } && [ -z "${L7R_GATE_PRINT_FRESH:-}" ] \
+  # source differs, and still tests its own build. The seams build as before. The compare's price and its kept answer: `tools_same`
+  # in `../hooks/lib/tool-source.sh`.
+  # A PRINT-FRESH CALL (hooks-test's naming of the run's build) asks too and names the match (461 T215): its keys and the recorder's
+  # c-tree lines are this tree's sources, whichever build of them runs.
+  if { [ "$BIN" = "$TARGET/tool/l7r-gate" ] || [ "$BIN" = "$TARGET/tool/l7r-rust" ]; } \
     && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GATE_TARGET:-}${L7R_GATE_CARGO:-}" ]; }; then
     . "$HERE/../hooks/lib/tool-source.sh"
     tools_at "$real"; tools_clone_of "$TREE"
@@ -133,6 +145,7 @@ elif stale; then
       tools_check "$TOOLS_CLONE"; tools_first "$TOOLS/on"
       if [ "$TOOLS_LINE" = "$TOOLS_CLONE" ] && tools_same "$TREE" "${BIN##*/}" "$TARGET/tool/.tools-same.${BIN##*/}" \
         "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"; then
+        [ -n "${L7R_GATE_PRINT_FRESH:-}" ] && { printf '%s\n' "$TOOLS_BIN"; exit 0; }
         L7R_GATE_BUILD=; [ -r "$TOOLS_BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$TOOLS_BIN.build.json")
         export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_FRESH="$TOOLS_BIN"
         exec "$TOOLS_BIN" "$@"
@@ -243,10 +256,10 @@ elif stale; then
   } > "$BIN.build.json"
 fi
 L7R_GATE_BUILD=
-[ -r "$BIN.build.json" ] && L7R_GATE_BUILD=$(cat "$BIN.build.json")
+[ -r "$RUN.build.json" ] && L7R_GATE_BUILD=$(cat "$RUN.build.json")
 export L7R_GATE_BUILD  # empty for a binary built before T197: it records no build
 # GUARD_EDIT_OK: feature 449 T205 - L7R_GATE_PRINT_FRESH=1: the binary, built above when stale, printed where it is now fresh
 # (exit 1 where it is not: a failed build, or STALE_OK's stale binary), for `make hooks-test` to export as L7R_GATE_FRESH
-if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then stale && exit 1; printf '%s\n' "$BIN"; exit 0; fi
+if [ -n "${L7R_GATE_PRINT_FRESH:-}" ]; then [ "$RUN" = "$BIN" ] && stale && exit 1; printf '%s\n' "$RUN"; exit 0; fi
 export L7R_GATE_TREE="$TREE"  # the gate's own tree (closing list, review state), which a fixture repository it runs in lacks
-exec "$BIN" "$@"
+exec "$RUN" "$@"
