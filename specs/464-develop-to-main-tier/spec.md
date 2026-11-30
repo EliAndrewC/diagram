@@ -43,7 +43,8 @@ whether a dependent had to change and whether the wrong case had occurred.
 ## Requirements
 
 - **FR-004** (461 FR-004, carried with its id) A red batch: attribute; the placed reds one pass can fix (coverage, lint, format) to
-  one fix-up builder on top of the batch, then one more gate; any other placed red ejects the change it is placed on, by bisection
+  one fix-up builder on top of the batch, then one more gate (at this tier run beside the fix-up's check, FR-012's "The order of a
+  batch's steps"); any other placed red ejects the change it is placed on, by bisection
   over those changes where it is placed on several; bisect a red placed on no change; eject only a conflict, a red the fix-up's
   gate repeats, a placed red of another kind, or the change bisection finds; land the rest; file each ejection's repair as a queue
   entry. A batch takes every hand-in waiting when it forms, at no maximum size, and nothing that arrives while it is open (the GM,
@@ -69,6 +70,22 @@ whether a dependent had to change and whether the wrong case had occurred.
     whether the wrong case had occurred before the fix; never a bare count ("number of code changes is the wrong metric unless we
     are classifying those code changes", the GM, 2026-11-28). A finding is a red of this tier, fixed by FR-004's one fix-up
     builder; `main` moves only on a green batch, the review included.
+  - **The order of a batch's steps** (amended 2026-11-29, 464 T66; the session's choice, not the GM's: he asked "can you show me
+    some breakdowns of the time of our develop to main promotions? I'm interested in whether there is any similar low-hanging fruit
+    there", the GM, 2026-11-29, as T66's line carries him). Measured on batches lane-17 to lane-24 (T66): the tier review took 5 to
+    18 minutes and the first gate 1.3 to 17.1 minutes (observed 2026-11-29, method: the lane log's step times for those batches, T66),
+    one after the other (`review.rs`, 464 T09: "each attempt ... before anything
+    runs"); the second gate likewise ran after the fix-up's check (464 T28). The steps now overlap:
+    - **The first gate runs beside the tier review.** That gate pushes nothing (`make land` gates and pushes in one run, the reason
+      T09 put the review first). The one fix-up builder is asked only once both have reported, and takes the reds of both - the
+      review's findings and the gate's placed coverage, lint and format reds - so an early gate red never asks a second fix-up.
+    - **The second gate runs beside the fix-up's check.** Exception, for `spec-fidelity` to rule on: where the check stops the batch
+      (by the rule of the day, 464 T28 as T64 changes it), that gate's result is dropped, read neither green nor red.
+    - **What does not change**: `main` moves only when the review (or the fix-up's check) is green and a gate is green over the same
+      tree, the one pushed - SC-008's "exactly what lands". A gate green over a tree the review did not read, or a review green over
+      a tree no green gate ran on, moves nothing.
+    - **A review or fix-up check owed reaches the session at once**: while one is owed the session is told, and its waiting on the
+      lane is refused until it dispatches it (T66's mechanism: `LANE_WAIT_OK` refused while one is owed).
   - **The integrate repairs** of the staged setting - `staging` unable to take `main`, a merge that took `main` where a prefix
     turns red, a revert that cannot be made - each handed to a fresh builder as a queue entry (461 US5; 461 plan D18 and D21
     step 5).
