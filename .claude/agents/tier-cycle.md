@@ -52,15 +52,15 @@ keeps no working directory - and put the `cd <CLONE> &&` in the same command as 
    in the bundle's form.` and the earlier reply; save and record it as above. Never `SendMessage` the first reviewer: measured
    2026-11-29 (464 T84's probe), a resumed agent's reply comes only as a later notice, after your turn has ended. A second refusal
    ends the cycle (step 6).
-5. **The ledger row.** `cd <CLONE> && make ledger-owed` lists the passes owed a row. Where every one listed is a pass of THIS cycle
-   (its subject is your prompt's head), `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make
-   tier-review DO=record"` (check: `"the fix-up check of <BATCH>, recorded with make tier-review DO=fixed"`); where it lists another's
-   pass too, write nothing and say `ledger: <k> owed, others listed` - `WRITE=` writes every owed pass of the session with your
-   words. Commit nothing: the ledger's row is carried by the session's next commit, as its hand-written rows are.
+5. **The ledger row.** `cd <CLONE> && make ledger-owed WRITE="the tier review of <BATCH>, recorded with make tier-review
+   DO=record" SUBJECT="<your step-2 prompt, exactly>"` (check: `WRITE="the fix-up check of <BATCH>, recorded with make tier-review
+   DO=fixed"`). `SUBJECT=` writes only the passes whose prompt opens with it - your dispatches, the re-dispatch's too - and leaves the
+   session's other owed passes to their own writes (464 T87); never run `WRITE=` without it, which writes every owed pass of the
+   session with your words. Commit nothing: the ledger's row is carried by the session's next commit, as its hand-written rows are.
 6. **Return ONE line** and stop, nothing before or after it:
 
 ```
-tier-cycle <BATCH> <review|check>: recorded - <DO=state's line>; reply <the reply's file>; ledger <written|k owed, others listed>
+tier-cycle <BATCH> <review|check>: recorded - <DO=state's line>; reply <the reply's file>; ledger <n> written
 tier-cycle <BATCH> <review|check>: STOPPED at <step> - <the refusal or error, verbatim, one clause>; reply <file or "none">
 ```
 
