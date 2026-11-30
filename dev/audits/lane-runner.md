@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the landing lane's detached runner and its idle stop
-for: make lane-start (and, from phase 2's base, every hand-in) starts one detached l7r-gate lane --work a clone, held by flock on l7r-lane/lane.lock; it polls every LANE_POLL_S, ends LANE_IDLE_S after the last new hand-in it saw, and a start waits START_WAIT_S for it, a stop STOP_WAIT_S (461 plan D2, T12)
+for: make lane-start (and, from phase 2's base, every hand-in) starts one detached l7r-gate lane --work a clone, held by flock on l7r-lane/lane.lock; it polls every LANE_POLL_S, ends LANE_IDLE_S after the last new hand-in it saw (never while its open batch awaits the session: its tier review, fix-up or fix-up check, 464 T59), and a start waits START_WAIT_S for it, a stop STOP_WAIT_S (461 plan D2, T12)
 measured: 2026-11-27
 measurement: none yet of the knobs - 461 T23 reads the lane's log over a real batch of this feature's tasks (how often a hand-in finds the runner stopped and restarts it, against how long a runner sits idle). Live on a scratch repository, 2026-11-27: a start read through a pipe returned at once with the runner's pid (its pid, process group and session one number); a second start named it; LANE_IDLE_S=3 ended it with a stop line `idle` within one poll; make lane-stop and NOW=1 each ended one with its line; an open batch in the log was named `resume <batch>` on the next start's line
 command: make rust-test CRATE=rust/gate/crates/lane ONLY="runner::tests"

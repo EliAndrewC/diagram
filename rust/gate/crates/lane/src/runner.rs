@@ -9,8 +9,9 @@
 //!
 //! ITS LOOP ([`work`]), each [`POLL_S`]: a stop request naming this runner ends it; a hand-in the runner has not seen moves the idle
 //! clock; the batch step runs (T14's [`run::step`]: forms D5's batch where none is open and runs it); and [`LANE_IDLE_S`] with no
-//! new hand-in and no batch run ends it. The clock runs from the newest hand-in, not from "nothing waiting", so a runner over a
-//! hand-in it cannot yet batch still idles out. Every start and stop is a line of the lane's log, with `pid` and `why` and never a
+//! new hand-in, no batch run and no open batch awaiting the session (its tier review, its fix-up or the fix-up's check, 464 T59)
+//! ends it. The clock runs from the newest hand-in, not from "nothing waiting", so a runner over a hand-in it cannot yet batch
+//! still idles out. Every start and stop is a line of the lane's log, with `pid` and `why` and never a
 //! `batch` field: `log::state_of` reads a `stop` naming a batch as that batch `stopped`, which Recovery skips.
 //!
 //! RECOVERY: at start the log's last batch, where open (neither `landed` nor `stopped`), is handed to the resume step with the
@@ -734,7 +735,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
             last = (run.now)();
             seen.extend(now_on);
         }
-        if (run.step)().map_err(fail)? {
+        // 464 T59: a batch held for the session (its tier review, its fix-up or the fix-up's check) holds the clock, so the reply
+        // recorded after LANE_IDLE_S is still taken at the next poll (lane-23 idled out 3600 s after its check was owed, 2026-11-29)
+        if (run.step)().map_err(fail)? || awaits_session(common) {
             last = (run.now)();
         }
         if let Some(why) = moved_stop(run, &end)? {
@@ -746,6 +749,18 @@ pub fn work(run: &mut Run) -> Result<String, String> {
         }
         (run.sleep)(run.poll_s);
     }
+}
+
+/// Whether the lane's open batch waits on the session ([`log::BatchState::Fixing`], [`log::BatchState::Reviewing`]): read from the log as
+/// `make lane` reads it, the reply's arrival left to the step that takes it.
+fn awaits_session(common: &Path) -> bool {
+    log::batches(&log::read(common)).iter().any(|b| {
+        b.open()
+            && matches!(
+                b.state,
+                log::BatchState::Fixing | log::BatchState::Reviewing
+            )
+    })
 }
 
 /// A knob's seconds from `env`, else its default; a value that is no number is refused naming it.
@@ -965,3 +980,6 @@ mod start_tests;
 
 #[cfg(test)]
 mod on_lane_tests;
+
+#[cfg(test)]
+mod held_tests;
