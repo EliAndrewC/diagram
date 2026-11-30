@@ -536,7 +536,7 @@ fn the_shared_memory_cap_short_of_a_compile_s_peak_and_margin_steps_down_at_once
     assert_eq!(decide(&room_at(line - 0.01), 4, 4, None, 10).unwrap().to, 3);
     // back up only once the room has held for its window: one tight sample inside it holds the count
     let h = hist(10_000, HOST_UP_S, calm);
-    assert!(MEM_UP_S <= HOST_UP_S);
+    const { assert!(MEM_UP_S <= HOST_UP_S) };
     assert_eq!(decide(&h, 3, 4, None, 10).unwrap().to, 4);
     let mut was = h.clone();
     let n = was.len();

@@ -105,7 +105,8 @@ fn status_names_the_stepped_count_and_the_report_shows_the_others_beneath_its_ta
         ),
         row(
             20,
-            json!({"others_unknown": "host-diag: timed out after 5000 ms"}),
+            // a shared cap read with no use (no `used`) counts no sample of it
+            json!({"others_unknown": "host-diag: timed out after 5000 ms", "shared": {"max": 10_737_418_240_u64}}),
         ),
     ];
     put(&env.samples(), &text.join("\n"));

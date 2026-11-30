@@ -848,6 +848,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "rust/gate/crates/task/src/tick/refusal.rs",
         "the tick's riders: the file never compared with main",
     ),
+    (
+        "rust/gate/crates/task/src/task_withdraw.rs",
+        "no row read: a commit changing only the ledger (with specs/ and dev/audits/) is a record, never a task's code (464 T156)",
+    ),
 ];
 
 #[test]

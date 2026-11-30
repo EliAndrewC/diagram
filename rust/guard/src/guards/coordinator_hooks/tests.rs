@@ -658,6 +658,8 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "git commit -m \"the jq over .git/builder-pool.log | sort | uniq\"",
         "python3 - <<'PY'\nprint(1)\nPY",
         "grep -rn 'builder-pool.log' rust | sort | uniq -c",
+        // a command of assignments alone runs no program
+        "LOG=.git/l7r-lane/lane.jsonl",
     ] {
         assert!(bash(&clone, read).is_empty(), "{read}");
     }
