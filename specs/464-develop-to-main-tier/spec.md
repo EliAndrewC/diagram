@@ -79,13 +79,16 @@ whether a dependent had to change and whether the wrong case had occurred.
     - **The first gate runs beside the tier review.** That gate pushes nothing (`make land` gates and pushes in one run, the reason
       T09 put the review first). The one fix-up builder is asked only once both have reported, and takes the reds of both - the
       review's findings and the gate's placed coverage, lint and format reds - so an early gate red never asks a second fix-up.
-    - **The second gate runs beside the fix-up's check.** Exception, for `spec-fidelity` to rule on: where the check stops the batch
-      (by the rule of the day, 464 T28 as T64 changes it), that gate's result is dropped, read neither green nor red.
+    - **The second gate runs beside the fix-up's check.** Exception (ruled legitimate by `spec-fidelity`, 2026-11-29): where the
+      check stops the runner with the batch open (findings on a commit no ejection takes out - the fix-up's own or a review-only
+      change; under T64 only those marked `stops: yes`), that gate's result is dropped, read neither green nor red; where the
+      check's open findings eject a change, the gate's result is read as FR-004's red the fix-up's gate repeats.
     - **What does not change**: `main` moves only when the review (or the fix-up's check) is green and a gate is green over the same
       tree, the one pushed - SC-008's "exactly what lands". A gate green over a tree the review did not read, or a review green over
       a tree no green gate ran on, moves nothing.
-    - **A review or fix-up check owed reaches the session at once**: while one is owed the session is told, and its waiting on the
-      lane is refused until it dispatches it (T66's mechanism: `LANE_WAIT_OK` refused while one is owed).
+    - **A review or fix-up check owed reaches the session at once**: while one is owed the session is told, and its turn may not end
+      by `LANE_WAIT_OK` until it dispatches it, save a stop the GM asked for or the soft cap's set-down (a reason naming either
+      is accepted, recorded).
   - **The integrate repairs** of the staged setting - `staging` unable to take `main`, a merge that took `main` where a prefix
     turns red, a revert that cannot be made - each handed to a fresh builder as a queue entry (461 US5; 461 plan D18 and D21
     step 5).
@@ -136,3 +139,5 @@ The builder's tier and the correctness tier (461's, built); 461's other open tas
   neither required: FR-012's list under "What runs at develop-to-main" names each item's source, not every check `full` runs (the
   task-rows check, the claims gate and the record check run under `full` too); the moved lines' `Waits on` still name 461 ids, which
   the mapping note in tasks.md explains.
+- 2026-11-29, round 2 (T66's amendment of FR-012, 5ab1a69a7b): CHANGES REQUIRED, 2 items (stop trigger: runner stopped, ejection
+  red; owed dispatch: turn end, two exceptions), applied; the dropped-gate exception ruled LEGITIMATE.

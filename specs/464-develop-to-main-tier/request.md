@@ -74,6 +74,9 @@ audit entries, the hook suites in full, the dependents' tests, the message check
 > Okay, can you show me some breakdowns of the time of our develop to main promotions?  I'm interested in whether there is any similar low-hanging fruit there, though I realize the develop to main promotion is still very much a work in progress,.
 <!-- END SOURCE -->
 
+The context (the session's words): the session had said it would favor landing over starting new work, because usage was at
+89% (2026-11-29, about 23:58Z).
+
 <!-- SOURCE: GM NOTES -->
 > no, please DO just plow full steam ahead without worrying about usage
 <!-- END SOURCE -->
