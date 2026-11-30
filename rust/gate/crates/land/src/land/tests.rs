@@ -586,6 +586,31 @@ fn the_gate_is_told_the_landing_it_runs_for() {
     assert_eq!(std::fs::read_to_string(&seen).unwrap(), "449-x|T1");
 }
 
+/// RED FIRST (462 T609): the landing's gate lints only the crates whose own files changed since main (`make static LINT_OWN=`,
+/// 462 T581), its make told by the environment so the gate's command line stays as the fixtures answer it.
+#[test]
+fn the_landing_gate_lints_only_its_own_crates() {
+    let fx = fx("land-gate-lint-own");
+    fx.answer(
+        &format!("{} stamp --check origin/main", tool("gates/l7r-gate.sh")),
+        "rc",
+        "1",
+    );
+    let seen = fx.root.join(".git/t609-lint-own");
+    fx.answer(
+        "make --no-print-directory done NO_CUTOFF=1",
+        "sh",
+        &format!("printf '%s' \"$LINT_OWN\" > '{}'\n", seen.display()),
+    );
+    fx.answer("make --no-print-directory done NO_CUTOFF=1", "rc", "2");
+    assert_eq!(
+        fx.land
+            .land(&fx.root.join("specs/449-x"), &tasks(&["T1"]), NOTE),
+        Ok(1)
+    );
+    assert_eq!(std::fs::read_to_string(&seen).unwrap(), "origin/main");
+}
+
 #[test]
 fn a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing() {
     // T2's tick would close the feature, and the closing check refuses it at the tick: its report gone since the first pass asked

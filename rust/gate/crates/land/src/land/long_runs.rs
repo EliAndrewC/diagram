@@ -179,6 +179,12 @@ impl Land {
             .command(&[&self.make, "--no-print-directory", target, "NO_CUTOFF=1"])
             .env("L7R_GATE_FEATURE", self.landing_feature.borrow().as_str())
             .env("L7R_GATE_TASKS", self.landing_tasks.borrow().join(" "))
+            // THE LANDING TIER LINTS ITS OWN CRATES (462 T609, the knob of 462 T581): `make static`'s `LINT_OWN`, read by make from
+            // the environment so the gate's command line stands, lints only the crates whose own files changed since main. WHY: each
+            // red landing lint of 2026-11-29 (lane-11, -12, -13, -26: 4 runs, 24 red crate lines) had its error in a changed crate, the
+            // dependents' reds repeating it (clippy -p lints the workspace members a crate builds on), so the changed crate's own lint
+            // catches it once; what it costs: a lint a dependency's change raises in a dependent's unchanged code goes unlinted here
+            .env("LINT_OWN", super::branches::MAIN)
             .process_group(0)
             .spawn()
             .map_err(|e| super::spawn_error(&self.make, &e))?;

@@ -25,6 +25,8 @@
 //! changed crate's own finding or one a dependent's clippy repeats from a changed member it lints (`format_push_string` in `task`,
 //! red again on `gate`, `land` and `lane`): none was a dependent's own. What it costs: a lint a dependency's change raises in a
 //! dependent's unchanged code (a deprecation, a type that became `Copy`) goes unlinted where the knob is on - none in the record.
+//! `make land`'s gate turns it on, `LINT_OWN=origin/main` in its make's environment (462 T609: the four red landing lints of
+//! 2026-11-29, 24 crate lines, each had its error in a changed crate - lane-26's 14 lines were one error in `reviews`).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
