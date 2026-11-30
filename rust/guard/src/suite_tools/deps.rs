@@ -5,8 +5,8 @@
 //! A reference is a file NAME standing in another file's CODE: comments and docstrings are mentions, not dependencies (every guard says "detection lives in X" in
 //! prose, which made every guard depend on every helper). A Python import never writes the extension, so a stem counts where it is imported.
 //!
-//! `sync-with-main.sh` alone is held to the whole tree: its suite resolves script paths at run time from trees its fixtures build, an edge no static reader
-//! follows. A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`), matched as the code writes it, not as prose describes it.
+//! `sync-with-main.sh` alone is held to every file of scripts/ and the Makefile: its suite copies them into the trees its fixtures build and resolves script
+//! paths there at run time, an edge no static reader follows. A suite's read of the real tree by `$HERE/../../<path>` outside the index is held by its path (464 T79). A suite that reads the whole scripts directory derives to it by its own code (`globs_tree`), matched as the code writes it, not as prose describes it.
 
 use std::cell::{OnceCell, RefCell};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -40,6 +40,9 @@ const RUST_GUARD: [&str; 4] = [
 
 static GLOB_TUPLE: LazyLock<Regex> =
     LazyLock::new(|| re(r#""scripts"\s*,\s*\(\s*"\*\.sh"\s*,\s*"\*\.py""#));
+/// A suite's read of the real tree by its own directory (`$HERE` is `tests/hooks/` in every suite): `cp "$HERE/../../.specify/affects.json"`.
+static REAL_TREE_READ: LazyLock<Regex> =
+    LazyLock::new(|| re(r"\$\{?HERE\}?/\.\./\.\./([A-Za-z0-9_.][A-Za-z0-9_./-]*)"));
 fn walk_into(dir: &Path, deep: bool, keep: &dyn Fn(&str) -> bool, out: &mut Vec<PathBuf>) {
     let Ok(entries) = std::fs::read_dir(dir) else {
         return;
@@ -268,23 +271,73 @@ impl Tree {
             // 464 T74: its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so it is
             // held to those and its own closure; held to tests/hooks/ too, an edit of any suite moved its key (test-land-tooling.sh,
             // test-state-sync.sh, 2026-11-29) and the correctness tier wrote no hooks stamp
+            // 464 T79: every file of scripts/, not the index's .sh, .py and .txt alone - the gate it runs there reads
+            // scripts/tool-registry.json, and scripts/hooks/l7r-hook has no extension; one the index does not name is named by its path
             let makefile = self.root.join("Makefile");
             let mut held: BTreeSet<String> = self
                 .index
                 .iter()
-                .filter(|(_, p)| p.starts_with(&self.scripts) || *p == makefile)
+                .filter(|(_, p)| *p == makefile)
                 .map(|(n, _)| n.clone())
                 .collect();
+            let indexed: HashMap<&PathBuf, &String> =
+                self.index.iter().map(|(n, p)| (p, n)).collect();
+            for path in every_file(&self.scripts) {
+                if !path.components().any(|c| c.as_os_str() == "__pycache__") {
+                    held.insert(
+                        indexed
+                            .get(&path)
+                            .map_or_else(|| self.rel(&path), |n| (*n).clone()),
+                    );
+                }
+            }
             held.extend(self.closure(vec![guard.to_owned(), suite]));
+            let reads = self.real_reads(&held);
+            held.extend(reads);
             return held.into_iter().collect();
         }
         if self.globs_tree(guard) || self.globs_tree(&suite) {
             let all: BTreeSet<String> = self.index.iter().map(|(n, _)| n.clone()).collect();
             return all.into_iter().collect();
         }
-        self.closure(vec![guard.to_owned(), suite])
-            .into_iter()
-            .collect()
+        let mut names = self.closure(vec![guard.to_owned(), suite]);
+        let reads = self.real_reads(&names);
+        names.extend(reads);
+        names.into_iter().collect()
+    }
+
+    /// The files of the real tree outside the index that the suites among `names` read by `$HERE/../../<path>` (464 T79:
+    /// test-sync-with-main.sh copies .specify/affects.json into a fixture, and no key held it), each named by its repository path; a
+    /// directory, a path that climbs out, and one the index names already (its own entry holds it) are left out.
+    fn real_reads(&self, names: &BTreeSet<String>) -> BTreeSet<String> {
+        let indexed: HashSet<&PathBuf> = self.index.iter().map(|(_, p)| p).collect();
+        let mut out = BTreeSet::new();
+        for name in names {
+            if self.paths.get(name).and_then(|p| p.parent()) != Some(self.here.as_path()) {
+                continue;
+            }
+            let code = self.code(name);
+            for found in REAL_TREE_READ.captures_iter(&code).map_while(Result::ok) {
+                let rel = found
+                    .get(1)
+                    .map_or("", |m| m.as_str())
+                    .trim_end_matches(['/', '.']);
+                let at = self.root.join(rel);
+                let climbs = rel.split('/').any(|c| c == "..");
+                if !rel.is_empty() && !climbs && !at.is_dir() && !indexed.contains(&at) {
+                    out.insert(rel.to_owned());
+                }
+            }
+        }
+        out
+    }
+
+    /// Where a key's name lives: an indexed file by its name, a real-tree read or an unindexed scripts/ file by its repository path.
+    fn path_of(&self, name: &str) -> Option<PathBuf> {
+        self.paths
+            .get(name)
+            .cloned()
+            .or_else(|| name.contains('/').then(|| self.root.join(name)))
     }
 
     /// The repository-relative paths of the shell sources `guard`'s key holds in `make hooks-test` (464 T74): its own derivation's and
@@ -304,8 +357,8 @@ impl Tree {
         }
         names
             .iter()
-            .filter_map(|n| self.paths.get(n))
-            .map(|p| self.rel(p))
+            .filter_map(|n| self.path_of(n))
+            .map(|p| self.rel(&p))
             .collect()
     }
 
@@ -360,7 +413,7 @@ impl Tree {
     pub fn key_for(&self, guard: &str) -> String {
         let mut data = Vec::new();
         for name in self.deps_for(guard) {
-            if let Some(path) = self.paths.get(&name).filter(|p| p.is_file()) {
+            if let Some(path) = self.path_of(&name).filter(|p| p.is_file()) {
                 data.extend(std::fs::read(path).unwrap_or_default());
             }
         }
@@ -441,7 +494,7 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
             let named = tree
                 .deps_for(&args[1])
                 .into_iter()
-                .filter_map(|n| tree.paths.get(&n).map(|p| tree.rel(p)));
+                .filter_map(|n| tree.path_of(&n).map(|p| tree.rel(&p)));
             let deps: Vec<String> = named
                 .chain(tree.rust_inputs(&args[1]).iter().map(|p| tree.rel(p)))
                 .collect();
