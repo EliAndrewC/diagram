@@ -269,6 +269,8 @@ pub fn knobs(common: &Path) -> Result<(f64, Vec<String>), String> {
 pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     // the tools' mark (464 T62, `super::TOOLS`) reaches no check this runner runs: they judge staging by its tree's own build
     std::env::remove_var(super::TOOLS);
+    // 464 T89: as the lane's runner, a TERM to this pid alone ends its whole group, the checks it runs with it
+    super::term::catch();
     work_cli_with(common, env, moved::exec_live)
 }
 

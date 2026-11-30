@@ -18,6 +18,9 @@
 //! The command is read by the shared walk (`shared::tree::walk`: each write with where it lands, its variables and `cd`s followed),
 //! so a mention - a `grep`, an `echo`, a commit message - is no invocation. `BUILDER_TREE_OK` with a reason of two words or more is
 //! the escape, checked first.
+//!
+//! And (464 T89, `runner.rs`) a `kill`, `pkill` or `killall` of a live lane runner, refused naming `make lane-stop NOW=1`, its own
+//! escape `LANE_KILL_OK`.
 
 use std::path::{Path, PathBuf};
 
@@ -110,6 +113,12 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .input
         .get("tool_input")
         .map_or("", |t| field(t, "command"));
+    // 464 T89: a kill of the lane's runner, with its own escape (`runner.rs`)
+    if let Some(answers) = runner::decide(cmd, event, session) {
+        if !answers.is_empty() {
+            return answers;
+        }
+    }
     if !cmd.contains("worktree") && !cmd.contains("rm") {
         return Vec::new();
     }
@@ -163,7 +172,10 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     vec![Answer::Refuse(text.to_owned())]
 }
 
+mod runner;
+
 #[cfg(test)]
 mod tests;
 // GUARD_EDIT_OK: feature 451 T285 - adding a guard, the builder pool's
 // GUARD_EDIT_OK: feature 461 T45 - the guard reads the registry whole, so the lane's tree and its warm cache are kept
+// GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane's runner refused naming make lane-stop NOW=1

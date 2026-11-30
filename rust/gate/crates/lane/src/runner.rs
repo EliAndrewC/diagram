@@ -54,6 +54,7 @@ use crate::log::{self, Batch};
 mod built;
 pub mod check;
 pub mod run;
+mod term;
 
 pub(crate) use built::tool_moved;
 use built::{build, keep};
@@ -805,6 +806,8 @@ pub fn work_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     for k in UNBUILT.iter().chain(&[TOOLS]) {
         std::env::remove_var(k);
     }
+    // 464 T89: a plain `kill <pid>` of the runner ends its whole group, its `make land` gate with it
+    term::catch();
     work_cli_with(common, env, exec_live)
 }
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # test-builder-pool-hooks.sh - prove builder-pool-hooks still bites (feature 451 T285): a worktree made by hand under the clones
 # directory, and the removal of a pool tree or its build cache, are refused with the pool's command; the tooling's own commands, a
-# scratch worktree and a mention pass. Red when the guard is deleted: every expect_block then exits 0.
+# scratch worktree and a mention pass; a kill of a live lane runner is refused naming make lane-stop NOW=1 (464 T89). Red when the guard is deleted: every expect_block then exits 0.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/builder-pool-hooks.sh"
 pass=0 fail=0
@@ -52,6 +52,24 @@ expect_allow "git -C $C/c worktree remove --force $C/c-land"
 expect_allow 'rm -rf ~/.cache/l7r-cargo-target/c-land'
 expect_allow "git log --grep 'git worktree add $C/c-x'"
 expect_allow "git worktree add $C/c-x  # BUILDER_TREE_OK: a fixture for a suite"
+# --- 464 T89: a kill of a live lane runner refused naming make lane-stop NOW=1, on a /proc of the lane's runner (100), the
+# correctness tier's (200) and its make land gate (300)
+P="$W/proc"; export BUILDER_POOL_PROC="$P"
+mkdir -p "$P/100" "$P/200" "$P/300"
+printf '/t/l7r-gate\0lane\0--work\0/c/.git\0' > "$P/100/cmdline"; echo l7r-gate > "$P/100/comm"
+printf '/t/l7r-gate\0lane\0--work\0--tier\0check\0/c/.git\0' > "$P/200/cmdline"; echo l7r-gate > "$P/200/comm"
+printf 'make\0land\0' > "$P/300/cmdline"; echo make > "$P/300/comm"
+expect_block 'kill 100' 'make lane-stop NOW=1'
+expect_block 'kill -9 200' 'make lane-stop NOW=1'
+expect_block "pkill -f 'lane --work'" 'make lane-stop NOW=1'
+expect_block 'kill 100  # LANE_KILL_OK' 'with no reason'
+expect_allow 'kill 300'
+expect_allow 'kill -0 100'
+expect_allow 'echo kill 100'
+expect_allow 'make lane-stop NOW=1'
+expect_allow 'kill 100  # LANE_KILL_OK: a fixture for a suite'
+unset BUILDER_POOL_PROC
+
 printf '{}' | "$HOOK" pretool >/dev/null 2>&1
 [ $? -eq 0 ] && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: empty input should be a no-op"; }
 
