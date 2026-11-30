@@ -1,0 +1,9 @@
+{'summary': True, 'rc': 0, 'wall': 67.8, 'cpu': 321.8, 'cores': 4.74, 'maxrss_kib': 783352}
+prewarm       38.8 s (held   38.8) cores running mean  0.0 median  0.0 90th   0 max   1 | rustc max  0 | anon max 0.03 GiB | ['rust/embed']
+build         63.0 s (held   63.0) cores running mean  7.4 median  2.0 90th  22 max  23 | rustc max  3 | anon max 0.69 GiB | ['rust/gate/crates/reviews']
+test           4.0 s (held    4.0) cores running mean  4.1 median  3.5 90th   9 max  11 | rustc max  0 | anon max 0.05 GiB | ['rust/gate/crates/reviews']
+{'summary': True, 'rc': 0, 'wall': 1.2, 'cpu': 1.0, 'cores': 0.84, 'maxrss_kib': 15984}
+{'summary': True, 'rc': 0, 'wall': 98.3, 'cpu': 475.6, 'cores': 4.84, 'maxrss_kib': 868560}
+lint          15.3 s (held   15.3) cores running mean  1.2 median  1.0 90th   2 max   3 | rustc max  2 | anon max 0.30 GiB | ['rust/gate/crates/reviews']
+cover-build   74.7 s (held   74.7) cores running mean  7.3 median  1.0 90th  22 max  25 | rustc max  3 | anon max 0.94 GiB | ['rust/gate/crates/reviews']
+cover-run      4.9 s (held    4.9) cores running mean  2.8 median  2.0 90th   6 max   7 | rustc max  0 | anon max 0.05 GiB | ['rust/gate/crates/reviews']

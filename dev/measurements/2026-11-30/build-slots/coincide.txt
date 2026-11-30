@@ -1,0 +1,54 @@
+samples 2444 over 25187 s; rust phases in the window 8139
+  tool-build   n= 549 total= 230.5 min  median=  16.2 s  max= 221.1 s
+  slot-tell    n=2452 total=   1.0 min  median=   0.0 s  max=   3.6 s
+  slot-wait    n= 752 total= 530.7 min  median=  23.4 s  max= 529.8 s
+  build        n= 861 total= 444.0 min  median=  14.6 s  max= 429.2 s
+  slot-small   n= 535 total=  12.7 min  median=   0.0 s  max=  83.0 s
+  test         n= 819 total= 134.7 min  median=   6.7 s  max=  94.1 s
+  lint         n= 719 total= 290.7 min  median=  10.7 s  max= 340.5 s
+  prewarm      n= 117 total=  49.4 min  median=  13.7 s  max= 100.2 s
+  format       n=1023 total=   3.5 min  median=   0.1 s  max=   5.6 s
+  cover-build  n=  50 total=  66.9 min  median=  50.8 s  max= 273.9 s
+  cover-run    n= 260 total=  51.2 min  median=   4.3 s  max=  84.2 s
+  link-heal    n=   2 total=   1.8 min  median=  65.7 s  max=  65.7 s
+the 12 highest memory samples:
+  08:42:08 anon= 7.1 GiB load= 31.0 rustc=20 trees=4 {'slot-wait': 2, 'build': 1, 'cover-build': 1, 'lint': 1, 'tool-build': 1}
+  08:43:01 anon= 6.7 GiB load= 32.9 rustc=14 trees=4 {'slot-wait': 2, 'build': 1, 'cover-build': 1, 'lint': 1}
+  08:42:51 anon= 6.7 GiB load= 34.2 rustc=15 trees=4 {'slot-wait': 2, 'build': 1, 'cover-build': 1, 'lint': 1}
+  08:00:50 anon= 6.6 GiB load= 47.0 rustc=19 trees=5 {'slot-wait': 2, 'lint': 1, 'build': 1, 'cover-build': 1, 'tool-build': 1}
+  08:00:28 anon= 6.5 GiB load= 41.0 rustc=24 trees=5 {'slot-wait': 2, 'lint': 1, 'build': 1, 'cover-build': 1, 'tool-build': 1}
+  08:00:39 anon= 6.5 GiB load= 45.1 rustc=23 trees=5 {'slot-wait': 2, 'lint': 1, 'build': 1, 'cover-build': 1, 'tool-build': 1}
+  08:42:30 anon= 6.4 GiB load= 35.1 rustc=20 trees=4 {'slot-wait': 2, 'build': 1, 'cover-build': 1, 'lint': 1, 'tool-build': 1}
+  08:42:19 anon= 6.4 GiB load= 31.7 rustc=20 trees=4 {'slot-wait': 2, 'build': 1, 'cover-build': 1, 'lint': 1, 'tool-build': 1}
+  10:40:35 anon= 6.4 GiB load= 41.1 rustc=19 trees=1 {'cover-build': 1}
+  10:40:24 anon= 6.4 GiB load= 41.6 rustc=19 trees=1 {'cover-build': 1}
+  08:42:40 anon= 6.4 GiB load= 35.3 rustc=18 trees=3 {'slot-wait': 1, 'build': 1, 'cover-build': 1, 'lint': 1}
+  11:31:15 anon= 6.2 GiB load= 37.4 rustc=22 trees=4 {'slot-wait': 4, 'build': 4, 'tool-build': 1}
+the 8 highest rustc counts:
+  06:07:41 anon= 4.1 GiB load= 37.6 rustc=26 trees=4 {'slot-wait': 3, 'build': 1, 'tool-build': 1, 'lint': 1}
+  06:07:31 anon= 3.8 GiB load= 35.7 rustc=25 trees=4 {'slot-wait': 3, 'build': 1, 'tool-build': 1, 'lint': 1}
+  06:28:23 anon= 3.6 GiB load= 32.5 rustc=25 trees=2 {'build': 1, 'tool-build': 1}
+  06:07:51 anon= 4.1 GiB load= 39.3 rustc=24 trees=4 {'slot-wait': 3, 'build': 1, 'tool-build': 1, 'lint': 1}
+  06:28:33 anon= 3.9 GiB load= 34.8 rustc=24 trees=2 {'build': 1, 'tool-build': 1}
+  08:00:28 anon= 6.5 GiB load= 41.0 rustc=24 trees=5 {'slot-wait': 2, 'lint': 1, 'build': 1, 'cover-build': 1, 'tool-build': 1}
+  05:55:17 anon= 3.9 GiB load= 36.4 rustc=23 trees=4 {'build': 3, 'slot-wait': 1, 'slot-small': 1, 'test': 1, 'tool-build': 1}
+  08:00:39 anon= 6.5 GiB load= 45.1 rustc=23 trees=5 {'slot-wait': 2, 'lint': 1, 'build': 1, 'cover-build': 1, 'tool-build': 1}
+by (trees, steps running): samples, median GiB, max GiB, max rustc
+  (4, ('build', 'cover-build', 'lint', 'slot-wait', 'tool-build')) 8 5.5 7.1 20
+  (4, ('build', 'cover-build', 'lint', 'slot-wait')) 31 4.7 6.7 20
+  (5, ('build', 'cover-build', 'lint', 'slot-wait', 'tool-build')) 4 6.5 6.6 24
+  (1, ('cover-build',)) 15 2.3 6.4 19
+  (3, ('build', 'cover-build', 'lint', 'slot-wait')) 5 1.8 6.4 18
+  (4, ('build', 'slot-wait', 'tool-build')) 23 3.1 6.2 23
+  (5, ('build', 'cover-build', 'lint', 'slot-small', 'slot-tell', 'slot-wait', 'tool-build')) 2 6.2 6.2 19
+  (5, ('build', 'cover-build', 'slot-tell', 'slot-wait', 'tool-build')) 3 4.7 6.0 20
+  (5, ('build', 'cover-build', 'slot-wait', 'tool-build')) 10 3.8 5.9 21
+  (6, ('build', 'slot-wait', 'tool-build')) 27 3.8 5.6 22
+  (3, ('build', 'cover-build', 'lint', 'slot-small', 'slot-tell', 'slot-wait', 'tool-build')) 1 5.5 5.5 17
+  (5, ('build', 'cover-build', 'lint', 'slot-small', 'slot-wait')) 6 4.0 5.5 19
+  (5, ('build', 'cover-build', 'slot-small', 'slot-wait', 'tool-build')) 4 4.1 5.5 21
+  (4, ('build', 'cover-build', 'lint', 'slot-wait', 'test')) 4 3.0 5.5 19
+one tree's own closing-checks, most at once: every step, each step, the compiling ones (cover-build, lint, build)
+  diagram-backlog-t270 2 {'build': 0, 'cover-build': 0, 'cover-run': 0, 'format': 0, 'link-heal': 0, 'lint': 1, 'prewarm': 0, 'slot-small': 0, 'slot-tell': 1, 'slot-wait': 1, 'test': 0, 'tool-build': 0} 1
+machine-wide, compiling steps at once: most 6 ; seconds at each count {0: 3607, 1: 7693, 2: 6372, 3: 4575, 4: 2026, 5: 1047, 6: 99}
+slot waits in the window: 752 totalling 31845 s

@@ -7,8 +7,8 @@ measurement: the three-builder run's samples joined with the checks' Phase lines
 command: python3 dev/measurements/2026-11-26/builder-count/slot-coincide.py (the join; a later run's samples as its second argument, and its last line counts the slot waits); make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::slot); make task-time (the category waiting on a build slot beside compile); for the small lane, OUT=<a scratch directory> dev/measurements/2026-11-26/small-build-memory/lane-wait.sh <label> (its slot-tell, slot-wait and slot-small lines; lane-pair.sh <label> lane beside it for one real build queued behind a held lane - two runs of one tree take turns on the run lock and never meet in the lane) and make rust-test CRATE=rust/gate/crates/rustc (rustc::tests::alone); for the lint, OUT=<a scratch directory> dev/measurements/2026-11-27/lint-memory/lint-wait.sh <label> (make builder-checks' slot lines) and rustc::tests::lint
 falsifier: the slot's waiting minutes exceeding the compile minutes it saves by make task-time (three builders' compile and waiting-on-a-build-slot minutes summed, against the same builders' compile minutes with L7R_BUILD_SLOTS=0), closing checks at three builders no faster with the slot than without, a memory sample past 6.4 GiB anonymous with the slot on, or a cargo call that ran without a slot at the ceiling; for the small lane (451 T347, its section below): an OOM kill or anonymous memory over the 7 GiB margin with a slot-small build running, a slot-small build seen with more than two rustc (a lint pass: more clippy-driver than the crate has targets, three at the most in this workspace), or lane waits past the wide waits the lane saved
 threshold: one re-measured three-builder run in which slot waits plus compile exceed the compile minutes of the unslotted run, or one ceiling line (rust-checks: waited ... on a build slot, the ceiling) in a week (either reopens the count; the first also reopens the slot); for the small lane, one OOM kill or one sample over 7 GiB anonymous while a slot-small build runs, or one slot-small build seen with more than two rustc - for a lint pass, more clippy-driver than its crate's targets, three at the most (either reopens the telling and the lane's width of one), or a day whose slot-wait lines followed by a slot-small line sum past the sum of the twelve slot-wait lines of 2026-11-26, the wide waits the lane was built to remove (both sums read from the event log's Phase lines; 451 T380 reads the first day: reopens the width)
-cost: a wait where compiles coincide, booked as its own category; one flock program started a slot at each look (every half second while waiting, once where a slot is free); the wrapper's own tool build and a hook suite's guard build take no slot (measured at most 2.6 GiB and 13 rustc where no phase ran)
-last-audited: 2026-11-26
+cost: a wait where compiles coincide, booked as its own category; one flock program started a slot at each look (every half second while waiting, once where a slot is free); a hook suite's guard build takes no slot; the wrapper's own tool build takes a wide one since 461 T207 (measured at most 2.6 GiB and 13 rustc where no phase ran), and was the largest holder of 2026-11-30 (247.8 of 846 held minutes, 461 T249); a test run keeps its slot while its binaries run (184 of the 846, filed 461 T252)
+last-audited: 2026-11-30
 cadence-days: 30
 covers: rust/gate/crates/rustc/src/rustc/slot.rs
 covers: DEFAULT
@@ -32,6 +32,30 @@ directory, no `flock`, the ceiling passed) is said and the call runs.
 the third added no throughput, and each of the three ran about 15 rustc at the peaks, so two fill the cores. Cargo's own `-j` is
 left at a job a core: it bounds one call's rustc, not how many calls coincide. One slot was not measured. The ceiling (900 s) and
 the poll (0.5 s) are GUESS knobs too.
+
+**Reopened 2026-11-30 (461 T249; `dev/measurements/2026-11-30/build-slots/results.md`).** The falsifier fired: `make task-time`
+2026-11-30 04:43Z-12:00Z booked 289.4 min waiting on a build slot against 284.4 compiling. What binds two builds is the CPU,
+not memory. A warm wide build is not one serial rustc: a test or coverage build runs one to three rustc at 1-2 threads and
+bursts to all 22 cores (cargo's `-j` 22) for 10-15 s at a binary's codegen and link, a mean of 7.3-7.4 cores; a wide lint pass
+is serial (1.2). rustc was 9.6 of the 11.2 cores seen in live processes; the container's cores used, with both wide slots
+held and a tree waiting, median about 20 of 22, and 26% of those seconds had 8 or more idle (the holders between bursts).
+Memory: anonymous peak 7.11 GiB of the container's 10 in the window (2.87 of it a `python3`, no compile), a wide compile
+0.3-0.94 GiB measured and 2.54 at most (the tool build); host MemAvailable 1.78 GiB at its lowest (12:45:39Z, this container at 0.78 GiB anonymous: another container's use). **Was the rust-analyzer
+running when two was set?** No: the 2026-11-26 run's anonymous floor was 0.58-0.81 GiB; the analyzer appears from 2026-11-28
+14:11Z and is gone from 2026-11-29 19:53Z, none today - its 3 GiB never shaped the count, which the load set (42 on 22 cores
+under three coverage builds). **The memory budget is SHARED** (the coordinator, 2026-11-30, from the laptop's memwatch and memguard): the 10.0 GB cap this
+cgroup's memory.max reads is shared by every Claude container - at 12:45Z 9.8 of 10.0 GB in use, character-sheet 8.3,
+gm-assistant 0.2, diagram 1.2, and memguard killed our `l7r-guard PreToolUse` at the cap - not the 15 GiB host and not a 10 GiB
+of diagram's own. So no fixed count is safe: diagram's compiles get what the other containers leave, which must be read live;
+the sampler's own reading of the others (461 T230, host-diag) saw 0.28 + 0.73 + 0.01 GiB at 12:46:02Z, blind to the 8.3 GB
+(461 T256). **Recommended: two as the floor, a third wide slot taken only while the shared cap's live headroom fits one more wide
+build (2.54 GiB at the most) plus a margin; `-j` 22; never four** (four ask 30 cores of 22). The CPU would use a third (its mean
+7 cores fills the idle seconds). Filed as a trial behind the reading's fix (461 T251, T256), not changed here: the count is a
+source constant a measurement brief may not change, and no live A/B at 3 or 4 slots was run - the containers were near the cap,
+so the figures are the recorded data and one tree's own builds at the standing count. Two holds that
+compile nothing are filed beside it: a test run keeps its wide slot while its binaries run (133.0 + 51.2 of 846 held
+minutes, 461 T252), and a build held one 24 s of 63 blocked on its own tree's cargo lock behind the pre-warm (461 T253).
+The tool build now takes a wide slot (461 T207) and was the largest holder, 247.8 minutes.
 
 **Waiters are not served in arrival order.** Each looks every half second, and a tree that lets a slot go takes one again the
 instant its next compile starts, so under sustained load one waiter can wait long, to the ceiling at worst, with no holder hung.
