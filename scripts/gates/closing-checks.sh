@@ -14,7 +14,8 @@
 #
 # Each check's output goes to <git dir>/closing-checks/<run id>/<check>.log, the run id its start's UTC time and its pid; the table
 # names each verdict, its seconds and its log, the tail of each red one follows, and the exit is 1 if any is red. A TERM or INT stops
-# all three. CLOSING_MAKE names the make (the suite's stub); CLOSING_CHECKS_DIR the directory the runs' directories sit in.
+# all three. CLOSING_MAKE names the make (the suite's stub); CLOSING_CHECKS_DIR the directory the runs' directories sit in;
+# CLOSING_GATE the gate launcher of the phase and usage lines, CLOSING_SPLIT_GATE that of the split (tests' stubs).
 #
 # ONE DIRECTORY A RUN (451 T72): two runs in one clone (parallel builders) shared one directory, each deleting the other's exit files at
 # its start and truncating its logs, so a run read the other's verdict as its own - T69's builder's run of 09:38:33Z beside another's of
@@ -72,8 +73,10 @@ task=${CLOSING_TASK:-} caller=""
 if [ -n "$task" ]; then
   common=$(git rev-parse --path-format=absolute --git-common-dir)
   # the split is the gate's (`rust/gate/crates/task/src/closing_split.rs`, 451 T311: the Python block it was, the repository's last, ported);
-  # exit 0 split, 3 REFUSED, any other (git unreadable, or the gate not built) every file the caller's
-  "$(dirname "${BASH_SOURCE[0]}")/l7r-gate.sh" closing-split "$(git rev-parse --show-toplevel)" "${L7R_EVENTS_DIR:-$common/l7r-events}" "$common" \
+  # exit 0 split, 3 REFUSED, any other (git unreadable, or the gate not built) every file the caller's. CLOSING_SPLIT_GATE names the
+  # program the split runs on (461 T218): the land crate's test answers it from a stub, where this tree's launcher rebuilt the tool
+  # inside `make rust-test` after any gate edit (136 s, 15 rustc, 3.61 GiB, 461 T214's census); hooks-test's suite keeps the real one
+  "${CLOSING_SPLIT_GATE:-$(dirname "${BASH_SOURCE[0]}")/l7r-gate.sh}" closing-split "$(git rev-parse --show-toplevel)" "${L7R_EVENTS_DIR:-$common/l7r-events}" "$common" \
     "${CLOSING_FEATURE:-}" "$task" "$dir" "${SPECIFY_FEATURE:-}" > "$dir/split.txt" 2>&1 < /dev/null
   case $? in
     0) caller=$dir/caller-files; cat "$dir/split.txt" ;;
