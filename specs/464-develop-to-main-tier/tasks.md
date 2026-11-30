@@ -39,3 +39,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T151 [perf] [benefit: unknown, GUESS] builder-checks applies clippy --fix (MachineApplicable suggestions only) before its lint, so a doc_markdown or unnested_or_patterns red costs no fix round: 5 of the 20 hand-ins with a red lint of their own (05:30Z-12:47Z 2026-11-30) named only MachineApplicable lints; dev/measurements/2026-11-30/464-t145-builder-lint/record.md (464 T145)
       research: rendering
+- [ ] T152 [bugfix] land/cheap.rs every_row_said keeps ONE 600-char tail over every push-checks row's output: a refusing row's own lines (audit-register's item line, which 464 T146 put last and names its file) are cut when a later row in the push table (cohort/src/push.rs, audit-register at row ~233) also prints output, and the lane then reads the row as naming no change (attribute.rs touches) and stops; keep each refusing row's last lines, or its last line, beside its sync-with-main line
+      research: rendering

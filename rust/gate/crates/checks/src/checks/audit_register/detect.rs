@@ -24,7 +24,7 @@
 //!   script the landing's scripts newly NAME without calling it (a message's `run scripts/x.sh`) reads as called, where nothing of
 //!   them named it before - none in the replay over the last 40 landings (2026-11-26).
 
-use std::collections::{BTreeSet, VecDeque};
+use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::path::Path;
 use std::process::Command;
 
@@ -118,11 +118,13 @@ pub(super) fn is_threshold(name: &str) -> bool {
         && !parts.iter().all(|p| UNIT_WORDS.contains(p))
 }
 
-/// One thing the delta adds that owes an entry: its kind and the name an entry's `covers:` line gives it.
+/// One thing the delta adds that owes an entry: its kind, the name an entry's `covers:` line gives it, and the file adding it (464
+/// T146: the refusal names it, so the lane places the row on the change holding that file; '' where no one file adds it).
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
 pub(super) struct Item {
     pub(super) kind: &'static str,
     pub(super) name: String,
+    pub(super) file: String,
 }
 
 /// Where the delta's far end is read: the working tree (dirty and untracked files counted), or a commit (the replay).
@@ -201,14 +203,6 @@ pub(super) fn const_name(line: &str) -> Option<&str> {
             .chars()
             .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_');
     (upper && NUMERIC.contains(&ty) && is_threshold(name)).then_some(name)
-}
-
-/// The names of `text`'s module-level numeric constants.
-pub(super) fn const_names(text: &str) -> BTreeSet<String> {
-    text.lines()
-        .filter_map(const_name)
-        .map(str::to_owned)
-        .collect()
 }
 
 /// The targets a rule line names and what follows its colon (its help cut), or None: a comment, an indented line, an assignment
@@ -350,9 +344,11 @@ fn added_paths(root: &Path, base: &str, head: &Head<'_>) -> Vec<String> {
     added
 }
 
-/// The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too).
-fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
-    // `-h` drops the path, which the test-file filter needs: the scope's files are listed first and only the kept ones grepped
+/// The module-level numeric constant names of the scope at `rev` (None: the working tree, untracked files too), each with the first
+/// file declaring it.
+fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeMap<String, String> {
+    // the scope's files are listed first and only the kept ones grepped (the test-file filter needs the paths); each line grep
+    // prints opens with its path (`<rev>:` before it at a revision), which names the file declaring the constant (464 T146)
     let listed = match rev {
         Some(rev) => git(
             root,
@@ -388,9 +384,9 @@ fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
         .filter(|p| in_const_scope(p) && (rev.is_some() || root.join(p).is_file()))
         .collect();
     if kept.is_empty() {
-        return BTreeSet::new();
+        return BTreeMap::new();
     }
-    let mut args = vec!["grep", "-h", "-I", "--no-color"];
+    let mut args = vec!["grep", "-I", "--no-color"];
     if rev.is_none() {
         args.push("--untracked");
     }
@@ -398,7 +394,27 @@ fn scope_consts(root: &Path, rev: Option<&str>) -> BTreeSet<String> {
     args.extend(rev);
     args.push("--");
     args.extend(kept);
-    const_names(&git(root, &args))
+    const_files(&git(root, &args), rev)
+}
+
+/// `git grep`'s `<path>:<line>` lines (`<rev>:<path>:<line>` at a revision) read: each numeric constant's name, with the first
+/// path declaring it.
+pub(super) fn const_files(out: &str, rev: Option<&str>) -> BTreeMap<String, String> {
+    let mut found = BTreeMap::new();
+    for line in out.lines() {
+        let line = rev
+            .and_then(|r| line.strip_prefix(r)?.strip_prefix(':'))
+            .unwrap_or(line);
+        let Some((path, text)) = line.split_once(':') else {
+            continue;
+        };
+        if let Some(name) = const_name(text) {
+            found
+                .entry(name.to_owned())
+                .or_insert_with(|| path.to_owned());
+        }
+    }
+    found
 }
 
 /// `path` at `rev` (None: the working tree's).
@@ -470,6 +486,7 @@ pub(super) fn refusal_items(file: &str, before: &str, after: &str) -> Vec<Item> 
         .map(|k| Item {
             kind: "landing refusal",
             name: format!("landing refusal {file} #{k}"),
+            file: String::new(),
         })
         .collect()
 }
@@ -566,14 +583,21 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
             } else {
                 "guard module"
             },
+            file: p.clone(),
             name: p,
         })
         .collect();
     let before = scope_consts(root, Some(base));
-    out.extend(scope_consts(root, rev).difference(&before).map(|n| Item {
-        kind: "numeric constant",
-        name: n.clone(),
-    }));
+    out.extend(
+        scope_consts(root, rev)
+            .into_iter()
+            .filter(|(n, _)| !before.contains_key(n))
+            .map(|(name, file)| Item {
+                kind: "numeric constant",
+                name,
+                file,
+            }),
+    );
     let before = chain_reach(&file_at(root, Some(base), "Makefile"));
     out.extend(
         chain_reach(&file_at(root, rev, "Makefile"))
@@ -581,6 +605,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
             .map(|n| Item {
                 kind: "make target in the gate chain",
                 name: format!("make {n}"),
+                file: "Makefile".to_owned(),
             }),
     );
     for (path, opener, kind) in STEPS {
@@ -591,16 +616,24 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
                 .map(|n| Item {
                     kind,
                     name: format!("{kind} {n}"),
+                    file: (*path).to_owned(),
                 }),
         );
     }
     for path in REFUSALS.0 {
         let file = path.rsplit_once("/src/").map_or(path, |(_, f)| f);
-        out.extend(refusal_items(
-            file,
-            &file_at(root, Some(base), path),
-            &file_at(root, rev, path),
-        ));
+        out.extend(
+            refusal_items(
+                file,
+                &file_at(root, Some(base), path),
+                &file_at(root, rev, path),
+            )
+            .into_iter()
+            .map(|i| Item {
+                file: (*path).to_owned(),
+                ..i
+            }),
+        );
     }
     let before = landing_scripts(root, Some(base));
     out.extend(
@@ -609,6 +642,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
             .map(|n| Item {
                 kind: "landing script",
                 name: format!("landing script {n}"),
+                file: String::new(),
             }),
     );
     out.sort();

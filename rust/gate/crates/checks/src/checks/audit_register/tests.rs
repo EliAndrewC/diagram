@@ -571,3 +571,49 @@ fn a_declined_option_is_an_entry_and_a_third_kind_is_malformed() {
     assert_eq!(odd.len(), 1);
     assert!(odd[0].contains("`kind:` is `adopted`"));
 }
+
+/// A CONSTANT'S REFUSAL NAMES ITS FILE, LAST (464 T146): batch lane-42's first pass showed this refusal's last 600 characters - the
+/// entry's skeleton, `covers: TRIES` and no path - so the lane placed it on no change and stopped its runner (attempts 1 and 2,
+/// 2026-11-30). Its tail now says what is refused and where: the constant's line, with the file adding it.
+#[test]
+fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
+    let dir = base("tries");
+    put(
+        &dir,
+        "rust/gate/crates/lane/src/end/carry.rs",
+        "/// a knob\nconst TRIES: usize = 3;\n",
+    );
+    let said = judged(&dir);
+    assert_eq!(said.code, 1);
+    // as `land/cheap.rs`'s `every_row_said` shows it: the lines joined by " | ", their last 600 characters
+    let joined = said
+        .stderr
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty())
+        .collect::<Vec<_>>()
+        .join(" | ");
+    let tail: String = joined
+        .chars()
+        .skip(joined.chars().count().saturating_sub(600))
+        .collect();
+    assert!(
+        tail.contains("numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs)"),
+        "{tail}"
+    );
+    assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
+}
+
+/// `git grep`'s lines read to each constant's first file, at a revision (its `<rev>:` stripped) and in the tree (464 T146).
+#[test]
+fn a_constants_file_is_read_from_git_greps_lines() {
+    let at = super::detect::const_files(
+        "abc:rust/gate/a.rs:const TRIES: usize = 3;\nabc:rust/gate/b.rs:const TRIES: usize = 4;\nno colon\nabc:rust/gate/c.rs:const NAME: &str = \"x\";\n",
+        Some("abc"),
+    );
+    assert_eq!(at.len(), 1);
+    assert_eq!(at["TRIES"], "rust/gate/a.rs");
+    let tree =
+        super::detect::const_files("rust/gate/d.rs:pub const MAX_WAIT_SECS: u64 = 9;\n", None);
+    assert_eq!(tree["MAX_WAIT_SECS"], "rust/gate/d.rs");
+}

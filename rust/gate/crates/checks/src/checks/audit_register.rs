@@ -213,14 +213,13 @@ fn uncovered(items: Vec<Item>, entries: &[Entry]) -> Vec<Item> {
         .collect()
 }
 
-/// The refusal: each malformed entry, each item with no entry, and the entry to write.
+/// The refusal: each malformed entry, the entry to write, and each item with no entry LAST, with the file adding it (464 T146: the
+/// landing's first pass shows a refusal's last 600 characters, and lane-42's showed only the skeleton's tail, `covers: TRIES` and no
+/// path, so the lane placed the row on no change and stopped; the lane routes a row by a path of a change it names).
 fn refusal(bad: &[String], missing: &[Item]) -> String {
     let mut err = String::new();
     for line in bad {
         let _ = writeln!(err, "audit-register: {line}");
-    }
-    for item in missing {
-        let _ = writeln!(err, "audit-register: this delta adds a {} `{}` that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name);
     }
     if !missing.is_empty() {
         let _ = writeln!(err, "audit-register: write {DIR}/<slug>.md (or add a `covers:` line to the entry it belongs to), as the others are written:");
@@ -234,6 +233,14 @@ fn refusal(bad: &[String], missing: &[Item]) -> String {
         let _ = writeln!(err, "---\n<the reasoning: why it exists, what was weighed>");
     }
     let _ = writeln!(err, "audit-register: an optimization or procedure that costs time or tokens arrives with its measurement and its falsifier (451 T259, the GM 2026-11-25); `make audits` lists the register. A thing this misreads as one: {ESCAPE}=\"<reason>\" (recorded)");
+    for item in missing {
+        let at = if item.file.is_empty() || item.file == item.name {
+            String::new()
+        } else {
+            format!(" ({})", item.file)
+        };
+        let _ = writeln!(err, "audit-register: REFUSED - this delta adds a {} `{}`{at} that no entry under {DIR}/ names in a `covers:` line", item.kind, item.name);
+    }
     err
 }
 
@@ -420,6 +427,7 @@ fn selftest() -> Outcome {
             vec![Item {
                 kind: "numeric constant",
                 name: "CAP_X".to_owned(),
+                file: String::new(),
             }],
             &[entry],
         )
