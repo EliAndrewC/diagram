@@ -65,3 +65,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T91 [docs] the lane log's again event gained why gate and pid with 464 T88 (runner/run/gate_lock.rs: a gate the tree's lock refused, its live holder waited out), and a refused beside gate is written dropped true; specs/461-landing-lane/data-model.md's again row and rust/guard/shared/src/lane_log/write.rs's EVENTS comment still say why ledger alone - left by T88 because both lines are context of 464 T82's ejected hunks (4ebc2e7783), so editing them would conflict its re-hand-in; restate both once T82 lands
       research: rendering
+- [ ] T92 464 T89's new refusal (builder-pool-hooks' runner-kill rule, rust/guard/src/guards/builder_pool_hooks/runner.rs) owes its message-check verdict in dev/guard-messages.tsv: until it is reviewed every full make hooks-test is red on guard-messages, and so every batch gate
+      research: rendering
