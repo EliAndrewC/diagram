@@ -165,6 +165,9 @@
 - [x] T59 [bugfix] the lane's runner stops idle (LANE_IDLE_S) while a snapshot batch awaits its tier review or its fix-up check, so a review recorded later is taken by nobody until make lane-start (lane-21, 2026-11-29: about 45 min). A batch awaiting the session (Reviewing, a fix-up check owed) keeps the runner alive, or make tier-review DO=record / DO=fixed starts it as a hand-in does. Paths: rust/gate/crates/lane/src/runner.rs, rust/gate/crates/lane/src/review.rs
       research: rendering
       verify: DONE. landed on main at 08ad203da2 by the GM's direct route (2026-11-30 ~03:30Z)
+- [x] T60 [bugfix] the diagram PAT's credential files vanished (2026-11-29, between ~17:00Z and 19:58Z: /diagram/.git/github-credentials and the clone's .git/github-credentials gone, the backup push failing 'could not read Username'; restored by hand into the clone's .git and each worktree's from gm-assistant's push_pat, the GM's word): find what removed them (a sweep of .git leftovers, 451 T246's leftovers.rs, the first suspect), keep github-credentials from every sweep, and copy the clone's file into each new pool worktree at its make (a linked worktree's absolute git dir is .git/worktrees/<name>, where the credential helper looks). Paths: rust/guard/src/guards/scratch_sweep_hooks/sweep/leftovers.rs, rust/gate/crates/task/src/builder_tree.rs
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T61 Under the tiers (hand-in-base staged) the coordinating session never pushes to main: (1) every coordinator commit (task-add, task-withdraw, ledger rows, request.md, arbiter rulings) goes onto staging by make file-staged MSG=, the hand-in's locked ref move, never touching main; (2) make builder-brief, builder-next, the scheduling policy and builder-tree's clone-ahead-of-origin/main refusal read develop for tasks.md and plan.md, so a task filed on staging and promoted is briefable at once; (3) a guard refuses a push to main by anything but the lane's runner while hand-in-base is staged, naming make file-staged. Under hand-in-base origin all stays as today (the GM 2026-11-29 evening)
       research: rendering
       verify: DONE. landed on main at aafd6611f9 by the GM's direct route (2026-11-30 ~01:45Z)
@@ -349,3 +352,12 @@
 - [x] T128 lane-36's tier review findings f57-f63 (landed by the direct route before their fix-up, 2026-11-30 ~08:40Z): five edge, one prose, one scope - each finding and its suggested fix in .git/l7r-lane/reviews/lane-36.reply.md; fix each or restate its claim
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T131 [bugfix] a duplicated task line (464 T126 twice in develop's snapshot 8ec3d29d88, the same box at lines 26 and 30) passed the correctness tier and was caught only by the landing gate's push-checks (spec-lint 'task id T126 is taken'), ending lane-38 with an integrate repair (r71) whose revert could not be made: run spec-lint's duplicate-id check at file-staged and the correctness tier, and find which merge duplicated the box (a tasks.md merge of two sides each adding T126's line; 461 T240's merge driver may cover it)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T132 lane-38's tier review f64 and f65 (two edge findings, landed by the direct route before a fix-up): each finding and its fix in .git/l7r-lane/reviews/lane-38.reply.md
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-41), no gate
+- [x] T133 [bugfix] two ticks on two branches number their archive parts alike: the lane's tick on main (5d4de080dd, 461 T240 and T193 as tasks-done/093 and 094) and the coordinator's tick of 461 T92 on staging (093) collided in archive/INDEX.md and index.json, so no builder tree could be handed out (origin/main would not merge onto develop) until the session renumbered T92's part 095 by hand (2026-11-30 ~09:55Z): give the archive a merge rule (renumber the later side's parts, union both indexes), beside 461 T240's tasks.md merge driver
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-41), no gate
