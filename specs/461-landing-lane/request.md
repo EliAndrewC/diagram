@@ -357,3 +357,7 @@ Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.5
 >
 > As for filing new tasks or features, it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to be  worked because  the develop branch is red!  Whether that's reading tasks from staging, or pushing them directly to develop or something else.
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I'm continuing to see lots and lots of activity and diffs in this session, even though I thought this was just supposed to be orchestration and talking to me.  What's all of that about?  Is that intentional design, or an oversight?
+<!-- END SOURCE -->
