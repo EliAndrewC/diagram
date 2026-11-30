@@ -347,3 +347,7 @@ Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.5
 <!-- SOURCE: GM NOTES -->
 > W.r.t. `From now on I restart with make lane-stop NOW=1` - is that enforced in tooling?  And do we have something already in our process reviewer about a new hook to stop you from promising to do something better in the future instead of just making a tooling fix to prevent the bad behavioR?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> My other session should be done within the next hour at most, so will you be able to increase the number of builders again when it's done? More generally, do we have monitoring in place to be aware when other Claude Code sessions are busy on the box doing things which contend for resources, as opposed to other Claude Code sessions which are not doing resource intensive activity? Is that something that you're able to see or observe even indirectly from within your container? Or is that something that we probably need to have some tooling for, where that tooling needs to happen outside of this container in order to be able to pass along information or otherwise coordinate between different containers for resources?
+<!-- END SOURCE -->
