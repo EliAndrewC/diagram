@@ -363,7 +363,7 @@ FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/dev"; cp "$
 cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state") exit 0 ;; "switches set") printf '%s\n' "$@" > dev/switches.json ;; esac
-{ printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; } > "$(git rev-parse --show-toplevel)/.argv"
+{ printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; printf 'MSG=%s\n' "${MSG-}"; } > "$(git rev-parse --show-toplevel)/.argv"
 STUB
 chmod +x "$FX/scripts/gates/l7r-gate.sh"
 mkdir -p "$FX/http:/a.example"; touch "$FX/http:/a.example/p1"  # what http://a.example/p? and p* would glob to, were globbing on
@@ -392,6 +392,20 @@ U1='http://a.example/p?'; U2='http://a.example/`>ran1`*?q=$z&r=$(>ran2)'
 arrives "a list of URLs, split unglobbed: make source-pages URLS=" "$U1"$'\n'"$U2"$'\n'"--question" source-pages OUT=out URLS="$U1 $U2" Q=0001
 M1='a$b.pdf=k1'; M2='c`>ran1`d*.pdf=k2,k3'
 arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "--match"$'\n'"$M1"$'\n'"--match"$'\n'"$M2" archive-inbox MATCH="$M1 $M2"
+# A multi-line MSG given as make's argument reaches the hand-in whole (464 T122: 461 T194's builder was refused "MSG ... required"
+# by `MSG="$(printf ...)" make builder-done ... MSG="$MSG"`, where the shell expands $MSG before its prefix assignment holds, so
+# make was given an EMPTY MSG on its command line, which masks the environment's): the refusal of an empty one names that trap.
+arrives "a multi-line MSG as make's argument: make builder-done MSG=" "MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
+
+Decisions: none"
+o=$(cd "$FX" && MSG="from the environment" make --no-print-directory builder-done T=T1 F=9 MSG="" 2>&1)
+[[ $o == *"MSG= was given EMPTY on make's command line"*"export MSG="* ]] \
+  && { echo "  ok      an empty MSG= argument's refusal names the prefix-assignment trap and the export"; PASS=$((PASS+1)); } \
+  || { echo "  FAIL    an empty MSG= argument's refusal does not name the trap: $o"; FAIL=$((FAIL+1)); }
+o=$(cd "$FX" && make --no-print-directory builder-done T=T1 F=9 2>&1)
+[[ $o == *"are required"*"export MSG="* && $o != *"given EMPTY"* ]] \
+  && { echo "  ok      a missing MSG's refusal names the export for a multi-line one"; PASS=$((PASS+1)); } \
+  || { echo "  FAIL    a missing MSG's refusal does not name the export: $o"; FAIL=$((FAIL+1)); }
 # Every target, not only these: no recipe names a FREE_TEXT variable as $(NAME) outside an $(if ...) test, where make alone reads it.
 hits=$(awk '
   /^FREE_TEXT[ \t]*:?=/ { inlist = 1; sub(/^FREE_TEXT[ \t]*:?=/, "") }

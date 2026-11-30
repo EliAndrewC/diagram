@@ -218,6 +218,47 @@ fn off_main(root: &Path, f: &str) -> bool {
     git(root, &["diff", "--quiet", "origin/main", "--", f]).0 != Some(0)
 }
 
+/// The files of THIS task's own commits that HEAD holds and origin/main does not, one a line (464 T109): a commit ahead of
+/// origin/main, no commit of the same patch on main (`--cherry-pick`), and either kept under the task's done ref
+/// (`refs/l7r/done/<key>-<task>`) or naming the feature's key and the task in its subject (`461 T194, T199: ...`). WHY: under the
+/// staged tiers the coordinator's clone stands at staging's tip, ahead of main with every other task's hand-in, and the whole of
+/// `origin/main..HEAD` refused 13 ticks on 2026-11-30 ~05:20Z over other tasks' files (`Makefile`).
+fn own_ahead(root: &Path, feature: &str, task: &str) -> String {
+    let key = crate::builder_tree::feature_key(feature);
+    let done = format!("{}{key}-{task}", crate::builder_done::REFS);
+    let (_, sha) = git(
+        root,
+        &["rev-parse", "-q", "--verify", &format!("{done}^{{commit}}")],
+    );
+    let done = String::from_utf8_lossy(&sha).trim().to_owned();
+    let own_subject = |subject: &str| {
+        let words: Vec<&str> = subject
+            .split(|c: char| !c.is_ascii_alphanumeric())
+            .collect();
+        words.contains(&key.as_str()) && words.contains(&task)
+    };
+    let (_, out) = git(
+        root,
+        &[
+            "log",
+            "--no-merges",
+            "--cherry-pick",
+            "--right-only",
+            "--format=%H %s",
+            "origin/main...HEAD",
+        ],
+    );
+    let mut files = String::new();
+    for line in String::from_utf8_lossy(&out).lines() {
+        let (sha, subject) = line.split_once(' ').unwrap_or((line, ""));
+        if sha == done || own_subject(subject) {
+            let (_, names) = git(root, &["show", "--name-only", "--format=", sha]);
+            files.push_str(&String::from_utf8_lossy(&names));
+        }
+    }
+    files
+}
+
 /// A NOTE saying "landed" (any case) while the task's last `make land-tooling` failed, or a file it named differs from origin/main
 /// (feature 385 T79, plan D98: T72 was ticked "landed" over a failed landing). A task with no run is not refused, unless something of
 /// it outside the feature's records stands off main (T113, D130); files that reached main another way pass (T139, D150).
@@ -245,11 +286,7 @@ fn landed_refusal(root: &Path, feature: &str, task: &str, note: &str) -> Raise<S
     }
     let Some(&at) = mine.last() else {
         let _ = git(root, &["fetch", "-q", "origin"]);
-        let (_, out) = git(
-            root,
-            &["log", "--name-only", "--format=", "origin/main..HEAD"],
-        );
-        let ahead = String::from_utf8_lossy(&out).into_owned();
+        let ahead = own_ahead(root, feature, task);
         // ...compared by CONTENT, as T79 compares: `make land-tooling` lands a file as a new commit on main, so a commit ahead of
         // origin/main may hold a file main already has
         let mut off: Vec<&str> = split(&ahead)
