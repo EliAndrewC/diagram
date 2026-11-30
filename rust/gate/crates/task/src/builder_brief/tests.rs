@@ -179,7 +179,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
     // 461 T43, T44: every kind hands in itself, through `make builder-done` alone, after what its stop point ends at
-    let end = "read at your stop point. Never land or push; never rewrite history.\n";
+    let end = "final message its 3-line headline. Never land or push; never rewrite history.\n";
     assert!(r.stdout.ends_with(end), "{}", r.stdout);
     let after = match a[2] {
         "build-half" => "the handoff written",
@@ -227,8 +227,9 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         "STOP POINT (fix): the work as SHAPE says - red-first for a bug or behavior, the old code's failing counts reported - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`) and `make claims-triage`; you dispatch no claims-triage or impl-drift agent.\n".to_owned(),
         "CHECKS, first tier only: `make builder-checks CRATE=\"<the crates you changed>\"` and a changed guard's suite; lint, closing-checks, static, hooks-test and coverage are the landing tier's (a batch gate's coverage repair: `make crate-checks`). Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.\n".to_owned(),
         format!("{SHAPE}Make no advisor (consult) call.\n"),
-        "FILE what you find and leave, from your tree: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\n".to_owned(),
-        "Report in scripts/container/builder-report-format.md's format, read at your stop point.".to_owned(),
+        "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
+        // 464 T104: the full report to a file, the final message its three-line headline
+        "REPORT to <git common dir>/l7r-reports/9001-T01.md as scripts/container/builder-report-format.md says; final message its 3-line headline.".to_owned(),
         hand_in.to_owned(),
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);
