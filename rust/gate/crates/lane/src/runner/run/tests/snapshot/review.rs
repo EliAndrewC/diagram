@@ -181,6 +181,14 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     .lines()
     .all(|s| !s.starts_with("eject:")));
     assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+    // 461 T235: both hand-ins, put on main by the direct route, ticked there by the lane
+    let boxes = super::super::landed::main_boxes(&w);
+    assert!(
+        boxes.contains("- [x] T01 one") && boxes.contains("- [x] T02 two"),
+        "{boxes}"
+    );
+    assert!(boxes.contains("- [ ] T03 three"), "{boxes}");
+    assert_eq!(w.refs(), "");
 }
 
 #[test]

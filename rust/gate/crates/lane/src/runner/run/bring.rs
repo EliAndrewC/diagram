@@ -43,7 +43,7 @@ fn gate_left(l: &Lane, id: &str) -> Result<(), String> {
 
 /// The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`), nothing built - once no killed runner's gate holds
 /// it ([`gate_left`]).
-fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
+pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
     gate_left(l, id)?;
     let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &l.clone_dir());
     if brought.code != 0 {

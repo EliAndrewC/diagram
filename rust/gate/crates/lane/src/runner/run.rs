@@ -205,6 +205,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
     let on_main = log::landed_on(&l.clone_dir(), "origin/main", &hand_ins, &lane);
+    other_route::at_step(l, &hand_ins, &on_main)?;
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take
     for (name, sha) in named.iter().filter(|(_, s)| on_main.contains(s)) {
@@ -373,6 +374,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         b.tree.clone_from(&tree);
         let shas: Vec<String> = set.iter().map(|h| h.commit.clone()).collect();
         let on_main = log::landed_on(&tree, "HEAD", &set, &log::read(l.common));
+        other_route::tick(l, &tree, id, &set, &on_main)?;
         // read landed ONCE: a halving asks again for a change read landed beside a red sibling (repair r11 of 461 T77/T79)
         let fresh = |s: &&String| on_main.contains(*s) && !b.landed.contains(*s);
         let fresh: Vec<String> = shas.iter().filter(fresh).cloned().collect();
@@ -983,6 +985,7 @@ mod gate_lock;
 mod held;
 mod landed;
 mod names;
+mod other_route;
 pub(crate) mod snapshot;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};

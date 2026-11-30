@@ -323,6 +323,8 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
         // lane-25's 28 changes reached it by the GM's direct route before its run - is landed with no gate, as the origin batch reads
         // it (`super::run`'s `landed_on`); a batch whose every change is so ends at once, never gated, so it ejects nothing
         let on_main = log::landed_on(&tree, "HEAD", &todo, &log::read(l.common));
+        // ... and ticked there where main leaves its tasks open (461 T235, [`super::other_route`])
+        super::other_route::tick(l, &tree, id, &todo, &on_main)?;
         if !on_main.is_empty() {
             landed.extend(
                 todo.iter()

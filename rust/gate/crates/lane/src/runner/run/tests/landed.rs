@@ -219,3 +219,82 @@ fn a_change_read_landed_beside_a_red_sibling_is_on_the_landed_line_once() {
     all.sort();
     assert_eq!(ejected, all);
 }
+
+/// Feature 461-x's boxes as `origin/main` holds them: `tasks.md` and the tick's archive, `tasks-done.md`.
+pub(super) fn main_boxes(w: &World) -> String {
+    let tasks = w.origin_holds("specs/461-x/tasks.md");
+    let done = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&w.clone)
+        .args(["show", "origin/main:specs/461-x/tasks-done.md"])
+        .output()
+        .unwrap();
+    format!("{tasks}\n{}", String::from_utf8_lossy(&done.stdout))
+}
+
+/// 461 T235, the step: a waiting hand-in whose COMMIT `origin/main` holds by another route (a hand push), its task still open there,
+/// is ticked on main by the landing's tick - no batch, no gate - and its done ref deleted; read landed before, it was never ticked.
+#[test]
+fn a_waiting_hand_in_main_holds_by_a_hand_push_is_ticked_on_main_with_no_batch() {
+    let w = world("lane-run-hand-pushed");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    assert_eq!(step(&lane_of(&w)), Ok(false));
+    let boxes = main_boxes(&w);
+    assert!(boxes.contains("- [x] T01 one"), "{boxes}");
+    assert!(boxes.contains("- [ ] T02 two"), "{boxes}");
+    assert!(
+        !w.events().contains(&"batch".to_owned()),
+        "{:?}",
+        w.events()
+    );
+    assert_eq!(w.refs(), "");
+}
+
+/// 461 T235: a tick the lane cannot make (a hand-in naming a task with no box) is ONE `owed` line naming `make tick`, its done ref
+/// deleted all the same (main holds the work), and a later step says nothing again.
+#[test]
+fn a_hand_pushed_hand_in_whose_tick_is_refused_is_one_owed_line() {
+    let w = world("lane-run-hand-pushed-refused");
+    let one = w.hand_in("461", "T09", "a.txt", "a\n");
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(false));
+    let owed: Vec<Value> = w
+        .lane()
+        .into_iter()
+        .filter(|x| x["event"] == "owed")
+        .collect();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    let said = owed[0]["line"].as_str().unwrap();
+    assert!(
+        said.contains("461 T09") && said.contains("make tick"),
+        "{said}"
+    );
+    assert_eq!(w.refs(), "");
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), 1);
+}
+
+/// 461 T235, the resume: an open batch's change whose commit reached `origin/main` by a hand push while it stood is landed with no
+/// run, as before - and now ticked on main.
+#[test]
+fn a_resumed_change_main_holds_by_a_hand_push_is_ticked_on_main_with_no_run() {
+    let w = world("lane-run-hand-pushed-resume");
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    stopped_open(&w);
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    let l = lane_of(&w);
+    let b = open(&w);
+    resume(
+        &l,
+        &b,
+        &crate::runner::remaining(&b, &std::collections::BTreeSet::new()),
+    )
+    .unwrap();
+    assert_eq!(ended(&w, "lane-1")["landed"], json!([one]));
+    assert_eq!(ended(&w, "lane-1")["runs"], 1);
+    let boxes = main_boxes(&w);
+    assert!(boxes.contains("- [x] T01 one"), "{boxes}");
+    assert_eq!(w.refs(), "");
+}

@@ -180,21 +180,21 @@ fn tick_one(tree: &Path, dir: &Path, task: &str, own: &[String], note: &str) -> 
     Err(last.unwrap_or("the tick failed").trim().to_owned())
 }
 
-/// Step 4 (the module's doc): the ticks of the move `from` -> `to` made, committed and pushed; what was ticked, and why any was not.
-fn ticks(
-    t: &Tier,
+/// THE TICKS OF HAND-INS MAIN HOLDS, made in `tree` (at main's tip) by the landing's tick, no gate: each of `hand_ins`' tasks still open
+/// at `tree`'s HEAD ticked, ONE commit (`<what> ticked (<how>)`) pushed by `push`, the tree reset where that did not go - what was
+/// ticked (`<feature> <task>`), why any was not, and the commits whose ticks reached main (every hand-in's whose spec directory was
+/// found, where the push went). Step 4's (461 T233) and the lane runner's for a hand-in main reached by another route (461 T235).
+pub(crate) fn tick_held(
     tree: &Path,
-    id: &str,
-    (from, to): (&str, &str),
-    hand_ins: &[log::HandIn],
-) -> (Vec<String>, Vec<String>) {
-    let note = format!(
-        "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
-        short(to)
-    );
+    hand_ins: &[&log::HandIn],
+    note: &str,
+    how: &str,
+    push: &dyn Fn(&Path, &str) -> Result<(), String>,
+) -> (Vec<String>, Vec<String>, Vec<String>) {
     let (mut done, mut why, mut dirs, mut commits) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
-    for h in on_chain(t.common, &chain(tree, from, to), hand_ins) {
+    let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
+    for h in hand_ins {
         let Some(dir) = l7r_gate_task::tick::spec_dir(tree, &h.feature) else {
             why.push(format!(
                 "{}: no single specs/{}* directory",
@@ -208,7 +208,7 @@ fn ticks(
             .iter()
             .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
         {
-            match tick_one(tree, &dir, task, &h.tasks, &note) {
+            match tick_one(tree, &dir, task, &h.tasks, note) {
                 Ok(()) => done.push(format!("{} {task}", h.feature)),
                 Err(e) => why.push(format!("{} {task}: {e}", h.feature)),
             }
@@ -217,29 +217,34 @@ fn ticks(
         dirs.push(dir);
     }
     if done.is_empty() {
-        return (done, why);
+        return (done, why, commits);
     }
     let mut add = vec!["add".to_owned(), "-A".to_owned(), "--".to_owned()];
     add.extend(dirs.iter().map(|d| d.to_string_lossy().into_owned()));
     let add: Vec<&str> = add.iter().map(String::as_str).collect();
-    let message = format!("{} ticked (the direct route, {id})", done.join(", "));
+    let message = format!("{} ticked ({how})", done.join(", "));
     let committed = git(tree, &add).0 && git(tree, &["commit", "-q", "-m", &message]).0;
     let head = git(tree, &["rev-parse", "HEAD"]).1;
     let pushed = if committed {
-        (t.push)(tree, head.trim())
+        push(tree, head.trim())
     } else {
         Err("the tick commit could not be made".to_owned())
     };
     if let Err(e) = pushed {
-        let _ = git(tree, &["reset", "-q", "--hard", to]);
+        let _ = git(tree, &["reset", "-q", "--hard", &base]);
         why.push(format!(
             "the ticks of {} did not reach main: {e}",
             done.join(", ")
         ));
-        return (Vec::new(), why);
+        return (Vec::new(), why, Vec::new());
     }
+    (done, why, commits)
+}
+
+/// The done refs under `common` that name one of `commits`, deleted.
+pub(crate) fn drop_refs(common: &Path, commits: &[String]) {
     let (_, refs) = git(
-        t.common,
+        common,
         &[
             "for-each-ref",
             "--format=%(refname) %(objectname)",
@@ -248,8 +253,28 @@ fn ticks(
     );
     for (name, sha) in refs.lines().filter_map(|l| l.split_once(' ')) {
         if commits.iter().any(|c| c == sha) {
-            let _ = git(t.common, &["update-ref", "-d", name, sha]);
+            let _ = git(common, &["update-ref", "-d", name, sha]);
         }
+    }
+}
+
+/// Step 4 (the module's doc): the ticks of the move `from` -> `to` made, committed and pushed; what was ticked, and why any was not.
+fn ticks(
+    t: &Tier,
+    tree: &Path,
+    id: &str,
+    (from, to): (&str, &str),
+    hand_ins: &[log::HandIn],
+) -> (Vec<String>, Vec<String>) {
+    let note = format!(
+        "landed on main by the correctness tier's direct route ({id}): develop {} fast-forwarded onto main, its checks green",
+        short(to)
+    );
+    let on = on_chain(t.common, &chain(tree, from, to), hand_ins);
+    let how = format!("the direct route, {id}");
+    let (done, why, commits) = tick_held(tree, &on, &note, &how, &|tr, c| (t.push)(tr, c));
+    if !done.is_empty() {
+        drop_refs(t.common, &commits);
     }
     (done, why)
 }
