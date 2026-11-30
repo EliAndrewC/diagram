@@ -19,7 +19,9 @@
 //!    all seven matched only themselves, their reverts on main too. Applying the change again (a reverse `git apply`, a three-way
 //!    `merge-tree`) fails on the later work built over it: every one of the seven conflicted even at the restore commit. The lines
 //!    it added, by contrast, stood 88.5% to 100% on main (6e1e5f4657 131/148, the lowest) against 0.6% to 14.6% at the eject's revert
-//!    b0bee691b2 (5f7e5e9f5f 47/323, the highest), so the cut sits between.
+//!    b0bee691b2 (5f7e5e9f5f 47/323, the highest), so the cut sits between. A line main lacks verbatim STANDS REWORDED unless a
+//!    revert of the change took it out (462 T624, [`survival`]): r29's change was wholly on main, 17 of its 51 lines reworded by
+//!    later tasks, and the verbatim count alone (0.67) refused it.
 //!
 //!    A change adding NO code line (464 T114, lane-32's f54) passes on its patch alone only where every file it touches is the
 //!    record's; one that deletes code only is refused naming its files, since its patch on main passes it reverted or not. Its lines
@@ -179,21 +181,89 @@ fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
     out
 }
 
-/// Of `sha`'s added code lines, how many stand on main, of how many, and each file short of all (`path (n/m)`).
-fn survival(dir: &Path, sha: &str) -> (usize, usize, Vec<String>) {
-    let (mut hit, mut all, mut short_of) = (0, 0, Vec::new());
+/// The lines the reverts of `sha` (or of its copy `copy`) on main took out, by `(path, line)`: a revert is a commit of `origin/main`
+/// after `copy`, no merge, whose message names either short sha and the word revert - the lane's `eject: revert ... (<sha>)` and its
+/// "Reverted with it" list, and git's own "This reverts commit <sha>" alike (462 T624).
+fn reverted(dir: &Path, sha: &str, copy: &str) -> BTreeSet<(String, String)> {
+    let mut reverts: BTreeSet<String> = BTreeSet::new();
+    let after = format!("^{copy}");
+    for s in [sha, copy] {
+        let named = format!("--grep={}", short(s));
+        let log = git(
+            dir,
+            &[
+                "log",
+                "--no-merges",
+                "--format=%H",
+                "-i",
+                "--all-match",
+                &named,
+                "--grep=revert",
+                MAIN,
+                &after,
+            ],
+        )
+        .unwrap_or_default();
+        reverts.extend(log.lines().filter(|l| !l.is_empty()).map(str::to_owned));
+    }
+    let mut out = BTreeSet::new();
+    for r in reverts {
+        let parent = format!("{r}^");
+        let diff = git(
+            dir,
+            &["diff", "-U0", "--no-color", "--no-renames", &parent, &r],
+        )
+        .unwrap_or_default();
+        let (mut path, mut header) = (String::new(), false);
+        for l in diff.lines() {
+            if l.starts_with("diff --git ") {
+                header = true;
+            } else if header && l.starts_with("@@") {
+                header = false;
+            } else if header {
+                if let Some(p) = l.strip_prefix("--- a/") {
+                    p.clone_into(&mut path);
+                }
+            } else if let Some(line) = l.strip_prefix('-') {
+                out.insert((path.clone(), line.to_owned()));
+            }
+        }
+    }
+    out
+}
+
+/// How many of `sha`'s added code lines stand on main (verbatim, or reworded), of how many, how many of them only reworded, and
+/// each file short of all (`path (n/m)`). A line not on main verbatim STANDS REWORDED unless a revert of the change took it out
+/// (462 T624: r29's change, 571f09a451, was wholly on main, but 17 of its 51 lines were later reworded by landed tasks, and the
+/// verbatim count's 34/51 fell under [`SURVIVES`]): the change is on main (`copy`), so something after it changed every line main
+/// lacks, and only its revert is the change undone. A DECISION, conservative: a line its revert took out is not credited though
+/// later work put it back reworded.
+fn survival(dir: &Path, sha: &str, copy: &str) -> (usize, usize, usize, Vec<String>) {
+    let (mut hit, mut all, mut reworded, mut short_of) = (0, 0, 0, Vec::new());
+    let mut undone: Option<BTreeSet<(String, String)>> = None;
     for (path, lines) in added(dir, sha) {
         let spec = format!("{MAIN}:{path}");
         let there = git(dir, &["show", &spec]).unwrap_or_default();
         let have: BTreeSet<&str> = there.lines().collect();
-        let n = lines.iter().filter(|l| have.contains(l.as_str())).count();
+        let mut n = 0;
+        for l in &lines {
+            if have.contains(l.as_str()) {
+                n += 1;
+            } else if !undone
+                .get_or_insert_with(|| reverted(dir, sha, copy))
+                .contains(&(path.clone(), l.clone()))
+            {
+                n += 1;
+                reworded += 1;
+            }
+        }
         if n < lines.len() {
             short_of.push(format!("{path} ({n}/{})", lines.len()));
         }
         hit += n;
         all += lines.len();
     }
-    (hit, all, short_of)
+    (hit, all, reworded, short_of)
 }
 
 /// `files` named, the first [`NAMED`] and a count of the rest.
@@ -223,7 +293,7 @@ fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
             short(sha)
         ));
     };
-    let (hit, all, short_of) = survival(dir, sha);
+    let (hit, all, reworded, short_of) = survival(dir, sha, &copy);
     if all == 0 {
         let code = touched(dir, sha);
         if !code.is_empty() {
@@ -250,7 +320,7 @@ fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
             named(&short_of)
         ));
     }
-    Ok(json!({"change": sha, "copy": copy, "lines": format!("{hit}/{all}")}))
+    Ok(json!({"change": sha, "copy": copy, "lines": format!("{hit}/{all}"), "reworded": reworded}))
 }
 
 /// The commits a `why` `main` entry names: its `main` and `snapshot`, else its batch's shas.

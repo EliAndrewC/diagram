@@ -454,6 +454,50 @@ fn a_renaming_change_reverted_is_refused_on_its_lines() {
     w.refused("r69", REASON, 1, "rust/g.rs (0/6)");
 }
 
+/// 462 T624 (r29, 571f09a451): a change on main that no revert names, three of its five lines reworded by a later landed task - the
+/// reworded lines stand, so it is moot (the old count read 2 of 5 and refused it).
+#[test]
+fn a_change_reworded_by_later_work_stands_and_is_moot() {
+    let w = world("moot-reworded", true);
+    commit(
+        w.dir.path(),
+        "rust/h.rs",
+        "fn h() {\n    one();\n    two();\n    three();\n}\n",
+    );
+    let change = head(w.dir.path());
+    commit(
+        w.dir.path(),
+        "rust/h.rs",
+        "fn h() {\n    uno();\n    dos();\n    tres();\n}\n",
+    );
+    main_at(w.dir.path(), &head(w.dir.path()));
+    w.add_entry(&json!({"repair": "r70", "kind": "fix", "tasks": ["T08"], "batch": "lane-11", "why": "red", "feature": "464-x", "ejected": [change]}));
+    w.add_lane(&json!({"utc": "2026-11-29T23:48:00Z", "event": "eject", "batch": "lane-11", "change": change, "repair": "r70", "why": "red"}));
+    let r = moot(&w.common, Some("r70"), Some(REASON), NOW);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let line = w.pool().last().unwrap().clone();
+    assert_eq!(line["on_main"][0]["lines"], "5/5");
+    assert_eq!(line["on_main"][0]["reworded"], 3);
+}
+
+/// 462 T624: a line its revert took out is not credited, though a later commit put back a reworded line in its place.
+#[test]
+fn a_reverted_change_put_back_reworded_is_still_refused() {
+    let w = world("moot-revert-reworded", false);
+    commit(
+        w.dir.path(),
+        "rust/a.rs",
+        "fn a() {\n    uno();\n    dos();\n    tres();\n}\n",
+    );
+    main_at(w.dir.path(), &head(w.dir.path()));
+    w.refused(
+        "r51",
+        REASON,
+        1,
+        "only 2 of the 5 code lines it adds stand on origin/main",
+    );
+}
+
 #[test]
 fn an_unwritable_log_writes_nothing_and_says_so() {
     use std::os::unix::fs::PermissionsExt;
