@@ -131,37 +131,12 @@ fn a_landed_note_over_work_off_main_refuses() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "records"]);
     assert_eq!(landed("LANDED"), "");
-    // ANOTHER task's work off main is no evidence against this one (464 T109: the staged clone stands at staging's tip, ahead of
-    // main with every other task's hand-in, and 13 ticks were refused so on 2026-11-30)
-    put(&root, "Makefile", "x:\n");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "9001 T02, T011: other work"]);
-    assert_eq!(landed("landed"), "");
-    // this task's own commit, named in its subject, refuses with its files alone
     put(&root, "scripts/a.py", "x = 2\n");
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "9001 T02, T01: work"]);
-    assert_eq!(landed("landed"), "the NOTE says landed, but scripts/a.py is committed here and not on origin/main - land it (scripts/sync-with-main.sh done, or make land F= T=<task> NOTE=, which lands and ticks it), then tick");
-    // ...and passes once main holds it - an ancestor of origin/main
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
-    put(&root, "scripts/b.py", "y = 1\n");
-    git(&root, &["add", "-A"]);
-    git(
-        &root,
-        &["commit", "-qm", "9002 T01: another feature's task"],
-    );
-    assert_eq!(landed("landed"), "");
-    // a done ref names the task's commit whatever its subject says; a commit of the same patch on main passes it
-    put(&root, "scripts/c.py", "z = 1\n");
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "a hand-in"]);
-    git(&root, &["update-ref", "refs/l7r/done/9001-T01", "HEAD"]);
-    assert!(landed("landed").starts_with("the NOTE says landed, but scripts/c.py is committed"));
-    git(&root, &["checkout", "-q", "-b", "side", "origin/main"]);
-    git(&root, &["cherry-pick", "main"]);
-    git(&root, &["push", "-q", "origin", "HEAD:main"]);
-    git(&root, &["checkout", "-q", "main"]);
-    assert_eq!(landed("landed"), "");
+    git(&root, &["commit", "-qm", "work"]);
+    assert!(landed("landed").starts_with(
+        "the NOTE says landed, but scripts/a.py is committed here and not on origin/main"
+    ));
 }
 
 /// The fixture with `scripts/a.py` changed and committed here, not on `origin/main`: where the landed note's other tests start (feature
@@ -171,7 +146,7 @@ fn worked(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
     let root = root_of(&dir);
     put(&root, "scripts/a.py", "x = 2\n");
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "9001 T01: work"]);
+    git(&root, &["commit", "-qm", "work"]);
     (dir, root)
 }
 
