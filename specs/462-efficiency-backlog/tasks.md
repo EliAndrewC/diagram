@@ -280,3 +280,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T622 [perf] the claims walk after T620: claims triage-owed 1,549M instructions (callgrind 2026-11-29, SHA-NI hidden); rows_of 301M, of it read_page 104M over 124 pages (pages::words 63M: replace_each four passes 35M, collapse), digests and Unit::code_of sha ~118M (SHA-NI hides most natively); refs_of_tokens 119M (resolve 43M, the seen-set 11M) (rust/guard/shared/src/checks/pages.rs, rust/gate/crates/claims/src/claims/)
       research: rendering
+- [ ] T623 [perf] make task-time after T621: events::window::dropped's str::contains 1.08 G of 29.8 G (StrSearcher::next_match, 1,365,660 calls; callgrind 2026-11-27T02:00Z-05:00Z --back 6h, measured 2026-11-30 on T621's build), and lean::raw::every 1.09 G under spent::usage_rows (rust/gate/crates/measure/src/measure/events/window.rs, lean/raw.rs) - a memmem finder built once, or one pass, are the levers
+      research: rendering
