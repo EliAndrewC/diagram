@@ -8,6 +8,9 @@
 use std::fmt::Write as _;
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
+use std::sync::LazyLock;
+
+use fancy_regex::Regex;
 
 use crate::record::args::{parse, Spec};
 use crate::Reply;
@@ -224,39 +227,66 @@ fn toplevel(root: &str) -> PathBuf {
 /// read as it reached them, 15 ms of its first run; here each is compiled on a thread of its own while the command asks git for the
 /// tree, a pattern the command reaches first waiting on its thread as it would on its own compiling. A test of a command took over
 /// FR-008's tenth of a second with it.
-static WARM: std::sync::LazyLock<()> = std::sync::LazyLock::new(|| {
-    for set in [
-        &bundle::WARM[..],
-        &carry::WARM[..],
-        &context::WARM[..],
-        &counters::WARM[..],
-        &grammar::WARM[..],
-        &impl_check::WARM[..],
-        &index::WARM[..],
-        &labels::WARM[..],
-        &reply::WARM[..],
-        &report::WARM[..],
-        &seam::WARM[..],
-        &stale::WARM[..],
-        &triage::WARM[..],
-        &tunables::WARM[..],
-        &units::WARM[..],
-    ] {
-        for pattern in set {
-            let pattern: &'static std::sync::LazyLock<fancy_regex::Regex> = pattern;
-            std::thread::spawn(move || std::sync::LazyLock::force(pattern));
+///
+/// THE WALK'S ALONE FOR `owed` AND `triage-owed` (462 T619): the claims hints `make plan-delta` and `make decide` ask read only the
+/// walk's patterns (`all_units`, `rows_of`, `owed`), 14 of the 51 - context's, index's, units' and five of grammar's six, observed
+/// 2026-11-29, method: each command run with nothing warmed and every pattern's `LazyLock` read for `<uninit>` at its end - and the
+/// other 37 took 91M of `claims triage-owed`'s 2,119M instructions (callgrind 2026-11-29, all warmed against the walk's alone) for nothing. Every
+/// other command warms them all, as before. A pattern a command reads that its sets leave out is compiled where it is first read.
+static WALK: [&[&LazyLock<Regex>]; 4] =
+    [&context::WARM, &grammar::WARM, &index::WARM, &units::WARM];
+static REST: [&[&LazyLock<Regex>]; 11] = [
+    &bundle::WARM,
+    &carry::WARM,
+    &counters::WARM,
+    &impl_check::WARM,
+    &labels::WARM,
+    &reply::WARM,
+    &report::WARM,
+    &seam::WARM,
+    &stale::WARM,
+    &triage::WARM,
+    &tunables::WARM,
+];
+
+/// The pattern sets `cmd` warms: the walk's alone for `owed` and `triage-owed`, every set for any other.
+fn warm_sets(cmd: &str) -> Vec<&'static [&'static LazyLock<Regex>]> {
+    let mut sets = WALK.to_vec();
+    if !matches!(cmd, "owed" | "triage-owed") {
+        sets.extend(REST);
+    }
+    sets
+}
+
+static WARM_WALK: LazyLock<()> = LazyLock::new(|| spawn(&WALK));
+static WARM_REST: LazyLock<()> = LazyLock::new(|| spawn(&REST));
+
+/// Each pattern of `sets` compiled on a thread of its own.
+fn spawn(sets: &[&'static [&'static LazyLock<Regex>]]) {
+    for set in sets {
+        for pattern in *set {
+            let pattern: &'static LazyLock<Regex> = pattern;
+            std::thread::spawn(move || LazyLock::force(pattern));
         }
     }
-});
+}
+
+/// [`warm_sets`] of `cmd` set compiling, each set once a process.
+fn warm(cmd: &str) {
+    LazyLock::force(&WARM_WALK);
+    if warm_sets(cmd).len() > WALK.len() {
+        LazyLock::force(&WARM_REST);
+    }
+}
 
 /// `l7r-gate claims [--root DIR] <command> [...]`.
 #[must_use]
 pub fn cli(args: &[String]) -> Reply {
-    std::sync::LazyLock::force(&WARM);
     let (root, base, cmd, rest) = match split_top(args) {
         Ok(t) => t,
         Err(why) => return usage("l7r-gate claims", &why),
     };
+    warm(cmd);
     let Some((specs, required)) = specs(cmd) else {
         return usage(
             "l7r-gate claims",

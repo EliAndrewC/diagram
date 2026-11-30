@@ -274,3 +274,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T619 [perf] the claims walk after T605: claims triage-owed 1,865M instructions under callgrind (2026-11-29; valgrind hides SHA-NI, so sha256 shows its Rust rounds, 281M), of it index::rows_of 400M, reads::values_of_tokens 260M (context::Tables::refs_of_tokens 232M), the fancy_regex compiles at start 327M (l7r_shared::regex::build), units::items 245M (ITEM captures ~12k instructions a call) (rust/gate/crates/claims/src/claims/)
       research: rendering
+- [ ] T620 [perf] the claims walk after T619: claims triage-owed 2,028M instructions (callgrind 2026-11-29, SHA-NI hidden); of rows_of's 390M, index::findings_of 182M (l7r_shared::checks::pages::read_page 121M over 124 pages, digest 60M), units::Unit::code_of 81M (sha), grammar::Claim::normalized 74M (POINTER replace_all 32M, collapse 26M); context::Tables::refs_of_tokens 173M, 69M of it the named() token vector (rust/gate/crates/claims/src/claims/)
+      research: rendering

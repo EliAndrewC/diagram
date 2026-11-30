@@ -280,3 +280,38 @@ fn a_crate_with_a_carriage_return_is_read_by_its_own_table() {
     let reads = |q: &str| &units.iter().find(|(u, _)| u.qualname == q).unwrap().0.reads;
     assert!(!reads("f").is_empty() && !reads("g").is_empty());
 }
+
+#[test]
+fn a_crate_s_table_lists_each_name_s_defining_files_once_each_by_what_a_call_or_a_read_resolves_to()
+{
+    let file = |path: &str, items: &[(&str, &str)]| super::File {
+        path: path.to_owned(),
+        uses: Vec::new(),
+        items: items
+            .iter()
+            .map(|(q, k)| ((*q).to_owned(), (*k).to_owned(), String::new()))
+            .collect(),
+    };
+    let t = super::Table::new(vec![
+        file(
+            "rust/a/src/x.rs",
+            &[
+                ("f", "function"),
+                ("f", "function"),
+                ("K", "constant"),
+                ("T", "class"),
+            ],
+        ),
+        file(
+            "rust/a/src/y.rs",
+            &[("K", "constant"), ("T.f", "method"), ("f", "function")],
+        ),
+        file("rust/a/src/x.rs", &[("g", "function")]),
+    ]);
+    assert_eq!(t.defining("f", true), [0, 1]);
+    assert_eq!(t.defining("K", false), [0, 1]);
+    assert!(t.defining("K", true).is_empty() && t.defining("f", false).is_empty());
+    assert!(t.defining("T", true).is_empty() && t.defining("T", false).is_empty());
+    assert_eq!(t.defining("T.f", true), [1]);
+    assert_eq!(t.at["rust/a/src/x.rs"], 0);
+}

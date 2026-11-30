@@ -326,3 +326,16 @@ fn the_recorded_rust_units_are_what_record_all_writes() {
     write_recorded(&by_hand, "{}", "{}");
     assert_eq!(recorded_files(&rust), recorded_files(&by_hand));
 }
+
+#[test]
+fn the_claims_hints_warm_the_walk_s_patterns_alone_and_every_other_command_all_of_them() {
+    let (walk, all) = (super::WALK.len(), super::WALK.len() + super::REST.len());
+    for cmd in ["owed", "triage-owed"] {
+        assert_eq!(super::warm_sets(cmd).len(), walk, "{cmd}");
+    }
+    for cmd in ["report", "bundle", "triage", "rekey", "gate"] {
+        assert_eq!(super::warm_sets(cmd).len(), all, "{cmd}");
+    }
+    let patterns: usize = super::warm_sets("report").iter().map(|s| s.len()).sum();
+    assert_eq!(patterns, 51);
+}

@@ -229,17 +229,30 @@ pub fn current(skill: &Path, qdir: &Path) -> Result<Cur, Fail> {
 /// key -> Row for every claim of `pairs`, their research read under `qdir`.
 pub fn rows_of(pairs: Vec<super::units::Pair>, qdir: &Path) -> Result<Cur, Fail> {
     let mut memo = HashMap::new();
+    // the research fingerprint of each set of cited pages, worked out once a run: claims citing the same pages are most of them, and
+    // each read and scanned its pages for pointers again (462 T619: 3,697 claims, 40M instructions of `read_pages` and 12M of their
+    // digests in `claims triage-owed`'s 2,208M, callgrind 2026-11-29)
+    let mut by_cited: HashMap<Vec<String>, String> = HashMap::new();
     let mut out = Cur::default();
     for (unit, _errors) in pairs {
         let unit = Rc::new(unit);
         for claim in &unit.claims {
+            let cited = cited_pages(claim);
+            let research = if let Some(fp) = by_cited.get(&cited) {
+                fp.clone()
+            } else {
+                // every page the claim cites, its account's too, as its bundle reads them (`read_pages`): an edit of one owes the claim
+                // (449 T249)
+                let fp = research_fp(&follow_names(&cited, qdir), qdir, &mut memo)?;
+                by_cited.insert(cited, fp.clone());
+                fp
+            };
             out.insert(Row {
                 key: unit.key(claim),
                 unit: unit.clone(),
                 claim: claim.clone(),
                 code: unit.code(claim),
-                // every page the claim cites, its account's too, as its bundle reads them: an edit of one owes the claim (449 T249)
-                research: research_fp(&read_pages(claim, qdir), qdir, &mut memo)?,
+                research,
             });
         }
     }

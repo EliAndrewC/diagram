@@ -42,8 +42,48 @@ struct File {
     items: Vec<(String, String, String)>,
 }
 
-/// One crate's files, in walk order.
-type Table = Vec<File>;
+/// One crate's files, in walk order, and the files defining each qualname, so a name resolves by a lookup and not a scan of every
+/// item of the crate (462 T619: [`Tables::resolve`] scanned them for each name a body reads, 101M of `claims triage-owed`'s 2,208M
+/// instructions, callgrind 2026-11-29).
+#[derive(Default)]
+struct Table {
+    files: Vec<File>,
+    /// A file's path -> its place in `files`, the first where two share one.
+    at: HashMap<String, usize>,
+    /// A qualname -> the files (their places, ascending, once each) with an item of that name a call resolves to: neither a constant
+    /// nor a class.
+    calls: HashMap<String, Vec<usize>>,
+    /// A qualname -> the files with a constant of that name.
+    consts: HashMap<String, Vec<usize>>,
+}
+
+impl Table {
+    fn new(files: Vec<File>) -> Self {
+        let mut t = Self::default();
+        for (i, f) in files.iter().enumerate() {
+            t.at.entry(f.path.clone()).or_insert(i);
+            for (q, kind, _) in &f.items {
+                let by = match kind.as_str() {
+                    "constant" => &mut t.consts,
+                    "class" => continue,
+                    _ => &mut t.calls,
+                };
+                let list = by.entry(q.clone()).or_default();
+                if list.last() != Some(&i) {
+                    list.push(i);
+                }
+            }
+        }
+        t.files = files;
+        t
+    }
+
+    /// The files defining `want` as [`Tables::resolve`] asks: a function or a method where `called`, else a constant.
+    fn defining(&self, want: &str, called: bool) -> &[usize] {
+        let by = if called { &self.calls } else { &self.consts };
+        by.get(want).map_or(&[], Vec::as_slice)
+    }
+}
 
 /// The items of each crate a bundle has read, built once a bundle.
 /// Each crate's table, built once, and each constant's `<name>=<value fingerprint>` once worked out (462 T560).
@@ -123,7 +163,7 @@ impl Tables {
     /// the walk's order, which is the crate's own; a crate with a file whose newlines the walk normalized is left to [`Tables::of`],
     /// which parses the text as it stands.
     pub(super) fn seed(&mut self, files: &[super::units::Parsed]) {
-        let mut built: HashMap<String, (Table, bool)> = HashMap::new();
+        let mut built: HashMap<String, (Vec<File>, bool)> = HashMap::new();
         for f in files {
             let entry = built
                 .entry(crate_of(&f.path))
@@ -148,7 +188,9 @@ impl Tables {
         }
         for (krate, (table, whole)) in built {
             if whole {
-                self.crates.entry(krate).or_insert(table);
+                self.crates
+                    .entry(krate)
+                    .or_insert_with(|| Table::new(table));
             }
         }
     }
@@ -171,7 +213,7 @@ impl Tables {
         let krate = crate_of(path);
         self.crates.entry(krate.clone()).or_insert_with(|| {
             let base = root.join("rust");
-            rglob(&root.join(&krate), ".rs")
+            let files = rglob(&root.join(&krate), ".rs")
                 .into_iter()
                 .filter(|p| walked(&rel(p, &base)) && !test_file(&rel(p, root)))
                 .map(|p| {
@@ -189,7 +231,8 @@ impl Tables {
                             .collect(),
                     }
                 })
-                .collect()
+                .collect();
+            Table::new(files)
         })
     }
 
@@ -207,28 +250,17 @@ impl Tables {
     ) -> Option<String> {
         let typed = qual.filter(|q| q.starts_with(char::is_uppercase));
         let want = typed.map_or_else(|| name.to_owned(), |t| format!("{t}.{name}"));
-        let fits = |(q, kind, _): &(String, String, String)| {
-            *q == want
-                && (if called {
-                    kind != "constant" && kind != "class"
-                } else {
-                    kind == "constant"
-                })
-        };
         let table = self.of(root, path);
-        let own = table.iter().find(|f| f.path == path);
-        if own.is_some_and(|f| f.items.iter().any(fits)) {
+        let defining = table.defining(&want, called);
+        let own = table.at.get(path).copied();
+        if own.is_some_and(|i| defining.contains(&i)) {
             return Some(format!("{path}::{want}"));
         }
         let module = match qual {
             Some(q) => (typed.is_none()).then(|| q.to_owned()),
-            None => Some(own.and_then(|f| imported(f, name))?),
+            None => Some(own.and_then(|i| imported(&table.files[i], name))?),
         };
-        let mut hits: Vec<&String> = table
-            .iter()
-            .filter(|f| f.items.iter().any(fits))
-            .map(|f| &f.path)
-            .collect();
+        let mut hits: Vec<&String> = defining.iter().map(|&i| &table.files[i].path).collect();
         if let Some(module) = module
             .filter(|m| hits.len() > 1 && !["", "crate", "super", "self"].contains(&m.as_str()))
         {
@@ -295,7 +327,7 @@ impl Tables {
         crates.sort();
         let mut out = Vec::new();
         for c in crates {
-            for f in self.of(root, &format!("rust/{c}/")) {
+            for f in &self.of(root, &format!("rust/{c}/")).files {
                 if f.items
                     .iter()
                     .any(|(q, kind, _)| q == name && kind != "class")
@@ -311,6 +343,7 @@ impl Tables {
     pub(super) fn source(&mut self, root: &Path, reference: &str) -> Option<String> {
         let (path, qual) = reference.split_once("::")?;
         self.of(root, path)
+            .files
             .iter()
             .filter(|f| f.path == path)
             .flat_map(|f| &f.items)
