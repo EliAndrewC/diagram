@@ -179,6 +179,22 @@ impl World {
     /// A builder's hand-in of `task` from a pool tree of its own on `origin/main`: `file` written, committed, kept under its done ref
     /// and on the pool's log as `make builder-done` keeps it.
     fn hand_in(&self, feature: &str, task: &str, file: &str, text: &str) -> String {
+        self.hand_in_saying(
+            feature,
+            task,
+            (file, text),
+            &format!("{feature} {task}: work"),
+        )
+    }
+
+    /// [`Self::hand_in`] with the commit's `message` (a measurement's `Completes:` and `Leaves open:` lines, 461 T247).
+    fn hand_in_saying(
+        &self,
+        feature: &str,
+        task: &str,
+        (file, text): (&str, &str),
+        message: &str,
+    ) -> String {
         let tree = self.dir.path().join(format!("b-{task}-{file}"));
         git(
             &self.clone,
@@ -193,10 +209,7 @@ impl World {
         );
         put(&tree, file, text);
         git(&tree, &["add", "-A"]);
-        git(
-            &tree,
-            &["commit", "-qm", &format!("{feature} {task}: work")],
-        );
+        git(&tree, &["commit", "-qm", message]);
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`, 464 T129) under its own feature's
         for t in task.split(',') {

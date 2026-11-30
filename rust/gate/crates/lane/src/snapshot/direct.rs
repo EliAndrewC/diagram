@@ -182,8 +182,20 @@ fn tick_one(tree: &Path, dir: &Path, task: &str, own: &[String], note: &str) -> 
     Err(last.unwrap_or("the tick failed").trim().to_owned())
 }
 
+/// `h` with only the tasks its commit's message completes (461 T247, `l7r_gate_land::land::hand_in_completed`): a measurement's
+/// `Leaves open:` task is never ticked from its done line; a message `dir` cannot read leaves the done line's tasks, as before.
+pub(crate) fn completed(dir: &Path, h: &log::HandIn) -> log::HandIn {
+    let (read, message) = git(dir, &["show", "-s", "--format=%B", &h.commit]);
+    let tasks = if read {
+        l7r_gate_land::land::hand_in_completed(&h.tasks, &message)
+    } else {
+        h.tasks.clone()
+    };
+    log::HandIn { tasks, ..h.clone() }
+}
+
 /// THE TICKS OF HAND-INS MAIN HOLDS, made in `tree` (at main's tip) by the landing's tick, no gate: each of `hand_ins`' tasks still open
-/// at `tree`'s HEAD ticked, ONE commit (`<what> ticked (<how>)`) pushed by `push`, the tree reset where that did not go - what was
+/// at `tree`'s HEAD and [`completed`] by its message (461 T247) ticked, ONE commit (`<what> ticked (<how>)`) pushed by `push`, the tree reset where that did not go - what was
 /// ticked (`<feature> <task>`), why any was not, and the commits whose ticks reached main (every hand-in's whose spec directory was
 /// found, where the push went). Step 4's (461 T233) and the lane runner's for a hand-in main reached by another route (461 T235).
 pub(crate) fn tick_held(
@@ -196,7 +208,7 @@ pub(crate) fn tick_held(
     let (mut done, mut why, mut dirs, mut commits) =
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
-    for h in hand_ins {
+    for h in hand_ins.iter().map(|h| completed(tree, h)) {
         // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
         let owned = h.owned();
         let mut found = true;

@@ -251,6 +251,26 @@ fn a_waiting_hand_in_main_holds_by_a_hand_push_is_ticked_on_main_with_no_batch()
     assert_eq!(w.refs(), "");
 }
 
+/// 461 T247: a measurement's hand-in main holds by another route ticks only what its `Completes:` line names and no `Leaves open:`
+/// line keeps open - 22a0b96ac6's shape: T198 left open, T202 named on both lines (its trace done, its rerun open) - so neither
+/// ticked, where the done ref's task list ticked both (336b688000); a later step then brings no tree for them.
+#[test]
+fn a_measurement_main_holds_by_another_route_ticks_only_what_it_completes() {
+    let w = world("lane-run-hand-pushed-completes");
+    let message = "461 T01,T02,T03: read\n\nCompletes: T03; T02's trace is done.\nLeaves open: T01 and T02's reruns - filed as 461 T04.\n\nDecisions: none";
+    let one = w.hand_in_saying("461", "T01,T02,T03", ("a.txt", "a\n"), message);
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    assert_eq!(step(&lane_of(&w)), Ok(false));
+    let boxes = main_boxes(&w);
+    assert!(boxes.contains("- [x] T03 three"), "{boxes}");
+    assert!(boxes.contains("- [ ] T01 one"), "{boxes}");
+    assert!(boxes.contains("- [ ] T02 two"), "{boxes}");
+    assert_eq!(w.refs(), "");
+    let lines = w.lane().len();
+    assert_eq!(step(&lane_of(&w)), Ok(false));
+    assert_eq!(w.lane().len(), lines);
+}
+
 /// 461 T235: a tick the lane cannot make (a hand-in naming a task with no box) is ONE `owed` line naming `make tick`, its done ref
 /// deleted all the same (main holds the work), and a later step says nothing again.
 #[test]

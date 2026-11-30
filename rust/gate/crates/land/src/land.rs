@@ -39,6 +39,7 @@ pub mod eject_revert;
 pub mod file_staged;
 mod groups;
 mod hand_in;
+pub use hand_in::completed as hand_in_completed;
 pub use hand_in::followed_base as hand_in_followed_base;
 pub use hand_in::lane_started as hand_in_lane_started;
 mod inproc;

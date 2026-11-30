@@ -47,6 +47,7 @@ pub mod program;
 pub mod progress;
 pub mod reuse;
 pub mod sized;
+pub mod ticked;
 pub mod tiers;
 mod top;
 pub mod turns;
@@ -216,6 +217,7 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
 /// but a task it lists `<number>:T<n>` under ITS OWN feature (461 T196: a develop-to-main batch lands every feature's tasks under
 /// the tier's log, `464-develop-to-main-tier`, and 13 of the 41 rows of 2026-11-29T08:46Z-16:46Z read +0 -0 and 0.0k there), the
 /// feature named by a line of that number's log in `aside`, else the number alone; `only` holds to the task's own feature.
+/// A task ticked on main by another route (the lane's, the direct route's, by hand) is read apart, [`ticked`] (461 T245).
 ///
 /// # Errors
 ///
@@ -735,7 +737,12 @@ pub fn figures(
     let g = gather(root, (since, until, back_h), (projects, clones))?;
     let b = booked(&g)?;
     let cross = waited_in(&g, g.window);
-    let landed = landed(&g.got.aside, g.window, only)?.len();
+    // a task ticked on main by another route is landed too (461 T245)
+    let landed = ticked::with(
+        landed(&g.got.aside, g.window, only)?,
+        ticked::on_main(root, g.window, only)?,
+    )
+    .len();
     let all = total(&sums(&b.l, &|_| true).0);
     let work = working(&sums(&b.l, &|_| true).0);
     Ok(compare::Figures {
@@ -771,7 +778,10 @@ pub fn run(
     let runs = &g.runs;
     // a task's wait on a landing, from the pool's log and the event log (451 T510, `cross`)
     let waited = waited_in(&g, window);
-    let landed = landed(&got.aside, window, only)?;
+    let landed = ticked::with(
+        landed(&got.aside, window, only)?,
+        ticked::on_main(root, window, only)?,
+    );
     let mut x = extra(
         root,
         (got, &agents, &pages),
@@ -911,6 +921,8 @@ mod pool_tests;
 mod sized_tests;
 #[cfg(test)]
 mod tests;
+#[cfg(test)]
+mod ticked_tests;
 #[cfg(test)]
 mod tier_tests;
 #[cfg(test)]

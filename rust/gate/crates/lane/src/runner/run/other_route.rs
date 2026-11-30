@@ -6,7 +6,9 @@
 //! `origin/main`) holds and whose tasks main leaves open is ticked there by the landing's tick, no gate - main already holds the
 //! work, its checks the route's - in ONE commit pushed to main (`direct::tick_held`, T233's ticks, the model). A tick or a push that
 //! does not go is ONE `owed` line naming the `make tick` to run; it is not retried (the caller drops the hand-in either way, as
-//! before: main holds its work). A hand-in a later one of its task superseded is never ticked here: the newer is the task's.
+//! before: main holds its work). A hand-in a later one of its task superseded is never ticked here: the newer is the task's. Only
+//! the tasks its commit's message completes are ticked (461 T247: 22a0b96ac6's done line ticked 461 T198 and T202, which its
+//! `Leaves open:` line kept open, 336b688000).
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -20,7 +22,8 @@ use crate::snapshot::direct;
 /// The `why` of the `owed` line a tick not made writes.
 pub const OWED: &str = "other-route-tick";
 
-/// Those of `hand_ins` read `landed` that `dir`'s `rev` holds by commit, not superseded among `all`, with a task `rev` leaves open.
+/// Those of `hand_ins` read `landed` that `dir`'s `rev` holds by commit, not superseded among `all`, each narrowed to the tasks its
+/// message completes ([`direct::completed`], 461 T247), with such a task `rev` leaves open.
 fn open_on(
     dir: &Path,
     rev: &str,
@@ -35,13 +38,14 @@ fn open_on(
     let held = held_by(dir, rev, &commits);
     on.into_iter()
         .filter(|h| held.contains(&h.commit))
+        // only what its message completes (461 T247): a measurement's left-open task asks no tree and no tick at each step
+        .map(|h| direct::completed(dir, h))
         .filter(|h| {
             let text = l7r_shared::speckit::tasks::all_text_at(dir, rev, &h.feature);
             h.tasks
                 .iter()
                 .any(|t| !l7r_shared::speckit::tasks::archived(&text, t))
         })
-        .cloned()
         .collect()
 }
 

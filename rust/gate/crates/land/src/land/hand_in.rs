@@ -858,6 +858,7 @@ fn committed(hand: &mut Hand, first: FirstPass, began: SystemTime) -> Result<Rep
 }
 
 mod completes;
+pub use completes::ticked as completed;
 mod copied;
 mod decisions;
 mod fixup;

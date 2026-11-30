@@ -490,3 +490,18 @@ fn a_hand_in_of_no_feature_and_a_tick_commit_refused_are_each_said() {
         "{why:?}"
     );
 }
+
+/// 461 T247: a hand-in whose commit's message cannot be read (no such object) keeps its done line's tasks, as before.
+#[test]
+fn a_hand_in_whose_message_cannot_be_read_keeps_its_tasks() {
+    let (w, _origin) = world("direct-completed-unread");
+    let h = crate::log::HandIn {
+        feature: "77".into(),
+        tasks: vec!["T01".into(), "T02".into()],
+        commit: "0".repeat(40),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    assert_eq!(direct::completed(&w.root, &h), h);
+}
