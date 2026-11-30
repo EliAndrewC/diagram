@@ -385,16 +385,26 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
 }
 
 /// The tasks an entry's ejected `changes` hand in, by their done lines, once each in order; the entry's own `tasks` where no done
-/// line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29).
-fn tasks_of(changes: &[String], dones: &[&Value], e: &Value) -> Vec<String> {
+/// line names them (moved out of `open` at clippy's 100-line bar, 2026-11-29). A change whose done line is of a feature other than
+/// the entry's, `key`, names its tasks `<feature>:<task>` (464 T111): the entry is filed under its first change's feature, and a bare
+/// id there named another feature's task as this one's (T90's case: 462 T621 and 464 T82, briefed `T=T621,T82 F=462`).
+fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str) -> Vec<String> {
     let mut tasks: Vec<String> = Vec::new();
     for c in changes {
-        let named = dones.iter().find(|d| d["commit"] == c.as_str());
-        for t in named
+        let Some((feature, named)) = dones
+            .iter()
+            .find(|d| d["commit"] == c.as_str())
             .and_then(|d| done_of(d))
-            .map(|(_, t)| t)
-            .unwrap_or_default()
-        {
+        else {
+            continue;
+        };
+        let feature = key_of(feature);
+        for t in named {
+            let t = if feature == key {
+                t
+            } else {
+                format!("{feature}:{t}")
+            };
             if !tasks.contains(&t) {
                 tasks.push(t);
             }
@@ -404,6 +414,22 @@ fn tasks_of(changes: &[String], dones: &[&Value], e: &Value) -> Vec<String> {
         tasks = strings(&e["tasks"]);
     }
     tasks
+}
+
+/// A feature's key, the digits its spec directory or `F=` opens with: `464` of `464-develop-to-main-tier`.
+fn key_of(feature: &str) -> String {
+    feature.chars().take_while(char::is_ascii_digit).collect()
+}
+
+/// Whether task `t` of the feature `feature` is one of an entry's `tasks` under the entry's `key` (464 T111): a bare id of the
+/// entry's feature, `<feature>:<task>` of another.
+fn names(tasks: &[String], key: &str, feature: &str, t: &str) -> bool {
+    let feature = key_of(feature);
+    if feature == key {
+        tasks.iter().any(|x| x == t)
+    } else {
+        tasks.iter().any(|x| *x == format!("{feature}:{t}"))
+    }
 }
 
 /// The open repair entries under the git common directory `common`, every one: ejected, unanswered and not superseded (the
@@ -452,8 +478,8 @@ pub fn open(common: &Path) -> Vec<Repair> {
             continue;
         }
         let feature = e["feature"].as_str().unwrap_or_default();
-        let key: String = feature.chars().take_while(char::is_ascii_digit).collect();
-        let tasks = tasks_of(&changes, &dones, &e);
+        let key = key_of(feature);
+        let tasks = tasks_of(&changes, &dones, &e, &key);
         // later than the ejected changes' own hand-ins, else than the last `eject` line where no done line names them (461 T26, D14):
         // a hand-in of the task made while the batch was still open, before the eject, supersedes it as one made after does
         let own = changes
@@ -468,22 +494,22 @@ pub fn open(common: &Path) -> Vec<Repair> {
                 && !d["commit"]
                     .as_str()
                     .is_some_and(|c| changes.iter().any(|x| x == c))
-                && done_of(d)
-                    .is_some_and(|(f, ts)| f == key && ts.iter().any(|t| tasks.contains(t)))
+                && done_of(d).is_some_and(|(f, ts)| ts.iter().any(|t| names(&tasks, &key, f, t)))
         };
         if dones.iter().any(|d| later(&d)) {
             continue;
         }
         // 4. LANDED (461 T79): every task ticked on `origin/main`, asked only of an entry rules 1-3 left open and no arbiter's, one
-        // git read a feature
+        // git read a feature; a `<feature>:<task>` (464 T111) asked of its own feature's tasks
         if e["why"] != "arbiter" && !tasks.is_empty() {
-            let text = ticks
-                .entry(key.clone())
-                .or_insert_with(|| crate::speckit::tasks::all_text_at(common, "origin/main", &key));
-            if tasks
-                .iter()
-                .all(|t| crate::speckit::tasks::archived(text, t))
-            {
+            let mut ticked = |t: &String| {
+                let (k, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+                let text = ticks.entry(k.to_owned()).or_insert_with(|| {
+                    crate::speckit::tasks::all_text_at(common, "origin/main", k)
+                });
+                crate::speckit::tasks::archived(text, id)
+            };
+            if tasks.iter().all(&mut ticked) {
                 continue;
             }
         }

@@ -497,6 +497,51 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert!(said.contains("filed on the fix-up: f3 - red"), "{said}");
 }
 
+/// 464 T126 (lane-26's f48): a RED fix-up check's `stops: no` findings - its own, and one it left open stopping nothing (464 T124) -
+/// are still carried: its `fixed` line names them, which answers them, so they are filed as tasks there too, never answered and
+/// lost beside the `stops: yes` one that keeps the batch red, which is filed as nothing.
+#[test]
+fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
+    use std::cell::RefCell;
+    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-red-carry");
+    let common = dir.path();
+    let changes = [Change {
+        commit: "aaa111".to_owned(),
+        feature: "461".to_owned(),
+        tasks: vec!["T1".to_owned()],
+    }];
+    let review = "FINDING aaa | edge | dependent: no | occurred: no | x\nFINDING aaa | scope | dependent: no | occurred: no | y\nVERDICT: FINDINGS\n";
+    tier_review::record(common, "t", "b1", &changes, review).unwrap();
+    let check = common.join("c1");
+    std::fs::write(
+        &check,
+        "ANSWERED f1 | done\nOPEN f2 | stops: no | the box is not restated\n\
+         FINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets it through\n\
+         FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\nSTOPS: yes\n",
+    )
+    .unwrap();
+    let asked = RefCell::new(Vec::new());
+    let file = |_: &Path, f: &str, t: &str| {
+        asked.borrow_mut().push((f.to_owned(), t.to_owned()));
+        Ok("T9".to_owned())
+    };
+    let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
+    assert_eq!(code, 1, "{said}");
+    assert!(said.contains("filed on the fix-up: f3, f4 - red"), "{said}");
+    assert!(said.contains("  carried: f4 filed as 461 T9\n"), "{said}");
+    assert!(said.contains("  carried: f2 filed as 461 T9\n"), "{said}");
+    let asked = asked.into_inner();
+    assert_eq!(asked.len(), 2, "{asked:?}");
+    let own = asked[0].1.contains("own finding f4 (prose, stops: no");
+    let left = asked[1]
+        .1
+        .contains("finding f2 (scope, left open by the fix-up");
+    assert!(own && left, "{asked:?}");
+    let log = tier_review::read(common);
+    let fixed = log.iter().find(|l| l["event"] == "fixed").unwrap();
+    assert_eq!(fixed["carried"], json!(["f4", "f2"]));
+}
+
 /// The filing's own code (464 T64): the id read from `task-add`'s reply, and a tree with no feature's tasks.md refused in its words.
 #[test]
 fn a_carried_finding_is_filed_by_task_adds_own_code_and_its_id_read_from_the_reply() {

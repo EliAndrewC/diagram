@@ -507,3 +507,69 @@ fn a_moot_line_answers_its_repair() {
     put(&common.join("builder-pool.log"), &(DONES.to_owned() + moot));
     assert_eq!(ids(&open(&common)), ["r2", "r3"]);
 }
+
+/// 464 T111 (T90's case): a repair whose ejected changes span features is filed under the first change's feature; a task of a
+/// change whose done line is another feature's is named `<feature>:<task>`, so its brief does not name 464's T82 as 462's - and a
+/// later hand-in of that task under its own feature supersedes it as one of the entry's own does.
+#[test]
+fn a_repair_spanning_features_names_another_feature_s_task_with_its_feature() {
+    let (_dir, common) = world("span");
+    let entries = concat!(
+        r#"{"utc": "2026-11-29T03:00:00Z", "repair": "r9", "feature": "462-x", "tasks": ["T621"], "kind": "fix", "ejected": ["p1", "p2"], "batch": "lane-9", "why": "red", "units": [], "attempt": "/a9.log"}"#,
+        "\n",
+    );
+    let lane = concat!(
+        r#"{"utc": "2026-11-29T03:00:05Z", "event": "eject", "batch": "lane-9", "change": "p1", "repair": "r9", "why": "red"}"#,
+        "\n",
+        r#"{"utc": "2026-11-29T03:00:05Z", "event": "eject", "batch": "lane-9", "change": "p2", "repair": "r9", "why": "red"}"#,
+        "\n",
+    );
+    let dones = concat!(
+        r#"{"utc": "2026-11-29T02:00:00Z", "event": "done", "detail": "462 T621", "commit": "p1", "handed_in": true}"#,
+        "\n",
+        r#"{"utc": "2026-11-29T02:00:01Z", "event": "done", "detail": "464 T82", "commit": "p2", "handed_in": true}"#,
+        "\n",
+    );
+    put(&common.join("l7r-lane/repairs.jsonl"), entries);
+    put(&common.join("l7r-lane/lane.jsonl"), lane);
+    put(&common.join("builder-pool.log"), dones);
+    let all = open(&common);
+    assert_eq!(ids(&all), ["r9"]);
+    assert_eq!(all[0].tasks, ["T621", "464:T82"]);
+    // LANDED (461 T79) asks 464's T82 of 464's tasks: 462's T82 ticked closes nothing, 464's closes it
+    let clone = common.parent().unwrap();
+    git(clone, &["init", "-q", "-b", "main"]);
+    git(clone, &["config", "user.email", "t@t"]);
+    git(clone, &["config", "user.name", "t"]);
+    put(
+        &clone.join("specs/462-x/tasks.md"),
+        "- [x] T621 a\n- [x] T82 b\n",
+    );
+    put(&clone.join("specs/464-y/tasks.md"), "- [ ] T82 c\n");
+    git(clone, &["add", "specs"]);
+    git(clone, &["commit", "-qm", "ticks"]);
+    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert_eq!(ids(&open(&common)), ["r9"]);
+    put(&clone.join("specs/464-y/tasks.md"), "- [x] T82 c\n");
+    git(clone, &["commit", "-qam", "ticked"]);
+    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    assert!(open(&common).is_empty());
+    git(clone, &["update-ref", "refs/remotes/origin/main", "HEAD~1"]);
+    assert_eq!(
+        all[0].command(),
+        "make builder-brief T=T621,464:T82 F=462 KIND=fix REPAIR=r9"
+    );
+    // a later hand-in of 464's T82 supersedes it; one of 462's T82 does not
+    let other = r#"{"utc": "2026-11-29T04:00:00Z", "event": "done", "detail": "462 T82", "commit": "q1", "handed_in": true}"#;
+    put(
+        &common.join("builder-pool.log"),
+        &format!("{dones}{other}\n"),
+    );
+    assert_eq!(ids(&open(&common)), ["r9"]);
+    let own = r#"{"utc": "2026-11-29T04:00:01Z", "event": "done", "detail": "464 T82", "commit": "q2", "handed_in": true}"#;
+    put(
+        &common.join("builder-pool.log"),
+        &format!("{dones}{other}\n{own}\n"),
+    );
+    assert!(open(&common).is_empty());
+}

@@ -712,10 +712,19 @@ pub(crate) fn hinted(
         &bundle[..]
     };
     for t in read {
-        let Some(line) = task_line(&all, t) else {
-            return refused(unlined(&clone, &name, &key, t, env.staged));
+        // another feature's task of a repair spanning features (464 T111): `<feature>:<task>`, its line read in its own feature
+        let (f, id) = t.split_once(':').unwrap_or((key.as_str(), t.as_str()));
+        let line = if f == key {
+            task_line(&all, id).ok_or_else(|| unlined(&clone, &name, &key, id, env.staged))
+        } else {
+            spec_of(&clone, f, false, env.staged).and_then(|(other, text)| {
+                task_line(&text, id).ok_or_else(|| unlined(&clone, &other, f, id, env.staged))
+            })
         };
-        lines.push((t, line));
+        match line {
+            Ok(line) => lines.push((t, line)),
+            Err(why) => return refused(why),
+        }
     }
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
     let tools = if a.kind == "measurement" {

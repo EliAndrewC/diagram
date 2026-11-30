@@ -632,12 +632,24 @@ fn fixed(
         list(&c.open),
         list(&ids)
     );
+    // 464 T126: the `fixed` line carries its `stops: no` findings red or green, which answers them - filed here too, or lost.
+    let (said, _) = carry(
+        &tier_review::read(common),
+        batch,
+        commit,
+        &c,
+        &ids,
+        (tree, file),
+        said,
+    );
     Ok((said, 1))
 }
 
-/// A green fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task
-/// named, and where a filing failed, the `make task-add` to run by hand - exit 1, the batch still green. The open findings it left
+/// A fix-up check's carried findings (`stops: no`, 464 T64) each filed as a task, `said` the check's line: each one's task named,
+/// and where a filing failed, the `make task-add` to run by hand - exit 1, a green batch still green. The open findings it left
 /// open stopping nothing (464 T124) are filed after its own, each under its change's feature (else [`HOME`]) with its first words.
+/// Asked on a red check too (464 T126): its `fixed` line carries them as well, which answers them, so filed only on green they
+/// vanished from the record; its own `stops: yes` findings stay the batch's red and are filed as nothing.
 fn carry(
     log: &[serde_json::Value],
     batch: &str,
@@ -648,7 +660,11 @@ fn carry(
     mut said: String,
 ) -> (String, i32) {
     let short = &commit[..commit.len().min(10)];
-    let own = ids.iter().zip(&c.found).map(|(id, f)| {
+    let carried = ids
+        .iter()
+        .zip(&c.found)
+        .filter(|(_, f)| f.stops == Some(false));
+    let own = carried.map(|(id, f)| {
         let title = format!(
             "the tier review of batch {batch}: the fix-up {short}'s own finding {id} ({}, stops: no; carried as the round arbiter's ask:lane-24-fixup reads) - {}",
             f.class.word(),

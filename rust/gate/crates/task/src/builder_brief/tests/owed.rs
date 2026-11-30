@@ -52,3 +52,62 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 1);
     drop(dir);
 }
+
+/// 464 T111 (T90's case): a repair whose ejected changes span features is filed under the first change's feature, the other's task
+/// named `<feature>:<task>` - briefed so, its line read from its own feature's tasks; the bare id it was briefed by before refused,
+/// as the entry is not that brief's.
+#[test]
+fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified() {
+    let (dir, root) = world("brief-span");
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [ ] T07 the other feature's work\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9002"]);
+    let (c1, c2) = ("1".repeat(40), "2".repeat(40));
+    put(
+        &root,
+        ".git/l7r-lane/repairs.jsonl",
+        "{\"repair\": \"r1\", \"feature\": \"9001-x\", \"tasks\": [\"T01\"], \"kind\": \"fix\", \"batch\": \"9001-0\", \"why\": \"red\", \"units\": [], \"attempt\": \"/l/a.log\"}\n",
+    );
+    put(
+        &root,
+        ".git/l7r-lane/lane.jsonl",
+        &format!("{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c1}\", \"repair\": \"r1\"}}\n{{\"utc\": \"2026-11-30T06:40:00Z\", \"event\": \"eject\", \"batch\": \"9001-0\", \"change\": \"{c2}\", \"repair\": \"r1\"}}\n"),
+    );
+    put(
+        &root,
+        ".git/builder-pool.log",
+        &format!("{{\"utc\": \"2026-11-30T06:00:00Z\", \"event\": \"done\", \"detail\": \"9001 T01\", \"commit\": \"{c1}\", \"handed_in\": true}}\n{{\"utc\": \"2026-11-30T06:00:01Z\", \"event\": \"done\", \"detail\": \"9002 T07\", \"commit\": \"{c2}\", \"handed_in\": true}}\n"),
+    );
+    let e = env(&dir);
+    let ask = |tasks: &str| {
+        run(
+            &words(&[tasks, "9001", "fix", "", "", "", "", "", "", "r1"]),
+            &root,
+            &e,
+            "",
+        )
+    };
+    let bare = ask("T01,T07");
+    assert_eq!(bare.code, 2, "{}", bare.stdout);
+    let named = bare
+        .stderr
+        .contains("REPAIR=r1 is 9001 T01,9002:T07 (repair r1)");
+    assert!(named, "{}", bare.stderr);
+    // a qualified task whose feature has no spec, or whose spec has no such task, is refused naming that feature's tasks
+    let plain = |tasks: &str| run(&words(&[tasks, "9001", "fix"]), &root, &e, "");
+    let none = plain("9003:T07").stderr;
+    let spec = none.contains("refused - no specs/9003-*");
+    assert!(spec, "{none}");
+    let unfiled = plain("9002:T09").stderr;
+    let task = unfiled.contains("specs/9002-y/tasks.md has no task T09");
+    assert!(task, "{unfiled}");
+    let r = ask("T01,9002:T07");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let held = r.stdout.contains("Tree (held for T01,9002:T07)");
+    assert!(held, "{}", r.stdout);
+    drop(dir);
+}
