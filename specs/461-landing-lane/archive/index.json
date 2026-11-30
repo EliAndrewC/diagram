@@ -1025,6 +1025,9 @@
       ],
       "T226": [
         "tasks-done/096-T226-T226.md"
+      ],
+      "T238": [
+        "tasks-done/097-T238-T238.md"
       ]
     },
     "plan-review.json": {
@@ -1460,7 +1463,8 @@
       "tasks-done/093-T240-T240.md",
       "tasks-done/094-T193-T193.md",
       "tasks-done/095-T92-T92.md",
-      "tasks-done/096-T226-T226.md"
+      "tasks-done/096-T226-T226.md",
+      "tasks-done/097-T238-T238.md"
     ],
     "plan-review.json": [
       "plan-review/001-T02-T11.json",
