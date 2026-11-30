@@ -11,5 +11,9 @@
 # The rank: a class first, then the feature's form (a floor not yet met, all, share, a floor met), then the caller's own feature,
 # then the features' name order, then within a feature its lane repair, its queue's lines in order, its unlisted tasks.
 # A file with no class line keeps perf then bugfix; `class none` ranks no class. A malformed file ranks as the default and says why.
+# Within class perf, a task's expected benefit ranks it (461 T220): its line's `[benefit: <n> min/day|turns/day, <source>]`, the
+# larger first, an unestimated task after every estimated one (`make task-add` asks a [perf] filing for it, BENEFIT=). Not a line
+# of its own: the rank is the class's, so it stands under every record; the GM's words for it, read by no parser:
+# benefit perf note=the GM 2026-11-30: "Okay, and you are appropriately prioritizing these efficiency / performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"
 class perf note=the GM 2026-11-20: "can we in general priotitize performance improvements going forward?"
 class bugfix note=the GM 2026-11-28: "performance fixes and process-based bugfixes get priority over everything else regardless of what feature they are attached to"

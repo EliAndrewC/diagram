@@ -269,6 +269,51 @@ fn record(event: &str, detail: &str, rule: &str) {
     });
 }
 
+/// A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220; the GM 2026-11-30: "you are appropriately prioritizing these efficiency /
+/// performance tasks according to how important they are, i.e. how much benefit they are expected to grant?"): `title` as it is
+/// filed. A task that is performance work - `PERF=1`, or a `[perf]` title (the set-down hook's reading) - carries the scheduling
+/// policy's benefit field ([`l7r_shared::builder_queue::policy::benefit`]): its own, `BENEFIT=` (`TASK_BENEFIT`) written after its
+/// leading tags, or, for an unknown, `BENEFIT_OK="<reason>"`, written `[benefit: unknown, GUESS]` and recorded; else it is refused,
+/// nothing written, naming the form. A `BENEFIT=` on any other task is written too, as given.
+fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
+    use l7r_shared::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
+    let refuse = |why: String| {
+        Err(reply(
+            String::new(),
+            format!("task-add: refused, nothing written - {why}\n"),
+            2,
+        ))
+    };
+    let given = env("TASK_BENEFIT")
+        .map(|w| strip(&w).to_owned())
+        .unwrap_or_default();
+    if !given.is_empty() {
+        return match value(&given) {
+            Ok(_) if title.contains(OPEN) => refuse(format!(
+                "BENEFIT= given, and the title carries its own {OPEN}...]: give one"
+            )),
+            Ok(_) => Ok(tagged(title, &given)),
+            Err(why) => refuse(format!("BENEFIT={why}")),
+        };
+    }
+    let perf = performance || l7r_shared::guards::set_down_hooks::performance("", title, "");
+    if !perf || title.contains(OPEN) {
+        return Ok(title.to_owned());
+    }
+    let unknown = env("BENEFIT_OK")
+        .map(|w| strip(&w).to_owned())
+        .unwrap_or_default();
+    if unknown.is_empty() {
+        return refuse(format!("a performance task carries its expected benefit, which the scheduling policy ranks it by (461 T220): give BENEFIT=\"<n> min/day, <source>\" or BENEFIT=\"<n> turns/day, <source>\" (the field {FORM}), or for an unknown BENEFIT_OK=\"<reason>\", written [benefit: {UNKNOWN}] (recorded)"));
+    }
+    if !enough(&unknown) {
+        record("blocked", &unknown, "BENEFIT_OK-no-reason");
+        return refuse("BENEFIT_OK needs a REASON, not just a value - two words and eight characters: why the benefit is unknown (461 T220)".to_owned());
+    }
+    record("escaped", &unknown, "BENEFIT_OK");
+    Ok(tagged(title, UNKNOWN))
+}
+
 /// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
     let physical = words.iter().any(|a| a == "--physical");
@@ -300,6 +345,11 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
             2,
         );
     }
+    let estimated = match benefit(title, performance, env) {
+        Ok(t) => t,
+        Err(refused) => return refused,
+    };
+    let title = estimated.as_str();
     let root = repo_root(cwd);
     let Some(d) = spec_dir(&root, &args[0]).filter(|d| d.join("tasks.md").is_file()) else {
         return reply(

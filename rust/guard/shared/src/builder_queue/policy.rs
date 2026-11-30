@@ -21,6 +21,8 @@
 //! THE RANK, the first difference decides ([`Ranked::key`]):
 //! 1. THE CLASS: a class line's work before any other, in the record's order of class lines - "priority over everything else
 //!    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
+//! 1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
+//!    <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
 //! 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //!    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //!    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
@@ -46,6 +48,8 @@ use crate::builder_pool::Tree;
 
 // GUARD_EDIT_OK: feature 464 T37 - work whose hand-in is already on origin/main is passed over and named owed its tick
 pub mod on_main;
+// GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
+pub mod benefit;
 
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
@@ -288,6 +292,19 @@ pub struct Work {
     /// The classes its tasks are in.
     pub perf: bool,
     pub bugfix: bool,
+    // GUARD_EDIT_OK: feature 461 T220 - the expected benefit a [perf] task's line carries, the largest of its tasks'
+    /// The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
+    /// as a reader is told it; none where no task carries one.
+    pub benefit: Option<(u64, String)>,
+}
+
+/// The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it.
+fn benefit_of<'a>(titles: impl IntoIterator<Item = &'a str>) -> Option<(u64, String)> {
+    titles
+        .into_iter()
+        .filter_map(benefit::of)
+        .map(|b| (b.milli(), b.said()))
+        .max_by_key(|(m, _)| *m)
 }
 
 impl Work {
@@ -305,8 +322,15 @@ pub struct Ranked {
     /// The class that ranks it, if any.
     pub class: Option<Class>,
     pub form: Form,
-    /// The rank, smallest first (the module's steps 1-5).
-    pub key: (usize, usize, bool, String, Source),
+    /// The rank, smallest first (the module's steps 1-5; the second, step 1b, a perf task's benefit, larger first, none last).
+    pub key: (
+        usize,
+        std::cmp::Reverse<Option<u64>>,
+        usize,
+        bool,
+        String,
+        Source,
+    ),
     /// Why it stands where it does, for a refusal or a list.
     pub why: String,
     /// [`Ranked::why`] without its feature, for a reader the work's own name already tells it (`share`, `class perf first, then
@@ -335,10 +359,20 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             format!("floor {n}, {holds} held: only an uncontended tree"),
         ),
     };
+    // GUARD_EDIT_OK: feature 461 T220 - a perf task ranks by its benefit within its class, and says it
+    let benefit = w
+        .benefit
+        .as_ref()
+        .filter(|_| matches!(class, Some((_, Class::Perf))));
+    let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}"));
     let (why, short) = match class {
         Some((_, c)) => (
-            format!("class {} first, then feature {} ({said})", c.word(), w.key),
-            format!("class {} first, then {said}", c.word()),
+            format!(
+                "class {}{worth} first, then feature {} ({said})",
+                c.word(),
+                w.key
+            ),
+            format!("class {}{worth} first, then {said}", c.word()),
         ),
         None => (format!("feature {} ({said})", w.key), said),
     };
@@ -347,6 +381,7 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         form,
         key: (
             class.map_or(p.classes.len(), |(i, _)| i),
+            std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
             prefer.is_empty() || w.key != prefer,
             w.key.clone(),
@@ -416,6 +451,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 command: e.command(&b.key),
                 perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
+                benefit: benefit_of(e.tasks.iter().map(title)),
             });
         }
     }
@@ -526,6 +562,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 command: format!("make builder-brief T={id} F={key} KIND={kind}"),
                 perf: is_perf,
                 bugfix: bugfix(title),
+                benefit: benefit_of([title.as_str()]),
             });
         }
     }
@@ -553,6 +590,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             command: r.command(),
             perf: ours(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
             bugfix: ours(&|_, x| bugfix(x)),
+            benefit: benefit_of(r.tasks.iter().filter_map(title)),
         });
     }
     out
@@ -613,12 +651,21 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
         command: String::new(),
         perf: any(&|t, x| crate::guards::set_down_hooks::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
+        benefit: benefit_of(
+            tasks
+                .iter()
+                .filter_map(title)
+                .collect::<Vec<_>>()
+                .iter()
+                .map(String::as_str),
+        ),
     }
 }
 
 /// A DEPARTURE FROM THE POLICY (461 T82, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): the
 /// pick - the ranking's first - and the member that departs, where `tasks` of the feature keyed `key` in the clone at `clone` - the work
-/// a brief asks for - rank below it by the GM's words, its CLASS or its feature's FORM (the module's steps 1 and 2): [`departs_from`]
+/// a brief asks for - rank below it by the GM's words, its CLASS, a perf task's BENEFIT or its feature's FORM (the module's steps 1,
+/// 1b and 2; the benefit 461 T220's, the GM 2026-11-30): [`departs_from`]
 /// the ranking's first; none where the ranking is empty.
 #[must_use]
 pub fn departs<'a>(
@@ -635,7 +682,8 @@ pub fn departs<'a>(
 /// asked shares a task of its feature with the pick (the pick itself, a bundle holding it, an unlisted pick being briefed); else the
 /// first member, asked ALONE as [`asked`] reads it, that ranks below the pick, with its rank. A BUNDLE IS ASKED BY EACH MEMBER (461
 /// T114, T104's D3): asked as one piece of work it took the class of any member, so a class task bundled beside one of no class hid
-/// the other's departure. WHY ONLY STEPS 1 AND 2: the caller's feature, the features' name order and a queue's own order (steps 3-5)
+/// the other's departure. WHY ONLY STEPS 1, 1B AND 2 (1b, a perf task's benefit, since 461 T220: his words of 2026-11-30 rank it,
+/// so a brief for a lesser estimate while a greater stands is a departure; GUARD_EDIT_OK: feature 461 T220): the caller's feature, the features' name order and a queue's own order (steps 3-5)
 /// are the tooling's tie-breaks, no words of the GM's, so a brief for one `share` feature's task while another `share` feature's
 /// stands first is no departure (a DECISION of T82: the record, with no feature line, would else refuse every brief but for the
 /// lowest-numbered feature).
@@ -657,7 +705,7 @@ pub fn departs_from<'a>(
     tasks
         .iter()
         .filter_map(member)
-        .find(|me| (pick.key.0, pick.key.1) < (me.key.0, me.key.1))
+        .find(|me| (pick.key.0, &pick.key.1, pick.key.2) < (me.key.0, &me.key.1, me.key.2))
         .map(|me| (pick, me))
 }
 

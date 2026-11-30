@@ -14,13 +14,13 @@ fn cli(words: &[String], cwd: &std::path::Path, title: &str) -> crate::Reply {
 }
 
 /// The test's files committed and pushed, so `main` and `origin/main` hold the ids its tree does (451 T255 reads both).
-fn landed(root: &std::path::Path) {
+pub(super) fn landed(root: &std::path::Path) {
     crate::git(root, &["add", "-A"]);
     crate::git(root, &["commit", "-qm", "the test's files"]);
     crate::git(root, &["push", "-q", "origin", "main"]);
 }
 
-fn words(a: &[&str]) -> Vec<String> {
+pub(super) fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }
 
@@ -62,12 +62,12 @@ fn a_task_takes_the_next_id_and_its_box_and_section_land_in_place() {
     let said = cli(
         &words(&["9001", "--physical", "--performance"]),
         &root,
-        " the next thing ",
+        " [benefit: 3 min/day, GUESS] the next thing ",
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(said.stdout, "task-add: T08 filed in specs/9001-x/tasks.md, its section in specs/9001-x/plan.md (the template: fill each <...>)\ntask-add: make quick's checks over it: clean (3 run)\n");
     let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.contains("- [ ] T08 the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
+    assert!(tasks.contains("- [ ] T08 [benefit: 3 min/day, GUESS] the next thing\n      research: physical\n      - [ ] research pass  - [ ] source-reader confirmed"));
     assert!(tasks.find("T08").unwrap() < tasks.find("GM review").unwrap());
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
     assert!(
@@ -258,16 +258,29 @@ fn perf_1_and_a_perf_title_each_file_a_task_the_reader_calls_performance_work() 
         line[format!("- [ ] {id} ").len()..].to_owned()
     };
     assert_eq!(
-        cli(&words(&["9001", "--performance"]), &root, "a faster gate").code,
+        cli(
+            &words(&["9001", "--performance"]),
+            &root,
+            "[benefit: 1 min/day, GUESS] a faster gate"
+        )
+        .code,
         0
     );
     assert_eq!(
-        cli(&words(&["9001"]), &root, "[perf] a faster loop").code,
+        cli(
+            &words(&["9001"]),
+            &root,
+            "[perf] [benefit: 1 min/day, GUESS] a faster loop"
+        )
+        .code,
         0
     );
     assert_eq!(cli(&words(&["9001"]), &root, "a plain task").code, 0);
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
-    assert_eq!(title_of("T03"), "[perf] a faster loop");
+    assert_eq!(
+        title_of("T03"),
+        "[perf] [benefit: 1 min/day, GUESS] a faster loop"
+    );
     assert!(performance("T02", &title_of("T02"), &plan));
     assert!(performance("T03", &title_of("T03"), &plan));
     assert!(!performance("T04", &title_of("T04"), &plan));
@@ -769,3 +782,5 @@ fn the_entry_refuses_a_call_with_no_feature() {
     assert_ne!(super::cli(&[], &d, "").code, 0);
     assert_eq!(super::process_env("L7R_NO_SUCH_VARIABLE_T444"), None);
 }
+
+mod benefit;
