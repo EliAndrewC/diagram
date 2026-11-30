@@ -70,16 +70,22 @@ fn a_hand_in_completing_nothing_leaves_its_feature_off_the_landing() {
     assert!(w.refs().is_empty());
 }
 
-/// A batch whose every hand-in completes nothing names the done lines' tasks, as before T250: `make land` takes no empty `T=`, and the
-/// set is otherwise green (that tickless landing is filed apart).
+/// A batch whose every hand-in completes nothing (461 T262): the landing names its filing feature and no task (`F=461 T= NOTE=`), a
+/// tickless landing `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked, the lane is done with the hand-in -
+/// never the done lines' tasks, which ticked a task its message left open.
 #[test]
-fn a_batch_completing_nothing_names_its_done_lines_as_before() {
+fn a_batch_completing_nothing_lands_its_work_and_ticks_nothing() {
     let w = world("lane-run-batch-completes-nothing");
     let message = "461 T01: read\n\nLeaves open: T01 -> T02\n\nDecisions: none";
     w.hand_in_saying("461", "T01", ("a.txt", "a\n"), message);
-    assert_eq!(step(&lane_of(&w)), Ok(true));
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
     let lines = w.lane();
     let attempt = std::fs::read_to_string(lines[2]["attempt"].as_str().unwrap()).unwrap();
-    assert!(attempt.contains("land F=461 T=T01 NOTE="), "{attempt}");
+    assert!(attempt.contains("land F=461 T= NOTE="), "{attempt}");
     assert_eq!(w.origin_holds("a.txt"), "a");
+    let boxes = landed::main_boxes(&w);
+    assert!(boxes.contains("- [ ] T01 one"), "{boxes}");
+    assert_eq!(w.refs(), "");
+    assert_eq!(step(&l), Ok(false));
 }

@@ -69,20 +69,24 @@ pub(super) fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
 
 /// The landing's `F=` features, whether they are several and its `T=` tasks ([`landing`], [`tokens`]) over `set` with each hand-in
 /// narrowed to the tasks its commit's message completes, read in `tree` (461 T250). A hand-in left with none names no task and no
-/// feature: `make land` refuses an `F=` feature `T=` names no task of, and an empty `T=`. Where EVERY hand-in is left with none the
-/// done lines' tasks are named, as before T250 - a landing with no task to tick is a usage refusal, which would stop the lane over a
-/// set that is otherwise green (the algorithmically easier route; that case's tickless landing is filed apart).
+/// feature: `make land` refuses an `F=` feature `T=` names no task of. Where EVERY hand-in is left with none the landing is TICKLESS
+/// (461 T262): `F=` the set's first feature alone (the filing one, whose spec directory the landing runs under) and `T=` empty, which
+/// `make land` takes under `L7R_LANE_BATCH` - the work lands, nothing is ticked. WHY: T250 fell back to the done lines' tasks here,
+/// so a batch of measurements that completed nothing ticked every task their messages left open.
 pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
     let narrowed: Vec<HandIn> = set
         .iter()
         .map(|h| direct::completed(tree, h))
         .filter(|h| !h.tasks.is_empty())
         .collect();
-    let named: Vec<&HandIn> = if narrowed.is_empty() {
-        set.to_vec()
-    } else {
-        narrowed.iter().collect()
-    };
+    if narrowed.is_empty() {
+        return (
+            features(set).into_iter().take(1).collect(),
+            false,
+            Vec::new(),
+        );
+    }
+    let named: Vec<&HandIn> = narrowed.iter().collect();
     let features = landing(&named);
     let mixed = features.len() > 1;
     let tasks = named.iter().flat_map(|h| tokens(h, mixed)).collect();

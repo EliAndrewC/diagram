@@ -111,7 +111,11 @@ impl Land {
             ));
             return Ok(rc);
         }
-        self.say(&format!("land: {} landed and ticked", named.join(" ")));
+        if named.is_empty() {
+            self.say("land: the work landed - no task ticked");
+        } else {
+            self.say(&format!("land: {} landed and ticked", named.join(" ")));
+        }
         Ok(0)
     }
 
@@ -124,6 +128,11 @@ impl Land {
     ) -> Result<Option<Vec<String>>, String> {
         let mut shas: Vec<String> = Vec::new();
         for (i, (g, s)) in groups.iter().zip(settled).enumerate() {
+            // A GROUP OF NO TASK COMMITS NOTHING (461 T262): a lane batch's tickless landing has nothing to tick, and its empty commit
+            // failed the landing after a green gate
+            if g.tasks.is_empty() && s.homes.is_empty() {
+                continue;
+            }
             let rel = rel_of(&self.root, &g.d);
             // a fix's row is written to its home's log (451 T182); a tick's honored escape writes its record to the run records'
             // store, outside the tree, so the add names no record (462 T595)

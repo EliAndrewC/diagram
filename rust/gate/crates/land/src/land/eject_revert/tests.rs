@@ -774,7 +774,7 @@ const LEDGER_READERS: &[(&str, &str)] = &[
     ),
     (
         "rust/guard/src/guards/coordinator_hooks.rs",
-        "a file the coordinator keeps by hand (461 T255): its path, never its rows",
+        "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
     ),
     (
         "rust/gate/crates/cohort/src/push.rs",

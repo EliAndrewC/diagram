@@ -414,6 +414,7 @@ mod bundle;
 mod fix;
 mod mixed;
 mod ticked;
+mod tickless;
 
 /// The real clock the landing runs on, every fixture standing [`Stepped`] in its place (feature 449 T167).
 #[test]
@@ -879,7 +880,7 @@ fn the_command_line_records_its_run_and_reports_a_raise() {
 }
 
 /// A TERM catch the tests never install.
-fn nothing() {}
+pub(super) fn nothing() {}
 
 #[test]
 fn a_landing_with_nothing_captured_prints_its_lines() {
