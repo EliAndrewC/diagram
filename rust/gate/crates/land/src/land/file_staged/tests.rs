@@ -482,3 +482,35 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
         said.stderr
     );
 }
+
+/// 464 T131, RED FIRST: a filing that puts a task id on a second task line - here the merge with a hand-in that filed the same box,
+/// each side adding it at its own place (393e7566a1's shape) - stops with `staging` unmoved, naming the id; a fix filed after it
+/// files.
+#[test]
+fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
+    let w = World::new("file-staged-taken", STAGED);
+    let early = TASKS.replace("# Tasks\n\n", "# Tasks\n\n- [ ] T10 filed\n\n");
+    let held = w.hand_in(&[(TASKS_MD, &early)]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    let err = said.stderr;
+    let stopped = err.contains("file-staged: STOPPED - refs/heads/staging unmoved");
+    let named = err.contains("specs/451-x: task id T10 is on two task lines");
+    assert!(stopped && named, "{err}");
+    assert_eq!(w.rev(STAGING), held);
+    // the clone's own commit made it alone (a fast-forward): stopped the same way
+    let w = World::new("file-staged-taken-ff", STAGED);
+    put(&w.root, TASKS_MD, &format!("{TASKS}- [ ] T9 again\n"));
+    let tip = w.rev(STAGING);
+    let said = file(&w.root, "451: T9 again", &[], None);
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    let err = said.stderr;
+    assert!(err.contains("task id T9 is on two task lines"), "{err}");
+    assert_eq!(w.rev(STAGING), tip);
+    // the duplicate removed and filed: a fast-forward
+    put(&w.root, TASKS_MD, TASKS);
+    let said = file(&w.root, "451: T9's second line removed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+}

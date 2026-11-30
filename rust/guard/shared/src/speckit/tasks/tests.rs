@@ -115,3 +115,13 @@ fn the_directory_forms_read_and_write_both_files() {
     put(&tmp, "specs/9-x/tasks-done.md", "- [x] T2 done\n");
     assert_eq!(archive(&d).unwrap(), vec!["T3"]);
 }
+
+/// 464 T131: the ids on two task lines, once each; an indented box and a box with no id read as none.
+#[test]
+fn taken_names_each_id_on_two_task_lines_once() {
+    let text = "- [ ] T126 a\n      research: rendering\n- [x] T2 b\n      - [ ] T126 indented\n- [ ] T126 a\n- [ ] GM review\n- [x] T2 again\n- [ ] T126 third\n- [ ] T12 not T126\n";
+    assert_eq!(taken(text), ["T126", "T2"]);
+    assert_eq!(line_id("- [X] T7a x"), Some("T7a"));
+    assert_eq!(line_id("  - [ ] T7 x"), None);
+    assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
+}

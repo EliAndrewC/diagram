@@ -18,6 +18,10 @@
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
 //! 5. the clone left detached at `staging`'s new tip.
 //!
+//! Before the swap (step 3) the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip
+//! did not have (`taken_ids`, 464 T131: spec-lint's check 7, which only the landing gate asked under the tiers); one stops the filing,
+//! `staging` unmoved and the clone back at its own commit, naming each id.
+//!
 //! A merge the rules cannot finish is aborted, the clone back at its own commit, `staging` unmoved, and the stop names the hand
 //! merge that makes the next run a fast-forward. Why a merge and not the hand-in's re-commit of the delta on the tip: a merge keeps
 //! the clone's own commit in `staging`'s ancestry, so the clone converges with main once the lane lands, and "what is not yet
@@ -39,8 +43,25 @@ const THE_CLONE_S: take_main::Sides = take_main::Sides {
     onto: "staging",
 };
 
-/// A filing's end: `staging`'s tip before, its tip after and how it got there - or the files that stop.
-type Filed = Result<(String, String, String), Vec<String>>;
+/// Why a filing stopped with `staging` unmoved.
+enum Stop {
+    /// The merge onto `staging`'s tip: the files no rule finishes.
+    Merge(Vec<String>),
+    /// What the filing would put on `staging`: a task id on a second task line, each said ([`super::taken_ids`], 464 T131).
+    Taken(Vec<String>),
+}
+
+impl Stop {
+    /// What stops, each line: a file the merge cannot finish, or a task id on a second line.
+    fn said(&self) -> &[String] {
+        match self {
+            Self::Merge(v) | Self::Taken(v) => v,
+        }
+    }
+}
+
+/// A filing's end: `staging`'s tip before, its tip after and how it got there - or why it stopped.
+type Filed = Result<(String, String, String), Stop>;
 
 /// What a filing came to: the reply's line, or why it stopped.
 fn said(stdout: String, stderr: String, code: i32) -> Reply {
@@ -157,10 +178,16 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
                 Ok((to, kept)) => (to, format!("merged, resolved: {}", kept.join(", "))),
                 Err(stops) => {
                     must(tree, &["checkout", "-q", "--detach", head])?;
-                    return Ok(Err(stops));
+                    return Ok(Err(Stop::Merge(stops)));
                 }
             }
         };
+        // a task id on a second task line, which the filing would put on `staging` (464 T131): stopped before the swap
+        let taken = super::taken_ids::introduced(tree, &tip, &to)?;
+        if !taken.is_empty() {
+            must(tree, &["checkout", "-q", "--detach", head])?;
+            return Ok(Err(Stop::Taken(taken)));
+        }
         if let Some(seam) = between {
             seam();
         }
@@ -230,7 +257,17 @@ fn run(
             String::new(),
             0,
         )),
-        Err(stops) => Ok(said(
+        Err(Stop::Taken(ids)) => Ok(said(
+            String::new(),
+            format!(
+                "file-staged: STOPPED - {STAGING} unmoved, the clone back at its commit {}: the filing would put a task id on a second task line (spec-lint's 'task id ... is taken', which the landing gate refuses): {} - fix the line in the clone (merge {STAGING} by hand first where the second line came with it: git -C {c} merge --no-edit {STAGING}), then make file-staged MSG=\"<subject>\" again\n",
+                short(&head),
+                ids.join("; "),
+                c = tree.display()
+            ),
+            1,
+        )),
+        Err(Stop::Merge(stops)) => Ok(said(
             String::new(),
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved, the clone back at its commit {}: the merge onto {STAGING} stops on {} - merge it by hand in the clone (git -C {c} merge --no-edit {STAGING}, resolve, git -C {c} commit), then make file-staged again (a fast-forward)\n",
@@ -306,12 +343,12 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             String::new(),
             0,
         ),
-        Err(stops) => said(
+        Err(stop) => said(
             String::new(),
             format!(
                 "file-staged: STOPPED - {STAGING} unmoved: the clone's {} merged onto {STAGING} stops on {} - file it from the clone: make file-staged\n",
                 short(&head),
-                lines(&stops.join("\n")).join("; ")
+                lines(&stop.said().join("\n")).join("; ")
             ),
             1,
         ),

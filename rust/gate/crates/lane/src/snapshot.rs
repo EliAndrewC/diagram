@@ -22,6 +22,11 @@
 //!    Each move of `develop` starts the tools' refresh at once (464 T71, `Tier::refresh`; [`tools`] in production), so develop's
 //!    new tools build begins as it moves, not at the next gate call in the clone or a runner's query.
 //!
+//! 3a. Beside the checks, the snapshot is asked for a task id on a second task line that `develop` did not have (464 T131,
+//!    `l7r_gate_land::land::taken_ids`: spec-lint's check 7, which only the landing gate asked under the tiers): one is red (the
+//!    unit [`TAKEN`] on the `run` line) with ONE `owed` line naming each id, `develop` unmoved and nothing ejected - an ejection's
+//!    revert keeps `specs/`, so it could not take the line out; the snapshot is not run again until `staging` moves (the fix filed).
+//!
 //! 5. A move over a `[blocking]` task's hand-in fast-forwards main to `develop`'s new tip at once (461 T232, `direct.rs`), one
 //!    `direct` line; where main is not an ancestor of it, the line says why and the batch lands it as before.
 //!
@@ -47,6 +52,8 @@ pub const TIER: &str = "check";
 pub const GOAL: &str = "check-tier";
 /// The `why` of a red snapshot's `owed` line.
 pub const RED: &str = "check-red";
+/// A snapshot's red where it puts a task id on a second task line (464 T131): its `run` line's red unit and its `owed` line's `why`.
+pub const TAKEN: &str = "taken-ids";
 
 /// What one step reads and calls, handed in so a test drives it.
 pub struct Tier<'a> {
@@ -212,6 +219,16 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
             }
         }
     }
+    // a task id on a second task line that `develop` did not have (464 T131): no check's red, so placed on no change and ejected by
+    // no revert (an ejection keeps `specs/`) - the snapshot held red, one owed line naming each id
+    let taken = l7r_gate_land::land::taken_ids::introduced(&tree, d, s)?;
+    if !taken.is_empty() {
+        append_to(&attempt, &format!("== {TAKEN} ==\n{}\n", taken.join("\n")))?;
+        red.push(TAKEN.to_owned());
+        if code == 0 {
+            code = 1;
+        }
+    }
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
     let at = attempt.to_string_lossy().into_owned();
@@ -220,6 +237,23 @@ fn run(t: &Tier, own: &[Value], s: &str, d: &str) -> Result<bool, String> {
         "run",
         &json!({"id": id, "snapshot": s, "code": code, "red": red, "minutes": minutes, "attempt": at}),
     )?;
+    if !taken.is_empty() {
+        let said = format!(
+            "lane: the correctness tier's snapshot {id} ({}) puts a task id on a second task line, which the landing gate refuses (spec-lint's 'task id ... is taken'): {} - develop stays at {}; remove the second line in the clone and make file-staged MSG=\"<subject>\"",
+            branches::short(s),
+            taken.join("; "),
+            branches::short(d)
+        );
+        line(
+            t.common,
+            "owed",
+            &json!({"id": id, "snapshot": s, "why": TAKEN, "line": said}),
+        )?;
+        red.retain(|r| r != TAKEN);
+        if red.is_empty() {
+            return Ok(false);
+        }
+    }
     if code != 0 {
         let snap = red::Snap {
             id: &id,
@@ -297,6 +331,15 @@ pub fn tools(common: &Path) {
         .stdout(null())
         .stderr(null())
         .status();
+}
+
+/// `text` appended to the attempt file `attempt`.
+fn append_to(attempt: &Path, text: &str) -> Result<(), String> {
+    std::fs::OpenOptions::new()
+        .append(true)
+        .open(attempt)
+        .and_then(|mut f| f.write_all(text.as_bytes()))
+        .map_err(|e| format!("lane: {}: {e}", attempt.display()))
 }
 
 /// The production tree (step 1, step 3): `builder-tree check [<commit>]` run in process from the clone, its path.

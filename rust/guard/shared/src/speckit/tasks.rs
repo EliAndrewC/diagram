@@ -38,6 +38,29 @@ pub const POINTER: &str = "Ticked tasks are archived in `tasks-done.md` (feature
 
 static TICKED: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[xX]\] (T(\d+)([a-z]?))\b"));
 static ANY_BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] "));
+/// A task line's id: a column-0 box with a `T<n>` id (spec-lint's check 7 reads ids by it too).
+static ID_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"));
+
+/// The task id `line` carries, where it is a column-0 task line: what spec-lint's check 7 and [`taken`] read.
+#[must_use]
+pub fn line_id(line: &str) -> Option<&str> {
+    let c = ID_LINE.captures(line).ok().flatten()?;
+    c.get(1).map(|m| m.as_str())
+}
+
+/// Each task id on two or more task lines of `text` - a feature's tasks read as one ([`joined`], [`all_text_at`]) - once, in the
+/// order its second line comes (464 T131: spec-lint's check 7, asked where a commit lands on `staging` or `develop`).
+#[must_use]
+pub fn taken(text: &str) -> Vec<String> {
+    let mut seen = std::collections::BTreeSet::new();
+    let mut out: Vec<String> = Vec::new();
+    for id in text.lines().filter_map(line_id) {
+        if !seen.insert(id) && !out.iter().any(|o| o == id) {
+            out.push(id.to_owned());
+        }
+    }
+    out
+}
 
 /// The text of `path` where it is a file, else "".
 fn text_if_file(path: &Path) -> Result<String, String> {

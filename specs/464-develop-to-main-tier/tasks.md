@@ -29,3 +29,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T135 scripts/take-tip.sh (sync-in's take of main over the clone's uncommitted sectioned files) does not finish a merge stopped on a feature's archive by 464 T133's rule (l7r-gate land --merge-archive / l7r_shared::speckit::archive::merge::resolve); sync-in's plain pull, the push's locked pull, land-tooling's merge_main, the lane's onto_main and every take_main merge (resolve_all) do; wire it where take-tip merges, with a test on T133's case
       research: rendering
+- [ ] T134 [bugfix] a repair's hand-in of an ejected change files its task lines again: the eject's revert keeps specs/ (land/eject_revert.rs), so repair r70's re-application of bc9b5655b5 (393e7566a1, git cherry-pick -n via land/carry/apply.rs, a clean text merge) added 464 T126's box a second time after T128 while the first stood (the duplicate 464 T131 now stops at file-staged and the correctness tier): drop from a carried change's specs/*/tasks.md hunks each task line the base already holds by id
+      research: rendering

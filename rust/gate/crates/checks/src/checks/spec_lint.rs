@@ -57,7 +57,6 @@ static RECORDS: LazyLock<Regex> =
 static CRITERION: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^(?:[-*+]\s+)?\*\*(SC-\d{3}[a-z]?)(?=\*\*|[ .:])[^*]*\*\*(.*)$"));
 static NAMED_ELSEWHERE: LazyLock<Regex> = LazyLock::new(|| re(r"\b\d{3}(?:'s)?\s+$"));
-static TASK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?)\b"));
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"\S+:\d+:?\s?"));
 
 /// A file's text through the shared reader (462 T564), so a lint held by its caller reads each file once with the caller's crates.
@@ -374,7 +373,8 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
     let mut bad = Vec::new();
     for (tasks, text) in files {
         for (n, line) in py_lines(text).enumerate() {
-            let Ok(Some(m)) = TASK_LINE.captures(line) else {
+            // the one reading of a task line's id, which the filing onto staging and the correctness tier ask too (464 T131)
+            let Some(id) = l7r_shared::speckit::tasks::line_id(line) else {
                 continue;
             };
             let here = if files.len() > 1 {
@@ -386,10 +386,10 @@ fn check_duplicate_tasks(files: &[(PathBuf, String)]) -> Vec<String> {
             } else {
                 format!("line {}", n + 1)
             };
-            if let Some(first) = seen.get(&m[1]) {
-                bad.push(format!("{}:{}: task id {} is taken ({first}) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id", tasks.display(), n + 1, &m[1]));
+            if let Some(first) = seen.get(id) {
+                bad.push(format!("{}:{}: task id {id} is taken ({first}) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id", tasks.display(), n + 1));
             } else {
-                seen.insert(m[1].to_owned(), here);
+                seen.insert(id.to_owned(), here);
             }
         }
     }
