@@ -33,7 +33,9 @@
 //! the batch as carried (`builder_tree`'s `at=`), and its block says what it owes: every red the entry names fixed - each placed
 //! coverage gap, lint and format - and nothing else, in ONE commit on that base, which its hand-in makes and moves the ref onto
 //! (`land/hand_in/fixup.rs`). It is the builder whose job is a red gate's coverage, so its checks are `make crate-checks`; it
-//! writes no plan section and files nothing against the batch's tasks.
+//! writes no plan section and files nothing against the batch's tasks. It may RESTATE a task line a tier review's finding names
+//! (464 T124, constitution XIV: a claim the code does not match, the behavior fine, is fixed by restating the claim): lane-34's
+//! f56, a box still claiming a part split to another task, stayed open through its fix-up, whose block forbade any task edit.
 //!
 //! THE BLOCK IS SHORT ON PURPOSE: `agent-prefix-hooks` refuses a prompt that repeats 2,000 characters of an earlier dispatch of its
 //! type, and every builder is one type - so the whole block stays under that, and the rules a prompt cannot show stay in the file
@@ -414,6 +416,10 @@ fn repair_line(r: &Repair, tree: &Path) -> String {
     )
 }
 
+/// A fix-up's STOP POINT (461 T155): every red one pass fixes and nothing else - but a task line a tier review's finding names
+/// may be restated (464 T124, constitution XIV: lane-34's f56 stayed open through a fix-up told to reopen no task).
+const FIXUP_STOP: &str = "STOP POINT (fix-up): fix EVERY red REPAIR and the gate's output name - a test per unreached line, each lint, each format (`make format FILE=`) - and NOTHING else: no behavior changed, no task reopened (a task line a finding names may be restated to match the code, constitution XIV). No plan section, decide, review, claims or task-start. A red past one pass: report it.";
+
 /// The reds a fix-up's line names before "(+k more, in the gate's output)": the block stays under the prefix guard's 2,000
 /// characters however many files a batch left unreached (a GUESS knob, a reading aid; the gate's output names every one).
 const REDS: usize = 4;
@@ -516,7 +522,7 @@ fn block(
             first_tier,
         ),
         repairs::FIXUP => (
-            "STOP POINT (fix-up): fix EVERY red the REPAIR line and the gate's output name - a test reaching each line no test reaches, each lint, each format (`make format FILE=<path>`) - and NOTHING else: no behavior changed, no task of the batch reopened. No plan section, `make decide`, plan review or claims step; no task-start. A red one pass cannot fix: stop and report it.".to_owned(),
+            FIXUP_STOP.to_owned(),
             format!("CHECKS: `make crate-checks CRATE=\"{crates}\"` - test, lint, format and COVERAGE, each crate clean.{wait}"),
         ),
         // 462 T600: red-first as the SHAPE line asks it (a bug or behavior), not of a sweep, which proves nothing red first; the
