@@ -299,14 +299,16 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
     for l in r.read.why.lines() {
         let _ = writeln!(rest, "{pad}{l}");
     }
-    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder
-    if !r.owed.is_empty() {
+    // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder (464 T80: a hand-in
+    // only on staging or develop is listed apart below)
+    let (landing, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.landing());
+    if !tick.is_empty() {
         let _ = writeln!(
             rest,
             "{pad}owed its tick, passed over - its hand-in already on origin/main, its box open:"
         );
     }
-    for o in &r.owed {
+    for o in &tick {
         let _ = writeln!(
             rest,
             "{pad}  make tick F={} T={} NOTE=\"<what was verified>\"   ({}: {})",
@@ -315,6 +317,16 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
             o.name(),
             o.why()
         );
+    }
+    // 464 T80: and the work handed in onto staging or develop, its box open there until its batch reaches main - owed its landing
+    if !landing.is_empty() {
+        let _ = writeln!(
+            rest,
+            "{pad}handed in, owed its landing, passed over - its hand-in on staging or develop, its box open until its batch reaches main:"
+        );
+    }
+    for o in &landing {
+        let _ = writeln!(rest, "{pad}  {}: {}", o.name(), o.why());
     }
     Said { more, pick, rest }
 }

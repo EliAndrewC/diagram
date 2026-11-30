@@ -449,7 +449,8 @@ pub struct Ground<'a> {
     pub bugfixes: BTreeSet<String>,
     /// The Makefile's targets, by which an unlisted task's kind is read ([`crate::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
-    /// The tasks owed their tick, `<key> <task>`: their hand-in is on origin/main and their box open ([`on_main`], 464 T37).
+    /// The tasks handed in, `<key> <task>`, their box open: owed their tick, their hand-in on origin/main ([`on_main`], 464 T37), or
+    /// their landing, on staging or develop only (464 T80).
     pub on_main: BTreeSet<String>,
 }
 
@@ -566,6 +567,7 @@ pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     out.extend(unlisted_of(p, g, boards));
     // GUARD_EDIT_OK: feature 464 T37 - an entry or unlisted task whose every task is on origin/main is owed its tick, not a builder;
     // a repair stays: the lane's own entry, answered by its own hand-in
+    // GUARD_EDIT_OK: feature 464 T80 - and one whose every task is handed in onto staging or develop is owed its landing
     let done = |w: &Work| {
         w.tasks
             .iter()
@@ -590,7 +592,8 @@ pub struct Ranking {
     pub boards: Vec<Board>,
     /// The trees held when it was read.
     pub held: Vec<Tree>,
-    /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37), in each feature's `tasks.md` order.
+    /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37), or owed their landing, on staging
+    /// or develop only (464 T80, [`on_main::Owed::landing`]), in each feature's `tasks.md` order.
     pub owed: Vec<on_main::Owed>,
 }
 

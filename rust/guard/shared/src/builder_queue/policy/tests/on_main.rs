@@ -179,3 +179,100 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
     let offered = names(&r.work);
     assert!(offered.contains(&"462 T570".to_owned()), "{offered:?}");
 }
+
+/// 464 T80, the 2026-11-30 ~00:50Z case: under the staged tiers a box stays open on develop until its batch reaches main, so 461
+/// T207 and 462 T582 (done refs carried, their hand-ins on staging and develop) ranked first in `make builder-next`. A task whose
+/// last hand-in is on `staging` or `develop` but not origin/main is passed over and listed apart, owed its landing, not its tick.
+#[test]
+fn the_2026_11_30_case_a_hand_in_on_staging_or_develop_is_passed_over_and_owed_its_landing() {
+    let (_dir, clone) = world("staged", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
+    put(
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T582 [bugfix] on develop\n- [ ] T604 [bugfix] on staging\n- [ ] T611 [bugfix] on main\n- [ ] T700 [bugfix] in no branch\n",
+    );
+    let main = commit(&clone, "462 T611: landed");
+    git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let develop = commit(
+        &clone,
+        "461 T207: on develop\n\nBuilt here: T210 - beside it\n",
+    );
+    let second = commit(&clone, "462 T582: on develop");
+    git(&clone, &["update-ref", "refs/heads/develop", "HEAD"]);
+    let staging = commit(&clone, "462 T604: on staging only");
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let nowhere = commit(&clone, "462 T700: handed in nowhere yet");
+    git(&clone, &["update-ref", "refs/heads/staging", &staging]);
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [ ] T207 [bugfix] on develop\n- [ ] T210 [bugfix] built inside T207\n- [ ] T300 [bugfix] real work\n",
+    );
+    put(
+        &clone.join(".git/builder-pool.log"),
+        &[
+            done("462 T611", &main),
+            done("461 T207", &develop),
+            done("462 T582", &second),
+            done("462 T604", &staging),
+            done("462 T700", &nowhere),
+        ]
+        .concat(),
+    );
+    let r = ranked(&clone, "");
+    let offered = names(&r.work);
+    for gone in ["461 T207", "461 T210", "462 T582", "462 T604", "462 T611"] {
+        assert!(
+            !offered.contains(&gone.to_owned()),
+            "{gone} offered: {offered:?}"
+        );
+    }
+    for kept in ["461 T300", "462 T700"] {
+        assert!(offered.contains(&kept.to_owned()), "{kept}: {offered:?}");
+    }
+    let said: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{} {}: {}", o.landing(), o.name(), o.why()))
+        .collect();
+    let short = |s: &str| s[..10].to_owned();
+    assert_eq!(
+        said,
+        [
+            format!(
+                "true 461 T207: its done line's {} is on staging, not yet on origin/main",
+                short(&develop)
+            ),
+            format!(
+                "true 461 T210: built inside 461 T207's hand-in {} (Built here: T210), on staging, not yet on origin/main",
+                short(&develop)
+            ),
+            format!(
+                "true 462 T582: its done line's {} is on staging, not yet on origin/main",
+                short(&second)
+            ),
+            format!(
+                "true 462 T604: its done line's {} is on staging, not yet on origin/main",
+                short(&staging)
+            ),
+            format!(
+                "false 462 T611: its done line's {} is on origin/main",
+                short(&main)
+            ),
+        ]
+    );
+    // develop ahead of a staging that lacks it (staging reset): the hand-in is still handed in, named on develop
+    git(&clone, &["update-ref", "refs/heads/staging", &main]);
+    let r = ranked(&clone, "");
+    let on: Vec<String> = r
+        .owed
+        .iter()
+        .map(|o| format!("{}: {}", o.name(), o.why()))
+        .collect();
+    assert!(
+        on.contains(&format!(
+            "462 T582: its done line's {} is on develop, not yet on origin/main",
+            short(&second)
+        )),
+        "{on:?}"
+    );
+    assert!(names(&r.work).contains(&"462 T604".to_owned()));
+}

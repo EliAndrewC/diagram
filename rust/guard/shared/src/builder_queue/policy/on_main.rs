@@ -13,9 +13,17 @@
 //! ([`crate::lane_log::ejected`]: an eject by revert leaves it in main's ancestry, reverted - 462 T570, review f25 of lane-21), and
 //! the task's box is open. The LAST, not any: a task handed in
 //! again after a hand-in that reached main (a closing half after its build half, a repair after an ejection) waits on the newer one.
-//! Two git calls for the whole log (one `git log --no-walk` for the messages, one `git rev-list` for what main lacks), so the Stop
-//! guard's reading stays one walk; where [`MAIN`] cannot be read nothing is owed (the safe side: the task is offered, as before).
+//! Git calls for the whole log, not a task (one `git log --no-walk` for the messages, one `git rev-list` for what main lacks, and
+//! 464 T80's for staging and develop, asked only of what main lacks), so the Stop guard's reading stays a few walks; where [`MAIN`]
+//! cannot be read nothing is owed (the safe side: the task is offered, as before).
+//!
+//! HANDED IN, OWED ITS LANDING (464 T80): under the staged tiers a box stays open on `develop` until its batch reaches main, and
+//! the carry deletes its done ref when `staging` takes it, so on 2026-11-30 ~00:50Z `make builder-next` ranked 461 T207, T210 and
+//! 462 T582, T588, T604, T608, T611 first, all handed in. A task whose last hand-in is not on [`MAIN`] but on [`STAGING`] or
+//! [`DEVELOP`] (by ancestry, less the ejected, as for main) is passed over too and listed apart, owed its landing, not its tick
+//! ([`At`]). Each branch's walk is asked only of the hand-ins the branches before it lack, so a log all on main walks once.
 // GUARD_EDIT_OK: feature 464 T37 - a new operation: the ranking passes over work whose hand-in is on origin/main
+// GUARD_EDIT_OK: feature 464 T80 - fixing the policy offering tasks already handed in onto staging or develop
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -24,11 +32,35 @@ use crate::lane_log::HandIn;
 
 /// The ref a hand-in is read against: the clone's origin/main as last fetched.
 pub const MAIN: &str = "refs/remotes/origin/main";
+/// The tools' branch a hand-in lands on at `hand-in-base` `staged` (461 plan D17).
+pub const STAGING: &str = "refs/heads/staging";
+/// The branch the correctness tier moves to `staging`'s snapshot, whose batch the lane lands on main.
+pub const DEVELOP: &str = "refs/heads/develop";
+
+/// Where a task's last hand-in stands (464 T80): on [`MAIN`], owed its tick; or on [`STAGING`] or [`DEVELOP`] only, owed its landing.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum At {
+    Main,
+    Staging,
+    Develop,
+}
+
+impl At {
+    /// The branch as a reader names it.
+    #[must_use]
+    pub fn word(self) -> &'static str {
+        match self {
+            At::Main => "origin/main",
+            At::Staging => "staging",
+            At::Develop => "develop",
+        }
+    }
+}
 
 /// Where another hand-in built a task: that hand-in's name and the form read ([`Owed::inside`]).
 type Inside = Option<(String, String)>;
 
-/// A task owed its tick: its hand-in is on [`MAIN`] and its box is open.
+/// A task passed over, its box open: owed its tick (its hand-in on [`MAIN`]) or its landing (on [`STAGING`] or [`DEVELOP`] only).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Owed {
     pub key: String,
@@ -37,9 +69,17 @@ pub struct Owed {
     pub commit: String,
     /// Where another hand-in built it: that hand-in's name (`464 T24`) and the form its message names it by (`Built here: T23`).
     pub inside: Inside,
+    /// Where the hand-in stands.
+    pub at: At,
 }
 
 impl Owed {
+    /// Handed in and owed its landing (not yet on [`MAIN`]), not its tick.
+    #[must_use]
+    pub fn landing(&self) -> bool {
+        self.at != At::Main
+    }
+
     /// As a reader names it: `462 T594`.
     #[must_use]
     pub fn name(&self) -> String {
@@ -47,14 +87,18 @@ impl Owed {
     }
 
     /// The form read, for a list: `its done line's c6f5301017 is on origin/main`, or `built inside 464 T24's hand-in 0e16c8857e
-    /// (Built here: T23), on origin/main`.
+    /// (Built here: T23), on origin/main`; a hand-in owed its landing ends `on staging, not yet on origin/main`.
     #[must_use]
     pub fn why(&self) -> String {
         let short = self.commit.get(..10).unwrap_or(&self.commit);
+        let on = match self.at {
+            At::Main => At::Main.word().to_owned(),
+            at => format!("{}, not yet on {}", at.word(), At::Main.word()),
+        };
         match &self.inside {
-            None => format!("its done line's {short} is on origin/main"),
+            None => format!("its done line's {short} is on {on}"),
             Some((by, form)) => {
-                format!("built inside {by}'s hand-in {short} ({form}), on origin/main")
+                format!("built inside {by}'s hand-in {short} ({form}), on {on}")
             }
         }
     }
@@ -107,13 +151,13 @@ pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
 }
 
 /// THE RULE, pure: of `hand_ins` in the log's order, each task's last ([`inside`] reading `messages` by commit), owed where its box
-/// is among `open` (each key's open ids, in `tasks.md`'s order) and `on_main` holds its commit - in `open`'s order.
+/// is among `open` (each key's open ids, in `tasks.md`'s order) and `at` places its commit ([`At`]) - in `open`'s order.
 #[must_use]
 pub fn owed(
     hand_ins: &[HandIn],
     open: &BTreeMap<String, Vec<String>>,
     messages: &BTreeMap<String, String>,
-    on_main: &BTreeSet<String>,
+    at: &BTreeMap<String, At>,
 ) -> Vec<Owed> {
     // each (key, task)'s last hand-in: its commit, and where another built it (`Owed::inside`)
     let mut last: BTreeMap<(String, String), (String, Inside)> = BTreeMap::new();
@@ -135,12 +179,13 @@ pub fn owed(
             let Some((commit, inside)) = last.get(&(key.clone(), id.clone())) else {
                 continue;
             };
-            if on_main.contains(commit) {
+            if let Some(at) = at.get(commit) {
                 out.push(Owed {
                     key: key.clone(),
                     task: id.clone(),
                     commit: commit.clone(),
                     inside: inside.clone(),
+                    at: *at,
                 });
             }
         }
@@ -195,27 +240,58 @@ pub fn read(clone: &Path, common: &Path, open_of: &dyn Fn(&str) -> Vec<String>) 
         .filter_map(|m| m.trim_start().split_once('\0'))
         .map(|(h, b)| (h.to_owned(), b.to_owned()))
         .collect();
-    // what main lacks of them (`^MAIN` then the commits); a commit the clone lacks has no message read, so is never on main
-    let lacks = git(
-        clone,
-        &["rev-list", "--ignore-missing", "--not", MAIN, "--not"],
-        &commits,
-    );
-    let Some(lacks) = lacks.filter(|_| !commits.is_empty()) else {
-        return Vec::new();
-    };
-    let lacks: BTreeSet<&str> = lacks.lines().collect();
-    let held: BTreeSet<String> = messages
-        .keys()
-        .filter(|c| !lacks.contains(c.as_str()))
-        .cloned()
-        .collect();
-    // an EJECTED hand-in is not on main (review f25 of lane-21): an eject by revert leaves the commit in main's ancestry, reverted
+    // an EJECTED hand-in is on no branch (review f25 of lane-21): an eject by revert leaves the commit in the ancestry, reverted
     let lane = crate::lane_log::lines_of(
         &common
             .join(crate::lane_wake::DIR)
             .join(crate::lane_wake::FILE),
     );
-    let on_main = crate::lane_log::less_ejected(held, &lane);
-    owed(&ours, &open, &messages, &on_main)
+    owed(&ours, &open, &messages, &placed(clone, &messages, &lane))
+}
+
+/// WHERE EACH HAND-IN STANDS (464 T80): the commits of `messages` (those the clone holds) on [`MAIN`], else [`STAGING`], else
+/// [`DEVELOP`], by ancestry, less those the lane's log `lane` ejected. Each branch is asked only of the commits the branches before
+/// it lack. Where [`MAIN`] cannot be read nothing is placed (the safe side: the task is offered, as before); a missing `staging` or
+/// `develop` places nothing on it.
+fn placed(
+    clone: &Path,
+    messages: &BTreeMap<String, String>,
+    lane: &[serde_json::Value],
+) -> BTreeMap<String, At> {
+    let mut left: Vec<&String> = messages.keys().collect();
+    let mut at = BTreeMap::new();
+    for (place, rev) in [
+        (At::Main, MAIN),
+        (At::Staging, STAGING),
+        (At::Develop, DEVELOP),
+    ] {
+        if left.is_empty() {
+            break;
+        }
+        // what `rev` lacks of them (`^rev` then the commits); `--ignore-missing` would read a missing `rev` as lacking all
+        let lacks = git(clone, &["rev-parse", "--verify", "--quiet", rev], &[]).and_then(|_| {
+            git(
+                clone,
+                &["rev-list", "--ignore-missing", "--not", rev, "--not"],
+                &left,
+            )
+        });
+        let Some(lacks) = lacks else {
+            if place == At::Main {
+                break;
+            }
+            continue;
+        };
+        let lacks: BTreeSet<&str> = lacks.lines().collect();
+        let held: BTreeSet<String> = left
+            .iter()
+            .filter(|c| !lacks.contains(c.as_str()))
+            .map(|c| (*c).clone())
+            .collect();
+        left.retain(|c| !held.contains(*c));
+        for c in crate::lane_log::less_ejected(held, lane) {
+            at.insert(c, place);
+        }
+    }
+    at
 }

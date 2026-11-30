@@ -587,3 +587,43 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     let want = format!("  owed its tick, passed over - its hand-in already on origin/main, its box open:\n    make tick F=9001 T=T05 NOTE=\"<what was verified>\"   (9001 T05: its done line's {} is on origin/main)\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
 }
+
+/// 464 T80: a task whose hand-in is on staging, not origin/main, its box open, is passed over and listed apart, owed its landing.
+#[test]
+fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
+    let (_dir, root, _e, _tree) = queued("queue-landing");
+    let git = |args: &[&str]| {
+        let o = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(o.status.success());
+        String::from_utf8_lossy(&o.stdout).trim().to_owned()
+    };
+    git(&["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&[
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "commit",
+        "-q",
+        "--allow-empty",
+        "-m",
+        "9001 T05: handed in",
+    ]);
+    let sha = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/staging", "HEAD"]);
+    let log = root.join(".git").join(l7r_shared::builder_queue::LOG);
+    let lines = std::fs::read_to_string(&log).unwrap()
+        + &format!(
+            "{{\"event\":\"done\",\"detail\":\"9001 T05\",\"commit\":\"{sha}\",\"handed_in\":true}}\n"
+        );
+    std::fs::write(&log, lines).unwrap();
+    let said = ask("builder-next", &["9001"], &root).stdout;
+    let want = format!("  handed in, owed its landing, passed over - its hand-in on staging or develop, its box open until its batch reaches main:\n    9001 T05: its done line's {} is on staging, not yet on origin/main\n", &sha[..10]);
+    assert!(said.contains(&want), "{said}");
+    assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
+}
