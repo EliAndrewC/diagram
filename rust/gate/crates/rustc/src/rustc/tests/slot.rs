@@ -397,8 +397,8 @@ fn a_wait_on_a_scratch_slot_directory_is_marked_and_one_on_the_default_is_not() 
 /// (`--doc`) look at once, the run waits up to 5 s for it (a slot just let go may read held for a moment, the module's words).
 const SLOT_SEEN: &str = "d=\"$(dirname \"$0\")\"\nexec 9>>\"$SLOT\"\ncase \" $* \" in\n  *' --no-run '*) w=build; f=-n;;\n  *' --doc '*) w=doc; f=-n;;\n  *) w=run; f='-w 5';;\nesac\nif flock $f 9; then echo \"$w free\" >> \"$d/slots\"; else echo \"$w held\" >> \"$d/slots\"; fi\n[ \"$w\" = run ] && [ -f \"$d/failrun\" ] && exit 101\nexit 0";
 
-/// A crate's test RUN holds no build slot (461 T252): of 846 wide-slot minutes held 2026-11-30 04:43Z-11:43Z, 133.0 were `test`
-/// steps' (461 T249), whose binaries compile nothing. The build is asked under the slot, the run without it; a crate with doctests
+/// A crate's test RUN holds no build slot (461 T252): of 789.0 wide-slot minutes held 2026-11-30 04:43Z-11:43Z, 133.0 were `test`
+/// steps' (461 T249; 461 T259, 979c462f30), whose binaries compile nothing. The build is asked under the slot, the run without it; a crate with doctests
 /// has them, which rustdoc compiles, asked apart under the slot - and, as cargo does, not after a red run.
 #[test]
 fn a_test_run_holds_no_build_slot_while_its_binaries_run() {

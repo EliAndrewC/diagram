@@ -94,3 +94,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T263 the source comments still carry 461 T249's uncorrected slot figures: '846' wide-held minutes in rust/gate/crates/rustc/src/rustc/{lint.rs:23,run.rs:194,slot.rs:44,kept/alone.rs:194,tests/slot.rs:400} is 789.0 after 461 T259 (the 51.2 cover-run minutes hold no slot, link-heal's 1.3 counted twice; dev/measurements/2026-11-30/build-slots/results.md), run.rs's '16%' is 17% of 789, and lint.rs's 'a COLD pass ... is UNMEASURED' is measured by 461 T261 (0.38-0.58 GiB, dev/measurements/2026-11-30/lint-cold/results.md); restate the comments (a measurement may not edit source)
       research: rendering
+- [ ] T264 make builder-checks CRATE=rustc (a crate's bare name) fails as 'manifest path /diagram/.clones/<tree>/rustc/Cargo.toml does not exist' with no fix printed: resolve a bare crate name to its rust/*/crates/<name> path, or print the path to pass (seen 461 T263; CRATE=rust/gate/crates/rustc works)
+      research: rendering

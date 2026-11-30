@@ -20,15 +20,16 @@
 //! lint after a handout is told alone.
 //!
 //! EVERY PASS TAKES THE LANE, TOLD ALONE OR NOT (461 T258). A pass told wide - its key moved, a red wide pass before it, a first
-//! lint in a target directory, outside a repository - took a wide slot, and lint held 125.7 of the 846 wide-held minutes in
-//! 2026-11-30 04:43Z-11:43Z (628 holds, median 6.6 s, 90th 30.5, max 119.6) while a pass told wide after a `core` edit ran 1.2
+//! lint in a target directory, outside a repository - took a wide slot, and lint held 125.7 of the 789.0 wide-held minutes in
+//! 2026-11-30 04:43Z-11:43Z (461 T259, 979c462f30; 628 holds, median 6.6 s, 90th 30.5, max 119.6) while a pass told wide after a `core` edit ran 1.2
 //! threads mean, 1 median, 3 at most, 2 `clippy-driver` at once and 0.30 GiB anonymous at most (461 T249,
 //! `dev/measurements/2026-11-30/build-slots/`, `holders.txt`, `runs.txt`): a slot whose builds burst to 22 cores held for one. So
 //! every pass takes the lane (`Told::lane_with`), and the telling now decides only whether its key is kept (and writes its
 //! `slot-tell` line, which still counts the passes told alone). Where the lane is held it takes a wide slot free at that instant,
 //! never a place in the wide queue (451 T425's overflow). A pass told wide compiles its changed dependencies too, under that
 //! lane's 1.42 GiB class by the one figure measured (0.30); a COLD pass (a target directory with no check units, which a pool
-//! tree's pre-warm fills first) is UNMEASURED - what would move it out of the lane is a cold pass measured over 1.42 GiB.
+//! tree's pre-warm fills first) was 0.38-0.58 GiB anonymous at the most, also under it (461 T261, 979c462f30,
+//! `dev/measurements/2026-11-30/lint-cold/results.md`) - what would move it out of the lane is a pass measured over 1.42 GiB.
 //!
 //! Outside a repository no content id is read, so a key would hold no file and stand whatever moved: nothing is told there.
 //! A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.

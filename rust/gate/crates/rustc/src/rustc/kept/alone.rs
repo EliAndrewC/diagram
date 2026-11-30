@@ -191,7 +191,7 @@ impl Told {
     /// `cargo_with` for a lint pass (461 T258): the small lane told alone or not, its key kept as a wide build keeps it where it was
     /// told wide. A lint pass is serial whatever it compiles - 1.2 threads mean, 3 at most, 0.30 GiB anonymous for a pass told wide
     /// after a `core` edit (461 T249, `dev/measurements/2026-11-30/build-slots/runs.txt`) - so a wide slot held for it idled 21 of
-    /// its 22 cores: 125.7 of 846 wide-held minutes in 7 h.
+    /// its 22 cores: 125.7 of 789.0 wide-held minutes in 7 h (461 T259, 979c462f30).
     pub(in crate::rustc) fn lane_with(
         &self,
         world: &World,

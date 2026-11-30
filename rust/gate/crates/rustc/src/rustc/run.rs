@@ -191,8 +191,8 @@ pub(super) fn cargo_seen(
 /// A crate's `cargo test`, watched (`alive.rs`, feature 451 T463): its result, and the record of a run past its bound.
 ///
 /// THE SLOT ONLY WHILE CARGO COMPILES (461 T252): where its test build is already `built` (`stepped` asks it first, under the slot,
-/// or the binary key's build did) the run compiles nothing, and holding a wide slot through it held 133.0 of 846 slot minutes
-/// 2026-11-30 04:43Z-11:43Z, 16% of them, while other trees waited 538.7 min (461 T249, `dev/measurements/2026-11-30/build-slots/`),
+/// or the binary key's build did) the run compiles nothing, and holding a wide slot through it held 133.0 of 789.0 slot minutes
+/// 2026-11-30 04:43Z-11:43Z, 17% of them (461 T259, 979c462f30), while other trees waited 538.7 min (461 T249, `dev/measurements/2026-11-30/build-slots/`),
 /// so it runs without one. The one part of a run that compiles is the doctests (rustdoc builds each), so a crate that has them
 /// (`has_doctests`) runs its binaries alone (`--tests`, a part of the build's targets, so fresh) and then `cargo test --doc` under
 /// the slot, as `side.rs` runs them - and, as `cargo test` does, no doctests after a red run. A run with no build before it (`check`)
