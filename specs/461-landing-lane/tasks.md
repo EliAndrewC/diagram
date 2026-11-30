@@ -79,3 +79,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T240 [bugfix] the lane's auto-tick (461 T233/T235) left its tick of lane-36's tasks staged but uncommitted in the coordinator's clone (2026-11-30 ~08:55Z: 8 archive files and both tasks.md), so the prompt hook's sync-in failed on a conflict with main's tick commit 5918d55993 and the session resolved a tasks.md merge by hand: the tick commits its own work (or works in the lane's tree), never leaving staged files in the coordinator's clone
       research: rendering
+- [ ] T241 [bugfix] 461 T229's deferred-defect Stop rule fires on tasks already built and on origin/main awaiting only their tick (2026-11-30 ~09:20Z: the final message named 464 T124/T72/T78 and 461 T237/T92 as owed ticks after repair r70, and each was read as a deferred open defect): a task whose done ref or hand-in commit is on origin/main or staging is not deferred - skip it, as the promise rule skips a task already briefed
+      research: rendering
