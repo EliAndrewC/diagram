@@ -65,3 +65,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T118 [bugfix] make file-staged stops on a tasks.md hunk both sides change, where the tick's rule decides it: the coordinator's tick of 464 T113 (the open line removed) met 461 T228's [blocking] tag on the same line on staging (2026-11-30 ~06:45Z), and a hand merge under CARRY_HERE_OK resolved it; resolve a tasks.md conflict by the rules builder-done already uses (a ticked or removed line wins over an edit of the open one)
       research: rendering
+- [ ] T119 [bugfix] tests/hooks/test-l7r-gate.4.sh case 2 races its detached refresh: settle() (flock -w 30 on the tools lock) can take the lock before the setsid'd refresh does, so 'staged: the refresh built develop's tip' reads own x - red 1 of 21 runs on 2026-11-30 (T105's builder), 0/20 on reruns; settle should wait for the refresh's start (build.log's line for the sha) before the lock
+      research: rendering

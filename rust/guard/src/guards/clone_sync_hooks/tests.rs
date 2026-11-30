@@ -822,6 +822,28 @@ fn an_idle_prompt_syncs_the_clone_unless_it_is_the_only_session() {
 }
 
 #[test]
+fn the_only_session_still_refreshes_a_mirror_behind_its_own_push() {
+    // 464 T106: the only session's prompt synced nothing, so a push to main that ran no mirror_refresh (a MAIN_PUSH_OK hand push)
+    // left the mirror behind for ~8 hours (3488704400, 2026-11-29); the clone's origin/main, which a push moves, names it
+    let w = World::new("solo-push");
+    w.claim("s", &w.clone);
+    std::fs::create_dir_all(w.tree.join("scripts/hooks/lib")).unwrap();
+    std::fs::write(w.tree.join("scripts/hooks/lib/solo"), "").unwrap();
+    assert!(w.prompt("s", "").is_empty());
+    std::fs::write(w.clone.join("pushed"), "x").unwrap();
+    git(&w.clone, &["add", "pushed"]);
+    git(&w.clone, &["commit", "-q", "-m", "pushed by hand"]);
+    git(
+        &w.clone,
+        &["update-ref", "refs/remotes/origin/main", "HEAD"],
+    );
+    assert!(w.prompt("s", "").starts_with(&format!(
+        "clone-sync: auto-synced {} with main",
+        w.clone.display()
+    )));
+}
+
+#[test]
 fn the_helpers_and_the_entry() {
     assert_eq!(tail("a\nb\nc", 2), "b\nc");
     assert_eq!(

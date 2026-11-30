@@ -618,6 +618,12 @@ check "sync-in, the mirror at the tip, the lock held" 0 $rc
 [ "$took" -lt 12 ] && PASS=$((PASS+1)) || { echo "FAIL  sync-in waited ${took}s for a lock it did not need (the mirror at the tip; SYNC_LOCK_WAIT=15)"; FAIL=$((FAIL+1)); }
 case "$OUT" in *"mirror lock stayed busy"*) echo "FAIL  sync-in asked for the lock with the mirror at the tip"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+# the prompt hook's mid-task refresh says a skipped refresh by its exit (464 T106: the mirror stood at 3488704400 ~8 h, the hook
+# reporting "mirror refreshed"): --mirror-only exits 75 with the NOTE its last line, the clone untouched
+OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in --mirror-only); rc=$?
+check "sync-in --mirror-only, the lock held: exit 75" 75 $rc
+case "$OUT" in *"mirror refreshed from GitHub main"*) echo "FAIL  a skipped mirror refresh said it refreshed: $OUT"; FAIL=$((FAIL+1)) ;; *) PASS=$((PASS+1)) ;; esac
+[ "$(printf '%s\n' "$OUT" | tail -1 | cut -c1-21)" = "sync-with-main: NOTE " ] && PASS=$((PASS+1)) || { echo "FAIL  the NOTE is not the last line: $OUT"; FAIL=$((FAIL+1)); }
 start=$(date +%s); OUT=$(SYNC_LOCK_WAIT=1 syncmain "$D" sync-in); rc=$?; took=$(( $(date +%s) - start ))
 pkill -P "$holder" 2>/dev/null; kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null  # T205: and its `sleep 20`, which outlived the case
 check "sync-in, main moved, the lock held" 0 $rc

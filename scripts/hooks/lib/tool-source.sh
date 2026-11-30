@@ -136,15 +136,32 @@ tools_same() {
   return 1
 }
 
+# tools_cargo: TOOLS_CARGO, the cargo the refresh runs, and TOOLS_REAL, the account's home - resolved as l7r-gate.sh resolves its
+# own (464 T105): the seam `L7R_TOOLS_CARGO`, else the account's ~/.cargo/bin/cargo, else PATH's. The account's home is the passwd
+# entry's (`L7R_TOOLS_HOME`, a test seam), never $HOME: a refresh started from a process with another HOME and no ~/.cargo/bin on
+# PATH ran PATH's `cargo` and failed ('env: cargo: No such file or directory', exit 127, build.log 2026-11-30T04:27:02Z), so the
+# tools stayed behind develop
+tools_cargo() {
+  local _ _u home=
+  TOOLS_REAL=${L7R_TOOLS_HOME:-}
+  if [ -z "$TOOLS_REAL" ]; then
+    while IFS=: read -r _ _ _u _ _ home _; do [ "$_u" = "$UID" ] && { TOOLS_REAL=$home; break; }; done < /etc/passwd
+    [ -n "$TOOLS_REAL" ] || TOOLS_REAL=$(getent passwd "$UID" | cut -d: -f6)
+  fi
+  TOOLS_CARGO=${L7R_TOOLS_CARGO:-}
+  [ -n "$TOOLS_CARGO" ] || { [ -x "$TOOLS_REAL/.cargo/bin/cargo" ] && TOOLS_CARGO="$TOOLS_REAL/.cargo/bin/cargo" || TOOLS_CARGO=cargo; }
+  return 0
+}
+
 # tools_refresh <clone> <sha>: develop's <sha> checked out into src, built, checked and made the good build - or stamped failed, the
 # good build left as it was, with one line saying so. Run under the lock by tools_check.
 tools_refresh() {
-  local clone=$1 sha=$2 src="$TOOLS/src" tgt="$TOOLS/target" cargo=${L7R_TOOLS_CARGO:-} why= good= new rc
+  local clone=$1 sha=$2 src="$TOOLS/src" tgt="$TOOLS/target" cargo why= good= new rc
   tools_first "$TOOLS/good/commit"; good=$TOOLS_LINE
   [ "$good" = "$sha" ] && return 0
   tools_first "$TOOLS/failed"; [ "$TOOLS_LINE" = "$sha" ] && return 0
-  [ -n "$cargo" ] || { [ -x "$HOME/.cargo/bin/cargo" ] && cargo="$HOME/.cargo/bin/cargo" || cargo=cargo; }
-  echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ))"
+  tools_cargo; cargo=$TOOLS_CARGO
+  echo "l7r-tools: building develop's ${sha:0:10} from $clone ($(date -u +%FT%TZ)) with cargo $cargo"
   mkdir -p "$src"
   if ! GIT_INDEX_FILE="$TOOLS/src.index" git -C "$clone" --work-tree="$src" read-tree --reset -u "$sha"; then
     why="could not be checked out"
@@ -161,7 +178,8 @@ tools_refresh() {
     # the gate's build environment (l7r-gate.sh's `plain`, 451 T247): no coverage flag or wrapper a caller's cover run set reaches it
     ( cd "$src" && env -u RUSTFLAGS -u CARGO_ENCODED_RUSTFLAGS -u CARGO_BUILD_RUSTFLAGS -u RUSTDOCFLAGS -u CARGO_ENCODED_RUSTDOCFLAGS \
       -u RUSTC_WORKSPACE_WRAPPER -u RUSTC_WRAPPER -u LLVM_PROFILE_FILE -u CARGO_LLVM_COV -u CARGO_LLVM_COV_SHOW_ENV \
-      -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR CARGO_TARGET_DIR="$tgt" \
+      -u CARGO_LLVM_COV_TARGET_DIR -u CARGO_LLVM_COV_BUILD_DIR RUSTUP_HOME="${RUSTUP_HOME:-$TOOLS_REAL/.rustup}" \
+      CARGO_HOME="${CARGO_HOME:-$TOOLS_REAL/.cargo}" CARGO_TARGET_DIR="$tgt" \
       "$cargo" build --profile tool --quiet --manifest-path "$src/rust/Cargo.toml" -p l7r_guard -p l7r_gate -p l7r_gate_rustc ) 9>&-
     rc=$?
     build_slot_drop

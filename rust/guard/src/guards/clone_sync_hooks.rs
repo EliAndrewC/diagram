@@ -616,11 +616,28 @@ sessions')",
             .duration_since(UNIX_EPOCH)
             .map_or(0.0, |d| d.as_secs_f64()),
         std::process::id(),
-    ) {
+    ) && !mirror_behind(&cx.main, &clone)
+    {
         return lines;
     }
     lines.extend(sync(cx, &clone));
     lines
+}
+
+/// Whether the clone knows of a main the mirror does not stand at - its `origin/main`, which a push from it moves, other than the
+/// mirror's HEAD. WHY (464 T106): the only session synced nothing at its prompt, on the premise that main moves only when it lands
+/// through `sync-with-main.sh done` (which refreshes the mirror); a push that ran no `mirror_refresh` (a `MAIN_PUSH_OK` hand push)
+/// left the mirror at 3488704400 for about 8 hours on 2026-11-29 while main moved three times. Two `rev-parse`s, no fetch.
+// GUARD_EDIT_OK: feature 464 T106 - adding an operation: the only session's prompt refreshes a mirror behind its clone's origin/main
+fn mirror_behind(main: &Path, clone: &Path) -> bool {
+    let (m, o) = (
+        git(main, &["rev-parse", "-q", "--verify", "HEAD"]),
+        git(
+            clone,
+            &["rev-parse", "-q", "--verify", "refs/remotes/origin/main"],
+        ),
+    );
+    m.ok() && o.ok() && m.out.trim() != o.out.trim()
 }
 
 /// The notice for a session whose name gives no clone, said once a session.

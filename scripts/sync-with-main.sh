@@ -211,7 +211,7 @@ sync_in() { # [--mirror-only] [--background-render]
   # BOUNDED AND BACKGROUND, AND NO LOCK AT ALL WHEN THE MIRROR IS AT THE TIP (feature 442): a sync-in run by hand took the mirror
   # lock unbounded and rendered in the foreground, and after a landing it waited ~3 min behind that landing's own render-sync
   # (trial 441) - though the push had already brought the mirror to GitHub's tip. A foreground render by hand is `render-sync`.
-  local mirror_only="" a
+  local mirror_only="" a skipped=""
   for a in "$@"; do case "$a" in --mirror-only) mirror_only=1 ;; --background-render) : ;; esac; done
   git fetch -q origin || die "cannot fetch GitHub main from $GITHUB_URL"
   refuse_unrelated_history
@@ -221,9 +221,18 @@ sync_in() { # [--mirror-only] [--background-render]
   elif mirror_refresh "$SYNC_LOCK_WAIT"; then
     render_sync_background
   else
-    echo "sync-with-main: NOTE - the mirror lock stayed busy for ${SYNC_LOCK_WAIT}s (a push or a render-sync holds it), so the mirror was not refreshed this turn; the next message retries"
+    skipped=1
   fi
-  if [ -n "$mirror_only" ]; then clone_index_refresh; echo "sync-with-main: mirror refreshed from GitHub main (clone left alone - mid-task)"; return 0; fi
+  # A SKIPPED REFRESH IS SAID, NEVER REPORTED AS DONE (464 T106: the mirror stood at 3488704400 for ~8 hours while main moved, and the
+  # prompt hook's mid-task line said "mirror refreshed"): the NOTE is the last line, and the mirror-only form exits 75 with it, so the
+  # hook's notice reads "mirror refresh FAILED: <the NOTE>"; a whole sync-in goes on to merge the clone, the NOTE kept by the hook
+  local note="sync-with-main: NOTE - the mirror lock stayed busy for ${SYNC_LOCK_WAIT}s (a push or a render-sync holds it), so the mirror $MAIN was not refreshed this turn (it stands at $(git -C "$MAIN" rev-parse --short HEAD 2>/dev/null), GitHub main at $(git rev-parse --short origin/main 2>/dev/null)); the next message retries"
+  if [ -n "$mirror_only" ]; then
+    clone_index_refresh
+    [ -z "$skipped" ] || { echo "$note"; return 75; }
+    echo "sync-with-main: mirror refreshed from GitHub main (clone left alone - mid-task)"; return 0
+  fi
+  [ -z "$skipped" ] || echo "$note"
   # merge.directoryRenames: a file a clone added under a directory main renamed follows the rename instead of
   # stopping the merge (feature 329 moved the whole project; research.md R5 measured both outcomes). The global git
   # config sets it too, for the clones whose own copy of this script predates the move.

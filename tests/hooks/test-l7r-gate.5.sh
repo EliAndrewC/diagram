@@ -134,9 +134,25 @@ is "guard build: once a slot freed, the detached build ran under it" "mark=1" "$
 # 10. the develop tools' refresh (464 T62's shared build) takes a slot too, and books its line
 R="$TMP/clone"; git init -q -b main "$R"; echo v > "$R/VERSION"; git -C "$R" add -A; git -C "$R" commit -qm v
 fresh
-L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" > /dev/null 2>&1
+out10=$(L7R_TOOLS_DIR="$TMP/tools" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
 is "tools refresh: under the mark, in a wide slot" "mark=1 small-0:free slot-0:held slot-1:free" "$(last "$CALLS")"
 has "tools refresh: its Phase line, rooted at the clone" "--root $R --src rust tool-build:" "$(last "$PHASES")"
 has "tools refresh: named for the tools" ":0:l7r-tools" "$(last "$PHASES")"
+has "tools refresh: build.log names the cargo that ran" "with cargo $TMP/cargo" "$out10"
+
+# 11. a refresh started from a process whose HOME is not the account's and whose PATH has no cargo (464 T105: 'env: cargo: No such
+# file or directory', exit 127, build.log 2026-11-30T04:27:02Z) runs the account's ~/.cargo/bin/cargo, as l7r-gate.sh resolves it;
+# L7R_TOOLS_HOME stands in for the passwd home here, so no real cargo runs
+H="$TMP/realhome"; mkdir -p "$H/.cargo/bin" "$TMP/nohome"; cp "$TMP/cargo" "$H/.cargo/bin/cargo"
+fresh; rm -rf "$TMP/tools2"
+log=$(HOME="$TMP/nohome" PATH=/usr/bin:/bin L7R_TOOLS_HOME="$H" L7R_TOOLS_DIR="$TMP/tools2" \
+  bash "$C/scripts/hooks/lib/tool-source.sh" refresh "$R" "$(git -C "$R" rev-parse HEAD)" 2>&1)
+has "a foreign HOME, no cargo on PATH: the account's cargo built it" "is the tools' build" "$log"
+has "a foreign HOME: build.log names that cargo" "with cargo $H/.cargo/bin/cargo" "$log"
+# the account's home is read from the passwd entry, never from HOME
+# shellcheck source=/dev/null
+got=$(unset L7R_TOOLS_HOME L7R_TOOLS_CARGO; HOME="$TMP/nohome" bash -c '. "$1"; tools_cargo; printf %s "$TOOLS_CARGO"' _ "$C/scripts/hooks/lib/tool-source.sh")
+want=$(getent passwd "$UID" | cut -d: -f6)/.cargo/bin/cargo; [ -x "$want" ] || want=cargo
+is "tools_cargo: the passwd home's cargo, else PATH's" "$want" "$got"
 
 exit $FAILED
