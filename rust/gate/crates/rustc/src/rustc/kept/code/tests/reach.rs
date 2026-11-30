@@ -172,6 +172,17 @@ fn names(chars: &[char], sources: &[&str], found: &mut Vec<String>) -> Vec<Strin
     known
 }
 
+/// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) an attribute's test of the target's architecture alone,
+/// or of its negation?
+fn on_arch(after: &[char]) -> bool {
+    let arg: String = after
+        .iter()
+        .take_while(|&&c| c != ']')
+        .filter(|c| !c.is_whitespace())
+        .collect();
+    arg == "(target_arch=\"\")" || arg == "(not(target_arch=\"\"))"
+}
+
 /// Every way the file at `path` reaches outside the files `sources` names.
 fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
     let mut found: Vec<String> = included(path, text)
@@ -206,7 +217,9 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
         {
             found.push(format!("the macro {w}!"));
         }
-        if ["cfg", "cfg_attr"].contains(&w.as_str()) {
+        // a cfg on the target's architecture picks between this file's own code by the machine it compiles on, reaching no
+        // other file (`sha256.rs`' SHA-instruction rounds, 462 T605)
+        if ["cfg", "cfg_attr"].contains(&w.as_str()) && !(w == "cfg" && on_arch(&chars[i + 3..])) {
             found.push(format!("a {w} but the test module's"));
         }
         if w == "mod" || (w == "path" && i > 1 && chars[i - 2..i] == ['#', '[']) {
@@ -262,6 +275,9 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     let at = "a/code.rs";
     let clean = "use std::fmt::Write as _;\nuse l7r_shared::sha256;\n#[derive(Clone, Debug)]\nstruct V { a: u8 }\nconst S: &str = include_str!(\"code.rs\");\nmacro_rules! m { () => {} }\nfn f(x: &str) -> String { m!(); let c = '\"'; format!(\"{x}{c}\") + &sha256::hex(b\"\") + &String::new() + &V::g() }\n#[cfg(test)]\nmod tests {\n    use super::f;\n}\n";
     assert_eq!(reach(at, clean, &names), Vec::<String>::new());
+    // a cfg on the architecture alone picks between the file's own code
+    let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";
+    assert_eq!(reach(at, arch, &names), Vec::<String>::new());
     for (bad, says) in [
         ("fn f() { super::g() }", "the path super::"),
         ("fn f() { crate::g() }", "the path crate::"),
@@ -282,6 +298,18 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
             "a cfg but the test module's",
         ),
         ("fn f() { if cfg!(unix) {} }", "a cfg but the test module's"),
+        (
+            "#[cfg(any(target_arch = \"x86_64\", feature = \"x\"))]\nfn f() {}",
+            "a cfg but the test module's",
+        ),
+        (
+            "fn f() -> bool { cfg!(target_arch = \"x86_64\") }",
+            "a cfg but the test module's",
+        ),
+        (
+            "#[cfg(target_arch = \"x86_64\", feature = \"x\")]\nfn f() {}",
+            "a cfg but the test module's",
+        ),
         (
             "const S: &str = include_str!(\"other.rs\");",
             "compiles in a/other.rs",

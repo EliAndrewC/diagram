@@ -136,6 +136,12 @@ fn last_item(body: &str) -> bool {
     false
 }
 
+/// Is `after` (what follows a `cfg`) an attribute's test of the target's architecture alone, or of its negation?
+fn on_arch(after: &str) -> bool {
+    let arg: String = after.chars().filter(|c| !c.is_whitespace()).collect();
+    arg.starts_with("(target_arch=\"\")]") || arg.starts_with("(not(target_arch=\"\"))]")
+}
+
 /// Every way the file at `path` reaches outside the files `sources` names.
 fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
     let mut found = Vec::new();
@@ -227,7 +233,9 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             found.push(format!("the macro {w}!"));
         }
         // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index
-        if (w == "cfg" && !after.starts_with("(test)")) || w == "cfg_attr" {
+        // a cfg on the target's architecture picks between this file's own code by the machine it compiles on, reaching no other
+        // file (`sha256.rs`' SHA-instruction rounds, 462 T605)
+        if (w == "cfg" && !after.starts_with("(test)") && !on_arch(after)) || w == "cfg_attr" {
             found.push(format!("a {w} but the test module's"));
         }
         if w == "mod" || (w == "path" && before.ends_with("#[")) {
@@ -277,6 +285,9 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     assert_eq!(reach("a/d.rs", clean, &names), Vec::<String>::new());
     // a cfg(test) item that is no test module is no finding of the last-item rule
     assert!(reach("a/d.rs", "#[cfg(test)]\nfn t() {}\n", &names).is_empty());
+    // a cfg on the architecture alone picks between the file's own code
+    let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";
+    assert!(reach("a/d.rs", arch, &names).is_empty());
     let shared_ok = "fn f() { crate::sha256::hex(b\"\") }";
     assert!(reach("rust/guard/shared/src/x.rs", shared_ok, &names).is_empty());
     for (bad, says) in [
@@ -304,6 +315,14 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
             "path, a file outside the set",
         ),
         ("#[cfg(unix)]\nfn f() {}", "a cfg but the test module's"),
+        (
+            "#[cfg(any(target_arch = \"x86_64\", feature = \"x\"))]\nfn f() {}",
+            "a cfg but the test module's",
+        ),
+        (
+            "fn f() -> bool { cfg!(target_arch = \"x86_64\") }",
+            "a cfg but the test module's",
+        ),
         (
             "const S: &str = include_str!(\"../other.rs\");",
             "compiles in other.rs",
