@@ -35,3 +35,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T137 [bugfix] the carry's COMMIT form (make carry, land/carry.rs carry()) still files a task line the base holds again: 464 T134's drop (land/carry/taken.rs again) runs in the no-commit form (apply.rs) alone, since a clean committed pick has already committed; run it before the commit form commits (a -n pick then its own commit, or an amend-free second pass)
       research: rendering
+- [ ] T138 [blocking] [bugfix] after the lane ejects the change a tier review faulted (lane-41 attempt 1: f71 on 464 T129, ejected as r77), the batch's review stays red, so attempt 2's first pass refuses '(tier-review-red)' and the runner stops (2026-11-30 ~11:05Z, .git/l7r-lane/attempts/lane-41-2.log): a finding whose change was ejected is answered by the ejection - the batch's review state reads only findings on changes still in the batch, and an all-answered review passes
+      research: rendering
