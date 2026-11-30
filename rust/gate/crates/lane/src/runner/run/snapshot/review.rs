@@ -34,7 +34,7 @@
 //!   `make tier-review DO=state`, the gate beside the check dropped (a `beside` line `dropped`, 464 T66); where a finding ejects a
 //!   change, that gate is the red the fix-up's gate repeats.
 //! - A FIX-UP A CUT DROPS ([`dropped`], 464 T28, the review's 8fce3dbb2f): its commit voided (`tier_review::void`), so its `fixed` line
-//!   answers nothing and the next ask reads the findings red, the fix-up spent.
+//!   answers nothing and the next ask reads the findings it answered red, the fix-up spent; those filed on it are moot (464 T72).
 //! - GREEN: the attempt runs as before.
 
 use std::path::Path;

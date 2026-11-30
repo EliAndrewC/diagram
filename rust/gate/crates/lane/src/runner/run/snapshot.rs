@@ -7,6 +7,9 @@
 //!    already holds, those the lane's log reads ejected (a revert on `staging` took their code out, 461 T136) and those a later hand-in
 //!    of their task superseded (its commit is in the snapshot too, and its tasks are the one tick). Read ONCE: a hand-in reaching
 //!    `develop` while the batch is open is in the next snapshot, never this one (FR-004: "not [pulling] in more things mid-landing").
+//!    A RESUME runs the snapshot the batch froze ([`again`]), however far `develop` moved (464 T78: lane-25 waited 78 minutes on its
+//!    review while develop moved about 20 times): re-formed there, it would void the review and fix-up it waited on; the stale
+//!    snapshot's harms are T77's - a change main already holds lands ungated, and an eject reverts only its change's own files.
 //!    The batch line's `review_only` (464 T28, the tier review's 0118756191) lists the INTEGRATE REPAIRS' commits in the same span
 //!    ([`review_only`]: a `done` line with `repair_of`, `base` `staged` and no `handed_in` - a why-main merge, a revert made by hand),
 //!    which the batch lands with its changes but no hand-in names: the tier review reads them, they are never ticked.

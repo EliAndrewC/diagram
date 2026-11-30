@@ -9,7 +9,7 @@
 //! - `fixed` - `batch`, `ids` (the findings the fix-up answered), `open` (those it left open), `findings` (the ids filed on the
 //!   fix-up's own commit), `commit` (the fix-up's commit), `checked` true;
 //! - `voided` - `batch`, `commit`: the fix-up's commit dropped from the batch (a cut's candidate could not take it again), so its
-//!   `fixed` line answers nothing.
+//!   `fixed` line answers nothing, and the findings filed on that commit are moot (464 T72: its code is out of the batch).
 //!
 //! A FINDING IS A RED of the tier (FR-012: "`main` moves only on a green batch, the review included"), fixed by FR-004's one fix-up
 //! builder on top of the batch as a coverage or lint red is: [`state`] reads a batch as `Owed` (no `reviewed` line), `Red` (a
@@ -21,7 +21,8 @@
 //! commit ([`check`]). A finding left `OPEN` stays red: the fix-up being spent, it is the red the fix-up's gate repeats, which ejects
 //! its change (FR-004). WHY a reply and not the fix-up's arrival: an arrival says nothing of whether the finding was answered, and
 //! the fix-up's own code and Decisions list are a change the tier lands. A `fixed` line written before 464 T28 (no `checked`) still
-//! answers its ids. A `voided` commit's `fixed` line answers nothing (464 T28, the review's 8fce3dbb2f): its findings are red again.
+//! answers its ids. A `voided` commit's `fixed` line answers nothing (464 T28, the review's 8fce3dbb2f): the findings it answered
+//! are red again, the ones filed on it moot (464 T72).
 //!
 //! A FINDING ON THE FIX-UP'S OWN COMMIT SAYS WHETHER IT STOPS THE BATCH (464 T64, the round arbiter's ruling `ask:lane-24-fixup`,
 //! 2026-11-29): its line carries `stops: yes|no`, yes only for a wrong outcome on main - a guard letting through what it should
@@ -548,22 +549,44 @@ pub fn state(log: &[Value], batch: &str) -> State {
     }
 }
 
-/// The ids the `fixed` lines of one batch's lines `own` answer - its `ids` and the `stops: no` findings it `carried` (464 T64) - a
-/// voided fix-up's none.
+/// The ids one batch's lines `own` settle: those its `fixed` lines answer - their `ids` and the `stops: no` findings they `carried`
+/// (464 T64), a voided fix-up's none - and every finding filed ON a voided fix-up's commit, MOOT (464 T72). WHY moot and not red: a
+/// cut dropped that commit from the batch, so the code a finding on it names is no longer the batch's; read red, the next fix-up was
+/// briefed to fix code the candidate does not hold. The findings the voided fix-up answered stay red: their changes are still there.
 fn answered<'a>(own: &[&'a Value]) -> Vec<&'a str> {
     let voided: Vec<&Value> = own
         .iter()
         .filter(|l| l["event"] == "voided")
         .map(|l| &l["commit"])
         .collect();
+    let gone = |l: &Value| voided.iter().any(|v| same_commit(v, &l["commit"]));
+    let moot = own
+        .iter()
+        .filter(|l| l["event"] == "finding" && gone(l))
+        .map(|l| &l["id"]);
     own.iter()
-        .filter(|l| l["event"] == "fixed" && !voided.contains(&&l["commit"]))
+        .filter(|l| l["event"] == "fixed" && !gone(l))
         .flat_map(|l| {
             let carried = l["carried"].as_array().into_iter().flatten();
             l["ids"].as_array().into_iter().flatten().chain(carried)
         })
+        .chain(moot)
         .filter_map(Value::as_str)
         .collect()
+}
+
+/// Whether two commit names of the log name one commit: equal, or one the other's prefix of at least seven characters. WHY (464
+/// T72): a fix-up check may be recorded under the commit's short name (464 T57, `make tier-review DO=fixed COMMIT=5efd9245cc`), and
+/// its findings with it, while the cut's `voided` line names the forty - matched exactly, the voided fix-up's `fixed` line still
+/// answered its ids and its own findings stayed red.
+fn same_commit(a: &Value, b: &Value) -> bool {
+    match (a.as_str(), b.as_str()) {
+        (Some(a), Some(b)) => {
+            let (short, long) = if a.len() <= b.len() { (a, b) } else { (b, a) };
+            short == long || (short.len() >= 7 && long.starts_with(short))
+        }
+        _ => false,
+    }
 }
 
 /// A change's EARLIER REVIEW (464 T50): the latest `reviewed` line of another batch naming it, and that batch's findings on it
@@ -628,7 +651,9 @@ fn fix_up_checked(log: &[Value], l: &Value, same: &dyn Fn(&str) -> bool) -> bool
         && l["checked"] == true
         && l["commit"].as_str().is_some_and(same)
         && !log.iter().any(|v| {
-            v["event"] == "voided" && v["batch"] == l["batch"] && v["commit"] == l["commit"]
+            v["event"] == "voided"
+                && v["batch"] == l["batch"]
+                && same_commit(&v["commit"], &l["commit"])
         })
 }
 

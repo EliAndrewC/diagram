@@ -191,6 +191,34 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(w.refs(), "");
 }
 
+/// A RESUMED SNAPSHOT BATCH RUNS THE SNAPSHOT ITS REVIEW READ (464 T78, the decision: FR-004's freeze kept, no re-forming at a
+/// resume): develop moves while lane-1 waits on its review, as lane-25's develop moved about 20 times in its 78 minutes; the
+/// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip as
+/// it now stands, with the later hand-in. WHY not re-formed: a new snapshot at each resume would void the review (and any fix-up)
+/// the batch waited for, and develop moving faster than a review ends would land nothing; the stale snapshot's two harms are T77's.
+#[test]
+fn a_resumed_snapshot_batch_runs_the_snapshot_its_review_read_and_develop_s_new_tip_forms_the_next()
+{
+    let w = review_world("lane-snapshot-review-resume-frozen");
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let frozen = open(&w);
+    let three = w.on_develop("T03", "f/T03.txt", "3\n");
+    record(&w, "lane-1", "read both.\nVERDICT: CLEAR\n");
+    // the runner restarted on the batch, as `make lane-start` resumes it
+    assert_eq!(resume(&l, &frozen, &frozen.changes), Ok(()));
+    let landed = of(&w, "landed");
+    assert_eq!(landed[0]["landed"], json!([one, two]));
+    assert!(log::batches(&w.lane()).iter().all(|b| !b.open()));
+    let main = git(&w.clone, &["ls-tree", "--name-only", "-r", "origin/main"]);
+    assert!(!main.lines().any(|p| p == "f/T03.txt"), "{main}");
+    assert_eq!(step(&l), Ok(true));
+    let next = log::batches(&w.lane()).pop().unwrap();
+    assert_eq!((next.id.as_str(), next.changes), ("lane-2", vec![three]));
+}
+
 #[test]
 fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_records_it_fixed_and_the_batch_lands_whole(
 ) {

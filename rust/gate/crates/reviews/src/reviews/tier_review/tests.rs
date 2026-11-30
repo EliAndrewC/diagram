@@ -224,7 +224,7 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
             ("f3".to_owned(), Class::Scope)
         ])
     );
-    // voided: f1 open again; voiding twice writes one line
+    // voided: f1 open again, the fix-up's own f3 moot (464 T72: its code is out of the batch); voiding twice writes one line
     void(common, "v", "464-1", "fff999").unwrap();
     void(common, "v", "464-1", "fff999").unwrap();
     let log = read(common);
@@ -232,14 +232,50 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
     assert!(checked(&log, "464-1", "fff999"));
     assert_eq!(
         state(&log, "464-1").units(),
-        ["review f1 edge", "review f2 interface", "review f3 scope"]
+        ["review f1 edge", "review f2 interface"]
     );
+    let ids: Vec<String> = open_findings(&log, "464-1")
+        .into_iter()
+        .map(|o| o.0)
+        .collect();
+    assert_eq!(ids, ["f1", "f2"]);
     assert!(open_findings(&log, "464-2").is_empty());
     // a fixed line from before the check (no `checked`) still answers its ids
     let file = super::path(common);
     let before = std::fs::read_to_string(&file).unwrap();
     std::fs::write(&file, format!("{before}{{\"event\":\"fixed\",\"batch\":\"464-1\",\"ids\":[\"f1\",\"f2\",\"f3\"],\"commit\":\"eee\"}}\n")).unwrap();
     assert_eq!(state(&read(common), "464-1"), State::Green);
+}
+
+/// A VOIDED FIX-UP CHECKED UNDER ITS SHORT NAME (464 T72; 464 T57's `DO=fixed COMMIT=<ten>`): the cut's `voided` line names the forty,
+/// and still its `fixed` line answers nothing (f1 red again) and the finding filed on it is moot - its code is out of the batch.
+#[test]
+fn a_fix_up_checked_under_its_short_name_and_voided_under_its_full_one_answers_nothing_and_its_own_findings_are_moot(
+) {
+    let dir = scratch("tier-review-void-short");
+    let common = dir.path();
+    record(common, "t", "464-1", &three(), REPLY).unwrap();
+    let short = "fff9990abc";
+    let reply = "ANSWERED f1 | reviewed\nANSWERED f2 | redone\n\
+                 FINDING fff9990 | edge | dependent: no | occurred: no | stops: yes | it broke the run line\nVERDICT: FINDINGS\n";
+    let (_, filed) = fixed(common, "u", "464-1", short, reply).unwrap();
+    assert_eq!(filed, ["f3"]);
+    assert_eq!(state(&read(common), "464-1").units(), ["review f3 edge"]);
+    void(common, "v", "464-1", &format!("{short}{}", "0".repeat(30))).unwrap();
+    let log = read(common);
+    assert_eq!(
+        state(&log, "464-1").units(),
+        ["review f1 edge", "review f2 interface"]
+    );
+    // a name too short to be a commit's matches nothing
+    assert!(!super::same_commit(
+        &serde_json::json!("fff"),
+        &serde_json::json!(short)
+    ));
+    assert!(!super::same_commit(
+        &serde_json::json!(short),
+        &serde_json::Value::Null
+    ));
 }
 
 /// A FIX-UP'S OWN FINDING THAT STOPS NOTHING (464 T64, the round arbiter's ask:lane-24-fixup): a `stops: no` finding on the fix-up's
@@ -277,9 +313,12 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch
         false
     );
     assert_eq!(state(&log, "464-1"), State::Green);
-    // voided, its carried findings answer nothing either
+    // voided, it answers nothing - f1 and f2 red again - and its own carried findings are moot (464 T72)
     void(common, "v", "464-1", "fff999").unwrap();
-    assert_eq!(state(&read(common), "464-1").units().len(), 4);
+    assert_eq!(
+        state(&read(common), "464-1").units(),
+        ["review f1 edge", "review f2 interface"]
+    );
     // one that stops beside one that does not: red on the one that stops alone
     let dir = scratch("tier-review-stops");
     let common = dir.path();
