@@ -396,6 +396,27 @@ impl Procs {
         None
     }
 
+    /// THE SHELL WRITING A BACKGROUND TASK'S OUTPUT (464 T83): the live process whose standard output or error is `file` and whose
+    /// parent's is not - the harness's `bash -c` that a background Bash call runs in, its children (`make`, `cargo`) writing the same
+    /// file under it - or None once every writer has ended. The harness holds no such descriptor itself (measured 2026-11-29 on a
+    /// session's own background call: its shell, `timeout` and `tail` held fd 1 and 2, the `claude` process none).
+    pub(crate) fn output_writer(&self, file: &Path) -> Option<u32> {
+        let writes = |p: u32| {
+            ["fd/1", "fd/2"]
+                .iter()
+                .any(|fd| self.link(p, fd).as_deref() == Some(file))
+        };
+        let writers: BTreeSet<u32> = self
+            .pids()
+            .into_iter()
+            .filter(|p| writes(*p) && !self.gone(*p))
+            .collect();
+        writers
+            .iter()
+            .copied()
+            .find(|p| !writers.contains(&self.ppid(*p)))
+    }
+
     /// `<pid> <file>` per waiter loop whose producer is dead, this clone's alone when one is named. A waiter is a loop watching a file;
     /// when the thing writing that file dies, the loop spins for ever (the GM found three in their status line, eight hours old).
     /// The live processes, not this one nor its ancestors, whose command line holds `fragment` (451 T193: a Monitor told by its

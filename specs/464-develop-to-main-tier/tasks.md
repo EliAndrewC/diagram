@@ -53,3 +53,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T85 pool-idle's owed-dispatch rule (464 T66, rust/guard/shared/src/lane_wake/owed.rs dispatched) reads only this session's transcript: a review dispatched before a resume or in another session reads as not made, the Stop held until the reply is recorded or LANE_WAIT_OK names the GM - read the dispatch from a durable mark (the event log's Agent line naming the bundle) instead
       research: rendering
+- [ ] T86 a builder's foreground wait is capped at 180 s, not 600000 ms: a subagent's foreground Bash call is moved to the background at 180 s whatever its timeout (measured 2026-11-29 over the session's last 400 subagent transcripts: 93 moves, all at 180 s, 79 with timeout 600000), so the make builder-brief block's 'Bash timeout up to 600000 ms' and scripts/container/builder-brief.md's FOREGROUND paragraph (464 T68) promise a wait the harness does not give; restate both to name the foreground run plus the wait builder_stop_hooks/background.rs prints (timeout 170 tail --pid=<pid> -f /dev/null, repeated), found by 464 T83
+      research: rendering
