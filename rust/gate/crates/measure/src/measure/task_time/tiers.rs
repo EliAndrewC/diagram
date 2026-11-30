@@ -213,13 +213,14 @@ pub fn batches(
     for b in &mut out {
         let end = b.attempts.last().map_or(0.0, |a| a.t1);
         for task in &b.tasks {
+            // a task of another feature listed `<number>:T<n>` (461 T196) is carried under its own feature
+            let (number, id) = super::book::tier::split_own(task)
+                .unwrap_or((b.feature.split('-').next().unwrap_or_default(), task));
             // the task's FIRST carry before the landing: a second (a repair's) is the batch's own
             // a bundle's carry is each of its tasks' (451 T393): the holder's detail is read by `held::holder`
             let first = carried.iter().find(|(_, at, detail)| {
                 let (f, held) = super::held::holder(detail);
-                *at <= end
-                    && (b.feature == f || b.feature.starts_with(&format!("{f}-")))
-                    && held.contains(task)
+                *at <= end && f.split('-').next() == Some(number) && held.iter().any(|h| h == id)
             });
             if let Some((_, at, _)) = first {
                 b.carried.push((task.clone(), *at));

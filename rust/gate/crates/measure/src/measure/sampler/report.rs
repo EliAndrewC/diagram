@@ -23,7 +23,7 @@
 //!   beside each row the 90th percentile, the samples within 1 GiB of `memory.max`, the HOURS the row rests on (each counted pair's
 //!   seconds, booked to the EARLIER sample's row - what the sampler saw over the span - so a gap rests on no row), the hand-ins (the pool's `done` lines) a
 //!   clock hour, the pool trees' slot-wait minutes a tree-hour (hours times trees held), and the largest process outside the builds
-//!   the samples name (`top`, `top_rss`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
+//!   the samples name (`top`, `top_rss`, its pid `top_pid`: [`super::largest`]; the rust-analyzer went unseen for six hours on 2026-11-28). A hand-in
 //!   or a wait is booked, as a span's seconds are, to the row of the sample before it, where that span is counted: a hand-in's
 //!   `done` line is written the second before its tree's release, so booking it after would put most at a tree fewer.
 
@@ -151,7 +151,12 @@ impl Bucket {
             (s.row.get("top").and_then(Value::as_str), s.num("top_rss"))
         {
             if self.top.as_ref().is_none_or(|(_, was)| rss > *was) {
-                self.top = Some((comm.to_owned(), rss));
+                // its pid where the sample gives one (461 T209), so a process can be followed from row to row
+                let pid = s.row.get("top_pid").and_then(Value::as_u64);
+                self.top = Some((
+                    pid.map_or_else(|| comm.to_owned(), |p| format!("{comm} (pid {p})")),
+                    rss,
+                ));
             }
         }
         self.load.extend(s.num("load1"));
@@ -386,7 +391,7 @@ fn table(source: &str, window: &[Sample], skipped: usize, env: &Env) -> String {
     }
     let _ = writeln!(out, "  gaps: {gaps} (two samples more than {GAP_S:.0} s apart, or a counter that fell: the stall and OOM kills across one are in no row); lines that are no sample: {skipped}");
     let _ = writeln!(out, "  held = the pool trees a task holds at the sample (a hand log's builders=, ? where it has none); a held tree's builder may be idle, so a row is at most that many at work; code = those whose brief is not a measurement (the pool log's brief lines; ? where the sample names no holders)");
-    let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top (none before 461 T163)");
+    let _ = writeln!(out, "  hours = the row's counted pairs; hand-ins = the pool log's done lines, slot waits = the pool trees' slot-wait Phase lines, each booked to the sample before it, as a span's hours are; largest outside the builds = the samples' top, with its pid since 461 T209 (none before 461 T163)");
     out + &contention::lines(window, &env.common)
 }
 

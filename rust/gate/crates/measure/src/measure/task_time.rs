@@ -212,7 +212,10 @@ pub fn load(logs: &[(String, PathBuf)], since: &str, until: &str) -> Result<Load
     })
 }
 
-/// (when, key) of each task a landing landed inside the window: a landing's `end` phase with `landed`, its `tasks` under its feature.
+/// (when, key) of each task a landing landed inside the window: a landing's `end` phase with `landed`, its `tasks` under its feature,
+/// but a task it lists `<number>:T<n>` under ITS OWN feature (461 T196: a develop-to-main batch lands every feature's tasks under
+/// the tier's log, `464-develop-to-main-tier`, and 13 of the 41 rows of 2026-11-29T08:46Z-16:46Z read +0 -0 and 0.0k there), the
+/// feature named by a line of that number's log in `aside`, else the number alone; `only` holds to the task's own feature.
 ///
 /// # Errors
 ///
@@ -232,22 +235,42 @@ pub fn landed(
             continue;
         }
         let feature = or_s(e, "feature");
-        if !only.is_empty() && !feature.starts_with(&format!("{only}-")) {
-            continue;
-        }
         for task in get(e, "tasks")
             .as_array()
             .into_iter()
             .flatten()
             .filter_map(Value::as_str)
         {
-            let k = (feature.clone(), task.to_owned());
+            let k = own_key(aside, &feature, task);
+            let number = k.0.split('-').next().unwrap_or_default();
+            if !only.is_empty() && number != only && k.0 != only {
+                continue;
+            }
             if !out.iter().any(|(_, x)| *x == k) {
                 out.push((t, k));
             }
         }
     }
     Ok(out)
+}
+
+/// A landed task's key (461 T196, [`landed`]): a `<number>:T<n>` under the feature of that number - the landing's own where it is
+/// that number, else the first line of `aside` whose log's feature is, else the number alone; a plain id under the landing's feature.
+fn own_key(aside: &[Event], feature: &str, task: &str) -> Key {
+    let Some((number, id)) = book::tier::split_own(task) else {
+        return (feature.to_owned(), task.to_owned());
+    };
+    let of = |f: &str| f.split('-').next() == Some(number);
+    let named = if of(feature) {
+        feature.to_owned()
+    } else {
+        aside
+            .iter()
+            .map(|e| or_s(e, "feature"))
+            .find(|f| of(f))
+            .unwrap_or_else(|| number.to_owned())
+    };
+    (named, id.to_owned())
 }
 
 /// The page sessions' phases (a detached runner's), each under its log's feature and its task.
@@ -880,6 +903,8 @@ mod compare_tests;
 mod cross_tests;
 #[cfg(test)]
 mod models_tests;
+#[cfg(test)]
+mod own_tests;
 #[cfg(test)]
 mod pool_tests;
 #[cfg(test)]

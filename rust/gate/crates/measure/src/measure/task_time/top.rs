@@ -106,22 +106,21 @@ pub(super) fn window_table(out: &mut String, l: &Ledger, d: &Sides, cross: &Cros
 
 /// When a landed task's own table ends: its carry into the clone, else its landing's start (451 T512 reads it for the session's turns).
 pub(super) fn end_of(batches: &[Batch], key: &Key, landed: f64) -> f64 {
+    let number = key.0.split('-').next().unwrap_or_default();
     batches
         .iter()
-        .filter(|b| b.feature == key.0 && b.tasks.contains(&key.1))
-        .map(|b| b.from(&key.1))
+        .filter_map(|b| Some(b.from(b.listed(number, &key.1)?)))
         .fold(landed, f64::min)
 }
 
 /// Where a landed task's own table ends: its carry into the clone, else its landing's start.
 fn ends(batches: &[Batch], key: &Key, landed: f64) -> String {
-    let mine = |b: &&Batch| b.feature == key.0 && b.tasks.contains(&key.1);
+    let number = key.0.split('-').next().unwrap_or_default();
     let from = end_of(batches, key, landed);
-    if batches
-        .iter()
-        .filter(mine)
-        .any(|b| b.carried.iter().any(|(t, _)| *t == key.1))
-    {
+    if batches.iter().any(|b| {
+        b.listed(number, &key.1)
+            .is_some_and(|l| b.carried.iter().any(|(t, _)| t == l))
+    }) {
         format!("its carry, {}", hhmm(from))
     } else {
         format!("its landing's start, {} (no carry found)", hhmm(from))

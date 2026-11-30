@@ -411,9 +411,7 @@ fn landings(
         let (number, tasks) = held::holder(detail);
         let number = number.as_str();
         for task in &tasks {
-            let mine = |b: &&book::Batch| {
-                scene::number(&b.feature) == number && b.tasks.iter().any(|t| t == task)
-            };
+            let mine = |b: &&book::Batch| b.listed(number, task).is_some();
             let landed = batches
                 .iter()
                 .filter(mine)

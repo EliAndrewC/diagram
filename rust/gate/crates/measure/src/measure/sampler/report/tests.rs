@@ -30,17 +30,54 @@ fn a_sample_names_the_largest_process_outside_the_builds() {
     put(&env.proc.join("24/comm"), "kthreadd\n");
     put(&env.proc.join("26/comm"), "zombie\n");
     put(&env.proc.join("26/status"), "Name:\tzombie\n");
+    // its command line, NUL-separated, read as words (461 T209: an l7r-gate of 1.23 GiB, 2026-11-29, could not be told apart)
+    put(
+        &env.proc.join("20/cmdline"),
+        "/usr/bin/rust-analyzer\0--log\0x\0",
+    );
     let got = sample(&env, 1_795_694_400);
     assert_eq!(
-        (&got["top"], &got["top_rss"]),
-        (&json!("rust-analyzer"), &json!(3_000_000_u64 * 1024))
+        (
+            &got["top"],
+            &got["top_rss"],
+            &got["top_pid"],
+            &got["top_args"]
+        ),
+        (
+            &json!("rust-analyzer"),
+            &json!(3_000_000_u64 * 1024),
+            &json!(20),
+            &json!("/usr/bin/rust-analyzer --log x")
+        )
+    );
+    // a command line past the cap: cut at a character's boundary, an ellipsis after it
+    let long = format!(
+        "{}\0{}",
+        "a".repeat(super::super::ARGS_CAP - 1),
+        "\u{e9}".repeat(4)
+    );
+    put(&env.proc.join("20/cmdline"), &long);
+    let cut = sample(&env, 1_795_694_400)["top_args"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert_eq!(
+        cut,
+        format!("{} ...", "a".repeat(super::super::ARGS_CAP - 1))
+    );
+    // no command line (a kernel thread's is empty): the pid alone, no args field
+    put(&env.proc.join("20/cmdline"), "");
+    let bare_args = sample(&env, 1_795_694_400);
+    assert_eq!(
+        (&bare_args["top_pid"], bare_args.get("top_args")),
+        (&json!(20), None)
     );
     // none but the builds' own: no field
     std::fs::remove_dir_all(env.proc.join("20")).unwrap();
     std::fs::remove_dir_all(env.proc.join("21")).unwrap();
     let bare = sample(&env, 1_795_694_400);
-    let none = (bare.get("top"), bare.get("top_rss"));
-    assert_eq!(none, (None, None));
+    let none = (bare.get("top"), bare.get("top_rss"), bare.get("top_pid"));
+    assert_eq!(none, (None, None, None));
     // two of one size: the name first in order is the one named, whatever the directory's order
     for (pid, comm) in [("30", "zeta"), ("31", "alpha")] {
         put(&env.proc.join(pid).join("comm"), &format!("{comm}\n"));
@@ -88,6 +125,10 @@ fn held_row(secs: u64, anon: f64, held: &[&str], top: Option<(&str, u64)>) -> St
     if let Some((comm, rss)) = top {
         v["top"] = json!(comm);
         v["top_rss"] = json!(rss);
+        // a sample before 461 T209 gave no pid: the claude row stands for one
+        if comm != "claude" {
+            v["top_pid"] = json!(4242);
+        }
     }
     v.to_string()
 }
@@ -172,9 +213,12 @@ fn a_row_splits_out_the_measurements_and_books_its_hours_hand_ins_waits_and_larg
         )
     );
     // two held, one a measurement; thirteen spans, 130 s; two hand-ins over 130/3600 h; one minute's wait over 260/3600 tree-hours
-    assert_eq!(got[4], "     2 |    1 |      13 | 0.04 | 2.00 / 2.00 / 9.50 / 9.50 | 95% | 1 | 1 | 0.0 / 0.0 | 0.0 | 1.0 / 1.0 / 1.0 | 0.0x | 12 | 1 | 2, 55.38 | 13.85 | rust-analyzer 3.00 GiB");
+    assert_eq!(got[4], "     2 |    1 |      13 | 0.04 | 2.00 / 2.00 / 9.50 / 9.50 | 95% | 1 | 1 | 0.0 / 0.0 | 0.0 | 1.0 / 1.0 / 1.0 | 0.0x | 12 | 1 | 2, 55.38 | 13.85 | rust-analyzer (pid 4242) 3.00 GiB");
     let all: Vec<&str> = got[2].rsplit(" | ").take(3).collect();
-    assert_eq!(all, ["rust-analyzer 3.00 GiB", "13.33", "2, 51.43"]);
+    assert_eq!(
+        all,
+        ["rust-analyzer (pid 4242) 3.00 GiB", "13.33", "2, 51.43"]
+    );
     // the brief comes after the samples: no kind yet, so a code builder
     let late = pool[2].to_string().replace("11:59:01", "13:00:00");
     put(

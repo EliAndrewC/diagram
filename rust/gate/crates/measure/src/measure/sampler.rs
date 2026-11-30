@@ -225,22 +225,48 @@ const BUILDS: [&str; 9] = [
     "rustc", "cargo", "cc", "c++", "ld", "ld.lld", "rust-lld", "collect2", "mold",
 ];
 
-/// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its command name and resident bytes (`VmRSS` of its `status`), a process of
-/// the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build script) left out - so a
-/// resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4 to 3.2 GiB over six
-/// hours and no sample said so: `dev/measurements/2026-11-28/t35-builders/`). None where no process gives a size.
-fn largest(proc: &Path) -> Option<(String, u64)> {
+/// The longest command line a sample keeps, in bytes (461 T209): enough for a program and its first arguments - a GUESS knob, so a
+/// sample line stays a line (a compiler's command line, which the builds' rule leaves out anyway, runs to tens of kilobytes).
+pub const ARGS_CAP: usize = 240;
+
+/// The largest process outside the builds: its pid, command name, command line and resident bytes.
+#[derive(Debug, PartialEq, Eq)]
+struct Top {
+    pid: u32,
+    comm: String,
+    args: String,
+    rss: u64,
+}
+
+/// A process's command line, its NUL-separated words joined by spaces and cut at [`ARGS_CAP`] on a character's boundary, ` ...`
+/// marking the cut; empty where it gives none (a kernel thread, a zombie).
+fn args_of(dir: &Path) -> String {
+    let raw = std::fs::read(dir.join("cmdline")).unwrap_or_default();
+    let text = String::from_utf8_lossy(&raw).replace('\0', " ");
+    let text = text.trim_end();
+    if text.len() <= ARGS_CAP {
+        return text.to_owned();
+    }
+    let cut = (0..=ARGS_CAP)
+        .rev()
+        .find(|&i| text.is_char_boundary(i))
+        .unwrap_or(0);
+    format!("{} ...", text[..cut].trim_end())
+}
+
+/// THE LARGEST PROCESS OUTSIDE THE BUILDS (461 T163): its pid, command name, command line and resident bytes (`VmRSS` of its
+/// `status`), a process of the builds' own ([`BUILDS`]) or one whose program is under a `target/` directory (a test binary, a build
+/// script) left out - so a resident that is no build's shows in the samples (on 2026-11-28 the session's rust-analyzer grew from 1.4
+/// to 3.2 GiB over six hours and no sample said so: `dev/measurements/2026-11-28/t35-builders/`). The pid and command line since 461
+/// T209: an `l7r-gate` of 1.23 GiB was the largest 2026-11-29 16:01-16:11Z and no record said which one, nor whether it grew. None
+/// where no process gives a size.
+fn largest(proc: &Path) -> Option<Top> {
     std::fs::read_dir(proc)
         .into_iter()
         .flatten()
         .flatten()
-        .filter(|e| {
-            e.file_name()
-                .to_string_lossy()
-                .bytes()
-                .all(|b| b.is_ascii_digit())
-        })
         .filter_map(|e| {
+            let pid: u32 = e.file_name().to_string_lossy().parse().ok()?;
             let dir = e.path();
             let comm = read(&dir.join("comm")).trim().to_owned();
             let built = std::fs::read_link(dir.join("exe"))
@@ -256,9 +282,14 @@ fn largest(proc: &Path) -> Option<(String, u64)> {
                 .next()?
                 .parse()
                 .ok()?;
-            Some((comm, kb * 1024))
+            Some(Top {
+                pid,
+                args: args_of(&dir),
+                comm,
+                rss: kb * 1024,
+            })
         })
-        .max_by(|a, b| a.1.cmp(&b.1).then_with(|| b.0.cmp(&a.0)))
+        .max_by(|a, b| a.rss.cmp(&b.rss).then_with(|| b.comm.cmp(&a.comm)))
 }
 
 /// What the pid file names: a pid and its start time.
@@ -289,7 +320,7 @@ fn now() -> u64 {
 /// ONE SAMPLE at `secs`: anonymous memory (`anon`, the in-use figure here: shmem and unreclaimable slab are zero, the rest of
 /// `cur` is page cache, which is given back), `memory.current`, `memory.peak` and `memory.max` in bytes, the memory and CPU
 /// stall totals in microseconds, the one-minute load and the cores, the OOM kills, the `rustc` processes, who holds each
-/// held pool tree, and the largest process outside the builds (`top`, `top_rss`: [`largest`]). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
+/// held pool tree, and the largest process outside the builds (`top`, `top_rss`, `top_pid`, `top_args`: [`largest`]). A figure its file does not give is left out (`max` where the limit is `max`, `cpu_some_us` where
 /// `/proc/pressure/cpu` is not there).
 #[must_use]
 pub fn sample(env: &Env, secs: u64) -> Value {
@@ -319,9 +350,13 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         "rustc": rustc(&env.proc),
         "held": held,
     });
-    if let (Some((comm, rss)), Some(fields)) = (largest(&env.proc), row.as_object_mut()) {
-        fields.insert("top".to_owned(), Value::from(comm));
-        fields.insert("top_rss".to_owned(), Value::from(rss));
+    if let (Some(top), Some(fields)) = (largest(&env.proc), row.as_object_mut()) {
+        fields.insert("top".to_owned(), Value::from(top.comm));
+        fields.insert("top_rss".to_owned(), Value::from(top.rss));
+        fields.insert("top_pid".to_owned(), Value::from(top.pid));
+        if !top.args.is_empty() {
+            fields.insert("top_args".to_owned(), Value::from(top.args));
+        }
     }
     let (host, own) = others::psi(&env.proc, &env.cgroup);
     if let Some(fields) = row.as_object_mut() {

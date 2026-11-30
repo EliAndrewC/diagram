@@ -73,6 +73,17 @@ impl Batch {
         )
     }
 
+    /// How it lists `task` of the feature numbered `number`, where it lists it (461 T196): the plain id under its own feature, or
+    /// `<number>:T<n>` - a develop-to-main batch lands every feature's tasks under its own log's feature and names each by its own.
+    #[must_use]
+    pub fn listed(&self, number: &str, task: &str) -> Option<&str> {
+        let own = self.feature.split('-').next() == Some(number);
+        self.tasks
+            .iter()
+            .find(|t| (own && *t == task) || split_own(t) == Some((number, task)))
+            .map(String::as_str)
+    }
+
     /// When it landed.
     #[must_use]
     pub fn landed(&self) -> Option<f64> {
@@ -98,6 +109,13 @@ impl Batch {
             .fold(f64::MAX, f64::min);
         (from, self.landed().unwrap_or(f64::MAX))
     }
+}
+
+/// A task a landing lists by its own feature, `<number>:T<n>` (461 T196): (number, `T<n>`), none for a plain id.
+#[must_use]
+pub fn split_own(task: &str) -> Option<(&str, &str)> {
+    let (number, id) = task.split_once(':')?;
+    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then_some((number, id))
 }
 
 /// Whether a key is a batch's, or the correctness tier's ([`CHECK_TIER`]).
@@ -264,14 +282,15 @@ impl Ix<'_> {
     /// session's own (`-`) for a `fallback` line after the landing; else its own.
     pub(super) fn tiered(&self, key: Key, t: f64, fallback: bool) -> Key {
         let mut landed_before = false;
-        for b in self
+        let number = key.0.split('-').next().unwrap_or_default();
+        for (b, listed) in self
             .w
             .batches
             .iter()
-            .filter(|b| b.feature == key.0 && b.tasks.contains(&key.1))
+            .filter_map(|b| Some((b, b.listed(number, &key.1)?)))
         {
             let until = b.landed().unwrap_or(f64::MAX);
-            if b.from(&key.1) <= t && t <= until {
+            if b.from(listed) <= t && t <= until {
                 return b.key();
             }
             landed_before |= until < t;
