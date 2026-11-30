@@ -132,3 +132,39 @@ fn a_pool_trees_line_ties_only_to_its_holders_run() {
     assert_eq!(r.prewarm.len(), 1);
     assert_eq!(r.prewarm[0].key.1, "T2");
 }
+
+/// 461 T219: a launcher's tool build under a holder's slot mark (a test that ran a tree's launcher) writes its `tool-build` line
+/// marked `nested`. Inside its holder's `test` step it is booked compile and the step's tests only the rest, the two summing to
+/// the step's span; tied to no run, it is not counted loose, the holder's own line (loose too) holding its seconds.
+#[test]
+fn a_nested_tool_build_is_compile_inside_its_holders_step_and_never_loose() {
+    let stream: Vec<Event> = call("t1", "b1", "T1", "rust-test", ("03:00:00", "03:02:00")).to_vec();
+    let nested = |span: (&str, &str)| {
+        let mut p = phase("tool-build", span, "rust-test", "T1");
+        p.insert("nested".into(), json!(true));
+        p
+    };
+    let aside = [
+        phase("test", ("03:00:10", "03:01:40"), "rust-test", "T1"),
+        nested(("03:00:20", "03:01:00")),
+        // after the run: its holder's line is loose, and it is not counted again
+        phase("test", ("03:05:00", "03:06:00"), "rust-test", "T1"),
+        nested(("03:05:10", "03:05:40")),
+        // an unmarked tool build tied to no run is loose as ever
+        phase("tool-build", ("03:07:00", "03:07:20"), "rust-test", "T1"),
+    ];
+    let (none, no_stops) = (HashMap::new(), HashMap::new());
+    let w = Window {
+        stopped: &no_stops,
+        queued: &HashMap::new(),
+        end: ts(&at("04:00:00")).unwrap(),
+        enqueued: &none,
+        goal: "done",
+    };
+    let r = runs(&stream, &aside, &[], &w).unwrap();
+    let secs = |col: &str| -> f64 { r.runs[0].split.spans(col).iter().map(|(a, b)| b - a).sum() };
+    assert!((secs("compile") - 40.0).abs() < 1e-6, "{}", secs("compile"));
+    assert!((secs("tests") - 50.0).abs() < 1e-6, "{}", secs("tests"));
+    assert_eq!(r.loose.0, 2);
+    assert!((r.loose.1 - 80.0).abs() < 1e-6, "{}", r.loose.1);
+}

@@ -19,7 +19,7 @@
 # THE SAME FILES AND KNOBS as `slot.rs` - `~/.cache/l7r-build-slots/` (`L7R_BUILD_SLOT_DIR`), `L7R_BUILD_SLOTS` (2; 0 is no slot and no
 # lane), `L7R_BUILD_SLOTS_SMALL` (1), `L7R_BUILD_SLOT_CEILING` (900 s, past it the build runs without one, said) - and the same mark:
 # the cargo started under a slot carries `L7R_BUILD_SLOT_HELD`, and a launcher that finds it set (a check's cargo running the
-# launcher) takes none and writes no line, its holder's step already spanning it. The lock is the open file's, so a launcher that dies
+# launcher) takes none, and writes its line marked nested, its holder's step already spanning it (461 T219). The lock is the open file's, so a launcher that dies
 # frees its slot; the caller closes it (`build_slot_drop`) before it execs the tool, or the tool would hold the slot for its whole run.
 
 # build_slot_take <who> [ceiling seconds]: a slot taken for the build about to start, waiting while every one is held (said each minute
@@ -81,14 +81,18 @@ build_slot_drop() {
 # build_slot_phase <gate binary> <root> <t0> <code> <name>: the build's `Phase` line (src rust, step `tool-build`, its `name` the binary
 # built, its span <t0> to now), after its `slot-wait` line where it waited (code 1 where it ran without a slot) - written through the gate's
 # one writer (`measure event-log phase`), which `make task-time` books: `slot-wait` as waiting, `tool-build` as compile. None where the
-# gate binary is not there to write it, or under a holder's mark (`build_slot_take` returned none for that reason: its step spans it).
+# gate binary is not there to write it. UNDER A HOLDER'S MARK (`build_slot_take` took no slot: a check's cargo - a test binary `make
+# rust-test` started - ran the launcher) the line is still written, marked `--nested` and with no wait, its holder's step spanning it:
+# `make task-time` books the nested span compile and the holder's step only the rest, and never counts it loose beside its holder.
+# WHY (461 T219): T207 wrote none here, so 461 T218's land test, which rebuilt the tree's l7r-gate inside `make rust-test` (136 s, 15
+# rustc, 3.61 GiB, T214's census 2026-11-30), was booked as that test step and never showed as tool-build.
 build_slot_phase() {
-  local gate=$1 root=$2 t0=$3 code=$4 name=$5 spans=()
+  local gate=$1 root=$2 t0=$3 code=$4 name=$5 spans=() nested=()
   [ -n "$gate" ] && [ -x "$gate" ] || return 0
-  [ -n "${BUILD_SLOT_UNDER:-}" ] && return 0
+  [ -n "${BUILD_SLOT_UNDER:-}" ] && nested=(--nested)
   [ -n "$BUILD_SLOT_T0" ] && spans+=("slot-wait:$BUILD_SLOT_T0:${BUILD_SLOT_T1:-$BUILD_SLOT_T0}:$([ "$BUILD_SLOT_KIND" = none ] && echo 1 || echo 0)")
   spans+=("tool-build:$t0:$(_build_slot_s "${EPOCHREALTIME/[.,]/}"):$code:$name")
-  "$gate" measure event-log phase --root "$root" --src rust "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
+  "$gate" measure event-log phase --root "$root" --src rust "${nested[@]}" "${spans[@]}" < /dev/null > /dev/null 2>&1 || true
 }
 
 # _build_slot_s <microseconds>: the same instant in seconds, as the phase writer reads it

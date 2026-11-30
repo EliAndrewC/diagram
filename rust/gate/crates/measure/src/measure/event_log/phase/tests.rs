@@ -175,3 +175,28 @@ fn a_named_task_is_the_lines_task() {
         [("\"static-started\"".to_owned(), "\"T7\"".to_owned())]
     );
 }
+
+/// 461 T219: `--nested` marks each line `"nested": true` - a launcher's tool build under a holder's slot mark, whose span the
+/// holder's own step already holds; a line without it carries no such key.
+#[test]
+fn nested_marks_each_line() {
+    let d = crate::checks::scratch("measure-phase-door-nested");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let root = d.display().to_string();
+    let env = Rooted::with(".", &[]);
+    let base = ["--root", &root, "--src", "rust", "--make", "rust-test"];
+    let nested = [&base[..], &["--nested", "tool-build:1:2:0:l7r-gate"]].concat();
+    let plain = [&base[..], &["tool-build:3:4:0:l7r-gate"]].concat();
+    assert_eq!(super::cli(&args(&nested), env.reader()).code, 0);
+    assert_eq!(super::cli(&args(&plain), env.reader()).code, 0);
+    let mut got: Vec<(String, Value)> = lines(&d)
+        .iter()
+        .map(|l| (l["t0"].as_str().unwrap().to_owned(), l["nested"].clone()))
+        .collect();
+    got.sort_by(|a, b| a.0.cmp(&b.0));
+    let want = [
+        ("1970-01-01T00:00:01.000Z".to_owned(), Value::Bool(true)),
+        ("1970-01-01T00:00:03.000Z".to_owned(), Value::Null),
+    ];
+    assert_eq!(got, want);
+}

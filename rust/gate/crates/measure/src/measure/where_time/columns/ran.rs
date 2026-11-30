@@ -256,7 +256,9 @@ pub(super) fn tie(
                 }
                 rans[i].extend(ran);
             }
-            (None, Some(_)) if !scratch => {
+            // a nested line (461 T219, a tool build under a holder's slot mark) tied to no run: its holder's line, loose too, holds its
+            // seconds, so counting it as well would count them twice
+            (None, Some(_)) if !scratch && !matches!(get(p, "nested"), Value::Bool(true)) => {
                 out.loose.0 += 1;
                 out.loose.1 += b - a;
             }

@@ -93,11 +93,14 @@ w=$(last "$PHASES"); w=${w#*slot-wait:}; w=${w%% *}
 is "ceiling: the slot-wait span's code" 1 "${w##*:}"
 release
 
-# 6. under a holder's mark (a check's cargo running the launcher): no slot taken, no line written
+# 6. under a holder's mark (a check's cargo running the launcher): no slot taken; its tool-build line written, marked nested, no
+#    slot-wait line - so a rebuild a test causes shows as tool-build in `make task-time`, which books it inside the holder's step (461 T219)
 fresh
 L7R_BUILD_SLOT_HELD=1 gate x > /dev/null
 is "under the mark: no slot taken (the holder's)" "mark=1 small-0:free slot-0:free slot-1:free" "$(last "$CALLS")"
-is "under the mark: no Phase line" "" "$(cat "$PHASES" 2>/dev/null)"
+has "under the mark: its tool-build line, marked nested" "--src rust --nested tool-build:" "$(last "$PHASES")"
+has "under the mark: the line's code and name" ":0:l7r-gate" "$(last "$PHASES")"
+case $(last "$PHASES") in *slot-wait*) is "under the mark: no slot-wait line" none waited ;; *) is "under the mark: no slot-wait line" 1 1 ;; esac
 
 # 7. a test seam with no slot directory of its own takes none and writes no line (a suite's fake build never queues on the machine's)
 fresh
