@@ -657,10 +657,15 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 continue;
             }
             let line = format!("- [ ] {id} {title}");
-            let kind = if crate::builder_brief::mechanism(&line, &g.known).is_some() {
-                "build-half"
-            } else {
-                "fix"
+            // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is offered KIND=measurement with its MEASURES=, ahead
+            // of a mechanism (a measurement first is split off, the sizing rules say), and joins no bundle (a bundle is briefed KIND=fix)
+            let measures = crate::builder_brief::measurement(&line);
+            let kind = match measures {
+                Some(n) => format!("measurement MEASURES={n}"),
+                None if crate::builder_brief::mechanism(&line, &g.known).is_some() => {
+                    "build-half".to_owned()
+                }
+                None => "fix".to_owned(),
             };
             out.push(Work {
                 key: key.clone(),
@@ -673,7 +678,10 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 bugfix: bugfix(title),
                 blocking: blocking(title),
                 benefit: benefit_of([title.as_str()]),
-                touches: bundle::touches(&line, &g.known),
+                touches: measures
+                    .is_none()
+                    .then(|| bundle::touches(&line, &g.known))
+                    .flatten(),
             });
         }
     }

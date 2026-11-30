@@ -447,6 +447,28 @@ fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half
     assert!(names(&r.work).iter().all(|n| n.starts_with("462")));
 }
 
+// GUARD_EDIT_OK: feature 461 T237 - an unlisted measurement is offered KIND=measurement MEASURES=, never KIND=fix, and joins no bundle
+#[test]
+fn an_unlisted_measurement_is_offered_as_a_measurement_with_its_things_measured() {
+    let (_dir, clone) = world("measure", &format!("461 floor 2{WORDS}\n"));
+    put(
+        &clone.join("specs/461-landing-lane/tasks.md"),
+        "- [x] T09 landed\n- [ ] T81 trace the builds: which ran, whether each takes a slot, and what a fifth tree adds\n- [ ] T82 the same builds' slot, fixed\n",
+    );
+    let r = ranked(&clone, "");
+    let of = |t: &str| r.work.iter().find(|w| w.work.name() == format!("461 {t}"));
+    assert_eq!(
+        of("T81").map(|w| w.work.command.as_str()),
+        Some("make builder-brief T=T81 F=461 KIND=measurement MEASURES=3")
+    );
+    assert_eq!(
+        of("T82").map(|w| w.work.command.as_str()),
+        Some("make builder-brief T=T82 F=461 KIND=fix")
+    );
+    // a measurement changes no source, so it neither leads nor joins a fix's bundle
+    assert_eq!(of("T81").map(|w| w.work.touches.clone()), Some(None));
+}
+
 // GUARD_EDIT_OK: feature 461 T94 - the reader skips an unlisted task that cannot start, as the set-down hook's picker does
 #[test]
 fn an_unlisted_task_that_cannot_start_is_never_the_pick() {

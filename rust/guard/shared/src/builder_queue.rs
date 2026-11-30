@@ -676,15 +676,19 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
         }
         let key = key_of(Path::new(&t.feature));
         let line = format!("- [ ] {} {}", t.id, t.title);
-        let kind = if crate::builder_brief::mechanism(&line, &known).is_some() {
-            "build-half"
-        } else {
-            "fix"
+        // GUARD_EDIT_OK: feature 461 T237 - a line that implies a measurement is queued KIND=measurement with its MEASURES=, as the
+        // policy's brief names it (builder_brief::measurement)
+        let (kind, measures) = match crate::builder_brief::measurement(&line) {
+            Some(n) => ("measurement", format!(" MEASURES={n}")),
+            None if crate::builder_brief::mechanism(&line, &known).is_some() => {
+                ("build-half", String::new())
+            }
+            None => ("fix", String::new()),
         };
         out.push(Unlisted {
             tasks: format!("{key} {}", t.id),
             kind: kind.to_owned(),
-            command: format!("make queue-add F={key} T={} KIND={kind}", t.id),
+            command: format!("make queue-add F={key} T={} KIND={kind}{measures}", t.id),
         });
     }
     out
@@ -854,6 +858,8 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
                 .command
                 .rsplit("KIND=")
                 .next()
+                // GUARD_EDIT_OK: feature 461 T237 - the kind is the word after KIND=, a measurement's MEASURES= after it
+                .and_then(|k| k.split_whitespace().next())
                 .unwrap_or_default()
                 .to_owned(),
             command: w.work.command.clone(),

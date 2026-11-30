@@ -158,6 +158,56 @@ pub fn mechanism(line: &str, known: &BTreeSet<String>) -> Option<String> {
         .map(|t| format!("`make {t}`, no target of the Makefile yet"))
 }
 
+// GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the policy's pick names KIND=measurement
+/// THE THINGS A TASK'S LINE MEASURES, where the line implies a measurement, or none (461 T237: 461 T162, `[perf] trace the builds
+/// ...`, was offered `KIND=fix`, and the session's `KIND=measurement` with no `MEASURES=` was refused, 2026-11-29). A measurement is
+/// a `[measure]` tag, an opening verb - `measure`, `re-measure` or `trace`, the first word past the id's tags and parentheses - or
+/// `first measure` / `measure first` anywhere. Kept simple, as [`mechanism`] is: a line citing a measurement (`measured by`) or
+/// quoting one is none. The THINGS are the question words of the line (`which`, `whether`, `what`, `how`), at least one: a GUESS
+/// the session recounts where it knows better (T162's three questions were briefed `MEASURES=4`).
+#[must_use]
+pub fn measurement(line: &str) -> Option<usize> {
+    let body = line.trim_start_matches(|c: char| c == '-' || c.is_whitespace());
+    let body = body
+        .strip_prefix("[ ]")
+        .or_else(|| body.strip_prefix("[x]"))
+        .unwrap_or(body);
+    let mut rest = body.trim_start();
+    if rest.starts_with('T') {
+        rest = rest.split_once(' ').map_or("", |(_, r)| r);
+    }
+    let mut tagged = false;
+    loop {
+        rest = rest.trim_start();
+        let close = match rest.chars().next() {
+            Some('[') => ']',
+            Some('(') => ')',
+            _ => break,
+        };
+        let end = rest.find(close)?;
+        tagged |= rest
+            .get(..=end)
+            .is_some_and(|t| t.eq_ignore_ascii_case("[measure]"));
+        rest = rest.get(end + 1..).unwrap_or("");
+    }
+    let word = |w: &str| {
+        w.trim_matches(|c: char| !c.is_ascii_alphanumeric() && c != '-')
+            .to_lowercase()
+    };
+    let opening = rest.split_whitespace().next().map(word).unwrap_or_default();
+    let lower = line.to_lowercase();
+    let first = lower.contains("first measure") || lower.contains("measure first");
+    if !(tagged || first || ["measure", "re-measure", "trace"].contains(&opening.as_str())) {
+        return None;
+    }
+    let asks = rest
+        .split_whitespace()
+        .map(word)
+        .filter(|w| ["which", "whether", "what", "how"].contains(&w.as_str()))
+        .count();
+    Some(asks.max(1))
+}
+
 /// The make flags whose argument is the next word (GNU make's manual, "Summary of Options": `-C dir`, `-f file`, `-I dir`, `-o file`,
 /// `-W file` and their long forms); a flag spelled with its argument attached (`-Crust`, `--directory=rust`) is one word.
 const FLAG_ARGS: [&str; 13] = [
@@ -264,6 +314,28 @@ mod tests {
             ("- [ ] T1 the guard misreads a quoted path", None),
         ] {
             assert_eq!(mechanism(line, &known).as_deref(), what, "{line}");
+        }
+    }
+
+    // GUARD_EDIT_OK: feature 461 T237 - an unlisted task's line read for a measurement, so the pick names KIND=measurement MEASURES=
+    /// 461 T237: 461 T162's line opened `[perf] trace the builds` and was offered KIND=fix, 2026-11-29.
+    #[test]
+    fn a_task_s_line_implies_a_measurement_by_its_opening_verb_its_tag_or_measure_first() {
+        for (line, things) in [
+            ("- [ ] T162 [perf] trace the builds the slots do not bound: which builds ran (a prewarm, a rebuild), whether each takes a slot, and what a fifth tree's handouts add", Some(3)),
+            ("- [ ] T503 (451 T503) measure the plan bytes builders read", Some(1)),
+            ("- [ ] T02 Re-measure the inventory on 137's landing commit", Some(1)),
+            ("- [ ] T606 [measure] T574's hit rate over real batches: which binaries and how many", Some(2)),
+            ("- [ ] T1 [perf] [benefit: 0.2 min/day, GUESS] (waits: T2) trace it", Some(1)),
+            ("- [ ] T342 [perf] a builder's test run: FIRST measure a filtered run beside two builders", Some(1)),
+            // a fix whose line cites a measurement, quotes one, or names the verb later, is no measurement
+            ("- [ ] T200 [bugfix] the pick can be refused: measured by 461 T83, which counted 22 briefs", None),
+            ("- [ ] T237 [bugfix] refused 'a measurement is sized by the THINGS MEASURED', KIND=measurement MEASURES=4", None),
+            ("- [ ] T266 HTML comments count toward a cap: measure what the cap protects", None),
+            ("- [ ] T1 [perf] (unclosed trace", None),
+            ("- [ ] T1", None),
+        ] {
+            assert_eq!(measurement(line), things, "{line}");
         }
     }
 

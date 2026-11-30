@@ -671,8 +671,9 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     put(&clone.join("Makefile"), "queue-add:\nland:\n");
     put(
         &clone.join("specs/451-x/tasks.md"),
-        "- [ ] T3 open\n- [ ] T6 [perf] the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
+        "- [ ] T3 open\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
     );
+    // GUARD_EDIT_OK: feature 461 T237 - T6's line implies a measurement, so both its queue-add and its brief name KIND=measurement MEASURES=
     let names = |prefer: &str| -> Vec<String> {
         unlisted(&clone, &common, prefer)
             .iter()
@@ -680,7 +681,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
             .collect()
     };
     let both = vec![
-        "451 T6 fix | make queue-add F=451 T=T6 KIND=fix".to_owned(),
+        "451 T6 measurement | make queue-add F=451 T=T6 KIND=measurement MEASURES=1".to_owned(),
         "451 T7 build-half | make queue-add F=451 T=T7 KIND=build-half".to_owned(),
     ];
     assert_eq!(names(""), both);
@@ -693,14 +694,17 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         flag: String::new(),
         why: "class perf first, then share".to_owned(),
         // 461 T178: the first is the pick, each by the brief that hands it out
-        unlisted: [("T6", "fix"), ("T7", "build-half")]
-            .iter()
-            .map(|(t, k)| Unlisted {
-                tasks: format!("451 {t}"),
-                kind: (*k).to_owned(),
-                command: format!("make builder-brief T={t} F=451 KIND={k}"),
-            })
-            .collect(),
+        unlisted: [
+            ("T6", "measurement", " MEASURES=1"),
+            ("T7", "build-half", ""),
+        ]
+        .iter()
+        .map(|(t, k, m)| Unlisted {
+            tasks: format!("451 {t}"),
+            kind: (*k).to_owned(),
+            command: format!("make builder-brief T={t} F=451 KIND={k}{m}"),
+        })
+        .collect(),
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
     // a line for each - one waiting - quiets both, and the queue's own pick returns
