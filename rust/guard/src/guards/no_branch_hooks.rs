@@ -6,6 +6,7 @@
 //! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]).
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
 // GUARD_EDIT_OK: feature 464 T125 - fixing a guard that fired on correct work: a branch creation matched per simple command
+// GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an unescaped update-ref --stdin of an unreadable input judged as an escaped one
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
@@ -110,6 +111,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             session,
         );
         return vec![Answer::Refuse(tiers::refusal(&hit))];
+    }
+    // 464 T128: what the tiers' words cannot see - an update-ref `--stdin` whose input the command does not write - is judged as an
+    // escaped one is: refused where either branch has a tip
+    if let Some(refused) = rewound(cmd, &shown, event, session) {
+        return vec![refused];
     }
     if !creates(cmd) || cmd.contains("/host-l7r-repo") {
         return Vec::new();

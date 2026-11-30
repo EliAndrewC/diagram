@@ -20,12 +20,18 @@
 //!
 //! The other movers (464 T125, found by 464 T52's builder): `git checkout -B`, `git switch -C` and a forced or deleting `git push .`
 //! move either branch as `git branch -f` does, with no `<old>`, and are judged as it is.
+//!
+//! Lane-36's review (464 T128): `<old>` is a swap only as a commit id - a ref name (`staging`, `HEAD`, `staging@{0}`) git resolves
+//! again as it runs, so a hand-in landing between becomes the `<old>`; an update-ref `--stdin` judges every branch its input names,
+//! and both where the command does not write that input (a file redirected in, another command's output); and a `git branch` that
+//! only lists or reads a branch is no move.
 // GUARD_EDIT_OK: feature 464 T52 T54 T70 - git branch and --stdin moves judged, the home expanded, an old value required
 // GUARD_EDIT_OK: feature 464 T125 - a new operation: checkout -B, switch -C and push . judged as git branch -f is
+// GUARD_EDIT_OK: feature 464 T128 - lane-36's review: an <old> only as a commit id, an unreadable --stdin input judged, a listing passed
 
 use std::path::{Path, PathBuf};
 
-use super::tiers::{branch, git_sub};
+use super::tiers::{branch, git_sub, BRANCHES};
 use crate::shared::{spelled, tool, tree};
 
 /// The escape for a move that drops the tip on purpose.
@@ -65,7 +71,8 @@ pub enum How {
 pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
     let home = crate::shared::env::var("HOME");
     let mut dir = absolute(standing);
-    tree::commands(cmd).into_iter().find_map(|seg| {
+    let segs = tree::commands(cmd);
+    segs.iter().find_map(|seg| {
         let words: Vec<&str> = seg.split_whitespace().collect();
         let at = spelled::command_at(&words);
         if words.get(at) == Some(&"cd") {
@@ -75,7 +82,7 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
         let (sub, c) = git_sub(&words)?;
         let args = &words[sub + 1..];
         let m = match words.get(sub) {
-            Some(&"update-ref") => updated(args, cmd)?,
+            Some(&"update-ref") => updated(args, cmd, written(&words, &segs))?,
             Some(&"branch") => branched(args)?,
             Some(&"checkout") => reset(args, &["-B"])?,
             Some(&"switch") => reset(args, &["-C", "--force-create"])?,
@@ -85,15 +92,39 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
         let repo = c.map_or_else(|| dir.clone(), |c| joined(&dir, c, &home, cmd));
         let new = match m.to {
             To::Rev(r) => tree::shown(r),
-            To::Delete | To::Stdin => String::new(),
+            To::Delete | To::Stdin(_) => String::new(),
         };
         let old = m.old.map(tree::shown);
-        judged(&repo, m.name, &m.to, &new, old.as_deref()).map(|how| Rewind {
-            branch: m.name,
-            new,
-            repo,
-            how,
+        // 464 T128: a `--stdin` may move any branch it names, so each is judged, not the first alone
+        let names = match &m.to {
+            To::Stdin(names) => names.clone(),
+            _ => vec![m.name],
+        };
+        names.into_iter().find_map(|name| {
+            judged(&repo, name, &m.to, &new, old.as_deref()).map(|how| Rewind {
+                branch: name,
+                new: new.clone(),
+                repo: repo.clone(),
+                how,
+            })
         })
+    })
+}
+
+/// Does the command write the input of the update-ref `--stdin` whose words are `words` (464 T128)? A heredoc or here-string is the
+/// command's own text, and so is a pipe from `printf` or `echo` among `segs`; a file redirected in (`<`, `<(...)`) or any other
+/// command's output is not.
+fn written(words: &[&str], segs: &[String]) -> bool {
+    if words.iter().any(|w| w.starts_with("<<")) {
+        return true;
+    }
+    if words.iter().any(|w| w.starts_with('<')) {
+        return false;
+    }
+    segs.iter().any(|seg| {
+        let ws: Vec<&str> = seg.split_whitespace().collect();
+        ws.get(spelled::command_at(&ws))
+            .is_some_and(|w| ["printf", "echo"].iter().any(|p| spelled::names(w, p)))
     })
 }
 
@@ -146,8 +177,8 @@ enum To<'a> {
     Rev(&'a str),
     /// The ref deleted (or renamed away).
     Delete,
-    /// Whatever `git update-ref --stdin` reads, which the guard cannot see.
-    Stdin,
+    /// Whatever `git update-ref --stdin` reads, which the guard cannot see: the branches it may move (464 T128).
+    Stdin(Vec<&'static str>),
 }
 
 /// A hand move of one of the two branches: which, what it writes, and the `<old>` git swaps on, if the command gives one.
@@ -159,17 +190,23 @@ struct Moved<'a> {
 }
 
 /// An update-ref's arguments: the branch they write, its new value and `<old>`; none for another ref. `--stdin` names no ref on
-/// the line, so it is a move of the first branch the whole command `cmd` names - a heredoc's or a pipe's text (464 T52).
-fn updated<'a>(args: &[&'a str], cmd: &str) -> Option<Moved<'a>> {
+/// the line, so it is a move of every branch the whole command `cmd` names where the command writes its input (`written`: a
+/// heredoc's or a pipe's text, 464 T52), and of both where it does not (464 T128).
+fn updated<'a>(args: &[&'a str], cmd: &str, written: bool) -> Option<Moved<'a>> {
     let mut positional = Vec::new();
     let mut delete = false;
     let mut words = args.iter().take_while(|a| !a.starts_with('#'));
     while let Some(a) = words.next() {
         match *a {
             "--stdin" => {
+                let names = if written {
+                    named(cmd)
+                } else {
+                    BRANCHES.to_vec()
+                };
                 return Some(Moved {
-                    name: named(cmd)?,
-                    to: To::Stdin,
+                    name: names.first().copied()?,
+                    to: To::Stdin(names),
                     old: None,
                 });
             }
@@ -194,15 +231,25 @@ fn updated<'a>(args: &[&'a str], cmd: &str) -> Option<Moved<'a>> {
     })
 }
 
-/// The first of the two branches anywhere in `cmd`, a quoted or heredoc word's too.
-pub(super) fn named(cmd: &str) -> Option<&'static str> {
-    cmd.split(|c: char| c.is_whitespace() || ['"', '\''].contains(&c))
-        .find_map(branch)
+/// Each of the two branches named anywhere in `cmd`, a quoted or heredoc word's too, in the order first named.
+pub(super) fn named(cmd: &str) -> Vec<&'static str> {
+    let mut names = Vec::new();
+    for b in cmd
+        .split(|c: char| c.is_whitespace() || ['"', '\''].contains(&c))
+        .filter_map(branch)
+    {
+        if !names.contains(&b) {
+            names.push(b);
+        }
+    }
+    names
 }
 
 /// A `git branch` that writes one of the two branches (464 T52): forced or made at a start point (`HEAD` where none is given), a
 /// rename or copy onto it (its source's tip the new value), or a delete or rename away from it. None where it only reads it (a
-/// copy from it, a listing) or writes another ref. `git branch` takes no `<old>`, so git never checks the tip it moves from.
+/// copy from it, a listing) or writes another ref: a make is one with no option or a forced one (464 T128, as `tiers::branch_move`
+/// reads it), since an unforced make of a branch that has a tip fails in git. `git branch` takes no `<old>`, so git never checks
+/// the tip it moves from.
 fn branched<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
     let opts: Vec<&str> = args
         .iter()
@@ -244,6 +291,9 @@ fn branched<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
         } else {
             None
         };
+    }
+    if !opts.is_empty() && !has("--force", "f") {
+        return None;
     }
     moved(
         branch(names.first()?)?,
@@ -326,14 +376,15 @@ fn judged(repo: &str, name: &str, to: &To, new: &str, old: Option<&str>) -> Opti
     let tip = commit(&format!("refs/heads/{name}"))?;
     match to {
         To::Delete => return Some(How::Deletes { tip }),
-        To::Stdin => return Some(How::Stdin { tip }),
+        To::Stdin(_) => return Some(How::Stdin { tip }),
         To::Rev(_) => {}
     }
     let Some(read) = commit(new) else {
         return Some(How::Unread { tip });
     };
-    // judged from the <old> git swaps on, where the command gives one it can read: what the ref holds as it moves
-    let from = old.and_then(commit);
+    // judged from the <old> git swaps on, where the command gives one it can read: what the ref holds as it moves. Only a commit id
+    // is one (464 T128): a ref name git resolves again as it runs, so a hand-in landing between would become the <old>
+    let from = old.filter(|o| is_id(o)).and_then(commit);
     let base = from.clone().unwrap_or_else(|| tip.clone());
     if git(&["merge-base", "--is-ancestor", &base, &read]).is_none() {
         return Some(How::Drops { tip: base, read });
@@ -378,8 +429,8 @@ pub fn refusal(r: &Rewind) -> String {
         How::NoOld { tip, read } => {
             let (tip, new) = (short(tip), short(read));
             format!(
-                "this move of `{b}` gives git no <old> to swap on, so a hand-in landing after this check would\n\
-                 be dropped unseen. Give the tip as <old>, in {repo}:\n  \
+                "this move of `{b}` gives git no <old> commit id to swap on, so a hand-in landing after this check\n\
+                 would be dropped unseen. Give the tip's id as <old>, in {repo}:\n  \
                  NO_BRANCH_OK=\"<why>\" git update-ref refs/heads/{b} {new} {tip}"
             )
         }
@@ -388,18 +439,29 @@ pub fn refusal(r: &Rewind) -> String {
              moves `{b}` off its tip. Name the repository by a literal path: git -C /the/clone update-ref ..."
         ),
     };
-    // 464 T70: staging takes the clone's commits by the filing's own swap, which no session need do by hand
-    let filing = if b == "staging" {
-        "\n\nTo put the clone's commits on staging, commit them there and run make file-staged: its swap\n\
-         reads the tip as it moves and merges onto a tip a hand-in moved."
-    } else {
-        ""
-    };
+    let filing = filing(b);
     format!(
         "BLOCKED (no-branch): {what}{filing}\n\n\
          NO_BRANCH_OK excuses a hand move, not one that drops the tip. To drop it on purpose, put\n\
          {TOKEN}=\"<why, two words or more>\" in the command as well."
     )
+}
+
+/// 464 T70: staging takes the clone's commits by the filing's own swap, which no session need do by hand - every refusal naming it
+/// says so, the first one a session meets (`tiers::refusal`) too (464 T128).
+pub(super) fn filing(b: &str) -> &'static str {
+    if b == "staging" {
+        "\n\nTo put the clone's commits on staging, commit them there and run make file-staged: its swap\n\
+         reads the tip as it moves and merges onto a tip a hand-in moved."
+    } else {
+        ""
+    }
+}
+
+/// Is `old` a commit id, full or abbreviated (464 T128)? A ref name is not: git resolves it again as it moves.
+fn is_id(old: &str) -> bool {
+    let id = old.trim_matches(['"', '\'']);
+    (4..=64).contains(&id.len()) && id.chars().all(|c| c.is_ascii_hexdigit())
 }
 
 fn short(id: &str) -> &str {

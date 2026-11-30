@@ -481,3 +481,102 @@ fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
         assert!(run(&cmd).is_empty(), "{cmd}");
     }
 }
+
+/// 464 T128 (lane-36's review): `<old>` is a swap only as a commit id. A ref name - `staging`, `refs/heads/staging`, `HEAD` at it,
+/// `staging@{0}` - is resolved again by git as it runs, so a hand-in landing between becomes the `<old>` and is dropped (the 22:30Z
+/// race 464 T70 names): it is read as no `<old>`. A full or abbreviated id is one.
+#[test]
+fn an_old_value_named_by_a_ref_is_no_old() {
+    let (_dir, repo, [_, b, _, d]) = lane();
+    let head = std::process::Command::new("git")
+        .args(["-C", &repo, "symbolic-ref", "HEAD", "refs/heads/staging"])
+        .status()
+        .unwrap();
+    assert!(head.success());
+    for old in ["staging", "refs/heads/staging", "HEAD", "staging@{0}"] {
+        let cmd = format!(
+            "NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {old}"
+        );
+        let got = run(&cmd);
+        assert!(refused(&got, "no <old>"), "{cmd}: {got:?}");
+    }
+    for old in [b.as_str(), &b[..10], &b[..7]] {
+        let cmd = format!(
+            "NO_BRANCH_OK=\"forward repair here\" git -C {repo} update-ref refs/heads/staging {d} {old}"
+        );
+        assert!(run(&cmd).is_empty(), "{cmd}");
+    }
+}
+
+/// 464 T128: an update-ref `--stdin` whose input the command does not write - a file redirected in, another command's output - can
+/// move either branch unseen, so it is refused in a repository where either has a tip, escaped or not; where neither has one, and
+/// for an input the command writes that names neither, it passes.
+#[test]
+fn an_update_ref_from_an_input_the_guard_cannot_read_is_refused() {
+    let (_dir, repo, _) = lane();
+    for cmd in [
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin < moves.txt"),
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <moves.txt"),
+        format!("cat moves.txt | git -C {repo} update-ref --stdin  # NO_BRANCH_OK: a hand repair"),
+        format!("git -C {repo} update-ref --stdin < moves.txt"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
+    }
+    let bare = crate::shared::tempdir::TempDir::new("no-branch-bare");
+    let empty = bare.path().to_string_lossy().into_owned();
+    let init = std::process::Command::new("git")
+        .args(["init", "-q", &empty])
+        .status()
+        .unwrap();
+    assert!(init.success());
+    for cmd in [
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {empty} update-ref --stdin < moves.txt"),
+        format!("git -C {empty} update-ref --stdin < moves.txt"),
+    ] {
+        assert!(run(&cmd).is_empty(), "{cmd}");
+    }
+}
+
+/// 464 T128: every branch the input of an update-ref `--stdin` might name is judged, not the first word naming one: a branch with no
+/// tip named first (in the input, an earlier `git log`, the escape's reason) no longer lets a move of the other through.
+#[test]
+fn every_branch_an_update_ref_from_stdin_names_is_judged() {
+    let (_dir, repo, [_, _, c, _]) = lane();
+    for cmd in [
+        format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} update-ref --stdin <<'EOF'\nupdate refs/heads/develop {c}\nupdate refs/heads/staging {c}\nEOF"),
+        format!("git log develop && printf 'update refs/heads/staging {c}\\n' | git -C {repo} update-ref --stdin  # NO_BRANCH_OK: a hand repair"),
+        format!("NO_BRANCH_OK=\"repair develop\" printf 'update refs/heads/staging {c}\\n' | git -C {repo} update-ref --stdin"),
+    ] {
+        let got = run(&cmd);
+        assert!(refused(&got, "--stdin"), "{cmd}: {got:?}");
+    }
+}
+
+/// 464 T128: a `git branch` that only reads a branch - a listing, `--contains`, `--merged` - writes nothing, escaped or not.
+#[test]
+fn a_git_branch_listing_of_staging_passes_under_the_escape() {
+    let (_dir, repo, _) = lane();
+    for args in [
+        "branch --list staging",
+        "branch --contains staging",
+        "branch --merged staging",
+        "branch -v --no-merged staging",
+    ] {
+        let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
+        assert!(run(&cmd).is_empty(), "{cmd}: {:?}", run(&cmd));
+    }
+}
+
+/// 464 T128: the first refusal a session meets for a hand write of staging names the filing's own route, as the descent check's does.
+#[test]
+fn a_refusal_naming_staging_points_to_make_file_staged() {
+    for cmd in [
+        "git update-ref refs/heads/staging abc123",
+        "git branch -f staging HEAD",
+        "git push origin HEAD:staging",
+    ] {
+        assert!(refused(&run(cmd), "make file-staged"), "{cmd}");
+    }
+    assert!(!refused(&run("git branch -D develop"), "make file-staged"));
+}

@@ -37,7 +37,7 @@ pub struct Hit {
     pub command: String,
 }
 
-const BRANCHES: [&str; 2] = ["staging", "develop"];
+pub(super) const BRANCHES: [&str; 2] = ["staging", "develop"];
 /// git's own options that take the next word as their value.
 const GIT_VALUED: [&str; 6] = [
     "-C",
@@ -114,7 +114,7 @@ fn judged(words: &[&str], cmd: &str) -> Option<(Move, &'static str)> {
             .find_map(|a| branch(a))
             .or_else(|| {
                 args.contains(&"--stdin")
-                    .then(|| super::descent::named(cmd))
+                    .then(|| super::descent::named(cmd).first().copied())
                     .flatten()
             })
             .map(|b| (Move::Write, b)),
@@ -219,10 +219,12 @@ pub fn refusal(hit: &Hit) -> String {
         ),
     };
     let shown: String = hit.command.chars().take(200).collect();
+    // 464 T128: the first refusal a session meets for staging names the filing's route, as the descent check's does
+    let filing = super::descent::filing(b);
     format!(
         "BLOCKED (no-branch): `{shown}` {did} `{b}`. staging and develop are tool-owned:\n\
          never checked out, moved only by git update-ref <ref> <new> <old>.\n\n\
-         {route}\n\n\
+         {route}{filing}\n\n\
          To repair one by hand, put NO_BRANCH_OK=\"<why, two words or more>\" in the command."
     )
 }
