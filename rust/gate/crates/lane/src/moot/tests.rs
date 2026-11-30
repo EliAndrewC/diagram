@@ -266,36 +266,121 @@ fn a_change_this_clone_does_not_hold_is_refused() {
     w.refused("r57", REASON, 1, "0123456789: no commit this clone holds");
 }
 
+/// A `why` `main` entry's line, filed at `utc`, its batch `batch` and `extra` keys over it.
+fn main_entry(id: &str, utc: &str, batch: &str, extra: &Value) -> Value {
+    let mut e = json!({"utc": utc, "repair": id, "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": batch, "why": "main", "units": [], "attempt": "/m.log"});
+    for (k, v) in extra.as_object().unwrap() {
+        e[k] = v.clone();
+    }
+    e
+}
+
+/// The correctness tier's full run of `snapshot` at `utc`, green or not.
+fn check_run(utc: &str, snapshot: &str, green: bool) -> Value {
+    let (code, red) = if green {
+        (0, json!([]))
+    } else {
+        (1, json!(["rust/a lint"]))
+    };
+    json!({"utc": utc, "event": "run", "tier": "check", "id": "check-9", "snapshot": snapshot, "code": code, "red": red, "minutes": 1.0, "attempt": "/c.log"})
+}
+
+/// 464 T114 (lane-32's f53): the bisection's red merge is on main the moment it is filed (it took main), so main holding it is no
+/// evidence - a green correctness run of a snapshot holding it, after the filing, is; here the merge is main's very tip at filing.
 #[test]
-fn a_main_entry_is_moot_where_main_holds_the_commits_it_names() {
-    let w = world("moot-main", true);
-    let on = head(w.dir.path());
-    w.add_entry(&json!({"repair": "r60", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": format!("main-{on}"), "why": "main", "units": [], "attempt": "/m.log"}));
-    let off = "0123456789abcdef0123456789abcdef01234567";
-    w.add_entry(&json!({"repair": "r61", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": format!("main-{on}-{off}"), "why": "main", "units": [], "attempt": "/m.log"}));
-    w.add_entry(&json!({"repair": "r62", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-", "why": "main", "units": [], "attempt": "/m.log"}));
-    w.refused(
-        "r61",
-        REASON,
-        1,
-        "0123456789: not an ancestor of origin/main",
+fn a_red_merge_s_entry_is_moot_only_on_a_later_green_run_holding_it() {
+    let w = world("moot-main-red", true);
+    let merge = head(w.dir.path());
+    w.add_entry(&main_entry(
+        "r60",
+        "2026-11-30T02:00:00Z",
+        &format!("main-{merge}"),
+        &json!({}),
+    ));
+    w.refused("r60", REASON, 1, "no green correctness run holds it since");
+    // a green run from before the filing, a red one after, and a green one of a snapshot without the merge: none is evidence
+    commit(w.dir.path(), "rust/z.rs", "fn z() {}\n");
+    let later = head(w.dir.path());
+    git(
+        w.dir.path(),
+        &["checkout", "-q", "-b", "before", &format!("{merge}^")],
     );
-    w.refused("r62", REASON, 1, "it names no commit");
+    commit(w.dir.path(), "rust/y.rs", "fn y() {}\n");
+    let without = head(w.dir.path());
+    git(w.dir.path(), &["checkout", "-q", "main"]);
+    w.add_lane(&check_run("2026-11-30T01:00:00Z", &merge, true));
+    w.add_lane(&check_run("2026-11-30T03:00:00Z", &later, false));
+    w.add_lane(&check_run("2026-11-30T03:10:00Z", &without, true));
+    w.refused("r60", REASON, 1, "no green correctness run holds it since");
+    w.add_lane(&check_run("2026-11-30T04:00:00Z", &later, true));
     let r = moot(&w.common, Some("r60"), Some(REASON), NOW);
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert_eq!(
-        w.pool().last().unwrap()["on_main"][0]["change"],
-        on.as_str()
-    );
+    let line = w.pool().last().unwrap().clone();
+    assert_eq!(line["on_main"][0]["change"], merge.as_str());
+    assert_eq!(line["on_main"][0]["green"], later.as_str());
     assert!(!open(&w.common).iter().any(|r| r.id == "r60"));
 }
 
+/// 464 T114 (f53): the taking of main names main's own tip, an ancestor of every later main - refused whatever runs say.
 #[test]
-fn a_main_entry_s_own_ends_are_its_main_and_snapshot_keys() {
-    let w = world("moot-ends", true);
-    let on = head(w.dir.path());
-    w.add_entry(&json!({"repair": "r63", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-x", "why": "main", "units": [], "attempt": "/m.log", "snapshot": on, "main": on}));
-    let r = moot(&w.common, Some("r63"), Some(REASON), NOW);
+fn a_taking_s_entry_is_refused_as_answered_by_its_hand_in() {
+    let w = world("moot-main-take", true);
+    let tip = head(w.dir.path());
+    w.add_entry(&main_entry(
+        "r66",
+        "2026-11-30T02:00:00Z",
+        &format!("main-{tip}"),
+        &json!({}),
+    ));
+    w.add_lane(
+        &json!({"utc": "2026-11-30T02:00:00Z", "event": "take-main", "main": tip, "repair": "r66"}),
+    );
+    w.add_lane(&check_run("2026-11-30T04:00:00Z", &tip, true));
+    w.refused(
+        "r66",
+        REASON,
+        1,
+        "a `main` entry is answered by its hand-in",
+    );
+}
+
+/// 464 T114 (f53): develop's snapshot that did not merge clean with main is moot once main holds the snapshot - never where the
+/// snapshot end is main's own (or under it), which main held from the filing.
+#[test]
+fn an_unmerged_entry_is_moot_once_main_holds_a_snapshot_it_lacked() {
+    let w = world("moot-main-unmerged", true);
+    let m = head(w.dir.path());
+    // its ends the same commit, main's tip: held from the start
+    w.add_entry(&main_entry(
+        "r63",
+        "2026-11-30T02:00:00Z",
+        "main-x",
+        &json!({"snapshot": m, "main": m}),
+    ));
+    w.refused(
+        "r63",
+        REASON,
+        1,
+        "a `main` entry is answered by its hand-in",
+    );
+    // a snapshot off main, not yet on it, then merged
+    git(
+        w.dir.path(),
+        &["checkout", "-q", "-b", "develop", &format!("{m}^")],
+    );
+    commit(w.dir.path(), "rust/d.rs", "fn d() {}\n");
+    let d = head(w.dir.path());
+    git(w.dir.path(), &["checkout", "-q", "main"]);
+    w.add_entry(&main_entry(
+        "r67",
+        "2026-11-30T02:00:00Z",
+        "main-x",
+        &json!({"snapshot": d, "main": m}),
+    ));
+    w.refused("r67", REASON, 1, "not an ancestor of origin/main");
+    git(w.dir.path(), &["merge", "-q", "--no-edit", &d]);
+    main_at(w.dir.path(), &head(w.dir.path()));
+    let r = moot(&w.common, Some("r67"), Some(REASON), NOW);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(
         w.pool().last().unwrap()["on_main"]
@@ -304,6 +389,69 @@ fn a_main_entry_s_own_ends_are_its_main_and_snapshot_keys() {
             .len(),
         2
     );
+    // an entry filed before the keys (r39): the batch's two shas, the one not on main named
+    let off = "0123456789abcdef0123456789abcdef01234567";
+    w.add_entry(&main_entry(
+        "r61",
+        "2026-11-30T02:00:00Z",
+        &format!("main-{off}-{m}"),
+        &json!({}),
+    ));
+    w.refused(
+        "r61",
+        REASON,
+        1,
+        "0123456789: not an ancestor of origin/main",
+    );
+    w.add_entry(&main_entry(
+        "r62",
+        "2026-11-30T02:00:00Z",
+        "main-",
+        &json!({}),
+    ));
+    w.refused("r62", REASON, 1, "it names no commit");
+}
+
+/// 464 T114 (lane-32's f54): a code change that only deletes adds no line to measure - its patch on main passes every ejected
+/// change, so it is refused naming its files, not passed on its patch.
+#[test]
+fn a_deleting_change_reverted_is_refused_naming_its_files() {
+    let w = world("moot-delete", true);
+    commit(w.dir.path(), "rust/e.rs", "fn e() {\n    eee();\n}\n");
+    git(w.dir.path(), &["rm", "-q", "rust/e.rs"]);
+    git(w.dir.path(), &["commit", "-qm", "c"]);
+    let gone = head(w.dir.path());
+    git(w.dir.path(), &["revert", "--no-edit", &gone]);
+    main_at(w.dir.path(), &head(w.dir.path()));
+    w.add_entry(&json!({"repair": "r68", "kind": "fix", "tasks": ["T06"], "batch": "lane-25", "why": "red", "feature": "464-x", "ejected": [gone]}));
+    w.add_lane(&json!({"utc": "2026-11-29T23:46:00Z", "event": "eject", "batch": "lane-25", "change": gone, "repair": "r68", "why": "red"}));
+    w.refused("r68", REASON, 1, "adds no code line to measure");
+    w.refused("r68", REASON, 1, "rust/e.rs");
+}
+
+/// 464 T114 (f54): a rename with an edit, reverted: its new file's lines are counted (no rename detection), and are not on main.
+#[test]
+fn a_renaming_change_reverted_is_refused_on_its_lines() {
+    let w = world("moot-rename", true);
+    commit(
+        w.dir.path(),
+        "rust/f.rs",
+        "fn f() {\n    one();\n    two();\n    three();\n    four();\n}\n",
+    );
+    git(w.dir.path(), &["mv", "rust/f.rs", "rust/g.rs"]);
+    put(
+        w.dir.path(),
+        "rust/g.rs",
+        "fn f() {\n    one();\n    two();\n    three();\n    five();\n}\n",
+    );
+    git(w.dir.path(), &["add", "-A"]);
+    git(w.dir.path(), &["commit", "-qm", "c"]);
+    let moved = head(w.dir.path());
+    git(w.dir.path(), &["revert", "--no-edit", &moved]);
+    main_at(w.dir.path(), &head(w.dir.path()));
+    w.add_entry(&json!({"repair": "r69", "kind": "fix", "tasks": ["T07"], "batch": "lane-25", "why": "red", "feature": "464-x", "ejected": [moved]}));
+    w.add_lane(&json!({"utc": "2026-11-29T23:47:00Z", "event": "eject", "batch": "lane-25", "change": moved, "repair": "r69", "why": "red"}));
+    w.refused("r69", REASON, 1, "rust/g.rs (0/6)");
 }
 
 #[test]

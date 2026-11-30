@@ -21,8 +21,18 @@
 //!    it added, by contrast, stood 88.5% to 100% on main (6e1e5f4657 131/148, the lowest) against 0.6% to 14.6% at the eject's revert
 //!    b0bee691b2 (5f7e5e9f5f 47/323, the highest), so the cut sits between.
 //!
-//! A `why` `main` entry ejects nothing: it is on main where each commit it names - its `main` and `snapshot`, else its batch's
-//! `main-<sha>[-<sha>]` - is an ancestor of `origin/main` (a merge is never reverted).
+//!    A change adding NO code line (464 T114, lane-32's f54) passes on its patch alone only where every file it touches is the
+//!    record's; one that deletes code only is refused naming its files, since its patch on main passes it reverted or not. Its lines
+//!    are read with `--no-renames`, so a rename's new file counts as added. A DECISION: in a change that adds code lines too, the
+//!    lines it deletes are not measured - its revert takes back its added lines with them, which the share already finds.
+//!
+//! A `why` `main` entry ejects nothing, and main holding the commit it names is NO evidence on its own (464 T114, lane-32's f53): two
+//! of its three writers name a commit main holds from the filing. So, by its writer (`repairs/staged.rs`):
+//! - THE TAKING of main (a `take-main` line names the entry): its batch is main's own tip - refused, answered by its hand-in;
+//! - THE LANE'S `unmerged` (its `snapshot` and `main` ends, else its batch's two full shas): moot where `origin/main` holds both and
+//!   the snapshot end is not under the main end - a snapshot main lacked at the filing and holds now was merged;
+//! - THE BISECTION'S red merge (`main-<the merge>`): moot where `origin/main` holds it and a green full run of the correctness tier
+//!   (a `run` line, tier `check`, code 0, no red) of a snapshot holding it came after the filing - its red has passed.
 //!
 //! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
 //! superseded, landed or not yet ejected), a batch's fix-up (answered by its fix-up or `make lane-end`) or an arbiter's repair (its
@@ -127,7 +137,18 @@ fn copy_on_main(dir: &Path, sha: &str) -> Option<String> {
         .map(|(_, c)| c)
 }
 
-/// The lines `sha` adds outside the record, not blank, by file: from its `-U0` diff.
+/// The files `sha` touches outside the record, renames read as a deletion and an addition.
+fn touched(dir: &Path, sha: &str) -> Vec<String> {
+    let parent = format!("{sha}^");
+    git(dir, &["diff", "--name-only", "--no-renames", &parent, sha])
+        .unwrap_or_default()
+        .lines()
+        .filter(|p| !p.is_empty() && !of_record(p))
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The lines `sha` adds outside the record, not blank, by file: from its `-U0` diff, a rename's new file added whole.
 fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
     let parent = format!("{sha}^");
     let diff = git(
@@ -136,6 +157,7 @@ fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
             "diff",
             "-U0",
             "--no-color",
+            "--no-renames",
             "--diff-filter=AM",
             &parent,
             sha,
@@ -202,6 +224,16 @@ fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
         ));
     };
     let (hit, all, short_of) = survival(dir, sha);
+    if all == 0 {
+        let code = touched(dir, sha);
+        if !code.is_empty() {
+            return Err(format!(
+                "{}: adds no code line to measure, though it changes code (deletions only) - its patch on origin/main passes it reverted or not: {}",
+                short(sha),
+                named(&code)
+            ));
+        }
+    }
     #[expect(
         clippy::cast_precision_loss,
         reason = "a count of lines, far below 2^52"
@@ -240,21 +272,77 @@ fn main_shas(r: &Repair) -> Vec<String> {
         .collect()
 }
 
-/// The evidence for every change of `r`, or each one missing.
-fn evidence(dir: &Path, r: &Repair) -> Result<Vec<Value>, Vec<String>> {
+/// What a refusal of a `why` `main` entry with no evidence says it is answered by.
+const BY_HAND_IN: &str = "a `main` entry is answered by its hand-in";
+
+/// Whether `a` is `b` or under it.
+fn under(dir: &Path, a: &str, b: &str) -> bool {
+    git(dir, &["merge-base", "--is-ancestor", a, b]).is_some()
+}
+
+/// The snapshot of the first green full correctness run after `filed` whose snapshot holds `merge` (the module's doc).
+fn green_since(dir: &Path, lane: &[Value], filed: &str, merge: &str) -> Option<String> {
+    lane.iter()
+        .filter(|l| l["event"] == "run" && l["tier"] == "check" && l.get("prefix").is_none())
+        .filter(|l| l["code"] == 0 && l["red"].as_array().is_some_and(Vec::is_empty))
+        .filter(|l| !filed.is_empty() && l["utc"].as_str().is_some_and(|u| u > filed))
+        .filter_map(|l| l["snapshot"].as_str())
+        .find(|s| under(dir, merge, s))
+        .map(str::to_owned)
+}
+
+/// The evidence a `why` `main` entry `r`, filed at `filed`, is answered (the module's doc), or what is missing.
+fn main_evidence(
+    dir: &Path,
+    r: &Repair,
+    filed: &str,
+    found: &mut Vec<Value>,
+    missing: &mut Vec<String>,
+) {
+    let lane = l7r_shared::lane_log::lines_of(
+        &dir.join(l7r_shared::lane_wake::DIR)
+            .join(l7r_shared::lane_wake::FILE),
+    );
+    if lane
+        .iter()
+        .any(|l| l["event"] == "take-main" && l["repair"] == r.id.as_str())
+    {
+        missing.push(format!("a taking of main filed it, naming main's own tip, which every later main holds - {BY_HAND_IN}"));
+        return;
+    }
+    if !r.snapshot.is_empty() && under(dir, &r.snapshot, &r.main) {
+        missing.push(format!(
+            "its snapshot end {} is under its main end {}, so main held it from the filing - {BY_HAND_IN}",
+            short(&r.snapshot),
+            short(&r.main)
+        ));
+        return;
+    }
+    let shas = main_shas(r);
+    if shas.is_empty() {
+        missing.push("it names no commit to find on origin/main".to_owned());
+    }
+    for s in shas {
+        if !ancestor(dir, &s) {
+            missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
+        } else if !r.snapshot.is_empty() {
+            found.push(json!({"change": s, "copy": s}));
+        } else if let Some(g) = green_since(dir, &lane, filed, &s) {
+            found.push(json!({"change": s, "copy": s, "green": g}));
+        } else {
+            missing.push(format!(
+                "{}: on origin/main since it took main, but no green correctness run holds it since its filing at {filed} - {BY_HAND_IN}, or by such a run",
+                short(&s)
+            ));
+        }
+    }
+}
+
+/// The evidence for every change of `r`, filed at `filed`, or each one missing.
+fn evidence(dir: &Path, r: &Repair, filed: &str) -> Result<Vec<Value>, Vec<String>> {
     let (mut found, mut missing) = (Vec::new(), Vec::new());
     if r.why == "main" {
-        let shas = main_shas(r);
-        if shas.is_empty() {
-            missing.push("it names no commit to find on origin/main".to_owned());
-        }
-        for s in shas {
-            if ancestor(dir, &s) {
-                found.push(json!({"change": s, "copy": s}));
-            } else {
-                missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
-            }
-        }
+        main_evidence(dir, r, filed, &mut found, &mut missing);
     } else {
         if r.changes.is_empty() {
             missing.push("it names no change to find on origin/main".to_owned());
@@ -319,12 +407,13 @@ pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) ->
     let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
         return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
     };
-    let found = match evidence(common, &r) {
+    let filed = entry["utc"].as_str().unwrap_or_default();
+    let found = match evidence(common, &r, filed) {
         Ok(f) => f,
         Err(missing) => {
             return refuse(
                 format!(
-                    "repair-moot: {id} is not moot - its change is not on origin/main as the clone last fetched it (git fetch first if it landed since):\n{}\n",
+                    "repair-moot: {id} is not moot - its change is not on origin/main, or not shown answered, as the clone last fetched it (git fetch first if it landed since):\n{}\n",
                     missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n")
                 ),
                 1,
