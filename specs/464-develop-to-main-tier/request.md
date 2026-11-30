@@ -88,3 +88,13 @@ The context (the session's words): the session had said it would favor landing o
 >
 > and also a lot of stuff about specs and such - I thought that was not a job for the main session anymore.  Is that not a change we've made yet?  Is that coming but not yet done?  Or done but not yet enforced by tooling?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> I have questions about this assertion:
+>
+> > Each fix tonight has uncovered more work. Since 20:00Z, 464 went from 9 open tasks to 26. Its defects are things like a runner bug, a lint error that hides others, or two fixes clashing. If that keeps up, the list shrinks slowly however fast the builders work.
+>
+> At what stage does this stuff get found?  Staging to develop, to develop to main?
+>
+> Either way, it sounds like you're saying that we're... what, filing a separate task for each issue found?  As opposed to a single builder tasked with "do everything necessary to reconcile these issues and land everything"?  Is that... good?  Like is that the best practice?  I certainly hope we're not doing something like "2 lint errors means 2 builders to fix them", and frankly if we find lint errors and then also a runner bug, then I'd expect those to all be fixed in the same task regardless, since putting up a task only for lint fixes when there are other things as well seems like a waste.  But maybe there's something I'm missing?  Like is this a best practice I'm not aware of?
+<!-- END SOURCE -->
