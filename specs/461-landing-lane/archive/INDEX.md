@@ -118,6 +118,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/070-T158-T158.md` | 1016 |
 | tasks-done.md | `tasks-done/071-T207-T207.md` | 1192 |
 | tasks-done.md | `tasks-done/072-T213-T213.md` | 934 |
+| tasks-done.md | `tasks-done/073-T228-T228.md` | 1109 |
 | plan-review.json | `plan-review/001-T02-T11.json` | 62959 |
 | plan-review.json | `plan-review/002-T12-T14.json` | 39060 |
 | plan-review.json | `plan-review/003-T15-T19.json` | 65333 |
