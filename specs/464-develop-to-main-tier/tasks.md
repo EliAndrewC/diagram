@@ -75,3 +75,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T79 the sync-with-main suite reads .specify/affects.json (tests/hooks/test-sync-with-main.sh, its affects case) but l7r-guard deps indexes only scripts/, tests/hooks/ and the Makefile, and the suite is untraced (it reads git), so an affects.json edit leaves the suite fresh at its key and unrun (found 2026-11-29 by 464 T74's builder reading the suite's HERE reads)
       research: rendering
+- [ ] T80 [bugfix] the scheduling policy offers tasks already handed in and waiting to land: under the staged tiers a box stays open on develop until its batch reaches main, so make builder-next / the pool-idle Stop guard rank 461 T207, T210 and 462 T582, T588, T604, T608, T611 (all with done refs on staging, 2026-11-30 ~00:50Z) above real work; 464 T37 passes over only a hand-in already on origin/main - pass over one whose done ref is on staging or develop too, listed apart as 'handed in, owed its landing'
+      research: rendering
