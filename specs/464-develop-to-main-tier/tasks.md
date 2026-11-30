@@ -63,3 +63,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T90 [bugfix] develop is red on two land tests since 464 T81 (f9c990482f) landed: land::tests::a_refused_tick_puts_every_tick_back_and_a_raise_ends_the_landing (tests.rs:632) and mixed::a_tick_refused_in_one_feature_puts_every_feature_s_ticks_back (mixed.rs:227) assert tasks-done.md is gone after a refused tick, but T81's archive::stage git-adds the archive's writes, so the put-back leaves them staged; every change the correctness tier checks since is charged with it (T621 at check-192, T82 at check-195 ejected as r63). Fix: a refused tick's put-back unstages (or never stages until the tick stands) what archive::stage added; then re-hand-in T621 and T82 un-charged (the round arbiter's ask:lane-T621 ruling)
       research: rendering
+- [ ] T92 464 T89's new refusal (builder-pool-hooks' runner-kill rule, rust/guard/src/guards/builder_pool_hooks/runner.rs) owes its message-check verdict in dev/guard-messages.tsv: until it is reviewed every full make hooks-test is red on guard-messages, and so every batch gate
+      research: rendering
