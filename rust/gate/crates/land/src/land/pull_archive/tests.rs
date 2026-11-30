@@ -1,0 +1,106 @@
+//! `land --merge-archive` (464 T133) on 464 T133's case stopped by git's own merge, as a pull of main stops: finished and committed;
+//! a second conflict left; no merge stopped refused.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+
+use super::super::unfinished::tests::repo;
+use super::cli;
+
+const FEATURE: &str = "specs/461-x";
+
+/// Each task in `ticks` folded into its own part on the branch checked out, with `files` beside them, committed.
+fn tick(root: &Path, ticks: &[&str], files: &[(&str, &str)]) {
+    let d = root.join(FEATURE);
+    for t in ticks {
+        put(
+            &d,
+            "tasks-done.md",
+            &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
+        );
+        l7r_shared::speckit::archive::fold(&d, true).unwrap();
+    }
+    for (rel, text) in files {
+        put(root, rel, text);
+    }
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "a tick"]);
+}
+
+/// Main's ticks of T240 and T193 and the branch `ours`'s tick of T92 (with `ours_files`), `ours` checked out and main's merge stopped.
+fn stopped(
+    tag: &str,
+    ours_files: &[(&str, &str)],
+) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf) {
+    let (dir, root) = repo(tag);
+    tick(&root, &["T1"], &[]);
+    git(&root, &["checkout", "-q", "-b", "ours"]);
+    tick(&root, &["T92"], ours_files);
+    git(&root, &["checkout", "-q", "main"]);
+    tick(
+        &root,
+        &["T240", "T193"],
+        &[("rust/lib.rs", "fn main_side() {}\n")],
+    );
+    git(&root, &["checkout", "-q", "ours"]);
+    let stopped = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["merge", "-q", "--no-edit", "main"])
+        .output()
+        .unwrap();
+    assert!(!stopped.status.success());
+    (dir, root)
+}
+
+#[test]
+fn a_merge_stopped_on_the_archive_alone_is_finished_and_committed() {
+    let (_dir, root) = stopped("merge-archive-done", &[]);
+    let said = cli(&root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("specs/461-x/archive/index.json (the archive's merge")
+            && said
+                .stderr
+                .contains("tasks-done/002-T92-T92.md -> tasks-done/004-T92-T92.md"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&root, &["rev-list", "--count", "--merges", "HEAD"]),
+        "1"
+    );
+    assert!(root
+        .join(FEATURE)
+        .join("archive/tasks-done/004-T92-T92.md")
+        .exists());
+    let again = cli(&root);
+    assert_eq!(again.code, 1);
+    assert!(
+        again.stderr.contains("no merge stopped here"),
+        "{}",
+        again.stderr
+    );
+}
+
+#[test]
+fn a_merge_stopped_on_another_file_too_is_left_with_that_file_named() {
+    let (_dir, root) = stopped(
+        "merge-archive-left",
+        &[("rust/lib.rs", "fn our_side() {}\n")],
+    );
+    let said = cli(&root);
+    assert_eq!(said.code, 1);
+    assert!(
+        said.stderr
+            .contains("left to the merge's own resolution: rust/lib.rs"),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(
+        git(&root, &["diff", "--name-only", "--diff-filter=U"]),
+        "rust/lib.rs"
+    );
+}

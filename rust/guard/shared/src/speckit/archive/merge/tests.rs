@@ -1,0 +1,186 @@
+//! The archive's merge rule (464 T133) on scratch repositories: two ticks' parts numbered alike, the incoming side's kept and the
+//! stopped side's renumbered after them; a note alone unmerged written again; a side that is not JSON refused.
+
+use std::path::Path;
+use std::process::Command;
+
+use serde_json::{json, Value};
+
+use super::{feature_of, merged, resolve, seq, RULE};
+use crate::speckit::archive::{fold, INDEX, NOTE};
+use crate::tempdir::TempDir;
+
+const D: &str = "specs/461-x";
+
+fn sh(root: &Path, args: &[&str]) -> (bool, String) {
+    let o = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(args)
+        .output()
+        .unwrap();
+    (
+        o.status.success(),
+        String::from_utf8_lossy(&o.stdout).trim().to_owned(),
+    )
+}
+
+fn git(root: &Path, args: &[&str]) -> String {
+    let (ok, out) = sh(root, args);
+    assert!(ok, "git {args:?}");
+    out
+}
+
+/// Each of `ticks` folded into its own part on `branch` (created at `from` where given), committed.
+fn tick(root: &Path, branch: &str, from: Option<&str>, ticks: &[&str]) {
+    match from {
+        Some(f) => git(root, &["checkout", "-q", "-b", branch, f]),
+        // an unborn branch has nothing to check out
+        None => sh(root, &["checkout", "-q", branch]).1,
+    };
+    let d = root.join(D);
+    std::fs::create_dir_all(&d).unwrap();
+    for t in ticks {
+        std::fs::write(
+            d.join("tasks-done.md"),
+            format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
+        )
+        .unwrap();
+        fold(&d, true).unwrap();
+    }
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "tick"]);
+}
+
+/// A repository whose `main` holds parts 001 and 002, `ours` its tick of T92 and `main` its ticks of T240 and T193 after it, `ours`
+/// checked out with `main`'s merge stopped: the unmerged paths.
+fn stopped(t: &TempDir) -> (std::path::PathBuf, Vec<String>) {
+    let root = t.join("repo");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    tick(&root, "main", None, &["T1", "T2"]);
+    tick(&root, "ours", Some("main"), &["T92"]);
+    tick(&root, "main", None, &["T240", "T193"]);
+    git(&root, &["checkout", "-q", "ours"]);
+    let (ok, _) = sh(&root, &["merge", "-q", "--no-edit", "main"]);
+    assert!(!ok);
+    let unmerged = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
+    (root, unmerged.lines().map(str::to_owned).collect())
+}
+
+#[test]
+fn two_ticks_parts_numbered_alike_merge_with_the_stopped_sides_part_renumbered_after_the_incoming_sides(
+) {
+    let t = TempDir::new("archive-merge-case");
+    let (root, unmerged) = stopped(&t);
+    assert_eq!(unmerged, [format!("{D}/{NOTE}"), format!("{D}/{INDEX}")]);
+    let done = resolve(&root, &unmerged).unwrap();
+    let what = format!("{RULE}; renumbered tasks-done/003-T92-T92.md -> tasks-done/005-T92-T92.md");
+    assert_eq!(
+        done,
+        [
+            (format!("{D}/{INDEX}"), what.clone()),
+            (format!("{D}/{NOTE}"), what)
+        ]
+    );
+    assert_eq!(git(&root, &["diff", "--name-only", "--diff-filter=U"]), "");
+    git(&root, &["commit", "-q", "--no-edit"]);
+    let index: Value =
+        serde_json::from_str(&std::fs::read_to_string(root.join(D).join(INDEX)).unwrap()).unwrap();
+    let parts = [
+        "001-T1-T1",
+        "002-T2-T2",
+        "003-T240-T240",
+        "004-T193-T193",
+        "005-T92-T92",
+    ];
+    let want: Vec<String> = parts.iter().map(|p| format!("tasks-done/{p}.md")).collect();
+    assert_eq!(index["parts"]["tasks-done.md"], json!(want));
+    assert_eq!(
+        index["tasks"]["tasks-done.md"]["T92"],
+        json!(["tasks-done/005-T92-T92.md"])
+    );
+    let part =
+        std::fs::read_to_string(root.join(D).join("archive/tasks-done/005-T92-T92.md")).unwrap();
+    assert!(part.starts_with("# 461-x - tasks-done.md, part 5 (T92 to T92)"));
+    assert!(!root
+        .join(D)
+        .join("archive/tasks-done/003-T92-T92.md")
+        .exists());
+    let note = std::fs::read_to_string(root.join(D).join(NOTE)).unwrap();
+    assert!(note.contains("`tasks-done/005-T92-T92.md`") && !note.contains("003-T92"));
+    // the note alone unmerged: written again from the index as it stands, nothing renumbered
+    std::fs::write(root.join(D).join(NOTE), "stale\n").unwrap();
+    let again = resolve(&root, &[format!("{D}/{NOTE}"), "rust/lib.rs".to_owned()]).unwrap();
+    assert_eq!(again, [(format!("{D}/{NOTE}"), RULE.to_owned())]);
+    assert_eq!(
+        std::fs::read_to_string(root.join(D).join(NOTE)).unwrap(),
+        note
+    );
+}
+
+#[test]
+fn a_side_that_is_not_json_is_refused_and_a_path_of_no_archive_is_left() {
+    let t = TempDir::new("archive-merge-bad");
+    let (root, unmerged) = stopped(&t);
+    let bad = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["hash-object", "-w", "--stdin"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .spawn()
+        .and_then(|mut c| {
+            use std::io::Write as _;
+            c.stdin.take().unwrap().write_all(b"not json")?;
+            c.wait_with_output()
+        })
+        .unwrap();
+    let sha = String::from_utf8_lossy(&bad.stdout).trim().to_owned();
+    let info = format!("100644 {sha} 2\t{D}/{INDEX}\n");
+    let mut c = Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["update-index", "--index-info"])
+        .stdin(std::process::Stdio::piped())
+        .spawn()
+        .unwrap();
+    {
+        use std::io::Write as _;
+        c.stdin.take().unwrap().write_all(info.as_bytes()).unwrap();
+    }
+    assert!(c.wait().unwrap().success());
+    let why = resolve(&root, &unmerged).unwrap_err();
+    assert!(why.starts_with(&format!("{D}/{INDEX} (stage 2 is not JSON")));
+    assert_eq!(
+        resolve(&root, &["specs/461-x/plan.md".to_owned()]),
+        Ok(Vec::new())
+    );
+    assert_eq!(feature_of("specs/461-x/sub/archive/index.json"), None);
+    assert_eq!(feature_of("other/461-x/archive/INDEX.md"), None);
+    assert_eq!(seq("tasks-done/x-T1.md"), 0);
+}
+
+#[test]
+fn a_record_only_one_side_added_to_keeps_its_names_and_a_key_only_the_stopped_side_holds_is_kept() {
+    let base = json!({"parts": {"plan-done.md": ["plan-done/001-T1-T1.md"]}});
+    let ours = json!({
+        "parts": {"plan-done.md": ["plan-done/001-T1-T1.md", "plan-done/002-T9-T9.md"]},
+        "tasks": {"plan-done.md": {"T9": ["plan-done/002-T9-T9.md"]}},
+        "kept": 1
+    });
+    let theirs = json!({"parts": {"plan-done.md": ["plan-done/001-T1-T1.md"]}, "bound": 2});
+    let (out, renamed) = merged(&base, &ours, &theirs);
+    assert!(renamed.is_empty());
+    assert_eq!(out["parts"]["plan-done.md"], ours["parts"]["plan-done.md"]);
+    assert_eq!(
+        out["tasks"]["plan-done.md"]["T9"],
+        json!(["plan-done/002-T9-T9.md"])
+    );
+    assert_eq!(
+        (out["kept"].clone(), out["bound"].clone()),
+        (json!(1), json!(2))
+    );
+}

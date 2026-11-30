@@ -27,3 +27,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T133 [bugfix] two ticks on two branches number their archive parts alike: the lane's tick on main (5d4de080dd, 461 T240 and T193 as tasks-done/093 and 094) and the coordinator's tick of 461 T92 on staging (093) collided in archive/INDEX.md and index.json, so no builder tree could be handed out (origin/main would not merge onto develop) until the session renumbered T92's part 095 by hand (2026-11-30 ~09:55Z): give the archive a merge rule (renumber the later side's parts, union both indexes), beside 461 T240's tasks.md merge driver
       research: rendering
+- [ ] T135 scripts/take-tip.sh (sync-in's take of main over the clone's uncommitted sectioned files) does not finish a merge stopped on a feature's archive by 464 T133's rule (l7r-gate land --merge-archive / l7r_shared::speckit::archive::merge::resolve); sync-in's plain pull, the push's locked pull, land-tooling's merge_main, the lane's onto_main and every take_main merge (resolve_all) do; wire it where take-tip merges, with a test on T133's case
+      research: rendering

@@ -137,6 +137,8 @@ trap 'cleanup; lt_record' EXIT
 # before - another session's change is never overwritten. Returns 1 on such a conflict, the merge aborted.
 merge_main() {
   git -C "$ROOT" merge -q --no-edit origin/main >/dev/null 2>&1 && return 0
+  # stopped on a feature's archive alone (two ticks' parts numbered alike): finished by the archive's rule (464 T133)
+  ( cd "$ROOT" && L7R_GATE_STALE_OK=1 scripts/gates/l7r-gate.sh land --merge-archive ) && return 0
   local own="" other="" f
   for f in $(git -C "$ROOT" diff --name-only --diff-filter=U); do
     case "$(git -C "$ROOT" log -1 --format=%s origin/main -- "$f")" in "Tooling from $(basename "$ROOT"),"*) own="$own $f" ;; *) other="$other $f" ;; esac

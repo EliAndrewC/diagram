@@ -182,3 +182,80 @@ fn a_clean_merge_through_the_gate_names_nothing_resolved_and_a_missing_main_or_a
         Err("origin/main names no commit".to_owned())
     );
 }
+
+const FEATURE: &str = "specs/461-x";
+
+/// Each task in `ticks` archived by its own tick on the commit `at` names - its tasks-done.md tail folded into a part, as the tick's
+/// archive step folds it ([`l7r_shared::speckit::archive::fold`]) - committed and `to` moved there: its sha.
+fn ticked(tree: &Path, at: &str, ticks: &[&str], to: &str) -> String {
+    git(tree, &["checkout", "-q", "--detach", at]);
+    let d = tree.join(FEATURE);
+    for t in ticks {
+        put(
+            &d,
+            "tasks-done.md",
+            &format!("# 461-x - the ticked tasks\n\n- [x] {t} ticked\n"),
+        );
+        l7r_shared::speckit::archive::fold(&d, true).unwrap();
+    }
+    git(tree, &["add", "-A"]);
+    git(tree, &["commit", "-qm", "a tick"]);
+    git(tree, &["update-ref", to, "HEAD"]);
+    git(tree, &["rev-parse", "HEAD"])
+}
+
+/// 464 T133's case: the lane's tick on main archived 461 T240 and T193 as tasks-done parts 093 and 094 while the coordinator's tick of
+/// T92 on staging made its own 093 - the parts' files apart, the index and the note both conflicting - so origin/main would not
+/// merge onto develop and no tree was handed out (2026-11-30; the session's hand resolution 2901fef6cb renumbered T92's part 095).
+/// Here at parts 003 and 004 against 003: main's numbers kept, develop's part renumbered after them, both indexes in one.
+#[test]
+fn two_ticks_numbering_their_archive_parts_alike_merge_with_the_later_sides_part_renumbered() {
+    let (_dir, root, tree) = world("base-archive");
+    let at = ticked(&tree, DEVELOP, &["T1", "T2"], DEVELOP);
+    git(&root, &["update-ref", MAIN_REF, &at]);
+    let develop = ticked(&tree, DEVELOP, &["T92"], DEVELOP);
+    ticked(&tree, MAIN_REF, &["T240", "T193"], MAIN_REF);
+    git(&tree, &["checkout", "-q", "--detach", &develop]);
+    let said = cli(&tree, DEVELOP);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let part = |n: &str| tree.join(FEATURE).join("archive/tasks-done").join(n);
+    assert!(!part("003-T92-T92.md").exists());
+    let moved = std::fs::read_to_string(part("005-T92-T92.md")).unwrap();
+    assert!(moved.starts_with("# 461-x - tasks-done.md, part 5 (T92 to T92)"));
+    assert!(moved.contains("- [x] T92 ticked\n"));
+    let index: serde_json::Value = serde_json::from_str(
+        &std::fs::read_to_string(tree.join(FEATURE).join("archive/index.json")).unwrap(),
+    )
+    .unwrap();
+    let parts = &index["parts"]["tasks-done.md"];
+    assert_eq!(
+        parts,
+        &serde_json::json!([
+            "tasks-done/001-T1-T1.md",
+            "tasks-done/002-T2-T2.md",
+            "tasks-done/003-T240-T240.md",
+            "tasks-done/004-T193-T193.md",
+            "tasks-done/005-T92-T92.md"
+        ])
+    );
+    let tasks = &index["tasks"]["tasks-done.md"];
+    assert_eq!(
+        tasks["T92"],
+        serde_json::json!(["tasks-done/005-T92-T92.md"])
+    );
+    assert_eq!(
+        tasks["T240"],
+        serde_json::json!(["tasks-done/003-T240-T240.md"])
+    );
+    let note = std::fs::read_to_string(tree.join(FEATURE).join("archive/INDEX.md")).unwrap();
+    assert!(
+        note.contains("| tasks-done.md | `tasks-done/005-T92-T92.md` |")
+            && !note.contains("003-T92")
+    );
+    assert!(
+        said.stderr
+            .contains("archive/index.json (the archive's merge"),
+        "{}",
+        said.stderr
+    );
+}

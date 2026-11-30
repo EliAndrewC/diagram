@@ -447,7 +447,15 @@ pub(super) fn resolve_all(
 ) -> Result<Result<Vec<String>, Vec<String>>, String> {
     let scratch = git_dir(root)?.join("l7r-carry");
     std::fs::create_dir_all(&scratch).map_err(super::io)?;
-    let merged: Vec<&String> = unmerged.iter().filter(|p| *p != PAGE).collect();
+    // a feature's archive index and note first, by the archive's merge rule (464 T133: two ticks' parts numbered alike)
+    let archived = match l7r_shared::speckit::archive::merge::resolve(root, unmerged) {
+        Ok(archived) => archived,
+        Err(why) => return Ok(Err(vec![why])),
+    };
+    let merged: Vec<&String> = unmerged
+        .iter()
+        .filter(|p| *p != PAGE && !archived.iter().any(|(a, _)| a == *p))
+        .collect();
     // each record after the rest, beside its feature's merged plan.md: the one resolved here, else the one the pick wrote (451 T495)
     let mut texts: Vec<Option<Result<(String, &'static str), String>>> = merged
         .iter()
@@ -469,7 +477,10 @@ pub(super) fn resolve_all(
     if !stops.is_empty() {
         return Ok(Err(stops));
     }
-    let mut done = Vec::new();
+    let mut done: Vec<String> = archived
+        .iter()
+        .map(|(p, rule)| format!("{p} ({rule})"))
+        .collect();
     for (path, text) in merged.iter().zip(texts) {
         let (text, rule) = text.unwrap_or_default();
         std::fs::write(root.join(path), text).map_err(super::io)?;
@@ -477,7 +488,7 @@ pub(super) fn resolve_all(
         done.push(format!("{path} ({rule})"));
     }
     // the generated page last, from the Makefile as the pick and the rules above left it
-    if merged.len() < unmerged.len() {
+    if unmerged.iter().any(|p| p == PAGE) {
         let said = l7r_gate_cohort::make_docs::write(root);
         if said.code != 0 {
             return Err(format!("{PAGE} was not regenerated, the pick's other conflicts resolved and staged - {} - regenerate it (`make docs`), `git add` it and {}", said.stderr.trim(), form.then()));

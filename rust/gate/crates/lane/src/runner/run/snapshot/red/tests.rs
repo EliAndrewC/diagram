@@ -307,3 +307,40 @@ fn the_batch_s_own_edges_no_develop_a_held_change_off_the_snapshot_a_main_not_ta
     let named = said.contains("is held (held by T09) - the next snapshot forms");
     assert!(named, "{said}");
 }
+
+/// 464 T133: a prefix brought onto main where main's tick and the prefix's each numbered an archive part alike - the merge stopped on
+/// the archive's index and note alone - is finished by the archive's rule, the prefix's part renumbered after main's.
+#[test]
+fn a_merge_of_main_stopped_on_the_archive_alone_is_finished_by_its_rule() {
+    let dir = l7r_shared::tempdir::TempDir::new("lane-red-archive");
+    let root = dir.join("clone");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    let d = root.join("specs/461-x");
+    let tick = |t: &str| {
+        put(
+            &d,
+            "tasks-done.md",
+            &format!("# 461-x - ticked\n\n- [x] {t} ticked\n"),
+        );
+        l7r_shared::speckit::archive::fold(&d, true).unwrap();
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", "tick"]);
+        git(&root, &["rev-parse", "HEAD"])
+    };
+    let base = tick("T1");
+    tick("T240");
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    let tip = tick("T92");
+    // the lane's tree stands at origin/main when a prefix is brought onto it
+    git(
+        &root,
+        &["checkout", "-q", "--detach", "refs/remotes/origin/main"],
+    );
+    assert!(onto_main(&root, &tip));
+    assert!(d.join("archive/tasks-done/003-T92-T92.md").exists());
+    assert_eq!(git(&root, &["rev-parse", "HEAD^1"]), tip);
+}

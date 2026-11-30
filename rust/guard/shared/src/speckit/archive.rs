@@ -448,6 +448,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
     out
 }
 
+pub mod merge;
 pub mod report;
 
 #[cfg(test)]

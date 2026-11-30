@@ -48,6 +48,7 @@ mod memory;
 mod named;
 mod parity;
 mod phase;
+pub mod pull_archive;
 mod ready;
 mod route;
 mod stop;
@@ -778,6 +779,10 @@ pub fn cli_held(args: &[String], cwd: &Path, hold: &dyn HandHold) -> Reply {
         Some("--merge-union") => return carry::ledger::driver(&args[1..]),
         // git's tasks driver for the pulls of main (461 T240): a tasks.md by the carry's rules
         Some("--merge-tasks") => return carry::pull_tasks::driver(&args[1..]),
+        // a merge of main git stopped on a feature's archive, finished by the archive's rule (464 T133)
+        Some("--merge-archive") if args.len() == 1 => {
+            return pull_archive::cli(&l7r_gate_task::tick::repo_root(cwd))
+        }
         // the two branches made, and main taken into `staging` (461 T131): neither is a landing
         Some("--tiers-init") if args.len() == 1 => return branches::init_cli(cwd),
         // the coordinator's filing onto `staging` under the tiers (464 T61): no landing

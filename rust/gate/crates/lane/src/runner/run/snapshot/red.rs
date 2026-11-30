@@ -545,6 +545,10 @@ pub(in crate::runner::run) fn onto_main(tree: &Path, tip: &str) -> bool {
     {
         return true;
     }
+    // a merge stopped on a feature's archive alone (two ticks' parts numbered alike) finished by the archive's rule (464 T133)
+    if l7r_gate_land::land::pull_archive::finish(tree).is_ok() {
+        return true;
+    }
     clean(tree);
     false
 }
