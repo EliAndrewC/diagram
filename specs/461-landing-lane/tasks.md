@@ -105,3 +105,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T233 a hand-in the correctness tier's direct route (T232, rust/gate/crates/lane/src/snapshot/direct.rs) put on main is never ticked: the develop-to-main snapshot batch drops every change origin/main already holds (runner/run/snapshot.rs step 1), so the blocking task's box, and any non-blocking change develop carried ahead of it, stays open with its done ref standing - the same gap the hand direct routes of 2026-11-29/30 left (464 T97). Fix: the batch, or the direct route after its push, ticks the hand-ins main holds by a direct line (make land's tick over them, no gate) and deletes their done refs
       research: rendering
+- [ ] T234 [bugfix] the scheduling policy's departure check refuses the brief of a fix-up the lane owes (2026-11-30 ~06:45Z: lane-34's r66 refused as departing from the pick 462 T614): an owed fix-up or repair of an open batch is the batch's critical path and outranks every class, [blocking] included - the session escaped with SCHED_OK
+      research: rendering

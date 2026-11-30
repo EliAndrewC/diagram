@@ -67,3 +67,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T121 [bugfix] the no-poll guard's 90-minute ceiling (rust/guard/shared/src/wait.rs add_ceiling) is written as [ "$SECONDS" -ge 5400 ], which only bash sets: inside a sh -c '...' loop (dash) $SECONDS is empty, so every loop prints 'sh: 1: [: Illegal number: ' and the ceiling never fires (2026-11-30 ~06:10Z, a POLL_OK 'timeout 600 sh -c "until ...; do sleep 15; done"' wait). Fix: a POSIX elapsed clause (e.g. $(( $(date +%s) - ${L7R_T0:=$(date +%s)} ))), with CEILING_CLAUSE matching it and cond_grammar stripping the clause BEFORE its $( early-out, so the rewrite is still read as a file watch; red-first in wait/tests.rs by running the rewritten loop under sh (found by 464 T118's builder)
       research: rendering
+- [ ] T122 [bugfix] make builder-done reads a multi-line MSG given as a make argument as empty and refuses the hand-in (461 T194's builder, 2026-11-30 ~07:00Z): take MSG from a make argument with newlines as given, or name the export in the refusal
+      research: rendering
