@@ -66,8 +66,14 @@ fn acquire(git_dir: &Path, pid: u64, proc_root: &Path, now: f64) -> String {
 
 /// Whether a live gate owns the clone (feature 385 T30: nothing may merge into a tree while its gate runs).
 fn held(git_dir: &Path, proc_root: &Path) -> bool {
+    holder(git_dir, proc_root).is_some()
+}
+
+/// The pid of the live gate that owns the tree of `git_dir`, where one does (the lane's runner waits it out, feature 464 T82).
+#[must_use]
+pub fn holder(git_dir: &Path, proc_root: &Path) -> Option<u64> {
     let pid = read_lock(git_dir)["pid"].as_u64().unwrap_or(0);
-    pid != 0 && running_gate(proc_root, pid)
+    (pid != 0 && running_gate(proc_root, pid)).then_some(pid)
 }
 
 fn reply(stderr: String, code: i32) -> Reply {

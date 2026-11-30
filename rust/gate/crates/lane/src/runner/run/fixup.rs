@@ -222,6 +222,8 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     if b.state != BatchState::Fixing || waits(l, b) {
         return Ok(false);
     }
+    // the batch reads `gating` from here, its attempt under way (464 T82)
+    l.append("taken", &json!({"batch": b.id, "why": KIND}))?;
     let left = super::super::remaining(b, &BTreeSet::new());
     super::again(l, b, &left).map(|()| true)
 }

@@ -57,3 +57,7 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T87 make ledger-owed WRITE= takes no filter by pass (agent id or subject): it writes every owed pass of the session under one description, so the spec-cycle and tier-cycle agents (464 T84, .claude/agents/spec-cycle.md, tier-cycle.md) write their rows only when the listed passes are all theirs, else leave them to the session (rust/gate/crates/reviews/src/reviews/ledger_passes.rs --write)
       research: rendering
+- [ ] T88 [bugfix] a landing refused by the gate lock (GATE REFUSED: a make done is already running, rust/gate/crates/tree/src/lock.rs) is read by the lane as a red placed on no change and bisected: lane-26 attempt 2 (2026-11-30 01:29Z, red []) halved on it; the runner should read that refusal as a wait or a stop with the batch open, never a red (rust/gate/crates/lane/src/runner/run.rs land, snapshot/red.rs bisect); 464 T82's gate-wait before the reset closes the killed-runner case only
+      research: rendering
+- [ ] T89 [bugfix] a plain kill of the lane runner's pid (the session at 01:27Z on 2026-11-30, kill 1387051) leaves its make land gate running in the lane's tree: make lane-stop NOW=1 ends the group; a Bash guard should refuse kill of an l7r-gate lane --work pid naming make lane-stop NOW=1 (rust/guard/src/guards/), or the runner should end its group on TERM
+      research: rendering

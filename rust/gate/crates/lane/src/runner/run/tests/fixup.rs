@@ -101,17 +101,18 @@ fn a_batch_red_only_in_lines_no_test_reaches_ejects_nothing_waits_frozen_and_lan
     assert_eq!(step(&l), Ok(true));
     assert_eq!(
         w.events()[5..],
-        ["carry", "fixed", "run", "push", "landed", "owed"]
+        ["taken", "carry", "fixed", "run", "push", "landed", "owed"]
     );
     let lines = w.lane();
-    assert_eq!(lines[6]["commit"], json!(fixed));
-    assert_eq!(lines[6]["code"], 0);
-    assert_eq!(lines[7]["n"], 2);
-    assert_eq!(lines[7]["set"], json!([&one[..10], &two[..10]]));
-    assert_eq!(lines[9]["landed"], json!([one, two]));
-    assert_eq!(lines[9]["ejected"], json!([]));
+    assert_eq!(lines[5]["why"], "fixup");
+    assert_eq!(lines[7]["commit"], json!(fixed));
+    assert_eq!(lines[7]["code"], 0);
+    assert_eq!(lines[8]["n"], 2);
+    assert_eq!(lines[8]["set"], json!([&one[..10], &two[..10]]));
+    assert_eq!(lines[10]["landed"], json!([one, two]));
+    assert_eq!(lines[10]["ejected"], json!([]));
     assert_eq!(
-        lines[10]["line"],
+        lines[11]["line"],
         "lane: batch lane-1 landed - 461 T01 T02 (2 change(s), 2 run(s), 0 minutes)"
     );
     assert_eq!(w.origin_holds("fixed.txt"), "fixed");
@@ -203,6 +204,7 @@ fn a_red_the_fix_up_s_own_gate_shows_again_ejects_by_the_rules_before_it_and_ask
     assert_eq!(
         w.events()[5..],
         [
+            "taken",
             "carry",
             "fixed",
             "run",
@@ -242,6 +244,7 @@ fn a_fix_up_whose_carry_stops_is_dropped_and_the_set_runs_on_without_it() {
     assert_eq!(
         w.events()[5..],
         [
+            "taken",
             "carry",
             "fixed",
             "run",
