@@ -17,7 +17,11 @@
 //! tip before the command runs, so a hand-in can land between (2026-11-29 ~22:30Z: a hand update-ref of staging dropped 464 T61's
 //! 90e5c2d3cd, landed seconds before): a move of a ref with a tip carries `<old>`, judged as the base, so git's own compare-and-swap
 //! checks the tip at the moment it moves - a `git branch` move, which takes none, is refused with the update-ref that does.
+//!
+//! The other movers (464 T125, found by 464 T52's builder): `git checkout -B`, `git switch -C` and a forced or deleting `git push .`
+//! move either branch as `git branch -f` does, with no `<old>`, and are judged as it is.
 // GUARD_EDIT_OK: feature 464 T52 T54 T70 - git branch and --stdin moves judged, the home expanded, an old value required
+// GUARD_EDIT_OK: feature 464 T125 - a new operation: checkout -B, switch -C and push . judged as git branch -f is
 
 use std::path::{Path, PathBuf};
 
@@ -73,6 +77,9 @@ pub fn rewind(cmd: &str, standing: &str) -> Option<Rewind> {
         let m = match words.get(sub) {
             Some(&"update-ref") => updated(args, cmd)?,
             Some(&"branch") => branched(args)?,
+            Some(&"checkout") => reset(args, &["-B"])?,
+            Some(&"switch") => reset(args, &["-C", "--force-create"])?,
+            Some(&"push") => pushed(args)?,
             _ => return None,
         };
         let repo = c.map_or_else(|| dir.clone(), |c| joined(&dir, c, &home, cmd));
@@ -242,6 +249,64 @@ fn branched<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
         branch(names.first()?)?,
         To::Rev(names.get(1).copied().unwrap_or("HEAD")),
     )
+}
+
+/// A `git checkout -B` / `git switch -C` (`opts` the forcing options) of one of the two branches (464 T125): reset to its start
+/// point (`HEAD` where none is given), with no `<old>` git checks, as `git branch -f` is.
+fn reset<'a>(args: &[&'a str], opts: &[&str]) -> Option<Moved<'a>> {
+    let at = args.iter().position(|a| opts.contains(a))?;
+    let name = branch(args.get(at + 1)?)?;
+    let start = args[at + 2..]
+        .iter()
+        .copied()
+        .find(|a| !a.starts_with('-'))
+        .unwrap_or("HEAD");
+    Some(Moved {
+        name,
+        to: To::Rev(start),
+        old: None,
+    })
+}
+
+/// A `git push .` - into the repository itself - onto one of the two branches (464 T125): a delete (`:staging`, `--delete`), or a
+/// forced move (`+src:staging`, `-f`, `--force`, `--force-with-lease`) with no `<old>` the guard can read. None for a plain push,
+/// which git refuses unless it fast-forwards the ref from its tip as it moves, nor for a push to another repository.
+fn pushed<'a>(args: &[&'a str]) -> Option<Moved<'a>> {
+    const VALUED: [&str; 5] = ["-o", "--push-option", "--repo", "--receive-pack", "--exec"];
+    let (mut positional, mut skip, mut forced, mut delete) = (Vec::new(), false, false, false);
+    for a in args.iter().copied() {
+        if skip {
+            skip = false;
+        } else if VALUED.contains(&a) {
+            skip = true;
+        } else if a == "-d" || a == "--delete" {
+            delete = true;
+        } else if a == "-f" || a == "--force" || a.starts_with("--force-with-lease") {
+            forced = true;
+        } else if !a.starts_with('-') {
+            positional.push(a);
+        }
+    }
+    if positional.first() != Some(&".") {
+        return None;
+    }
+    positional[1..].iter().find_map(|spec| {
+        let (src, dst) = spec.rsplit_once(':').unwrap_or((spec, spec));
+        let name = branch(dst)?;
+        let src = src.trim_start_matches('+');
+        let to = if delete || src.is_empty() {
+            To::Delete
+        } else if forced || spec.starts_with('+') {
+            To::Rev(src)
+        } else {
+            return None;
+        };
+        Some(Moved {
+            name,
+            to,
+            old: None,
+        })
+    })
 }
 
 /// How the move drops the tip in `repo` (`to` what it writes, `new` its value as shown, `old` the `<old>` git swaps on); none where it

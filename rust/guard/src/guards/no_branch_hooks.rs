@@ -5,12 +5,14 @@
 //! It also keeps the lane's two branches, `staging` and `develop`, the tools' alone (feature 461 T132, plan D16: [`tiers`]), and,
 //! while `hand-in-base` is `staged`, main the lane's alone (464 T61: [`main_push`]).
 // GUARD_EDIT_OK: feature 464 T61 - a new operation: a session's push to main refused at hand-in-base staged, naming make file-staged
+// GUARD_EDIT_OK: feature 464 T125 - fixing a guard that fired on correct work: a branch creation matched per simple command
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
+use crate::shared::tree;
 
 /// The guard.
 pub const GUARD: Guard = Guard {
@@ -20,14 +22,24 @@ pub const GUARD: Guard = Guard {
     decide,
 };
 
-const CREATES: [&str; 6] = [
-    "git checkout -b",
-    "git checkout -B",
-    "git switch -c",
-    "git switch -C",
-    "git switch --create",
-    "git checkout --branch",
+/// The options that make a branch, by subcommand: `checkout`'s, then `switch`'s.
+const CREATES: [(&str, &[&str]); 2] = [
+    ("checkout", &["-b", "-B", "--branch"]),
+    ("switch", &["-c", "-C", "--create", "--force-create"]),
 ];
+
+/// Does a simple command of `cmd` make a branch (464 T125)? Read per simple command (`shared::tree::commands`), so a mover named
+/// inside another command's quoted argument - a `make task-add` TITLE, a commit message - is a mention, never a move.
+fn creates(cmd: &str) -> bool {
+    tree::commands(cmd).into_iter().any(|seg| {
+        let words: Vec<&str> = seg.split_whitespace().collect();
+        tiers::git_sub(&words).is_some_and(|(at, _)| {
+            CREATES.iter().any(|(sub, opts)| {
+                words.get(at) == Some(sub) && words[at + 1..].iter().any(|w| opts.contains(w))
+            })
+        })
+    })
+}
 
 const REFUSAL: &str = "BLOCKED (no-branch): this project does not use feature branches - not even for spec-kit.
 
@@ -99,7 +111,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         );
         return vec![Answer::Refuse(tiers::refusal(&hit))];
     }
-    if !CREATES.iter().any(|c| cmd.contains(c)) || cmd.contains("/host-l7r-repo") {
+    if !creates(cmd) || cmd.contains("/host-l7r-repo") {
         return Vec::new();
     }
     log::fire(

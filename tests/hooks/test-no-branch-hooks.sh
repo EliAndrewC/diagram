@@ -78,6 +78,15 @@ expect_allow "NO_BRANCH_OK=\"a hand repair\" git -C $LANE branch -c staging copy
 # 464 T70: a move of a tip carries the <old> git swaps on, a git branch move (which takes none) refused for it
 expect_block "NO_BRANCH_OK=\"forward repair here\" git -C $LANE update-ref refs/heads/staging $d"
 expect_block "NO_BRANCH_OK=\"forward repair here\" git -C $LANE branch -f staging $d"
+# 464 T125: checkout -B, switch -C and a forced local push are judged as git branch -f is; a plain local push git checks itself
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE checkout -B staging $c"
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE switch -C staging $c"
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . +$c:staging"
+expect_block "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . :staging"
+expect_allow "NO_BRANCH_OK=\"a hand repair\" git -C $LANE push . $d:staging"
+# 464 T125: a mover named in another command's quoted argument is a mention (464 T123's make task-add TITLE)
+expect_allow 'make task-add F=464 TITLE="the descent check misses git checkout -B and git switch -C"'
+expect_allow "echo 'git switch -c x'"
 # 464 T54: ~ and $HOME read as the home
 expect_block "cd ~ && git -C $(realpath --relative-to="$HOME" "$LANE") update-ref refs/heads/staging $c  # NO_BRANCH_OK: a hand repair"
 

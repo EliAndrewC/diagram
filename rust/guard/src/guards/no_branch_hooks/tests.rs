@@ -414,3 +414,70 @@ fn a_hand_move_of_a_tip_carries_the_old_value_git_swaps_on() {
     ));
     assert!(refused(&got, "make file-staged"), "{got:?}");
 }
+
+/// 464 T125: a branch-making word inside another command's quoted argument is a mention, not a move - 464 T123's builder was refused
+/// a `make task-add` whose TITLE named `git checkout -B`; each invocation is still refused, past a leader or after `&&`.
+#[test]
+fn a_mover_named_inside_a_quoted_argument_is_no_move() {
+    for cmd in [
+        "make task-add F=464 TITLE=\"the descent check misses git checkout -B, git switch -C and git push .\"",
+        "echo 'git checkout -b x'",
+        "git commit -m \"never git switch -c x\"",
+        "cat <<'EOF'\ngit switch --create x\nEOF",
+    ] {
+        assert!(run(cmd).is_empty(), "{cmd}");
+    }
+    for cmd in [
+        "cd /tmp && git checkout -q -b x",
+        "env A=1 git -c x=y switch -C x",
+        "if true; then git checkout -B x; fi",
+    ] {
+        assert!(refused(&run(cmd), "does not use feature branches"), "{cmd}");
+    }
+}
+
+/// 464 T125: `git checkout -B`, `git switch -C` and a forced local `git push .` move a branch as `git branch -f` does, with no `<old>`
+/// git swaps on, so under `NO_BRANCH_OK` each is judged as one; a delete by push drops the tip; a plain local push, which git refuses
+/// unless it fast-forwards the ref as it moves, and a move of another branch pass.
+#[test]
+fn a_forced_checkout_switch_or_local_push_of_staging_is_judged() {
+    let (_dir, repo, [_, b, c, d]) = lane();
+    let tip = &b[..10];
+    let deletes = format!("deleting `staging` drops its tip {tip}");
+    for (args, words) in [
+        (format!("checkout -B staging {c}"), "does not descend from"),
+        (
+            format!("checkout -q -B staging {c}"),
+            "does not descend from",
+        ),
+        (format!("switch -C staging {c}"), "does not descend from"),
+        (
+            format!("switch --force-create staging {c}"),
+            "does not descend from",
+        ),
+        ("checkout -B staging".to_owned(), "cannot read `HEAD`"),
+        (format!("checkout -B staging {d}"), "no <old>"),
+        (format!("push . +{c}:staging"), "does not descend from"),
+        (
+            format!("push --force . {c}:refs/heads/staging"),
+            "does not descend from",
+        ),
+        (format!("push -f . {d}:staging"), "no <old>"),
+        ("push . :staging".to_owned(), deletes.as_str()),
+        ("push --delete . staging".to_owned(), deletes.as_str()),
+    ] {
+        let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
+        let got = run(&cmd);
+        assert!(refused(&got, words), "{cmd}: {got:?}");
+    }
+    for args in [
+        format!("push . {d}:staging"),
+        format!("push . {c}:other"),
+        format!("checkout -B other {c}"),
+        format!("switch -C other {c}"),
+        format!("push origin +{c}:staging"),
+    ] {
+        let cmd = format!("NO_BRANCH_OK=\"a hand repair\" git -C {repo} {args}");
+        assert!(run(&cmd).is_empty(), "{cmd}");
+    }
+}
