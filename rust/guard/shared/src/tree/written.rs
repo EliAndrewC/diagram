@@ -10,9 +10,15 @@
 //! `apply <patch>`'s `---`/`+++` files (not `--check`, `--stat`, `--numstat`, `--summary` or `--cached`), each resolved where git
 //! runs and kept even where it names a directory, since git writes the files under it; and `stash pop|apply`, and an `apply`
 //! whose patch the hook cannot read or the same command writes first, whose files only git could read, as a write of where git
-//! runs. A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]).
+//! runs - but a patch the same command writes by a lone `git diff|show -- <files> > p` names those files from the repository's
+//! top (461 T203, [`diffed`]: the round arbiter's ask:lane-24-fixup, a free file's diff-then-apply held as a write of the clone).
+//! A merge or cherry-pick names no file here: the coordinator reads it as a carry ([`git_args`]). NOT READ (461 T203, measured
+//! 2026-11-30 over the main session's 506 Bash calls since T148 landed: none wrote a held file - 4 `pull`s, all already up to
+//! date, a `reset --keep` of 1 free file, a `git show | git apply` of a free file): `pull`, `reset`, `revert`, `clean`, a
+//! whole-tree `checkout` and a patch on stdin; built when one does (the replay: `dev/measurements/2026-11-30/461-t203/`).
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 // GUARD_EDIT_OK: feature 461 T148 - the coordinator guard sees a git write of a held file
+// GUARD_EDIT_OK: feature 461 T203 - fixing a guard that fires on correct work: a free file's diff-then-apply
 
 use std::path::Path;
 
@@ -68,9 +74,76 @@ pub fn git_operands<'a>(args: &'a [String], valued: &[&str]) -> (Vec<&'a str>, V
     (ops, flags)
 }
 
-/// The files a git write names, relative to `at` where git runs (the module's head), `earlier` the files the command's
-/// earlier targets write; empty for every other git command.
-fn git_named(sub: &str, args: &[String], at: &str, earlier: &[String]) -> Vec<String> {
+/// The files a lone `git diff|show ... -- <files> > p` puts in its patch `p` (461 T203), each from its repository's top as the
+/// patch's `a/` and `b/` names it: None where the redirect appends, the prefix or the paths' base is moved (`--relative`,
+/// `--no-prefix`, `--src-prefix`, `--dst-prefix`, `--output`), no `--` names the files, or a file is a directory, a glob, a
+/// pathspec magic, a variable or outside the repository whose top (its `.git`) the diff's place lies under.
+fn diffed(t: &super::Target) -> Option<Vec<String>> {
+    let (sub, args) = git_args(&t.head).filter(|_| t.redirect && !t.head.contains(">>"))?;
+    let moved = [
+        "--relative",
+        "--no-prefix",
+        "--src-prefix",
+        "--dst-prefix",
+        "--output",
+    ];
+    if !matches!(sub.as_str(), "diff" | "show")
+        || args
+            .iter()
+            .take_while(|a| *a != "--")
+            .any(|a| moved.iter().any(|m| a.starts_with(m)))
+    {
+        return None;
+    }
+    // where the diff runs: the shell's place, then each `-C` before the subcommand
+    let words = crate::shape::shlex(&t.head)?;
+    let mut dir = t.at.clone().filter(|d| d.starts_with('/'))?;
+    let mut it = words
+        .iter()
+        .skip_while(|w| crate::spelled::name_of(w) != "git")
+        .skip(1);
+    while let Some(w) = it.next().filter(|w| *w != &sub) {
+        if w == "-C" {
+            let to = it.next()?;
+            dir = super::normpath(&if to.starts_with('/') {
+                to.clone()
+            } else {
+                format!("{dir}/{to}")
+            });
+        }
+    }
+    let top = Path::new(&dir)
+        .ancestors()
+        .find(|a| a.join(".git").exists())?
+        .to_string_lossy()
+        .into_owned();
+    let files: Vec<&String> = args.iter().skip_while(|a| *a != "--").skip(1).collect();
+    let mut names = Vec::new();
+    for f in files {
+        if f.contains(['$', '*', '?', '[']) || f.starts_with(':') {
+            return None;
+        }
+        let whole = super::normpath(&if f.starts_with('/') {
+            f.clone()
+        } else {
+            format!("{dir}/{f}")
+        });
+        if Path::new(&whole).is_dir() {
+            return None;
+        }
+        names.push(whole.strip_prefix(&format!("{top}/"))?.to_owned());
+    }
+    (!names.is_empty()).then_some(names)
+}
+
+/// The files a git write names, relative to `at` where git runs (the module's head), `earlier` each file the command's earlier
+/// targets write, with the files a lone diff into it names ([`diffed`]); empty for every other git command.
+fn git_named(
+    sub: &str,
+    args: &[String],
+    at: &str,
+    earlier: &[(String, Option<Vec<String>>)],
+) -> Vec<String> {
     let place = |p: &str| {
         (!p.contains('$')).then(|| {
             if p.starts_with('/') {
@@ -122,20 +195,31 @@ fn git_named(sub: &str, args: &[String], at: &str, earlier: &[String]) -> Vec<St
                 .unwrap_or(1);
             // a patch the hook cannot read, or one an earlier target of the same command writes (`git diff > p; git apply
             // p`, read at PreToolUse before the redirect runs), is held as a write of where git runs, as stash pop is
-            // (batch lane-24's review, f40)
-            let mut texts = Vec::new();
+            // (batch lane-24's review, f40) - unless that one earlier write is a lone `git diff|show -- <files> > p`, whose
+            // patch names those files from its repository's top (461 T203, the round arbiter's ask:lane-24-fixup)
+            let (mut texts, mut names) = (Vec::new(), Vec::new());
             for op in ops {
-                match place(op)
-                    .filter(|p| !earlier.contains(p))
-                    .and_then(|p| std::fs::read_to_string(p).ok())
-                {
-                    Some(text) => texts.push(text),
-                    None => return vec![at.to_owned()],
+                let Some(p) = place(op) else {
+                    return vec![at.to_owned()];
+                };
+                let writers: Vec<&Option<Vec<String>>> = earlier
+                    .iter()
+                    .filter(|(w, _)| *w == p)
+                    .map(|(_, d)| d)
+                    .collect();
+                match (writers[..].first(), writers.len()) {
+                    (Some(Some(diffed)), 1) if strip == 1 => names.extend(diffed.iter().cloned()),
+                    (Some(_), _) => return vec![at.to_owned()],
+                    (None, _) => match std::fs::read_to_string(p) {
+                        Ok(text) => texts.push(text),
+                        Err(_) => return vec![at.to_owned()],
+                    },
                 }
             }
             texts
                 .iter()
                 .flat_map(|text| patched(text, strip))
+                .chain(names)
                 .filter_map(|p| place(&p))
                 .collect()
         }
@@ -162,17 +246,22 @@ fn patched(text: &str, strip: usize) -> Vec<String> {
 pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
     let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
     let mut paths: Vec<String> = Vec::new();
+    // each write so far with the files a lone diff into it names (461 T203)
+    let mut writers: Vec<(String, Option<Vec<String>>)> = Vec::new();
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
         // a git write's own files where it runs (461 T148), a directory it names kept
         let at = t
             .path
             .as_deref()
             .filter(|d| !t.redirect && d.starts_with('/'));
-        for path in at
+        let own = at
             .zip(git_args(&t.head))
-            .map(|(dir, (sub, args))| git_named(&sub, &args, dir, &paths))
-            .unwrap_or_default()
-        {
+            .map(|(dir, (sub, args))| git_named(&sub, &args, dir, &writers))
+            .unwrap_or_default();
+        if let Some(p) = t.path.as_deref().filter(|p| p.starts_with('/')) {
+            writers.push((p.to_owned(), diffed(&t)));
+        }
+        for path in own {
             if !paths.contains(&path) {
                 paths.push(path);
             }
@@ -286,5 +375,50 @@ mod tests {
             super::git_args("git log 'open").map(|(s, _)| s),
             Some("log".to_owned())
         );
+    }
+
+    /// 461 T203: a patch the same command writes by a lone `git diff|show -- <files> > p` is read by those files, from the
+    /// repository's top; any patch whose files the diff cannot vouch for stays a write of where git applies it.
+    #[test]
+    fn a_patch_a_lone_diff_writes_names_the_diffs_files() {
+        let dir = TempDir::new("written-diffed");
+        let base = dir.path().canonicalize().unwrap();
+        let r = base.join("r");
+        std::fs::create_dir_all(r.join(".git")).unwrap();
+        std::fs::create_dir_all(r.join("sub")).unwrap();
+        let r = r.to_string_lossy().into_owned();
+        let at = |cmd: &str| written(cmd, &r, "/home/u");
+        let got = at("git diff -- x.md > p.patch; git apply --3way p.patch");
+        assert!(
+            got.contains(&format!("{r}/x.md")) && !got.contains(&r),
+            "{got:?}"
+        );
+        let got = at("git -C sub diff -- y.md > p.patch; git apply p.patch");
+        assert!(
+            got.contains(&format!("{r}/sub/y.md")) && !got.contains(&r),
+            "{got:?}"
+        );
+        let got = at(&format!(
+            "git -C / -C {r} show HEAD -- {r}/x.md > p.patch; git apply p.patch"
+        ));
+        assert!(
+            got.contains(&format!("{r}/x.md")) && !got.contains(&r),
+            "{got:?}"
+        );
+        for whole in [
+            "git diff -- x.md >> p.patch; git apply p.patch",
+            "git diff --relative -- x.md > p.patch; git apply p.patch",
+            "git diff -- sub > p.patch; git apply p.patch",
+            "git diff -- '*.md' > p.patch; git apply p.patch",
+            "git diff -- :x.md > p.patch; git apply p.patch",
+            "git diff x.md > p.patch; git apply p.patch",
+            "git diff -- ../out.md > p.patch; git apply p.patch",
+            "git -C .. diff -- x.md > p.patch; git apply p.patch",
+            "git diff -- x.md > p.patch; echo y > p.patch; git apply p.patch",
+            "git diff -- x.md > p.patch; git apply -p2 p.patch",
+            "git log -- x.md > p.patch; git apply p.patch",
+        ] {
+            assert!(at(whole).contains(&r), "{whole}");
+        }
     }
 }

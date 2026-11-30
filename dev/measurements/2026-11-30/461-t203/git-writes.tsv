@@ -1,0 +1,19 @@
+# python3 -I git-writes.py <the main session's transcript> 2026-11-29T19:58 (T148 on main, 0596ddb2f3's first-parent landing): 506 Bash calls; held: none (clone pulls up to date, reset --keep 1 free file, stdin apply of port-talk-gm-goal.md, apply --cached index only; revert, --detach checkouts and the plan.md checkout ran in pool trees)
+2026-11-29T20:27:40	oAf78p	-	/diagram/.clones/diagram-backlog	checkout-rev	-q --detach staging
+2026-11-29T20:27:40	oAf78p	-	/diagram/.clones/diagram-backlog	checkout-rev	-q --detach develop
+2026-11-29T20:28:24	GiLfK6	-	/diagram/.clones/diagram-backlog	pull	-q --no-rebase --no-edit 2>
+2026-11-29T20:31:56	Twjdow	-	/diagram/.clones/diagram-backlog	pull	-q --no-rebase --no-edit 2>
+2026-11-29T20:33:20	uNC8Yw	-	/diagram/.clones/diagram-backlog	pull	-q --no-rebase --no-edit 2>
+2026-11-29T20:35:05	GQtD9a	-	/diagram/.clones/diagram-backlog	pull	-q --no-rebase --no-edit 2>
+2026-11-29T21:03:22	V6d4cV	-	/diagram/.clones/diagram-backlog	reset	-q --keep origin/main 2>
+2026-11-29T21:25:03	wketo4	EDIT_OK	/diagram/.clones/diagram-backlog	apply	of a free file, once at 04:44Z, COORDINATOR_EDIT_OK) and a stale box (T205, its cover now done). The rule (FR-
+2026-11-29T21:26:49	WbDFcK	EDIT_OK	/diagram/.clones/diagram-backlog	apply	of a free file held as a write of the clone (04:44:24Z), escape COORDINATOR_EDIT_OK, added to 461 T203's line 
+2026-11-29T21:26:49	WbDFcK	EDIT_OK	/diagram/.clones/diagram-backlog	apply	p of a free file is held as a write of the clone (git-writes.tsv 04:44:24Z)
+2026-11-29T21:57:53	rox5Ab	-	/diagram/.clones/diagram-backlog	checkout	-- specs/464-develop-to-main-tier/arbiter.jsonl 2>
+2026-11-29T22:17:02	Ee3DP9	-	$W	revert	--no-edit 9b656739ba 2>
+2026-11-29T22:17:02	Ee3DP9	-	$W	revert	--no-edit 39269c6543 2>
+2026-11-29T22:34:46	V7JpFB	EDIT_OK	/diagram/.clones/diagram-backlog	apply-stdin	2>
+2026-11-29T22:34:46	V7JpFB	EDIT_OK	/diagram/.clones/diagram-backlog	apply	p` of a free file is held as a write of the clone (git-writes.tsv 04:44:24Z)
+2026-11-29T23:44:18	8gHVPH	-	/diagram/.clones/diagram-backlog	apply-stdin	--cached 2>
+2026-11-29T23:46:11	NMtTfA	-	/diagram/.clones/diagram-backlog	revert	of that change, refused if it would touch another), never a snapshot-wide diff
+2026-11-30T05:04:52	FFcTm9	-	$W	checkout	-- specs/464-develop-to-main-tier/tasks.md specs/464-develop-to-main-tier/plan.md 2>
