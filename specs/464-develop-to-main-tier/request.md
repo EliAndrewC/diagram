@@ -120,3 +120,7 @@ The context (the session's words): the session had said it would favor landing o
 <!-- SOURCE: GM NOTES -->
 > wait wait, every time we do lintingin the builders itends up being a bad idea - I'm extremely skeptical of putting it back
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, and if our only remaining tasks keeping one of these features open are long-running measurement tasks then I'd prefer the features to be closed and for those tasks to be moved into a new or different feature.
+<!-- END SOURCE -->
