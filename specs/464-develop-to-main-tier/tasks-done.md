@@ -325,3 +325,6 @@
 - [x] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T127 [blocking] [bugfix] 464 T113 routes only the '(tier-review-red)' row to the fix-up: lane-36 (2026-11-30 ~08:35Z, attempt log .git/l7r-lane/attempts/lane-36-1.log) stopped its runner on make land's first-pass row 'batch lane-36 has tier review findings open (review f57 edge; ...)', another form of the same red review (plan-gate.sh) - route every row that names the batch's own open review findings to the one fix-up (FR-004), whatever its wording; read the row's batch id, not its text
+      research: rendering
+      verify: DONE. landed on main by the correctness tier's direct route (check-271): develop f69e0b4c7a fast-forwarded onto main, its checks green
