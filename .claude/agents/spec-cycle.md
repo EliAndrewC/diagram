@@ -67,11 +67,10 @@ already know you need in ONE message.
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.
 5. **Close.** In the clone, one command each:
-   - The ledger: `cd <CLONE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five words> (<TASK>)"
-     AGENT="<each spec-fidelity dispatch's agentId, as its result names it, space-separated>"`. `AGENT=` writes only those passes
-     and leaves the session's other owed passes to their own writes (464 T87) - by id, since a later round's prompt is rewritten into
-     MODE 3 and no one prompt head names every round; never run `WRITE=` without it, which writes every owed pass of the session
-     with your words.
+   - The ledger: `cd <CLONE> && make ledger-owed` lists the passes owed a row. Where every one listed is a round of THIS cycle (its
+     subject is your prompt's head), `cd <CLONE> && make ledger-owed WRITE="spec-fidelity rounds 1-<n> on <FEATURE>'s <WHAT, in five
+     words> (<TASK>)"`; where it lists another's pass too, write nothing and say `ledger: <k> owed, others listed` in your line -
+     `WRITE=` writes every owed pass of the session with your words.
    - The task line, where `TASK` is given: read its line in `specs/<feature dir>/tasks.md` and the amendment's diff. Where the line
      names a requirement, decision or scope the amendment changed - an FR id renumbered, a scope widened or narrowed, a figure the
      spec now states otherwise - Edit the line to match, in the spec's words, its id, box and tags untouched; where nothing it names
@@ -82,7 +81,7 @@ already know you need in ONE message.
 6. **Return ONE line** and stop, nothing before or after it:
 
 ```
-spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; ledger <n> written; <your commit sha or "no commit">
+spec-cycle <FEATURE>: FAITHFUL at round <n>, <spec-amend's last sha> (<subject>); task line <aligned|unchanged|none>; ledger <written|k owed, others listed>; <your commit sha or "no commit">
 spec-cycle <FEATURE>: STOPPED at round <n> - <CHANGES REQUIRED past the cap: the arbiter's (make arbiter-bundle) | NOT-REVIEWABLE: <its reason, a clause> | NOT SETTLED: <spec-amend's line, verbatim> | <the guard refusal or error, a clause>>; last commit <sha>
 ```
 

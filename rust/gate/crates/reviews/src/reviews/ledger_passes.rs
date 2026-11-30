@@ -31,16 +31,12 @@
 //!                                                      the landing's write: its own tasks' passes and the feature's traced ones,
 //!                                                      but another open task's, its own landing's (451 T305, `left.rs`)
 //! ledger-owed --write ... --by-hand                    `make ledger-owed WRITE=`: the landing's own rows refused (451 T105, below)
-//! ledger-owed --write ... [--subject <prompt head>] [--agent "<ids>"]
-//!                                                      only the passes named (`SUBJECT=`, `AGENT=`; 464 T87, `pick.rs`), the rest
-//!                                                      left owed for their own writes
 //! ledger-passes                                        the settled passes as JSON (what `measure feature-report` costs, in process)
 //! ```
 //!
 //! Escape at the push: `LEDGER_ROWS_OK="<reason>"` in sync-with-main's environment, recorded in the bypass log.
 
 mod left;
-mod pick;
 mod rows;
 mod settle;
 mod trace;
@@ -188,7 +184,7 @@ fn row_of(cells: &[String]) -> String {
 fn usage(why: &str) -> Reply {
     reply(
         String::new(),
-        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--subject HEAD] [--agent IDS] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
+        format!("usage: l7r-gate reviews ledger-owed [--log LOG] [--ledger LEDGER] [--refuse] [--transcripts DIR] [--write WHERE] [--session SID] [--write-plan-reviews] [--by-hand] [--landing FEATURE] [--tasks IDS] [--brief]\nl7r-gate reviews ledger-owed: error: {why}\n"),
         2,
     )
 }
@@ -229,8 +225,6 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Spec::value("--landing"),
         Spec::value("--tasks"),
         Spec::flag("--brief"),
-        Spec::value("--subject"),
-        Spec::value("--agent"),
     ];
     let p = match parse(args, &specs) {
         Ok(p) => p,
@@ -249,11 +243,7 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         landing: p.text("--landing", ""),
         tasks: p.text("--tasks", ""),
         shown: if p.on("--brief") { 1 } else { usize::MAX },
-        pick: pick::Pick::new(p.text("--subject", ""), p.text("--agent", "")),
     };
-    if opts.pick.on() && opts.write.is_empty() {
-        return usage("--subject and --agent filter a --write (464 T87)");
-    }
     run(&opts, env).unwrap_or_else(|why| raised(String::new(), "ledger-owed", &why))
 }
 
@@ -314,8 +304,6 @@ struct Opts<'a> {
     tasks: &'a str,
     /// how many owed rows the listing shows: every one, or the first under `--brief` (a commit's notice, 451 T170)
     shown: usize,
-    /// the passes a write is filtered to (464 T87)
-    pick: pick::Pick,
 }
 
 /// `main` after its arguments.
@@ -480,12 +468,8 @@ fn write_owed(
 ) -> Result<Reply, String> {
     let (ledger, repo, transcripts) = at;
     let mut mine = Vec::new();
-    // a filtered write's other passes stay owed for their own writes (464 T87, `pick.rs`)
-    let mut outside = 0;
     for p in owed {
-        if !o.pick.takes(p) {
-            outside += 1;
-        } else if o.session.is_empty() || rows::session_of(p, transcripts) == o.session {
+        if o.session.is_empty() || rows::session_of(p, transcripts) == o.session {
             mine.push(p.clone());
         }
     }
@@ -556,7 +540,7 @@ fn write_owed(
     for p in &mine {
         write_row(&mut f, &rows::filled_row(p, o.write, transcripts)?)?;
     }
-    let left = owed.len() - outside - mine.len() - refused - left_passes;
+    let left = owed.len() - mine.len() - refused - left_passes;
     record_usage(env, outcome(mine.is_empty()));
     let whom = if o.session.is_empty() {
         feat.map_or_else(|| "every session".to_owned(), |n| format!("feature {n}"))
@@ -581,14 +565,9 @@ fn write_owed(
             left_to.join(", ")
         )
     };
-    let picked = if outside > 0 {
-        format!("; {outside} pass(es) outside --subject/--agent stay owed for their own writes (464 T87)")
-    } else {
-        String::new()
-    };
     Ok(reply(
         format!(
-            "ledger-owed: {} row(s) written for {whom}{tail}{landing}{open}{picked}\n",
+            "ledger-owed: {} row(s) written for {whom}{tail}{landing}{open}\n",
             mine.len()
         ),
         String::new(),
