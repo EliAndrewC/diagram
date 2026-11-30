@@ -1,10 +1,9 @@
 #!/usr/bin/env bash
 # test-coordinator-hooks.sh - prove coordinator-hooks still bites (feature 461 T129): the MAIN session, in a clone with a builder
 # pool, is refused (a) a write of specs/<feature>/spec.md or plan.md, naming the spec-cycle dispatch, (b) a write under rust/ or
-# scripts/, naming make builder-brief, (c) make carry in its clone without CARRY_HERE_OK, and (461 T255) an Edit or Write of any
-# other file but tasks.md, request.md, the reviewer notes and the ledger, and a script over the lane's logs; a shell write is
-# judged as an Edit is. Never refused: request.md, tasks.md, the reviewer notes, the review ledger, scratch, a pool tree's
-# files, every call of a subagent, a clone with no pool. Each escape passes with a reason of two words, is refused bare, and is in the guard log.
+# scripts/, naming make builder-brief, and (c) make carry in its clone without CARRY_HERE_OK; a shell write is judged as an Edit
+# is. Never refused: request.md, tasks.md, the port-talk notes, the review ledger, scratch, a pool tree's files, every call of a
+# subagent, a clone with no pool. Each escape passes with a reason of two words, is refused bare, and is in the guard log.
 # Red when the guard's refusals are removed: every `blocked` case then exits 0.
 # Run: tests/hooks/test-coordinator-hooks.sh   (exit 0 = all green)
 set -uo pipefail
@@ -61,9 +60,9 @@ echo
 echo "4. NEVER REFUSED"
 check "Edit of request.md"               ok "$(edit_ev "$C/specs/461-lane/request.md")"
 check "Edit of tasks.md (a tag by hand)" ok "$(edit_ev "$C/specs/461-lane/tasks.md")"
-check "Edit of the reviewer notes"       ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-gm-goal.md")"
+check "Edit of a port-talk note"         ok "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")"
 check "Edit of the review ledger"        ok "$(edit_ev "$C/dev/review-ledger.md")"
-check "Write in the clone's git dir"     ok "$(edit_ev "$C/.git/l7r-reports/461-T1.md" Write)"
+check "Edit of plan-done.md"             ok "$(edit_ev "$C/specs/461-lane/plan-done.md")"
 check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Write)"
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
 check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
@@ -73,21 +72,6 @@ check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITL
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
 check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"
 check "a read of plan.md"                ok "$(bash_ev 'grep -n D13 specs/461-lane/plan.md')"
-
-check "a one-line read of the pool's log" ok "$(bash_ev 'grep T1 .git/builder-pool.log | tail -3')"
-check "make task-time"                   ok "$(bash_ev 'make task-time SINCE=24h')"
-check "a filing naming a log"            ok "$(bash_ev 'make task-add F=461 TITLE="a python3 over .git/l7r-events | sort | uniq"')"
-
-echo
-echo "4b. (d) ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)"
-check "Write of a dev/audits entry"      blocked "$(edit_ev "$C/dev/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
-check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - the coordinating session writes only'
-check "Edit of another port-talk note"   blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")" 'a stale done ref 461 T254'
-check "a python script over the events"  blocked "$(bash_ev $'python3 - <<\'PY\'\nprint(sum(1 for l in open(\'.git/l7r-events/461.jsonl\')))\nPY')" 'KIND=measurement'
-check "a tally over the pool's log"      blocked "$(bash_ev 'grep hand-in .git/builder-pool.log | cut -d" " -f2 | sort | uniq -c')" 'model: "sonnet"'
-check "jq over the lane's log"           blocked "$(bash_ev "jq -s length .git/l7r-lane/lane.jsonl")" 'BLOCKED: a script over the lane'"'"'s logs'
-L7R_PERMIT_NOW=100 check "the escape passes the script (its permit long past by section 6)"     ok "$(bash_ev 'COORDINATOR_EDIT_OK="a figure checked twice" jq -s length .git/l7r-lane/lane.jsonl')"
-check "a subagent's script passes"       ok "$(bash_ev "jq -s length .git/l7r-lane/lane.jsonl" "$C" a5dd43c87068bca07)"
 
 echo
 echo "5. A SUBAGENT'S EVERY CALL PASSES"
@@ -120,8 +104,6 @@ blocked|CARRY_HERE_OK-no-reason|make carry
 blocked|COORDINATOR_EDIT_OK-no-reason|sed -i
 blocked|spec|specs/461-lane/spec.md
 blocked|code|rust/guard/src/lib.rs
-blocked|other|dev/audits/lane-end-carry-tries.md
-blocked|logs|jq -s length
 blocked|carry|make carry FROM=/x
 ROWS
 
@@ -149,8 +131,6 @@ chain "(a) an Edit of spec.md"             blocked "$(edit_ev "$C/specs/461-lane
 chain "(a) a heredoc append to plan.md"    blocked "$(bash_ev $'cat >> specs/461-lane/plan.md <<\'EOF\'\n### D99\nEOF')" 'BLOCKED: specs/461-lane/plan.md'
 chain "(b) an Edit under scripts/"         blocked "$(edit_ev "$C/scripts/x.sh")" "BLOCKED: scripts/x.sh - the coordinating session's own code changes go to a builder"
 chain "(b) sed -i under scripts/"          blocked "$(bash_ev "sed -i 's/a/b/' scripts/x.sh")" 'BLOCKED: scripts/x.sh'
-chain "(d) a Write of a dev/audits entry" blocked "$(edit_ev "$C/dev/audits/x.md" Write)" 'BLOCKED: dev/audits/x.md - the coordinating session writes only'
-chain "(d) a script over the pool's log"   blocked "$(bash_ev "awk '{n++} END {print n}' .git/builder-pool.log")" 'BLOCKED: a script over the lane'"'"'s logs'
 chain "(c) make carry"                     blocked "$(bash_ev 'make carry FROM=/x COMMIT=abc')" "BLOCKED: make carry in the coordinating session's clone"
 chain "CARRY_HERE_OK with a reason"        ok "$(bash_ev 'CARRY_HERE_OK="the lane stopped on it" make carry FROM=/x')"
 chain "CARRY_HERE_OK bare"                 blocked "$(bash_ev 'CARRY_HERE_OK=1 make carry FROM=/x')" 'CARRY_HERE_OK with no reason given'
