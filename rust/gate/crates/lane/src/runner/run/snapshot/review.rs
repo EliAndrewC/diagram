@@ -365,6 +365,8 @@ pub(in crate::runner::run) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> 
     if b.state != log::BatchState::Reviewing || waits(l.common, b) {
         return Ok(false);
     }
+    // the batch reads `gating` from here, its attempt under way (464 T82: lane-26 read `awaiting its tier review` through its gate)
+    l.append("taken", &json!({"batch": b.id, "why": "review"}))?;
     let left = super::super::super::remaining(b, &std::collections::BTreeSet::new());
     super::again(l, b, &left).map(|()| true)
 }

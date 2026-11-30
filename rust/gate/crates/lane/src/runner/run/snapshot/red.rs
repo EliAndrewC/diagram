@@ -554,14 +554,31 @@ fn brought(
     l: &Lane,
     id: &str,
     tip: &str,
+    fix: Option<&str>,
     runs: &mut usize,
 ) -> Result<Option<std::path::PathBuf>, String> {
     let tree = bring(l, id)?;
     if !onto_main(&tree, tip) {
         return Ok(None);
     }
+    ride(&tree, fix);
     *runs += 1;
     Ok(Some(tree))
+}
+
+/// THE FIX-UP RIDES THE PREFIX (464 T82; `fixup`'s doc, "the commit RIDES every later set of the batch"): the batch's fix-up `fix`
+/// picked onto the prefix just brought, where the prefix does not hold it already (a revert made after it on the candidate); a pick
+/// that stops (the prefix lacks a file the fix-up edits) is undone and the prefix gated as it stands. WHY: batch lane-26
+/// (2026-11-30) bisected with the fix-up left off every prefix, each red again in the lint it had fixed.
+fn ride(tree: &Path, fix: Option<&str>) {
+    let Some(fix) = fix.filter(|c| !holds(tree, "HEAD", c)) else {
+        return;
+    };
+    let at = head(tree);
+    if git(tree, &["cherry-pick", "--allow-empty", fix]).0 != Some(0) {
+        clean(tree);
+        let _ = git(tree, &["checkout", "-q", "--detach", &at]);
+    }
 }
 
 /// A red placed on no change, or on several: the candidate's chain bisected by prefix (the module's doc); `runs` counts each prefix's.
@@ -570,13 +587,18 @@ pub(in crate::runner::run) fn bisect(
     s: &Snap,
     todo: &[&HandIn],
     r: &Redden,
+    fix: Option<&str>,
     runs: &mut usize,
 ) -> Result<Out, String> {
     let name = ref_of(s.id);
-    let chain = rev_list(
+    // the fix-up is no point of the chain: it rides every prefix ([`ride`], 464 T82)
+    let chain: Vec<String> = rev_list(
         s.tree,
         &["--first-parent", "--reverse", &name, "^origin/main"],
-    );
+    )
+    .into_iter()
+    .filter(|c| fix != Some(c.as_str()))
+    .collect();
     let lane = log::read(l.common);
     let spans = spans(&chain, &lane);
     let of = |c: &str| todo.iter().copied().find(|h| log::names(&h.commit, c));
@@ -592,7 +614,7 @@ pub(in crate::runner::run) fn bisect(
             .filter_map(|c| of(c))
             .filter(|h| !out.landed.contains(&h.commit))
             .collect();
-        let Some(tree) = brought(l, s.id, &chain[last], runs)? else {
+        let Some(tree) = brought(l, s.id, &chain[last], fix, runs)? else {
             return Ok(false);
         };
         if inside.is_empty() && !set.is_empty() {
@@ -608,7 +630,7 @@ pub(in crate::runner::run) fn bisect(
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
                 // gated alone, as one inside a span is, and never pushed
                 Attempt::Held { .. } | Attempt::Refused(..) => {
-                    return brought(l, s.id, &chain[last], runs)?.map_or(Ok(false), |tree| {
+                    return brought(l, s.id, &chain[last], fix, runs)?.map_or(Ok(false), |tree| {
                         gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs)
                     });
                 }

@@ -219,6 +219,10 @@ pub fn state_of(lines: &[Value]) -> BatchState {
         state = match l["event"].as_str().unwrap_or_default() {
             // 461 T117: `again`, refused before the ticks on the ledger row, the set run again on main taken anew (`runner::run::again`)
             "carry" | "eject" | "again" => BatchState::Gating(runs + 1),
+            // 464 T82: a step took the batch the session held (its reply recorded, its fix-up arrived) - the attempt under way, not
+            // still awaiting the session (lane-26 read `awaiting its tier review` through its attempt's gate, and its runner was
+            // killed as idle)
+            "taken" => BatchState::Gating(runs + 1),
             // 461 T127: the set runs again whole as its next attempt (the lane crate's `runner::run::flaky`)
             "flaky" if l["again"] == true => BatchState::Gating(runs + 1),
             "run" if l["code"] == 0 => {
