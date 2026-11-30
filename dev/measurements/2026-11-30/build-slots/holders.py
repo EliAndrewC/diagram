@@ -7,6 +7,13 @@ hold being that step less its wait; a step with a `slot-small` line of code 0 in
 then reads each sampler sample (10 s) against the holds: wide holders, waiters, rustc, load, CPU pressure, anonymous memory.
 
     python3 holders.py EVENTS_DIR[,EVENTS_DIR...] SAMPLES.jsonl FROM TO
+
+CORRECTED by 461 T259 (2026-11-30): T249's run booked every compiling step with no `slot-wait` inside it as a wide hold of its
+whole span, since a call that did not wait writes no line. Two steps were wrongly so booked: `cover-run` holds NO slot (`cover.rs`
+`build()` drops its slot before `cover-build`'s line is written, and `run_once` runs the binaries and llvm-cov through
+`run_seen`/`run_in`, which take none; checked on the window's lines: 260 `cover-run` lines, 0 with a `slot-wait` or `slot-small`
+inside, 0 overlapping a `cover-build` of their tree), 51.2 min; and `link-heal` lies inside its own `build` line's span
+(`stale.rs`), so its 1.3 min were counted twice. `NOSLOT` drops both; `T249=1` in the environment reproduces T249's figures.
 """
 import bisect, collections, glob, json, os, statistics, sys
 from datetime import datetime
@@ -37,6 +44,7 @@ for f in [g for e in EVENTS.split(",") for g in glob.glob(os.path.join(e, "*.jso
                                           make=r.get("make"), crates=r.get("crates", [])))
 COMPILING = {"build", "lint", "test", "cover-build", "cover-run", "prewarm", "link-heal", "tool-build"}
 BEFORE = {"cover-build", "tool-build"}  # steps whose slot is taken before their clock starts
+NOSLOT = set() if os.environ.get("T249") == "1" else {"cover-run", "link-heal"}  # 461 T259: steps that hold no slot of their own
 holds, waits, lane = [], [], []  # (a, b, step, tree)
 owner_steps = collections.Counter()
 for tree, ps in P.items():
@@ -44,7 +52,7 @@ for tree, ps in P.items():
     sw = [p for p in ps if p["step"] == "slot-wait" and not p["scratch"]]
     small = [p for p in ps if p["step"] == "slot-small" and not p["scratch"]]
     for p in ps:
-        if p["step"] not in COMPILING or p["step"] == "prewarm":
+        if p["step"] not in COMPILING or p["step"] == "prewarm" or p["step"] in NOSLOT:
             continue
         if p["step"] in BEFORE:
             pre = [w for w in sw if abs(w["b"] - p["a"]) < 1.0]

@@ -40,12 +40,23 @@ all code 0 held the lane instead. 769 waits, 538.7 min. **Who holds the wide slo
 | test (`cargo test` RUNNING, its build already done) | 819 | 133.0 | 6.6 | 23.4 | 94.1 |
 | lint (a clippy pass told wide) | 628 | 125.7 | 6.6 | 30.5 | 119.6 |
 | cover-build | 50 | 63.2 | 50.8 | 212.0 | 273.9 |
-| cover-run | 260 | 51.2 | 4.3 | 37.6 | 84.2 |
+| ~~cover-run~~ | ~~260~~ | ~~51.2~~ (0: holds no slot, 461 T259) | ~~4.3~~ | ~~37.6~~ | ~~84.2~~ |
+
+**Corrected by 461 T259 (2026-11-30).** The `cover-run` row was holders.py's attribution, not a hold: the script booked every
+compiling step with no `slot-wait` inside it as a wide hold of its whole span (a call that did not wait writes no line), and a
+coverage run takes no slot - `cover.rs` `build()` drops its slot before the `cover-build` line is written and `run_once` runs the
+binaries and `llvm-cov report` through `run_seen`/`run_in`, which take none (unchanged since 451 T284, e152e60749, 2026-11-26, so
+for the whole window). On the window's lines: 260 `cover-run` lines, 51.2 min, none with a `slot-wait` or `slot-small` inside and
+none overlapping a `cover-build` of its tree. `link-heal` (2 holds, 1.3 min) was counted twice the same way: it lies inside its
+own `build` line (`stale.rs`). The corrected run (`holders.txt`; T249's own output kept as `holders-t249.txt`, reproduced byte
+for byte with `T249=1`): **789.0 wide-held minutes, not 846** (T249's own table summed to 841.5; 846 was a slip), the other five
+rows unchanged - tool-build 247.8 (31%), build 219.3 (28%), test 133.0 (17%), lint 125.7 (16%), cover-build 63.2 (8%).
 
 Two things the 2026-11-26 audit did not have: the tool build now takes a wide slot (T207) and is the largest holder, and a test
-RUN holds its wide slot while the test binaries run - 133 + 51 = 184 min of slot time compiling nothing (`run.rs`'s
-`cargo_seen`: every cargo call but `fmt`). The reconstruction sums to 846 min of holds in 420 min - two slots held, on the
-average, the whole window; it over-counts somewhat (3-7 "holders" for about 1.3 h, where a phase's span holds time no slot
+RUN holds its wide slot while the test binaries run - 133.0 min of slot time compiling nothing (`run.rs`'s
+`cargo_seen`: every cargo call but `fmt`; T249 wrote 133 + 51 = 184 with the coverage runs, which hold none, 461 T259). The
+reconstruction sums to 789.0 min of holds in 420 min (T249: 846) - nearly two slots held, on the average, the whole window; it
+over-counts somewhat (3-7 "holders" for about 1.1 h after T259's correction, 1.3 h before, where a phase's span holds time no slot
 covers), which is also why a queue replay at N = 2, 3, 4 could not be calibrated (at N = 2 it saturates and never drains)
 and is not reported.
 
@@ -53,10 +64,12 @@ By sample (10 s; anon GiB median / 90th / max; rustc median / 90th):
 
 | wide holders, a tree waiting | samples | rustc | load1 | CPU pressure share | anon GiB |
 |---|---|---|---|---|---|
-| 1, no | 417 | 2 / 8 | 24.1 | 0.10 | 1.70 / 2.95 / 6.42 |
-| 2, no | 414 | 3 / 12 | 26.4 | 0.16 | 1.85 / 3.09 / 4.77 |
-| 2, yes | 787 | 3 / 15 | 30.4 | 0.20 | 2.30 / 3.89 / 7.11 |
-| 3, yes | 188 | 3 / 13 | 34.6 | 0.28 | 1.92 / 3.48 / 6.14 |
+| 1, no | 440 (T249: 417) | 2 / 9 | 24.6 | 0.11 | 1.78 / 2.99 / 6.42 |
+| 2, no | 431 (414) | 3 / 12 | 26.8 | 0.17 | 1.82 / 3.09 / 4.77 |
+| 2, yes | 817 (787) | 3 / 15 | 30.6 | 0.21 | 2.34 / 3.89 / 7.11 |
+| 3, yes | 185 (188) | 3 / 12 | 34.7 | 0.29 | 1.91 / 3.53 / 6.14 |
+
+(Rows as corrected by 461 T259, `holders.txt`; T249's counts in brackets, its other cells within 0.1 of these.)
 
 `make sampler-report` over the window: anon median 1.91, 90th 3.40, 95th 4.03, peak 7.11 GiB of memory.max 10.00; one sample
 over the 7 GiB margin, none within 1 GiB of the max, no OOM kill; the largest process at that peak `python3` 2.87 GiB. The GM's
@@ -133,14 +146,14 @@ others leave, read live. The sampler's own reading of the others (461 T230, host
   lane's build, test runs, sessions) is a few cores. Two holders ask about 15 and leave 4+ cores idle in 31% of the
   full-and-waiting seconds (8+ in 26%); three ask about 22, the machine; four ask 30 and every compile stretches by a third with no added
   throughput (2026-11-26's three-at-once load of 42 was three COVERAGE builds of about 15 rustc each, which no longer
-  coincide that way: coverage is 63 of today's 846 held minutes).
+  coincide that way: coverage is 63 of today's 789 held minutes, 461 T259's correction of 846).
 - **`-j` stays 22.** A lower `-j` with more slots trades the one burst a build has (the codegen and link of one binary, which
   is what a waiting builder waits for) for more concurrency the cores cannot serve; the bursts are short, and the kernel
   shares an oversubscribed core at no cost the idle cores do not already pay. Not measured as a window: the pool-wide A/B
   needs every tree's environment, which one tree cannot set (the knob is read per call from the caller's environment, and a
   call of this tree at `L7R_BUILD_SLOTS=3` would only take a third slot the others never contend for).
-- **Cheaper than a slot: two holds that compile nothing.** A test RUN keeps its wide slot (133 + 51 = 184 held minutes in the
-  window, 22% of the holds) and a build blocked on its own tree's cargo lock keeps one (24 s of 63 in run A). Releasing the slot
+- **Cheaper than a slot: two holds that compile nothing.** A test RUN keeps its wide slot (133.0 held minutes in the
+  window, 17% of the 789; T249 wrote 133 + 51 = 184 and 22%, the 51 coverage-run minutes holding no slot, 461 T259) and a build blocked on its own tree's cargo lock keeps one (24 s of 63 in run A). Releasing the slot
   for the test run, and taking it only once cargo holds the target directory, frees slot time without adding a single compile
   to the cores - filed beside the count.
 
@@ -148,7 +161,7 @@ others leave, read live. The sampler's own reading of the others (461 T230, host
 
     python3 dev/measurements/2026-11-26/builder-count/slot-coincide.py <clone>/.git/l7r-events <window samples>   # coincide.txt
     python3 dev/measurements/2026-11-30/build-slots/holders.py <clone>/.git/l7r-events,/diagram/.git/l7r-events \
-        <clone>/.git/l7r-events/samples/mem-samples.jsonl 2026-11-30T04:43:00Z 2026-11-30T11:43:00Z           # holders.txt
+        <clone>/.git/l7r-events/samples/mem-samples.jsonl 2026-11-30T04:43:00Z 2026-11-30T11:43:00Z           # holders.txt (461 T259's); T249=1 before it: holders-t249.txt
     python3 dev/measurements/2026-11-30/build-slots/busy.py OUT -- make rust-test CRATE=rust/gate/crates/reviews  # after the touch
     python3 dev/measurements/2026-11-30/build-slots/join.py OUT <clone>/.git/l7r-events <tree>                    # runs.txt
     python3 dev/measurements/2026-11-30/build-slots/live.py OUT 2400; live-read.py OUT <event dirs>               # live.txt

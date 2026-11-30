@@ -1,0 +1,5 @@
+rust-checks: lint clean on 1 crate(s)
+rc=0 wall=46.16 samples=1858
+  targets   45.12 s  anon   594 MiB  rss  1029 MiB  compilers 11  linkers 5  max gap  64 ms  compiled: clippy-driver:l7r_guard:bin clippy-driver:l7r_guard:lib clippy-driver:l7r_guard:test clippy-driver:l7r_shared:lib rustc:aho_corasick:lib rustc:bit_set:lib rustc:bit_vec:lib rustc:build_script_build:bin rustc:fancy_regex:lib rustc:foldhash:lib rustc:hashbrown:lib rustc:indexmap:lib rustc:itoa:lib rustc:memchr:lib rustc:regex_automata:lib rustc:regex_syntax:lib rustc:serde:lib rustc:serde_core:lib rustc:serde_json:lib rustc:tinyvec:lib rustc:unicode_normalization:lib rustc:zmij:lib
+  features   0.47 s  anon    34 MiB  rss    80 MiB  compilers 0  linkers 0  max gap  35 ms  compiled: nothing seen
+  run       46.13 s  anon   594 MiB  rss  1029 MiB  compilers 11  linkers 5  max gap  64 ms
