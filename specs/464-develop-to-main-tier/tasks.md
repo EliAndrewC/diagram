@@ -51,3 +51,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T95 [bugfix] 464 T81's tick staging and 464 T61's make file-staged clash: a tick now git-adds its archive writes, and file-staged refuses 'unfinished work: N staged path(s) stand uncommitted' (2026-11-30 ~03:35Z, 12 paths after 13 ticks), so the session commits by hand first; file-staged should commit staged paths under specs/*/archive/ (the tick's own) with its MSG, as it does tracked changes
       research: rendering
+- [ ] T96 464 T82's GATE_POLL_S (rust/gate/crates/lane/src/runner/run/bring.rs, 1 s, a GUESS knob) landed with no dev/audits entry covering it: l7r-gate check audit-register --range f9c990482f^ HEAD lists it uncovered; add a covers: GATE_POLL_S line to the lane-hold entry or its own entry
+      research: rendering
