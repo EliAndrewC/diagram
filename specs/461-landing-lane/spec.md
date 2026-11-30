@@ -413,3 +413,4 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   SETTINGS (staged, and `origin/main`), and T126 owing the builder's start base as a second knob; applied.
 - 2026-11-28 (evening), round 5: FAITHFUL.
 - 2026-11-28 (late evening), round 1: CHANGES REQUIRED, 5 items (a finding a tier red; correctness-defect exception struck; one landing under origin; warm builders filed 462 T588; T172 line follows), applied.
+- 2026-11-30, FR-010's likeness amendment (T243, on 470e131bda), round 1: FAITHFUL.
