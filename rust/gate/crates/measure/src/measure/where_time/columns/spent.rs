@@ -48,7 +48,7 @@ use super::super::super::events::{fixed, get, hhmm, is, or_s, t_of, ts, Event, R
 use super::super::super::feature_report::tables::round_key;
 use super::super::super::lean::{self, raw::Raw};
 use super::super::task_at;
-use super::Agent;
+use super::{marked, Agent};
 
 /// An agent's tokens (D6's `tok`): fresh input, cache read, cache written, and output - its own model calls', the top level of each
 /// call's usage - and apart from them its advisor calls' (451 T69).
@@ -220,7 +220,8 @@ struct Usage {
 /// A transcript's usage rows inside the window, each `message.content` read where `content` (a session's own transcript: its tool
 /// calls). Each row is read for those fields alone ([`lean::usage_row`], 462 T571): a subagent's content, its longest part, is
 /// scanned and never built.
-fn usage_rows(text: &str, (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
+/// Its lines are those [`marked::lines`] marks [`marked::USAGE`]: every line writing `"usage"` (462 T621).
+fn usage_rows(lines: &[(&str, u8)], (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
     let mut out = Vec::new();
     // a row's time read raw first (462 T608): a row every `"timestamp":` of which is outside the window, no time or no text is one
     // the reading below drops, so it is never scanned (`lean::raw`'s doc says why its top-level time is among them)
@@ -229,9 +230,8 @@ fn usage_rows(text: &str, (lo, hi): (f64, f64), content: bool) -> Vec<Usage> {
         Raw::Other => true,
         Raw::Escaped => false,
     };
-    for line in text
-        .lines()
-        .filter(|l| l.contains("\"usage\"") && !lean::raw::every(l, "timestamp", outside))
+    for line in
+        marked::of(lines, marked::USAGE).filter(|l| !lean::raw::every(l, "timestamp", outside))
     {
         let Some(row) = lean::usage_row(line, content) else {
             continue;
@@ -260,6 +260,11 @@ impl Tokens {
     /// The rows of `text`, `path`'s, inside `window`: a subagent's transcript (`subagents/agent-<aid>.jsonl`) under its agent, a
     /// session's own (`<sid>.jsonl`) under its session.
     pub fn read(&mut self, path: &Path, text: &str, window: (f64, f64)) {
+        self.read_marked(path, &marked::lines(text), window);
+    }
+
+    /// [`Self::read`] over `text`'s lines as [`marked::lines`] gave them, so a reader of the other words cuts the text once (462 T621).
+    pub fn read_marked(&mut self, path: &Path, lines: &[(&str, u8)], window: (f64, f64)) {
         let name = path
             .file_name()
             .and_then(|n| n.to_str())
@@ -269,12 +274,12 @@ impl Tokens {
         };
         if let Some(aid) = stem.strip_prefix("agent-") {
             let msgs = self.by_aid.entry(aid.to_owned()).or_default();
-            for u in usage_rows(text, window, false) {
+            for u in usage_rows(lines, window, false) {
                 msgs.entry(u.id).or_insert((u.tok, u.model));
             }
         } else {
             let msgs = self.by_sid.entry(stem.to_owned()).or_default();
-            for u in usage_rows(text, window, true) {
+            for u in usage_rows(lines, window, true) {
                 let call = msgs.entry(u.id).or_insert_with(|| Call {
                     at: u.at,
                     tok: u.tok,
