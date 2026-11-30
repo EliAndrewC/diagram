@@ -516,7 +516,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     );
     let next = ask("builder-next", &["9001"], &root).stdout;
     let head = |verb: &str| {
-        format!("{verb}: {about}, the scheduling policy's pick (an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share)), overlapping no task in flight:\n  {r1}\n{rest}")
+        format!("{verb}: {about}, the scheduling policy's pick (feature 9001 (share)), overlapping no task in flight:\n  {r1}\n{rest}")
     };
     let want = head("builder-next") + "builder-next: ";
     assert!(next.starts_with(&want), "{next}");
@@ -542,7 +542,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let step = super::dispatch(&p, "9001");
     let rest = rest.replace("  repair", "     repair");
     let line =
-        format!("{r1}   ({about}: the scheduling policy's pick - an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share))\n{rest}");
+        format!("{r1}   ({about}: the scheduling policy's pick - feature 9001 (share))\n{rest}");
     assert!(step.starts_with("no next dispatch named: "), "{step}");
     assert!(step.ends_with(&format!("\n     {line}")), "{step}");
     // with a queue: the repair first all the same, the queue's entry after it in the ranking
@@ -626,34 +626,4 @@ fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
     let want = format!("  handed in, owed its landing, passed over - its hand-in on staging or develop, its box open until its batch reaches main:\n    9001 T05: its done line's {} is on staging, not yet on origin/main\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
-}
-
-/// 461 T200: an entry whose own brief the sizing refuses (a measurement past MEASURES_MAX) is never named the next dispatch -
-/// `make builder-next` names the next entry the brief takes, and lists the one set aside with its command and why, so its line
-/// is mended or the task split; the brief refuses that command as listed.
-#[test]
-fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_and_said() {
-    let (dir, root) = world("queue-oversized");
-    put(
-        &root,
-        "specs/9001-x/queue.txt",
-        "T01 measurement measures=8 files=docs/a.md\nT02 fix files=docs/b.md\n",
-    );
-    let next = ask("builder-next", &["9001"], &root).stdout;
-    let first = next
-        .lines()
-        .map(str::trim)
-        .find(|l| l.starts_with("make builder-brief"));
-    assert_eq!(
-        first,
-        Some("make builder-brief T=T02 F=9001 KIND=fix ENTRY=1"),
-        "{next}"
-    );
-    let said = "  set aside, its own brief refused by the sizing rule - mend its queue line (make queue-add) or split the task:\n    make builder-brief T=T01 F=9001 KIND=measurement MEASURES=8 ENTRY=1   (9001 T01: MEASURES=8: a measurement brief measures at most 6 things)\n";
-    assert!(next.contains(said), "{next}");
-    let mut e = env(&dir);
-    e.prewarm = false;
-    let args = words(&["T01", "9001", "measurement", "", "8", "", "", "", "1"]);
-    assert_eq!(crate::builder_brief::run(&args, &root, &e, "").code, 2);
-    drop(dir);
 }

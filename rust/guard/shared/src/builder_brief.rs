@@ -29,52 +29,6 @@ pub const JOBS_MAX: usize = 3;
 /// to move on the first measurement builders it sizes (`dev/audits/builder-brief-command.md`).
 pub const MEASURES_MAX: usize = 6;
 
-// GUARD_EDIT_OK: feature 461 T200 - the brief's sizing of its own words, one rule the brief and the scheduling policy's ranking share
-/// What the brief's sizing refuses in a command's own words (461 T200): its JOBS outside 1 to [`JOBS_MAX`], or a measurement with no
-/// count of things measured or more than [`MEASURES_MAX`]. `make builder-brief` refuses by it, and the scheduling policy sets aside
-/// a READY entry whose command it refuses, so the pick is never a brief the sizing turns away (461 T162 stood first for 2 h 07 min
-/// on 2026-11-29 while its brief was refused, 22 briefs escaping it on SCHED_OK).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Oversize {
-    /// JOBS=0, or past [`JOBS_MAX`].
-    Jobs(usize),
-    /// A measurement with no MEASURES= count.
-    Unmeasured,
-    /// A measurement past [`MEASURES_MAX`].
-    Measures(usize),
-}
-
-impl Oversize {
-    /// The refusal's reason in one clause, as the ranking sets an entry aside with it.
-    #[must_use]
-    pub fn said(self) -> String {
-        match self {
-            Self::Jobs(0) => format!("JOBS is a count from 1 to {JOBS_MAX}"),
-            Self::Jobs(n) => format!("JOBS={n}: a brief holds at most {JOBS_MAX} jobs"),
-            Self::Unmeasured => "a measurement names MEASURES=<the things measured>".to_owned(),
-            Self::Measures(n) => {
-                format!("MEASURES={n}: a measurement brief measures at most {MEASURES_MAX} things")
-            }
-        }
-    }
-}
-
-/// The brief's sizing of `kind`, `jobs` and `measures` as given ([`Oversize`]); none where it is sized.
-#[must_use]
-pub fn oversize(kind: &str, jobs: usize, measures: &str) -> Option<Oversize> {
-    if jobs == 0 || jobs > JOBS_MAX {
-        return Some(Oversize::Jobs(jobs));
-    }
-    if kind != "measurement" {
-        return None;
-    }
-    match measures.parse::<usize>() {
-        Err(_) => Some(Oversize::Unmeasured),
-        Ok(n) if n > MEASURES_MAX => Some(Oversize::Measures(n)),
-        Ok(_) => None,
-    }
-}
-
 /// A brief's marker: the feature (its number) and task it is for, its kind, its jobs and the pool tree it works in.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Marker {

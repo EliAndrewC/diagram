@@ -300,16 +300,6 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
     for l in r.read.why.lines() {
         let _ = writeln!(rest, "{pad}{l}");
     }
-    // 461 T200: a READY entry whose own brief the sizing refuses is never the pick; named here so its line is mended or split
-    if !r.oversized.is_empty() {
-        let _ = writeln!(
-            rest,
-            "{pad}set aside, its own brief refused by the sizing rule - mend its queue line (make queue-add) or split the task:"
-        );
-    }
-    for u in &r.oversized {
-        let _ = writeln!(rest, "{pad}  {}   ({}: {})", u.command, u.name, u.why);
-    }
     // 464 T37: the work passed over because its hand-in is already on origin/main - its tick owed, never a builder (464 T80: a hand-in
     // only on staging or develop is listed apart below)
     let (landing, tick): (Vec<_>, Vec<_>) = r.owed.iter().partition(|o| o.landing());

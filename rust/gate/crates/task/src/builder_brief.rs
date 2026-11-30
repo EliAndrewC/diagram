@@ -20,7 +20,7 @@
 //! - a DEPARTURE FROM THE SCHEDULING POLICY (461 T82, US6, FR-011: "A brief or a Stop that departs from it is refused with the
 //!   policy's own pick"): the work asked for ranks below the policy's pick by its class or its feature's form
 //!   (`l7r_shared::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares), refused naming the pick, why
-//!   and its command; never a brief of a repair or fix-up the lane owes (`REPAIR=`, 461 T234), which ranks first of all. `SCHED_OK="<ground>"` - the pick cannot be worked yet for a reason the tool cannot see - passes it, said on
+//!   and its command. `SCHED_OK="<ground>"` - the pick cannot be worked yet for a reason the tool cannot see - passes it, said on
 //!   stderr and logged on the brief's line of the pool's log (`sched_ok`), as the Makefile records the escape. A re-brief of tasks a
 //!   tree already holds spends no free builder and is never one (a DECISION of T82).
 //!
@@ -43,9 +43,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_shared::builder_brief::{
-    mechanism, oversize, targets, Marker, Oversize, JOBS_MAX, KINDS, MEASURES_MAX,
-};
+use l7r_shared::builder_brief::{mechanism, targets, Marker, JOBS_MAX, KINDS, MEASURES_MAX};
 use l7r_shared::builder_pool;
 use l7r_shared::builder_queue::policy;
 use l7r_shared::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
@@ -180,29 +178,37 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
     if a.kind == repairs::FIXUP && a.repair.is_empty() {
         return Some(format!("builder-brief: refused - KIND={} is a red batch's one fix-up, briefed only for the lane's entry: give REPAIR=<r<n>> as make builder-next (and the lane's owed line) prints the command whole\n{USAGE}", a.kind));
     }
-    // the decision is the shared rule the scheduling policy's ranking asks too (461 T200); the messages are the brief's
-    match oversize(a.kind, a.jobs, a.measures)? {
-        Oversize::Jobs(0) => Some(format!(
+    if a.jobs == 0 {
+        return Some(format!(
             "builder-brief: refused - JOBS is a count from 1 to {JOBS_MAX}\n{USAGE}"
-        )),
-        Oversize::Jobs(_) => Some(format!(
+        ));
+    }
+    if a.jobs > JOBS_MAX {
+        return Some(format!(
             "builder-brief: refused - JOBS={}: a brief holds at most {JOBS_MAX} jobs (4 or more handed off 52% of the time, against 16-22%). Split it, the first builder's report the next one's brief:\n  {} JOBS={JOBS_MAX}\n  {} JOBS={}   (after the first reports; split again past {JOBS_MAX})\n",
             a.jobs,
             command(a, key, a.kind),
             command(a, key, a.kind),
             a.jobs - JOBS_MAX
-        )),
-        Oversize::Unmeasured => Some(format!(
+        ));
+    }
+    if a.kind != "measurement" {
+        return None;
+    }
+    let Ok(things) = a.measures.parse::<usize>() else {
+        return Some(format!(
             "builder-brief: refused - a measurement is sized by the THINGS MEASURED as well as its jobs (451 T315: one job, seven crates and eight levers, 308k). Count them - each crate, lever or case timed is one - and run:\n  {} MEASURES=<n>   (at most {MEASURES_MAX})\n",
             command(a, key, a.kind)
-        )),
-        Oversize::Measures(things) => Some(format!(
+        ));
+    };
+    (things > MEASURES_MAX).then(|| {
+        format!(
             "builder-brief: refused - MEASURES={things}: a measurement brief measures at most {MEASURES_MAX} things (a GUESS knob; 451 T315's seven crates and eight levers ended at 308k). Split it, a brief each:\n  {} MEASURES={MEASURES_MAX}\n  {} MEASURES={}   (the rest; split again past {MEASURES_MAX})\n",
             command(a, key, a.kind),
             command(a, key, a.kind),
             things - MEASURES_MAX
-        )),
-    }
+        )
+    })
 }
 
 /// THE DEPARTURE REFUSAL (the module's doc; 461 T82): `tasks` of the feature keyed `key`, in the clone at `clone` whose git common
@@ -737,9 +743,7 @@ pub(crate) fn hinted(
     // the policy asked before the tree is taken, so a refused departure holds no tree (461 T82)
     // ...and no departure: no task's class or feature ranks it, and until it is answered no hand-in reaches staging whole (a
     // DECISION of 464 T03)
-    // ...nor for any repair or fix-up the lane owes (461 T234): `repair_of` found it open, and an owed entry is its batch's critical
-    // path, first of all - lane-34's fix-up r66 was refused as departing from the blocking pick 462 T614 (2026-11-30)
-    let departed = if main || repair.is_some() {
+    let departed = if main {
         None
     } else {
         match departure(&clone, &common, &key, &bundle, &env.sched) {

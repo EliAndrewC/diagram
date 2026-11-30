@@ -13,7 +13,6 @@ const MAKEFILE: &str = "sampler-report: ## the samples\n\t@true\nbuilders-set: #
 /// The world of the policy's tests with `boxes` as 461's tasks.md and the Makefile above.
 fn with(tag: &str, boxes: &str) -> (crate::tempdir::TempDir, std::path::PathBuf) {
     let (dir, clone) = world(tag, "");
-    answered(&clone);
     put(&clone.join("specs/461-landing-lane/tasks.md"), boxes);
     put(&clone.join("Makefile"), MAKEFILE);
     std::fs::create_dir_all(dir.join("b1")).unwrap();

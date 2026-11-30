@@ -341,21 +341,21 @@ fn clone_with_queue(tag: &str) -> (TempDir, std::path::PathBuf) {
 }
 
 #[test]
-// GUARD_EDIT_OK: feature 461 T234 - an owed repair ranks first of all, over another feature's READY entry (LANE_REPAIR_FIRST stays retired)
+// GUARD_EDIT_OK: feature 461 T82 - a repair ranks by the policy, its feature's own (LANE_REPAIR_FIRST retired, T81 D6)
 fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     let (dir, clone) = clone_with_queue("idle");
-    // two `share` features: 461's owed repair before 451's READY entry, which the name order put first until 461 T234
+    // two `share` features: the name order puts 451's READY entry before 461's repair - a repair is first only within its feature
+    assert!(matches!(idle(&clone, 3), Verdict::Idle(q) if q.tasks == "451 T3"));
+    // with no queue entry READY, the repair
+    std::fs::remove_file(clone.join("specs/451-x/queue.txt")).unwrap();
     let want = Idle {
         tree: dir.join("c-b1"),
         tasks: "461 T13 (repair r1), a FRESH builder".to_owned(),
         command: "make builder-brief T=T13 F=461 KIND=fix CRATE=\"rust/gate/crates/land rust/a rust/b rust/c\" REPAIR=r1".to_owned(),
         flag: String::new(),
-        why: "an owed repair (r1) first of all, then share".to_owned(),
+        why: "share".to_owned(),
         unlisted: Vec::new(),
     };
-    assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
-    // with no queue entry READY, the repair still
-    std::fs::remove_file(clone.join("specs/451-x/queue.txt")).unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
 }
 
