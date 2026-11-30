@@ -102,8 +102,8 @@ fn an_owed_review_holds_the_batch_before_its_gate_with_its_bundle_and_one_owed_l
     let two = w.on_develop("T02", "b.txt", "b\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    // held before the gate: no run, the batch open, one owed line naming the bundle and the one dispatch
-    assert_eq!(w.events(), ["batch", "owed"]);
+    // held before any run: the batch open, one owed line naming the bundle and the one dispatch, the gate run beside it (464 T66)
+    assert_eq!(w.events(), ["batch", "owed", "beside"]);
     let b = open(&w);
     assert_eq!(b.id, "lane-1");
     // its state says so (464 T19; it read `carrying`)
@@ -153,7 +153,7 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     let two = w.on_develop("T02", "b.txt", "b\n");
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
-    assert_eq!(w.events(), ["batch", "owed"]);
+    assert_eq!(w.events(), ["batch", "owed", "beside"]);
     // the gate would be red, and main takes the whole snapshot by the GM's direct route
     std::fs::write(w.common.join("gap"), "rust/x.rs cover-run\n").unwrap();
     git(&w.clone, &["push", "-q", "origin", &format!("{two}:main")]);
@@ -613,6 +613,8 @@ fn an_integrate_repair_s_commit_in_the_snapshot_is_bundled_review_only_and_never
         1
     );
     assert!(step(&l).unwrap_err().contains("no ejection takes out"));
+    // the gate beside the check dropped, read neither green nor red (464 T66)
+    assert_eq!(of(&w, "beside").last().unwrap()["dropped"], json!(true));
     assert!(of(&w, "eject").is_empty());
     assert!(of(&w, "landed").is_empty());
     let owed = w.owed();
@@ -668,7 +670,8 @@ fn a_finding_beside_a_gate_red_two_changes_touch_joins_its_candidates() {
     assert_eq!(runs[0]["red"], json!(["a.txt cover-run", "review f1 edge"]));
 }
 
-/// `make done` killed under a red review: no exit code, the runner stopped with the batch open, its line the step's error.
+/// `make done` killed beside the review (464 T66): no exit code, read at the red reply's step - the runner stopped with the batch
+/// open, its line the step's error.
 #[test]
 fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     let kill =
@@ -677,13 +680,13 @@ fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
     w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "b.txt", "b\n");
     let l = lane_of(&w);
+    std::fs::write(w.common.join("kill"), "").unwrap();
     assert_eq!(step(&l), Ok(true));
     record(
         &w,
         "lane-1",
         &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &two[..10]),
     );
-    std::fs::write(w.common.join("kill"), "").unwrap();
     let said = step(&l).unwrap_err();
     assert!(
         said.contains("make done ended with no exit code at attempt 1"),
@@ -754,3 +757,5 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
         ]
     );
 }
+
+mod beside;

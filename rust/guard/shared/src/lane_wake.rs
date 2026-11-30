@@ -193,6 +193,9 @@ pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
     waiting_unasked(&all, &refs, lane)
 }
 
+// GUARD_EDIT_OK: feature 464 T66 - the dispatch the lane owes its coordinator, read by pool-idle-hooks' lane rule
+pub mod owed;
+
 #[cfg(test)]
 mod tests;
 

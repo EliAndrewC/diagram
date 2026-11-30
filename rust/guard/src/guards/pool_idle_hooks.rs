@@ -29,6 +29,11 @@
 //! and where another rule of this guard holds the Stop, its block ends with the hold's ONE line (`lane_hold::Standing::line`: its
 //! age, holder and reason, the hand-ins waiting under it and the release command).
 //!
+//! AN OWED REVIEW DISPATCH (464 T66; FR-012 as amended 2026-11-29): while the lane's open batch awaits a tier review or a fix-up
+//! check whose reply is not recorded and this session's transcript holds no dispatch of its bundle (`shared::lane_wake::owed`), the
+//! Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
+//! again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
+//!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
 //! GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
 //! is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
@@ -111,6 +116,25 @@ pub(crate) enum Lane {
     NoReason,
     /// Held: what the lane holds, and the clone whose `make lane-wait` would wake the session.
     Held { why: String, clone: PathBuf },
+    // GUARD_EDIT_OK: feature 464 T66 - an owed tier review or fix-up check dispatch holds the Stop
+    /// Held: a tier review or fix-up check is owed and this session has not dispatched it - the lane's `owed` line naming it.
+    Owed(String),
+}
+
+/// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
+/// cap's set-down"): the GM, or the soft cap or its set-down.
+fn excuses(why: &str) -> bool {
+    let low = why.to_lowercase();
+    why.contains("GM")
+        || [
+            "soft cap",
+            "soft-cap",
+            "set-down",
+            "set down",
+            "setting down",
+        ]
+        .iter()
+        .any(|w| low.contains(w))
 }
 
 /// The verdict of the lane rule on one stop of the session whose clone is `clone`, `/proc` at `proc`: held where the clone's lane holds
@@ -124,12 +148,19 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     let Some(clone) = clone else {
         return Lane::Quiet;
     };
+    // GUARD_EDIT_OK: feature 464 T66 - the owed dispatch read first: a lane-wait running does not pass it, the escape only on its ground
+    let transcript = Path::new(field(input, "transcript_path"));
+    let owed = lane_wake::owed::dispatch_owed(&clone.join(".git"))
+        .filter(|o| !lane_wake::owed::dispatched(transcript, &o.bundle));
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
-        return if enough(&why) {
-            Lane::Escaped(why)
-        } else {
-            Lane::NoReason
+        return match owed {
+            _ if !enough(&why) => Lane::NoReason,
+            Some(o) if !excuses(&why) => Lane::Owed(o.line),
+            _ => Lane::Escaped(why),
         };
+    }
+    if let Some(o) = owed {
+        return Lane::Owed(o.line);
     }
     let Some(why) = lane_wake::holds(&clone.join(".git")) else {
         return Lane::Quiet;
@@ -172,6 +203,9 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
         Lane::Held { why, clone } => Some(format!(
             "pool-idle: {why} on the lane, and no make lane-wait of this clone runs, so nothing wakes this session when the lane owes it a line. Start it before this turn ends, with run_in_background: true:\n  make -C {} lane-wait\nOr start a line of your final message with: {LANE_TOKEN}: <why not, two words or more>\n",
             clone.display()
+        )),
+        Lane::Owed(line) => Some(format!(
+            "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {line}\nDispatch it before this turn ends. {LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n"
         )),
     }
 }
@@ -302,6 +336,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             "LANE_WAIT_OK-no-reason",
         ),
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
+        Lane::Owed(line) => log("blocked", line, "lane-dispatch-owed"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
     let hold_said = judge_hold(&event.input, clone, crate::shared::checks::now(), stale_s());

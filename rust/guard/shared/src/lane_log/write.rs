@@ -20,7 +20,8 @@ use crate::lane_wake::{DIR, FILE};
 
 /// The events of data-model.md's tables, the only ones [`append`] writes.
 // GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
-pub const EVENTS: [&str; 23] = [
+// GUARD_EDIT_OK: feature 464 T66 - the gate run beside an owed review or fix-up check
+pub const EVENTS: [&str; 24] = [
     "start",
     "stop",
     "batch",
@@ -54,6 +55,9 @@ pub const EVENTS: [&str; 23] = [
     // a refusal before the ticks the lane answers itself (461 T117): the ledger row's, the set run again once on `origin/main` taken
     // anew - `n`, `why` `ledger`, `line`, `attempt`
     "again",
+    // the gate run beside an owed tier review or fix-up check (464 T66): `n`, `head` (the candidate gated), `done` (its exit),
+    // `t0`, `t1`, `minutes`, `attempt`; or `n` and `dropped` true, read neither green nor red (the check stopped the runner)
+    "beside",
 ];
 
 /// The repairs' file, in the lane's directory.

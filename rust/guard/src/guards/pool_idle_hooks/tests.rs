@@ -543,3 +543,100 @@ fn the_guard_blocks_over_a_stale_hold_ends_another_rule_s_block_with_it_and_says
     crate::shared::env::unset("POOL_IDLE_PROC");
     crate::shared::env::unset("POOL_IDLE_ROOT");
 }
+
+/// A lane whose open batch 464-1 awaits its tier review (its `owed` line naming `bundle`), a `make lane-wait` of the clone running.
+fn owed_world(tag: &str, bundle: &str) -> (TempDir, PathBuf, PathBuf) {
+    let (dir, clone, proc) = lane_world(tag);
+    let batch = json!({"event": "batch", "batch": "464-1", "changes": ["abcdef1"]});
+    let owed = json!({"event": "owed", "batch": "464-1", "line": format!("lane: batch 464-1 waits - its tier review is owed: dispatch ONE `spec-fidelity` agent, its prompt `MODE 4, batched: read {bundle} and reply as it says`"), "review": bundle});
+    put(
+        &clone.join(".git/l7r-lane/lane.jsonl"),
+        &format!("{batch}\n{owed}\n"),
+    );
+    process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
+    (dir, clone, proc)
+}
+
+/// The Stop's input with `message` and a transcript at `transcript`.
+fn stop_in(message: &str, transcript: &Path) -> Value {
+    let mut s = stop(message);
+    s["transcript_path"] = json!(transcript);
+    s
+}
+
+/// RED FIRST (464 T66; FR-012, "A review or fix-up check owed reaches the session at once"): while the lane's open batch awaits a
+/// tier review or fix-up check this session has not dispatched, its Stop is held naming the dispatch - a lane-wait running or not -
+/// and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.
+#[test]
+fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or_the_soft_cap() {
+    let bundle = "/c/.git/l7r-lane/reviews/464-1.md";
+    let (dir, clone, proc) = owed_world("owed", bundle);
+    let transcript = dir.join("t.jsonl");
+    put(
+        &transcript,
+        "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
+    );
+    let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
+    let Lane::Owed(line) = &said else {
+        panic!("{said:?}")
+    };
+    assert!(line.contains(bundle), "{line}");
+    let block = lane_refusal(&said).unwrap();
+    let head = "pool-idle: a tier review dispatch is owed on the lane";
+    assert!(block.starts_with(head), "{block}");
+    assert!(block.contains("MODE 4, batched: read"), "{block}");
+    // the lane's escape on another ground does not pass it
+    let busy = "Waiting.\nLANE_WAIT_OK: the runner wakes me later";
+    assert!(matches!(
+        judge_lane(&stop_in(busy, &transcript), Some(&clone), &proc),
+        Lane::Owed(_)
+    ));
+    // a stop the GM asked for, or the soft cap's set-down, does
+    for why in [
+        "the GM asked to stop for tonight",
+        "the soft cap fired, setting down",
+    ] {
+        let said = judge_lane(
+            &stop_in(&format!("LANE_WAIT_OK: {why}"), &transcript),
+            Some(&clone),
+            &proc,
+        );
+        assert_eq!(said, Lane::Escaped(why.to_owned()));
+    }
+    // dispatched in this session: quiet
+    let call = json!({"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Agent", "input": {"subagent_type": "spec-fidelity", "prompt": format!("MODE 4, batched: read {bundle} and reply as it says")}}]}});
+    put(&transcript, &format!("{call}\n"));
+    assert_eq!(
+        judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc),
+        Lane::Quiet
+    );
+}
+
+/// The reply recorded (`reviewed`; a fix-up check's `fixed` or `voided` under its commit) owes no dispatch; a fix-up check's owed line
+/// still owed holds as the review's does.
+#[test]
+fn a_recorded_reply_owes_no_dispatch_and_a_fix_up_check_owed_holds() {
+    let bundle = "/c/.git/l7r-lane/reviews/464-1-check.md";
+    let (_dir, clone, proc) = owed_world("check", bundle);
+    let findings = clone.join(".git/l7r-lane/findings.jsonl");
+    put(
+        &findings,
+        "{\"event\": \"reviewed\", \"batch\": \"464-1\"}\n",
+    );
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let mut text = std::fs::read_to_string(&lane).unwrap();
+    let check = json!({"event": "owed", "batch": "464-1", "line": "its fix-up c0ffee is owed its check", "review": bundle, "fixup": "c0ffee"});
+    text.push_str(&format!("{check}\n"));
+    put(&lane, &text);
+    assert!(matches!(
+        judge_lane(&stop("done"), Some(&clone), &proc),
+        Lane::Owed(_)
+    ));
+    let fixed = "{\"event\": \"fixed\", \"batch\": \"464-1\", \"commit\": \"c0ffee\"}\n";
+    put(
+        &findings,
+        &format!("{{\"event\": \"reviewed\", \"batch\": \"464-1\"}}\n{fixed}"),
+    );
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+}
