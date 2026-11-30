@@ -43,3 +43,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T155 lane-43's coverage reds after the direct route (2026-11-30 ~13:40Z): 54 cover-run units in rust/gate/crates/claims, land, lane, measure, task, rust/guard, rust/guard/shared; a stopped fix-up's work (uncommitted in tree diagram-backlog-t271, its handoff .git/l7r-handoffs/T143-aa1cb795a6873292f.md listing each remaining red and its fix) - resume it, a crate or two a builder, crate-checks a few crates at a time for the shared memory cap
       research: rendering
+- [ ] T156 [bugfix] make task-withdraw reads a spec-only commit whose subject names the task as that task's code ('T251's code is carried in the clone (the commit "461 T251 moved to 462 T625; ...")', 2026-11-30 ~14:05Z) and refuses, though the commit touched only tasks.md and request.md: count as code only commits that change files outside specs/, dev/audits and the ledger
+      research: rendering
