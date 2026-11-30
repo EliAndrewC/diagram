@@ -4,11 +4,6 @@ use serde_json::{json, Value};
 
 use super::{closing_run, code_path, told, Told, TOKEN};
 
-/// The review-tier reader at `builder`: a plan section and `make decide` run beside a check.
-fn at_builder() -> bool {
-    true
-}
-
 const ROOT: &str = "/c";
 
 fn edit(t: &str, by: &str, path: &str) -> Value {
@@ -60,7 +55,7 @@ fn decide_said(lines: &[Value], by: &str) -> Option<Told> {
         &|| ROOT.to_owned(),
         &|| lines.to_vec(),
         &t55,
-        &at_builder,
+        &|| true,
     )
 }
 
@@ -394,7 +389,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
             "STATIC_OK=\"the landing gate needs it\" make closing-checks",
         ),
     ] {
-        let got = told(&call(by, cmd, false), &root, &never, &t55, &at_builder);
+        let got = told(&call(by, cmd, false), &root, &never, &t55, &|| true);
         assert!(matches!(got, Some(Told::Foreground(_))), "{cmd}");
         let text = said_text(got);
         for want in [
@@ -406,7 +401,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         ] {
             assert!(text.contains(want), "{want} in {text}");
         }
-        let quiet = told(&call(by, cmd, true), &root, &never, &unasked, &at_builder);
+        let quiet = told(&call(by, cmd, true), &root, &never, &unasked, &|| true);
         assert!(quiet.is_none(), "{cmd}");
     }
     assert!(said_text(told(
@@ -414,7 +409,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         &root,
         &never,
         &t55,
-        &at_builder
+        &|| true
     ))
     .contains("`make hooks-test` in the foreground"));
     for cmd in [
@@ -423,14 +418,7 @@ fn a_foreground_closing_check_is_refused_naming_the_background_and_nothing_else_
         "echo make static",
         "make rust-test CRATE=rust/guard",
     ] {
-        assert!(told(
-            &call("a1", cmd, false),
-            &root,
-            &never,
-            &unasked,
-            &at_builder
-        )
-        .is_none());
+        assert!(told(&call("a1", cmd, false), &root, &never, &unasked, &|| true).is_none());
     }
     assert_eq!(read.get(), 0);
     // the counters count: each read once by hand
@@ -493,7 +481,7 @@ fn the_foreground_refusal_is_escaped_by_a_reason_and_refused_without_one() {
             &String::new,
             &Vec::<Value>::new,
             &t55,
-            &at_builder,
+            &|| true,
         )
     };
     assert_eq!(

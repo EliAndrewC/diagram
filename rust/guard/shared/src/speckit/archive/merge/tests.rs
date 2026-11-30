@@ -6,7 +6,7 @@ use std::process::Command;
 
 use serde_json::{json, Value};
 
-use super::{feature_of, merged, rename, resolve, run, seq, spawn_failed, RULE};
+use super::{feature_of, merged, resolve, seq, RULE};
 use crate::speckit::archive::{fold, INDEX, NOTE};
 use crate::tempdir::TempDir;
 
@@ -182,34 +182,5 @@ fn a_record_only_one_side_added_to_keeps_its_names_and_a_key_only_the_stopped_si
     assert_eq!(
         (out["kept"].clone(), out["bound"].clone()),
         (json!(1), json!(2))
-    );
-}
-
-#[test]
-fn a_git_call_that_fails_is_none_where_it_may_and_else_named_and_a_non_object_side_is_merged_as_is()
-{
-    let t = TempDir::new("archive-merge-run");
-    assert_eq!(run(&t, &["show", ":9:nowhere"], true), Ok(None));
-    let why = run(&t, &["show", ":9:nowhere"], false).unwrap_err();
-    assert!(why.starts_with("git show :9:nowhere failed: "));
-    assert_eq!(spawn_failed(std::io::Error::other("gone")), "gone");
-    let (out, renamed) = merged(&json!({}), &Value::Null, &Value::Null);
-    assert_eq!((out, renamed.len()), (Value::Null, 0));
-}
-
-/// 464 T155: a renamed part whose first line is no part header is moved as it is, its text untouched.
-#[test]
-fn a_renamed_part_with_no_part_header_is_moved_unchanged() {
-    let t = TempDir::new("archive-merge-rename");
-    let root = t.join("repo");
-    let dir = root.join(D).join(super::DIR);
-    std::fs::create_dir_all(&dir).unwrap();
-    git(&root, &["init", "-q", "-b", "main"]);
-    std::fs::write(dir.join("001-a.md"), "no header\n").unwrap();
-    git(&root, &["add", "-A"]);
-    assert_eq!(rename(&root, D, "001-a.md", "002-a.md"), Ok(()));
-    assert_eq!(
-        std::fs::read_to_string(dir.join("002-a.md")).unwrap(),
-        "no header\n"
     );
 }

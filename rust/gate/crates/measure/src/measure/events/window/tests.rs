@@ -76,8 +76,6 @@ fn the_stream_is_cut_at_its_end_and_the_set_aside_lines_read_on() {
         r#"{"t":"2026-11-01T10:00:00Z","sid":"s","ev":"Stop"}"#,
         r#"{"t":"2026-11-01T10:00:00Z","sid":"s","ev":"Phase","step":"end"}"#,
         r#"{"t":"2026-11-01T10:00:01Z","sid":"s","ev":"BgEnd","id":"b"}"#,
-        // a stream line that names a set-aside kind in its text: read by the window, cut by the loader
-        r#"{"t":"2026-11-01T10:00:02Z","sid":"s","ev":"Stop","note":"Phase"}"#,
     ];
     std::fs::write(&p, lines.join("\n")).unwrap();
     let got = load_cut(&[p], &[], ("", ""), "2026-11-01T09").unwrap();

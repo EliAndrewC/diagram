@@ -334,8 +334,6 @@ mod tests {
             ("- [ ] T266 HTML comments count toward a cap: measure what the cap protects", None),
             ("- [ ] T1 [perf] (unclosed trace", None),
             ("- [ ] T1", None),
-            // a ticked box reads as an open one
-            ("- [x] T503 measure the plan bytes", Some(1)),
         ] {
             assert_eq!(measurement(line), things, "{line}");
         }

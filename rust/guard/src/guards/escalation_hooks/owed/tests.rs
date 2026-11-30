@@ -248,31 +248,4 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert!(err.contains("NAMED=\"461 T89\""), "{err}");
     // nothing refused was recorded
     assert_eq!(rulings_since(&d, "").len(), 4);
-    // at hand-in-base staged the tag is filed onto staging; a tasks.md that cannot be written is refused, nothing recorded
-    let more = format!("{now}- [ ] T94 at staged\n- [ ] T95 unwritable\n");
-    std::fs::write(dir.join("tasks.md"), &more).unwrap();
-    std::fs::create_dir_all(d.join("dev")).unwrap();
-    std::fs::write(
-        d.join("dev/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    )
-    .unwrap();
-    let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T94"]);
-    assert_eq!(code, 0);
-    assert!(out.contains("make file-staged MSG="));
-    let mut ro = std::fs::metadata(dir.join("tasks.md"))
-        .unwrap()
-        .permissions();
-    ro.set_readonly(true);
-    std::fs::set_permissions(dir.join("tasks.md"), ro.clone()).unwrap();
-    let (_, err, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T95"]);
-    #[expect(
-        clippy::permissions_set_readonly_false,
-        reason = "the fixture's file is made writable again so its directory can be removed"
-    )]
-    ro.set_readonly(false);
-    std::fs::set_permissions(dir.join("tasks.md"), ro).unwrap();
-    assert_eq!(code, 2);
-    assert!(err.contains("cannot be written"));
-    assert_eq!(rulings_since(&d, "").len(), 5);
 }

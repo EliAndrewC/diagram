@@ -61,12 +61,10 @@ pub(super) fn live(own: &Path, procs: &Procs) -> Vec<Live> {
                 continue;
             }
             let said = b.get("content").map(Value::to_string).unwrap_or_default();
-            // both groups are required by the pattern, so every match holds both
-            let found = OUTPUT
-                .captures_iter(&said)
-                .map_while(Result::ok)
-                .filter_map(|cap| cap.get(1).zip(cap.get(2)));
-            for (path, id) in found {
+            for cap in OUTPUT.captures_iter(&said).map_while(Result::ok) {
+                let (Some(path), Some(id)) = (cap.get(1), cap.get(2)) else {
+                    continue;
+                };
                 if !seen.iter().any(|(i, _)| i == id.as_str()) {
                     seen.push((id.as_str().to_owned(), PathBuf::from(path.as_str())));
                 }

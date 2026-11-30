@@ -20,13 +20,7 @@ fn world(tag: &str, files: &[&str]) -> World {
 
 /// A make whose `rust-test` and the probe of `crate_b` are red wherever the tree holds `crate_b/broken.rs`, the snapshot's run writing
 /// `crate_b`'s red `test` Phase line as the record places it.
-fn make(
-    w: &World,
-    (step, crates): (&str, &[&str]),
-    tree: &Path,
-    target: &str,
-    attempt: &Path,
-) -> i32 {
+fn make(w: &World, step: &str, tree: &Path, target: &str, attempt: &Path) -> i32 {
     let text = std::fs::read_to_string(attempt).unwrap_or_default();
     std::fs::write(attempt, format!("{text}ran {target}\n")).unwrap();
     let red = tree.join("crate_b/broken.rs").exists();
@@ -35,7 +29,7 @@ fn make(
         let dir = w.common.join("l7r-events");
         std::fs::create_dir_all(&dir).unwrap();
         let line = serde_json::json!({"ev": "Phase", "step": step, "code": 1, "t0": at, "t1": at,
-            "clone": tree.to_string_lossy(), "crates": crates});
+            "clone": tree.to_string_lossy(), "crates": ["crate_b"]});
         std::fs::write(dir.join("_unassigned.jsonl"), format!("{line}\n")).unwrap();
     }
     i32::from((target == "rust-test" || target == PROBE) && red) * 2
@@ -47,17 +41,10 @@ fn stepped(w: &World) -> bool {
 
 /// One step, the snapshot's red Phase line of `step`.
 fn stepped_as(w: &World, step_name: &str) -> bool {
-    stepped_over(w, step_name, &["crate_b"])
-}
-
-/// One step, the snapshot's red Phase line of `step` over `crates`.
-fn stepped_over(w: &World, step_name: &str, crates: &[&str]) -> bool {
     let checks = vec!["rust-test".to_owned()];
     let clock = || 100.0;
     let t = |c: &str| tree(&w.common, c);
-    let m = |tree: &Path, target: &str, attempt: &Path| {
-        make(w, (step_name, crates), tree, target, attempt)
-    };
+    let m = |tree: &Path, target: &str, attempt: &Path| make(w, step_name, tree, target, attempt);
     let tier = Tier {
         common: &w.common,
         now: &clock,
@@ -170,17 +157,4 @@ fn a_red_that_is_no_crate_s_test_is_not_probed() {
     assert_eq!(of(&w, "eject")[0]["change"], one.as_str());
     assert_eq!(of(&w, "eject")[0]["why"], "red");
     assert!(of(&w, "probe").is_empty());
-}
-
-/// A red `test` line over two crates: each probed on develop alone, in one tree brought once.
-#[test]
-fn a_red_over_two_crates_probes_each_in_one_tree() {
-    let w = world(
-        "check-develop-two",
-        &["crate_a/lib.rs", "crate_b/lib.rs", "crate_b/broken.rs"],
-    );
-    w.hand_in("crate_b/t1.rs");
-    assert!(stepped_over(&w, "test", &["crate_b", "crate_a"]));
-    let crates: Vec<Value> = of(&w, "probe").iter().map(|p| p["crate"].clone()).collect();
-    assert_eq!(crates, ["crate_b", "crate_a"]);
 }

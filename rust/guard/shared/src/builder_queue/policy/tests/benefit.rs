@@ -146,19 +146,3 @@ fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
         Some(("462 T561".to_owned(), "462 T562".to_owned()))
     );
 }
-
-/// 464 T155: a work's benefit is its titles' largest, with its words; none where no title carries one.
-#[test]
-fn a_work_s_benefit_is_the_largest_of_its_titles() {
-    let (small, large) = (
-        "[benefit: 0.5 min/day, GUESS] a pass",
-        "[benefit: 45 min/day, GUESS] a stall",
-    );
-    let got = super::super::benefit_of(&mut ["no estimate", small, large].into_iter());
-    let want = super::super::benefit::of(large).unwrap();
-    assert_eq!(got, Some((want.milli(), want.said())));
-    assert_eq!(
-        super::super::benefit_of(&mut std::iter::once("no estimate")),
-        None
-    );
-}

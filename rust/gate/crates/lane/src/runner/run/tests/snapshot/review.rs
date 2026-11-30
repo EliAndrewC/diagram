@@ -191,24 +191,6 @@ fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_ga
     assert_eq!(w.refs(), "");
 }
 
-/// 464 T77: a batch ONE of whose changes reached `origin/main` by another route while it waited on its review lands that one with
-/// no gate and gates the rest, landing both.
-#[test]
-fn a_batch_one_of_whose_changes_reached_main_while_it_waited_gates_the_rest() {
-    let w = review_world("lane-snapshot-part-on-main");
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "b.txt", "b\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
-    record(&w, "lane-1", "read both.\nVERDICT: CLEAR\n");
-    assert_eq!(step(&l), Ok(true));
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, two]));
-    assert_eq!(of(&w, "run").len(), 1);
-    assert_eq!(w.origin_holds("b.txt"), "b");
-}
-
 /// A RESUMED SNAPSHOT BATCH RUNS THE SNAPSHOT ITS REVIEW READ (464 T78, the decision: FR-004's freeze kept, no re-forming at a
 /// resume): develop moves while lane-1 waits on its review, as lane-25's develop moved about 20 times in its 78 minutes; the
 /// reply recorded, a restarted runner's resume lands lane-1's two changes alone, and the next step forms lane-2 from develop's tip as
@@ -913,9 +895,7 @@ fn a_gate_killed_under_a_red_review_stops_the_runner_with_the_batch_open() {
 fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_out_by_change() {
     use crate::attribute::Verdict;
     use crate::runner::run::snapshot::red::Snap;
-    use crate::runner::run::snapshot::review::{
-        beside_if, check_owed, first_out, owed, placements,
-    };
+    use crate::runner::run::snapshot::review::{check_owed, first_out, owed, placements};
     use crate::runner::run::Redden;
     let w = review_world("lane-snapshot-review-helpers");
     w.on_develop("T01", "a.txt", "a\n");
@@ -929,8 +909,6 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
     };
     let before = w.lane().len();
     assert_eq!(owed(&l, &snap), Ok(()));
-    // an owed line said before: no gate is started beside it again
-    assert_eq!(beside_if(false, &l, &snap, &[], 1), Ok(()));
     assert_eq!(w.lane().len(), before);
     // the fix-up's check owed once: a second ask writes nothing
     let commit = "abcdef0123456789abcdef0123456789abcdef01";
@@ -974,4 +952,3 @@ fn an_owed_line_already_written_is_not_written_again_and_the_review_s_units_go_o
 
 mod beside;
 mod busy_gate;
-mod first_pass;

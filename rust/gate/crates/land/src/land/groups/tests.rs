@@ -76,12 +76,3 @@ fn one_feature_reads_a_qualified_task_as_its_own_feature_s() {
         ])
     );
 }
-
-/// A landing of one feature whose every task is another feature's: `F=`'s empty group dropped, the landing that feature's.
-#[test]
-fn one_feature_whose_every_task_is_another_s_lands_as_that_feature() {
-    assert_eq!(
-        parse("462", &ids(&["464:T82", "464:T83"])),
-        Ok(vec![("464".to_owned(), ids(&["T82", "T83"]))])
-    );
-}

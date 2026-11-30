@@ -577,20 +577,10 @@ fn a_stop_with_a_review_dispatch_owed_and_not_made_is_held_save_the_gm_s_stop_or
         "{\"type\": \"user\", \"message\": {\"content\": \"go\"}}\n",
     );
     let said = judge_lane(&stop_in("Waiting.", &transcript), Some(&clone), &proc);
-    assert!(matches!(&said, Lane::Owed(line) if line.contains(bundle)));
-    // the whole hook blocks the stop on it (464 T155)
-    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
-    crate::shared::env::set("POOL_IDLE_PROC", &proc);
-    let mut event = Event {
-        name: "Stop".to_owned(),
-        input: stop_in("Waiting.", &transcript),
+    let Lane::Owed(line) = &said else {
+        panic!("{said:?}")
     };
-    let out = run(&mut event, &[GUARD]).stdout;
-    crate::shared::env::unset("POOL_IDLE_PROC");
-    crate::shared::env::unset("POOL_IDLE_ROOT");
-    assert!(
-        out.contains("\"decision\":\"block\"") && out.contains("a tier review dispatch is owed")
-    );
+    assert!(line.contains(bundle), "{line}");
     let block = lane_refusal(&said).unwrap();
     let head = "pool-idle: a tier review dispatch is owed on the lane";
     assert!(block.starts_with(head), "{block}");

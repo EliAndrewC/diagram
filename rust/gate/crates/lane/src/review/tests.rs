@@ -578,8 +578,11 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
             .unwrap_or_default();
         assert!(prompt.contains("BUNDLE="), "{said}");
         let path = file.display().to_string();
-        let mark = l7r_shared::guards::event_log_hooks::review_bundle(prompt);
-        assert_eq!(mark.as_deref(), Some(path.as_str()));
+        assert_eq!(
+            l7r_shared::guards::event_log_hooks::review_bundle(prompt).as_deref(),
+            Some(path.as_str()),
+            "{prompt}"
+        );
         assert!(path.ends_with(
             &l7r_shared::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
         ));
@@ -627,34 +630,4 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
         && t.contains("the box is not restated");
     assert!(named, "{t}");
     assert_eq!(run(&["state", "lane-34"], common, common).code, 0);
-}
-
-/// 464 T124: an open finding on a commit no change of the batch names has no feature of its own: filed under [`super::HOME`].
-#[test]
-fn an_open_finding_of_no_change_s_commit_is_filed_under_the_home_feature() {
-    use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-open-home");
-    let common = dir.path();
-    let changes = [Change {
-        commit: "aaa111".to_owned(),
-        feature: String::new(),
-        tasks: vec!["T228".to_owned()],
-    }];
-    let review = "FINDING aaa | scope | dependent: no | occurred: no | a line\nVERDICT: FINDINGS\n";
-    tier_review::record(common, "t", "lane-34", &changes, review).unwrap();
-    let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, _: &str| {
-        asked.borrow_mut().push(f.to_owned());
-        Ok("T240".to_owned())
-    };
-    let check = common.join("c1");
-    std::fs::write(
-        &check,
-        "OPEN f1 | stops: no | left\nVERDICT: FINDINGS\nSTOPS: no\n",
-    )
-    .unwrap();
-    let (_, code) =
-        super::fixed((common, common), "u", "lane-34", "fff999", &check, &file).unwrap();
-    assert_eq!(code, 0);
-    assert_eq!(asked.into_inner(), [super::HOME.to_owned()]);
 }

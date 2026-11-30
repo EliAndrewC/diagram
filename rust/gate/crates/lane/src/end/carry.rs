@@ -66,7 +66,7 @@ pub(super) fn carried(
     } else if l7r_shared::tiers::hand_in_base(common) != Ok(Base::Staged) {
         "hand-in-base is not staged".to_owned()
     } else {
-        match onto(&clone, &fix, id, trigger, &|| ()) {
+        match onto(&clone, &fix, id, trigger) {
             Ok(to) => {
                 return format!(
                     "; its fix-up {} ({}) carried onto staging as {}",
@@ -87,15 +87,8 @@ pub(super) fn carried(
     )
 }
 
-/// The fix-up's delta committed on `staging`'s tip and `staging` moved there: the new tip, or why not. `between` runs after each
-/// commit and before its swap (a test's other hand-in, a lost swap's stand-in; a no-op in use).
-fn onto(
-    clone: &Path,
-    fix: &Ended,
-    id: &str,
-    trigger: &str,
-    between: &dyn Fn(),
-) -> Result<String, String> {
+/// The fix-up's delta committed on `staging`'s tip and `staging` moved there: the new tip, or why not.
+fn onto(clone: &Path, fix: &Ended, id: &str, trigger: &str) -> Result<String, String> {
     let subject = git(clone, &["log", "-1", "--format=%s", &fix.commit]).1;
     let message = format!(
         "lane-end: batch {id}'s fix-up {} ({}) carried onto staging - {}\n\nThe batch ended by make lane-end on the round arbiter's ruling {trigger}; its fix-up's delta alone, against the batch as carried (464 T69).\n",
@@ -132,13 +125,9 @@ fn onto(
         if rc != Some(0) || new.is_empty() {
             return Err("git commit-tree failed".to_owned());
         }
-        between();
         if let Swap::Moved = branches::advance(clone, STAGING, &new, &tip)? {
             return Ok(new);
         }
     }
     Err(format!("{STAGING} moved under each of {TRIES} swaps"))
 }
-
-#[cfg(test)]
-mod tests;

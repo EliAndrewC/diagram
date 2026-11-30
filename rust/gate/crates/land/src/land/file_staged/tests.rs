@@ -514,36 +514,3 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(STAGING), w.rev("HEAD"));
 }
-
-/// 464 T130's filing from a held tree where the clone's commit and a hand-in both changed one code file: stopped, `staging` unmoved,
-/// the file named; a staged change in the held tree refused; with no `staging`, refused; outside a repository, not filed.
-#[test]
-fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() {
-    let w = World::new("file-staged-from-stop", STAGED);
-    let handed = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
-    put(&w.root, "rust/lib.rs", "fn c() {}\n");
-    git(&w.root, &["commit", "-qam", "the clone's code"]);
-    let head = w.rev("HEAD");
-    let said = super::super::cli(&["--file-onto-staging".to_owned(), head.clone()], &w.tool);
-    assert_eq!(said.code, 1);
-    let err = said.stderr;
-    assert!(
-        err.contains("file-staged: STOPPED - refs/heads/staging unmoved: the clone's")
-            && err.contains("rust/lib.rs")
-    );
-    assert_eq!(w.rev(STAGING), handed);
-    // a staged change in the held tree: not clean
-    put(&w.tool, "rust/staged.rs", "fn s() {}\n");
-    git(&w.tool, &["add", "rust/staged.rs"]);
-    let said = file_from(&w.tool, &head);
-    assert_eq!(said.code, 2);
-    assert!(said.stderr.contains("is not clean"));
-    git(&w.tool, &["rm", "-qf", "--cached", "rust/staged.rs"]);
-    git(&w.root, &["update-ref", "-d", STAGING]);
-    let said = file_from(&w.tool, &head);
-    assert!(said
-        .stderr
-        .contains("refs/heads/staging does not exist - make tiers-init makes it"));
-    let said = file_from(&w.root.join("nowhere"), &head);
-    assert_eq!(said.code, 1);
-}

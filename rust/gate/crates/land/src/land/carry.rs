@@ -783,8 +783,10 @@ fn carry(root: &Path, from: &Path, commit: &str, said: &mut Said) -> Result<i32,
             Ok(2)
         };
         if unmerged.is_empty() {
-            // nothing to resolve and nothing standing: the pick refused to start (a local edit in its way). An EMPTY pick never
-            // stops here: [`taken::picked`] (464 T137) applies it with `-n`, which an empty pick passes, and commits nothing
+            if skipped_empty(root)? {
+                return end(root, &sha, &before, &kept, said);
+            }
+            // nothing to resolve and nothing standing: the pick refused to start (a local edit in its way)
             let why = lines(&out).join(" | ");
             return stopped(said, &format!("git cherry-pick said: {why}"));
         }

@@ -360,15 +360,15 @@ pub fn sample(env: &Env, secs: u64) -> Value {
         }
     }
     let (host, own) = others::psi(&env.proc, &env.cgroup);
-    // the row's fields (`json!` with braces builds an object), taken without a branch no row reaches
-    let mut fields = row.as_object_mut().map(std::mem::take).unwrap_or_default();
-    fields.retain(|_, v| !v.is_null());
-    for (key, place) in [("host", host), ("own", own)] {
-        if place.as_object().is_some_and(|o| !o.is_empty()) {
-            fields.insert(key.to_owned(), place);
+    if let Some(fields) = row.as_object_mut() {
+        fields.retain(|_, v| !v.is_null());
+        for (key, place) in [("host", host), ("own", own)] {
+            if place.as_object().is_some_and(|o| !o.is_empty()) {
+                fields.insert(key.to_owned(), place);
+            }
         }
     }
-    Value::Object(fields)
+    row
 }
 
 /// The other containers' reading through `host-diag` (`others.rs`), or why there is none.

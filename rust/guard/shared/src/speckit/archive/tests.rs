@@ -313,17 +313,3 @@ fn what_the_archive_wrote_is_staged() {
     let said = why.starts_with("git add in ") && why.contains("index.lock");
     assert!(said, "{why}");
 }
-
-#[test]
-fn an_io_error_names_its_path() {
-    let r: std::io::Result<()> = Err(std::io::Error::other("full"));
-    assert_eq!(
-        io(Path::new("specs/x/archive/index.json"), r),
-        Err("specs/x/archive/index.json: full".to_owned())
-    );
-    // each type it is used with: a file read, and a git run
-    let read: std::io::Result<String> = Err(std::io::Error::other("gone"));
-    assert_eq!(io(Path::new("a"), read).err(), Some("a: gone".to_owned()));
-    let ran: std::io::Result<std::process::Output> = Err(std::io::Error::other("no git"));
-    assert_eq!(io(Path::new("b"), ran).err(), Some("b: no git".to_owned()));
-}

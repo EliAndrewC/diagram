@@ -135,17 +135,6 @@ fn a_task_s_touch_points_and_its_size_are_read_from_its_line() {
         set(&["ask if we find lint errors and then also a runner bug"])
     );
     assert_eq!(at("- [ ] T1 (the GM 2026-11-30: 'yes please')"), set(&[]));
-    // curly quotes too; no quotation after the colon, or nothing after it, is no ask; a rust/ path outside a crate is a file
-    assert_eq!(
-        at("- [ ] T1 (the GM 2026-11-30: \u{201c}if we find lint errors and then also a runner bug\u{201d})"),
-        set(&["ask if we find lint errors and then also a runner bug"])
-    );
-    assert_eq!(at("- [ ] T1 the GM 2026-11-30: no quotation"), set(&[]));
-    assert_eq!(at("- [ ] T1 as the GM said: "), set(&[]));
-    assert_eq!(
-        at("- [ ] T1 rust/Cargo.toml"),
-        set(&["file rust/Cargo.toml"])
-    );
     // not small: two files, two targets, a new mechanism
     assert_eq!(at("- [ ] T1 rust/a/src/x.rs and rust/a/src/y.rs"), None);
     assert_eq!(

@@ -111,25 +111,20 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
 #[test]
 fn past_the_builder_review_tier_no_section_is_owed() {
     let w = World::new("tier");
-    let asks = std::cell::Cell::new(0);
-    let never = |_: &Path, _: &[&str]| {
-        asks.set(asks.get() + 1);
-        (0, String::new())
-    };
+    let never = |_: &Path, _: &[&str]| -> (i32, String) { panic!("the gate was asked") };
     for record in [
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
         "{\"review-tier\": {\"state\": \"staged-to-develop\"}}\n",
     ] {
         put(&w.tree.join("dev/switches.json"), record);
-        assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
+        assert_eq!(
+            judge(&w.input("done"), &w.tree, None, &never),
+            Said::Quiet,
+            "{record}"
+        );
     }
     std::fs::remove_file(w.tree.join("dev/switches.json")).unwrap();
     assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
-    // the one ask is this line's own: no case above asked the gate
-    assert_eq!(
-        (never(Path::new("/"), &[]), asks.get()),
-        ((0, String::new()), 1)
-    );
     put(&w.tree.join("dev/switches.json"), "not json\n");
     assert!(matches!(
         w.judged(&w.input("done"), 1, NOT_DECIDED),
@@ -401,6 +396,7 @@ fn a_builder_with_a_live_background_shell_is_held_until_it_ends() {
     let pid = child.0.id();
     assert!(
         matches!(&held[..], [Answer::StopBlock(r)] if r.contains("b83live") && r.contains(&format!("tail --pid={pid}")) && r.contains("BACKGROUND_STOP_OK=\"<reason>\"")),
+        "{held:?}"
     );
     child.0.kill().unwrap();
     child.0.wait().unwrap();
@@ -472,10 +468,13 @@ fn the_background_rule_reads_its_launches_waits_and_exits() {
     let gate = |_: &Path, _: &[&str]| (1, NOT_DECIDED.to_owned());
     let at = |said: &str| judge_at(&w.input(said), &w.tree, None, &gate, &procs);
     let held = at("done");
-    assert!(matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
+    assert!(
+        matches!(&held, Said::Running(r, d) if d == "451 T84: ba bb"
             && r.starts_with("builder-stop: your own background work still runs: ba (pid 100), bb (pid 200).")
             && r.contains("`timeout 170 tail --pid=100 -f /dev/null`, then `timeout 170 tail --pid=200 -f /dev/null` as a Bash call")
-            && r.ends_with("BACKGROUND_STOP_OK=\"<reason>\".\n")),);
+            && r.ends_with("BACKGROUND_STOP_OK=\"<reason>\".\n")),
+        "{held:?}"
+    );
     assert_eq!(
         at("BACKGROUND_STOP_OK=\"the GM asked to stop\""),
         Said::Passed(

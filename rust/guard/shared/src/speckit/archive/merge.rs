@@ -17,7 +17,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{git, io, note_text, strings, DIR, INDEX, NOTE, RECORDS, REVIEW};
+use super::{git, note_text, strings, DIR, INDEX, NOTE, RECORDS, REVIEW};
 
 /// The rule's name, as a resolver reports it.
 pub const RULE: &str =
@@ -40,18 +40,9 @@ fn seq(part: &str) -> usize {
         .unwrap_or(0)
 }
 
-/// Why git did not start: its error alone.
-#[expect(
-    clippy::needless_pass_by_value,
-    reason = "map_err hands the error over by value"
-)]
-fn spawn_failed(e: std::io::Error) -> String {
-    e.to_string()
-}
-
 /// Run git in `root`: its stdout where it succeeds, none where it fails and `may_fail`, else an error naming the call.
 fn run(root: &Path, args: &[&str], may_fail: bool) -> Result<Option<String>, String> {
-    let said = git(root, args).map_err(spawn_failed)?;
+    let said = git(root, args).map_err(|e| e.to_string())?;
     if said.status.success() {
         return Ok(Some(String::from_utf8_lossy(&said.stdout).into_owned()));
     }
@@ -118,15 +109,12 @@ fn rename(root: &Path, d: &str, from: &str, to: &str) -> Result<(), String> {
     let (a, b) = (format!("{d}/{DIR}/{from}"), format!("{d}/{DIR}/{to}"));
     run(root, &["mv", "--", &a, &b], false)?;
     let path = root.join(&b);
-    let text = io(Path::new(&b), std::fs::read_to_string(&path))?;
+    let text = std::fs::read_to_string(&path).map_err(|e| format!("{b}: {e}"))?;
     let was = format!(", part {} (", seq(from));
     let (head, body) = text.split_once('\n').unwrap_or((&text, ""));
     if head.starts_with("# ") && head.contains(&was) {
         let head = head.replacen(&was, &format!(", part {} (", seq(to)), 1);
-        io(
-            Path::new(&b),
-            std::fs::write(&path, format!("{head}\n{body}")),
-        )?;
+        std::fs::write(&path, format!("{head}\n{body}")).map_err(|e| format!("{b}: {e}"))?;
         run(root, &["add", "--", &b], false)?;
     }
     Ok(())
@@ -159,11 +147,11 @@ pub fn resolve(root: &Path, unmerged: &[String]) -> Result<Vec<(String, String)>
         }
         let dir = root.join(d);
         let pretty = serde_json::to_string_pretty(&index).unwrap_or_default() + "\n";
-        io(Path::new(&at), std::fs::write(dir.join(INDEX), pretty))?;
+        std::fs::write(dir.join(INDEX), pretty).map_err(|e| format!("{at}: {e}"))?;
         let feature = d.rsplit('/').next().unwrap_or(d);
         let note = format!("{d}/{NOTE}");
-        let text = note_text(&dir, feature, &index);
-        io(Path::new(&note), std::fs::write(dir.join(NOTE), text))?;
+        std::fs::write(dir.join(NOTE), note_text(&dir, feature, &index))
+            .map_err(|e| format!("{note}: {e}"))?;
         run(root, &["add", "--", &at, &note], false)?;
         let moved: Vec<String> = renamed.iter().map(|(f, t)| format!("{f} -> {t}")).collect();
         let what = if moved.is_empty() {

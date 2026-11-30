@@ -46,7 +46,7 @@ fn a_deferred_open_defect_is_held() {
         "I left T89 to the queue.",
         "The lane bug (461 T58) remains open.",
     ] {
-        let got = stop(&d, last).unwrap();
+        let got = stop(&d, last).unwrap_or_else(|| panic!("passed: {last}"));
         assert!(got.starts_with("A KNOWN DEFECT, DEFERRED:"), "{got}");
         assert!(got.contains("[blocking]"), "{got}");
         assert!(got.contains("DEFER_OK: <why it is not blocking>"), "{got}");

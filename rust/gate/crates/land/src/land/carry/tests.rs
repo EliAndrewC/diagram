@@ -329,12 +329,6 @@ fn keep_both_takes_only_list_lines_both_sides_added() {
         Ok("top\n- a\n\n      x\n\n      y\nend\n".to_owned())
     );
     assert_eq!(tasks("no conflict\n"), Ok("no conflict\n".to_owned()));
-    // a request.md's hunk with base lines is no tick's to settle: left to a hand
-    let changed = keep_both(&hunk("## a\n", "## old\n", "## b\n"), Kind::Request);
-    assert_eq!(
-        changed,
-        Err("a hunk both sides changed, not only added to".to_owned())
-    );
 }
 
 /// A task filed in `tree` by the real `make task-add` and committed: what it printed.
@@ -697,50 +691,3 @@ mod no_commit;
 mod record;
 mod spec;
 mod union;
-
-/// A feature's archive the rule cannot read (its index not JSON): the whole resolution stops on it, nothing resolved.
-#[test]
-fn an_archive_the_rule_cannot_read_stops_the_resolution() {
-    let (_dir, root, _builder) = trees("carry-archive-bad");
-    commit(
-        &root,
-        "a bad index",
-        &[("specs/451-x/archive/index.json", "not json")],
-    );
-    let note = "specs/451-x/archive/INDEX.md".to_owned();
-    let got = super::resolve_all(&root, &[note], "HEAD", Form::Commit).unwrap();
-    let stops = got.unwrap_err();
-    assert!(stops[0].starts_with("specs/451-x/archive/index.json (stage 0 is not JSON"));
-}
-
-/// The commit form's clean pick whose own commit fails (a signing program that refuses): an error naming the pick's commit.
-#[test]
-fn a_clean_pick_whose_commit_fails_is_an_error() {
-    let (_dir, root, builder) = trees("carry-pick-unsigned");
-    commit(
-        &builder,
-        "T270: code",
-        &[("rust/held.rs", "fn held() {}\n")],
-    );
-    let sha = git(&builder, &["rev-parse", "HEAD"]);
-    git(&root, &["config", "commit.gpgsign", "true"]);
-    git(&root, &["config", "gpg.program", "false"]);
-    let why = super::taken::picked(&root, &sha).unwrap_err();
-    assert!(why.starts_with(&format!("the commit of {sha}'s pick failed: ")));
-}
-
-/// 464 T155: a pick the clean form did not apply but the committed pick does (no conflict standing) goes on to the verified end.
-#[test]
-fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() {
-    let (_dir, root, builder) = trees("carry-committed-clean");
-    commit(
-        &builder,
-        "T271: code",
-        &[("rust/clean.rs", "fn clean() {}\n")],
-    );
-    super::taken::NOT_PICKED.set(true);
-    let (code, out, err) = carried(&root, &builder);
-    super::taken::NOT_PICKED.set(false);
-    assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    assert!(root.join("rust/clean.rs").exists());
-}

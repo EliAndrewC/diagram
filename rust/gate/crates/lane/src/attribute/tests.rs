@@ -554,7 +554,6 @@ fn the_own_review_row_is_read_by_its_batch_id() {
         }]
     };
     let mut reds = row(lane36);
-    assert!(reds[0].is_row());
     assert!(drop_own_review_row(&mut reds, "lane-36"));
     assert!(reds.is_empty());
     // its head cut mid-id: still the batch's
@@ -652,7 +651,9 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
         " | audit-register: REFUSED - this delta adds a numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs) that no entry under dev/audits/ names in a `covers:` line | sync-with-main:",
     );
     let r = reds(&[], SPAN, Path::new("/lane"), &now);
-    assert!(
-        matches!(refusal(&r, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)
-    );
+    let Refusal::Named(named) = refusal(&r, &changes) else {
+        panic!("{:?}", refusal(&r, &changes));
+    };
+    assert_eq!(named.len(), 1);
+    assert_eq!(named[0].0, 0);
 }
