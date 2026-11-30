@@ -103,3 +103,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T232 [blocking] the blocking class's direct route (T228 part 3, split out: a new lane mechanism, not one pass beside the tag and rank): when a [blocking] task's hand-in reaches develop, the correctness tier or the lane fast-forwards main to it at once - a direct landing recorded in the lane log - instead of waiting for a batch (rust/gate/crates/lane/src/runner/check.rs, runner/run.rs, the lane log; the GM 2026-11-29: 'if there are e.g. test failures, future runs will catch them and this is blocking EVERYTHING'); decide what main takes where develop holds non-blocking work ahead of it
       research: rendering
+- [ ] T234 [bugfix] the scheduling policy's departure check refuses the brief of a fix-up the lane owes (2026-11-30 ~06:45Z: lane-34's r66 refused as departing from the pick 462 T614): an owed fix-up or repair of an open batch is the batch's critical path and outranks every class, [blocking] included - the session escaped with SCHED_OK
+      research: rendering

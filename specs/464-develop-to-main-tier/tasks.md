@@ -65,3 +65,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T119 [bugfix] tests/hooks/test-l7r-gate.4.sh case 2 races its detached refresh: settle() (flock -w 30 on the tools lock) can take the lock before the setsid'd refresh does, so 'staged: the refresh built develop's tip' reads own x - red 1 of 21 runs on 2026-11-30 (T105's builder), 0/20 on reruns; settle should wait for the refresh's start (build.log's line for the sha) before the lock
       research: rendering
+- [ ] T122 [bugfix] make builder-done reads a multi-line MSG given as a make argument as empty and refuses the hand-in (461 T194's builder, 2026-11-30 ~07:00Z): take MSG from a make argument with newlines as given, or name the export in the refusal
+      research: rendering
