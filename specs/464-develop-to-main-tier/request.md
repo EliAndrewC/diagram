@@ -106,3 +106,9 @@ The context (the session's words): the session had said it would favor landing o
 <!-- SOURCE: GM NOTES -->
 > Okay, if you need me to restart the session then I can.  Though are you SURE subagent definitions are ONLY loaded then?  That implies you can't change a subagent mid-session even in situations where you edit a definition and then launch a new subagent with that definition.  That doesn't sound right to me, so please double check whether a session restart is actually necessary.
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Hmm, so you're saying that compilation is now our bottleneck?  That's surprising since it hasn't been in the past.  And you're telling methat only 2 builders can compile at a time?  Even on a warm cache?  That's surprising to me - what is the resource limit we hit that limits us to only 2?  Are you sure we're capping it at the right number?
+>
+> As for filing new tasks or features, it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to be  worked because  the develop branch is red!  Whether that's reading tasks from staging, or pushing them directly to develop or something else.
+<!-- END SOURCE -->

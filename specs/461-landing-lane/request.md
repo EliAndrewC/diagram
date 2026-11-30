@@ -351,3 +351,9 @@ Measured when he said it (2026-11-29 ~20:40Z): /proc/pressure/io some avg300 1.5
 <!-- SOURCE: GM NOTES -->
 > My other session should be done within the next hour at most, so will you be able to increase the number of builders again when it's done? More generally, do we have monitoring in place to be aware when other Claude Code sessions are busy on the box doing things which contend for resources, as opposed to other Claude Code sessions which are not doing resource intensive activity? Is that something that you're able to see or observe even indirectly from within your container? Or is that something that we probably need to have some tooling for, where that tooling needs to happen outside of this container in order to be able to pass along information or otherwise coordinate between different containers for resources?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Hmm, so you're saying that compilation is now our bottleneck?  That's surprising since it hasn't been in the past.  And you're telling methat only 2 builders can compile at a time?  Even on a warm cache?  That's surprising to me - what is the resource limit we hit that limits us to only 2?  Are you sure we're capping it at the right number?
+>
+> As for filing new tasks or features, it sounds like we need a process change if it's possible to go 40 minutes with a task not being abloe to be  worked because  the develop branch is red!  Whether that's reading tasks from staging, or pushing them directly to develop or something else.
+<!-- END SOURCE -->
