@@ -1,6 +1,7 @@
 //! The lint's passes (feature 451 T325): a crate that names itself in its `[dev-dependencies]` is linted a third time with none read.
 //! And their lanes (feature 451 T355): a pass told to compile its crate alone - its own key standing in the target directory and no
-//! input newer than it - takes the small lane and never waits for a wide build slot; anything else a wide slot.
+//! input newer than it - takes the small lane and never waits for a wide build slot; since 461 T258 a pass told wide takes the lane
+//! too, its telling deciding only whether its key is kept.
 //! And the lints a red pass named (feature 462 T580): its `lint` line carries each clippy lint that fired with its count.
 
 use std::path::Path;
@@ -17,8 +18,9 @@ use crate::rustc::World;
 
 /// A fake cargo whose clippy calls fail while a file `fail` lies beside it.
 const FAILS: &str = "[ \"$1\" = clippy ] && [ -f \"$(dirname \"$0\")/fail\" ] && exit 101\nexit 0";
-pub(super) const WIDE: [&str; 2] = ["slot-tell 1", "slot-wait 1"];
 pub(super) const SMALL: [&str; 2] = ["slot-tell 0", "slot-small 0"];
+/// A pass told wide, in the lane all the same (461 T258).
+pub(super) const TOLD_WIDE: [&str; 2] = ["slot-tell 1", "slot-small 0"];
 
 /// Both wide slots under `dir`, held: a wide call of a lane world then runs without one at its ceiling, a `slot-wait 1` line.
 pub(super) fn both_held(dir: &Path) -> [Taken; 2] {
@@ -96,8 +98,8 @@ fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held(
     let dir = scratch("lint-lane");
     let world = lane_world(&root, "exit 0", &dir);
     let _held = both_held(&dir);
-    // the first lint in a target directory: each pass a wide slot, its key kept where it passes
-    assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, WIDE)));
+    // the first lint in a target directory: each pass told wide, in the lane all the same (461 T258), its key kept where it passes
+    assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
     let keys = world.target.join(DIR);
     assert!(keys.join("rust_a-lint--all-targets").is_file());
     assert!(keys
@@ -121,39 +123,64 @@ fn a_lint_told_alone_takes_the_lane_at_each_pass_while_both_wide_slots_are_held(
         0
     );
     assert!(keys.join("rust_a-test").is_file());
-    assert_eq!(lint(&world, &root, "three"), (0, passes_of(2, WIDE)));
+    assert_eq!(lint(&world, &root, "three"), (0, passes_of(2, TOLD_WIDE)));
 }
 
 #[test]
-fn a_changed_dependency_sends_the_lint_to_a_wide_slot_and_a_red_pass_told_alone_keeps_its_key() {
+fn a_lint_told_wide_takes_the_lane_and_never_a_wide_slot() {
+    // 461 T258: a pass told wide (the first in a target directory) is still serial - 1.2 threads mean in 461 T249 - so it takes the
+    // lane: with both wide slots held it writes no `slot-wait 1`, only its telling and its `slot-small 0`, and keeps its key
+    let (root, _) = fixture();
+    let dir = scratch("lint-told-wide");
+    let world = lane_world(&root, "exit 0", &dir);
+    let _held = both_held(&dir);
+    assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
+    assert!(world
+        .target
+        .join(DIR)
+        .join("rust_a-lint--all-targets")
+        .is_file());
+    let signed = std::fs::read_to_string(dir.join("small-0")).unwrap();
+    assert!(signed.ends_with("cargo clippy --quiet\n"));
+    // a lint `check` runs, told nothing: the lane too
+    let manifest = root.join("rust/a/Cargo.toml");
+    let before = phases(&root).len();
+    assert_eq!(check(&world, "lint", &manifest, false).code, 0);
+    let mut slots = since(&root, before);
+    slots.retain(|l| l != "slot-wait 0");
+    assert_eq!(slots, ["slot-small 0", "slot-small 0"]);
+}
+
+#[test]
+fn a_changed_dependency_tells_the_lint_wide_and_a_red_pass_told_alone_keeps_its_key() {
     let (root, _) = fixture();
     let dir = scratch("lint-wide");
     let world = lane_world(&root, FAILS, &dir);
     let _held = both_held(&dir);
-    assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, WIDE)));
+    assert_eq!(lint(&world, &root, "one"), (0, passes_of(2, TOLD_WIDE)));
     assert_eq!(lint(&world, &root, "two"), (0, passes_of(2, SMALL)));
-    // a dependency's content: wide, and the lint after it in the lane again
+    // a dependency's content: told wide, and the lint after it told alone again
     std::fs::write(root.join("rust/b/src/lib.rs"), "pub const M: u8 = 1;\n").unwrap();
-    assert_eq!(lint(&world, &root, "three"), (0, passes_of(2, WIDE)));
+    assert_eq!(lint(&world, &root, "three"), (0, passes_of(2, TOLD_WIDE)));
     assert_eq!(lint(&world, &root, "four"), (0, passes_of(2, SMALL)));
     // a dependency's time alone, its content as it was (a file put back)
     std::fs::write(root.join("rust/b/src/lib.rs"), "pub const M: u8 = 1;\n").unwrap();
-    assert_eq!(lint(&world, &root, "five"), (0, passes_of(2, WIDE)));
+    assert_eq!(lint(&world, &root, "five"), (0, passes_of(2, TOLD_WIDE)));
     // a red pass told alone stops the lint and keeps its key: no dependency moved, so the next lint is told alone again
     std::fs::write(world.target.join("fail"), "").unwrap();
     assert_eq!(lint(&world, &root, "six"), (1, passes_of(1, SMALL)));
     std::fs::remove_file(world.target.join("fail")).unwrap();
     assert_eq!(lint(&world, &root, "seven"), (0, passes_of(2, SMALL)));
-    // a red wide pass keeps no key of its own: the next lint's first pass is wide still
+    // a red pass told wide keeps no key of its own: the next lint's first pass is told wide still
     put(
         &root,
         "rust/a/Cargo.toml",
         &format!("{A_BUILDS_FROM_B}# c\n"),
     );
     std::fs::write(world.target.join("fail"), "").unwrap();
-    assert_eq!(lint(&world, &root, "eight"), (1, passes_of(1, WIDE)));
+    assert_eq!(lint(&world, &root, "eight"), (1, passes_of(1, TOLD_WIDE)));
     std::fs::remove_file(world.target.join("fail")).unwrap();
-    assert_eq!(lint(&world, &root, "nine"), (0, passes_of(2, WIDE)));
+    assert_eq!(lint(&world, &root, "nine"), (0, passes_of(2, TOLD_WIDE)));
     // a fresh run's lint is told like any other: cargo's fingerprints know nothing of it
     let fresh = world.map(|w| World {
         no_reuse: true,
@@ -172,30 +199,30 @@ fn all_three_passes_of_a_crate_that_names_itself_take_the_lane_each_by_its_own_k
     let dir = scratch("lint-three");
     let world = lane_world(&root, "exit 0", &dir);
     let _held = both_held(&dir);
-    assert_eq!(lint(&world, &root, "one"), (0, passes_of(3, WIDE)));
+    assert_eq!(lint(&world, &root, "one"), (0, passes_of(3, TOLD_WIDE)));
     assert_eq!(lint(&world, &root, "two"), (0, passes_of(3, SMALL)));
     let said = clippy(&world);
     assert!(said[5].starts_with(
         "clippy --quiet --lib --message-format=json-render-diagnostics --manifest-path"
     ));
-    // each pass by its own key: with the third's gone, the first two take the lane and the third a wide slot
+    // each pass by its own key: with the third's gone, the first two are told alone and the third wide
     let third = world.target.join(DIR).join("rust_a-lint--lib");
     std::fs::remove_file(&third).unwrap();
-    let mixed = [passes_of(2, SMALL), passes_of(1, WIDE)].concat();
+    let mixed = [passes_of(2, SMALL), passes_of(1, TOLD_WIDE)].concat();
     assert_eq!(lint(&world, &root, "three"), (0, mixed));
     assert!(third.is_file());
 }
 
 #[test]
-fn a_lint_outside_a_repository_is_told_nothing_and_takes_a_wide_slot() {
+fn a_lint_outside_a_repository_is_told_nothing_and_takes_the_lane() {
     let (root, _, _) = two_crates();
     let dir = scratch("lint-no-repository");
     let world = lane_world(&root, "exit 0", &dir);
     let _held = both_held(&dir);
     // no content id is read there, so a key would hold no file and stand whatever moved
-    let wide: Vec<String> = vec!["slot-wait 1".to_owned(); 2];
-    assert_eq!(lint(&world, &root, "one"), (0, wide.clone()));
-    assert_eq!(lint(&world, &root, "two"), (0, wide));
+    let lane: Vec<String> = vec!["slot-small 0".to_owned(); 2];
+    assert_eq!(lint(&world, &root, "one"), (0, lane.clone()));
+    assert_eq!(lint(&world, &root, "two"), (0, lane));
     assert!(!world.target.join(DIR).exists());
 }
 

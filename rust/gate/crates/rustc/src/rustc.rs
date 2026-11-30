@@ -308,7 +308,7 @@ fn tail(text: &str) -> &str {
 
 fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> Ran {
     match cmd {
-        // told nothing, so each pass a wide slot: a run's lint is `stepped`'s, which hands the run's content ids on (`lint.rs`)
+        // told nothing, so each pass told wide - in the small lane all the same (461 T258): a run's lint is `stepped`'s, which hands the run's content ids on (`lint.rs`)
         "lint" => lint::linted(world, manifest, None).0,
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {

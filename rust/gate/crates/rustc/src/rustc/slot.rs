@@ -40,7 +40,10 @@
 //! THE LINT IN THE LANE (feature 451 T355, `lint.rs`). A clippy pass that compiles one crate alone is under that class - 0.08-0.37
 //! GiB anonymous after a body edit, 0.66 GiB at the most, one to three `clippy-driver` at once, no link, measured 2026-11-27
 //! (`dev/measurements/2026-11-27/lint-memory/results.md`) - so each pass told so by its own key takes the same lane, in a test
-//! build's place and never beside one: the lane's width and budget are as they were.
+//! build's place and never beside one: the lane's width and budget are as they were. Since 461 T258 every pass takes it, told
+//! alone or not: a pass told wide ran 1.2 threads mean (3 at most, 0.30 GiB) and lint held 125.7 of 846 wide-held minutes in 7 h
+//! (461 T249, `dev/measurements/2026-11-30/build-slots/`). No other slot taker measured there runs under 2 threads mean (a test
+//! build 7.4, a coverage build 7.3, a test run 4.1, a coverage run 2.8; the tool build unmeasured), so the lint alone moved.
 //!
 //! THE LANE'S OVERFLOW (feature 451 T425). Of the 13 real lane waits from 2026-11-27 00:20Z to 03:56Z, 87.4 s, a wide slot stood
 //! free for 85.7 s (`dev/measurements/2026-11-27/slot-waits/results.md`). A build of the lane's class (1.42 GiB at the most) fits a

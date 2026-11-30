@@ -1,4 +1,4 @@
-//! THE LINT'S PASSES, each in the lane it is told (feature 451 T325, T355). Clippy with `-D warnings`, twice a crate - its default
+//! THE LINT'S PASSES, each in the small lane (feature 451 T325, T355; 461 T258). Clippy with `-D warnings`, twice a crate - its default
 //! features and every feature - and a third time for a crate that names itself in its `[dev-dependencies]`.
 //!
 //! A PASS TOLD TO COMPILE ITS CRATE ALONE TAKES THE SMALL LANE (feature 451 T355), as a test build does (`kept/alone.rs`, feature
@@ -18,6 +18,17 @@
 //! keeps its key where it passes, so a red wide pass and each pass after it are wide at the next lint too. A pool tree's pre-warm
 //! runs each pass of each crate it warms and keeps its key where it passes (`prewarm.rs`, feature 451 T411), so a builder's first
 //! lint after a handout is told alone.
+//!
+//! EVERY PASS TAKES THE LANE, TOLD ALONE OR NOT (461 T258). A pass told wide - its key moved, a red wide pass before it, a first
+//! lint in a target directory, outside a repository - took a wide slot, and lint held 125.7 of the 846 wide-held minutes in
+//! 2026-11-30 04:43Z-11:43Z (628 holds, median 6.6 s, 90th 30.5, max 119.6) while a pass told wide after a `core` edit ran 1.2
+//! threads mean, 1 median, 3 at most, 2 `clippy-driver` at once and 0.30 GiB anonymous at most (461 T249,
+//! `dev/measurements/2026-11-30/build-slots/`, `holders.txt`, `runs.txt`): a slot whose builds burst to 22 cores held for one. So
+//! every pass takes the lane (`Told::lane_with`), and the telling now decides only whether its key is kept (and writes its
+//! `slot-tell` line, which still counts the passes told alone). Where the lane is held it takes a wide slot free at that instant,
+//! never a place in the wide queue (451 T425's overflow). A pass told wide compiles its changed dependencies too, under that
+//! lane's 1.42 GiB class by the one figure measured (0.30); a COLD pass (a target directory with no check units, which a pool
+//! tree's pre-warm fills first) is UNMEASURED - what would move it out of the lane is a cold pass measured over 1.42 GiB.
 //!
 //! Outside a repository no content id is read, so a key would hold no file and stand whatever moved: nothing is told there.
 //! A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.
@@ -95,7 +106,7 @@ pub(super) fn told(world: &World, words: &[&str], manifest: &Path, kept: &Kept) 
     Told::of(world, &name, manifest, kept, &keyed)
 }
 
-/// One pass, in the lane it is told by its own key (`inputs`: the run's content ids; none, or none read, is a wide slot), counted
+/// One pass, in the small lane (461 T258), told by its own key (`inputs`: the run's content ids; none, or none read, is told wide), counted
 /// (feature 451 T528, `phase::counted`): cargo's JSON asked for after the pass's words, so its key, named by them, is unmoved.
 fn pass(
     world: &World,
@@ -107,7 +118,7 @@ fn pass(
         .filter(|k| !k.git_dir.is_empty())
         .map_or_else(Told::wide, |k| told(world, words, manifest, k));
     let counted = [words, &[phase::JSON]].concat();
-    phase::counted(told.cargo_with(world, &counted, manifest, &DENY))
+    phase::counted(told.lane_with(world, &counted, manifest, &DENY))
 }
 
 /// The lint of `manifest`'s crate: a pass that fails is the answer, and no later pass runs. Its count is the passes' crates compiled
