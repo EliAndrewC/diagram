@@ -7,8 +7,10 @@
 //! The steps, in the clone:
 //! 1. refused, nothing done, unless `hand-in-base` is `staged` (at `origin` and `clone` a filing goes to main by
 //!    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
-//!    unfinished work (`unfinished::refusals`) or where `staging` does not exist;
-//! 2. the clone's tracked changes, and the new paths `FILES` names, committed on its HEAD as `MSG` (refused with none given);
+//!    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
+//! 2. the clone's tracked changes, the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`: 464 T81
+//!    stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the new paths `FILES` names,
+//!    committed on its HEAD as `MSG` (refused with none given);
 //! 3. that HEAD brought under `staging` by the swap (`branches::advance`, the one function that moves it): a fast-forward where
 //!    `staging`'s tip is already HEAD's ancestor, else HEAD merged onto the tip by the taking of main's rules and verified end
 //!    (`take_main::merge_as`) - so the clone's HEAD is always an ancestor of `staging` after, and what is unfiled is
@@ -25,10 +27,11 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Base;
+use l7r_shared::speckit::archive;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::take_main::{self, common_dir, TAKE_TRIES};
-use super::unfinished::{git, lines, refusals};
+use super::unfinished::{git, lines, refusals_sparing};
 
 /// A filing's end: `staging`'s tip before, its tip after and how it got there - or the files that stop.
 type Filed = Result<(String, String, String), Vec<String>>;
@@ -59,6 +62,26 @@ fn must(tree: &Path, args: &[&str]) -> Result<String, String> {
     Ok(out.trim().to_owned())
 }
 
+/// Whether a staged `path` is the tick's own archive write (464 T81 stages them; 464 T95): a feature directory's `plan-done.md`,
+/// `tasks-done.md` or anything under its `archive/` ([`l7r_shared::speckit::archive::WRITTEN`]) - committed by step 2 with `MSG`, as
+/// tracked changes are, where any other staged path is a commit somebody began and refuses.
+fn the_tick_s(path: &str) -> bool {
+    let mut parts = path.splitn(3, '/');
+    let (Some("specs"), Some(feature), Some(rest)) = (parts.next(), parts.next(), parts.next())
+    else {
+        return false;
+    };
+    let under = |dir: &str| rest.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+    !feature.is_empty()
+        && archive::WRITTEN.iter().any(|w| {
+            if *w == archive::DIR {
+                under(w)
+            } else {
+                rest == *w
+            }
+        })
+}
+
 /// Why the clone at `tree` files nothing yet (step 1), none where it may.
 fn ground(tree: &Path) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
@@ -71,7 +94,7 @@ fn ground(tree: &Path) -> Result<Option<String>, String> {
     if Path::new(&own) != common {
         return Ok(Some(format!("{} is a linked tree, not the clone - a builder's tree hands in by make builder-done; file from the clone", tree.display())));
     }
-    let open = refusals(tree)?;
+    let open = refusals_sparing(tree, &the_tick_s)?;
     if !open.is_empty() {
         return Ok(Some(format!(
             "unfinished work in the clone: {}",

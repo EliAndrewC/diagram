@@ -205,6 +205,22 @@ pub(super) fn index_paths(root: &Path) -> Result<(Vec<String>, Vec<String>), Str
 
 /// [`refusals`], and the unmerged paths it read: what the no-commit form's verified end asks of both at once (462 T594).
 pub(super) fn asked_of(root: &Path) -> Result<(Vec<String>, Vec<String>), String> {
+    asked_sparing(root, &|_| false)
+}
+
+/// [`refusals`], but a staged path `spared` names is no commit somebody began: what `make file-staged` commits with its MSG, the
+/// tick's own archive writes (464 T95; [`super::file_staged`]). Spared paths still count in an in-progress operation's line.
+pub(super) fn refusals_sparing(
+    root: &Path,
+    spared: &dyn Fn(&str) -> bool,
+) -> Result<Vec<String>, String> {
+    Ok(asked_sparing(root, spared)?.0)
+}
+
+fn asked_sparing(
+    root: &Path,
+    spared: &dyn Fn(&str) -> bool,
+) -> Result<(Vec<String>, Vec<String>), String> {
     let dir = git_dir(root)?;
     let tree = root.display();
     let (unmerged, staged) = index_paths(root)?;
@@ -248,6 +264,7 @@ pub(super) fn asked_of(root: &Path) -> Result<(Vec<String>, Vec<String>), String
             names = shown(&unmerged)
         ));
     }
+    let staged: Vec<String> = staged.into_iter().filter(|p| !spared(p)).collect();
     if !staged.is_empty() {
         stops.push(format!(
             "{} staged path(s) stand uncommitted in {tree} ({names}) - commit them: `git -C {tree} commit -m \"<what they are>\"` (or unstage them: `git -C {tree} restore --staged -- {names}`)",

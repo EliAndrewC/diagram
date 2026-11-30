@@ -301,3 +301,106 @@ fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
         said.stderr
     );
 }
+
+#[test]
+fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_path_still_refuses()
+{
+    // 464 T95: a tick git-adds its archive writes (464 T81); a filing takes them as it takes tracked changes
+    let w = World::new("file-staged-tick", STAGED);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    put(&w.root, "specs/451-x/tasks-done.md", "- [x] T1 one\n");
+    put(&w.root, "specs/451-x/plan-done.md", "## T1\n");
+    put(&w.root, "specs/451-x/archive/index.json", "{}\n");
+    put(&w.root, "specs/451-x/archive/plan-done-001.md", "## T0\n");
+    git(
+        &w.root,
+        &[
+            "add",
+            "--",
+            "specs/451-x/tasks-done.md",
+            "specs/451-x/plan-done.md",
+            "specs/451-x/archive",
+        ],
+    );
+    let said = file(&w.root, "451: T1 ticked", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("one just committed"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T1 ticked"
+    );
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        "specs/451-x/archive/index.json\nspecs/451-x/archive/plan-done-001.md\nspecs/451-x/plan-done.md\nspecs/451-x/tasks-done.md\nspecs/451-x/tasks.md"
+    );
+    // a staged path that is not the tick's - beside one that is - refuses as before, naming it alone
+    put(&w.root, "specs/451-x/archive/index.json", "{\"a\": 1}\n");
+    put(&w.root, "rust/lib.rs", "fn s() {}\n");
+    put(&w.root, "specs/451-x/archive-notes.md", "not the archive\n");
+    git(
+        &w.root,
+        &[
+            "add",
+            "--",
+            "specs/451-x/archive/index.json",
+            "rust/lib.rs",
+            "specs/451-x/archive-notes.md",
+        ],
+    );
+    let before = w.rev(STAGING);
+    let said = file(&w.root, "file it", &[], None);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(
+        said.stderr
+            .contains("unfinished work in the clone: 2 staged path(s) stand uncommitted"),
+        "{}",
+        said.stderr
+    );
+    assert!(
+        said.stderr.contains("rust/lib.rs") && said.stderr.contains("archive-notes.md"),
+        "{}",
+        said.stderr
+    );
+    assert!(!said.stderr.contains("index.json"), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), before);
+    // a tick-shaped path outside a feature directory is not the tick's
+    git(&w.root, &["reset", "-q"]);
+    put(&w.root, "plan-done.md", "x\n");
+    git(&w.root, &["add", "--", "plan-done.md"]);
+    let said = file(&w.root, "file it", &[], None);
+    assert!(
+        said.stderr.contains("1 staged path(s) stand uncommitted"),
+        "{}",
+        said.stderr
+    );
+}
+
+#[test]
+fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone() {
+    use super::the_tick_s;
+    for yes in [
+        "specs/464-x/plan-done.md",
+        "specs/464-x/tasks-done.md",
+        "specs/464-x/archive/index.json",
+        "specs/464-x/archive/plan-review/T1.json",
+    ] {
+        assert!(the_tick_s(yes), "{yes}");
+    }
+    for no in [
+        "specs/464-x/tasks.md",
+        "specs/464-x/archive",
+        "specs/464-x/archived/a.md",
+        "specs//plan-done.md",
+        "specs/plan-done.md",
+        "plan-done.md",
+        "docs/464-x/plan-done.md",
+        "specs/464-x/sub/plan-done.md",
+    ] {
+        assert!(!the_tick_s(no), "{no}");
+    }
+}
