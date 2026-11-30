@@ -28,6 +28,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         command: format!("make builder-brief T={task} F={key}"),
         perf,
         bugfix,
+        blocking: false,
         benefit: None,
     }
 }
@@ -631,3 +632,83 @@ fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_eve
 // GUARD_EDIT_OK: feature 464 T37 - the work whose hand-in is on origin/main, its box open
 mod benefit;
 mod on_main;
+
+/// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
+/// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,
+/// 2026-11-29: "this is blocking EVERYTHING"); its tag is read as the bugfix tag is, among the tags after the id.
+#[test]
+fn a_blocking_task_ranks_above_every_class_and_every_form() {
+    assert!(blocking("[blocking] a red review stops the runner"));
+    assert!(blocking("[bugfix] [blocking] after another tag"));
+    assert!(!blocking("names a [blocking] tag in its prose"));
+    assert!(!blocking("[bugfix] only"));
+    let blocked = |key: &str, task: &str| Work {
+        blocking: true,
+        ..work(key, task, Source::Unlisted(9), false, false)
+    };
+    let p = parse(&format!(
+        "class perf{WORDS}\nclass bugfix{WORDS}\n461 all{WORDS}\n462 floor 1{WORDS}\n"
+    ))
+    .unwrap();
+    let w = || {
+        vec![
+            work("462", "T1", Source::Entry(1), false, false),
+            work("461", "T2", Source::Entry(1), false, false),
+            work("451", "T3", Source::Entry(1), true, false),
+            work("451", "T4", Source::Entry(2), false, true),
+            blocked("464", "T113"),
+        ]
+    };
+    let r = rank(&p, w(), &[], "461");
+    assert_eq!(
+        names(&r),
+        vec!["464 T113", "451 T3", "451 T4", "462 T1", "461 T2"]
+    );
+    assert_eq!(r[0].class, Some(Class::Blocking));
+    assert_eq!(r[0].why, "class blocking first, then feature 464 (share)");
+    // `class none` ranks no class of the record's, but blocking work still stands first
+    let none = parse(&format!("class none{WORDS}\n")).unwrap();
+    assert_eq!(names(&rank(&none, w(), &[], ""))[0], "464 T113");
+    // a blocking task that is also a bugfix ranks as blocking
+    let mut both = w();
+    both[4].bugfix = true;
+    assert_eq!(rank(&p, both, &[], "")[0].class, Some(Class::Blocking));
+    // the record cannot name the class: its rank is no record's to move
+    let why = parse(&format!("class blocking{WORDS}\n")).unwrap_err();
+    let named = why.contains("line 1: class blocking is no record line");
+    assert!(named, "{why}");
+}
+
+/// 461 T228: an unlisted `[blocking]` task of a `share` feature no queue line names is put forward, first, by the one reader - as an
+/// unlisted bugfix is - and a brief for anything else departs from it.
+#[test]
+fn the_one_reader_names_an_unlisted_blocking_task_first() {
+    let (_dir, clone) = world(
+        "blocking",
+        &format!("class perf{WORDS}\nclass bugfix{WORDS}\n"),
+    );
+    put(
+        &clone.join("specs/464-develop-to-main-tier/tasks.md"),
+        "- [x] T01 landed\n- [ ] T113 [bugfix] [blocking] a red review stops the runner\n",
+    );
+    put(
+        &clone.join("specs/464-develop-to-main-tier/queue.txt"),
+        "T01 fix crates=- files=-\n",
+    );
+    let r = ranked(&clone, "462");
+    assert_eq!(
+        (
+            r.work[0].work.name(),
+            r.work[0].class,
+            r.work[0].work.command.as_str()
+        ),
+        (
+            "464 T113".to_owned(),
+            Some(Class::Blocking),
+            "make builder-brief T=T113 F=464 KIND=fix"
+        )
+    );
+    let (pick, me) = departs(&r, &clone, "462", &["T533".to_owned()]).unwrap();
+    assert_eq!((pick.work.name(), me.class), ("464 T113".to_owned(), None));
+    assert!(asked(&clone, "464", &["T113".to_owned()]).blocking);
+}

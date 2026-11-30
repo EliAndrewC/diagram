@@ -1,4 +1,4 @@
-//! `l7r-gate task-add <feature> [--section FILE] [--physical] [--performance] [--bugfix]` - `make task-add`: a task box, and its plan section,
+//! `l7r-gate task-add <feature> [--section FILE] [--physical] [--performance] [--bugfix] [--blocking]` - `make task-add`: a task box, and its plan section,
 //! filed with the next free id (feature 385 T64, plan D83). Ported whole from `scripts/task-add.py` by feature 449 T135
 //! (`ask:449-phase3-remainder`): the root and the feature's directory are the tick's own ([`crate::tick::repo_root`],
 //! [`crate::tick::spec_dir`]), asked in process where the Python ran `l7r-gate tick --resolve`; the section's template is the plan
@@ -320,9 +320,13 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     let performance = words.iter().any(|a| a == "--performance");
     // 461 T81 (FR-011): BUGFIX=1 tags the box `[bugfix]`, the process-bugfix class's one mark, which the scheduling policy reads
     let fix = words.iter().any(|a| a == "--bugfix");
+    // 461 T228: BLOCKING=1 tags it `[blocking]`, written first, the class the policy ranks above every other
+    let block = words.iter().any(|a| a == "--blocking");
     let mut args: Vec<String> = words
         .iter()
-        .filter(|a| !["--physical", "--performance", "--bugfix"].contains(&a.as_str()))
+        .filter(|a| {
+            !["--physical", "--performance", "--bugfix", "--blocking"].contains(&a.as_str())
+        })
         .cloned()
         .collect();
     let mut section = String::new();
@@ -337,10 +341,20 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     } else {
         title
     };
+    let blocked = format!(
+        "{} {title}",
+        l7r_shared::builder_queue::policy::BLOCKING_TAG
+    );
+    let title = if block && !title.is_empty() && !l7r_shared::builder_queue::policy::blocking(title)
+    {
+        blocked.as_str()
+    } else {
+        title
+    };
     if args.len() != 1 || title.is_empty() {
         return reply(
             String::new(),
-            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1]\n"
+            "usage: make task-add F=<feature> TITLE=\"<what the task does>\" [SECTION=<file with {T}>] [RESEARCH=physical] [PERF=1] [BUGFIX=1] [BLOCKING=1]\n"
                 .to_owned(),
             2,
         );
