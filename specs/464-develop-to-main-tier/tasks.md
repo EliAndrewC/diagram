@@ -49,3 +49,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T108 [bugfix] rust/gate/crates/lane/src/runner/check/tests.rs a_stop_that_cannot_leave_its_request_says_why flaked once under make crate-checks (2026-11-30, T97's closing half: stop exit 0 where 1 expected at line 153, the stop-request path a directory; 371 of 372 passed) while make quick on the same tree passed it - a timing race in stop(…, 0.1) to measure and fix
       research: rendering
+- [ ] T109 [bugfix] under the staged tiers make tick refuses a NOTE that says 'landed' whenever the clone holds commits not on origin/main ('the NOTE says landed, but Makefile is committed here and not on origin/main'), but the coordinator's clone always stands at staging's tip (464 T61's make file-staged), ahead of main with other tasks' work; the check should ask whether THIS task's own change is on origin/main (its done commit or patch-id, as 464 T97's repair-moot does), not whether the clone is level with main - 13 ticks refused so on 2026-11-30 ~05:20Z
+      research: rendering
