@@ -414,7 +414,7 @@ pub(super) fn owed(
         return Ok(false);
     }
     let features = features(todo);
-    let mixed = features.len() > 1;
+    let mixed = super::mixed(todo);
     let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
     let entry = repairs::Entry {
         feature: spec_of(tree, id, features.first().map_or("", String::as_str))?,

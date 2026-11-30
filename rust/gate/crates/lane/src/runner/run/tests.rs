@@ -198,14 +198,14 @@ impl World {
             &["commit", "-qm", &format!("{feature} {task}: work")],
         );
         let sha = git(&tree, &["rev-parse", "HEAD"]);
-        git(
-            &self.clone,
-            &[
-                "update-ref",
-                &format!("refs/l7r/done/{feature}-{task}"),
-                &sha,
-            ],
-        );
+        // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`, 464 T129) under its own feature's
+        for t in task.split(',') {
+            let (f, t) = l7r_shared::lane_log::own(feature, t);
+            git(
+                &self.clone,
+                &["update-ref", &format!("refs/l7r/done/{f}-{t}"), &sha],
+            );
+        }
         let line = json!({"utc": "2026-11-28T00:00:01Z", "event": "done", "handed_in": true, "detail": format!("{feature} {task}"), "commit": sha});
         let log = self.common.join(l7r_shared::builder_queue::LOG);
         let mut text = std::fs::read_to_string(&log).unwrap_or_default();

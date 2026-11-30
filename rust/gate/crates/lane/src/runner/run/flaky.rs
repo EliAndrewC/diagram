@@ -188,7 +188,7 @@ pub(super) fn alone(
     }
     l.append("flaky", &line(&passed, false))?;
     // each change's tasks named as the landing named them, `<feature>:<task>` in a set of several features (461 T101)
-    let mixed = features.len() > 1;
+    let mixed = super::mixed(todo);
     let changes: Vec<Change> = todo.iter().map(|h| change_of(tree, h, mixed)).collect();
     out.verdict = attribute::attribute(&reds, &changes);
     out.one_pass = super::fixup::one_pass(&reds);

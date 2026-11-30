@@ -845,7 +845,8 @@ struct LandArgs {
 
 impl LandArgs {
     fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
-        let features = features(todo);
+        // every feature the landing names, a task's own among them (464 T129): the first is the filing feature
+        let features = landing(todo);
         let specs = features
             .iter()
             .map(|f| spec_of(tree, id, f))
@@ -993,7 +994,7 @@ pub(crate) use fixup::holds as fixup_holds;
 pub use fixup::REF as BATCH_REF;
 use landed::ended_batch;
 pub(crate) use landed::landed_line;
-use names::{features, named, tokens};
+use names::{features, landing, mixed, named, tokens};
 
 #[cfg(test)]
 mod tests;

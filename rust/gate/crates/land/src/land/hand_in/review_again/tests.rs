@@ -77,3 +77,40 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     let other = vec!["T04".to_owned()];
     assert_eq!(refusal(&asked(&root, &other), &d, true), None);
 }
+
+/// 464 T129, finding f71 of lane-41's review: a repair spanning features (`9001 T01,9002:T03`, filed under 9001 once 9002's T03
+/// was ejected) is asked rule (iv) of 9002's T03 - its ejection and its section in 9002's plan - not of 9001's.
+#[test]
+fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
+    let dir = TempDir::new("review-again-spanning");
+    let root = dir.join("r");
+    std::fs::create_dir_all(&root).unwrap();
+    git(&root, &["init", "-q"]);
+    git(&root, &["config", "user.email", "t@t"]);
+    git(&root, &["config", "user.name", "t"]);
+    put(&root, "specs/9001-x/plan.md", "# Plan\n");
+    put(&root, "specs/9001-x/tasks.md", "- [ ] T01 the first\n");
+    put(&root, "specs/9002-y/plan.md", PLAN);
+    put(&root, "specs/9002-y/tasks.md", "- [ ] T03 the task\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9002 T03: the change"]);
+    let change = git(&root, &["rev-parse", "HEAD"]);
+    let common = root.join(".git");
+    let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9002 T03\", \"commit\": \"{change}\", \"handed_in\": true}}\n");
+    std::fs::write(common.join(l7r_shared::builder_queue::LOG), done).unwrap();
+    let eject =
+        serde_json::json!({"batch": "check-1", "change": change, "repair": "r6", "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    let d = root.join("specs/9001-x");
+    let tasks = vec!["T01".to_owned(), "9002:T03".to_owned()];
+    let why = refusal(&asked(&root, &tasks), &d, true)
+        .expect("9002 T03's section is the ejected change's");
+    let opens = "T03's plan section is the ejected change";
+    assert!(why.starts_with(opens), "{why}");
+    // 9001's own T03 is none of the ejected change's
+    let own = vec!["T03".to_owned()];
+    assert_eq!(refusal(&asked(&root, &own), &d, true), None);
+    // a feature with no spec directory in the tree asks nothing
+    let gone = vec!["9009:T03".to_owned()];
+    assert_eq!(refusal(&asked(&root, &gone), &d, true), None);
+}

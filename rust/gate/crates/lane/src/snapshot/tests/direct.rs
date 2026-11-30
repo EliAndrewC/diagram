@@ -344,6 +344,58 @@ fn the_direct_route_ticks_every_hand_in_it_put_on_main_and_drops_their_done_refs
     assert_eq!(done_refs_left(&w), "");
 }
 
+/// 464 T129: a repair spanning features (`77 T02,78:T01`, filed under 77 once 78's T01 was ejected, 464 T111) is read per
+/// feature on the direct route - its blocking task found in 78's tasks.md, and each task ticked in its own feature's.
+#[test]
+fn a_hand_in_spanning_features_is_blocking_by_its_other_feature_s_box_and_ticks_each_in_its_own() {
+    let (w, origin) = world("direct-spanning");
+    // 78's tasks.md on main from the start, its T01 box blocking
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(side.join("specs/78-y")).unwrap();
+    // each feature keeps a box open, so neither tick is its feature's last (which owes the closing check)
+    std::fs::write(
+        side.join("specs/78-y/tasks.md"),
+        format!("{BLOCKING}\n- [ ] T08 left open\n"),
+    )
+    .unwrap();
+    commit(
+        &side,
+        "specs/77-x/tasks.md",
+        "- [ ] T02 [bugfix] its own feature's part\n- [ ] T08 left open\n",
+    );
+    let sha = git(&side, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &sha]);
+    let line = serde_json::json!({"utc": "2026-11-30T00:00:00Z", "event": "done", "tree": "t", "detail": "77 T02,78:T01",
+        "commit": sha, "handed_in": true});
+    std::fs::write(
+        w.common.join(l7r_shared::builder_queue::LOG),
+        format!("{line}\n"),
+    )
+    .unwrap();
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    let main = bare_main(&origin);
+    assert_eq!(
+        git(&origin, &["rev-parse", &format!("{main}^")]),
+        sha,
+        "{l}"
+    );
+    assert_eq!(l["tasks"], serde_json::json!(["77 T02,78:T01"]));
+    assert_eq!(l["ticked"], serde_json::json!(["77 T02", "78 T01"]));
+    assert!(l["tick_why"].is_null(), "{l}");
+    assert!(main_boxes(&origin).contains("- [x] T02 [bugfix]"));
+    let done78 = git(
+        &origin,
+        &["show", "refs/heads/main:specs/78-y/tasks-done.md"],
+    );
+    assert!(done78.contains("- [x] T01 [blocking]"), "{done78}");
+}
+
 /// The `owed` lines of the direct route's ticks.
 fn tick_owed(w: &World) -> Vec<Value> {
     of(w, "owed")

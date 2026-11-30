@@ -41,11 +41,20 @@ pub(super) fn refusal(asked: &Asked, d: &Path, at_builder: bool) -> Option<Strin
     }
     let pool = lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let all = lane_log::hand_ins(&pool);
-    let now = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
     let name = d.file_name()?.to_string_lossy().into_owned();
     let key: String = name.chars().take_while(char::is_ascii_digit).collect();
     asked.tasks.iter().find_map(|task| {
-        let (h, repair) = lane_log::ejected_task(&all, &lane, &key, task)?;
+        // a task of another feature (`464:T82` of a repair filed under 462, 464 T129 f71) is asked of its own feature's ejection,
+        // and its section read from that feature's plan
+        let (feature, task) = lane_log::own(&key, task);
+        let d = if feature == key {
+            d.to_path_buf()
+        } else {
+            l7r_gate_task::tick::spec_dir(asked.tree, feature)?
+        };
+        let name = d.file_name()?.to_string_lossy().into_owned();
+        let now = std::fs::read_to_string(d.join("plan.md")).unwrap_or_default();
+        let (h, repair) = lane_log::ejected_task(&all, &lane, feature, task)?;
         let spec = format!("{}:specs/{name}/plan.md", h.commit);
         let (rc, then) = super::super::unfinished::git(asked.tree, &["show", &spec]).ok()?;
         if rc != 0 || !unchanged(&now, &then, task) {

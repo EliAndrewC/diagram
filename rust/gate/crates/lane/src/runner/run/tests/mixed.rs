@@ -172,3 +172,54 @@ fn a_mixed_batch_whose_push_fails_twice_files_an_integrate_entry_for_each_featur
     assert!(line
         .contains(" - 461 T01 filed as repair r1, 462 T01 filed as repair r2 (integrate, push: "));
 }
+
+/// 464 T129: a repair spanning features is handed in under its first change's feature, the other feature's task named
+/// `<feature>:<task>` (464 T111) - the landing is told both features, each task by its own (never `461:462:T02`), each ticked in its
+/// own tasks.md, and the status line names each under its feature.
+#[test]
+fn a_hand_in_s_task_of_another_feature_lands_and_ticks_as_that_feature_s() {
+    let w = world("lane-run-spanning");
+    let one = w.hand_in("461", "T01,462:T02", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert_eq!(lines[4]["landed"], json!([one]));
+    assert_eq!(
+        lines[5]["line"],
+        "lane: batch lane-1 landed - 461 T01, 462 T02 (1 change(s), 1 run(s), 0 minutes)"
+    );
+    let attempt = std::fs::read_to_string(lines[2]["attempt"].as_str().unwrap()).unwrap();
+    assert!(
+        attempt.contains("land F=461 462 T=461:T01 462:T02 NOTE="),
+        "{attempt}"
+    );
+    assert!(w
+        .origin_holds("specs/461-x/tasks.md")
+        .starts_with("- [x] T01 one\n- [ ] T02 two\n"));
+    assert_eq!(
+        w.origin_holds("specs/462-y/tasks.md"),
+        "- [ ] T01 one\n- [x] T02 two"
+    );
+    assert!(w.refs().is_empty());
+}
+
+/// 464 T129: such a hand-in whose every task `origin/main` already ticks, each in its own feature, reads as landed with no run.
+#[test]
+fn a_hand_in_s_task_of_another_feature_is_read_landed_by_its_own_feature_s_tick() {
+    let w = world("lane-run-spanning-ticked");
+    let one = w.hand_in("461", "T01,462:T02", "a.txt", "a\n");
+    for (spec, text) in [
+        ("specs/461-x/tasks.md", "- [x] T01 one\n- [ ] T02 two\n- [ ] T03 three\n- [ ] T04 four\n- [ ] T05 five\n- [ ] T06 six\n- [ ] T07 seven\n"),
+        ("specs/462-y/tasks.md", "- [ ] T01 one\n- [x] T02 two\n"),
+    ] {
+        put(&w.clone, spec, text);
+    }
+    git(&w.clone, &["commit", "-qam", "ticked by hand"]);
+    git(&w.clone, &["push", "-q", "origin", "HEAD:main"]);
+    let hand_ins = l7r_shared::lane_log::hand_ins(&l7r_shared::lane_log::lines_of(
+        &w.common.join(l7r_shared::builder_queue::LOG),
+    ));
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    let landed = log::landed_on(&w.clone, "origin/main", &hand_ins, &[]);
+    assert!(landed.contains(&one), "{landed:?}");
+}

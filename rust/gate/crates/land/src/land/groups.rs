@@ -78,7 +78,7 @@ pub(super) fn parse(
         }
     }
     if names.len() < 2 {
-        return Ok(vec![(names.pop().unwrap_or_default(), tasks.to_vec())]);
+        return Ok(one(&names.pop().unwrap_or_default(), tasks));
     }
     let form = format!(
         "in a landing of several features each task is <feature>:<task>, the feature as F= names it (make land F=\"{}\" T=\"{}:T01 ...\")",
@@ -105,6 +105,27 @@ pub(super) fn parse(
         ));
     }
     Ok(out)
+}
+
+/// One feature's landing: every task as written, but a `<feature>:<task>` as ITS OWN feature's (464 T129;
+/// `l7r_shared::lane_log::own`) - `F=`'s own qualified read as its plain id, another feature's (a repair spanning features, briefed
+/// `T=T621,464:T82 F=462` by 464 T111) its own group after `F=`'s, so its tick looks in its own tasks.md. WHY: this took every task as
+/// written, so `make land F=462 T="T621 464:T82"` looked for `464:T82` in 462's tasks.md.
+fn one(feature: &str, tasks: &[String]) -> Vec<(String, Vec<String>)> {
+    let mut out: Vec<(String, Vec<String>)> = vec![(feature.to_owned(), Vec::new())];
+    for token in tasks {
+        let (f, t) = l7r_shared::lane_log::own(feature, token);
+        let i = out.iter().position(|(n, _)| n == f).unwrap_or_else(|| {
+            out.push((f.to_owned(), Vec::new()));
+            out.len() - 1
+        });
+        out[i].1.push(t.to_owned());
+    }
+    // `F=`'s group with no task of its own is dropped where another feature's holds one: the landing is that feature's
+    if out.len() > 1 && out[0].1.is_empty() {
+        out.remove(0);
+    }
+    out
 }
 
 /// The groups of a parsed landing: `prefix` qualifies only where there are several.

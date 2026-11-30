@@ -162,13 +162,15 @@ pub fn owed(
     // each (key, task)'s last hand-in: its commit, and where another built it (`Owed::inside`)
     let mut last: BTreeMap<(String, String), (String, Inside)> = BTreeMap::new();
     for h in hand_ins {
-        for t in &h.tasks {
-            last.insert((h.feature.clone(), t.clone()), (h.commit.clone(), None));
+        // each task by its own feature (464 T129 f71): `462 T621,464:T82` is 464 T82's hand-in, not `(462, 464:T82)`'s
+        let owned = h.owned();
+        for p in &owned {
+            last.insert(p.clone(), (h.commit.clone(), None));
         }
         let text = messages.get(&h.commit).map_or("", String::as_str);
         let by = format!("{} {}", h.feature, h.tasks.join(","));
         for (k, t, form) in inside(&h.feature, text) {
-            if !(k == h.feature && h.tasks.contains(&t)) {
+            if !owned.contains(&(k.clone(), t.clone())) {
                 last.insert((k, t), (h.commit.clone(), Some((by.clone(), form))));
             }
         }

@@ -793,6 +793,29 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }
 
+/// 464 T129, finding f71 of lane-41's review: 9001's T03 ejected, its repair handed in under another feature spanning both
+/// (`462 T621,9001:T03`, 464 T111's filing) - the tick of 9001 T03 that repair's landing makes is not refused.
+#[test]
+fn an_ejected_task_is_ticked_by_a_repair_handed_in_under_another_feature() {
+    let dir = repo("ejected-spanning");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let common = root.join(".git");
+    let a = "aaaaaaaaaa1111111111111111111111111111111";
+    let b = "bbbbbbbbbb2222222222222222222222222222222";
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let done = |detail: &str, sha: &str| {
+        format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"{detail}\", \"commit\": \"{sha}\", \"handed_in\": true}}\n")
+    };
+    std::fs::write(&pool, done("9001 T03", a)).unwrap();
+    let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
+    assert_eq!(tick(&ask(&root, &d, "T03", "n"), true, false).code, 2);
+    std::fs::write(&pool, done("9001 T03", a) + &done("462 T621,9001:T03", b)).unwrap();
+    let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(ticked.code, 0, "{}", ticked.stderr);
+}
+
 /// 464 T97: an ejected task whose repair `make repair-moot` answered (its change already on main) is ticked with no repair hand-in.
 #[test]
 fn an_ejected_task_whose_repair_is_moot_is_ticked() {

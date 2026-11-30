@@ -164,7 +164,20 @@ pub(super) fn ejections(
     }
     let pool = crate::lane_log::lines_of(&common.join(LOG));
     let all = crate::lane_log::hand_ins(&pool);
-    let ours: Vec<&crate::lane_log::HandIn> = all.iter().filter(|h| h.feature == key).collect();
+    // each hand-in with its tasks of this feature, each read by its own feature (464 T129 f71): a repair spanning features
+    // (`462 T621,464:T82`) is 464's T82's hand-in, so it answers that ejection; a hand-in with none is not ours
+    let mine = |h: &crate::lane_log::HandIn| -> Vec<String> {
+        h.owned()
+            .into_iter()
+            .filter(|(f, _)| f == key)
+            .map(|(_, t)| t)
+            .collect()
+    };
+    let ours: Vec<(&crate::lane_log::HandIn, Vec<String>)> = all
+        .iter()
+        .map(|h| (h, mine(h)))
+        .filter(|(_, ts)| !ts.is_empty())
+        .collect();
     // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more
     let moot = |c: &str| {
         lane.iter()
@@ -173,8 +186,8 @@ pub(super) fn ejections(
             .and_then(|l| l["repair"].as_str())
             .is_some_and(|r| crate::lane_log::mooted(&pool, r).is_some())
     };
-    for h in &ours {
-        for t in &h.tasks {
+    for (_, tasks) in &ours {
+        for t in tasks {
             if let Some((e, repair)) = crate::lane_log::ejected_task(&all, &lane, key, t) {
                 if !moot(&e.commit) {
                     ejected.insert(t.clone(), repair);
@@ -184,18 +197,18 @@ pub(super) fn ejections(
     }
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let tasks_md = format!("specs/{name}/tasks.md");
-    for h in ours
+    for (h, tasks) in ours
         .iter()
-        .filter(|h| crate::lane_log::ejected(&h.commit, &lane) && !moot(&h.commit))
+        .filter(|(h, _)| crate::lane_log::ejected(&h.commit, &lane) && !moot(&h.commit))
     {
-        let Some(task) = h.tasks.iter().find(|t| !ticked.contains(*t)) else {
+        let Some(task) = tasks.iter().find(|t| !ticked.contains(*t)) else {
             continue;
         };
         let newest = ours
             .iter()
             .rev()
-            .find(|o| o.tasks.contains(task))
-            .map_or(h.commit.as_str(), |o| o.commit.as_str());
+            .find(|(_, ts)| ts.contains(task))
+            .map_or(h.commit.as_str(), |(o, _)| o.commit.as_str());
         let answered = newest != h.commit
             && !crate::lane_log::ejected(newest, &lane)
             && git_ok(
@@ -208,7 +221,7 @@ pub(super) fn ejections(
         }
         let diff =
             git_ok(clone, &["show", "--format=", &h.commit, "--", &tasks_md]).unwrap_or_default();
-        for f in filed_in(&diff).into_iter().filter(|f| !h.tasks.contains(f)) {
+        for f in filed_in(&diff).into_iter().filter(|f| !tasks.contains(f)) {
             filed.entry(f).or_insert_with(|| task.clone());
         }
     }

@@ -276,3 +276,40 @@ fn the_2026_11_30_case_a_hand_in_on_staging_or_develop_is_passed_over_and_owed_i
     );
     assert!(names(&r.work).contains(&"462 T604".to_owned()));
 }
+
+/// 464 T129, finding f71 of lane-41's review: a repair spanning features (`462 T621,464:T82`) is 464 T82's last hand-in, so its
+/// landing on main owes 464's T82 its tick, keyed `(464, T82)` - not `(462, 464:T82)`, which left the ejected 464 T82 hand-in last.
+#[test]
+fn a_spanning_repair_on_main_owes_the_other_feature_s_task_its_tick() {
+    use crate::lane_log::HandIn;
+    let h = |feature: &str, tasks: &[&str], commit: &str| HandIn {
+        feature: feature.into(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        commit: commit.into(),
+        at: String::new(),
+        repair_of: None,
+        build_half: false,
+    };
+    let hand_ins = [
+        h("464", &["T82"], "a1"),
+        h("462", &["T621", "464:T82"], "b2"),
+    ];
+    let open: BTreeMap<String, Vec<String>> = [
+        ("462".to_owned(), vec!["T621".to_owned()]),
+        ("464".to_owned(), vec!["T82".to_owned()]),
+    ]
+    .into();
+    let at: BTreeMap<String, super::super::on_main::At> =
+        [("b2".to_owned(), super::super::on_main::At::Main)].into();
+    let owed = super::super::on_main::owed(&hand_ins, &open, &BTreeMap::new(), &at);
+    let named: Vec<String> = owed
+        .iter()
+        .map(|o| format!("{} {} {}", o.key, o.task, o.commit))
+        .collect();
+    assert_eq!(named, ["462 T621 b2", "464 T82 b2"]);
+    // a message's `Built here:` names no task the hand-in hands in itself, by its own feature
+    let messages: BTreeMap<String, String> =
+        [("b2".to_owned(), "462 T621\n\nBuilt here: T621\n".to_owned())].into();
+    let owed = super::super::on_main::owed(&hand_ins, &open, &messages, &at);
+    assert!(owed.iter().all(|o| o.inside.is_none()), "{owed:?}");
+}

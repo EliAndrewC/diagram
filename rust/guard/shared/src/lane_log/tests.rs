@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 use super::{
-    batches, hand_ins, names, on_lane, state, state_of, waiting_unasked, Batch, BatchState, HandIn,
-    HandInState, World, REVIEW_FIELD,
+    batches, hand_ins, names, on_lane, own, state, state_of, waiting_unasked, Batch, BatchState,
+    HandIn, HandInState, World, REVIEW_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -527,4 +527,56 @@ fn a_moot_repair_is_named_by_its_moot_line() {
     assert_eq!(mooted(&pool, "r6"), None);
     assert_eq!(mooted(&pool, "r7"), None);
     assert_eq!(mooted(&pool, ""), None);
+}
+
+/// 464 T129: a hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.
+#[test]
+fn a_qualified_task_of_a_hand_in_is_read_as_its_own_feature_s() {
+    let h = hand_in("462", &["T621", "464:T82", "462:T05"], A);
+    let owned: Vec<(String, String)> = h.owned();
+    let pairs: Vec<(&str, &str)> = owned
+        .iter()
+        .map(|(f, t)| (f.as_str(), t.as_str()))
+        .collect();
+    assert_eq!(pairs, [("462", "T621"), ("464", "T82"), ("462", "T05")]);
+    assert_eq!(own("462", ":T01"), ("462", ":T01"));
+    // a later hand-in of 464's T82 shares it with the repair's; 462's T82 does not
+    assert!(hand_in("464", &["T82"], B).shares(&h));
+    assert!(!hand_in("462", &["T82"], B).shares(&h));
+    assert!(!hand_in("464", &["T621"], B).shares(&h));
+    assert!(super::superseded(
+        &h,
+        &[h.clone(), hand_in("464", &["T82"], B)]
+    ));
+    assert_eq!(own("462", "464:"), ("462", "464:"));
+}
+
+/// 464 T129, finding f71 of lane-41's review: a repair spanning features (`462 T621,464:T82`, filed under 462 once 464's T82 was
+/// ejected, 464 T111) is the newest hand-in of 464's T82, so it answers that ejection - and the tick of 464 T82 it lands is not
+/// refused - while 462's own T82 is none of its tasks.
+#[test]
+fn a_repair_spanning_features_answers_the_other_feature_s_ejected_task() {
+    use super::ejected_task;
+    let pool = [done("u1", "464 T82", A), done("u2", "462 T82", C)];
+    let eject =
+        json!({"event": "eject", "batch": "check-1", "change": A, "repair": "r9", "why": "red"});
+    let log = [eject];
+    let before = hand_ins(&pool);
+    let (h, repair) =
+        ejected_task(&before, &log, "464", "T82").expect("464 T82's hand-in is ejected");
+    assert_eq!((h.commit.as_str(), repair.as_str()), (A, "r9"));
+    let after = hand_ins(&[
+        pool[0].clone(),
+        pool[1].clone(),
+        done("u3", "462 T621,464:T82", B),
+    ]);
+    assert_eq!(ejected_task(&after, &log, "464", "T82"), None);
+    assert_eq!(ejected_task(&after, &log, "462", "T82"), None);
+    // the spanning hand-in, ejected in its turn, is 464 T82's newest and ejected
+    let again =
+        [json!({"event": "eject", "batch": "check-2", "change": B, "repair": "r10", "why": "red"})];
+    let (h, repair) = ejected_task(&after, &again, "464", "T82").expect("the repair is ejected");
+    assert_eq!((h.commit.as_str(), repair.as_str()), (B, "r10"));
+    assert!(ejected_task(&after, &again, "462", "T621").is_some());
+    assert_eq!(ejected_task(&after, &again, "462", "464:T82"), None);
 }
