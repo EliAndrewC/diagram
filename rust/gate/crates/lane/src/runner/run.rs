@@ -845,15 +845,13 @@ struct LandArgs {
 
 impl LandArgs {
     fn of(tree: &Path, id: &str, todo: &[&HandIn]) -> Result<Self, String> {
-        // every feature the landing names, a task's own among them (464 T129): the first is the filing feature
-        let features = landing(todo);
+        // the features and tasks it ticks, each hand-in's its message completes (461 T250): the first feature is the filing one
+        let (features, mixed, tasks) = ticked(tree, todo);
         let specs = features
             .iter()
             .map(|f| spec_of(tree, id, f))
             .collect::<Result<Vec<_>, _>>()?;
-        let mixed = features.len() > 1;
         let shas: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
-        let tasks: Vec<String> = todo.iter().flat_map(|h| tokens(h, mixed)).collect();
         Ok(Self {
             spec: specs.into_iter().next().unwrap_or_default(),
             mixed,
@@ -994,7 +992,7 @@ pub(crate) use fixup::holds as fixup_holds;
 pub use fixup::REF as BATCH_REF;
 use landed::ended_batch;
 pub(crate) use landed::landed_line;
-use names::{features, landing, mixed, named, tokens};
+use names::{features, mixed, named, ticked, tokens};
 
 #[cfg(test)]
 mod tests;

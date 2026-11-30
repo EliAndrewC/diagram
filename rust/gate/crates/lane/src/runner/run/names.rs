@@ -5,8 +5,16 @@
 //! task named `<feature>:<task>` (464 T111, `l7r_shared::lane_log::own`) - so the landing's features ([`landing`]), its status line
 //! ([`named`]) and its `T=` ([`tokens`]) read each task under its own feature, never `462:464:T82` or 464's T82 in 462's tasks.md.
 //! [`features`] stays the hand-ins' own: a repair entry is filed under the feature its change was handed in under (T111's rule).
+//!
+//! WHAT A BATCH TICKS IS WHAT ITS HAND-INS COMPLETE (461 T250): the landing's `F=` and `T=` are read from [`ticked`], each hand-in
+//! narrowed to the tasks its commit's message completes (`direct::completed`, 461 T247's reader) - so a measurement's `Leaves open:`
+//! task is never ticked by its batch, as T247 made the other-route and direct-route ticks. The rest (a change's tasks for attribution,
+//! a fix-up's entry, the status line) keep the done line's: a row names a task of `T=`, a superset of which still finds its change.
+
+use std::path::Path;
 
 use super::HandIn;
+use crate::snapshot::direct;
 
 /// The features of `set`, each once, in the order their first change stands: the features the hand-ins were handed in under.
 pub(super) fn features(set: &[&HandIn]) -> Vec<String> {
@@ -57,4 +65,26 @@ pub(super) fn named(set: &[&HandIn]) -> String {
 pub(super) fn tokens(h: &HandIn, mixed: bool) -> Vec<String> {
     let token = |(f, t): (String, String)| if mixed { format!("{f}:{t}") } else { t };
     h.owned().into_iter().map(token).collect()
+}
+
+/// The landing's `F=` features, whether they are several and its `T=` tasks ([`landing`], [`tokens`]) over `set` with each hand-in
+/// narrowed to the tasks its commit's message completes, read in `tree` (461 T250). A hand-in left with none names no task and no
+/// feature: `make land` refuses an `F=` feature `T=` names no task of, and an empty `T=`. Where EVERY hand-in is left with none the
+/// done lines' tasks are named, as before T250 - a landing with no task to tick is a usage refusal, which would stop the lane over a
+/// set that is otherwise green (the algorithmically easier route; that case's tickless landing is filed apart).
+pub(super) fn ticked(tree: &Path, set: &[&HandIn]) -> (Vec<String>, bool, Vec<String>) {
+    let narrowed: Vec<HandIn> = set
+        .iter()
+        .map(|h| direct::completed(tree, h))
+        .filter(|h| !h.tasks.is_empty())
+        .collect();
+    let named: Vec<&HandIn> = if narrowed.is_empty() {
+        set.to_vec()
+    } else {
+        narrowed.iter().collect()
+    };
+    let features = landing(&named);
+    let mixed = features.len() > 1;
+    let tasks = named.iter().flat_map(|h| tokens(h, mixed)).collect();
+    (features, mixed, tasks)
 }

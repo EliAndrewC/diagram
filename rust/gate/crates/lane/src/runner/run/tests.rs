@@ -959,6 +959,7 @@ fn a_resumed_batch_whose_push_had_failed_once_files_the_integrate_entry_at_its_n
 }
 
 mod busy_gate;
+mod completes;
 mod conflict;
 mod fixup;
 mod flaky;
