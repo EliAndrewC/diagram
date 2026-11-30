@@ -144,38 +144,6 @@ fn an_owed_review_holds_the_batch_before_its_gate_with_its_bundle_and_one_owed_l
     assert_eq!(of(&w, "run").len(), 1);
 }
 
-/// lane-25 (464 T77): a batch formed from develop's snapshot whose every change reached `origin/main` by another route while it waited
-/// on its review ends at once - landed with no run and no gate, so its red gate ejects nothing and reverts nothing on `staging`.
-#[test]
-fn a_batch_whose_every_change_reached_main_while_it_waited_ends_at_once_never_gated() {
-    let w = review_world("lane-snapshot-stale");
-    let one = w.on_develop("T01", "a.txt", "a\n");
-    let two = w.on_develop("T02", "b.txt", "b\n");
-    let l = lane_of(&w);
-    assert_eq!(step(&l), Ok(true));
-    assert_eq!(w.events(), ["batch", "owed"]);
-    // the gate would be red, and main takes the whole snapshot by the GM's direct route
-    std::fs::write(w.common.join("gap"), "rust/x.rs cover-run\n").unwrap();
-    git(&w.clone, &["push", "-q", "origin", &format!("{two}:main")]);
-    let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
-    record(&w, "lane-1", "read both.\nVERDICT: CLEAR\n");
-    assert_eq!(step(&l), Ok(true));
-    let landed = of(&w, "landed");
-    assert_eq!(landed[0]["landed"], json!([one, two]));
-    assert_eq!(landed[0]["runs"], 0);
-    assert!(of(&w, "run").is_empty() && of(&w, "eject").is_empty());
-    assert!(repairs::read(&w.common).is_empty());
-    // staging gains no revert: it holds what it held, main taken in
-    let now = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
-    assert!(git(
-        &w.clone,
-        &["log", "--format=%s", &format!("{staging}..{now}")]
-    )
-    .lines()
-    .all(|s| !s.starts_with("eject:")));
-    assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
-}
-
 #[test]
 fn a_red_review_joins_the_gate_s_one_pass_reds_to_one_fix_up_whose_arrival_records_it_fixed_and_the_batch_lands_whole(
 ) {

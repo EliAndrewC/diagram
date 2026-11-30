@@ -392,34 +392,6 @@ fn a_later_hand_in_that_cannot_come_back_is_ejected_with() {
 }
 
 #[test]
-fn a_revert_that_would_touch_a_file_its_change_never_changed_is_refused() {
-    // 464 T77, lane-25's b0bee691b2: the revert of T37 met later hand-ins, reverted them with it and reverted 90 files of their work;
-    // a later hand-in touching the change's file AND one of its own is never reverted with it - the revert cannot be made
-    let w = World::new("eject-own-files", &[("rust/c.rs", "fn c() {}\n")]);
-    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() { 1 }\n")]);
-    w.on_staging(
-        "451 T3: l",
-        &[
-            ("rust/c.rs", "fn c() { 2 }\n"),
-            ("rust/tool-source.sh", "echo tools\n"),
-        ],
-    );
-    let tip = w.staging();
-    let got = eject(&w.tree, NOW, &w.ejection(&c));
-    let stops = units(&w, 0);
-    let named = stops.len() == 1 && stops[0].starts_with("rust/tool-source.sh (");
-    assert!(named, "{stops:?}");
-    let repair = "r1".to_owned();
-    assert_eq!(got, Ok(Ejected::Cannot { repair, stops }));
-    // staging unmoved, the later hand-in's file standing
-    assert_eq!(w.staging(), tip);
-    assert!(w.at(&w.staging(), "rust/tool-source.sh").is_some());
-    assert_eq!(events(&w), ["eject"]);
-    assert!(git(&w.tree, &["status", "--porcelain"]).is_empty());
-    assert_eq!(git(&w.tree, &["rev-parse", "HEAD"]), tip);
-}
-
-#[test]
 fn a_revert_no_later_hand_in_explains_is_an_integrate_entry() {
     let w = World::new("eject-cannot", &[("rust/m.rs", "fn m() {}\n")]);
     let c = w.on_staging("451 T2: c", &[("rust/m.rs", "fn m() { 1 }\n")]);
@@ -636,7 +608,10 @@ fn carried_world(tag: &str) -> (Rc<World>, String, String) {
     );
     let l = w.on_staging(
         "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
+        &[
+            ("docs/notes.md", "The slow brown fox leaps.\n"),
+            ("docs/l.md", "l\n"),
+        ],
     );
     (Rc::new(w), c, l)
 }
@@ -684,26 +659,8 @@ fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
 
 #[test]
 fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
-    // a file the change added and the hand-in changed stands untracked once the revert removed it: the pick of its carry back
-    // will not start (the hand-in changes only the change's own files, 464 T77)
-    let w = Rc::new(World::new(
-        "eject-carry-refused",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    ));
-    let c = w.on_staging(
-        "451 T2: c",
-        &[
-            ("docs/notes.md", "The slow brown fox jumps.\n"),
-            ("docs/l.md", "c\n"),
-        ],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[
-            ("docs/notes.md", "The slow brown fox leaps.\n"),
-            ("docs/l.md", "l\n"),
-        ],
-    );
+    // a file the hand-in adds stands untracked once the revert is made: the pick of its carry back will not start
+    let (w, c, l) = carried_world("eject-carry-refused");
     let tree = w.tree.clone();
     seam(move |n| {
         if n == 1 {

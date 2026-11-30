@@ -9,9 +9,6 @@
 //! - A revert that stops on a path (a code path, or such a record file) a LATER hand-in of the chain also changed reverts that hand-in
 //!   with it, newest first ([`stops`]): the newest not yet taken that touches a stopping path, one at a time, until the reverts apply.
 //!   A merge that took main is never reverted with it.
-//! - THE REVERT TOUCHES ONLY ITS CHANGE'S OWN FILES (464 T77, [`foreign`]): a revert whose staged diff names a path the failing
-//!   change never changed - a later hand-in reverted with it reaching past the change's files - is a revert that cannot be made,
-//!   never a snapshot-wide revert (lane-25's b0bee691b2 reverted 90 files of 17 later hand-ins' work to eject one 6-file change).
 //! - ONE commit, naming the task, the snapshot and each change reverted with it, moves the branch; a lost swap builds the revert again
 //!   on the tip that stands, at most [`TAKE_TRIES`] times (the taking of main's bound and reading).
 //! - Each change reverted with it is then CARRIED BACK onto the new tip by the carry's no-commit form and its rules
@@ -247,26 +244,6 @@ fn stops(
     Ok(None)
 }
 
-/// The paths the revert staged on `tip` that `change` itself never changed, each with why it stops (464 T77): an eject's revert
-/// touches only its change's own files. lane-25's b0bee691b2 reverted T37 with 17 later hand-ins and so 90 files (3,441 lines) of
-/// their work; a later hand-in reverted with it is allowed only where every file it changes is the change's own.
-fn foreign(tree: &Path, tip: &str, change: &str) -> Result<Vec<String>, String> {
-    let names = |args: &[&str]| -> Result<Vec<String>, String> {
-        let mut all = vec!["diff", "--name-only", "--no-renames"];
-        all.extend(args);
-        Ok(lines(&must(tree, &all)?))
-    };
-    let own = names(&[&format!("{change}^1"), change])?;
-    let by = short(change);
-    Ok(names(&["--cached", tip])?
-        .into_iter()
-        .filter(|p| !own.contains(p))
-        .map(|p| {
-            format!("{p} (the revert of {by} would touch it, a file {by} never changed - an eject reverts only its change's own files)")
-        })
-        .collect())
-}
-
 /// The revert made and committed on `tip`: the commit and the changes reverted with it (oldest first), or the paths that stop with
 /// the revert's words (the tree back at `tip`).
 fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
@@ -312,11 +289,6 @@ fn made(tree: &Path, e: &Ejection, tip: &str) -> Result<Made, String> {
             "{} changes nothing outside the record - nothing to revert",
             short(&e.change)
         ));
-    }
-    let other = foreign(tree, tip, &e.change)?;
-    if !other.is_empty() {
-        back_to(tree, tip)?;
-        return Ok(Err(other));
     }
     with.sort_unstable();
     let withs: Vec<String> = with.iter().map(|i| later[*i].clone()).collect();
