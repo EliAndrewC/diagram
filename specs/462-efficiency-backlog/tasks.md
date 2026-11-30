@@ -270,3 +270,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T617 [perf] make task-time after T608 (callgrind 2026-11-27T02:00Z-05:00Z --back 6h, measured 2026-11-29: 43.7 -> 36.9 G): read_subagents 13.9 G - each transcript line is split and searched by str::contains five times (spent::usage_rows' "usage", then the four tool words in where_time/columns.rs read_subagents), contains 4.3 G and memchr 3.9 G; events::window::read copies each log whole twice (from_utf8_lossy 1.1 G, universal 1.1 G) before splitting; one pass over a transcript's lines and a borrowed read of a log that is already UTF-8 with no CR are the levers
       research: rendering
+- [ ] T618 lint red on HEAD in rust/gate/crates/reviews/src/reviews/tier_review.rs:254 (clippy many_single_char_names: 6 and 7 bindings, last touched by d4a827d581): every crate built on reviews (claims among them) fails make builder-checks BUILDER_LINT=1, found by T605 2026-11-29
+      research: rendering
+- [ ] T619 [perf] the claims walk after T605: claims triage-owed 1,865M instructions under callgrind (2026-11-29; valgrind hides SHA-NI, so sha256 shows its Rust rounds, 281M), of it index::rows_of 400M, reads::values_of_tokens 260M (context::Tables::refs_of_tokens 232M), the fancy_regex compiles at start 327M (l7r_shared::regex::build), units::items 245M (ITEM captures ~12k instructions a call) (rust/gate/crates/claims/src/claims/)
+      research: rendering

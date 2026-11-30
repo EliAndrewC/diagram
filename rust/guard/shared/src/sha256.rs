@@ -1,8 +1,6 @@
 //! SHA-256 (FIPS 180-4), for the one hash a guard writes into a file name (`pair-hooks`' bypass log: `<utc>-<sha256[:6]>.json`) -
 //! a few lines here rather than a crate for six hex digits.
 
-use std::fmt::Write as _;
-
 const K: [u32; 64] = [
     0x428a_2f98,
     0x7137_4491,
@@ -70,9 +68,155 @@ const K: [u32; 64] = [
     0xc671_78f2,
 ];
 
+/// The blocks of `data` (a whole number of 64-byte blocks) folded into the state: on the CPU's SHA instructions where it has them,
+/// else a round at a time. The rounds in Rust cost about 4,400 instructions a block, 290M of the claims walk's 2,206M; the SHA
+/// instructions about 150 (462 T605, callgrind 2026-11-29). `fast` is the detection's answer, given so a test runs both ways.
+fn compress_all(h: &mut [u32; 8], data: &[u8], fast: bool) {
+    #[cfg(target_arch = "x86_64")]
+    if fast {
+        // SAFETY: `fast` is true only where `sha_ni()` found every feature `ni::compress` enables
+        unsafe { ni::compress(h, data) };
+        return;
+    }
+    let _ = fast;
+    for block in data.chunks_exact(64) {
+        compress(h, block);
+    }
+}
+
+/// Whether this CPU has the SHA extensions and the SSE levels their rounds use, asked once.
+fn sha_ni() -> bool {
+    #[cfg(target_arch = "x86_64")]
+    {
+        static HAS: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+        *HAS.get_or_init(|| {
+            std::arch::is_x86_feature_detected!("sha")
+                && std::arch::is_x86_feature_detected!("sse4.1")
+                && std::arch::is_x86_feature_detected!("ssse3")
+        })
+    }
+    #[cfg(not(target_arch = "x86_64"))]
+    false
+}
+
+/// The rounds on the x86 SHA extensions (Intel's published sequence: the state held as ABEF and CDGH, four rounds a schedule word).
+#[cfg(target_arch = "x86_64")]
+mod ni {
+    use std::arch::x86_64::{
+        __m128i, _mm_add_epi32, _mm_alignr_epi8, _mm_blend_epi16, _mm_loadu_si128, _mm_set_epi64x,
+        _mm_sha256msg1_epu32, _mm_sha256msg2_epu32, _mm_sha256rnds2_epu32, _mm_shuffle_epi32,
+        _mm_shuffle_epi8, _mm_storeu_si128,
+    };
+
+    use super::K;
+
+    /// The state folded over `data`'s whole 64-byte blocks.
+    ///
+    /// # Safety
+    ///
+    /// The CPU has the `sha`, `sse2`, `ssse3` and `sse4.1` features.
+    #[target_feature(enable = "sha,sse2,ssse3,sse4.1")]
+    #[expect(
+        clippy::cast_ptr_alignment,
+        reason = "each pointer is read and written only by _mm_loadu_si128 and _mm_storeu_si128, which take any alignment"
+    )]
+    pub(super) unsafe fn compress(h: &mut [u32; 8], data: &[u8]) {
+        // each 32-bit word's bytes reversed: the message is big-endian
+        let swap = _mm_set_epi64x(0x0c0d_0e0f_0809_0a0b, 0x0405_0607_0001_0203);
+        // SAFETY: every load and store is of 16 bytes inside the 32-byte state, the 64-byte block or the 256-byte `K`
+        unsafe {
+            let at = h.as_mut_ptr().cast::<__m128i>();
+            let dcba = _mm_loadu_si128(at);
+            let efgh = _mm_shuffle_epi32(_mm_loadu_si128(at.add(1)), 0x1b);
+            let cdab = _mm_shuffle_epi32(dcba, 0xb1);
+            let mut abef = _mm_alignr_epi8(cdab, efgh, 8);
+            let mut cdgh = _mm_blend_epi16(efgh, cdab, 0xf0);
+            let k = K.as_ptr().cast::<__m128i>();
+            for block in data.chunks_exact(64) {
+                let (abef_was, cdgh_was) = (abef, cdgh);
+                let words = block.as_ptr().cast::<__m128i>();
+                let mut w =
+                    [0, 1, 2, 3].map(|i| _mm_shuffle_epi8(_mm_loadu_si128(words.add(i)), swap));
+                for i in 0..16 {
+                    let wi = if i < 4 {
+                        w[i]
+                    } else {
+                        let next = _mm_sha256msg2_epu32(
+                            _mm_add_epi32(
+                                _mm_sha256msg1_epu32(w[0], w[1]),
+                                _mm_alignr_epi8(w[3], w[2], 4),
+                            ),
+                            w[3],
+                        );
+                        w = [w[1], w[2], w[3], next];
+                        next
+                    };
+                    let t = _mm_add_epi32(wi, _mm_loadu_si128(k.add(i)));
+                    cdgh = _mm_sha256rnds2_epu32(cdgh, abef, t);
+                    abef = _mm_sha256rnds2_epu32(abef, cdgh, _mm_shuffle_epi32(t, 0x0e));
+                }
+                abef = _mm_add_epi32(abef, abef_was);
+                cdgh = _mm_add_epi32(cdgh, cdgh_was);
+            }
+            let feba = _mm_shuffle_epi32(abef, 0x1b);
+            let dchg = _mm_shuffle_epi32(cdgh, 0xb1);
+            _mm_storeu_si128(at, _mm_blend_epi16(feba, dchg, 0xf0));
+            _mm_storeu_si128(at.add(1), _mm_alignr_epi8(dchg, feba, 8));
+        }
+    }
+}
+
+/// One 64-byte block folded into the state, a round at a time: where the CPU has no SHA extensions.
+fn compress(h: &mut [u32; 8], block: &[u8]) {
+    let mut w = [0u32; 64];
+    for (i, word) in block.chunks_exact(4).enumerate() {
+        w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+    }
+    for i in 16..64 {
+        let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+        let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+        w[i] = w[i - 16]
+            .wrapping_add(s0)
+            .wrapping_add(w[i - 7])
+            .wrapping_add(s1);
+    }
+    let mut v = *h;
+    for i in 0..64 {
+        let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
+        let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
+        let t1 = v[7]
+            .wrapping_add(s1)
+            .wrapping_add(ch)
+            .wrapping_add(K[i])
+            .wrapping_add(w[i]);
+        let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
+        let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
+        let t2 = s0.wrapping_add(maj);
+        v = [
+            t1.wrapping_add(t2),
+            v[0],
+            v[1],
+            v[2],
+            v[3].wrapping_add(t1),
+            v[4],
+            v[5],
+            v[6],
+        ];
+    }
+    for (a, b) in h.iter_mut().zip(v) {
+        *a = a.wrapping_add(b);
+    }
+}
+
 /// The hex digest of `data`.
 #[must_use]
 pub fn hex(data: &[u8]) -> String {
+    hex_with(data, sha_ni())
+}
+
+/// [`hex`], on the SHA instructions or not as `fast` says.
+fn hex_with(data: &[u8], fast: bool) -> String {
+    const DIGITS: &[u8; 16] = b"0123456789abcdef";
     let mut h: [u32; 8] = [
         0x6a09_e667,
         0xbb67_ae85,
@@ -83,62 +227,28 @@ pub fn hex(data: &[u8]) -> String {
         0x1f83_d9ab,
         0x5be0_cd19,
     ];
-    let mut msg = data.to_vec();
+    // the whole blocks read where they lie; only the tail is copied, to be padded
+    let whole = data.len() - data.len() % 64;
+    let rest = &data[whole..];
+    compress_all(&mut h, &data[..whole], fast);
+    let mut tail = [0u8; 128];
+    tail[..rest.len()].copy_from_slice(rest);
+    tail[rest.len()] = 0x80;
+    let used = if rest.len() < 56 { 64 } else { 128 };
     let bits = (data.len() as u64).wrapping_mul(8);
-    msg.push(0x80);
-    while msg.len() % 64 != 56 {
-        msg.push(0);
+    tail[used - 8..used].copy_from_slice(&bits.to_be_bytes());
+    compress_all(&mut h, &tail[..used], fast);
+    let mut out = String::with_capacity(64);
+    for byte in h.iter().flat_map(|x| x.to_be_bytes()) {
+        out.push(char::from(DIGITS[usize::from(byte >> 4)]));
+        out.push(char::from(DIGITS[usize::from(byte & 15)]));
     }
-    msg.extend_from_slice(&bits.to_be_bytes());
-    for block in msg.chunks_exact(64) {
-        let mut w = [0u32; 64];
-        for (i, word) in block.chunks_exact(4).enumerate() {
-            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
-        }
-        for i in 16..64 {
-            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
-            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
-            w[i] = w[i - 16]
-                .wrapping_add(s0)
-                .wrapping_add(w[i - 7])
-                .wrapping_add(s1);
-        }
-        let mut v = h;
-        for i in 0..64 {
-            let s1 = v[4].rotate_right(6) ^ v[4].rotate_right(11) ^ v[4].rotate_right(25);
-            let ch = (v[4] & v[5]) ^ (!v[4] & v[6]);
-            let t1 = v[7]
-                .wrapping_add(s1)
-                .wrapping_add(ch)
-                .wrapping_add(K[i])
-                .wrapping_add(w[i]);
-            let s0 = v[0].rotate_right(2) ^ v[0].rotate_right(13) ^ v[0].rotate_right(22);
-            let maj = (v[0] & v[1]) ^ (v[0] & v[2]) ^ (v[1] & v[2]);
-            let t2 = s0.wrapping_add(maj);
-            v = [
-                t1.wrapping_add(t2),
-                v[0],
-                v[1],
-                v[2],
-                v[3].wrapping_add(t1),
-                v[4],
-                v[5],
-                v[6],
-            ];
-        }
-        for (a, b) in h.iter_mut().zip(v) {
-            *a = a.wrapping_add(b);
-        }
-    }
-    h.iter().fold(String::new(), |mut s, x| {
-        let _ = write!(s, "{x:08x}");
-        s
-    })
+    out
 }
 
 #[cfg(test)]
 mod tests {
-    use super::hex;
+    use super::{hex, hex_with};
 
     #[test]
     fn the_standards_vectors() {
@@ -154,5 +264,50 @@ mod tests {
             hex(b"abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
             "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1"
         );
+    }
+
+    #[test]
+    fn every_padding_boundary_digests_as_sha256sum_does() {
+        // byte i is i * 31 % 251; each digest is `sha256sum`'s of the same bytes (462 T605): one block, the padding's two-block turn at
+        // 56, a whole block, past it, and many blocks
+        let cases = [
+            (
+                55,
+                "5458389fd37b67768b5f165f23d2c9022c09c6e72f11f2c2fe5758d0836e7fb2",
+            ),
+            (
+                56,
+                "abbbbc5fbfb4258624e16b44a1ab421bf5b2a4cd1658aaed6e2c790705a5c513",
+            ),
+            (
+                63,
+                "6c620e057c22f5d3ed1a3ddbbbfd5644b531af3d1ca9a276eadc4efbdb5122a5",
+            ),
+            (
+                64,
+                "37fd14d59d20906ab02c3e8b5b7ccf56cd026f9ed2777c0e4b413f22bdb4823e",
+            ),
+            (
+                65,
+                "f6cc2c6adcdc6aba12e9588dabfb605def0f1ec6def93ebaccedcaab728cae9e",
+            ),
+            (
+                119,
+                "4d44da4b99e65c9845a922dee0c8095b902f5e06df648af0a4e0a0d461df4ea9",
+            ),
+            (
+                1000,
+                "f3f55c45264850b8475533289ff43ab81fa1eb3bf781267db645e1ce0c193379",
+            ),
+        ];
+        for (n, want) in cases {
+            let data: Vec<u8> = (0..n)
+                .map(|i: u32| u8::try_from(i * 31 % 251).unwrap())
+                .collect();
+            assert_eq!(hex(&data), want, "{n} bytes");
+            // the rounds in Rust, which a CPU with the SHA extensions never takes otherwise
+            let slow = hex_with(&data, false);
+            assert_eq!(slow, want, "{n} bytes, in Rust");
+        }
     }
 }
