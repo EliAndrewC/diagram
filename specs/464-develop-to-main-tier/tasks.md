@@ -29,3 +29,7 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T130 [bugfix] under the staged tiers the prompt hook's auto sync-in merges origin/main into the coordinator's clone as a commit staging lacks, and every make builder-brief then refuses ('the clone's HEAD holds 1 commit(s) refs/heads/staging lacks') until the session runs make file-staged by hand (2026-11-30: three times, ~07:40Z, ~09:00Z, ~09:35Z): the sync files its own merge onto staging, or builder-brief does so itself before handing out
       research: rendering
+- [ ] T131 [bugfix] a duplicated task line (464 T126 twice in develop's snapshot 8ec3d29d88, the same box at lines 26 and 30) passed the correctness tier and was caught only by the landing gate's push-checks (spec-lint 'task id T126 is taken'), ending lane-38 with an integrate repair (r71) whose revert could not be made: run spec-lint's duplicate-id check at file-staged and the correctness tier, and find which merge duplicated the box (a tasks.md merge of two sides each adding T126's line; 461 T240's merge driver may cover it)
+      research: rendering
+- [ ] T132 lane-38's tier review f64 and f65 (two edge findings, landed by the direct route before a fix-up): each finding and its fix in .git/l7r-lane/reviews/lane-38.reply.md
+      research: rendering
