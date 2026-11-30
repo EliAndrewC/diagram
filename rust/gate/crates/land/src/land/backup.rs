@@ -14,14 +14,6 @@
 //! other: the next comes after another bound's worth - [`STAGE_BACKUP_S`] since it, or more than [`STAGE_BACKUP_COMMITS`] commits
 //! added since its commit. It holds no hand-in and no tier and wakes nobody. The entry is cleared once `origin/main` holds the
 //! branch; origin's copy is left standing, an ancestor of main.
-//!
-//! THE PUSH'S CREDENTIAL (464 T136): an https `origin` is pushed with the project's token (`l7r-gate github-token`, the secrets
-//! file's `[github] codebuild_pat`) handed to git through `scripts/git-askpass-token.sh` and the environment, as `sync-with-main.sh`
-//! and `state-sync.sh` hand it - never on a command line - and with the `github-credentials` file of the tree's git directory, or else
-//! of the clone's, as a credential store; never a terminal prompt. A bare push leaned on the container's helper, which reads only the
-//! tree's own git directory, and every backup push of 2026-11-29 from 08:36Z failed `could not read Username` until a file was put
-//! there by hand. Where neither is found nothing is pushed, and the log line's `last` says so and how to give one; a local `origin`
-//! (a fixture's) needs none.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -55,10 +47,6 @@ pub const LOCK_WAIT_S: f64 = 1.0;
 
 /// The two branches by their short names, as `l7r-gate backup-push` takes them.
 const BRANCHES: [&str; 2] = ["staging", "develop"];
-/// git's askpass helper of the tree, answering from `GITHUB_TOKEN` (`sync-with-main.sh`'s).
-const ASKPASS: &str = "scripts/git-askpass-token.sh";
-/// The credential store the container's helper reads in a git directory (`builder_tree::credentials`'s file).
-const CREDENTIALS: &str = "github-credentials";
 
 /// What a child's run came to.
 #[derive(Debug, Clone, PartialEq)]
@@ -67,11 +55,6 @@ pub enum Pushed {
     Busy,
     /// Under the bound, or main holds the branch.
     NotDue,
-    /// Due, but an https `origin` and no credential to push it with: not tried, the commit named.
-    NoCredential {
-        /// The commit that was due.
-        commit: String,
-    },
     /// Pushed (`ok`) or failed, the commit and the push's seconds.
     Tried {
         /// The commit pushed.
@@ -230,58 +213,6 @@ fn start_from(exe: &Path, root: &Path, branch: &str) -> bool {
 ///
 /// git that could not be run, or the state or the log that could not be written.
 pub fn push(root: &Path, branch: &str, now: u64, utc: &str) -> Result<Pushed, String> {
-    push_with(root, branch, now, utc, &github_token)
-}
-
-/// The project's push token, as `l7r-gate github-token` prints it; empty where the tree has no secrets file.
-fn github_token(root: &Path) -> String {
-    l7r_gate_ci::ci::config::load_secrets(root)
-        .map(|s| s.github_pat.trim().to_owned())
-        .unwrap_or_default()
-}
-
-/// The `github-credentials` file the push may read as a credential store: the tree's own git directory's, else the clone's; a
-/// non-empty one only (`test -s`), its text never read.
-fn credentials_file(root: &Path, common: &Path) -> Option<PathBuf> {
-    let (rc, out) = git(root, &["rev-parse", "--absolute-git-dir"]).ok()?;
-    let own = (rc == 0).then(|| PathBuf::from(out.trim()));
-    own.into_iter()
-        .chain(std::iter::once(common.to_path_buf()))
-        .map(|d| d.join(CREDENTIALS))
-        .find(|f| std::fs::metadata(f).is_ok_and(|m| m.is_file() && m.len() > 0))
-}
-
-/// The push's environment: never a terminal prompt (a missing credential fails at once, said, rather than hanging on a tty), and
-/// with a `token`, git's askpass answering from it as `sync-with-main.sh` does.
-#[must_use]
-pub fn push_env(root: &Path, token: &str) -> Vec<(String, String)> {
-    let mut env = vec![("GIT_TERMINAL_PROMPT".to_owned(), "0".to_owned())];
-    if !token.is_empty() {
-        env.push((
-            "GIT_ASKPASS".to_owned(),
-            root.join(ASKPASS).to_string_lossy().into_owned(),
-        ));
-        env.push(("GITHUB_TOKEN".to_owned(), token.to_owned()));
-    }
-    env
-}
-
-/// The `last` of a push not tried for want of a credential: what to give it.
-pub const NO_CREDENTIAL: &str = "no GitHub credential - nothing pushed: fill [github] codebuild_pat in development-secrets.ini (the \
-     clone's or its mirror's; `l7r-gate github-token` prints it), or put a non-empty github-credentials in the clone's git directory";
-
-/// [`push`] with the token read by `token` (the tree): asked only where `origin` is https.
-///
-/// # Errors
-///
-/// As [`push`].
-pub fn push_with(
-    root: &Path,
-    branch: &str,
-    now: u64,
-    utc: &str,
-    token: &dyn Fn(&Path) -> String,
-) -> Result<Pushed, String> {
     let common = common(root)?;
     let Some(_held) = lock_within(&common, LOCK_WAIT_S)? else {
         return Ok(Pushed::Busy);
@@ -289,45 +220,20 @@ pub fn push_with(
     let Some(commit) = due(root, branch, now)? else {
         return Ok(Pushed::NotDue);
     };
-    let (rc, url) = git(root, &["remote", "get-url", "--push", "origin"])?;
-    let https = rc == 0 && url.trim().starts_with("https://");
-    let (token, store) = if https {
-        (token(root), credentials_file(root, &common))
-    } else {
-        (String::new(), None)
-    };
-    let mut state = read_state(&common);
-    state.insert(branch.to_owned(), json!({"at": now, "commit": commit}));
-    if https && token.is_empty() && store.is_none() {
-        write_state(&common, &state)?;
-        let fields = json!({"branch": branch, "commit": commit, "ok": false, "seconds": 0.0, "last": NO_CREDENTIAL});
-        write::append(&common, utc, "backup-push", &fields)?;
-        return Ok(Pushed::NoCredential { commit });
-    }
     let began = Instant::now();
-    let mut cmd = Command::new("git");
-    cmd.arg("-C").arg(root);
-    if let Some(file) = &store {
-        cmd.arg("-c").arg(format!(
-            "credential.helper=store --file='{}'",
-            file.display()
-        ));
-    }
-    let out = cmd
-        .args([
+    let (rc, out) = git(
+        root,
+        &[
             "push",
             "-q",
             "origin",
             &format!("{commit}:refs/heads/{branch}"),
-        ])
-        .envs(push_env(root, &token))
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("git: {e}"))?;
+        ],
+    )?;
     let seconds = (began.elapsed().as_secs_f64() * 100.0).round() / 100.0;
-    let ok = out.status.success();
-    let out =
-        String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
+    let ok = rc == 0;
+    let mut state = read_state(&common);
+    state.insert(branch.to_owned(), json!({"at": now, "commit": commit}));
     write_state(&common, &state)?;
     let mut fields = json!({"branch": branch, "commit": commit, "ok": ok, "seconds": seconds});
     if !ok {
@@ -368,20 +274,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
             2,
         );
     }
-    said(
-        branch,
-        push(cwd, branch, unix_now(), &l7r_shared::consulted::now()),
-    )
-}
-
-/// What `l7r-gate backup-push <branch>` says of its run `got`.
-fn said(branch: &str, got: Result<Pushed, String>) -> Reply {
-    let reply = |stdout: String, stderr: String, code| Reply {
-        stdout,
-        stderr,
-        code,
-    };
-    match got {
+    match push(cwd, branch, unix_now(), &l7r_shared::consulted::now()) {
         Ok(Pushed::Busy) => reply(
             format!("backup-push: {branch}: another push holds the lock\n"),
             String::new(),
@@ -389,14 +282,6 @@ fn said(branch: &str, got: Result<Pushed, String>) -> Reply {
         ),
         Ok(Pushed::NotDue) => reply(
             format!("backup-push: {branch}: under the bound - nothing pushed\n"),
-            String::new(),
-            0,
-        ),
-        Ok(Pushed::NoCredential { commit }) => reply(
-            format!(
-                "backup-push: {branch} {} NOT pushed: {NO_CREDENTIAL}\n",
-                super::branches::short(&commit)
-            ),
             String::new(),
             0,
         ),
