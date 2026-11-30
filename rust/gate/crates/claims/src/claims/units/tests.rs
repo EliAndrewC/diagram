@@ -216,17 +216,3 @@ fn a_raw_string_ends_at_its_own_close() {
     ];
     assert_eq!(names, want.map(|(q, f, l)| (q.to_owned(), f, l)).to_vec());
 }
-
-#[test]
-fn only_a_line_that_can_open_an_item_is_asked_the_item_pattern() {
-    // 462 T605: a blank line, a `use`, a comment or an expression line cannot match the pattern's opening words, so it is never asked
-    let source = "use std::path::Path;\n\n// a comment\nuse super::x;\n\npub fn a() {}\n  \u{2003}const B: u8 = 1;\nlet x = 2;\nfnord();\nimpl A {\n    fn m() {}\n}\n";
-    super::ITEM_ASKED.with(|n| n.set(0));
-    let got: Vec<String> = items(source, 0, "", false)
-        .into_iter()
-        .map(|i| i.0)
-        .collect();
-    assert_eq!(got, ["a", "B", "A.m"]);
-    // `pub fn a`, `const B`, `fnord();` (opens with `fn`), `impl A` and `fn m`: five, of twelve lines
-    assert_eq!(super::ITEM_ASKED.with(std::cell::Cell::get), 5);
-}

@@ -35,37 +35,6 @@ fn find(s: &[char], needle: &[char], from: usize) -> Option<usize> {
     (from..=s.len().saturating_sub(needle.len())).find(|&i| s[i..].starts_with(needle))
 }
 
-/// The tokens [`rust_tokens`] writes, each into one buffer behind a `\0` - not a `String` each, joined at the end: the allocations were
-/// half of the claims walk's tokenizing (462 T605).
-struct Tokens<'a> {
-    s: &'a [char],
-    out: String,
-    /// Where the identifier being read starts, if one is.
-    ident: Option<usize>,
-}
-
-impl Tokens<'_> {
-    fn sep(&mut self) {
-        if !self.out.is_empty() {
-            self.out.push('\0');
-        }
-    }
-
-    /// The identifier read up to `at`, if any, as a token.
-    fn flush(&mut self, at: usize) {
-        if let Some(from) = self.ident.take() {
-            self.sep();
-            self.out.extend(&self.s[from..at]);
-        }
-    }
-
-    /// Chars `a..b` (`b` clipped to the end) as a token.
-    fn push(&mut self, a: usize, b: usize) {
-        self.sep();
-        self.out.extend(&self.s[a..b.min(self.s.len())]);
-    }
-}
-
 /// What runs, for a `.rs` file: its tokens with every comment dropped, whitespace between them collapsed, strings and char literals kept whole, a lifetime a token. A file that is not UTF-8 is its bytes.
 #[must_use]
 pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
@@ -74,19 +43,15 @@ pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
     };
     let s: Vec<char> = text.chars().collect();
     let stop = s.len();
-    let mut toks = Tokens {
-        s: &s,
-        out: String::with_capacity(text.len()),
-        ident: None,
-    };
-    let mut i = 0;
+    let (mut out, mut cur, mut i): (Vec<String>, String, usize) = (Vec::new(), String::new(), 0);
+    let slice = |a: usize, b: usize| s[a..b.min(stop)].iter().collect::<String>();
     while i < stop {
         let c = s[i];
         if s[i..].starts_with(&['/', '/']) {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             i = find(&s, &['\n'], i).unwrap_or(stop);
         } else if s[i..].starts_with(&['/', '*']) {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             let mut depth = 1;
             i += 2;
             while i < stop && depth > 0 {
@@ -104,23 +69,23 @@ pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
             .filter(|c| matches!(c, 'r' | 'b'))
             .and_then(|_| raw_open(&s, i))
         {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             let close: Vec<char> = std::iter::once('"')
                 .chain(std::iter::repeat_n('#', hashes))
                 .collect();
             let end = find(&s, &close, text_at).map_or(stop, |at| at + 1 + hashes);
-            toks.push(i, end);
+            out.push(slice(i, end));
             i = end;
         } else if c == '"' || s[i..].starts_with(&['b', '"']) {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             let mut j = i + if c == 'b' { 2 } else { 1 };
             while j < stop && s[j] != '"' {
                 j += if s[j] == '\\' { 2 } else { 1 };
             }
-            toks.push(i, j + 1);
+            out.push(slice(i, j + 1));
             i = j + 1;
         } else if c == '\'' {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             let close = if s.get(i + 1) == Some(&'\\') {
                 Some(find(&s, &['\''], i + 2).unwrap_or(stop - 1))
             } else if s.get(i + 2) == Some(&'\'') {
@@ -134,22 +99,26 @@ pub fn rust_tokens(data: &[u8]) -> Vec<u8> {
                     j += 1;
                 }
             }
-            toks.push(i, j + 1);
+            out.push(slice(i, j + 1));
             i = j + 1;
         } else if is_space(c) {
-            toks.flush(i);
+            out.extend(flushed(&mut cur));
             i += 1;
         } else if c.is_alphanumeric() || c == '_' {
-            toks.ident.get_or_insert(i);
+            cur.push(c);
             i += 1;
         } else {
-            toks.flush(i);
-            toks.push(i, i + 1);
+            out.extend(flushed(&mut cur));
+            out.push(c.to_string());
             i += 1;
         }
     }
-    toks.flush(stop.min(i));
-    toks.out.into_bytes()
+    out.extend(flushed(&mut cur));
+    out.join("\0").into_bytes()
+}
+
+fn flushed(cur: &mut String) -> Option<String> {
+    (!cur.is_empty()).then(|| std::mem::take(cur))
 }
 
 /// The id git gives these bytes as a blob.

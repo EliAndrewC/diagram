@@ -35,8 +35,6 @@ fn literals_are_whole() {
     );
     assert_eq!(tokens("'\\x"), "'\\x");
     assert_eq!(tokens("\"open"), "\"open");
-    // an identifier ends where a literal opens inside it, and one ending the text is its last token (462 T605 pins both)
-    assert_eq!(tokens("abr\"x\" é_1"), "a|br\"x\"|é_1");
 }
 
 #[test]

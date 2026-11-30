@@ -384,33 +384,13 @@ fn bracket_balance(line: &str) -> i64 {
     count('[') - count(']')
 }
 
-/// The words [`ITEM`] can open with, after its leading whitespace: a line opening with none of them cannot match it, so it is never
-/// asked - the pattern was asked of every line between items, blank lines, `use`s and comments, about 12k instructions each (462 T605).
-const ITEM_OPENERS: [&str; 13] = [
-    "pub", "const", "async", "unsafe", "extern", "fn", "struct", "enum", "trait", "impl", "static",
-    "type", "mod",
-];
-
-/// Whether `line` can match [`ITEM`]: its `\s*` is Unicode's White_Space, as `char::is_whitespace` is.
-fn may_open_item(line: &str) -> bool {
-    let rest = line.trim_start_matches(char::is_whitespace);
-    ITEM_OPENERS.iter().any(|w| rest.starts_with(w))
-}
-
-/// The byte offset of char `at` of `text`, `text.len()` past its end.
-fn byte_of(text: &str, at: usize) -> usize {
-    text.char_indices().nth(at).map_or(text.len(), |(b, _)| b)
-}
-
 /// Each item in `text`, an `impl` block's methods inside it (`claims_rust._items`).
 pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<Item> {
     let chars: Vec<char> = text.chars().collect();
     let lines = splitlines_keep(text);
-    // each line's first char and first byte, so an item's text is sliced from `text`, not collected a char at a time (462 T605)
-    let (mut offsets, mut bytes) = (vec![0usize], vec![0usize]);
+    let mut offsets = vec![0usize];
     for line in &lines {
         offsets.push(offsets[offsets.len() - 1] + line.chars().count());
-        bytes.push(bytes[bytes.len() - 1] + line.len());
     }
     let mut out = Vec::new();
     let mut doc: Vec<String> = Vec::new();
@@ -433,14 +413,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
             }
             continue;
         }
-        let m = if may_open_item(&lines[k]) {
-            #[cfg(test)]
-            ITEM_ASKED.with(|n| n.set(n.get() + 1));
-            ITEM.captures(&lines[k]).ok().flatten()
-        } else {
-            None
-        };
-        let Some(m) = m else {
+        let Some(m) = ITEM.captures(&lines[k]).ok().flatten() else {
             if !stripped.is_empty() && !stripped.starts_with("//") {
                 doc.clear();
             }
@@ -452,8 +425,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
         let last = (k..lines.len())
             .find(|&i| offsets[i + 1] >= end)
             .unwrap_or(lines.len() - 1);
-        let end_byte = bytes[last] + byte_of(&lines[last], end - offsets[last]);
-        let body = &text[bytes[k]..end_byte];
+        let body: String = chars[start..end].iter().collect();
         let (word, name) = (&m[1], m.get(2).map_or("", |g| g.as_str()));
         if word == "impl" {
             let head = body.split('{').next().unwrap_or_default();
@@ -461,16 +433,16 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
                 .captures(head)
                 .ok()
                 .flatten()
-                .or_else(|| IMPL_OF.captures(body).ok().flatten())
+                .or_else(|| IMPL_OF.captures(&body).ok().flatten())
                 .map(|c| c[1].to_owned());
-            // `{` is one byte, so its byte offset stands where its char offset did; the inside ends before the body's last char
-            let inner = body.find('{');
+            let body_chars: Vec<char> = body.chars().collect();
+            let inner = body_chars.iter().position(|&c| c == '{');
             if let (Some(target), Some(inner)) = (target, inner) {
-                let head_lines = body[..=inner].matches('\n').count();
-                let last_char = body.char_indices().next_back().map_or(0, |(b, _)| b);
-                let stop = last_char.max(inner + 1);
+                let head_lines = body_chars[..=inner].iter().filter(|&&c| c == '\n').count();
+                let stop = body_chars.len().saturating_sub(1).max(inner + 1);
+                let inside: String = body_chars[inner + 1..stop].iter().collect();
                 out.extend(items(
-                    &body[inner + 1..stop],
+                    &inside,
                     base_line + k + head_lines,
                     &format!("{prefix}{target}."),
                     true,
@@ -489,7 +461,7 @@ pub fn items(text: &str, base_line: usize, prefix: &str, in_impl: bool) -> Vec<I
                 base_line + k + 1,
                 base_line + last + 1,
                 doc.join("\n"),
-                body.to_owned(),
+                body,
             ));
         }
         doc.clear();
@@ -522,8 +494,6 @@ thread_local! {
     /// The tokenizations and source reads of this thread, for the counted tests (462 T560).
     pub static TOKENIZED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
     pub static SOURCE_READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-    /// The lines [`items`] asked its item pattern of (462 T605).
-    pub static ITEM_ASKED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// (the file's errors, its units) for one `.rs` source text: each item's own claims, else the `//!` module doc's, inherited. Each core
