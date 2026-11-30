@@ -55,6 +55,8 @@ use crate::builder_pool::Tree;
 pub mod on_main;
 // GUARD_EDIT_OK: feature 461 T220 - the benefit field performance work ranks by
 pub mod benefit;
+// GUARD_EDIT_OK: feature 461 T225 - the handout's bundle of small related unlisted tasks
+pub mod bundle;
 
 /// The record, relative to the clone's top.
 pub const FILE: &str = "dev/builder-policy.txt";
@@ -322,6 +324,9 @@ pub struct Work {
     /// The expected benefit its tasks' lines carry, the largest ([`benefit::of`]): its rank value ([`benefit::Benefit::milli`]) and
     /// as a reader is told it; none where no task carries one.
     pub benefit: Option<(u64, String)>,
+    // GUARD_EDIT_OK: feature 461 T225 - a small task's touch points, which a bundle is gathered by
+    /// The touch points of a small unlisted task ([`bundle::touches`]), by which [`handout`] bundles it; none for other work.
+    pub touches: Option<BTreeSet<String>>,
 }
 
 /// The largest benefit of `titles`' lines (461 T220), as [`Work::benefit`] holds it.
@@ -484,6 +489,7 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
                 blocking: e.tasks.iter().any(|t| blocking(title(t))),
                 benefit: benefit_of(e.tasks.iter().map(title)),
+                touches: None,
             });
         }
     }
@@ -597,6 +603,7 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
                 bugfix: bugfix(title),
                 blocking: blocking(title),
                 benefit: benefit_of([title.as_str()]),
+                touches: bundle::touches(&line, &g.known),
             });
         }
     }
@@ -626,6 +633,7 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
             bugfix: ours(&|_, x| bugfix(x)),
             blocking: ours(&|_, x| blocking(x)),
             benefit: benefit_of(r.tasks.iter().filter_map(title)),
+            touches: None,
         });
     }
     out
@@ -695,6 +703,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String]) -> Work {
                 .iter()
                 .map(String::as_str),
         ),
+        touches: None,
     }
 }
 
@@ -753,16 +762,32 @@ pub fn departs_from<'a>(
 /// pick, the ranking's first whatever its source - a queue entry, a repair, or an unlisted task offered by its `make builder-brief`,
 /// which [`departs`] never refuses (it shares the pick's task) - and, where the pick is unlisted, the other unlisted work ranked above
 /// every listed piece, best first. Listed work an unlisted task outranks is not named: its brief is a departure while that one stands.
+/// A SMALL UNLISTED PICK IS A BUNDLE (461 T225, [`bundle`]): the small unlisted tasks of its feature that share a touch point with it
+/// join it, up to the brief's three jobs, and are not named again in the rest; [`departs`] refuses no brief of it, since it shares
+/// the ranking's first task.
+// GUARD_EDIT_OK: feature 461 T225 - the pick, owned, bundled with its small related neighbors
 #[must_use]
-pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<&'a Ranked>) {
+pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<Ranked>) {
     let unlisted = |w: &&&Ranked| matches!(w.work.source, Source::Unlisted(_));
     let Some(pick) = work.first().copied() else {
         return (Vec::new(), None);
     };
+    let members = bundle::neighbors(pick, work);
+    let joined = |r: &&Ranked| members.iter().any(|(m, _)| std::ptr::eq(*m, *r));
     let rest = if unlisted(&&pick) {
-        work[1..].iter().take_while(unlisted).copied().collect()
+        work[1..]
+            .iter()
+            .take_while(unlisted)
+            .filter(|r| !joined(r))
+            .copied()
+            .collect()
     } else {
         Vec::new()
+    };
+    let pick = if members.is_empty() {
+        pick.clone()
+    } else {
+        bundle::joined(pick, &members)
     };
     (rest, Some(pick))
 }

@@ -287,7 +287,8 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
         );
     }
     let offered = queue::repairs::offer(&p.common, &r.held);
-    let pick = pick.map(|w| match &w.work.source {
+    // 461 T225: the pick is owned, a small unlisted one bundled with its small related neighbors
+    let pick = pick.as_ref().map(|w| match &w.work.source {
         policy::Source::Repair(id) => repair_pick(w, id, &offered.ready),
         policy::Source::Entry(line) => entry_pick(p, r, w, *line, pad),
         policy::Source::Unlisted(_) => unlisted_pick(p, r, w, pad),

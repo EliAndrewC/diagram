@@ -30,6 +30,7 @@ fn work(key: &str, task: &str, source: Source, perf: bool, bugfix: bool) -> Work
         bugfix,
         blocking: false,
         benefit: None,
+        touches: None,
     }
 }
 
@@ -519,7 +520,7 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
     );
     let (above, pick) = handout(&all[2..]);
     assert_eq!(
-        (above.len(), pick.map(|p| p.work.key.as_str())),
+        (above.len(), pick.as_ref().map(|p| p.work.key.as_str())),
         (0, Some("462"))
     );
 }
@@ -631,6 +632,8 @@ fn a_feature_with_a_builders_queue_and_no_live_start_names_its_class_work_to_eve
 
 // GUARD_EDIT_OK: feature 464 T37 - the work whose hand-in is on origin/main, its box open
 mod benefit;
+// GUARD_EDIT_OK: feature 461 T225 - the handout names a bundle of small related tasks
+mod bundle;
 mod on_main;
 
 /// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the

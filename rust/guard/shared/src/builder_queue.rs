@@ -832,7 +832,10 @@ pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
     // outranks by class or form is never named, since its brief is a departure the brief refuses
     // GUARD_EDIT_OK: feature 461 T178 - an unlisted pick heads the unlisted list with its brief command, the rest after it
     let (above, pick) = policy::handout(&work);
-    let unlisted_pick = pick.filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
+    // GUARD_EDIT_OK: feature 461 T225 - the pick is owned (a bundle is made, not found)
+    let unlisted_pick = pick
+        .as_ref()
+        .filter(|w| matches!(w.work.source, policy::Source::Unlisted(_)));
     let unlisted: Vec<Unlisted> = unlisted_pick
         .into_iter()
         .chain(above)
