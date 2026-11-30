@@ -480,46 +480,6 @@ fn what_it_cannot_read_it_passes() {
     assert!(plain("a1-b_2") && !plain("") && !plain("a/b") && !plain(".."));
 }
 
-/// 464 T104: a builder's report file, `<git common dir>/l7r-reports/<feature>-<task>.md`, is the exit's too - past the ceiling and
-/// in the band - so a builder near the cap still leaves the report its final message points at; a file beside it, or a report's
-/// name elsewhere, is not.
-#[test]
-fn the_report_file_passes_as_the_handoff_does() {
-    let reports = |f: &Fixture| f.clone().join(".git/l7r-reports");
-    for tokens in [WRAP_UP_CEILING_TOKENS + 10_000, CONTEXT_CAP_TOKENS + 10_000] {
-        let f = Fixture::new("report", &[call(tokens)], None);
-        let report = reports(&f).join("464-T104.md");
-        for tool in ["Write", "Edit", "Read"] {
-            let input = f.input(
-                "builder",
-                tool,
-                json!({"file_path": report, "content": "STATE: x"}),
-            );
-            assert_eq!(
-                verdict(&input),
-                Some(Said::Handoff(report.display().to_string())),
-                "{tokens} {tool}"
-            );
-        }
-        for file in [
-            reports(&f).join("464-T104.txt"),
-            reports(&f).join("sub/464-T104.md"),
-            f.clone().join("464-T104.md"),
-        ] {
-            let input = f.input(
-                "builder",
-                "Write",
-                json!({"file_path": file, "content": "x"}),
-            );
-            assert!(
-                !matches!(verdict(&input), Some(Said::Handoff(_)) | None),
-                "{tokens} {}",
-                file.display()
-            );
-        }
-    }
-}
-
 #[test]
 fn the_handoff_path_compares_by_its_real_directory() {
     let f = Fixture::new("real", &[], None);

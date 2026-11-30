@@ -20,8 +20,7 @@
 //! stop point's own steps - the stop point's make targets, git status and diff, a read, the one plan review's dispatch - each recorded,
 //! rule `wrap-up`; anything else is refused naming what is still allowed. Past the ceiling, the one exit below alone.
 //!
-//! THE ONE EXIT: a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md`, or of a builder's report file
-//! `<git common dir>/l7r-reports/<feature>-<task>.md` (464 T104: the full report a file, the final message its headline) (`<agent_id>.md` where the call's line
+//! THE ONE EXIT: a Write, Edit or Read of `<git common dir>/l7r-handoffs/<task>-<agent_id>.md` (`<agent_id>.md` where the call's line
 //! carries no task) - any file there whose name ends `<agent_id>.md`, or that the builder's brief names there (451 T352, [`named`]:
 //! `<task>-build.md`, `done-pending-<task>.md`), the refusal then naming the brief's file - so the refusal and the Write agree even where the task the event
 //! log's chain reads moves between them, and no two builders share a file. The Read is let through so a handoff once written can be
@@ -80,9 +79,6 @@ const TOKEN: &str = "CONTEXT_OK";
 
 /// The handoffs' directory under the clone's common git dir.
 const HANDOFFS: &str = "l7r-handoffs";
-
-/// The builders' reports' directory beside it (464 T104): a builder's full report is a file there, its final message the headline.
-const REPORTS: &str = "l7r-reports";
 
 /// What the guard says of a builder's call past the cap.
 #[derive(Debug, PartialEq, Eq)]
@@ -339,12 +335,8 @@ fn own_cap(
     let tool = field(input, "tool_name");
     let ti = input.get("tool_input").unwrap_or(&Value::Null);
     let file = field(ti, "file_path");
-    // ITS REPORT FILE (464 T104): the stop point's last write, so a builder past the cap or in the band still leaves its report
-    let reports = common_git_dir(&root).join(REPORTS);
     if ["Write", "Edit", "Read"].contains(&tool)
-        && (is_handoff(file, &dir, agent)
-            || in_dir_named(file, &briefed)
-            || is_report(file, &reports))
+        && (is_handoff(file, &dir, agent) || in_dir_named(file, &briefed))
     {
         return Some(Said::Handoff(file.to_owned()));
     }
@@ -366,9 +358,7 @@ fn own_cap(
         let at = band::At {
             cwd: Some(field(input, "cwd")).filter(|c| !c.is_empty()),
             home: &home_dir,
-            handoff: &|p: &str| {
-                is_handoff(p, &dir, agent) || in_dir_named(p, &briefed) || is_report(p, &reports)
-            },
+            handoff: &|p: &str| is_handoff(p, &dir, agent) || in_dir_named(p, &briefed),
         };
         return Some(match band::judge(tool, ti, &at) {
             band::Band::Allowed(what) => Said::Band(what),
@@ -629,12 +619,6 @@ fn is_handoff(file: &str, dir: &Path, agent: &str) -> bool {
     p.file_name()
         .is_some_and(|n| n.to_string_lossy().ends_with(&format!("{agent}.md")))
         && p.parent().is_some_and(|d| real(d) == real(dir))
-}
-
-/// Whether `file` is a builder's report (464 T104): a `.md` file directly in `reports`, compared by its real directory.
-fn is_report(file: &str, reports: &Path) -> bool {
-    let p = Path::new(file);
-    p.extension().is_some_and(|e| e == "md") && p.parent().is_some_and(|d| real(d) == real(reports))
 }
 
 /// Whether `file` is one of `briefed` (451 T352): its name one of theirs, in their directory, compared by its real path.

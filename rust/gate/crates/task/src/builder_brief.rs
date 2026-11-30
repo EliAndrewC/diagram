@@ -592,9 +592,7 @@ fn block(
     } else {
         let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", a.task);
     }
-    // 464 T104 (the GM 2026-11-30: "I still see a ton of chatter in this main session, even though it's supposed to be for
-    // orchestration"): the full report goes to a file beside the handoffs, the final message a three-line headline
-    let _ = writeln!(out, "FILE what you find and leave: `make task-add F={key} TITLE=\"<title, paths, figures>\"`.\nREPORT to <git common dir>/l7r-reports/{key}-{first}.md as scripts/container/builder-report-format.md says; final message its 3-line headline. Never land or push; never rewrite history.");
+    let _ = writeln!(out, "FILE what you find and leave, from your tree: `make task-add F={key} TITLE=\"<title, paths, figures>\"`; its id in your report's CANDIDATES.\nReport in scripts/container/builder-report-format.md's format, read at your stop point. Never land or push; never rewrite history.");
     out
 }
 
