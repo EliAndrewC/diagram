@@ -27,3 +27,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T132 lane-38's tier review f64 and f65 (two edge findings, landed by the direct route before a fix-up): each finding and its fix in .git/l7r-lane/reviews/lane-38.reply.md
       research: rendering
+- [ ] T133 [bugfix] two ticks on two branches number their archive parts alike: the lane's tick on main (5d4de080dd, 461 T240 and T193 as tasks-done/093 and 094) and the coordinator's tick of 461 T92 on staging (093) collided in archive/INDEX.md and index.json, so no builder tree could be handed out (origin/main would not merge onto develop) until the session renumbered T92's part 095 by hand (2026-11-30 ~09:55Z): give the archive a merge rule (renumber the later side's parts, union both indexes), beside 461 T240's tasks.md merge driver
+      research: rendering
