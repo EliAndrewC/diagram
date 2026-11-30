@@ -167,9 +167,8 @@ pub fn default_goal(makefile: &str) -> String {
 /// A main transcript's `queue-operation` `enqueue` rows naming a `<tool-use-id>` into `out`: tool-use id -> when it queued its run's
 /// notice, the first kept. A row that is no JSON, or names no time, is skipped: a transcript the session is still writing can end on
 /// half a row. Read in [`read_subagents`]' one pass over the transcripts (462 T544), its map [`Subagents::enqueued`].
-/// Its lines are those [`marked::lines`] marks [`marked::ENQUEUE`]: every line writing `"enqueue"` (462 T621).
-fn enqueue_rows(lines: &[(&str, u8)], out: &mut HashMap<String, f64>) {
-    for line in marked::of(lines, marked::ENQUEUE) {
+fn enqueue_rows(text: &str, out: &mut HashMap<String, f64>) {
+    for line in text.lines().filter(|l| l.contains("\"enqueue\"")) {
         let Ok(Value::Object(row)) = serde_json::from_str::<Value>(line) else {
             continue;
         };
@@ -278,13 +277,16 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
                 let Some(text) = read_transcript(&path) else {
                     continue;
                 };
-                // each line holding a word read for, found in one pass and cut once (462 T621)
-                let lines = marked::lines(&text);
-                tokens.read_marked(&path, &lines, window);
+                tokens.read(&path, &text, window);
                 if i == 0 {
-                    enqueue_rows(&lines, &mut enqueued);
+                    enqueue_rows(&text, &mut enqueued);
                 }
-                for line in marked::of(&lines, marked::TOOL) {
+                for line in text.lines().filter(|l| {
+                    l.contains("\"TaskStop\"")
+                        || l.contains("\"KillShell\"")
+                        || l.contains("\"queued_command\"")
+                        || l.contains("\"Bash\"")
+                }) {
                     // read for these fields alone (462 T571): a tool result's text is scanned, never built
                     let Some(row) = lean::tool_row(line) else {
                         continue;
@@ -789,7 +791,6 @@ pub fn scratch_note(spans: &[(f64, f64)], from: f64) -> String {
 }
 
 mod flight;
-pub mod marked;
 pub mod ran;
 pub mod spent;
 pub use flight::{flight, Agent, Flight};

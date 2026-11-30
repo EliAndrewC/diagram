@@ -909,7 +909,6 @@ dependencies = [
  "l7r_gate_tree",
  "l7r_gate_trials",
  "l7r_shared",
- "memchr",
  "serde",
  "serde_json",
 ]
