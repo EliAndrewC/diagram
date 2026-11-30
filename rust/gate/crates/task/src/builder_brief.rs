@@ -475,7 +475,9 @@ fn block(
     } else {
         ""
     };
-    let first_tier = format!("CHECKS, first tier only: `make builder-checks CRATE=\"{crates}\"` and a changed guard's own suite; no closing-checks, static, hooks-test or coverage run{repair}.");
+    // 462 T613: lint is named as the landing tier's (462 T583), so a builder no longer turns it back on unasked (57 of 111 did on
+    // 2026-11-29, dev/measurements/2026-11-29/t582-lint-slot-waits/results.md); a lint fix's own brief asks BUILDER_LINT=1 itself
+    let first_tier = format!("CHECKS, first tier only: `make builder-checks CRATE=\"{crates}\"` and a changed guard's own suite; no lint (the landing tier's), closing-checks, static, hooks-test or coverage run{repair}.");
     let (stop, checks) = match a.kind {
         // 461 T75: the tick at the landing asks every task's section, a measurement's too (462 T278's batch stopped there on its stub,
         // 2026-11-28), so the measurement writes it and has it reviewed, as 461 T10's builder did - one rule for every kind's landing
