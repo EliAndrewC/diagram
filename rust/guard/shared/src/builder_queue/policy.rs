@@ -24,6 +24,9 @@
 //! blocking EVERYTHING"). The record cannot name or move it: `class blocking` is refused as a line.
 //!
 //! THE RANK, the first difference decides ([`Ranked::key`]):
+//! 0. AN OWED REPAIR OR FIX-UP of the lane (461 T234; its task line, 2026-11-30: "an owed fix-up or repair of an open batch is the
+//!    batch's critical path and outranks every class, [blocking] included"): first of all, whatever its task's class, which it keeps
+//!    and says beside (lane-34's fix-up r66 was refused at ~06:45Z as departing from the blocking pick 462 T614);
 //! 1. THE CLASS: blocking work first; then a class line's work before any other, in the record's order of class lines - "priority over everything else
 //!    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
 //!    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
@@ -33,9 +36,9 @@
 //!    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
 //! 3. THE CALLER'S OWN FEATURE (`prefer`: `make builder-done`'s and `make builder-next`'s tree, 451 T313), within one form;
 //! 4. THE FEATURE'S NAME ORDER (the pool-idle guard's walk over `queues()`), within one form;
-//! 5. WITHIN ONE FEATURE: its lane repair, then its queue's entries in their own order, then its unlisted tasks in `tasks.md`'s
-//!    order. A repair ranks by its own task's class and feature (FR-011: "below the classes"), first within its feature because it
-//!    is that feature's oldest built work; `LANE_REPAIR_FIRST` set no rank of the GM's and is not read here. A queue's own order
+//! 5. WITHIN ONE FEATURE: its queue's entries in their own order, then its unlisted tasks in `tasks.md`'s order; repairs, all at
+//!    step 0, by their feature and then their number. Until 461 T234 a repair ranked by its own task's class and feature (FR-011:
+//!    "below the classes"), which refused the brief of a fix-up the lane owed; `LANE_REPAIR_FIRST` is still not read here. A queue's own order
 //!    (462 T549's `#! order=queue`) is this step and no more: it never puts an entry above a class, inside its feature or out.
 //!
 //! THE DEFAULT, where [`FILE`] is absent: `class perf`, then `class bugfix`, every feature `share` - the GM's standing rules
@@ -401,8 +404,20 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
         .as_ref()
         .filter(|_| matches!(class, Some((_, Class::Perf))));
     let worth = benefit.map_or(String::new(), |(_, b)| format!(", benefit {b}"));
-    let (why, short) = match class {
-        Some((_, c)) => (
+    // GUARD_EDIT_OK: feature 461 T234 - an owed repair or fix-up of the lane ranks first of all, its task's class kept and said beside
+    let owed = match &w.source {
+        Source::Repair(id) => Some(id.as_str()),
+        _ => None,
+    };
+    let (why, short) = match (owed, class) {
+        (Some(id), _) => (
+            format!(
+                "an owed repair ({id}) of the lane, its batch's critical path, first of all, then feature {} ({said})",
+                w.key
+            ),
+            format!("an owed repair ({id}) first of all, then {said}"),
+        ),
+        (None, Some((_, c))) => (
             format!(
                 "class {}{worth} first, then feature {} ({said})",
                 c.word(),
@@ -410,13 +425,18 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             ),
             format!("class {}{worth} first, then {said}", c.word()),
         ),
-        None => (format!("feature {} ({said})", w.key), said),
+        (None, None) => (format!("feature {} ({said})", w.key), said),
     };
     Ranked {
         class: class.map(|(_, c)| c),
         form,
         key: (
-            class.map_or(p.classes.len() + 1, |(i, _)| i),
+            // 0 an owed repair; 1 blocking; 2.. the record's classes; then no class (461 T234)
+            if owed.is_some() {
+                0
+            } else {
+                class.map_or(p.classes.len() + 1, |(i, _)| i) + 1
+            },
             std::cmp::Reverse(benefit.map(|(m, _)| *m)),
             tier,
             prefer.is_empty() || w.key != prefer,
@@ -473,12 +493,42 @@ fn boxes(dir: &Path) -> (Vec<(String, String)>, String) {
     (open, read("plan.md"))
 }
 
-/// Each board's READY entries that overlap nothing in flight ([`super::Next::free`]) as work.
+// GUARD_EDIT_OK: feature 461 T200 - a READY entry whose own command the brief's sizing refuses is set aside, never ranked
+/// A READY entry the ranking sets aside (461 T200): its own command is one `make builder-brief`'s sizing refuses, so naming it the
+/// pick would only send every brief past it on `SCHED_OK`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Unsized {
+    /// As a reader names it: `462 T533`.
+    pub name: String,
+    /// The command its queue line gives, which the brief refuses.
+    pub command: String,
+    /// The sizing refusal's reason, in one clause.
+    pub why: String,
+}
+
+/// The sizing refusal `e`'s own command earns of the brief (461 T200): [`crate::builder_brief::oversize`] of its kind, jobs and
+/// measures; none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase,
+/// `make -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape (451 T412).
+fn refusal(e: &super::Entry) -> Option<String> {
+    let jobs = if e.jobs.is_empty() {
+        1
+    } else {
+        e.jobs.parse().unwrap_or(0)
+    };
+    crate::builder_brief::oversize(&e.kind, jobs, &e.measures)
+        .map(crate::builder_brief::Oversize::said)
+}
+
+/// Each board's READY entries that overlap nothing in flight ([`super::Next::free`]) as work, less those whose brief the sizing
+/// refuses ([`set_aside`]).
 fn entries(boards: &[Board]) -> Vec<Work> {
     let mut out = Vec::new();
     for b in boards {
         for &i in &b.next.free {
             let e = &b.entries[i];
+            if refusal(e).is_some() {
+                continue;
+            }
             let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);
             out.push(Work {
                 key: b.key.clone(),
@@ -491,6 +541,26 @@ fn entries(boards: &[Board]) -> Vec<Work> {
                 benefit: benefit_of(e.tasks.iter().map(title)),
                 touches: None,
             });
+        }
+    }
+    out
+}
+
+/// THE READY ENTRIES SET ASIDE (461 T200): each board's free entry whose own command the brief's sizing refuses, with why, in the
+/// boards' order - named by every reader beside the ranking, so the session mends the line (`make queue-add`) or splits it.
+#[must_use]
+pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
+    let mut out = Vec::new();
+    for b in boards {
+        for &i in &b.next.free {
+            let e = &b.entries[i];
+            if let Some(why) = refusal(e) {
+                out.push(Unsized {
+                    name: format!("{} {}", b.key, e.name()),
+                    command: e.command(&b.key),
+                    why,
+                });
+            }
         }
     }
     out
@@ -676,6 +746,8 @@ pub struct Ranking {
     /// The tasks passed over as owed their tick, their hand-in already on origin/main (464 T37), or owed their landing, on staging
     /// or develop only (464 T80, [`on_main::Owed::landing`]), in each feature's `tasks.md` order.
     pub owed: Vec<on_main::Owed>,
+    /// The READY entries set aside, their own brief refused by the sizing rule (461 T200, [`set_aside`]).
+    pub oversized: Vec<Unsized>,
 }
 
 /// THE WORK A BRIEF OR A START ASKS FOR (461 T82), as the ranking would hold it: `tasks` of the feature keyed `key` in the clone at
@@ -848,8 +920,10 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         on_main: owed.iter().map(on_main::Owed::name).collect(),
     };
     let work = gather(&read.policy, &ground, &boards);
+    let oversized = set_aside(&boards);
     Ranking {
         work: rank(&read.policy, work, &held, prefer),
+        oversized,
         read,
         unread,
         boards,

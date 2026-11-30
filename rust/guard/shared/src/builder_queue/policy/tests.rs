@@ -192,24 +192,36 @@ fn a_floor_is_a_guarantee_until_met_and_then_ranks_last() {
     );
 }
 
-/// Within one feature and form: its repair, then its queue's entries in their order, then its unlisted tasks in their boxes' order;
-/// a repair of a class task ranks with the class, never above it by being a repair (`LANE_REPAIR_FIRST` is no rank of the GM's).
+/// Within one feature and form: its queue's entries in their order, then its unlisted tasks in their boxes' order. An OWED REPAIR
+/// OR FIX-UP of the lane ranks first of all (461 T234): its open batch's critical path, above every class, `[blocking]` included -
+/// lane-34's fix-up r66 was refused on 2026-11-30 as departing from the blocking pick 462 T614, its task of no class.
 #[test]
-fn within_a_feature_its_repair_then_its_queue_then_its_unlisted_tasks_and_a_repair_has_no_rank_of_its_own(
-) {
+fn within_a_feature_its_queue_then_its_unlisted_tasks_and_an_owed_repair_first_of_all() {
     let p = Policy::default();
+    let blocked = Work {
+        blocking: true,
+        ..work("464", "T113", Source::Unlisted(0), false, true)
+    };
     let w = vec![
         work("461", "T5", Source::Unlisted(0), false, false),
         work("461", "T4", Source::Entry(7), false, false),
         work("461", "T3", Source::Entry(2), false, false),
         work("461", "T2", Source::Repair("r1".to_owned()), false, false),
         work("451", "T1", Source::Entry(3), true, false),
+        blocked,
     ];
     let r = rank(&p, w, &[], "");
     assert_eq!(
         names(&r),
-        vec!["451 T1", "461 T2", "461 T3", "461 T4", "461 T5"]
+        vec!["461 T2", "464 T113", "451 T1", "461 T3", "461 T4", "461 T5"]
     );
+    // its task's class is kept and said, and the rank says why it stands first
+    assert_eq!((r[0].class, r[1].class), (None, Some(Class::Blocking)));
+    assert_eq!(
+        r[0].why,
+        "an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 461 (share)"
+    );
+    assert_eq!(r[0].short, "an owed repair (r1) first of all, then share");
 }
 
 /// A feature's repairs stand in their filing order, by number: r2 before r10, which text put first (461 T105); an id that is no
@@ -314,6 +326,12 @@ fn world(tag: &str, policy: &str) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
+/// The world's repair r1 answered: no repair of the lane owed, so the class and form rules the test is about decide the pick (an
+/// owed repair ranks first of all, 461 T234).
+fn answered(clone: &Path) {
+    std::fs::remove_file(clone.join(".git/l7r-lane/repairs.jsonl")).unwrap();
+}
+
 #[test]
 fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     let (_dir, clone) = world(
@@ -330,10 +348,10 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     assert_eq!(
         said,
         vec![
+            "462 T301 Repair(\"r1\") make builder-brief T=T301 F=462 KIND=fix REPAIR=r1",
             "462 T550 Unlisted(2) make builder-brief T=T550 F=462 KIND=fix",
             "461 T82 Unlisted(2) make builder-brief T=T82 F=461 KIND=fix",
             "461 T81 Unlisted(1) make builder-brief T=T81 F=461 KIND=fix",
-            "462 T301 Repair(\"r1\") make builder-brief T=T301 F=462 KIND=fix REPAIR=r1",
             "462 T533 Entry(2) make builder-brief T=T533 F=462 KIND=fix ENTRY=1",
             "462 T301 Entry(3) make builder-brief T=T301 F=462 KIND=fix ENTRY=1",
         ]
@@ -346,9 +364,9 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     assert!(r.read.absent);
     assert_eq!(
         names(&r.work),
-        vec!["462 T550", "461 T82", "462 T301", "462 T533", "462 T301"]
+        vec!["462 T301", "462 T550", "461 T82", "462 T533", "462 T301"]
     );
-    assert_eq!(r.work[1].class, Some(Class::Bugfix));
+    assert_eq!(r.work[2].class, Some(Class::Bugfix));
     // an unreadable queue is said; its feature's tasks are not named unlisted, since its lines cannot be read
     put(
         &clone.join("specs/462-efficiency-backlog/queue.txt"),
@@ -356,7 +374,7 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     );
     let r = ranked(&clone, "");
     assert_eq!(r.unread.len(), 1);
-    assert_eq!(names(&r.work), vec!["461 T82", "462 T301"]);
+    assert_eq!(names(&r.work), vec!["462 T301", "461 T82"]);
     // a feature set down offers no unlisted bugfix (the active walk's test)
     put(
         &clone.join(".git/set-downs.jsonl"),
@@ -405,6 +423,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
 #[test]
 fn a_floor_not_met_names_its_unlisted_tasks_and_a_mechanism_is_listed_build_half() {
     let (_dir, clone) = world("floor", &format!("461 floor 2{WORDS}\n"));
+    answered(&clone);
     put(
         &clone.join("specs/461-landing-lane/tasks.md"),
         "- [x] T09 landed\n- [ ] T81 a new guard, its policy\n",
@@ -497,6 +516,7 @@ fn case(tag: &str) -> (TempDir, PathBuf) {
 #[test]
 fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk_tasks() {
     let (_dir, clone) = case("case-idle");
+    answered(&clone);
     let i = idle_of(crate::builder_queue::idle(&clone, 3)).unwrap();
     let first: Vec<&str> = i.unlisted.iter().map(|u| u.tasks.as_str()).collect();
     assert_eq!(first, ["461 T81", "461 T82"]);
@@ -529,6 +549,7 @@ fn the_2026_11_28_case_the_stop_guard_names_461_s_phase_3_work_before_462_s_disk
 #[test]
 fn a_departure_is_work_ranked_below_the_pick_by_class_or_form_and_never_by_a_tie_break() {
     let (dir, clone) = case("case-departs");
+    answered(&clone);
     let r = ranked(&clone, "");
     // the pick and the member below it, by name
     let departs = |r: &Ranking, key: &str, tasks: &[&str]| -> Option<(String, String)> {
@@ -577,12 +598,19 @@ fn the_stop_guard_passes_over_the_work_a_sched_ok_line_names() {
         let unlisted: Vec<String> = i.unlisted.iter().map(|u| u.tasks.clone()).collect();
         (unlisted, i.tasks, i.why)
     };
-    assert_eq!(past("461 T8 waits on the GM").0, ["461 T81", "461 T82"]);
-    let (unlisted, tasks, why) = past("461 T81 and 461 T82 wait on the GM's word");
+    // the owed repair first of all (461 T234); a ground naming no whole piece passes nothing over
+    let (unlisted, tasks, why) = past("461 T8 waits on the GM");
     assert!(unlisted.is_empty());
     assert_eq!(
         (tasks.as_str(), why.as_str()),
-        ("462 T301 (repair r1), a FRESH builder", "share")
+        (
+            "462 T301 (repair r1), a FRESH builder",
+            "an owed repair (r1) first of all, then share"
+        )
+    );
+    assert_eq!(
+        past("462 T301 waits on the GM's word").0,
+        ["461 T81", "461 T82"]
     );
     // every piece passed over: quiet
     let all = "461 T81 461 T82 462 T301 462 T533 wait";
@@ -635,6 +663,8 @@ mod benefit;
 // GUARD_EDIT_OK: feature 461 T225 - the handout names a bundle of small related tasks
 mod bundle;
 mod on_main;
+// GUARD_EDIT_OK: feature 461 T200 - an entry whose brief the sizing refuses is set aside, never the pick
+mod sized;
 
 /// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 /// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,
@@ -690,6 +720,7 @@ fn the_one_reader_names_an_unlisted_blocking_task_first() {
         "blocking",
         &format!("class perf{WORDS}\nclass bugfix{WORDS}\n"),
     );
+    answered(&clone);
     put(
         &clone.join("specs/464-develop-to-main-tier/tasks.md"),
         "- [x] T01 landed\n- [ ] T113 [bugfix] [blocking] a red review stops the runner\n",
