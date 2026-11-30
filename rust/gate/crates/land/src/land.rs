@@ -55,6 +55,7 @@ mod route;
 mod stop;
 pub mod take_main;
 pub mod taken_ids;
+mod ticked;
 mod ticks;
 pub mod unfinished;
 mod writers;
@@ -368,15 +369,8 @@ impl Land {
     /// `groups` is one feature's tasks, or several features' (461 T101, [`groups`]): one gate, one claims wait and one push whatever
     /// their number, and for each group its own rows, records, hold and ticks.
     fn land_groups(&self, groups: &[Group], note: &str) -> Result<i32, String> {
-        let first = &groups[0];
-        let asked: Vec<String> = first
-            .tasks
-            .iter()
-            .cloned()
-            .chain(groups[1..].iter().flat_map(Group::named))
-            .collect();
-        self.landing_tasks.replace(asked);
-        self.landing_feature.replace(name_of(&first.d));
+        self.landing_tasks.replace(groups::asked(groups));
+        self.landing_feature.replace(name_of(&groups[0].d));
         // AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292, [`unfinished`]): asked before the first pass, whose own commits would conclude
         // a stopped pick (T270's landing, then sent alone from a dirty clone, pushed its HEAD without its staged code)
         let unfinished = unfinished::refusals(&self.root)?;
@@ -394,6 +388,16 @@ impl Land {
             if rc != 0 {
                 return Ok(rc);
             }
+        }
+        // A TASK ALREADY TICKED IS DROPPED FROM THE TICK, NEVER REFUSED (461 T254, [`ticked`]): after the carry, which takes its done
+        // commit too, so its change lands with the rest
+        let (kept, dropped) = ticked::drop_ticked(groups);
+        for line in &dropped {
+            self.say(line);
+        }
+        let groups = kept.as_slice();
+        if !dropped.is_empty() {
+            self.landing_tasks.replace(groups::asked(groups));
         }
         let mut claims: Vec<String> = Vec::new();
         let mut stops: Vec<String> = Vec::new();

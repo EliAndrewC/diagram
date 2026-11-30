@@ -58,6 +58,17 @@ pub(super) fn named(groups: &[Group]) -> Vec<String> {
     groups.iter().flat_map(Group::named).collect()
 }
 
+/// The tasks a landing is asked to land, as `landing_tasks` holds them: the first group's by plain id, every later group's as its
+/// lines name it.
+pub(super) fn asked(groups: &[Group]) -> Vec<String> {
+    groups[0]
+        .tasks
+        .iter()
+        .cloned()
+        .chain(groups[1..].iter().flat_map(Group::named))
+        .collect()
+}
+
 /// Every task of the landing by its plain id, in the groups' order: what a reader that knows no feature is told (an open handoff's
 /// task, [`super::writers`]).
 pub(super) fn plain(groups: &[Group]) -> Vec<String> {

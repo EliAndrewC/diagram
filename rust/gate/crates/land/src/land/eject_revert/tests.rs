@@ -773,6 +773,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "an escalation-check pass recorded: the pass's own row",
     ),
     (
+        "rust/guard/src/guards/coordinator_hooks.rs",
+        "a file the coordinator keeps by hand (461 T255): its path, never its rows",
+    ),
+    (
         "rust/gate/crates/cohort/src/push.rs",
         "the push table's ledger-owed row: a check's pass with no row",
     ),
