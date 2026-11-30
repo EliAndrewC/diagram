@@ -94,3 +94,51 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(add(&["9001"], "a plain task", &[]).code, 0);
 }
+
+/// 461 T227 (lane-31's review f52): a `[perf]` title carrying its own field is read by `value`, so a malformed one is refused with
+/// its error, never filed to read as unestimated; `unknown, GUESS` is the one inside `value` refuses that stands.
+#[test]
+fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
+    let (_dir, root) = quick_repo("task-add-benefit-own");
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    put(&root, "specs/9001-x/plan.md", "");
+    landed(&root);
+    let add =
+        |w: &[&str], title: &str| super::super::cli_with(&words(w), &root, title, &env_of(&[]));
+    for (w, title, why) in [
+        (
+            &["9001"][..],
+            "[perf] [benefit: 30 min, GUESS] a cut",
+            "its unit is neither",
+        ),
+        (
+            &["9001"][..],
+            "[perf] [benefit: 30 min/day] a cut",
+            "no `, <source>` after the figure",
+        ),
+        (
+            &["9001", "--performance"][..],
+            "[benefit: lots, GUESS] a cut",
+            "no unit after the number",
+        ),
+        (
+            &["9001"][..],
+            "[perf] [benefit: 30 min/day, GUESS a cut",
+            "no closing `]`",
+        ),
+    ] {
+        let r = add(w, title);
+        assert_eq!(r.code, 2, "{title}: {}", r.stderr);
+        assert!(r.stderr.contains(why), "{title}: {}", r.stderr);
+    }
+    assert_eq!(
+        std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap(),
+        "- [x] T01 done\n"
+    );
+    let r = add(&["9001"], "[perf] [benefit: unknown, GUESS] a measurement");
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        title_of(&root, "T02"),
+        "[perf] [benefit: unknown, GUESS] a measurement"
+    );
+}

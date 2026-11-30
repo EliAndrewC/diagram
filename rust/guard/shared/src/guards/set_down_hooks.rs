@@ -484,8 +484,10 @@ pub struct OpenTask {
 }
 
 // FR-013's tag: `[perf]` among the bracketed tags right after the id (`- [ ] T28 [P] [perf] ...`), never a `[perf]` the title quotes - T28's
-// own line names "a [perf] tag" in its prose.
-static PERF_TAG: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*\[perf\](?: |$)"));
+// own line names "a [perf] tag" in its prose. A moved task's leading `(<feature> T<n>)` stands before the tags (461 T222: 462's
+// `- [ ] T509 (451 T509) [perf] ...` and T22 read as no performance work); no other parenthesis does.
+static PERF_TAG: LazyLock<Regex> =
+    LazyLock::new(|| re(r"^(?:\(\d+ T\d+\) +)?(?:\[[^\]\n]*\] +)*\[perf\](?: |$)"));
 
 /// Is a task performance work (feature 451 FR-013, the GM 2026-11-20: "can we in general priotitize performance improvements going
 /// forward?")? Its line carries the `[perf]` tag after its id, or it was filed with `make task-add ... PERF=1`, whose one mark is the

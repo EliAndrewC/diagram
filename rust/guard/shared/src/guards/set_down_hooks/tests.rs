@@ -379,6 +379,22 @@ fn performance_work_is_its_tag_after_the_id_or_the_checklist_perf_1_writes() {
     assert!(!performance("T05", "a [perf] tag quoted in the title", ""));
     assert!(!performance("T05", "[perf-ish] x", ""));
     assert!(!performance("T05", "[P] x [perf]", ""));
+    // 461 T222: a moved task's leading `(<feature> T<n>)` stands before its tags (462's `- [ ] T509 (451 T509) [perf] ...`, T22)
+    assert!(performance(
+        "T509",
+        "(451 T509) [perf] [benefit: 0.1 min/day, GUESS] x",
+        ""
+    ));
+    assert!(performance(
+        "T22",
+        "(451 T22) [perf] (waits: a day) The close",
+        ""
+    ));
+    assert!(performance("T09", "(451 T9) [bugfix] [perf] x", ""));
+    // only that one form: other prose in parentheses, or the tag after the title's first words, is still no mark
+    assert!(!performance("T05", "(waits: T02) [perf] x", ""));
+    assert!(!performance("T05", "(451 T509) x [perf]", ""));
+    assert!(!performance("T05", "(451 T509)[perf] x", ""));
     // `make task-add ... PERF=1`'s mark: the section's checklist heading, its own id's alone
     let plan = "### T07 (why)\n\n### T07 Performance checklist (docs/performance-checklist.md - prompts)\n";
     assert!(performance("T07", "the title", plan));

@@ -274,7 +274,8 @@ fn record(event: &str, detail: &str, rule: &str) {
 /// filed. A task that is performance work - `PERF=1`, or a `[perf]` title (the set-down hook's reading) - carries the scheduling
 /// policy's benefit field ([`l7r_shared::builder_queue::policy::benefit`]): its own, `BENEFIT=` (`TASK_BENEFIT`) written after its
 /// leading tags, or, for an unknown, `BENEFIT_OK="<reason>"`, written `[benefit: unknown, GUESS]` and recorded; else it is refused,
-/// nothing written, naming the form. A `BENEFIT=` on any other task is written too, as given.
+/// nothing written, naming the form. A field the title already carries is read by `value`, refused with its error unless it is
+/// [`UNKNOWN`] (461 T227). A `BENEFIT=` on any other task is written too, as given.
 fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     use l7r_shared::builder_queue::policy::benefit::{tagged, value, FORM, OPEN, UNKNOWN};
     let refuse = |why: String| {
@@ -297,8 +298,24 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
         };
     }
     let perf = performance || l7r_shared::guards::set_down_hooks::performance("", title, "");
-    if !perf || title.contains(OPEN) {
+    if !perf {
         return Ok(title.to_owned());
+    }
+    // 461 T227 (lane-31's review f52): a title's own field is read as the policy reads it (`benefit::of`, its first field), so a
+    // malformed one is refused here rather than filed to rank last as unestimated; `unknown, GUESS` is the one inside it stands
+    if let Some((_, rest)) = title.split_once(OPEN) {
+        let Some((inside, _)) = rest.split_once(']') else {
+            return refuse(format!(
+                "the title's {OPEN}...] field has no closing `]`; the form is {FORM}"
+            ));
+        };
+        if inside.trim() == UNKNOWN {
+            return Ok(title.to_owned());
+        }
+        return match value(inside) {
+            Ok(_) => Ok(title.to_owned()),
+            Err(why) => refuse(format!("the title's benefit field {why}")),
+        };
     }
     let unknown = env("BENEFIT_OK")
         .map(|w| strip(&w).to_owned())
