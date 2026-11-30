@@ -310,7 +310,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
     match cmd {
         // told nothing, so each pass a wide slot: a run's lint is `stepped`'s, which hands the run's content ids on (`lint.rs`)
         "lint" => lint::linted(world, manifest, None).0,
-        "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest).0,
+        "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, `HAMLET_DEV` it in the dev profile (feature 449 T224: the work-budget
             // review's Mode A counts, `l7r-mode-a` with its counters, whose dev build shares the test builds' dependencies - 19 s
@@ -419,7 +419,7 @@ fn stepped(
     }
     let (done, caught) = match phase::step_of(cmd) {
         // a test run past its bound is recorded alive, its record named on its line (`alive.rs`, feature 451 T463)
-        Some("test") => tested(world, cmd, manifest),
+        Some("test") => tested(world, cmd, manifest, true),
         _ => (check(world, cmd, manifest, formatting_check), None),
     };
     if let Some(step) = phase::step_of(cmd) {

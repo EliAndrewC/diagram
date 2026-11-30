@@ -10,6 +10,7 @@ use std::process::{Command, Stdio};
 
 use l7r_shared::tempdir::TempDir;
 
+use super::kept::has_doctests;
 use super::tmpfs::{self, Tmpfs};
 use super::{alive, drain, left, own, slot, test_args, World};
 
@@ -167,10 +168,12 @@ pub(super) fn cargo_in(
     after: &[&str],
     tmp: Option<&Path>,
 ) -> Ran {
-    cargo_seen(world, args, manifest, after, tmp, None).0
+    // every cargo call that compiles holds a build slot for its length (feature 451 T284); `cargo fmt` compiles nothing
+    let compiles = args.first() != Some(&"fmt");
+    cargo_seen(world, args, manifest, after, tmp, None, compiles).0
 }
 
-/// `cargo_in`, watched where a `bound` is given (`run_seen`).
+/// `cargo_in`, watched where a `bound` is given (`run_seen`); a build slot held for its length where it `compiles`.
 pub(super) fn cargo_seen(
     world: &World,
     args: &[&str],
@@ -178,24 +181,62 @@ pub(super) fn cargo_seen(
     after: &[&str],
     tmp: Option<&Path>,
     bound: Option<&alive::Bound>,
+    compiles: bool,
 ) -> (Ran, Option<PathBuf>) {
     let (all, mut env) = cargo_call(world, args, manifest, after, tmp);
-    // every cargo call that compiles holds a build slot for its length (feature 451 T284); `cargo fmt` compiles nothing
-    let _slot = (args.first() != Some(&"fmt")).then(|| slot::around(world, &all, &mut env));
+    let _slot = compiles.then(|| slot::around(world, &all, &mut env));
     run_seen(Some(&world.root), &world.cargo, &all, &env, bound)
 }
 
 /// A crate's `cargo test`, watched (`alive.rs`, feature 451 T463): its result, and the record of a run past its bound.
-pub(super) fn tested(world: &World, cmd: &str, manifest: &Path) -> (Ran, Option<PathBuf>) {
+///
+/// THE SLOT ONLY WHILE CARGO COMPILES (461 T252): where its test build is already `built` (`stepped` asks it first, under the slot,
+/// or the binary key's build did) the run compiles nothing, and holding a wide slot through it held 133.0 of 846 slot minutes
+/// 2026-11-30 04:43Z-11:43Z, 16% of them, while other trees waited 538.7 min (461 T249, `dev/measurements/2026-11-30/build-slots/`),
+/// so it runs without one. The one part of a run that compiles is the doctests (rustdoc builds each), so a crate that has them
+/// (`has_doctests`) runs its binaries alone (`--tests`, a part of the build's targets, so fresh) and then `cargo test --doc` under
+/// the slot, as `side.rs` runs them - and, as `cargo test` does, no doctests after a red run. A run with no build before it (`check`)
+/// compiles, so it holds the slot for its length as before.
+pub(super) fn tested(
+    world: &World,
+    cmd: &str,
+    manifest: &Path,
+    built: bool,
+) -> (Ran, Option<PathBuf>) {
     let words = test_args(cmd, manifest, false);
-    let args: Vec<&str> = words.iter().map(String::as_str).collect();
+    let doc = built && has_doctests(manifest);
+    let with = |word: &str| {
+        let mut w = words.clone();
+        w.insert(1, word.to_owned());
+        w
+    };
+    let binaries = if doc { with("--tests") } else { words.clone() };
+    let args: Vec<&str> = binaries.iter().map(String::as_str).collect();
     // a filtered run's words after cargo's `--`, to every test binary (`only.rs`, feature 451 T435)
     let only: Vec<&str> = world.only.iter().map(String::as_str).collect();
     let bound = alive::Bound::of(world, manifest);
     let mut caught = None;
     let ran = leak_checked(&world.tmpfs, manifest, |tmp| {
-        let (ran, got) = cargo_seen(world, &args, manifest, &only, Some(tmp), Some(&bound));
+        let (mut ran, got) = cargo_seen(
+            world,
+            &args,
+            manifest,
+            &only,
+            Some(tmp),
+            Some(&bound),
+            !built,
+        );
         caught = got;
+        if doc && ran.code == 0 {
+            let words = with("--doc");
+            let args: Vec<&str> = words.iter().map(String::as_str).collect();
+            let (done, got) =
+                cargo_seen(world, &args, manifest, &only, Some(tmp), Some(&bound), true);
+            caught = caught.take().or(got);
+            ran.stdout.push_str(&done.stdout);
+            ran.stderr.push_str(&done.stderr);
+            ran.code = done.code;
+        }
         ran
     });
     (ran, caught)

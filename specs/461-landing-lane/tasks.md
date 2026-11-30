@@ -86,3 +86,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T254 [bugfix] the landing ejects a whole hand-in whose Completes: names a task whose box is already ticked (lane-43 ejected 73dcd0e28c for 461 T198, T202, ticked early by the auto-tick 336b688000; repair r79 re-handed it as Completes: T243): drop an already-ticked task from the tick with a note in the landing's output, never refuse the hand-in (rust/gate/crates/land, the refusal 'T<n> is already ticked'; land/hand_in/completes.rs)
       research: rendering
+- [ ] T259 [perf] [benefit: unknown, GUESS] the 51.2 cover-run wide-slot minutes T249 booked (dev/measurements/2026-11-30/build-slots/holders.txt) look like holders.py's attribution, not a hold: cover.rs build() drops its slot before the runs (drop(slot), rust/gate/crates/rustc/src/rustc/cover.rs) and run_once runs the binaries and llvm-cov report through run_seen/run_in, which take none; recheck which slot-wait lines holders.py ties to cover-run before pricing a lever there (461 T252, INFERRED from the code, not measured)
+      research: rendering
