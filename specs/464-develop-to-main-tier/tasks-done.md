@@ -301,6 +301,9 @@
 - [x] T110 [bugfix] develop is lint-red in the gate's land, lane and task crates (clippy, files 464 T103 did not touch): task builder_done.rs:810 similar_names (end vs env), builder_brief.rs:449 block 105/100 lines, builder_done/tests.rs:741 103/100 lines; land hand_in/copied.rs:29 case_sensitive_file_extension_comparisons; lane review.rs:336 similar_names, runner/run.rs:409 and runner/run/snapshot.rs:363 match_same_arms, runner/run/snapshot/review.rs:63 large_enum_variant and :405 138/100 lines, runner/term/tests.rs:28/34, runner/held_tests.rs:3 - any hand-in touching these crates meets them at the landing tier's lint
       research: rendering
       verify: DONE. develop's lint backlog cleared by 464 T101's sweep (8c65bc4ca6, on origin/main via lane-33)
+- [x] T111 a develop-red repair (464 T103) whose ejected changes span features (T90's case: 462 T621 and 464 T82) is filed under the first change's feature and its Repair tasks are bare ids, so make builder-brief T=T621,T82 F=462 names a task of 464 under 462: name each task <feature>:<task> where a change's done line is of another feature (l7r_shared builder_queue/repairs.rs tasks_of, builder_brief repair handling)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T113 [bugfix] BLOCKING: a batch whose tier review is red stops its runner instead of owing its fix-up: make land's first pass reports the red review as 'plan-gate.sh: ... has no current CLEAR plan review | lane batch <id> (tier-review-red)', a row naming no change of the batch, and 464 T67's routing (read_refusal) stops the runner with the batch open and nothing filed - lane-28 (03:2x Z), lane-31 (04:4x Z), lane-32 (05:10Z), each then landed by the GM's direct route. A tier-review-red row is the batch's own: route it to the one fix-up (FR-004) with the review's findings, as the gate's reds are, never a stop
       research: rendering
       verify: DONE. its change is on origin/main (f570df4c7d, expedited as blocking)
@@ -334,6 +337,12 @@
 - [x] T125 the descent check (no_branch_hooks, rust/guard/src/guards/no_branch_hooks.rs) holds only some movers of staging/develop: `git checkout -B`, `git switch -C` and `git push .` (a local push onto refs/heads/staging or develop) move either branch past it unchecked - found by 464 T52's builder; the guard matches each mover, its suite red-first on all three
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T126 [bugfix] a carried stops: no finding on a RED fix-up check is answered but never filed: tier_review::fixed writes every stops: no id (the fix-up's own, and since 464 T124 an OPEN one) into the fixed line's carried, which answered() counts, while the lane's review fixed (rust/gate/crates/lane/src/review.rs) files them through carry() only on the green branch - so beside a stops: yes line they vanish from the record (lane-26's f48 named the same; the code still does it). Fix: file carried findings whenever the fixed line records them, or write carried only on a green check; pin the red-with-carried case in lane/src/review/tests.rs
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T127 [blocking] [bugfix] 464 T113 routes only the '(tier-review-red)' row to the fix-up: lane-36 (2026-11-30 ~08:35Z, attempt log .git/l7r-lane/attempts/lane-36-1.log) stopped its runner on make land's first-pass row 'batch lane-36 has tier review findings open (review f57 edge; ...)', another form of the same red review (plan-gate.sh) - route every row that names the batch's own open review findings to the one fix-up (FR-004), whatever its wording; read the row's batch id, not its text
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-271): develop f69e0b4c7a fast-forwarded onto main, its checks green
+- [x] T128 lane-36's tier review findings f57-f63 (landed by the direct route before their fix-up, 2026-11-30 ~08:40Z): five edge, one prose, one scope - each finding and its suggested fix in .git/l7r-lane/reviews/lane-36.reply.md; fix each or restate its claim
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
