@@ -25,6 +25,10 @@ use super::RECORDS;
 pub(super) const DISPATCH: &str = "rust/gate/crates/measure/src/measure.rs";
 
 /// A script: `.py` or `.sh`.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "the repository names its scripts in lower case; a `.PY` file is no script of its tooling"
+)]
 fn script(path: &str) -> bool {
     path.ends_with(".py") || path.ends_with(".sh")
 }

@@ -428,6 +428,17 @@ pub fn ejected_task<'a>(
     Some((newest, repair))
 }
 
+/// The event of a pool-log line that answers a repair entry MOOT (464 T97, `make repair-moot`).
+pub const MOOT: &str = "moot";
+
+/// THE REPAIR ANSWERED MOOT (464 T97): the reason of the `moot` line of `pool` (the pool's log) that answers `repair`, where one does.
+#[must_use]
+pub fn mooted<'a>(pool: &'a [Value], repair: &str) -> Option<&'a str> {
+    pool.iter()
+        .filter(|l| !repair.is_empty() && l["event"] == MOOT && l["repair_of"] == repair)
+        .find_map(|l| l["moot"].as_str().filter(|m| !m.trim().is_empty()))
+}
+
 /// Whether a hand-in of `all` (the pool log's, in its order) later than `h` shares a task of its feature: [`state`]'s `superseded`,
 /// which a resumed batch asks of its own changes too (461 T77, the module's doc).
 #[must_use]

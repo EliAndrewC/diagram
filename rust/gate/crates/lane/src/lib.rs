@@ -13,6 +13,7 @@ pub mod halve;
 pub mod hold;
 pub mod lane;
 pub mod log;
+pub mod moot;
 pub mod repairs;
 pub mod review;
 pub mod runner;

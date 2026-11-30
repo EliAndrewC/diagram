@@ -510,3 +510,21 @@ fn a_task_s_ejected_hand_in_is_its_newest_one_ejected() {
     assert_eq!(ejected_task(&again, &log, "461", "T03"), None);
     assert!(ejected_task(&again, &log, "461", "T02").is_some());
 }
+
+/// 464 T97: a repair answered moot is named by its `moot` line of the pool's log - the line's reason - and by nothing else: a done
+/// line's `repair_of` (a repair built) is no moot answer, and a moot line of another repair or with no reason answers none.
+#[test]
+fn a_moot_repair_is_named_by_its_moot_line() {
+    use super::mooted;
+    let pool = [
+        done("u1", "461 T01", A),
+        json!({"utc": "u2", "event": "done", "detail": "461 T01", "commit": B, "repair_of": "r4"}),
+        json!({"utc": "u3", "event": "moot", "repair_of": "r5", "moot": "its code is on origin/main"}),
+        json!({"utc": "u4", "event": "moot", "repair_of": "r6", "moot": ""}),
+    ];
+    assert_eq!(mooted(&pool, "r5"), Some("its code is on origin/main"));
+    assert_eq!(mooted(&pool, "r4"), None);
+    assert_eq!(mooted(&pool, "r6"), None);
+    assert_eq!(mooted(&pool, "r7"), None);
+    assert_eq!(mooted(&pool, ""), None);
+}

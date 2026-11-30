@@ -800,6 +800,12 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     );
     // T8's waits=T3 is not met though T3 is done and its ref gone: its hand-in is ejected
     assert_eq!(states[2], State::Waiting("T3".to_owned()));
+    // 464 T97: its repair answered moot (its change already on main) - T3 no longer ejected, the box it filed waiting on nothing
+    let moot = r#"{"event":"moot","repair_of":"r2","moot":"its code is on main"}"#;
+    put(&common.join(LOG), &(done(&change) + moot + "\n"));
+    let f = facts(&clone, &common, &dir, &trees);
+    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
+    put(&common.join(LOG), &done(&change));
     // the repair's hand-in on develop answers the box; T3 itself, no longer ejected, is the queue's as before
     git(
         &clone,

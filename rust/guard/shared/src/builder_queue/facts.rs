@@ -162,12 +162,23 @@ pub(super) fn ejections(
     if !lane.iter().any(|l| l["event"] == "eject") {
         return (ejected, filed);
     }
-    let all = crate::lane_log::hand_ins(&crate::lane_log::lines_of(&common.join(LOG)));
+    let pool = crate::lane_log::lines_of(&common.join(LOG));
+    let all = crate::lane_log::hand_ins(&pool);
     let ours: Vec<&crate::lane_log::HandIn> = all.iter().filter(|h| h.feature == key).collect();
+    // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more
+    let moot = |c: &str| {
+        lane.iter()
+            .rev()
+            .find(|l| l["event"] == "eject" && l["change"].as_str() == Some(c))
+            .and_then(|l| l["repair"].as_str())
+            .is_some_and(|r| crate::lane_log::mooted(&pool, r).is_some())
+    };
     for h in &ours {
         for t in &h.tasks {
-            if let Some((_, repair)) = crate::lane_log::ejected_task(&all, &lane, key, t) {
-                ejected.insert(t.clone(), repair);
+            if let Some((e, repair)) = crate::lane_log::ejected_task(&all, &lane, key, t) {
+                if !moot(&e.commit) {
+                    ejected.insert(t.clone(), repair);
+                }
             }
         }
     }
@@ -175,7 +186,7 @@ pub(super) fn ejections(
     let tasks_md = format!("specs/{name}/tasks.md");
     for h in ours
         .iter()
-        .filter(|h| crate::lane_log::ejected(&h.commit, &lane))
+        .filter(|h| crate::lane_log::ejected(&h.commit, &lane) && !moot(&h.commit))
     {
         let Some(task) = h.tasks.iter().find(|t| !ticked.contains(*t)) else {
             continue;

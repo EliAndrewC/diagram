@@ -807,8 +807,8 @@ impl Found {
         });
         freed.stdout.insert_str(0, &superseded);
         // 461 T110: the tasks' starts in this tree end with the hand-in - the work is the lane's (or the landing's) now, not the tree's
-        let end = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
-        if self.timed("marks", end) > 0 {
+        let ended = || l7r_shared::speckit::marks::end_in(&p.common, tree, a.feature, a.tasks);
+        if self.timed("marks", ended) > 0 {
             let _ = writeln!(freed.stdout, "builder-done: the start of {} {} in {} is ended - its mark there removed, so it holds no landing (461 T110); the start log keeps the start", a.feature, a.tasks.join(","), tree.display());
         }
         let next = self.timed("next", || crate::builder_queue::dispatch(p, a.feature));

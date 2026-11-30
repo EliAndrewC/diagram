@@ -153,6 +153,10 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
     let Some((h, repair)) = l7r_shared::lane_log::ejected_task(&all, &lane, &key, task) else {
         return String::new();
     };
+    // 464 T97: its repair answered moot by `make repair-moot` - its change already on origin/main - owes no hand-in
+    if l7r_shared::lane_log::mooted(&pool, &repair).is_some() {
+        return String::new();
+    }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
     let to = if repair.is_empty() {
         "its repair".to_owned()

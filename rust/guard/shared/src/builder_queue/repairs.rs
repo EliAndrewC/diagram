@@ -15,7 +15,7 @@
 //!    Decision 7). So an entry is offered only once an `eject` line names it, and ITS CHANGES ARE THOSE LINES' `change`s, never the
 //!    entry's `ejected` alone; its tasks are those changes' done lines' tasks (the entry's `tasks` where no done line names one).
 //! 2. ANSWERED - a `done` line of the pool's log names it in `repair_of` (`make builder-done` copies it from the `brief` line that
-//!    `make builder-brief REPAIR=` wrote): built.
+//!    `make builder-brief REPAIR=` wrote): built; or a `moot` line does (`make repair-moot`, 464 T97): its change already on main.
 //! 3. SUPERSEDED - a hand-in (a `done` line with `"handed_in": true`) of its feature sharing one of its tasks, later than its
 //!    changes' own hand-ins (their done lines; the last `eject` line where none names them), so one made while the batch was still
 //!    open, before the eject, counts (461 T26, plan D14: the later hand-in waits for the open batch, then supersedes the ejected
@@ -417,7 +417,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
     }
     let lane = lines(&dir.join(crate::lane_wake::FILE));
     let pool = lines(&common.join(super::LOG));
-    let dones: Vec<&Value> = pool.iter().filter(|l| l["event"] == "done").collect();
+    // a `moot` line (464 T97, `make repair-moot`) answers its entry as a done line's `repair_of` does, every kind alike (rule 2)
+    let dones: Vec<&Value> = pool
+        .iter()
+        .filter(|l| l["event"] == "done" || l["event"] == crate::lane_log::MOOT)
+        .collect();
     let mut out = Vec::new();
     let mut ticks: std::collections::BTreeMap<String, String> = std::collections::BTreeMap::new();
     for e in entries {

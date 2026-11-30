@@ -774,9 +774,14 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let c = "cccccccccc3333333333333333333333333333333";
     let mut three = done(a);
     three.push_str(&done(c));
-    std::fs::write(&pool, three).unwrap();
+    std::fs::write(&pool, &three).unwrap();
     let bare = serde_json::json!({"batch": "check-2", "change": c, "why": "red"});
     l7r_shared::lane_log::write::append(&common, "2026-11-28T01:00:00Z", "eject", &bare).unwrap();
+    let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(refused.code, 2, "{}", refused.stderr);
+    // 464 T97: r3 answered moot does not answer the newer ejection, which names no repair
+    let moot = "{\"event\": \"moot\", \"repair_of\": \"r3\", \"moot\": \"its code is on main\"}\n";
+    std::fs::write(&pool, three.clone() + moot).unwrap();
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     let said = "ticked only by its repair's hand-in landing";
@@ -784,6 +789,24 @@ fn an_ejected_task_is_not_ticked_until_its_repair_hands_in() {
     let mut both = done(a);
     both.push_str(&done("bbbbbbbbbb2222222222222222222222222222222"));
     std::fs::write(&pool, both).unwrap();
+    let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
+    assert_eq!(ticked.code, 0, "{}", ticked.stderr);
+}
+
+/// 464 T97: an ejected task whose repair `make repair-moot` answered (its change already on main) is ticked with no repair hand-in.
+#[test]
+fn an_ejected_task_whose_repair_is_moot_is_ticked() {
+    let dir = repo("ejected-moot");
+    let root = root_of(&dir);
+    let d = root.join("specs/9001-x");
+    let common = root.join(".git");
+    let a = "aaaaaaaaaa1111111111111111111111111111111";
+    let pool = common.join(l7r_shared::builder_queue::LOG);
+    let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T03\", \"commit\": \"{a}\", \"handed_in\": true}}\n");
+    let moot = "{\"event\": \"moot\", \"repair_of\": \"r3\", \"moot\": \"its code is on main\"}\n";
+    std::fs::write(&pool, done + moot).unwrap();
+    let eject = serde_json::json!({"batch": "check-1", "change": a, "repair": "r3", "why": "red"});
+    l7r_shared::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
 }

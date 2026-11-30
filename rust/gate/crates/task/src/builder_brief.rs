@@ -435,6 +435,10 @@ fn fixup_line(r: &Repair) -> String {
 }
 
 /// The block for `a`, in `tree`, of the feature directory named `name`, its handoff at `handoff`.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one brief's standing block, its kinds' lines in the order printed"
+)]
 fn block(
     a: &Ask,
     (key, name): (&str, &str),

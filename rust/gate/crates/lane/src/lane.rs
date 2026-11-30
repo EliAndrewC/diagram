@@ -85,6 +85,16 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
             let (batch, reason) = (env("BATCH"), env("REASON"));
             crate::end::end(c, cwd, batch.as_deref(), reason.as_deref())
         }),
+        // 464 T97: a repair whose change is already on origin/main answered moot, `make repair-moot R= REASON=` exporting both
+        ["moot"] => in_clone(&|c| {
+            let (id, reason) = (env("R"), env("REASON"));
+            crate::moot::moot(
+                c,
+                id.as_deref(),
+                reason.as_deref(),
+                &l7r_gate_core::record::repo::utc_now(),
+            )
+        }),
         ["tiers"] => in_clone(&crate::tiers::show),
         // 464 T05 (461 plan D24): the switch, both bases at once - `make tiers-staged`, `make tiers-origin`
         ["tiers", "staged", "--why", why] => in_clone(&|c| {

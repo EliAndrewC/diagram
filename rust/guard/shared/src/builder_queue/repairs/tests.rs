@@ -482,3 +482,28 @@ fn a_rest_line_carries_its_change_through_make() {
 }
 
 mod staged;
+
+/// 464 T97: a `moot` line of the pool's log (`make repair-moot`) answers its entry as a done line's `repair_of` does - a fix's, a
+/// `why` `main` entry's (filed with no eject line) alike - and one naming another repair, or naming none, closes nothing.
+#[test]
+fn a_moot_line_answers_its_repair() {
+    let (_dir, common) = world("moot");
+    let main = r#"{"utc": "2026-11-28T03:00:09Z", "repair": "r5", "feature": "464-x", "tasks": [], "kind": "integrate", "ejected": [], "batch": "main-1111111111111111111111111111111111111111", "why": "main", "units": [], "attempt": "/a5.log"}"#;
+    put(
+        &common.join("l7r-lane/repairs.jsonl"),
+        &(ENTRIES.to_owned() + main + "\n"),
+    );
+    assert_eq!(ids(&open(&common)), ["r1", "r2", "r3", "r5"]);
+    let moot = concat!(
+        r#"{"utc": "2026-11-28T06:00:00Z", "event": "moot", "repair_of": "r1", "moot": "its code is on origin/main", "changes": ["aaa"]}"#,
+        "\n",
+        r#"{"utc": "2026-11-28T06:00:01Z", "event": "moot", "repair_of": "r5", "moot": "its merge is on origin/main"}"#,
+        "\n",
+        r#"{"utc": "2026-11-28T06:00:02Z", "event": "moot", "repair_of": "r9", "moot": "another's"}"#,
+        "\n",
+        r#"{"utc": "2026-11-28T06:00:03Z", "event": "moot", "moot": "naming none"}"#,
+        "\n",
+    );
+    put(&common.join("builder-pool.log"), &(DONES.to_owned() + moot));
+    assert_eq!(ids(&open(&common)), ["r2", "r3"]);
+}

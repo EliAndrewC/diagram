@@ -738,6 +738,10 @@ fn the_commits_a_landing_carries_are_its_tasks_uncarried_ones_once_and_oldest_fi
 /// 461 T07: the hand-in's door in - the tree found as `make builder-done` finds it, its refusals asked, and a commit made elsewhere
 /// than the tree's HEAD kept under the done ref with `"handed_in": true` on its `done` line, the tree released.
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one hand-in's whole path, refusals to release, in order"
+)]
 fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     let (_dir, root, _e, b1) = held("done-found", "T01");
     let head = git(&root, &["rev-parse", "HEAD"]);

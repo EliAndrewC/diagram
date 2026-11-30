@@ -1,0 +1,362 @@
+//! `make repair-moot R=<id> REASON=` (feature 464 T97): a lane repair whose change is ALREADY ON `origin/main` closed, nothing built.
+//! Why it exists: the stale lane-25 eject (2026-11-29 ~23:50Z) filed repairs r48, r49 and r51-r55 for changes whose code the session
+//! then restored onto staging by hand (66103ae43e, on main by 08ad203da2); `make tick` refused their tasks "ejected by the lane ...
+//! ticked only by its repair's hand-in landing", and no hand-in had anything to bring.
+//!
+//! WHAT IT WRITES: one `moot` line of the pool's log (`l7r_shared::lane_log::MOOT`) - `repair_of` the entry, `moot` the reason, the
+//! changes and the evidence each was found on main by. The queue's reader (`builder_queue::repairs::open`) reads it as rule 2's
+//! answer, every kind alike, so `make builder-next`, `make queue` and `make lane` stop offering it; the tick's ejected refusal and the
+//! queue's ejected tasks (`lane_log::mooted`) pass its tasks. A `moot` line and not a `done` line, a DECISION: a `done` line is read
+//! by every reader of a hand-in's end (`make task-time`'s rows, the review-only changes of a snapshot), and a moot repair ends no
+//! builder's work.
+//!
+//! ON MAIN, each change of the entry (its `eject` lines' changes), both of:
+//! 1. ITS PATCH - the change, or a commit of the same `git patch-id --stable` (464 T73's matching), is on `origin/main`;
+//! 2. ITS CODE STILL THERE - of the lines it adds outside the record (`l7r_gate_land::land::eject_revert::of_record`: the revert keeps
+//!    the record, so only code is reverted), at least [`SURVIVES`] stand, whole, in `origin/main`'s copy of their file. WHY THE SECOND
+//!    (a deviation from the task's "by patch-id" alone, measured 2026-11-29 on the seven live changes): under the staged setting an
+//!    ejected change and its revert are BOTH in main's ancestry, so the patch-id test passes every ejected change, restored or not -
+//!    all seven matched only themselves, their reverts on main too. Applying the change again (a reverse `git apply`, a three-way
+//!    `merge-tree`) fails on the later work built over it: every one of the seven conflicted even at the restore commit. The lines
+//!    it added, by contrast, stood 88.5% to 100% on main (6e1e5f4657 131/148, the lowest) against 0.6% to 14.6% at the eject's revert
+//!    b0bee691b2 (5f7e5e9f5f 47/323, the highest), so the cut sits between.
+//!
+//! A `why` `main` entry ejects nothing: it is on main where each commit it names - its `main` and `snapshot`, else its batch's
+//! `main-<sha>[-<sha>]` - is an ancestor of `origin/main` (a merge is never reverted).
+//!
+//! REFUSED, nothing written: no id or a reason of under two words (exit 2); an id no entry has, an entry not open (answered,
+//! superseded, landed or not yet ejected), a batch's fix-up (answered by its fix-up or `make lane-end`) or an arbiter's repair (its
+//! ruling may ask the process, which no commit answers), or any change not on main - naming each, and what is missing (exit 1).
+//! `origin/main` as the clone last fetched it: no fetch.
+
+use std::collections::BTreeSet;
+use std::io::Write as _;
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+use l7r_gate_core::Reply;
+use l7r_gate_land::land::eject_revert::of_record;
+use l7r_shared::builder_queue::repairs::{self, Repair};
+use serde_json::{json, Value};
+
+/// Where the clone last fetched main.
+const MAIN: &str = "refs/remotes/origin/main";
+/// The share of a change's added code lines that must stand on main (a GUESS knob between the measured 0.146 and 0.885, the
+/// module's doc).
+pub const SURVIVES: f64 = 0.75;
+/// The files a refusal names before "+k more".
+const NAMED: usize = 5;
+
+const USAGE: &str = "repair-moot: make repair-moot R=<repair id, r<n>> REASON=\"<why it is moot, two words or more>\"\n";
+
+fn refuse(stderr: String, code: i32) -> Reply {
+    Reply {
+        stdout: String::new(),
+        stderr,
+        code,
+    }
+}
+
+/// `git -C dir args`, its stdout where it succeeded, `input` on its standard input.
+fn git_in(dir: &Path, args: &[&str], input: Option<&str>) -> Option<String> {
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(dir)
+        .args(args)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .ok()?;
+    let mut stdin = child.stdin.take()?;
+    let text = input.unwrap_or_default().to_owned();
+    let feed = std::thread::spawn(move || stdin.write_all(text.as_bytes()));
+    let out = child.wait_with_output().ok()?;
+    let _ = feed.join();
+    out.status
+        .success()
+        .then(|| String::from_utf8_lossy(&out.stdout).into_owned())
+}
+
+fn git(dir: &Path, args: &[&str]) -> Option<String> {
+    git_in(dir, args, None)
+}
+
+fn ancestor(dir: &Path, sha: &str) -> bool {
+    git(dir, &["merge-base", "--is-ancestor", sha, MAIN]).is_some()
+}
+
+fn short(sha: &str) -> &str {
+    sha.get(..10).unwrap_or(sha)
+}
+
+/// The stable patch-ids of `git show`/`git log -p` output `text`: (patch-id, commit) pairs.
+fn patch_ids(dir: &Path, text: &str) -> Vec<(String, String)> {
+    git_in(dir, &["patch-id", "--stable"], Some(text))
+        .unwrap_or_default()
+        .lines()
+        .filter_map(|l| l.split_once(' '))
+        .map(|(p, c)| (p.to_owned(), c.to_owned()))
+        .collect()
+}
+
+/// The commit of `origin/main` carrying `sha`'s patch: itself where it is an ancestor, else one after their merge base with its
+/// patch-id.
+fn copy_on_main(dir: &Path, sha: &str) -> Option<String> {
+    if ancestor(dir, sha) {
+        return Some(sha.to_owned());
+    }
+    let own = patch_ids(dir, &git(dir, &["show", "--format=commit %H", sha])?);
+    let (id, _) = own.first()?;
+    let base = git(dir, &["merge-base", sha, MAIN])?;
+    let range = format!("^{}", base.trim());
+    let log = git(
+        dir,
+        &[
+            "log",
+            "-p",
+            "--no-merges",
+            "--format=commit %H",
+            MAIN,
+            &range,
+        ],
+    )?;
+    patch_ids(dir, &log)
+        .into_iter()
+        .find(|(p, _)| p == id)
+        .map(|(_, c)| c)
+}
+
+/// The lines `sha` adds outside the record, not blank, by file: from its `-U0` diff.
+fn added(dir: &Path, sha: &str) -> Vec<(String, Vec<String>)> {
+    let parent = format!("{sha}^");
+    let diff = git(
+        dir,
+        &[
+            "diff",
+            "-U0",
+            "--no-color",
+            "--diff-filter=AM",
+            &parent,
+            sha,
+        ],
+    )
+    .unwrap_or_default();
+    let mut out: Vec<(String, Vec<String>)> = Vec::new();
+    for l in diff.lines() {
+        if let Some(path) = l.strip_prefix("+++ ") {
+            let path = path.strip_prefix("b/").unwrap_or(path);
+            out.push((path.to_owned(), Vec::new()));
+        } else if let (Some(line), Some((_, lines))) = (l.strip_prefix('+'), out.last_mut()) {
+            if !line.trim().is_empty() {
+                lines.push(line.to_owned());
+            }
+        }
+    }
+    out.retain(|(p, ls)| !of_record(p) && !ls.is_empty());
+    out
+}
+
+/// Of `sha`'s added code lines, how many stand on main, of how many, and each file short of all (`path (n/m)`).
+fn survival(dir: &Path, sha: &str) -> (usize, usize, Vec<String>) {
+    let (mut hit, mut all, mut short_of) = (0, 0, Vec::new());
+    for (path, lines) in added(dir, sha) {
+        let spec = format!("{MAIN}:{path}");
+        let there = git(dir, &["show", &spec]).unwrap_or_default();
+        let have: BTreeSet<&str> = there.lines().collect();
+        let n = lines.iter().filter(|l| have.contains(l.as_str())).count();
+        if n < lines.len() {
+            short_of.push(format!("{path} ({n}/{})", lines.len()));
+        }
+        hit += n;
+        all += lines.len();
+    }
+    (hit, all, short_of)
+}
+
+/// `files` named, the first [`NAMED`] and a count of the rest.
+fn named(files: &[String]) -> String {
+    let more = files.len().saturating_sub(NAMED);
+    let rest = if more == 0 {
+        String::new()
+    } else {
+        format!(" (+{more} more)")
+    };
+    format!("{}{rest}", files[..files.len().min(NAMED)].join(", "))
+}
+
+/// One change of the entry on main: its evidence, or what is missing.
+fn on_main(dir: &Path, sha: &str) -> Result<Value, String> {
+    if git(
+        dir,
+        &["rev-parse", "-q", "--verify", &format!("{sha}^{{commit}}")],
+    )
+    .is_none()
+    {
+        return Err(format!("{}: no commit this clone holds", short(sha)));
+    }
+    let Some(copy) = copy_on_main(dir, sha) else {
+        return Err(format!(
+            "{}: no commit of origin/main carries its patch",
+            short(sha)
+        ));
+    };
+    let (hit, all, short_of) = survival(dir, sha);
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of lines, far below 2^52"
+    )]
+    let share = if all == 0 {
+        1.0
+    } else {
+        hit as f64 / all as f64
+    };
+    if share < SURVIVES {
+        return Err(format!(
+            "{}: only {hit} of the {all} code lines it adds stand on origin/main (under {SURVIVES} - reverted, not restored): {}",
+            short(sha),
+            named(&short_of)
+        ));
+    }
+    Ok(json!({"change": sha, "copy": copy, "lines": format!("{hit}/{all}")}))
+}
+
+/// The commits a `why` `main` entry names: its `main` and `snapshot`, else its batch's shas.
+fn main_shas(r: &Repair) -> Vec<String> {
+    let named: Vec<String> = [&r.main, &r.snapshot]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .cloned()
+        .collect();
+    if !named.is_empty() {
+        return named;
+    }
+    r.batch
+        .strip_prefix("main-")
+        .unwrap_or_default()
+        .split('-')
+        .filter(|s| !s.is_empty())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// The evidence for every change of `r`, or each one missing.
+fn evidence(dir: &Path, r: &Repair) -> Result<Vec<Value>, Vec<String>> {
+    let (mut found, mut missing) = (Vec::new(), Vec::new());
+    if r.why == "main" {
+        let shas = main_shas(r);
+        if shas.is_empty() {
+            missing.push("it names no commit to find on origin/main".to_owned());
+        }
+        for s in shas {
+            if ancestor(dir, &s) {
+                found.push(json!({"change": s, "copy": s}));
+            } else {
+                missing.push(format!("{}: not an ancestor of origin/main", short(&s)));
+            }
+        }
+    } else {
+        if r.changes.is_empty() {
+            missing.push("it names no change to find on origin/main".to_owned());
+        }
+        for c in &r.changes {
+            match on_main(dir, c) {
+                Ok(v) => found.push(v),
+                Err(m) => missing.push(m),
+            }
+        }
+    }
+    if missing.is_empty() {
+        Ok(found)
+    } else {
+        Err(missing)
+    }
+}
+
+/// The tasks the entry's changes hand in, as their done lines name them (`<feature> <tasks>`), once each.
+fn handed(common: &Path, r: &Repair) -> Vec<String> {
+    let pool = l7r_shared::lane_log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    let mut out: Vec<String> = Vec::new();
+    for c in &r.changes {
+        let detail = pool
+            .iter()
+            .find(|l| l["event"] == "done" && l["commit"] == c.as_str())
+            .and_then(|l| l["detail"].as_str());
+        if let Some(d) = detail.filter(|d| !out.iter().any(|o| o == d)) {
+            out.push(d.to_owned());
+        }
+    }
+    out
+}
+
+/// `make repair-moot`: the entry `id` of the lane under `common` answered moot on `reason` at `now`, read from the clone (the module's
+/// doc).
+#[must_use]
+pub fn moot(common: &Path, id: Option<&str>, reason: Option<&str>, now: &str) -> Reply {
+    let id = id.map(str::trim).unwrap_or_default();
+    let reason = reason.map(str::trim).unwrap_or_default();
+    if id.is_empty() || !l7r_shared::escape::enough(reason) {
+        return refuse(USAGE.to_owned(), 2);
+    }
+    let Some(entry) = crate::repairs::read(common)
+        .into_iter()
+        .find(|e| e["repair"] == id)
+    else {
+        return refuse(
+            format!(
+                "repair-moot: no repair entry {id} in {} - make lane lists the open ones\n",
+                crate::repairs::path(common).display()
+            ),
+            1,
+        );
+    };
+    if entry["kind"] == repairs::FIXUP {
+        return refuse(format!("repair-moot: {id} is a batch's fix-up - its fix-up's hand-in answers it, or make lane-end ends its batch\n"), 1);
+    }
+    if entry["why"] == "arbiter" {
+        return refuse(format!("repair-moot: {id} carries the round arbiter's ruling, which may ask a repair of the process that no commit on main answers - hand it out as make builder-next names it\n"), 1);
+    }
+    let Some(r) = repairs::open(common).into_iter().find(|r| r.id == id) else {
+        return refuse(format!("repair-moot: {id} is not open (answered, superseded, landed, or not yet ejected) - nothing to close\n"), 1);
+    };
+    let found = match evidence(common, &r) {
+        Ok(f) => f,
+        Err(missing) => {
+            return refuse(
+                format!(
+                    "repair-moot: {id} is not moot - its change is not on origin/main as the clone last fetched it (git fetch first if it landed since):\n{}\n",
+                    missing.iter().map(|m| format!("  {m}")).collect::<Vec<_>>().join("\n")
+                ),
+                1,
+            )
+        }
+    };
+    let tasks = handed(common, &r);
+    let line = json!({"utc": now, "event": l7r_shared::lane_log::MOOT, "repair_of": id, "moot": reason, "detail": format!("{} {}", r.key, r.tasks.join(",")), "changes": r.changes, "on_main": found, "handed": tasks});
+    let file = common.join(l7r_shared::builder_queue::LOG);
+    let wrote = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(&file)
+        .and_then(|mut f| writeln!(f, "{line}"));
+    if let Err(e) = wrote {
+        return refuse(format!("repair-moot: {}: {e}\n", file.display()), 1);
+    }
+    let ticks = if tasks.is_empty() {
+        String::new()
+    } else {
+        format!(" - make tick now takes its tasks: {}", tasks.join("; "))
+    };
+    Reply {
+        stdout: format!(
+            "repair-moot: {id} answered moot ({} on origin/main), a moot line of {}{ticks}\n",
+            found.len(),
+            file.display()
+        ),
+        stderr: String::new(),
+        code: 0,
+    }
+}
+
+#[cfg(test)]
+mod tests;
