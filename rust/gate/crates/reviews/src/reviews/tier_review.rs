@@ -32,14 +32,6 @@
 //! lane-23 and lane-24 each ended, or were held for a hand-written `fixed` line, over a fix-up's own findings that were no wrong
 //! outcome on main - about an hour each, and each batch after them grew.
 //!
-//! THE CHECK ALWAYS SAYS WHETHER IT STOPS (464 T124): each `OPEN` line says `stops: yes|no` before its text, as a finding line
-//! does, and the reply carries ONE `STOPS: yes|no` line, yes exactly where some `OPEN` or `FINDING` line says `stops: yes`; either
-//! missing, or a `STOPS:` line its lines do not bear out, is a form error [`check`] names. An open finding marked `stops: no` (a
-//! stale task line, a scope point) is CARRIED as a fix-up's own `stops: no` finding is - under the `fixed` line's `carried` - so
-//! the batch is green and the finding is filed as a task. WHY: lane-34's f56, a scope finding a stale task line alone answered,
-//! was left `OPEN` with no `stops:` field anywhere in the reply, so the batch could only end, and the session restated the box and
-//! landed it by the direct route (2026-11-30 ~07:30Z).
-//!
 //! NEVER A BARE COUNT (the GM, 2026-11-28: "number of code changes is the wrong metric unless we are classifying those code
 //! changes"): a finding is refused unless its reply line names its class and both yes/no answers, and [`counts`] gives the process
 //! reviewer's figures a class at a time, each with its dependent and occurred counts. The classes are the session's rubric of
@@ -62,10 +54,8 @@ pub const FINDING: &str = "FINDING ";
 pub const VERDICT: &str = "VERDICT:";
 /// A fix-up check's line for an open finding it answered: `ANSWERED <id> | <how>`.
 pub const ANSWERED: &str = "ANSWERED ";
-/// A fix-up check's line for an open finding it left open: `OPEN <id> | stops: yes|no | <what is still wrong>` (464 T124).
+/// A fix-up check's line for an open finding it left open: `OPEN <id> | <what is still wrong>`.
 pub const OPEN: &str = "OPEN ";
-/// A fix-up check's line saying whether the batch stops: `STOPS: yes` or `STOPS: no` (464 T124).
-pub const STOPS: &str = "STOPS:";
 
 /// A finding's class (FR-012's five, in its order).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
@@ -350,30 +340,17 @@ fn filed(
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Checked {
     pub answered: Vec<String>,
-    /// The open findings left open that stop the batch (`stops: yes`).
     pub open: Vec<String>,
-    /// The open findings left open that stop nothing (`stops: no`, 464 T124), each with what the check says is still wrong:
-    /// carried, as a `stops: no` finding is.
-    pub carried: Vec<(String, String)>,
     pub found: Vec<Finding>,
 }
 
-impl Checked {
-    /// Whether `id` is named already, answered, open or carried.
-    fn named(&self, id: &str) -> bool {
-        self.answered.iter().chain(&self.open).any(|a| a == id)
-            || self.carried.iter().any(|(c, _)| c == id)
-    }
-}
-
 /// The fix-up check's reply (the module's doc): every id of `open` named once, `ANSWERED` or `OPEN`, each `FINDING` line on the
-/// fix-up's `commit`, its verdict - `CLEAR` only where every finding is answered and none is filed - and its `STOPS:` line.
+/// fix-up's `commit`, and its verdict - `CLEAR` only where every finding is answered and none is filed.
 ///
 /// # Errors
 ///
-/// An open finding named twice or not at all, an id that is not open, an `OPEN` line with no `stops: yes|no`, a finding line
-/// [`parse`] would refuse or that names another commit, no verdict or `STOPS:` line, or one the lines do not bear out - every such
-/// line named.
+/// An open finding named twice or not at all, an id that is not open, a finding line [`parse`] would refuse or that names another
+/// commit, no verdict, or a verdict the lines do not bear out - every such line named.
 pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Checked, String> {
     let fixup = [Change {
         commit: commit.to_owned(),
@@ -383,12 +360,9 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
     let mut out = Checked::default();
     let mut wrong = Vec::new();
     let mut verdict = None;
-    let mut said_stops = None;
     for line in reply.lines().map(str::trim) {
         if let Some(v) = line.strip_prefix(VERDICT) {
             verdict = Some(v.trim().to_owned());
-        } else if let Some(v) = line.strip_prefix(STOPS) {
-            said_stops = Some(v.trim().to_owned());
         } else if let Some(rest) = line.strip_prefix(FINDING) {
             match finding(rest, &fixup, true) {
                 Ok(f) => out.found.push(f),
@@ -399,40 +373,30 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
             .map(|r| (true, r))
             .or_else(|| line.strip_prefix(OPEN).map(|r| (false, r)))
         {
-            let mut fields = rest.split('|').map(str::trim);
-            let id = fields.next().unwrap_or_default().to_owned();
-            let stops = (!said).then(|| yes_no(fields.next().unwrap_or_default(), "stops"));
+            let id = rest.split('|').next().unwrap_or_default().trim().to_owned();
             if !open.iter().any(|(o, _)| *o == id) {
                 wrong.push(format!("  {line}\n    `{id}` is no finding open"));
-            } else if out.named(&id) {
+            } else if out.answered.contains(&id) || out.open.contains(&id) {
                 wrong.push(format!("  {line}\n    `{id}` is named twice"));
+            } else if said {
+                out.answered.push(id);
             } else {
-                match stops {
-                    None => out.answered.push(id),
-                    Some(Ok(true)) => out.open.push(id),
-                    Some(Ok(false)) => {
-                        let why = fields.collect::<Vec<_>>().join(" | ");
-                        out.carried.push((id, why));
-                    }
-                    Some(Err(_)) => wrong.push(format!(
-                        "  {line}\n    `{OPEN}{id}` says no `stops: yes|no` before its text"
-                    )),
-                }
+                out.open.push(id);
             }
         }
     }
     for (id, _) in open {
-        if !out.named(id) && !wrong.iter().any(|w| w.contains(&format!("`{OPEN}{id}`"))) {
+        if !out.answered.contains(id) && !out.open.contains(id) {
             wrong.push(format!("  no `{ANSWERED}{id}` or `{OPEN}{id}` line"));
         }
     }
-    let clear = out.open.is_empty() && out.carried.is_empty() && out.found.is_empty();
+    let clear = out.open.is_empty() && out.found.is_empty();
     match verdict.as_deref() {
         Some("CLEAR") if clear => {}
         Some("FINDINGS") if !clear => {}
         Some(v @ ("CLEAR" | "FINDINGS")) => wrong.push(format!(
             "  `{VERDICT} {v}` beside {} open and {} finding line(s)",
-            out.open.len() + out.carried.len(),
+            out.open.len(),
             out.found.len()
         )),
         Some(v) => wrong.push(format!("  `{VERDICT} {v}` is neither CLEAR nor FINDINGS")),
@@ -440,21 +404,11 @@ pub fn check(reply: &str, open: &[(String, Class)], commit: &str) -> Result<Chec
             "  no `{VERDICT} CLEAR` or `{VERDICT} FINDINGS` line"
         )),
     }
-    let stopping = out.open.len() + out.found.iter().filter(|f| f.stops == Some(true)).count();
-    match said_stops.as_deref() {
-        Some("yes") if stopping > 0 => {}
-        Some("no") if stopping == 0 => {}
-        Some(v @ ("yes" | "no")) => wrong.push(format!(
-            "  `{STOPS} {v}` beside {stopping} line(s) saying `stops: yes`"
-        )),
-        Some(v) => wrong.push(format!("  `{STOPS} {v}` is neither yes nor no")),
-        None => wrong.push(format!("  no `{STOPS} yes` or `{STOPS} no` line")),
-    }
     if wrong.is_empty() {
         return Ok(out);
     }
     Err(format!(
-        "tier review: the fix-up check's reply is not recorded - each open finding `{ANSWERED}<id> | <how>` or `{OPEN}<id> | stops: yes|no | <what is still wrong>`, a finding on the fix-up's own commit `{FINDING}<commit> | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong>`, and ONE `{STOPS} yes|no` line (yes where some line says `stops: yes`):\n{}\n",
+        "tier review: the fix-up check's reply is not recorded - each open finding `{ANSWERED}<id> | <how>` or `{OPEN}<id> | <what is still wrong>`, a finding on the fix-up's own commit `{FINDING}<commit> | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong>`:\n{}\n",
         wrong.join("\n")
     ))
 }
@@ -473,10 +427,9 @@ pub fn check_text(
     out.push_str("Reply with one line an open finding, exactly so:\n\n");
     let _ = writeln!(
         out,
-        "    {ANSWERED}<id> | <how the fix-up answers it>\n    {OPEN}<id> | stops: yes|no | <what is still wrong>\n"
+        "    {ANSWERED}<id> | <how the fix-up answers it>\n    {OPEN}<id> | <what is still wrong>\n"
     );
-    out.push_str("A finding a restated task line answers (a box claiming what the code does not do, the behavior fine: constitution XIV) is ANSWERED by the fix-up's restated task line; one left open says `stops:` as a finding line does below - `stops: no` carries it as a task while the batch lands.\n\n");
-    let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong and the fix>` (the class one of {}). `stops: yes` ONLY for a wrong outcome on main - a guard letting through what it should hold, a crash or hang, a wrong answer, a red test - which ends the batch; `stops: no` for the rest (an over-refusal with a named escape, a stale box or record nit, a scope point, prose), filed as a task while the batch lands (the round arbiter's ask:lane-24-fixup). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`, then ONE line `{STOPS} yes` or `{STOPS} no` - yes exactly where some line above says `stops: yes` - which every reply carries.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
+    let _ = writeln!(out, "and for anything wrong in the fix-up's own list or code, `{FINDING}{} | <class> | dependent: yes|no | occurred: yes|no | stops: yes|no | <what is wrong and the fix>` (the class one of {}). `stops: yes` ONLY for a wrong outcome on main - a guard letting through what it should hold, a crash or hang, a wrong answer, a red test - which ends the batch; `stops: no` for the rest (an over-refusal with a named escape, a stale box or record nit, a scope point, prose), filed as a task while the batch lands (the round arbiter's ask:lane-24-fixup). End with ONE line `{VERDICT} CLEAR` (every finding answered, none filed) or `{VERDICT} FINDINGS`.\n", &commit[..commit.len().min(10)], Class::ALL.map(Class::word).join(", "));
     out.push_str("## The open findings\n\n");
     for (id, on, text) in open {
         let _ = writeln!(out, "- {id} (on {}): {text}", &on[..on.len().min(10)]);
@@ -486,7 +439,7 @@ pub fn check_text(
 }
 
 /// The fix-up check's `reply` recorded for `batch` (the module's doc): its findings on the fix-up's `commit`, then ONE `fixed` line
-/// naming the open findings it answered, those it left open and the `stops: no` findings it carries (464 T64), its own and the open ones (464 T124); the check as parsed,
+/// naming the open findings it answered, those it left open and the `stops: no` findings it carries (464 T64); the check as parsed,
 /// and the ids its findings were filed under, in its findings' order.
 ///
 /// # Errors
@@ -515,7 +468,6 @@ pub fn fixed(
         .zip(&checked.found)
         .filter(|(_, f)| f.stops == Some(false))
         .map(|(id, _)| id)
-        .chain(checked.carried.iter().map(|(id, _)| id))
         .collect();
     lines.push(json!({"utc": now, "event": "fixed", "batch": batch, "ids": checked.answered, "open": checked.open,
         "findings": ids, "carried": carried, "commit": commit, "checked": true}));

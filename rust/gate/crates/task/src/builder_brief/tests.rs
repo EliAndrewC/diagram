@@ -957,11 +957,3 @@ fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
     assert!(log.contains("\"kind\":\"fix\",\"reuse\":\"warm\"}"),);
 }
-
-/// 464 T124 (lane-34's f56): a review finding a stale task line alone answers is the fix-up's to restate, so its block says so.
-#[test]
-fn a_fix_up_may_restate_a_task_line_a_finding_names() {
-    let restated =
-        super::FIXUP_STOP.contains("may be restated to match the code, constitution XIV");
-    assert!(restated);
-}

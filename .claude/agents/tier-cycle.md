@@ -47,7 +47,7 @@ keeps no working directory - and put the `cd <CLONE> &&` in the same command as 
    - review: `cd <CLONE> && make tier-review DO=record BATCH=<BATCH> REPLY=<the reply's file>`
    - check: `cd <CLONE> && make tier-review DO=fixed BATCH=<BATCH> COMMIT=<the full sha> REPLY=<the reply's file>`
    Then `cd <CLONE> && make tier-review DO=state BATCH=<BATCH>` - its line (owed, red with its units, or green) goes in yours.
-   A REFUSED record (a finding unclassified, a reply out of the bundle's form - a fix-up check's `OPEN` line or whole reply missing its `stops: yes|no` or `STOPS: yes|no`, 464 T124): dispatch ONE fresh `spec-fidelity`, foreground, its
+   A REFUSED record (a finding unclassified, a reply out of the bundle's form): dispatch ONE fresh `spec-fidelity`, foreground, its
    prompt the step-2 prompt followed by `Your earlier reply was refused by make tier-review: <its message, verbatim>. Reply again,
    in the bundle's form.` and the earlier reply; save and record it as above. Never `SendMessage` the first reviewer: measured
    2026-11-29 (464 T84's probe), a resumed agent's reply comes only as a later notice, after your turn has ended. A second refusal

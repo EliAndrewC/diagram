@@ -125,7 +125,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     // its reply: f2 left open - still red
     std::fs::write(
         tree.join("check.txt"),
-        "ANSWERED f1 | reviewed\nOPEN f2 | stops: yes | not redone\nVERDICT: FINDINGS\nSTOPS: yes\n",
+        "ANSWERED f1 | reviewed\nOPEN f2 | not redone\nVERDICT: FINDINGS\n",
     )
     .unwrap();
     let check = tree.join("check.txt").to_string_lossy().into_owned();
@@ -143,7 +143,7 @@ fn a_batch_of_three_hand_ins_is_bundled_with_their_lists_recorded_red_on_two_cla
     );
     std::fs::write(
         tree.join("check2.txt"),
-        "ANSWERED f2 | redone\nVERDICT: CLEAR\nSTOPS: no\n",
+        "ANSWERED f2 | redone\nVERDICT: CLEAR\n",
     )
     .unwrap();
     let check2 = tree.join("check2.txt").to_string_lossy().into_owned();
@@ -455,7 +455,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     let check = reply(
         "c1",
         "ANSWERED f1 | done\nFINDING fff | edge | dependent: no | occurred: yes | stops: no | an over-refusal; escape X_OK\n\
-         FINDING fff | prose | dependent: no | occurred: no | stops: no | a \"stale\" box, refused\nVERDICT: FINDINGS\nSTOPS: no\n",
+         FINDING fff | prose | dependent: no | occurred: no | stops: no | a \"stale\" box, refused\nVERDICT: FINDINGS\n",
     );
     let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
@@ -482,7 +482,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     );
     let stops = reply(
         "c2",
-        "ANSWERED f1 | a\nANSWERED f2 | b\nFINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets it through\nVERDICT: FINDINGS\nSTOPS: yes\n",
+        "ANSWERED f1 | a\nANSWERED f2 | b\nFINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets it through\nVERDICT: FINDINGS\n",
     );
     let (said, code) = super::fixed(
         (common, common),
@@ -542,47 +542,4 @@ fn the_mark_of_each_dispatch_prompt_is_its_bundle_path_without_the_bundle_key() 
             &l7r_shared::guards::event_log_hooks::review_bundle(prompt).unwrap_or_default()
         ));
     }
-}
-
-/// AN OPEN FINDING THAT STOPS NOTHING (464 T124; lane-34's f56, a scope finding on a stale task line the fix-up left open): the
-/// check's `OPEN <id> | stops: no` line carries it - the batch green, exit 0, and the finding filed as a task under its own
-/// change's feature, its class and words in the title.
-#[test]
-fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_it_under_its_feature(
-) {
-    use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-open-carry");
-    let common = dir.path();
-    let changes = [Change {
-        commit: "aaa111".to_owned(),
-        feature: "461".to_owned(),
-        tasks: vec!["T228".to_owned()],
-    }];
-    let review = "FINDING aaa | scope | dependent: no | occurred: no | T228's box still claims part (3)\nVERDICT: FINDINGS\n";
-    tier_review::record(common, "t", "lane-34", &changes, review).unwrap();
-    let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, t: &str| {
-        asked.borrow_mut().push((f.to_owned(), t.to_owned()));
-        Ok("T240".to_owned())
-    };
-    let check = common.join("c1");
-    std::fs::write(
-        &check,
-        "OPEN f1 | stops: no | the box is not restated\nVERDICT: FINDINGS\nSTOPS: no\n",
-    )
-    .unwrap();
-    let (said, code) =
-        super::fixed((common, common), "u", "lane-34", "fff999", &check, &file).unwrap();
-    assert_eq!(code, 0, "{said}");
-    assert!(said.contains("answered: none - the review green"), "{said}");
-    assert!(said.contains("  carried: f1 filed as 461 T240\n"), "{said}");
-    let asked = asked.into_inner();
-    assert_eq!(asked.len(), 1);
-    assert_eq!(asked[0].0, "461");
-    let t = &asked[0].1;
-    let named = t.contains("finding f1 (scope, left open by the fix-up fff999, stops: no")
-        && t.contains("T228's box still claims part (3)")
-        && t.contains("the box is not restated");
-    assert!(named, "{t}");
-    assert_eq!(run(&["state", "lane-34"], common, common).code, 0);
 }

@@ -61,7 +61,7 @@ fn a_batch_of_three_hand_ins_with_a_finding_of_each_of_two_classes_is_red_until_
     );
     assert_eq!(state(&read(common), "464-2"), State::Green);
     let both =
-        "ANSWERED f1 | the empty batch reviewed\nANSWERED f2 | renamed back\nVERDICT: CLEAR\nSTOPS: no\n";
+        "ANSWERED f1 | the empty batch reviewed\nANSWERED f2 | renamed back\nVERDICT: CLEAR\n";
     let (c, filed) = fixed(common, "t", "464-1", "fff999", both).unwrap();
     assert_eq!(c.answered, ["f1", "f2"]);
     assert!(c.open.is_empty() && filed.is_empty());
@@ -200,8 +200,8 @@ fn a_fix_up_check_leaving_a_finding_open_or_filing_one_keeps_the_batch_red_and_a
     assert!(named, "{text}");
     let form = text.contains("ANSWERED <id>") && text.contains("FINDING fff999 |");
     assert!(form, "{text}");
-    let reply = "ANSWERED f1 | reviewed\nOPEN f2 | stops: yes | the red still renamed\n\
-                 FINDING fff | scope | dependent: no | occurred: no | stops: yes | it also renamed the log\nVERDICT: FINDINGS\nSTOPS: yes\n";
+    let reply = "ANSWERED f1 | reviewed\nOPEN f2 | the red still renamed\n\
+                 FINDING fff | scope | dependent: no | occurred: no | stops: yes | it also renamed the log\nVERDICT: FINDINGS\n";
     let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
     assert_eq!(
         (c.answered, c.open),
@@ -297,7 +297,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch
     assert!(asked, "{text}");
     let reply = "ANSWERED f1 | reviewed\nANSWERED f2 | redone\n\
                  FINDING fff | edge | dependent: no | occurred: yes | stops: no | a same-call apply held | escape COORDINATOR_EDIT_OK\n\
-                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\nSTOPS: no\n";
+                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\n";
     let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
     assert_eq!(filed, ["f3", "f4"]);
     assert_eq!(c.found[0].stops, Some(false));
@@ -325,7 +325,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_carries_them_and_the_batch
     record(common, "t", "464-1", &three(), REPLY).unwrap();
     let reply = "ANSWERED f1 | x\nANSWERED f2 | y\n\
                  FINDING fff | edge | dependent: no | occurred: no | stops: yes | a guard lets the held file through\n\
-                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\nSTOPS: yes\n";
+                 FINDING fff | prose | dependent: no | occurred: no | stops: no | a stale box\nVERDICT: FINDINGS\n";
     fixed(common, "u", "464-1", "fff999", reply).unwrap();
     let log = read(common);
     assert_eq!(
@@ -377,7 +377,7 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
     // a line of prose beside the named ones is read past
     assert_eq!(
         check(
-            &format!("Read the fix-up.\n{all}VERDICT: CLEAR\nSTOPS: no\n"),
+            &format!("Read the fix-up.\n{all}VERDICT: CLEAR\n"),
             &open,
             "fff"
         )
@@ -386,7 +386,7 @@ fn a_fix_up_check_reply_that_does_not_name_each_open_finding_once_is_refused_lin
         ["f1", "f2"]
     );
     assert!(check(
-        "ANSWERED f1 | x\nOPEN f2 | stops: yes | y\nVERDICT: CLEAR\nSTOPS: yes\n",
+        "ANSWERED f1 | x\nOPEN f2 | y\nVERDICT: CLEAR\n",
         &open,
         "fff"
     )
@@ -466,75 +466,4 @@ fn a_fix_ups_checked_fixed_line_is_its_commits_earlier_review() {
     assert_eq!(earlier(&log, "b9", "fw"), None);
     // the fix-up's own batch is not its earlier review
     assert_eq!(earlier(&log, "b1", "fx"), None);
-}
-
-/// A FIX-UP CHECK ALWAYS SAYS WHETHER IT STOPS THE BATCH (464 T124; lane-34's f56, a scope finding left `OPEN` with no `stops:`
-/// line, so the batch could only end): every `OPEN` line says `stops: yes|no` before its text, the reply carries ONE
-/// `STOPS: yes|no` line borne out by its lines, and either missing is a form error the recorder names. An open finding that
-/// stops nothing (a stale task line, a scope point) is CARRIED as a fix-up's own `stops: no` finding is: the batch is green.
-#[test]
-fn a_fix_up_check_always_says_stops_and_an_open_finding_that_stops_nothing_is_carried() {
-    let open = [
-        ("f1".to_owned(), Class::Edge),
-        ("f2".to_owned(), Class::Scope),
-    ];
-    let bare = check(
-        "ANSWERED f1 | x\nOPEN f2 | the box still claims part (3)\nVERDICT: FINDINGS\n",
-        &open,
-        "fff999",
-    )
-    .unwrap_err();
-    for wrong in [
-        "`OPEN f2` says no `stops: yes|no` before its text",
-        "no `STOPS: yes` or `STOPS: no` line",
-        "OPEN <id> | stops: yes|no | <what is still wrong>",
-    ] {
-        assert!(bare.contains(wrong), "{wrong}: {bare}");
-    }
-    let unborne = check(
-        "ANSWERED f1 | x\nANSWERED f2 | y\nVERDICT: CLEAR\nSTOPS: yes\n",
-        &open,
-        "fff",
-    )
-    .unwrap_err();
-    let said = unborne.contains("`STOPS: yes` beside 0 line(s) saying `stops: yes`");
-    assert!(said, "{unborne}");
-    let maybe = check(
-        "ANSWERED f1 | x\nANSWERED f2 | y\nVERDICT: CLEAR\nSTOPS: maybe\n",
-        &open,
-        "fff",
-    )
-    .unwrap_err();
-    let said = maybe.contains("`STOPS: maybe` is neither yes nor no");
-    assert!(said, "{maybe}");
-    let stops = check(
-        "ANSWERED f1 | x\nOPEN f2 | stops: yes | the guard still lets it through\nVERDICT: FINDINGS\nSTOPS: yes\n",
-        &open,
-        "fff",
-    )
-    .unwrap();
-    assert_eq!(stops.open, ["f2"]);
-    assert!(stops.carried.is_empty());
-    // the text asks both
-    let text = check_text("464-1", "fff999", &[], "");
-    let asked = text.contains("OPEN <id> | stops: yes|no | <what is still wrong>")
-        && text.contains("`STOPS: yes` or `STOPS: no`")
-        && text.contains("restated task line");
-    assert!(asked, "{text}");
-    // recorded: the open finding that stops nothing is carried and the batch is green
-    let dir = scratch("tier-review-open-carried");
-    let common = dir.path();
-    record(common, "t", "464-1", &three(), REPLY).unwrap();
-    let reply =
-        "ANSWERED f1 | x\nOPEN f2 | stops: no | the box still claims what the code does not do\n\
-                 VERDICT: FINDINGS\nSTOPS: no\n";
-    let (c, filed) = fixed(common, "u", "464-1", "fff999", reply).unwrap();
-    assert!(filed.is_empty() && c.open.is_empty(), "{c:?}");
-    let why = "the box still claims what the code does not do";
-    assert_eq!(c.carried, [("f2".to_owned(), why.to_owned())]);
-    let log = read(common);
-    let line = log.iter().find(|l| l["event"] == "fixed").unwrap();
-    assert_eq!(line["carried"], serde_json::json!(["f2"]));
-    assert_eq!(line["open"], serde_json::json!([]));
-    assert_eq!(state(&log, "464-1"), State::Green);
 }
