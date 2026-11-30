@@ -83,7 +83,8 @@ pub const KNOBS: [Knob; 9] = [
     Knob {
         name: CHECK_TIER_CHECKS,
         takes: Takes::Targets,
-        default: "rust-changed hooks-changed",
+        // 464 T101: lint-changed, the delta's own crates' clippy, so a lint red is ejected at the hand-in like a test red
+        default: "rust-changed lint-changed hooks-changed",
         sets: "the make targets the correctness tier runs over staging before develop moves, in order",
     },
     Knob {

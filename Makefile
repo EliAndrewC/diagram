@@ -17,7 +17,7 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 	CHECK_ORDER_OK URLS MATCH NONE SHARD EXTRA IMAGES DIRS LAND SUITES PERF_LATER_OK DEFER_FORM_OK QUICK_OK BY OVER
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
-.PHONY: rust-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
+.PHONY: rust-changed lint-changed hooks-changed closing-checks audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim speckit-todo audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-audit hooks-test guard-messages citations fragment-move \
 	 switches _switch research-deferred research-open tiers tiers-init tiers-staged tiers-origin _tiers-switch \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
 	 pack-audit help \
@@ -1415,6 +1415,9 @@ static:        ## [static] the static checks: file-scale, the Rust crates' check
 rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 2026-11-29: "That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent"): make rust-test RUST_OWN=develop, only the crates whose own files (their sources, a workspace manifest, a declared read, a file they compile in) changed since develop, not the crates built on them; every crate runs at the develop-to-main promotion
 rust-changed: RUST_OWN = develop
 rust-changed: rust-test
+
+lint-changed:    ## [tests] the correctness tier's lint (464 T101: lane-26, -27, -29 and -30 each reached develop with a lint red the tier never ran, and turned their batch red at the landing): l7r-gate rust lint --own develop, clippy over only the crates whose own files changed since develop - 462 T609's own-crate lint, the landing tier's LINT_OWN - the crates built on them not linted, each crate once; the rest of make static stays at the landing tier
+	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust lint --own develop
 
 rust-test:       ## [project] cargo test over the Rust phases' crates (or CRATE=<dir>), in the shared target directory - a bare cargo is refused like a bare pytest (feature 444 T17); only the crates whose sources, test binary or declared reads moved since their last green run, the rest's result reused (449 T93); ONLY= hands its words to the test binaries as name filters, a builder's run of the tests its change reaches, kept as no crate's green (451 T435); RUST_OWN=<rev> tests only the crates whose own files changed since its merge base with HEAD, not the crates built on them (461 T188)   [CRATE=tests/fixtures/rust/fixture] [ONLY="<module::path> ..."] [RUST_OWN=<rev>] [FRESH=1 REASON="..."]
 	$(FRESH_ESCAPE)

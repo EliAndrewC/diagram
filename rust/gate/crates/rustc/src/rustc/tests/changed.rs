@@ -142,7 +142,7 @@ fn nothing_changed_tests_nothing_and_an_unknown_revision_is_refused() {
     // a lint names its own knob, make static's LINT_OWN=, and the landing tier's revision
     let refused = answer(&lost, "lint", &[], false);
     assert_eq!(refused.code, 1);
-    assert_eq!(refused.stderr, "rust-checks: lint LINT_OWN=no-such-rev has no merge base with HEAD - name a commit or branch of this clone (the landing tier's is main)\n");
+    assert_eq!(refused.stderr, "rust-checks: lint LINT_OWN=no-such-rev has no merge base with HEAD - name a commit or branch of this clone (the landing tier's is main, the correctness tier's develop)\n");
 }
 
 #[test]

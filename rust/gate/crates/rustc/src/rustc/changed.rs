@@ -27,6 +27,10 @@
 //! dependent's unchanged code (a deprecation, a type that became `Copy`) goes unlinted where the knob is on - none in the record.
 //! `make land`'s gate turns it on, `LINT_OWN=origin/main` in its make's environment (462 T609: the four red landing lints of
 //! 2026-11-29, 24 crate lines, each had its error in a changed crate - lane-26's 14 lines were one error in `reviews`).
+//!
+//! THE CORRECTNESS TIER LINTS THE SAME WAY (464 T101): `make lint-changed`, `l7r-gate rust lint --own develop`, one of
+//! `check-tier-checks`, so a builder's lint red is ejected from `staging` at its hand-in like a test red, not found on `develop` by a
+//! batch's landing (lane-26, -27, -29 and -30 each ended or took a fix-up over one).
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
@@ -60,7 +64,7 @@ pub(super) fn delta(root: &Path, cmd: &str, rev: &str) -> Result<BTreeSet<String
     if base.is_empty() {
         let knob = knob(cmd);
         let tier = if cmd == "lint" {
-            "the landing tier's is main"
+            "the landing tier's is main, the correctness tier's develop"
         } else {
             "the correctness tier's is develop"
         };

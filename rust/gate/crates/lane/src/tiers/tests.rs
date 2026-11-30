@@ -249,3 +249,58 @@ fn make_builders_set_commits_the_count_in_the_clone_and_writes_the_lane_s_knob_l
     assert_eq!(l7r_shared::tiers::builders_at(&tree), Some(5));
     assert_eq!(l7r_shared::tiers::builders_at(root), Some(5));
 }
+
+/// THE CORRECTNESS TIER LINTS ITS DELTA'S OWN CRATES (464 T101): lane-26, -27 and -29 each reached `develop` with a lint red the tier
+/// never ran, turning a whole batch red at the landing. Every target of `check-tier-checks`' default is a rule of the real Makefile,
+/// a lint among them, and `make check-tier lint-changed` runs `l7r-gate rust lint --own develop` - 462 T609's own-crate lint, the
+/// crates built on them not linted - and nothing else.
+#[test]
+fn the_correctness_tier_s_default_checks_lint_the_delta_s_own_crates() {
+    use l7r_shared::tiers::{knob, CHECK_TIER_CHECKS};
+    let dir = repo("lane-check-tier-lint");
+    let root = dir.path();
+    let makefile = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../../Makefile");
+    std::fs::copy(&makefile, root.join("Makefile")).unwrap();
+    let (stub, seen) = (root.join("scripts/gates/l7r-gate.sh"), root.join("seen"));
+    std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
+    std::fs::write(
+        &stub,
+        format!("#!/bin/sh\nprintf '%s\\n' \"$*\" >> '{}'\n", seen.display()),
+    )
+    .unwrap();
+    std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let make = |args: &[&str]| {
+        std::process::Command::new("make")
+            .args(args)
+            .current_dir(root)
+            .env_remove("MAKEFLAGS")
+            .env_remove("MFLAGS")
+            .env_remove("MAKELEVEL")
+            .env_remove("LINT_OWN")
+            .output()
+            .unwrap()
+    };
+    let default = knob(CHECK_TIER_CHECKS).unwrap().default;
+    let targets: Vec<&str> = default.split(' ').collect();
+    assert!(targets.contains(&"lint-changed"), "{default}");
+    for t in &targets {
+        let dry = make(&["-n", "check-tier", t]);
+        assert_eq!(
+            dry.status.code(),
+            Some(0),
+            "{t}: {}",
+            String::from_utf8_lossy(&dry.stderr)
+        );
+    }
+    let ran = make(&["--no-print-directory", "check-tier", "lint-changed"]);
+    assert_eq!(
+        ran.status.code(),
+        Some(0),
+        "{}",
+        String::from_utf8_lossy(&ran.stderr)
+    );
+    // the Makefile's own goal logging (`log goals ...`) aside, the recipe's one call
+    let calls = std::fs::read_to_string(&seen).unwrap();
+    let run: Vec<&str> = calls.lines().filter(|l| !l.starts_with("log ")).collect();
+    assert_eq!(run, ["rust lint --own develop"], "{calls}");
+}
