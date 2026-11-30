@@ -21,8 +21,8 @@
 //! THE RANK, the first difference decides ([`Ranked::key`]):
 //! 1. THE CLASS: a class line's work before any other, in the record's order of class lines - "priority over everything else
 //!    regardless of what feature they are attached to" (2026-11-28), so a class outranks every feature form;
-//! 1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
-//!    <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
+//!    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
+//!        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
 //! 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //!    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //!    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);
@@ -683,7 +683,7 @@ pub fn departs<'a>(
 /// first member, asked ALONE as [`asked`] reads it, that ranks below the pick, with its rank. A BUNDLE IS ASKED BY EACH MEMBER (461
 /// T114, T104's D3): asked as one piece of work it took the class of any member, so a class task bundled beside one of no class hid
 /// the other's departure. WHY ONLY STEPS 1, 1B AND 2 (1b, a perf task's benefit, since 461 T220: his words of 2026-11-30 rank it,
-/// so a brief for a lesser estimate while a greater stands is a departure; GUARD_EDIT_OK: feature 461 T220): the caller's feature, the features' name order and a queue's own order (steps 3-5)
+/// so a brief for a lesser estimate while a greater stands is a departure; `GUARD_EDIT_OK`: feature 461 T220): the caller's feature, the features' name order and a queue's own order (steps 3-5)
 /// are the tooling's tie-breaks, no words of the GM's, so a brief for one `share` feature's task while another `share` feature's
 /// stands first is no departure (a DECISION of T82: the record, with no feature line, would else refuse every brief but for the
 /// lowest-numbered feature).

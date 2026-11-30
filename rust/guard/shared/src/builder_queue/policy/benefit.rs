@@ -45,7 +45,13 @@ impl Benefit {
     #[must_use]
     pub fn milli(&self) -> u64 {
         // a negative or non-finite estimate is refused by `value`, so the cast never truncates a sign
-        (self.minutes() * 1000.0).round().clamp(0.0, 1e15) as u64
+        #[expect(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "clamped to 0..=1e15 just above, well inside u64"
+        )]
+        let milli = (self.minutes() * 1000.0).round().clamp(0.0, 1e15) as u64;
+        milli
     }
 
     /// As a reader is told it: `45 min/day`.
