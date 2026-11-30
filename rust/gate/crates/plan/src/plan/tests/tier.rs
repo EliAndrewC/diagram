@@ -107,7 +107,7 @@ fn a_snapshot_batch_s_push_owes_its_tier_review_until_it_is_green() {
         "u",
         "lane-1",
         "fff",
-        "ANSWERED f1 | x\nVERDICT: CLEAR\n",
+        "ANSWERED f1 | x\nVERDICT: CLEAR\nSTOPS: no\n",
     )
     .unwrap();
     assert!(owed(Some("lane-1")).is_empty());
