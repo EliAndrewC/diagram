@@ -944,7 +944,6 @@ mod conflict;
 mod fixup;
 mod flaky;
 mod freeze;
-mod gate_wait;
 mod halving;
 mod hold;
 mod mixed;

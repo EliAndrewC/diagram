@@ -89,11 +89,6 @@ fn a_batch_s_state_is_read_from_its_lines_in_order() {
     assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("owed", json!({"line": "x"})));
     assert_eq!(states(&lines), BatchState::Gating(2));
-    // held for the session, then taken by a step (464 T82): gating, never still awaiting
-    lines.push(ev("owed", json!({"line": "x", "review": "r.md"})));
-    assert_eq!(states(&lines), BatchState::Reviewing);
-    lines.push(ev("taken", json!({"why": "review"})));
-    assert_eq!(states(&lines), BatchState::Gating(2));
     lines.push(ev("run", json!({"code": 0})));
     assert_eq!(states(&lines), BatchState::Pushing);
     lines.push(ev("push", json!({"code": 0})));

@@ -430,9 +430,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     }
                     // a red review's changes out first (464 T32, [`review::first_out`]), else the bisection
                     _ => match review::first_out(&r) {
-                        on if on.is_empty() => {
-                            red::bisect(l, &s, &set, &r, fix.commit.as_deref(), &mut runs)?
-                        }
+                        on if on.is_empty() => red::bisect(l, &s, &set, &r, &mut runs)?,
                         on => red::placed(l, &s, &set, &r, &on, "red")?,
                     },
                 }

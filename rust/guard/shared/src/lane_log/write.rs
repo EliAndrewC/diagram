@@ -21,7 +21,7 @@ use crate::lane_wake::{DIR, FILE};
 /// The events of data-model.md's tables, the only ones [`append`] writes.
 // GUARD_EDIT_OK: feature 461 T135 - the correctness tier's snapshot and moved events
 // GUARD_EDIT_OK: feature 464 T66 - the gate run beside an owed review or fix-up check
-pub const EVENTS: [&str; 26] = [
+pub const EVENTS: [&str; 24] = [
     "start",
     "stop",
     "batch",
@@ -58,12 +58,6 @@ pub const EVENTS: [&str; 26] = [
     // the gate run beside an owed tier review or fix-up check (464 T66): `n`, `head` (the candidate gated), `done` (its exit),
     // `t0`, `t1`, `minutes`, `attempt`; or `n` and `dropped` true, read neither green nor red (the check stopped the runner)
     "beside",
-    // the runner waited out a live gate in the lane's tree before bringing it - a killed runner's, whose child ran on (464 T82):
-    // `batch`, `pid`, `tree`; once a wait
-    "gate-wait",
-    // a live runner's step took an open batch the session held - its tier review's or fix-up check's reply recorded, or its fix-up's
-    // commit arrived (464 T82): `batch`, `why` (`review` or `fixup`); the batch reads `gating` from here, not still awaiting the session
-    "taken",
 ];
 
 /// The repairs' file, in the lane's directory.

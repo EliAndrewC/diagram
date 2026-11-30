@@ -18,8 +18,6 @@ l7r_gate_land = { path = "../land" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
 l7r_gate_task = { path = "../task" }
-# the lane's tree's gate lock, a killed runner's gate waited out before the tree is brought (464 T82)
-l7r_gate_tree = { path = "../tree" }
 l7r_shared = { path = "../../../guard/shared" }
 serde_json = { workspace = true }
 
