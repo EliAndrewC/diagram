@@ -630,7 +630,8 @@ with its command; the lane's next batch green.
 **Phase 5 - the after-measurement (FR-006, FR-007, FR-010; D12).** Over the first like window after phase 3 is the route, chosen by
 D12's likeness test: the first span of eight hours or more of builder work whose trees held is within 0.5 of the night's (a GUESS
 knob, D12; load stated beside, not tested, amended 2026-11-30, 461 T243). Every figure of D12's table beside the night's, with
-both windows' trees held, median load and slot-wait minutes a tree-hour stated beside each figure (D12). Verify: the figures re-derived from their recorded command
+both windows' trees held and median load stated beside each figure, and their slot-wait minutes a tree-hour from
+`make sampler-report` with them (the cost D12's 2026-11-30 amendment names, from `dev/audits/likeness-test-bands.md`). Verify: the figures re-derived from their recorded command
 outputs; the GM reads the comparison.
 
 ## What retires (451 T302 part 4) and when
