@@ -10,15 +10,8 @@
 //! Read from the FINAL MESSAGE alone, its fences, quotations and `>` lines blanked - a defect put off is put off where the turn
 //! ends. A bare `T<n>` is looked up in each feature of [`FEATURES`]: either one open, unranked and unbriefed holds the Stop. The
 //! boxes are the clone's own `tasks.md`, where `make task-add` files and where a `[blocking]` tag is written first.
-//!
-//! BUILT IS NOT DEFERRED (461 T241): a task whose hand-in commit (its last, the pool log's `done` line, as
-//! [`on_main`] reads it) or done ref is on origin/main or staging is built and waits only on its tick or its landing, and passes as a
-//! briefed one does. Found 2026-11-30 ~09:20Z: after repair r70 the final message named 464 T124/T72/T78 and 461 T237/T92 as owed
-//! their ticks, and each was held as a deferred open defect. Read once a Stop, and only where a deferring line names an open task.
 // GUARD_EDIT_OK: feature 461 T229 - the deferred-defect Stop rule beside the promise rule
 
-use std::cell::OnceCell;
-use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
@@ -26,8 +19,7 @@ use fancy_regex::Regex;
 
 use super::{blank, gate, matches_any, re, short, Gate, Hit, Turn, FENCE, QUOTED};
 use crate::protocol::Event;
-use crate::shared::builder_queue::policy::{self, on_main};
-use crate::shared::builder_queue::DONE_REFS;
+use crate::shared::builder_queue::policy;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -74,77 +66,8 @@ struct Owed {
     file: String,
 }
 
-/// The open task ids of `feature`'s `tasks.md` in the clone, in its order.
-fn open_ids(clone: &Path, feature: &str) -> Vec<String> {
-    let Some(path) = tasks_of(clone, feature) else {
-        return Vec::new();
-    };
-    std::fs::read_to_string(path)
-        .unwrap_or_default()
-        .lines()
-        .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
-        .filter_map(|l| l.split_whitespace().next())
-        .map(str::to_owned)
-        .collect()
-}
-
-/// Does `rev` exist and hold `commit`?
-fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["merge-base", "--is-ancestor", commit, rev])
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
-/// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
-/// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) origin/main or staging holds.
-fn built(clone: &Path) -> BTreeSet<String> {
-    let common = crate::guards::event_log_hooks::common_git_dir(clone);
-    let open_of = |k: &str| {
-        if FEATURES.contains(&k) {
-            open_ids(clone, k)
-        } else {
-            Vec::new()
-        }
-    };
-    let mut out: BTreeSet<String> = on_main::read(clone, &common, &open_of)
-        .iter()
-        .map(on_main::Owed::name)
-        .collect();
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args([
-            "for-each-ref",
-            "--format=%(refname) %(objectname)",
-            DONE_REFS,
-        ])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
-    for line in refs.lines() {
-        let Some((name, commit)) = line.strip_prefix(DONE_REFS).and_then(|l| l.split_once(' '))
-        else {
-            continue;
-        };
-        let Some((key, id)) = name.split_once('-') else {
-            continue;
-        };
-        if FEATURES.contains(&key)
-            && [on_main::MAIN, on_main::STAGING]
-                .iter()
-                .any(|rev| holds(clone, rev, commit))
-        {
-            out.insert(format!("{key} {id}"));
-        }
-    }
-    out
-}
-
-/// The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
-fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
+/// The open, unranked, unbriefed tasks `line` names.
+fn owed(clone: &Path, line: &str) -> Vec<Owed> {
     let trees =
         crate::shared::builder_pool::read(&crate::guards::event_log_hooks::common_git_dir(clone));
     let mut out = Vec::new();
@@ -167,11 +90,7 @@ fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed
                 .iter()
                 .any(|t| t.feature.starts_with(*f) && t.tasks.contains(&id));
             let named = format!("{f} {id}");
-            if policy::blocking(rest)
-                || briefed
-                || out.iter().any(|o: &Owed| o.named == named)
-                || done.get_or_init(|| built(clone)).contains(&named)
-            {
+            if policy::blocking(rest) || briefed || out.iter().any(|o: &Owed| o.named == named) {
                 continue;
             }
             let file = path
@@ -197,13 +116,12 @@ pub(crate) fn rule(
     let body = blank(&FENCE, message).replace('\u{2019}', "'");
     let mut hits: Vec<Hit> = Vec::new();
     let mut tasks: Vec<Owed> = Vec::new();
-    let done = OnceCell::new();
     for raw in body.lines() {
         let s = blank(&QUOTED, raw.trim());
         if s.starts_with('>') || !deferred(&s) {
             continue;
         }
-        let these = owed(clone, &s, &done);
+        let these = owed(clone, &s);
         if these.is_empty() {
             continue;
         }

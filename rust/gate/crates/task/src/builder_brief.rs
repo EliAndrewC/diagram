@@ -22,9 +22,7 @@
 //!   (`l7r_shared::builder_queue::policy::departs`, the test the pool-idle Stop guard's handout shares), refused naming the pick, why
 //!   and its command; never a brief of a repair or fix-up the lane owes (`REPAIR=`, 461 T234), which ranks first of all. `SCHED_OK="<ground>"` - the pick cannot be worked yet for a reason the tool cannot see - passes it, said on
 //!   stderr and logged on the brief's line of the pool's log (`sched_ok`), as the Makefile records the escape. A re-brief of tasks a
-//!   tree already holds spends no free builder and is never one (a DECISION of T82). A PICK THAT WAITS is quieted by a queue line,
-//!   which the refusal names beside `SCHED_OK` ([`waits_line`], 461 T201): 461 T157, the GM's to approve, stood first 08:59Z-12:05Z
-//!   on 2026-11-29 and was passed on `SCHED_OK` 22 times with one ground, where one `make queue-add ... WAITS=GM` quiets it for good.
+//!   tree already holds spends no free builder and is never one (a DECISION of T82).
 //!
 //! A BATCH'S FIX-UP (`KIND=fixup REPAIR=r<n>`, feature 461 T155; US4, FR-004 as amended 2026-11-28, the GM: "6 tasks landed, so
 //! let's fix all the coverage issues all at once"): the brief of the ONE builder a batch red only in what one pass fixes is owed
@@ -209,35 +207,6 @@ fn sizing(a: &Ask, key: &str) -> Option<String> {
     }
 }
 
-/// THE LINE THAT QUIETS A PICK THAT WAITS (461 T201), for the refusal's end: an unlisted pick's `make queue-add` (its brief's
-/// command, `ENTRY=` none, with `WAITS=`), a listed one's `waits=` on its line of its feature's `queue.txt`; none for a lane repair,
-/// which waits on nothing.
-fn waits_line(clone: &Path, pick: &policy::Work) -> Option<String> {
-    let lead = "; where it waits on a task or on the GM, quiet it for every later brief instead:";
-    match pick.source {
-        policy::Source::Unlisted(_) => {
-            let rest = pick.command.strip_prefix("make builder-brief ")?;
-            Some(format!(
-                "{lead}\n  make queue-add {rest} WAITS=\"<T<n> GM alone>\""
-            ))
-        }
-        policy::Source::Entry(line) => {
-            let prefix = format!("{}-", pick.key);
-            let dir = std::fs::read_dir(clone.join("specs"))
-                .ok()?
-                .flatten()
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| n.starts_with(&prefix))
-                .min()?;
-            Some(format!(
-                "{lead} add ` waits=<T<n>,GM,alone>` to line {line} of specs/{dir}/{}",
-                l7r_shared::builder_queue::FILE
-            ))
-        }
-        policy::Source::Repair(_) => None,
-    }
-}
-
 /// THE DEPARTURE REFUSAL (the module's doc; 461 T82): `tasks` of the feature keyed `key`, in the clone at `clone` whose git common
 /// directory is `common`, against the policy's pick: the pick's name where it departs and `ground` (`SCHED_OK`) passes it, none where
 /// it is no departure, and the refusal where it departs with no ground of two words or more.
@@ -265,14 +234,13 @@ fn departure(
     }
     // an unlisted pick's command is its own brief (461 T178), so every pick is briefed instead
     Err(format!(
-        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"{}\n",
+        "builder-brief: refused - {name} departs from the scheduling policy ({}, FR-011): its pick is {} ({}), and {} ranks below it ({}). Brief it instead:\n  {}\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"<why, two words or more>\"\n",
         policy::FILE,
         pick.work.name(),
         pick.why,
         me.work.name(),
         me.why,
-        pick.work.command,
-        waits_line(clone, &pick.work).unwrap_or_default()
+        pick.work.command
     ))
 }
 
