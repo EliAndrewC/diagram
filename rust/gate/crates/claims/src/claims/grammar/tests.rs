@@ -114,3 +114,31 @@ fn claims_and_their_errors_come_from_one_docstring() {
     );
     assert_eq!(claims_of(None), (Vec::new(), Vec::new()));
 }
+
+#[test]
+fn t620_the_hand_scans_replace_what_the_patterns_replaced() {
+    use super::{anchors_dropped, item_class_dropped, short_pointers, ANCHOR, ITEM_CLASS, POINTER};
+    let lines = [
+        "a - research/questions/0033-row-villages.html, research/questions/0034-x.drawing.html: rolled",
+        "b - GUESS research/questions/0001-a.drawing.html#some-item: ours research/questions/0002-b.html#c, x.html#-no",
+        "c - research/questions/003-short.html research/questions/12345-long.html research/questions/0001-.html",
+        "d - research/questions/0001-a.drawing research/questions/0001-a.drawing.htm research/questions/0001-A.html",
+        "e - research/questions/research/questions/0009-q.htmlresearch/questions/0010-r.drawing.html.html#x",
+        "f - research/questions/00\u{663}1-arabic.html and research/questions/0001-ok.html",
+        "g - - GUESS - UNRESEARCHED x - CONVENTION - DEVIATION y - GUESSX z",
+        "h - DEVIATION research/questions/0001-a.html#i1#i2 .html# .html#9 - CONVENTION ",
+        "",
+    ];
+    for line in lines {
+        let want = POINTER
+            .replace_all(line, |c: &fancy_regex::Captures| {
+                format!("{}{}", &c[2], c.get(3).map_or("", |m| m.as_str()))
+            })
+            .into_owned();
+        assert_eq!(short_pointers(line), want, "{line}");
+        let (got, want) = (anchors_dropped(line), ANCHOR.replace_all(line, ""));
+        assert_eq!(got, want, "{line}");
+        let (got, want) = (item_class_dropped(line), ITEM_CLASS.replace(line, " - "));
+        assert_eq!(got, want, "{line}");
+    }
+}

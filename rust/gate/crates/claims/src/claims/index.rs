@@ -124,7 +124,12 @@ pub fn page_name(ptr: &str) -> &str {
 
 /// The digest of what a claim is checked against: a question's heading and its non-intro blocks' words.
 pub fn findings_of(page_text: &str) -> String {
-    let page = read_page(page_text);
+    findings_of_page(&read_page(page_text))
+}
+
+/// [`findings_of`] of a page already read, so a reader that keeps its blocks reads it once (462 T620: [`page_blocks`] read each page
+/// twice, once for the digest and once for the blocks).
+fn findings_of_page(page: &l7r_shared::checks::pages::Page) -> String {
     let mut parts: Vec<&str> = vec![&page.heading];
     parts.extend(
         page.blocks
@@ -177,7 +182,7 @@ pub fn page_blocks<'a>(
             let text = crate::record::repo::read_text(&f)?;
             let page = read_page(&text);
             (
-                findings_of(&text),
+                findings_of_page(&page),
                 page.blocks
                     .iter()
                     .filter(|b| !b.intro)

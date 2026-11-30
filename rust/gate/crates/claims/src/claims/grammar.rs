@@ -51,7 +51,7 @@ pub fn label_free(text: &str) -> String {
 /// `text` with its item anchors left out and its class words kept: what a claim read before it named its items.
 #[must_use]
 pub fn anchors_free(text: &str) -> String {
-    ANCHOR.replace_all(text, "").into_owned()
+    anchors_dropped(text)
 }
 
 /// Does `now` differ from `was` only in the labels of claims on tagged items ([`label_free`]) or in naming the items of claims
@@ -95,8 +95,7 @@ impl Claim {
         let line = if self.items.is_empty() {
             line
         } else {
-            let bare = ANCHOR.replace_all(&line, "").into_owned();
-            ITEM_CLASS.replace(&bare, " - ").into_owned()
+            item_class_dropped(&anchors_dropped(&line))
         };
         short_pointers(&line)
     }
@@ -108,13 +107,102 @@ impl Claim {
     }
 }
 
-/// Each question file of `line` reduced to its heading id.
+// THE CLAIM LINE IS NORMALIZED BY HAND (462 T620): `short_pointers`, `anchors_dropped` and `item_class_dropped` each scan for what
+// `POINTER`, `ANCHOR` and `ITEM_CLASS` match and replace it as `replace_all` and `replace` did; the patterns stay, as the oracle of the
+// tests and for every other reader. The three were 48M of `Claim::normalized`'s 74M, 3,699 claims, in `claims triage-owed`'s 1,690M
+// (callgrind 2026-11-29).
+const QUESTIONS_AT: &str = "research/questions/";
+
+/// Each question file of `line` reduced to its heading id: `POINTER`'s `research/questions/NNNN-<id>[.drawing].html` to
+/// `<id>[.drawing]`. A digit past ASCII, which `\d` takes, sends the line to the pattern itself.
 fn short_pointers(line: &str) -> String {
+    let (mut out, mut done, mut from) = (String::with_capacity(line.len()), 0, 0);
+    while let Some(k) = line[from..].find(QUESTIONS_AT) {
+        let at = from + k;
+        let rest = &line.as_bytes()[at + QUESTIONS_AT.len()..];
+        let digits = rest
+            .iter()
+            .take(4)
+            .take_while(|b| b.is_ascii_digit())
+            .count();
+        if digits < 4 && rest.get(digits).is_some_and(|b| !b.is_ascii()) {
+            return short_pointers_by_pattern(line);
+        }
+        from = at + 1;
+        if digits < 4 || rest.get(4) != Some(&b'-') {
+            continue;
+        }
+        let slug = rest[5..]
+            .iter()
+            .take_while(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || **b == b'-')
+            .count();
+        let tail = &rest[5 + slug..];
+        let drawing = tail.starts_with(b".drawing.html");
+        if slug == 0 || !(drawing || tail.starts_with(b".html")) {
+            continue;
+        }
+        let id_at = at + QUESTIONS_AT.len() + 5;
+        out.push_str(&line[done..at]);
+        out.push_str(&line[id_at..id_at + slug]);
+        if drawing {
+            out.push_str(".drawing");
+        }
+        done = id_at + slug + if drawing { 13 } else { 5 };
+        from = done;
+    }
+    out.push_str(&line[done..]);
+    out
+}
+
+/// [`short_pointers`] by `POINTER` itself.
+fn short_pointers_by_pattern(line: &str) -> String {
     POINTER
         .replace_all(line, |c: &Captures| {
             format!("{}{}", &c[2], c.get(3).map_or("", |m| m.as_str()))
         })
         .into_owned()
+}
+
+/// `line` with each item anchor (`ANCHOR`: a `#<id>` just after `.html`) left out.
+fn anchors_dropped(line: &str) -> String {
+    let b = line.as_bytes();
+    let (mut out, mut done, mut from) = (String::with_capacity(line.len()), 0, 0);
+    while let Some(k) = line[from..].find(".html#") {
+        let hash = from + k + 5;
+        from = hash;
+        if !b
+            .get(hash + 1)
+            .is_some_and(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
+        {
+            continue;
+        }
+        let id = b[hash + 1..]
+            .iter()
+            .take_while(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || **c == b'-')
+            .count();
+        out.push_str(&line[done..hash]);
+        done = hash + 1 + id;
+        from = done;
+    }
+    out.push_str(&line[done..]);
+    out
+}
+
+/// `line` with its first class word between ` - ` and a space (`ITEM_CLASS`) left out, the ` - ` kept.
+fn item_class_dropped(line: &str) -> String {
+    let mut from = 0;
+    while let Some(k) = line[from..].find(" - ") {
+        let at = from + k;
+        let rest = &line[at + 3..];
+        if let Some(word) = ["GUESS ", "UNRESEARCHED ", "CONVENTION ", "DEVIATION "]
+            .into_iter()
+            .find(|w| rest.starts_with(w))
+        {
+            return format!("{} - {}", &line[..at], &rest[word.len()..]);
+        }
+        from = at + 1;
+    }
+    line.to_owned()
 }
 
 /// `str.partition(sep)`: (before, whether found, after).

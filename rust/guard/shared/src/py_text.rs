@@ -39,15 +39,43 @@ pub fn split(text: &str) -> Vec<&str> {
 /// `" ".join(text.split())`.
 #[must_use]
 pub fn collapse(text: &str) -> String {
-    // GUARD_EDIT_OK: 462 T566 - the words joined as they are found, no list of them built first (the research page reader's words)
+    // GUARD_EDIT_OK: 462 T620 - the same words joined, found by a byte scan: a byte past `' '` and below 0x80 is never a space, so only
+    // those at or under `' '` and the first byte of a character past ASCII are asked of `is_space`; the `split(is_space)` this replaced
+    // decoded every character through the predicate, 90M instructions of `claims triage-owed`'s 1,690M (callgrind 2026-11-29)
+    let b = text.as_bytes();
     let mut out = String::with_capacity(text.len());
-    for word in text.split(is_space).filter(|p| !p.is_empty()) {
-        if !out.is_empty() {
-            out.push(' ');
+    let (mut i, mut word) = (0, None::<usize>);
+    while i < b.len() {
+        let c = b[i];
+        let (space, len) = if c > b' ' && c < 0x80 {
+            (false, 1)
+        } else if c < 0x80 {
+            (is_space(char::from(c)), 1)
+        } else {
+            let ch = text[i..].chars().next().unwrap_or_default();
+            (is_space(ch), ch.len_utf8())
+        };
+        match (space, word) {
+            (true, Some(start)) => {
+                push_word(&mut out, &text[start..i]);
+                word = None;
+            }
+            (false, None) => word = Some(i),
+            _ => {}
         }
-        out.push_str(word);
+        i += len;
+    }
+    if let Some(start) = word {
+        push_word(&mut out, &text[start..]);
     }
     out
+}
+
+fn push_word(out: &mut String, word: &str) {
+    if !out.is_empty() {
+        out.push(' ');
+    }
+    out.push_str(word);
 }
 
 /// `float(text)`: Python's whitespace stripped, an underscore only between two digits, `inf` and `nan` read (moved here from the gate's
@@ -270,5 +298,18 @@ mod tests {
         assert_eq!(strip("\x1f a\u{a0}"), "a");
         assert_eq!(split(" a\x1db\n c "), ["a", "b", "c"]);
         assert_eq!(collapse("a\x1eb   c"), "a b c");
+        // every space `str.split` takes, at an end, doubled and between words, against the split the byte scan replaced (462 T620)
+        let spaces = "\t\n\x0b\x0c\r\x1c\x1d\x1e\x1f \u{85}\u{a0}\u{1680}\u{2000}\u{200a}\u{2028}\u{2029}\u{202f}\u{205f}\u{3000}";
+        for sp in spaces.chars() {
+            for t in [
+                format!("{sp}a{sp}{sp}\u{e9}b{sp}"),
+                format!("x\u{57a3}{sp}\u{2001}y"),
+                format!("{sp}{sp}"),
+                "\u{2010}z\x01!".to_owned(),
+            ] {
+                let want: Vec<&str> = t.split(is_space).filter(|p| !p.is_empty()).collect();
+                assert_eq!(collapse(&t), want.join(" "), "{t:?}");
+            }
+        }
     }
 }

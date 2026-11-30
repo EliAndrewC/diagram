@@ -9,6 +9,9 @@ use crate::record::testkit::put;
 
 fn named(source: &str) -> Vec<(String, bool, Option<String>)> {
     super::named(&tokens(source))
+        .into_iter()
+        .map(|(n, c, q)| (n.to_owned(), c, q.map(str::to_owned)))
+        .collect()
 }
 
 const LIB: &str = "use course::TWO;

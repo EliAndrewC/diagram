@@ -286,18 +286,14 @@ impl Tables {
         raw: &[u8],
         own: &str,
     ) -> Vec<String> {
-        let own_type = own.rsplit_once('.').map(|p| p.0.to_owned());
+        let own_type = own.rsplit_once('.').map(|p| p.0);
         let (mut local, mut far) = (Vec::new(), Vec::new());
         for (name, called, qual) in named(raw) {
             if name == own.rsplit('.').next().unwrap_or(own) && qual.is_none() {
                 continue;
             }
-            let qual = if qual.as_deref() == Some("Self") {
-                own_type.clone()
-            } else {
-                qual
-            };
-            if let Some(r) = self.resolve(root, path, &name, called, qual.as_deref()) {
+            let qual = if qual == Some("Self") { own_type } else { qual };
+            if let Some(r) = self.resolve(root, path, name, called, qual) {
                 let list = if r.starts_with(&format!("{path}::")) {
                     &mut local
                 } else {
@@ -353,15 +349,25 @@ impl Tables {
 }
 
 /// (name, called, its path's last qualifier) for each call and each all-capitals name read in `source`, in order of first use.
-fn named(raw: &[u8]) -> Vec<(String, bool, Option<String>)> {
-    let t: Vec<&str> = std::str::from_utf8(raw)
-        .unwrap_or_default()
-        .split('\0')
-        .collect();
+///
+/// Each a slice of `raw`'s tokens, owned by no one (462 T620: the names and their seen-set were a `String` each, and the token vector
+/// grew as it was split, 69M of `refs_of_tokens`' 173M in `claims triage-owed`, callgrind 2026-11-29).
+fn named(raw: &[u8]) -> Vec<(&str, bool, Option<&str>)> {
+    let text = std::str::from_utf8(raw).unwrap_or_default();
+    // split at each `\0` by a byte loop: the tokens are a few bytes each, so a `memchr` a token cost more than the scan (462 T620)
+    let mut t: Vec<&str> = Vec::with_capacity(raw.len() / 4 + 1);
+    let mut start = 0;
+    for (i, b) in text.bytes().enumerate() {
+        if b == 0 {
+            t.push(&text[start..i]);
+            start = i + 1;
+        }
+    }
+    t.push(&text[start..]);
     let at = |k: usize| t.get(k).copied().unwrap_or_default();
     let mut seen = HashSet::new();
     let mut out = Vec::new();
-    for (i, tok) in t.iter().enumerate() {
+    for (i, &tok) in t.iter().enumerate() {
         let before = i.checked_sub(1).map_or("", at);
         // a `.` before a name is a field or a method, but `..` is a range or a struct's rest: `0..BINS` reads `BINS`
         let field = before == "." && (i < 2 || at(i - 2) != ".");
@@ -369,8 +375,8 @@ fn named(raw: &[u8]) -> Vec<(String, bool, Option<String>)> {
             // a method whose receiver's type the tokens tell (feature 449 T184): `self.m(` is its own type's, and `T::f(..).m(` is `T`'s,
             // as a constructor's value is - so `ObstacleIndex::new(..).cost(` reads the index's cost
             if let Some(owner) = receiver(&t, i - 1) {
-                if seen.insert(((*tok).to_owned(), true, Some(owner.clone()))) {
-                    out.push(((*tok).to_owned(), true, Some(owner)));
+                if seen.insert((tok, true, Some(owner))) {
+                    out.push((tok, true, Some(owner)));
                 }
             }
             continue;
@@ -382,10 +388,10 @@ fn named(raw: &[u8]) -> Vec<(String, bool, Option<String>)> {
         if !called && (!caps(tok) || at(i + 1) == "!") {
             continue;
         }
-        let qual = (i >= 3 && before == ":" && at(i - 2) == ":" && ident(at(i - 3)))
-            .then(|| at(i - 3).to_owned());
-        if seen.insert(((*tok).to_owned(), called, qual.clone())) {
-            out.push(((*tok).to_owned(), called, qual));
+        let qual =
+            (i >= 3 && before == ":" && at(i - 2) == ":" && ident(at(i - 3))).then(|| at(i - 3));
+        if seen.insert((tok, called, qual)) {
+            out.push((tok, called, qual));
         }
     }
     out
@@ -393,11 +399,11 @@ fn named(raw: &[u8]) -> Vec<(String, bool, Option<String>)> {
 
 /// The type whose method a `.` at token `dot` calls, where the tokens tell it: `Self` for `self.`, and `T` for a call by a type's path
 /// just before it (`T::f(..).`, `T` capitalized); else None - a value's type the tokens cannot tell.
-fn receiver(t: &[&str], dot: usize) -> Option<String> {
+fn receiver<'a>(t: &[&'a str], dot: usize) -> Option<&'a str> {
     let at = |k: usize| t.get(k).copied().unwrap_or_default();
     let prev = dot.checked_sub(1).map_or("", at);
     if prev == "self" {
-        return Some("Self".to_owned());
+        return Some("Self");
     }
     if prev != ")" {
         return None;
@@ -420,7 +426,7 @@ fn receiver(t: &[&str], dot: usize) -> Option<String> {
     }
     let ty = k.checked_sub(4).map(at)?;
     (ident(at(k - 1)) && at(k - 2) == ":" && at(k - 3) == ":" && ty.starts_with(char::is_uppercase))
-        .then(|| ty.to_owned())
+        .then_some(ty)
 }
 
 /// The context a Rust unit's bundle carries (`bundle.py_context`'s rules): the first bundle's; when a claim's label names a distance,
