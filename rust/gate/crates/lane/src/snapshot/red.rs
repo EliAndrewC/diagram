@@ -20,6 +20,16 @@
 //!    lands on a change it cannot eject (an earlier ejected commit or a tier's revert, a flaky red's reading) owes its one line and
 //!    ejects nothing.
 //!
+//! 4. A RED THAT IS DEVELOP'S OWN (464 T103; the GM 2026-11-30: "a single builder tasked with \"do everything necessary to reconcile
+//!    these issues and land everything\""): before a placed change is ejected, each crate its red `test` units name is run again on
+//!    `develop` alone (`rust-test CRATE=<dir>`, a `probe` line each, the output `check-<n>-develop.log`).
+//!    Where every one is red there too, the red is no change's own: the change is ejected `why` `develop` - no pin of its task, no
+//!    tripwire's hold - under ONE `develop` repair entry, the open one whose units meet its own where it stands (the eject line
+//!    naming it, no new entry: [`Ejection::repair`]), else filed by this ejection; its builder fixes the cause and hands every
+//!    change it names in again unchanged. WHY: 464 T90's two land tests, red on `develop` since T81, charged T621 at check-192 and
+//!    T82 at check-195, a repair each. Only a crate's `test` unit is probed (a lint, a failing test's file, a hook suite or a red the
+//!    bisection finds is read as before), and only a crate `develop` holds.
+//!
 //! After an ejection the caller runs the snapshot again over `staging` as it now stands, without the change (`super::step`).
 
 use std::path::{Path, PathBuf};
@@ -30,9 +40,12 @@ use l7r_shared::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
 use super::{line, Tier, RED};
-use crate::attribute::{self, Change, Verdict};
+use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::tripwire::{self, Trip};
+
+/// The `why` of a red that is `develop`'s own (the module's doc, step 4): its `eject` lines' and its one repair entry's.
+pub const DEVELOP_RED: &str = "develop";
 
 /// The events directory of the clone's common git directory (`event_log_hooks::log_path_in` with no `L7R_EVENTS_DIR`).
 const EVENTS_DIR: &str = "l7r-events";
@@ -171,11 +184,76 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if let Verdict::Placed(placed) = verdict {
         let mut moved = false;
         for (i, units) in placed {
-            moved |= one(t, snap, &hand_ins, &snap.chain[i], &units, snap.d)?;
+            let own = develops(t, snap, &reds, &units)?;
+            moved |= one(
+                t,
+                snap,
+                &hand_ins,
+                &snap.chain[i],
+                &units,
+                snap.d,
+                own.as_ref(),
+            )?;
         }
         return Ok(moved);
     }
     bisect(t, snap, &lane, &hand_ins)
+}
+
+/// A red found on `develop` alone (step 4): the probe's output, and the open `develop` repair the ejection attaches to.
+struct Own {
+    attempt: String,
+    repair: Option<String>,
+}
+
+/// STEP 4's PROBE: whether every crate the red `test` units `units` name is red on `develop` alone too; none where a unit is no
+/// crate's `test`, or a crate `develop` does not hold, or a probe is green. A unit placed names one change, so no crate is probed
+/// twice a snapshot.
+fn develops(t: &Tier, snap: &Snap, reds: &[Red], units: &[String]) -> Result<Option<Own>, String> {
+    let crates: Vec<&[String]> = units
+        .iter()
+        .map(|u| {
+            reds.iter()
+                .find(|r| &r.unit == u)
+                .map_or(&[][..], Red::tested_crates)
+        })
+        .collect();
+    if crates.iter().any(|c| c.is_empty()) {
+        return Ok(None);
+    }
+    let attempt = snap
+        .attempt
+        .with_file_name(format!("{}-develop.log", snap.id));
+    let at = attempt.to_string_lossy().into_owned();
+    let mut tree: Option<PathBuf> = None;
+    for dir in crates.iter().flat_map(|c| c.iter()) {
+        let here = match &tree {
+            Some(p) => p.clone(),
+            None => tree.insert((t.tree)(snap.d)?).clone(),
+        };
+        // a crate the change itself makes is no red of develop's
+        let code = if here.join(dir).is_dir() {
+            (t.make)(&here, &format!("rust-test CRATE={dir}"), &attempt)
+        } else {
+            0
+        };
+        line(
+            t.common,
+            "probe",
+            &json!({"id": snap.id, "develop": snap.d, "crate": dir, "code": code, "attempt": at}),
+        )?;
+        if code == 0 {
+            return Ok(None);
+        }
+    }
+    let repair = l7r_shared::builder_queue::repairs::open(t.common)
+        .into_iter()
+        .find(|r| r.why == DEVELOP_RED && r.units.iter().any(|u| units.contains(u)))
+        .map(|r| r.id);
+    Ok(Some(Own {
+        attempt: at,
+        repair,
+    }))
 }
 
 /// Step 2: the prefixes run, `develop` moved on each green one outside a span, and the first red change ejected.
@@ -226,7 +304,7 @@ fn bisect(t: &Tier, snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Re
         )?;
         return Ok(false);
     }
-    one(t, snap, hand_ins, bad, snap.red, &d)
+    one(t, snap, hand_ins, bad, snap.red, &d, None)
 }
 
 /// One prefix of length `k` run (step 2): whether it was green, and the tier's tree, left clean at the prefix.
@@ -314,7 +392,8 @@ fn main_red(t: &Tier, snap: &Snap, merge: &str, d: &str) -> Result<(), String> {
     )
 }
 
-/// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved.
+/// The change `sha` ejected from `staging` (step 3) and its one owed line: true where `staging` moved. `own`: the red is `develop`'s
+/// (step 4) - ejected `why` `develop` under its one repair, no task pinned.
 fn one(
     t: &Tier,
     snap: &Snap,
@@ -322,6 +401,7 @@ fn one(
     sha: &str,
     units: &[String],
     d: &str,
+    own: Option<&Own>,
 ) -> Result<bool, String> {
     let h = hand_in(hand_ins, sha);
     let tasks = h.map_or(Vec::new(), |h| h.tasks.clone());
@@ -330,8 +410,9 @@ fn one(
         .and_then(|h| l7r_gate_task::tick::spec_dir(&tree, &h.feature))
         .and_then(|p| Some(p.file_name()?.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again
-    let trips: Vec<Trip> = h.map_or_else(Vec::new, |h| {
+    // the tripwire by task (461 T180): a task this ejection pins a second time is held for the round arbiter, not filed again -
+    // but a red of develop's own pins no task (464 T103)
+    let trips: Vec<Trip> = h.filter(|_| own.is_none()).map_or_else(Vec::new, |h| {
         tripwire::trips(
             &log::read(t.common),
             &crate::repairs::read(t.common),
@@ -349,16 +430,31 @@ fn one(
         tasks: tasks.clone(),
         snapshot: snap.s.to_owned(),
         batch: snap.id.to_owned(),
-        why: "red".to_owned(),
+        why: if own.is_some() { DEVELOP_RED } else { "red" }.to_owned(),
         units: units.to_vec(),
         attempt: snap.attempt.to_string_lossy().into_owned(),
         record_red: Vec::new(),
         owners: Vec::new(),
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
+        repair: own.and_then(|o| o.repair.clone()),
     };
     let now = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", tasks.join(" "), short(sha));
     let (moved, said) = match eject(&tree, &now, &e)? {
+        Ejected::Reverted { revert, repair, .. } if own.is_some() => (
+            true,
+            format!(
+                "lane: the correctness tier's snapshot {} ({}) is red in {} - and develop {} is red there alone (develop's own red, {}): {whose} ejected from staging by the revert {} under the develop red's ONE repair {repair}, {} - its builder fixes the cause and hands every change it names in again unchanged; its output {}",
+                snap.id,
+                short(snap.s),
+                units.join(", "),
+                short(d),
+                own.map_or("", |o| o.attempt.as_str()),
+                short(&revert),
+                if own.is_some_and(|o| o.repair.is_some()) { "attached" } else { "filed" },
+                snap.attempt.display()
+            ),
+        ),
         Ejected::Reverted { revert, repair, .. } => (
             true,
             format!(

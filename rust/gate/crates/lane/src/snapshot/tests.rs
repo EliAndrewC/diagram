@@ -588,5 +588,6 @@ fn a_merge_that_took_main_found_red_is_an_integrate_entry_why_main() {
     let _ = RED;
 }
 
+mod develop;
 mod edges;
 mod pin;

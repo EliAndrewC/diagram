@@ -449,6 +449,23 @@ fn an_integrate_repair_s_line_names_its_push_or_its_carry() {
     assert!(said.ends_with("Read first: the carry's log /l/9001-2-2.log"));
 }
 
+/// 464 T103: a develop red's ONE repair names every change ejected for it, and its builder fixes the cause, not their code.
+#[test]
+fn a_develop_red_s_line_names_every_change_and_fixes_the_cause() {
+    let r = Repair {
+        id: "r6".to_owned(),
+        kind: "fix".to_owned(),
+        batch: "check-192".to_owned(),
+        why: "develop".to_owned(),
+        attempt: "/l/check-192.log".to_owned(),
+        changes: vec!["a".repeat(40), "b".repeat(40)],
+        ..Repair::default()
+    };
+    let said = super::repair_line(&r, std::path::Path::new("/nowhere"));
+    let line = format!("REPAIR r6 (batch check-192, develop red): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, handed in as ONE commit - the same red stands on develop alone: fix ITS cause, none of their own code. Read first: the gate's output /l/check-192.log", "a".repeat(10), "b".repeat(10));
+    assert_eq!(said, line);
+}
+
 /// 461 T82 (US6, FR-011: "A brief or a Stop that departs from it is refused with the policy's own pick"): with the record giving
 /// feature 9002 every builder, a brief of 9001's T01 is refused BEFORE any tree is taken, naming the pick (9002's unlisted T05) and
 /// the command it owes; `SCHED_OK` with a ground of two words or more passes it, said on stderr and logged on the brief's line; a

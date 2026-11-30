@@ -250,7 +250,9 @@ pub fn make(tree: &Path, target: &str, attempt: &Path) -> i32 {
     };
     let _ = writeln!(out, "== make {GOAL} {target} ==");
     let mut c = std::process::Command::new("make");
-    c.args(["--no-print-directory", GOAL, target])
+    // a target's words each an argument (464 T103: the probe of `develop` alone is `rust-test CRATE=<dir>`)
+    c.args(["--no-print-directory", GOAL])
+        .args(target.split_whitespace())
         .current_dir(tree)
         .stdin(std::process::Stdio::null())
         .stdout(out)

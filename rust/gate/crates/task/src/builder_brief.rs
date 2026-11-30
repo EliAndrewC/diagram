@@ -358,6 +358,10 @@ fn staged_line(r: &Repair) -> Option<String> {
     ))
 }
 
+/// The `why` of a red the correctness tier found on `develop` alone (464 T103; the lane crate's `snapshot::red::DEVELOP_RED`, which
+/// builds on this crate, so a copy).
+const DEVELOP_RED: &str = "develop";
+
 /// The block's line for the repair it serves: what the lane ejected and what the builder reads first. Several changes stand applied
 /// one over the other in the order carried (461 T96) and are handed in as one commit; an integrate entry's (461 T95) is a change the
 /// lane could not bring onto main whole, its conflict left unmerged in the tree for this builder to resolve.
@@ -391,6 +395,13 @@ fn repair_line(r: &Repair, tree: &Path) -> String {
         (
             format!("integrate: {how}"),
             format!("resolve what stands unmerged, `git add` it{then}, make it green"),
+        )
+    } else if r.why == DEVELOP_RED {
+        // 464 T103: the red stands on develop without them - one builder fixes its cause and hands each change in again unchanged
+        (
+            "develop red".to_owned(),
+            "the same red stands on develop alone: fix ITS cause, none of their own code"
+                .to_owned(),
         )
     } else {
         (r.why.clone(), "fix it on top".to_owned())

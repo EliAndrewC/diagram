@@ -176,6 +176,7 @@ fn eject_twice(
         record_red,
         owners: Vec::new(),
         hold: (!trips.is_empty()).then(|| format!("ask:{subject}")),
+        repair: None,
     };
     let stamp = l7r_gate_core::record::repo::utc_now();
     let whose = format!("{feature} {} ({})", h.tasks.join(" "), short(&h.commit));

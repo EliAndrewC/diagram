@@ -201,6 +201,27 @@ fn one_change_among_several_is_reverted_its_record_kept() {
 }
 
 #[test]
+fn an_ejection_under_an_entry_already_filed_files_none_its_eject_line_naming_that_entry() {
+    // 464 T103: a red develop's ONE repair - a later change ejected for the same red attaches to it
+    let w = World::new("eject-under", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let e = Ejection {
+        why: "develop".to_owned(),
+        repair: Some("r7".to_owned()),
+        ..w.ejection(&c)
+    };
+    let got = eject(&w.tree, NOW, &e);
+    assert_eq!(got, Ok(reverted(&w.staging(), "r7", Vec::new())));
+    assert!(w.repairs().is_empty(), "no entry filed");
+    let log = w.log();
+    assert_eq!(events(&w), ["revert", "eject"]);
+    assert_eq!(
+        (log[1]["repair"].as_str(), log[1]["why"].as_str()),
+        (Some("r7"), Some("develop"))
+    );
+}
+
+#[test]
 fn a_record_file_the_red_was_placed_on_is_reverted_too() {
     let w = World::new("eject-record-red", &[]);
     let before = w.at("HEAD", TASKS_MD).unwrap();

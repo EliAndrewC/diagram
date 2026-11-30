@@ -27,6 +27,9 @@
 //! - A REVERT THAT CANNOT BE MADE (a stop no later hand-in explains, D21 step 5): the tree back at the tip, the branch unmoved, ONE
 //!   `integrate` entry (`why` `revert`, its units the stopping paths, its `attempt` the revert's output) and its `eject` line.
 //!
+//! - AN ENTRY ALREADY FILED (464 T103, [`Ejection::repair`]): the change is ejected under it - its `eject` line naming it, no new
+//!   entry - so a red develop's ONE repair names every change ejected for that red.
+//!
 //! Its failing change's done ref is left for the repair to supersede (D21's table).
 
 use std::fmt::Write as _;
@@ -84,6 +87,9 @@ pub struct Ejection {
     /// The trigger the round arbiter is owed where the red-gate tripwire HOLDS the change (461 T180, the module's doc): reverted
     /// all the same, but no repair filed, its `eject` line naming the trigger with no repair.
     pub hold: Option<String>,
+    /// An entry already filed that this ejection is made under (464 T103: a red develop's ONE repair, filed by the caller before
+    /// its first `eject` line, a later ejection for the same red attaching to it): no entry filed here, the `eject` line naming it.
+    pub repair: Option<String>,
 }
 
 /// A change reverted with the failing one, and what its carrying back came to.
@@ -580,20 +586,23 @@ pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
             with,
         });
     }
-    let repair = write::file(
-        &common,
-        now,
-        &write::Entry {
-            feature: e.feature.clone(),
-            tasks: e.tasks.clone(),
-            kind: "fix".to_owned(),
-            ejected: vec![e.change.clone()],
-            batch: e.batch.clone(),
-            why: e.why.clone(),
-            units: e.units.clone(),
-            attempt: e.attempt.clone(),
-        },
-    )?;
+    let repair = match &e.repair {
+        Some(id) => id.clone(),
+        None => write::file(
+            &common,
+            now,
+            &write::Entry {
+                feature: e.feature.clone(),
+                tasks: e.tasks.clone(),
+                kind: "fix".to_owned(),
+                ejected: vec![e.change.clone()],
+                batch: e.batch.clone(),
+                why: e.why.clone(),
+                units: e.units.clone(),
+                attempt: e.attempt.clone(),
+            },
+        )?,
+    };
     write::append(
         &common,
         now,

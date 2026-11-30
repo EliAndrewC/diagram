@@ -96,6 +96,16 @@ pub struct Red {
 }
 
 impl Red {
+    /// The crates' directories of a red `test` Phase line (464 T103): what the correctness tier runs again on `develop` alone to
+    /// ask whether the red is `develop`'s own; none for any other unit.
+    #[must_use]
+    pub fn tested_crates(&self) -> &[String] {
+        match &self.kind {
+            Kind::Crates(dirs) if self.unit.ends_with(" test") => dirs,
+            _ => &[],
+        }
+    }
+
     /// Whether one pass of a fix-up builder fixes it (461 T120; US4, FR-004 as amended 2026-11-28: "lines no test reaches, a lint,
     /// a format"): a file the cover step lists, or a crate's red `lint` or `format` line. Read from the KIND, not the unit's words:
     /// a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red.
