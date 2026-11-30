@@ -222,8 +222,8 @@ setting moves only by its record, and the findings by class are counted under ea
   2026-11-27, method: 461 T02's replay of the pool's log; the Why's 93%, 98% and 83% are three trees' busy shares, a different
   figure). The machine's LOAD is a second figure, not part of concurrency. A LIKE WINDOW is one of eight hours or more of builder
   work (US1) whose concurrency is close to that of the window it is compared with; load is not part of that test and no band is
-  set on it. Each window's concurrency and load are stated beside the window, and every before-and-after figure is stated with
-  both windows' concurrency and both windows' load beside it, so a window of one builder is never compared bare with one of
+  set on it. Each window's trees held and load are stated beside the window, and every before-and-after figure is stated with
+  both windows' trees held and both windows' load beside it, so a window of one builder is never compared bare with one of
   four (the GM's seventh process-reviewer message, 2026-11-27, in `specs/449-rust-codebase/port-talk-gm-goal.md`: not to
   compare "without noting how much was happening at the time").
   AN EXCEPTION for `spec-fidelity` to rule on: whether concurrency tested for likeness, with load only stated beside each window
@@ -367,7 +367,7 @@ The acceptance of each user story, gathered by requirement (the measures themsel
   lands only through the same gate and push checks as today (US5).
 - **SC-005** (FR-006, FR-007, FR-010): over a like window after the feature lands, against the night of 2026-11-27: landed tasks
   per hour of builder work at least the night's, read beside task size; the cross-blocking row no higher; total tokens per landed
-  task no higher; every figure stated with both windows' concurrency and load beside it (FR-010).
+  task no higher; every figure stated with both windows' trees held and load beside it (FR-010).
 - **SC-006** (FR-009): the plan's reuse decision is recorded for each part of the lane (research.md R1) before that part is built.
 - **SC-007** (FR-011): replaying the pool's log of 2026-11-28 under a policy giving 461 every builder it can use, every handout
   path names a ready 461 task wherever one stood ready, and a performance or process-bugfix task of any feature ahead of both;
