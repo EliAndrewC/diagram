@@ -102,3 +102,7 @@ The context (the session's words): the session had said it would favor landing o
 <!-- SOURCE: GM NOTES -->
 > I still see a ton of chatter in this main session, even though it's supposed to be for orchestration, with most of the stuff I'm seeing happening in subagents.  Why is that?  Are there tasks which are meant to fix that which STILL haven't been worked?
 <!-- END SOURCE -->
+
+<!-- SOURCE: GM NOTES -->
+> Okay, if you need me to restart the session then I can.  Though are you SURE subagent definitions are ONLY loaded then?  That implies you can't change a subagent mid-session even in situations where you edit a definition and then launch a new subagent with that definition.  That doesn't sound right to me, so please double check whether a session restart is actually necessary.
+<!-- END SOURCE -->
