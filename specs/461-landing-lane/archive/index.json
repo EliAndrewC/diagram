@@ -914,6 +914,12 @@
       ],
       "T159": [
         "tasks-done/060-T159-T159.md"
+      ],
+      "T220": [
+        "tasks-done/061-T220-T220.md"
+      ],
+      "T221": [
+        "tasks-done/062-T221-T221.md"
       ]
     },
     "plan-review.json": {
@@ -1312,7 +1318,9 @@
       "tasks-done/057-T217-T217.md",
       "tasks-done/058-T218-T218.md",
       "tasks-done/059-T219-T219.md",
-      "tasks-done/060-T159-T159.md"
+      "tasks-done/060-T159-T159.md",
+      "tasks-done/061-T220-T220.md",
+      "tasks-done/062-T221-T221.md"
     ],
     "plan-review.json": [
       "plan-review/001-T02-T11.json",
