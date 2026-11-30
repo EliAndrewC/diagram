@@ -19,6 +19,9 @@
 //! 2026-11-21: T71's builder stopped at 12:20:50Z, its review's notification woke it at 12:21:24Z, it stopped again at 12:21:28Z); a
 //! gate that cannot answer within [`ASK_LIMIT`] passes, recorded.
 //!
+//! ONLY AT REVIEW-TIER `builder` (464 T117): past it (`tiers::review_tier_at` of the tree) a builder writes no plan section and runs no
+//! `make decide`, so the not-ready rule holds nothing and the gate is not asked; the background rule below still holds.
+//!
 //! FIRST, ANY BUILDER THE SESSION DISPATCHED (464 T83, `background.rs`): its stop is held while a background shell it launched still
 //! runs, whatever its task's state, naming the foreground wait; `BACKGROUND_STOP_OK="<reason>"` and the context cap its exits.
 
@@ -229,6 +232,11 @@ pub(crate) fn judge_at(
         return Said::Quiet;
     };
     if !started_and_open(&tree, &dir, &task) {
+        return Said::Quiet;
+    }
+    // past review-tier `builder` the task owes no plan section, no `make decide` and no plan review (461 T171, as `make decide` says):
+    // its review is the tier's batched one. WHY: 464 T113's builder was held asking for both and escaped with STOP_OK (464 T117)
+    if !crate::shared::tiers::review_tier_at(&tree).at_builder() {
         return Said::Quiet;
     }
     if let Some(id) = review_in_flight(&own) {

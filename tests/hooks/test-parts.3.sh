@@ -46,8 +46,9 @@ printf 'key\tverdict\tchars\tguard\tkind\tby\tover\thead\n' > "$A/dev/guard-mess
 # the user-level self-test is not this fixture's: stamped as run, at the key the recipe computes
 uk=$(cat "$HOME/.claude/hooks/test-missing-program-hook.sh" "$HOME/.claude/hooks/missing-program-hook.sh" 2>/dev/null | sha256sum | cut -c1-16)
 mkdir -p "$A/.git/hooks-test" && printf '%s' "$uk" > "$A/.git/hooks-test/missing-program-hook"
-# the recipes, as a session's shell runs them: none of the outer run's make state, and never every suite forced
-mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u HOOKS_ALL make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
+# the recipes, as a session's shell runs them: none of the outer run's make state, never every suite forced, and never the outer run's
+# HOOKS_OWN - a `make hooks-test HOOKS_OWN=<rev>` exports it to every recipe, and the fixture has no such rev (464 T116: 8 passed, 16 failed)
+mk() { ( cd "$1" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u HOOKS_ALL -u HOOKS_OWN make --no-print-directory -f "$ROOT/Makefile" "${@:2}" 2>&1 ); }
 runs() { if [ -f "$1/runs-$2" ]; then wc -l < "$1/runs-$2"; else echo 0; fi; }
 owed() { printf '%s\n' "$1" | grep -c "NOT REVIEWED: $2 "; }
 

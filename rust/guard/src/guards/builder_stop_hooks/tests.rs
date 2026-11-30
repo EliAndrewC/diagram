@@ -36,6 +36,11 @@ impl World {
             &tree.join(".git/task-starts.jsonl"),
             "{\"feature\": \"451-x\", \"task\": \"T83\"}\n{\"feature\": \"451-x\", \"task\": \"T84\"}\n",
         );
+        // review-tier `builder`, where a section and its review are owed (464 T117: past it a builder owes neither)
+        put(
+            &tree.join("dev/switches.json"),
+            "{\"review-tier\": {\"state\": \"builder\"}}\n",
+        );
         let session = dir.path().join("p/sess.jsonl");
         put(&session, "");
         let own = dir.path().join("p/sess/subagents/agent-a1.jsonl");
@@ -98,6 +103,33 @@ fn a_builder_whose_section_is_not_decided_is_held_and_told_the_review() {
         w.judged(&w.input("done"), 2, "usage"),
         Said::Passed("gate-unanswered", "451 T84: exit 2".to_owned())
     );
+}
+
+/// 464 T117: past review-tier `builder` a builder writes no plan section and runs no `make decide` (461 T171), so its stop is held for
+/// neither - the gate is not asked; T113's builder was held so and escaped with `STOP_OK`. With no record the tier is the default
+/// develop-to-main; a record that does not read is `builder`, the stricter reading.
+#[test]
+fn past_the_builder_review_tier_no_section_is_owed() {
+    let w = World::new("tier");
+    let never = |_: &Path, _: &[&str]| -> (i32, String) { panic!("the gate was asked") };
+    for record in [
+        "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
+        "{\"review-tier\": {\"state\": \"staged-to-develop\"}}\n",
+    ] {
+        put(&w.tree.join("dev/switches.json"), record);
+        assert_eq!(
+            judge(&w.input("done"), &w.tree, None, &never),
+            Said::Quiet,
+            "{record}"
+        );
+    }
+    std::fs::remove_file(w.tree.join("dev/switches.json")).unwrap();
+    assert_eq!(judge(&w.input("done"), &w.tree, None, &never), Said::Quiet);
+    put(&w.tree.join("dev/switches.json"), "not json\n");
+    assert!(matches!(
+        w.judged(&w.input("done"), 1, NOT_DECIDED),
+        Said::Held(..)
+    ));
 }
 
 /// The stops that are no builder's of a started task pass before the gate is asked.
