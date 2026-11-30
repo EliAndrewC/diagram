@@ -12,6 +12,7 @@ cost: one read of the gate lock and of /proc each second, inside the runner's ow
 last-audited: never
 cadence-days: 30
 covers: GATE_POLL_S
+covers: GATE_LOCK_POLL_S
 ---
 
 464 T82 (`rust/gate/crates/lane/src/runner/run/bring.rs`, `gate_left`). GATE_POLL_S = 1 s is a GUESS: a gate runs for minutes (the
@@ -26,9 +27,9 @@ Decided and recorded, each with what was weighed:
 - POLLED, NOT BLOCKED ON THE LOCK. Taking the gate lock itself (a blocking `flock`) would hold the lock the runner's own `make done`
   must take next. Reading the holder (`l7r_gate_tree::lock::holder`) leaves the lock to the gate that wants it.
 
-The same 1 s poll is `POLL_S` in `rust/gate/crates/lane/src/runner/run/gate_lock.rs` (464 T88: the refused gate's live holder
-waited out before the attempt runs again), the same knob on the same lock. The register reads that name as covered by
-`dev/audits/lane-runner.md`'s `covers: POLL_S`, which is the runner's own 5 s poll in `runner.rs` - a match by name only; this
-entry is the one whose reasoning holds for it, and a change of one moves the other.
+The same 1 s poll is `GATE_LOCK_POLL_S` in `rust/gate/crates/lane/src/runner/run/gate_lock.rs` (464 T88: the refused gate's live
+holder waited out before the attempt runs again), the same knob on the same lock, covered here; a change of one moves the other.
+464 T88 named it `POLL_S`, which the register read as covered by `dev/audits/lane-runner.md`'s `covers: POLL_S` - the runner's own
+5 s poll in `runner.rs`, a match by name only; 464 T91 renamed it so its coverage is this entry's.
 
 Entry written by 464 T96: `l7r-gate check audit-register --range f9c990482f^ HEAD` listed `GATE_POLL_S` uncovered.

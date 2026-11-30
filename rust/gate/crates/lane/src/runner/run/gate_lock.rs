@@ -18,8 +18,8 @@ use super::{git, stopped, Lane};
 pub const GATE_REFUSED: &str = "GATE REFUSED: a `make done` is already running";
 
 /// The seconds between two readings of the lock while its holder lives (a GUESS knob: a gate runs for minutes, and one reading of
-/// the lock and of `/proc` costs nothing).
-const POLL_S: u64 = 1;
+/// the lock and of `/proc` costs nothing; its audit entry `dev/audits/lane-gate-wait-poll.md`, beside 464 T82's `GATE_POLL_S`).
+const GATE_LOCK_POLL_S: u64 = 1;
 
 /// The `why` of the `again` line a waited-out gate writes.
 pub const WHY: &str = "gate";
@@ -55,7 +55,7 @@ pub(super) fn wait(
         &json!({"batch": id, "n": n, "why": WHY, "pid": pid, "line": line, "attempt": at}),
     )?;
     while l7r_gate_tree::lock::holder(&dir, Path::new("/proc")).is_some() {
-        std::thread::sleep(std::time::Duration::from_secs(POLL_S));
+        std::thread::sleep(std::time::Duration::from_secs(GATE_LOCK_POLL_S));
     }
     Ok(())
 }
