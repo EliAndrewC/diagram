@@ -267,7 +267,7 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
     let on_guard = targets.iter().filter(|t| t.how != "read").any(|t| {
         t.path
             .as_deref()
-            .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.segment))
+            .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
                 interp::program_names_guard(b, t.path.as_deref(), true)
                     || (kept && interp::program_names_named(b, t.path.as_deref()))
@@ -304,9 +304,10 @@ fn scratch_hits_placed(c: &str, targets: &[Target]) -> bool {
     for t in targets.iter().filter(|t| t.how != "read") {
         let p = t.path.as_deref();
         let (free, name) = (p.is_some_and(|p| !held(p)), p.is_some_and(named));
-        match segments.iter_mut().find(|s| s.0 == t.segment) {
+        // the segment whole (462 T570): cut at 120 characters, a long statement's last word, its path, was lost from it
+        match segments.iter_mut().find(|s| s.0 == t.whole) {
             Some(s) => (s.1, s.2) = (s.1 && free, s.2 || name),
-            None => segments.push((&t.segment, free, name)),
+            None => segments.push((&t.whole, free, name)),
         }
     }
     let segments: Vec<(Vec<String>, bool)> = segments
