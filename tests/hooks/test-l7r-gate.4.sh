@@ -52,7 +52,16 @@ unset L7R_GATE_FRESH  # make hooks-test names its own tree's build so; the cases
 export L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_CARGO="$TMP/cargo-tools" CALLS="$TMP/calls" \
   L7R_GATE_TARGET="$TMP/own-target" L7R_GATE_CARGO="$TMP/cargo-own"
 gate() { "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }
-settle() { flock -w 30 "$TOOLS/lock" true 2>/dev/null; }  # the detached refresh ended
+# settle [sha]: the detached refresh ended. Given the sha a refresh was started for, it first waits (30 s at most) for that refresh's
+# own start - build.log's "building develop's <sha>" line - since the setsid'd refresh can reach the lock after this does, and a lock
+# taken before it says nothing of it (464 T119: case 2 read `own x` once in 21 runs on 2026-11-30)
+settle() {
+  local i=0
+  if [ -n "${1:-}" ]; then
+    until grep -qs "building develop's ${1:0:10} " "$TOOLS/build.log" || [ "$i" -ge 300 ]; do sleep 0.1; i=$((i + 1)); done
+  fi
+  flock -w 30 "$TOOLS/lock" true 2>/dev/null
+}
 calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 
 # 1. under origin nothing moves: the tree's own build, no tools on
@@ -62,7 +71,7 @@ is "origin: the tree's own gate" "own x" "$(gate x)"
 # 2. staged: the first call starts the refresh and does not wait for it - its own build answers; the next, after it, develop's
 record staged; develop v1
 dev1=$(git -C "$C" rev-parse develop)
-out=$(gate x); settle
+out=$(gate x); settle "$dev1"
 is "staged, none built yet: the call runs its own build, never waiting" "own x" "$out"
 is "staged: the refresh built develop's tip" "develop v1 l7r-gate x" "$(gate x)"
 is "staged: the rust verb is develop's l7r-rust" "develop v1 l7r-rust y" "$(gate rust y)"

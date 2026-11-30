@@ -238,6 +238,26 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
 }
 
+/// 464 T118, RED FIRST: the clone's tick removed an open task's line where a hand-in on `staging` had edited it (2026-11-30
+/// ~06:45Z, 464 T113 against 461 T228's `[blocking]` tag): the tick's side taken (what still stops: `carry/settled/tests.rs`).
+#[test]
+fn a_tick_meeting_an_edit_of_its_open_line_is_settled_by_the_tick_s_rule() {
+    let w = World::new("file-staged-tick", STAGED);
+    w.hand_in(&[(TASKS_MD, &TASKS.replace("T9 nine", "T9 [blocking] nine"))]);
+    put(&w.root, TASKS_MD, &TASKS.replace("- [ ] T9 nine\n", ""));
+    let said = file(&w.root, "451: T9 ticked", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("merged, resolved: specs/451-x/tasks.md"),
+        "{}",
+        said.stdout
+    );
+    let text = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
+    assert!(!text.contains("T9"), "{text}");
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+}
+
 #[test]
 fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_one_lost_past_the_bound_stops() {
     let w = World::new("file-staged-lost", STAGED);

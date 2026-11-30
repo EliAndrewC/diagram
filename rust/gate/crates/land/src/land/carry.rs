@@ -15,6 +15,8 @@
 //!   A task `make task-add` filed in each tree is the same conflict, each box with its research line: theirs is kept by BLOCK - a
 //!   list line with its continuation lines - never line by line (451 T289: the second box's research line, the same words as the
 //!   first's, was dropped), and a bare open box is given back the lines a side holds under it ([`boxes`], 451 T300).
+//!   A hunk BOTH SIDES CHANGED is settled by the tick's rule ([`settled`], 464 T118): a task's block one side removed or ticked
+//!   wins over the other's edit of its open box; two different edits of one task, or a change to anything but a task's block, stop.
 //! - `specs/*/plan.md`, by SECTION from its three whole sides ([`sections`], 451 T300), each keyed by its whole heading line (451
 //!   T419): the builder's filled stub taken, the stub it removed dropped, the clone's sections kept, the builder's new ones placed
 //!   after its task's last, then each task's sections put together in their order; one section both sides changed stops; a
@@ -75,6 +77,7 @@ mod boxes;
 pub(super) mod ledger;
 mod records;
 mod sections;
+mod settled;
 mod words;
 
 const USAGE: &str =
@@ -226,13 +229,18 @@ fn both(ours: &[&str], theirs: &[&str], kind: Kind) -> Result<String, String> {
     Ok(out)
 }
 
+/// Why a hunk both sides changed is left to a hand.
+const CHANGED: &str = "a hunk both sides changed, not only added to";
+
 /// A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by keeping both sides ([`both`]) - or why not: a hunk
-/// with base lines between its sides (both changed something), or a side that added what `kind` does not keep.
+/// with base lines between its sides (both changed something) the tick's rule does not settle ([`settled`], a tasks.md's only), or
+/// a side that added what `kind` does not keep.
 fn keep_both(merged: &str, kind: Kind) -> Result<String, String> {
     let mut out = String::new();
     // 0 outside a conflict, 1 in ours, 2 in the base, 3 in theirs
     let mut part = 0;
-    let (mut ours, mut theirs): (Vec<&str>, Vec<&str>) = (Vec::new(), Vec::new());
+    let (mut ours, mut base, mut theirs): (Vec<&str>, Vec<&str>, Vec<&str>) =
+        (Vec::new(), Vec::new(), Vec::new());
     for line in merged.split_inclusive('\n') {
         match (part, line.get(..7)) {
             (0, Some("<<<<<<<")) => part = 1,
@@ -240,13 +248,20 @@ fn keep_both(merged: &str, kind: Kind) -> Result<String, String> {
             (2, Some("=======")) => part = 3,
             (3, Some(">>>>>>>")) => {
                 part = 0;
-                out += &both(&ours, &theirs, kind)?;
+                // a hunk with base lines is a tasks.md's only where the tick's rule settles it (464 T118)
+                out += &if base.is_empty() {
+                    both(&ours, &theirs, kind)?
+                } else {
+                    settled::merged(&ours, &base, &theirs)?
+                };
                 ours.clear();
+                base.clear();
                 theirs.clear();
             }
             (0, _) => out += line,
             (1, _) => ours.push(line),
-            (2, _) => return Err("a hunk both sides changed, not only added to".to_owned()),
+            (2, _) if kind == Kind::Tasks => base.push(line),
+            (2, _) => return Err(CHANGED.to_owned()),
             (_, _) => theirs.push(line),
         }
     }

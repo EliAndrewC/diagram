@@ -269,7 +269,7 @@ fn a_tasks_conflict_that_is_not_both_sides_adding_stops() {
     assert_eq!(code, 2);
     has(
         &err,
-        "specs/451-x/tasks.md (a hunk both sides changed, not only added to)",
+        "specs/451-x/tasks.md (both sides changed one task's block differently: - [ ] T9 nine)",
     );
     // each side added the file: no base to merge from
     let (_dir, root, builder) = trees("carry-added");
