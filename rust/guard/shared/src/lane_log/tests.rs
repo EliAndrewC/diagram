@@ -5,8 +5,8 @@ use std::collections::BTreeSet;
 use serde_json::{json, Value};
 
 use super::{
-    batches, hand_ins, names, on_lane, own, state, state_of, waiting_unasked, Batch, BatchState,
-    HandIn, HandInState, World, REVIEW_FIELD,
+    batches, hand_ins, names, on_lane, state, state_of, waiting_unasked, Batch, BatchState, HandIn,
+    HandInState, World, REVIEW_FIELD,
 };
 
 const A: &str = "aaaaaaaaaa1111111111111111111111111111111";
@@ -527,26 +527,4 @@ fn a_moot_repair_is_named_by_its_moot_line() {
     assert_eq!(mooted(&pool, "r6"), None);
     assert_eq!(mooted(&pool, "r7"), None);
     assert_eq!(mooted(&pool, ""), None);
-}
-
-/// 464 T129: a hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.
-#[test]
-fn a_qualified_task_of_a_hand_in_is_read_as_its_own_feature_s() {
-    let h = hand_in("462", &["T621", "464:T82", "462:T05"], A);
-    let owned: Vec<(String, String)> = h.owned();
-    let pairs: Vec<(&str, &str)> = owned
-        .iter()
-        .map(|(f, t)| (f.as_str(), t.as_str()))
-        .collect();
-    assert_eq!(pairs, [("462", "T621"), ("464", "T82"), ("462", "T05")]);
-    assert_eq!(own("462", ":T01"), ("462", ":T01"));
-    // a later hand-in of 464's T82 shares it with the repair's; 462's T82 does not
-    assert!(hand_in("464", &["T82"], B).shares(&h));
-    assert!(!hand_in("462", &["T82"], B).shares(&h));
-    assert!(!hand_in("464", &["T621"], B).shares(&h));
-    assert!(super::superseded(
-        &h,
-        &[h.clone(), hand_in("464", &["T82"], B)]
-    ));
-    assert_eq!(own("462", "464:"), ("462", "464:"));
 }

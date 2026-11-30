@@ -80,20 +80,18 @@ fn blocking(
         let Some(h) = hand_ins.iter().rev().find(|h| log::names(&h.commit, c)) else {
             continue;
         };
-        // each task's title in its own feature's tasks.md (464 T129)
-        let mut any = false;
-        for (f, t) in h.owned() {
-            if !texts.iter().any(|(g, _)| *g == f) {
-                let text = l7r_shared::speckit::tasks::all_text_at(tree, to, &f);
-                texts.push((f.clone(), text));
-            }
-            let text = texts
-                .iter()
-                .find(|(g, _)| *g == f)
-                .map_or("", |(_, x)| x.as_str());
-            any |= l7r_shared::builder_queue::policy::blocking(title(text, &t));
+        if !texts.iter().any(|(f, _)| *f == h.feature) {
+            let text = l7r_shared::speckit::tasks::all_text_at(tree, to, &h.feature);
+            texts.push((h.feature.clone(), text));
         }
-        if any {
+        let text = texts
+            .iter()
+            .find(|(f, _)| *f == h.feature)
+            .map_or("", |(_, t)| t.as_str());
+        if h.tasks
+            .iter()
+            .any(|t| l7r_shared::builder_queue::policy::blocking(title(text, t)))
+        {
             out.push((format!("{} {}", h.feature, h.tasks.join(",")), c.clone()));
         }
     }
@@ -197,42 +195,26 @@ pub(crate) fn tick_held(
         (Vec::new(), Vec::new(), Vec::new(), Vec::new());
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     for h in hand_ins {
-        // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
-        let owned = h.owned();
-        let mut found = true;
-        for feature in owned.iter().fold(Vec::<&str>::new(), |mut fs, (f, _)| {
-            if !fs.contains(&f.as_str()) {
-                fs.push(f);
-            }
-            fs
-        }) {
-            let Some(dir) = l7r_gate_task::tick::spec_dir(tree, feature) else {
-                why.push(format!("{feature}: no single specs/{feature}* directory"));
-                found = false;
-                continue;
-            };
-            let own: Vec<String> = owned
-                .iter()
-                .filter(|(f, _)| f == feature)
-                .map(|(_, t)| t.clone())
-                .collect();
-            let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", feature);
-            for task in own
-                .iter()
-                .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
-            {
-                match tick_one(tree, &dir, task, &own, note) {
-                    Ok(()) => done.push(format!("{feature} {task}")),
-                    Err(e) => why.push(format!("{feature} {task}: {e}")),
-                }
-            }
-            if !dirs.contains(&dir) {
-                dirs.push(dir);
+        let Some(dir) = l7r_gate_task::tick::spec_dir(tree, &h.feature) else {
+            why.push(format!(
+                "{}: no single specs/{}* directory",
+                h.feature, h.feature
+            ));
+            continue;
+        };
+        let text = l7r_shared::speckit::tasks::all_text_at(tree, "HEAD", &h.feature);
+        for task in h
+            .tasks
+            .iter()
+            .filter(|x| !l7r_shared::speckit::tasks::archived(&text, x))
+        {
+            match tick_one(tree, &dir, task, &h.tasks, note) {
+                Ok(()) => done.push(format!("{} {task}", h.feature)),
+                Err(e) => why.push(format!("{} {task}: {e}", h.feature)),
             }
         }
-        if found {
-            commits.push(h.commit.clone());
-        }
+        commits.push(h.commit.clone());
+        dirs.push(dir);
     }
     if done.is_empty() {
         return (done, why, commits);

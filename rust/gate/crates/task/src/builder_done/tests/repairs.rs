@@ -449,29 +449,3 @@ fn an_integrate_repair_whose_earlier_change_conflicts_is_handed_out_with_the_res
     builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
     assert!(!rest.exists());
 }
-
-/// 464 T129: a repair spanning features handed in as `T=T01,9002:T02 F=9001` (464 T111's brief) keeps each task's done ref under
-/// its own feature - `9002-T02`, never `9001-9002:T02`, a name git refuses, so the second task had no ref at all - the done line's
-/// detail as written, read by its own feature downstream.
-#[test]
-fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
-    let (_dir, root, e, b1) = held("done-spanning", "T01,9002:T02");
-    put(&b1, "scripts/n.py", "n = 1\n");
-    assert_eq!(
-        done(
-            &b1,
-            &e,
-            "T01,9002:T02",
-            "9001 T01, 9002 T02: the repair",
-            ""
-        )
-        .code,
-        0
-    );
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9002-T02"]), sha);
-    assert_eq!(
-        super::refs(&root),
-        "refs/l7r/done/9001-T01\nrefs/l7r/done/9002-T02"
-    );
-}

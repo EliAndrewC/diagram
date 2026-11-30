@@ -44,17 +44,15 @@ pub fn read(common: &Path) -> Vec<Value> {
 pub fn landed_on(dir: &Path, rev: &str, hand_ins: &[HandIn], log: &[Value]) -> BTreeSet<String> {
     let commits: Vec<String> = hand_ins.iter().map(|h| h.commit.clone()).collect();
     let mut out = l7r_gate_task::builder_done::held_by(dir, rev, &commits);
-    let mut texts: BTreeMap<String, String> = BTreeMap::new();
+    let mut texts: BTreeMap<&str, String> = BTreeMap::new();
     for h in hand_ins.iter().filter(|h| !h.tasks.is_empty()) {
-        // each task in its own feature's tasks.md (464 T129: a repair spanning features names another's `<feature>:<task>`)
-        let mut all = true;
-        for (f, t) in h.owned() {
-            let text = texts
-                .entry(f.clone())
-                .or_insert_with(|| l7r_shared::speckit::tasks::all_text_at(dir, rev, &f));
-            all &= l7r_shared::speckit::tasks::archived(text, &t);
-        }
-        if all {
+        let text = texts
+            .entry(&h.feature)
+            .or_insert_with(|| l7r_shared::speckit::tasks::all_text_at(dir, rev, &h.feature));
+        if h.tasks
+            .iter()
+            .all(|t| l7r_shared::speckit::tasks::archived(text, t))
+        {
             out.insert(h.commit.clone());
         }
     }
