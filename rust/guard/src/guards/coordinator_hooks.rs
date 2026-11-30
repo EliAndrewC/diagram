@@ -22,9 +22,8 @@
 //! under it, and `stash pop|apply` a write of the clone). And under (c) since 461 T148: `git merge <rev>` and `git cherry-pick
 //! <rev>` in the clone are the hand carry `make carry` is (the measurement of 2026-11-29: 37 unescaped merges in one night wrote
 //! 431 held paths, `dev/measurements/2026-11-29/461-t92-t148/results.md`). NOT SEEN: what a program writes inside itself - `make`
-//! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, `clean`, a whole-tree
-//! `checkout`, a patch on stdin: none wrote a held file in the main session's 506 Bash calls after T148 landed, 461 T203's
-//! count of 2026-11-30, so none is read until one does), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
+//! and its recipes (`make task-add`, `make use-feature`), the other git writes (`pull`, `reset`, `revert`, a whole-tree
+//! `checkout`), a formatter (`cargo fmt`), a script run by name, a path only a variable or a computed Python expression names. Everything else is never refused: `request.md`, `tasks.md`, the port-talk notes, the review ledger and
 //! scratch match no rule.
 //!
 //! THE ESCAPES, each a reason of two words or more, each recorded as `coordinator` in the guard log (`make audit`):

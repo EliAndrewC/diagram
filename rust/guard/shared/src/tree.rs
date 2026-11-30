@@ -661,9 +661,6 @@ pub struct Target {
     /// Whether a redirect (`> f`, `>> f`) is the write, not its program (451 T427: the context cap's wrap-up band judges where a
     /// redirect lands, while `make`'s own write where it stands is the stop point's).
     pub redirect: bool,
-    /// Where the shell stood as the segment ran, if known (461 T203: a redirected `git diff`'s paths are its own directory's); a
-    /// `cd`'s own redirects carry none.
-    pub at: Option<String>,
 }
 
 /// The walk's answer (`walk`).
@@ -872,7 +869,7 @@ fn walk_text(
                 .into_iter()
                 .map(|t| path_write(t, &env, home, eff.as_deref()))
                 .collect();
-            place(&mut targets, opened, (0, None, None), &showing, hint, main);
+            place(&mut targets, opened, (0, None), &showing, hint, main);
         }
         if matches!(toks.first(), Some(&"cd" | &"pushd")) {
             let class;
@@ -919,7 +916,7 @@ fn walk_text(
         place(
             &mut targets,
             writes,
-            (first_redirect, program, eff.as_deref()),
+            (first_redirect, program),
             &showing,
             hint,
             main,
@@ -941,7 +938,7 @@ fn walk_text(
 fn place(
     targets: &mut Vec<Target>,
     writes: Vec<Write>,
-    (first_redirect, mut program, at): (usize, Option<String>, Option<&str>),
+    (first_redirect, mut program): (usize, Option<String>),
     showing: &str,
     hint: &'static str,
     main: &str,
@@ -957,7 +954,6 @@ fn place(
             program: if k == 0 { program.take() } else { None },
             head: command_head(&shown),
             redirect: k >= first_redirect,
-            at: at.map(str::to_owned),
         });
     }
 }

@@ -453,7 +453,6 @@ fn a_rewrite_moves_the_write_and_is_re_judged() {
                 program: None,
                 head: "seg".into(),
                 redirect: false,
-                at: None,
             }],
             ..named.walk.clone()
         },
