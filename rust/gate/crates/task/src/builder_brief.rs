@@ -669,11 +669,18 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     hinted(args, cwd, &Env::live(), &ok, sweep)
 }
 
-/// Where a task's line is read at `staged` (464 T61): the tree starts at `develop`, so the brief offers only what it will hold.
+/// The tree's start at `staged`, where a task's line is no longer read (464 T144): it is read at [`STAGING`], where the coordinator
+/// files it (`make file-staged`), so a filing is briefable at once. 464 T61 read `develop`, the tree's start, and on 2026-11-30 every brief of a new filing waited ~10-25 min for the
+/// correctness tier's promotion, ~40 min (10:40Z-11:20Z) while `develop` stood red on a fixture 464 T124 broke. `staging` holds
+/// `develop` (the tier moves `develop` only to a snapshot of it) and an ejection's revert keeps `specs/`, so it holds every line
+/// `develop` does. Why not the filing put onto `develop` itself: the tier is `develop`'s one writer - its green swap of a snapshot S
+/// is forward only from the `develop` it froze (a filing's move loses it, an error) and S must hold `develop` (a merged filing is in
+/// no snapshot), and a red's prefix move needs the same - so the tree still starts here, and a task whose line it lacks yet is told
+/// where to read it ([`unpromoted`]).
 const DEVELOP: &str = "refs/heads/develop";
 
-/// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `develop` holds them (464
-/// T61), else the clone's own files; a `why` `main` repair's, `main` and none.
+/// The feature directory's name and its tasks' text (`tasks.md` and `tasks-done.md`) - at `staged` as `staging` holds them (464
+/// T144), else the clone's own files; a `why` `main` repair's, `main` and none.
 fn spec_of(clone: &Path, key: &str, main: bool, staged: bool) -> Result<(String, String), String> {
     if main {
         return Ok((MAIN_KEY.to_owned(), String::new()));
@@ -690,21 +697,39 @@ fn spec_of(clone: &Path, key: &str, main: bool, staged: bool) -> Result<(String,
         .to_string_lossy()
         .into_owned();
     if staged {
-        return Ok((name, tasks::all_text_at(clone, DEVELOP, key)));
+        return Ok((name, tasks::all_text_at(clone, STAGING, key)));
     }
     Ok((name, tasks::all_text(&dir).unwrap_or_default()))
 }
 
-/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is filed but not yet on `develop` (464
-/// T61), else it is not filed at all.
+/// Why `task` has no line to brief from: at `staged` a task the clone's own tasks.md holds is not yet filed onto `staging` (464
+/// T144), else it is not filed at all.
 fn unlined(clone: &Path, name: &str, key: &str, task: &str, staged: bool) -> String {
     let here = feature_dir(clone, key)
         .and_then(|d| tasks::all_text(&d).ok())
         .and_then(|all| task_line(&all, task));
     if staged && here.is_some() {
-        return format!("builder-brief: refused - {task} is filed in the clone but specs/{name}/tasks.md on {DEVELOP} has no {task} yet: at hand-in-base staged a tree starts at develop, so a task is briefed once develop holds it - file it onto staging (make file-staged MSG=\"<subject>\") if it is not, and the correctness tier promotes it (make lane-start where it is not running; make lane says where it stands)\n");
+        return format!("builder-brief: refused - {task} is in the clone's specs/{name}/tasks.md but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
     }
     format!("builder-brief: refused - specs/{name}/tasks.md has no task {task} (make task-add F={key} TITLE=\"...\" files one)\n")
+}
+
+/// The block's line for the tasks of `lines` (the brief's feature `key`, directory `name`) whose line `staging` holds and `develop`
+/// lacks yet (464 T144): where the builder, its tree at `develop`, reads it; none where `develop` holds them all.
+fn unpromoted(clone: &Path, key: &str, name: &str, lines: &[(&String, String)]) -> String {
+    let on_develop = tasks::all_text_at(clone, DEVELOP, key);
+    let ids: Vec<&str> = lines
+        .iter()
+        .map(|(t, _)| t.as_str())
+        .filter(|t| !t.contains(':') && task_line(&on_develop, t).is_none())
+        .collect();
+    if ids.is_empty() {
+        return String::new();
+    }
+    format!(
+        "{}'s line is filed on staging, not yet in your tree: `git show {STAGING}:specs/{name}/tasks.md`.\n",
+        ids.join(",")
+    )
 }
 
 /// [`hinted`] with no sweep hint, as the crate's tests ask it.
@@ -787,12 +812,16 @@ pub(crate) fn hinted(
         }
     }
     // 461 T210: a measurement's tools line, its earlier scripts matched to its tasks' lines
-    let tools = if a.kind == "measurement" {
+    let mut tools = if a.kind == "measurement" {
         let said: Vec<String> = lines.iter().map(|(_, l)| l.clone()).collect();
         tools::line(&clone, &said)
     } else {
         String::new()
     };
+    // 464 T144: a line read from `staging` that the tree's start, `develop`, lacks yet - the builder told where to read it
+    if env.staged && !main {
+        tools.push_str(&unpromoted(&clone, &key, &name, &lines));
+    }
     let known = targets(&std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default());
     let mut notes = String::new();
     let named = lines

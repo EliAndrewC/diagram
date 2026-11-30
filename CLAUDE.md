@@ -189,7 +189,7 @@ The full spec and every failure mode: `docs/session-clones.md`.
   every session's hooks (feature 379; an arbiter's fix is not done until it has).
 - **The three branches** (461 plan D16 to D24, 464 T05): at `hand-in-base` `staged` a hand-in lands on the tools' own `staging`,
   the correctness tier moves `develop`, and the lane lands `develop`'s snapshot on main; nobody commits to either by hand.
-  There the coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads `develop` (464 T61).
+  There the coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads the task's line from `staging` at once, its tree still at `develop` (464 T144).
   `make tiers-staged REASON=` and `make tiers-origin REASON=` switch both bases together; `make tiers` shows them (full text:
   `docs/session-clones.md`, "The three branches and the switch").
 - Never rewrite history (no rebase, squash, amend or force push); never commit or push against

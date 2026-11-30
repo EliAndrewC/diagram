@@ -45,7 +45,8 @@ pub(crate) struct Env {
     /// `origin/main` lacks (D13), and a done commit is carried once `origin/main` holds it (D8).
     pub origin: bool,
     /// The hand-in base is `staged` (464 T61): the clone files onto `staging` (`make file-staged`), so D13's count is of the
-    /// clone's commits `staging` lacks, not `origin/main`'s, and the brief reads `develop`'s tasks.
+    /// clone's commits `staging` lacks, not `origin/main`'s, and the brief reads `staging`'s tasks (464 T144; the tree still
+    /// starts at `develop`).
     pub staged: bool,
     /// The start base is `develop` (`l7r_shared::tiers::start_base`, 461 T134, plan D18): a handout takes main into `staging` and
     /// stands at `develop`'s tip with `origin/main` merged into the tree's own base (`base.rs`).

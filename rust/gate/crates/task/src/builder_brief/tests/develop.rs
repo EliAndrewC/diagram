@@ -1,19 +1,22 @@
-//! AT `staged` THE BRIEF READS `develop` (464 T61; the GM 2026-11-29, evening): a tree starts at `develop`, so a task the clone
-//! filed that `develop` does not hold yet is refused as not yet promoted, naming `make file-staged` and the correctness tier; once
-//! `develop` holds it, it is briefed.
+//! AT `staged` THE BRIEF READS `staging` (464 T61, T144; the GM 2026-11-30: "it sounds like we need a process change if it's possible
+//! to go 40 minutes with a task not being able to be worked because the develop branch is red!"): a tree starts at `develop`, but a
+//! task's line is read where the coordinator files it, `staging`, so a filing is briefable at once - `develop` red or not yet
+//! promoted. A task the clone holds that `staging` does not is refused as not yet filed, naming `make file-staged`.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, pool_of, run, words, world, TASKS};
 
 const DEVELOP: &str = "refs/heads/develop";
+const STAGING: &str = "refs/heads/staging";
 
 #[test]
-fn at_staged_a_task_is_briefed_from_develop_s_tasks_and_a_filing_develop_lacks_is_refused() {
+fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     let (dir, root) = world("brief-develop");
     let mut e = env(&dir);
     e.staged = true;
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed in the clone\n      research: rendering\n");
     put(&root, "specs/9001-x/tasks.md", &filed);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -23,10 +26,9 @@ fn at_staged_a_task_is_briefed_from_develop_s_tasks_and_a_filing_develop_lacks_i
         "{}",
         said.stdout
     );
-    assert!(said.stderr.contains("builder-brief: refused - T50 is filed in the clone but specs/9001-x/tasks.md on refs/heads/develop has no T50 yet"), "{}", said.stderr);
+    assert!(said.stderr.contains("builder-brief: refused - T50 is in the clone's specs/9001-x/tasks.md but not on refs/heads/staging"), "{}", said.stderr);
     assert!(
-        said.stderr.contains("make file-staged MSG=\"<subject>\"")
-            && said.stderr.contains("make lane-start"),
+        said.stderr.contains("make file-staged MSG=\"<subject>\""),
         "{}",
         said.stderr
     );
@@ -39,9 +41,40 @@ fn at_staged_a_task_is_briefed_from_develop_s_tasks_and_a_filing_develop_lacks_i
         said.stderr
     );
     assert!(pool_of(&root).is_empty());
-    // promoted: develop holds it, and it is briefed
+    // filed and promoted: both hold it, and it is briefed with no line saying where to read it
     git(&root, &["commit", "-qam", "T50 filed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        !said.stdout.contains("show refs/heads/staging:"),
+        "{}",
+        said.stdout
+    );
+}
+
+/// 464 T144, red first: on 2026-11-30 briefs waited ~40 min (10:40Z-11:20Z) while `develop` was red on a fixture 464 T124 broke, every
+/// filing held on `staging` until the correctness tier promoted it. A filing made while `develop` stands red (unmoved) is briefed
+/// from `staging` at once, the tree still at `develop`, and the block says where the builder reads the line its tree lacks.
+#[test]
+fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
+    let (dir, root) = world("brief-develop-red");
+    let mut e = env(&dir);
+    e.staged = true;
+    // develop held at the fixture's commit, as a red snapshot leaves it
+    git(&root, &["update-ref", DEVELOP, "HEAD"]);
+    let filed = format!("{TASKS}- [ ] T50 filed while develop is red\n      research: rendering\n");
+    put(&root, "specs/9001-x/tasks.md", &filed);
+    git(&root, &["commit", "-qam", "T50 filed"]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout
+            .contains("git show refs/heads/staging:specs/9001-x/tasks.md"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(pool_of(&root).len(), 1);
 }
