@@ -723,6 +723,7 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
 }
 
 mod check;
+mod credentials;
 mod develop;
 mod filed;
 mod lane;

@@ -207,7 +207,7 @@ pub(crate) fn landed_plan(
 fn items(found: Vec<(PathBuf, &'static str)>, live: &[PathBuf]) -> Vec<Item> {
     found
         .into_iter()
-        .filter(|(p, _)| !live.iter().any(|l| l.starts_with(p)))
+        .filter(|(p, _)| !live.iter().any(|l| l.starts_with(p)) && !leftovers::credentials_kept(p))
         .map(|(path, why)| Item {
             bytes: bytes(&path),
             path,

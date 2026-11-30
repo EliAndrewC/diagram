@@ -5,7 +5,10 @@ use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
-use super::{dead_stores, git_dirs, landed, number, open_elsewhere, scratchpad, snapshots};
+use super::{
+    credentials_kept, dead_stores, git_dirs, landed, number, open_elsewhere, scratchpad, snapshots,
+    CREDENTIALS,
+};
 use crate::guards::scratch_sweep_hooks::Config;
 use crate::shared::tempdir::TempDir;
 
@@ -254,4 +257,26 @@ fn every_open_number_of_another_feature_holds_whether_started_or_not() {
     assert_eq!(open_elsewhere(&starts, "462-backlog", &[22, 537]), [537]);
     // 461 lands: 462's open T22 holds it, whatever 451 ticked
     assert_eq!(open_elsewhere(&starts, "461", &[22, 40, 50]), [22]);
+}
+
+/// 464 T60: the GitHub credential file, and a directory holding it, are never an entry of any plan - here a landed task's scratch
+/// directory holding one (a dummy) is left while its neighbor goes.
+#[test]
+fn the_credential_file_and_a_directory_holding_it_are_never_swept() {
+    let (base, c) = world();
+    let git = c.clones.join("clone/.git");
+    put(&base, &git.join(CREDENTIALS), 9);
+    put(&base, &git.join("t204").join(CREDENTIALS), 9);
+    put(&base, &git.join("t31/land.log"), 9);
+    assert!(credentials_kept(&git.join(CREDENTIALS)));
+    assert!(credentials_kept(&git.join("t204")));
+    assert!(credentials_kept(&git));
+    assert!(!credentials_kept(&git.join("t31")));
+    let planned: Vec<PathBuf> =
+        crate::guards::scratch_sweep_hooks::sweep::landed_leftovers(&c, &git, &[204, 31])
+            .into_iter()
+            .map(|i| i.path)
+            .collect();
+    assert_eq!(planned, vec![git.join("t31")]);
+    assert!(git.join("t204").join(CREDENTIALS).exists());
 }

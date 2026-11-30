@@ -591,6 +591,7 @@ fn make_cold(
         since: env.now.clone(),
     });
     notes.push_str(&save(p, &trees));
+    notes.push_str(&credentials::note(&p.common, &tree));
     note(p, env, "make", &tree, &trees[trees.len() - 1].holder());
     drop(turn);
     // a new tree's cache is warm for nothing: its first handout is what the next one's pre-warm is measured from
@@ -729,6 +730,7 @@ pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
 
 mod base;
 mod check;
+pub(crate) mod credentials;
 mod env;
 mod keep;
 mod large;

@@ -35,6 +35,19 @@ use super::{children, idle, Config};
 /// The live generation cache's store, never taken.
 const LIVE_STORE: &str = "rust";
 
+/// THE GITHUB CREDENTIAL FILE IS NEVER SWEPT (feature 464 T60): the container's credential helper reads it from a tree's own git
+/// directory (`<git dir>/github-credentials`, a linked worktree's `<common>/worktrees/<name>`), and nothing in the tree can make it
+/// again. On 2026-11-29 the clone's was found missing and a sweep suspected; no sweep's rule matched its name (each takes `t<N>...`,
+/// `l7r-handoffs/T<N>-...`, `review-snapshot/<unit>` or `.gencache/<store>` entries), and this keeps it so whatever a later rule
+/// matches: an entry that is the file, or a directory holding it, is never planned (`sweep::items`, every plan's last step).
+pub(crate) const CREDENTIALS: &str = "github-credentials";
+
+/// Whether `path` is the credential file or a directory holding it directly, which no sweep takes.
+pub(crate) fn credentials_kept(path: &Path) -> bool {
+    path.file_name().is_some_and(|n| n == CREDENTIALS)
+        || std::fs::symlink_metadata(path.join(CREDENTIALS)).is_ok()
+}
+
 /// The mirror and every directory under the clones directory.
 fn trees(c: &Config) -> Vec<PathBuf> {
     let mut out = vec![c.mirror.clone()];

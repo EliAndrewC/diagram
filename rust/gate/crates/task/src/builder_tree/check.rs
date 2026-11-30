@@ -109,9 +109,14 @@ pub(super) fn check(p: &Pool, commit: &str, env: &Env) -> Reply {
 fn add(p: &Pool, tree: &Path) -> bool {
     git(&p.clone, &["worktree", "prune"]);
     let tree_text = tree.to_string_lossy();
-    git(
+    let made = git(
         &p.clone,
         &["worktree", "add", "-q", "--detach", &tree_text, &p.head],
     )
-    .0 == Some(0)
+    .0 == Some(0);
+    if made {
+        // the clone's GitHub credential file, for a push from the new tree (464 T60)
+        super::credentials::carry(&p.common, tree);
+    }
+    made
 }

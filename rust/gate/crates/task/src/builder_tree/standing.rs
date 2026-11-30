@@ -257,7 +257,7 @@ pub(super) fn lane_start(p: &Pool, env: &Env) -> Reply {
             return refused(format!("builder-tree lane: the lane's tree {tree_text} is gone from disk and git worktree add could not make it there again - clear what stands at that path (git -C {} worktree add --detach {tree_text} says what), and the next batch start makes it\n", p.clone.display()));
         }
         note(p, env, "remake", tree, builder_pool::LANE);
-        said = format!("builder-tree lane: the lane's tree {tree_text} was gone from disk: made again there, its build cache kept\n");
+        said = format!("builder-tree lane: the lane's tree {tree_text} was gone from disk: made again there, its build cache kept\n{}", super::credentials::note(&p.common, tree));
     }
     let fetched = git(tree, &["fetch", "-q", "origin", "main"]).0 == Some(0);
     let target = text(
