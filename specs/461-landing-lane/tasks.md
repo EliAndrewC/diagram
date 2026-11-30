@@ -109,3 +109,5 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
       research: rendering
 - [ ] T235 a hand-in main reached by any route but the tier's direct one (a hand push, the coordinator's direct route) is still never ticked: runner/run.rs step reads it landed by log::landed_on (commit held) and deletes its done ref, and runner/run/snapshot.rs of_snapshot and its ALREADY ON MAIN path (464 T77) drop it - no tick; T233 ticks only what snapshot/direct.rs pushed. Fix: where landed_on holds a commit whose tasks main leaves open, tick them by the landing's tick, no gate (direct.rs's ticks() is the model)
       research: rendering
+- [ ] T236 make task-tag F= T= TAG=blocking|bugfix tags an existing box (461 T224's builder: T229's refusal says to edit the box by hand, and T228's ranking reads the tag)
+      research: rendering

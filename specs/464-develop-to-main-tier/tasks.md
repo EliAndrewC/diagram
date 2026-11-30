@@ -69,3 +69,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T122 [bugfix] make builder-done reads a multi-line MSG given as a make argument as empty and refuses the hand-in (461 T194's builder, 2026-11-30 ~07:00Z): take MSG from a make argument with newlines as given, or name the export in the refusal
       research: rendering
+- [ ] T123 [bugfix] the builder brief's CHECKS line still says lint is the landing tier's, but since 464 T101 the correctness tier runs lint-changed and ejects a lint red: T122+T109 (f030cd3deb) were briefed without BUILDER_LINT=1, handed in clean of tests, and ejected on one similar_names (tick/refusal.rs:234/255) as repair r67 (2026-11-30 ~07:40Z) - the brief's first-tier checks run BUILDER_LINT=1 (or builder-checks lints by default) so a lint red never reaches the tier
+      research: rendering
