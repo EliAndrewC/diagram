@@ -239,3 +239,76 @@ fn a_tree_that_is_not_there_indexes_nothing() {
     let t = Tree::at(Path::new("/no/such/tree/at/all"));
     assert!(t.index.is_empty() && t.shared == ["hookrun.sh"]);
 }
+
+#[test]
+fn the_held_suite_is_held_to_the_scripts_and_the_makefile_not_to_other_suites() {
+    // 464 T74: its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so an edit of
+    // test-a-hooks.sh moved its key and left it unrun at the correctness tier (test-land-tooling.sh, test-state-sync.sh, 2026-11-29)
+    let root = tree("held");
+    put(
+        &root,
+        "tests/hooks/test-sync-with-main.sh",
+        ". \"$HERE/hookrun.sh\"\n",
+    );
+    let t = Tree::at(&root);
+    let held = t.deps_for("sync-with-main.sh");
+    assert!(
+        names(&held, "hm_mention.py") && names(&held, "gate-stamp.py") && names(&held, "Makefile")
+    );
+    assert!(
+        names(&held, "sync-with-main.sh")
+            && names(&held, "test-sync-with-main.sh")
+            && names(&held, "hookrun.sh")
+    );
+    assert!(!names(&held, "test-a-hooks.sh") && !names(&held, "rusty-hooks.sh"));
+    let before = t.key_for("sync-with-main.sh");
+    put(
+        &root,
+        "tests/hooks/test-a-hooks.sh",
+        "\"$HERE/a-hooks.sh\" pretool again\n",
+    );
+    assert_eq!(Tree::at(&root).key_for("sync-with-main.sh"), before);
+    put(&root, "scripts/notes.txt", "a scripts file\n");
+    assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
+}
+
+#[test]
+fn over_the_real_tree_no_l7r_gate_shard_is_held_to_the_whole_tree() {
+    // 464 T74: a check label of test-l7r-gate.1.sh wrote `scripts/*.py`, which `globs_tree` reads as a glob, so every shell edit moved
+    // the l7r-gate suite's key; the shards read the launcher, its libraries and their own fixtures
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let t = Tree::at(&root);
+    for k in 1..=6 {
+        let shard = format!("test-l7r-gate.{k}.sh");
+        assert!(t.deps_for(&shard).len() < t.index.len() / 2);
+    }
+}
+
+#[test]
+fn a_guards_key_paths_are_its_shell_sources_and_its_shards() {
+    // 464 T74: the correctness tier selects a suite whose key's shell sources changed
+    let root = tree("paths");
+    put(
+        &root,
+        "tests/hooks/test-split.1.sh",
+        "\"$HERE/../../scripts/hooks/lib/guardlog.sh\"\n",
+    );
+    put(&root, "tests/hooks/test-split.2.sh", "echo\n");
+    put(&root, "scripts/hooks/split.sh", "echo\n");
+    let t = Tree::at(&root);
+    let paths = t.key_paths("split.sh");
+    for p in [
+        "scripts/hooks/split.sh",
+        "tests/hooks/test-split.1.sh",
+        "tests/hooks/test-split.2.sh",
+        "scripts/hooks/lib/guardlog.sh",
+        "scripts/hooks/lib/hm_shape.py",
+    ] {
+        assert!(paths.iter().any(|q| q == p), "{p}");
+    }
+    assert!(!paths.iter().any(|q| q.starts_with("rust/")));
+    assert!(t
+        .key_paths("a-hooks.sh")
+        .iter()
+        .any(|q| q == "scripts/hooks/lib/guardlog.sh"));
+}

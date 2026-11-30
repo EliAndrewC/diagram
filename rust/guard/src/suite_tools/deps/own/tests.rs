@@ -2,6 +2,7 @@
 
 use std::path::Path;
 
+use super::super::Tree;
 use super::{cli, select};
 
 fn put(root: &Path, file: &str, text: &str) {
@@ -49,7 +50,7 @@ fn roster() -> Vec<String> {
 
 fn ask(root: &Path, changed: &[&str]) -> Vec<String> {
     let changed: Vec<String> = changed.iter().map(|c| (*c).to_owned()).collect();
-    select(root, &changed, &roster())
+    select(&Tree::at(root), &changed, &roster())
 }
 
 #[test]
@@ -132,12 +133,12 @@ fn the_command_line_reads_the_paths_from_a_file() {
         "tests/hooks/test-parts.1.sh\n\nscripts/gates/entry-gate.sh\n",
     );
     let file = root.join("changed").to_string_lossy().into_owned();
-    let said = cli(&root, &file, &roster());
+    let said = cli(&Tree::at(&root), &file, &roster());
     assert_eq!(
         (said.code, said.stdout.as_str()),
         (0, "entry-gate.sh\nparts.sh\n")
     );
-    let none = cli(&root, "/no/such/list", &roster());
+    let none = cli(&Tree::at(&root), "/no/such/list", &roster());
     assert_eq!(none.code, 2);
     assert!(none.stderr.contains("/no/such/list"));
 }
@@ -147,5 +148,44 @@ fn a_python_hook_s_suite_selects_it() {
     let root = tree("python");
     let guards = vec!["record-lint.py".to_owned(), "parts.sh".to_owned()];
     let changed = vec!["tests/hooks/test-record-lint.sh".to_owned()];
-    assert_eq!(select(&root, &changed, &guards), ["record-lint.py"]);
+    assert_eq!(
+        select(&Tree::at(&root), &changed, &guards),
+        ["record-lint.py"]
+    );
+}
+
+#[test]
+fn a_change_to_a_source_the_suites_key_holds_selects_it() {
+    // 464 T74: the tier writes the hooks stamp only where no suite whose key moved went unrun, so a suite is selected by every shell
+    // source its key holds - a helper reached through another helper, and for sync-with-main.sh (held to scripts/ and the Makefile,
+    // which its suite copies into its fixtures) any scripts/ file, but not another suite's
+    let root = tree("key");
+    put(
+        &root,
+        "scripts/gates/lib/record.sh",
+        ". \"$X/lib/deeper.sh\"\n",
+    );
+    put(&root, "scripts/gates/lib/deeper.sh", "echo\n");
+    put(&root, "scripts/sync-with-main.sh", "echo\n");
+    put(&root, "tests/hooks/test-sync-with-main.sh", "echo\n");
+    put(&root, "scripts/land-tooling.sh", "echo\n");
+    put(&root, "Makefile", "land:\n");
+    let guards: Vec<String> = ["entry-gate.sh", "sync-with-main.sh", "parts.sh"]
+        .map(str::to_owned)
+        .to_vec();
+    let pick = |changed: &[&str]| {
+        select(
+            &Tree::at(&root),
+            &changed.iter().map(|c| (*c).to_owned()).collect::<Vec<_>>(),
+            &guards,
+        )
+    };
+    assert_eq!(
+        pick(&["scripts/gates/lib/deeper.sh"]),
+        ["entry-gate.sh", "sync-with-main.sh"]
+    );
+    assert_eq!(pick(&["scripts/land-tooling.sh"]), ["sync-with-main.sh"]);
+    assert_eq!(pick(&["Makefile"]), ["sync-with-main.sh"]);
+    assert!(pick(&["tests/hooks/test-parts.1.sh"]) == ["parts.sh"]);
+    assert!(pick(&["tests/hooks/test-entry-gate.sh"]) == ["entry-gate.sh"]);
 }

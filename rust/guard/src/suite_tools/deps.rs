@@ -264,12 +264,48 @@ impl Tree {
     #[must_use]
     pub fn deps_for(&self, guard: &str) -> Vec<String> {
         let suite = suite_of(guard);
-        if guard == HELD_WHOLE_TREE || self.globs_tree(guard) || self.globs_tree(&suite) {
+        if guard == HELD_WHOLE_TREE {
+            // 464 T74: its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so it is
+            // held to those and its own closure; held to tests/hooks/ too, an edit of any suite moved its key (test-land-tooling.sh,
+            // test-state-sync.sh, 2026-11-29) and the correctness tier wrote no hooks stamp
+            let makefile = self.root.join("Makefile");
+            let mut held: BTreeSet<String> = self
+                .index
+                .iter()
+                .filter(|(_, p)| p.starts_with(&self.scripts) || *p == makefile)
+                .map(|(n, _)| n.clone())
+                .collect();
+            held.extend(self.closure(vec![guard.to_owned(), suite]));
+            return held.into_iter().collect();
+        }
+        if self.globs_tree(guard) || self.globs_tree(&suite) {
             let all: BTreeSet<String> = self.index.iter().map(|(n, _)| n.clone()).collect();
             return all.into_iter().collect();
         }
         self.closure(vec![guard.to_owned(), suite])
             .into_iter()
+            .collect()
+    }
+
+    /// The repository-relative paths of the shell sources `guard`'s key holds in `make hooks-test` (464 T74): its own derivation's and
+    /// each of its shards' (`test-<stem>.<k>.sh`, keyed beside it), the Rust sources apart - the correctness tier selects a suite
+    /// whose key's shell sources a delta changed, so a suite it leaves unrun moved its key by Rust alone.
+    pub(super) fn key_paths(&self, guard: &str) -> Vec<String> {
+        let (stem, suite) = (own::stem(guard), suite_of(guard));
+        let shards: Vec<&str> = self
+            .index
+            .iter()
+            .map(|(n, _)| n.as_str())
+            .filter(|n| *n != suite && own::suite_of(n, stem))
+            .collect();
+        let mut names: BTreeSet<String> = self.deps_for(guard).into_iter().collect();
+        for shard in shards {
+            names.extend(self.deps_for(shard));
+        }
+        names
+            .iter()
+            .filter_map(|n| self.paths.get(n))
+            .map(|p| self.rel(p))
             .collect()
     }
 
@@ -400,7 +436,7 @@ pub(crate) fn answer(tree: &Tree, args: &[String]) -> Reply {
     match (flag, args.len()) {
         ("--all", _) => say(tree.keys(&tree.roster())),
         ("--keys", 2..) => say(tree.keys(&args[1..])),
-        ("--own", 2..) => own::cli(&tree.root, &args[1], &args[2..]),
+        ("--own", 2..) => own::cli(tree, &args[1], &args[2..]),
         ("--deps", 2..) => {
             let named = tree
                 .deps_for(&args[1])

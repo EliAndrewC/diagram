@@ -133,9 +133,10 @@ echo 'x = 4' > "$W/m.py"
 ( cd "$W" && "$STAMP" stamp --fresh diagram ); check "--fresh diagram after an engine edit -> 1" 1 $?
 git -C "$W" commit -qam guard3
 
-# a .py under scripts/ is a hooks-area file too, at any depth (as codeid.py was, until 449 T247)
+# a .py under scripts/ is a hooks-area file too, at any depth (as codeid.py was, until 449 T247); its label writes no glob of scripts/,
+# which l7r-guard deps reads in a suite's code as the suite globbing the tree, keying it to every shell file (464 T74)
 echo 'y = 1' > "$W/scripts/hooks/lib/helper.py"; git -C "$W" add -A; git -C "$W" commit -qm helper
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "new scripts/*.py, stamp predates it -> refused" 1 $?
+OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a new .py under scripts/, stamp predates it -> refused" 1 $?
 
 # A GIT WORKTREE: `.git` is a FILE there, not a directory (feature 161, 2026-08-30). This is not a
 # curiosity - constitution Principle XIII MANDATES a detached worktree for the regression baseline,

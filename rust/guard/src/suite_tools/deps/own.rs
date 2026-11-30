@@ -13,15 +13,19 @@
 //!   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 //! - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //!   files name it;
-//! - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard.
+//! - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
+//! - a shell source the suite's key holds (`Tree::key_paths`, 464 T74): a helper reached only through another helper, and every
+//!   `scripts/` file and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures - the tier writes the hooks
+//!   stamp only where no suite whose key moved went unrun, and these two moved on most shell edits.
 //!
-//! A roster hook that another suite names (`l7r-gate.sh`, the launcher nearly every suite calls) selects only its own suite: the
-//! Rust behind a launcher is the crates' tests' at this tier, and every suite runs at the develop-to-main promotion.
+//! A roster hook that another suite names (`l7r-gate.sh`, the launcher nearly every suite calls) selects only its own suite (and
+//! `sync-with-main.sh`'s, as any `scripts/` file does): the Rust behind a launcher is the crates' tests' at this tier, and every suite runs at the develop-to-main promotion.
 // GUARD_EDIT_OK: feature 461 T182 - the own-source selection of the correctness tier's hook suites
 
 use std::fmt::Write as _;
 use std::path::Path;
 
+use super::Tree;
 use crate::protocol::Reply;
 
 /// The harness every suite runs under: a change to it selects every suite.
@@ -31,7 +35,7 @@ const MODULES: [&str; 2] = ["rust/guard/src/guards/", "rust/guard/shared/src/gua
 /// Where a hook, its suite and its helpers live.
 const HOOK_DIRS: [&str; 2] = ["scripts/", "tests/hooks/"];
 
-fn stem(guard: &str) -> &str {
+pub(super) fn stem(guard: &str) -> &str {
     guard
         .strip_suffix(".sh")
         .or_else(|| guard.strip_suffix(".py"))
@@ -43,7 +47,7 @@ fn base(name: &str) -> &str {
 }
 
 /// `name` is `test-<stem>.sh` or `test-<stem>.<digits>.sh`.
-fn suite_of(name: &str, stem: &str) -> bool {
+pub(super) fn suite_of(name: &str, stem: &str) -> bool {
     let Some(rest) = name
         .strip_prefix("test-")
         .and_then(|r| r.strip_prefix(stem))
@@ -88,7 +92,8 @@ fn texts(root: &Path, guard: &str) -> String {
 
 /// The guards of `guards` (kept in their order) whose own sources (the module's doc) the repository-relative `changed` touch.
 #[must_use]
-pub(super) fn select(root: &Path, changed: &[String], guards: &[String]) -> Vec<String> {
+pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<String> {
+    let root = tree.root.as_path();
     let in_hook_dirs = |p: &str| HOOK_DIRS.iter().any(|d| p.starts_with(d));
     let own = |p: &str, g: &str| {
         (in_hook_dirs(p) && base(p) == g)
@@ -115,6 +120,12 @@ pub(super) fn select(root: &Path, changed: &[String], guards: &[String]) -> Vec<
                     let t = texts(root, g);
                     helpers.iter().any(|h| t.contains(h))
                 })
+                || {
+                    // 464 T74: a shell source its key holds - a helper reached through another, a scripts/ file the held suite copies -
+                    // so a suite the tier leaves unrun moved its key by Rust alone
+                    let held = tree.key_paths(g);
+                    changed.iter().any(|p| held.contains(p))
+                }
         })
         .cloned()
         .collect()
@@ -122,7 +133,7 @@ pub(super) fn select(root: &Path, changed: &[String], guards: &[String]) -> Vec<
 
 /// `deps --own <list> <guard>...`: the paths read from `list`, one a line, and the selected guards printed one a line.
 #[must_use]
-pub(super) fn cli(root: &Path, list: &str, guards: &[String]) -> Reply {
+pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
     let Ok(text) = std::fs::read_to_string(list) else {
         return Reply {
             stdout: String::new(),
@@ -135,7 +146,7 @@ pub(super) fn cli(root: &Path, list: &str, guards: &[String]) -> Reply {
         .filter(|l| !l.is_empty())
         .map(str::to_owned)
         .collect();
-    let stdout = select(root, &changed, guards)
+    let stdout = select(tree, &changed, guards)
         .iter()
         .fold(String::new(), |mut out, g| {
             let _ = writeln!(out, "{g}");
