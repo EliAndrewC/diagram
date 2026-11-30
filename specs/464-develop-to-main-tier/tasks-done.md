@@ -373,6 +373,9 @@
 - [x] T135 scripts/take-tip.sh (sync-in's take of main over the clone's uncommitted sectioned files) does not finish a merge stopped on a feature's archive by 464 T133's rule (l7r-gate land --merge-archive / l7r_shared::speckit::archive::merge::resolve); sync-in's plain pull, the push's locked pull, land-tooling's merge_main, the lane's onto_main and every take_main merge (resolve_all) do; wire it where take-tip merges, with a test on T133's case
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-42), no gate
+- [x] T136 [bugfix] the backup push (rust/gate/crates/land/src/land/backup.rs, 461 T145) runs a bare git push with no GIT_ASKPASS token, so it depends on <git dir>/github-credentials in whichever tree swapped the branch: all 15 backup pushes of 2026-11-29 from 08:36Z failed 'could not read Username' (lane.jsonl) while every main push went through sync-with-main.sh's GIT_ASKPASS with l7r-gate github-token (codebuild_pat, which a dry-run push still accepts 2026-11-30); hand the backup push the same token as sync-with-main and state-sync do, never on a command line. Found by 464 T60
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T137 [bugfix] the carry's COMMIT form (make carry, land/carry.rs carry()) still files a task line the base holds again: 464 T134's drop (land/carry/taken.rs again) runs in the no-commit form (apply.rs) alone, since a clean committed pick has already committed; run it before the commit form commits (a -n pick then its own commit, or an amend-free second pass)
       research: rendering
       verify: DONE. landed on main by the correctness tier's direct route (check-297): develop 828cb7a2f7 fast-forwarded onto main, its checks green
