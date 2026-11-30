@@ -77,3 +77,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T80 [bugfix] the scheduling policy offers tasks already handed in and waiting to land: under the staged tiers a box stays open on develop until its batch reaches main, so make builder-next / the pool-idle Stop guard rank 461 T207, T210 and 462 T582, T588, T604, T608, T611 (all with done refs on staging, 2026-11-30 ~00:50Z) above real work; 464 T37 passes over only a hand-in already on origin/main - pass over one whose done ref is on staging or develop too, listed apart as 'handed in, owed its landing'
       research: rendering
+- [ ] T81 [bugfix] make file-staged leaves the archive parts make tick writes untracked: on 2026-11-29/30 the evening's ticks wrote 34 new specs/461-landing-lane/archive/plan-done/*.md and tasks-done parts that file-staged (tracked changes only, 464 T61) never filed, until named by hand with FILES=; file-staged should take every new file under specs/*/archive/ (the tick's own writes), or make tick should git-add what it writes
+      research: rendering
