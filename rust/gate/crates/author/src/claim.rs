@@ -41,7 +41,7 @@ use l7r_gate_core::record::args::{parse_with, Spec};
 use l7r_gate_core::record::repo::{flock_within, mirror_of, utc_now};
 use l7r_gate_core::Reply;
 use l7r_shared::checks::resolved;
-use l7r_shared::layout::{self, Layout};
+use l7r_shared::layout;
 use l7r_shared::py_text::{fmt_g, py_float_text, repr, strip};
 use l7r_shared::pyjson::{dumps, py_str};
 use l7r_shared::speckit::{py_name, py_path, splitlines};
@@ -408,21 +408,6 @@ fn repo_root(cwd: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(strip(&String::from_utf8_lossy(&out.stdout))))
 }
 
-/// The main checkout (the mirror) of the tree at `root`, asked of the layout resolver (463 T041): `/diagram` for a session clone under
-/// `/diagram/.clones/` and for a tree under `/diagram/.worktrees/` alike. A `root` with no `.git` of its own (a `--root` fixture) keeps
-/// today's derivation, [`mirror_of`]: the resolver would walk up to whatever repository stands above it.
-fn main_of(root: &Path) -> PathBuf {
-    match root
-        .join(".git")
-        .exists()
-        .then(|| Layout::of(root))
-        .flatten()
-    {
-        Some(l) => l.main_checkout(),
-        None => mirror_of(root),
-    }
-}
-
 /// `l7r-gate claim [--dry-run] [--root DIR] [--main DIR] [--lock-timeout S] [--renumber specs/NNN-slug] [--] [slug]` from `cwd`.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
@@ -481,7 +466,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let mirror = if parsed.has("--main") {
         resolved(&cwd.join(py_path(parsed.text("--main", ""))))
     } else {
-        resolved(&main_of(&root))
+        resolved(&mirror_of(&root))
     };
     let ask = Ask {
         slug: slug.unwrap_or_default(),

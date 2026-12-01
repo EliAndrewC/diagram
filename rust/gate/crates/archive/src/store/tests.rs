@@ -2,8 +2,9 @@
 
 use std::path::Path;
 
-use super::{b64, first_chars, git_env, mirror_of, py_g, py_list, remote, token_from, Archive};
+use super::{b64, first_chars, git_env, py_g, py_list, remote, token_from, Archive};
 use crate::testkit::{git, World};
+use l7r_gate_core::record::repo::mirror_of;
 
 #[test]
 fn the_pat_goes_as_a_header_and_the_token_is_the_gates() {
