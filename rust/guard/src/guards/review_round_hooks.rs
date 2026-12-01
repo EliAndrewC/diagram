@@ -32,6 +32,7 @@ pub const GUARD: Guard = Guard {
 /// A spec review's rounds before the round arbiter rules (feature 379 amendment 2; the five is the GM's 2026-09-12 ruling).
 const SPEC_ROUND_CAP: u64 = 5;
 /// A plan review's rounds on one task before the round arbiter rules: CLAUDE.md's tripwire, "a check's third round on one subject".
+/// The rounds are counted by `count::rounds_in` (467 T15: a task section's own rounds count through a CLEAR).
 const PLAN_ROUND_CAP: u64 = 2;
 const ARBITER_TOKEN: &str = "ARBITER_OK";
 const STALE_TOKEN: &str = "STALE_TERMS_OK";
@@ -418,129 +419,6 @@ fn spec_cap_refusal(root: &Path, feature: &str, round_no: u64, pass_no: u64) -> 
         &format!("round {round_no} of specs/{feature}'s spec review"),
     );
     format!("BLOCKED: round {round_no} of specs/{feature}'s spec review - past the five-round cap the round arbiter rules, not the GM. Nothing was dispatched and no round was counted.\n{refusal}")
-}
-
-/// `plan-review.json` as the round count reads it, `{"block_reviews": [{blocks, verdict}, ...]}`: every other key and field skipped, never
-/// made a value (451 T493: the 4.7 MB file parsed whole was 40 ms of a plan review's dispatch, `block_reviews`' decisions and `tasks` most
-/// of it). The whole file is still read and checked as JSON; a file of another shape than the writer's is parsed whole, so every count
-/// stays the whole parse's.
-fn block_reviews(path: &Path) -> Option<Value> {
-    #[cfg(test)]
-    READS.with(|n| n.set(n.get() + 1));
-    let text = std::fs::read_to_string(path).ok()?;
-    serde_json::from_str::<SlimDoc>(&text)
-        .map(|s| json!({ "block_reviews": s.0 }))
-        .or_else(|_| serde_json::from_str::<Value>(&text))
-        .ok()
-}
-
-#[cfg(test)]
-thread_local! {
-    /// The reads of `plan-review.json` on this thread, which a test counts (451 T497).
-    pub(crate) static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
-}
-
-/// The block reviews of [`block_reviews`], each `{blocks, verdict}` as the file has them.
-struct SlimDoc(Vec<Value>);
-
-/// One block review's `blocks` and `verdict`, its other fields skipped.
-struct SlimReview(Value);
-
-/// Which of the two a map is read as.
-struct Slim<T>(std::marker::PhantomData<T>);
-
-impl<'de> serde::de::Visitor<'de> for Slim<SlimDoc> {
-    type Value = SlimDoc;
-    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str("a plan review file")
-    }
-    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<SlimDoc, A::Error> {
-        let mut reviews = Vec::new();
-        while let Some(k) = m.next_key::<String>()? {
-            if k == "block_reviews" {
-                let kept: Vec<SlimReview> = m.next_value()?;
-                reviews = kept.into_iter().map(|r| r.0).collect();
-            } else {
-                m.next_value::<serde::de::IgnoredAny>()?;
-            }
-        }
-        Ok(SlimDoc(reviews))
-    }
-}
-
-impl<'de> serde::de::Visitor<'de> for Slim<SlimReview> {
-    type Value = SlimReview;
-    fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str("a block review")
-    }
-    fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<SlimReview, A::Error> {
-        let mut kept = serde_json::Map::new();
-        while let Some(k) = m.next_key::<String>()? {
-            if k == "blocks" || k == "verdict" {
-                kept.insert(k, m.next_value()?);
-            } else {
-                m.next_value::<serde::de::IgnoredAny>()?;
-            }
-        }
-        Ok(SlimReview(Value::Object(kept)))
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for SlimDoc {
-    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        d.deserialize_map(Slim::<Self>(std::marker::PhantomData))
-    }
-}
-
-impl<'de> serde::Deserialize<'de> for SlimReview {
-    fn deserialize<D: serde::Deserializer<'de>>(d: D) -> Result<Self, D::Error> {
-        d.deserialize_map(Slim::<Self>(std::marker::PhantomData))
-    }
-}
-
-/// The rounds `task`'s plan blocks have had since their last CLEAR.
-#[cfg(test)]
-pub(crate) fn plan_rounds(feature_dir: &Path, task: &str) -> u64 {
-    rounds_in(
-        block_reviews(&feature_dir.join("plan-review.json")).as_ref(),
-        task,
-    )
-}
-
-/// [`plan_rounds`] over the file [`block_reviews`] read, so a dispatch naming several tasks reads it once (451 T497).
-fn rounds_in(doc: Option<&Value>, task: &str) -> u64 {
-    let Some(doc) = doc else {
-        return 0;
-    };
-    // the task's own heading, or a bundle's heading listing it (451 T141): one review of the bundle is one round of each of its tasks
-    let head = re(&format!(
-        r"^#{{2,4}}\s+(?:T\d+[a-z]?,\s*)*{}\b",
-        fancy_regex::escape(task)
-    ));
-    let reviews = doc
-        .get("block_reviews")
-        .and_then(Value::as_array)
-        .map_or(&[][..], Vec::as_slice);
-    let names = |r: &&Value| {
-        r.get("blocks")
-            .and_then(Value::as_array)
-            .is_some_and(|b| b.iter().filter_map(Value::as_str).any(|s| hit(&head, s)))
-    };
-    // a round of the task's unfilled stub (its first heading `### <task> (<why: ...>)`, `make task-add`'s) is no round of a section:
-    // the count stops there as at a CLEAR (451 T462: T448's stub rode in other tasks' bundles and its BLOCKED rounds tripped its cap)
-    let stub = format!("### {task} {}", l7r_shared::plan_text::STUB_TITLE);
-    let unwritten = |r: &&Value| {
-        r.get("blocks")
-            .and_then(Value::as_array)
-            .is_some_and(|b| b.iter().any(|s| s.as_str() == Some(stub.as_str())))
-    };
-    let n = reviews
-        .iter()
-        .rev()
-        .filter(names)
-        .take_while(|r| field(r, "verdict") != "CLEAR" && !unwritten(r))
-        .count();
-    u64::try_from(n).unwrap_or(0)
 }
 
 /// The section a task-section dispatch names, when its feature is in this clone (451 T240): the round is that section's, whatever
@@ -979,6 +857,12 @@ pub fn cli(args: &[String]) -> Reply {
         ),
     }
 }
+
+mod count;
+
+use count::{block_reviews, rounds_in};
+#[cfg(test)]
+use count::{plan_rounds, READS};
 
 #[cfg(test)]
 mod tests;

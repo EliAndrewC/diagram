@@ -378,7 +378,14 @@ impl History {
         self.first(true, key, sha)
     }
 
+    /// A task section's text at `sha`: kept by its verdict's record (`record::record_task`, 467 T15 - T87's sections were judged
+    /// uncommitted, so git never held them and each round's bundle said every block was new), else read from git.
     pub(super) fn section(&self, task: &str, sha: &str) -> Option<String> {
+        if let Some(kept) =
+            recall(self.git_dir().map(|d| d.join(DIR)), sha).filter(|k| digest(k.as_bytes()) == sha)
+        {
+            return Some(kept);
+        }
         self.first(false, task, sha)
     }
 }

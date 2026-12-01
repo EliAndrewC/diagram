@@ -300,9 +300,8 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     // the dispatch says which later edits void the verdict it asks for (feature 451 T308)
     for said in [
         "decide: the verdict will stand for THIS text of the section.",
-        "Until the reviewed section is COMMITTED, ANY edit of it VOIDS the verdict and owes another round",
-        "only an edit outside the section is kept.",
-        "(Once committed, kept across: whitespace, re-wrapping, case, punctuation, up to 3 words respelled",
+        "It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit;",
+        "any other edit of the section VOIDS it and owes another round.",
         "An edit while the review runs gets its record refused.",
     ] {
         assert!(decided.stderr.contains(said), "{said}: {}", decided.stderr);

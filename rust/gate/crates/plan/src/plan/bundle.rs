@@ -594,6 +594,7 @@ pub(super) fn task_prompt(spec_dir: &Path, out_root: &Path, task: &str) -> Resul
         &earlier,
         &how,
     )?;
+    rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} (a decision preflight, feature 375 FR-003a), on its bundle: read {} and the files beside it, and nothing in the repository.", manifest.display()))
 }
@@ -655,6 +656,7 @@ pub(super) fn delta_prompt(
                 .map(|c| c[1].to_owned())
         })
         .collect();
+    let listed: Vec<String> = tasks.iter().cloned().collect();
     let label = if tasks.is_empty() {
         "plan".to_owned()
     } else {
@@ -671,11 +673,13 @@ pub(super) fn delta_prompt(
         .filter(|(_, t, _)| !t.is_empty())
         .collect();
     let manifest = build(spec_dir, out_root, &name, &under, &kept, &how)?;
+    rounds::name_rounds(&manifest, &review_of(spec_dir), &listed);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository.", under.len() + removed.len(), manifest.display()))
 }
 
 mod cited;
+mod rounds;
 mod rulings;
 mod section;
 

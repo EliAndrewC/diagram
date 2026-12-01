@@ -218,6 +218,11 @@ pub(super) fn record_task(
         }
     });
     let _ = std::fs::write(spec_dir.join(RECORD), pretty(&out));
+    // ...AND THE SECTION'S TEXT KEPT (467 T15): the next round's bundle shows it as judged, committed or not
+    keep(
+        &spec_dir.join("plan.md"),
+        &[(sha.to_owned(), section.clone())],
+    );
     // ...AND A CLEAR SECTION IS ITS BLOCKS' REVIEW TOO (the GM 2026-10-24): the reviewer read every block of the section
     if verdict == "CLEAR" {
         let named = json!({"blocks": inside, "decisions": decisions});

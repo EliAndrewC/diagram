@@ -538,11 +538,10 @@ fn a_typo_since_an_accept_is_forgiven_before_the_accepted_text_is_committed() {
 }
 
 #[test]
-fn a_task_verdict_survives_a_typo_only_once_its_reviewed_section_is_committed() {
-    // PINS TODAY'S BEHAVIOR, which decide's notice states (feature 451 T308): `record_task` keeps the section's digest and no text, and
-    // `History::section` reads plan.md's committed versions only, so a typo fixed in a section reviewed and not yet committed - a
-    // builder's tree, always - has no earlier text to be a typo from and voids the verdict. The tolerance that would flip the first
-    // assertion is filed as its own task.
+fn a_task_verdict_survives_a_typo_committed_or_not() {
+    // decide's notice states it (feature 451 T308): `record_task` keeps the section's text with its digest (467 T15, so the next round's
+    // bundle shows what was judged), and `History::section` reads it there before plan.md's committed versions, so a typo fixed in a
+    // section reviewed and not yet committed - a builder's tree, always - keeps the verdict, as it did only once committed before.
     let plan = "# plan\n\n## T17 - x\n\n### T17 Decisions\n\n**D1** the rule of teh 3 ways.\n";
     let dir = feature(Some(plan), None);
     let root = dir.parent().unwrap().parent().unwrap().to_owned();
@@ -563,7 +562,7 @@ fn a_task_verdict_survives_a_typo_only_once_its_reviewed_section_is_committed() 
         task_current(&read_review(&dir), text, "T17", Some(&history))
     };
     assert!(current(plan));
-    assert!(!current(&typo) && !current(&digit));
+    assert!(current(&typo) && !current(&digit));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the reviewed section"]);
     assert!(current(&typo) && !current(&digit));
