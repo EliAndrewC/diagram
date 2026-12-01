@@ -356,6 +356,8 @@ fn staged_keep(r: &Repair) -> Option<Vec<String>> {
                 .into_iter()
                 .collect(),
         ),
+        // a red alone batch's (465 T03): develop's own commits already on `staging`, the fix made on top
+        _ if r.alone() => Some(Vec::new()),
         _ => None,
     }
 }
@@ -397,6 +399,12 @@ fn staged_line(r: &Repair) -> Option<String> {
                 r.changes.first().map_or_else(String::new, |c| short(c))
             ),
             "resolve what stands unmerged, `git add` it, make it green",
+        ),
+        // 465 T03: a red alone batch of develop's own commits, no hand-in among them
+        _ if r.alone() => (
+            "develop's own commits, red alone",
+            "staging's tip, which holds them".to_owned(),
+            "fix it on top, green; your hand-in is ONE commit there",
         ),
         _ => return None,
     };

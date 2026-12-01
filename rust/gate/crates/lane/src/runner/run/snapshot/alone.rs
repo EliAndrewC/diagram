@@ -19,7 +19,11 @@
 //! 4. A RED - the review's findings, the gate's red, a push refused or failed - files ONE `integrate` repair entry (`why`
 //!    `review`, `red` or `push`; `units` the findings or the red units) and ends the batch, nothing landed, its `owed` line
 //!    [`super::filings::HELD`]'s keyed by D, so the tip is held - no batch formed again over it, said again once
-//!    [`super::HOLD_WAIT_S`] has passed - until develop moves (the repair's own commit), whose new tip forms the next batch.
+//!    [`super::HOLD_WAIT_S`] has passed - until the repair reaches develop (465 T03, lane-48's f84: [`unfixed`]): a move of develop
+//!    that does not carry its answer - a filing, a take-main merge - is held too, its new tip said once, never a second batch over
+//!    the same code. The entry is the builders' queue's (`l7r_shared::builder_queue::repairs::alone`, f83: held under `main`, its
+//!    id its task), its hand-in ONE commit on `staging` that the correctness tier carries onto develop; a red review's `attempt` is
+//!    the tier review's findings log, where its units are read.
 //!
 //! The gate and the repair entry are filed under the feature of the first integrate repair's `done` line (its `detail`'s first
 //! word), else [`crate::review::HOME`]: engine code with no hand-in names no feature.
@@ -38,23 +42,63 @@ use super::super::{
 use super::{bring, filings, rev_list, ALONE, MODE, REVIEW_ONLY};
 use crate::{attribute, batch, log};
 
-/// The last batch formed alone over `d` that ended with nothing landed: its id.
-fn ended_red(lane: &[Value], d: &str) -> Option<String> {
-    log::batches(lane)
+/// THE HOLD AFTER A RED (465 T03, lane-48's f84): the last batch formed alone, where it ended with nothing landed and its repair
+/// has not reached `d` - its id and why. Keyed to the exact tip before, so any move of develop - a plain filing, a take-main merge -
+/// formed a new batch over the same unfixed code, owing another review and gate and filing a second entry for one red. Held now:
+/// - while its repair entry is OPEN as the queue reads it (`l7r_shared::builder_queue::repairs::open`, the one rule: unanswered, and
+///   `origin/main` lacking the snapshot);
+/// - while it is ANSWERED by a hand-in whose commit `d` does not hold yet (the correctness tier has not promoted it);
+/// - and, an entry no file holds, while `d` is the snapshot itself (the rule before).
+///
+/// Released by a `moot` line, an answer `d` holds, or `origin/main` holding the snapshot (another batch landed it).
+fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
+    let b = log::batches(lane)
         .into_iter()
         .rev()
-        .find(|b| {
-            b.lines
-                .first()
-                .is_some_and(|x| x[ALONE] == true && x["snapshot"] == d)
-        })
-        .filter(|b| !b.open())
-        .filter(|b| {
-            b.lines.iter().any(|x| {
-                x["event"] == "landed" && x["landed"].as_array().is_some_and(Vec::is_empty)
-            })
-        })
-        .map(|b| b.id)
+        .find(|b| b.lines.first().is_some_and(|x| x[ALONE] == true))
+        .filter(|b| !b.open())?;
+    let red = b
+        .lines
+        .iter()
+        .any(|x| x["event"] == "landed" && x["landed"].as_array().is_some_and(Vec::is_empty));
+    let snapshot = b.lines[0]["snapshot"].as_str().unwrap_or_default();
+    let clone = l.clone_dir();
+    if !red || super::holds(&clone, "origin/main", snapshot) {
+        return None;
+    }
+    let entry = crate::repairs::read(l.common)
+        .into_iter()
+        .rev()
+        .find(|e| e["batch"] == b.id.as_str())
+        .and_then(|e| e["repair"].as_str().map(str::to_owned));
+    let Some(r) = entry else {
+        let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair moves develop", b.id);
+        return (snapshot == d).then_some((b.id, why));
+    };
+    if l7r_shared::builder_queue::repairs::open(l.common)
+        .iter()
+        .any(|x| x.id == r)
+    {
+        let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is unanswered, and no move of develop forms a batch over the same code until it is", b.id);
+        return Some((b.id, why));
+    }
+    let pool = log::lines_of(&l.common.join(l7r_shared::builder_queue::LOG));
+    let answers: Vec<&Value> = pool
+        .iter()
+        .filter(|x| x["repair_of"] == r.as_str())
+        .collect();
+    let reached = answers.is_empty()
+        || answers.iter().any(|x| {
+            x["event"] == l7r_shared::lane_log::MOOT
+                || x["commit"]
+                    .as_str()
+                    .is_some_and(|c| super::holds(&clone, d, c))
+        });
+    if reached {
+        return None;
+    }
+    let why = format!("its batch {}, formed from develop's own commits, ended red - its integrate repair {r} is handed in, its commit not on develop yet", b.id);
+    Some((b.id, why))
 }
 
 /// Develop's own commits the review reads (the module's doc, step 1): `review`'s and each non-merge commit of `origin/main..d`
@@ -91,8 +135,7 @@ pub(in crate::runner::run) fn step(
     review: &[String],
     code: &[String],
 ) -> Result<bool, String> {
-    if let Some(id) = ended_red(lane, d) {
-        let why = format!("its batch {id}, formed from develop's own commits, ended red - its integrate repair moves develop");
+    if let Some((id, why)) = unfixed(l, lane, d) {
         return filings::hold(l, d, Some(&id), &why).map(|()| true);
     }
     let id = batch::next_id(lane);
@@ -161,7 +204,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
                 "git merge of origin/main into develop {}, aborted",
                 short(d)
             );
-            let line = repair(l, &tree, id, "main", vec![what.clone()], &what)?;
+            let line = repair(l, &tree, id, "main", std::slice::from_ref(&what), &what)?;
             return end(l, id, d, n, &line);
         }
         let s = super::red::Snap { id, d, tree: &tree };
@@ -174,8 +217,8 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
                         &tree,
                         id,
                         "review",
-                        red.units(),
-                        "the tier review's findings",
+                        &red.units(),
+                        &tier_review::path(l.common).to_string_lossy(),
                     )?;
                     return end(l, id, d, n, &line);
                 }
@@ -232,7 +275,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
             } else {
                 units
             };
-            let line = repair(l, &tree, id, "red", units, &at)?;
+            let line = repair(l, &tree, id, "red", &units, &at)?;
             return end(l, id, d, n, &line);
         }
         return pushed(l, id, d, &tree, n);
@@ -251,7 +294,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
             tree,
             id,
             "push",
-            vec![e.clone()],
+            std::slice::from_ref(&e),
             &format!("git push of the candidate: {e}"),
         )?;
         return end(l, id, d, n, &line);
@@ -290,7 +333,7 @@ fn repair(
     tree: &Path,
     id: &str,
     why: &str,
-    units: Vec<String>,
+    units: &[String],
     attempt: &str,
 ) -> Result<String, String> {
     let said = units.join("; ");
@@ -301,7 +344,7 @@ fn repair(
         ejected: Vec::new(),
         batch: id.to_owned(),
         why: why.to_owned(),
-        units,
+        units: units.to_vec(),
         attempt: attempt.to_owned(),
     };
     let r = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;

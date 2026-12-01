@@ -481,6 +481,7 @@ fn a_rest_line_carries_its_change_through_make() {
     assert_eq!(rest_line("abc123"), "make carry-stacked COMMIT=abc123");
 }
 
+mod alone;
 mod staged;
 
 /// 464 T97: a `moot` line of the pool's log (`make repair-moot`) answers its entry as a done line's `repair_of` does - a fix's, a

@@ -908,3 +908,25 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
     let on = linted.contains("first tier only: `BUILDER_LINT=1 make builder-checks CRATE=");
     assert!(on, "{linted}");
 }
+
+/// 465 T03 (lane-48's f83): a red alone batch's entry, held under `main` with its id its task, stands at `staging`'s tip, which holds
+/// develop's own commits, nothing kept, and is lined from its gate's output.
+#[test]
+fn a_red_alone_batch_s_repair_is_lined_and_taken_at_staging() {
+    let red = Repair {
+        id: "r5".to_owned(),
+        key: "main".to_owned(),
+        tasks: vec!["r5".to_owned()],
+        kind: "integrate".to_owned(),
+        batch: "lane-48".to_owned(),
+        why: "red".to_owned(),
+        attempt: "/l/lane-48-1.log".to_owned(),
+        units: vec!["rust/gate/crates/lane test".to_owned()],
+        ..Repair::default()
+    };
+    assert_eq!(super::repair_line(&red, std::path::Path::new("/nowhere")), "REPAIR r5 (batch lane-48, integrate: develop's own commits, red alone): your tree stands at staging's tip, which holds them - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/lane-48-1.log");
+    assert_eq!(
+        super::take(&ask_of("r5"), "main", Some(&red), true),
+        words(&["take", "r5", "main", "at=refs/heads/staging"])
+    );
+}

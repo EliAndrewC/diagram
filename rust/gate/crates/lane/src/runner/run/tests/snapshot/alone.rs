@@ -159,6 +159,8 @@ fn a_red_gate_files_one_integrate_repair_and_holds_the_tip_said_again_each_hold_
     assert!(!b.open(), "{:?}", b.lines);
     assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
     assert!(w.owed()[0].contains("integrate repair"), "{:?}", w.owed());
+    // 465 T03 (f83): the queue offers it - held under `main`, its id its task
+    assert_eq!(log::repairs_open(&w.common), ["r1"]);
     // held: no new batch, the idle clock held, nothing said again within the hour
     t.set(1000.0 + HOLD_WAIT_S - 1.0);
     assert_eq!(step(&l), Ok(true));
@@ -169,11 +171,54 @@ fn a_red_gate_files_one_integrate_repair_and_holds_the_tip_said_again_each_hold_
     assert_eq!(log::batches(&w.lane()).len(), 1);
     assert_eq!(w.owed().len(), 2, "{:?}", w.owed());
     assert_eq!(repairs::read(&w.common).len(), 1);
-    // the repair's commit moves develop: a new batch of its own, green, lands
+    // the repair's commit moves develop, its hand-in answering it: a new batch of its own, green, lands
     std::fs::remove_file(w.common.join("gate-red")).unwrap();
     let fixed = w.filing("rust/x/src/two.rs", "pub fn two() {}\n");
+    integrated(&w, &fixed);
+    assert!(log::repairs_open(&w.common).is_empty());
     assert_eq!(step(&l), Ok(true));
     assert_eq!(log::batches(&w.lane()).len(), 2);
+    assert_eq!(main_at(&w), fixed);
+}
+
+/// RED FIRST (465 T03, lane-48's f84): after a red, a move of develop that does not answer its repair - a plain filing - forms no
+/// new batch over the same unfixed code (another review, another gate, a second repair entry for one red): the new tip stands held,
+/// said once, until the repair's hand-in answers it and its commit is on develop.
+#[test]
+fn a_filing_moving_develop_past_a_red_alone_batch_forms_no_new_batch_until_its_repair_is_answered()
+{
+    let w = alone_world("lane-alone-red-filing", false);
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    std::fs::write(w.common.join("gate-red"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(repairs::read(&w.common).len(), 1);
+    // a plain filing moves develop: held, said once for the new tip, no batch, no second entry
+    w.filing("specs/464-z/plan.md", "# plan\n");
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
+    assert_eq!(repairs::read(&w.common).len(), 1);
+    assert_eq!(w.owed().len(), 2, "{:?}", w.owed());
+    assert!(
+        w.owed()[1].contains("integrate repair r1"),
+        "{:?}",
+        w.owed()
+    );
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.lane().len(), before);
+    // its hand-in answers it before its commit is on develop: still held
+    std::fs::remove_file(w.common.join("gate-red")).unwrap();
+    integrated(&w, &"f".repeat(40));
+    assert!(log::repairs_open(&w.common).is_empty());
+    w.filing("specs/464-z/research.md", "# research\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
+    // its commit on develop: the next batch forms over it, green, lands
+    let fixed = w.filing("rust/x/src/two.rs", "pub fn two() {}\n");
+    integrated(&w, &fixed);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(log::batches(&w.lane()).len(), 2, "{:?}", w.lane());
     assert_eq!(main_at(&w), fixed);
 }
 
@@ -194,6 +239,15 @@ fn a_red_review_files_one_integrate_repair_and_moves_no_main() {
     let entries = repairs::read(&w.common);
     assert_eq!(entries.len(), 1, "{entries:?}");
     assert_eq!(entries[0]["why"], "review");
+    // read where its findings are: the tier review's log (465 T03)
+    assert!(
+        entries[0]["attempt"]
+            .as_str()
+            .is_some_and(|a| a.ends_with("findings.jsonl")),
+        "{}",
+        entries[0]
+    );
+    assert_eq!(log::repairs_open(&w.common), ["r1"]);
     assert!(
         entries[0]["units"].to_string().contains("review f1 edge"),
         "{}",

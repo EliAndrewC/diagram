@@ -35,6 +35,9 @@
 //! lane filed them (`<feature>:<task>` in a batch of several features), and they hold its builder's tree: a DECISION of T155, the
 //! entry briefed as filed, as every repair is. One git read, asked only of a batch in that state.
 //!
+//! A RED ALONE BATCH'S ENTRY (465 T03, [`alone`]) - `why` `review`, `red` or `push` of a batch of develop's own commits - is filed
+//! with no `eject` line too, and is open by its own rule there.
+//!
 //! THE STAGED SETTING'S `why` `main` AND `why` `hold` ENTRIES (464 T03, T07; [`staged`]) are filed with no `eject` line - nothing is
 //! ejected - so rule 1 does not read them: each is open by its own rule there.
 //!
@@ -134,8 +137,9 @@ impl Repair {
         let mut out: Vec<String> = Vec::new();
         // an arbiter's units are its ruling's words (`continue: fix the test`), and an integrate entry's its conflicting files, its
         // carry's stop lines or its push line (461 T95) - never red units, whatever their last word
-        // ... save a red merge that took main (464 T03), whose units are the gate's red units
-        let red_main = self.why == "main" && self.main.is_empty();
+        // ... save a red merge that took main (464 T03) and a red alone batch's gate (465 T03), whose units are the gate's red units
+        let red_main =
+            (self.why == "main" && self.main.is_empty()) || (self.alone() && self.why == "red");
         let units = if self.why == "arbiter" || (self.kind == INTEGRATE && !red_main) {
             &[][..]
         } else {
@@ -211,6 +215,10 @@ impl Repair {
     /// and a conflict's `units` its conflicting files, the first `NAMED` of them - the rest in the log, so the brief stays under the
     /// prefix guard's 2,000 characters however many conflict.
     fn integrate_read(&self) -> String {
+        // 465 T03: a red alone batch's entry, read from its review's findings or its gate's output
+        if self.alone() {
+            return alone::read(self);
+        }
         if self.why == "push" {
             return format!("the push's output {}", self.attempt);
         }
@@ -251,6 +259,15 @@ impl Repair {
             format!(" (+{more} more, in the log)")
         };
         format!("{log}; in conflict: {}{rest}", shown.join(" "))
+    }
+
+    /// Whether it is a red alone batch's entry (465 T03, [`alone`]): an integrate entry held under `main` whose `why` is a review's,
+    /// a gate's or a push's - T19's push entries are held under their own feature.
+    #[must_use]
+    pub fn alone(&self) -> bool {
+        self.kind == INTEGRATE
+            && self.key == staged::MAIN_KEY
+            && alone::WHYS.contains(&self.why.as_str())
     }
 
     /// The command that briefs its fresh builder.
@@ -460,6 +477,11 @@ pub fn open(common: &Path) -> Vec<Repair> {
             out.extend(staged::main_open(common, &e, &lane, &dones));
             continue;
         }
+        // a red alone batch's entry is filed with no eject line: nothing is ejected (465 T03, `alone.rs`)
+        if alone::is(&e, &lane) {
+            out.extend(alone::open(common, &e, &lane, &dones));
+            continue;
+        }
         // a `why` `hold` entry is filed with no eject line by design (464 T07, `staged.rs`)
         if staged::is_hold(&e) {
             out.extend(staged::hold_open(common, &e, &dones));
@@ -565,6 +587,7 @@ pub fn offer(common: &Path, held: &[Tree]) -> Offer {
     o
 }
 
+pub mod alone;
 pub mod staged;
 
 #[cfg(test)]
