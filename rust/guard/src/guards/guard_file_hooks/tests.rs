@@ -433,3 +433,41 @@ fn a_guard_file_in_no_repository_is_refused_its_permit_and_nothing_is_written() 
     assert!(told, "{b}");
     assert!(!s.join("l7r-guard-permits.jsonl").exists());
 }
+
+/// 467 T07 (451 T126, found by T87 2026-11-21): a Read of a guard file's name that the scratch rule frees - a copy under `/tmp` or
+/// `$TMPDIR` - is told nothing, since its edit passes; the same name in a project tree, through a scratch link into one, or in a
+/// scratch worktree of a project repository is still told it is a GUARD file. Measured 2026-11-21: 1,763 of the guard log's 6,553
+/// read reminders named a `/tmp` path.
+#[test]
+fn a_read_of_a_scratch_copy_of_a_guard_file_is_told_nothing() {
+    let d = world("read-scratch");
+    let place = crate::shared::tempdir::TempDir::new("guard-gf-read-scratch-place");
+    let s = place.canonicalize().unwrap();
+    crate::shared::env::set("TMPDIR", std::env::temp_dir());
+    std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
+    std::fs::create_dir_all(s.join("wt")).unwrap();
+    std::fs::create_dir_all(d.join(".git/worktrees/w")).unwrap();
+    std::fs::write(d.join(".git/worktrees/w/commondir"), "../..").unwrap();
+    std::fs::write(
+        s.join("wt/.git"),
+        format!("gitdir: {}\n", p(&d, ".git/worktrees/w")),
+    )
+    .unwrap();
+    let freed = [
+        p(&s, "rust/guard/shared/src/tree.rs"),
+        p(&s, "scripts/hooks/a-hooks.sh"),
+        p(&s, "tests/rolls.py"),
+        "/tmp/t83/fix/rust/guard/shared/src/tree.rs".to_owned(),
+    ];
+    let got: Vec<bool> = freed.iter().map(|f| read_context(f).is_some()).collect();
+    assert_eq!(got, [false; 4], "{freed:?}");
+    let kept = [
+        p(&d, "scripts/hooks/a-hooks.sh"),
+        p(&d, "rust/guard/src/guards/a.rs"),
+        p(&s, "link/scripts/hooks/a-hooks.sh"),
+        p(&s, "wt/rust/guard/src/guards/a.rs"),
+        "/r/scripts/hooks/a-hooks.sh".to_owned(),
+    ];
+    let got: Vec<bool> = kept.iter().map(|f| read_context(f).is_some()).collect();
+    assert_eq!(got, [true; 5], "{kept:?}");
+}

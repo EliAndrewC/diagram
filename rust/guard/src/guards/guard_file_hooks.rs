@@ -206,10 +206,11 @@ fn root_makefile(path: &str) -> bool {
             .is_some_and(|p| p.to_string_lossy() == git_out(path, "--show-toplevel"))
 }
 
-/// The text a Read of a guard file is told, or None.
+/// The text a Read of a guard file is told, or None: none for a copy the scratch rule frees (467 T07), since its edit passes.
+// GUARD_EDIT_OK: feature 467 T07 - a Read of a scratch copy of a guard file is no longer told it is a GUARD file
 pub(crate) fn read_context(path: &str) -> Option<&'static str> {
     let guard = hit(&READ_GUARD, path) || root_makefile(path) || guard_source(path);
-    if !guard || hit(&SUITE, path) {
+    if !guard || hit(&SUITE, path) || scratch(path) {
         return None;
     }
     Some(if path.ends_with("/tests/rolls.py") {
