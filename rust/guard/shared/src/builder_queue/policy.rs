@@ -930,8 +930,10 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
     let trees = crate::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let (mut boards, mut unread) = (Vec::new(), Vec::new());
+    // 472 T12: the logs, the done refs and the ancestry the boards ask, read once a ranking
+    let reads = super::Reads::of(clone, &common);
     for dir in super::queues(clone) {
-        match super::board(clone, &common, &dir, &trees) {
+        match super::board_in(clone, &dir, &trees, &reads) {
             Ok(b) => boards.push(b),
             Err(why) => unread.push(why),
         }
@@ -942,13 +944,7 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
         .filter(|_| !prefer.is_empty())
         .and_then(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .unwrap_or_default();
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["for-each-ref", "--format=%(refname)", DONE_REFS])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
+    let refs = &reads.refs;
     // GUARD_EDIT_OK: feature 464 T37 - the tasks whose hand-in is on origin/main, read once for the ground and the list
     let open_of = |k: &str| -> Vec<String> {
         let dir = dir_of(clone, k);

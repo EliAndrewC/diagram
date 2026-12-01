@@ -66,7 +66,7 @@ mod facts;
 pub mod policy;
 // GUARD_EDIT_OK: feature 470 T16 - the open FAITHFUL features no queue or start names, walked by the policy
 pub mod unqueued;
-pub use facts::{facts, filed_in};
+pub use facts::{facts, filed_in, Reads};
 use facts::{key_of, perf_of};
 
 /// The queue's file, in a feature's directory.
@@ -596,6 +596,19 @@ pub struct Board {
 /// # Errors
 /// The file cannot be read, or holds a malformed line ([`parse`]'s error, each line under the file's path).
 pub fn board(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Result<Board, String> {
+    board_in(clone, dir, trees, &facts::Reads::of(clone, common))
+}
+
+/// [`board`] over a ranking's shared reads (472 T12, [`facts::Reads`]).
+///
+/// # Errors
+/// [`board`]'s.
+pub fn board_in(
+    clone: &Path,
+    dir: &Path,
+    trees: &[Tree],
+    reads: &facts::Reads,
+) -> Result<Board, String> {
     let path = dir.join(FILE);
     let at = path
         .strip_prefix(clone)
@@ -605,7 +618,7 @@ pub fn board(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Result<
     let text = std::fs::read_to_string(&path).map_err(|e| format!("{at}: {e}"))?;
     let entries =
         parse(&text).map_err(|e| e.replace(&format!("{FILE} line "), &format!("{at} line ")))?;
-    let mut facts = facts(clone, common, dir, trees);
+    let mut facts = facts::facts_in(clone, dir, trees, reads);
     let states = states(&entries, &facts);
     facts.perf = perf_of(dir, &entries, &states, &facts);
     let next = next(&entries, &states, &facts);

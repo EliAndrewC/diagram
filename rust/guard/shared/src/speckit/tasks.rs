@@ -145,7 +145,7 @@ pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
 
 /// The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under
 /// `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run or its output is cut short.
-fn blobs(
+pub(crate) fn blobs(
     dir: &Path,
     rev: &str,
     spec: &str,

@@ -43,7 +43,7 @@ pub fn ready(spec: &str) -> bool {
 /// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
 #[must_use]
 pub fn features(clone: &Path) -> Vec<String> {
-    let mut out: Vec<String> = std::fs::read_dir(clone.join("specs"))
+    let dirs: Vec<_> = std::fs::read_dir(clone.join("specs"))
         .map(|d| {
             d.filter_map(Result::ok)
                 .map(|e| e.path())
@@ -52,8 +52,14 @@ pub fn features(clone: &Path) -> Vec<String> {
         .unwrap_or_default()
         .into_iter()
         .filter(|d| d.join("tasks.md").is_file() && !d.join(super::FILE).exists())
-        .filter(|d| ready(&super::facts::spec_text(d, "spec.md")))
-        .filter_map(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .collect();
+    // every spec in one read (472 T12, `facts::spec_texts`), not a `git show` each
+    let specs = super::facts::spec_texts(&dirs, "spec.md");
+    let mut out: Vec<String> = dirs
+        .iter()
+        .zip(&specs)
+        .filter(|(_, s)| ready(s))
+        .filter_map(|(d, _)| d.file_name().map(|n| n.to_string_lossy().into_owned()))
         .collect();
     out.sort();
     out

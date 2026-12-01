@@ -16,9 +16,96 @@ pub(super) fn key_of(dir: &Path) -> String {
     name.chars().take_while(char::is_ascii_digit).collect()
 }
 
+/// THE READS EVERY BOARD OF A RANKING SHARES (472 T12): the pool's log, the lane's log, the hand-ins and the done refs, read once
+/// a ranking, and which repair-answering commits `origin/main` holds, asked once and only where a board asks it. Each board read
+/// them afresh - the lane's log (1.0 MB) and the pool's (0.64 MB, twice) parsed per board and a `git merge-base --is-ancestor` a
+/// commit, 33 of 1,118 git starts a `make builder-next` (observed 2026-12-01, method: a git shim on PATH logging every call).
+pub struct Reads {
+    pool: Vec<Value>,
+    lane: Vec<Value>,
+    all: Vec<crate::lane_log::HandIn>,
+    /// `for-each-ref`'s lines under [`DONE_REFS`].
+    pub refs: String,
+    on_main: std::cell::OnceCell<BTreeSet<String>>,
+}
+
+impl Reads {
+    /// The reads of `clone`, whose git common directory is `common`.
+    #[must_use]
+    pub fn of(clone: &Path, common: &Path) -> Self {
+        let pool = crate::lane_log::lines_of(&common.join(LOG));
+        let all = crate::lane_log::hand_ins(&pool);
+        let refs =
+            git_ok(clone, &["for-each-ref", "--format=%(refname)", DONE_REFS]).unwrap_or_default();
+        Self {
+            lane: crate::lane_log::lines_of(&crate::lane_log::write::path(common)),
+            pool,
+            all,
+            refs,
+            on_main: std::cell::OnceCell::new(),
+        }
+    }
+
+    /// Whether `origin/main` holds `c`, a commit of a `done` line answering a repair: every such commit asked in one
+    /// [`held_by`] the first time, none where no board asks.
+    fn on_main(&self, clone: &Path, c: &str) -> bool {
+        self.on_main
+            .get_or_init(|| {
+                let asked: Vec<&str> = self
+                    .pool
+                    .iter()
+                    .filter(|l| l["event"] == "done" && l["repair_of"].as_str().is_some())
+                    .filter_map(|l| l["commit"].as_str())
+                    .collect();
+                held_by(clone, &asked, "refs/remotes/origin/main")
+            })
+            .contains(c)
+    }
+}
+
+/// THOSE OF `commits` THAT `rev` HOLDS (an ancestor of it, or it), as `git merge-base --is-ancestor` reads each, in two git calls
+/// whatever their count (472 T12): `rev-list --no-walk` names the commits the clone has (a name it cannot read is held by
+/// nothing, as `--is-ancestor` refuses it), then `rev-list ^rev` those commits names the ones `rev` lacks. A `rev` git cannot read
+/// holds none: `--ignore-missing` drops `^rev`, so every commit reads as lacking. Each is returned as it was asked.
+pub(super) fn held_by(clone: &Path, commits: &[&str], rev: &str) -> BTreeSet<String> {
+    let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
+    if asked.is_empty() {
+        return BTreeSet::new();
+    }
+    let run = |head: &[&str], tail: &[&str]| {
+        let args: Vec<&str> = head.iter().chain(tail).copied().collect();
+        git_ok(clone, &args).unwrap_or_default()
+    };
+    let known = run(&["rev-list", "--no-walk", "--ignore-missing"], &asked);
+    let known: Vec<&str> = known.lines().collect();
+    if known.is_empty() {
+        return BTreeSet::new();
+    }
+    let lacks = run(
+        &["rev-list", "--ignore-missing", "--not", rev, "--not"],
+        &known,
+    );
+    let lacks: BTreeSet<&str> = lacks.lines().collect();
+    asked
+        .into_iter()
+        .filter(|c| {
+            known
+                .iter()
+                .any(|k| k.starts_with(*c) && !lacks.contains(k))
+        })
+        .map(str::to_owned)
+        .collect()
+}
+
 /// The facts of the feature at `dir` in `clone`, whose git common directory is `common` and whose pool is `trees`.
 #[must_use]
 pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
+    facts_in(clone, dir, trees, &Reads::of(clone, common))
+}
+
+/// [`facts`] over a ranking's shared `reads` ([`Reads`]).
+#[must_use]
+pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
     // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
@@ -44,11 +131,7 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
         })
         .collect();
     let (mut dones, mut named): (BTreeMap<String, usize>, Vec<_>) = (BTreeMap::new(), Vec::new());
-    let log = std::fs::read_to_string(common.join(LOG)).unwrap_or_default();
-    for row in log
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-    {
+    for row in &reads.pool {
         let detail = row["detail"].as_str().unwrap_or_default();
         let (feature, ids) = detail.split_once(' ').unwrap_or_default();
         let tasks = list(ids);
@@ -65,20 +148,14 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
             }
         }
     }
-    let refs = std::process::Command::new("git")
-        .arg("-C")
-        .arg(clone)
-        .args(["for-each-ref", "--format=%(refname)", DONE_REFS])
-        .output()
-        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
-        .unwrap_or_default();
     let ours = format!("{DONE_REFS}{key}-");
-    let uncarried = refs
+    let uncarried = reads
+        .refs
         .lines()
         .filter_map(|r| r.strip_prefix(&ours))
         .map(str::to_owned)
         .collect();
-    let (ejected, filed) = ejections(clone, common, dir, &key, &ticked);
+    let (ejected, filed) = ejections(clone, reads, dir, &key, &ticked);
     Facts {
         key,
         ticked,
@@ -135,6 +212,36 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
     .unwrap_or_default()
 }
 
+/// [`spec_text`] of `name` for each of the feature directories `dirs` of one clone, in their order: at `staged` every file read by
+/// ONE `git cat-file --batch` (472 T12: `unqueued::features` asked a `git show` of each of some 330 specs, three times a ranking -
+/// 990 of a `make builder-next`'s 1,118 git starts, observed 2026-12-01 by a git shim on PATH logging every call).
+#[must_use]
+pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
+    let Some(first) = dirs.first() else {
+        return Vec::new();
+    };
+    let clone = first.parent().and_then(Path::parent).unwrap_or(first);
+    let staged =
+        crate::tiers::value(clone, crate::tiers::HAND_IN_BASE).is_ok_and(|v| v == "staged");
+    if !staged {
+        return dirs
+            .iter()
+            .map(|d| std::fs::read_to_string(d.join(name)).unwrap_or_default())
+            .collect();
+    }
+    let rels: Vec<String> = dirs
+        .iter()
+        .map(|d| {
+            let feature = d.file_name().unwrap_or_default().to_string_lossy();
+            format!("{feature}/{name}")
+        })
+        .collect();
+    let read = crate::speckit::tasks::blobs(clone, STAGING, "specs", &rels);
+    rels.iter()
+        .map(|r| read.get(r).cloned().flatten().unwrap_or_default())
+        .collect()
+}
+
 pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
     let o = std::process::Command::new("git")
         .arg("-C")
@@ -154,18 +261,16 @@ pub(super) fn git_ok(clone: &Path, args: &[&str]) -> Option<String> {
 /// lane's and the pool's logs read once; a git call an ejected hand-in, and none where the lane's log names no ejection.
 pub(super) fn ejections(
     clone: &Path,
-    common: &Path,
+    reads: &Reads,
     dir: &Path,
     key: &str,
     ticked: &BTreeSet<String>,
 ) -> (BTreeMap<String, String>, BTreeMap<String, String>) {
     let (mut ejected, mut filed) = (BTreeMap::new(), BTreeMap::new());
-    let lane = crate::lane_log::lines_of(&crate::lane_log::write::path(common));
+    let (lane, pool, all) = (&reads.lane, &reads.pool, &reads.all);
     if !lane.iter().any(|l| l["event"] == "eject") {
         return (ejected, filed);
     }
-    let pool = crate::lane_log::lines_of(&common.join(LOG));
-    let all = crate::lane_log::hand_ins(&pool);
     // each hand-in with its tasks of this feature, each read by its own feature (464 T129 f71): a repair spanning features
     // (`462 T621,464:T82`) is 464's T82's hand-in, so it answers that ejection; a hand-in with none is not ours
     let mine = |h: &crate::lane_log::HandIn| -> Vec<String> {
@@ -182,26 +287,21 @@ pub(super) fn ejections(
         .collect();
     // 464 T97: a hand-in whose repair `make repair-moot` answered - its change already on origin/main - is ejected no more; nor
     // (465 T04) one whose repair's done commit is on origin/main, an integrate repair's, which hands nothing in to the lane
-    let on_main = |c: &str| {
-        git_ok(
-            clone,
-            &["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"],
-        )
-        .is_some()
-    };
+    // 472 T12: every such commit asked once a ranking ([`Reads::on_main`]), not a `git merge-base` each
+    let on_main = |c: &str| reads.on_main(clone, c);
     let moot = |c: &str| {
         lane.iter()
             .rev()
             .find(|l| l["event"] == "eject" && l["change"].as_str() == Some(c))
             .and_then(|l| l["repair"].as_str())
             .is_some_and(|r| {
-                crate::lane_log::mooted(&pool, r).is_some()
-                    || crate::lane_log::answered_on_main(&pool, r, on_main)
+                crate::lane_log::mooted(pool, r).is_some()
+                    || crate::lane_log::answered_on_main(pool, r, on_main)
             })
     };
     for (_, tasks) in &ours {
         for t in tasks {
-            if let Some((e, repair)) = crate::lane_log::ejected_task(&all, &lane, key, t) {
+            if let Some((e, repair)) = crate::lane_log::ejected_task(all, lane, key, t) {
                 if !moot(&e.commit) {
                     ejected.insert(t.clone(), repair);
                 }
@@ -210,26 +310,26 @@ pub(super) fn ejections(
     }
     let name = dir.file_name().unwrap_or_default().to_string_lossy();
     let tasks_md = format!("specs/{name}/tasks.md");
-    for (h, tasks) in ours
+    // each ejected hand-in with its first unticked task and that task's newest hand-in; then whether `develop` holds each newest
+    // that could answer it, asked in one [`held_by`] (472 T12), not a `git merge-base` each
+    let waiting: Vec<_> = ours
         .iter()
-        .filter(|(h, _)| crate::lane_log::ejected(&h.commit, &lane) && !moot(&h.commit))
-    {
-        let Some(task) = tasks.iter().find(|t| !ticked.contains(*t)) else {
-            continue;
-        };
-        let newest = ours
-            .iter()
-            .rev()
-            .find(|(_, ts)| ts.contains(task))
-            .map_or(h.commit.as_str(), |(o, _)| o.commit.as_str());
-        let answered = newest != h.commit
-            && !crate::lane_log::ejected(newest, &lane)
-            && git_ok(
-                clone,
-                &["merge-base", "--is-ancestor", newest, "refs/heads/develop"],
-            )
-            .is_some();
-        if answered {
+        .filter(|(h, _)| crate::lane_log::ejected(&h.commit, lane) && !moot(&h.commit))
+        .filter_map(|(h, tasks)| {
+            let task = tasks.iter().find(|t| !ticked.contains(*t))?;
+            let newest = ours
+                .iter()
+                .rev()
+                .find(|(_, ts)| ts.contains(task))
+                .map_or(h.commit.as_str(), |(o, _)| o.commit.as_str());
+            let could = newest != h.commit && !crate::lane_log::ejected(newest, lane);
+            Some((h, tasks, task, newest, could))
+        })
+        .collect();
+    let asked: Vec<&str> = waiting.iter().filter(|w| w.4).map(|w| w.3).collect();
+    let on_develop = held_by(clone, &asked, "refs/heads/develop");
+    for (h, tasks, task, newest, could) in waiting {
+        if could && on_develop.contains(newest) {
             continue;
         }
         let diff =
@@ -272,3 +372,6 @@ pub(super) fn perf_of(
     }
     out
 }
+
+#[cfg(test)]
+mod tests;
