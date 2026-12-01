@@ -341,12 +341,10 @@ impl Land {
         Ok(strip(&self.run(&[&self.gate(), "cohort", "port"], &[])?.1).to_owned())
     }
 
-    /// `git rev-parse --absolute-git-dir`, or the root's `.git`.
+    /// `git rev-parse --absolute-git-dir`, or the git common directory by the layout resolver (463 T047).
     fn git_dir(&self) -> Result<PathBuf, String> {
-        let out = self
-            .run(&["git", "rev-parse", "--absolute-git-dir"], &[])?
-            .1;
-        Ok(git_dir_of(&out, &self.root))
+        let (rc, out) = self.run(&["git", "rev-parse", "--absolute-git-dir"], &[])?;
+        git_dir_of(rc, &out, &self.root)
     }
 
     /// A record the landing writes for itself, committed - but at hand-in left in the tree uncommitted, so the hand-in's own commit
@@ -611,14 +609,16 @@ fn box_key(d: &Path, task: &str) -> String {
     format!("{} {task}", name_of(d))
 }
 
-/// What `git rev-parse --absolute-git-dir` said (stdout and stderr), stripped - or the root's `.git` where it said nothing.
-fn git_dir_of(said: &str, root: &Path) -> PathBuf {
+/// What `git rev-parse --absolute-git-dir` said (stdout and stderr), stripped, where it answered - else the git common directory the
+/// layout resolver reads from the files (463 T047): never `<root>/.git`, a FILE in every worktree and every tree of the develop branch
+/// layout, and never a failed ask's words taken for a path.
+fn git_dir_of(rc: i32, said: &str, root: &Path) -> Result<PathBuf, String> {
     let out = strip(said);
-    if out.is_empty() {
-        root.join(".git")
-    } else {
-        PathBuf::from(out)
+    if rc == 0 && !out.is_empty() {
+        return Ok(PathBuf::from(out));
     }
+    l7r_shared::layout::common_dir(root)
+        .ok_or_else(|| format!("{} is no git tree: {out}", root.display()))
 }
 
 /// What the revert of a failed push's ticks says, by its exit code and output.

@@ -43,7 +43,7 @@ use serde_json::json;
 use super::branches::{self, short, Swap};
 use super::carry::apply::{apply, Applied};
 use super::carry::ledger::NO_UNION;
-use super::take_main::{common_dir, TAKE_TRIES};
+use super::take_main::TAKE_TRIES;
 use super::unfinished::{git, lines, refusals};
 
 /// The review ledger, the record's one file outside `specs/`.
@@ -527,7 +527,9 @@ fn cannot(common: &Path, now: &str, e: &Ejection, stops: Vec<String>) -> Result<
 /// whose end did not verify, the swap lost [`TAKE_TRIES`] times, or the log or the repairs' file unwritable - each a line saying
 /// which.
 pub fn eject(tree: &Path, now: &str, e: &Ejection) -> Result<Ejected, String> {
-    let common = common_dir(tree)?;
+    // the git common directory by the layout resolver, from the files (463 T047): the tree's `.git` is a FILE in every worktree
+    let common = l7r_shared::layout::common_dir(tree)
+        .ok_or_else(|| format!("{} is no git tree", tree.display()))?;
     let stops = refusals(tree)?;
     let dirty = git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1;
     if !stops.is_empty() || !dirty.trim().is_empty() {

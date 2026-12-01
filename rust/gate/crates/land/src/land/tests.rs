@@ -769,14 +769,6 @@ fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::head("abcdef", 3), "abc");
     assert_eq!(super::rel_of(Path::new("/a"), Path::new("/a/b/c")), "b/c");
     assert_eq!(super::name_of(Path::new("/")), "");
-    assert_eq!(
-        super::git_dir_of("  \n", Path::new("/r")),
-        PathBuf::from("/r/.git")
-    );
-    assert_eq!(
-        super::git_dir_of("/g\n", Path::new("/r")),
-        PathBuf::from("/g")
-    );
     assert!(super::reverted(0, "", "abc").starts_with("its ticks reverted"));
     assert!(super::reverted(1, "", "0123456789ab")
         .contains("(git revert exited 1): the tick commit 012345678 "));
@@ -986,4 +978,21 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     );
     let read = (own.boxes, own.arbiter_ok, none.boxes, none.arbiter_ok);
     assert_eq!(read, (true, true, false, false));
+}
+
+/// 463 T047, RED FIRST: where git named no git directory, a worktree (its `.git` a FILE, as every tree of the develop branch layout)
+/// had `<tree>/.git`; now the resolver's common directory, and a failed ask's words are never taken for a path.
+#[test]
+fn a_worktree_s_git_dir_where_git_said_none_is_the_resolver_s_common_dir() {
+    let (dir, root) = super::unfinished::tests::repo("land-git-dir-file");
+    let (wt, none) = (dir.join(".worktrees/land"), dir.join("none"));
+    std::fs::create_dir_all(&none).unwrap();
+    git(&root, &["worktree", "add", "-q", wt.to_str().unwrap()]);
+    let common = std::fs::canonicalize(root.join(".git")).unwrap();
+    let fatal = "fatal: not a git repository\n";
+    assert_eq!(super::git_dir_of(0, "/g\n", &wt), Ok(PathBuf::from("/g")));
+    assert_eq!(super::git_dir_of(0, "  \n", &wt), Ok(common.clone()));
+    assert_eq!(super::git_dir_of(128, fatal, &wt), Ok(common));
+    let no = super::git_dir_of(128, fatal, &none).unwrap_err();
+    assert!(no.ends_with(" is no git tree: fatal: not a git repository"));
 }

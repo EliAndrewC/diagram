@@ -896,3 +896,24 @@ fn no_reader_of_the_review_ledger_takes_a_row_as_a_task_s_state() {
     pinned.sort();
     assert_eq!(found, pinned, "a reader of dev/review-ledger.md was added or removed: write what it reads the rows for in LEDGER_READERS - never a task's state (D21 step 3's rule (v))");
 }
+
+/// 463 T047: the tool-owned tree of the develop branch layout (`/diagram/.worktrees/land`, its `.git` a FILE) writes the eject's line
+/// and its repair under the git common directory the layout resolver names; a directory in no git tree is refused.
+#[test]
+fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
+    let w = World::new("eject-layout", &[]);
+    let c = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let tree = w.root.join(".worktrees").join("land");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
+    );
+    let ejected = eject(&tree, NOW, &w.ejection(&c)).unwrap();
+    assert!(matches!(ejected, Ejected::Reverted { .. }), "{ejected:?}");
+    assert_eq!(events(&w), ["revert", "eject"]);
+    assert_eq!(w.repairs()[0]["ejected"][0], c.as_str());
+    let none = w._dir.join("none");
+    std::fs::create_dir_all(&none).unwrap();
+    let no = eject(&none, NOW, &w.ejection(&c)).unwrap_err();
+    assert!(no.contains(" is no git tree"), "{no}");
+}

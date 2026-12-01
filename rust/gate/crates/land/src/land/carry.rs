@@ -678,7 +678,7 @@ fn spent(root: &Path, sha: &str) -> Result<String, String> {
     if refs.is_empty() {
         return Ok(String::new());
     }
-    let clone = marks::places(root).map(|(common, _)| marks::main_top(&common));
+    let clone = l7r_shared::layout::Layout::of(root).map(|l| l.carry_tree());
     if let Some(clone) = clone.filter(|c| !marks::same_tree(c, root)) {
         return Ok(format!(
             "; still waiting on its carry into {}, which this tree is not: {} kept",

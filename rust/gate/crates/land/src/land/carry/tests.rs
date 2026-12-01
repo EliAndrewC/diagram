@@ -744,3 +744,50 @@ fn a_committed_pick_with_no_conflict_after_the_clean_form_declined_is_carried() 
     assert_eq!((code, err.as_str()), (0, ""), "{out}");
     assert!(root.join("rust/clean.rs").exists());
 }
+
+/// 463 T047: in the develop branch layout the carry's tree is the coordinator's (`/diagram/.worktrees/coordinator`, the registry's
+/// entry), never the main checkout that holds the common directory: a carry run in the checkout keeps the done ref, one in the
+/// coordinator's tree spends it.
+#[test]
+fn in_the_new_layout_only_the_coordinator_s_tree_spends_the_done_ref() {
+    let (_dir, root, builder) = trees("carry-layout");
+    git(&builder, &["checkout", "-q", "--detach"]);
+    hold(&root, &builder, "T01");
+    put(&builder, "rust/held.rs", "fn held() {}\n");
+    let sha = done(&root, "T01", "9001 T01: the build half");
+    let coordinator = root.join(".worktrees").join("coordinator");
+    git(
+        &root,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &coordinator.to_string_lossy(),
+        ],
+    );
+    let entry = builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    let said = cli(&[String::new(), sha.clone()], &root);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(
+        &said.stdout,
+        &format!(
+            "still waiting on its carry into {}, which this tree is not: refs/l7r/done/9001-T01 kept\n",
+            coordinator.display()
+        ),
+    );
+    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
+    let said = cli(&[String::new(), sha], &coordinator);
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(
+        &said.stdout,
+        "; no longer waiting on its carry: refs/l7r/done/9001-T01\n",
+    );
+    assert_eq!(waiting(&root), "");
+}
