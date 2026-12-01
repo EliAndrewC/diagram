@@ -12,7 +12,8 @@
 //! transcripts showed (`choice/byre_form--detached_commons`, 34 characters; the most named in one refusal, 24), measured 2026-11-23.
 //! A tenth, set-down's builder-slot block, is here too: its list is the running builders, fewer than the knob (3), each a bundle's
 //! tasks; set-down's open-task blocks name one task, its title cut at 80 characters, so they grow with no list and the suite's
-//! renderings stand for them (451 T177; the suite renders both, so neither waits on 451 T174).
+//! renderings stand for them (451 T177; the suite renders both, so neither waits on 451 T174). Discard's worktree-removal refusal
+//! (467 T05) is here beside its checkout refusal: it lists one tree's uncommitted files the same capped way.
 
 use std::path::Path;
 
@@ -167,6 +168,15 @@ pub fn worst(crates: &[String], root: &Path) -> Vec<(Message, String)> {
         ),
         message("pair-hooks", "block", dropped::refusal(&left(), &git_dir)),
         message("discard-hooks", "refuse", discard_hooks::refusal(&files)),
+        // 467 T05: a worktree removal's refusal lists one tree's files the same way
+        message(
+            "discard-hooks",
+            "refuse",
+            discard_hooks::tree_refusal(&[(
+                "/diagram/.clones/diagram-backlog/.worktrees/probe".to_owned(),
+                files.clone(),
+            )]),
+        ),
         message(
             "finished-run-hooks",
             "refuse",

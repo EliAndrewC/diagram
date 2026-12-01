@@ -181,3 +181,106 @@ fn git_is_read_however_it_is_spelled() {
         assert!(run(cmd, &at).is_empty(), "{cmd}");
     }
 }
+
+/// A repository with four worktrees under the new layout's `.worktrees/`: one with a modified file, one with only an untracked file,
+/// one with only an ignored build directory, and one clean.
+fn trees(tag: &str) -> crate::shared::tempdir::Held<String> {
+    crate::shared::log::quiet();
+    let d = crate::shared::tempdir::TempDir::new(&format!("guard-discard-wt-{tag}"));
+    let at = d.to_string_lossy().into_owned();
+    git(&at, &["init", "-q", "-b", "main"]);
+    std::fs::write(d.join(".gitignore"), "target/\n.worktrees/\n").unwrap();
+    std::fs::write(d.join("f.py"), "a\n").unwrap();
+    std::fs::create_dir_all(d.join("plain")).unwrap();
+    std::fs::write(d.join("plain/g.py"), "a\n").unwrap();
+    git(&at, &["add", "."]);
+    git(&at, &["commit", "-q", "-m", "one"]);
+    for n in ["modified", "untracked", "ignored", "clean"] {
+        git(
+            &at,
+            &[
+                "worktree",
+                "add",
+                "-q",
+                "--detach",
+                &format!(".worktrees/{n}"),
+            ],
+        );
+    }
+    let wt = d.join(".worktrees");
+    std::fs::write(wt.join("modified/f.py"), "b\n").unwrap();
+    std::fs::write(wt.join("untracked/probe.rs"), "x\n").unwrap();
+    std::fs::create_dir_all(wt.join("ignored/target")).unwrap();
+    std::fs::write(wt.join("ignored/target/out"), "x\n").unwrap();
+    std::fs::write(d.join("f.py"), "dirty main\n").unwrap();
+    d.hold(at)
+}
+
+/// 467 T05: `git worktree remove` (forced or not) deletes a worktree's modified AND untracked files; it was let through unread.
+#[test]
+fn removing_a_worktree_that_holds_uncommitted_work_is_refused() {
+    let at = trees("block");
+    let abs = format!("{at}/.worktrees/modified");
+    for (cmd, base, names) in [
+        (
+            "git worktree remove --force .worktrees/modified",
+            at.as_str(),
+            "f.py",
+        ),
+        (
+            "git worktree remove .worktrees/modified",
+            at.as_str(),
+            "f.py",
+        ),
+        (
+            "git worktree remove -f -f .worktrees/untracked",
+            at.as_str(),
+            "probe.rs",
+        ),
+        (
+            "echo x && git worktree remove --force .worktrees/untracked",
+            at.as_str(),
+            "probe.rs",
+        ),
+        (&*format!("git worktree remove --force {abs}"), "/", "f.py"),
+        (
+            &*format!("git -C {at} worktree remove --force .worktrees/modified"),
+            "/",
+            "f.py",
+        ),
+    ] {
+        let got = run(cmd, base);
+        assert!(refused(&got, names), "{cmd}: {got:?}");
+        assert!(refused(&got, "DISCARD_OK"), "{cmd}");
+        assert!(refused(&got, "commit -m"), "{cmd}");
+    }
+}
+
+#[test]
+fn removing_a_worktree_that_holds_nothing_uncommitted_passes() {
+    let at = trees("allow");
+    for cmd in [
+        "git worktree remove --force .worktrees/clean",
+        "git worktree remove .worktrees/ignored",
+        "git worktree remove --force .worktrees/gone",
+        "git worktree remove --force plain",
+        "git worktree remove",
+        "git worktree list",
+        "git worktree add .worktrees/new",
+        "git worktree remove --force .worktrees/modified  # DISCARD_OK: the probe is copied out already",
+    ] {
+        assert!(run(cmd, &at).is_empty(), "{cmd}");
+    }
+}
+
+#[test]
+fn a_checkout_and_a_worktree_removal_in_one_command_are_both_named() {
+    let at = trees("both");
+    let got = run(
+        "git checkout -- f.py; git worktree remove --force .worktrees/untracked",
+        &at,
+    );
+    assert!(refused(&got, "f.py"));
+    assert!(refused(&got, "probe.rs"));
+    assert!(refused(&got, "worktree removal"));
+}
