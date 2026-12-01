@@ -13,3 +13,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T19 [bugfix] 464 T175's keep misses one end: lane-54 ended 'with what landed' when T18's revert on the candidate could not be made (2026-12-01 ~07:30Z), and its fix-up r94 (0b31645d3b, the lane and land lint fixes and f91's test) was kept nowhere - not on staging, not at refs/l7r/fixup-ended/lane-54 - so lane-55 met the same lint reds and charged 465 T16 (r96). Every end path of a batch with a fix-up commit keeps it (fixup::ended) and says so, the un-revertible-eject end included
       research: rendering
+- [ ] T22 [bugfix] 465 T20's re-check on staging's tip answers only crate lint, format and test units (rust/gate/crates/lane/src/runner/run/snapshot/recheck.rs): a cover-run or cover-build unit names its crates (l7r-gate.sh rust cover --crate runs crate-scoped) and a '<file> test' unit's crate is known from its path, yet both are left unchecked, so a red staging's tip already mended still files the no-op repair T20 exists to stop (lane-57's tier review f94, r98's candidate)
+      research: rendering
