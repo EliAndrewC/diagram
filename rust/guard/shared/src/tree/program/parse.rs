@@ -384,7 +384,9 @@ impl<'a> Program<'a> {
         }
         let mut out = Vec::new();
         for path in self.writes(all) {
-            let t = &self.text[path.0..path.1];
+            // a name in parentheses is the name: `(p).write_text(s)` at the top level (467 T31)
+            let (s, e) = self.unparenthesized(path);
+            let t = &self.text[s..e];
             let place = if name(t) {
                 names.iter().find(|(m, _)| *m == t).map(|(_, p)| p.clone())
             } else {

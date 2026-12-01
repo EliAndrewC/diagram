@@ -394,8 +394,8 @@ fn a_parameter_written_onto_a_module_root_is_placed_there() {
 /// 451 T110: each form of a root, a join and a write the binding reads, placed, and each shape it leaves to the literal's own reading
 /// (in `/w`, `placed`): a root the program computes or binds twice, a function defined twice, a star, a parameter handed on or rebound,
 /// a read, another sink, a shadowed root, an f-string's expression, mixed or floor joins, a method's call, a call of another function;
-/// and a write joining a root and literals alone, with no function, placed as well (its literal a tail the plain reading drops).
-const BINDS: [(&str, &[&str]); 46] = [
+/// and a write joining a root and literals alone, with no function, placed as well (its literal a tail the plain reading drops), a name in parentheses the name (467 T31).
+const BINDS: [(&str, &[&str]); 47] = [
     ("root='src/'\ndef edit(p, old, new): s=open(root+p).read(); open(root+p,'w').write(s)\nedit('a.rs', 'x', 'y')", &["/w/src/a.rs"]),
     ("root = '/r/'  # the crates\ndef sub(path, old, count=1):\n    p=root+path; s=open(p).read()\n\n    open(p, 'w').write(s)\nsub('b.rs', '')\nsub(path='c.rs', old='')\nx = 1", &["/r/b.rs", "/r/c.rs"]),
     ("R = Path('l7r/')\ndef f(path):\n    p = R / path\n    p.write_text('x')\nf('x/b.py')\nf('/abs/d.py')", &["/w/l7r/x/b.py", "/abs/d.py"]),
@@ -442,6 +442,8 @@ const BINDS: [(&str, &[&str]); 46] = [
     ("x = 1\nopen(base + 'z.rs', 'w')", &[]),
     ("root='/c/'\np = root + 'x6.rs'\nopen(p, 'w')\nq = root + 'x7.rs'\nq = 1\nopen(q, 'w')", &["/c/x6.rs"]),
     ("root='/c/'\np = root + 'x8.rs'\ndef f(p): open(p, 'w')", &[]),
+    // 467 T31: a top-level name in parentheses is the name
+    ("root='/c/'\np = root + 'x9.rs'\n(p).write_text(s)\nq = Path(root, 'y1.rs')\nopen(( (q) ), 'w')", &["/c/x9.rs", "/c/y1.rs"]),
 ];
 
 /// 451 T110: the binding's places, each `BINDS` program read as gate-write and the event log read it; make-only, fail-closed, names
