@@ -682,12 +682,6 @@ fn head(text: &str, n: usize) -> String {
     text.chars().take(n).collect()
 }
 
-/// The last `n` characters (Python's `s[-n:]`).
-fn tail(text: &str, n: usize) -> String {
-    let count = text.chars().count();
-    text.chars().skip(count.saturating_sub(n)).collect()
-}
-
 /// A directory's last component, as `Path.name`.
 fn name_of(d: &Path) -> String {
     d.file_name()

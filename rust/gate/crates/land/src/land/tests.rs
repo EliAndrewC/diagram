@@ -767,8 +767,6 @@ fn the_fresh_block_follows_only_an_engine_landing_that_adds_more_than_counters()
 #[test]
 fn the_helpers_read_as_the_python_did() {
     assert_eq!(super::head("abcdef", 3), "abc");
-    assert_eq!(super::tail("abcdef", 2), "ef");
-    assert_eq!(super::tail("ab", 5), "ab");
     assert_eq!(super::rel_of(Path::new("/a"), Path::new("/a/b/c")), "b/c");
     assert_eq!(super::name_of(Path::new("/")), "");
     assert_eq!(

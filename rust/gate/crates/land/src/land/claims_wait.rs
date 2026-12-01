@@ -6,8 +6,7 @@ use std::path::Path;
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::splitlines;
 
-use super::cheap::kept_lines;
-use super::{head, tail, Land};
+use super::{head, Land};
 
 /// How `claims_cure` opens each refusal that waiting cannot end - so the stop names it as such, not as the wait run out.
 const CURE_OPENINGS: [&str; 3] = [
@@ -139,7 +138,7 @@ impl Land {
             let why = if rc == 0 {
                 format!("uncommitted changes: {}", splitlines(&dirty)[0])
             } else {
-                format!("claims-gate.sh: {}", tail(&kept_lines(&out), 600))
+                format!("claims-gate.sh: {}", l7r_gate_cohort::push::heads(&out))
             };
             if self.clock.now() >= deadline {
                 return Ok(why);

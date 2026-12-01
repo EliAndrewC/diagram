@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::tests::{fx, tool, NOTE, TASKS};
 use super::super::Group;
-use super::{boxes_in, kept_lines, phase_of, task_block};
+use super::{boxes_in, phase_of, task_block};
 
 fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|s| (*s).to_owned()).collect()
@@ -91,6 +91,35 @@ fn the_gates_refuse_and_a_claims_refusal_is_deferred_only_where_a_wait_may_cure_
         .unwrap();
     assert!(stops[0].starts_with("claims-gate.sh: a claim is owed a check and none is in flight"));
     assert_eq!(stops[1], "plan-gate.sh: ");
+}
+
+/// 468 T08 (462 T644), red first on a lane-63-shaped plan-gate refusal: the gate's first line names its file and its explanation runs
+/// past 600 characters, so `tail(kept_lines(out), 600)` began mid-sentence ("so the reason ship...") with the path cut away. A refusing
+/// gate is said by its heads, as `push-checks --every`'s rows are (`cohort/src/push.rs`, `bounded`): its first lines, a count, its summary.
+#[test]
+fn a_refusing_gate_is_said_by_its_heads_not_a_blind_tail() {
+    let fx = fx("cheap-gate-heads");
+    let d = fx.root.join("specs/449-x");
+    let path = "specs/468-landing-lane-pipeline/plan.md:212:";
+    let explanation = "the section of T08 carries no verdict line ".repeat(20);
+    let out = format!(
+        "{path} {explanation}so the reason ship\nfinding two\nfinding three\nfinding four\nfinding five\nplan-gate: 5 finding(s)\n"
+    );
+    let plan = tool("gates/plan-gate.sh");
+    fx.answer(&plan, "rc", "1");
+    fx.answer(&plan, "out", &out);
+    let stops = fx
+        .land
+        .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::land::Pass::Landing, None)
+        .unwrap();
+    let said = stops
+        .iter()
+        .find(|s| s.starts_with("plan-gate.sh: "))
+        .expect("plan-gate.sh refused");
+    assert!(said.starts_with(&format!("plan-gate.sh: {path}")), "{said}");
+    assert!(said.contains("(+2 more line(s))"), "{said}");
+    assert!(said.ends_with("plan-gate: 5 finding(s)"), "{said}");
+    assert!(!said.contains("finding four"), "{said}");
 }
 
 /// The owed claim with a check in flight, apart from the stop above (feature 449 T167: the four first passes in one test ran over
@@ -386,7 +415,10 @@ fn a_rust_stage_lands_with_no_open_claim_in_its_own_code() {
 
 #[test]
 fn the_text_helpers_read_as_the_python_did() {
-    assert_eq!(kept_lines(" a \n\n b pre-existing\nc"), "a | c");
+    assert_eq!(
+        l7r_gate_cohort::push::heads(" a \n\n b pre-existing\nc"),
+        "a | c"
+    );
     assert_eq!(phase_of(Path::new("specs/449-x"), PHASE_TASKS, "T1"), None);
     assert_eq!(
         phase_of(Path::new("specs/444-x"), PHASE_TASKS, "T1").as_deref(),

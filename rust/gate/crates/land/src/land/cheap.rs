@@ -11,7 +11,7 @@ use l7r_gate_task::tick::Section;
 use l7r_shared::py_text::strip;
 use l7r_shared::speckit::splitlines;
 
-use super::{head, name_of, py_read, rel_of, tail, Group, Land};
+use super::{head, name_of, py_read, rel_of, Group, Land};
 use crate::Reply;
 
 const PHASE_TEMPLATE: &str = ".specify/templates/phase-checklist.md";
@@ -499,7 +499,7 @@ impl Land {
             if rc == 0 {
                 continue;
             }
-            let said = format!("{gate}: {}", tail(&kept_lines(&out), 600));
+            let said = format!("{gate}: {}", l7r_gate_cohort::push::heads(&out));
             // ...BUT A CLAIMS REFUSAL NO WAIT CAN CURE IS A STOP NOW (feature 440 T01, the GM 2026-10-27): an owed claim with no check
             // in flight, or an introduced finding, cannot be answered while the gate runs - feature 438's landing ran its whole gate
             // (about 19 min) and then refused on a claim never dispatched
@@ -676,20 +676,10 @@ impl Land {
     }
 }
 
-/// The lines of a refusal worth showing: each stripped, the empty and the "pre-existing" ones dropped, joined by " | ".
-pub(super) fn kept_lines(out: &str) -> String {
-    splitlines(out)
-        .into_iter()
-        .map(strip)
-        .filter(|l| !l.is_empty() && !l.contains("pre-existing"))
-        .collect::<Vec<_>>()
-        .join(" | ")
-}
-
 /// What `push-checks --every` said, as the first pass shows it: EVERY refusing row's `sync-with-main:` line whole (451 T307 part 2: one
-/// tail of the whole output, as a gate's refusal is shown, cut the earliest rows' lines where several refused - the very list `--every`
+/// tail of the whole output, as a gate's refusal was shown until 468 T08, cut the earliest rows' lines where several refused - the very list `--every`
 /// exists to give), each carrying that row's own first and summary lines (`cohort/src/push.rs`, `own_lines`; 464 T152, 462 T631). The
-/// rows' output before them is said only where no row line came - the command itself failed - as its last 600 characters. WHY (462
+/// rows' output before them is said only where no row line came - the command itself failed - by its heads (`push::heads`, 468 T08). WHY (462
 /// T631): that tail was of every row's output together, the passing rows' too, so it began mid-line (lane-63's " that measured it, ...",
 /// spec-lint's finding with its path cut away) and repeated what the row lines now carry whole.
 fn every_row_said(out: &str) -> String {
@@ -697,7 +687,7 @@ fn every_row_said(out: &str) -> String {
         .into_iter()
         .partition(|l| l.starts_with("sync-with-main: "));
     if rows.is_empty() {
-        return tail(&kept_lines(&rest.join("\n")), 600);
+        return l7r_gate_cohort::push::heads(&rest.join("\n"));
     }
     rows.into_iter().map(strip).collect::<Vec<_>>().join(" | ")
 }

@@ -481,6 +481,13 @@ const OWN_FIRST: usize = 3;
 fn own_lines(out: &std::process::Output) -> String {
     let text =
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
+    heads(&text)
+}
+
+/// A refusal's text as the landing shows it: each line trimmed, the empty and the "pre-existing" ones dropped, then [`bounded`] - a
+/// push-checks row's own lines and, since 468 T08 (462 T644), a refusing gate script's output (`land/cheap.rs`, `claims_wait.rs`),
+/// whose 600-character tail cut lane-63's plan-gate.sh line away from its path.
+pub fn heads(text: &str) -> String {
     let kept: Vec<&str> = text
         .lines()
         .map(str::trim)
