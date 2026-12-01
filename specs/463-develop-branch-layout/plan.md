@@ -39,10 +39,10 @@ but for the chains a step names (units of one module, which share a suite, land 
 2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
-**From steps to tasks: a rolling `tasks.md`.** The units come to about 146 tasks, which the GM, 2026-12-01, judged "too many
-tasks for a single feature". So `tasks.md`, written after this plan's review is FAITHFUL (not now), is a ROLLING plan (the
-session's ruling of 2026-12-01 on his words, not his own form): it writes in full only the tasks of the first steps that can
-land on their own, up to about 30 tasks (a GUESS knob, the session's figure), and for every later step one task line, "write
+**From steps to tasks: a rolling `tasks.md`.** The units come to about 146 tasks (the session's count). The GM, 2026-12-01:
+"I worry that that is too many tasks for a single feature"; the session's ruling on his words is that `tasks.md`, written
+after this plan's review is FAITHFUL (not now), is a ROLLING plan (the session's form, not his): it writes in full only the
+tasks of the first steps that can land on their own, up to about 30 tasks (a GUESS knob, the session's figure), and for every later step one task line, "write
 step N's tasks when step N-1 lands". Counted from the units below, that is steps 1 and 2 in full (U1, L0, G1 to G7, H1 to H15:
 24 tasks; step 3's 27 more would pass 30), and one such line for each of steps 3 to 13. The plan stays whole: every step's units
 stay named here, and each later step's tasks are written from them when its line comes due.
@@ -285,9 +285,8 @@ built from `develop` within minutes (464 T62).
   run green and `develop` moved at 12:07:44Z, the lane's batch `lane-66` (mode `snapshot`) at 12:18:39Z and landed on `main` at
   13:17:15Z (`git merge-base --is-ancestor 7409c9b13b origin/main`). The unit writes that trace in `migration.md` (SC-006).
   Also the research-pointer check's fix, to be filed in feature 467: the check misreads the gate's research crate's source
-  path (`rust/gate/crates/research/src`) when a slash follows it, taking it for the retired research page directory, and step
-  1's census, recorded in `migration.md`, names files in that crate. Until the fix lands, this plan and its tasks write that path
-  without a trailing slash.
+  path (`rust/gate/crates/research/src`) when a slash follows it, taking it for the retired research page directory. Until the
+  fix lands, this plan and its tasks write that path without a trailing slash.
 - **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and both census commands (below) re-run, their counts
   recorded; (2) the inventory: every entry of the clone's git directory and of `/diagram/.clones/`'s dot entries with its rule
   (FR-007), every cache's size, the disk free, and each census document classed current or history; (3) the other clones (D8),

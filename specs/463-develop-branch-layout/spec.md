@@ -14,7 +14,7 @@ the main checkout)
 ## Why
 
 The GM's words are `request.md`, whole, and for his decision on the three branches feature 461's `request.md`, its sections
-of 2026-11-28 (evening) from "option 3, as three branches" on. In short: a clone named after its session is "a weird
+"The GM, 2026-11-28 (evening): option 3, as three branches" and "his three branches confirmed". In short: a clone named after its session is "a weird
 historical artifact of how we got here"; it dates from several sessions working at once (GM 2026-09-07, feature 197), and one coordinating session a container needs
 none of it. He may point other people, or his day-job sessions, at this repository, and a standard, idiomatic layout serves them
 where a one-off does not. He asked whether a `develop` branch - builders landing into it, it performing the second tier of landing
