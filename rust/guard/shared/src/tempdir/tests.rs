@@ -118,9 +118,15 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
         let dir = TempDir::new("tempdir-signaled");
         let kept = TempDir::new("tempdir-signaled-kept").keep();
         std::fs::write(note, format!("{}\n{}", dir.display(), kept.display())).unwrap();
-        loop {
-            std::thread::sleep(Duration::from_secs(1));
+        // it waits for its signal only while its parent lives: a parent killed or panicked before it sent one would otherwise leave
+        // it looping for good (469 T03); its return drops `dir`
+        let parent = std::env::var("L7R_TEMPDIR_PARENT")
+            .ok()
+            .and_then(|p| p.parse().ok());
+        while parent == Some(std::os::unix::process::parent_id()) {
+            std::thread::sleep(Duration::from_millis(20));
         }
+        return;
     }
     // a process started with INT ignored (a background job's) passes that on, and an ignored INT stays ignored: then only TERM is sent
     let status = std::fs::read_to_string("/proc/self/status").unwrap();
@@ -134,16 +140,19 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
     for &(name, number) in &all[..=sent_ints] {
         let note_dir = TempDir::new("tempdir-signal-note");
         let note = note_dir.join("note");
-        let mut child = Command::new(std::env::current_exe().unwrap())
-            .args([
-                "--exact",
-                "tempdir::tests::an_int_or_a_term_removes_the_process_s_directories",
-            ])
-            .env("L7R_TEMPDIR_SIGNALED", &note)
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .spawn()
-            .unwrap();
+        let mut child = Reaped(
+            Command::new(std::env::current_exe().unwrap())
+                .args([
+                    "--exact",
+                    "tempdir::tests::an_int_or_a_term_removes_the_process_s_directories",
+                ])
+                .env("L7R_TEMPDIR_SIGNALED", &note)
+                .env("L7R_TEMPDIR_PARENT", std::process::id().to_string())
+                .stdout(Stdio::null())
+                .stderr(Stdio::null())
+                .spawn()
+                .unwrap(),
+        );
         // polled every 2 ms, the ceiling still 10 s: at 25 ms the two children's four waits rounded up to 0.1 s against FR-008's tenth
         // of a second (feature 449 T167)
         let said = (0..5000)
@@ -158,15 +167,14 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
         assert!(Path::new(held).is_dir(), "{name}");
         let before = note_dir.join("note.before");
         let sent = Command::new("kill")
-            .args([format!("-{name}"), child.id().to_string()])
+            .args([format!("-{name}"), child.0.id().to_string()])
             .status()
             .unwrap();
         assert!(sent.success());
         let ended = (0..5000).find_map(|_| {
             std::thread::sleep(Duration::from_millis(2));
-            child.try_wait().unwrap()
+            child.0.try_wait().unwrap()
         });
-        let _ = child.kill();
         assert_eq!(ended.and_then(|s| s.code()), Some(128 + number), "{name}");
         assert!(!Path::new(held).exists(), "{name}: held, removed");
         // the process's own step ran first, with the signal's number (feature 449 T121)
@@ -178,6 +186,87 @@ fn an_int_or_a_term_removes_the_process_s_directories() {
         assert!(Path::new(kept).is_dir(), "{name}: the kept one stays");
         std::fs::remove_dir_all(kept).unwrap();
     }
+}
+
+/// A child killed and reaped when it goes, so a test that panics or returns early leaves no process of its own behind; one already
+/// reaped is not signaled again, its pid perhaps another's by then.
+struct Reaped(std::process::Child);
+
+impl Drop for Reaped {
+    fn drop(&mut self) {
+        if self.0.try_wait().ok().flatten().is_none() {
+            let _ = self.0.kill();
+            let _ = self.0.wait();
+        }
+    }
+}
+
+/// A pid not this process's child killed (KILL) when it goes, unless it has ended first.
+struct KillOnDrop(u32);
+
+impl Drop for KillOnDrop {
+    fn drop(&mut self) {
+        if has_ended(self.0) {
+            return;
+        }
+        let _ = Command::new("kill")
+            .args(["-KILL", &self.0.to_string()])
+            .stderr(Stdio::null())
+            .status();
+    }
+}
+
+/// Whether a pid has ended: gone, or a zombie its new parent has yet to reap.
+fn has_ended(pid: u32) -> bool {
+    std::fs::read_to_string(format!("/proc/{pid}/stat"))
+        .ok()
+        .is_none_or(|s| s.rsplit_once(") ").is_some_and(|(_, r)| r.starts_with('Z')))
+}
+
+/// THE WAITING CHILD ENDS WITH ITS PARENT (feature 469 T03): a test process of this crate killed while the signal test's child
+/// waited left that child looping for good - pid 3826180, alive 66 minutes on 2026-11-26, its parent reparented to 1 - since only
+/// the parent ever stops it. Here its parent is a shell, killed once the child is waiting; the child must end on its own.
+#[test]
+fn a_waiting_child_ends_with_its_parent() {
+    let note_dir = TempDir::new("tempdir-orphan-note");
+    let note = note_dir.join("note");
+    let mut shell = Reaped(Command::new("sh")
+        .args([
+            "-c",
+            "L7R_TEMPDIR_PARENT=$$ \"$0\" --exact tempdir::tests::an_int_or_a_term_removes_the_process_s_directories \
+             >/dev/null 2>&1 & echo $!; read _",
+        ])
+        .arg(std::env::current_exe().unwrap())
+        .env("L7R_TEMPDIR_SIGNALED", &note)
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()
+        .unwrap());
+    let mut line = String::new();
+    std::io::BufRead::read_line(
+        &mut std::io::BufReader::new(shell.0.stdout.take().unwrap()),
+        &mut line,
+    )
+    .unwrap();
+    let pid: u32 = line.trim().parse().unwrap();
+    let _child = KillOnDrop(pid);
+    let said = (0..5000).find_map(|_| {
+        std::thread::sleep(Duration::from_millis(2));
+        std::fs::read_to_string(&note)
+            .ok()
+            .filter(|t| t.contains('\n'))
+    });
+    let (held, kept) = said.as_deref().unwrap().split_once('\n').unwrap();
+    std::fs::remove_dir_all(kept).unwrap();
+    shell.0.kill().unwrap();
+    shell.0.wait().unwrap();
+    let ended = (0..2500).any(|_| {
+        std::thread::sleep(Duration::from_millis(2));
+        has_ended(pid)
+    });
+    assert!(ended, "the child {pid} outlived its killed parent by 5 s");
+    // it ended through its own return, so its directory went with it
+    assert!(!Path::new(held).exists());
 }
 
 #[test]
