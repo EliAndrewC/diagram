@@ -234,7 +234,7 @@ pub enum Verdict {
 }
 
 /// The text with its ANSI color sequences (`ESC [ ... m`) taken out.
-fn plain(text: &str) -> String {
+pub(crate) fn plain(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars();
     while let Some(c) = chars.next() {

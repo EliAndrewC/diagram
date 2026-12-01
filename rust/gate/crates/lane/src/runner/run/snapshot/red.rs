@@ -640,7 +640,7 @@ pub(in crate::runner::run) fn bisect(
                 // A FIRST-PASS HOLD OR REFUSAL OF A PREFIX says nothing of the red the bisection seeks - the whole snapshot passed its
                 // first pass, and a prefix can cut off the task a change waits for - so it is no red prefix (464 T12): the prefix
                 // gated alone, as one inside a span is, and never pushed
-                Attempt::Held { .. } | Attempt::Refused(..) => {
+                Attempt::Held { .. } | Attempt::Refused(..) | Attempt::Unowned(_) => {
                     return brought(l, s.id, &chain[last], fix, runs)?.map_or(Ok(false), |tree| {
                         gate(l, s.id, &tree, todo, &[], &chain[last], k, *runs)
                     });

@@ -86,3 +86,69 @@ fn a_first_pass_refused_on_spec_lint_beside_a_red_review_owes_the_one_fix_up_its
     );
     assert!(open(&w).open());
 }
+
+/// lane-68's first pass (2026-12-01, `lane-68-1.log`), its batch id and spec paths the world's: the review gate red on two features'
+/// specs the session filed with no review history, beside the batch's own review row.
+const LANE_68: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  review-gate.sh: consistency, which a wrong spec passes), and record the verdict | in a \"## Review history\" section. | \u{1b}[1mreview-gate FAILED: specs/467-a/spec.md specs/468-b/spec.md\u{1b}[0m | If a case is genuinely exempt - a superseded spec, a mechanical sweep across every map - | set REVIEW_GATE_OK=\"<reason>\" so the reason ships with the push.\n  plan-gate.sh: h ticked tasks has no current CLEAR plan review.\u{1b}[0m | lane batch lane-1 (tier-review-red) | batch lane-1 has tier review findings open (review f1 edge; review f2 scope) - the batch's one fix-up builder's (FR-004); its commit then: make tier-review DO=fixed BATCH=lane-1 COMMIT=<sha>, which bundles the fix-up's check, and its reply with REPLY= (464 T28) | The reviewer reads the whole plan against request.md and spec.md, lists its decisions and rules on | each one that narrows what was asked. If a case is genuinely exempt, set | PLAN_REVIEW_OK=\"<reason>\" so the reason ships with the push.\n";
+
+/// A FIRST-PASS ROW ON FILES THE SESSION FILED ENDS THE BATCH, NAMING THEM (468 T11; batch lane-68, 2026-12-01: its first pass
+/// refused in the review gate on eight specs the session filed, a row naming no change, so the runner stopped and owed nothing until
+/// the session's direct route): the batch ends, nothing landed or ejected, ONE `owed` line naming each file, its owner and the
+/// command - no stop; no batch forms again on the same snapshot; once the session's fix moves `develop`, the next snapshot forms.
+#[test]
+fn a_first_pass_refused_on_specs_the_session_filed_ends_the_batch_naming_them_and_the_next_snapshot_forms_on_the_fix(
+) {
+    let w = review_world_with("lane-snapshot-first-unowned", "");
+    w.on_develop("T01", "a.txt", "a\n");
+    let one = w.filing("specs/467-a/spec.md", "# 467\n");
+    let other = w.filing("specs/468-b/spec.md", "# 468\n");
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let finding = format!(
+        "FINDING {0} | edge | dependent: no | occurred: no | the empty case\nFINDING {0} | scope | dependent: no | occurred: yes | taken out of order\nVERDICT: FINDINGS\n",
+        &two[..10]
+    );
+    record(&w, "lane-1", &finding);
+    std::fs::write(w.common.join("refuse"), LANE_68).unwrap();
+    assert_eq!(step(&l), Ok(true), "{:?}", w.owed());
+    let owed = w.owed();
+    let last = owed.last().unwrap();
+    assert!(
+        !owed.iter().any(|x| x.contains("the runner stopped")),
+        "{owed:?}"
+    );
+    assert!(w.lane().iter().all(|x| x[crate::wake::STOPPED] != true));
+    for said in [
+        "specs/467-a/spec.md",
+        "specs/468-b/spec.md",
+        &format!("the session's filing {}", &one[..10]),
+        &format!("the session's filing {}", &other[..10]),
+        "make file-staged MSG=",
+        "develop's next snapshot",
+        "lane-1-1.log",
+    ] {
+        assert!(last.contains(said), "{said}: {last}");
+    }
+    assert!(of(&w, "fixup").is_empty());
+    assert!(of(&w, "eject").is_empty());
+    assert!(of(&w, "push").is_empty());
+    let landed = of(&w, "landed");
+    assert_eq!(landed.len(), 1);
+    assert_eq!(landed[0]["landed"], json!([]));
+    assert!(log::batches(&w.lane()).pop().is_some_and(|b| !b.open()));
+    // develop unmoved: no batch forms again on the snapshot it froze, nothing said
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    // the session's fix moves develop: the next snapshot forms there, both changes in it
+    std::fs::remove_file(w.common.join("refuse")).unwrap();
+    // (another path: the fixture's filing makes one worktree a path)
+    let fixed = w.filing("specs/467-a/reviews.md", "## Review history\n");
+    assert_eq!(step(&l), Ok(true));
+    let batches = of(&w, "batch");
+    assert_eq!(batches.len(), 2);
+    assert_eq!(batches[1]["batch"], "lane-2");
+    assert_eq!(batches[1]["snapshot"], json!(fixed));
+    assert_eq!(batches[1]["changes"].as_array().map(Vec::len), Some(2));
+}

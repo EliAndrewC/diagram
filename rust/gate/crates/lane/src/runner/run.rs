@@ -426,6 +426,11 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
             } => b.held(&todo, &waiting, rows, commands, attempt),
             Attempt::Refused(out, named) => b.refused(l, id, &tree, &todo, &out, &named)?,
             Attempt::Red(out) => flaky::red(l, id, &tree, &todo, out, &mut b)?,
+            // a snapshot batch's alone (`unowned::read`), so never met here: the batch ends
+            Attempt::Unowned(line) => {
+                said = line;
+                break;
+            }
         }
     }
     if b.fix.waiting {
@@ -690,6 +695,8 @@ enum Attempt {
     Refused(Redden, Vec<(usize, Vec<String>)>),
     /// Red, for its ejection.
     Red(Redden),
+    /// Refused on files no change holds (468 T11, [`unowned`]): the batch ends, its one `owed` line (none where said already).
+    Unowned(Option<String>),
 }
 
 /// A red attempt, as its ejection reads it.
@@ -923,11 +930,8 @@ fn read_refusal(
         if !halving && fixup::refused(l, id, rows, &red) {
             return Ok(Attempt::Red(red));
         }
-        return stopped(
-            l,
-            id,
-            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}) - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
-        );
+        // ... and one on files no change holds ends a snapshot batch, naming each and its owner (468 T11, [`unowned`]), else stops
+        return unowned::read(l, (id, tree), (n, halving), rows, (output, &at));
     }
     // A HOLD IS A WAIT (461 T109): the changes it holds wait for the task holding them to land, the rest run again
     if let Refusal::Held {
@@ -981,6 +985,7 @@ mod names;
 mod other_route;
 pub(crate) mod snapshot;
 mod spec_taken;
+mod unowned;
 pub(crate) use eject::ask_in;
 use eject::{conflicted, eject, file_groups, file_ruled, integrate, outcome, Group, REFUSAL};
 pub(crate) use fixup::holds as fixup_holds;

@@ -76,13 +76,14 @@ fn a_spec_row_staging_fixed_after_the_snapshot_is_taken_from_staging_and_the_bat
 }
 
 #[test]
-fn a_spec_row_staging_has_not_fixed_still_stops_the_runner_nothing_taken() {
+fn a_spec_row_staging_has_not_fixed_ends_the_batch_nothing_taken() {
     let w = world("lane-spec-not-fixed");
     w.staged();
     w.filing(PART, ROW);
     w.on_develop("T01", "a.txt", "a\n");
-    let err = step(&lane_of(&w)).unwrap_err();
-    assert!(err.contains("a row naming no change of the batch"), "{err}");
+    // a row on the session's filing ends the batch, to re-form on develop's next snapshot (468 T11, `unowned`)
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    assert!(w.owed().last().unwrap().contains("develop's next snapshot"));
     assert!(w.lane().iter().all(|x| x["event"] != TOOK));
     assert!(w.lane().iter().all(|x| x["event"] != "eject"));
 }
@@ -121,8 +122,11 @@ fn a_taking_whose_commit_fails_an_origin_batch_or_a_tree_off_the_batch_s_ref_tak
     put(&w.common, "hooks/pre-commit", "#!/bin/sh\nexit 1\n");
     let hook = w.common.join("hooks/pre-commit");
     std::fs::set_permissions(&hook, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    let err = step(&lane_of(&w)).unwrap_err();
-    assert!(err.contains("a row naming no change of the batch"), "{err}");
+    assert_eq!(step(&lane_of(&w)), Ok(true));
+    assert!(w
+        .lane()
+        .iter()
+        .any(|x| x["event"] == crate::runner::run::unowned::EVENT));
     assert!(w.lane().iter().all(|x| x["event"] != TOOK));
     std::fs::remove_file(&hook).unwrap();
     let rows = [format!(

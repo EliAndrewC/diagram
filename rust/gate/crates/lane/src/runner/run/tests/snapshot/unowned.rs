@@ -1,0 +1,81 @@
+//! A FIRST-PASS ROW ON FILES NO CHANGE HOLDS (feature 468 T11; batches lane-63, lane-67 and lane-68 on 2026-12-01): a snapshot
+//! batch's first pass refused on a row naming no change of it, but naming files the session filed, ends the batch - nothing landed
+//! or ejected, ONE `owed` line naming each file, its owner and the command, the runner going on - and re-forms on `develop`'s next
+//! snapshot; the same files refusing again on that snapshot say nothing new; the fix lands the changes.
+
+use super::*;
+
+/// The fixture's spec defect (`tests.rs`'s `specs/*/archive/refuse.md`): its text the first pass's refusal while the tree holds it.
+const PART: &str = "specs/461-x/archive/refuse.md";
+const ROW: &str = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:
+  push-checks: /specs/461-x/archive/refuse.md:3: task id T01 is taken (030-T01-T01.md:3) - file a task with `make task-add F=<n> TITLE=...`, which takes the next free id
+";
+
+impl World {
+    /// The session's fix on `develop`: `file` removed in one filing commit, `staging` and `develop` moved to it.
+    fn removed_on_develop(&self, file: &str) -> String {
+        let tree = self.dir.path().join("fix-on-develop");
+        let tip = git(&self.clone, &["rev-parse", "refs/heads/develop"]);
+        let at = tree.to_string_lossy().into_owned();
+        git(
+            &self.clone,
+            &["worktree", "add", "-q", "--detach", &at, &tip],
+        );
+        git(&tree, &["rm", "-q", file]);
+        git(&tree, &["commit", "-qm", "file-staged: the part removed"]);
+        let sha = git(&tree, &["rev-parse", "HEAD"]);
+        for b in ["refs/heads/staging", "refs/heads/develop"] {
+            git(&self.clone, &["update-ref", b, &sha]);
+        }
+        sha
+    }
+}
+
+#[test]
+fn a_row_on_a_filed_spec_ends_the_batch_once_says_it_once_and_the_fix_lands_the_changes() {
+    let w = world("lane-unowned");
+    w.staged();
+    let filed = w.filing(PART, ROW);
+    let one = w.on_develop("T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.owed();
+    assert_eq!(owed.len(), 1, "{owed:?}");
+    assert!(owed[0].contains(PART), "{owed:?}");
+    assert!(
+        owed[0].contains(&format!("the session's filing {}", &filed[..10])),
+        "{owed:?}"
+    );
+    assert!(
+        owed[0].contains("`make task-add F=<n> TITLE=...`"),
+        "{owed:?}"
+    );
+    assert!(w
+        .lane()
+        .iter()
+        .all(|x| x["event"] != "eject" && x[crate::wake::STOPPED] != true));
+    // develop moves by another hand-in, the part still there: lane-2 refuses the same, and wakes no one again
+    let two = w.on_develop("T02", "b.txt", "b\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.owed().len(), 1, "{:?}", w.owed());
+    let landed: Vec<Value> = w
+        .lane()
+        .into_iter()
+        .filter(|x| x["event"] == "landed")
+        .collect();
+    assert_eq!(landed.len(), 2);
+    assert_eq!(landed[1]["batch"], "lane-2");
+    // the fix moves develop: lane-3 lands both changes
+    w.removed_on_develop(PART);
+    assert_eq!(step(&l), Ok(true));
+    let last = w
+        .lane()
+        .into_iter()
+        .rfind(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(
+        (&last["batch"], &last["landed"]),
+        (&json!("lane-3"), &json!([one, two]))
+    );
+    assert!(w.holds_main("refs/heads/staging"));
+}

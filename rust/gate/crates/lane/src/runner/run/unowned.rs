@@ -1,0 +1,195 @@
+//! A FIRST-PASS ROW ON FILES NO CHANGE HOLDS (feature 468 T11): a snapshot batch's first pass refused on rows naming no change of
+//! the batch, where those rows name files - a path the candidate holds, or a feature's spec directory - ENDS THE BATCH, nothing
+//! landed or ejected, with ONE `owed` line naming each file, its OWNER and the command, and the batch re-forms on `develop`'s next
+//! snapshot ([`waits`]: no batch forms again on the snapshot it froze). A file's owner is the last commit of the candidate past
+//! `origin/main` that wrote it - none of the batch's changes, so the session's filing - else, under `specs/<feature>/`, that
+//! feature's spec. The same files refusing the batch that follows say nothing new: its `landed` line alone (the session woken once).
+//!
+//! WHY: batches lane-63, lane-67 and lane-68 (2026-12-01) were refused so - spec-lint, the Affects check and the review gate, on
+//! specs the session filed - and each stopped the runner with no command named and nothing owed (89, about 60 and 3 minutes), each
+//! ended by the session's direct route; and a resume runs the frozen snapshot (`snapshot`'s doc, 464 T78), which holds the defect
+//! however the session fixes it. Ending the batch voids its tier review and its fix-up's wait (the fix-up's commit is carried at
+//! the end, `fixup::ended`); the next snapshot is reviewed afresh - the cost of a fix that is a filing's, not the batch's.
+//!
+//! STOPS AS BEFORE (the algorithmically easier route: what clears them is not known to move `develop`): a row naming no file (a
+//! lock, an owed round, a row its cut left pathless, as lane-63's), an `origin` batch, a bisection's prefix - the stop line naming
+//! whatever files the rows do name.
+
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{git, short, stopped, Attempt, Lane};
+use crate::{attribute, log};
+
+/// The lane log's event of such a refusal.
+pub const EVENT: &str = "unowned";
+
+/// The paths `text` names (ANSI taken out; a leading `/` and a `:<line>` cut): each a file of `tree`, or under `specs/<feature>/`.
+pub(super) fn paths(tree: &Path, text: &str) -> Vec<String> {
+    let text = attribute::plain(text);
+    let mut out: Vec<String> = Vec::new();
+    let split = |c: char| c.is_whitespace() || "|()[],;`'\"".contains(c);
+    for word in text.split(split) {
+        let p = word.trim_start_matches('/');
+        let p = p
+            .split(':')
+            .next()
+            .unwrap_or_default()
+            .trim_end_matches('.');
+        let spec = p
+            .strip_prefix("specs/")
+            .and_then(|r| r.split_once('/'))
+            .is_some_and(|(f, _)| !f.is_empty() && !f.contains(['<', '*']));
+        let file = p.contains('/') && !p.contains('<') && tree.join(p).is_file();
+        if (spec || file) && !out.iter().any(|o| o == p) {
+            out.push(p.to_owned());
+        }
+    }
+    out
+}
+
+/// The owner of `p` in `tree` (the module's doc).
+fn owner(tree: &Path, p: &str) -> String {
+    let args = [
+        "log",
+        "-1",
+        "--format=%H%x09%s",
+        "origin/main..HEAD",
+        "--",
+        p,
+    ];
+    let said = git(tree, &args).1;
+    if let Some((sha, subject)) = said.trim().split_once('\t') {
+        return format!("the session's filing {} (\"{subject}\")", short(sha));
+    }
+    match p.strip_prefix("specs/").and_then(|r| r.split_once('/')) {
+        Some((f, _)) => format!("feature {f}'s spec"),
+        None => "main's own file".to_owned(),
+    }
+}
+
+/// `files` by owner, in the order first named: `<owner>: <path>, <path>; <owner>: ...`.
+fn by_owner(tree: &Path, files: &[String]) -> String {
+    let mut groups: Vec<(String, Vec<&str>)> = Vec::new();
+    for f in files {
+        let o = owner(tree, f);
+        match groups.iter_mut().find(|(g, _)| *g == o) {
+            Some((_, ps)) => ps.push(f),
+            None => groups.push((o, vec![f])),
+        }
+    }
+    let each: Vec<String> = groups
+        .iter()
+        .map(|(o, ps)| format!("{o}: {}", ps.join(", ")))
+        .collect();
+    each.join("; ")
+}
+
+/// The snapshot batch `id` froze (its `batch` line's), where it is a snapshot batch.
+fn frozen(lines: &[Value], id: &str) -> Option<String> {
+    let first = lines
+        .iter()
+        .find(|x| x["event"] == "batch" && x["batch"] == id)?;
+    (first["mode"] == super::snapshot::MODE)
+        .then(|| first["snapshot"].as_str().map(str::to_owned))
+        .flatten()
+}
+
+/// Whether a batch frozen at `d` ended so (the module's doc): no batch forms again there.
+pub(super) fn waits(lane: &[Value], d: &str) -> bool {
+    lane.iter().any(|x| x["event"] == EVENT && x["frozen"] == d)
+}
+
+/// THE REFUSAL READ (the module's doc): batch `id`'s first pass at attempt `n`, in `tree`, refused on `rows` naming no change, its
+/// `output` and attempt file `at` - the batch's end line ([`Attempt::Unowned`], none where the batch before it ended on the same
+/// files), else the runner stopped as before.
+///
+/// # Errors
+///
+/// The stop's own, or a line that could not be written.
+pub(super) fn read(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    (n, halving): (usize, bool),
+    rows: &[String],
+    (output, at): (&str, &str),
+) -> Result<Attempt, String> {
+    let reds = attribute::reds(&[], ("", ""), tree, output);
+    let whole: Vec<&str> = reds
+        .iter()
+        .filter(|r| rows.contains(&r.unit))
+        .filter_map(attribute::Red::row_text)
+        .collect();
+    let mut files: Vec<String> = Vec::new();
+    for p in whole.iter().flat_map(|t| paths(tree, t)) {
+        if !files.contains(&p) {
+            files.push(p);
+        }
+    }
+    let lines = log::read(l.common);
+    let owners = by_owner(tree, &files);
+    let d = frozen(&lines, id).filter(|_| !halving && !files.is_empty());
+    let Some(d) = d else {
+        let named = if owners.is_empty() {
+            String::new()
+        } else {
+            format!(" - {owners}")
+        };
+        return stopped(
+            l,
+            id,
+            format!("lane: batch {id}: make land's first pass refused at attempt {n}, a row naming no change of the batch ({}){named} - the runner stopped, the batch open, nothing ejected: {at}", rows.join("; ")),
+        );
+    };
+    // the batch before it ended on the same files: said already
+    let last = lines
+        .iter()
+        .rfind(|x| x["event"] == "landed" && x["batch"].is_string());
+    let again = last.is_some_and(|b| {
+        lines
+            .iter()
+            .any(|x| x["event"] == EVENT && x["batch"] == b["batch"] && x["files"] == json!(files))
+    });
+    l.append(
+        EVENT,
+        &json!({"batch": id, "n": n, "frozen": d, "rows": rows, "files": files, "owners": owners, "attempt": at}),
+    )?;
+    if again {
+        return Ok(Attempt::Unowned(None));
+    }
+    let mut named: Vec<&str> = Vec::new();
+    for c in whole.iter().flat_map(|t| t.split('`').skip(1).step_by(2)) {
+        if c.starts_with("make ") && !named.contains(&c) {
+            named.push(c);
+        }
+    }
+    let cmds = if named.is_empty() {
+        String::new()
+    } else {
+        format!(", or as the row says: `{}`", named.join("`, `"))
+    };
+    Ok(Attempt::Unowned(Some(format!(
+        "lane: batch {id} (develop's snapshot {}) ended - nothing landed, nothing ejected: make land's first pass refused at attempt {n} on a row naming no change of the batch ({}) - {owners} - the session fixes it in its clone and files it (`make file-staged MSG=\"<subject>\"`){cmds}; the batch's changes re-form on develop's next snapshot: {at}",
+        short(&d),
+        rows.join("; ")
+    ))))
+}
+
+/// The end of a batch the same files refused again (the module's doc): its `landed` line alone, nothing landed.
+///
+/// # Errors
+///
+/// The line that could not be written.
+pub(super) fn quiet_end(l: &Lane, id: &str, runs: usize) -> Result<(), String> {
+    let lines = log::batches(&log::read(l.common))
+        .into_iter()
+        .rev()
+        .find(|b| b.id == id)
+        .map_or(Vec::new(), |b| b.lines);
+    let (fields, _, _) = super::landed_line(&lines, id, &[], runs);
+    l.append("landed", &fields)
+}
+
+#[cfg(test)]
+mod tests;

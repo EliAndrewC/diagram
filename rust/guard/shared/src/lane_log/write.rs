@@ -23,7 +23,7 @@ use crate::lane_wake::{DIR, FILE};
 // GUARD_EDIT_OK: feature 464 T66 - the gate run beside an owed review or fix-up check
 // GUARD_EDIT_OK: feature 464 T103 - the correctness tier's probe of a red on develop alone
 // GUARD_EDIT_OK: feature 461 T232 - the blocking class's direct landing of develop onto main
-pub const EVENTS: [&str; 30] = [
+pub const EVENTS: [&str; 31] = [
     "start",
     "stop",
     "batch",
@@ -79,6 +79,9 @@ pub const EVENTS: [&str; 30] = [
     // a snapshot batch's red check run again alone over its crates on `staging`'s tip before a repair or eject is owed for it (465
     // T20): `batch`, `n`, `snapshot`, `frozen`, `staging`, `units`, `step`, `crates`, `code`, `attempt` - `code` 0, the repair dropped
     "recheck",
+    // a snapshot batch's first pass refused on rows naming no change but naming files (468 T11): `batch`, `n`, `frozen`, `rows`,
+    // `files`, `owners`, `attempt` - the batch ends and no batch forms again on `frozen`
+    "unowned",
 ];
 
 /// The repairs' file, in the lane's directory.

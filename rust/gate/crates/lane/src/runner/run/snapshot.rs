@@ -204,7 +204,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
     });
-    held || recheck::waits(lane, d) || {
+    held || recheck::waits(lane, d) || super::unowned::waits(lane, d) || {
         let main = git(
             &l.clone_dir(),
             &["rev-parse", "-q", "--verify", "origin/main"],
@@ -343,7 +343,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     let mut landed: Vec<String> = Vec::new();
     // each change carried back onto `staging` after an ejection, its old commit and the new one (464 T12)
     let mut moved: Vec<(String, String)> = Vec::new();
-    let mut said: Option<String> = None;
+    let (mut said, mut unowned): (Option<String>, bool) = (None, false);
     let mut tree = l.clone_dir();
     while !todo.is_empty() {
         tree = bring(l, id)?;
@@ -441,6 +441,11 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 continue;
             }
             Attempt::Refused(r, named) => red::placed(l, &s, &set, &r, &named, super::REFUSAL)?,
+            // A ROW ON FILES NO CHANGE HOLDS (468 T11, `unowned`): the batch ends, to re-form on develop's next snapshot
+            Attempt::Unowned(line) => {
+                (said, unowned) = (line, true);
+                break;
+            }
             Attempt::Red(mut r) => {
                 if super::flaky::alone(l, id, &tree, &set, &mut r)? {
                     continue;
@@ -494,7 +499,13 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     fixup::ended(l, id);
     drop_carried(l, &landed, &moved);
     match hold {
-        Some(h) if landed.is_empty() && said.is_none() => ended_by_hold(l, id, &d, &tree, &h, runs),
+        Some(h) if landed.is_empty() && said.is_none() && !unowned => {
+            ended_by_hold(l, id, &d, &tree, &h, runs)
+        }
+        // the same files refusing again: its `landed` line alone (468 T11)
+        _ if unowned && said.is_none() && landed.is_empty() => {
+            super::unowned::quiet_end(l, id, runs)
+        }
         _ => ended_batch(l, id, changes, &landed, said, runs, None),
     }
 }
