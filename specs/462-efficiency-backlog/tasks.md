@@ -262,3 +262,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T630 [bugfix] make feature-report WRITE=1 splits a large report into specs/<f>/report/*.md parts that report.md links, but leaves the parts untracked for the session to add by hand: 461's two parts sat uncommitted from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 prints every file it wrote, and file-staged takes report.md and its report/ parts as the session's own
       research: rendering
+- [ ] T631 [bugfix] push-checks --every keeps a refusing row's own output as its LAST 300 characters (rust/gate/crates/cohort/src/push.rs own_lines, OWN_TAIL), and land/cheap.rs every_row_said a 600-character tail before it, so spec-lint's finding line naming its file is cut away when its explanation follows: lane-63's row (2026-12-01, attempts/lane-63-1.log) named no path of 358 T05's research.md, read as a row naming no change. Keep each refusing row's lines that name a path (or its head) whole, so the row places on its change
+      research: rendering
+- [x] T632 x Withdrawn 2026-12-01: a probe filed by mistake while reading task-add's refusal, no defect
+      research: rendering
+- [x] T633 [bugfix] probe Withdrawn 2026-12-01: a probe filed by mistake while reading task-add's refusal, no defect
+      research: rendering

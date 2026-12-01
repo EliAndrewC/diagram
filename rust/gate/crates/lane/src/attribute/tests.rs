@@ -672,3 +672,28 @@ fn only_a_crate_s_red_test_line_names_crates_to_probe() {
     let format = found.iter().find(|r| r.unit.ends_with(" format")).unwrap();
     assert!(format.tested_crates().is_empty(), "{found:?}");
 }
+
+/// 462 T627: a `push-checks` first-pass row red in spec-lint alone is one a fix-up's one pass fixes, read by its refusing rows
+/// though its cut text names no path (lane-63); a row with another refusing row beside it, a row naming none, and another gate's
+/// row are not, and the unit is cut where the row's text stays whole.
+#[test]
+fn a_push_checks_row_red_in_spec_lint_alone_is_one_pass() {
+    let row = |text: &str| {
+        let out = format!("land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  {text}\n");
+        reds(&[], ("", ""), Path::new("/nowhere"), &out).remove(0)
+    };
+    let lint = "push-checks:  that measured it, or label it | spec-lint: 1 finding(s). | sync-with-main: spec-lint found something a review round would otherwise spend itself on (above) - it said: ot observation";
+    let r = row(&format!("{lint}{}", " x".repeat(80)));
+    assert!(r.one_pass());
+    assert!(r.unit.chars().count() < r.row_text().unwrap().chars().count());
+    assert!(r.row_text().unwrap().ends_with(" x x"));
+    let both = format!("{lint} | sync-with-main: a tracked file still carries an unresolved merge conflict (above)");
+    assert!(!row(&both).one_pass());
+    assert!(!row("push-checks: an audit entry is owed").one_pass());
+    assert!(!row("plan-gate.sh: sync-with-main: spec-lint found something").one_pass());
+    let suite = Red {
+        unit: "hooks x.sh".to_owned(),
+        kind: Kind::Suite("x.sh".to_owned()),
+    };
+    assert_eq!(suite.row_text(), None);
+}

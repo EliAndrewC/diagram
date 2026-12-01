@@ -405,7 +405,7 @@ fn run_batch(l: &Lane, id: &str, changes: &[HandIn]) -> Result<(), String> {
         }
         b.fix.top(l, id, &tree)?;
         runs += 1;
-        match land(l, id, &tree, &todo, runs)? {
+        match land(l, id, &tree, &todo, (runs, b.halving.is_some()))? {
             Attempt::Pushed => b.pushed(&todo, runs),
             // THE LEDGER ROW'S REFUSAL BEFORE THE TICKS (461 T117): the set runs again, as a failed push's first time does; A GATE
             // THE TREE'S LOCK REFUSED (464 T88, [`gate_lock`]): its holder waited out, the same set runs again
@@ -744,7 +744,13 @@ fn attempt_file(
 /// Step 3: `make land` in `tree` over `todo`, attempt `n`; its `run` line, and its `push` line where it pushed, or where its push
 /// failed after a green gate (`"failed": true`, 461 T19: no red to read, so no attribution); a red attempt read against the gate's
 /// record (`attribute`, T15) and handed back for its ejection.
-fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<Attempt, String> {
+fn land(
+    l: &Lane,
+    id: &str,
+    tree: &Path,
+    todo: &[&HandIn],
+    (n, halving): (usize, bool),
+) -> Result<Attempt, String> {
     // the run's own minutes, from here: the batch's are their sum (`ended_batch`, 461 T99)
     let began = (l.now)();
     let args = LandArgs::of(tree, id, todo)?;
@@ -815,7 +821,7 @@ fn land(l: &Lane, id: &str, tree: &Path, todo: &[&HandIn], n: usize) -> Result<A
     read_refusal(
         l,
         (id, tree),
-        n,
+        (n, halving),
         &output,
         refused,
         Redden {
@@ -888,7 +894,7 @@ impl LandArgs {
 fn read_refusal(
     l: &Lane,
     (id, tree): (&str, &Path),
-    n: usize,
+    (n, halving): (usize, bool),
     output: &str,
     refused: Refusal,
     red: Redden,
@@ -914,6 +920,10 @@ fn read_refusal(
         // naming no change, which the bisection gates alone and never pushes (465 T16, lane-53's finding f88)
         if spec_taken::fixed_later(l, id, tree, rows) {
             return Ok(Attempt::Refused(red, Vec::new()));
+        }
+        // ... and a refusal a fix-up can fix is the batch's one fix-up's (462 T627, [`fixup::refused`])
+        if !halving && fixup::refused(l, id, rows, &red) {
+            return Ok(Attempt::Red(red));
         }
         return stopped(
             l,

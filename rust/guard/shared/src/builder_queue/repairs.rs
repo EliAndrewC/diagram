@@ -122,7 +122,13 @@ pub struct Repair {
     /// For a `why` `with` entry (464 T03): the revert that ejected its failing change, which must be on `develop` before it is
     /// ready; empty for any other.
     pub revert: String,
+    /// For a batch's fix-up owed by a first-pass refusal (462 T627): the refusing rows whole, one a line, which its units cut;
+    /// empty for any other.
+    pub refused: String,
 }
+
+/// A fix-up entry's key holding its first-pass rows whole ([`Repair::refused`], 462 T627).
+pub const REFUSED: &str = "refused";
 
 impl Repair {
     /// As a reader names it: `461 T13 (repair r3)`.
@@ -397,6 +403,7 @@ fn fixup(common: &Path, e: &Value, lane: &[Value], dones: &[&Value]) -> Option<R
         changes: strings(&ask["carried"]),
         base: base.to_owned(),
         at: at.to_owned(),
+        refused: text(REFUSED),
         ..Repair::default()
     })
 }

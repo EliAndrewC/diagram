@@ -520,7 +520,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     if matches!(refused, attribute::Refusal::None) {
         return Ok(Attempt::Red(red));
     }
-    read_refusal(l, (s.id, s.tree), n, &output, refused, red)
+    read_refusal(l, (s.id, s.tree), (n, false), &output, refused, red)
 }
 
 /// The gate beside the review read where it stands (464 T66), its output after the first pass's; else `make done` run now in

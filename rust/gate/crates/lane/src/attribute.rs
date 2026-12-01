@@ -100,6 +100,13 @@ const BESIDE: &str = " cannot land beside it";
 const ROW_CUT: usize = 120;
 /// A first-pass row's unit opens with this, the row's text after it.
 pub const ROW_UNIT: &str = "first-pass ";
+/// A `push-checks` first-pass row's refusing rows, each `sync-with-main: <its refusal>` (`cohort/src/push.rs`'s `CHECKS`).
+const PUSH_ROW: &str = "push-checks:";
+const REFUSING: &str = "sync-with-main: ";
+/// The `push-checks` refusals one fix-up pass fixes (462 T627): spec-lint's, a finding in a spec file the batch's own change
+/// wrote (lane-63, 2026-12-01: three unlabeled timings in 358 T05's research.md). A knob: another row's refusal joins it once a
+/// fix-up is shown to answer it.
+const FIXABLE: [&str; 1] = ["spec-lint found something"];
 /// A several-crate unit names this many of its crates and counts the rest, so the owed line stays one line (GUESS knob, a reading aid).
 const NAMED: usize = 3;
 
@@ -141,7 +148,8 @@ impl Red {
 
     /// Whether one pass of a fix-up builder fixes it (461 T120; US4, FR-004 as amended 2026-11-28: "lines no test reaches, a lint,
     /// a format"): a file the cover step lists, or a crate's red `lint` or `format` line. Read from the KIND, not the unit's words:
-    /// a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red.
+    /// a crate's red `cover-run` line is a failed run - a failing test under coverage - and no such red. And a first-pass row a
+    /// fix-up fixes ([`fixable`], 462 T627).
     #[must_use]
     pub fn one_pass(&self) -> bool {
         match &self.kind {
@@ -149,7 +157,18 @@ impl Red {
             Kind::Crates(_) => ONE_PASS
                 .iter()
                 .any(|s| self.unit.strip_suffix(s).is_some_and(|u| u.ends_with(' '))),
+            Kind::Row(text) => fixable(text),
             _ => self.rides(),
+        }
+    }
+
+    /// A first-pass row's whole text (the unit cuts it to [`ROW_CUT`] characters); none for any other unit (462 T627: the fix-up's
+    /// brief carries a refusal whole).
+    #[must_use]
+    pub fn row_text(&self) -> Option<&str> {
+        match &self.kind {
+            Kind::Row(text) => Some(text),
+            _ => None,
         }
     }
 
@@ -168,6 +187,15 @@ impl Red {
     pub fn row_naming(&self, change: &Change) -> bool {
         matches!(&self.kind, Kind::Row(text) if !text.starts_with(HOLD)) && touches(self, change)
     }
+}
+
+/// Whether a first-pass row is one a fix-up's one pass fixes (462 T627): a `push-checks` row whose every refusing row is of
+/// [`FIXABLE`] - read by those rows, which `push-checks` writes whole after its cut output, never by the paths the cut may lose.
+fn fixable(text: &str) -> bool {
+    let mut refusing = text.split(REFUSING).skip(1).peekable();
+    text.starts_with(PUSH_ROW)
+        && refusing.peek().is_some()
+        && refusing.all(|r| FIXABLE.iter().any(|f| r.starts_with(f)))
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

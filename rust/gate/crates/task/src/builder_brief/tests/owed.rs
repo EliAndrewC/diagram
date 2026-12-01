@@ -111,3 +111,23 @@ fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified
     assert!(held, "{}", r.stdout);
     drop(dir);
 }
+
+/// 462 T627: a fix-up owed by a first-pass refusal names each refusing row whole in its block, one a line - its unit cuts it, and
+/// lane-63's cut lost the path it named; a fix-up with none adds nothing.
+#[test]
+fn a_fix_up_owed_by_a_refusal_names_its_rows_whole() {
+    let r = l7r_shared::builder_queue::repairs::Repair {
+        kind: "fixup".to_owned(),
+        units: vec!["first-pass push-checks: cut".to_owned()],
+        refused: "push-checks: one whole row\nplan-gate.sh: another".to_owned(),
+        ..Default::default()
+    };
+    let line = super::super::repair_line(&r, std::path::Path::new("/nowhere"));
+    assert!(line.ends_with("\nREFUSED by make land's first pass, whole: push-checks: one whole row\nREFUSED by make land's first pass, whole: plan-gate.sh: another"), "{line}");
+    let none = l7r_shared::builder_queue::repairs::Repair {
+        refused: String::new(),
+        ..r
+    };
+    let line = super::super::repair_line(&none, std::path::Path::new("/nowhere"));
+    assert!(!line.contains("REFUSED"), "{line}");
+}

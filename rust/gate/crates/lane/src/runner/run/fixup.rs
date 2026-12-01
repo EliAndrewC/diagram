@@ -73,6 +73,8 @@ mod stuck;
 pub const REF: &str = "refs/l7r/batch/";
 /// The fix-up entry's kind and `why`.
 pub const KIND: &str = "fixup";
+/// The fix-up entry's key holding its first-pass rows whole (462 T627), as the queue's reader takes it.
+const REFUSED: &str = l7r_shared::builder_queue::repairs::REFUSED;
 /// The reds the `owed` line names before "(+k more)": the line `make lane-wait` prints stays one line (a GUESS knob, a reading aid).
 const NAMED: usize = 5;
 
@@ -103,10 +105,37 @@ pub(super) fn held(out: &Redden) -> bool {
     only && (out.verdict != Verdict::Unplaced || !riding(out).is_empty())
 }
 
-/// The owed guard messages among `out`'s units (464 T142, `Red::rides`): one-pass units read by their unit's form.
+/// The one-pass units of `out` the fix-up answers wherever the record places them, read by their unit's form: the owed guard
+/// messages (464 T142, `Red::rides`) and the first-pass rows a fix-up fixes (462 T627, only those of the rows are one-pass).
 fn riding(out: &Redden) -> Vec<&String> {
-    let rides = |u: &&String| u.starts_with(attribute::MESSAGE_UNIT);
+    let rides =
+        |u: &&String| u.starts_with(attribute::MESSAGE_UNIT) || u.starts_with(attribute::ROW_UNIT);
     out.one_pass.iter().filter(rides).collect()
+}
+
+/// A FIRST-PASS REFUSAL A FIX-UP CAN FIX OWES IT (462 T627; batch lane-63, 2026-12-01: its first pass refused on spec-lint in
+/// 358 T05's own research.md beside the open finding f99, a row naming no change - its path lost to the refusal's cut - so the
+/// runner stopped, no fix-up owed, `make builder-next` offering no repair, 89 minutes until the session's direct route): true
+/// where every row `rows` of batch `id`'s refusal naming no change is one a fix-up fixes (`attribute::Red::one_pass`), every
+/// unit of the red `red` is one-pass, and the batch's one fix-up is not spent - the red is then read as a red, and [`owed`] asks
+/// the fix-up with the rows whole in its entry. Any other such refusal stops the runner as before: a row no fix-up fixes, a red
+/// of another kind beside it (the algorithmically easier route: no ejection is read past a refusal), a spent fix-up, a halving
+/// (the caller's: a prefix's refusal is no red it seeks).
+pub(super) fn refused(l: &Lane, id: &str, rows: &[String], red: &Redden) -> bool {
+    let one = |u: &String| red.one_pass.contains(u);
+    !rows.is_empty() && rows.iter().all(one) && red.units.iter().all(one) && !Fix::read(l, id).spent
+}
+
+/// The whole text of each first-pass row among `units` that the attempt file `attempt` holds (the unit cuts it): what the fix-up's
+/// entry carries for its brief (462 T627), one row a line; empty where none.
+fn rows_whole(tree: &Path, attempt: &str, units: &[String]) -> String {
+    let output = std::fs::read_to_string(attempt).unwrap_or_default();
+    let reds = attribute::reds(&[], ("", ""), tree, &output);
+    reds.iter()
+        .filter(|r| units.contains(&r.unit))
+        .filter_map(attribute::Red::row_text)
+        .collect::<Vec<_>>()
+        .join("\n")
 }
 
 /// The owed guard messages of `out` the record places on no one change: none the run's ejection answers.
@@ -117,7 +146,7 @@ fn unplaced_messages(out: &Redden) -> Vec<String> {
     };
     riding(out)
         .into_iter()
-        .filter(|u| !on_one(u))
+        .filter(|u| u.starts_with(attribute::MESSAGE_UNIT) && !on_one(u))
         .cloned()
         .collect()
 }
@@ -488,7 +517,14 @@ pub(super) fn owed(
         units: out.units.clone(),
         attempt: out.attempt.clone(),
     };
-    let r = repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
+    // a first-pass row's whole text, which its unit cuts, for the brief (462 T627)
+    let whole = rows_whole(tree, &out.attempt, &out.units);
+    let keys: Vec<(&str, &str)> = [(REFUSED, whole.as_str())]
+        .into_iter()
+        .filter(|(_, v)| !v.is_empty())
+        .collect();
+    let now = l7r_gate_core::record::repo::utc_now();
+    let r = repairs::file_with(l.common, &now, &entry, &keys)?;
     // the brief of its builder, as the queue offers the entry (461 T155: `l7r_shared`'s reader, one wording for both)
     let brief = l7r_shared::builder_queue::repairs::Repair {
         id: r.clone(),

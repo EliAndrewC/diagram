@@ -379,7 +379,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
             review::Ask::Owed => return Ok(()),
             review::Ask::Land => {
                 runs += 1;
-                land(l, id, &tree, &set, runs)?
+                land(l, id, &tree, &set, (runs, false))?
             }
             review::Ask::Red(r) => {
                 runs += 1;
