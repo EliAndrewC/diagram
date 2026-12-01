@@ -48,6 +48,9 @@
 - [x] T26 [bugfix] the tier-cycle agent can return before its own spec-fidelity reply arrives ('the spec-fidelity reviewer has not replied yet ... I'll wait for the same task to notify again', lane-71's fix-up check, 2026-12-01): the reviewer's completion then wakes the coordinating session, not the tier-cycle, so the reply is never recorded and the batch waits unreviewed - lane-71 sat over an hour with 29 hand-ins behind it until the session's direct route. tier-cycle dispatches its spec-fidelity in the foreground (or waits on it) and returns only after make tier-review records the reply; its agent file says so
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T29 make static's 17 steps run side by side (468 T17) but the lane must SEE each step's red the moment that step ends, not when the last step ends: the GM 2026-12-01, 'is it better than having them report in parallel?'. scripts/gates/static-run.sh writes each step's result as it finishes (one Phase-style line naming the step, pass or red, and for a red its first findings), and 468 T18's stream (runner/run/stream.rs, reading the attempt's output and Phase lines every L7R_LANE_STREAM_S) treats each as its own unit, so a lint red owes the fix-up within seconds while coverage and the tests still run. Measure: on one red batch, the seconds from the lint step's end to the fix-up being owed, before and after (observed, method: the lane log's times)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T30 a fix-up owed early beside an owed tier review (468 T25, rust/gate/crates/lane/src/runner/run/stream.rs, snapshot/review.rs beside_if) answers only the gate's reds: a RED reply recorded after it is never appended to that repair (its entry's units, brief and a one-line wake), so the fix-up's check bundles findings its builder never saw, leaves them OPEN and the finding's change is ejected where 464 T66 asked one fix-up for both sets - append the reply's units to the owed repair when it is recorded (with 468 T20's appending)
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
@@ -59,5 +62,8 @@
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T34 [bugfix] spec-fidelity, dispatched by tier-cycle on lane-71's fix-up check, ended its own turn on its own background work ('I'll wait for the background task's completion notification.', 306 s in), sending an interim notice with no verdict - the trigger of 468 T26's lost reply; a reviewer with nothing else to do waits on its own runs in its turn (timeout 170 tail --pid, as builders do, 464 T86) - .claude/agents/spec-fidelity.md
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T36 [bugfix] make builder-done's one commit swept a background make task-add's uncommitted write in the same tree into a task's hand-in (463 T90's hand-in 4f5877ceb4 carried a duplicate T103, 2026-12-01): builder-done commits only the paths the task changed and its own records, never a tasks.md or plan.md task line it did not write; a stray write is named in the hand-in's output and left out
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
