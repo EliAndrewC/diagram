@@ -439,3 +439,30 @@ fn a_loop_past_the_cap_is_judged_value_by_value() {
     let from_tmp = classes(&pair, "/tmp", &m);
     assert!(from_tmp.contains(&"main"));
 }
+
+/// 467 T19 (451 T144): a default the shell takes for an assigned name. `D=; echo x > ${D:-<mirror>/x}/f` from `/tmp` writes the
+/// mirror's `x/f`, as bash does (`:-` and `:=` take the default for an empty value, `-` and `=` only for an unset one); the walk read
+/// it as `/f`, elsewhere, since the binding dropped the default of a name the command assigns (measured 2026-11-22, T91's probe).
+#[test]
+fn an_assigned_names_default_is_judged_by_its_value() {
+    let (_d, m, _c) = mirror("assigned-default");
+    let named = |p: &str| at(p, "elsewhere", "named");
+    let mirror_x = at(&format!("{m}/x/f"), "main", "named");
+    for (cmd, want) in [
+        (format!("D=; echo x > ${{D:-{m}/x}}/f"), mirror_x.clone()),
+        (format!("D=; echo x > ${{D:={m}/x}}/f"), mirror_x.clone()),
+        (format!("D=''; touch \"${{D:-{m}/x}}/f\""), mirror_x.clone()),
+        (format!("D=; echo x > ${{D-{m}/x}}/f"), named("/f")),
+        (format!("D=/s/e; echo x > ${{D:-{m}/x}}/f"), named("/s/e/f")),
+        ("D=; echo x > ${D:-/s/d}/f".to_owned(), named("/s/d/f")),
+    ] {
+        assert_eq!(writes(&cmd, "/tmp", &m), [want], "{cmd}");
+    }
+    // a name assigned twice is judged at each value: the empty one takes the mirror default
+    let twice = format!("D=/s/a; D=; echo x > ${{D:-{m}/x}}/f");
+    assert_eq!(
+        writes(&twice, "/tmp", &m),
+        [named("/s/a/f"), mirror_x],
+        "{twice}"
+    );
+}

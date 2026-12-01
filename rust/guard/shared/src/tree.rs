@@ -111,7 +111,12 @@ pub(super) fn is_word(c: char) -> bool {
 }
 /// A word character beyond ASCII (`is_word`); no gate, a character `is_word` holds alone reaches it.
 static WORD: Lazy = Lazy::new(|_| true, || re(r"^\w$"));
-static VAR: Lazy = Lazy::new(|t| t.contains('$'), || re(r"\$\{(\w+)\}|\$(\w+)"));
+/// A read: `${NAME}`, `$NAME` or (467 T19) `${NAME<op>WORD}` with a default op `-`, `:-`, `=`, `:=` (groups 3 to 5), its word
+/// one the walk holds whole - no brace, `$` or backquote, a nested read resolved by the pass before.
+static VAR: Lazy = Lazy::new(
+    |t| t.contains('$'),
+    || re(r"\$\{(\w+)\}|\$(\w+)|\$\{(\w+)(:?[-=])([^{}$`]*)\}"),
+);
 /// A `\` and the newline after it, which bash drops so the line goes on, past an even run of `\` before it - an escaped backslash,
 /// after which the newline ends the command (451 T79: the walk read `cp /tmp/a \` and the mirror's `b` on the next line as two
 /// commands, the write of `b` unseen, observed 2026-11-21). It was `(?<!\\)((?:\\\\)*)\\\n`: the lookbehind is read by `joined`,
@@ -298,10 +303,20 @@ fn substituted(token: &str, env: &Env, home: &str) -> String {
         }
         token = VAR
             .replace_all(&token, |c: &Captures| {
-                let name = c.get(1).or_else(|| c.get(2)).map_or("", |m| m.as_str());
-                env.get(name)
-                    .cloned()
-                    .unwrap_or_else(|| c.get(0).map_or("", |m| m.as_str()).to_owned())
+                let read = c.get(0).map_or("", |m| m.as_str());
+                let Some(name) = c.get(1).or_else(|| c.get(2)).or_else(|| c.get(3)) else {
+                    return read.to_owned();
+                };
+                let Some(value) = env.get(name.as_str()) else {
+                    return read.to_owned();
+                };
+                // a default (467 T19): `:-` and `:=` take it for an empty value, `-` and `=` only for an unset one, as bash does
+                match (c.get(4), c.get(5)) {
+                    (Some(op), Some(word)) if value.is_empty() && op.as_str().starts_with(':') => {
+                        strip_quote_chars(word.as_str()).to_owned()
+                    }
+                    _ => value.clone(),
+                }
             })
             .into_owned();
     }

@@ -624,6 +624,9 @@ fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> 
         (_, Some(v)) => v,
         _ if cut => format!("$(dirname ${{{name}}})/{UNREAD}"),
         (Bound::Kept, _) if op.is_empty() => return None,
+        // a default kept for the walk to judge by the value it holds (467 T19): dropping it read `D=; echo x > ${D:-<mirror>/x}/f`
+        // as `/f`, where bash writes the mirror's `x/f`; `substituted` takes it as bash does
+        _ if default.is_some() => format!("${{{name}{op}}}"),
         _ => format!("${{{name}}}"),
     };
     (new != text[r.start..r.end]).then_some(new)
