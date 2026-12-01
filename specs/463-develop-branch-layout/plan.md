@@ -3,10 +3,13 @@
 **Branch**: none (main, in the session clone `diagram-backlog` until step 8 moves the coordinator out of it) | **Date**:
 2026-12-01 | **Spec**: `specs/463-develop-branch-layout/spec.md`
 
-**Input**: `spec.md` (FAITHFUL, 2026-11-28: the started-now amendment's round 2, after the first spec's round 3), `request.md`
-(the GM's words of 2026-11-28, read whole), and the GM's go-ahead of 2026-12-01, recorded in feature 466's `request.md` ("The
-GM's request"), verbatim: "Yeah, let's definitely do the develop branch layout, with the ten open bug fixes interleaved beside
-it." That go-ahead is not in this feature's `request.md`; this plan does not add it there.
+**Input**: `spec.md` (FAITHFUL, 2026-11-28: the started-now amendment's round 2, after the first spec's round 3; amended
+2026-12-01, its out-of-date line on origin restated, that amendment's review owed in this cycle), and `request.md`, read whole:
+the GM's words of 2026-11-28 and "The GM's request (2026-12-01)" - his go-ahead, verbatim: "Yeah, let's definitely do the
+develop branch layout, with the ten open bug fixes interleaved beside it"; his priority words: "I do think that that one is a
+higher priority than the rest"; and his words on feature size: "I worry that that is too many tasks for a single feature.
+because I think that we can run into issues when features grow too large" (both 2026-12-01; the second shapes `tasks.md`, The
+sizing below).
 
 ## Summary
 
@@ -32,8 +35,17 @@ three kinds of step, in this order:
 (`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 141 code files and about 230 test
 files that hold the old shape, so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
 those files' own tests) and at most three jobs, each tagged `research: rendering` (tooling). The units of a step run in the pool at once,
-but for the chains a step names (units of one module, which share a suite, land in order), beside the ten open bug fixes (466's request). Steps 7, 8, 12 and 13 are operations
+but for the chains a step names (units of one module, which share a suite, land in order), beside the ten open bug fixes (the GM,
+2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
+
+**From steps to tasks: a rolling `tasks.md`.** The units come to about 146 tasks, which the GM, 2026-12-01, judged "too many
+tasks for a single feature". So `tasks.md`, written after this plan's review is FAITHFUL (not now), is a ROLLING plan (the
+session's ruling of 2026-12-01 on his words, not his own form): it writes in full only the tasks of the first steps that can
+land on their own, up to about 30 tasks (a GUESS knob, the session's figure), and for every later step one task line, "write
+step N's tasks when step N-1 lands". Counted from the units below, that is steps 1 and 2 in full (U1, L0, G1 to G7, H1 to H15:
+24 tasks; step 3's 27 more would pass 30), and one such line for each of steps 3 to 13. The plan stays whole: every step's units
+stay named here, and each later step's tasks are written from them when its line comes due.
 
 **The one pause.** The cutover (step 8) is the only step that stops anything: handouts pause until the old pool's trees are free
 (D7) and the lane is held between batches for the cutover's minutes. It is named here as the one exception to "no step leaves
@@ -121,8 +133,9 @@ scratch world first (step 6) and on the live layout second (steps 7, 8, 12, 13),
   builders' trees made anew off `/diagram`, their caches cold and counted, where keeping the old paths would keep the session's
   name in every tree; (e) D5 - "No feature branches" (the GM 2026-07-27) stands for a session; only the pool's handout makes a task
   branch; (f) D7 - the cutover waits for the old pool's trees to be free, US3's "or the move waits for it", and is the one pause
-  (Summary); (g) D8 - a clone other than the coordinator's is parked only when its work is found elsewhere, else the GM is told.
-  None drops a requirement.
+  (Summary); (g) D8 - a clone other than the coordinator's is parked only when its work is found elsewhere, else the GM is told;
+  (h) The sizing - `tasks.md` rolling, steps 1 and 2 in full and one line for each later step, the session's ruling on his "too
+  many tasks for a single feature" (2026-12-01), the cap of about 30 a GUESS. None drops a requirement.
 - **XVII**: N/A - no README.
 - **XVIII**: PASS - each new refusal (the handout paused for the cutover, an edit in the parked clone, a hand-made `task/` branch, a
   removal of a tree holding work, a `layout-move` whose precondition fails) ships with a test that fails when the refusal is
@@ -236,7 +249,8 @@ before it is run (GUESS: under one task's length, about an hour, a figure to be 
 log --oneline origin/main..HEAD | wc -l`; its remote-tracking ref may be stale), and `/diagram/.clones/diagram-backlog-pages` is a
 clone whose remote `backlog` is the session clone. Step 1 settles, for each, whether its work is reachable from `origin`. A clone
 whose work all is is parked with the session clone (step 12); one that holds work found nowhere else is named to the GM in step
-1's record and left standing until he rules - parked, never deleted, by this feature. The pages clone's remote is re-pointed at
+1's record and left standing until he rules - parked, never deleted, by this feature. For `diagram-research` the question is
+put to him now (Open questions, below). The pages clone's remote is re-pointed at
 `/diagram` in step 8, its role kept.
 
 ## FR-007's four places
@@ -270,6 +284,10 @@ built from `develop` within minutes (464 T62).
   log): the hand-in `7409c9b13b` (358 T08 T15, on `staging`) was the correctness tier's snapshot `check-479` at 12:06:56Z, its
   run green and `develop` moved at 12:07:44Z, the lane's batch `lane-66` (mode `snapshot`) at 12:18:39Z and landed on `main` at
   13:17:15Z (`git merge-base --is-ancestor 7409c9b13b origin/main`). The unit writes that trace in `migration.md` (SC-006).
+  Also the research-pointer check's fix, to be filed in feature 467: the check misreads the gate's research crate's source
+  path (`rust/gate/crates/research/src`) when a slash follows it, taking it for the retired research page directory, and step
+  1's census, recorded in `migration.md`, names files in that crate. Until the fix lands, this plan and its tasks write that path
+  without a trailing slash.
 - **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and both census commands (below) re-run, their counts
   recorded; (2) the inventory: every entry of the clone's git directory and of `/diagram/.clones/`'s dot entries with its rule
   (FR-007), every cache's size, the disk free, and each census document classed current or history; (3) the other clones (D8),
@@ -478,8 +496,9 @@ built from `develop` within minutes (464 T62).
 
 ### Step 12 - the clone and the old trees parked (one unit)
 
-- **Precondition**: step 11 landed; for each old tree and each clone D8 parks, `make layout-check` shows its tree clean and its
-  every commit reachable from a ref of `/diagram` or `origin`.
+- **Precondition**: step 11 landed (a clone the GM has not ruled on, `diagram-research` among them until he answers Open
+  questions' Q1, is left standing and does not hold the step); for each old tree and each clone D8 parks, `make layout-check`
+  shows its tree clean and its every commit reachable from a ref of `/diagram` or `origin`.
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
   clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
@@ -499,6 +518,16 @@ built from `develop` within minutes (464 T62).
 - **Pipeline after**: unchanged. **Rollback**: none - which is why the precondition reads every ref first; a restore would need
   only a clone of `origin`, which holds every commit.
 
+## Open questions
+
+- **Q1, for the GM - `diagram-research`'s 34 commits (SC-002).** `/diagram/.clones/diagram-research` holds 34 commits not on
+  its `origin/main` (observed 2026-12-01, method: `git log --oneline origin/main..HEAD | wc -l` in that clone; its `origin/main`
+  last fetched 2026-11-24, so some may since have reached `main`). SC-002's "no session clone exists" is met only once that clone
+  is gone, and D8 parks it only when its work is found elsewhere. The question to him: what becomes of the commits that are found
+  nowhere else, and so of that clone - parked once they are kept somewhere, or left standing with SC-002 read as met without it?
+  The session puts it to him. It blocks no step: step 1 settles which of the 34 are found elsewhere, and step 12 parks the
+  session clone and leaves this one standing until he rules.
+
 ## Project Structure
 
 ### Documentation (this feature)
@@ -506,10 +535,10 @@ built from `develop` within minutes (464 T62).
 ```text
 specs/463-develop-branch-layout/
 ├── request.md     # the GM's words (never edited)
-├── spec.md        # FAITHFUL
+├── spec.md        # FAITHFUL 2026-11-28; amended 2026-12-01, its review owed
 ├── plan.md        # this file
 ├── migration.md   # the migration's record, begun by step 1, appended by each step before it lands
-└── tasks.md       # from this plan, once its review is FAITHFUL
+└── tasks.md       # from this plan, once its review is FAITHFUL; rolling: steps 1 and 2 in full, one line for each later step
 ```
 
 ### Source code (repository root)

@@ -13,16 +13,18 @@ the main checkout)
 
 ## Why
 
-The GM's words are `request.md`, whole, and for his decision on the three branches the last blocks of feature 461's `request.md`. In short: a clone named after its session is "a weird historical artifact of how we got
-here"; it dates from several sessions working at once (GM 2026-09-07, feature 197), and one coordinating session a container needs
+The GM's words are `request.md`, whole, and for his decision on the three branches feature 461's `request.md`, its sections
+of 2026-11-28 (evening) from "option 3, as three branches" on. In short: a clone named after its session is "a weird
+historical artifact of how we got here"; it dates from several sessions working at once (GM 2026-09-07, feature 197), and one coordinating session a container needs
 none of it. He may point other people, or his day-job sessions, at this repository, and a standard, idiomatic layout serves them
 where a one-off does not. He asked whether a `develop` branch - builders landing into it, it performing the second tier of landing
 into `main` - is the more standard way to do what feature 461 does, and said then that it was a question, not a decision.
 
 That evening he decided both halves. The process: three branches, feature 461's FR-012 ("let's go with option 3"). The layout
-(`request.md`, its last section): "whether we are now even going to be working out of a clone of our main checkout, or if we are
-simply just going to be working out of our main checkout, and that all of the work trees are created off of that. I assume that
-that is what we will be doing, just since that sounds more standard"; and, told the layout was this feature's and not started,
+(`request.md`, "The GM, 2026-11-28 (evening): do all of it now - the layout with the three branches"): "whether we are now
+even going to be working out of a clone of our main checkout, or if we are simply just going to be working out of our main
+checkout, and that all of the work trees are created off of that. I assume that that is what we will be doing, just since
+that sounds more standard"; and, told the layout was this feature's and not started,
 "I think that having all of that happen as part of this build rather than later makes sense. I had asked for it as a separate
 feature back when we weren't going to be doing any of this. But since we're doing it now, we might as well just do all of it now,
 right?"
@@ -31,8 +33,11 @@ right?"
 
 Feature 461 (FR-012, US7, its task T126) builds the process: `staging` and `develop`, the correctness tier between
 them, the `develop` to `main` tier, the two base knobs and the tiers' knobs, the counts under both settings, and - by the GM's
-words after that, the same evening (the last section of 461's request file) - a backup push of `staging` and `develop` to
-origin only when work has stood without reaching `main`, if at all; 461 owes it in T126's plan, which has not landed. This feature designs none of that.
+words after that, the same evening (461's request file, "The GM, 2026-11-28 (evening): the staged branches pushed as backups
+only when work is stuck, if at all") - a backup push of `staging` and `develop` to origin only when work has stood without
+reaching `main`, if at all. That push is built (461 T145, `rust/gate/crates/land/src/land/backup.rs`), and `staging` and
+`develop` are on origin today, at the commits its record `l7r-lane/backup-push.json` names (observed 2026-12-01, method: `git
+ls-remote origin staging develop` against that record). This feature designs none of that.
 
 This feature builds the layout those branches live in: where the repository is checked out, where each worktree hangs, what the
 coordinating session's workspace is, and every guard, script and document that names the old layout (FR-002, FR-004), with the
@@ -178,8 +183,9 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 
 - Several coordinating sessions at once in one container (the case the session-named clone was built for).
 - Feature 461's own tasks, T120 and FR-012's among them, which 461 builds; this feature changes none of them.
-- Whether and when `staging` and `develop` are pushed to origin: feature 461's, owed by its T126 plan (not yet landed), by the GM's words
-  in the last section of 461's request file, quoted under The layout.
+- Whether and when `staging` and `develop` are pushed to origin: feature 461's backup push (built; both on origin today, as
+  stated under What feature 461 carries), by the GM's words in 461's request file, "The GM, 2026-11-28 (evening): the staged
+  branches pushed as backups only when work is stuck, if at all", quoted under The layout.
 
 ## Review history
 
@@ -204,3 +210,6 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-11-28 (evening), the second amendment's round 1 (spec-fidelity): CHANGES REQUIRED, 2 items (the citation of 461's plan
   D16, not landed; SC-006 missing FR-008's last clause), applied.
 - 2026-11-28 (evening), the started-now amendment's round 2: FAITHFUL.
+- 2026-12-01: amended - the backup push of `staging` and `develop` restated to today's state (built, both on origin), in place
+  of "owed by T126's plan, not landed"; the "last section" and "last blocks" pointers to the two request files restated as
+  their headings, both files having grown since. Owes its own review pass.
