@@ -41,25 +41,27 @@ The engine is Rust (features 444, 449); the Python modules the entries name are 
 So an item whose behavior lives in a parked stage cannot be re-measured or built on today's engine. The dike ponds and the polder
 ring's corners are drawn by live code today: Kuwabata's record's `ink_classes` hold `fish pond`, `fry pond`, `mulberry dike`,
 `pond canal`, `drainage ditch` and `perimeter dike`, drawn by `rust/phases/src/field/landuse.rs` (the ponds) and
-`rust/phases/src/field/polder.rs` with `rust/phases/src/driver/polder.rs` and `driver/toe.rs` (the ring and its toes). Every
-other item is held (the Held section), with no requirement here, on the evidence below.
+`rust/phases/src/field/polder.rs` with `rust/phases/src/driver/polder.rs` (the ring and its pond canals, `e_toe` among them).
+Every other item is held (the Held section), with no requirement here, on the evidence below.
 
 **The split's search** (2026-12-01, in this clone): each pool hamlet's `<name>.driver.json`, its `ink_classes` (what the map
-drew), and `grep -rli <term> rust/phases/src rust/parked/src --include=*.rs` for the terms `privy`, `bath`, `kosatsu`,
-`notice`, `board`, `connector`, `dry_exit`, `rejoin`, `carry_on`, `carri`, `bund`, `homestead`, `grove`, `belt`, `windward`,
-`lane`. "No hit" below means no file under `rust/phases/src`; the parked files named are among the hits, not all of them. No
-record's `ink_classes` holds a house, privy, bath, notice board, lane, connector, belt or farm grove.
+drew); and, per term and per tree, `grep -rli <term> rust/phases/src --include=*.rs | wc -l` and the same over
+`rust/parked/src`. Files hit, live / parked: `privy` 0 / 15, `bath` 0 / 8, `connector` 0 / 17, `dry_exit` 0 / 9, `rejoin`
+0 / 2, `carry_on` 0 / 0, `kosatsu` 1 / 0, `notice` 1 / 1. The broad terms `homestead` (5 / 35), `grove` (6 / 29), `belt`
+(10 / 2) and `lane` (28 / 55) hit live code too, so they are not taken as evidence; the rows that need a house, a lane, a grove
+or a belt rest on the `ink_classes`. No record's `ink_classes` holds a house, privy, bath, notice board, lane, connector, belt
+or farm grove. The parked files named below are among the hits, not all of them.
 
 | Held item | What it needs, not drawn today | Where its code lives |
 |---|---|---|
-| The privy's sun-side share | privies and the houses they are measured from | `privy`: no hit live; parked `rust/parked/src/homesteads/fixtures.rs` and others under `homesteads/` |
-| The bath beside the main door | bath rooms and the houses' work yards | `bath`: no hit live; parked `rust/parked/src/homesteads/fixtures.rs`, `bundle.rs`, `lots.rs` |
-| Sawada's entrance board | the board and the connector it stands on | live, only `rust/phases/src/driver/plan.rs` rolls the knob `kosatsuba_siting` (line 72) and names the board's siting in its knob table; nothing live draws a board. The route from the board's handover is parked `rust/parked/src/law/routes.rs`; `connector`: no hit live, parked `rust/parked/src/ways/track.rs` (`connector`) |
-| The walk ratio | houses and the way graph | `homestead` and `lane` hit live code only as the plan's knobs, the band's homestead ground and the seat's way-out clearances, nothing drawn as a house or a way; the houses are parked `rust/parked/src/homesteads.rs`, the ways `rust/parked/src/ways/` |
-| 359, the grove and the strip | far-row farms, which are homesteads | `grove` hits live code only as the plan's knobs and the band's ground; the farm's grove is parked `rust/parked/src/homesteads/row_seat.rs`, `wood.rs` |
-| 359, the spur's precision | lane points | `carry_on`: no hit in either tree (its port not identified by that name); `bund`, the entry's module, no hit live, parked `rust/parked/src/ways/track.rs`, `route.rs` and others |
-| 360, the tree run | the rejoin of a run across water | `rejoin`: no hit live; parked `rust/parked/src/law/tree.rs` (`rejoined`, line 75) |
-| 362, the connector | the connector's bearing search and the belt it leaves through | `connector` and `dry_exit`: no hit live; parked `rust/parked/src/ways/dry_exit.rs` (`connector_dry_exit`), `ways/through.rs` (`connector_through`), `ways/track.rs`. `belt` and `windward` hit live code only as the seat's room for a belt (`rust/phases/src/seat.rs`), no belt drawn; live `rust/phases/src/seat/exit.rs` finds the seat's dry way out and draws none |
+| The privy's sun-side share | privies and the houses they are measured from | `privy`: no live hit; parked `rust/parked/src/homesteads/fixtures.rs` and others under `homesteads/` |
+| The bath beside the main door | bath rooms and the houses' work yards | `bath`: no live hit; parked `rust/parked/src/homesteads/fixtures.rs`, `bundle.rs`, `lots.rs` |
+| Sawada's entrance board | the notice board and the connector it stands on | `kosatsu` and `notice` hit live only `rust/phases/src/driver/plan.rs` (the knob `kosatsuba_siting` rolled, line 72; the knob table, line 17); no record draws a notice board. Parked: `rust/parked/src/law/routes.rs` (the route from the notice board's handover). `connector`: no live hit; parked `rust/parked/src/ways/track.rs` (`connector`) |
+| The walk ratio | houses and the way graph | no house and no lane in any record's `ink_classes`; the houses are parked `rust/parked/src/homesteads.rs`, the ways `rust/parked/src/ways/` |
+| 359, the grove and the strip | far-row farms, which are homesteads | no farm grove and no house in any record's `ink_classes`; the farm's grove is parked `rust/parked/src/homesteads/row_seat.rs`, `wood.rs` |
+| 359, the spur's precision | lane points | no lane in any record's `ink_classes`; `carry_on`: no hit in either tree |
+| 360, the tree run | the rejoin of a run across water | `rejoin`: no live hit; parked `rust/parked/src/law/tree.rs` (`rejoined`, line 75) |
+| 362, the connector | the connector's bearing search and the belt it leaves through | `connector` and `dry_exit`: no live hit; parked `rust/parked/src/ways/dry_exit.rs` (`connector_dry_exit`), `ways/through.rs` (`connector_through`), `ways/track.rs`; no belt in any record's `ink_classes`. Live `rust/phases/src/seat/exit.rs` finds the seat's dry way out and draws none |
 
 ## User Scenarios & Testing
 
