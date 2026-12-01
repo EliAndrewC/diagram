@@ -72,3 +72,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T33 walk_scripts (467 T02) reads a script's text only from a cat > P heredoc or the file at the call: a script written by tee P <<EOF is not read and fails open, one appended (cat >> P <<EOF) is read as the heredoc's body alone, and a script run that writes through sys.argv is not placed by 451 T89's argv_places (applied to -c programs only); met 0 times in T02's tests, unmeasured over the corpora (rust/guard/shared/src/tree/python.rs heredoc_written, script_program; tree.rs walk_text)
       research: rendering
+- [ ] T34 shared::tree::python::with_argv binds a program's argv only after a -c program or a stdin '-': a script file's program (467 T02's script_program, python3 script.py $C) and a stdin '-' behind a flag taking its own word (-W x -) keep a sys.argv root unread, and a one-line -c root bound after ';' is not rewritten (program::argv_rooted reads whole lines) - each fails open as before 467 T06; none met in T06's finding, not measured in the corpus
+      research: rendering

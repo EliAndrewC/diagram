@@ -381,6 +381,89 @@ mod tests {
         assert!(written("echo a > f.md", "", "").is_empty());
     }
 
+    /// 467 T06 (451 T110's measurement, 2026-11-21, toolu_01Lx6bv5ndC6P344KgUiTqyw): a program's root bound once at its top from its
+    /// shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
+    #[test]
+    fn a_root_the_program_takes_from_its_argument_places_the_files_written_onto_it() {
+        let dir = TempDir::new("written-argv-root");
+        let d = dir.path().to_string_lossy().into_owned();
+        let crates = dir.path().join("c/rust/gate/crates");
+        std::fs::create_dir_all(crates.join("plan/src/plan")).unwrap();
+        std::fs::create_dir_all(dir.path().join("elsewhere")).unwrap();
+        for f in ["plan/src/plan/lint.rs", "plan/src/plan.rs"] {
+            std::fs::write(crates.join(f), "x").unwrap();
+        }
+        let body = "import sys, pathlib\nr = pathlib.Path(sys.argv[1])\ndef sub(rel, a, b):\n    p = r / rel\n    s = p.read_text()\n    p.write_text(s.replace(a, b))\nsub('plan/src/plan/lint.rs', 'x', 'y')\nsub('plan/src/plan.rs', 'x', 'y')\n";
+        let want = [
+            format!("{d}/c/rust/gate/crates/plan/src/plan/lint.rs"),
+            format!("{d}/c/rust/gate/crates/plan/src/plan.rs"),
+        ];
+        let named = |cmd: &str| -> Vec<String> {
+            written(cmd, &format!("{d}/elsewhere"), "")
+                .into_iter()
+                .filter(|p| p.contains("/crates/"))
+                .collect()
+        };
+        let finding = format!("C={d}/c/rust/gate/crates; python3 -I - $C <<'EOF'\n{body}EOF");
+        assert_eq!(named(&finding), want);
+        // the word as written, a relative one where the shell stands, and `-c`'s program the same
+        assert_eq!(
+            named(&format!(
+                "python3 - {d}/c/rust/gate/crates <<'EOF'\n{body}EOF"
+            )),
+            want
+        );
+        assert_eq!(
+            named(&format!(
+                "cd {d}/c && python3 - rust/gate/crates <<'EOF'\n{body}EOF"
+            )),
+            want
+        );
+        let bare = body
+            .replace("pathlib.Path(sys.argv[1])", "sys.argv[1]")
+            .replace("r / rel", "r + '/' + rel");
+        assert_eq!(
+            named(&format!(
+                "python3 - {d}/c/rust/gate/crates <<'EOF'\n{bare}EOF"
+            )),
+            want
+        );
+        assert_eq!(
+            named(&format!("python3 -c \"{body}\" {d}/c/rust/gate/crates")),
+            want
+        );
+        // an argument the walk cannot bind, or one past the words, places nothing
+        assert!(named(&format!("python3 - $UNSET_X <<'EOF'\n{body}EOF")).is_empty());
+        assert!(named(&format!("python3 - <<'EOF'\n{body}EOF")).is_empty());
+        assert!(named(&format!(
+            "python3 -W x - {d}/c/rust/gate/crates <<'EOF'\n{body}EOF"
+        ))
+        .is_empty());
+        // the reader's own forms: only a root's binding, a whole statement, its word a literal's text
+        let arg = |n: usize| (n == 1).then(|| "/r".to_owned());
+        let rooted = |b: &str| crate::tree::program::argv_rooted(b, &arg).into_owned();
+        assert_eq!(
+            rooted("import sys\nR = Path(sys.argv[1])\n"),
+            "import sys\nR = Path('/r')\n"
+        );
+        for kept in [
+            "R == sys.argv[1]\n",
+            "R = sys.argv[a]\n",
+            "R = sys.argv[2]\n",
+            "R = sys.argv[1] + 'x'\n",
+            "R = sys.argv[1]; open(R, 'w')\n",
+            "  R = sys.argv[1]\n",
+            "R = len(sys.argv)\n",
+        ] {
+            assert_eq!(rooted(kept), kept);
+        }
+        let blank = |_: usize| Some("/a b".to_owned());
+        assert_eq!(
+            crate::tree::program::argv_rooted("R = sys.argv[1]", &blank),
+            "R = sys.argv[1]"
+        );
+    }
+
     /// 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.
     #[test]
     fn a_git_write_names_the_files_it_takes_where_git_runs() {

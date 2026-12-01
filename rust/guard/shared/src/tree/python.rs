@@ -6,7 +6,7 @@ use std::path::Path;
 
 use fancy_regex::Captures;
 
-use super::{py_c, re, resolve, words, Env};
+use super::{program, py_c, re, resolve, words, Env};
 use crate::regex::Lazy;
 
 // Each pattern built only for a text that could match it (`Lazy`, 451 T97): its gate a literal every match holds.
@@ -106,6 +106,28 @@ pub(super) fn program_of<'a>(word: Option<&&str>, programs: &'a [Program]) -> Op
     word.and_then(|w| PROGRAM.captures(w))
         .and_then(|c| c.get(1)?.as_str().parse::<usize>().ok())
         .and_then(|n| programs.get(n))
+}
+
+/// The program a Python segment runs with each root it binds from its shell arguments read as the word the command passes, placed
+/// where the walk places a path (467 T06, `program::argv_rooted`): its argv the words after the `-c` program, or after a stdin `-`.
+pub(super) fn with_argv(
+    body: String,
+    toks: &[&str],
+    env: &Env,
+    home: &str,
+    eff: Option<&str>,
+) -> String {
+    let from = python_c(toks).map(|c| c + 2).or_else(|| {
+        let flags = |t: &&&str| t.starts_with('-') && **t != "-";
+        let at = toks.iter().skip(1).take_while(|t| flags(t)).count() + 1;
+        (toks.get(at) == Some(&"-")).then_some(at + 1)
+    });
+    let after = from.and_then(|f| toks.get(f..)).unwrap_or_default();
+    let word = |n: usize| {
+        let w = py_c::argv_word(n, after, env, home)?;
+        super::path_write(w, env, home, eff).0
+    };
+    program::argv_rooted(&body, &word).into_owned()
 }
 
 /// Whether the word after `python3 -c` carries a program that only reads, run in `eff` (451 T31; anything else is D5's write).

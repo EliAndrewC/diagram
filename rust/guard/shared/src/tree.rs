@@ -29,7 +29,7 @@ pub use class::classify;
 use class::{class_under, TREE_DIRS};
 use python::{
     carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
-    stdin_program, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
+    stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
 };
 use quoted::{blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
@@ -916,6 +916,7 @@ fn walk_text(
             Stdin::None | Stdin::Program(..) => {}
         }
         let first_redirect = writes.len() - redirects(&seg).len(); // `writes_in` puts them last (451 T427)
+        let program = program.map(|b| with_argv(b, &toks, &env, home, eff.as_deref())); // a root from argv (467 T06)
         place(
             &mut targets,
             writes,

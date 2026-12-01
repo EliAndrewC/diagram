@@ -375,6 +375,66 @@ pub fn bound_literals(body: &str) -> Vec<(usize, usize)> {
         .collect()
 }
 
+/// The program with each root it takes from its shell arguments read as the literal the command passes (467 T06, found by 451
+/// T110's measurement, 2026-11-21: 1 of the session's 34,785 Bash calls, `python3 -I - $C <<'EOF'`, `r = pathlib.Path(sys.argv[1])`,
+/// `def sub(rel, ...)` writing `r / rel`, three files of the clone no event line named): a top-level statement of its own, `NAME =
+/// sys.argv[N]`, `Path(sys.argv[N])` or `pathlib.Path(sys.argv[N])`, its `sys.argv[N]` written as `'<word>'`, the word `argv(N)`
+/// gives - the command's word placed as the walk places a path - so `bound` reads it as a root as it reads a literal. A word that
+/// is no literal's text (a quote, a blank, a backslash), one `argv` cannot give, a statement on one line with others (`;`), and a
+/// root bound any other way are left as written: they fail open, as before.
+#[must_use]
+pub fn argv_rooted<'b>(
+    body: &'b str,
+    argv: &dyn Fn(usize) -> Option<String>,
+) -> std::borrow::Cow<'b, str> {
+    if !body.contains("sys.argv[") {
+        return body.into();
+    }
+    let mut out = String::with_capacity(body.len());
+    let mut changed = false;
+    for line in body.split_inclusive('\n') {
+        match argv_root(line).and_then(|(at, len, n)| Some((at, len, argv(n)?))) {
+            Some((at, len, word)) if !word.is_empty() && word.chars().all(in_literal) => {
+                out.push_str(&line[..at]);
+                out.push('\'');
+                out.push_str(&word);
+                out.push('\'');
+                out.push_str(&line[at + len..]);
+                changed = true;
+            }
+            _ => out.push_str(line),
+        }
+    }
+    if changed {
+        out.into()
+    } else {
+        body.into()
+    }
+}
+
+/// Where a line's `sys.argv[N]` starts, its length and N, where the line is a top-level root's binding from it (`argv_rooted`).
+fn argv_root(line: &str) -> Option<(usize, usize, usize)> {
+    let (lhs, rhs) = line.split_once('=')?;
+    let value = rhs.trim();
+    let inner = ["pathlib.Path(", "Path("]
+        .iter()
+        .find_map(|p| value.strip_prefix(p)?.strip_suffix(')'))
+        .unwrap_or(value);
+    let n = inner.strip_prefix("sys.argv[")?.strip_suffix(']')?;
+    let ok = name(lhs.trim_end())
+        && !rhs.starts_with('=')
+        && !n.is_empty()
+        && n.bytes().all(|b| b.is_ascii_digit());
+    ok.then(|| {
+        (
+            lhs.len() + 1 + rhs.find(inner).unwrap_or(0),
+            inner.len(),
+            n.parse().ok(),
+        )
+    })
+    .and_then(|(at, len, n)| Some((at, len, n?)))
+}
+
 /// Whether a line could bind a root: a name at its start, then `=` and a quote or a `Path`.
 fn could_root(line: &str) -> bool {
     line.split_once('=').is_some_and(|(n, v)| {
