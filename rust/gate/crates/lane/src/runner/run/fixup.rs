@@ -298,6 +298,8 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
     if b.state != BatchState::Fixing {
         return Ok(false);
     }
+    // a red reply recorded after a fix-up owed beside the review joins that one repair (468 T30, [`reply_after`])
+    reply_after(l, b, &super::snapshot::review::reply_units(l.common, b))?;
     // still waiting: ended where main holds every change, else said again past the ceiling (464 T158, [`stuck`])
     if waits(l, b) {
         if stuck::superseded(l, b)? {
@@ -648,4 +650,92 @@ pub(super) fn early(
         );
         l.append("owed", &json!({"batch": id, "line": line}))
     })
+}
+
+/// THE ONE FIX-UP'S LATER REDS (468 T20, T30; 461 FR-004, "fix all the coverage issues all at once"): batch `id`'s fix-up asked by
+/// the `fixup` line `asked` - owed while a gate ran ([`early`]) - takes `units` it lacks into its repair entry
+/// (`repairs::amend`, in place), and ONE `owed` line names the reds added (`appended`) and the brief of the entry as it now
+/// stands, so the session tells the builder already at work, or briefs one that is not yet, and it mends them in the same pass.
+/// `how` says where they came from (`its gate still running`, `its tier review's reply`). Nothing where every unit is in the
+/// entry already: the wake is said once a red.
+///
+/// # Errors
+///
+/// The entry or the line that could not be written.
+pub(super) fn append(
+    l: &Lane,
+    id: &str,
+    asked: &Value,
+    units: &[String],
+    how: &str,
+) -> Result<Vec<String>, String> {
+    let Some(r) = asked["repair"].as_str() else {
+        return Ok(Vec::new());
+    };
+    let added = repairs::amend(l.common, r, units)?;
+    if added.is_empty() {
+        return Ok(added);
+    }
+    let entry = repairs::read(l.common)
+        .into_iter()
+        .find(|e| e["repair"] == r)
+        .unwrap_or_default();
+    let strings = |k: &str| -> Vec<String> {
+        entry[k]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    };
+    let brief = l7r_shared::builder_queue::repairs::Repair {
+        id: r.to_owned(),
+        key: entry["feature"]
+            .as_str()
+            .unwrap_or_default()
+            .chars()
+            .take_while(char::is_ascii_digit)
+            .collect(),
+        tasks: strings("tasks"),
+        kind: KIND.to_owned(),
+        units: strings("units"),
+        ..Default::default()
+    }
+    .command();
+    let line = format!(
+        "lane: batch {id} red again in what one pass fixes ({}), {how} - appended to its one fix-up (repair {r}), whose builder mends them in the same pass: tell the builder at work on it, or brief it: {brief}",
+        shown(&added),
+    );
+    l.append(
+        "owed",
+        &json!({"batch": id, "line": line, "repair": r, "appended": added}),
+    )?;
+    Ok(added)
+}
+
+/// THE REPLY AFTER A FIX-UP OWED BESIDE THE REVIEW (468 T30, with T25 and T20): batch `b` awaiting its fix-up, its commit not yet
+/// arrived ([`waits`]), the fix-up owed while the gate beside its owed tier review ran (its last `fixup` line [`EARLY`]) and the
+/// review's reply now recorded RED - the reply's units appended to that repair ([`append`]), so the one fix-up answers both sets of
+/// reds as 464 T66 asks. WHY at the step's poll: the lane is the entry's one writer, and its runner polls a batch awaiting its
+/// fix-up at every step; a commit that arrived first takes the reply through its check as before (the builder has handed in).
+///
+/// # Errors
+///
+/// [`append`]'s.
+pub(super) fn reply_after(l: &Lane, b: &Batch, units: &[String]) -> Result<(), String> {
+    let Some(line) = asked(&b.lines, &b.id).filter(|x| x[EARLY] == true) else {
+        return Ok(());
+    };
+    if units.is_empty() || !waits(l, b) {
+        return Ok(());
+    }
+    append(
+        l,
+        &b.id,
+        line,
+        units,
+        "its tier review's reply recorded red",
+    )
+    .map(|_| ())
 }

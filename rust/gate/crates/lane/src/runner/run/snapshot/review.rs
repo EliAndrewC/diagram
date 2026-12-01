@@ -395,6 +395,28 @@ pub fn waits(common: &Path, b: &Batch) -> bool {
     }
 }
 
+/// THE REPLY'S UNITS FOR A FIX-UP OWED BESIDE THE REVIEW (468 T30): batch `b` awaiting its fix-up, its last `owed` line holding a
+/// review the review's own (no fix-up check owed yet, as [`waits`] reads it) and the reply recorded RED - its open findings but
+/// those on a change the batch ejected ([`unejected`]), as units (`review <id> <class>`); none otherwise.
+#[must_use]
+pub(in crate::runner::run) fn reply_units(common: &Path, b: &Batch) -> Vec<String> {
+    if b.state != log::BatchState::Fixing {
+        return Vec::new();
+    }
+    let review = b
+        .lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "owed" && x[FIELD].is_string());
+    if !review.is_some_and(|x| x[FIXUP].is_null()) {
+        return Vec::new();
+    }
+    match tier_review::state(&tier_review::read(common), &b.id) {
+        State::Red(open) => State::Red(unejected(common, &b.id, open)).units(),
+        _ => Vec::new(),
+    }
+}
+
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it was held for its review and the reply is now
 /// recorded, its remaining changes run; true where it ran.
 ///

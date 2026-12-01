@@ -250,3 +250,150 @@ fn a_lint_red_in_the_gate_a_red_review_runs_alone_owes_the_fix_up_with_the_findi
     assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
     assert_eq!(step(&l), Ok(false));
 }
+
+/// THE LATER REDS OF THE SAME ATTEMPT (468 T20, T30): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - the common
+/// directory's `stream-out` printed as the gate's output (a cover step's line), then, where `stream-wait` stands, the gate goes on
+/// until the lane's log holds an `appended` wake (`seen2` early or late).
+const LATER: &str = "if [ -f \"$$c/stream-out\" ]; then cat \"$$c/stream-out\"; if [ -f \"$$c/stream-wait\" ]; then i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi; fi;";
+
+/// [`STREAM`]'s recipe body (after `land:`) with [`LATER`] before its red's `exit 1`.
+fn with_later() -> String {
+    let body = &STREAM["land:\n".len()..];
+    let (head, tail) = body.rsplit_once(" exit 1; fi\n").unwrap();
+    format!("{head} {LATER} exit 1; fi\n{tail}")
+}
+
+/// The cover step's line for `lib/a.txt`, as `rustc.rs`'s `cover_ran` prints it.
+const COVER: &str = "lib/a.txt - lines no test reaches: 3\n";
+
+fn seen2(w: &World) -> String {
+    std::fs::read_to_string(w.common.join("seen2"))
+        .map(|s| s.trim().to_owned())
+        .unwrap_or_default()
+}
+
+/// A world whose landing (`target` `land`) or gate (`done`) streams a lint red first and its later reds after the fix-up is owed.
+fn streaming_later(tag: &str, target: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let recipe = with_later();
+    let makefile = if target == "land" {
+        makefile.replacen("land:\n", &format!("land:\n{recipe}"), 1)
+    } else {
+        format!("{makefile}done:\n{recipe}")
+    };
+    put(&w.clone, "Makefile", &makefile);
+    git(&w.clone, &["commit", "-qam", "the streaming gate"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    if target != "land" {
+        w.reviewed();
+    }
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    std::fs::write(w.common.join("stream-out"), COVER).unwrap();
+    w
+}
+
+#[test]
+fn a_coverage_red_after_the_early_fix_up_is_appended_to_its_one_repair_while_the_gate_still_runs() {
+    let w = streaming_later("lane-stream-later", "land");
+    std::fs::write(w.common.join("stream-wait"), "").unwrap();
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    // the coverage red reached the repair, and its wake, before the gate ended
+    assert_eq!(seen2(&w), "early");
+    assert_eq!(
+        w.events(),
+        ["batch", "carry", "fixup", "owed", "owed", "run", "fixup"]
+    );
+    let lines = w.lane();
+    assert_eq!(lines[4]["repair"], "r1");
+    assert_eq!(lines[4]["appended"], json!(["lib/a.txt cover-run"]));
+    let said = lines[4]["line"].as_str().unwrap();
+    assert!(said.starts_with("lane: batch lane-1 red again in what one pass fixes (lib/a.txt cover-run), its gate still running - appended to its one fix-up (repair r1)"), "{said}");
+    assert!(said.ends_with("REPAIR=r1"), "{said}");
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(
+        entries[0]["units"],
+        json!(["lib lint", "lib/a.txt cover-run"])
+    );
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+}
+
+#[test]
+fn a_red_written_as_the_gate_ends_is_appended_by_the_reading_at_its_end_once() {
+    let w = streaming_later("lane-stream-end", "land");
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    let lines = w.lane();
+    let wakes: Vec<&Value> = lines.iter().filter(|x| x["appended"].is_array()).collect();
+    assert_eq!(wakes.len(), 1, "{lines:?}");
+    assert_eq!(wakes[0]["appended"], json!(["lib/a.txt cover-run"]));
+    assert_eq!(
+        repairs::read(&w.common)[0]["units"],
+        json!(["lib lint", "lib/a.txt cover-run"])
+    );
+}
+
+#[test]
+fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_naming_all_three() {
+    let w = streaming_later("lane-stream-three", "done");
+    std::fs::write(w.common.join("stream-wait"), "").unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    // the gate beside the owed review: lint owes the fix-up, the coverage red joins it while that gate runs
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    assert_eq!(seen2(&w), "early");
+    assert_eq!(
+        w.events(),
+        ["batch", "owed", "fixup", "owed", "owed", "beside"]
+    );
+    // the reply comes in red while the builder works: its finding joins the same repair, with one wake
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(false));
+    let lines = w.lane();
+    let last = lines.last().unwrap();
+    assert_eq!(last["event"], "owed");
+    assert_eq!(last["appended"], json!(["review f1 edge"]));
+    assert!(last["line"]
+        .as_str()
+        .unwrap()
+        .contains("its tier review's reply recorded red"));
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(
+        entries[0]["units"],
+        json!(["lib lint", "lib/a.txt cover-run", "review f1 edge"])
+    );
+    // the next poll says nothing again, and the batch still awaits its fix-up
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    // the fix-up builder's brief names all three
+    let offered = l7r_shared::builder_queue::repairs::open(&w.common);
+    assert_eq!(offered.len(), 1);
+    assert_eq!(
+        offered[0].units,
+        ["lib lint", "lib/a.txt cover-run", "review f1 edge"]
+    );
+}

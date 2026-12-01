@@ -25,8 +25,14 @@
 //! commit only once the review's reply is recorded (`review::waits`), so the next attempt reads both. Each early `fixup` line names
 //! its attempt's file, which is how its end finds it (`fixup::early_at`): the beside gate's attempt number is the next attempt's.
 //!
-//! LEFT TO LATER TASKS (468 T18's line, filed): the reds after the first, appended to the owed repair (its brief file and a one-line
-//! wake) as they come (468 T20) - a red review's findings recorded after a fix-up owed beside it among them.
+//! THE LATER REDS OF THE SAME ATTEMPT (468 T20; lane-71's review finding f111; 461 FR-004, the GM 2026-11-28: "let's fix all the
+//! coverage issues all at once"): once the fix-up is owed the reading goes on, every [`EVERY_S`] and once more at the gate's end
+//! ([`later`]), and each red one pass fixes that its repair lacks - another crate's lint, the cover step's files, which always come
+//! after lint - is appended to that ONE repair entry (`repairs::amend`, in place) with one `owed` wake naming the reds added
+//! (`fixup::append`), so the builder already at work mends them in the same pass. Before it they reached only the attempt's
+//! `ended` fixup line, which no brief reads, and the next attempt read them with the fix-up spent: placed ejects, unplaced halves.
+//! A red tier review's reply recorded after a fix-up owed beside it joins the same repair at the runner's next poll (468 T30,
+//! `fixup::reply_after`).
 
 use std::path::Path;
 use std::process::{Child, ExitStatus};
@@ -43,6 +49,8 @@ pub const KNOB: &str = "L7R_LANE_STREAM_S";
 /// Its default (a GUESS knob: lint and format answer in seconds, and a reading costs one read of the attempt and of the feature's
 /// event log).
 pub const EVERY_S: f64 = 5.0;
+/// A later reading's words for a red read while the gate runs.
+const RUNNING: &str = "its gate still running";
 /// How often the running `make` is asked whether it ended (the attempt's end is read at most this late).
 const TICK: Duration = Duration::from_millis(100);
 
@@ -69,6 +77,17 @@ fn every(l: &Lane) -> f64 {
         .unwrap_or(EVERY_S)
 }
 
+/// Where a reading of the running attempt stands.
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Reading {
+    /// No fix-up owed yet: each reading asks [`early`].
+    Watching,
+    /// This attempt's fix-up owed: each reading, and one more at the gate's end, appends its later reds ([`later`], 468 T20).
+    Appending,
+    /// Nothing more to read: a halving, a fix-up spent before this attempt, or a line the lane could not write.
+    Done,
+}
+
 /// `child` (the attempt's `make land`) waited for, the attempt read as it runs (the module's doc): its exit status.
 ///
 /// # Errors
@@ -76,19 +95,34 @@ fn every(l: &Lane) -> f64 {
 /// The wait's own.
 pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus> {
     let every = every(l);
-    let mut asked = w.halving || fixup::Fix::read(l, w.id).spent;
+    let mut at = if w.halving || fixup::Fix::read(l, w.id).spent {
+        Reading::Done
+    } else {
+        Reading::Watching
+    };
     let mut last = Instant::now();
     loop {
         if let Some(status) = child.try_wait()? {
+            // the reds written between the last reading and the gate's end (468 T20)
+            if at == Reading::Appending {
+                let _ = later(l, w, "read at its gate's end");
+            }
             return Ok(status);
         }
         std::thread::sleep(TICK);
-        if asked || last.elapsed().as_secs_f64() < every {
+        if at == Reading::Done || last.elapsed().as_secs_f64() < every {
             continue;
         }
         last = Instant::now();
         // a line the lane could not write stops the reading, never the gate: the attempt's end asks as before
-        asked = early(l, w).unwrap_or(true);
+        at = match at {
+            Reading::Watching => match early(l, w) {
+                Ok(true) => Reading::Appending,
+                Ok(false) => Reading::Watching,
+                Err(_) => Reading::Done,
+            },
+            _ => later(l, w, RUNNING).map_or(Reading::Done, |()| Reading::Appending),
+        };
     }
 }
 
@@ -100,8 +134,8 @@ fn owes(r: &Red, changes: &[Change]) -> bool {
         && attribute::attribute(std::slice::from_ref(r), changes) != Verdict::Unplaced
 }
 
-/// One reading of the running attempt: true where it owed the fix-up.
-fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
+/// The attempt's reds so far, and the changes of its set.
+fn so_far(l: &Lane, w: &Watch) -> (Vec<Red>, Vec<Change>) {
     let output = std::fs::read_to_string(w.attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(w.tree, w.spec, l.env));
     let now = now_stamp(SystemTime::now());
@@ -110,7 +144,15 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
         .iter()
         .map(|h| change_of(w.tree, h, w.mixed))
         .collect();
-    let reds = attribute::reds(&events, (w.t0, &now), w.tree, &output);
+    (
+        attribute::reds(&events, (w.t0, &now), w.tree, &output),
+        changes,
+    )
+}
+
+/// One reading of the running attempt: true where it owed the fix-up.
+fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
+    let (reds, changes) = so_far(l, w);
     let mut units: Vec<String> = reds
         .into_iter()
         .filter(|r| owes(r, &changes))
@@ -123,4 +165,25 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     let at = w.attempt.to_string_lossy();
     fixup::early(l, (w.id, w.tree), w.todo, w.n, &units, &at)?;
     Ok(true)
+}
+
+/// A LATER READING OF AN ATTEMPT WHOSE FIX-UP IS OWED (468 T20): every red one pass fixes that its repair lacks - placed or not, an
+/// owed guard message too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - appended to it with
+/// one wake (`fixup::append`). Never a first-pass row: its whole text, which its unit cuts, is the brief's only at the asking
+/// (462 T627), and the attempt's end routes it to the fix-up already (`read_refusal`).
+fn later(l: &Lane, w: &Watch, how: &str) -> Result<(), String> {
+    let at = w.attempt.to_string_lossy();
+    let Some(asked) = fixup::early_at(l.common, w.id, w.n, &at) else {
+        return Ok(());
+    };
+    let (reds, _) = so_far(l, w);
+    let units: Vec<String> = reds
+        .into_iter()
+        .filter(|r| r.one_pass() && !r.is_row())
+        .map(|r| r.unit)
+        .collect();
+    if units.is_empty() {
+        return Ok(());
+    }
+    fixup::append(l, w.id, &asked, &units, how).map(|_| ())
 }

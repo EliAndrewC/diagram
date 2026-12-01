@@ -208,5 +208,59 @@ pub fn file_with(
     Ok(id)
 }
 
+/// THE ONE FIX-UP'S LATER REDS (468 T20, T30): entry `id`'s `units` amended in place with each of `units` it lacks, in order - the
+/// file written whole to a sibling and renamed over it, so a reader never meets half of it, every other line kept as it was (a torn
+/// one too). The units added; none where the entry holds them all or no entry has that id. WHY in place and not a second line of
+/// the same id: every reader takes an entry per line (`builder_queue::repairs::open`, the next id), so a second line would offer
+/// the fix-up twice. The lane is the file's one writer ([`file`]'s), so no lock of its own.
+///
+/// # Errors
+///
+/// The file that cannot be read, written or renamed, as a line naming it.
+pub fn amend(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
+    let file = repairs_path(common);
+    let text = match std::fs::read_to_string(&file) {
+        Ok(t) => t,
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
+        Err(e) => return Err(format!("lane: {}: {e}", file.display())),
+    };
+    let mut added: Vec<String> = Vec::new();
+    let mut out = String::with_capacity(text.len() + 64);
+    for raw in text.lines() {
+        let mut v = serde_json::from_str::<Value>(raw).unwrap_or(Value::Null);
+        if added.is_empty() && v["repair"] == id {
+            let had: Vec<String> = v["units"]
+                .as_array()
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .map(str::to_owned)
+                .collect();
+            for u in units {
+                if !had.contains(u) && !added.contains(u) {
+                    added.push(u.clone());
+                }
+            }
+            if !added.is_empty() {
+                let all: Vec<String> = had.into_iter().chain(added.iter().cloned()).collect();
+                v["units"] = json!(all);
+                out.push_str(&v.to_string());
+                out.push('\n');
+                continue;
+            }
+        }
+        out.push_str(raw);
+        out.push('\n');
+    }
+    if added.is_empty() {
+        return Ok(added);
+    }
+    let fresh = file.with_extension("jsonl.amend");
+    std::fs::write(&fresh, out)
+        .and_then(|()| std::fs::rename(&fresh, &file))
+        .map_err(|e| format!("lane: {}: {e}", file.display()))?;
+    Ok(added)
+}
+
 #[cfg(test)]
 mod tests;
