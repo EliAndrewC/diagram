@@ -30,9 +30,17 @@ static PATH: LazyLock<Regex> =
     LazyLock::new(|| re(r#"(?:^|[\s'"=<>])(?:\S*/)?RESEARCH-CLAIMS\.md(?![\w.-])"#));
 static VERB: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?:^|[\s;&|(])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<|make\s+(?:lines|append)\b",
+        r"(?:^|[\s;&|(])(?:cat|head|tail|less|more|sed|awk|grep|egrep|rg|tee|cp|mv|rm|wc|vi|vim|nano|python3?|perl|truncate|touch)\b|>|<",
     )
 });
+
+/// Whether the piece runs `make lines` or `make append` (`shared::make::invoked`, 467 T03): the words alone read a script quoting
+/// the Makefile's old example (`old='e.g. make lines FILE=.../RESEARCH-CLAIMS.md ...'`) as a touch.
+fn makes_a_touch(piece: &str) -> bool {
+    crate::shared::make::invoked(piece)
+        .iter()
+        .any(|t| t == "lines" || t == "append")
+}
 
 /// Whether this one piece of a command really touches the sheet: a search's pattern is not the file it searches, and a git command
 /// is git's however git is spelled (451 T453: `\git mv` and `command git rm` were read as a touch the bare `git` is not).
@@ -50,7 +58,7 @@ fn piece_touches(piece: &str) -> bool {
     let rest = PATH.replace_all(&text, " ");
     PATH.is_match(&text).unwrap_or(false)
         && crate::shared::spelled::program_of(piece) != "git"
-        && VERB.is_match(&rest).unwrap_or(false)
+        && (VERB.is_match(&rest).unwrap_or(false) || makes_a_touch(piece))
 }
 
 /// The tool that would touch the sheet, or None.

@@ -16,7 +16,7 @@ use super::shape::{strip_heredocs, strip_quotes};
 /// them - a further `(` or `{`, a shell keyword (`if`, `then`, `do`, `else`, `elif`, `while`, `until`, `!`), `timeout [opts] N`, `flock
 /// [opts] <file>`, `nice [-n N]`, `nohup`, `setsid [opts]`, `time [-p]`, `env [opts]` and `VAR=value` (feature 451 D1: the event log's
 /// writer took `(`, the keywords and `time`, the guards `timeout`, `env` and `VAR=`; `flock`, `nice`, `nohup`, `{` and a lone `&`
-/// neither; `setsid` added by T15; `command [opts]`, `exec [opts]`, `builtin` and `sudo [opts]` by 451 T295, the wrappers the walk
+/// neither; `setsid` added by T15; `time`'s own options by 467 T03; `command [opts]`, `exec [opts]`, `builtin` and `sudo [opts]` by 451 T295, the wrappers the walk
 /// reads past - `command make static` and `sudo make done` ran targets no guard saw, measured 2026-11-26).
 pub const POS: &str = concat!(
     r#"(?:^|[\n;|&(]|\{\s|(?:^|[\s/])(?:ba|da|z)?sh\s+(?:-[a-z]+\s+)*-[a-z]*c\s+["'])\s*(?:"#,
@@ -27,7 +27,9 @@ pub const POS: &str = concat!(
     r"|nice\s+(?:-n\s*\S+\s+|-\S+\s+)*",
     r"|nohup\s+",
     r"|setsid\s+(?:-\S+\s+)*",
-    r"|time\s+(?:-p\s+)?",
+    // GNU time's options too, `-f`/`-o` and `--format`/`--output` with their value (467 T03: `/usr/bin/time -f "WALL %e s" make
+    // done` ran a gate `invoked` never saw); the value is never read as the make
+    r"|time\s+(?:-[fo]\s*\S+\s+|--(?:format|output)(?:=|\s+)\S+\s+|-(?![fo]\s|-(?:format|output)\s)\S+\s+)*",
     r"|env\s+(?:-u\s*\S+\s+|-\S+\s+)*",
     // `command -v make` looks make up and runs nothing: only its `-p` is read past
     r"|command\s+(?:-p\s+)*",

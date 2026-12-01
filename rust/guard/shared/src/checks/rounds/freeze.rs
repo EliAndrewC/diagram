@@ -81,7 +81,16 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
 /// Why `make apply-edits FROM=<reply>` is refused now, or "".
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
-    let Ok(Some(m)) = APPLY.captures(command) else {
+    // a call `shared::make::invoked` reads, never a mention (467 T03: 37 commands of the transcripts to 2026-12-01 - a heredoc, a task
+    // title, a perl substitution - were read as one); its `FROM=` read past the heredocs, whose words are no call's
+    if !crate::make::invoked(command)
+        .iter()
+        .any(|t| t == "apply-edits")
+    {
+        return String::new();
+    }
+    let unheredoc = crate::shape::strip_heredocs(command);
+    let Ok(Some(m)) = APPLY.captures(&unheredoc) else {
         return String::new();
     };
     let from = m[1].trim_matches(|c| c == '\'' || c == '"').to_owned();

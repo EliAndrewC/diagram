@@ -188,3 +188,28 @@ fn make_is_read_however_it_is_spelled() {
         assert_eq!(invoked(cmd), Vec::<String>::new(), "{cmd}");
     }
 }
+
+/// 467 T03: GNU time's own options are read past as `timeout`'s are - `/usr/bin/time -f "WALL %e s" make done`, 12 commands of the
+/// sessions' transcripts to 2026-12-01, ran a gate no reader of `invoked` saw (the measure guard's old substring read it).
+#[test]
+fn time_with_its_options_runs_the_make_after_it() {
+    for (cmd, want) in [
+        (
+            "/usr/bin/time -f \"WALL %e s\" make done > log 2>&1",
+            "done",
+        ),
+        (
+            "COVERAGE_CORE=sysmon /usr/bin/time -f '%e' make done",
+            "done",
+        ),
+        ("time -o t.log -a make static", "static"),
+        ("/usr/bin/time -v make static", "static"),
+        ("/usr/bin/time --format=%e make static", "static"),
+        ("/usr/bin/time --output t.log make static", "static"),
+        ("time -p make static", "static"),
+    ] {
+        assert_eq!(invoked(cmd), [want], "{cmd}");
+    }
+    // the format a `-f` takes is its value, never a make
+    assert!(invoked("/usr/bin/time -f make ls").is_empty());
+}

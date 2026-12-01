@@ -40,6 +40,23 @@ fn a_command_is_named_by_its_targets_or_its_program() {
     assert_eq!(command_key("   "), "?");
 }
 
+/// 467 T03: a command is named by the targets it RUNS (`shared::make::invoked`): of the sessions' transcripts to 2026-12-01, 17,992
+/// commands with make in them were named otherwise - a heredoc's or a quoted string's `make x` as a target, `make -C dir done` by `dir`.
+#[test]
+fn a_command_is_named_by_the_targets_it_runs() {
+    assert_eq!(command_key("git log | grep \"ticked (make land)\""), "git");
+    assert_eq!(
+        command_key("cat > b.md <<'EOF'\nrun make static\nEOF"),
+        "cat"
+    );
+    assert_eq!(command_key("make -C /tmp/x done"), "make done");
+    assert_eq!(
+        command_key("timeout 60 make quick; make guard-edit FILE=a WHY=\"make invocation\""),
+        "make quick+guard-edit"
+    );
+    assert_eq!(command_key("make"), "make");
+}
+
 #[test]
 fn the_tools_time_pairs_each_call_with_its_result() {
     let r = rows(&[

@@ -19,7 +19,6 @@ type Row = Map<String, Value>;
 pub const WORDS_CAP: usize = 40_000;
 const CUT: &str = "[... the hour's earlier words cut to the cap ...]\n";
 
-static MAKES: LazyLock<Regex> = LazyLock::new(|| re(r"\bmake\s+(?:-\S+\s+)*([a-z][\w-]*)"));
 static LEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^(cd \S+ && |[A-Z_]+=\S+ )+"));
 
 /// `str(value or default)` of a key.
@@ -44,10 +43,12 @@ fn walk_or_none(value: Option<&Value>) -> Result<Vec<Value>, Raised> {
 /// A command's name for the tally: `make <targets>`, else its first program (assignments and a leading `cd` dropped).
 #[must_use]
 pub fn command_key(cmd: &str) -> String {
+    // the targets it RUNS (467 T03: a pattern over the words named 17,992 commands of the transcripts to 2026-12-01 by a heredoc's or
+    // a quoted string's `make x`, or `make -C dir done` by its directory); a goal-less make is named by its program
     let mut makes: Vec<String> = Vec::new();
-    for c in MAKES.captures_iter(cmd).map_while(Result::ok) {
-        if !makes.contains(&c[1].to_owned()) {
-            makes.push(c[1].to_owned());
+    for t in l7r_shared::make::invoked(cmd) {
+        if t != l7r_shared::make::DEFAULT_GOAL && !makes.contains(&t) {
+            makes.push(t);
         }
     }
     if !makes.is_empty() {

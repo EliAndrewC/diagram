@@ -21,6 +21,15 @@ use crate::shared::shape::{strip_heredocs, strip_quotes};
 use crate::shared::state::{field, session_file};
 use crate::shared::tool::ask_gate;
 
+/// A make call that only prints its recipes: `-n` alone or in a cluster (`-sn`), `--dry-run`, `--just-print` or `--recon`, anywhere
+/// among its words (`make -C /diagram -n done`; it read `make -n` and `make --dry-run` alone before 467 T03).
+static DRY_RUN: std::sync::LazyLock<fancy_regex::Regex> = std::sync::LazyLock::new(|| {
+    crate::shared::regex::build(
+        r"\bmake\b[^;&|\n]*?\s(?:-[a-zA-Z]*n|--dry-run|--just-print|--recon)(?=\s|$)",
+    )
+    .unwrap_or_else(|e| unreachable!("{e}"))
+});
+
 /// The guard.
 pub const GUARD: Guard = Guard {
     name: "measure-hooks",
@@ -131,8 +140,12 @@ pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> 
         .filter(|c| !c.is_empty())
         .unwrap_or_else(|| cmd.to_owned());
     let has = |a: &str| scan.contains(a);
-    let gate = has("make done");
-    if !has("make -n") && !has("make --dry-run") && gate {
+    // the gate is a `make done` the command RUNS (467 T03: a comment naming it and `make done-precheck` were read as one, `make
+    // --no-print-directory done` was not), a dry run of it none
+    let gate = crate::shared::make::invoked(cmd)
+        .iter()
+        .any(|t| t == "done");
+    if !DRY_RUN.is_match(&scan).unwrap_or(false) && gate {
         if let Some(refused) = cadence(event, s, &log) {
             return vec![refused];
         }

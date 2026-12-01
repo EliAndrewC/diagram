@@ -151,6 +151,42 @@ fn a_gate_soon_after_a_green_one_is_refused_once_a_green_run() {
     assert!(run(&bash("make -n done", &root), &s).is_empty());
 }
 
+/// 467 T03: the gate is a `make done` the command RUNS (`shared::make::invoked`), not the words: of the sessions' transcripts to
+/// 2026-12-01, a comment naming it (`# DISCARD_OK: ... the green make done`) and `make done-precheck` were read as a gate, and
+/// `make --no-print-directory done` in a worktree was not.
+#[test]
+fn the_gate_is_a_make_done_the_command_runs() {
+    // a fresh tree each, since the cadence refuses once a green run
+    let first = |cmd: &str| {
+        let (root, s) = tree("cadence-call");
+        record(
+            &root,
+            "a.json",
+            "done",
+            "1970-01-12T13:00:00Z",
+            &json!(60),
+            "green",
+        );
+        run(&bash(cmd, &root), &s)
+    };
+    for not_a_gate in [
+        "git checkout -- pool/x  # DISCARD_OK: regenerations from the green make done",
+        "make done-precheck >/dev/null 2>&1",
+        "make -C /diagram -n done",
+        "make -sn done",
+    ] {
+        assert!(first(not_a_gate).is_empty(), "{not_a_gate}");
+    }
+    for gate in [
+        "(cd wt && make --no-print-directory done > g.log 2>&1)",
+        "/usr/bin/time -f \"WALL %e s\" make done > done.log 2>&1",
+        "make done",
+    ] {
+        let refused = matches!(&first(gate)[..], [Answer::Refuse(r)] if r.contains("GREEN"));
+        assert!(refused, "{gate}");
+    }
+}
+
 #[test]
 fn a_red_gate_an_old_one_and_no_record_let_the_gate_run() {
     let (root, s) = tree("cadence-not");

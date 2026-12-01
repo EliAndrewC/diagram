@@ -86,3 +86,20 @@ fn git_is_read_however_it_is_spelled() {
     }
     assert_eq!(bash(&format!("legit mv {F} x.md")).as_deref(), Some("Bash"));
 }
+
+/// 467 T03: `make lines` or `make append` touches the sheet only as a call (`shared::make::invoked`); a script quoting the Makefile's
+/// old example (463 T92's builder, 2026-11-30, the one such command of the sessions' transcripts to 2026-12-01) was refused as one.
+#[test]
+fn a_quoted_make_lines_is_no_touch() {
+    let script = "cd x && python3 - <<'EOF'\np='Makefile'\ns=open(p).read()\nold='e.g. make lines FILE=/diagram/.clones/RESEARCH-CLAIMS.md KEY=\"^- 269\"'\nassert old in s\nEOF\nmake lines 2>&1 | head -2";
+    assert_eq!(bash(script), None);
+    assert_eq!(bash(&format!("echo 'make append FILE={F}'")), None);
+    assert_eq!(
+        bash(&format!("timeout 60 make -s lines FILE={F}")).as_deref(),
+        Some("Bash")
+    );
+    assert_eq!(
+        bash(&format!("make append FILE={F} LINE=x")).as_deref(),
+        Some("Bash")
+    );
+}

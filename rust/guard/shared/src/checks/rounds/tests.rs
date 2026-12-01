@@ -981,4 +981,5 @@ fn a_session_s_own_fixes_between_rounds_count_the_next_round() {
     assert_eq!(state["counted_at_dispatch"]["r2"], json!([]));
 }
 
+mod apply;
 mod rounded;
