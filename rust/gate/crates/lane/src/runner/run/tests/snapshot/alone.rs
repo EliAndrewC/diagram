@@ -102,6 +102,11 @@ fn engine_code_with_no_hand_in_lands_alone_as_a_batch_gated_by_make_done_and_mai
     let before = w.lane().len();
     assert_eq!(step(&l), Ok(false));
     assert_eq!(w.lane().len(), before);
+    // more engine code after a green alone batch: nothing holds it, a batch of its own lands
+    let more = w.filing("rust/x/src/more.rs", "pub fn more() {}\n");
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(log::batches(&w.lane()).len(), 2);
+    assert_eq!(main_at(&w), more);
 }
 
 #[test]
@@ -178,6 +183,28 @@ fn a_red_gate_files_one_integrate_repair_and_holds_the_tip_said_again_each_hold_
     assert!(log::repairs_open(&w.common).is_empty());
     assert_eq!(step(&l), Ok(true));
     assert_eq!(log::batches(&w.lane()).len(), 2);
+    assert_eq!(main_at(&w), fixed);
+}
+
+/// A red alone batch whose repair entry no file holds (the rule before 465 T03) holds `develop` while it stands at the batch's
+/// snapshot, and a move of develop releases it (r93: that road was reached by no test).
+#[test]
+fn a_red_alone_batch_with_no_repair_entry_holds_only_its_own_snapshot() {
+    let w = alone_world("lane-alone-red-no-entry", false);
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    std::fs::write(w.common.join("gate-red"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    std::fs::remove_file(repairs::path(&w.common)).unwrap();
+    assert!(repairs::read(&w.common).is_empty());
+    // the tip the batch froze: held, no batch formed
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(log::batches(&w.lane()).len(), 1, "{:?}", w.lane());
+    // develop moved: released, a batch of its own forms over the new tip
+    std::fs::remove_file(w.common.join("gate-red")).unwrap();
+    let fixed = w.filing("rust/x/src/two.rs", "pub fn two() {}\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(log::batches(&w.lane()).len(), 2, "{:?}", w.lane());
     assert_eq!(main_at(&w), fixed);
 }
 

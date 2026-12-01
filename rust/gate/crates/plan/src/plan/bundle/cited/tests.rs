@@ -56,10 +56,8 @@ fn an_archived_task_s_section_is_read_through_the_index() {
     )
     .unwrap();
     let cited = read(m.parent().unwrap(), "spec-cited.md");
-    assert!(
-        cited.contains("<!-- feature 451 T274 -->\n- **D3. The sampler names itself.**"),
-        "{cited}"
-    );
+    let own = cited.contains("<!-- feature 451 T274 -->\n- **D3. The sampler names itself.**");
+    assert!(own, "{cited}");
     assert!(cited.contains("<!-- feature 451 T300 -->\n- **D3. WRONG, T300's.**"));
     assert!(!cited.contains("<!-- feature 451 T274 -->\n- **D3. WRONG"));
 }

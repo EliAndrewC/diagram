@@ -597,10 +597,8 @@ fn a_constants_refusal_names_its_file_in_its_last_600_characters() {
         .chars()
         .skip(joined.chars().count().saturating_sub(600))
         .collect();
-    assert!(
-        tail.contains("numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs)"),
-        "{tail}"
-    );
+    let named = tail.contains("numeric constant `TRIES` (rust/gate/crates/lane/src/end/carry.rs)");
+    assert!(named, "{tail}");
     assert!(tail.ends_with("names in a `covers:` line"), "{tail}");
 }
 

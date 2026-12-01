@@ -218,6 +218,22 @@ fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off
     }
 }
 
+/// A held entry whose tree is gone is passed over as its own path, the fix-up's tree still found and refused (r93: the canonical
+/// form's fallback was reached by no test).
+#[test]
+fn a_held_entry_whose_tree_is_gone_is_passed_over() {
+    let (dir, root) = pool("held-gone", &["T01"], "staged", 0);
+    briefed(&root, "T01", "fixup");
+    let trees = serde_json::json!({"trees": [
+        {"tree": dir.join("gone"), "feature": "9001", "tasks": ["T02"], "since": "t"},
+        {"tree": root, "feature": "9001", "tasks": ["T01"], "since": "t"},
+    ]});
+    put(&root, ".git/builder-pool.json", &trees.to_string());
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(said.stderr.contains("briefed as fixup"), "{}", said.stderr);
+}
+
 /// A build half's tree off `staged` hands in where a fix does, and a held fix's tree files as before: both left for the hand-in.
 #[test]
 fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {

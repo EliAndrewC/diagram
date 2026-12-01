@@ -7,8 +7,8 @@
 //! runner as before.
 //!
 //! WHY: batch lane-50 froze develop at 3b5b56ba21 (2026-12-01, 05:14Z); about 05:15Z the session removed a duplicate archive part
-//! from `staging`, and attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken`
-//! - a row naming no change, which stopped the runner - and every resume runs the snapshot the batch froze (`snapshot`'s doc, 464
+//! from `staging`, and attempt 5's first pass refused `push-checks: .../archive/tasks-done/039-T168-T168.md:3: task id T168 is taken`,
+//! a row naming no change, which stopped the runner; and every resume runs the snapshot the batch froze (`snapshot`'s doc, 464
 //! T78), so it could never pass. The other road the task line names, ending the batch as superseded once `develop` carries its
 //! changes clean, waits a whole tier's turn and a new review for a fix that is a spec file's; taking the file keeps the batch, its
 //! review and its fix-up. The scope is what a row names: an archive part's whole directory (a duplicate is fixed by removing either

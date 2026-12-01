@@ -1,6 +1,7 @@
 //! The archive's merge rule (464 T133) on scratch repositories: two ticks' parts numbered alike, the incoming side's kept and the
 //! stopped side's renumbered after them; a note alone unmerged written again; a side that is not JSON refused.
 
+use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
@@ -371,10 +372,10 @@ fn stopped_worded(
     for (branch, ticks) in [("ours", mine), ("main", incoming)] {
         git(&root, &["checkout", "-q", branch]);
         for group in ticks {
-            let lines: String = group
-                .iter()
-                .map(|t| format!("- [x] {t} ticked on {branch}\n"))
-                .collect();
+            let lines: String = group.iter().fold(String::new(), |mut out, t| {
+                let _ = writeln!(out, "- [x] {t} ticked on {branch}");
+                out
+            });
             std::fs::write(
                 d.join("tasks-done.md"),
                 format!("# 461-x - ticked\n\n{lines}"),
@@ -449,7 +450,7 @@ fn a_same_name_part_holding_another_task_keeps_it_renumbered() {
     let (root, unmerged) = stopped_worded(&t, &[&["T5", "T6", "T7"]], &[&["T5", "T7"]]);
     let part = format!("{D}/archive/tasks-done/002-T5-T7.md");
     assert!(unmerged.contains(&part), "{unmerged:?}");
-    let done = resolve(&root, &unmerged).unwrap();
+    resolve(&root, &unmerged).unwrap();
     let left = git(&root, &["diff", "--name-only", "--diff-filter=U"]);
     assert_eq!(left, "");
     git(&root, &["commit", "-q", "--no-edit"]);

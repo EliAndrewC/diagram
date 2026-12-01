@@ -14,7 +14,7 @@
 //! 465's two done files at a sync and stopped it; the session united them by hand (merge e24b28c711), and its plan-done.md came out
 //! with T09's headings interleaved with T05's, which this rule cannot do - each side's sections are kept whole.
 //!
-//! GUARD_EDIT_OK: 465 T13 adds the done files' merge beside the archive's rule, loosening no guard
+//! `GUARD_EDIT_OK`: 465 T13 adds the done files' merge beside the archive's rule, loosening no guard
 
 use std::path::Path;
 

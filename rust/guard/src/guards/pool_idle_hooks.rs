@@ -202,20 +202,16 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     if let Some(o) = owed {
         return Lane::Owed(o.line);
     }
-    let (stood, held) = (stall(), lane_wake::holds(&common));
     // a lane-wait running passes the stall too: the wait writes its line each ceiling the stall lasts, and so wakes the session
-    if (stood.is_none() && held.is_none()) || waits(proc, clone) {
-        return Lane::Quiet;
-    }
-    if let Some(s) = stood {
-        return stalled(s);
-    }
-    let Some(why) = held else {
-        return Lane::Quiet;
-    };
-    Lane::Held {
-        why,
-        clone: clone.to_path_buf(),
+    // (one match, r93: a `let ... else` after the checks above was a branch no input reaches)
+    match (stall(), lane_wake::holds(&common)) {
+        (None, None) => Lane::Quiet,
+        _ if waits(proc, clone) => Lane::Quiet,
+        (Some(s), _) => stalled(s),
+        (None, Some(why)) => Lane::Held {
+            why,
+            clone: clone.to_path_buf(),
+        },
     }
 }
 

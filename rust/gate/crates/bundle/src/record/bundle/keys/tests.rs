@@ -378,6 +378,15 @@ fn what_changed_since_a_source_readers_last_round() {
         since_last_round(&root, &[unit("source-reader:0095#x")]).unwrap(),
         ""
     );
+    // a round older than every commit (an epoch git reads as one: past 10^8) reads the note's words at that round as empty, so the
+    // whole note is new
+    state(
+        &root,
+        &json!({"dispatches": {"a": {"check": "source-reader", "subjects": ["q:0094"], "t": 1_000_000_000.0, "state": "returned"}}}),
+    );
+    let text = since_last_round(&root, &[unit("source-reader:0094#k")]).unwrap();
+    let whole = text.contains("### `research/questions/0094-trade.notes.html` | k");
+    assert!(whole, "{text}");
 }
 
 /// A bundle with no out directory is named for its keys or its questions: apart from the rounds above on a scratch record of its own,

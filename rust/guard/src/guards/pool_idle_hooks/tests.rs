@@ -744,22 +744,16 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
     let block = lane_refusal(&said).unwrap_or_default();
     assert!(block.contains("origin/main"), "{block}");
     assert!(block.contains("has not moved for"), "{block}");
-    assert!(
-        block.contains("develop 1 commit(s) ahead of origin/main"),
-        "{block}"
-    );
+    let ahead = block.contains("develop 1 commit(s) ahead of origin/main");
+    assert!(ahead, "{block}");
     assert!(block.contains("the runner is not running"), "{block}");
-    assert!(
-        block.contains(&format!("make -C {} lane-wait", clone.display())),
-        "{block}"
-    );
+    let wait = block.contains(&format!("make -C {} lane-wait", clone.display()));
+    assert!(wait, "{block}");
     // a claim that the runners will wake it is refused while the line stands
     let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
     let said = judge_lane(&stop(claim), Some(&clone), &proc);
-    assert!(
-        lane_refusal(&said).is_some_and(|b| b.contains("has not moved for")),
-        "{said:?}"
-    );
+    let held = lane_refusal(&said).is_some_and(|b| b.contains("has not moved for"));
+    assert!(held, "{said:?}");
     // the GM's stop, or the soft cap's set-down, passes it
     let gm = "LANE_WAIT_OK: the GM asked to stop for tonight";
     assert_eq!(
@@ -809,4 +803,22 @@ fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet
     assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
     let log = crate::shared::lane_log::lines_of(&crate::shared::lane_log::write::path(&common));
     assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
+}
+
+/// The whole hook over a stall (r93: its log line was reached by no test): the Stop blocked, naming main unmoved.
+#[test]
+fn the_guard_blocks_a_stop_over_a_stall() {
+    crate::shared::log::quiet();
+    let (_dir, clone, proc) = stalled_world("run", Some("2026-11-30T12:26:00Z"));
+    crate::shared::env::set("POOL_IDLE_ROOT", &clone);
+    crate::shared::env::set("POOL_IDLE_PROC", &proc);
+    let mut event = Event {
+        name: "Stop".to_owned(),
+        input: stop("done"),
+    };
+    let out = run(&mut event, &[GUARD]).stdout;
+    crate::shared::env::unset("POOL_IDLE_PROC");
+    crate::shared::env::unset("POOL_IDLE_ROOT");
+    let held = out.contains("\"decision\":\"block\"") && out.contains("has not moved for");
+    assert!(held, "{out}");
 }

@@ -1,6 +1,6 @@
 //! 461 T248: a process bugfix against small performance work. On 2026-11-30 ~12:25Z the policy ranked 462 T614, a `[perf]` task
 //! of `[benefit: 0.5 min/day, ...]`, above 464 T143, a `[bugfix]` that refused every landing, so 464 T143's brief was refused as a
-//! departure and escaped with SCHED_OK. A `[perf]` task whose estimate is under [`super::super::benefit::PERF_OVER_BUGFIX_MIN`]
+//! departure and escaped with `SCHED_OK`. A `[perf]` task whose estimate is under [`super::super::benefit::PERF_OVER_BUGFIX_MIN`]
 //! now ranks after the bugfix class; a `[bugfix]` whose line names a stopped lane, runner or landing ranks as `[blocking]`.
 
 use super::*;
@@ -53,7 +53,12 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
 #[test]
 fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() {
     let with = |task: &str, b: Option<u64>, perf: bool, bugfix: bool| Work {
-        benefit: b.map(|m| (m, format!("{} min/day", m as f64 / 1000.0))),
+        benefit: b.map(|m| {
+            (
+                m,
+                format!("{} min/day", f64::from(u32::try_from(m).unwrap()) / 1000.0),
+            )
+        }),
         ..work("462", task, Source::Entry(1), perf, bugfix)
     };
     let w = || {

@@ -144,3 +144,58 @@ fn a_taking_whose_commit_fails_an_origin_batch_or_a_tree_off_the_batch_s_ref_tak
         Ok(false)
     );
 }
+
+/// The taking asked directly of a tree at the batch's ref (r93: these roads were reached by no test): no `staging` takes nothing;
+/// a `staging` that does not hold the frozen tip takes nothing; one that holds it, with the row's `tasks.md` changed and its part
+/// removed there, takes both - the `tasks.md` checked out, the part removed - in one commit, the ref moved.
+#[test]
+fn a_taking_needs_a_staging_holding_the_frozen_tip_and_takes_a_changed_tasks_md_by_checkout() {
+    use crate::runner::run::snapshot::{red::ref_of, MODE};
+    use crate::runner::run::spec_taken::took;
+    const TASKS: &str = "specs/461-x/tasks.md";
+    let w = world("lane-spec-direct");
+    w.staged();
+    w.filing(PART, ROW);
+    w.filing(TASKS, "- [ ] T01 one\n- [ ] T01 one\n");
+    let d = w.on_develop("T01", "a.txt", "a\n");
+    let line = json!({"utc": "2026-12-01T00:00:00Z", "event": "batch", "batch": "lane-7", "mode": MODE, "snapshot": d, "changes": []});
+    let log = l7r_shared::lane_log::write::path(&w.common);
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let mut text = std::fs::read_to_string(&log).unwrap_or_default();
+    let _ = writeln!(text, "{line}");
+    std::fs::write(&log, text).unwrap();
+    git(&w.clone, &["update-ref", &ref_of("lane-7"), &d]);
+    let tree = w.dir.path().join("lane-tree");
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &d]);
+    let rows = [format!(
+        "first-pass push-checks: /{PART}:3: task id T01 is taken; spec-lint: {TASKS}:2: a box twice"
+    )];
+    let l = lane_of(&w);
+    // no staging
+    git(&w.clone, &["update-ref", "-d", "refs/heads/staging"]);
+    assert_eq!(took(&l, "lane-7", &tree, &rows), Ok(false));
+    // a staging that does not hold the frozen tip
+    let main = git(&w.clone, &["rev-parse", "origin/main"]);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &main]);
+    assert_eq!(took(&l, "lane-7", &tree, &rows), Ok(false));
+    // the session's fix on staging: the part removed, the tasks.md mended
+    git(&w.clone, &["update-ref", "refs/heads/staging", &d]);
+    w.removed_on_staging(PART);
+    let fix = w.dir.path().join("fix-on-staging");
+    put(&fix, TASKS, "- [ ] T01 one\n");
+    git(&fix, &["commit", "-qam", "the box once"]);
+    let s = git(&fix, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", "refs/heads/staging", &s]);
+    assert_eq!(took(&l, "lane-7", &tree, &rows), Ok(true));
+    let head = git(&tree, &["rev-parse", "HEAD"]);
+    assert_eq!(git(&w.clone, &["rev-parse", &ref_of("lane-7")]), head);
+    assert_eq!(
+        std::fs::read_to_string(tree.join(TASKS)).unwrap(),
+        "- [ ] T01 one\n"
+    );
+    assert!(!tree.join(PART).exists());
+    let lines = w.lane();
+    let took_line = lines.iter().rfind(|x| x["event"] == TOOK).unwrap();
+    assert_eq!(took_line["paths"], json!([PART, TASKS]));
+}

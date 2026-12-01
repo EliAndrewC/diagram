@@ -32,8 +32,8 @@
 //!    1b. A PERFORMANCE TASK'S EXPECTED BENEFIT (461 T220), within the perf class: its line's `[benefit: <n> min/day|turns/day,
 //!        <source>]` ([`benefit`]), the larger first, an unestimated task after every estimated one, then the steps below as before;
 //!    1c. A BUGFIX OVER SMALL PERFORMANCE WORK (461 T248): a perf estimate under [`benefit::PERF_OVER_BUGFIX_MIN`] ranks just after
-//!        the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
-//!        landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
+//!    the bugfix class (where the record puts bugfix after perf), and a `[bugfix]` whose line names a stopped lane, runner or
+//!    landing ([`stopped`]) ranks as blocking ([`ranks_blocking`]);
 //! 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //!    A floor below `all` would let an `all` feature starve it, which the GM's "always gets 1 builder" rules out: the floor's guarantee
 //!    ranks first, a DECISION of this task (the record is silent where both forms stand at once; the guarantee is the stronger word);

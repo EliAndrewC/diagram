@@ -129,6 +129,23 @@ fn the_command_tags_the_box_in_the_features_tasks() {
     assert_eq!(crate::cli("task-tag", &[], &root).code, 2);
 }
 
+/// At `hand-in-base` `staged` the tag is filed onto staging so the queue reads it, the command reading the process's own
+/// environment (r93: the staged line and the live `cli` were reached by no test).
+#[test]
+fn at_staged_the_tag_is_filed_onto_staging() {
+    let dir = repo("tag-staged");
+    let root = root_of(&dir);
+    put(
+        &root,
+        "dev/switches.json",
+        r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
+    );
+    let said = crate::cli("task-tag", &words(&["9001", "T02", "bugfix"]), &root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let out = said.stdout;
+    assert!(out.contains("make file-staged MSG="), "{out}");
+}
+
 /// Another filing holding the feature's lock: refused, nothing written; a tasks.md that is no UTF-8 is raised, as task-add raises it.
 #[test]
 fn a_held_lock_refuses_and_an_unreadable_file_raises() {

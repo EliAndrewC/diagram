@@ -688,6 +688,7 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         // cut for display, and a filing that mentions a log in its title before a pipe
         "git fetch -q origin; git log -1 --format='%h %cr' origin/main; git rev-list --count origin/main..develop; tail -n 3 .git/l7r-lane/lane.jsonl; git status --short | grep -v '^??' | head -4",
         "tail -n 4 .git/l7r-lane/lane.jsonl | cut -c1-200; git log -1 --format='main %h %cr: %s' origin/main | cut -c1-120",
+        "tail -n 4 .git/l7r-lane/lane.jsonl | head -c 600; git log -1 --format='main %h %cr: %s' origin/main | head -n 1",
         "git rev-parse --short develop; grep '\"tier\":\"check\"' .git/l7r-lane/lane.jsonl | tail -4 | cut -c1-200",
         "make -s task-add F=464 TITLE=\"after (lane-41, .git/l7r-lane/attempts/lane-41-2.log): x\" 2>&1 | grep -oE \"T[0-9]+\" | head -1; git fetch",
     ] {
