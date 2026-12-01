@@ -240,6 +240,32 @@ OUT=$(run "$N2/.worktrees/coordinator" restore diagram)
 [ -f "$N2/.git/record-checks/quote-check%3A0011.json" ] && [ -f "$N2/.git/l7r-events/463-z.jsonl" ] && ok "a restore from the coordinator's tree lands in /diagram/.git" || no "a restore lands in /diagram/.git" "$OUT"
 grep -q 'gates/l7r-gate.sh" layout common' "$SYNC" && ! grep -q 'rev-parse.*--git-common-dir' "$SYNC" && ok "the common directory is the resolver's, asked, never derived" || no "state-sync derives the common directory itself"
 
+# THE ASKPASS HELPER FINDS THE CREDENTIAL FILE THROUGH THE LAYOUT (feature 463 T86): with no token in the environment, git's askpass
+# (scripts/git-askpass-token.sh, the helper this script and sync-with-main.sh hand git) answers from the github-credentials store of
+# the tree's own git directory, else of the common one `l7r-gate.sh layout common` names - /diagram/.git in the new layout, where a
+# worktree's own git directory holds none. Every credential here is a made-up dummy; the real file is never read.
+ASK="$REPO/scripts/git-askpass-token.sh"
+K="$T/askpass"; mkdir -p "$K" && git -C "$K" init -q main && git -C "$K/main" -c user.name=t -c user.email=t@t commit -q --allow-empty -m init
+git -C "$K/main" worktree add -q "$K/wt" 2>/dev/null
+ask() { ( cd "$1" && unset GITHUB_TOKEN && bash "$ASK" "$2" ) 2>/dev/null; }  # <tree> <git's prompt>: the answer on stdout
+OUT=$(cd "$K/wt" && GITHUB_TOKEN=dummy-env-token bash "$ASK" "Password for 'https://x-access-token@github.com': " 2>&1)
+[ "$OUT" = dummy-env-token ] && ok "askpass: a token in the environment answers, as before" || no "askpass answers the environment's token" "$OUT"
+ask "$K/wt" "Password: " > /dev/null; RC=$?
+[ "$RC" != 0 ] && [ -z "$(ask "$K/wt" "Password: ")" ] && ok "askpass: no token and no credential file - it fails, answering nothing" || no "askpass with nothing to answer fails" "rc=$RC"
+( umask 077; printf 'https://dummy-user:dummy%%2Fcommon-tok@github.com\n' > "$K/main/.git/github-credentials" )
+OUT=$(ask "$K/wt" "Password for 'https://dummy-user@github.com': ")
+[ "$OUT" = dummy/common-tok ] && ok "askpass: a worktree with no file of its own answers from the common git directory's, decoded" || no "askpass reads the common directory's credential file" "$OUT"
+OUT=$(ask "$K/wt" "Username for 'https://github.com': ")
+[ "$OUT" = dummy-user ] && ok "askpass: the username comes from the same file" || no "askpass answers the file's username" "$OUT"
+( umask 077; printf 'https://own-user:dummy-own-tok@github.com\n' > "$(git -C "$K/wt" rev-parse --absolute-git-dir)/github-credentials" )
+OUT=$(ask "$K/wt" "Password: ")
+[ "$OUT" = dummy-own-tok ] && ok "askpass: the tree's own git directory's file comes first" || no "askpass prefers the tree's own file" "$OUT"
+OUT=$(cd "$K/wt" && GITHUB_TOKEN='' GIT_DIR="$K/main/.git/some-bare.git" bash "$ASK" "Password: " 2>/dev/null)
+[ "$OUT" = dummy-own-tok ] && ok "askpass: a git run on another --git-dir (state-sync's mirror) still finds the tree's file" || no "askpass ignores an inherited GIT_DIR" "$OUT"
+( umask 077; printf 'https://dummy-user:dummy-layout-tok@github.com\n' > "$N/.git/github-credentials" )
+OUT=$(ask "$N/.worktrees/b1" "Password: ")
+[ "$OUT" = dummy-layout-tok ] && ok "askpass: in the new layout a .worktrees tree answers from /diagram/.git's file" || no "askpass in the new layout reads /diagram/.git's file" "$OUT"
+
 echo
 echo "state-sync: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

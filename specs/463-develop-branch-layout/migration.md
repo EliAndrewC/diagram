@@ -144,7 +144,14 @@ the parked clone, read back by step 8's restore.
   directory, since its keys are claims every tree shares (463 T82). The destination is `own_git_dir` of the registry's
   coordinator tree.
 - **a cache - not moved, rebuilt on first use** (1, 84 MB): `l7r-cache/` (a namesake in `/diagram/.git`).
-- **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`.
+- **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`. None of step 4's
+  scripts writes it, and `/diagram/.git` has none today (observed 2026-12-01, method: `test -f`; the clone's and its pool trees'
+  stand, mode 600). **Step 8's cutover puts it there** (463 T86), before the first push from the new layout: `install -m 600
+  /diagram/.clones/diagram-backlog/.git/github-credentials /diagram/.git/github-credentials` where the clone has a non-empty one
+  and `/diagram/.git` none (`test -s` and `test -f`, its text never read, printed or logged; never `git add`ed - `.git` is
+  untracked). From there every tree finds it: `scripts/git-askpass-token.sh`, with no `GITHUB_TOKEN`, answers from the tree's own
+  git directory's file, else from `$(l7r-gate.sh layout common)/github-credentials` (T86); the pool's trees made at step 8 get
+  their copy from `builder_tree/credentials.rs`, which reads the common directory. Not moved before step 8.
 - **a lock or pid - not moved; its writer makes it anew** (21): `arbiter-owed.json.lock`, `checks-open.lock`, `gate.lock`,
   `l7r-refresh.lock`, `l7r-sampler.pid`, `land-alone.lock`, `land-fresh.lock`, `review-tree.lock`, `tooling-state.lock`, and 12
   `task-add-<feature>.lock`.
