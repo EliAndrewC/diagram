@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_shared::layout;
 use l7r_shared::py_text::{strip, SPACE_CLASS};
 use serde_json::{Map, Value};
 
@@ -536,7 +537,11 @@ fn where_(root: &Path, trigger: &str) -> String {
     trigger
         .strip_prefix("reversal:")
         .map_or_else(String::new, |rest| {
-            let tail = rest.split_once("/.clones/").map_or(rest, |(_, b)| b);
+            // a tree's top: `<mirror>/.clones/<clone>/` today, `<checkout>/.worktrees/<role>/` in the develop branch layout (463 T061)
+            let tail = [layout::CLONES, layout::WORKTREES]
+                .iter()
+                .find_map(|d| rest.split_once(&format!("/{d}/")).map(|(_, b)| b))
+                .unwrap_or(rest);
             tail.split_once('/').map_or(tail, |(_, b)| b).to_owned()
         })
 }

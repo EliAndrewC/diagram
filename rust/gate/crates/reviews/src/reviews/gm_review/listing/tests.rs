@@ -183,3 +183,27 @@ fn a_kept_question_in_full() {
     assert_eq!((got.code, got.stderr.as_str()), (0, ""));
     assert_eq!(got.stdout, "501-questions: 1 row(s) - 1 question\n\n[0] -  UTC\n    What happened: Trigger .\n    Your call: nothing to do if you agree. To overturn: make gm-reviewed F=501 OVERTURN=0 TO=<an open feature>\n      (it becomes open work there).\n\n");
 }
+
+/// 463 T061: a reversal's file is named from its tree's top in both shapes - a session clone's `/diagram/.clones/<name>/` and the develop
+/// branch layout's `/diagram/.worktrees/<role>/`.
+#[test]
+fn a_reversal_s_file_is_named_from_its_tree_in_both_shapes() {
+    let root = std::path::Path::new("/nowhere");
+    for (trigger, want) in [
+        (
+            "reversal:/diagram/.clones/sess-b1/l7r/diagram/x.py",
+            "l7r/diagram/x.py",
+        ),
+        (
+            "reversal:/diagram/.worktrees/b1/l7r/diagram/x.py",
+            "l7r/diagram/x.py",
+        ),
+        (
+            "reversal:/diagram/.worktrees/coordinator/rust/y.rs",
+            "rust/y.rs",
+        ),
+        ("reversal:x.md", "x.md"),
+    ] {
+        assert_eq!(super::where_(root, trigger), want, "{trigger}");
+    }
+}

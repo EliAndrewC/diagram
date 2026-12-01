@@ -342,3 +342,52 @@ fn a_review_trees_snapshot_is_kept_in_the_clone_with_its_tree() {
         assert!(prompt.contains(want), "{want} not in {prompt}");
     }
 }
+
+/// 463 T061: in the develop branch layout the tree is `<checkout>/.worktrees/<role>` (no `.clones/` above it), so main's mirror is the
+/// resolver's main checkout and the snapshot is kept in the common directory the checkout holds.
+#[test]
+fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout() {
+    let checkout = repo("snapshot-layout");
+    let coordinator = checkout.join(".worktrees").join("coordinator");
+    let added = std::process::Command::new("git")
+        .current_dir(&*checkout)
+        .args(["worktree", "add", "-q", "--detach"])
+        .arg(&coordinator)
+        .status()
+        .unwrap();
+    assert!(added.success());
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    map(&coordinator, "pool", "m", &["house"]);
+    map(&checkout, "pool", "m", &["house"]);
+    put(&checkout, "pool/hamlets/m/m.html", "html");
+    let r = coordinator.to_string_lossy().into_owned();
+    let got = cli(&words(&["--root", &r, "settlement-review--m"]));
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    let snap = checkout.join(".git/review-snapshot/settlement-review--m");
+    assert_eq!(
+        std::fs::read_to_string(snap.join("main/m.html")).unwrap(),
+        "html"
+    );
+    assert!(!got.stdout.contains("main unavailable"), "{}", got.stdout);
+    // the main checkout itself has no other side: no mirror, as before
+    let m = checkout.to_string_lossy().into_owned();
+    let got = cli(&words(&["--root", &m, "settlement-review--m"]));
+    assert!(got.stdout.contains("| main unavailable"), "{}", got.stdout);
+}
+
+/// A state no repository holds has no git directory to keep a snapshot in: it raises, and no `.git` is made (463 T061).
+#[test]
+fn a_state_in_no_repository_raises_and_makes_no_git_directory() {
+    let root = dir("snapshot-norepo");
+    sheet(&root, "pool", "s", &["bench"]);
+    let u = unit("building-review", "s", "s");
+    let raised = snapshot(&here(&root), None, &[&u], "").unwrap_err();
+    assert!(raised.starts_with("OSError"), "{raised}");
+    assert!(!root.join(".git").exists());
+}

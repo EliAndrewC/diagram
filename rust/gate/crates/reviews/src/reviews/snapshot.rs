@@ -30,6 +30,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_pool::{walk, Walk};
+use l7r_shared::layout::{self, Layout};
 use l7r_shared::py_text::repr;
 
 use super::owed::{owed, Unit};
@@ -235,7 +236,9 @@ fn snapshot(
     let pools = [walk(root), mirror.map(walk).unwrap_or_default()];
     for unit in units {
         let slug = unit.slug();
-        let dest = l7r_shared::guards::event_log_hooks::common_git_dir(at.state)
+        // the resolver's common directory (463 T061): a tree's `.git` may be a file, and a state in no repository has none to make
+        let dest = layout::common_dir(at.state)
+            .ok_or_else(|| format!("OSError: no git directory above {}", at.state.display()))?
             .join("review-snapshot")
             .join(&slug);
         if dest.exists() {
@@ -443,16 +446,12 @@ pub fn cli(args: &[String]) -> Reply {
         }
     };
     let root = crate::record::bundle::resolve(a.root.as_deref().unwrap_or_default());
-    // main's tree: the parent of the clone's `.clones/`, when it has one and none was named
+    // main's tree, where none was named: the resolver's main checkout (463 T061), when it is another tree than the root
     let mirror = match a.mirror.as_deref() {
         Some(m) if !m.is_empty() => Some(PathBuf::from(m)),
-        _ => {
-            let parts: Vec<_> = root.components().collect();
-            parts
-                .iter()
-                .position(|c| c.as_os_str() == ".clones")
-                .map(|at| parts[..at].iter().collect::<PathBuf>())
-        }
+        _ => Layout::of(&root)
+            .map(|l| l.main_checkout())
+            .filter(|m| Some(m) != std::fs::canonicalize(&root).ok().as_ref()),
     };
     // every owed unit: the caller named the due ones (375 amendment 9)
     let (_, units, _) = owed(&root, true);

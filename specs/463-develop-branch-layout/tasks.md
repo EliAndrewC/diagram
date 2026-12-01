@@ -148,3 +148,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T91 Step 9's move-in puts per-checkout records in the wrong git dir: migration.md classes maps-state.json and verification-state.json as 'moved in' to /diagram/.git, but pool/src/maps.rs state_file and tree/src/state.rs state_file read the TREE's own git dir, which for the coordinator in the new layout is /diagram/.git/worktrees/coordinator/; move them there (or the coordinator's first make maps runs reference-first and its last green gate is forgotten, once)
       research: rendering
+- [ ] T92 the shared research claims sheet and its lock are still read under /diagram/.clones/ by three readers: pages/research_claims.rs SHEET (T058 left it), reviews/ledger_passes/trace.rs DEFAULT_SHEET (T061 left it) and the Makefile. migration.md says the sheet moves with T18, but T18 did not move it. Move the sheet to its new-layout home, per D1, and switch all three readers in one unit so they never disagree
+      research: rendering
