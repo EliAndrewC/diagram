@@ -16,9 +16,9 @@ Sizing); `research.md` (R3); the GM's words in `request.md`, "The GM's request".
   cause is governed). The session files each with `make task-add F=358 RESEARCH=physical` once T04 or T03 records it owed, and the
   filing adds its five boxes. This is the drafter's choice. `make task-withdraw` refuses a task with an open box under it, and a
   ticked physical task with an open box is red at the gate (`rust/gate/crates/task/src/research_boxes.rs`). So a physical box filed
-  now could not be closed if Phase 0 finds its item gone, which the plan's reading of the code expects.
-- No plan-review line: `plan.md` is FAITHFUL as a whole (round 4). Each task's own plan section goes through `make decide` in the
-  builder's flow.
+  now could only be closed by hand if Phase 0 finds its item gone, as the plan's reading of the code suggests it may (a reading
+  that closes nothing).
+- No plan-review line is written, the drafter's choice: `plan.md` is FAITHFUL as a whole (round 4).
 - The throwaway measurement test (T01) goes in `rust/phases/src/field/polder/tests.rs`. It is run with
   `make rust-test CRATE=rust/phases ONLY=<its name>` and removed before its task's hand-in. Each later run (T06, T07, the filings,
   T10) restores it from the source pasted whole into R1 and R2, then removes it again. Its `ink_classes` check reads the record the
@@ -86,6 +86,7 @@ make task-add F=358 RESEARCH=physical TITLE="FR-003 on Kuwabata (plan Phase 1): 
       1. the red test in `rust/phases/src/field/polder/tests.rs`: a dike-pond block's ring whose toes end on the drain's centerline, failing on HEAD.
       2. the fix: `ditches` lays the toe's points to end on the drain's centerline. The rule is asked once, there (XIX). Nothing is added to `rust/phases/src/driver/polder.rs` or its `tests.rs` (974 lines); no function grows past 100 lines.
       3. `make map MAP=pool/hamlets/kuwabata`, then M3 run again from R2's pasted source (removed before the hand-in), as this half's check. In the same step after the redraw: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png` (D4), then the `glyph-check` of each toe's joint at 7x. Its dispatch names the PNG, `kuwabata.driver.svg` and `kuwabata.driver.json` at 1 ft per px, with each joint's position from M3's run, and the snapshot's 2026-11-07 files as not to be read. FR-006: it MUST NOT read the joint as a cap stuck on a pipe.
+      if this is the first build, Kuwabata's rebuild time, printed by `make hamlet`, is recorded in research.md (plan, the single-artifact target).
       a creek mouth is not this task's (T07, T08). Its pool half is T09.
       research: rendering
       American spellings, hyphens only
@@ -100,7 +101,7 @@ value or course another claim governs (the drain's course, the stroke or cap dra
 is withdrawn and the session files this, which goes through FR-012's route first:
 
 ```
-make task-add F=358 RESEARCH=physical TITLE="The creek-mouth fix on Kuwabata, its cause in a governed value or course as R2 places it (plan, the creek-mouth fix, step 1): FR-012's route first, a research-pass on the decision it changes, or an UNRESEARCHED label only where the root CLAUDE.md allows one. Then one builder, three jobs: (1) the red test in rust/phases/src/field/polder/tests.rs, a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end within 0.1 ft, failing on HEAD; (2) the fix where R2 places the cause, so the drawn end reaches the ring's middle line as the claim at ditches says, nothing under rust/parked/; (3) make map MAP=pool/hamlets/kuwabata, M3 run again from R2's pasted source and removed before the hand-in, and in the same step the D4 render and the glyph-check of each fixed mouth at 7x on it, at 1 ft per px, its positions from R2, the snapshot's 2026-11-07 files named as not to be read. Built before T09, its pool half. American spellings, hyphens only. verify: make rust-test CRATE=rust/phases; one make quick after the whole diff is re-read for convention misses"
+make task-add F=358 RESEARCH=physical TITLE="The creek-mouth fix on Kuwabata, its cause in a governed value or course as R2 places it (plan, the creek-mouth fix, step 1): FR-012's route first, a research-pass on the decision it changes, or an UNRESEARCHED label only where the root CLAUDE.md allows one. Then one builder, three jobs: (1) the red test in rust/phases/src/field/polder/tests.rs, a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end within 0.1 ft, failing on HEAD; (2) the fix where R2 places the cause, so the drawn end reaches the ring's middle line as the claim at ditches says, nothing under rust/parked/; (3) make map MAP=pool/hamlets/kuwabata, M3 run again from R2's pasted source and removed before the hand-in, and in the same step the D4 render and the glyph-check of each fixed mouth at 7x on it, at 1 ft per px, its positions from R2, the snapshot's 2026-11-07 files named as not to be read. If this is the first build, Kuwabata's rebuild time, printed by make hamlet, recorded in research.md. Built before T09, its pool half. American spellings, hyphens only. verify: make rust-test CRATE=rust/phases; one make quick after the whole diff is re-read for convention misses"
 ```
 
 **Where the fix would be an overhaul** (the one exception XIV allows), neither T07 nor the filing is built. It is deferred with R2's
@@ -113,6 +114,7 @@ measurement, its mechanism, its sketch and a named destination, and Phase 3 runs
       1. the red test in `rust/phases/src/field/polder/tests.rs`: a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end, within `0.1 ft`, failing on HEAD.
       2. the fix where R2's figures place the cause, so that the drawn end reaches the ring's middle line as the claim at `ditches` says: the course half the creek's width short, its round cap reaching the line.
       3. `make map MAP=pool/hamlets/kuwabata`, then M3 run again from R2's pasted source (removed before the hand-in). In the same step: the D4 render and the `glyph-check` of each fixed mouth at 7x on it, at 1 ft per px, its positions from R2, the snapshot's 2026-11-07 files named as not to be read.
+      if this is the first build, Kuwabata's rebuild time, printed by `make hamlet`, is recorded in research.md (plan, the single-artifact target).
       built before T09, its pool half.
       research: rendering
       American spellings, hyphens only
