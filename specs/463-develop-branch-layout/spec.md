@@ -147,6 +147,8 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - **SC-006** (FR-008): the first step of the migration lands after a hand-in has gone through all three of feature 461's
   branches, each step's landing is green by itself, and between any two steps a hand-in lands through the route to `main` then
   in force (US3).
+- **SC-007** (FR-003): the withdrawn requirement stays withdrawn - this feature builds no process change; feature 461's
+  FR-012 carries it.
 
 ## Order of work
 
@@ -222,3 +224,5 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-01, round 3 (spec-fidelity, the plan): CHANGES REQUIRED, 1 item (467 T28 paragraph made past tense), applied.
 - 2026-12-01, round 4 (spec-fidelity, the plan and this amendment): FAITHFUL.
 - 2026-12-01, round 1 (spec-fidelity, tasks.md): FAITHFUL.
+- 2026-12-01: amended - SC-007 added for the withdrawn FR-003, in the form 377's SC-006 takes, so spec-lint is clean for
+  T001's check. Owes its own review pass.
