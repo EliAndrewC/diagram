@@ -22,7 +22,7 @@ pub const GUARD: Guard = Guard {
 
 const TREE: &str = "/host-l7r-repo/gm-assistant";
 
-/// The first path the call would write inside the tree (outside its `.clones/`).
+/// The first path the call would write inside the tree (outside its trees' directories, `.clones/` and `.worktrees/`: 463 T005, T019).
 pub(crate) fn offending(event: &Event, tree: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     if event.tool() != "Bash" {

@@ -280,26 +280,23 @@ fn scratch(file: &str) -> bool {
 }
 
 /// Whether a scratch path lies in a git worktree of a project repository (451 T87, review round 2: `/tmp/t50/wt`, a worktree of a
-/// clone): its commits reach that repository, so it is a project tree. The nearest `.git` at or under the scratch root is read once,
-/// a directory being a repository of scratch's own, and a file's `gitdir:` (relative to its own directory) leads to the common git
-/// dir, its `commondir` (relative to it) or, where none is read, the gitdir itself, so a pointer into a project is held where it points.
+/// clone): its commits reach that repository, so it is a project tree. The nearest `.git` at or under the scratch root is found, and
+/// the layout resolver (`layout::common_dir`, 463 T019) reads its common git dir from the files: a directory is a repository of
+/// scratch's own, and a file's `gitdir:` leads through its `commondir`, so a pointer into a project is held where it points - the
+/// clone's `.git` today, `/diagram/.git` in the develop branch layout.
+// GUARD_EDIT_OK: feature 463 T019 - the scratch worktree's common dir read by the layout resolver, not a walk of its own
 fn project_worktree(real: &Path, root: &Path, trees: &[PathBuf]) -> bool {
-    let Some(dot) = real
+    let Some(top) = real
         .ancestors()
         .take_while(|a| a.starts_with(root))
-        .map(|a| a.join(".git"))
-        .find(|g| g.exists())
+        .find(|a| a.join(".git").exists())
     else {
         return false;
     };
-    let Ok(text) = std::fs::read_to_string(&dot) else {
-        return false;
-    };
-    let gitdir = dot.with_file_name(text.trim().trim_start_matches("gitdir:").trim());
-    let common = std::fs::read_to_string(gitdir.join("commondir"))
-        .map_or_else(|_| gitdir.clone(), |c| gitdir.join(c.trim()));
-    let common = crate::shared::tree::realpath(&common);
-    trees.iter().any(|t| common.starts_with(t))
+    crate::shared::layout::common_dir(top).is_some_and(|common| {
+        let common = crate::shared::tree::realpath(&common);
+        trees.iter().any(|t| common.starts_with(t))
+    })
 }
 
 /// The time a permit is granted and judged at: `L7R_PERMIT_NOW`, read through `shared::env` (a test's own environment, never a

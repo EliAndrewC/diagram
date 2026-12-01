@@ -516,3 +516,65 @@ fn a_linked_worktree_is_located_at_its_clone() {
         crate::guards::linked_worktree(&sess.ancestors().nth(3).unwrap().join("outside"));
     assert_eq!(locate(other.to_str().unwrap()), None);
 }
+
+/// A worktree at `tree` of the repository whose common directory is `common`, as git writes one: its `.git` a FILE naming
+/// `common/worktrees/<id>`, whose `commondir` is `../..`.
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// 463 T019, RED FIRST (FR-008): in the develop branch layout `/diagram/.git` is the common directory and every tree is
+/// `/diagram/.worktrees/<role>`, the coordinator's a worktree whose `.git` is a file. A session in the coordinator's tree or a
+/// builder's is located at the COORDINATOR'S tree (the registry's word, `layout.rs`), its arming kept in the common directory; the
+/// main checkout itself locates nothing, as the mirror does today; and before the registry names the coordinator nothing under
+/// `.worktrees/` is located, today's answer.
+#[test]
+fn in_the_develop_branch_layout_a_session_is_located_at_the_coordinator_s_tree() {
+    let (sess, mut c) = world("layout");
+    let main = std::fs::canonicalize(sess.ancestors().nth(3).unwrap())
+        .unwrap()
+        .join("diagram");
+    let common = main.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coordinator = main.join(".worktrees/coordinator");
+    let b1 = main.join(".worktrees/b1");
+    worktree(&common, &coordinator, "coordinator");
+    worktree(&common, &b1, "b1");
+    // today's shape: no registry entry, nothing under the main checkout is a session clone
+    for at in [&main, &coordinator, &b1] {
+        assert_eq!(locate(at.to_str().unwrap()), None, "{}", at.display());
+    }
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let here = Some((coordinator.clone(), "coordinator".to_owned()));
+    assert_eq!(locate(coordinator.to_str().unwrap()), here);
+    assert_eq!(locate(b1.to_str().unwrap()), here);
+    // the main checkout itself
+    assert_eq!(locate(main.to_str().unwrap()), None);
+    // a Stop in a builder's tree arms the coordinator's, in the common directory; a prompt there disarms it
+    c.arm = true;
+    let sf = common.join("idle-tests.json");
+    assert!(judge(&event("Stop", &b1), &c, "/").is_empty());
+    assert_eq!(state_of(&sf, "session"), "coordinator");
+    assert!(common.join("idle-tests.log").is_file());
+    assert!(judge(&event("UserPromptSubmit", &coordinator), &c, "/").is_empty());
+    assert!(!sf.exists());
+    // the timer, handed the coordinator's tree, reads the arming there and records the run in the tree
+    std::fs::write(
+        &sf,
+        json!({"session": "coordinator", "armed_at": 1000, "timer_pid": null}).to_string(),
+    )
+    .unwrap();
+    timer(&c, &coordinator, "coordinator", "");
+    assert_eq!(records(&coordinator).len(), 1);
+    assert!(!sf.exists() && common.join("idle-tests.run.log").is_file());
+}

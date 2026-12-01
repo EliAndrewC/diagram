@@ -159,3 +159,23 @@ fn a_git_command_is_exempt_however_git_is_spelled() {
         "main working tree"
     ));
 }
+
+/// 463 T019 (FR-008): a tree's directory is a tree's in both layouts (`tree::classify`'s `TREE_DIRS`, 463 T005), so a write into a
+/// worktree under the main tree's `.worktrees/` is no write into the main working tree, as one under `.clones/` is none; the main
+/// tree's own files beside them stay held.
+#[test]
+fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
+    let edit = |path: &str| run(&event("Edit", &json!({"file_path": path}), "/tmp"));
+    for tree in [".clones/m", ".worktrees/coordinator", ".worktrees/b1"] {
+        assert!(edit(&format!("{G}/{tree}/a.md")).is_empty(), "{tree}");
+        assert!(bash(&format!("echo x > {G}/{tree}/a")).is_empty(), "{tree}");
+    }
+    assert!(refused(
+        &edit(&format!("{G}/.worktrees-notes.md")),
+        "main working tree"
+    ));
+    assert!(refused(
+        &bash(&format!("echo x > {G}/setting/.worktrees")),
+        "main working tree"
+    ));
+}

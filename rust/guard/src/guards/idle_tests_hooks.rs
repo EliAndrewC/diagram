@@ -206,29 +206,45 @@ fn state_of(path: &Path, key: &str) -> String {
     }
 }
 
-/// The session clone a directory stands in - its git root, inside `<main>/.clones/` - and that clone's name (`locate`).
+/// The session clone a directory stands in and that clone's name (`locate`), read by the layout resolver (463 T019, FR-008). Today's
+/// shape: its git root inside `<main>/.clones/`, a linked worktree's being its clone's (451 T441: a session in a pool tree, whose
+/// `.git` is a file, arms, disarms and runs its clone's idle tests, under the clone's session name). The develop branch layout (the
+/// registry names the coordinator's tree): a session in any tree is the COORDINATOR'S tree's, under that tree's name; the main
+/// checkout itself, whose `.git` is the common directory, is the mirror's and locates nothing, as today's mirror does.
+// GUARD_EDIT_OK: feature 463 T019 - the idle run's clone derived by the layout resolver in both shapes
 fn locate(cwd: &str) -> Option<(PathBuf, String)> {
     if !Path::new(cwd).is_dir() {
         return None;
     }
-    let top = Path::new(cwd)
-        .ancestors()
-        .find(|d| d.join(".git").exists())?;
-    // A LINKED WORKTREE IS ITS CLONE'S (451 T441): a session standing in a pool tree, whose `.git` is a file, arms, disarms and runs
-    // its clone's idle tests, the common git dir's tree, so every path below - and `idle_context`'s read of `.git/idle-tests.running`
-    // in the tree the run's make stands in - is that clone's `.git`, under the clone's session name.
-    let top = if top.join(".git").is_file() {
-        crate::guards::event_log_hooks::common_git_dir(top)
-            .parent()?
-            .to_path_buf()
-    } else {
-        top.to_path_buf()
+    let layout = crate::shared::layout::Layout::of(Path::new(cwd))?;
+    let top = match layout.shape() {
+        crate::shared::layout::Shape::Layout => {
+            let own = Path::new(cwd)
+                .ancestors()
+                .find(|d| d.join(".git").exists())?;
+            if own.join(".git").is_dir() {
+                return None;
+            }
+            layout.coordinator()
+        }
+        crate::shared::layout::Shape::Clone => {
+            let top = layout.common().parent()?.to_path_buf();
+            if !top.to_string_lossy().contains("/.clones/") {
+                return None;
+            }
+            top
+        }
     };
-    if !top.to_string_lossy().contains("/.clones/") {
-        return None;
-    }
     let name = top.file_name()?.to_string_lossy().into_owned();
     Some((top, name))
+}
+
+/// A file of the idle run's state in the clone's git common directory (`<clone>/.git` today; in the develop branch layout the
+/// coordinator's tree's `.git` is a file, so never joined onto the tree - `/diagram/.git`, 463 T019).
+fn state_file(clone: &Path, name: &str) -> PathBuf {
+    crate::shared::layout::common_dir(clone)
+        .unwrap_or_else(|| clone.join(".git"))
+        .join(name)
 }
 
 /// The seams' warning, as the shell said it on stderr.
@@ -281,7 +297,7 @@ fn write_json(path: &Path, v: &Value) {
 
 /// ARM: the state file and a detached timer; a no-op while one is armed and alive.
 fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
-    let sf = clone.join(".git/idle-tests.json");
+    let sf = state_file(clone, "idle-tests.json");
     if sf.is_file() {
         let pid = state_of(&sf, "timer_pid");
         if !pid.is_empty() && Path::new(&format!("/proc/{pid}")).is_dir() {
@@ -292,7 +308,7 @@ fn arm(c: &Config, clone: &Path, session: &str, sid: &str) {
         "session": session, "session_id": sid, "armed_at": c.now(), "wait_min": c.stagger(session), "timer_pid": null
     });
     write_json(&sf, &state);
-    let Ok(log) = File::create(clone.join(".git/idle-tests.log")) else {
+    let Ok(log) = File::create(state_file(clone, "idle-tests.log")) else {
         return;
     };
     let root = c
@@ -336,11 +352,11 @@ fn latest_record(clone: &Path, session: &str) -> Option<PathBuf> {
 
 /// DISARM: the state gone (the timer sees that and exits), a run in progress aborted (D9), and the last verdict said once.
 fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
-    let sf = clone.join(".git/idle-tests.json");
+    let sf = state_file(clone, "idle-tests.json");
     if sf.is_file() {
         let pid = state_of(&sf, "timer_pid");
         let _ = std::fs::remove_file(&sf);
-        let running = clone.join(".git/idle-tests.running");
+        let running = state_file(clone, "idle-tests.running");
         if running.is_file() {
             abort(c, clone, session, &pid, &running);
         } else if !pid.is_empty() && Path::new(&format!("/proc/{pid}")).is_dir() {
@@ -348,7 +364,7 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
         }
     }
     let latest = latest_record(clone, session)?;
-    let seen = clone.join(".git/idle-tests.seen");
+    let seen = state_file(clone, "idle-tests.seen");
     let named = latest.to_string_lossy().into_owned();
     if std::fs::read_to_string(&seen).is_ok_and(|s| s.trim_end_matches('\n') == named) {
         return None;
@@ -592,8 +608,8 @@ impl Timer<'_> {
     }
 
     fn run(&self, at: &str, commit: &str, target: &str) {
-        let log = self.clone.join(".git/idle-tests.run.log");
-        let running = self.clone.join(".git/idle-tests.running");
+        let log = state_file(self.clone, "idle-tests.run.log");
+        let running = state_file(self.clone, "idle-tests.running");
         let _ = std::fs::write(&running, format!("{}\n", std::process::id()));
         let t0 = self.c.now();
         let rc = launch(target, self.clone, &log);
@@ -665,7 +681,7 @@ fn minutes_ms(minutes: u64) -> i64 {
 
 /// The detached wait: the stagger, the lock, then the run and its record.
 pub(crate) fn timer(c: &Config, clone: &Path, session: &str, sid: &str) {
-    let sf = clone.join(".git/idle-tests.json");
+    let sf = state_file(clone, "idle-tests.json");
     let armed = state_of(&sf, "armed_at");
     if armed.is_empty() {
         return;
