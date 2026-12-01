@@ -1,5 +1,11 @@
 # 467-guard-hook-correctness - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
 
+- [x] T01 (462 T49) (451 T49) (waits: T110 lands) gate_write_hooks lets through a write into the tree made through a function of the program's own (found by T33's after8 gate replay, 2026-11-20): window#170's `replace_note("citations/urban-features.html", ...)`, whose function writes `R / path` with `R = Path("research")`, and window#172's `sub(<the urban-features record page>, ...)`, writing `Path(f)`, run unread under a running gate, as at HEAD - place such a literal by reading the function's body (which parameter reaches the write, onto what base; a base the program computes fails open, so window#72 stays let through), red first on #170 and #172's shapes, the replay's moves accounted
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T28 [bugfix] the research-pointer check (rust/gate/crates/checks, research_pointers) reads 'rust/gate/crates/research/src/' as a retired page directory of the record (the one named src under research) - a substring match, not a path from the repository root: 463's plan.md:625 went red at the correctness tier's check-491 (2026-12-01) and r104 only dropped the slash; 463's steps 1, 10 and 11 rebuild that list and would turn it red again. Match a pointer as a root-relative path (on a path component boundary), red-first on 'rust/gate/crates/research/src/'. Briefed before 463's step 1
       research: rendering
       verify: DONE. fixed by repair r106 (74f7853c7d, on origin/main): a research/ under another directory counts only when its path leads back to the root
+- [x] T30 shared::tree::program places() reads a parenthesized name as a write's path as no name: def f(p): n = Path(p); (n).write_text(s) is not placed (nor (q).write_text where q = root + p), since name(t) sees '(n)'; rust/guard/shared/src/tree/program/parse.rs places(); met 0 times in T93's corpus or T33's fixtures (462 T49's measurement, 2026-11-21), a recorded limit, fails open
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate

@@ -1,0 +1,23 @@
+# 468-landing-lane-pipeline - the ticked tasks, archived by `make tick` (feature 449 T142; the open ones are in tasks.md)
+
+- [x] T08 [bugfix] (462 T644) land/cheap.rs's first pass shows a refusing GATE script's output (plan-gate.sh, claims-gate.sh, entry-gate.sh ...) as tail(kept_lines(out), 600), the same blind tail 462 T631 removed from push-checks --every: a gate whose first line names the file and whose explanation runs past 600 characters loses the path (lane-63's plan-gate.sh line was cut at 'so the reason ship'). Bound it by heads as cohort/src/push.rs bounded does (first lines, a count, the summary line), red-first on a long-explanation fixture
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T09 [bugfix] (462 T643) lane crate: crate::lane::common_dir (rust/gate/crates/lane/src/lane.rs:164) still reads any failed git as no repository - make lane, lane-start, lane-release, the hold verbs say 'is in no git repository' on a git that failed under load; route them through runner::clone_of's read (462 T641: only exit 128 'not a git repository'/'cannot change to' is no clone, else asked again up to 30 s), left by T641 to stay inside the runner
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T10 [bugfix] builder-brief refuses every tree while a spec-cycle's own commit sits in the clone unfiled (2026-12-01: three times - 358's spec 126bd04cc7, 463's plan 1269da7fd6 and 4f73097c8c), costing a brief round each: builder-brief files the clone's committed-but-unfiled commits itself (file-staged's path set) before handing out a tree, or prints the one command
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T11 [bugfix] a lane batch whose make land first pass refuses on a row naming NO change of the batch stops the runner and owes nothing (lane-63 and lane-67, 2026-12-01: spec-lint and the Affects check on files filed by the session, 89 and ~60 minutes, each ended by the session's direct route); such a refusal names the file and the owner (the session's filing or a feature's spec) and wakes the session with the command, and the batch re-forms on develop's next snapshot instead of retrying its frozen one
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T12 [bugfix] a re-applied change files again a box its base archived: rust/gate/crates/land/src/land/carry/taken.rs again() reads only HEAD's specs/*/tasks.md for the ids it holds (boxes(&base)), never its tasks-done.md, so a box a later landing ticked and moved to the archive is not 'held' and the pick's re-add stands - repair r105's re-hand of 462 T637 (builder_done::build_on -> land --carry --no-commit -> carry/apply.rs -> taken::again) re-applied 88a5e4aff0, whose own task-add had filed T641, onto a base where T641 was ticked in tasks-done.md (95972648e6 revived the open box; the correctness tier refused every snapshot 'task id T641 is on two task lines' until 462 T648); read the archive with tasks.md as one, as land/taken_ids.rs already does, observed 2026-12-01, method: git show of both commits' tasks.md hunks
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T13 [bugfix] make file-staged files a new feature's spec.md onto staging before its spec-fidelity verdict, and every lane batch then stops on the review gate's first pass ('a row naming no change of the batch'): lane-67 on 467-474's missing Affects lines, lane-68 on their missing Review history (2026-12-01, the session's own filings of drafts). file-staged holds a new or changed spec.md (and a feature directory with no spec.md) back from staging until its review history records FAITHFUL, naming the spec-cycle that owes it
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
+- [x] T14 the lane crate's lint is red on develop independent of any batch: clippy::needless_range_loop at rust/gate/crates/lane/src/attribute.rs:630 (seen by 468 T09's builder, 2026-12-01); every batch touching the lane crate will meet it at the gate and pay a fix-up for it. Fix the loop (behavior unchanged)
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
