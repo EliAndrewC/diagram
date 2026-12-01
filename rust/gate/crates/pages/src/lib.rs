@@ -39,8 +39,8 @@ pub fn cli(verb: &str, args: &[String]) -> Reply {
         _ => research_claims::cli(
             args,
             &research_claims::Env {
+                sheet: research_claims::sheet(std::env::var("L7R_CLAIMS_SHEET").ok(), &cwd),
                 cwd,
-                sheet: research_claims::sheet(std::env::var("L7R_CLAIMS_SHEET").ok()),
                 today: l7r_gate_core::record::bundle::today,
             },
         ),

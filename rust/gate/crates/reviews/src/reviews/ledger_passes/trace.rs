@@ -32,7 +32,6 @@ static OWN_BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"l7r-check/(?:claims-(?:owed|triage)|work-budget-(?:budget|audit|table)-)")
 });
 static KEY: LazyLock<Regex> = LazyLock::new(|| re(r"/key-([\w-]+?)(?:-whole)?/"));
-const DEFAULT_SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
 fn found(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)
@@ -90,9 +89,11 @@ fn entries(dir: &Path, keep: &dyn Fn(&str) -> bool) -> Vec<PathBuf> {
 )]
 pub fn feature_questions(num: &str, repo: &Path, env: &Env) -> Result<BTreeSet<String>, String> {
     let mut out = BTreeSet::new();
-    let sheet = env.cwd.join(py_path(
-        env.claims_sheet.as_deref().unwrap_or(DEFAULT_SHEET),
-    ));
+    // `L7R_CLAIMS_SHEET` against the cwd, else the layout's sheet, the one `make research-claim` writes (463 T92)
+    let sheet = env.claims_sheet.as_deref().map_or_else(
+        || l7r_shared::layout::claims_sheet(&env.cwd),
+        |named| env.cwd.join(py_path(named)),
+    );
     if sheet.is_file() {
         let named = re(&format!(r"\b{num}\b"));
         for line in py_lines(&read(&sheet)?) {

@@ -170,3 +170,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T103 rust/gate/crates/task/src/builder_done.rs is 1002 lines on staging (past the 1,000 bar after 463 T95 16f8167e88 / T064): split it into a directory-module of ~666-line files; check-file-scale reds every builder whose tree diffs from develop's base across it (463 T90's builder, 2026-12-01)
       research: rendering
+- [ ] T102 step 8's switch moves the research claims sheet and its lock (196 KB, /diagram/.clones/RESEARCH-CLAIMS.md + .lock) to /diagram/.worktrees/ when it writes the coordinator's registry entry: since 463 T92 every reader (pages/research_claims.rs sheet, reviews ledger_passes/trace.rs, through l7r_shared::layout::claims_sheet) reads <checkout>/.worktrees/RESEARCH-CLAIMS.md once the registry names the coordinator, so an unmoved sheet reads as empty and every live claim is lost at once; migration.md's .clones/ entry list (line 177) still says moved with T18
+      research: rendering

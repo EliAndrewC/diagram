@@ -43,6 +43,19 @@ pub const TREE_RECORDS: &[&str] = &[
     "verification-state.json",
 ];
 
+/// The research claims sheet's name (feature 376): ONE sheet every session and tree shares, the main checkout's (463 T92, D1).
+pub const CLAIMS_SHEET: &str = "RESEARCH-CLAIMS.md";
+
+/// The research claims sheet seen from `at` (any path in any tree): [`Layout::claims_sheet`], else - no repository above - today's
+/// fixed sheet, `/diagram/.clones/RESEARCH-CLAIMS.md` (the one every reader named before 463 T92).
+#[must_use]
+pub fn claims_sheet(at: &Path) -> PathBuf {
+    Layout::of(at).map_or_else(
+        || Path::new("/diagram").join(CLONES).join(CLAIMS_SHEET),
+        |l| l.claims_sheet(),
+    )
+}
+
 /// Which layout a repository stands in.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Shape {
@@ -159,6 +172,25 @@ impl Layout {
         } else {
             self.common.clone()
         }
+    }
+
+    /// The directory the trees stand in under the main checkout, where the entries every tree shares stand beside them (D1):
+    /// `<mirror>/.clones` today, `<checkout>/.worktrees` in the new layout.
+    #[must_use]
+    pub fn trees_dir(&self) -> PathBuf {
+        let dir = match self.shape() {
+            Shape::Layout => WORKTREES,
+            Shape::Clone => CLONES,
+        };
+        self.main_checkout().join(dir)
+    }
+
+    /// The research claims sheet (its lock is `<sheet>.lock` beside it): the main checkout's file, in [`Self::trees_dir`] (463 T92,
+    /// D1). Neither a tree's own git dir nor the common dir: the sheet is every session's at once, and today's clones each hold
+    /// a common dir of their own, so only the main checkout is shared in both shapes.
+    #[must_use]
+    pub fn claims_sheet(&self) -> PathBuf {
+        self.trees_dir().join(CLAIMS_SHEET)
     }
 
     /// The common directory's parent: the repository's own working tree (the clone today, `/diagram` in the new layout).

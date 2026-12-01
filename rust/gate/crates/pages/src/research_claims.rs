@@ -9,9 +9,9 @@
 //!
 //! WHY (the GM, 2026-10-10, specs/376-research-group-fixed-costs/request.md): *"any time we have a process that requires editing a
 //! potentially large file, then we should use tooling to edit the file ... the same sensibility that is why we have a make target for
-//! doing a task tick"*. Parallel research sessions share `/diagram/.clones/RESEARCH-CLAIMS.md`: a session says which questions it is
-//! working on and checks that nobody else holds them. By 2026-10-10 the sheet was 1,138 lines (170 KB), and a check by page name (`make
-//! lines KEY=<page>`) returned a median of 4,147 characters, carried on every later turn - about 16 M tokens across the research groups
+//! doing a task tick"*. Parallel research sessions share one sheet, the main checkout's (`<mirror>/.clones/RESEARCH-CLAIMS.md` today,
+//! in `.worktrees/` in the develop branch layout, 463 T92): a session says which questions it is working on and checks that nobody
+//! else holds them. By 2026-10-10 the sheet was 1,138 lines (170 KB), and a check by page name (`make lines KEY=<page>`) returned a median of 4,147 characters, carried on every later turn - about 16 M tokens across the research groups
 //! after feature 274 (376's spec).
 //!
 //! A LINE keeps the sheet's own shape, `<owner> | <feature> | <item> | <status> | <date>`; a new one names its questions as
@@ -43,13 +43,15 @@ use serde_json::Value;
 use crate::{py_path, raised, reply, text};
 use l7r_gate_core::Reply;
 
-/// The sheet every clone shares, unless `L7R_CLAIMS_SHEET` names another.
+/// The sheet a cwd in no repository reads, unless `L7R_CLAIMS_SHEET` names another; a tree reads the layout's (463 T92).
 pub const SHEET: &str = "/diagram/.clones/RESEARCH-CLAIMS.md";
 
-/// The sheet: `L7R_CLAIMS_SHEET` as `pathlib.Path` reads it (an empty value the directory `.`, as the Python's was), else [`SHEET`].
+/// The sheet: `L7R_CLAIMS_SHEET` as `pathlib.Path` reads it (an empty value the directory `.`, as the Python's was), else the
+/// layout's sheet seen from `cwd` (`l7r_shared::layout::claims_sheet`: the main checkout's, `<mirror>/.clones/` today,
+/// `<checkout>/.worktrees/` in the new layout; [`SHEET`] outside any repository).
 #[must_use]
-pub fn sheet(var: Option<String>) -> PathBuf {
-    py_path(&var.unwrap_or_else(|| SHEET.to_owned()))
+pub fn sheet(var: Option<String>, cwd: &Path) -> PathBuf {
+    var.map_or_else(|| l7r_shared::layout::claims_sheet(cwd), |v| py_path(&v))
 }
 
 fn re(pattern: &str) -> Regex {
@@ -467,7 +469,7 @@ const USAGE: &str = "usage: l7r-gate research-claims [-h] [--feature FEATURE] [-
 pub struct Env {
     /// The working directory, whose repository's top is the owner.
     pub cwd: PathBuf,
-    /// `L7R_CLAIMS_SHEET`, else [`SHEET`].
+    /// [`sheet`]: `L7R_CLAIMS_SHEET`, else the layout's.
     pub sheet: PathBuf,
     /// The local date, `datetime.date.today().isoformat()`, asked only by a write.
     pub today: fn() -> String,

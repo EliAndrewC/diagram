@@ -46,6 +46,43 @@ fn a_features_questions_come_from_the_sheet_and_its_own_files() {
     assert!(feature_questions("449", &repo, &env).is_err());
 }
 
+/// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout reads the claims
+/// sheet the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md` - never today's `/diagram/.clones/` sheet.
+#[test]
+fn with_no_sheet_named_a_tree_of_the_new_layout_reads_the_checkout_s_sheet() {
+    let (d, mut env) = world("trace-layout", &[]);
+    let checkout = d.join("diagram");
+    let common = checkout.join(".git");
+    let coordinator = checkout.join(".worktrees/coordinator");
+    put(&common, "worktrees/coordinator/commondir", "../..\n");
+    put(
+        &coordinator,
+        ".git",
+        &format!(
+            "gitdir: {}\n",
+            common.join("worktrees/coordinator").display()
+        ),
+    );
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    put(
+        &checkout,
+        ".worktrees/RESEARCH-CLAIMS.md",
+        "| 451 | 0201 |\n| 449 | 0202 |\n",
+    );
+    env.cwd = coordinator.clone();
+    env.claims_sheet = None;
+    assert_eq!(
+        feature_questions("449", &coordinator, &env).unwrap(),
+        set(&["0202"])
+    );
+}
+
 #[test]
 fn a_pass_belongs_by_its_subject_its_prompt_its_question_its_bundle_or_its_key() {
     let (_d, env) = world("trace-belongs", &[]);

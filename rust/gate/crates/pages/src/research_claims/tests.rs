@@ -82,8 +82,13 @@ fn a_line_reads_as_its_cells_and_the_live_claims_are_each_owners_latest() {
     assert!(old_map(Path::new("/no/such")).is_empty());
     assert_eq!(mirror(&top), top.parent().unwrap().parent().unwrap());
     assert_eq!(mirror(Path::new("/a/b")), Path::new("/a/b"));
-    assert_eq!(sheet(None), Path::new(SHEET));
-    assert_eq!(sheet(Some(String::new())), Path::new("."));
+    // no `L7R_CLAIMS_SHEET`: the layout's sheet - the mirror's `.clones/` one for a clone (today's), the fixed one outside any tree
+    assert_eq!(
+        sheet(None, &top),
+        top.parent().unwrap().join("RESEARCH-CLAIMS.md")
+    );
+    assert_eq!(sheet(None, Path::new("/no/such")), Path::new(SHEET));
+    assert_eq!(sheet(Some(String::new()), &top), Path::new("."));
     assert_eq!(asked("0246, 0060 0060").unwrap(), ["0060", "0246"]);
     assert!(asked("none")
         .unwrap_err()
@@ -299,4 +304,34 @@ fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout_and_its_closed_f
         .unwrap();
     }
     assert_eq!(settled_features(&tree), ["376".to_owned()].into());
+}
+
+/// THE SHEET'S HOME IS THE LAYOUT'S (463 T92, D1): with no `L7R_CLAIMS_SHEET`, a tree of the develop branch layout claims on the sheet
+/// the main checkout keeps beside its trees, `<checkout>/.worktrees/RESEARCH-CLAIMS.md`.
+#[test]
+fn a_tree_of_the_new_layout_claims_on_the_checkout_s_sheet() {
+    let d = l7r_gate_core::ci::fixtures::scratch("claims-layout-sheet");
+    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    let coordinator = checkout.join(".worktrees/coordinator");
+    put(&common, "worktrees/coordinator/commondir", "../..\n");
+    put(
+        &coordinator,
+        ".git",
+        &format!(
+            "gitdir: {}\n",
+            common.join("worktrees/coordinator").display()
+        ),
+    );
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(
+        sheet(None, &coordinator),
+        checkout.join(".worktrees/RESEARCH-CLAIMS.md")
+    );
 }

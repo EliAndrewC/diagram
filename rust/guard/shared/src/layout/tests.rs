@@ -222,3 +222,44 @@ fn a_tree_s_own_records_move_in_where_the_coordinator_s_tree_reads_them() {
         assert_eq!(l.home_of(shared), common, "{shared}");
     }
 }
+
+/// THE RESEARCH CLAIMS SHEET'S HOME (463 T92, D1): the main checkout's, shared by every session and tree - `<mirror>/.clones/` today,
+/// `<checkout>/.worktrees/` once the registry names the coordinator; outside any repository, today's fixed sheet.
+#[test]
+fn the_claims_sheet_stands_where_the_trees_stand_in_either_shape() {
+    let dir = TempDir::new("layout-sheet");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    // today's: a clone and a tree beside it both read the mirror's `.clones/` sheet
+    let mirror = root.join("diagram");
+    let clone = mirror.join(".clones/diagram-backlog");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let b1 = mirror.join(".clones/diagram-backlog-b1");
+    worktree(&common, &b1, "diagram-backlog-b1");
+    for at in [&clone, &b1] {
+        assert_eq!(Layout::of(at).unwrap().trees_dir(), mirror.join(".clones"));
+        let (got, want) = (claims_sheet(at), mirror.join(".clones").join(CLAIMS_SHEET));
+        assert_eq!(got, want, "{at:?}");
+    }
+    // the new layout: every tree, and the checkout itself, read the checkout's `.worktrees/` sheet
+    let checkout = root.join("new");
+    let shared = checkout.join(".git");
+    std::fs::create_dir_all(&shared).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&shared, &coord, "coordinator");
+    let nb1 = checkout.join(".worktrees/b1");
+    worktree(&shared, &nb1, "b1");
+    name_coordinator(&shared, &coord);
+    for at in [&checkout, &coord, &nb1] {
+        let (got, want) = (
+            claims_sheet(at),
+            checkout.join(".worktrees").join(CLAIMS_SHEET),
+        );
+        assert_eq!(got, want, "{at:?}");
+    }
+    // no repository above: today's fixed sheet
+    assert_eq!(
+        claims_sheet(Path::new("/no/such/tree")),
+        PathBuf::from("/diagram/.clones/RESEARCH-CLAIMS.md")
+    );
+}
