@@ -53,7 +53,7 @@ use crate::log::{self, Batch};
 
 mod built;
 pub mod check;
-mod clone_of;
+pub(crate) mod clone_of;
 mod probe;
 pub mod run;
 mod settle;

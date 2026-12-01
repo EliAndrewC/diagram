@@ -27,7 +27,18 @@ pub(super) fn for_hand_in(
     runner: &str,
     say_none: bool,
 ) -> Option<PathBuf> {
-    said(within(WAIT_S, &|| ask(cwd)), cwd, done, runner, say_none)
+    said(of(cwd), cwd, done, runner, say_none)
+}
+
+/// The clone `cwd` is in, git asked again for up to [`WAIT_S`] where it failed: `Ok(None)` only on git's own word that there is
+/// none. Every read of the clone asks it - the hand-in's starts and, through `crate::lane::common_dir`, every lane verb and the hand
+/// landing's hold (462 T643).
+///
+/// # Errors
+///
+/// Git gave no answer within [`WAIT_S`]: what it last said.
+pub(crate) fn of(cwd: &Path) -> Result<Option<PathBuf>, String> {
+    within(WAIT_S, &|| ask(cwd))
 }
 
 /// [`for_hand_in`] over what [`within`] found.

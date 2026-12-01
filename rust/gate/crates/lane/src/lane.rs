@@ -29,7 +29,7 @@ const USAGE: &str = "usage: l7r-gate lane status|start|stop [--now]|wait|hold|re
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
     let in_clone = |verb: &dyn Fn(&Path) -> Reply| {
-        common_dir(cwd).map_or_else(|| nowhere(cwd), |common| verb(&common))
+        clone_or(common_dir(cwd), cwd).map_or_else(|refused| refused, |common| verb(&common))
     };
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
@@ -115,16 +115,32 @@ pub fn cli(args: &[String], cwd: &Path, exe: &Path, env: &dyn Fn(&str) -> Option
 /// the hold's lines on stderr as they come, its release starting the runner (`exe`'s) as `make lane-release` does.
 #[must_use]
 pub fn land_held(args: &[String], cwd: &Path, exe: &Path) -> Reply {
-    held_by(args, cwd, exe, &l7r_gate_land::land::cli_held)
+    held_by(
+        args,
+        cwd,
+        exe,
+        common_dir(cwd),
+        &l7r_gate_land::land::cli_held,
+    )
 }
 
 /// A landing run under a hand hold: `l7r_gate_land::land::cli_held`'s shape.
 type HeldLanding<'a> = dyn Fn(&[String], &Path, &dyn l7r_gate_land::land::HandHold) -> Reply + 'a;
 
-/// [`land_held`] with the landing `land` it holds the lane for: the land crate's in the binary, a stand-in in a test (a whole
-/// landing is no unit test's).
-fn held_by(args: &[String], cwd: &Path, exe: &Path, land: &HeldLanding<'_>) -> Reply {
-    let common = common_dir(cwd);
+/// [`land_held`] with the clone git `found` ([`common_dir`]'s answer) and the landing `land` it holds the lane for: the land crate's
+/// in the binary, a stand-in in a test (a whole landing is no unit test's). A git that never answered starts no landing: run unheld,
+/// it would land beside a batch (462 T643).
+fn held_by(
+    args: &[String],
+    cwd: &Path,
+    exe: &Path,
+    found: Result<Option<PathBuf>, String>,
+    land: &HeldLanding<'_>,
+) -> Reply {
+    let common = match found {
+        Ok(common) => common,
+        Err(e) => return unanswered(cwd, &e),
+    };
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
         serve: common.as_deref().is_some_and(|c| {
@@ -160,13 +176,37 @@ fn say(line: &str) {
     eprint!("{line}");
 }
 
-/// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree.
-pub(crate) fn common_dir(cwd: &Path) -> Option<PathBuf> {
-    git(
-        cwd,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+/// The absolute git common directory of the clone `cwd` belongs to, shared by its pool trees and the lane's tree: `Ok(None)` only on
+/// git's own word that `cwd` is in no repository. Why (462 T643): it read any failed git as no repository, so under load `make lane`,
+/// `lane-start`, `lane-release` and the hold's verbs said "is in no git repository" and did nothing, and a hand landing ran with no
+/// hold; it now asks as the hand-in's starts do (`runner::clone_of`, 462 T641), each start through the retried spawn (462 T638).
+///
+/// # Errors
+///
+/// Git gave no answer within `runner::clone_of::WAIT_S`: what it last said.
+pub(crate) fn common_dir(cwd: &Path) -> Result<Option<PathBuf>, String> {
+    runner::clone_of::of(cwd)
+}
+
+/// The clone git `found` ([`common_dir`]'s answer), else the verb's refusal: no repository, or a git that never answered.
+fn clone_or(found: Result<Option<PathBuf>, String>, cwd: &Path) -> Result<PathBuf, Reply> {
+    match found {
+        Ok(Some(common)) => Ok(common),
+        Ok(None) => Err(nowhere(cwd)),
+        Err(e) => Err(unanswered(cwd, &e)),
+    }
+}
+
+/// A git that never said which clone `cwd` is in: an error, never read as an answer (462 T643).
+fn unanswered(cwd: &Path, e: &str) -> Reply {
+    reply(
+        String::new(),
+        format!(
+            "lane: git could not say which clone {} is in ({e}) - nothing was done; run it again\n",
+            cwd.display()
+        ),
+        1,
     )
-    .map(|c| PathBuf::from(c.trim()))
 }
 
 fn nowhere(cwd: &Path) -> Reply {
@@ -204,8 +244,9 @@ pub(crate) fn git(cwd: &Path, args: &[&str]) -> Option<String> {
 
 /// `make lane`: the lane as it stands, read from the clone `cwd` belongs to.
 fn status(cwd: &Path) -> Reply {
-    let Some(common) = common_dir(cwd) else {
-        return nowhere(cwd);
+    let common = match clone_or(common_dir(cwd), cwd) {
+        Ok(common) => common,
+        Err(refused) => return refused,
     };
     let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
     let lane = log::read(&common);

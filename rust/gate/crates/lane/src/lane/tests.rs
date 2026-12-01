@@ -380,7 +380,13 @@ fn a_hand_landing_s_hold_lifted_with_a_batch_open_starts_the_runner() {
             code: 0,
         }
     };
-    let said = super::held_by(&words(&["461", "T01"]), dir.path(), exe, &land);
+    let said = super::held_by(
+        &words(&["461", "T01"]),
+        dir.path(),
+        exe,
+        super::common_dir(dir.path()),
+        &land,
+    );
     assert_eq!(said.stdout, "held: true\n");
     assert!(!common.join("l7r-lane/hold.json").exists());
     let lines = log::read(&common);
@@ -420,4 +426,61 @@ fn a_start_under_a_hold_starts_the_correctness_tier_s_runner_alone() {
     assert!(said.stdout.ends_with(&format!(
         ", by the tree c: the hand landing of T101): the lane's runner is not started - make lane-release lifts the hold, and starts it where hand-ins wait; the correctness tier's runner, which the hold does not hold, starts alone\nlane: the correctness tier's runner started (pid {pid})\n"
     )));
+}
+
+/// 462 T643: a git that never said which clone it is in is an error naming what git last said - no verb run, no landing started -
+/// never "is in no git repository"; git's own word that there is none still is.
+#[test]
+fn a_git_that_never_answered_is_an_error_never_no_repository() {
+    let dir = repo("lane-unanswered");
+    let cwd = dir.path();
+    let ran = std::cell::Cell::new(false);
+    let verb = |_: &std::path::Path| {
+        ran.set(true);
+        super::reply(String::new(), String::new(), 0)
+    };
+    let said = super::clone_or(Err("exit None: Bad address".to_owned()), cwd)
+        .map_or_else(|r| r, |c| verb(&c));
+    let want = format!(
+        "lane: git could not say which clone {} is in (exit None: Bad address) - nothing was done; run it again\n",
+        cwd.display()
+    );
+    assert_eq!(
+        (said.code, said.stderr.as_str(), ran.get()),
+        (1, want.as_str(), false)
+    );
+    let none = super::clone_or(Ok(None), cwd).unwrap_err();
+    assert_eq!(
+        (none.code, none.stderr),
+        (
+            1,
+            format!("lane: {} is in no git repository\n", cwd.display())
+        )
+    );
+    assert_eq!(
+        super::clone_or(super::common_dir(cwd), cwd).unwrap(),
+        cwd.join(".git")
+    );
+    // the hand landing: no landing started, nothing held
+    let land = |_: &[String], _: &std::path::Path, _: &dyn l7r_gate_land::land::HandHold| {
+        ran.set(true);
+        super::reply(String::new(), String::new(), 0)
+    };
+    let exe = std::path::Path::new("/no/such/l7r-gate");
+    let held = super::held_by(
+        &words(&["461", "T01"]),
+        cwd,
+        exe,
+        Err("exit Some(128): fatal: odd".to_owned()),
+        &land,
+    );
+    assert_eq!(held.code, 1);
+    assert!(
+        held.stderr
+            .contains("(exit Some(128): fatal: odd) - nothing was done"),
+        "{}",
+        held.stderr
+    );
+    assert!(!ran.get());
+    assert!(!cwd.join(".git/l7r-lane/hold.json").exists());
 }
