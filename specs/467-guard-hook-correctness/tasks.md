@@ -72,3 +72,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T31 shared::tree::program constants() has 467 T30's blind spot for TOP-LEVEL writes: a parenthesized name as a write's path ('(p).write_text(s)' at module level) is read as no name, so the write is not placed; 467 T30's new unparenthesized() helper (rust/guard/shared/src/tree/) fixes it in one line. Red-first
       research: rendering
+- [ ] T32 spec-amend commits with a plain git commit, not limited to its own feature's paths, so two spec-cycles running at once in the coordinating clone (as on 2026-12-01: 346, 358, 463 and 467-474 side by side) can sweep each other's staged files into one commit; 0 of 85 spec-agent commits did so far (470 T04's builder, 2026-12-01). Make the guard on a spec agent's commit (or spec-amend's commit step) take only the paths under its own specs/<feature>/, refusing a staged path outside it with the command to unstage it
+      research: rendering
