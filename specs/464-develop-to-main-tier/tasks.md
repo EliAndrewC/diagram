@@ -29,3 +29,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T160 the session's own wake while tasks are handed in (464 T158's line, part 3, not built by T158): a heartbeat check that origin/main moved within N hours (a GUESS knob) while hand-ins wait or a batch is open, so a lane silent for hours wakes the coordinator even where no runner or lane-wait writes a line - lane-43 held the lane 12 h (12:26Z 2026-11-30 to 00:56Z 2026-12-01); T158 built only parts 1 and 2 (rust/gate/crates/lane/src/runner/run/fixup/stuck.rs)
       research: rendering
+- [ ] T161 [bugfix] the direct route (461 T232/T233) ticks a blocking hand-in that built a round arbiter's tooling fix only by refusing it ('the round arbiter's tooling fix is open') - 464 T158 built ask:lane-43-end's fix and reached main by check-360's direct route at ~02:40Z 2026-12-01, but its tick waits for a lane landing to settle the fix in a tick commit: let the direct route's tick settle a pending arbiter fix its hand-in names (ARBITER_FIX= or the fix recorded by make arbiter-fix-done LANDING=)
+      research: rendering
