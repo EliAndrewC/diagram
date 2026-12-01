@@ -425,3 +425,28 @@ fn the_rounds_table_is_labeled_as_counted_inside_the_window() {
         report.stdout
     );
 }
+
+/// 462 T630, RED FIRST: a split report's parts (`report/*.md`, which report.md links) were written but only report.md was said, so
+/// 461's two parts sat untracked from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 says every file it
+/// wrote: report.md, then each part, and where there are parts, that `make file-staged` files them with it.
+#[test]
+fn a_write_says_every_file_it_wrote_and_a_split_one_s_parts() {
+    assert_eq!(
+        super::wrote("specs/901-s", &[]),
+        "feature-report: written to specs/901-s/report.md\n"
+    );
+    let said = super::wrote(
+        "specs/451-x",
+        &[
+            "report/phases-1.md".to_owned(),
+            "report/phases-2.md".to_owned(),
+        ],
+    );
+    assert_eq!(
+        said,
+        "feature-report: written to specs/451-x/report.md\n\
+feature-report: written to specs/451-x/report/phases-1.md\n\
+feature-report: written to specs/451-x/report/phases-2.md\n\
+feature-report: report.md links its 2 parts - commit them with it (make file-staged takes specs/451-x/report.md and specs/451-x/report/ as the session's own)\n"
+    );
+}

@@ -10,7 +10,8 @@
 //!    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
 //! 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
 //!    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
-//!    the boxes filed: `sections`, 462 T628), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
+//!    the boxes filed: `sections`, 462 T628; a feature's `report.md` and the `report/` parts it links, new or tracked: `report_path`,
+//!    462 T630), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
 //!    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
 //!    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
 //!    dispatched agent's draft in the same clone - is left as it stands and named in one notice line, and steps 3 to 5 then run in a
@@ -142,6 +143,18 @@ fn ground(tree: &Path) -> Result<Option<String>, String> {
     Ok(None)
 }
 
+/// Whether `rel` is a feature's report (462 T630): its `report.md` or a file under its `report/`, which `make feature-report
+/// WRITE=1` writes ([`archive::report`]) and report.md links - the session's own, filed with the report.
+fn report_path(rel: &str) -> bool {
+    match rel.split('/').collect::<Vec<_>>().as_slice() {
+        ["specs", f, file] => !f.is_empty() && *file == archive::report::REPORT,
+        ["specs", f, dir, rest @ ..] => {
+            !f.is_empty() && *dir == archive::report::DIR && rest.iter().all(|p| !p.is_empty())
+        }
+        _ => false,
+    }
+}
+
 /// Whether `path` is one `files` names, itself or under a directory it names.
 fn named(path: &str, files: &[String]) -> bool {
     files.iter().any(|f| {
@@ -168,12 +181,36 @@ fn committed(
     let (mut mine, mut left) = (Vec::new(), Vec::new());
     for p in changed.split('\0').map(str::trim).filter(|p| !p.is_empty()) {
         // a plan.md whose only change is the sections task-add wrote beside the boxes filed (462 T628)
-        if coordinator::kept_path(p) || named(p, files) || sections::task_add_s(tree, p)? {
+        // a feature's report.md and its report/ parts, which make feature-report WRITE=1 writes (462 T630)
+        if coordinator::kept_path(p)
+            || report_path(p)
+            || named(p, files)
+            || sections::task_add_s(tree, p)?
+        {
             mine.push(p.to_owned());
         } else {
             left.push(p.to_owned());
         }
     }
+    // a report's new files - report.md the first time, its report/ parts - are untracked, so the list above never names them (462 T630)
+    let new = git(
+        tree,
+        &[
+            "ls-files",
+            "--others",
+            "--exclude-standard",
+            "-z",
+            "--",
+            "specs",
+        ],
+    )?
+    .1;
+    mine.extend(
+        new.split('\0')
+            .filter(|p| report_path(p))
+            .map(str::to_owned),
+    );
+    mine.sort();
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
     if mine.is_empty() && files.is_empty() && !staged {
         return Ok(Ok((false, left)));

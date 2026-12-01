@@ -502,16 +502,31 @@ pub fn cli(args: &[String], env: &Env, clones: &Path) -> Reply {
     }
     // a split feature's report is cut into parts past the bound, as `make archive-split` cuts it (462 T555)
     match l7r_shared::speckit::archive::report::write(&d, &text, d.join("archive").is_dir()) {
-        Ok(_) => reply(
-            format!(
-                "{text}\nfeature-report: written to {}/report.md\n",
-                under(&root, &d)
-            ),
+        Ok(parts) => reply(
+            format!("{text}\n{}", wrote(&under(&root, &d), &parts)),
             String::new(),
             0,
         ),
         Err(e) => raised(text, &format!("OSError: {e}")),
     }
+}
+
+/// What a write says (462 T630): every file it wrote - `rel` the feature directory from the root, `parts` its report/ parts
+/// (feature-relative) - and where there are parts, that they are filed with report.md: 461's two parts sat untracked from
+/// 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main, while only report.md was said.
+fn wrote(rel: &str, parts: &[String]) -> String {
+    let mut out = format!("feature-report: written to {rel}/report.md\n");
+    for part in parts {
+        let _ = writeln!(out, "feature-report: written to {rel}/{part}");
+    }
+    if !parts.is_empty() {
+        let _ = writeln!(
+            out,
+            "feature-report: report.md links its {} parts - commit them with it (make file-staged takes {rel}/report.md and {rel}/report/ as the session's own)",
+            parts.len()
+        );
+    }
+    out
 }
 
 fn usage(why: &str) -> Reply {
