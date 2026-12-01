@@ -42,3 +42,32 @@ already says it was; the fix adds no claim about the world.
 ### Rejected
 
 None. No design was dropped on its grounding.
+
+## R4: the XIII baseline and the VI opening bookend (2026-12-01, T05)
+
+Taken on unmodified code, before any build's first edit: the detached pool tree `diagram-backlog-t270` at develop's tip
+`6619053eae` (staging's tip `6b56ebdb99` differs from it in no file under `rust/`, `l7r/` or `pool/`). T09 and the closing
+read these counts with zero new failures.
+
+| run | pass count |
+|---|---|
+| `make cohort FIELD=mulberry_dike_fishpond` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 763 ms |
+| `make cohort FIELD=polder_grid` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 147 ms |
+| `make seeds` | the known-failing pool empty (0 seeds); 200 fresh seeds of each of 3 forms from `600004794`, 0 failed (600 of 600), 8,062 ms |
+| `make maps TIER=hamlets SCOPE=all` | 5 of 5 pool hamlets clean (inashiro, kashikawa, kuwabata, mizuguchi, sawada; each drawn from the build cache), the 48-seed cohort 48 of 48 |
+
+`make seeds` draws its start from the clock, so a later run rolls other seeds: what holds is the pass rate (every fresh seed
+clean) and the pool staying empty, not the same seeds.
+
+The bookend's before, `make work-budget` (counted operations, not time):
+
+| stage | ops @10 | ops @20 | exponent | budget | ratio | status |
+|---|---|---|---|---|---|---|
+| `field.polder` | 3,035 | 4,718 | 0.64 | 4,651 @10, 6,584 @20 | 0.7x | budgeted |
+| `waterward.polder` | 4,439 | 5,701 | 0.36 | 3,549 @10, 4,525 @20 (accepted 4,439 @10, 5,701 @20) | 1.3x | accepted |
+| `water_frame.polder` | 52 | 52 | 0.00 | - | - | unbudgeted |
+| `seat.polder` | 2,091 | 2,747 | 0.39 | - | - | unbudgeted |
+
+The reference hamlet's stages, for the same run: the whole roll 105,831 ops @40 against a budget of 191,192 (0.6x); `field`
+44,290 @40 (0.4x, accepted), `seat` 42,701 @40 (1.0x, budgeted), `hem` 18,465 @40 (0.6x), `sink` 319 @40 (0.2x), `water_frame`
+56 (1.0x).
