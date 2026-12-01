@@ -145,6 +145,7 @@ fn the_split_sums_to_the_unsplit_figures_and_the_concurrency_is_time_weighted() 
         session: &session,
         models: &HashMap::from([("A".to_owned(), by)]),
         paged: &HashSet::new(),
+        warm: None,
     };
     let (got, unbooked, (split, window)) =
         turns::of(&stream, &agents, &read, (&HashMap::new(), 0.0));

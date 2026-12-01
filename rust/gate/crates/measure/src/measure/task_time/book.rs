@@ -77,6 +77,8 @@ pub struct Ledger {
     pub own: HashMap<(Key, String, String), f64>,
     /// The same, each builder's STOPPED stretches (outside its spans), booked by the same descent beside its own path, never in it.
     pub stopped: HashMap<(Key, String, String), f64>,
+    /// run id -> each wait-loop run that blocked a task or sat in a wait past its builder's report (471 T03, [`loops`]).
+    pub loops: HashMap<String, Loop>,
 }
 
 impl Ledger {
@@ -372,6 +374,12 @@ impl<'a> Ix<'a> {
                 .iter()
                 .flat_map(|s| [s.0, s.1])
                 .collect(),
+            // a builder's wait loop changes at its builder's last stop too, where it stops blocking (471 T03)
+            Cand::Run(i) => {
+                let mut out = <[f64; 2]>::from(self.span(c)).to_vec();
+                out.extend(self.loop_reported(i));
+                out
+            }
             other => <[f64; 2]>::from(self.span(other)).to_vec(),
         }
     }
@@ -608,7 +616,7 @@ impl<'a> Ix<'a> {
             let best = cands
                 .iter()
                 .copied()
-                .filter(|c| self.active(*c, px, py))
+                .filter(|c| self.active(*c, px, py) && !self.leftover(*c, px))
                 .map(|c| (self.target(c, (px, py), blocked), c))
                 .reduce(|a, b| if rank(a.1) > rank(b.1) { a } else { b });
             let class = if !nothing {
@@ -649,6 +657,11 @@ impl<'a> Ix<'a> {
     ) -> bool {
         let mut by_task: Vec<(Key, Cand)> = Vec::new();
         for c in cands.iter().copied().filter(|c| self.active(*c, x, y)) {
+            // a builder's wait loop past its builder's report blocks nothing (471 T03, `loops`)
+            if let (Cand::Run(i), true) = (c, self.leftover(c, x)) {
+                self.note_leftover(l, i, y - x);
+                continue;
+            }
             let Some(k) = self.target(c, (x, y), blocked) else {
                 continue;
             };
@@ -692,6 +705,7 @@ impl<'a> Ix<'a> {
         match c {
             Cand::Pages => block(l, to, (PAGES, ""), y - x, false),
             Cand::Run(i) if is_wait(&self.run_cats[i].0) => {
+                self.note_blocked(l, i, to, y - x);
                 let next: &[Cand] = if self.run_cats[i].0 == program::PAGE_WAIT {
                     &[Cand::Pages]
                 } else {
@@ -938,6 +952,8 @@ pub fn book(w: &World) -> Result<Ledger, Raised> {
 
 mod cats;
 mod clue;
+pub mod loops;
+pub use loops::Loop;
 pub mod lane;
 pub mod tier;
 pub use cats::*;
@@ -950,6 +966,8 @@ use window::{at_once, builder_minutes, own_path, span_minutes};
 mod check_tier_tests;
 #[cfg(test)]
 mod lane_tests;
+#[cfg(test)]
+mod loops_tests;
 #[cfg(test)]
 mod resumed_tests;
 #[cfg(test)]

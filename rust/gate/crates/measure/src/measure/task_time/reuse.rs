@@ -7,9 +7,9 @@
 //! before T588, when every builder was fresh, and reads fresh. A landed task's brief is the last line before its landing whose
 //! holder names it, so a bundle's tasks are one brief. Its MINUTES are brief to hand-in: that line to the first `done` line of the
 //! same tree and holder after it with `handed_in` (a refused hand-in's line is not one); a brief with none yet is `open`. Its
-//! TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median:
-//! an agent's calls are booked to one task (`turns::of`), so a warm builder's several tasks hold them all under one, and only the
-//! column's sum is whole. The window's concurrency, the trees held time-weighted, heads the table, so two windows are never
+//! TOKENS and CACHE READS are its tasks' builders' (`turns`), summed for the column and shown as a MEAN a brief, never a median: a
+//! warm builder's calls are split among its briefs by their times (`warm`, 471 T14), so a brief's are whole where its builder was
+//! told apart, and the mean reads the same either way. The window's concurrency, the trees held time-weighted, heads the table, so two windows are never
 //! compared bare (FR-010).
 
 use std::collections::HashMap;
@@ -144,7 +144,7 @@ pub fn table(out: &mut String, (cols, none): &Reuse, trees: f64) {
         out,
         "Each landed task's brief under the value its pool-log line names (none: fresh), over {} pool trees held, time-weighted \
          (461 FR-010: compare two windows only with both stated). Minutes are brief to hand-in; tokens and cache reads are the \
-         builders', a MEAN a brief (a warm builder's calls are booked to one of its tasks, so only a column's sum is whole); the \
+         builders', a MEAN a brief (a warm builder's calls split among its briefs by when each was sent, 471 T14); the \
          share is cache reads of all input. {none} landed {} had no builder's brief.\n\n\
          | reuse | briefs | open | median min | total min | tokens a brief | cache reads a brief | cache read share |\n\
          |---|---|---|---|---|---|---|---|\n",

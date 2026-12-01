@@ -3,7 +3,8 @@
 //! transcripts the report already reads - no new writer.
 //!
 //! AN AGENT's calls are its transcript's message ids over the read-back (`spent::Tokens`), all under the task its lines name, a
-//! builder (an agent no review kind claims, `book::review_cat`) apart from a review agent. THE MAIN SESSION's calls are its own
+//! builder (an agent no review kind claims, `book::review_cat`) apart from a review agent - but a WARM builder's, sent a later
+//! task's brief after it reported, each under the brief it fell in (`warm`, 471 T14). THE MAIN SESSION's calls are its own
 //! transcript's, each booked to the first task its own tool calls NAME (451 T513): the `names` its `PreToolUse` line carries (the
 //! writer's `event_log_hooks::session_names` - every `T=` a command gives, a done ref it names, a dispatch's description, marker or
 //! `Blocks:` line), else for a line written before that field the same function over the transcript's own tool call; the line's log
@@ -22,6 +23,7 @@ use super::super::events::{get, is, or_s, Event};
 use super::super::where_time::columns::spent::{add_call, add_models, Call, Models, Tok};
 use super::super::where_time::columns::Agent;
 use super::book::{review_cat, Key};
+use super::warm::{key_at, segments, Warm};
 
 /// A task's model calls and their tokens, by who made them.
 #[derive(Debug, Default, Clone, Copy, PartialEq)]
@@ -90,6 +92,9 @@ pub struct Read<'a> {
     pub models: &'a HashMap<String, Models>,
     /// The page sessions' ids, whose transcripts are no main session's.
     pub paged: &'a HashSet<String>,
+    /// The pool logs and each agent's calls timed, which split a warm builder's calls among its briefs (471 T14); none, every
+    /// agent's calls under its own task.
+    pub warm: Option<Warm<'a>>,
 }
 
 /// The main session's calls booked to no task inside the window: their count and tokens, and the count by why (451 T513).
@@ -138,6 +143,11 @@ pub fn of(
             own.insert(or_s(e, "id"), (or_s(e, "feature"), names));
         }
     }
+    let segs = read
+        .warm
+        .as_ref()
+        .map(|w| segments(w, agents, &feature))
+        .unwrap_or_default();
     for a in agents {
         let key = (
             feature.get(&a.aid).cloned().unwrap_or_default(),
@@ -147,6 +157,21 @@ pub fn of(
                 a.task.clone()
             },
         );
+        // a warm builder's calls, each under the brief it fell in (471 T14)
+        if let (Some(seg), Some(calls)) = (
+            segs.get(&a.aid),
+            read.warm.as_ref().and_then(|w| w.timed.get(&a.aid)),
+        ) {
+            for (at, tok, model) in calls {
+                let k = key_at(seg, *at, &key);
+                let t = out.entry(k.clone()).or_default();
+                t.builders += 1;
+                t.builders_tok = t.builders_tok.plus(*tok);
+                add_call(&mut split.entry(k).or_default().builders, model, *tok);
+                add_call(&mut window.builders, model, *tok);
+            }
+            continue;
+        }
         let t = out.entry(key.clone()).or_default();
         let (n, tok) = (
             read.calls.get(&a.aid).copied().unwrap_or(0),

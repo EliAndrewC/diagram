@@ -152,7 +152,7 @@ impl Tok {
 /// 451 T512); and a main session's own transcript's rows (`<sid>.jsonl`), each with its time (451 T512).
 #[derive(Debug, Default)]
 pub struct Tokens {
-    by_aid: HashMap<String, HashMap<String, (Tok, String)>>,
+    by_aid: HashMap<String, HashMap<String, (Tok, String, f64)>>,
     by_sid: HashMap<String, HashMap<String, Call>>,
 }
 
@@ -275,7 +275,7 @@ impl Tokens {
         if let Some(aid) = stem.strip_prefix("agent-") {
             let msgs = self.by_aid.entry(aid.to_owned()).or_default();
             for u in usage_rows(lines, window, false) {
-                msgs.entry(u.id).or_insert((u.tok, u.model));
+                msgs.entry(u.id).or_insert((u.tok, u.model, u.at));
             }
         } else {
             let msgs = self.by_sid.entry(stem.to_owned()).or_default();
@@ -307,7 +307,7 @@ impl Tokens {
             .iter()
             .map(|(aid, m)| {
                 let mut by = Models::new();
-                for (tok, model) in m.values() {
+                for (tok, model, _) in m.values() {
                     add_call(&mut by, model, *tok);
                 }
                 (aid.clone(), by)
@@ -328,6 +328,23 @@ impl Tokens {
             .collect()
     }
 
+    /// agent id -> each of its model calls inside the window, in time order: (its first row's time, its tokens, its model) - so a
+    /// warm builder's calls are split among its briefs (471 T14, `task_time::warm`).
+    #[must_use]
+    pub fn timed(&self) -> HashMap<String, Vec<(f64, Tok, String)>> {
+        self.by_aid
+            .iter()
+            .map(|(aid, m)| {
+                let mut rows: Vec<(f64, Tok, String)> = m
+                    .values()
+                    .map(|(t, model, at)| (*at, *t, model.clone()))
+                    .collect();
+                rows.sort_by(|a, b| a.0.total_cmp(&b.0));
+                (aid.clone(), rows)
+            })
+            .collect()
+    }
+
     /// agent id -> its tokens, an agent with no row inside the window left out.
     #[must_use]
     pub fn sums(self) -> HashMap<String, Tok> {
@@ -337,7 +354,8 @@ impl Tokens {
             .map(|(aid, m)| {
                 (
                     aid,
-                    m.into_values().fold(Tok::default(), |a, (t, _)| a.plus(t)),
+                    m.into_values()
+                        .fold(Tok::default(), |a, (t, _, _)| a.plus(t)),
                 )
             })
             .collect()

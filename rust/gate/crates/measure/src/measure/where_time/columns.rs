@@ -245,6 +245,8 @@ pub struct Subagents {
     pub session: HashMap<String, Vec<spent::Call>>,
     /// agent id -> its model calls and their tokens by model (451 T532).
     pub models: HashMap<String, spent::Models>,
+    /// agent id -> each model call's time, tokens and model, in time order (471 T14).
+    pub timed: HashMap<String, Vec<(f64, spent::Tok, String)>>,
     /// tool-use id -> a Bash call's command, the session's and its subagents': the program a call running no make target is listed by
     /// (451 T243, the task time breakdown - the event log keeps no command).
     pub commands: HashMap<String, String>,
@@ -320,6 +322,7 @@ pub fn read_subagents(sids: &[String], projects: &Path, window: (f64, f64)) -> S
         calls: tokens.calls(),
         session: tokens.session(),
         models: tokens.models(),
+        timed: tokens.timed(),
         tokens: tokens.sums(),
         commands,
     }

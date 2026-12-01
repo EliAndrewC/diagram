@@ -153,6 +153,7 @@ fn an_untasked_agent_a_page_session_and_the_unbooked_calls_tokens() {
         session: &session,
         models: &HashMap::new(),
         paged: &std::collections::HashSet::from(["p".to_owned()]),
+        warm: None,
     };
     let (got, unbooked, _) = turns::of(&stream, &agents, &read, (&HashMap::new(), 0.0));
     assert_eq!(got[&("451-x".to_owned(), "-".to_owned())].builders, 3);

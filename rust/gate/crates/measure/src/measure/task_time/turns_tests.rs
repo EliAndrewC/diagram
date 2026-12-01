@@ -78,6 +78,7 @@ fn a_session_call_books_to_the_task_its_own_tool_calls_name() {
         session: &session,
         models: &HashMap::new(),
         paged: &HashSet::new(),
+        warm: None,
     };
     let ends = HashMap::from([(key("T8"), 15.5)]);
     let (got, unbooked, _) = turns::of(&stream, &[], &read, (&ends, 2.0));

@@ -7,6 +7,7 @@ use std::collections::HashMap;
 use std::fmt::Write as _;
 
 use super::super::events::hhmm;
+use super::book::tier::{CHECK_TIER, TIER};
 use super::book::{is_tier, Batch, Cell, Key, Ledger};
 use super::cross::{self, Cross};
 use super::{is_gm, landing_side, m, pct, sums, tables, total, Sides};
@@ -201,11 +202,13 @@ pub(super) fn second_tier(
         "## The second tier: each batch landing, booked to no task\n\n\
          | batch | landed | gate runs | re-runs | gate minutes | failures and their repair | minutes | blocking |\n|---|---|---|---|---|---|---|---|\n",
     );
+    let mut listed: Vec<Key> = Vec::new();
     for b in batches
         .iter()
         .filter(|b| b.attempts.iter().any(|a| a.t1 >= lo && a.t0 <= hi))
     {
         let key = b.key();
+        listed.push(key.clone());
         let c = total(&sums(l, &|x| *x == key).0);
         let n = b.attempts.len();
         let _ = writeln!(
@@ -223,9 +226,45 @@ pub(super) fn second_tier(
     }
     // a lane batch whose runs no landing's line names (a snapshot's `make done` attempt alone), booked under its own key (461 T100)
     for (name, c) in super::book::lane::own_rows(l) {
+        listed.push(("-".to_owned(), format!("{TIER}{name}")));
         let _ = writeln!(
             out,
             "| the lane's {name} (its runs wrote no landing line) | not landed | - | - | - | - | {} | {} |",
+            m(c.min),
+            m(c.block)
+        );
+    }
+    // every other key of the tier with time in the window, so the lines sum to the total (471 T04): a batch none of whose attempts
+    // is in the window - its tasks carried inside it, landed after it (T104 T159 carried 18:51Z and 18:56Z and landed 19:17Z, 3.5 of
+    // the window's 27.9 min to 18:58:30Z on no line, measured 2026-11-26) - and the correctness tier's checks
+    let mut rest: Vec<Key> = l
+        .cells
+        .keys()
+        .map(|(k, _, _)| k)
+        .filter(|k| is_tier(k) && !listed.contains(k))
+        .cloned()
+        .collect();
+    rest.sort();
+    rest.dedup();
+    for k in rest {
+        let c = total(&sums(l, &|x| *x == k).0);
+        let name = match batches.iter().find(|b| b.key() == k) {
+            Some(b) => format!(
+                "{} {} (no attempt in the window: its carries, or its repairs, inside it)",
+                b.feature,
+                b.tasks.join(" ")
+            ),
+            None if k.1 == CHECK_TIER => k.1.clone(),
+            None => format!("{} {}", k.0, k.1.trim_start_matches(TIER)),
+        };
+        let landed = batches
+            .iter()
+            .find(|b| b.key() == k)
+            .and_then(Batch::landed)
+            .map_or_else(|| "-".to_owned(), hhmm);
+        let _ = writeln!(
+            out,
+            "| {name} | {landed} | - | - | - | - | {} | {} |",
             m(c.min),
             m(c.block)
         );
@@ -248,3 +287,7 @@ pub(super) fn second_tier(
         tables(out, &cats, &targets, d, true);
     }
 }
+
+#[cfg(test)]
+#[path = "top_tests.rs"]
+mod tests;

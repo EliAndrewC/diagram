@@ -51,6 +51,7 @@ pub mod ticked;
 pub mod tiers;
 mod top;
 pub mod turns;
+pub mod warm;
 
 use book::{is_tier, Batch, Cell, Key, Ledger, Page, CARRY};
 pub use gathered::waited;
@@ -636,6 +637,7 @@ pub fn render(
     lints::table(&mut out, &more.lint_reds);
     reuse::table(&mut out, &more.reuse, more.trees);
     biggest(&mut out, l, &d);
+    book::loops::table(&mut out, l);
     for (t, k) in landed {
         let _ = writeln!(
             out,
@@ -834,6 +836,11 @@ fn extra(
         models: &subs.models,
         // a page session's own transcript is no main session's calls, as `book` leaves its lines out
         paged: &pages.iter().map(|p| p.sid.clone()).collect(),
+        warm: Some(warm::Warm {
+            pools,
+            timed: &subs.timed,
+            landed: &keys,
+        }),
     };
     let (turns, unbooked, models) = turns::of(&got.stream, agents, &read, (&ends, lo));
     let sizes = sized::sizes(root, &iso_of(got.window.0), &keys, pools);
