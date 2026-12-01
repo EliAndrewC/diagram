@@ -1,0 +1,257 @@
+{
+ "feature": "358-found-feature280-settlement-reviews-measured-fixed",
+ "plan_sha256": "f07dc0c92f53385e7ea654a8dda424eb7a19bda96d258f3a454469cc1edf27b1",
+ "blocks": {
+  "preamble": {
+   "sha256": "c9074f78d4146aebe18057c2b2de09cd57c70300ece97c46d6fda36207ea2b9d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Summary": {
+   "sha256": "b57b3535f542134883281be7833534b4b767bdfeae79236ed88aa92816f7ae98",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Phase 0: the re-measurement (FR-003, FR-006, SC-001)": {
+   "sha256": "a0d06fcdad008863739debb00cd8b7e9303c2f961c0c7b5fec5e52c16b177cac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### M1: FR-003, the bank (as the spec words it)": {
+   "sha256": "948a706533405b05aa2977fd8065972cf07a12e0efa63554ad338aae091bded2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### M2: FR-003, the mulberry rows (the spec's \"the same for each mulberry row loop\")": {
+   "sha256": "b7829a3d36cbc17af643c955f3b457c0ab129cc6217d714ec9c326ab16f815d1",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### M3: FR-006, the joints (as the spec words it)": {
+   "sha256": "dd997d3994ab6e8ab5fb6a13d79c5e357fdbda2c2a87fcb39790a51734be1ed8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### The least pond and the row on the parcel's line: plan exception PE1": {
+   "sha256": "05293cbd7c32108fe595f16154ff79df64aa124f3aaff4b53f004f5c655973d4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Recorded where (plan decision D1)": {
+   "sha256": "83356b949f933388b05516e3463124c4512c7276990d438d7a59055a66ca435d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Running M1 to M3 again (SC-002, and each build's Kuwabata check)": {
+   "sha256": "e4b0407192829c7f0729282b51ae5224238a1209b5b40e51af28d848a99bb95c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Plan decisions": {
+   "sha256": "be60565821ebbe2c9ac7277bdfcbaf9f882c9bfd07c425da251bc4e6956870e7",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Technical Context": {
+   "sha256": "5c5798c08f497260dddbe963c5ba0eee9e34b0074768020c16bdc540033d70e8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Performance bookends (constitution VI) - owed only if Phase 1 or 2, or the creek-mouth fix, builds": {
+   "sha256": "f4fbb84c1aa6a0e33755f9e8ed683c6718363d5b3a8193a05d11f964610517e4",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Constitution Check": {
+   "sha256": "a4fe8addcd2d2b2e70ac5df5053c15e9ded2fa8863d4797ceb664c38c1810ee8",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Phase 1: FR-003, built only if M1 or M2 finds the bank still thin": {
+   "sha256": "ce36e7c9288c42f0cc90abb88dac80d09f87e8007cd12c82a48c518bb54c93a0",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Phase 2: FR-006, built only if M3 finds a toe still short and off the line": {
+   "sha256": "9590e2a6f72dfdd9d58e180b54066a26bbf3a9ebe2d1b2347dfb640037219745",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## The creek-mouth fix (XIV), built only if a short creek mouth's gap is read": {
+   "sha256": "a42d61d138270f5dee622878a4f2d944f94339c023898f3da8fb7a31ff2c6f6a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Phase 3: the wave's end (FR-011), owed only if Phase 1 or 2, or the creek-mouth fix, built": {
+   "sha256": "3e9cd520d65a67ee7f9f2a9908ea1bfd8621bd6a7ac5f3b9f60d7b9ee1cfed8e",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Sizing (for tasks.md)": {
+   "sha256": "d933441d2794c51273ee3a1d744f665fac4210a1cd207135d43adac22b99fe00",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Project Structure": {
+   "sha256": "78aa41f093ec3faedcbfbaf4620358dd38cb2532a522b49bf2a2b804d0d2fc7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Documentation (this feature)": {
+   "sha256": "59bbe59548e666faa9664b9208f6545f5ee3a28eaaec2d09d17740100451b838",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Source Code (repository root) - touched only on the still-there branches": {
+   "sha256": "387c792c727018e74059f33efb171532bc9b2e28aab810028df0f771fc33830b",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Complexity Tracking": {
+   "sha256": "cd5d999f1667b833e4a05775a57041901b88bcc046cbc64529a50758a8e76ede",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Review history": {
+   "sha256": "911aa4bdfe8fa2372a863c9948fd95f64d8a830f0944a88af0eabcf33b0e2962",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  }
+ },
+ "reviewed": "2026-12-01",
+ "declared": "spec-fidelity",
+ "decisions": [
+  {
+   "id": "Held items untouched",
+   "summary": "The plan builds and measures only FR-003 and FR-006 and touches nothing under rust/parked/; every item needing a parked stage (privy, bath, entrance board, walk ratio, 359, 360, 362) stays held.",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "Against request.md ('let's do both ... the slightly larger one') this narrows 358. It is implied by the GM's own words elsewhere: docs/gm-rulings.md, 'Stop before homesteads, and talk first' (2026-11-21, grepped this review): a parked stage is not resumed until the GM and the session talk. Every held item needs a parked stage (homesteads, ways, law), which nothing compiles or draws today, so it cannot be measured or built without that conversation. Held word for word, not closed, and the spec records the session asking the GM."
+  },
+  {
+   "id": "Phase 0 method",
+   "summary": "A throwaway test rolls Kuwabata's spec through driver::roll and reads Rolled::polder (the stage), not the SVG, after checking the roll's ink_classes equal the standing record; removed before hand-in.",
+   "class": "within",
+   "why": "How FR-003/FR-006's required re-measurement is taken; the check that the stage read is the map drawn keeps the measure on today's engine as FR-003, FR-006 and SC-001 ask."
+  },
+  {
+   "id": "M1",
+   "summary": "The bank measured along each side's straight run (between two corners' rounding arcs), its two end distances being its least and most; range and median per pond, each side marked long or short; a side with no straight run reported by name.",
+   "class": "within",
+   "why": "FR-003's measure as worded, with E2 (accepted in the spec) applied exactly: only the rounding arcs excepted, a side without a straight run reported, not excepted."
+  },
+  {
+   "id": "M2",
+   "summary": "The 'row loop' read as each row's crowns (stationed along an offset ring), each crown's distance from the parcel's nearest side set against its row's offset, the same 1 ft test; a crown within 0.1 ft of the parcel line assigned to a refused row.",
+   "class": "within",
+   "why": "landuse.rs grow (read this review) draws each mulberry row as crowns every MULBERRY_FT 4.4 ft along shrunk(ring, (r+0.5)*width/rows), thinned by off_its_pond; shrunk falls back to the ring exactly where pushed_in returns None. So the crowns against their row's offset are FR-003's 'the same for each mulberry row loop' on what is drawn. The 0.1 ft assignment is a measuring detail, not a scope change."
+  },
+  {
+   "id": "M3 selection",
+   "summary": "Joints are every channel whose end lies within the two half widths of the drain's centerline (toes, column creeks, outfall_join); the outfall_join reported, not judged; gap, centerline distance, drawn widths, kind and position recorded.",
+   "class": "within",
+   "why": "FR-006's 'every joint where a pond canal or ring toe meets the drain trunk', selected geometrically so nothing touching the drain escapes (row ditches end on the flanks, ditches/row_ditches read). The outfall_join is the drain's own run in the drain's ink, neither a pond canal nor a toe."
+  },
+  {
+   "id": "M3 closing test / D3 0.1 ft",
+   "summary": "A toe 'ends short and off the drain's line' when its course end is more than 0.1 ft (GUESS, the SVG's one decimal) from both the drain's centerline and the drain's end.",
+   "class": "within",
+   "why": "FR-006's own conjunctive wording ('ends short and off the drain's line'); the spec sets no tolerance, so a labeled GUESS knob tied to the drawing's precision is the drafter's to choose."
+  },
+  {
+   "id": "PE2 (D3)",
+   "summary": "The column creeks' mouths on the drain are judged by their drawn end (course end plus cap half width) against the drain's centerline, not by their course end, and do not close or build FR-006; the toes alone decide FR-006.",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "Judged on its own (the toes are not excepted). FR-006's fix names only the toe, so a creek mouth cannot trigger or receive FR-006's build. Its purpose is what a reader sees at 7x (a cap stuck on a pipe); judging a creek by its drawn end serves that purpose exactly, whereas judging its course end would call short the very stopping-point 0019's #creek-mouth-on-ring-canal records on purpose, and 'fixing' it would put the cap past the line onto the dike's foot, the defect 449 T420 measured. Nothing is dropped: every creek mouth is measured, and a short one is read by glyph-check and fixed under XIV."
+  },
+  {
+   "id": "PE1, the least pond",
+   "summary": "A pond whose parcel ponds::held refuses (bank more than the parcel holds, a water side under a tenth of the parcel's, or water folded over its bank) is measured and named but excepted from FR-003's closing test and SC-002.",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "Two of held's three refusals are physical impossibility (no inset ring exists, or it crosses itself). The third, the sliver under a tenth, would redraw the 'water thinner than the page's least pond' that 449 D8 measured as a wrong outcome and fixed, so applying the offset literally there defeats the request's purpose of maps that read right. It does not gut FR-003: 449 T430 eases blocks until banks hold (no least pond over 880 rolled blocks), so the set is likely empty on Kuwabata, and M1 counts and names any member with its figures rather than hiding it."
+  },
+  {
+   "id": "PE1, the row on the parcel's line",
+   "summary": "A row whose offset ponds::pushed_in refuses (landuse::shrunk falls back to the ring) is measured and named but excepted from the closing test and SC-002.",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "pushed_in refuses only where the offset ring turns inside out or grows (ponds.rs, read): the parcel cannot hold that row's offset, so FR-003's polygon buffer has no loop to draw there. Physically impossible, not awkward; measured and named."
+  },
+  {
+   "id": "Creek-mouth fix (XIV)",
+   "summary": "A creek mouth whose drawn end falls short past 0.1 ft is read by one glyph-check at 7x; a read gap is a defect fixed in this work before Phase 3's pool run (deferred only as an overhaul, with measurement, mechanism, sketch, destination); an unread gap has its claim at ditches restated, no map moved.",
+   "class": "within",
+   "why": "The spec's Out of scope reads 'Any fix the entries do not sketch'; this is not an item fix but a defect found on the way, which constitution XIV and the GM's fix-as-we-go rule (2026-11-18: fix all known bugs in each step) require fixed in the work, overhaul the only deferral. It builds only where a glyph-check reads the gap (2.36.0: a defect is a wrong outcome a reader sees); an unread gap restates the claim. Not a narrowing."
+  },
+  {
+   "id": "Creek-mouth fix research exception",
+   "summary": "An end-only creek-mouth fix that brings the drawn end to the recorded line and changes no value another claim governs takes no research-pass; any fix in a governed value or course goes through FR-012's route.",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "Nothing is deferred. 0019's drawing page carries the item creek-mouth-on-ring-canal (data-label GUESS) with 'no page read says how a channel between ponds met a canal at the dike' (grepped this review): the question was searched and the record states how the mouth is drawn. An end-only fix draws exactly that recorded answer and makes no new decision, so a further research-pass would search a settled question; the purpose of the research rule (no unresearched decision drawn) is met. The exception is bounded: a fix in any governed value or course still goes through FR-012's route."
+  },
+  {
+   "id": "D1",
+   "summary": "Builders record figures in research.md (R1, R2, R5); spec-cycle dispatches carry PE1/PE2 and each outcome into spec.md beside FR-003/FR-006, PE1/PE2 FAITHFUL before the outcome is carried.",
+   "class": "within",
+   "why": "Delivers FR-003/FR-006/SC-001's 'recorded in this spec beside the item'; the exceptions written into the spec put them under its own review."
+  },
+  {
+   "id": "D4",
+   "summary": "Reviews read a resvg render of the driver SVG, the dispatch naming the driver SVG and record (1 ft per px) as the drawing and the older kuwabata.svg/json/html as not to be read; the before side rendered from main's driver SVG.",
+   "class": "within",
+   "why": "Makes FR-006's glyph-check and FR-011's reviews read today's drawing rather than a 2026-11-07 one; changes nothing about what is reviewed."
+  },
+  {
+   "id": "One pool run",
+   "summary": "Every build's pool half is Phase 3's single pool re-roll, run once in every case where anything built; maps-moved expected to name Kuwabata alone, any other diagnosed.",
+   "class": "within",
+   "why": "FR-011 and User Story 2: one re-roll with every built fix in."
+  },
+  {
+   "id": "SC-002 on Kuwabata",
+   "summary": "Phase 0's measures and SC-002's after the re-roll taken on Kuwabata alone (R5), PE1 named apart.",
+   "class": "within",
+   "why": "FR-006 says 'each polder map' and SC-002 'every pool hamlet it applies to'. Re-checked this review: Inashiro, Kashikawa, Mizuguchi and Sawada run water_frame, field, sink, seat, hem (no waterward) and their ink_classes hold no fish pond, fry pond, mulberry dike or pond canal; Kuwabata's hold fish pond 3, fry pond 19, pond canal 26, drainage ditch 3. Kuwabata is the only map either item applies to."
+  },
+  {
+   "id": "FR-011 reviews",
+   "summary": "The glyph-checks make verify detects for redrawn elements and a settlement-review of each moved pool hamlet; the driver's cohorts run as the XIII regression bed, not as FR-011's dropped cohort re-roll.",
+   "class": "within",
+   "why": "FR-011 as accepted (the cohort re-roll is dropped in the spec, not here); the cohort runs are constitution XIII's regression check, which serves the request."
+  },
+  {
+   "id": "Phase 1 research",
+   "summary": "A research-pass on the inset is dispatched before the build although 0018 records it searched and silent.",
+   "class": "within",
+   "why": "FR-012 as written: the Decisions Recorded row classes the inset guess."
+  },
+  {
+   "id": "Phase 2 research",
+   "summary": "No search for the toe on the centerline: classed a drawing convention.",
+   "class": "within",
+   "why": "The accepted spec's Decisions Recorded table classes it a drawing convention, and FR-012 binds only rows classed guess; the plan follows the spec's own settlement."
+  },
+  {
+   "id": "Phase 2 route",
+   "summary": "The toe ends ON the drain's centerline (the sketch's first route), with the FR-006 glyph-check at 7x on the D4 render.",
+   "class": "within",
+   "why": "FR-006 verbatim."
+  },
+  {
+   "id": "Constitution bookends",
+   "summary": "Red-first tests, XIII baseline on unmodified code in a detached worktree, work-budget bookends, XII re-examination against R3, file-size plan; all owed only if something builds.",
+   "class": "within",
+   "why": "Standing constitution obligations that make the requested fixes happen and not regress; no new behavior."
+  },
+  {
+   "id": "No data-model/contracts/quickstart",
+   "summary": "Those artifacts not written; setup scripts not run.",
+   "class": "within",
+   "why": "Process artifacts with nothing to hold; no effect on what is built."
+  }
+ ],
+ "verdict": "CLEAR"
+}
