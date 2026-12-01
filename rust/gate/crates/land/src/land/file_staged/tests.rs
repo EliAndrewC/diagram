@@ -673,10 +673,8 @@ fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_dr
     );
     assert_eq!(w.rev("staging^2"), w.rev("HEAD"));
     the_draft_stands(&w);
-    assert!(
-        git(&w.root, &["worktree", "list"]).lines().count() == 2,
-        "the scratch tree is removed"
-    );
+    // the scratch tree is removed
+    assert_eq!(git(&w.root, &["worktree", "list"]).lines().count(), 2);
 }
 
 /// A path FILES names is named itself or by a directory above it, written with `./` or a trailing `/`; a sibling is not.
@@ -764,9 +762,13 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
         git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
         TASKS_MD
     );
+    let left = said
+        .stdout
+        .lines()
+        .find(|l| l.starts_with("file-staged: left uncommitted"))
+        .unwrap_or_default();
     assert!(
-        said.stdout.contains(&format!("{PLAN_MD}; {SPEC_MD}"))
-            || said.stdout.contains(&format!("{SPEC_MD}; {PLAN_MD}")),
+        left.contains(PLAN_MD) && left.contains(SPEC_MD),
         "{}",
         said.stdout
     );

@@ -572,18 +572,36 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
 /// not only those the delta introduced. WHY: a builder's tree starts at `develop` or `staging`, which may already hold another
 /// builder's red in the same file - 358 T03's tree ran `--delta` clean while its research.md held 11 unlabeled figures that the lane's
 /// push-checks, judging against `origin/main`, then refused (observed 2026-12-01, method: the full lint and the push-check's output
-/// in that tree). A file the hand-in touches is the hand-in's to leave clean; a file it does not touch is not.
+/// in that tree). A file the hand-in touches is the hand-in's to leave clean; a file it does not touch is not. What MAIN already holds
+/// in a touched file is subtracted - read at `git merge-base HEAD origin/main`, the push-checks' own base (Makefile `--delta .`), never
+/// the hand-in's named base, which is the develop or staging this check exists to see past - so a builder is refused exactly what the
+/// push-checks would refuse, and not for main's own figures (the tier review's f100, lane-64: main held 3,767 findings, 3 in
+/// 461's spec.md).
 fn touched(root: &Path) -> Vec<String> {
     let (top, files) = touched_spec_files(root);
     let names_touched = |finding: &String| {
         let at = finding.split(':').next().unwrap_or_default();
         files.iter().any(|n| Path::new(at).ends_with(n))
     };
-    dirs_of(&top, &files)
-        .iter()
-        .flat_map(|dir| lint(dir, &top))
-        .filter(names_touched)
-        .collect()
+    let main = git_text(&top, &["merge-base", "HEAD", "origin/main"]);
+    let main = main.trim();
+    let mut bad = Vec::new();
+    for dir in dirs_of(&top, &files) {
+        let found: Vec<String> = lint(&dir, &top).into_iter().filter(names_touched).collect();
+        let held = if main.is_empty() || found.is_empty() {
+            None
+        } else {
+            at_base(&top, main, &dir)
+        };
+        bad.extend(match held {
+            Some(old) => {
+                let old: Vec<String> = old.into_iter().filter(names_touched).collect();
+                introduced(found, &old)
+            }
+            None => found,
+        });
+    }
+    bad
 }
 
 const GOOD: &str = "# x\n\n## Summary\n\nIt took 91 min, measured in `research.md` R1.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-001a** Another.\n\n## Success criteria\n\n**SC-001** (FR-001, FR-001a) Both hold.\n**SC-002** (spec-wide) The gate is green.\n\n## Decisions recorded\n\n**D1** We kept the 22 ft figure out of the rule (`research.md` R2).\n\n## Review history\n\nRound 1 said 6.7 m and we withdrew it.\n";
@@ -717,7 +735,7 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     let named: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     let root = Path::new(named.first().map_or(".", |a| a.as_str()));
     if has("--touched") {
-        return said(touched(root));
+        return said(&touched(root));
     }
     let delta = has("--delta");
     // `--delta ROOT DIR...` narrows the delta to the features named: `make plan-delta` and `make decide` judge their own (451 T527)
@@ -755,11 +773,11 @@ pub(super) fn cli(args: &[String]) -> Outcome {
             None => found,
         });
     }
-    said(bad)
+    said(&bad)
 }
 
 /// The findings as the lint says them: nothing and exit 0 where there are none.
-fn said(bad: Vec<String>) -> Outcome {
+fn said(bad: &[String]) -> Outcome {
     if bad.is_empty() {
         return Outcome::out(String::new());
     }

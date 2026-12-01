@@ -31,6 +31,7 @@
 //! the clone's own commit in `staging`'s ancestry, so the clone converges with main once the lane lands, and "what is not yet
 //! filed" stays one ancestry question.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
@@ -299,10 +300,11 @@ fn run(
     };
     let mut reply = filing(tree, &left, made, between)?;
     if !left.is_empty() {
-        reply.stdout.push_str(&format!(
-            "file-staged: left uncommitted, not the coordinator's (name it in FILES= to file it): {}\n",
+        let _ = writeln!(
+            reply.stdout,
+            "file-staged: left uncommitted, not the coordinator's (name it in FILES= to file it): {}",
             left.join("; ")
-        ));
+        );
     }
     Ok(reply)
 }

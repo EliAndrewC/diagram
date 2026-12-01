@@ -97,7 +97,10 @@ pub(super) fn task_add_s(tree: &Path, path: &str) -> Result<bool, String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ids, without};
+    use l7r_gate_core::ci::fixtures::{git, put};
+    use l7r_shared::tempdir::TempDir;
+
+    use super::{ids, task_add_s, without};
 
     #[test]
     fn a_box_s_id_and_a_section_to_the_next_heading_no_deeper() {
@@ -110,5 +113,27 @@ mod tests {
             "# P\n\n### T100 (b)\n\nz\n## T10a\n\nw\n"
         );
         assert_eq!(without("#T10 x\n##nope\n", &ids), "#T10 x\n##nope\n");
+    }
+
+    /// Each ground on which a changed plan.md is no task-add's: not a feature's own plan.md, a plan.md or tasks.md HEAD lacks, and a
+    /// tasks.md HEAD has but the tree no longer does (said, not taken).
+    #[test]
+    fn a_plan_md_is_task_add_s_only_beside_its_feature_s_tasks_md() {
+        let dir = TempDir::new("sections-grounds");
+        let tree = dir.path();
+        assert_eq!(task_add_s(tree, "docs/plan.md"), Ok(false));
+        assert_eq!(task_add_s(tree, "specs/451-x/sub/plan.md"), Ok(false));
+        assert_eq!(task_add_s(tree, "specs//plan.md"), Ok(false));
+        git(tree, &["init", "-q", "-b", "main"]);
+        put(tree, "specs/451-x/plan.md", "# P\n");
+        git(tree, &["add", "-A"]);
+        git(tree, &["commit", "-qm", "a plan, no tasks.md"]);
+        assert_eq!(task_add_s(tree, "specs/451-x/plan.md"), Ok(false));
+        put(tree, "specs/451-x/tasks.md", "- [ ] T1 a\n");
+        git(tree, &["add", "-A"]);
+        git(tree, &["commit", "-qm", "its tasks.md"]);
+        std::fs::remove_file(tree.join("specs/451-x/tasks.md")).unwrap();
+        let said = task_add_s(tree, "specs/451-x/plan.md").unwrap_err();
+        assert!(said.starts_with("specs/451-x/tasks.md: "), "{said}");
     }
 }

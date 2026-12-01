@@ -605,3 +605,64 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
         done.stdout
     );
 }
+
+/// RED FIRST (the tier review's f100, lane-64): `--touched` refuses exactly what the push-checks would - the findings of a touched
+/// spec file less what MAIN (`git merge-base HEAD origin/main`) already holds in it. A figure main holds, in a file the work edits and
+/// leaves alone, is not the work's; a figure on the builder's base (develop, staging) and not on main still is (the 358 T03 case),
+/// and so is the work's own.
+#[test]
+fn touched_subtracts_what_main_already_holds() {
+    let root = scratch("spec-lint-touched-main");
+    put(
+        &root,
+        "specs/200-ours/tasks.md",
+        "- [ ] T01 do the thing (FR-001)\n",
+    );
+    put(&root, "specs/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
+    put(
+        &root,
+        "specs/200-ours/research.md",
+        "# R\n\nThe gate ran 40 s.\n",
+    );
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "main, its figure unlabeled"]);
+    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    let top = root.display().to_string();
+    let touched = || cli(&owned(&["--touched", &top]));
+    // the work edits research.md and leaves main's figure alone: nothing is the work's
+    put(
+        &root,
+        "specs/200-ours/research.md",
+        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
+    );
+    let done = touched();
+    assert_eq!(done.code, 0, "{}", done.stdout);
+    // the builder's base (develop) adds a figure main lacks: --touched still names it, and not main's
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "develop, another figure"]);
+    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    put(
+        &root,
+        "specs/200-ours/research.md",
+        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother.\n",
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "develop, another figure"]);
+    let base2 = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    assert_ne!(base.trim(), base2.trim());
+    put(
+        &root,
+        "specs/200-ours/research.md",
+        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n\nThe lane took 12 min.\n\nAnother, edited.\n",
+    );
+    let done = l7r_gate_core::delta_base::with(base2.trim(), touched);
+    assert_eq!(done.code, 1, "{}", done.stdout);
+    assert!(done.stdout.contains("'12 min'"), "{}", done.stdout);
+    assert!(!done.stdout.contains("'40 s'"), "{}", done.stdout);
+    assert!(
+        done.stdout.contains("spec-lint: 1 finding(s)"),
+        "{}",
+        done.stdout
+    );
+}
