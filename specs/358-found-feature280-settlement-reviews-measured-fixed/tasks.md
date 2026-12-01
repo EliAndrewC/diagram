@@ -65,7 +65,7 @@ make task-add F=358 RESEARCH=physical TITLE="FR-003 on Kuwabata (plan Phase 1): 
 
 ## Phase 2: FR-006, owed only if T04 records a toe still short and off the drain's line
 
-- [ ] T06 Bring the polder ring's toe ON the drain's centerline in `field::polder::ditches` (`rust/phases/src/field/polder.rs`) on Kuwabata (plan Phase 2; FR-006's first route, taken over the taper as the simpler, the spec's choice)
+- [x] T06 Bring the polder ring's toe ON the drain's centerline in `field::polder::ditches` (`rust/phases/src/field/polder.rs`) on Kuwabata (plan Phase 2; FR-006's first route, taken over the taper as the simpler, the spec's choice) Withdrawn 2026-12-01: R2 and T04: FR-006 closed, every toe within 0.1 ft of the drain's line or end (0.000 ft)
       owed only where T04 records FR-006 still there. Else `make task-withdraw F=358 T=T06 WHY="R2: every toe within 0.1 ft of the drain's line or end"`.
       FR-012: the toe on the centerline is a drawing convention (Decisions Recorded), so no search is owed.
       one builder, three jobs:
