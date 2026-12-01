@@ -59,11 +59,12 @@ pub(super) fn lane_line(base: Option<&str>, feature: &str, tasks: &[String]) -> 
     "handed in to the lane (make lane for its place)\n".to_owned()
 }
 
-/// Each done commit's last `done` line on the pool's log.
+/// Each done commit's `done` lines on the pool's log, under the git common directory the layout resolver reads from `clone`'s files
+/// (463 T064: in either shape; none where no repository stands above it).
 fn done_lines(clone: &Path) -> Vec<Value> {
-    let common = crate::common_text(clone);
-    let log = Path::new(&common).join(l7r_shared::builder_queue::LOG);
-    l7r_shared::lane_log::lines_of(&log)
+    let log = l7r_shared::layout::common_dir(clone).map(|c| c.join(l7r_shared::builder_queue::LOG));
+    log.map(|l| l7r_shared::lane_log::lines_of(&l))
+        .unwrap_or_default()
         .into_iter()
         .filter(|l: &Value| l["event"] == "done")
         .collect()
