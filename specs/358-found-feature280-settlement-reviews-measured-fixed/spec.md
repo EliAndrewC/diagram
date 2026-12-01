@@ -121,7 +121,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   thin": a side's bank more than `1 ft` (GUESS, a knob) from the inset, each corner's rounding arc excepted - EXCEPTION E2, for
   `spec-fidelity` to rule on: today's ponds round their corners (`REACH_FT`, the code's GUESS, `rust/phases/src/field/landuse.rs`),
   where a bank is wider by construction. Only each corner's rounding arc, as drawn, is excepted, and the least ponds and the
-  rows on the parcel's line PE1 names (the Exceptions section). Every side's straight run, the
+  rows on the parcel's line PE1 names, and the crowns at a parcel's reflex corners E3 names, judged from their own side's line
+  (the Exceptions section). Every side's straight run, the
   ends included, is measured against the inset. A side with no straight run is reported by name, not excepted.
   - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R1, at commit `6619053eae`; method: a throwaway
     test rolling Kuwabata's spec through `driver::roll` and reading the polder stage, the roll's `ink_classes` checked equal to
@@ -356,3 +357,4 @@ builder's corner, which every polder map draws.
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 2 items (live stages and the split's evidence; E2 bounded to rounding arcs), applied.
 - 2026-12-01, round 2: FAITHFUL.
+- 2026-12-01, round 1 (T02 and T04's pass): CHANGES REQUIRED, 1 item (E3's crowns in FR-003's exceptions), applied.
