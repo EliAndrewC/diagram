@@ -176,9 +176,7 @@ pub(super) fn without(
         return Ok(None);
     }
     let mut msg = format!("{subject}\n\nHeld back, not filed (468 T13):\n");
-    for h in held {
-        msg.push_str(&format!("- {}\n", h.said()));
-    }
+    msg.extend(held.iter().map(|h| format!("- {}\n", h.said())));
     Ok(Some(must(
         tree,
         &["commit-tree", &filtered, "-p", tip, "-m", &msg],

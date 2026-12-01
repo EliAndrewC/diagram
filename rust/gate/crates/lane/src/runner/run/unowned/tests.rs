@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{commit, git as run, repo};
 fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its_owner() {
     let dir = repo("lane-unowned-paths");
     commit(&dir, "specs/470-c/spec.md", "# 470\n");
-    let filed = run(&dir, &["rev-parse", "HEAD"]);
+    let head = run(&dir, &["rev-parse", "HEAD"]);
     let row = "speckit-todo: | specs/467-a/spec.md  (no spec.md - write one first) | \u{1b}[1mreview-gate FAILED: specs/470-c/spec.md\u{1b}[0m | /l7r/diagram/m.py:3: here, l7r/diagram/m.py again | dev/audits/<slug>.md | specs/*/tasks.md | rust/none.rs | specs/470-c/spec.md.";
     let files = paths(&dir, row);
     assert_eq!(
@@ -21,7 +21,7 @@ fn a_row_names_the_files_of_its_tree_and_every_feature_s_spec_each_once_with_its
     );
     assert_eq!(
         by_owner(&dir, &files),
-        format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(&filed))
+        format!("feature 467-a's spec: specs/467-a/spec.md; the session's filing {} (\"c\"): specs/470-c/spec.md; main's own file: l7r/diagram/m.py", short(&head))
     );
     assert!(paths(&dir, "the clone's lock is held (pid 42)").is_empty());
 }

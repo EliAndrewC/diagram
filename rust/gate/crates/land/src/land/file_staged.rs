@@ -21,9 +21,9 @@
 //!    (`take_main::merge_as`) - so the clone's HEAD is always an ancestor of `staging` after, and what is unfiled is
 //!    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
 //!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
-//!    no spec.md, a spec the Affects check names - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each
-//!    such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
-//!    FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
+//!      no spec.md, a spec the Affects check names - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each
+//!      such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
+//!      FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
 //! 5. the clone left detached at `staging`'s new tip.
 //!
@@ -320,28 +320,27 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             return Ok(Err(Stop::Taken(taken)));
         }
         // what the landing's first pass would refuse once on `staging`, held back (468 T13)
-        let held = held::held(tree, &tip, &to)?;
-        let to = if held.is_empty() {
+        let held_back = held::held(tree, &tip, &to)?;
+        let to = if held_back.is_empty() {
             to
         } else {
             let subject = format!(
                 "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
                 short(head),
                 short(&tip),
-                held.len(),
-                if held.len() == 1 { "y" } else { "ies" }
+                held_back.len(),
+                if held_back.len() == 1 { "y" } else { "ies" }
             );
-            match held::without(tree, &tip, &to, &held, &subject)? {
-                Some(f) => f,
-                None => {
-                    must(tree, &["checkout", "-q", "--detach", head])?;
-                    return Ok(Ok(Done {
-                        from: first,
-                        to: tip,
-                        how: "nothing new: every change it holds is held back".to_owned(),
-                        held,
-                    }));
-                }
+            if let Some(f) = held::without(tree, &tip, &to, &held_back, &subject)? {
+                f
+            } else {
+                must(tree, &["checkout", "-q", "--detach", head])?;
+                return Ok(Ok(Done {
+                    from: first,
+                    to: tip,
+                    how: "nothing new: every change it holds is held back".to_owned(),
+                    held: held_back,
+                }));
             }
         };
         if let Some(seam) = between {
@@ -349,13 +348,13 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
         }
         match branches::advance(tree, STAGING, &to, &tip)? {
             Swap::Moved => {
-                let at = if held.is_empty() { &to } else { head };
+                let at = if held_back.is_empty() { &to } else { head };
                 must(tree, &["checkout", "-q", "--detach", at])?;
                 return Ok(Ok(Done {
                     from: first,
                     to,
                     how,
-                    held,
+                    held: held_back,
                 }));
             }
             Swap::Lost(stands) => {

@@ -330,7 +330,7 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
 #[test]
 fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
     let root = tree();
-    let lint = Row(
+    let row = Row(
         "lint",
         Tool::Gate,
         &["says", LANE_63_FINDING, LANE_63_SUMMARY],
@@ -338,7 +338,7 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
         false,
         "",
     );
-    let got = run_every(&tools(&root, false), &[lint], &root, &[], true);
+    let got = run_every(&tools(&root, false), &[row], &root, &[], true);
     let line = got.stderr.lines().next().unwrap_or_default().to_owned();
     assert!(
         line.starts_with("sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41: the figure"),
@@ -346,8 +346,7 @@ fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
     );
     assert!(line.ends_with(LANE_63_SUMMARY), "{line}");
     // bounded however many findings: the first OWN_FIRST lines, a count of the rest, the summary
-    let many: Vec<&str> = std::iter::repeat(LANE_63_FINDING)
-        .take(40)
+    let many: Vec<&str> = std::iter::repeat_n(LANE_63_FINDING, 40)
         .chain([LANE_63_SUMMARY])
         .collect();
     let said = super::bounded(&many);
