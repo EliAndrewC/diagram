@@ -57,8 +57,8 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
 - **The column creeks' mouths on the drain are judged by their drawn end** (plan decision D3). Their course stops half a width short of the ring's middle line on purpose, so that the round cap reaches the line and no farther: `ditches` (`rust/phases/src/field/polder.rs`, the `short` it lays), and 0019's drawing page, `#creek-mouth-on-ring-canal` ("Its end is drawn to the ring canal's middle line and no farther"). So a creek mouth "ends short" only where its course end plus its cap's half width stops more than `0.1 ft` short of the drain's centerline. This is **plan exception PE2**, ruled legitimate by `spec-fidelity` (round 1), for the column creeks opening on the drain only: FR-006 names "every joint where a pond canal ... meets the drain trunk", and its fix names the toe.
 - **What closes or builds FR-006.** The toes alone, by the closing test above. The creek mouths are judged by PE2's drawn end, and do not close or build FR-006.
 - **A creek mouth whose drawn end falls short past `0.1 ft`** is recorded in R2, with its figures and its position. A difference from the claim at `ditches` is not by itself a defect (XIV, 2.36.0: "a gap no reader of the map would see" is not one). So whether it is one is read:
-  - **The reading.** The `glyph-check` of each such mouth at 7x, on the drawing D4 names (today's `kuwabata.driver.svg` rendered, with the position R2 records), dispatched once R2 is committed. One check over every such mouth, at Phase 0's end, is the drafter's choice, the simpler route. A reader at fit zoom reading the gap counts the same.
-  - **Where the gap is read, it is a defect,** and it is fixed in this work (XIV, the GM 2026-08-17: "fix it as part of that work"): its drawn end laid to the ring's middle line, per the claim at `ditches` (the course half the creek's width short, its round cap reaching the line). It is built before Phase 3's one pool run ("The creek-mouth fix", below). It is deferred only if its fix is judged an overhaul, and then with the measurement, the sketch and a named destination.
+  - **The reading.** The `glyph-check` of each such mouth at 7x, on the drawing D4 names (today's `kuwabata.driver.svg` rendered, with the position R2 records), dispatched once R2 is committed. One check over every such mouth, at Phase 0's end, is the drafter's choice, the simpler route. A reader at fit zoom reading the gap counts the same. Its outcome, gap read or not, is recorded in R2 beside the mouth's figures.
+  - **Where the gap is read, it is a defect,** and it is fixed in this work (XIV, the GM 2026-08-17: "fix it as part of that work"): its drawn end brought to the ring's middle line, per the claim at `ditches` (the course half the creek's width short, its round cap reaching the line), the fix made where R2's figures place the cause. It is built before Phase 3's one pool run ("The creek-mouth fix", below). It is deferred only if its fix is judged an overhaul, and then with the measurement, the sketch and a named destination.
   - **Where no reader sees it, it is not a defect:** the claim at `ditches` is restated to what is drawn, and the code is left alone. That moves no map.
 
 ### The least pond and the row on the parcel's line: plan exception PE1
@@ -88,7 +88,7 @@ PE1 has two halves, ruled legitimate by `spec-fidelity` in two rounds, each as a
 
 The measurement test is removed at Phase 0's hand-in, so each later run restores it from the source pasted whole into R1 and R2, as a throwaway test in `field/polder/tests.rs` again, runs it with `make rust-test CRATE=rust/phases ONLY=<its name>`, and removes it again before that task's hand-in. Its `ink_classes` check reads the record the last redraw wrote (above).
 
-- **Each build's Kuwabata half** (Phase 1 step 2, Phase 2 step 2) runs it after its redraw, as that half's check. Those figures are not SC-002's.
+- **Each build's Kuwabata half** (Phase 1 step 2, Phase 2 step 2, the creek-mouth fix's step 2) runs it after its redraw, as that half's check. Those figures are not SC-002's.
 - **SC-002's figures** come from the run after Phase 3's re-roll, as SC-002 says ("measured after the re-roll"). It runs on Kuwabata, the one pool hamlet the two items apply to (Scale/Scope), and its figures are recorded in `research.md` as R5, PE1's excepted ponds and rows named apart.
 
 ## Plan decisions
@@ -172,7 +172,7 @@ A stage rising past its budget is diagnosed here in writing, with the number (fe
   - The closing reviews are FR-011's.
 - **VII, VIII, IX**: N/A - no in-world content.
 - **X**: PASS.
-  - Each fix is red first. FR-003's test is a long parcel (say 200 by 60 ft) whose bank, measured along every straight run, is within `1 ft` of the inset. FR-006's test is a dike-pond block's ring whose toes end on the drain's centerline. Each fails on HEAD's code, if Phase 0 found the defect there.
+  - Each fix is red first. FR-003's test is a long parcel (say 200 by 60 ft) whose bank, measured along every straight run, is within `1 ft` of the inset. FR-006's test is a dike-pond block's ring whose toes end on the drain's centerline. The creek-mouth fix's test, if it builds, is a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end. Each fails on HEAD's code, if Phase 0 found the defect there.
   - Coverage holds at 100% over `rust/phases` (`make static`'s `rust cover`).
   - No proximity check is added inside the map (clause 15). The measurement is a test, not engine code.
   - Clause 12: no function is grown past 100 lines. `ditches` is the longest touched, and a toe fix changes its points, not its length.
@@ -225,12 +225,14 @@ Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulber
 
 Runs only where M3 records a creek mouth falling short past `0.1 ft` and its `glyph-check` (or a reader at fit zoom) reads the gap (M3). It is a defect found on the way, so it is fixed in this work (XIV), not a third item of the spec.
 
-1. **The research.** The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, a GUESS, a fallback of the drawing. The fix adds no claim, so no search is owed: `research: rendering`.
+1. **The research.** The mouth is drawn as the claim at `ditches` and 0019's `#creek-mouth-on-ring-canal` already say, a GUESS, a fallback of the drawing. The fix adds no claim and makes no new decision: it brings the drawing back to the one recorded. So no `research-pass` is dispatched, the drafter's choice, and an **exception for `spec-fidelity` to rule on**: FR-012 binds a still-there item's fix and the GM's request has a research question "searched, not deferred", and this fix is neither item's but rests on that GUESS. `research: rendering`.
 2. **Kuwabata (reference).**
    - The red test first: a dike-pond block whose creek mouths on the drain reach its centerline by their drawn end, within `0.1 ft`.
-   - Then the fix in `ditches`: the course half the creek's width short of the ring's middle line, its round cap reaching the line (the claim at `ditches`).
+   - Then the fix where R2's figures place the cause (`ditches` lays the course half the creek's width short already, `polder.rs`, the `short` it lays, so the cause may lie elsewhere, in the drain's course or the stroke drawn), so that the drawn end reaches the ring's middle line, as the claim at `ditches` says.
    - `make map MAP=pool/hamlets/kuwabata`, M3 run again ("Running M1 to M3 again"), and the `glyph-check` of each fixed mouth at 7x on the drawing D4 names.
 3. **The pool half** is Phase 3's one pool run, with whatever Phase 1 and Phase 2 built.
+
+Its own builder, apart from Phase 2's, is the drafter's choice: it runs whether or not a toe builds, and Phase 2's builder holds three jobs already.
 
 **Where the fix would be an overhaul** (the one exception XIV allows), it is not built here. It is deferred with R2's measurement, its sketch, and a named destination, and Phase 3 runs only if Phase 1 or 2 built.
 
@@ -242,7 +244,7 @@ Runs only where M3 records a creek mouth falling short past `0.1 ft` and its `gl
    - `make maps-moved` names the maps whose drawings moved. It is expected to name Kuwabata alone (the callers, under Scale/Scope); any other map it names is diagnosed before the hand-in.
    - The pool gate (`make maps`, its pass) is green.
    - The two cohorts and `make seeds` hold R4's pass counts.
-2. **SC-002's measure:** M1 to M3 run again after the re-roll ("Running M1 to M3 again"), on each built item's measure, PE1's ponds and rows excepted, the figures recorded as R5. A fixed creek mouth's drawn end is recorded there too, by PE2's test.
+2. **SC-002's measure:** M1 to M3 run again after the re-roll ("Running M1 to M3 again"), on each built item's measure, PE1's ponds and rows excepted, the figures recorded as R5. A fixed creek mouth's drawn end is recorded there too, by PE2's test, the drafter's choice.
 3. **The reviews of what moved:**
    - the `glyph-check` each redrawn element owes, detected by `make verify`'s owed list (`docs/reviews.md`; `owed/redrawn.rs`);
    - a `settlement-review` of each pool hamlet the fixes moved, which is expected to be Kuwabata alone.
@@ -264,7 +266,7 @@ If neither item nor a creek mouth was built, Phase 3 is not run: no map moved, a
 - **The spec record (D1):** a `spec-cycle` dispatch, its own task line after Phase 0's hand-in and the exceptions' task, carrying R1's and R2's outcomes beside FR-003 and FR-006.
 - **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs (`research: physical`, its five boxes); its pool half is Phase 3's run.
 - **Phase 2:** one builder of at most three jobs (`research: rendering`); its pool half is Phase 3's run.
-- **The creek-mouth fix (XIV):** only if a short mouth's gap is read, one builder of at most three jobs (red test, the fix in `ditches`, redraw and M3 again with the mouth's `glyph-check`; `research: rendering`), before Phase 3; its pool half is Phase 3's run. Where no reader sees the gap, the restated claim at `ditches` is one job of its own (`research: rendering`), moving no map.
+- **The creek-mouth fix (XIV):** only if a short mouth's gap is read, one builder of at most three jobs (red test, the fix where R2 places its cause, redraw and M3 again with the mouth's `glyph-check`; `research: rendering`), before Phase 3; its pool half is Phase 3's run. Where no reader sees the gap, the restated claim at `ditches` is one job of its own (`research: rendering`), moving no map.
 - **Phase 3:** owed if Phase 1, Phase 2 or the creek-mouth fix built. The one pool run and its checks, every build's pool half (`research: rendering`: a run of the pool and its checks, no decision), then SC-002's measure (`research: rendering`, R5), then the reviews of what moved (`research: rendering`), then the closing bookends (`research: rendering`; XII's re-examination reads the picture against R3 and decides nothing new), then a `spec-cycle` dispatch for the closing record, its own task line (D1).
 
 Each build task is cut so that no builder carries more than three jobs.
@@ -291,11 +293,11 @@ specs/358-found-feature280-settlement-reviews-measured-fixed/
 rust/phases/src/field/
 ├── ponds.rs            # Phase 1: held / rounded, the water the parcel offset by the inset; its red test in its own test module
 ├── landuse.rs          # Phase 1: shrunk, each row the parcel offset by its share of the inset
-├── polder.rs           # Phase 2: ditches, the toe ending on the drain's centerline; the creek-mouth fix (XIV), if built, or its restated claim
+├── polder.rs           # Phase 2: ditches, the toe ending on the drain's centerline; the creek-mouth fix (XIV) where its cause lies, if built, or its restated claim
 └── polder/tests.rs     # Phase 2's red test and the creek-mouth fix's; Phase 0's throwaway test, removed before its hand-in
 ```
 
-**Structure Decision**: the live stages under `rust/phases/src/field/` only, the ones that draw the two items today. Nothing under `rust/parked/`.
+**Structure Decision**: the live stages under `rust/phases/src/field/` only, the ones that draw the two items today; the creek-mouth fix, if built, goes where R2 places its cause, in the live stages. Nothing under `rust/parked/`.
 
 ## Complexity Tracking
 
