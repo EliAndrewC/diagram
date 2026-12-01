@@ -62,6 +62,7 @@ use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attemp
 
 mod alone;
 mod filings;
+mod recheck;
 pub(in crate::runner::run) mod red;
 pub(crate) mod review;
 use crate::log::{self, Batch, HandIn};
@@ -197,12 +198,13 @@ fn last_hold(lane: &[Value]) -> Option<&Value> {
 /// `d` was found not to merge clean with `origin/main` as it stands (its `integrate` entry `main-<d>-<main>` filed, [`red::unmerged`]),
 /// which waits with no recheck until either tip moves (464 T11): the merge reads only the two tips, so a second asks nothing new; or
 /// the last snapshot batch froze `d`, a hold cut it, and the cut's prefix did not merge clean with main as it stands (its entry keyed by
-/// the cut's tip) under [`HOLD_RECHECK_S`] ago (464 T29): the hold's own recheck, since the hold may clear and `d` whole merge clean.
+/// the cut's tip) under [`HOLD_RECHECK_S`] ago (464 T29): the hold's own recheck, since the hold may clear and `d` whole merge clean; or a red
+/// `staging`'s tip no longer has ended a batch frozen at `d` (465 T20, [`recheck::waits`]): `develop` moves on to the fix.
 fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     let held = last_hold(lane).is_some_and(|h| {
         h["snapshot"] == d && (l.now)() - h["at"].as_f64().unwrap_or(0.0) < HOLD_RECHECK_S
     });
-    held || {
+    held || recheck::waits(lane, d) || {
         let main = git(
             &l.clone_dir(),
             &["rev-parse", "-q", "--verify", "origin/main"],
@@ -448,6 +450,11 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     red::reform(l, id, &tree, &d, None)?;
                     review::dropped(l, id, Some(&dropped))?;
                     continue;
+                }
+                // A RED STAGING'S TIP NO LONGER HAS (465 T20, [`recheck`]): its check alone, once, there - green, no repair is owed
+                if let Some(line) = recheck::dropped(l, id, &d, &tree, &set, &r)? {
+                    said = Some(line);
+                    break;
                 }
                 if fixup::owed(l, id, &tree, &set, &mut r, false, &mut fix)? {
                     return Ok(());

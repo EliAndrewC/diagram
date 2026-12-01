@@ -1442,6 +1442,12 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - test
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; rc=0; \
 	for step in test lint "format --check" cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1; done; exit $$rc
 
+# THE LANE'S RE-CHECK ON STAGING'S TIP (465 T20): lane-55 filed repair r96 for a lint red staging's tip had already mended; the lane's
+# runner now runs the red's one step over its crates there, once, before it owes a repair or an eject for it.
+rust-recheck:    ## [project] the landing lane's re-check of a snapshot batch's red on staging's tip (465 T20): ONE step - lint, format --check or test - over the crates CRATE= names, one run, red if it is; run by the lane's runner in its tree, not by hand   STEP=lint|format|test CRATE="<dir> ..."
+	@if [ -z "$(CRATE)" ] || [ -z "$(filter lint format test,$(STEP))" ]; then printf 'make rust-recheck: STEP=lint|format|test and CRATE="<crate dir> ..." are required - e.g. make rust-recheck STEP=lint CRATE="rust/gate/crates/lane"\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust $(if $(filter format,$(STEP)),format --check,$(STEP)) $(foreach c,$(CRATE),--crate "$(c)")
+
 # THE FIRST TIER (feature 451 T308, the GM 2026-11-26: the full rigor belongs where work reaches main, not where a builder's tree
 # reaches the session clone). A builder's tree runs this and nothing heavier: the changed crates' tests, lint and format - no coverage
 # build, no hook-suite fan-out. Measured 2026-11-26: of a three-builder run's compile minutes coverage builds were 57.9 and coverage
