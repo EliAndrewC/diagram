@@ -6,13 +6,17 @@ use std::path::Path;
 use std::process::Command;
 
 use fancy_regex::Regex;
+use l7r_shared::layout::{CLONES, WORKTREES};
 
 use super::moves::moved_only;
 use super::{git_text, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-house-style-delta";
 const WORDS: &str = include_str!("../../../../../guard/shared/src/guards/house_style_words.tsv");
-const EXEMPT_DIRS: [&str; 3] = ["/.clones/", "/host-l7r-repo/", "/tests/hooks/fixtures/"];
+const EXEMPT_DIRS: [&str; 2] = ["/host-l7r-repo/", "/tests/hooks/fixtures/"];
+/// Another tree's copy of the files, in either layout (463 T043, the layout resolver's names): a directory named `.clones` (today's session
+/// clones) or `.worktrees` (the develop branch layout's trees under the checkout) anywhere on the path.
+const TREE_DIRS: [&str; 2] = [CLONES, WORKTREES];
 
 /// A pattern with no step limit (`l7r_shared::regex`, T185). WHY here first (feature 449 T151): a word-boundary pattern's search
 /// gave up past a million steps with an `Err` its `find_iter` repeated without advancing, so `.flatten()` over it never ended - a
@@ -42,6 +46,9 @@ fn exempt_path(path: &str) -> bool {
         .iter()
         .any(|p| p.is_match(path).unwrap_or(false))
         || EXEMPT_DIRS.iter().any(|d| slashed.contains(d))
+        || path
+            .rsplit_once('/')
+            .is_some_and(|(dirs, _)| dirs.split('/').any(|d| TREE_DIRS.contains(&d)))
 }
 
 /// The byte ranges of the whole file a house-style rule does not reach.
