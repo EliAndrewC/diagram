@@ -96,6 +96,8 @@ fi
 # looks at the spec again. Judging the directory closes it: every later push for that feature carries
 # the verdict requirement with it. (Feature 165; the exemption is the GM's ruling, the hole is this
 # session's own finding while implementing it.)
+engine_changed=""   # GUARD_EDIT_OK: 468 T13 - a trial owes its verdict once the delta changes l7r/ (feature 438)
+git diff --quiet "$RANGE" -- l7r/ 2>/dev/null || engine_changed="--engine-changed"
 touched_specs=$(printf '%s\n' "$changed" | sed -n 's|^\(specs/[^/]*\)/.*|\1/spec.md|p' | sort -u)
 for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); do
   [ -f "$spec" ] || continue
@@ -104,16 +106,12 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # IMPLEMENTATION, and a filed one has none; the moment it gains a tasks.md it is being implemented, and the
   # verdict is owed here like any other. (Code pushed without touching the spec's directory never brought it
   # under this check anyway, so the exemption opens nothing the check held.)
-  if [ ! -f "$(dirname "$spec")/tasks.md" ] && grep -qE '^\*\*Status\*\*:?[[:space:]]*Filed\b' "$spec"; then continue; fi
   # GUARD_EDIT_OK: the GM 2026-10-10 withdrew filed feature 345 and this check refused the status edit. A spec WITHDRAWN
   # or SUPERSEDED with no tasks.md was never implemented, so it owes no verdict either; one that was planned keeps owing it.
-  if [ ! -f "$(dirname "$spec")/tasks.md" ] && grep -qiE '^\*\*Status\*\*:?[[:space:]]*(Withdrawn|Superseded by)\b' "$spec"; then continue; fi
   # A TRIAL RUNNING (feature 438; docs/spec-kit-and-reviews.md, "The trial form"): a brief with `**Form**: trial` is measured first and
   # reviewed ONCE, when its evidence is fixed - feature 437's spec took three rounds because it was reviewed while its evidence changed
   # beside it. So a trial not yet Done pushes its evidence with no verdict, while the push changes no engine code on net (a spike is
   # committed, measured and reverted); Done, or a push that changes l7r/, owes the verdict as any spec does.
-  if grep -qE '^\*\*Form\*\*:?[[:space:]]*trial\b' "$spec" && ! grep -qiE '^\*\*Status\*\*:?[[:space:]]*Done\b' "$spec" \
-     && git diff --quiet "$RANGE" -- l7r/ 2>/dev/null; then continue; fi
   # A VERDICT, not a MENTION (feature 156, 2026-08-29). The check used to be a bare `grep FAITHFUL`,
   # which two shapes satisfied without a review having passed: a spec whose only occurrence is "NOT
   # FAITHFUL" - i.e. one a reviewer REJECTED - and a spec whose prose merely discusses the word. So
@@ -129,7 +127,11 @@ for spec in $([ -z "$claim_only" ] && printf '%s\n' "$touched_specs" || true); d
   # never passed on an old ruling, whichever clone pushes it
   # ONE READING OF THE VERDICT (feature 442): the FAITHFUL line and the arbiter's standing ruling, asked of `l7r-gate arbiter spec-verdict`,
   # the function the merge's feature-complete check (`rust/gate/crates/ci/src/ci/features.rs`) asks too - two readings drifted twice (features 387, 440)
-  if ! "$RG_HERE/l7r-gate.sh" arbiter spec-verdict "$(dirname "$spec")" 2>/dev/null; then
+  # GUARD_EDIT_OK: 468 T13 - ONE READING OF WHAT A SPEC OWES: the three exemptions above (filed, withdrawn or superseded, a trial
+  # running) and the verdict are asked of `l7r-gate arbiter spec-owes` (`spec_owes` in rust/gate/crates/arbiter/src/arbiter.rs),
+  # which `make file-staged` asks too before it files a feature's directory, so a filing never puts on staging what this refuses
+  # (lane-68, 2026-12-01: eight unreviewed specs filed). Its exit is 1 where the spec owes, so a gate that cannot run it refuses.
+  if ! "$RG_HERE/l7r-gate.sh" arbiter spec-owes "$(dirname "$spec")" ${engine_changed:+"$engine_changed"} 2>/dev/null; then
     printf '\n\033[1mREVIEW GATE: %s has no fidelity verdict.\033[0m\n' "$spec"
     printf 'Constitution XVI: a specification is reviewed against the GM'"'"'S OWN WORDS before\n'
     printf 'implementation, by someone other than its author. Run the `spec-fidelity` subagent in\n'

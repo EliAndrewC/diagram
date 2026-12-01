@@ -20,6 +20,10 @@
 //!    `staging`'s tip is already HEAD's ancestor, else HEAD merged onto the tip by the taking of main's rules and verified end
 //!    (`take_main::merge_as`) - so the clone's HEAD is always an ancestor of `staging` after, and what is unfiled is
 //!    `staging..HEAD`, which `make builder-tree` reads (`builder_tree/settled.rs`);
+//!    - but a feature directory the landing's first pass would refuse on `staging` - a spec.md with no FAITHFUL, a directory with
+//!    no spec.md, a spec the Affects check names - is HELD BACK (468 T13, [`held`]): `staging` takes a commit of its own with each
+//!    such directory as its tip had it, and the clone stays at its own commit, keeping the drafts, until the spec-cycle records
+//!    FAITHFUL and a later filing files them; the held-tree filing below ([`file_from`], 468 T10's door) holds the same back;
 //! 4. a lost swap (a hand-in moved `staging` first) is done again on the tip that stands, at most [`take_main::TAKE_TRIES`] times;
 //! 5. the clone left detached at `staging`'s new tip.
 //!
@@ -67,8 +71,30 @@ impl Stop {
     }
 }
 
-/// A filing's end: `staging`'s tip before, its tip after and how it got there - or why it stopped.
-type Filed = Result<(String, String, String), Stop>;
+/// A filing that moved `staging` or found nothing new: its tip before and after, how it got there, and what it held back
+/// ([`held`], 468 T13) - where that is not empty `staging` took a commit of its own, the clone's HEAD left where it stood.
+struct Done {
+    from: String,
+    to: String,
+    how: String,
+    held: Vec<held::Held>,
+}
+
+impl Done {
+    /// The held directories, for the filing's line - empty where nothing was held.
+    fn held_said(&self) -> String {
+        if self.held.is_empty() {
+            return String::new();
+        }
+        format!(
+            "file-staged: held back, not filed until its spec-cycle records FAITHFUL (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n",
+            self.held.iter().map(held::Held::said).collect::<Vec<_>>().join("; ")
+        )
+    }
+}
+
+/// A filing's end - or why it stopped.
+type Filed = Result<Done, Stop>;
 
 /// What a filing came to: the reply's line, or why it stopped.
 fn said(stdout: String, stderr: String, code: i32) -> Reply {
@@ -245,7 +271,10 @@ fn filed_aside(
     let _ = git(tree, &["worktree", "remove", "--force", &place]);
     let done = done?;
     let mut note = None;
-    if let Ok((_, to, _)) = &done {
+    if let Ok(Done { to, held, .. }) = &done {
+        if !held.is_empty() {
+            return Ok((done, None));
+        }
         let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
         if rc != 0 {
             note = Some(format!(
@@ -290,13 +319,44 @@ fn filed(tree: &Path, head: &str, between: Option<&dyn Fn()>) -> Result<Filed, S
             must(tree, &["checkout", "-q", "--detach", head])?;
             return Ok(Err(Stop::Taken(taken)));
         }
+        // what the landing's first pass would refuse once on `staging`, held back (468 T13)
+        let held = held::held(tree, &tip, &to)?;
+        let to = if held.is_empty() {
+            to
+        } else {
+            let subject = format!(
+                "file-staged: the clone's {} filed onto staging {}, {} feature director{} held back",
+                short(head),
+                short(&tip),
+                held.len(),
+                if held.len() == 1 { "y" } else { "ies" }
+            );
+            match held::without(tree, &tip, &to, &held, &subject)? {
+                Some(f) => f,
+                None => {
+                    must(tree, &["checkout", "-q", "--detach", head])?;
+                    return Ok(Ok(Done {
+                        from: first,
+                        to: tip,
+                        how: "nothing new: every change it holds is held back".to_owned(),
+                        held,
+                    }));
+                }
+            }
+        };
         if let Some(seam) = between {
             seam();
         }
         match branches::advance(tree, STAGING, &to, &tip)? {
             Swap::Moved => {
-                must(tree, &["checkout", "-q", "--detach", &to])?;
-                return Ok(Ok((first, to, how)));
+                let at = if held.is_empty() { &to } else { head };
+                must(tree, &["checkout", "-q", "--detach", at])?;
+                return Ok(Ok(Done {
+                    from: first,
+                    to,
+                    how,
+                    held,
+                }));
             }
             Swap::Lost(stands) => {
                 must(tree, &["checkout", "-q", "--detach", head])?;
@@ -371,14 +431,16 @@ fn filing(
         filed_aside(tree, &head, between)?
     };
     match done {
-        Ok((from, to, how)) => Ok(said(
+        Ok(d) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({how}); {} - the correctness tier promotes it to develop (make lane-start where it is not running)\n{}",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({}); {} - the correctness tier promotes it to develop (make lane-start where it is not running)\n{}{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
-                short(&from),
-                short(&to),
-                if note.is_some() { "the clone at its commit below it" } else { "the clone stands at it" },
+                short(&d.from),
+                short(&d.to),
+                d.how,
+                if !d.held.is_empty() { "the clone at its own commit, which keeps what was held" } else if note.is_some() { "the clone at its commit below it" } else { "the clone stands at it" },
+                d.held_said(),
                 note.unwrap_or_default()
             ),
             String::new(),
@@ -459,13 +521,15 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
         ));
     }
     Ok(match filed(tree, &head, None)? {
-        Ok((before, to, how)) => said(
+        Ok(d) => said(
             format!(
-                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({how}); the clone itself untouched\n",
+                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({}); the clone itself untouched\n{}",
                 short(&head),
                 tree.display(),
-                short(&before),
-                short(&to)
+                short(&d.from),
+                short(&d.to),
+                d.how,
+                d.held_said()
             ),
             String::new(),
             0,
@@ -495,6 +559,7 @@ pub fn cli(tree: &Path) -> Reply {
     file(tree, &msg, &files, None)
 }
 
+mod held;
 mod sections;
 
 #[cfg(test)]

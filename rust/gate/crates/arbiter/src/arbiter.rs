@@ -220,6 +220,38 @@ pub fn spec_verdict(d: &Path) -> String {
     spec_ruled(d)
 }
 
+/// A spec's status line saying it was filed: deferred work, no plan (feature 330).
+static STATUS_FILED: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Status\*\*:?[ \t]*Filed\b"));
+/// A spec's status line saying it was withdrawn or superseded.
+static STATUS_UNBUILT: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*(Withdrawn|Superseded by)\b"));
+/// A spec's form line saying it is a trial (feature 438).
+static FORM_TRIAL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Form\*\*:?[ \t]*trial\b"));
+/// A spec's status line saying it is done.
+static STATUS_DONE: LazyLock<Regex> = LazyLock::new(|| re(r"(?mi)^\*\*Status\*\*:?[ \t]*Done\b"));
+
+/// Whether feature `d`'s spec OWES its fidelity verdict - the review gate's check 1 of one spec (`scripts/gates/review-gate.sh`,
+/// `l7r-gate arbiter spec-owes <dir> [--engine-changed]`), and the one reading `make file-staged` asks before it files a feature's
+/// directory (468 T13: lane-68 stopped on eight unreviewed specs the session filed, 2026-12-01). No spec.md owes nothing here (the
+/// Affects check names that); a filed spec with no tasks.md implements nothing (feature 330), nor does a withdrawn or superseded
+/// one; a trial not yet Done owes nothing while `engine_changed` is false - the delta changes nothing under `l7r/` (feature 438);
+/// every other spec owes until [`spec_verdict`] finds its FAITHFUL line or the arbiter's standing ruling.
+#[must_use]
+pub fn spec_owes(d: &Path, engine_changed: bool) -> bool {
+    let Ok(body) = std::fs::read_to_string(d.join("spec.md")) else {
+        return false;
+    };
+    let says = |r: &Regex| r.is_match(&body).unwrap_or(false);
+    let planned = d.join("tasks.md").is_file();
+    if !planned && (says(&STATUS_FILED) || says(&STATUS_UNBUILT)) {
+        return false;
+    }
+    if says(&FORM_TRIAL) && !says(&STATUS_DONE) && !engine_changed {
+        return false;
+    }
+    spec_verdict(d).is_empty()
+}
+
 fn bare_unit(unit: &str) -> &str {
     unit.split_once('|').map_or(unit, |(_, u)| u)
 }
@@ -724,6 +756,7 @@ fn cli_in(args: &[String], root: &Rooted) -> Reply {
             }
         }
         ("spec-verdict", 2) => Reply { code: i32::from(spec_verdict(Path::new(&args[1])).is_empty()), stdout: String::new(), stderr: String::new() },
+        ("spec-owes", 2 | 3) if args.get(2).is_none_or(|a| a == "--engine-changed") => Reply { code: i32::from(spec_owes(Path::new(&args[1]), args.len() == 3)), stdout: String::new(), stderr: String::new() },
         ("spec-ruled", 2) => Reply { code: i32::from(spec_ruled(Path::new(&args[1])).is_empty()), stdout: String::new(), stderr: String::new() },
         ("unit-ruled", 3) => Reply { code: i32::from(core::feature_dir_in(root, "", root.reader()).is_none_or(|d| unit_ruled(&d, &args[1], &args[2]).is_empty())), stdout: String::new(), stderr: String::new() },
         ("ask", 3 | 4) => ask_cli(root, &args[1..]),

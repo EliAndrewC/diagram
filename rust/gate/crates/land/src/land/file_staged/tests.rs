@@ -14,6 +14,9 @@ use super::super::unfinished::tests::{repo, TASKS};
 use super::{cli, file, file_from};
 
 const TASKS_MD: &str = "specs/451-x/tasks.md";
+/// A spec the review gate passes: its Review history records FAITHFUL.
+const FAITHFUL_SPEC: &str =
+    "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
 const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 /// A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
@@ -27,6 +30,8 @@ impl World {
     fn new(tag: &str, knob: &str) -> Self {
         let (dir, root) = repo(tag);
         put(&root, "dev/switches.json", knob);
+        // the fixture's feature reviewed, so a filing of its tasks.md is held back by nothing (468 T13)
+        put(&root, "specs/451-x/spec.md", FAITHFUL_SPEC);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the switch"]);
         git(&root, &["checkout", "-q", "--detach"]);
@@ -560,7 +565,7 @@ const DRAFT: &str = "# a spec-amend's half-written draft\n";
 /// A clone whose `staging` and HEAD hold a feature's spec.md, which a dispatched agent has begun to rewrite in the clone.
 fn with_a_foreign_draft(tag: &str) -> World {
     let w = World::new(tag, STAGED);
-    put(&w.root, SPEC_MD, "# the spec\n");
+    put(&w.root, SPEC_MD, &format!("{FAITHFUL_SPEC}- the spec\n"));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the spec"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -656,7 +661,8 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
 #[test]
 fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_draft_alone() {
     let w = with_a_foreign_draft("file-staged-foreign-tip");
-    w.hand_in(&[(SPEC_MD, "# the spec, as a hand-in left it\n")]);
+    let as_left = format!("{FAITHFUL_SPEC}- as a hand-in left it\n");
+    w.hand_in(&[(SPEC_MD, &as_left)]);
     put(&w.root, TASKS_MD, &with_task("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -841,3 +847,5 @@ fn a_report_path_is_a_feature_s_report_or_under_its_report_directory() {
         assert!(!super::report_path(rel), "{rel}");
     }
 }
+
+mod held;

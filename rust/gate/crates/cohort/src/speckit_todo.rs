@@ -259,13 +259,22 @@ fn known_tags(vocab: &Vocabulary) -> String {
 
 /// The open features that name no known tag, or an unknown one - none in a repository with no vocabulary.
 fn untagged<'a>(root: &Path, listed: &'a [Feature]) -> Vec<&'a Feature> {
-    if !root.join(l7r_shared::speckit::AFFECTS).is_file() {
-        return Vec::new();
-    }
     listed
         .iter()
-        .filter(|f| f.state != "closed" && (f.affects.is_empty() || !f.unknown.is_empty()))
+        .filter(|f| affects_problem(root, f).is_some())
         .collect()
+}
+
+/// What the push's Affects check (`--check`) says of the one feature `f` in the repository at `root`: no spec.md, no **Affects**
+/// line or a tag it does not know - none where it passes, it is closed, or the repository has no vocabulary. The one reading
+/// `make file-staged` asks too before it files a feature's directory (468 T13), so a filing never puts on `staging` what this
+/// check refuses there (lane-67, 2026-12-01: eight feature directories filed with no spec.md).
+#[must_use]
+pub fn affects_problem(root: &Path, f: &Feature) -> Option<String> {
+    let owes = root.join(l7r_shared::speckit::AFFECTS).is_file()
+        && f.state != "closed"
+        && (f.affects.is_empty() || !f.unknown.is_empty());
+    owes.then(|| problem(f))
 }
 
 fn problem(f: &Feature) -> String {

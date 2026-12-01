@@ -1,0 +1,186 @@
+//! WHAT A FILING HOLDS BACK (468 T13): a feature directory the landing's first pass would refuse once it stood on `staging`. On
+//! 2026-12-01 the session filed eight new features' drafts - first with no spec.md (their request.md alone), then with unreviewed
+//! specs - and every lane batch stopped on its first pass: lane-67 on the Affects push-check ("no spec.md - write one first"),
+//! lane-68 on the review gate ("has no fidelity verdict"), each "a row naming no change of the batch" that no builder could answer.
+//!
+//! The judgment is the landing's own, asked of the one reading each check uses, never a copy: the review gate's
+//! [`l7r_gate_arbiter::arbiter::spec_owes`] (the gate asks it as `l7r-gate arbiter spec-owes`) and the Affects check's
+//! [`l7r_gate_cohort::speckit_todo::affects_problem`] (`speckit-todo --check`'s per-feature test), plus a directory with no spec.md
+//! at all, which the Affects check names only where the repository has a vocabulary. Judged of every feature directory the
+//! filing's delta (`staging`'s tip to what it would move to) touches, as the review gate judges every directory a delta touches,
+//! read from that commit's own files: the clone's untracked drafts never count. A request.md alone, or tasks.md, in a directory
+//! whose spec is FAITHFUL is filed; the same in one whose spec owes its verdict is held with it, as the gate would refuse it.
+//!
+//! Held is the whole directory: `staging` gets a commit of its own whose tree is what the filing would put there with each held
+//! directory as `staging`'s tip had it ([`without`]), its one parent that tip. The clone's HEAD stays where it was, so its drafts
+//! are kept, and the next filing merges HEAD again: what was filed merges as the same change on both sides, and a directory whose
+//! spec-cycle has since recorded FAITHFUL goes through - the clone converging under `staging` then.
+
+use std::collections::BTreeSet;
+use std::path::Path;
+
+use l7r_gate_arbiter::arbiter::spec_owes;
+use l7r_gate_cohort::speckit_todo::affects_problem;
+use l7r_shared::speckit::{feature, vocabulary, AFFECTS};
+use l7r_shared::tempdir::TempDir;
+
+use super::super::unfinished::git;
+use super::must;
+
+/// A feature directory a filing holds back: `specs/<feature>`, and why, naming what owes it.
+#[derive(Debug, PartialEq, Eq)]
+pub(super) struct Held {
+    pub(super) dir: String,
+    pub(super) why: String,
+}
+
+impl Held {
+    /// The held directory and its why, for the filing's line.
+    pub(super) fn said(&self) -> String {
+        format!("{} ({})", self.dir, self.why)
+    }
+}
+
+/// The feature directory a changed path is in, where it is one.
+fn dir_of(path: &str) -> Option<String> {
+    let mut parts = path.splitn(3, '/');
+    match (parts.next(), parts.next(), parts.next()) {
+        (Some("specs"), Some(f), Some(rest)) if !f.is_empty() && !rest.is_empty() => {
+            Some(format!("specs/{f}"))
+        }
+        _ => None,
+    }
+}
+
+/// Each path `at` holds under `dirs`, and the vocabulary, written under `into` as `at` has them.
+fn written(tree: &Path, at: &str, dirs: &[String], into: &Path) -> Result<(), String> {
+    let mut args = vec!["ls-tree", "-r", "-z", "--name-only", at, "--", AFFECTS];
+    args.extend(dirs.iter().map(String::as_str));
+    for rel in must(tree, &args)?.split('\0').filter(|p| !p.is_empty()) {
+        let text = must_raw(tree, &["show", &format!("{at}:{rel}")])?;
+        let path = into.join(rel);
+        if let Some(parent) = path.parent() {
+            std::fs::create_dir_all(parent).map_err(|e| format!("{}: {e}", parent.display()))?;
+        }
+        std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+    }
+    Ok(())
+}
+
+/// A git call that must succeed, its output untrimmed.
+fn must_raw(tree: &Path, args: &[&str]) -> Result<String, String> {
+    let (rc, out) = git(tree, args)?;
+    if rc != 0 {
+        return Err(format!("git {} failed: {}", args.join(" "), out.trim()));
+    }
+    Ok(out)
+}
+
+/// The feature directories `tip..to` touches that the landing's first pass would refuse on `staging`, each with why.
+pub(super) fn held(tree: &Path, tip: &str, to: &str) -> Result<Vec<Held>, String> {
+    let names = must_raw(
+        tree,
+        &["diff", "--no-renames", "--name-only", "-z", tip, to],
+    )?;
+    let paths: Vec<&str> = names.split('\0').filter(|p| !p.is_empty()).collect();
+    let engine_changed = paths.iter().any(|p| p.starts_with("l7r/"));
+    let dirs: Vec<String> = paths
+        .iter()
+        .filter_map(|p| dir_of(p))
+        .collect::<BTreeSet<_>>()
+        .into_iter()
+        .collect();
+    if dirs.is_empty() {
+        return Ok(Vec::new());
+    }
+    let scratch = TempDir::new("file-staged-held");
+    let root = scratch.path();
+    written(tree, to, &dirs, root)?;
+    let vocab = vocabulary(root)?;
+    let mut out = Vec::new();
+    for dir in dirs {
+        let d = root.join(&dir);
+        if !d.is_dir() {
+            continue; // the delta removes it: nothing is filed there to refuse
+        }
+        let number = dir
+            .trim_start_matches("specs/")
+            .split('-')
+            .next()
+            .unwrap_or_default()
+            .to_owned();
+        let f = feature(&d, &vocab)?;
+        let why = if f.no_spec {
+            Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict"))
+        } else if spec_owes(&d, engine_changed) {
+            Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict (the review gate refuses it)"))
+        } else {
+            affects_problem(root, &f).map(|p| {
+                format!("the Affects check: {p} - feature {number}'s spec-cycle owes the line")
+            })
+        };
+        if let Some(why) = why {
+            out.push(Held { dir, why });
+        }
+    }
+    Ok(out)
+}
+
+/// The commit `staging` takes in place of `to` where `held` is not empty: `to`'s tree with each held directory as `tip` has it
+/// (absent where `tip` has none), its one parent `tip` - or none where that tree is `tip`'s own, nothing new to file.
+pub(super) fn without(
+    tree: &Path,
+    tip: &str,
+    to: &str,
+    held: &[Held],
+    subject: &str,
+) -> Result<Option<String>, String> {
+    let scratch = TempDir::new("file-staged-index");
+    let index = scratch.path().join("index");
+    let with_index = |args: &[&str]| -> Result<String, String> {
+        let out = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(tree)
+                .args(args)
+                .env("GIT_INDEX_FILE", &index),
+        )
+        .map_err(|e| format!("git: {e}"))?;
+        if !out.status.success() {
+            return Err(format!(
+                "git {} failed: {}",
+                args.join(" "),
+                String::from_utf8_lossy(&out.stderr).trim()
+            ));
+        }
+        Ok(String::from_utf8_lossy(&out.stdout).trim().to_owned())
+    };
+    with_index(&["read-tree", to])?;
+    for h in held {
+        with_index(&[
+            "rm",
+            "-r",
+            "-q",
+            "--cached",
+            "--ignore-unmatch",
+            "--",
+            &h.dir,
+        ])?;
+        let at = format!("{tip}:{}", h.dir);
+        if git(tree, &["cat-file", "-e", &at])?.0 == 0 {
+            with_index(&["read-tree", &format!("--prefix={}/", h.dir), &at])?;
+        }
+    }
+    let filtered = with_index(&["write-tree"])?;
+    if filtered == must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])? {
+        return Ok(None);
+    }
+    let mut msg = format!("{subject}\n\nHeld back, not filed (468 T13):\n");
+    for h in held {
+        msg.push_str(&format!("- {}\n", h.said()));
+    }
+    Ok(Some(must(
+        tree,
+        &["commit-tree", &filtered, "-p", tip, "-m", &msg],
+    )?))
+}
