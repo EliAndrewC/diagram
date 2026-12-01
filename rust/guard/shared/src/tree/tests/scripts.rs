@@ -50,8 +50,7 @@ fn a_script_that_writes_is_a_write_where_the_shell_stands() {
         format!("python3 --version {s}/edit.py"),
         "python3 -W".to_owned(),
         format!("node {s}/edit.py"),
-        // a heredoc not written by `cat`, and a `cat` heredoc with no file, write no script
-        format!("tee {s}/t.py <<'EOF'\n{edit}\nEOF\npython3 {s}/t.py"),
+        // a `cat` heredoc with no file writes no script
         format!("cat <<'EOF'\n{edit}\nEOF\npython3 {s}/t.py"),
         format!("cat > {s}/u.py\npython3 {s}/u.py"),
     ] {
@@ -66,5 +65,97 @@ fn a_script_that_writes_is_a_write_where_the_shell_stands() {
     assert_eq!(
         programs(&format!("python3 - < {s}/edit.py"), "/w"),
         vec![want]
+    );
+}
+
+/// The writes (path, how) and the program of each target of a script walk standing in `here`.
+fn targets(cmd: &str, here: &str) -> Vec<(Option<String>, &'static str, Option<String>)> {
+    walk_scripts(cmd, Some(here), "", "/home/x")
+        .targets
+        .into_iter()
+        .map(|t| (t.path, t.how, t.program.map(|b| b.trim_end().to_owned())))
+        .collect()
+}
+
+/// 467 T33 (found by T02): a script written by `tee P <<EOF` is read as `cat > P <<EOF`'s is, its every file and `-a` alike; one
+/// appended to (`cat >> P <<EOF`, `tee -a P <<EOF`) is the text before it - the command's own earlier heredoc, else the file at the
+/// call - and the body after.
+#[test]
+fn a_script_teed_or_appended_is_read_whole() {
+    let d = crate::tempdir::TempDir::new("guard-tree-t33");
+    let s = d.display().to_string();
+    let edit = "open('a.py', 'w').write('x')";
+    let read = "print(open('a.py').read())";
+    std::fs::write(d.join("edit.py"), format!("{edit}\n")).unwrap();
+    std::fs::write(d.join("read.py"), format!("{read}\n")).unwrap();
+    let want = Some(edit.to_owned());
+    for cmd in [
+        format!("tee {s}/t.py <<'EOF'\n{edit}\nEOF\npython3 {s}/t.py"),
+        format!("tee -a {s}/t.py <<'EOF' >/dev/null\n{edit}\nEOF\npython3 {s}/t.py"),
+        format!("tee {s}/x.py {s}/t.py <<'EOF'\n{edit}\nEOF\npython3 {s}/t.py"),
+        format!("tee {s}/read.py <<'EOF'\n{edit}\nEOF\npython3 {s}/read.py"),
+    ] {
+        let got: Vec<Option<String>> = programs(&cmd, "/w")
+            .into_iter()
+            .map(|p| p.map(|b| b.trim_end().to_owned()))
+            .collect();
+        assert_eq!(got, vec![want.clone()], "{cmd}");
+    }
+    // appended: the writer before a reading body is in the program run
+    let whole = Some(format!("{edit}\n{read}"));
+    for cmd in [
+        format!("cat >> {s}/edit.py <<'EOF'\n{read}\nEOF\npython3 {s}/edit.py"),
+        format!("cat <<'EOF' >> {s}/edit.py\n{read}\nEOF\npython3 {s}/edit.py"),
+        format!("tee -a {s}/edit.py <<'EOF'\n{read}\nEOF\npython3 {s}/edit.py"),
+        format!("cat > {s}/n.py <<'EOF'\n{edit}\nEOF\ncat >> {s}/n.py <<'EOF'\n{read}\nEOF\npython3 {s}/n.py"),
+    ] {
+        let got: Vec<Option<String>> = programs(&cmd, "/w")
+            .into_iter()
+            .map(|p| p.map(|b| b.trim_end().to_owned()))
+            .collect();
+        assert_eq!(got, vec![whole.clone()], "{cmd}");
+    }
+    // a reading script appended to a reading file, and one appended to nothing, stay reads
+    for cmd in [
+        format!("cat >> {s}/read.py <<'EOF'\n{read}\nEOF\npython3 {s}/read.py"),
+        format!("cat >> {s}/none.py <<'EOF'\n{read}\nEOF\npython3 {s}/none.py"),
+        // `tee` with no file writes no script
+        format!("tee <<'EOF'\n{edit}\nEOF\npython3 {s}/t.py"),
+    ] {
+        assert_eq!(programs(&cmd, "/w"), Vec::<Option<String>>::new(), "{cmd}");
+    }
+}
+
+/// 467 T33 (found by T02): a script that writes only through `sys.argv[N]` writes the command's N-th word after the script, placed as
+/// 451 T89 places a `-c` program's; one that writes otherwise stays a write where the shell stands.
+#[test]
+fn a_script_writes_the_word_its_argv_names() {
+    let d = crate::tempdir::TempDir::new("guard-tree-t33-argv");
+    let s = d.display().to_string();
+    let argv = "import sys; open(sys.argv[2],'w').write('x')";
+    std::fs::write(d.join("argv.py"), argv).unwrap();
+    let body = Some(argv.to_owned());
+    for cmd in [
+        format!("python3 {s}/argv.py a /tmp/q/a.txt"),
+        format!("python3 -I {s}/argv.py a /tmp/q/a.txt"),
+        format!("cat > {s}/new.py <<'EOF'\n{argv}\nEOF\npython3 {s}/new.py a /tmp/q/a.txt"),
+    ] {
+        let got: Vec<_> = targets(&cmd, "/w")
+            .into_iter()
+            .filter(|(_, how, p)| *how != "named" || p.is_none())
+            .filter(|(p, _, _)| p.as_deref() != Some(&format!("{s}/new.py")))
+            .collect();
+        let want = vec![
+            (Some("/w".to_owned()), "read", body.clone()),
+            (Some("/tmp/q/a.txt".to_owned()), "named", None),
+        ];
+        assert_eq!(got, want, "{cmd}");
+    }
+    // a word it cannot bind keeps the write where the shell stands
+    let short = format!("python3 {s}/argv.py a");
+    assert_eq!(
+        targets(&short, "/w"),
+        vec![(Some("/w".to_owned()), "shell", body)],
+        "{short}"
     );
 }

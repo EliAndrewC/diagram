@@ -875,20 +875,22 @@ fn walk_text(
         let at = eff.as_deref();
         let stdin = stdin_program(&toks, upstream.as_deref(), &programs, &env, home, at);
         // 467 T02: and, for make-only and gate-write, one run from a script file the same way, an unread script failing open
-        let stdin = match stdin {
+        let (stdin, script) = match stdin {
             Stdin::None if judge == Judge::Scripts => {
-                written.extend(heredoc_written(&seg, &toks, &programs, &env, (home, at)));
+                let new = heredoc_written(&seg, &toks, &programs, &written, &env, (home, at));
+                written.extend(new);
                 script_program(&toks, &written, &env, home, at)
             }
-            s => s,
+            s => (s, None),
         };
         match stdin {
             Stdin::Unread => unread = true,
             Stdin::Program(q, body) if judge != Judge::Plain && !py_c::reads(&body, q, at) => {
                 // 467 T16: one run from stdin writing only through `sys.argv` reads where it stands and writes each word past
-                // its `-` it names, as a `-c` program does (451 T89); a script file's (no `-`) keeps the write where it stands
+                // its `-` it names, as a `-c` program does (451 T89); 467 T33: so does a script file's, each word past its path
                 let after = |d: usize| toks.get(d + 1..).unwrap_or_default();
                 let placed = stdin_dash(&toks)
+                    .or(script)
                     .and_then(|d| py_c::stdin_argv_places(q, &body, after(d), &env, home, at));
                 let how = if placed.is_some() { "read" } else { "shell" };
                 let first = std::iter::once((eff.clone(), how, Known::Shell));

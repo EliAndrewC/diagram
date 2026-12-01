@@ -245,16 +245,16 @@ pub(super) enum Judge {
 /// corpora hold), so a large file is never read whole on a call.
 const SCRIPT_BYTES: u64 = 1 << 20;
 
-/// The script a Python command line runs by its path - the first word past the interpreter's flags - None where it runs `-c`, a
-/// module, stdin or nothing (467 T02).
-fn script_word<'a>(toks: &[&'a str]) -> Option<&'a str> {
+/// The index of the script a Python command line runs by its path - the first word past the interpreter's flags - None where it
+/// runs `-c`, a module, stdin or nothing (467 T02).
+fn script_word(toks: &[&str]) -> Option<usize> {
     let mut i = 1;
     while let Some(t) = toks.get(i) {
         if *t == "-" || t.starts_with('<') {
             return None;
         }
         let Some(flags) = t.strip_prefix('-') else {
-            return Some(t);
+            return Some(i);
         };
         let cluster = flags.trim_start_matches(|c| PY_FLAGS.contains(c));
         match cluster {
@@ -268,55 +268,128 @@ fn script_word<'a>(toks: &[&'a str]) -> Option<&'a str> {
     None
 }
 
-/// The script a segment writes from its own heredoc, `cat > P <<'EOF'` (467 T02: 38 of T33's 48 script-and-writer pairs run the
-/// script in the command that writes it, so at the call the file is absent or stale): P resolved, and the heredoc's program.
+/// A regular file's text at the call, of at most `SCRIPT_BYTES`; None where it is absent, no regular file, larger or unreadable.
+fn file_text(path: &str) -> Option<String> {
+    std::fs::metadata(path)
+        .ok()
+        .filter(|m| m.is_file() && m.len() <= SCRIPT_BYTES)
+        .and_then(|_| std::fs::read_to_string(path).ok())
+}
+
+/// Whether a word is a redirect or a heredoc's word with its target glued on (`>f`, `2>>f`, `<<__py_h_0__`).
+fn glued_redirect(t: &str) -> bool {
+    t.trim_start_matches(|c: char| c.is_ascii_digit() || c == '&')
+        .starts_with(['<', '>'])
+}
+
+/// The files a `tee` writes (its words past its options and redirects, every one after `--`) and whether it appends (`-a`,
+/// `--append`; 467 T33).
+fn tee_files<'a>(toks: &[&'a str]) -> (Vec<&'a str>, bool) {
+    let (mut files, mut append, mut opts) = (Vec::new(), false, true);
+    let mut rest = toks.iter().skip(1);
+    while let Some(&t) = rest.next() {
+        if glued_redirect(t) {
+            if t.ends_with(['<', '>', '|']) {
+                rest.next(); // its target, the next word
+            }
+        } else if opts && t == "--" {
+            opts = false;
+        } else if opts && t.starts_with("--") {
+            append |= t == "--append";
+        } else if opts && t.len() > 1 && t.starts_with('-') {
+            append |= t.contains('a');
+        } else {
+            files.push(t);
+        }
+    }
+    (files, append)
+}
+
+/// The scripts a segment writes from its own heredoc - `cat > P <<'EOF'` (467 T02: 38 of T33's 48 script-and-writer pairs run the
+/// script in the command that writes it, so at the call the file is absent or stale), and `tee P... <<'EOF'` (467 T33) - each P
+/// resolved, and the program it then holds: the heredoc's, or, appended (`cat >> P`, `tee -a P`), the text P held before it - the
+/// command's own earlier heredoc (`written`), else the file at the call, else nothing - and the body after, as an unquoted
+/// heredoc's where either part is one (the closed side: the shell's expansion judged over the whole).
 pub(super) fn heredoc_written(
     seg: &str,
     toks: &[&str],
     programs: &[Program],
+    written: &[(String, Program)],
     env: &Env,
     (home, eff): (&str, Option<&str>),
-) -> Option<(String, Program)> {
-    if toks.first().map(|h| crate::spelled::name_of(h)) != Some("cat") {
-        return None;
-    }
-    let body = toks
-        .iter()
-        .find_map(|t| match heredoc_program(t, programs) {
-            Some(Stdin::Program(q, b)) => Some((q, b)),
-            _ => None,
-        })?;
-    let target = super::redirect::redirects(seg).into_iter().last()?;
-    Some((resolve(target, env, home, eff)?, body))
+) -> Vec<(String, Program)> {
+    let head = toks.first().map(|h| crate::spelled::name_of(h));
+    let Some((quote, body)) = matches!(head, Some("cat" | "tee"))
+        .then(|| {
+            toks.iter()
+                .find_map(|t| match heredoc_program(t, programs) {
+                    Some(Stdin::Program(q, b)) => Some((q, b)),
+                    _ => None,
+                })
+        })
+        .flatten()
+    else {
+        return Vec::new();
+    };
+    let (files, append) = if head == Some("tee") {
+        tee_files(toks)
+    } else {
+        let Some(target) = super::redirect::redirects(seg).into_iter().last() else {
+            return Vec::new();
+        };
+        // the target is a slice of `seg`: what stands before it says `>>`
+        let at = target.as_ptr() as usize - seg.as_ptr() as usize;
+        let append = seg.get(..at).is_some_and(|b| b.trim_end().ends_with(">>"));
+        (vec![target], append)
+    };
+    files
+        .into_iter()
+        .filter_map(|f| resolve(f, env, home, eff))
+        .map(|path| {
+            let before = append
+                .then(|| {
+                    written
+                        .iter()
+                        .rev()
+                        .find(|(p, _)| *p == path)
+                        .map(|(_, prog)| prog.clone())
+                        .or_else(|| file_text(&path).map(|t| ('\'', t)))
+                })
+                .flatten();
+            let program = match before {
+                Some((q, text)) => (if q == 'h' { q } else { quote }, text + &body),
+                None => (quote, body.clone()),
+            };
+            (path, program)
+        })
+        .collect()
 }
 
 /// The program a Python segment runs from a script file (467 T02): the text the command's own heredoc last wrote to that path
 /// (`written`), else the file there at the call, a regular file of at most `SCRIPT_BYTES`; a computed path, or a file absent,
-/// unreadable or larger, fails open, as no program.
+/// unreadable or larger, fails open, as no program. With it, the index of the script's word, past which its `sys.argv` lies (467
+/// T33).
 pub(super) fn script_program(
     toks: &[&str],
     written: &[(String, Program)],
     env: &Env,
     home: &str,
     eff: Option<&str>,
-) -> Stdin {
+) -> (Stdin, Option<usize>) {
     let is_python = toks
         .first()
         .is_some_and(|h| PYTHON.is_match(h.rsplit('/').next().unwrap_or(h)));
-    let Some(path) = is_python
+    let Some((at, path)) = is_python
         .then(|| script_word(toks))
         .flatten()
-        .filter(|w| !w.contains('$'))
-        .and_then(|w| resolve(w, env, home, eff))
+        .filter(|i| !toks[*i].contains('$'))
+        .and_then(|i| Some((i, resolve(toks[i], env, home, eff)?)))
     else {
-        return Stdin::None;
+        return (Stdin::None, None);
     };
     if let Some((_, (q, body))) = written.iter().rev().find(|(p, _)| *p == path) {
-        return Stdin::Program(*q, body.clone());
+        return (Stdin::Program(*q, body.clone()), Some(at));
     }
-    std::fs::metadata(&path)
-        .ok()
-        .filter(|m| m.is_file() && m.len() <= SCRIPT_BYTES)
-        .and_then(|_| std::fs::read_to_string(&path).ok())
-        .map_or(Stdin::None, |text| Stdin::Program('\'', text))
+    let stdin = file_text(&path).map_or(Stdin::None, |text| Stdin::Program('\'', text));
+    (stdin, Some(at))
 }
