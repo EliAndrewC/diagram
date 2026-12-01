@@ -635,10 +635,10 @@ fn a_write_of_a_computed_path_is_told_from_a_literal_one() {
 /// 467 T01: the literals a call hands to a function that writes its parameter - as given (`P`, `Path(P)`, a name bound once to it,
 /// by position or keyword) or joined (onto a root, or a literal: `Path(p, 'x')`) - spanned in the program's own text past a
 /// triple-quoted string before them; a parameter only read, one rebound, one the function writes as text, a write with no parameter
-/// and a literal handed to a function that writes nothing are none.
+/// and a literal handed to a function that writes nothing are none. A bound name in parentheses is the name (467 T30: `(n).write_text`).
 #[test]
 fn a_literal_a_function_writes_as_given_is_spanned() {
-    let cases: [(&str, &[&str]); 9] = [
+    let cases: [(&str, &[&str]); 11] = [
         ("def edit(p):\n    open(p, 'w').write('x')\nedit('a.py')", &["a.py"]),
         ("import pathlib\nx = \"\"\"a b\"\"\"\ndef edit(f, s):\n    pathlib.Path(f).write_text(s)\nedit('b.py', '/tmp/a')", &["b.py"]),
         ("def edit(path, old):\n    n = Path(path)\n    n.write_text(old)\nedit(old='x', path='c.py')", &["c.py"]),
@@ -648,6 +648,8 @@ fn a_literal_a_function_writes_as_given_is_spanned() {
         ("def edit(p):\n    n = Path(p)\n    n = n.parent\n    open(n, 'w')\nedit('g.py')", &[]),
         ("def edit(p, s):\n    open(Path(p, 'x'), 'w').write(s)\nedit('h.py', 'i.py')", &["h.py"]),
         ("root = '/c/'\nopen(root + 'j.rs', 'w')\ndef f(p): pass\nf('k.rs')", &[]),
+        ("def f(p, s):\n    n = Path(p); (n).write_text(s)\nf('l.py', 'x')", &["l.py"]),
+        ("root = 'a/'\ndef f(p, s):\n    q = root + p\n    ( (q) ).write_text(s)\nf('m.py', 'x')", &["m.py"]),
     ];
     for (body, want) in cases {
         let got: Vec<&str> = bound_literals(body)

@@ -322,7 +322,9 @@ impl<'a> Program<'a> {
         let local = |n: &str| names.iter().find(|(m, _)| *m == n).map(|(_, p)| p.clone());
         let mut out = Vec::new();
         for path in self.writes(def.body) {
-            let t = &self.text[path.0..path.1];
+            // a name in parentheses is the name: `(n).write_text(s)` (467 T30)
+            let (s, e) = self.unparenthesized(path);
+            let t = &self.text[s..e];
             let place = if name(t) && (t != param || rebound) {
                 local(t)
             } else if rebound {
@@ -334,6 +336,15 @@ impl<'a> Program<'a> {
             out.extend(place);
         }
         out
+    }
+
+    /// A span trimmed, each pair of parentheses around the whole of it dropped: `( (n) )` is `n`.
+    pub(super) fn unparenthesized(&self, span: (usize, usize)) -> (usize, usize) {
+        let (s, e) = trimmed(&self.mask, span);
+        if self.mask[s..e].starts_with('(') && closing(&self.mask, s) == Some(e - 1) {
+            return self.unparenthesized((s + 1, e - 1));
+        }
+        (s, e)
     }
 
     /// The parameter as given, the whole span - `P`, `(P)`, `Path(P)` or `pathlib.Path(P)`: the call's literal is the path written,
