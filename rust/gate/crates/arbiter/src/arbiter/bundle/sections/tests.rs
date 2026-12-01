@@ -139,6 +139,33 @@ fn the_capped_round_cause() {
 }
 
 #[test]
+fn a_small_since_is_read_as_a_timestamp_not_a_day_of_the_month() {
+    // 469 T13: `--since=@1` with no zone is no timestamp to git's date parser, which reads the `1` as the first of this month at
+    // this time of day: on a month's first day the window began about now, and a commit a second old fell out of it (red under the
+    // slower coverage run, 2 of 3, on 2026-12-01). A commit dated 1970-01-02 must be inside a window that opens at second 1.
+    super::GIVEN.with(|g| *g.borrow_mut() = Some(Ok(Vec::new())));
+    let root = scratch("arbiter-since-small");
+    let out = root.join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    put(&root, crate::record::testkit::NOTES, "<ol></ol>\n");
+    git(&root, &["add", "-A"]);
+    let made = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&root)
+        .args(["commit", "-qm", "dated in 1970"])
+        .env("GIT_COMMITTER_DATE", "@100000 +0000")
+        .env("GIT_AUTHOR_DATE", "@100000 +0000")
+        .status()
+        .unwrap();
+    assert!(made.success());
+    let files = vec![crate::record::testkit::NOTES.to_owned()];
+    let lines =
+        capped_round_cause(&root, &out, ("quote-check", "q:0094"), &files, 1.0, &[]).unwrap();
+    assert!(lines[2].contains(" dated in 1970"), "{lines:?}");
+    assert_eq!(since_arg(1), "--since=@1 +0000");
+}
+
+#[test]
 fn the_cascade_and_the_oscillation() {
     let root = scratch("arbiter-flow");
     let out = root.join("out");

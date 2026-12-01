@@ -10,7 +10,7 @@ use l7r_shared::checks::reply;
 use serde_json::{json, Map, Value};
 
 use super::marks::mark_rounds;
-use super::sections::{field, g, json_file, text, truthy};
+use super::sections::{field, g, json_file, since_arg, text, truthy};
 use crate::record::bundle::{hit, py_str, pyre, relative, shown, sort_paths, write};
 use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, Fail};
@@ -320,7 +320,7 @@ fn sheet_edits(root: &Path, out: &Path, rec: &Path, name: &str) -> Result<(), Fa
     let edits = if sheet.is_empty() {
         String::new()
     } else {
-        let at = format!("--since=@{since}");
+        let at = since_arg(since);
         let mut args = vec![
             "log",
             at.as_str(),

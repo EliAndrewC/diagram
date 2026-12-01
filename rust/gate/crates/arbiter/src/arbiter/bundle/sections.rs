@@ -190,6 +190,13 @@ fn int(x: f64) -> i64 {
     x.trunc() as i64
 }
 
+/// `git log`'s window opening at `secs`, seconds since the epoch. The zone is written: `@<n>` alone is a timestamp to git only from
+/// 100000000 up, and below that its date parser reads the number as a day of this month at this time of day (469 T13: `@1` on
+/// 2026-12-01 opened the window at about now, and a commit a second old fell out of it).
+pub(super) fn since_arg(secs: i64) -> String {
+    format!("--since=@{secs} +0000")
+}
+
 /// `args`, then `--` and the files.
 fn with_files<'a>(mut args: Vec<&'a str>, files: &'a [String]) -> Vec<&'a str> {
     args.push("--");
@@ -229,7 +236,7 @@ pub fn capped_round_cause(
         }
     };
     let since = key_since(rounds, &owing, since);
-    let at = format!("--since=@{}", int(since));
+    let at = since_arg(int(since));
     let log = if since != 0.0 && !files.is_empty() {
         g(
             root,

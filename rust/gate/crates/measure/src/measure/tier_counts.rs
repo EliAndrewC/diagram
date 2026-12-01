@@ -103,7 +103,8 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
     ];
     args.extend(&commits);
     let keyed = git(common, &args);
-    let since = format!("--since=@{}", (lo - 1.0).floor());
+    // the zone written: `@<n>` alone is a timestamp to git only from 100000000 up (469 T13)
+    let since = format!("--since=@{} +0000", (lo - 1.0).floor());
     let held = git(common, &["log", "--format=%at%x09%s", &since, MAIN]);
     let held: BTreeSet<&str> = held.lines().collect();
     // the hand-ins main holds, by key, each with the sha the pool's line wrote
