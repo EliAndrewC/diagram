@@ -262,3 +262,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T635 [bugfix] flaky lane test runner::check::start_tests::a_start_with_the_lane_s_tree_free_builds_a_stale_tool_under_its_lock (rust/gate/crates/lane, start_tests.rs:82, holder() None): red once in r102's first crate-checks run (2026-12-01), green in the same run's coverage pass and on the rerun - a race on the lock holder; make it deterministic (wait on the lock's acquisition, not a sleep)
       research: rendering
+- [ ] T636 [bugfix] the lane ejects a change for a closing-tick REFUSAL the session clears by filing (lane-65, 2026-12-01: 358 T15's tick would close 358 with no report.md and a claim owed its check; both filed by the session within minutes), and the ejection then owes a FRESH builder (repair r101) only to re-hand the same commit unchanged. A refusal whose fix is a filing (feature-report, claims-checked) holds the change in the lane with the commands named, instead of ejecting it, and the change rides the next batch once the filing reaches develop
+      research: rendering
