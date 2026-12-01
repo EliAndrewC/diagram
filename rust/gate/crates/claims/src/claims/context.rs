@@ -104,9 +104,16 @@ static USE: LazyLock<Regex> =
 /// This module's patterns, for the command's start to compile side by side ([`super::warm`], feature 449 T167).
 pub(super) static WARM: [&LazyLock<Regex>; 1] = [&USE];
 
-/// `rust/<crate>` of a repository path under `rust/`.
+/// `rust/<crate>` of a repository path under `rust/`: the path to its second `/`, or the whole path where it has none.
+fn crate_key(path: &str) -> &str {
+    path.match_indices('/')
+        .nth(1)
+        .map_or(path, |(i, _)| &path[..i])
+}
+
+/// [`crate_key`], owned.
 fn crate_of(path: &str) -> String {
-    path.split('/').take(2).collect::<Vec<_>>().join("/")
+    crate_key(path).to_owned()
 }
 
 /// Python's `str.isupper()`: a cased character, and every cased one upper case.
@@ -210,7 +217,13 @@ impl Tables {
 
     /// The files of `path`'s crate, its test files left out (a file that does not read, empty).
     fn of(&mut self, root: &Path, path: &str) -> &Table {
-        let krate = crate_of(path);
+        // looked up before the key is made: a resolve asks it a name, about 9,600 times a walk, 12M of `claims triage-owed`'s
+        // instructions in a `String` key each (472 T09, callgrind 2026-12-01)
+        let krate = crate_key(path);
+        if self.crates.contains_key(krate) {
+            return &self.crates[krate];
+        }
+        let krate = krate.to_owned();
         self.crates.entry(krate.clone()).or_insert_with(|| {
             let base = root.join("rust");
             let files = rglob(&root.join(&krate), ".rs")
@@ -249,7 +262,9 @@ impl Tables {
         qual: Option<&str>,
     ) -> Option<String> {
         let typed = qual.filter(|q| q.starts_with(char::is_uppercase));
-        let want = typed.map_or_else(|| name.to_owned(), |t| format!("{t}.{name}"));
+        let want: std::borrow::Cow<'_, str> = typed.map_or(std::borrow::Cow::Borrowed(name), |t| {
+            format!("{t}.{name}").into()
+        });
         let table = self.of(root, path);
         let defining = table.defining(&want, called);
         let own = table.at.get(path).copied();
@@ -266,7 +281,7 @@ impl Tables {
         {
             hits.retain(|p| {
                 p.split('/')
-                    .any(|part| part == module || part == format!("{module}.rs"))
+                    .any(|part| part == module || part.strip_suffix(".rs") == Some(module.as_str()))
             });
         }
         (hits.len() == 1).then(|| format!("{}::{want}", hits[0]))
@@ -287,14 +302,15 @@ impl Tables {
         own: &str,
     ) -> Vec<String> {
         let own_type = own.rsplit_once('.').map(|p| p.0);
+        let own_name = own.rsplit('.').next().unwrap_or(own);
         let (mut local, mut far) = (Vec::new(), Vec::new());
         for (name, called, qual) in named(raw) {
-            if name == own.rsplit('.').next().unwrap_or(own) && qual.is_none() {
+            if name == own_name && qual.is_none() {
                 continue;
             }
             let qual = if qual == Some("Self") { own_type } else { qual };
             if let Some(r) = self.resolve(root, path, name, called, qual) {
-                let list = if r.starts_with(&format!("{path}::")) {
+                let list = if r.strip_prefix(path).is_some_and(|t| t.starts_with("::")) {
                     &mut local
                 } else {
                     &mut far

@@ -66,6 +66,14 @@ fn mark_span(rest: &str) -> Option<(usize, usize, &str)> {
     }
 }
 
+/// The note mark that opens `rest`, if one does: its end and its key.
+fn mark_here(rest: &str) -> Option<(usize, &str)> {
+    let after = rest.strip_prefix(MARK_OPEN)?;
+    let key = after.split('"').next().unwrap_or_default();
+    (!key.is_empty() && after[key.len()..].starts_with(MARK_CLOSE))
+        .then(|| (MARK_OPEN.len() + key.len() + MARK_CLOSE.len(), key))
+}
+
 /// The first note mark, as ` [^key]`.
 fn mark_at(rest: &str) -> Found {
     mark_span(rest).map(|(s, e, key)| (s, e, format!(" [^{key}]")))
@@ -83,23 +91,75 @@ fn marks_of(inner: &str) -> Vec<String> {
     marks
 }
 
+/// The end of the `(?i)<br[\s]*/?>` (Python's whitespace) that opens `rest`, if one does.
+fn break_end(rest: &str) -> Option<usize> {
+    if !rest.get(1..3).is_some_and(|b| b.eq_ignore_ascii_case("br")) {
+        return None;
+    }
+    let tail = rest[3..].trim_start_matches(py_text::is_space);
+    let tail = tail.strip_prefix('/').unwrap_or(tail);
+    tail.starts_with('>').then(|| rest.len() - tail.len() + 1)
+}
+
 /// The first `(?i)<br[\s]*/?>` (Python's whitespace), as a space.
 fn break_at(rest: &str) -> Found {
     let mut from = 0;
     loop {
         let s = rest[from..].find('<')? + from;
-        if rest
-            .get(s + 1..s + 3)
-            .is_some_and(|b| b.eq_ignore_ascii_case("br"))
-        {
-            let tail = rest[s + 3..].trim_start_matches(py_text::is_space);
-            let tail = tail.strip_prefix('/').unwrap_or(tail);
-            if tail.starts_with('>') {
-                return Some((s, rest.len() - tail.len() + 1, " ".to_owned()));
-            }
+        if let Some(e) = break_end(&rest[s..]) {
+            return Some((s, s + e, " ".to_owned()));
         }
         from = s + 1;
     }
+}
+
+/// The note marks, breaks and tags of a comment-free `text` replaced in ONE scan, as the passes [`mark_at`], [`break_at`] and
+/// [`tag_at`] replace them one after another; `None` where the scan cannot tell it would read the same - a tag holding a `<` before
+/// its `>` (a mark or a break the earlier passes replace may lie inside it) or a mark whose key holds a `<` (the later passes read the
+/// key) - and the passes must run. The three passes and the comments' were 35M of the 63M of `words` in `claims triage-owed` (472 T09,
+/// callgrind 2026-12-01).
+fn markup_gone(text: &str) -> Option<Cow<'_, str>> {
+    let (mut out, mut done, mut from) = (String::new(), 0, 0);
+    while let Some(i) = text[from..].find('<') {
+        let s = from + i;
+        let rest = &text[s..];
+        let (end, key, space) = if let Some((e, key)) = mark_here(rest) {
+            if key.contains('<') {
+                return None;
+            }
+            (e, Some(key), false)
+        } else if let Some(e) = break_end(rest) {
+            (e, None, true)
+        } else {
+            // `<[^>]+>`; past a `<` with no `>` after it nothing more matches, and `<>` is no tag
+            let Some(gt) = rest[1..].find('>') else {
+                break;
+            };
+            if gt == 0 {
+                from = s + 1;
+                continue;
+            }
+            if rest[1..=gt].contains('<') {
+                return None;
+            }
+            (gt + 2, None, false)
+        };
+        out.push_str(&text[done..s]);
+        if let Some(k) = key {
+            out.push_str(" [^");
+            out.push_str(k);
+            out.push(']');
+        } else if space {
+            out.push(' ');
+        }
+        done = s + end;
+        from = done;
+    }
+    if done == 0 {
+        return Some(Cow::Borrowed(text));
+    }
+    out.push_str(&text[done..]);
+    Some(Cow::Owned(out))
 }
 
 /// The first `<[^>]+>`; with no `>` past a `<`, no later `<` matches either.
@@ -202,6 +262,9 @@ impl Page {
 #[must_use]
 pub fn words(text: &str) -> String {
     let t = replace_each(text, comment_at);
+    if let Some(t) = markup_gone(&t) {
+        return py_text::collapse(&unescape(&t));
+    }
     let t = replace_each(&t, mark_at);
     let t = replace_each(&t, break_at);
     let t = replace_each(&t, tag_at);
@@ -432,6 +495,12 @@ mod tests {
             "<blockquote class=x>q</blockquote><dd>d<td>t</td><li>l</p>",
             "<p class=\"intro\">i</p><p>no close at all",
             "plain\u{3000}text\u{a0} &amp; more",
+            // the one scan's ground (472 T09): a tag holding a mark or a break, a key holding markup, `<>` and a stray `>`
+            "<p>a<b <sup class=\"fn\" data-note=\"k\"></sup> x>c</p>",
+            "<li>a<i <br> b>c<br>d",
+            "<p>x<sup class=\"fn\" data-note=\"a<br>b<i>\"></sup>y",
+            "<p>x<sup class=\"fn\" data-note=\"a>b&amp;\"></sup>y<>z> <BR\t/>w",
+            "a<>b<br>c<sup class=\"fn\" data-note=\"\">d<sup class=\"fn\" data-note=\"k\">e",
         ];
         for case in cases {
             let body = super::replace_each(case, super::comment_at);
@@ -442,5 +511,13 @@ mod tests {
             assert_eq!(got, oracle::blocks(case), "{case}");
             assert_eq!(words(case), oracle::words(case), "{case}");
         }
+        // the one scan hands back to the passes where a tag holds a `<` or a key does, and reads the rest itself
+        assert!(super::markup_gone("a<b <br> x>c").is_none());
+        assert!(super::markup_gone("<sup class=\"fn\" data-note=\"a<b\"></sup>").is_none());
+        assert_eq!(super::markup_gone("plain").unwrap(), "plain");
+        assert_eq!(
+            super::markup_gone("a<b>c<br/>d<sup class=\"fn\" data-note=\"k\"></sup>").unwrap(),
+            "ac d [^k]"
+        );
     }
 }
