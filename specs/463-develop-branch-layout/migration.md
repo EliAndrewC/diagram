@@ -147,6 +147,16 @@ the parked clone, read back by step 8's restore.
   into `/diagram/.git`, the coordinator's first `make maps` would run reference-first and its last green gate be forgotten,
   once each: 463 T91). The destination is `own_git_dir` of the registry's coordinator tree, `Layout::home_of`'s answer for
   every `layout::TREE_RECORDS` name.
+- **the tooling-state branch - carried at step 8, after `tooling-state.git/` is moved in and the registry names the coordinator's
+  tree** (463 T87): in the new layout `scripts/state-sync.sh` pushes the branch `coordinator` (the basename of `l7r-gate layout
+  coordinator`), not `diagram` (the checkout's directory, a session name the root CLAUDE.md forbids). Before the first push from
+  the new layout, start it at the clone's branch in the moved mirror: `git --git-dir=/diagram/.git/tooling-state.git branch
+  coordinator diagram-backlog` (refused where `coordinator` already stands). The first push then commits on top of it and
+  creates the remote's `coordinator` with the clone's whole history beneath, a fast-forward. Where the remote's `coordinator`
+  already stands (a push ran before the carry), that push is refused, fetches the branch, merges both and pushes a merge commit
+  (state-sync.sh's own path). Never a force push or a rewrite. The old branch `diagram-backlog` stays as it stood, readable by
+  `make state-restore FROM=diagram-backlog`. Pinned by `tests/hooks/test-state-sync.sh` case 19. Step 10's
+  `dev/audits/tooling-state.md` says so (its "a branch a clone" line and `FROM=<clone>`).
 - **a cache - not moved, rebuilt on first use** (1, 84 MB): `l7r-cache/` (a namesake in `/diagram/.git`).
 - **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`. None of step 4's
   scripts writes it, and `/diagram/.git` has none today (observed 2026-12-01, method: `test -f`; the clone's and its pool trees'
@@ -213,7 +223,8 @@ files; each hit line read by field):
   `builder-report-format.md`, `page-session-rules.md`; `.claude/agents/` (8) and `.claude/skills/speckit-specify/SKILL.md`;
   `.specify/memory/constitution.md`; `dev/` `cache.md`, `loop.md`; and the audits whose rule names the clone or a done ref -
   `dev/audits/builder-done.md` (falsifier, cost), `hand-in-base.md` (for, covers), `plan-review-merge-driver.md` (for),
-  `tooling-state.md` (`FROM=<clone>`), `unfinished-carry-over.md`.
+  `tooling-state.md` (`FROM=<clone>`; the branch is `coordinator` in the new layout, the clone's carried onto it at
+  step 8, 463 T87), `unfinished-carry-over.md`.
 - **Current, right in both shapes** - their hits are `$(git rev-parse --git-common-dir)/...` commands or the name
   `sync-with-main.sh`, which stays: `dev/audits/backup-push.md`, `builder-count-auto.md`, `hand-in-tries.md`,
   `lane-end-carry-tries.md`, `spawn-tries.md`, `started-task-mark-per-tree.md`, `take-main-tries.md`; no unit.
