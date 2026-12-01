@@ -56,6 +56,36 @@ fn the_state_file_is_found_from_a_clone_a_worktree_or_a_bad_git_file() {
 }
 
 #[test]
+fn the_state_file_and_common_directory_are_found_in_either_layout() {
+    // today's: a clone and its tree `<clone>-b1` beside it share the clone's `.git`
+    let d = dir("state-layout-clone");
+    let clones = std::fs::canonicalize(&d).unwrap().join("diagram/.clones");
+    let common = clones.join("c/.git");
+    std::fs::create_dir_all(&common).unwrap();
+    let b1 = clones.join("c-b1");
+    super::testkit::worktree(&common, &b1, "c-b1");
+    std::fs::create_dir_all(b1.join("rust/guard")).unwrap();
+    assert_eq!(
+        state_path(&b1.join("rust/guard").to_string_lossy()),
+        Some(common.join(STATE))
+    );
+    assert_eq!(common_dir(&b1), common);
+    // the new layout, before and after the registry names the coordinator: every tree reads the checkout's `.git`
+    for named in [false, true] {
+        let checkout = super::testkit::new_layout("state-layout-new", named);
+        let common = checkout.join(".git");
+        for tree in [".worktrees/coordinator", ".worktrees/b1"] {
+            let at = checkout.join(tree);
+            let found = state_path(&at.join("sub").to_string_lossy());
+            assert_eq!(found, Some(common.join(STATE)), "{tree}");
+            assert_eq!(common_dir(&at), common, "{tree}");
+            assert_eq!(clone_root(&at.to_string_lossy()), Some(at.clone()));
+        }
+        assert_eq!(common_dir(&checkout), common);
+    }
+}
+
+#[test]
 fn a_state_is_written_sorted_and_loaded_back() {
     let d = dir("save");
     let f = d.join("sub/s.json");

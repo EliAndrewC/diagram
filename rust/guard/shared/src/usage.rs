@@ -12,29 +12,24 @@
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 
 use serde_json::json;
 
 use super::log::civil;
-use super::py_text;
 use super::pyjson;
 
 /// The log's file name in the git common directory.
 pub const FILE: &str = "tool-usage.jsonl";
 
-/// The git common directory of the repository `root` stands in (`usage_log._common`), or None outside one.
+/// The git common directory of the repository `root` stands in (`usage_log._common`), or None outside one: the layout resolver's
+/// (463 T009), read from the files alone in either layout, where `git rev-parse --git-common-dir` was started for it. A `root` that
+/// does not exist is outside one, as git's `-C` answered.
 #[must_use]
 pub fn common(root: &Path) -> Option<PathBuf> {
-    let out = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
-        .output()
-        .ok()?;
-    let text = String::from_utf8_lossy(&out.stdout);
-    let dir = py_text::strip(&text);
-    (out.status.success() && !dir.is_empty()).then(|| PathBuf::from(dir))
+    if !root.exists() {
+        return None;
+    }
+    crate::layout::common_dir(root)
 }
 
 /// One run of `tool` recorded in the repository `root` stands in (`usage_log.record`); nothing outside one.
@@ -93,6 +88,31 @@ mod tests {
         assert!(lines[1]
             .contains("\"tool\": \"x\\u00e9\", \"kind\": \"check\", \"outcome\": \"refused\""));
         assert_eq!(exited(0), "passed");
+    }
+
+    #[test]
+    fn a_run_in_any_tree_of_either_layout_is_logged_in_the_shared_common_directory() {
+        // today's: a tree beside the clone, its `.git` a file, logs in the clone's `.git`
+        let d = dir("usage-layout-clone");
+        let clones = std::fs::canonicalize(&d).unwrap().join("diagram/.clones");
+        let common_c = clones.join("c/.git");
+        std::fs::create_dir_all(&common_c).unwrap();
+        let b1 = clones.join("c-b1");
+        crate::checks::testkit::worktree(&common_c, &b1, "c-b1");
+        assert_eq!(common(&b1), Some(common_c.clone()));
+        record(&b1, "t", "step", "ran");
+        assert!(common_c.join(FILE).is_file());
+        // the new layout, before and after the registry names the coordinator: the checkout's `.git`, read from the files alone
+        for named in [false, true] {
+            let checkout = crate::checks::testkit::new_layout("usage-layout-new", named);
+            for tree in [".worktrees/coordinator", ".worktrees/b1"] {
+                let (got, want) = (common(&checkout.join(tree)), checkout.join(".git"));
+                assert_eq!(got, Some(want), "{tree}");
+            }
+            record(&checkout.join(".worktrees/b1"), "t", "step", "ran");
+            let text = std::fs::read_to_string(checkout.join(".git").join(FILE)).unwrap();
+            assert_eq!(text.lines().count(), 1);
+        }
     }
 
     #[test]

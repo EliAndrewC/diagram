@@ -16,10 +16,8 @@ pub mod scan;
 use std::fs::File;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::LazyLock;
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use crate::pyjson;
@@ -30,9 +28,6 @@ pub const STATE: &str = "checks-open.json";
 /// The owed triggers' file.
 pub const OWED: &str = "arbiter-owed.json";
 
-static GITDIR: LazyLock<Regex> = LazyLock::new(|| {
-    crate::regex::build(r"^gitdir:\s*(.+)").unwrap_or_else(|e| unreachable!("{e}"))
-});
 /// Two temporaries one process writes never share a name.
 static SERIAL: AtomicU64 = AtomicU64::new(0);
 
@@ -43,60 +38,29 @@ pub fn resolved(path: &Path) -> PathBuf {
         .unwrap_or_else(|_| std::path::absolute(path).unwrap_or_else(|_| path.to_path_buf()))
 }
 
-/// The `gitdir:` a `.git` file names, or None for a file that names none.
-fn gitdir_named(text: &str) -> Option<String> {
-    let caps = GITDIR.captures(text.trim()).ok()??;
-    Some(caps.get(1)?.as_str().to_owned())
-}
-
-/// The common git directory behind a worktree's `.git` file (the `commondir` a worktree's gitdir holds, else that gitdir).
-fn through_gitdir(d: &Path, named: &str) -> PathBuf {
-    let gd = resolved(&d.join(named));
-    let common = gd.join("commondir");
-    match std::fs::read_to_string(&common) {
-        Ok(text) => resolved(&gd.join(text.trim())),
-        Err(_) => gd,
-    }
-}
-
-/// `<git common dir>/checks-open.json` of the clone holding `cwd`, found without running git (a hook on every call).
+/// `<git common dir>/checks-open.json` of the clone holding `cwd`, found without running git (a hook on every call): the layout
+/// resolver's common directory (463 T009) of the nearest tree above it, past a `.git` file that names no `gitdir:` (the resolver's
+/// None there; this walk goes on to the tree above, as it always has).
 #[must_use]
 pub fn state_path(cwd: &str) -> Option<PathBuf> {
     let start = if cwd.is_empty() { "." } else { cwd };
-    let p = resolved(Path::new(start));
-    for d in p.ancestors() {
-        let g = d.join(".git");
-        if g.is_dir() {
-            return Some(g.join(STATE));
+    let mut at = resolved(Path::new(start));
+    loop {
+        let tree = at.ancestors().find(|d| d.join(".git").exists())?;
+        if let Some(common) = crate::layout::common_dir(tree) {
+            return Some(common.join(STATE));
         }
-        if g.is_file() {
-            if let Some(named) = std::fs::read_to_string(&g)
-                .ok()
-                .as_deref()
-                .and_then(gitdir_named)
-            {
-                return Some(through_gitdir(d, &named).join(STATE));
-            }
-        }
+        at = tree.parent()?.to_path_buf();
     }
-    None
 }
 
-/// `hm_arbiter.common_dir`: the clone's common git directory, read off `root/.git` alone (a `.git` file naming nothing is itself the answer).
+/// `hm_arbiter.common_dir`: the clone's common git directory, read off `root/.git` alone (463 T009: a `.git` file through the
+/// layout resolver; a directory, or a missing `.git`, is itself the answer, and so is a `.git` file naming nothing).
 #[must_use]
 pub fn common_dir(root: &Path) -> PathBuf {
     let g = root.join(".git");
     if g.is_file() {
-        let gd = std::fs::read_to_string(&g)
-            .ok()
-            .as_deref()
-            .and_then(gitdir_named)
-            .map_or_else(|| g.clone(), |named| resolved(&root.join(named)));
-        let common = gd.join("commondir");
-        return match std::fs::read_to_string(&common) {
-            Ok(text) => resolved(&gd.join(text.trim())),
-            Err(_) => gd,
-        };
+        return crate::layout::common_dir(root).unwrap_or(g);
     }
     g
 }
@@ -280,7 +244,7 @@ pub(crate) fn name_of(path: &Path) -> String {
 
 #[cfg(any(test, feature = "test-env"))]
 pub mod testkit {
-    use std::path::PathBuf;
+    use std::path::{Path, PathBuf};
 
     use crate::tempdir::{Held, TempDir};
     use crate::tool::ask;
@@ -308,6 +272,47 @@ pub mod testkit {
         .unwrap();
         std::fs::create_dir_all(root.join("specs/999-x")).unwrap();
         d.hold(root)
+    }
+
+    /// A worktree at `tree` of the repository whose common directory is `common`, from the files alone (no git): its `.git` file
+    /// names `common/worktrees/<id>`, whose `commondir` is `../..`, as git writes them (463 T009: both layouts' trees).
+    ///
+    /// # Panics
+    ///
+    /// Where a write fails: a test's setup.
+    pub fn worktree(common: &Path, tree: &Path, id: &str) {
+        let gd = common.join("worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(tree).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    }
+
+    /// The develop branch layout under a fresh directory, from the files alone (463 T009): the checkout `<dir>/diagram` holding the
+    /// common directory, and the trees `.worktrees/coordinator` and `.worktrees/b1`; with `named`, the registry's coordinator entry
+    /// written (step 8's switch). Answers the checkout.
+    ///
+    /// # Panics
+    ///
+    /// Where a write fails: a test's setup.
+    pub fn new_layout(name: &str, named: bool) -> Held<PathBuf> {
+        let d = dir(name);
+        let checkout = std::fs::canonicalize(&d).unwrap().join("diagram");
+        let common = checkout.join(".git");
+        std::fs::create_dir_all(&common).unwrap();
+        let coordinator = checkout.join(".worktrees/coordinator");
+        worktree(&common, &coordinator, "coordinator");
+        worktree(&common, &checkout.join(".worktrees/b1"), "b1");
+        if named {
+            let entry = crate::builder_pool::Tree {
+                tree: coordinator,
+                feature: String::new(),
+                tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+                since: String::new(),
+            };
+            crate::builder_pool::write(&common, &[entry]).unwrap();
+        }
+        d.hold(checkout)
     }
 }
 

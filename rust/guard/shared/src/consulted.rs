@@ -116,15 +116,23 @@ pub fn repo_root(start: Option<&Path>) -> PathBuf {
     root
 }
 
-/// `home`: the mirror's `.specify/`, where the ledger and the cache live; `L7R_SOURCES_HOME` moves it (the tests' seam).
+/// `home`: the mirror's `.specify/`, where the ledger and the cache live; `L7R_SOURCES_HOME` moves it (the tests' seam). The mirror is
+/// the layout resolver's main checkout (463 T009) of a `root` holding a `.git` it can read, in either layout; any other `root` keeps
+/// the old rule - its parent's parent where its parent is `.clones`, else itself - so no walk above it reaches another repository.
 #[must_use]
 pub fn home(root: &Path) -> PathBuf {
     let at = var("L7R_SOURCES_HOME");
     if !at.is_empty() {
         return PathBuf::from(at);
     }
-    let mirror = match root.parent() {
-        Some(up) if up.file_name().is_some_and(|n| n == ".clones") => {
+    let layout = root
+        .join(".git")
+        .exists()
+        .then(|| crate::layout::Layout::of(root))
+        .flatten();
+    let mirror = match (layout, root.parent()) {
+        (Some(l), _) => l.main_checkout(),
+        (None, Some(up)) if up.file_name().is_some_and(|n| n == crate::layout::CLONES) => {
             up.parent().unwrap_or(root).to_path_buf()
         }
         _ => root.to_path_buf(),
