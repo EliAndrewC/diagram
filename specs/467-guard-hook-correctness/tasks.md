@@ -80,3 +80,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans, Nest::sub) and T13's substitution_end close a $(...) at a case pattern's ')' ($(case x in a) echo;; esac)), where bash reads the pattern's ')' as no close (found by 467 T12, 2026-12-01; not measured on a corpus) - read a case ... esac inside a substitution as bash does, red first
       research: rendering
+- [ ] T38 make hooks-changed (HOOKS_OWN=develop, l7r-guard deps --own) ran only guard-file-hooks.sh and discard-hooks.sh for 467 T36, whose change is the shared reader rust/guard/shared/src/tree/program.rs that make-only, readme, gate-write and the event log read: those four suites (147, 87, 47 and 25 cases, green when run by hand 2026-12-01) were 'not run (key moved, hook unchanged since develop)'; a change to shared::tree should count as their own sources, or the correctness tier misses a reader's regression
+      research: rendering
