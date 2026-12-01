@@ -976,6 +976,7 @@ mod mixed;
 mod other_route;
 mod outrun;
 mod snapshot;
+mod stream;
 mod switch;
 mod tree_lock;
 mod tripwire;

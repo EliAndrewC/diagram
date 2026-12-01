@@ -474,6 +474,22 @@ pub(super) fn owed(
     halving: bool,
     fix: &mut Fix,
 ) -> Result<bool, String> {
+    // THE FIX-UP OWED WHILE THE GATE RAN (468 T18, `stream`): it answers the attempt whatever else it shows - its `fixup` line
+    // written again, the attempt's whole red on it, so the batch reads `awaiting its fix-up` past the attempt's `run` line; no second
+    // entry and no second wake
+    if let Some(mut line) = early_at(l.common, id, out.n) {
+        if let Some(fields) = line.as_object_mut() {
+            fields.remove("utc");
+            fields.remove("event");
+            fields.remove(EARLY);
+            fields.insert("units".to_owned(), json!(out.units));
+            fields.insert("ended".to_owned(), json!(true));
+        }
+        l.append(KIND, &line)?;
+        fix.spent = true;
+        fix.waiting = true;
+        return Ok(true);
+    }
     let one = out.one_pass.clone();
     // a red review's units ride the red (464 T20): the fix-up answers them and every one-pass red, placed or not, since a
     // bisection, the road an unplaced red takes, pushes its prefixes with the review's findings open (batch lane-15, 2026-11-29);
@@ -499,10 +515,57 @@ pub(super) fn owed(
         }
         return Ok(false);
     }
+    let Some((r, name, brief)) = ask(
+        l,
+        (id, tree),
+        todo,
+        (out.n, &out.units, &out.attempt),
+        false,
+    )?
+    else {
+        return Ok(false);
+    };
+    let line = format!(
+        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}",
+        out.n,
+        shown(&out.units),
+        todo.len(),
+        out.attempt
+    );
+    l.append("owed", &json!({"batch": id, "line": line}))?;
+    fix.spent = true;
+    fix.waiting = true;
+    Ok(true)
+}
+
+/// The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
+pub(super) const EARLY: &str = "early";
+
+/// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory.
+pub(super) fn early_at(common: &Path, id: &str, n: usize) -> Option<Value> {
+    let own =
+        |x: &&Value| x["event"] == KIND && x["batch"] == id && x["n"] == n && x[EARLY] == true;
+    log::read(common).iter().rev().find(own).cloned()
+}
+
+/// THE FIX-UP ASKED (the module's doc, its filing): the batch as carried - `tree`'s HEAD - kept at its ref, the one entry filed over
+/// `todo` with the red `units` of attempt `n` (its file `attempt`) and the `fixup` line written (`early`: owed while the gate ran,
+/// 468 T18). The entry's id, the ref's name and its builder's brief; none where the ref cannot be kept.
+///
+/// # Errors
+///
+/// The entry or the line that could not be written; a set whose filing feature has no spec directory in the tree (`spec_of`).
+fn ask(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    todo: &[&HandIn],
+    (n, units, attempt): (usize, &[String], &str),
+    early: bool,
+) -> Result<Option<(String, String, String)>, String> {
     let base = git(tree, &["rev-parse", "HEAD"]).1.trim().to_owned();
     let name = format!("{REF}{id}");
     if git(l.common, &["update-ref", &name, &base]).0 != Some(0) {
-        return Ok(false);
+        return Ok(None);
     }
     let features = features(todo);
     let mixed = super::mixed(todo);
@@ -514,11 +577,11 @@ pub(super) fn owed(
         ejected: Vec::new(),
         batch: id.to_owned(),
         why: KIND.to_owned(),
-        units: out.units.clone(),
-        attempt: out.attempt.clone(),
+        units: units.to_vec(),
+        attempt: attempt.to_owned(),
     };
     // a first-pass row's whole text, which its unit cuts, for the brief (462 T627)
-    let whole = rows_whole(tree, &out.attempt, &out.units);
+    let whole = rows_whole(tree, attempt, units);
     let keys: Vec<(&str, &str)> = [(REFUSED, whole.as_str())]
         .into_iter()
         .filter(|(_, v)| !v.is_empty())
@@ -540,19 +603,37 @@ pub(super) fn owed(
     }
     .command();
     let carried: Vec<&str> = todo.iter().map(|h| h.commit.as_str()).collect();
-    l.append(
-        KIND,
-        &json!({"batch": id, "n": out.n, "repair": r, "base": base, "ref": name, "units": out.units, "carried": carried}),
-    )?;
+    let mut fields = json!({"batch": id, "n": n, "repair": r, "base": base, "ref": name, "units": units, "carried": carried});
+    if early {
+        fields[EARLY] = json!(true);
+    }
+    l.append(KIND, &fields)?;
+    Ok(Some((r, name, brief)))
+}
+
+/// THE FIX-UP OWED WHILE THE GATE RUNS (468 T18, `stream`'s doc): batch `id`'s attempt `n` of `todo` in `tree` red so far in `units`,
+/// each one pass fixes and placed on a change - asked as [`owed`] asks it, the `fixup` line marked [`EARLY`], and one `owed` line
+/// saying the gate still runs. Nothing where the ref cannot be kept: the attempt's end asks as before.
+///
+/// # Errors
+///
+/// [`ask`]'s.
+pub(super) fn early(
+    l: &Lane,
+    (id, tree): (&str, &Path),
+    todo: &[&HandIn],
+    n: usize,
+    units: &[String],
+    attempt: &str,
+) -> Result<(), String> {
+    // a ref that cannot be kept owes nothing now: the attempt's end asks as before
+    let Some((r, name, brief)) = ask(l, (id, tree), todo, (n, units, attempt), true)? else {
+        return Ok(());
+    };
     let line = format!(
-        "lane: batch {id} red at attempt {} only in what one pass fixes ({}) - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt: {} - brief it: {brief}",
-        out.n,
-        shown(&out.units),
+        "lane: batch {id} red at attempt {n} in what one pass fixes ({}), its gate still running - nothing ejected, the batch open with its {} change(s) carried at {name}: ONE fix-up builder is owed now (repair {r}, kind fixup), its one commit on top of that ref the batch's next attempt, taken once this attempt ends: {attempt} - brief it: {brief}",
+        shown(units),
         todo.len(),
-        out.attempt
     );
-    l.append("owed", &json!({"batch": id, "line": line}))?;
-    fix.spent = true;
-    fix.waiting = true;
-    Ok(true)
+    l.append("owed", &json!({"batch": id, "line": line}))
 }

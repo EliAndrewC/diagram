@@ -457,7 +457,14 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                     continue;
                 }
                 // A RED STAGING'S TIP NO LONGER HAS (465 T20, [`recheck`]): its check alone, once, there - green, no repair is owed
-                if let Some(line) = recheck::dropped(l, id, &d, &tree, &set, &r)? {
+                // ... but not where the fix-up was owed while the gate ran (468 T18): its builder is already at work on the batch
+                let early = fixup::early_at(l.common, id, r.n).is_some();
+                let dropped = if early {
+                    None
+                } else {
+                    recheck::dropped(l, id, &d, &tree, &set, &r)?
+                };
+                if let Some(line) = dropped {
                     said = Some(line);
                     break;
                 }
