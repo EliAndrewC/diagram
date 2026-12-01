@@ -372,3 +372,64 @@ fn the_redirect_scan_reads_each_target_as_the_pattern_read_it() {
         assert_eq!(scan, old, "{text:?}");
     }
 }
+
+/// 467 T14 (451 T134): a `[[ ... ]]` where a command stands is one test whose `<`, `>`, `&&`, `||` and parentheses are its own
+/// operators, and a `$[ ... ]` is an arithmetic as a `$((` is; neither `<` nor `>` is a redirect there. Found by 451 T83's plan
+/// review (2026-11-21): `[[ a > b ]] && echo y` read as a write of `/tmp/b`, `echo $[ 3 > 2 ]` one of `/tmp/2`. As bash 5.3.9
+/// reads them (probed 2026-12-01, scratch `t14-sh`): `[[ a > b ]] && echo y` printed nothing and made no file, `echo $[ 3 > 2 ]`
+/// printed 1, `[[ ( a < b ) && ( c > d || e < f ) ]]` was true, and `[[ a < b ]] > out1` made `out1`.
+#[test]
+fn a_test_and_an_old_arithmetic_compare_and_redirect_nothing() {
+    let (_d, m, _c) = mirror("test-compare");
+    let q = at("/tmp/q", "elsewhere", "named");
+    let cases = [
+        ("[[ a > b ]] && echo y".to_owned(), vec![]),
+        (format!("if [[ $x > {m}/q ]]; then echo y; fi"), vec![]),
+        ("echo $[ 3 > 2 ]".to_owned(), vec![]),
+        ("echo $[ (2>1) ] $[ x<y ] $[ a[1] > 2 ]".to_owned(), vec![]),
+        ("! [[ a > b ]]".to_owned(), vec![]),
+        (
+            format!("[[ ( a < b ) && ( c > {m}/d || e < f ) ]] && touch /tmp/q"),
+            vec![q.clone()],
+        ),
+        (
+            "while [[ $n > 3 ]]; do touch /tmp/q; done".to_owned(),
+            vec![q.clone()],
+        ),
+        ("[[ a < b ]] && touch /tmp/q".to_owned(), vec![q.clone()]),
+        (
+            "[[ $(touch /tmp/q; echo a) > b ]]".to_owned(),
+            vec![q.clone()],
+        ),
+        (
+            "echo $[ $(touch /tmp/q; echo 1) > 0 ]".to_owned(),
+            vec![q.clone()],
+        ),
+        // after its `]]` or `]` a redirect is one again, and a `[[` no command stands at is a word
+        ("[[ a < b ]] > /tmp/q".to_owned(), vec![q.clone()]),
+        ("echo $[ 1 > 0 ] > /tmp/q".to_owned(), vec![q.clone()]),
+        ("echo [[ a > /tmp/q".to_owned(), vec![q.clone()]),
+    ];
+    let wrong: Vec<String> = cases
+        .iter()
+        .filter_map(|(cmd, want)| {
+            let got = writes(cmd, "/tmp", &m);
+            (got != *want).then(|| format!("{cmd}: {got:?}"))
+        })
+        .collect();
+    assert!(
+        wrong.is_empty(),
+        "{} of {} read wrong:\n{}",
+        wrong.len(),
+        cases.len(),
+        wrong.join("\n")
+    );
+    let w = walk(
+        "[[ a > b ]] && echo x > /tmp/q",
+        Some("/tmp"),
+        &m,
+        "/home/u",
+    );
+    let shown: Vec<&str> = w.targets.iter().map(|t| t.segment.as_str()).collect();
+    assert_eq!(shown, ["echo x > /tmp/q"]);
+}

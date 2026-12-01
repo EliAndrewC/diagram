@@ -58,18 +58,45 @@ fn arithmetic(chars: &[char], i: usize, buf: &str) -> Option<usize> {
     if chars.get(open..open + 2) != Some(&['(', '('][..]) {
         return None;
     }
-    let command = buf.trim();
-    let at_command = matches!(
-        command,
-        "" | "!" | "for" | "if" | "elif" | "then" | "else" | "do" | "while" | "until"
-    );
     let pairs = closing(chars, open + 1) + 1 == closing(chars, open);
-    ((open > i || at_command) && pairs).then_some(open)
+    ((open > i || at_command(buf)) && pairs).then_some(open)
 }
 
-/// The index of the bracket that closes the one at `open` (`(` or `{`), its nesting counted; the text's length where none does.
+/// Whether the segment read so far leaves a command's place open: nothing yet, or only a word a command follows.
+fn at_command(buf: &str) -> bool {
+    matches!(
+        buf.trim(),
+        "" | "!" | "for" | "if" | "elif" | "then" | "else" | "do" | "while" | "until"
+    )
+}
+
+/// Whether a `[[` opens a test at `i` (467 T14): a word of its own where a command stands. Inside it, up to its `]]`, a `<` or `>`
+/// compares two strings and `&&`, `||` and parentheses are the test's own (bash 5.3.9, probed 2026-12-01: `[[ a > b ]] && echo y`
+/// made no file `b`, which the walk read as a write of it), so the walk holds them as it holds an arithmetic's.
+fn opens_test(chars: &[char], i: usize, buf: &str) -> bool {
+    chars.get(i..i + 2) == Some(&['[', '['][..])
+        && chars.get(i + 2).is_some_and(|c| c.is_whitespace())
+        && (buf.is_empty() || buf.ends_with(char::is_whitespace))
+        && at_command(buf)
+}
+
+/// Whether a `]]` at `i` closes a test: a word of its own (`[[ $x == a]] ]]` closes at the second).
+fn closes_test(chars: &[char], i: usize) -> bool {
+    chars.get(i..i + 2) == Some(&[']', ']'][..])
+        && i.checked_sub(1).is_some_and(|b| chars[b].is_whitespace())
+        && chars
+            .get(i + 2)
+            .is_none_or(|c| c.is_whitespace() || ";|&)".contains(*c))
+}
+
+/// The index of the bracket that closes the one at `open` (`(`, `{` or `[`), its nesting counted; the text's length where none does.
 fn closing(chars: &[char], open: usize) -> usize {
-    let (o, c) = (chars[open], if chars[open] == '(' { ')' } else { '}' });
+    let o = chars[open];
+    let c = match o {
+        '(' => ')',
+        '[' => ']',
+        _ => '}',
+    };
     let mut depth = 0;
     for (k, &ch) in chars.iter().enumerate().skip(open) {
         depth += i32::from(ch == o) - i32::from(ch == c);
@@ -97,12 +124,34 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             out.push(Piece::Seg(seg, piped));
         }
     };
-    let mut arith = 0_usize;
+    // within an arithmetic, its `(` not yet closed; the `]` that ends a `$[ ... ]`; whether a `[[` test is open (467 T14)
+    let (mut arith, mut square, mut test) = (0_usize, None, false);
     while i < chars.len() {
         let ch = chars[i];
         let next = chars.get(i + 1).copied();
         let sub = ch == '$' && next == Some('(') && chars.get(i + 2) != Some(&'(');
-        if arith > 0 && !sub {
+        if square == Some(i) {
+            buf.push(ch);
+            square = None;
+            i += 1;
+        } else if test && closes_test(&chars, i) {
+            buf.push_str("]]");
+            test = false;
+            i += 2;
+        } else if (square.is_some() || test) && !sub {
+            // within a `$[ ... ]` or a `[[ ... ]]`: its operators no separator, group or redirect, a `$(...)` in it still a
+            // substitution (467 T14: `echo $[ 3 > 2 ]` was a write of `2`)
+            buf.push(if hides(ch) { stand_in(ch) } else { ch });
+            i += 1;
+        } else if ch == '$' && next == Some('[') {
+            buf.push_str("$[");
+            square = Some(closing(&chars, i + 1));
+            i += 2;
+        } else if opens_test(&chars, i, &buf) {
+            buf.push_str("[[");
+            test = true;
+            i += 2;
+        } else if arith > 0 && !sub {
             // within an arithmetic: its operators no separator, group or redirect, a `$(...)` in it still a substitution
             match ch {
                 '(' => arith += 1,
