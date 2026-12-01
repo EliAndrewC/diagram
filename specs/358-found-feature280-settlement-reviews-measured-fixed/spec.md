@@ -126,19 +126,20 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   ends included, is measured against the inset. A side with no straight run is reported by name, not excepted: where its two
   corners' arcs meet, the meeting point is both ends of a straight run of no length, measured against the inset like every
   other run's ends (E3's ruling, round 3).
-  - **Re-measured 2026-12-01: outcome waiting on one figure not yet measured, pond 12 side 1's meeting point; nothing built**
-    (358 T01, `research.md` R1, at commit `6619053eae`; method: a throwaway
+  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R1, at commit `6619053eae`, and pond 12 side 1's
+    meeting point by 358 T04, R1, at commit `1db53554c8`; method: a throwaway
     test rolling Kuwabata's spec through `driver::roll` and reading the polder stage, the roll's `ink_classes` checked equal to
     the record of 2026-11-28, its source pasted whole in R2, its output in `measure/t01-kuwabata-output.txt`).
-    - The bank: 230 figures, both ends of every side's straight run of some length on all 22 ponds, each 43.884 ft against
-      the inset of 43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's throwaway test). None is more than
-      `1 ft` from the inset.
+    - The bank: 232 figures, both ends of every side's straight run on all 22 ponds, pond 12 side 1's run of no length
+      included, each 43.884 ft against the inset of 43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's
+      throwaway test, the meeting point's branch changed as below). None is more than `1 ft` from the inset.
     - Pond 12 side 1 (a short side, 113.5 ft, observed 2026-12-01, method: T01's throwaway test) has no straight run, its two
       corners' arcs meeting at one point on the water's side: reported here by name (E2). T01's test skipped that point (its
-      `dist(a, b) < 1e-6` branch, `continue`, the source in `research.md` R2) and so gave it no figure; R1's "FR-003 is gone
-      on Kuwabata by the closing test" was read without it. Its distance from parcel side 1's line is owed: measured, recorded
-      here with its method and date, and taken into the closing test (E3's ruling, round 3). NOT YET MEASURED; no figure is
-      stated until it is. Within `1 ft` of the inset, FR-003 closes as the rest of this measurement has it, nothing built.
+      `dist(a, b) < 1e-6` branch, `continue`) and gave it no figure, so it was measured again (E3's ruling, round 3): its
+      distance from parcel side 1's line is 43.884 ft against the inset of 43.884 ft (observed 2026-12-01, method: T01's
+      throwaway test restored from R2's pasted source, that branch falling through to `line_dist` instead of `continue`, run at
+      commit `1db53554c8` and removed; the change and its output in `research.md` R1). It is taken into the closing test and is
+      within `1 ft` of the inset, so FR-003 closes with it.
     - The rows: today's rows are crowns stationed along an offset ring, not drawn loops, so each crown is measured against its
       row's offset (plan M2's reading of "each mulberry row loop", the drafter's, not the entry's). 24,540 crowns on a side's straight run, in 7 rows at offsets 3.135 to 40.750 ft, each row's range exactly its
       offset on long sides and short (observed 2026-12-01, method: T01's throwaway test); none is more than `1 ft` off. The
@@ -238,7 +239,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   2026-11-19, as the ruling cites it).
   - **Not E3** (the same ruling, NOT LEGITIMATE): a side with no straight run (pond 12 side 1) is not excepted under E3 or
     any other name. Its corners' arcs meet at one point, a straight run of no length, and FR-003 measures it as written; its
-    figure is owed beside FR-003, not yet measured.
+    figure stands beside FR-003, 43.884 ft against the inset of 43.884 ft (observed 2026-12-01, method: T01's throwaway test,
+    its meeting point's branch changed as `research.md` R1 records).
 
 The first spec's E1 (an item in a parked stage neither built nor closed) is gone: the session confirmed the GM's 2026-11-21 ruling
 holds those items (2026-12-01), and they are held (the Held section).
@@ -372,3 +374,4 @@ builder's corner, which every polder map draws.
 - 2026-12-01, round 2 (T02 and T04's pass): FAITHFUL on the rest, E3 sent to an exception check.
 - 2026-12-01, round 3 (T02 and T04's pass, E3's exception check): (a) pond 12 side 1 without a figure NOT LEGITIMATE; (b)
   reflex-corner crowns from their side's line LEGITIMATE; applied (E3 narrowed to (b), the meeting point owed).
+- 2026-12-01, round 4 (T02 and T04's pass): CHANGES REQUIRED, 2 items (measure the meeting point; R1's closing sentence), applied.
