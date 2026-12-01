@@ -20,7 +20,7 @@ const PLAN: &str = "specs/451-x/plan.md";
 const TASKS_MD: &str = "specs/451-x/tasks.md";
 
 struct World {
-    _dir: TempDir,
+    dir: TempDir,
     root: PathBuf,
     tree: PathBuf,
 }
@@ -39,11 +39,7 @@ impl World {
             &root,
             &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
         );
-        Self {
-            _dir: dir,
-            root,
-            tree,
-        }
+        Self { dir, root, tree }
     }
 
     /// A hand-in's stand-in on `staging`'s tip: its sha.
@@ -912,7 +908,7 @@ fn a_layout_tree_ejects_into_the_common_directory_and_no_tree_is_refused() {
     assert!(matches!(ejected, Ejected::Reverted { .. }), "{ejected:?}");
     assert_eq!(events(&w), ["revert", "eject"]);
     assert_eq!(w.repairs()[0]["ejected"][0], c.as_str());
-    let none = w._dir.join("none");
+    let none = w.dir.join("none");
     std::fs::create_dir_all(&none).unwrap();
     let no = eject(&none, NOW, &w.ejection(&c)).unwrap_err();
     assert!(no.contains(" is no git tree"), "{no}");

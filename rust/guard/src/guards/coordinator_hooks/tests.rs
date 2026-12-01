@@ -845,3 +845,13 @@ fn a_registry_holding_only_the_coordinators_tree_is_no_pool() {
     assert!(edit(&coord, "rust/guard/src/lib.rs").is_empty());
     assert!(bash(&coord, "echo y > rust/guard/src/lib.rs").is_empty());
 }
+
+/// lane-72's fix-up r112 (463 T016's resolver): a coordinator's tree with no `.git` of its own is never resolved upward - its
+/// `<clone>/.git`, which holds nothing.
+#[test]
+fn a_tree_with_no_git_of_its_own_is_its_own_dot_git() {
+    let d = TempDir::new("coordinator-common-of");
+    let bare = d.path().join("no-git");
+    std::fs::create_dir_all(&bare).unwrap();
+    assert_eq!(super::common_of(&bare), bare.join(".git"));
+}

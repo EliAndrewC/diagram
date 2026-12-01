@@ -139,6 +139,15 @@ fn rebased(excludes: &[String], checkout: &Path) -> Vec<String> {
 }
 
 #[test]
+fn an_exclude_outside_the_mirror_is_kept_as_written() {
+    let got = rebased(
+        &["**/x".to_owned(), "/diagram/a".to_owned()],
+        Path::new("/c"),
+    );
+    assert_eq!(got, ["**/x", "/c/a"]);
+}
+
+#[test]
 fn the_real_settings_exclude_the_worktrees_copy_once_the_coordinator_is_registered() {
     // 463 T80: step 8 names the coordinator at `/diagram/.worktrees/coordinator`; the real settings must already cover its copy
     let dir = crate::checks::scratch("one-root-real-layout");

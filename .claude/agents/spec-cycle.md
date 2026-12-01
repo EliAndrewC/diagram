@@ -44,7 +44,9 @@ already know you need in ONE message.
   wait for its notice loses the reply: an agent that stops on background work of its own sends an INTERIM notice first, and once
   you have returned, its real reply wakes the coordinating session instead - lane-71's lost reply, an hour with 29 hand-ins behind
   it. So, in the SAME turn as each dispatch, wait with `cd <CLONE> && make wait-reply FORM=<spec-amend|spec-fidelity>
-  OUTPUT=<the launch's output_file> REPLY=<CLONE>/.git/l7r-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`: it waits up to 160 s a
+  OUTPUT=<the launch's output_file> REPLY=<COMMON>/l7r-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`, `<COMMON>` the path
+  `cd <CLONE> && scripts/gates/l7r-gate.sh layout common` printed once at your start (the git common directory: a tree whose `.git`
+  is a FILE, as the coordinator's is from 463's step 8, holds no directory under it - lane-72's review f118): it waits up to 160 s a
   call for the agent's FINAL message in its form (`spec-amend`'s `COMMIT:` or `NOT SETTLED:` line; `spec-fidelity`'s line opening
   `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`), saves it WHOLE and exits 0; exit 3 means not yet - run the same command
   again, as many times as it takes. Read the reply from that file. Its exit-3 line says how long the transcript has stood unchanged:

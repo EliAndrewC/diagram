@@ -131,7 +131,7 @@ fn last_words(transcript: &str) -> String {
     records(transcript)
         .into_iter()
         .filter_map(|(_, t)| t.last().cloned())
-        .last()
+        .next_back()
         .unwrap_or_else(|| "none yet".to_owned())
         .chars()
         .take(160)

@@ -12,6 +12,8 @@ last-audited: 2026-11-29
 cadence-days: 14
 covers: .claude/agents/spec-cycle.md
 covers: .claude/agents/tier-cycle.md
+covers: rust/gate/crates/lane/src/review/reply.rs
+covers: WAIT
 ---
 
 464 T84. The GM, 2026-11-30: "I'm still seeing a LOT of chatter in this session for stuff like > Agent ... is waiting on its own

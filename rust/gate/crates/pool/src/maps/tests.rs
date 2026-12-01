@@ -246,7 +246,7 @@ fn in_the_new_layout_each_tree_keeps_its_own_record() {
     let (_, err, code) = run(&root, ROWS, Scope::Reference, None, &mut Fake::default());
     assert_eq!((code, err.as_str()), (0, ""));
     // the coordinator's tree holds no live map, so its run fails, and the failure is recorded in its own git directory
-    run(
+    let _ = run(
         &coordinator,
         ROWS,
         Scope::Reference,

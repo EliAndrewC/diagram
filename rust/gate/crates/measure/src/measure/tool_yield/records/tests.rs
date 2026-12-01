@@ -32,6 +32,9 @@ fn a_clone_reads_every_clone_beside_the_mirror() {
     got.sort();
     assert_eq!(got, vec![r.join(".clones/a/.git"), r.join(".git")]);
     assert_eq!(git_dirs(&r), git_dirs(&r.join(".clones/c")));
+    // a directory in no git tree is its own base: its clones beside it, here none
+    let lone = crate::checks::scratch("ty-dirs-lone");
+    assert!(git_dirs(&lone).is_empty());
 }
 
 #[test]

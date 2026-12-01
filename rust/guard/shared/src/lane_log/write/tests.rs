@@ -143,3 +143,81 @@ fn a_repair_entry_is_amended_in_place_with_the_units_it_lacks() {
     assert!(after.ends_with(&format!("{torn}\n")), "{after}");
     assert!(!repairs_path(common).with_extension("jsonl.amend").exists());
 }
+
+/// lane-72's review f116: [`amend`] and [`file`] wait for the repairs' lock another writer holds (the taking of main's [`file`]), so
+/// an entry appended between `amend`'s read and its rename is never lost; a lock held past the wait, or one that cannot be made, is
+/// refused naming the lock file.
+#[test]
+fn a_repairs_writer_waits_for_the_lock_another_writer_holds() {
+    let dir = TempDir::new("lane-write-repairs-lock");
+    let common = dir.path().to_path_buf();
+    let entry = |batch: &str| Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T30".to_owned()],
+        kind: "fixup".to_owned(),
+        ejected: Vec::new(),
+        batch: batch.to_owned(),
+        why: "fixup".to_owned(),
+        units: vec!["lib lint".to_owned()],
+        attempt: "a".to_owned(),
+    };
+    assert_eq!(file(&common, "t1", &entry("b1")), Ok("r1".to_owned()));
+    let at = common.join(crate::lane_wake::DIR).join("repairs.lock");
+    let held = crate::tool::flock_within(&at, 5.0).unwrap().unwrap();
+    let c = common.clone();
+    let amender = std::thread::spawn(move || amend(&c, "r1", &["review f116 edge".to_owned()]));
+    let c = common.clone();
+    let filer = std::thread::spawn(move || file(&c, "t2", &entry("b2")));
+    std::thread::sleep(std::time::Duration::from_millis(400));
+    // both still wait: the file is as the first entry left it
+    assert_eq!(repairs(&common).len(), 1);
+    assert_eq!(repairs(&common)[0]["units"], json!(["lib lint"]));
+    assert!(crate::tool::flock(&held, "-u"));
+    assert_eq!(
+        amender.join().unwrap(),
+        Ok(vec!["review f116 edge".to_owned()])
+    );
+    assert_eq!(filer.join().unwrap(), Ok("r2".to_owned()));
+    let all = repairs(&common);
+    assert_eq!(all.len(), 2);
+    assert_eq!(all[0]["units"], json!(["lib lint", "review f116 edge"]));
+    // free, the work runs under it; held past the wait: refused, naming the lock
+    let nothing = || Ok::<(), String>(());
+    assert_eq!(super::locked(&common, 5.0, nothing), Ok(()));
+    let held = crate::tool::flock_within(&at, 5.0).unwrap().unwrap();
+    let no = super::locked(&common, 0.05, nothing).unwrap_err();
+    let held_said = no.contains("repairs.lock: held past 0.05 s");
+    assert!(held_said, "{no}");
+    assert!(crate::tool::flock(&held, "-u"));
+    // a file where the common directory should be: the lock cannot be made
+    let blocked = dir.path().join("blocked");
+    std::fs::write(&blocked, "").unwrap();
+    let no = amend(&blocked, "r1", &[]).unwrap_err();
+    assert!(no.contains("repairs.lock: "), "{no}");
+}
+
+/// lane-72's fix-up r112: a repairs file that cannot be read (a directory in its place), and an amended copy that cannot be
+/// written beside it (a directory where the copy goes), are each an error naming the repairs' file.
+#[test]
+fn an_amend_that_cannot_read_or_write_the_repairs_file_is_an_error_naming_it() {
+    let dir = TempDir::new("lane-write-repairs-amend-errors");
+    let common = dir.path();
+    std::fs::create_dir_all(repairs_path(common)).unwrap();
+    let no = amend(common, "r1", &["x".to_owned()]).unwrap_err();
+    assert!(no.contains("repairs.jsonl"), "{no}");
+    std::fs::remove_dir(repairs_path(common)).unwrap();
+    let entry = Entry {
+        feature: "468-landing-lane-pipeline".to_owned(),
+        tasks: vec!["T30".to_owned()],
+        kind: "fixup".to_owned(),
+        ejected: Vec::new(),
+        batch: "b1".to_owned(),
+        why: "fixup".to_owned(),
+        units: Vec::new(),
+        attempt: "a".to_owned(),
+    };
+    assert_eq!(file(common, "t1", &entry), Ok("r1".to_owned()));
+    std::fs::create_dir_all(repairs_path(common).with_extension("jsonl.amend")).unwrap();
+    let no = amend(common, "r1", &["x".to_owned()]).unwrap_err();
+    assert!(no.contains("repairs.jsonl"), "{no}");
+}

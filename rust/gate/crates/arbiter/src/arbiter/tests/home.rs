@@ -468,3 +468,17 @@ fn in_the_develop_branch_layout_a_ruling_clears_the_one_owed_file() {
     assert_eq!(mirror_of(&clone), Some(mirror.to_path_buf()));
     assert_eq!(mirror_of(&clone.join("specs")), None);
 }
+
+/// lane-72's fix-up r112 (463 T062's resolver): a tree in no git tree has no mirror, so its trigger is popped from its own owed
+/// file alone.
+#[test]
+fn a_tree_in_no_git_tree_pops_its_own_owed_file_alone() {
+    let d = l7r_shared::tempdir::TempDir::new("arbiter-home-lone");
+    let root = d.path().join("lone");
+    std::fs::create_dir_all(&root).unwrap();
+    assert_eq!(super::super::home::mirror_of(&root), None);
+    assert_eq!(
+        super::super::home::pop_everywhere(&root, "cascade@1", "451"),
+        Ok(())
+    );
+}

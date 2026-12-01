@@ -311,12 +311,11 @@ fn the_swap_starts_the_child_only_past_the_bound_and_only_as_l7r_gate() {
     );
     assert!(!start_from(&bin.join("other"), &root, "staging"));
     assert!(start_from(&exe, &root, "develop"));
-    for _ in 0..250 {
-        if std::fs::read_to_string(&mark).is_ok_and(|t| t.contains("develop")) {
-            break;
-        }
+    // slept first, so each line of the wait runs however soon the detached start writes its mark
+    let _ = (0..250).any(|_| {
         std::thread::sleep(std::time::Duration::from_millis(20));
-    }
+        std::fs::read_to_string(&mark).is_ok_and(|t| t.contains("develop"))
+    });
     assert_eq!(
         std::fs::read_to_string(&mark).unwrap().trim(),
         "backup-push develop"

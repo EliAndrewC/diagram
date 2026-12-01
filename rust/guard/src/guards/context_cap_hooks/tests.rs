@@ -741,3 +741,16 @@ fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
         assert!(matches!(judged(&input), Some(Said::Refused { .. })));
     }
 }
+
+/// lane-72's fix-up r112 (463 T016's resolver): a tree with no `.git` of its own is never resolved upward - its common directory is
+/// `event_log_hooks::common_git_dir`'s answer.
+#[test]
+fn a_tree_with_no_git_of_its_own_takes_the_event_log_s_common_directory() {
+    let d = TempDir::new("context-cap-common-of");
+    let bare = d.path().join("no-git");
+    std::fs::create_dir_all(&bare).unwrap();
+    assert_eq!(
+        super::common_of(&bare),
+        crate::guards::event_log_hooks::common_git_dir(&bare)
+    );
+}

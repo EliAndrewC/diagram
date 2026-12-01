@@ -405,7 +405,7 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
 
 /// THE ARCHIVE MERGE'S SCRATCH TREE IN BOTH SHAPES (463 T072, plan D2): where the clone's commits and the tip's conflict only in a
 /// feature's done file, take-tip makes its scratch worktree in the git common directory the tree's `l7r-gate layout common` names
-/// - asked, never derived - in today's clone (the take run in the clone itself) and in the develop branch layout (the take run in a
+/// (asked, never derived) in today's clone (the take run in the clone itself) and in the develop branch layout (the take run in a
 /// linked tree under `.worktrees/`, whose common directory is the main checkout's `.git`). The tree's gate is a stub that logs each
 /// call, answers `layout common` as git does (the resolver's own answers are `rust/gate/src/layout/tests.rs`'s) and refuses
 /// `land --merge-archive`, so the take stops, nothing moved, and the scratch tree is gone after.

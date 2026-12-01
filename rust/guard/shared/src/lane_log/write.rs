@@ -93,6 +93,43 @@ pub fn path(common: &Path) -> PathBuf {
     common.join(DIR).join(FILE)
 }
 
+/// The repairs' lock, in the lane's directory (lane-72's review f116): held by `flock` around each read-and-write of [`REPAIRS`] -
+/// [`file_with`]'s read for the next id and its append, [`amend`]'s read and rename - since the lane is NOT the file's one writer:
+/// the land crate's `take_main.rs` files an `integrate` entry through [`file`], from a handout's own process too
+/// (`builder_tree/base.rs`, `--take-main`), and an entry appended between `amend`'s read and its rename was lost.
+pub const REPAIRS_LOCK: &str = "repairs.lock";
+
+/// How long a writer waits for [`REPAIRS_LOCK`] before refusing, in seconds: a GUESS knob, far past one read and write of the file.
+const REPAIRS_LOCK_S: f64 = 30.0;
+
+/// `f` run under [`REPAIRS_LOCK`], waited for up to `secs`; the lock let go by `flock -u` before the close (461 T14's reason: a child
+/// another thread forks holds a copy of the descriptor).
+fn locked<T>(common: &Path, secs: f64, f: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+    let at = common.join(DIR).join(REPAIRS_LOCK);
+    // each refusal names the repairs' file, as a write that failed did before the lock, and the lock
+    let of = repairs_path(common);
+    let lock = match crate::tool::flock_within(&at, secs) {
+        Ok(Some(lock)) => lock,
+        Ok(None) => {
+            return Err(format!(
+                "lane: {}: its lock {}: held past {secs} s",
+                of.display(),
+                at.display()
+            ))
+        }
+        Err(e) => {
+            return Err(format!(
+                "lane: {}: its lock {}: {e}",
+                of.display(),
+                at.display()
+            ))
+        }
+    };
+    let out = f();
+    let _ = crate::tool::flock(&lock, "-u");
+    out
+}
+
 /// The repairs' path under the git common directory `common`.
 #[must_use]
 pub fn repairs_path(common: &Path) -> PathBuf {
@@ -174,6 +211,18 @@ pub fn file_with(
     e: &Entry,
     keys: &[(&str, &str)],
 ) -> Result<String, String> {
+    locked(common, REPAIRS_LOCK_S, || {
+        file_unlocked(common, now, e, keys)
+    })
+}
+
+/// [`file_with`] under [`REPAIRS_LOCK`].
+fn file_unlocked(
+    common: &Path,
+    now: &str,
+    e: &Entry,
+    keys: &[(&str, &str)],
+) -> Result<String, String> {
     let all = repairs(common);
     let mut wanted = e.ejected.clone();
     wanted.sort();
@@ -212,12 +261,18 @@ pub fn file_with(
 /// file written whole to a sibling and renamed over it, so a reader never meets half of it, every other line kept as it was (a torn
 /// one too). The units added; none where the entry holds them all or no entry has that id. WHY in place and not a second line of
 /// the same id: every reader takes an entry per line (`builder_queue::repairs::open`, the next id), so a second line would offer
-/// the fix-up twice. The lane is the file's one writer ([`file`]'s), so no lock of its own.
+/// the fix-up twice. Under [`REPAIRS_LOCK`], which [`file`] takes too: the taking of main files entries beside the lane (lane-72's
+/// review f116).
 ///
 /// # Errors
 ///
 /// The file that cannot be read, written or renamed, as a line naming it.
 pub fn amend(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
+    locked(common, REPAIRS_LOCK_S, || amend_unlocked(common, id, units))
+}
+
+/// [`amend`] under [`REPAIRS_LOCK`].
+fn amend_unlocked(common: &Path, id: &str, units: &[String]) -> Result<Vec<String>, String> {
     let file = repairs_path(common);
     let text = match std::fs::read_to_string(&file) {
         Ok(t) => t,

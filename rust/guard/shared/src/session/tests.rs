@@ -451,11 +451,8 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     std::fs::create_dir_all(b1.join("rust")).unwrap();
     let mut s = Session::from_input(&json!({"cwd": b1.join("rust").to_string_lossy()}));
     s.main_seam = None;
-    assert_eq!(
-        s.main(),
-        checkout.as_path(),
-        "the checkout, not the tree's top"
-    );
+    // the checkout, not the tree's top
+    assert_eq!(s.main(), checkout.as_path());
     // a `.git` naming no common directory that stands (gone, or of no form): the top cut at `/.clones/`, as before
     for body in ["gitdir: /no/such/gitdir\n", "junk\n"] {
         let odd = checkout.join(".clones/odd");
@@ -486,20 +483,14 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
     };
     crate::builder_pool::write(&common, &[entry]).unwrap();
     let after = session(&checkout, &d.join("none"), "", "sid-l");
-    assert_eq!(
-        after.clone_dir(),
-        Some(coord.as_path()),
-        "the registry first"
-    );
+    // the registry first
+    assert_eq!(after.clone_dir(), Some(coord.as_path()));
     // a session with no name at all: still the coordinator's tree, as no name is needed once step 8 has run
     let unnamed = session(&checkout, &d.join("none"), "", "sid-unnamed");
     assert_eq!(unnamed.clone_dir(), Some(coord.as_path()));
-    assert!(
-        session(&checkout, &d.join("none"), "", "")
-            .clone_dir()
-            .is_none(),
-        "no session id"
-    );
+    // no session id
+    let none = session(&checkout, &d.join("none"), "", "");
+    assert!(none.clone_dir().is_none());
 }
 
 /// Feature 463 T75: the guard log's name follows `clone_dir` - the claim map's (or the name's) clone while the registry names no

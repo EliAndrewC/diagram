@@ -572,6 +572,27 @@ fn test_line(world: &World, cmd: &str, shown: &str, done: &mut Ran, stdout: &mut
     }
 }
 
+/// A check a fix-up's attempt keeps stands on its red attempt's green (468 T19, `across.rs`): asked before the owed run together,
+/// each such crate's line by its manifest and its ask marked standing (moved out of [`answer`] for clippy's `too_many_lines`).
+fn stood_across(
+    world: &World,
+    cmd: &str,
+    asked: &mut [(&PathBuf, Option<(Verdict, bool)>)],
+    inputs: Option<&Kept>,
+) -> BTreeMap<PathBuf, String> {
+    let mut kept = BTreeMap::new();
+    for (manifest, ask) in asked {
+        if let Some((_, stands @ false)) = ask {
+            let shown = shown(world, manifest);
+            if let Some(line) = across::stands(world, cmd, manifest, &shown, inputs) {
+                kept.insert((*manifest).clone(), line);
+                *stands = true;
+            }
+        }
+    }
+    kept
+}
+
 fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) -> Reply {
     let found = crates(&world.root, named);
     let (mut stdout, mut stderr) = (String::new(), String::new());
@@ -619,18 +640,8 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             (manifest, ask)
         })
         .collect();
-    // a check a fix-up's attempt keeps stands on its red attempt's green (468 T19, `across.rs`): asked before the owed run together
     let mut asked = asked;
-    let mut kept_across = BTreeMap::new();
-    for (manifest, ask) in &mut asked {
-        if let Some((_, stands @ false)) = ask {
-            let shown = shown(world, manifest);
-            if let Some(line) = across::stands(world, cmd, manifest, &shown, inputs.as_ref()) {
-                kept_across.insert(manifest.to_path_buf(), line);
-                *stands = true;
-            }
-        }
-    }
+    let kept_across = stood_across(world, cmd, &mut asked, inputs.as_ref());
     let mut together = owed_together(world, cmd, &asked, inputs.as_ref());
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);

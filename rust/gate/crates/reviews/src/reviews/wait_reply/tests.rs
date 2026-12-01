@@ -137,6 +137,15 @@ fn the_reply_is_saved_whole_once_it_comes_and_owed_with_the_command_again_until_
     // a reply's file that cannot be written is an error
     let blocked = dir.path().join("agent.output/x.md");
     assert!(await_reply(&out, &blocked, Form::SpecFidelity, zero, zero).is_err());
+    // a reply path with no directory part: nothing to make, and the write itself refused
+    assert!(await_reply(&out, Path::new(""), Form::SpecFidelity, zero, zero).is_err());
+    // a record that is no assistant's (the user's, a tool result) is read past
+    let user = json!({"type": "user", "message": {"content": "go"}}).to_string();
+    let with_user = format!("{}\n{user}", transcript(CHANGES));
+    assert_eq!(
+        final_reply(&with_user, Form::SpecFidelity).as_deref(),
+        Some(CHANGES)
+    );
 }
 
 #[test]

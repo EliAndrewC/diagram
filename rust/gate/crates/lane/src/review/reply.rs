@@ -77,7 +77,7 @@ fn last_words(transcript: &str) -> String {
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter_map(|r| texts(&r))
         .filter_map(|(_, t)| t.last().cloned())
-        .last()
+        .next_back()
         .unwrap_or_else(|| "none yet".to_owned());
     words
         .chars()

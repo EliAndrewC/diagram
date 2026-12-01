@@ -599,3 +599,21 @@ fn an_ejected_done_commit_held_by_head_is_still_uncarried() {
         vec![(head, vec!["refs/l7r/done/9001-T04".to_owned()])]
     );
 }
+
+/// lane-72's fix-up r112: a tree whose git directory git cannot name refuses the commit, nothing done, and says to run it again.
+#[test]
+fn a_tree_git_cannot_name_refuses_its_commit_with_nothing_done() {
+    let d = l7r_shared::tempdir::TempDir::new("builder-done-unfit-lone");
+    let lone = d.path().join("lone");
+    std::fs::create_dir_all(&lone).unwrap();
+    let tasks = vec!["T1".to_owned()];
+    let ask = super::Ask {
+        tasks: &tasks,
+        feature: "463",
+        subject: "s",
+        body: "",
+        guard: "",
+    };
+    let said = super::unfit(&lone, &ask).unwrap_or_default();
+    assert!(said.contains("refused - nothing done"), "{said}");
+}

@@ -15,13 +15,12 @@ const KEY: &str = "claudeMdExcludes";
 /// own copy once. Where no `.git` stands above the tree, the path is cut at its `.clones` component, as before the resolver.
 fn mirror_claude_md(clone: &Path) -> Option<String> {
     let real = clone.canonicalize().unwrap_or_else(|_| clone.to_path_buf());
-    let mirror = match Layout::of(&real) {
-        Some(l) => l.main_checkout(),
-        None => {
-            let parts: Vec<_> = real.components().collect();
-            let at = parts.iter().position(|c| c.as_os_str() == ".clones")?;
-            parts[..at].iter().collect()
-        }
+    let mirror = if let Some(l) = Layout::of(&real) {
+        l.main_checkout()
+    } else {
+        let parts: Vec<_> = real.components().collect();
+        let at = parts.iter().position(|c| c.as_os_str() == ".clones")?;
+        parts[..at].iter().collect()
     };
     (real != mirror && real.starts_with(&mirror))
         .then(|| mirror.join("CLAUDE.md").to_string_lossy().into_owned())

@@ -972,10 +972,9 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
         ],
     )
     .unwrap();
-    let Verdict::Idle(i) = idle(&coord, 3) else {
-        panic!("{:?}", idle(&coord, 3));
-    };
-    assert_eq!((i.tree, i.tasks.as_str()), (b1, "451 T3"));
+    let got = idle(&coord, 3);
+    let ok = matches!(&got, Verdict::Idle(i) if (i.tree.as_path(), i.tasks.as_str()) == (b1.as_path(), "451 T3"));
+    assert!(ok, "{got:?}");
     let r = policy::ranked(&coord, "");
     assert_eq!(
         r.work.first().map(|w| w.work.name()),

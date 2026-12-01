@@ -789,3 +789,12 @@ fn at_a_hand_in_the_units_owed_are_the_work_s() {
     assert_eq!(slugs(&units), ["settlement-review--n"]);
     assert_eq!(desc, format!("the hand-in base ({})", &base[..8]));
 }
+
+/// lane-72's fix-up r112: a root that does not stand (gone since its delta was read) inside a repository is compared as written,
+/// and reads no mirror copy the checkout lacks.
+#[test]
+fn a_root_that_does_not_stand_reads_no_mirror_copy_the_checkout_lacks() {
+    let d = l7r_shared::tempdir::TempDir::new("owed-mirror-gone");
+    std::fs::create_dir_all(d.path().join(".git")).unwrap();
+    assert_eq!(mirror_copy(&d.path().join("gone"), "pool/x.svg"), None);
+}

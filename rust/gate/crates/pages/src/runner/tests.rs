@@ -206,6 +206,13 @@ fn a_session_s_command_and_its_feature() {
         new_item(&broken, "/b.md", true),
         Err(Stop::Raised(_))
     ));
+    // a git directory whose `page-sessions` is a file: the log directory cannot be made
+    put(&d.join("filed/.git/page-sessions"), "");
+    let filed = ctx(&d.join("filed").to_string_lossy(), &esc);
+    assert!(matches!(
+        new_item(&filed, "/b.md", true),
+        Err(Stop::Raised(_))
+    ));
 }
 
 #[test]
@@ -275,6 +282,13 @@ fn the_plan_admits_first_then_makes_each_item() {
     let broken = ctx(&d.join("plain").to_string_lossy(), &esc);
     assert!(matches!(
         plan(&broken, &projects, &[format!("resume:s:{w}")], &mut out),
+        Err(Stop::Raised(_))
+    ));
+    // a git directory whose `page-sessions` is a file: the resumed session's log directory cannot be made
+    put(&d.join("filed/.git/page-sessions"), "");
+    let filed = ctx(&d.join("filed").to_string_lossy(), &esc);
+    assert!(matches!(
+        plan(&filed, &projects, &[format!("resume:s:{w}")], &mut out),
         Err(Stop::Raised(_))
     ));
     let ro = d.join("ro");
@@ -363,6 +377,16 @@ fn the_launch_refuses_raises_or_starts_and_prints_the_wait() {
     )
     .stderr
     .contains("run-"));
+    // a git directory with no `page-sessions` yet: the run log's own file cannot be created
+    std::fs::create_dir_all(d.join("gitonly/.git")).unwrap();
+    let gitonly = d.join("gitonly").to_string_lossy().into_owned();
+    let no_log = launch(
+        &a(&[&gitonly, "me", "/p", "--", "then:/x.sh"]),
+        &exe,
+        &esc,
+        "setsid",
+    );
+    assert!(no_log.stderr.contains("run-"));
     let w = format!("{root}/w.md");
     put(Path::new(&w), &write_brief(1));
     let failed = launch(

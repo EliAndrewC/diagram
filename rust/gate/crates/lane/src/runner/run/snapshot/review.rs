@@ -469,6 +469,21 @@ fn without_own_row(common: &Path, reds: &mut Vec<attribute::Red>, id: &str, firs
     }
 }
 
+/// [`gated`]'s stop where its first pass (`first`) or its `make done` ended with no exit code (moved out of it for clippy's
+/// `too_many_lines`): the runner stopped, the batch open.
+fn no_exit(l: &Lane, id: &str, n: usize, first: bool, at: &str) -> Result<Attempt, String> {
+    let what = if first {
+        "make land's first pass"
+    } else {
+        "make done"
+    };
+    stopped(
+        l,
+        id,
+        format!("lane: batch {id}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}"),
+    )
+}
+
 /// THE CANDIDATE GATED ALONE (`make done`, nothing pushed) while the review is red, attempt `n`: its `run` line, and its red as
 /// `make land`'s is read, with the review's units added (the module's doc). THE LANDING'S FIRST PASS RUNS BESIDE IT (464 T67:
 /// `make land` with [`FIRST_PASS`], ahead of the gate in the same attempt file): a refusal is read as `make land`'s is
@@ -517,16 +532,7 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
     if first == -1 || done == -1 {
-        let what = if first == -1 {
-            "make land's first pass"
-        } else {
-            "make done"
-        };
-        return stopped(
-            l,
-            s.id,
-            format!("lane: batch {}: {what} ended with no exit code at attempt {n} (it could not start, or was killed) - the runner stopped, the batch open: {at}", s.id),
-        );
+        return no_exit(l, s.id, n, first == -1, &at);
     }
     let output = std::fs::read_to_string(&attempt).unwrap_or_default();
     let events = log::lines_of(&log_path_in(s.tree, spec, l.env));
