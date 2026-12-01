@@ -827,17 +827,6 @@ fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
     put(&common.join(LOG), &(done(&change) + moot + "\n"));
     let f = facts(&clone, &common, &dir, &trees);
     assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    // 465 T04: an integrate repair's done line (no hand-in) answers it once its commit is on origin/main, and not before
-    let integrate = format!(
-        "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"repair_of\":\"r2\"}}\n"
-    );
-    put(&common.join(LOG), &(done(&change) + &integrate));
-    let f = facts(&clone, &common, &dir, &trees);
-    assert_eq!(f.ejected, [("T3".to_owned(), "r2".to_owned())].into());
-    git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
     put(&common.join(LOG), &done(&change));
     // the repair's hand-in on develop answers the box; T3 itself, no longer ejected, is the queue's as before
     git(

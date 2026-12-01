@@ -157,17 +157,6 @@ fn ejected_refusal(root: &Path, d: &Path, task: &str) -> String {
     if l7r_shared::lane_log::mooted(&pool, &repair).is_some() {
         return String::new();
     }
-    // 465 T04: its repair's done commit on origin/main - an integrate repair's, which hands nothing in to the lane - answers it
-    let on_main = |c: &str| {
-        crate::git(
-            root,
-            &["merge-base", "--is-ancestor", c, "refs/remotes/origin/main"],
-        )
-        .0 == Some(0)
-    };
-    if l7r_shared::lane_log::answered_on_main(&pool, &repair, on_main) {
-        return String::new();
-    }
     let short = h.commit.get(..10).unwrap_or(&h.commit);
     let to = if repair.is_empty() {
         "its repair".to_owned()
