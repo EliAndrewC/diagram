@@ -231,6 +231,34 @@ ok "taken back, the tooling lands" '[ "$rc" -eq 0 ] && [ "$(on_main scripts/a.sh
 echo "5. outside a session clone it refuses"
 ( cd "$T/seed" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
 ok "not under .clones/" '[ "$rc" -ne 0 ] && grep -q "not a session clone" "$T/out"'
+setup; git -C "$C" worktree add -q --detach "$T/m/.clones/c-b1" HEAD
+( cd "$T/m/.clones/c-b1" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
+ok "a tree of the clone (a builder's) is not the clone: refused, naming the coordinator's tree (463 T071)" '[ "$rc" -ne 0 ] && grep "not a session clone under .clones/ nor the coordinator" "$T/out" >/dev/null && [ "$(on_main scripts/a.sh)" = "$(printf "one\ntwo")" ]'
+
+echo "9. THE NEW LAYOUT (feature 463 T071): the paths are the resolver's - the coordinator's tree under .worktrees/, the log in the common directory"
+# a checkout of the new layout: its trees under .worktrees/, the registry naming the coordinator's (as the pool writes it, pretty)
+newshape() {
+  rm -rf "$T/o.git" "$T/n" "$T/seed"
+  git init -q --bare "$T/o.git"; git -C "$T/o.git" symbolic-ref HEAD refs/heads/main
+  git init -q -b main "$T/seed"; mkdir -p "$T/seed/scripts" "$T/seed/l7r"
+  printf 'one\ntwo\n' > "$T/seed/scripts/a.sh"; printf 'e = 1\n' > "$T/seed/l7r/e.py"; printf '.worktrees/\n' > "$T/seed/.gitignore"
+  git -C "$T/seed" add -A; git -C "$T/seed" commit -qm base; git -C "$T/seed" push -q "$T/o.git" main
+  git clone -q "$T/o.git" "$T/n"; N=$(cd "$T/n" && pwd -P)
+  C="$N/.worktrees/coordinator"; git -C "$N" worktree add -q --detach "$C" origin/main
+  git -C "$N" worktree add -q --detach "$N/.worktrees/b1" origin/main
+  printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$C" > "$N/.git/builder-pool.json"
+  printf 'e = 2\n' > "$C/l7r/e.py"; git -C "$C" commit -qam "engine work"
+  printf 'one\nTWO\n' > "$C/scripts/a.sh"; git -C "$C" commit -qam "a guard fix"
+}
+newshape
+land scripts/a.sh; rc=$?
+ok "new layout: the coordinator's tree lands its tooling" '[ "$rc" -eq 0 ] && grep -q "landed scripts/a.sh" "$T/out" && [ "$(on_main scripts/a.sh | tail -1)" = "TWO" ] && [ "$(on_main l7r/e.py)" = "e = 1" ]'
+ok "new layout: the log and the steps are the common directory's" 'grep -q "^land-tooling: step push " "$N/.git/land-tooling.log" && tail -1 "$N/.git/land-tooling-steps.jsonl" | grep "push-exit-0" >/dev/null'
+ok "new layout: its worktree was the role tree .worktrees/tooling, and is gone" '[ ! -e "$N/.worktrees/tooling" ] && ! git -C "$N" worktree list | grep "/.worktrees/tooling" >/dev/null && ! ls -d "$N/.worktrees/coordinator-tooling" 2>/dev/null'
+( cd "$N" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
+ok "new layout: the main checkout (the mirror) is refused" '[ "$rc" -ne 0 ] && grep "nor the coordinator" "$T/out" >/dev/null'
+( cd "$N/.worktrees/b1" && "$LAND" scripts/a.sh ) >"$T/out" 2>&1; rc=$?
+ok "new layout: a builder's tree is refused" '[ "$rc" -ne 0 ] && grep "nor the coordinator" "$T/out" >/dev/null'
 
 echo
 echo "land-tooling: $PASS passed, $FAIL failed"

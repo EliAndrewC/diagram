@@ -32,33 +32,77 @@
 # tools_at <home>: TOOLS, the tools' directory
 tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 
-# tools_clone_of <tree>: TOOLS_CLONE, the clone (the main worktree) a tree belongs to, read from `.git` with no process started;
-# empty where it is in no repository it can read
-tools_clone_of() {
+# THE LAYOUT, READ AS THE RESOLVER READS IT (feature 463 T071, plan D2): every other script asks `l7r-gate.sh layout <name>`, but this
+# file IS that command's launcher - `l7r-gate.sh` sources it to choose the binary before any binary runs - so a call from here would
+# run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
+# So it reads the same files `l7r_shared::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
+# `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
+# `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `dev/switches.json` and own gate calls
+# they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common
+# directory's parent, today's clone.
+
+# tools_common_of <tree>: TOOLS_COMMON, the git common directory of the tree whose root is <tree>, read from `.git` with no process
+# started; empty where it is in no repository it can read
+tools_common_of() {
   local g=
-  TOOLS_CLONE=
-  if [ -d "$1/.git" ]; then TOOLS_CLONE=$1
+  TOOLS_COMMON=
+  if [ -d "$1/.git" ]; then TOOLS_COMMON=$1/.git
   elif [ -f "$1/.git" ]; then
     read -r g < "$1/.git"; g=${g#gitdir: }
-    case $g in */.git/worktrees/*) TOOLS_CLONE=${g%/.git/worktrees/*} ;; esac
+    case $g in */.git/worktrees/*) TOOLS_COMMON=${g%/worktrees/*} ;; esac
   fi
+  return 0
+}
+
+# tools_coordinator <common>: TOOLS_COORD, the tree the registry holds under `coordinator` alone (the new layout's switch); empty where
+# none is (today's clone). The registry is always written pretty (`builder_pool::put`, `{:#}`): one key or list item a line.
+tools_coordinator() {
+  local line tree= in= tasks= all=
+  TOOLS_COORD=
+  [ -r "$1/builder-pool.json" ] || return 0
+  # the whole file in one read first, and the walk only where it names the holder at all: the walk over a ten-tree registry cost
+  # about 2.7 ms a call, the one read about 0.15 ms (measured 2026-12-01), and every gate call asks
+  IFS= read -r -d '' all < "$1/builder-pool.json"
+  case $all in *'"coordinator"'*) ;; *) return 0 ;; esac
+  while IFS= read -r line; do
+    line=${line#"${line%%[![:space:]]*}"}
+    case $line in
+      '"tree": "'*) tree=${line#\"tree\": \"}; tree=${tree%%\"*} ;;
+      '"tasks": ['*) in=1; tasks= ;;
+      ']'*) if [ -n "$in" ]; then in=; [ "$tasks" = '"coordinator"' ] && { TOOLS_COORD=$tree; return 0; }; fi ;;
+      *) [ -n "$in" ] && tasks=$tasks${line%,} ;;
+    esac
+  done < "$1/builder-pool.json"
+  return 0
+}
+
+# tools_clone_of <tree>: TOOLS_CLONE, the switch home of the repository a tree belongs to (the clone today; the coordinator's tree in
+# the new layout), and TOOLS_COMMON its common directory; both empty where it is in no repository it can read
+tools_clone_of() {
+  TOOLS_CLONE=
+  tools_common_of "$1"
+  [ -n "$TOOLS_COMMON" ] || return 0
+  tools_coordinator "$TOOLS_COMMON"
+  TOOLS_CLONE=${TOOLS_COORD:-${TOOLS_COMMON%/.git}}
 }
 
 # tools_develop <clone>: TOOLS_WANT, develop's tip where the clone's record (`dev/switches.json`, as the tiers' reader reads it) holds
 # `hand-in-base` `staged` and `refs/heads/develop` exists (loose, else packed); empty otherwise. Read with no process started: the
 # gate's every call in the clone asks it.
 tools_develop() {
-  local c=$1 line in= state= s r
+  local c=$1 line in= state= s r g
   TOOLS_WANT=
   [ -r "$c/dev/switches.json" ] || return 0
+  # develop's ref is the common directory's (463 T071): in the new layout the coordinator's `.git` is a worktree's file
+  tools_common_of "$c"; g=${TOOLS_COMMON:-$c/.git}
   while IFS= read -r line; do
     case $line in *'"hand-in-base": {'*) in=1 ;; esac
     if [ -n "$in" ]; then case $line in *'"state": "'*) state=${line#*\"state\": \"}; state=${state%%\"*}; break ;; esac; fi
   done < "$c/dev/switches.json"
   [ "$state" = staged ] || return 0
-  if [ -r "$c/.git/refs/heads/develop" ]; then read -r TOOLS_WANT < "$c/.git/refs/heads/develop"
-  elif [ -r "$c/.git/packed-refs" ]; then
-    while read -r s r; do [ "$r" = refs/heads/develop ] && { TOOLS_WANT=$s; break; }; done < "$c/.git/packed-refs"
+  if [ -r "$g/refs/heads/develop" ]; then read -r TOOLS_WANT < "$g/refs/heads/develop"
+  elif [ -r "$g/packed-refs" ]; then
+    while read -r s r; do [ "$r" = refs/heads/develop ] && { TOOLS_WANT=$s; break; }; done < "$g/packed-refs"
   fi
 }
 
@@ -78,8 +122,9 @@ tools_check() {
     return 0
   fi
   # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone stands (a second staged clone, or a fixture with the
-  # real launcher, would else move every session's tools); one whose clone is gone is
-  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && [ -d "$TOOLS_LINE/.git" ] && return 0
+  # real launcher, would else move every session's tools); one whose clone is gone is (`-e`: the new layout's coordinator holds a
+  # `.git` file, 463 T071)
+  [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && [ -e "$TOOLS_LINE/.git" ] && return 0
   mkdir -p "$TOOLS" || return 0
   [ "$TOOLS_LINE" = "$clone" ] || printf '%s\n' "$clone" > "$TOOLS/on"
   tools_first "$TOOLS/good/commit"; [ "$TOOLS_LINE" = "$TOOLS_WANT" ] && return 0

@@ -40,9 +40,17 @@ die() { echo "sync-with-main: $*" >&2; exit 1; }
 # seam. Before this the script hardcoded /gm-assistant, which is the kind of reference the split
 # had to sweep; deriving it means the NEXT move is free.
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
+# THE MAIN CHECKOUT IS THE LAYOUT RESOLVER'S ANSWER (feature 463 T071, plan D2 and step 4's unit S0): `l7r-gate layout main-checkout`,
+# asked in the tree, answers both shapes - the clone's grandparent today (`/diagram` for `/diagram/.clones/<name>` and its `-<role>`
+# trees, the tree itself where it stands in no `.clones/`, as the old `dirname`s gave), `/diagram` for a tree under
+# `/diagram/.worktrees/` once the registry names the coordinator's tree. One gate call on every prompt: about 20-50 ms (2026-12-01).
+SYNC_GATE="$(dirname "${BASH_SOURCE[0]}")/gates/l7r-gate.sh"
 if [ -n "${CLONE_MAIN:-}" ]; then MAIN=$CLONE_MAIN
-elif [ "$(basename "$(dirname "$ROOT")")" = ".clones" ]; then MAIN=$(dirname "$(dirname "$ROOT")")
-else MAIN=$ROOT; fi
+else MAIN=$(cd "$ROOT" && "$SYNC_GATE" layout main-checkout </dev/null) && [ -n "$MAIN" ] \
+  || die "the layout resolver did not answer for $ROOT (scripts/gates/l7r-gate.sh layout main-checkout, above)"; fi
+# the lock and the render runner's files stay under `<main>/.clones/` in both shapes, so sessions on either serialize on one lock;
+# in the new layout no clone made that directory, so it is made here (a test, no process, where it stands)
+[ -d "$MAIN/.clones" ] || mkdir -p "$MAIN/.clones" 2>/dev/null || :
 LOCK=$MAIN/.clones/.sync.lock   # keep this NAME: it is the cross-session lock convention in CLAUDE.md - renaming it stops serializing against sessions still on the old name (renamed ONCE, 2026-08-28, from the "ritual" name the GM retired; a clone syncs in every turn, so the window was minutes)
 # THE PROMPT HOOK WAITS A BOUNDED TIME AND RENDERS IN THE BACKGROUND (2026-10-02; GUARD_EDIT_OK: the hook's own path
 # gains a wait ceiling and a detached render, nothing refused is loosened). The hook runs sync-in on every message under
@@ -61,8 +69,8 @@ LEGACY_POOL=legacy-hand-authored-pool
 
 case "$ROOT" in
   "$MAIN") die "this is MAIN, not a clone - the procedure runs from a session clone (CLAUDE.md 'Session clones')" ;;
-  "$MAIN"/.clones/*) ;;
-  *) die "$ROOT is not a session clone under $MAIN/.clones/" ;;
+  "$MAIN"/.clones/*|"$MAIN"/.worktrees/*) ;;   # a session clone or its trees; a tree of the new layout (463 T071)
+  *) die "$ROOT is not a session clone under $MAIN/.clones/ nor a tree under $MAIN/.worktrees/" ;;
 esac
 # The repository's OWN NAME is a FORBIDDEN clone name (GM 2026-07-22, generalized 2026-08-25): it is
 # the repository, not a session, and being the old unnamed-default is what let two sessions collide
@@ -156,7 +164,13 @@ ensure_github_origin() {
   local tree url
   for tree in "$ROOT"; do
     url=$(git -C "$tree" remote get-url origin 2>/dev/null || true)
-    if [ "$url" != "$GITHUB_URL" ]; then
+    if [ "$url" != "$GITHUB_URL" ] && [ "$(cd "$tree" && "$SYNC_GATE" layout shape </dev/null 2>/dev/null)" = layout ]; then
+      # THE NEW LAYOUT SHARES ONE CONFIG (463 T071): every tree is a worktree of `/diagram`'s repository, so a `remote set-url` here
+      # would re-point the mirror's origin - the GM's, never ours (above) - and a worktree's own `remote.origin.url` does not
+      # override it (git reads the remote's url as a list, the shared value first; tried 2026-12-01 while building 463 T071). So
+      # it is left as it is and said; the shape is asked only on this rare path, never per prompt
+      echo "sync-with-main: NOTE - origin of $tree is '${url:-none}', not $GITHUB_URL; in the new layout it is the main checkout's own (the GM's), so it is left as it is (463 T071)" >&2
+    elif [ "$url" != "$GITHUB_URL" ]; then
       git -C "$tree" remote set-url origin "$GITHUB_URL" 2>/dev/null || git -C "$tree" remote add origin "$GITHUB_URL"
       echo "sync-with-main: origin of $tree -> $GITHUB_URL (was '${url:-none}'; GitHub main is the integration point since feature 130)"
     fi

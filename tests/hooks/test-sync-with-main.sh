@@ -883,6 +883,43 @@ OUT=$(syncmain "$D" mirror); check "mirror refused on a diverged mirror" 1 $?
 expect_out "cannot fast-forward to GitHub main"
 }
 
+case_38() {  # 463 T071: not yet measured
+echo "38. the main checkout is the layout resolver's, in both shapes (463 T071): no CLONE_MAIN seam"
+# today's shape: the clone's grandparent, as the old dirnames gave
+D=$(topology layout-clone)
+( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+OUT=$(cd "$D/main/.clones/c" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "clone shape, no seam: sync-in" 0 $?
+[ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "clone shape, no seam: the mirror (the clone's grandparent) did not fast-forward"
+OUT=$(cd "$D/main" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "clone shape, no seam: the main checkout refused" 1 $?
+expect_out "this is MAIN"
+# the new layout: the checkout holds the common directory, every tree under .worktrees/, the registry naming the coordinator's;
+# no .clones/ at all (the lock's directory is made)
+D=$(topology layout-new); rm -rf "$D/main/.clones"
+local M; M=$(cd "$D/main" && pwd -P)
+printf '.worktrees/\n' >> "$M/.git/info/exclude"
+git -C "$M" worktree add -q --detach "$M/.worktrees/coordinator" origin/main
+git -C "$M" worktree add -q --detach "$M/.worktrees/b1" origin/main
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$M/.worktrees/coordinator" > "$M/.git/builder-pool.json"
+( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
+OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: sync-in from the coordinator's tree" 0 $?
+gh=$(git -C "$D/github.git" rev-parse main)
+[ "$(git -C "$M" rev-parse HEAD)" = "$gh" ] && yes_ || no_ "new layout: the main checkout (the mirror) did not fast-forward"
+[ "$(git -C "$M" rev-parse refs/remotes/origin/main)" = "$gh" ] && yes_ || no_ "new layout: the one origin/main every tree shares was not refreshed"
+git -C "$M/.worktrees/coordinator" merge-base --is-ancestor "$gh" HEAD && yes_ || no_ "new layout: the coordinator's tree did not take GitHub main"
+[ -d "$M/.clones" ] && yes_ || no_ "new layout: the lock's directory was not made"
+( cd "$D/seed" && echo again > h && git add -A && git commit -qm upstream2 && git push -q "$D/github.git" HEAD:main )
+OUT=$(cd "$M/.worktrees/b1" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" mirror 2>&1); check "new layout: mirror from a builder's tree" 0 $?
+[ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "new layout: mirror did not advance the main checkout"
+OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1); check "new layout: the main checkout refused" 1 $?
+expect_out "this is MAIN"
+# the main checkout's origin the GM's own: a tree of the shared repository never re-points it (git takes the shared url first even
+# where a worktree's config names its own, so nothing is written), and says so
+git -C "$M" remote set-url origin "ssh://git@example.invalid/gm-own-remote.git"
+OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1)
+[ "$(git -C "$M" config --get-all remote.origin.url)" = "ssh://git@example.invalid/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
+expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -890,8 +927,8 @@ expect_out "cannot fast-forward to GitHub main"
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES

@@ -129,5 +129,44 @@ record origin
 is "origin again: the tree's own gate" "own x" "$(gate x)"
 [ -e "$TOOLS/on" ]; is "origin again: the tools are off" 1 $?
 
+# 9. THE LAYOUT IS THE RESOLVER'S, IN BOTH SHAPES (feature 463 T071): tool-source.sh is `l7r-gate.sh layout`'s own launcher, so it reads
+# the files the resolver reads itself - and its every answer is pinned here to the real gate's `layout switch-home` and `layout common`,
+# asked in the tree (the tree's own build, the fixture's seams off). Today's shape is the clone above; the new one a checkout whose
+# trees stand under `.worktrees/`, the registry naming the coordinator's tree.
+lay() { (cd "$1" && env -u L7R_GATE_TARGET -u L7R_GATE_CARGO -u L7R_TOOLS_DIR -u L7R_TOOLS_CARGO "$ROOT/scripts/gates/l7r-gate.sh" layout "$2" </dev/null); }
+ts() { (. "$C/scripts/hooks/lib/tool-source.sh"; tools_clone_of "$1"; printf '%s %s' "$TOOLS_CLONE" "$TOOLS_COMMON"); }
+want() { printf '%s %s' "$(lay "$1" switch-home)" "$(lay "$1" common)"; }
+CR=$(cd "$C" && pwd -P); LT="$TMP/clone-b1"; git -C "$C" worktree add -q --detach "$LT" 2>/dev/null
+is "clone shape: the clone's switch home and common directory are the resolver's" "$CR $CR/.git" "$(ts "$CR")"
+is "...and the resolver agrees" "$(want "$CR")" "$(ts "$CR")"
+is "clone shape: a linked tree's are the clone's, as the resolver's" "$(want "$LT")" "$(ts "$(cd "$LT" && pwd -P)")"
+N="$TMP/n"; git init -q -b main "$N" && git -C "$N" commit -q --allow-empty -m base && git -C "$N" branch develop
+NR=$(cd "$N" && pwd -P); CO="$NR/.worktrees/coordinator"; B1="$NR/.worktrees/b1"
+git -C "$N" worktree add -q --detach "$CO" && git -C "$N" worktree add -q --detach "$B1"
+is "new layout, the registry silent: today's answer, the checkout, as the resolver's" "$(want "$CO")" "$(ts "$CO")"
+is "...that answer is the checkout and its .git" "$NR $NR/.git" "$(ts "$CO")"
+# the registry as the pool writes it (serde_json, pretty): a builder's tree, then the coordinator's
+printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "463",\n      "tasks": [\n        "T071"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$B1" "$CO" > "$NR/.git/builder-pool.json"
+for t in "$CO" "$B1" "$NR"; do
+  is "new layout: ${t#"$TMP"/}'s switch home is the coordinator's tree and its common directory the checkout's, as the resolver's" "$(want "$t")" "$(ts "$t")"
+done
+is "...that switch home is the coordinator's tree" "$CO $NR/.git" "$(ts "$B1")"
+# a coordinator held beside another task is no coordinator (the resolver's `Tree::coordinator`: held by that word alone)
+sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$NR/.git/builder-pool.json"
+is "a tree held by coordinator and a task is not the coordinator's, as the resolver says" "$(want "$B1")" "$(ts "$B1")"
+# develop's tip is read from the common directory: the coordinator's `.git` is a worktree's file
+mkdir -p "$CO/dev"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$CO/dev/switches.json"
+is "new layout: develop's tip read through the coordinator's tree, from the common directory" "$(git -C "$N" rev-parse develop)" \
+  "$(. "$C/scripts/hooks/lib/tool-source.sh"; tools_develop "$CO"; printf %s "$TOOLS_WANT")"
+git -C "$N" pack-refs --all
+is "...and from its packed refs" "$(git -C "$N" rev-parse develop)" \
+  "$(. "$C/scripts/hooks/lib/tool-source.sh"; tools_develop "$CO"; printf %s "$TOOLS_WANT")"
+# another clone's `on` is kept while its tree stands: the coordinator's tree, whose `.git` is a file, stands
+T9="$TMP/t9"; mkdir -p "$T9"; printf '%s\n' "$CO" > "$T9/on"
+record staged  # (under origin tools_check returns before it reads `on` at all)
+( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T9; tools_check "$CR" )
+record origin
+is "an 'on' naming a standing coordinator's tree (a .git file) is not taken" "$CO" "$(cat "$T9/on")"
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
 exit "$FAILED"

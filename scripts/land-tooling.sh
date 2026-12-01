@@ -25,7 +25,7 @@ LT_OUTCOME="died"; LT_FILES="$*"
 LT_GATE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/gates/l7r-gate.sh"
 lt_record() {
   local gd task
-  gd=$(git -C "${ROOT:-.}" rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || return 0
+  gd=$(cd "${ROOT:-.}" && "$LT_GATE" layout common </dev/null 2>/dev/null) || return 0
   "$LT_GATE" log land-tooling "$gd" "$LT_FILES" "$LT_OUTCOME" >/dev/null 2>&1 || :
 }
 trap lt_record EXIT
@@ -39,11 +39,19 @@ trap lt_record EXIT
 tooling() { case "$1" in scripts/*|tests/*|.claude/agents/*|.claude/skills/*|.claude/workflows/*|CLAUDE.md|*/CLAUDE.md|Makefile|.claude/settings.json|docs/make-targets.html|dev/review-ledger.md|docs/guards.md|docs/research-doctrine.md) return 0 ;; *) return 1 ;; esac; }
 
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || die "not inside a git checkout"
-[ "$(basename "$(dirname "$ROOT")")" = ".clones" ] || die "$ROOT is not a session clone under .clones/"
+# THE PATHS ARE THE LAYOUT RESOLVER'S (feature 463 T071, plan D2 and step 4's unit S0; `l7r-gate layout <name>`, asked in the tree):
+# the landing runs only in the COORDINATOR'S TREE - today the session clone (the common directory's parent), in the new layout the
+# registry's `/diagram/.worktrees/coordinator` - and never in the main checkout, the mirror; a builder's or the lane's tree is
+# neither. Its log and steps live in the git COMMON directory (`<clone>/.git` today; in a worktree `.git` is a file), its worktree
+# is the ROLE TREE `tooling` (`<clone>-tooling` beside the clone today, `/diagram/.worktrees/tooling` in the new layout).
+lay() { (cd "$ROOT" && "$LT_GATE" layout "$@" </dev/null) || die "the layout resolver did not answer for $ROOT (l7r-gate layout $*, above)"; }
+COORD=$(lay coordinator) && MIRROR=$(lay main-checkout) && COMMON=$(lay common) && WT=$(lay role-tree tooling) || exit 1
+{ [ "$ROOT" = "$COORD" ] && [ "$ROOT" != "$MIRROR" ]; } \
+  || die "$ROOT is not a session clone under .clones/ nor the coordinator's tree ($COORD) - land tooling from there"
 # GUARD_EDIT_OK: feature 383 amendment 2, FR-017 (the GM 2026-10-13: "figure out where the rest of the 100 or so seconds goes")
 # - EACH STEP IS TIMED: its seconds go to the log and, one JSON line per landing, to <git dir>/land-tooling-steps.jsonl, so
 # where a landing's time went is read, never guessed. Nothing is printed to the terminal.
-log="$ROOT/.git/land-tooling.log"
+log="$COMMON/land-tooling.log"
 : > "$log"
 steps_t=${EPOCHREALTIME/,/.}; steps_json=""
 step() { # <name>: the time since the last step, under that name
@@ -53,7 +61,7 @@ step() { # <name>: the time since the last step, under that name
   steps_json="$steps_json${steps_json:+, }\"$1\": $s"; steps_t=$now
 }
 steps_done() { # <outcome>
-  printf '{"at": "%s", "outcome": "%s", "load": "%s", "steps": {%s}}\n' "$(date -u +%FT%TZ)" "$1" "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)" "$steps_json" >> "$ROOT/.git/land-tooling-steps.jsonl"
+  printf '{"at": "%s", "outcome": "%s", "load": "%s", "steps": {%s}}\n' "$(date -u +%FT%TZ)" "$1" "$(cut -d' ' -f1 /proc/loadavg 2>/dev/null)" "$steps_json" >> "$COMMON/land-tooling-steps.jsonl"
 }
 # AN UNFINISHED CARRY-OVER LANDS NOTHING (451 T292; the land crate's unfinished.rs, the one copy of the check): a cherry-pick, merge,
 # revert or rebase in progress, an unmerged path or a staged change in the clone is refused first, with the command that finishes it
@@ -116,7 +124,6 @@ patch=$(mktemp)
 git -C "$ROOT" diff --binary "$base" HEAD -- "$@" > "$patch"
 [ -s "$patch" ] || { rm -f "$patch"; die "FILES carry no change since main - nothing to land"; }
 
-WT="$(dirname "$ROOT")/$(basename "$ROOT")-tooling"
 [ -e "$WT" ] && die "$WT exists (a run that did not finish?) - remove it: git -C $ROOT worktree remove --force $WT"
 step prepare
 git -C "$ROOT" worktree add -q --detach "$WT" origin/main || die "cannot add the worktree at $WT"
