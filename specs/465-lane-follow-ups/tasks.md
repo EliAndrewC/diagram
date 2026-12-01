@@ -13,3 +13,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T20 lane repair r96 (lane-55) charged 465 T16 with lint reds in rust/gate lane and land that staging's tip 047e95923f already fixed (T18's re-hand 3739c26c53 carries all of r94 0b31645d3b): cherry-pick -n of r94 on the tip was an empty delta, lint clean, builder-done refused 'nothing to commit'. Before routing a repair (or an eject) the lane re-runs the red check on staging's current tip and drops the repair when it is green
       research: rendering
+- [ ] T22 [bugfix] 465 T20's re-check on staging's tip answers only crate lint, format and test units (rust/gate/crates/lane/src/runner/run/snapshot/recheck.rs): a cover-run or cover-build unit names its crates (l7r-gate.sh rust cover --crate runs crate-scoped) and a '<file> test' unit's crate is known from its path, yet both are left unchecked, so a red staging's tip already mended still files the no-op repair T20 exists to stop (lane-57's tier review f94, r98's candidate)
+      research: rendering
