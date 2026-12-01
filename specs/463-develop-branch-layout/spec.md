@@ -231,3 +231,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
   4 items (T37 waits on Q1, T035; T38 withdrawn, T043 on L0; Q2's count made 152; the load figure's method marked), applied.
 - 2026-12-01, the tasks.md amendment's round 2 (spec-fidelity, on 9890cfe093): CHANGES REQUIRED, 1 item (the sizing's 151 made 152),
   applied.
+- 2026-12-01, the tasks.md amendment's round 3 (spec-fidelity, on 1348959585): FAITHFUL.
