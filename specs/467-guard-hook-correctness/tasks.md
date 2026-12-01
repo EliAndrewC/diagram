@@ -78,3 +78,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T36 shared::tree::program literals() (rust/guard/shared/src/tree/program.rs) starts a literal at any quote, so a single-quoted path inside a double-quoted Python string is read as a literal the program names; 467 T11 fixed make-only by handing it make_only_hooks/interp.rs code() (comments and non-plain strings blanked), but gate-write, readme and the event log's writes still read the raw body (a fail-open reader there, so a quoted mention can be named as a write: measure over the T93 corpus before moving code() into the shared reader)
       research: rendering
+- [ ] T37 shared::tree's nesting quote scan (tree/quoted.rs nested_spans, Nest::sub) and T13's substitution_end close a $(...) at a case pattern's ')' ($(case x in a) echo;; esac)), where bash reads the pattern's ')' as no close (found by 467 T12, 2026-12-01; not measured on a corpus) - read a case ... esac inside a substitution as bash does, red first
+      research: rendering
