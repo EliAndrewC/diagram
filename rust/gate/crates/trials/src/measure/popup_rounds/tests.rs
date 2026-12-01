@@ -146,3 +146,46 @@ fn a_malformed_request_is_refused() {
     assert!(got.stderr.contains("soon"));
     assert!(got.stderr.contains("not an ISO time"));
 }
+
+/// The develop branch layout (463 T067): a tree at `<checkout>/.worktrees/<role>`, whose `.git` is a FILE, reads the state from the
+/// common directory its checkout holds.
+#[test]
+fn a_tree_of_the_develop_branch_layout_reads_the_common_directory_s_state() {
+    let root = clone("popup-layout");
+    let tree = root.join(".worktrees/b1");
+    for args in [
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "a",
+        ][..],
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &tree.display().to_string(),
+        ][..],
+    ] {
+        let done = std::process::Command::new("git")
+            .arg("-C")
+            .arg(&*root)
+            .args(args)
+            .status()
+            .unwrap();
+        assert!(done.success());
+    }
+    assert!(tree.join(".git").is_file());
+    let got = cli(&words(&[&tree.display().to_string()]));
+    assert!(
+        got.stdout.starts_with("popup-rounds: 375-x: 5 dispatches"),
+        "{}",
+        got.stdout
+    );
+}

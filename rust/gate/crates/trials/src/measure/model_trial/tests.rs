@@ -752,3 +752,106 @@ fn the_live_trial_looks_in_the_users_projects() {
         ("/h/.claude/projects".to_owned(), "claude")
     );
 }
+
+#[test]
+fn the_paths_a_prompt_names_outside_any_checkout_in_the_develop_branch_layout() {
+    let prompt = "Read `/diagram/.git/review-snapshot/u/clone`, not /diagram/.worktrees/b1/pool/m.";
+    assert_eq!(
+        outside_paths(prompt),
+        ["/diagram/.git/review-snapshot/u/clone"]
+    );
+}
+
+/// The develop branch layout (463 T067): a main checkout `<scratch>/m` holding the common directory, its trees at
+/// `m/.worktrees/<role>` (git's own `git worktree add`, so each `.git` is a FILE), and the registry naming the coordinator's.
+/// The trial reads from the coordinator's tree; `b1` is one commit ahead of it.
+fn layout_world(tag: &str) -> (l7r_shared::tempdir::TempDir, Trial, PathBuf) {
+    let (top, mut t) = world(tag);
+    let main = top.join("m/main");
+    std::fs::rename(&t.clone, &main).unwrap();
+    let (coordinator, b1) = (
+        main.join(".worktrees/coordinator"),
+        main.join(".worktrees/b1"),
+    );
+    for (tree, branch) in [(&coordinator, "coord"), (&b1, "b1")] {
+        let to = tree.display().to_string();
+        git(&main, &["worktree", "add", "-q", "-b", branch, &to]);
+    }
+    git(&b1, &["commit", "-q", "--allow-empty", "-m", "b"]);
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&main.join(".git"), &[entry]).unwrap();
+    t.clone = coordinator;
+    (top, t, b1)
+}
+
+#[test]
+fn in_the_develop_branch_layout_a_run_in_a_role_tree_is_read_at_that_tree_s_head_and_its_paths_are_the_case_s(
+) {
+    let (top, t, b1) = layout_world("mt-layout");
+    let head = git(&b1, &["rev-parse", "HEAD"]);
+    assert_ne!(head, git(&t.clone, &["rev-parse", "HEAD"]));
+    let tr = transcript(
+        &top,
+        "read /diagram/.worktrees/b1/specs/x and /diagram/.git/review-snapshot/review--x/clone",
+    );
+    let mut rs = super::records_of(&tr);
+    rs[0]["timestamp"] = json!("2999-01-01T00:00:00Z");
+    rs[0]["cwd"] = json!("/diagram/.worktrees/b1");
+    lines(&tr, &rs);
+    let out = top.join("case");
+    let (a, b) = (tr.display().to_string(), out.display().to_string());
+    // a case under /tmp names its own snapshot an outside path not yet rebuilt (1); never a refusal (2)
+    let got = cli(&words(&["prepare", &a, &b]), &t);
+    assert_ne!(got.code, 2, "{}{}", got.stdout, got.stderr);
+    assert_eq!(meta(&out)["commit"].as_str().unwrap(), head);
+    assert_eq!(meta(&out)["rebuild"], json!(["review--x"]));
+    let there = super::case::arm_checkout(&out, "").display().to_string();
+    assert_eq!(
+        std::fs::read_to_string(out.join("prompt.txt")).unwrap(),
+        format!("read {there}/specs/x and {there}/.git/review-snapshot/review--x/clone")
+    );
+}
+
+#[test]
+fn in_the_develop_branch_layout_main_at_the_time_is_the_main_checkout_s_and_a_dispatch_names_the_case(
+) {
+    let (top, mut t, b1) = layout_world("mt-layout-main");
+    let ahead = git(&b1, &["rev-parse", "HEAD"]);
+    // the command run from the main checkout itself: main's history is its own, never its grandparent's
+    t.clone = top.join("m/main");
+    let main_head = git(&t.clone, &["rev-parse", "HEAD"]);
+    let unit = "building-review--x";
+    let tr = transcript(&top, &format!("/diagram/.git/review-snapshot/{unit}/clone"));
+    let out = top.join("case");
+    let (a, b) = (tr.display().to_string(), out.display().to_string());
+    let got = cli(&words(&["prepare", &a, &b, "--at", &ahead]), &t);
+    assert_ne!(got.code, 2, "{}{}", got.stdout, got.stderr);
+    let recorded = meta(&out)["recorded"].as_str().unwrap().to_owned();
+    let mut rs = super::records_of(Path::new(&recorded));
+    let body = format!(
+        "UNIT: {unit}\nsee /diagram/.git/review-snapshot/{unit}/clone and /diagram/.worktrees/b1/x\nas your last act, and quote the line it prints."
+    );
+    rs.push(
+        json!({"type": "user", "message": {"content": [{"type": "tool_result", "content": body}]}}),
+    );
+    lines(Path::new(&recorded), &rs);
+    let mut m = meta(&out);
+    m["started"] = json!("2999-01-01T00:00:00Z");
+    std::fs::write(out.join("meta.json"), m.to_string()).unwrap();
+    let got = cli(&words(&["snapshot", &out.display().to_string()]), &t);
+    assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
+    let main_tree = super::case::arm_checkout(&out, "-main");
+    assert_eq!(git(&main_tree, &["rev-parse", "HEAD"]), main_head);
+    let tree = super::case::arm_checkout(&out, "");
+    let there = tree.display();
+    assert_eq!(
+        std::fs::read_to_string(tree.join(".git/review-snapshot").join(unit).join("dispatch.md"))
+            .unwrap(),
+        format!("UNIT: {unit}\nsee {there}/.git/review-snapshot/{unit}/clone and {there}/x\nas your last act, and quote the line it prints.\n")
+    );
+}

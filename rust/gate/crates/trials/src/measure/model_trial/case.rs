@@ -6,6 +6,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_shared::layout::{Layout, Shape, CLONES, WORKTREES};
 use serde_json::{json, Value};
 
 use super::{
@@ -20,18 +21,47 @@ const DISPATCH_END: &str = "as your last act, and quote the line it prints.";
 
 static MODEL_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^model:.*$"));
 static OMIT_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^omitClaudeMd:.*\n?"));
-static A_CLONE: LazyLock<Regex> = LazyLock::new(|| compiled(r"/diagram/\.clones/([\w-]+)"));
-static SNAPSHOT_UNIT: LazyLock<Regex> =
-    LazyLock::new(|| compiled(r"/diagram/\.clones/[\w-]+/\.git/review-snapshot/([\w.-]+)"));
+/// A tree a recorded run names, in either layout (463 T067): a session clone `/diagram/.clones/<name>` (today's, a tree beside it
+/// `<clone>-<role>` among them) or a tree of the develop branch layout, `/diagram/.worktrees/<role>`. The recorded text names the real
+/// machine's paths, so `/diagram` stays literal; the directory names are the resolver's.
+static A_CLONE: LazyLock<Regex> = LazyLock::new(|| {
+    compiled(&format!(
+        r"/diagram/({}|{})/([\w-]+)",
+        fancy_regex::escape(CLONES),
+        fancy_regex::escape(WORKTREES)
+    ))
+});
+/// A review snapshot a recorded run read: in a clone's git directory today, in the main checkout's common one in the develop branch
+/// layout (`reviews snapshot` writes it under the common directory, `common_git_dir`).
+static SNAPSHOT_UNIT: LazyLock<Regex> = LazyLock::new(|| compiled(&snapshot_of(r"([\w.-]+)")));
 static CHECKOUT: LazyLock<Regex> =
-    LazyLock::new(|| compiled(r"/diagram/\.clones/[\w-]+(?!/\.git/)"));
+    LazyLock::new(|| compiled(&format!(r"{}(?!/\.git/)", any_tree())));
 static MIRROR: LazyLock<Regex> = LazyLock::new(|| {
     compiled(
         r"(?<![\w.-])/diagram(?=/(?:\.claude|specs|scripts|docs|research|l7r|pool|tests|dev)\b)",
     )
 });
+/// Every root a dispatch names the case's own clone for: a tree of either layout, and the main checkout where its common directory follows.
+static ANY_CLONE: LazyLock<Regex> =
+    LazyLock::new(|| compiled(&format!(r"{}|/diagram(?=/\.git/)", any_tree())));
+
+/// A tree of either layout: `/diagram/.clones/<name>` or `/diagram/.worktrees/<role>`.
+fn any_tree() -> String {
+    format!(
+        r"/diagram/(?:{}|{})/[\w-]+",
+        fancy_regex::escape(CLONES),
+        fancy_regex::escape(WORKTREES)
+    )
+}
+
+/// The pattern of `unit`'s review snapshot (a regex), in a clone's git directory or the main checkout's common one.
+fn snapshot_of(unit: &str) -> String {
+    format!(
+        r"/diagram/(?:{}/[\w-]+/)?\.git/review-snapshot/{unit}",
+        fancy_regex::escape(CLONES)
+    )
+}
 static LINE_NUMBER: LazyLock<Regex> = LazyLock::new(|| compiled(r"^\s*\d+\t"));
-static ANY_CLONE: LazyLock<Regex> = LazyLock::new(|| compiled(r"/diagram/\.clones/[\w-]+"));
 
 /// `subject` with every match of `re` replaced by `by`, taken literally.
 fn literally(re: &Regex, subject: &str, by: &str) -> String {
@@ -192,8 +222,16 @@ impl Trial {
         Some(at)
     }
 
-    fn sibling(&self, name: &str) -> Option<PathBuf> {
-        let there = self.clone.parent()?.join(name);
+    /// The tree a recorded path names, where it stands: a session clone (`kind` `.clones`) under the main checkout's clones directory, a
+    /// tree of the develop branch layout (`.worktrees`) where the resolver makes the tree of that role - in that layout alone. A tree
+    /// stands where its `.git` does, a directory or a worktree's file.
+    fn sibling(&self, kind: &str, name: &str) -> Option<PathBuf> {
+        let layout = Layout::of(&self.clone)?;
+        let there = if kind == CLONES {
+            layout.main_checkout().join(CLONES).join(name)
+        } else {
+            (layout.shape() == Shape::Layout).then(|| layout.role_tree(name))?
+        };
         there.join(".git").exists().then_some(there)
     }
 
@@ -207,19 +245,14 @@ impl Trial {
                 .iter()
                 .find_map(|r| r["cwd"].as_str().filter(|s| !s.is_empty()))
                 .unwrap_or("");
-            let clone_of = |text: &str| {
-                A_CLONE
-                    .captures(text)
-                    .ok()
-                    .flatten()
-                    .map(|c| c[1].to_owned())
+            let tree_of = |text: &str| {
+                let c = A_CLONE.captures(text).ok().flatten()?;
+                self.sibling(&c[1], &c[2])
             };
-            let home = clone_of(cwd)
-                .and_then(|n| self.sibling(&n))
-                .unwrap_or_else(|| self.clone.clone());
+            let home = tree_of(cwd).unwrap_or_else(|| self.clone.clone());
             commit = self.fetched_from(&home, started).unwrap_or(commit);
             // A RUN THAT JUDGED ANOTHER CLONE judged that clone's HEAD at the time, unlanded then
-            let other = clone_of(&run.prompt).and_then(|n| self.sibling(&n));
+            let other = tree_of(&run.prompt);
             commit = other
                 .and_then(|o| self.fetched_from(&o, started))
                 .unwrap_or(commit);
@@ -241,10 +274,7 @@ impl Trial {
         rebuild.sort();
         rebuild.dedup();
         for unit in &rebuild {
-            let pattern = compiled(&format!(
-                r"/diagram/\.clones/[\w-]+/\.git/review-snapshot/{}",
-                fancy_regex::escape(unit)
-            ));
+            let pattern = compiled(&snapshot_of(&fancy_regex::escape(unit)));
             prompt = literally(
                 &pattern,
                 &prompt,
@@ -457,13 +487,11 @@ impl Trial {
             .ok_or("meta.json does not read")?;
         let (tree, main_tree) = (arm_checkout(out, ""), arm_checkout(out, "-main"));
         let commit = meta["commit"].as_str().unwrap_or("");
-        let mirror = self
-            .clone
-            .parent()
-            .and_then(Path::parent)
-            .unwrap_or(&self.clone);
+        // the main checkout, the resolver's (463 T067): the clone's grandparent named it only for a clone under `.clones/`
+        let mirror =
+            Layout::of(&self.clone).map_or_else(|| self.clone.clone(), |l| l.main_checkout());
         // main's tip AT THE TIME, from the mirror's reflog: a commit's own date says when it was made, not when it landed
-        let at_main = clone_head_at(mirror, at(meta["started"].as_str().unwrap_or("")));
+        let at_main = clone_head_at(&mirror, at(meta["started"].as_str().unwrap_or("")));
         let main_commit = if at_main.is_empty() { commit } else { &at_main };
         own_clone(&self.clone, &main_tree, main_commit)?;
         let (mut shown, mut code) = (String::new(), 0);

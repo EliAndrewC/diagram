@@ -49,8 +49,14 @@ static WORDS: LazyLock<Vec<(&str, Regex)>> = LazyLock::new(|| {
         .map(|s| (*s, compiled(&format!(r"\b{}\b", fancy_regex::escape(s)))))
         .collect()
 });
-static OUTSIDE: LazyLock<Regex> =
-    LazyLock::new(|| compiled(r#"(?:/tmp/|/diagram/\.clones/[\w-]+/\.git/)[^\s`'")]+"#));
+/// A path outside every checkout: a bundle under `/tmp/`, or a git directory - a clone's today, the main checkout's common one in the
+/// develop branch layout (463 T067; the clones directory's name is the resolver's).
+static OUTSIDE: LazyLock<Regex> = LazyLock::new(|| {
+    compiled(&format!(
+        r#"(?:/tmp/|/diagram/(?:{}/[\w-]+/)?\.git/)[^\s`'")]+"#,
+        fancy_regex::escape(l7r_shared::layout::CLONES)
+    ))
+});
 static REFLOG: LazyLock<Regex> = LazyLock::new(|| compiled(r"@\{(\d+)\}"));
 
 /// Where a trial looks and what it starts.
@@ -136,8 +142,9 @@ pub fn signature(reply: &str) -> String {
         .join(" ")
 }
 
-/// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a clone's git directory (the review snapshots under
-/// `<clone>/.git/review-snapshot/`, which hold the renders a glyph or building review judges).
+/// Paths a prompt names that no checkout holds, each once: a bundle under `/tmp/`, and a git directory (the review snapshots under
+/// `<clone>/.git/review-snapshot/`, or the main checkout's `.git/review-snapshot/` in the develop branch layout, which hold the renders
+/// a glyph or building review judges).
 pub fn outside_paths(prompt: &str) -> Vec<String> {
     let mut found: Vec<String> = OUTSIDE
         .find_iter(prompt)

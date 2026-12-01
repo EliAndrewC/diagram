@@ -83,10 +83,11 @@ fn dispatches(state: &Value) -> Vec<&Value> {
         .map_or_else(Vec::new, |m| m.values().collect())
 }
 
+/// The open checks' state in the git common directory of the tree holding `clone` - the resolver's, read from files alone (463 T067):
+/// a worktree's `.git` is a file, so it is never joined onto the tree; with no repository above, no state.
 fn state_of(clone: &Path) -> Value {
-    let dir = crate::codeid::common_git_dir(clone).unwrap_or_else(|| clone.join(".git"));
-    std::fs::read_to_string(dir.join("checks-open.json"))
-        .ok()
+    l7r_shared::layout::common_dir(clone)
+        .and_then(|dir| std::fs::read_to_string(dir.join("checks-open.json")).ok())
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_else(|| json!({}))
 }
