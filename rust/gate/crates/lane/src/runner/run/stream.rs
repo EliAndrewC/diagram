@@ -33,14 +33,24 @@
 //! `ended` fixup line, which no brief reads, and the next attempt read them with the fix-up spent: placed ejects, unplaced halves.
 //! A red tier review's reply recorded after a fix-up owed beside it joins the same repair at the runner's next poll (468 T30,
 //! `fixup::reply_after`).
+//!
+//! ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): lane-72's lint (2026-12-01, 19:24-19:30Z) woke the coordinating session 16 times
+//! after its early fix-up, one crate's red a reading (rust/gate/crates/arbiter, checks, ci, claims ... rust/guard), gaps of 5 to 70 s,
+//! when one shared crate's error turned every crate built on it red. So a later reading amends the repair at once (a builder briefed
+//! meanwhile reads the entry whole) but HOLDS the wake ([`Held`]): it is said once no red has been added for [`WAKE_S`] seconds (the
+//! environment's [`WAKE_KNOB`] over it), or at the gate's end, naming every red held. Where every red crate of the repair builds on
+//! one red crate, the wake names it as the likely root ([`root::of`]).
 
 use std::path::Path;
 use std::process::{Child, ExitStatus};
 use std::time::{Duration, Instant, SystemTime};
 
 use l7r_shared::guards::event_log_hooks::{log_path_in, now_stamp};
+use serde_json::Value;
 
 use super::{change_of, fixup, HandIn, Lane};
+
+mod root;
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 
@@ -49,8 +59,15 @@ pub const KNOB: &str = "L7R_LANE_STREAM_S";
 /// Its default (a GUESS knob: lint and format answer in seconds, and a reading costs one read of the attempt and of the feature's
 /// event log).
 pub const EVERY_S: f64 = 5.0;
+/// The environment's knob: the seconds a later red's wake is held for another red to join it (468 T37).
+pub const WAKE_KNOB: &str = "L7R_APPEND_WAKE_S";
+/// Its default (a GUESS knob, `dev/audits/lane-append-wake.md`): lane-72's 16 appended wakes came 5 to 70 s apart (median 12 s),
+/// so 90 s held them as one; the cost is up to that long before a builder at work hears of the first red held.
+pub const WAKE_S: f64 = 90.0;
 /// A later reading's words for a red read while the gate runs.
 const RUNNING: &str = "its gate still running";
+/// Its words for a red read at the gate's end.
+const AT_END: &str = "read at its gate's end";
 /// How often the running `make` is asked whether it ended (the attempt's end is read at most this late).
 const TICK: Duration = Duration::from_millis(100);
 
@@ -70,11 +87,66 @@ pub(super) struct Watch<'a> {
     pub also: &'a [String],
 }
 
-/// The seconds between readings: the knob's where it reads as a number of seconds, else [`EVERY_S`].
-fn every(l: &Lane) -> f64 {
-    let knob = (l.env)(KNOB).and_then(|v| v.trim().parse::<f64>().ok());
-    knob.filter(|v| v.is_finite() && *v >= 0.0)
-        .unwrap_or(EVERY_S)
+/// The seconds the environment's `knob` reads as, else `default`: between readings ([`KNOB`], [`EVERY_S`]), or a wake held
+/// ([`WAKE_KNOB`], [`WAKE_S`]).
+fn seconds(l: &Lane, knob: &str, default: f64) -> f64 {
+    let value = (l.env)(knob).and_then(|v| v.trim().parse::<f64>().ok());
+    value
+        .filter(|v| v.is_finite() && *v >= 0.0)
+        .unwrap_or(default)
+}
+
+/// THE WAKE HELD (468 T37, the module's doc): the reds appended to repair `repair` since its last wake, `how` the last came, and
+/// when the last was added.
+#[derive(Default)]
+struct Held {
+    repair: String,
+    units: Vec<String>,
+    how: &'static str,
+    last: Option<Instant>,
+}
+
+impl Held {
+    /// `added` to repair `r`, read `how`, held from now.
+    fn add(&mut self, (r, added): (String, Vec<String>), how: &'static str) {
+        if added.is_empty() {
+            return;
+        }
+        self.repair = r;
+        self.units.extend(added);
+        self.how = how;
+        self.last = Some(Instant::now());
+    }
+
+    /// Whether no red has joined for `wait` seconds.
+    fn quiet(&self, wait: f64) -> bool {
+        self.last.is_some_and(|t| t.elapsed().as_secs_f64() >= wait)
+    }
+
+    /// The held wake said, as one `owed` line (`fixup::wake`), with the likely root of the entry's red crates in `tree`; nothing
+    /// where nothing is held. Emptied either way.
+    fn say(&mut self, l: &Lane, w: &Watch) -> Result<(), String> {
+        let held = std::mem::take(self);
+        if held.units.is_empty() {
+            return Ok(());
+        }
+        let entry = fixup::entry_of(l, &held.repair);
+        let units: Vec<String> = entry["units"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect();
+        let root = root::of(w.tree, &units);
+        fixup::wake(
+            l,
+            w.id,
+            &held.repair,
+            (&held.units, held.how),
+            root.as_deref(),
+        )
+    }
 }
 
 /// Where a reading of the running attempt stands.
@@ -94,22 +166,31 @@ enum Reading {
 ///
 /// The wait's own.
 pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<ExitStatus> {
-    let every = every(l);
+    let every = seconds(l, KNOB, EVERY_S);
+    let hold = seconds(l, WAKE_KNOB, WAKE_S);
     let mut at = if w.halving || fixup::Fix::read(l, w.id).spent {
         Reading::Done
     } else {
         Reading::Watching
     };
+    let mut held = Held::default();
     let mut last = Instant::now();
     loop {
         if let Some(status) = child.try_wait()? {
-            // the reds written between the last reading and the gate's end (468 T20)
+            // the reds written between the last reading and the gate's end (468 T20), said with any held (468 T37)
             if at == Reading::Appending {
-                let _ = later(l, w, "read at its gate's end");
+                if let Ok(added) = later(l, w) {
+                    held.add(added, AT_END);
+                }
             }
+            let _ = held.say(l, w);
             return Ok(status);
         }
         std::thread::sleep(TICK);
+        // the held wake said once no red has joined it for `hold` seconds (468 T37)
+        if held.quiet(hold) && held.say(l, w).is_err() {
+            at = Reading::Done;
+        }
         if at == Reading::Done || last.elapsed().as_secs_f64() < every {
             continue;
         }
@@ -121,7 +202,10 @@ pub(super) fn wait(l: &Lane, w: &Watch, mut child: Child) -> std::io::Result<Exi
                 Ok(false) => Reading::Watching,
                 Err(_) => Reading::Done,
             },
-            _ => later(l, w, RUNNING).map_or(Reading::Done, |()| Reading::Appending),
+            _ => later(l, w).map_or(Reading::Done, |added| {
+                held.add(added, RUNNING);
+                Reading::Appending
+            }),
         };
     }
 }
@@ -192,13 +276,14 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
 }
 
 /// A LATER READING OF AN ATTEMPT WHOSE FIX-UP IS OWED (468 T20): every red one pass fixes that its repair lacks - placed or not, an
-/// owed guard message too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - appended to it with
-/// one wake (`fixup::append`). Never a first-pass row: its whole text, which its unit cuts, is the brief's only at the asking
-/// (462 T627), and the attempt's end routes it to the fix-up already (`read_refusal`).
-fn later(l: &Lane, w: &Watch, how: &str) -> Result<(), String> {
+/// owed guard message too, since the fix-up answers each wherever the record places it (`fixup::owed`'s doc) - amended into it
+/// (`fixup::amend`): the repair's id and the units added, whose wake [`Held`] says (468 T37). Never a first-pass row: its whole
+/// text, which its unit cuts, is the brief's only at the asking (462 T627), and the attempt's end routes it to the fix-up already
+/// (`read_refusal`).
+fn later(l: &Lane, w: &Watch) -> Result<(String, Vec<String>), String> {
     let at = w.attempt.to_string_lossy();
     let Some(asked) = fixup::early_at(l.common, w.id, w.n, &at) else {
-        return Ok(());
+        return Ok((String::new(), Vec::new()));
     };
     let (reds, _) = so_far(l, w);
     let units: Vec<String> = reds
@@ -207,7 +292,8 @@ fn later(l: &Lane, w: &Watch, how: &str) -> Result<(), String> {
         .map(|r| r.unit)
         .collect();
     if units.is_empty() {
-        return Ok(());
+        return Ok((String::new(), Vec::new()));
     }
-    fixup::append(l, w.id, &asked, &units, how).map(|_| ())
+    let r = asked["repair"].as_str().unwrap_or_default().to_owned();
+    fixup::amend(l, &asked, &units).map(|added| (r, added))
 }

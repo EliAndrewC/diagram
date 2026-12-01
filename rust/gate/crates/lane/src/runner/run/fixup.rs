@@ -654,10 +654,9 @@ pub(super) fn early(
 
 /// THE ONE FIX-UP'S LATER REDS (468 T20, T30; 461 FR-004, "fix all the coverage issues all at once"): batch `id`'s fix-up asked by
 /// the `fixup` line `asked` - owed while a gate ran ([`early`]) - takes `units` it lacks into its repair entry
-/// (`repairs::amend`, in place), and ONE `owed` line names the reds added (`appended`) and the brief of the entry as it now
-/// stands, so the session tells the builder already at work, or briefs one that is not yet, and it mends them in the same pass.
-/// `how` says where they came from (`its gate still running`, `its tier review's reply`). Nothing where every unit is in the
-/// entry already: the wake is said once a red.
+/// (`repairs::amend`, in place, [`amend`]), and ONE `owed` line names the reds added ([`wake`]), so the session tells the builder
+/// already at work, or briefs one that is not yet, and it mends them in the same pass. `how` says where they came from (`its gate
+/// still running`, `its tier review's reply`). Nothing where every unit is in the entry already: the wake is said once a red.
 ///
 /// # Errors
 ///
@@ -669,17 +668,40 @@ pub(super) fn append(
     units: &[String],
     how: &str,
 ) -> Result<Vec<String>, String> {
-    let Some(r) = asked["repair"].as_str() else {
-        return Ok(Vec::new());
-    };
-    let added = repairs::amend(l.common, r, units)?;
-    if added.is_empty() {
-        return Ok(added);
+    let added = amend(l, asked, units)?;
+    if let Some(r) = asked["repair"].as_str().filter(|_| !added.is_empty()) {
+        wake(l, id, r, (&added, how), None)?;
     }
-    let entry = repairs::read(l.common)
-        .into_iter()
-        .find(|e| e["repair"] == r)
-        .unwrap_or_default();
+    Ok(added)
+}
+
+/// The units of `units` the repair of the `fixup` line `asked` lacked, amended into its entry in place; none where the line names
+/// no repair.
+///
+/// # Errors
+///
+/// The entry that could not be written.
+pub(super) fn amend(l: &Lane, asked: &Value, units: &[String]) -> Result<Vec<String>, String> {
+    asked["repair"]
+        .as_str()
+        .map_or(Ok(Vec::new()), |r| repairs::amend(l.common, r, units))
+}
+
+/// THE WAKE FOR REDS APPENDED TO BATCH `id`'s REPAIR `r` (468 T20; coalesced by the stream, 468 T37): ONE `owed` line naming the
+/// reds `added` (`appended`), `how` they came, the brief of the entry as it now stands, and - where `root` names one - the red crate
+/// every other red crate of the entry builds on (`root`; the stream's `root::of`), so the builder mends that one first.
+///
+/// # Errors
+///
+/// The line that could not be written.
+pub(super) fn wake(
+    l: &Lane,
+    id: &str,
+    r: &str,
+    (added, how): (&[String], &str),
+    root: Option<&str>,
+) -> Result<(), String> {
+    let entry = entry_of(l, r);
     let strings = |k: &str| -> Vec<String> {
         entry[k]
             .as_array()
@@ -703,15 +725,26 @@ pub(super) fn append(
         ..Default::default()
     }
     .command();
+    let hint = root.map_or(String::new(), |c| {
+        format!("; likely one root: {c} (every other red crate builds on it - mend it first)")
+    });
     let line = format!(
-        "lane: batch {id} red again in what one pass fixes ({}), {how} - appended to its one fix-up (repair {r}), whose builder mends them in the same pass: tell the builder at work on it, or brief it: {brief}",
-        shown(&added),
+        "lane: batch {id} red again in what one pass fixes ({}), {how}{hint} - appended to its one fix-up (repair {r}), whose builder mends them in the same pass: tell the builder at work on it, or brief it: {brief}",
+        shown(added),
     );
-    l.append(
-        "owed",
-        &json!({"batch": id, "line": line, "repair": r, "appended": added}),
-    )?;
-    Ok(added)
+    let mut fields = json!({"batch": id, "line": line, "repair": r, "appended": added});
+    if let Some(c) = root {
+        fields["root"] = json!(c);
+    }
+    l.append("owed", &fields)
+}
+
+/// Repair `r`'s entry as `repairs.jsonl` now holds it (null where none).
+pub(super) fn entry_of(l: &Lane, r: &str) -> Value {
+    repairs::read(l.common)
+        .into_iter()
+        .find(|e| e["repair"] == r)
+        .unwrap_or_default()
 }
 
 /// THE REPLY AFTER A FIX-UP OWED BESIDE THE REVIEW (468 T30, with T25 and T20): batch `b` awaiting its fix-up, its commit not yet

@@ -1,0 +1,149 @@
+//! THE LIKELY ROOT OF A REPAIR'S RED CRATES (468 T37): lane-72's lint was red in sixteen crates, one shared crate's error turning
+//! every crate built on it red, and its wakes named each crate alone. Where every red crate but one builds on that one by path -
+//! directly or through others, as `Cargo.toml`'s `path = "..."` dependencies say - that one is named, so the fix-up builder mends it
+//! first. WHY only a red crate: a crate that is not red has no error of its own to mend, and naming it would guess at the cause.
+//! Label: the algorithmically easier route (the manifests' path dependencies read as text, no `cargo metadata` run).
+
+use std::collections::BTreeSet;
+use std::path::{Component, Path, PathBuf};
+
+/// The red crates' directories of `units` (a crate's `lint` or `format` unit, each directory with a `Cargo.toml` in `tree`).
+fn crates(tree: &Path, units: &[String]) -> BTreeSet<String> {
+    units
+        .iter()
+        .filter_map(|u| {
+            u.strip_suffix(" lint")
+                .or_else(|| u.strip_suffix(" format"))
+        })
+        .flat_map(|dirs| dirs.split(", "))
+        .filter(|d| !d.contains(' ') && tree.join(d).join("Cargo.toml").is_file())
+        .map(str::to_owned)
+        .collect()
+}
+
+/// `path` with its `.` and `..` resolved without touching the disk.
+fn normal(path: &Path) -> PathBuf {
+    let mut out = PathBuf::new();
+    for c in path.components() {
+        match c {
+            Component::ParentDir => {
+                out.pop();
+            }
+            Component::CurDir => {}
+            other => out.push(other),
+        }
+    }
+    out
+}
+
+/// The crate directories (relative to `tree`) that crate `dir` builds on by path, directly or through others.
+fn depends(tree: &Path, dir: &str) -> BTreeSet<String> {
+    let mut found = BTreeSet::new();
+    let mut todo = vec![dir.to_owned()];
+    while let Some(at) = todo.pop() {
+        let text = std::fs::read_to_string(tree.join(&at).join("Cargo.toml")).unwrap_or_default();
+        for rest in text.split("path").skip(1) {
+            let Some(quoted) = rest.trim_start().strip_prefix('=') else {
+                continue;
+            };
+            let Some(value) = quoted
+                .trim_start()
+                .strip_prefix('"')
+                .and_then(|v| v.split('"').next())
+            else {
+                continue;
+            };
+            let dep = normal(&Path::new(&at).join(value));
+            let dep = dep.to_string_lossy().into_owned();
+            if dep != dir
+                && tree.join(&dep).join("Cargo.toml").is_file()
+                && found.insert(dep.clone())
+            {
+                todo.push(dep);
+            }
+        }
+    }
+    found
+}
+
+/// The one red crate of `units` every other red crate builds on, where there are two or more red crates and such a one exists.
+/// At most one can: two such would build on each other.
+pub(super) fn of(tree: &Path, units: &[String]) -> Option<String> {
+    let red = crates(tree, units);
+    if red.len() < 2 {
+        return None;
+    }
+    let deps: Vec<(&String, BTreeSet<String>)> =
+        red.iter().map(|c| (c, depends(tree, c))).collect();
+    red.iter()
+        .find(|root| {
+            deps.iter()
+                .all(|(c, d)| c == root || d.contains(root.as_str()))
+        })
+        .cloned()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use l7r_gate_core::ci::fixtures::{put, scratch};
+
+    /// A tree of crates, each `(dir, its path dependencies)`.
+    fn tree(crates: &[(&str, &[&str])]) -> l7r_shared::tempdir::TempDir {
+        let t = scratch("lane-root");
+        for (dir, deps) in crates {
+            let lines: String = deps
+                .iter()
+                .map(|d| format!("x_{} = {{ path = \"{d}\" }}\n", d.replace(['.', '/'], "")))
+                .collect();
+            put(
+                t.path(),
+                &format!("{dir}/Cargo.toml"),
+                &format!("[package]\nname = \"x\"\n\n[dependencies]\n{lines}\n[[bin]]\npath = \"src/main.rs\"\n"),
+            );
+        }
+        t
+    }
+
+    fn units(u: &[&str]) -> Vec<String> {
+        u.iter().map(|s| (*s).to_owned()).collect()
+    }
+
+    #[test]
+    fn every_red_crate_building_on_one_red_crate_names_it_through_a_chain_too() {
+        let t = tree(&[
+            ("lib", &[]),
+            ("a", &["../lib"]),
+            ("b", &["../a"]),
+            ("c/d", &["../../lib"]),
+        ]);
+        let red = units(&[
+            "a lint",
+            "lib lint",
+            "b lint",
+            "c/d lint",
+            "lib/x.rs cover-run",
+        ]);
+        assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
+    }
+
+    #[test]
+    fn no_root_where_a_red_crate_builds_on_none_of_the_others_or_one_crate_alone_is_red() {
+        let t = tree(&[("lib", &[]), ("a", &["../lib"]), ("z", &[])]);
+        assert_eq!(
+            of(t.path(), &units(&["lib lint", "a lint", "z lint"])),
+            None
+        );
+        assert_eq!(of(t.path(), &units(&["lib lint"])), None);
+        // the shared crate not red: nothing named, though both build on it
+        let t = tree(&[("lib", &[]), ("a", &["../lib"]), ("b", &["../lib"])]);
+        assert_eq!(of(t.path(), &units(&["a lint", "b format"])), None);
+    }
+
+    #[test]
+    fn a_several_crate_unit_and_a_directory_without_a_manifest_are_read_as_they_stand() {
+        let t = tree(&[("lib", &[]), ("a", &["./../lib"]), ("b", &["../lib"])]);
+        let red = units(&["lib, a, b lint", "gone lint", "a, b, c (+2 more) lint"]);
+        assert_eq!(of(t.path(), &red), Some("lib".to_owned()));
+    }
+}

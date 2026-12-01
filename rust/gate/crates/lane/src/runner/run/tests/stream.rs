@@ -4,7 +4,7 @@
 //! entry or wake; a red of another kind owes nothing early.
 
 use super::super::fixup;
-use super::super::stream::KNOB;
+use super::super::stream::{KNOB, WAKE_KNOB};
 use super::*;
 
 /// The landing's stand-in, put first in its recipe: where the common directory holds `stream-red` and the tree no `fixed.txt` (the
@@ -14,8 +14,13 @@ const STREAM: &str = "land:\n\t@c=$$(git rev-parse --path-format=absolute --git-
 
 /// A red Phase line of `step` over the crate `lib` (`@T@` and `@TREE@` the stand-in's).
 fn phase(step: &str) -> String {
+    phase_of("lib", step)
+}
+
+/// A red Phase line of `step` over the crate `dir`.
+fn phase_of(dir: &str, step: &str) -> String {
     format!(
-        "{{\"ev\":\"Phase\",\"src\":\"rust\",\"step\":\"{step}\",\"t0\":\"@T@\",\"t1\":\"@T@\",\"code\":101,\"clone\":\"@TREE@\",\"crates\":[\"lib\"]}}\n"
+        "{{\"ev\":\"Phase\",\"src\":\"rust\",\"step\":\"{step}\",\"t0\":\"@T@\",\"t1\":\"@T@\",\"code\":101,\"clone\":\"@TREE@\",\"crates\":[\"{dir}\"]}}\n"
     )
 }
 
@@ -35,9 +40,13 @@ fn streaming(tag: &str, phase: &str) -> World {
     w
 }
 
-/// The lane's environment: the gate read every 0.1 s.
+/// The lane's environment: the gate read every 0.1 s, each appended red's wake said at once (468 T37's hold at 0).
 fn fast(key: &str) -> Option<String> {
-    (key == KNOB).then(|| "0.1".to_owned())
+    match key {
+        KNOB => Some("0.1".to_owned()),
+        WAKE_KNOB => Some("0".to_owned()),
+        _ => None,
+    }
 }
 
 fn seen(w: &World) -> String {
@@ -396,6 +405,119 @@ fn a_lint_red_then_a_coverage_red_then_a_red_review_reply_end_in_one_repair_nami
         offered[0].units,
         ["lib lint", "lib/a.txt cover-run", "review f1 edge"]
     );
+}
+
+/// ONE WAKE FOR REDS THAT COME TOGETHER (468 T37): put in before [`STREAM`]'s red `exit 1`, once the fix-up is owed - each line of
+/// the common directory's `stream-more` (a Phase line) written to the event log 0.3 s after the one before, then the gate goes on
+/// until the lane's log holds an `appended` wake (`seen2` early or late).
+const MORE: &str = "if [ -f \"$$c/stream-more\" ]; then while IFS= read -r x; do sleep 0.3; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo \"$$x\" | sed \"s|@TREE@|$$(pwd)|; s|@T@|$$now|g\" >> \"$$c/l7r-events/$$SPECIFY_FEATURE.jsonl\"; done < \"$$c/stream-more\"; i=0; while [ $$i -lt 100 ] && ! grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; do sleep 0.1; i=$$((i+1)); done; if grep -q '\"appended\"' \"$$c/l7r-lane/lane.jsonl\"; then echo early > \"$$c/seen2\"; else echo late > \"$$c/seen2\"; fi; fi;";
+
+/// A world of four crates - `a` building on `lib`, `b` on `a`, `z` on none - whose landing streams `lib`'s lint red first and then
+/// `more`, one Phase line each 0.3 s.
+fn streaming_more(tag: &str, more: &[String]) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let body = &STREAM["land:\n".len()..];
+    let (head, tail) = body.rsplit_once(" exit 1; fi\n").unwrap();
+    let recipe = format!("{head} {MORE} exit 1; fi\n{tail}");
+    put(
+        &w.clone,
+        "Makefile",
+        &makefile.replacen("land:\n", &format!("land:\n{recipe}"), 1),
+    );
+    put(&w.clone, "lib/Cargo.toml", "[package]\nname = \"lib\"\n");
+    put(
+        &w.clone,
+        "a/Cargo.toml",
+        "[package]\nname = \"a\"\n\n[dependencies]\nlib = { path = \"../lib\" }\n",
+    );
+    put(
+        &w.clone,
+        "b/Cargo.toml",
+        "[package]\nname = \"b\"\n\n[dependencies]\na = { path = \"../a\" }\n",
+    );
+    put(&w.clone, "z/Cargo.toml", "[package]\nname = \"z\"\n");
+    git(&w.clone, &["add", "-A"]);
+    git(
+        &w.clone,
+        &["commit", "-qm", "four crates and the streaming landing"],
+    );
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    std::fs::write(w.common.join("stream-more"), more.concat()).unwrap();
+    w
+}
+
+/// The lane's environment: the gate read every 0.1 s, an appended red's wake held 1.5 s for another to join it.
+fn holding(key: &str) -> Option<String> {
+    match key {
+        KNOB => Some("0.1".to_owned()),
+        WAKE_KNOB => Some("1.5".to_owned()),
+        _ => None,
+    }
+}
+
+/// The lane's `owed` lines that appended reds.
+fn wakes(w: &World) -> Vec<Value> {
+    w.lane()
+        .into_iter()
+        .filter(|x| x["appended"].is_array())
+        .collect()
+}
+
+#[test]
+fn crate_after_crate_red_within_the_hold_wakes_once_naming_them_all_and_their_one_root() {
+    let w = streaming_more(
+        "lane-stream-coalesce",
+        &[phase_of("a", "lint"), phase_of("b", "lint")],
+    );
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &holding,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    // the one wake was said once the hold passed quiet, before the gate ended
+    assert_eq!(seen2(&w), "early");
+    let wakes = wakes(&w);
+    assert_eq!(wakes.len(), 1, "{wakes:?}");
+    assert_eq!(wakes[0]["appended"], json!(["a lint", "b lint"]));
+    assert_eq!(wakes[0]["root"], "lib");
+    let said = wakes[0]["line"].as_str().unwrap();
+    assert!(said.starts_with("lane: batch lane-1 red again in what one pass fixes (a lint, b lint), its gate still running; likely one root: lib (every other red crate builds on it - mend it first) - appended to its one fix-up (repair r1)"), "{said}");
+    assert!(said.ends_with("REPAIR=r1"), "{said}");
+    assert_eq!(
+        repairs::read(&w.common)[0]["units"],
+        json!(["lib lint", "a lint", "b lint"])
+    );
+}
+
+#[test]
+fn reds_farther_apart_than_the_hold_wake_once_each_and_a_red_crate_on_no_shared_root_names_none() {
+    let w = streaming_more(
+        "lane-stream-apart",
+        &[phase_of("a", "lint"), phase_of("z", "lint")],
+    );
+    w.hand_in("461", "T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    let wakes = wakes(&w);
+    assert_eq!(wakes.len(), 2, "{wakes:?}");
+    assert_eq!(wakes[0]["appended"], json!(["a lint"]));
+    // `a` builds on `lib`: the one root of the two red crates so far
+    assert_eq!(wakes[0]["root"], "lib");
+    // `z` builds on nothing: no root of the three
+    assert_eq!(wakes[1]["appended"], json!(["z lint"]));
+    assert!(wakes[1]["root"].is_null(), "{:?}", wakes[1]);
+    assert!(!wakes[1]["line"]
+        .as_str()
+        .unwrap()
+        .contains("likely one root"));
 }
 
 /// A red `make static` step's line (468 T29, `scripts/gates/static-run.sh`): its kept log `log`, its first findings none.
