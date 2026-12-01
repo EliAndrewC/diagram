@@ -186,6 +186,58 @@ fn the_held_task_waits_on_its_ruling_whose_repair_is_filed_once_and_a_third_pin_
     assert_eq!(repairs::read(&w.common).len(), 2);
 }
 
+/// 463 T050, RED FIRST: in the develop branch layout (the registry names the coordinator's tree, `l7r_shared::layout`) the ruling
+/// `make arbiter-ruled` records in the coordinator's tree is the one read and its repair filed - not a `specs/` beside the common
+/// directory, which in that layout is the main checkout's; and the lane's tree is still brought and a hand-in landed from there.
+#[test]
+fn in_the_new_layout_the_ruling_is_read_from_the_coordinator_s_tree_and_the_lane_still_lands() {
+    let (w, again, _) = tripped("lane-trip-layout");
+    let coordinator = w.dir.path().join("checkout-worktrees-coordinator");
+    git(
+        &w.clone,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &coordinator.to_string_lossy(),
+            "origin/main",
+        ],
+    );
+    let mut trees = builder_pool::read_all(&w.common);
+    trees.push(Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![builder_pool::COORDINATOR.to_owned()],
+        since: "2026-12-01T00:00:00Z".to_owned(),
+    });
+    builder_pool::write(&w.common, &trees).unwrap();
+    let row = json!({"trigger": "ask:lane-461-T02", "kind": "ask", "unit": "", "asked": "q", "ruling": "continue", "why": "w", "what": "fix it"});
+    put(
+        &coordinator,
+        "specs/461-x/arbiter.jsonl",
+        &format!("{row}\n"),
+    );
+    std::fs::remove_file(w.common.join("phase-T02")).unwrap();
+    let l = lane_of(&w);
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    let new: Vec<&str> = lines[before..]
+        .iter()
+        .map(|x| x["event"].as_str().unwrap())
+        .collect();
+    assert_eq!(new, ["eject", "owed"]);
+    assert_eq!(lines[before]["change"], json!(again));
+    assert_eq!(lines[before]["why"], "arbiter");
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(
+        w.lane().last().unwrap()["line"],
+        "lane: batch lane-3 landed - 461 T01 (1 change(s), 1 run(s), 0 minutes)"
+    );
+}
+
 #[test]
 fn an_ask_the_arbiter_refuses_still_stops_the_batch_and_its_line_names_the_ask_to_run_by_hand() {
     let w = world("lane-trip-ask-fails");
