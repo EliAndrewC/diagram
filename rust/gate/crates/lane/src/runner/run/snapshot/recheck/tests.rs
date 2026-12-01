@@ -45,3 +45,117 @@ fn only_a_green_re_check_of_the_frozen_snapshot_waits() {
     assert!(waits(&lane, "d2"));
     assert!(!waits(&lane, "d3"));
 }
+
+/// A clone at `base` holding the crate `rust/c`, with `staging` (where `staged`) one commit on, `f.txt` changed there.
+struct World {
+    _dir: l7r_shared::tempdir::TempDir,
+    root: std::path::PathBuf,
+    common: std::path::PathBuf,
+    base: String,
+}
+
+fn world(tag: &str, staged: bool) -> World {
+    use l7r_gate_core::ci::fixtures::{commit, git as fx};
+    let dir = l7r_shared::tempdir::TempDir::new(tag);
+    let root = dir.join("clone");
+    std::fs::create_dir_all(&root).unwrap();
+    fx(&root, &["init", "-q", "-b", "main"]);
+    fx(&root, &["config", "user.email", "t@t"]);
+    fx(&root, &["config", "user.name", "t"]);
+    commit(&root, "rust/c/Cargo.toml", "[package]\n");
+    commit(&root, "f.txt", "x\n");
+    let base = fx(&root, &["rev-parse", "HEAD"]);
+    if staged {
+        commit(&root, "f.txt", "y\n");
+        fx(&root, &["branch", "staging"]);
+        fx(&root, &["checkout", "-q", "--detach", &base]);
+    }
+    let common = root.join(".git");
+    World {
+        _dir: dir,
+        root,
+        common,
+        base,
+    }
+}
+
+fn lane(w: &World) -> Lane<'_> {
+    Lane {
+        common: &w.common,
+        now: &|| 0.0,
+        env: &|_| None,
+        moved: Box::leak(Box::default()),
+    }
+}
+
+fn red(units: &[&str], attempt: &str) -> Redden {
+    Redden {
+        n: 1,
+        attempt: attempt.to_owned(),
+        units: units.iter().map(|u| (*u).to_owned()).collect(),
+        one_pass: Vec::new(),
+        verdict: crate::attribute::Verdict::Unplaced,
+        review: Vec::new(),
+        own: Vec::new(),
+        stray: crate::attribute::Verdict::Unplaced,
+    }
+}
+
+fn head(w: &World) -> String {
+    l7r_gate_core::ci::fixtures::git(&w.root, &["rev-parse", "HEAD"])
+}
+
+fn rechecks(w: &World) -> Vec<Value> {
+    log::read(&w.common)
+        .into_iter()
+        .filter(|x| x["event"] == EVENT)
+        .collect()
+}
+
+#[test]
+fn no_staging_branch_drops_nothing_and_runs_nothing() {
+    let w = world("lane-recheck-nostaging", false);
+    let l = lane(&w);
+    // the fixture's clock and environment, which no re-check reads
+    assert_eq!(((l.now)(), (l.env)("X")), (0.0, None));
+    let r = red(&["rust/c lint"], "/nowhere/lane-1-1.log");
+    let got = dropped(&l, "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert!(rechecks(&w).is_empty());
+}
+
+#[test]
+fn a_checkout_of_the_tip_that_fails_puts_head_back_and_drops_nothing() {
+    let w = world("lane-recheck-checkout", true);
+    // an uncommitted edit to the file the tip changes: git refuses the checkout
+    l7r_gate_core::ci::fixtures::put(&w.root, "f.txt", "dirty\n");
+    let r = red(&["rust/c lint"], "/nowhere/lane-1-1.log");
+    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert_eq!(head(&w), w.base);
+    assert!(rechecks(&w).is_empty());
+}
+
+#[test]
+fn a_crate_the_tip_lacks_runs_nothing_and_drops_nothing() {
+    let w = world("lane-recheck-nocrate", true);
+    let r = red(&["rust/gone lint"], "/nowhere/lane-1-1.log");
+    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert_eq!(head(&w), w.base);
+    assert!(rechecks(&w).is_empty());
+}
+
+#[test]
+fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
+    let w = world("lane-recheck-noattempt", true);
+    let attempt = w.root.join("no-such-dir").join("lane-1-1.log");
+    let r = red(&["rust/c lint"], &attempt.to_string_lossy());
+    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert_eq!(head(&w), w.base);
+    let lines = rechecks(&w);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["code"], -1);
+    assert_eq!(lines[0]["step"], "lint");
+}
