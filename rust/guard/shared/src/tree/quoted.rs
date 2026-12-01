@@ -4,7 +4,6 @@
 use std::fmt::Write as _;
 
 use super::python::{Program, PYTHON_C_BEFORE};
-use crate::shape::quoted_spans;
 
 /// A quoted body that is one plain word - no whitespace and none of `;|&()<>` or a backquote - read without the pattern it was
 /// (`PLAIN_QUOTE_BODY`, 451 T97): its `\s` is Unicode's `White_Space`, as `char::is_whitespace` is (`tests/builds.rs` holds the two
@@ -41,22 +40,104 @@ fn stood_for(c: char) -> Option<char> {
     (hides(hidden) || hidden == '"' || hidden == '\'').then_some(hidden)
 }
 
-/// Whether a quoted body's parentheses and backquotes pair within it (451 T83). One that does not is a piece of a substitution whose
-/// nested quotes the scan pairs flat - `"$(dirname "$F")"` is read as `"$(dirname "`, `$F` and `")"` - and the command's other
-/// spans are then read across it too, so no body of that command is held: each is read as before (`quotes_to_paths`).
-pub(super) fn pairs_within(body: &str) -> bool {
-    let mut depth = 0_usize;
-    for c in body.chars() {
-        if c == '(' {
-            depth += 1;
-        } else if c == ')' {
-            let Some(d) = depth.checked_sub(1) else {
-                return false;
-            };
-            depth = d;
+/// Every quoted string of `cmd`, each its opening and its closing quote's byte, as bash reads them (467 T12): shape's flat
+/// `quoted_spans`, but a double-quoted string that holds a `$(...)` or backquotes closes where bash closes it, the quotes inside
+/// the substitution opening strings of their own - `"$(dirname "$F")"` is one string, which the flat scan read as `"$(dirname "`,
+/// `$F` and `")"`, every later string of the command then read across it. Where the nesting reading finds no close (bash refuses
+/// such a command: an unclosed `$(` or quote), or the string holds no substitution, the flat reading stands, so a text with no `$(`
+/// or backquote inside double quotes reads exactly as before (`tests/quotes.rs` holds the two equal on every text of 6 pieces).
+/// Its work is bounded: at most `4 x len + 1024` steps over the whole text and 32 levels of nesting, past which the flat reading
+/// stands (a text of `"$(` repeated would otherwise rescan its rest from every quote).
+pub(super) fn nested_spans(cmd: &str) -> Vec<(usize, usize)> {
+    let b = cmd.as_bytes();
+    let last = |q: u8| b.iter().rposition(|&c| c == q);
+    let (double, single) = (last(b'"'), last(b'\''));
+    let mut scan = Nest {
+        b,
+        left: 4 * b.len() + 1024,
+    };
+    let (mut spans, mut at) = (Vec::new(), 0);
+    while at < b.len() {
+        let closer = match b[at] {
+            b'"' => double,
+            b'\'' => single,
+            _ => None,
+        };
+        let Some(last) = closer.filter(|&l| l > at) else {
+            at += 1;
+            continue;
+        };
+        let nested = (b[at] == b'"')
+            .then(|| scan.double(at + 1, 32))
+            .flatten()
+            .and_then(|(close, nests)| nests.then_some(close));
+        let close = nested.unwrap_or_else(|| crate::shape::flat_close(b, at, last));
+        spans.push((at, close));
+        at = close + 1;
+    }
+    spans
+}
+
+/// The nesting reading of `nested_spans`: the text and the steps it has left.
+struct Nest<'a> {
+    b: &'a [u8],
+    left: usize,
+}
+
+impl Nest<'_> {
+    /// One step at `p`, None past the text or the budget.
+    fn step(&mut self, p: usize) -> Option<u8> {
+        self.left = self.left.checked_sub(1)?;
+        self.b.get(p).copied()
+    }
+
+    /// Where a double-quoted body read from `p` closes, and whether it held a substitution or backquotes.
+    fn double(&mut self, mut p: usize, deep: u8) -> Option<(usize, bool)> {
+        let mut nests = false;
+        loop {
+            match self.step(p)? {
+                b'\\' => p += 2,
+                b'"' => return Some((p, nests)),
+                b'`' => {
+                    p = self.sub(p + 1, b'`', deep.checked_sub(1)?)? + 1;
+                    nests = true;
+                }
+                b'$' if self.b.get(p + 1) == Some(&b'(') => {
+                    p = self.sub(p + 2, b')', deep.checked_sub(1)?)? + 1;
+                    nests = true;
+                }
+                _ => p += 1,
+            }
         }
     }
-    depth == 0 && body.matches('`').count() % 2 == 0
+
+    /// Where a substitution's text read from `p` ends - its `)` at depth 0, or its closing backquote - read as shell text outside
+    /// quotes: an escape takes the character after it, a quote opens a string of its own, a `$(` or backquote nests.
+    fn sub(&mut self, mut p: usize, end: u8, deep: u8) -> Option<usize> {
+        let mut depth = 0_usize;
+        loop {
+            match self.step(p)? {
+                b'\\' => p += 1,
+                b'\'' => {
+                    p += 1;
+                    while self.step(p)? != b'\'' {
+                        p += 1;
+                    }
+                }
+                b'"' => p = self.double(p + 1, deep.checked_sub(1)?)?.0,
+                b'`' if end == b'`' => return Some(p),
+                b'`' => p = self.sub(p + 1, b'`', deep.checked_sub(1)?)?,
+                b'$' if self.b.get(p + 1) == Some(&b'(') => {
+                    p = self.sub(p + 2, b')', deep.checked_sub(1)?)?;
+                }
+                b'(' => depth += 1,
+                b')' if end == b')' && depth == 0 => return Some(p),
+                b')' => depth = depth.saturating_sub(1),
+                _ => {}
+            }
+            p += 1;
+        }
+    }
 }
 
 /// Where the `$(...)` opening at `at` of a double-quoted body closes, read as bash nests it (467 T13): a parenthesis inside the
@@ -191,31 +272,24 @@ pub(super) fn blanked(seg: &str) -> std::borrow::Cow<'_, str> {
 }
 
 /// A quoted string kept as its body where it is one plain word (a path), else held as the one word its quotes make (451 T83,
-/// `held`), and blanked to an empty pair where it is empty or its parentheses do not pair (`_quotes_to_paths`); a
-/// program `python3 -c` runs is carried out beside the text, the word `__py_c_<n>__` standing in its place, so `writes_in` can
-/// judge whether it only reads without the program's own `;`, `(` and `|` splitting the walk (451 T31). The strings are shape's
-/// `quoted_spans` (451 T112), where the pattern `(?s)(["'])((?:\\.|(?!\1).)*)\1` tried 2^n readings of the n escapes after a quote
-/// nothing closes: `<a write>; echo it's` and forty escapes, the write each guard reads, held the house style guard, main-tree,
+/// `held`), and kept as an empty pair where it is empty (`_quotes_to_paths`); a program `python3 -c` runs is carried out beside
+/// the text, the word `__py_c_<n>__` standing in its place, so `writes_in` can judge whether it only reads without the program's
+/// own `;`, `(` and `|` splitting the walk (451 T31). The strings are `nested_spans` (467 T12), shape's `quoted_spans` (451 T112)
+/// nesting through a substitution, where the pattern `(?s)(["'])((?:\\.|(?!\1).)*)\1` tried 2^n readings of the n escapes after a
+/// quote nothing closes: `<a write>; echo it's` and forty escapes, the write each guard reads, held the house style guard, main-tree,
 /// gm-tree, make-only, readme, gate-write and the event log's end past 10 s (measured 2026-11-21, the T112 plan section); a test
 /// holds the two equal on every text of up to 6 pieces (`tests/quotes.rs`).
 pub(super) fn quotes_to_paths(cmd: &str, mut programs: Vec<Program>) -> (String, Vec<Program>) {
     let (mut text, mut from) = (String::with_capacity(cmd.len()), 0);
-    let spans: Vec<(usize, usize, bool)> = quoted_spans(cmd)
-        .into_iter()
-        .map(|(open, close)| (open, close, PYTHON_C_BEFORE.is_match(&cmd[..open])))
-        .collect();
-    let hold = spans
-        .iter()
-        .all(|&(open, close, program)| program || pairs_within(&cmd[open + 1..close]));
-    for (open, close, program) in spans {
+    for (open, close) in nested_spans(cmd) {
+        let program = PYTHON_C_BEFORE.is_match(&cmd[..open]);
         let (quote, body) = (&cmd[open..=open], &cmd[open + 1..close]);
         text.push_str(&cmd[from..open]);
         if program {
             programs.push((quote.chars().next().unwrap_or('"'), body.to_owned()));
             let _ = write!(text, "__py_c_{}__", programs.len() - 1);
-        } else if body.is_empty() || !(hold || plain_quote_body(body)) {
-            // an empty quote stays a word (451 T79: `cd ""` stays where it is, bash's `null directory`, never `cd` home), and a
-            // body of a command whose quotes are read across a substitution is blanked, as before 451 T83 (`pairs_within`)
+        } else if body.is_empty() {
+            // an empty quote stays a word (451 T79: `cd ""` stays where it is, bash's `null directory`, never `cd` home)
             text.push_str(quote);
             text.push_str(quote);
         } else if plain_quote_body(body) {

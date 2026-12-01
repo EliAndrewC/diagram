@@ -39,7 +39,7 @@ pub use verdict::{context_line, explain, judge, Verdict};
 #[cfg(test)]
 use {
     python::PYTHON_C_BEFORE,
-    quoted::{held, pairs_within, plain_quote_body},
+    quoted::{held, nested_spans, plain_quote_body},
 };
 
 fn re(pattern: &str) -> Regex {

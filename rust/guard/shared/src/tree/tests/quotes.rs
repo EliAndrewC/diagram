@@ -5,7 +5,7 @@
 //! the T112 plan section). The command is walked here in a process of its own - this test run again as that process - under a deadline.
 
 use super::super::{
-    blanked, held, pairs_within, plain_quote_body, quotes_to_paths, unheld, walk, PYTHON_C_BEFORE,
+    blanked, held, nested_spans, plain_quote_body, quotes_to_paths, unheld, walk, PYTHON_C_BEFORE,
 };
 use super::answers_in_time;
 
@@ -33,8 +33,8 @@ fn a_quote_no_later_quote_closes_is_walked_in_time() {
 }
 
 /// What `quotes_to_paths` makes of a command with `QUOTED`, the pattern it replaced, built here: its replacement as it stood, but a
-/// body that is no plain word held as one word (451 T83), where it was blanked to an empty pair - no piece below holds a parenthesis
-/// or a backquote, so every body pairs within itself (`pairs_within`) and none is blanked for its command's sake.
+/// body that is no plain word held as one word (451 T83), where it was blanked to an empty pair - no piece below holds a `$(` or a
+/// backquote, so `nested_spans` (467 T12) reads every string as the flat scan does.
 fn by_the_pattern(pattern: &fancy_regex::Regex, cmd: &str) -> (String, Vec<(char, String)>) {
     let mut programs = Vec::new();
     let text = pattern
@@ -210,8 +210,7 @@ fn a_held_word_hides_its_text_and_shows_its_segment_as_before() {
 }
 
 /// 451 T83: a stand-in reads back to the character it hides, a private-use character that hides none is kept, in a place and in
-/// a shown segment, a stand-in outside a held word (an arithmetic's) is shown as what it hides, and a body whose parentheses or
-/// backquotes do not pair is told apart.
+/// a shown segment, and a stand-in outside a held word (an arithmetic's) is shown as what it hides.
 #[test]
 fn a_stand_in_reads_back_and_nothing_else_does() {
     let word = held('"', "/a b;{c}", &mut Vec::new());
@@ -228,24 +227,15 @@ fn a_stand_in_reads_back_and_nothing_else_does() {
     let seg = format!("cp \u{F0020}x {word} \u{F0041}");
     let shown = blanked(&seg);
     assert_eq!(shown, "cp  x \"\" \u{F0041}");
-    let pairs: Vec<bool> = ["(a)", "a)", "(a", "`a`", "`a", "$(a (b))"]
-        .iter()
-        .map(|b| pairs_within(b))
-        .collect();
-    assert_eq!(pairs, [true, false, false, true, false, true]);
 }
 
-/// 451 T83: what holding a word would have read wrongly, measured on T79's corpus - a substitution's nested quotes, which the scan
-/// pairs flat (`"$(dirname "$F")"` is `"$(dirname "`, `$F` and `")"`), read as before, its place scratch, not a place nothing is
-/// known of; and a `touch` option's value, held as one word, no file written.
+/// 451 T83: what holding a word would have read wrongly, measured on T79's corpus - a `touch` option's value, held as one word, no
+/// file written (its substitution case, nested quotes the scan paired flat, is 467 T12's
+/// `a_substitutions_own_quotes_nest_inside_its_body` since the scan nests).
 #[test]
 fn a_piece_of_a_substitution_and_an_option_value_are_no_held_place() {
     let (_d, m, _c) = super::mirror("held-not");
     let cases = [
-        (
-            "F=/tmp/s/v.json; mkdir -p \"$(dirname \"$F\")\"",
-            vec![at("/tmp/s/v.json", "elsewhere", "named")],
-        ),
         (
             "touch -d \"2 hours ago\" /tmp/f",
             vec![at("/tmp/f", "elsewhere", "named")],
@@ -260,11 +250,6 @@ fn a_piece_of_a_substitution_and_an_option_value_are_no_held_place() {
         (
             "touch -r \"/tmp/a b\" /tmp/f",
             vec![at("/tmp/f", "elsewhere", "named")],
-        ),
-        // one body read across a substitution, and the command's every body is read as before: its redirect's place unknown
-        (
-            "echo \"$(cat \"x\")\" > \"/tmp/a b\"",
-            vec![(None, "main", "shell")],
         ),
     ];
     for (cmd, want) in cases {
@@ -422,4 +407,70 @@ fn a_substitution_holding_a_quote_in_double_quotes_is_walked() {
         let got = writes(&cmd, "/tmp", &m);
         assert_eq!(got, want, "{cmd}");
     }
+}
+
+/// 467 T12: a quote inside a double-quoted body's `$(...)` or backquotes opens a string of its own, as bash reads it, so the body
+/// is the whole `"$(dirname "$F")"`, never `"$(dirname "`, `$F` and `")"`. Read flat, one such body left every quoted body of the
+/// command blanked (found by T83's plan review, 2026-11-21): `cp /tmp/a "<mirror>/x y"; echo "$(dirname "$F")"` was a write of
+/// `/tmp/a`, where the copy alone is main's.
+#[test]
+fn a_substitutions_own_quotes_nest_inside_its_body() {
+    let (_d, m, _c) = super::mirror("held-nest");
+    let xy = vec![at(&format!("{m}/x y"), "main", "named")];
+    let cases = [
+        format!("cp /tmp/a \"{m}/x y\"; echo \"$(dirname \"$F\")\""),
+        format!("echo \"$(dirname \"$F\")\"; cp /tmp/a \"{m}/x y\""),
+        format!("echo \"`basename \"$F\"`\" && cp /tmp/a \"{m}/x y\""),
+        format!("echo \"$(echo ')')\" && cp /tmp/a \"{m}/x y\""),
+        format!("echo \"$(echo \"$(cat \"a)\")\")\" && cp /tmp/a \"{m}/x y\""),
+        format!("echo \"$(echo `cat \"a\"`)\" && cp /tmp/a \"{m}/x y\""),
+        // a single-quoted body is literal: its `$(` opens nothing, and the command's other bodies are held
+        format!("echo '$(' && cp /tmp/a \"{m}/x y\""),
+        format!("echo $(echo \")\") && cp /tmp/a \"{m}/x y\""),
+    ];
+    let mut wrong: Vec<String> = cases
+        .iter()
+        .filter_map(|cmd| {
+            let got = writes(cmd, "/tmp", &m);
+            (got != xy).then(|| format!("{cmd}: {got:?}"))
+        })
+        .collect();
+    let redirect = "echo \"$(cat \"x\")\" > \"/tmp/a b\"";
+    let got = writes(redirect, &m, &m);
+    if got != [at("/tmp/a b", "elsewhere", "named")] {
+        wrong.push(format!("{redirect}: {got:?}"));
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} of 9 read wrong: {wrong:#?}",
+        wrong.len()
+    );
+    // the substitution's own text is walked, its quoted strings read in turn
+    let got = writes("F=/tmp/s/v.json; mkdir -p \"$(dirname \"$F\")\"", &m, &m);
+    assert_eq!(got, [at("/tmp/s", "elsewhere", "named")]);
+}
+
+/// 467 T12: the nesting scan's strings - a substitution's own quotes inside its double-quoted body, a single-quoted `$(` literal, an
+/// unclosed substitution read flat - and its work bounded on a text of `"$(` repeated.
+#[test]
+fn the_nesting_scan_closes_where_bash_closes() {
+    let cases: [(&str, Vec<(usize, usize)>); 7] = [
+        ("\"$(a \"b\")\" 'c'", vec![(0, 9), (11, 13)]),
+        ("\"`a \"b\"`\"", vec![(0, 8)]),
+        ("'$(' \"x\"", vec![(0, 3), (5, 7)]),
+        ("\"$(a ')')\"", vec![(0, 9)]),
+        ("\"$((1 + (2)))\" \"y\"", vec![(0, 13), (15, 17)]),
+        ("\"\\$(\" \"x\"", vec![(0, 4), (6, 8)]),
+        ("\"$(a \"b\" \"c\"", vec![(0, 5), (7, 9)]),
+    ];
+    for (text, want) in cases {
+        assert_eq!(nested_spans(text), want, "{text}");
+    }
+    let long = "\"$(".repeat(20_000);
+    let started = std::time::Instant::now();
+    let spans = nested_spans(&long);
+    assert_eq!(spans.len(), 10_000);
+    assert!(started.elapsed().as_secs() < 2, "{:?}", started.elapsed());
+    let deep = format!("\"{}{}\"", "$(".repeat(100), ")".repeat(100));
+    assert_eq!(nested_spans(&deep), [(0, deep.len() - 1)]);
 }

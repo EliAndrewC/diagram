@@ -129,14 +129,23 @@ pub fn quoted_spans(text: &str) -> Vec<(usize, usize)> {
             at += 1;
             continue;
         };
-        let mut p = at + 1;
-        while b[p] != q {
-            p += if b[p] == b'\\' && p + 2 <= last { 2 } else { 1 };
-        }
+        let p = flat_close(b, at, last);
         spans.push((at, p));
         at = p + 1;
     }
     spans
+}
+
+/// Where the quoted string opening at `at` closes by `quoted_spans`' rule, `last` the text's last quote of its kind, after `at`: a
+/// backslash takes the character after it only where `last` still stands after the pair. Public for `tree::quoted`'s nesting scan
+/// (467 T12), which falls back to this reading where its own finds no close.
+#[must_use]
+pub fn flat_close(b: &[u8], at: usize, last: usize) -> usize {
+    let (q, mut p) = (b[at], at + 1);
+    while b[p] != q {
+        p += if b[p] == b'\\' && p + 2 <= last { 2 } else { 1 };
+    }
+    p
 }
 
 /// Every triple-quoted string of `text` - a Python program's own words rather than its code - in order, as the pattern
