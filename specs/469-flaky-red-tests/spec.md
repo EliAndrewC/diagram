@@ -40,13 +40,18 @@ here (observed 2026-12-01, method: counting `- [ ]` lines in this feature's `tas
   scheduler and existing prioritization mechanisms indicate" (his words). Reading "first" as: a task of this feature does not take
   a builder while a ready task of 463 waits for one - the session's reading, not his words.
 
-  **Exception, for spec-fidelity to rule on:** a task of this feature is held while the step of 463 in progress would make working
-  it unsafe. This is the session's reading of his "there might be challenges to having literally anything else worked while that
-  is in progress" (2026-12-01), which states an expectation, not an order. Which of 463's steps are unsafe for which task, and how
-  the hold is kept, this spec does not settle.
+  **Exception, for spec-fidelity to rule on:** the coordinating session holds this feature's tasks during any step of 463 that
+  463's plan marks unsafe (its cutover): none of them is started while such a step is in progress. 463's plan names those steps;
+  this spec does not. The exception rests on his "there might be challenges to having literally anything else worked while that
+  is in progress" (2026-12-01), which states an expectation, not an order; the hold, and the session keeping it, are the
+  coordinating session's ruling of 2026-12-01, not his words.
 
 - **FR-004 Done.** The GM, 2026-12-01: "I want those done as well". The feature closes when every task in its `tasks.md` is ticked
   or withdrawn; that trigger is the session's.
+
+- **FR-005 New filings, and 462's close.** A new task of one of the eight categories is filed into that category's feature (467
+  to 474), so a new task of this category is filed here. Feature 462 closes once its own kept tasks land (the ten `[bugfix]` tasks
+  and 462 T645, Out of scope). Both are the coordinating session's ruling of 2026-12-01, not the GM's words.
 
 ## Out of scope
 
@@ -59,8 +64,11 @@ T645 itself; the other seven categories' tasks (features 467, 468, 470, 471, 472
   plan section in this feature's `plan.md`; its 462 box is ticked with the pointer `moved to 469 T<n>`.
 
 - **SC-002** (FR-003, under the session's reading): while 463 is open, no task of this feature takes a builder while a ready task
-  of 463 waits for one, and none is started during a step of 463 held unsafe for it (the exception).
+  of 463 waits for one, and none is started during a step of 463 that 463's plan marks unsafe (the exception).
 
 - **SC-003** (FR-004): this feature's `tasks.md` holds no open box, and `make speckit-todo` no longer lists 469.
+
+- **SC-004** (FR-005): each task of this category filed after 2026-12-01 has its box in this feature's `tasks.md`, and 462 is
+  closed once its kept tasks (the ten `[bugfix]` tasks and 462 T645) have landed.
 
 ## Review history
