@@ -86,6 +86,7 @@ fn the_excluded_trees_are_not_scanned() {
     for rel in [
         "legacy-hand-authored-pool/a.rs",
         ".clones/b.rs",
+        ".worktrees/b1/f.rs",
         "specs/c.rs",
         "x/__pycache__/d.rs",
         "node_modules/e.rs",
@@ -145,6 +146,7 @@ fn the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory() 
         ("over", 4),
         ("over/deep", 1),
         (".clones/x", 9),
+        (".worktrees/b1", 9),
         (".git", 9),
     ] {
         for i in 0..n {
@@ -158,9 +160,10 @@ fn the_ceiling_fires_past_the_limit_and_counts_each_file_in_its_own_directory() 
         (
             counts["."],
             counts["over/deep"],
-            counts.contains_key(".clones/x")
+            counts.contains_key(".clones/x"),
+            counts.contains_key(".worktrees/b1")
         ),
-        (1, 1, false)
+        (1, 1, false, false)
     );
 }
 

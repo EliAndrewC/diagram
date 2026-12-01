@@ -4,6 +4,8 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
+use l7r_shared::layout::{CLONES, WORKTREES};
+
 use super::{git_z, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-file-scale";
@@ -11,16 +13,19 @@ const MAX_LINES: usize = 1000;
 const MARKER: &str = "FILE_SIZE_OK:";
 const MIN_REASON: usize = 40;
 const HEADER_LINES: usize = 40;
-const SKIP_PARTS: [&str; 6] = [
+/// The trees of either layout (463 T042, the layout resolver's names): today's session clones under `.clones/`, and the develop
+/// branch layout's worktrees under the checkout's `.worktrees/` - each another tree's copy of the files, never this one's.
+const SKIP_PARTS: [&str; 7] = [
     "legacy-hand-authored-pool",
-    ".clones",
+    CLONES,
+    WORKTREES,
     "specs",
     ".git",
     "__pycache__",
     "node_modules",
 ];
 const MAX_DIR_FILES: usize = 5000;
-const DIR_SKIP_PARTS: [&str; 3] = [".clones", ".git", "node_modules"];
+const DIR_SKIP_PARTS: [&str; 4] = [CLONES, WORKTREES, ".git", "node_modules"];
 const GUIDANCE: &str = "\n  Each file above is past the ~1,000-line bar of constitution Principle X clause 13. The clone\n  doing this work splits it before the work can merge - that is the rule the GM gated on\n  2026-08-31, and it is not deferrable to a later pass.\n\n  SPLIT IT - NEVER TRIM IT TO JUST UNDER THE BAR (the GM, 2026-10-21, feature 405 T53): folding or\n  cutting lines to land at 1,000 leaves the file at the bar, and the next edit pays again.\n\n  THE PRESCRIBED SHAPE: the file becomes a DIRECTORY-MODULE - `hamletgen/ways.py` becomes\n  `hamletgen/ways/` with sub-modules of about 666 lines each (2/3 of the bar, a guideline,\n  not a check), its `__init__.py` re-exporting every name importers used, so no importer changes -\n  carrying a CLAUDE.md that indexes them with a \"look here when\" line each, so a future session\n  loads only the part it needs. A `.rs` file splits the same way: `ways.rs` becomes `ways/` with a `mod.rs`\n  (or `ways.rs` beside the folder) declaring its sub-modules and `pub use`-ing what callers named.\n\n  Read, in this order:\n    - .specify/memory/constitution.md, Principle X clause 13 (the rule and both carve-outs)\n    - CLAUDE.md, \"Verification and iteration\" (the operational mirror)\n    - the deleted engine's structures/ package - a worked exemplar (git history): its\n      __init__.py composes the sub-mixins back into the one class its caller imports, and its\n      CLAUDE.md is the index format. Seventeen more packages in this tree follow it.\n\n  TWO CARVE-OUTS, before you split:\n    - ORDERED DATA (clause 13): one cohesive ordered dataset whose row order IS the execution\n      contract may stay large - say so in the first 40 lines with `FILE_SIZE_OK: <reason>`,\n      at least 40 characters. `make audit` lists every file that takes this.\n    - A DERIVED ROSTER (clause 14): if the bulk restates what code elsewhere already declares,\n      splitting is the WRONG fix - duplicated information does not shrink by being divided.\n      Derive the surface instead (feature 027 took 3,148 lines to 63 that way).\n";
 const DIR_GUIDANCE: &str = "\n  Each directory above holds more than 5,000 files of its own. Split it into subdirectories by a\n  key the files already carry - a month for a log (the run records' `run-log/<YYYY-MM>/`, the worked example), a leading\n  number range or a kind for content - and make every reader search recursively, so nothing written in the old\n  layout is lost. A shell glob over one flat folder fails outright near 25,000 files (\"Argument list too long\").\n";
 

@@ -194,3 +194,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T79 restate 463 T37 and migration.md's Q1: the escalation check of 2026-12-01 cut Q1 as not the GM's (the record silent, an easy route losing nothing: keep the 30 commits found nowhere else on archive/diagram-research pushed to origin, then park the clone), and the session told him so; T37's '(waits: the GM's answer to plan Q1)' and migration.md's 'the proposal put to the GM, not settled here' now say the session's route, and T37 is held by its queue line (waits=T035, step 11). The plan's Q1 is restated the same way (a plan amendment, spec-cycle)
       research: rendering
+- [ ] T80 .claude/settings.json claudeMdExcludes holds only /diagram/.clones/*/CLAUDE.md; once step 8 names the coordinator at /diagram/.worktrees/coordinator, a session there loads the root CLAUDE.md twice and one_root_claude_md.rs's real-tree test (switched to the resolver by T042) goes red - add /diagram/.worktrees/*/CLAUDE.md before or with step 8's cutover
+      research: rendering
