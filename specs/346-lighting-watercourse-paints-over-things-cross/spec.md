@@ -28,12 +28,13 @@ The filed figures predate the Rust port (features 444, 449). Before anything is 
 
 **Why this priority**: every later requirement rests on the defect still standing; the port may have changed the page's structure, and the fix is priced against the measured numbers, not the filed ones.
 
-**Independent Test**: run the FR-001 invocations on the current `pool/hamlets/inashiro/inashiro.html`; the report lists, for each lit watercourse class, the share of the footbridge's and the weir's pixels that change.
+**Independent Test**: run the three FR-001 invocations (the irrigation ditch, the stream, the drainage ditch) on the current `pool/hamlets/inashiro/inashiro.html`; the report lists, for each lit watercourse class, the share of the footbridge's and the weir's pixels that change.
 
 **Acceptance Scenarios**:
 
 1. **Given** Inashiro's page as the engine writes it today, **When** the irrigation ditch is lit in raster mode, **Then** `make page-lit` reports the footbridge's and the weir's changed-pixel shares, and they are recorded in this feature's record with the date.
 2. **Given** the same page, **When** the stream is lit, **Then** the weir's changed-pixel share is reported and recorded likewise.
+3. **Given** the same page, **When** the drainage ditch is lit, **Then** the share of every class the report shows repainted where it crosses the ditch is recorded likewise.
 
 ---
 
@@ -69,7 +70,7 @@ Lighting a watercourse costs about what it costs today; the fix does not bring b
 
 ### Edge Cases
 
-- **The re-measure finds no defect.** If FR-001 finds the footbridge's and the weir's shares already at or under the SC-002 bound on today's engine, the feature closes with that measurement recorded and builds nothing (FR-002's exception, for `spec-fidelity` to rule on).
+- **The re-measure finds no defect.** If FR-001 finds the footbridge's and the weir's shares already at or under the SC-002 bound on today's engine, the feature closes with that measurement recorded and builds nothing (FR-001's exception, for `spec-fidelity` to rule on).
 - **A crossing over a watercourse the entry did not measure.** Inashiro also carries a drainage ditch; FR-001 measures it too, and whatever crosses it is held to FR-002 like the other two (a choice: one more run, and the behavior is a property of lighting any watercourse, not of two classes).
 - **A thing drawn after the water that is not a crossing** (a label, a tree crown overhanging a bank). FR-002 keeps above the lit water whatever the sheet draws above it where it overlaps; it does not single out crossings by kind. This is the filed sketch's shape (carry the order) and the simpler rule than a list of crossing classes (a choice).
 - **Two crossings over the same stretch** (a footbridge beside a weir): they keep their own order relative to each other, the sheet's.
@@ -102,10 +103,10 @@ Lighting a watercourse costs about what it costs today; the fix does not bring b
 
 - **SC-001** (FR-001): the FR-001 shares are recorded in this feature's record, dated, before the first change to the page is committed.
 - **SC-002** (FR-002): after the change, `make page-lit` on Inashiro's page reports the footbridge's and the weir's changed-pixel share at or under `2%` for each lit watercourse class. The `2%` is a knob, GUESS: room for the antialiased rim where the lit stroke meets the crossing's edge, not a measured figure; the reviewer may set it from the first post-fix measurement.
-- **SC-003** (FR-003): the hover cost of lighting each watercourse on Inashiro's page grows by no more than `20 ms` over today's measured cost, and a wheel turn with nothing lit grows by no more than `5 ms`. Both numbers are knobs, GUESS: set well under feature 201's declined 223 ms per hover and its 16 -> 168 ms wheel turn (observed 2026-09-07, method: the `hyb3` prototype timed in Chrome, `specs/201-raster-mode-keeps-the-neighbors/research.md` R2); to be replaced by the FR-003 measurement's own figures.
+- **SC-003** (FR-003; a hand measurement, recorded in this feature's record, never a gated test - the GM's 2026-09-07 ruling recorded in spec 201): the hover cost of lighting each watercourse on Inashiro's page grows by no more than `20 ms` over today's measured cost, and a wheel turn with nothing lit grows by no more than `5 ms`. Both numbers are knobs, GUESS: set well under feature 201's declined 223 ms per hover and its 16 -> 168 ms wheel turn (observed 2026-09-07, method: the `hyb3` prototype timed in Chrome, `specs/201-raster-mode-keeps-the-neighbors/research.md` R2); to be replaced by the FR-003 measurement's own figures.
 - **SC-004** (FR-005): `make picture-diff` of Inashiro's PNG and SVG before and after the change reports no differing share attributable to this feature (the change touches the page alone).
 - **SC-005** (FR-004, FR-006): lighting the paddy in raster mode, and lighting either watercourse past the raster switch (`VECTOR=1`), report the same `make page-lit` shares before and after the change, within the SC-002 knob.
-- **SC-006**: a `settlement-review` pass of Inashiro's page (constitution XVI) and the gate green.
+- **SC-006**: a `settlement-review` pass of Inashiro's page and the gate green.
 
 ## Decisions Recorded *(mandatory for any feature that changes what a map draws or states)*
 
