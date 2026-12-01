@@ -1,0 +1,93 @@
+//! AN OPEN FEATURE WITH NO QUEUE (470 T16, found 2026-12-01): features 467-474 - 115 open tasks, their specs FAITHFUL - had neither a
+//! `queue.txt` nor a started task, so the class walk ([`crate::guards::set_down_hooks::open_bugfix`], which read the started and
+//! queued features) and the policy's unlisted walk (which puts forward the features the record names `all` or `floor`) passed every
+//! one over, and `make builder-next` said "0 of 6 builders in flight" with every tree free. A feature named here is walked by both:
+//! its class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Under the builder
+//! tier (FR-012) nothing is queued, so its boxes are its list, as a queue's READY lines are a queued feature's.
+//!
+//! WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` (of any form: a queued feature is ranked by its queue,
+//! and a page session's queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
+//! Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
+//! amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
+// GUARD_EDIT_OK: feature 470 T16 - a new reading, the open FAITHFUL features no queue or start names
+
+use std::path::Path;
+
+/// The closing and not-yet-open Status words, lowercased: [`crate::speckit::CLOSING`]'s three, and the two that hold a feature back.
+const NOT_OPEN: [&str; 5] = ["done", "superseded", "withdrawn", "deferred", "draft"];
+
+/// Is the spec text `spec` open and its last verdict FAITHFUL?
+#[must_use]
+pub fn ready(spec: &str) -> bool {
+    let status = spec
+        .lines()
+        .find_map(|l| l.trim().strip_prefix("**Status**:"))
+        .map(|s| s.trim().to_lowercase());
+    let Some(status) = status else {
+        return false;
+    };
+    if NOT_OPEN.iter().any(|w| status.starts_with(w)) {
+        return false;
+    }
+    let history = spec
+        .split_once("## Review history")
+        .map_or("", |(_, rest)| rest);
+    let history = history.split("\n## ").next().unwrap_or("");
+    history
+        .lines()
+        .filter(|l| l.contains("FAITHFUL") || l.contains("CHANGES REQUIRED"))
+        .last()
+        .is_some_and(|l| !l.contains("CHANGES REQUIRED"))
+}
+
+/// The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
+#[must_use]
+pub fn features(clone: &Path) -> Vec<String> {
+    let mut out: Vec<String> = std::fs::read_dir(clone.join("specs"))
+        .map(|d| {
+            d.filter_map(Result::ok)
+                .map(|e| e.path())
+                .collect::<Vec<_>>()
+        })
+        .unwrap_or_default()
+        .into_iter()
+        .filter(|d| d.join("tasks.md").is_file() && !d.join(super::FILE).exists())
+        .filter(|d| ready(&super::facts::spec_text(d, "spec.md")))
+        .filter_map(|d| d.file_name().map(|n| n.to_string_lossy().into_owned()))
+        .collect();
+    out.sort();
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::ready;
+
+    #[test]
+    fn a_spec_is_ready_when_open_and_its_last_verdict_is_faithful() {
+        let h =
+            "\n## Review history\n\n- round 1: CHANGES REQUIRED, 2 items.\n- round 2: FAITHFUL.\n";
+        assert!(ready(&format!("**Status**: Open\n{h}")));
+        assert!(ready(&format!(
+            "**Status**: Started 2026-11-28\n{h}\n## Next\n\nCHANGES REQUIRED quoted after\n"
+        )));
+        for s in [
+            "Done 2026",
+            "Superseded by 9",
+            "Withdrawn",
+            "Deferred - later",
+            "Draft",
+            "draft",
+        ] {
+            assert!(!ready(&format!("**Status**: {s}\n{h}")), "{s}");
+        }
+        assert!(!ready(h), "no status line");
+        assert!(!ready("**Status**: Open\n"), "no review history");
+        assert!(!ready(&format!(
+            "**Status**: Open\n{h}- round 3: CHANGES REQUIRED, 1 item.\n"
+        )));
+        assert!(ready(&format!(
+            "**Status**: Open\n{h}- amended in place.\n"
+        )));
+    }
+}

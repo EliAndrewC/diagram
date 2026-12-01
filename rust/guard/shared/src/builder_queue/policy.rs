@@ -638,6 +638,9 @@ pub struct Ground<'a> {
     /// The tasks handed in, `<key> <task>`, their box open: owed their tick, their hand-in on origin/main ([`on_main`], 464 T37), or
     /// their landing, on staging or develop only (464 T80).
     pub on_main: BTreeSet<String>,
+    // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue is put forward at its form
+    /// The keys of the open features no queue names ([`crate::guards::set_down_hooks::open_unqueued`]): their boxes are their list.
+    pub unqueued: BTreeSet<String>,
 }
 
 /// The unlisted open tasks of a feature the policy puts forward (an `all` feature or a floor not met), and a class's unlisted ones:
@@ -648,13 +651,17 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
     for t in g.held.iter().filter(|t| !t.free()) {
         *count.entry(t.feature.as_str()).or_default() += 1;
     }
-    let forward = |key: &str| match p.form(key) {
-        Form::All => true,
-        Form::Floor(n) => count.get(key).copied().unwrap_or(0) < n,
-        Form::Share => false,
+    let forward = |key: &str| {
+        g.unqueued.contains(key)
+            || match p.form(key) {
+                Form::All => true,
+                Form::Floor(n) => count.get(key).copied().unwrap_or(0) < n,
+                Form::Share => false,
+            }
     };
     let perf: BTreeSet<String> = g.unlisted.iter().map(|u| u.tasks.clone()).collect();
     let mut keys: BTreeSet<String> = p.features.keys().filter(|k| forward(k)).cloned().collect();
+    keys.extend(g.unqueued.iter().cloned());
     // GUARD_EDIT_OK: feature 461 T81 - an unlisted bugfix of any active feature named with its class, as performance's is
     let classed = |t: &String| perf.contains(t) || g.bugfixes.contains(t);
     keys.extend(
@@ -967,6 +974,11 @@ pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
             &std::fs::read_to_string(clone.join("Makefile")).unwrap_or_default(),
         ),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
+        unqueued: crate::guards::set_down_hooks::open_unqueued(clone, &common)
+            .unwrap_or_default()
+            .iter()
+            .map(|f| super::key_of(Path::new(f)))
+            .collect(),
     };
     let work = gather(&read.policy, &ground, &boards);
     let oversized = set_aside(&boards);

@@ -64,6 +64,8 @@ pub mod repairs;
 // GUARD_EDIT_OK: feature 461 T81 - the scheduling policy record and its one reader (FR-011)
 mod facts;
 pub mod policy;
+// GUARD_EDIT_OK: feature 470 T16 - the open FAITHFUL features no queue or start names, walked by the policy
+pub mod unqueued;
 pub use facts::{facts, filed_in};
 use facts::{key_of, perf_of};
 

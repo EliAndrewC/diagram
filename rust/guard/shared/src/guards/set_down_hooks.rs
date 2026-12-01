@@ -687,6 +687,31 @@ pub fn open_bugfix(root: &Path, git_dir: &Path, prefer: &str) -> Result<Vec<Open
     open_where(root, git_dir, prefer, false)
 }
 
+// GUARD_EDIT_OK: feature 470 T16 - the unqueued open features the policy's form walk puts forward, by the active test
+/// THE OPEN FEATURES NO QUEUE NAMES THAT ARE ACTIVE (470 T16): [`crate::builder_queue::unqueued::features`] less any a ruling holds or
+/// whose set-down no later start ends ([`active`], its since the feature's last start, else the start of time) - the policy's form
+/// walk puts each one's open boxes forward, as the class walk above walks it.
+///
+/// # Errors
+/// A start or set-down log, or a tasks.md, that cannot be read.
+pub fn open_unqueued(root: &Path, git_dir: &Path) -> Result<Vec<String>, String> {
+    let downs = rows(&git_dir.join("set-downs.jsonl"))?;
+    let starts = started(git_dir)?;
+    let mut out = Vec::new();
+    for name in crate::builder_queue::unqueued::features(root) {
+        let since = starts
+            .iter()
+            .find(|(f, _)| *f == name)
+            .map_or("", |(_, u)| u.as_str());
+        if holds::held(root, &name).is_none()
+            && !active(root, &downs, &name, since, false)?.is_empty()
+        {
+            out.push(name);
+        }
+    }
+    Ok(out)
+}
+
 /// The walk of [`open_performance`] and [`open_bugfix`]: `perf` picks the performance boxes, else the `[bugfix]` ones.
 fn open_where(
     root: &Path,
@@ -708,6 +733,12 @@ fn open_where(
         let builders = std::fs::read_to_string(dir.join(crate::builder_queue::FILE))
             .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
         if builders && !order.iter().any(|(f, _)| *f == name) {
+            order.push((name, String::new()));
+        }
+    }
+    // GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue and no start is walked too (467-474, 2026-12-01)
+    for name in crate::builder_queue::unqueued::features(root) {
+        if !order.iter().any(|(f, _)| *f == name) {
             order.push((name, String::new()));
         }
     }

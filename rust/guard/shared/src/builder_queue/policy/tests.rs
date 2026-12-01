@@ -414,6 +414,7 @@ fn a_repair_is_classed_by_its_own_task_s_box() {
         bugfixes: BTreeSet::new(),
         known: BTreeSet::new(),
         on_main: BTreeSet::new(),
+        unqueued: BTreeSet::new(),
     };
     let w = repairs_of(&g);
     assert_eq!((w.len(), w[0].perf, w[0].bugfix), (1, false, false));
@@ -689,6 +690,8 @@ mod bundle;
 mod on_main;
 // GUARD_EDIT_OK: feature 461 T200 - an entry whose brief the sizing refuses is set aside, never the pick
 mod sized;
+// GUARD_EDIT_OK: feature 470 T16 - an open FAITHFUL feature with no queue and no start, ranked as any other
+mod unqueued;
 
 /// 461 T228: the BLOCKING class - a box tagged `[blocking]` (make task-add BLOCKING=1) - ranks above every other class, whatever the
 /// record's class lines say (`class none` too), and across every feature and form; the record cannot name it (the GM's standing rule,
