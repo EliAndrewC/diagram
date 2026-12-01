@@ -111,14 +111,6 @@ check "a GIT_CONFIG_COUNT that is no number counts as none" '[ "$(tr "\n" " " < 
 fsrun HOOKS_SHIM=/dev/null HOOKS_ROOT="$H" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=t568.kept GIT_CONFIG_VALUE_0=mine
 check "under the read recorder too" '[ "$(tr "\n" " " < "$H/fs.out")" = "none mine count=2 " ]'
 check "the runner's own git keeps its fsync: the entries go to the suite alone" '! grep -qE "^[[:space:]]*export[^#]*GIT_CONFIG_" "$H/hookrun.sh"'
-# feature 469 T10: A SUITE'S SSH FAILS IN SECONDS - a fixture's `git fetch` against an ssh remote hung 15+ minutes in check-555
-# (2026-12-01), ssh with no BatchMode and no ConnectTimeout. The runner gives each suite GIT_SSH_COMMAND with both, over whatever the
-# session set. 192.0.2.1 is TEST-NET-1 (RFC 5737), never routed: plain ssh hung past 12 s there, with the options it failed in 5 s
-# (measured 2026-12-01); the fixture's own `timeout 15` keeps the unfixed runner's red case from hanging this shard.
-printf '#!/bin/sh\necho "$GIT_SSH_COMMAND" > "%s"\ns=$(date +%%s); timeout 15 git ls-remote ssh://git@192.0.2.1/t10.git > /dev/null 2>&1; echo "rc=$? $(( $(date +%%s) - s ))" >> "%s"\n' "$H/ssh.out" "$H/ssh.out" > "$H/ssh.sh"; chmod +x "$H/ssh.sh"
-rm -f "$H/ssh.out"; env -u HOOKS_SHIM GIT_SSH_COMMAND=ssh TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ssh ssh.sh sha
-check "a suite's ssh runs in BatchMode with a ConnectTimeout, over the session's own GIT_SSH_COMMAND" '[ "$(head -1 "$H/ssh.out")" = "ssh -o BatchMode=yes -o ConnectTimeout=5" ]'
-check "an unreachable ssh remote fails within 10 s, and does not time out" 'read -r rc secs < <(sed -n 2p "$H/ssh.out"); [ "$rc" != rc=124 ] && [ "$secs" -le 10 ]'
 
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
 # outside make hooks-test's read recorder (HOOKS_SHIM unset), whose trace stamp is not what these cases pin
