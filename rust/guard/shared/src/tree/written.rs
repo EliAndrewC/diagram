@@ -258,11 +258,53 @@ fn patched(text: &str, strip: usize) -> Vec<String> {
         .collect()
 }
 
-/// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
-#[must_use]
-pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
+/// Whether a git write PUTS BACK the committed text (461 T260): `checkout [HEAD] -- <paths>`, a sole `checkout <path>`, `restore`
+/// from no source or HEAD - not a revision's text, a conflict's side (`--ours`, `--theirs`, `-m`) or a patch.
+fn discard(sub: &str, args: &[String]) -> bool {
+    let named = |f: &[&str]| args.iter().any(|a| f.contains(&a.as_str()));
+    match sub {
+        "checkout" if !named(&["--ours", "--theirs", "-m", "--merge", "--conflict"]) => {
+            let before = args
+                .iter()
+                .position(|a| a == "--")
+                .map_or(&args[..], |k| &args[..k]);
+            let (ops, _) = git_operands(before, &["-b", "-B", "--orphan"]);
+            let dashed = before.len() < args.len();
+            match ops[..] {
+                [] => dashed,
+                ["HEAD"] => true,
+                [_] => !dashed,
+                _ => false,
+            }
+        }
+        "restore" => {
+            let mut source = None;
+            let mut it = args.iter();
+            while let Some(a) = it.next() {
+                if a == "-s" || a == "--source" {
+                    source = it.next().map(String::as_str);
+                } else if let Some(v) = a.strip_prefix("--source=").or_else(|| {
+                    a.strip_prefix("-s")
+                        .filter(|v| !v.is_empty() && !a.starts_with("--"))
+                }) {
+                    source = Some(v);
+                }
+            }
+            source.is_none_or(|s| s == "HEAD")
+        }
+        _ => false,
+    }
+}
+
+/// The files `command`, run where `cwd` stands ("" for nowhere known), writes, each marked whether every write of it is a git
+/// DISCARD ([`discard`], 461 T260).
+fn writes(command: &str, cwd: &str, home: &str) -> Vec<(String, bool)> {
     let walk = super::walk_judged(command, Some(cwd).filter(|c| !c.is_empty()), "", home);
-    let mut paths: Vec<String> = Vec::new();
+    let mut paths: Vec<(String, bool)> = Vec::new();
+    let mut add = |path: String, put_back: bool| match paths.iter_mut().find(|(p, _)| *p == path) {
+        Some(seen) => seen.1 &= put_back,
+        None => paths.push((path, put_back)),
+    };
     // each write so far with the files a lone diff into it names (461 T203)
     let mut writers: Vec<(String, Option<Vec<String>>)> = Vec::new();
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
@@ -273,15 +315,13 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
             .filter(|d| !t.redirect && d.starts_with('/'));
         let own = at
             .zip(git_args(&t.head))
-            .map(|(dir, (sub, args))| git_named(&sub, &args, dir, &writers))
+            .map(|(dir, (sub, args))| (git_named(&sub, &args, dir, &writers), discard(&sub, &args)))
             .unwrap_or_default();
         if let Some(p) = t.path.as_deref().filter(|p| p.starts_with('/')) {
             writers.push((p.to_owned(), diffed(&t)));
         }
-        for path in own {
-            if !paths.contains(&path) {
-                paths.push(path);
-            }
+        for path in own.0 {
+            add(path, own.1);
         }
         // a Python program's own files after where it stands (451 T96): its literals, resolved where it runs, each a file on disk
         let named = t
@@ -295,17 +335,36 @@ pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
             })
             .unwrap_or_default();
         for path in t.path.into_iter().chain(named) {
-            if path.starts_with('/') && !paths.contains(&path) && !Path::new(&path).is_dir() {
-                paths.push(path);
+            if path.starts_with('/') && !Path::new(&path).is_dir() {
+                add(path, false);
             }
         }
     }
     paths
 }
 
+/// The files `command`, run where `cwd` stands ("" for nowhere known), writes.
+#[must_use]
+pub fn written(command: &str, cwd: &str, home: &str) -> Vec<String> {
+    writes(command, cwd, home)
+        .into_iter()
+        .map(|(p, _)| p)
+        .collect()
+}
+
+/// The files `command` only DISCARDS (461 T260): every write of each a git discard, the committed text put back - the coordinator's
+/// allow-list leaves them free, since they bring no text the session wrote.
+#[must_use]
+pub fn discards(command: &str, cwd: &str, home: &str) -> Vec<String> {
+    writes(command, cwd, home)
+        .into_iter()
+        .filter_map(|(p, put_back)| put_back.then_some(p))
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
-    use super::written;
+    use super::{discards, written};
     use crate::tempdir::TempDir;
 
     #[test]
@@ -452,5 +511,50 @@ mod tests {
         std::fs::write(outside.join("d.patch"), "+++ b/z.md\n").unwrap();
         let b = outside.to_string_lossy().into_owned();
         assert_eq!(written("git apply d.patch", &b, ""), [format!("{b}/z.md")]);
+    }
+
+    /// 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
+    /// redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
+    #[test]
+    fn a_redirect_beside_a_file_tools_operands_is_no_file_of_the_tool() {
+        let dir = TempDir::new("written-tee");
+        let d = dir.path().to_string_lossy().into_owned();
+        let both = [format!("{d}/a.md"), format!("{d}/b.md")];
+        assert_eq!(written("printf x | tee -a a.md >> b.md", &d, ""), both);
+        assert_eq!(written("echo x | tee a.md 2>b.md", &d, ""), both);
+        assert_eq!(written("cp x.md a.md > b.md", &d, ""), both);
+    }
+
+    /// 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
+    /// source or HEAD) - is told from a write that brings other text (a revision, a side of a conflict, a patch); a path another
+    /// write of the command also names is no discard.
+    #[test]
+    fn a_git_discard_is_told_from_a_git_write_of_other_text() {
+        let dir = TempDir::new("written-discard");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::write(dir.path().join("a.md"), "x").unwrap();
+        let a = [format!("{d}/a.md")];
+        for put_back in [
+            "git checkout -- a.md",
+            "git checkout HEAD -- a.md",
+            "git checkout a.md",
+            "git restore a.md",
+            "git restore -s HEAD a.md",
+            "git restore --source=HEAD --staged --worktree a.md",
+            "git checkout -- a.md 2>&1 | tail -1",
+        ] {
+            assert_eq!(discards(put_back, &d, ""), a, "{put_back}");
+        }
+        for other in [
+            "git checkout staging -- a.md",
+            "git checkout --theirs a.md",
+            "git checkout -m -- a.md",
+            "git restore --source=staging a.md",
+            "git restore -s HEAD~1 a.md",
+            "git checkout -- a.md; echo y >> a.md",
+            "echo y > a.md",
+        ] {
+            assert!(discards(other, &d, "").is_empty(), "{other}");
+        }
     }
 }

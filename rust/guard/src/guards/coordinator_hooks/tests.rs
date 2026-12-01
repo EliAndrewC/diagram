@@ -181,7 +181,7 @@ fn what_the_coordinator_records_and_files_is_never_refused() {
     .is_empty());
     assert!(bash(
         &clone,
-        "echo note >> specs/449-rust-codebase/port-talk-handoff.md"
+        "echo note >> specs/449-rust-codebase/port-talk-gm-goal.md"
     )
     .is_empty());
     assert!(bash(&clone, "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md").is_empty());
@@ -445,8 +445,15 @@ fn a_git_write_of_a_held_file_is_judged_by_the_paths_it_names() {
         &base.join("free.patch"),
         "--- a/dev/guard-messages.tsv\n+++ b/dev/guard-messages.tsv\n",
     );
+    // 461 T260: a patch of a file outside the four kept is a write of it, as an edit is
+    assert!(refused(
+        &bash(
+            &clone,
+            &format!("git apply {}", base.join("free.patch").display())
+        ),
+        "BLOCKED: dev/guard-messages.tsv - "
+    ));
     for free in [
-        format!("git apply {}", base.join("free.patch").display()),
         format!("git apply --check {}", base.join("held.patch").display()),
         format!("git apply --cached {}", base.join("held.patch").display()),
         "git checkout -- dev/guard-messages.tsv".to_owned(),
@@ -501,7 +508,11 @@ fn a_diff_then_apply_in_one_command_is_judged_by_the_diffs_files() {
         "git diff -- dev/guard-messages.tsv > {p}; git checkout -- dev/guard-messages.tsv; cd {c} && git apply {p}",
         c = clone.display()
     );
-    assert!(bash_at(&clone, &base.join("c-t1"), &free_diff, 1000.0).is_empty());
+    // 461 T260: dev/guard-messages.tsv is no longer a free file - the diff still names it, not the clone
+    assert!(refused(
+        &bash_at(&clone, &base.join("c-t1"), &free_diff, 1000.0),
+        "BLOCKED: dev/guard-messages.tsv - "
+    ));
     // a directory, an appended patch, another strip, no paths, a moved prefix
     let gm = "dev/guard-messages.tsv";
     for whole in [
@@ -615,8 +626,11 @@ fn an_edit_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
     assert!(ask(&event("Write", &scratch, &clone), &clone, 0.0).is_empty());
     assert!(bash(&clone, "COORDINATOR_EDIT_OK=\"a typo in docs\" true").is_empty());
     assert!(edit(&clone, "docs/guards.md").is_empty());
-    // the shell's writes keep their own two rules (the shell side is filed apart)
-    assert!(bash(&clone, "echo x >> dev/notes.md").is_empty());
+    // the shell's writes take the same list (461 T260)
+    assert!(refused(
+        &bash(&clone, "echo x >> dev/notes.md"),
+        "BLOCKED: dev/notes.md - the coordinating session writes only"
+    ));
 }
 
 /// 461 T255: a script over the event logs, the pool's log or the lane's logs - more than a one-line read - is a measurement's or a
@@ -634,6 +648,11 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "cat /diagram/.clones/c/.git/l7r-lane/attempts/lane-1-1.log | python3 -c 'import sys; print(len(sys.stdin.read()))'",
         "for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
         "timeout 20 python3 scripts/count.py .git/l7r-events/461-landing-lane.jsonl",
+        // 461 T260: a script stays one beside other commands - a loop, a second read of the logs, a tally
+        "git fetch -q origin; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done",
+        "git log -1; while read l; do echo $l; done < .git/l7r-lane/lane.jsonl",
+        "git fetch -q; grep x .git/l7r-lane/lane.jsonl | tail -1; grep y .git/l7r-lane/repairs.jsonl | tail -1",
+        "git log -1; grep hand-in .git/builder-pool.log | sort | uniq -c",
     ];
     for cmd in scripts {
         let got = bash(&clone, cmd);
@@ -660,6 +679,12 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
         "grep -rn 'builder-pool.log' rust | sort | uniq -c",
         // a command of assignments alone runs no program
         "LOG=.git/l7r-lane/lane.jsonl",
+        // 461 T260: a one-line read free wherever it sits - the coordinator's hourly heartbeat of 2026-12-01T01:37Z, the read
+        // cut for display, and a filing that mentions a log in its title before a pipe
+        "git fetch -q origin; git log -1 --format='%h %cr' origin/main; git rev-list --count origin/main..develop; tail -n 3 .git/l7r-lane/lane.jsonl; git status --short | grep -v '^??' | head -4",
+        "tail -n 4 .git/l7r-lane/lane.jsonl | cut -c1-200; git log -1 --format='main %h %cr: %s' origin/main | cut -c1-120",
+        "git rev-parse --short develop; grep '\"tier\":\"check\"' .git/l7r-lane/lane.jsonl | tail -4 | cut -c1-200",
+        "make -s task-add F=464 TITLE=\"after (lane-41, .git/l7r-lane/attempts/lane-41-2.log): x\" 2>&1 | grep -oE \"T[0-9]+\" | head -1; git fetch",
     ] {
         assert!(bash(&clone, read).is_empty(), "{read}");
     }
@@ -674,4 +699,68 @@ fn a_script_over_the_lanes_logs_goes_to_a_measurement_or_a_read_agent() {
     let mut sub = event("Bash", &json!({"command": scripts[3]}), &clone);
     sub.input["agent_id"] = json!("a5dd43c87068bca07");
     assert!(ask(&sub, &clone, 0.0).is_empty());
+}
+
+/// 461 T260: the main session's SHELL writes take T255's list as its Edit and Write calls do - a heredoc, redirect, `sed -i`, copy,
+/// program or git write of any file of the clone but the four it keeps - its git directory, scratch and a pool tree still free,
+/// and a git DISCARD (the committed text put back) of such a file free: it writes nothing the session wrote.
+#[test]
+fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder() {
+    let (dir, clone) = world("shell-other");
+    let base = dir.path().canonicalize().unwrap();
+    for f in [
+        "Makefile",
+        "CLAUDE.md",
+        "dev/guard-messages.tsv",
+        "dev/x.md",
+    ] {
+        put(&clone.join(f), "x\n");
+    }
+    let audit = "cat > dev/audits/lane-end-carry-tries.md <<'EOF'\n# tries\nEOF";
+    let got = bash(&clone, audit);
+    assert!(refused(
+        &got,
+        "BLOCKED: dev/audits/lane-end-carry-tries.md - the coordinating session writes only"
+    ));
+    assert!(refused(
+        &got,
+        "COORDINATOR_EDIT_OK=\"<why, two words or more>\" before the command"
+    ));
+    for (cmd, rel) in [
+        ("echo x >> docs/guards.md", "docs/guards.md"),
+        ("sed -i 's/a/b/' Makefile", "Makefile"),
+        (
+            "python3 - <<'PY'\nopen('CLAUDE.md','w').write('y')\nPY",
+            "CLAUDE.md",
+        ),
+        ("cp /tmp/x .gitignore", ".gitignore"),
+        (
+            "echo x | tee -a specs/449-rust-codebase/port-talk-handoff.md",
+            "specs/449-rust-codebase/port-talk-handoff.md",
+        ),
+        ("git checkout staging -- dev/x.md", "dev/x.md"),
+        ("git checkout --theirs dev/x.md", "dev/x.md"),
+        ("git checkout -- dev/x.md; echo y >> dev/x.md", "dev/x.md"),
+        ("git checkout staging -- dev", "dev"),
+    ] {
+        let words = format!("BLOCKED: {rel} - ");
+        assert!(refused(&bash(&clone, cmd), &words), "{cmd}");
+    }
+    // the four kept files, the git directory, scratch, a pool tree, a make target, a discard, the escape
+    let tree = format!("echo x > {}/docs/x.md", base.join("c-t1").display());
+    for free in [
+        "printf x | tee -a specs/461-lane/request.md >> specs/449-rust-codebase/port-talk-gm-goal.md".to_owned(),
+        "echo row >> dev/review-ledger.md".to_owned(),
+        "sed -i 's/T1/T1 [perf]/' specs/461-lane/tasks.md".to_owned(),
+        "scripts/sync-with-main.sh done > .git/sync-done.log 2>&1".to_owned(),
+        "echo x > /tmp/claude-1000/scratchpad/dev/audits/x.md".to_owned(),
+        tree,
+        "make task-add F=461 TITLE=\"docs/guards.md\" > .git/t.log".to_owned(),
+        "git checkout -- dev/guard-messages.tsv".to_owned(),
+        "git restore dev/guard-messages.tsv 2>&1 | tail -1".to_owned(),
+        "git checkout HEAD -- dev".to_owned(),
+        "COORDINATOR_EDIT_OK=\"a typo in docs\" sed -i 's/a/b/' docs/guards.md".to_owned(),
+    ] {
+        assert!(bash(&clone, &free).is_empty(), "{free}");
+    }
 }

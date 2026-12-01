@@ -31,8 +31,9 @@
 //!   the reviewer notes (`specs/449-rust-codebase/port-talk-gm-goal.md`) and `dev/review-ledger.md` - or its git directory is
 //!   refused, naming `make builder-brief` and the tasks that automate the session's hand fixes (that day it wrote
 //!   `dev/audits/lane-end-carry-tries.md` itself; 3 days' main-session Edit and Write calls in the clone, replayed: 3 dev/audits
-//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the four). The shell's writes keep (a) and (b) alone
-//!   (their allow-list is filed apart: the coordinator's discards of `dev/` files by git pass today);
+//!   entries, the Makefile, CLAUDE.md and `.gitignore` newly held, none of the four). Since 461 T260 the shell's writes take the
+//!   same list (a heredoc or redirect into `dev/audits/`, `docs/` or the Makefile passed where the Edit tool was refused), but a
+//!   git DISCARD of such a file - the committed text put back - passes (`held_shell`);
 //! - (e) `logs` (`logs.rs`): a Bash script over `.git/l7r-events`, `.git/builder-pool.log` or `.git/l7r-lane` longer than a
 //!   one-line read, naming a measurement brief or a `model: sonnet` read agent.
 //!
@@ -121,8 +122,8 @@ fn kept(parts: &[&str]) -> bool {
     )
 }
 
-/// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255): a spec's or code's rule, else any file of the
-/// clone the coordinator does not keep. The shell's writes keep `held`'s two rules alone.
+/// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a
+/// spec's or code's rule, else any file of the clone the coordinator does not keep.
 pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
     if let Some(hit) = held(path, clone) {
         return Some(hit);
@@ -135,6 +136,28 @@ pub(crate) fn held_edit(path: &str, clone: &Path) -> Option<(Rule, String)> {
         .collect();
     let named: Vec<&str> = parts.iter().map(String::as_str).collect();
     (!named.is_empty() && !kept(&named)).then(|| (Rule::Other, parts.join("/")))
+}
+
+/// The rule that holds a file the shell command `cmd` writes (461 T260: T255's list for the shell as for an edit): a spec's or code's
+/// rule, a held directory's, else any file of the clone the coordinator does not keep - but a file the command only DISCARDS (the
+/// committed text put back, `shared::tree::written::discards`) under that last rule, which brings no text the session wrote: the
+/// replay of the main session's 9,090 Bash calls of 2026-11-12 to 12-01 found its git discards of `dev/guard-messages.tsv` and
+/// `arbiter.jsonl` such housekeeping after a make target's stray rewrite. A discard of a spec or code file stays refused, as T148
+/// made it.
+fn held_shell(cmd: &str, standing: &str, home: &str, clone: &Path) -> Option<(Rule, String)> {
+    use crate::shared::tree::written::{discards, written};
+    let paths = written(cmd, standing, home);
+    if let Some(hit) = paths
+        .iter()
+        .find_map(|p| held(p, clone).or_else(|| held_under(p, clone)))
+    {
+        return Some(hit);
+    }
+    let put_back = discards(cmd, standing, home);
+    paths
+        .iter()
+        .filter(|p| !put_back.contains(p))
+        .find_map(|p| held_edit(p, clone))
 }
 
 /// The directory rule that holds `dir` in the clone (461 T148: a git pathspec naming a directory writes the files under it): the
@@ -271,24 +294,13 @@ pub(crate) fn judge(
     let file = Some(field(input, "file_path"))
         .filter(|p| !p.is_empty())
         .unwrap_or(field(input, "notebook_path"));
-    // the cheap screen, before the pool's registry is read or a command walked: no rule can hold a call naming none of these (an
-    // Edit's file is held by where it lies, 461 T255, so the word screen is the shell's)
+    // the cheap screen, before the pool's registry is read: an Edit's file is held by where it lies (461 T255); a shell write of any
+    // file may be (461 T260), so the shell's word screen went with it and a command is walked whenever the clone has a pool
     let tool = event.tool() != "Bash";
     let edit_hit = Some(file)
         .filter(|f| tool && f.starts_with('/'))
         .and_then(|f| held_edit(f, clone));
     if tool && edit_hit.is_none() {
-        return Vec::new();
-    }
-    let all = format!("{cmd} {standing}");
-    if !tool
-        && ![
-            "spec.md", "plan.md", "rust", "scripts", "carry", "git", EDIT_TOKEN,
-        ]
-        .iter()
-        .any(|w| all.contains(w))
-        && !logs::named(cmd)
-    {
         return Vec::new();
     }
     // a clone with no builder pool has no builder to hand the work to
@@ -318,9 +330,7 @@ pub(crate) fn judge(
         }
         Escape::None => {
             let home = crate::shared::env::opt("HOME").unwrap_or_default();
-            let hit = crate::shared::tree::written::written(cmd, standing, &home)
-                .into_iter()
-                .find_map(|p| held(&p, clone).or_else(|| held_under(&p, clone)));
+            let hit = held_shell(cmd, standing, &home, clone);
             if let Some((rule, rel)) = hit {
                 record("blocked", &rel, rule.name());
                 return vec![Answer::Refuse(refusal(rule, &rel, true, clone))];

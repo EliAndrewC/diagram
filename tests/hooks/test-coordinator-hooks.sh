@@ -68,7 +68,8 @@ check "Write in scratch"                 ok "$(edit_ev "$W/scratch/rust/x.rs" Wr
 check "Edit in a pool tree"              ok "$(edit_ev "$T/rust/guard/src/lib.rs")"
 check "a heredoc append to request.md"   ok "$(bash_ev $'cat >> specs/461-lane/request.md <<\'EOF\'\n## The GM\n> edit rust/x.rs and plan.md\nEOF')"
 check "a python edit of tasks.md"        ok "$(bash_ev $'python3 - <<\'PY\'\np=\'specs/461-lane/tasks.md\'\nopen(p,\'w\').write(\'y\')\nPY')"
-check "an append to a port-talk note"    ok "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')"
+check "an append to the reviewer notes" ok "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-gm-goal.md')"
+check "a git discard of a dev/ file"     ok "$(bash_ev 'git checkout -- dev/guard-messages.tsv')"
 check "make task-add"                    ok "$(bash_ev 'make task-add F=461 TITLE="a guard, rust/guard/src"')"
 check "make ledger-owed"                 ok "$(bash_ev 'make ledger-owed F=461')"
 check "a build under rust/"              ok "$(bash_ev 'cd rust && cargo build 2> /tmp/t129-build.log')"
@@ -76,6 +77,7 @@ check "a read of plan.md"                ok "$(bash_ev 'grep -n D13 specs/461-la
 
 check "a one-line read of the pool's log" ok "$(bash_ev 'grep T1 .git/builder-pool.log | tail -3')"
 check "make task-time"                   ok "$(bash_ev 'make task-time SINCE=24h')"
+check "a one-line read among git calls"  ok "$(bash_ev "git fetch -q origin; git rev-list --count origin/main..develop; tail -n 3 .git/l7r-lane/lane.jsonl; git status --short | grep -v x | head -4")"
 check "a filing naming a log"            ok "$(bash_ev 'make task-add F=461 TITLE="a python3 over .git/l7r-events | sort | uniq"')"
 
 echo
@@ -83,6 +85,9 @@ echo "4b. (d) ANY OTHER FILE OF THE CLONE, AND A SCRIPT OVER THE LOGS (461 T255)
 check "Write of a dev/audits entry"      blocked "$(edit_ev "$C/dev/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - the coordinating session writes only'
 check "Edit of another port-talk note"   blocked "$(edit_ev "$C/specs/449-rust-codebase/port-talk-handoff.md")" 'a stale done ref 461 T254'
+check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - the coordinating session writes only'
+check "a heredoc into dev/audits (T260)" blocked "$(bash_ev $'cat > dev/audits/x.md <<\'EOF\'\n# x\nEOF')" 'before the command'
+check "a loop over the lane's attempts"  blocked "$(bash_ev 'git fetch -q; for f in .git/l7r-lane/attempts/*.log; do tail -1 $f; done')" 'KIND=measurement'
 check "a python script over the events"  blocked "$(bash_ev $'python3 - <<\'PY\'\nprint(sum(1 for l in open(\'.git/l7r-events/461.jsonl\')))\nPY')" 'KIND=measurement'
 check "a tally over the pool's log"      blocked "$(bash_ev 'grep hand-in .git/builder-pool.log | cut -d" " -f2 | sort | uniq -c')" 'model: "sonnet"'
 check "jq over the lane's log"           blocked "$(bash_ev "jq -s length .git/l7r-lane/lane.jsonl")" 'BLOCKED: a script over the lane'"'"'s logs'

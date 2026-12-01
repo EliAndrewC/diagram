@@ -488,10 +488,32 @@ type Write = (Option<String>, &'static str, Known);
 /// The paths a file tool writes (`_tool_paths`): `sed`'s files past its script, the last argument of a copy, else every argument.
 fn tool_paths<'a>(tool: &str, toks: &[&'a str]) -> Vec<&'a str> {
     let blank = |t: &str| matches!(t, "''" | "\"\"");
+    // a redirect's words are the redirect's (`redirects` reads them), no file of the tool's (461 T260: `tee -a a >> b` wrote a file
+    // named `>>`): an operator, with its target the next word where the operator stands alone
+    let mut target_next = false;
     let args: Vec<&str> = toks[1..]
         .iter()
         .copied()
-        .filter(|t| *t != "--" && !t.contains("<<"))
+        .filter(|t| {
+            if std::mem::replace(&mut target_next, false) {
+                return false;
+            }
+            let op = t.trim_start_matches(|c: char| c.is_ascii_digit());
+            let op = op.strip_prefix('&').unwrap_or(op);
+            let rest = op
+                .strip_prefix(">>")
+                .or_else(|| op.strip_prefix(">|"))
+                .or_else(|| op.strip_prefix('>'))
+                .or_else(|| op.strip_prefix('<').filter(|r| !r.starts_with('<')));
+            match rest {
+                Some("") => {
+                    target_next = true;
+                    false
+                }
+                Some(_) => false,
+                None => *t != "--" && !t.contains("<<"),
+            }
+        })
         .collect();
     if tool == "sed" {
         let (mut keep, mut skip_next) = (Vec::new(), false);
