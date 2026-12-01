@@ -19,13 +19,14 @@
 
 use std::path::{Path, PathBuf};
 
+use l7r_shared::layout;
 use l7r_shared::py_text::{fmt_g, split, strip};
 use l7r_shared::pyjson::{dumps, py_str};
 use l7r_shared::speckit::splitlines;
 use serde_json::{json, Map, Value};
 
 use crate::phase_sources::glob::glob;
-use crate::{common_text, git, now_secs, raised, read_strict, reply, utc_text, Reply};
+use crate::{git, now_secs, raised, read_strict, reply, utc_text, Reply};
 
 /// What the environment says: `SET_DOWN_WHY`, `SET_DOWN_OK`, the session, the cap's directory and the home.
 pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
@@ -36,17 +37,11 @@ fn utc_key(v: Option<&Value>) -> String {
     text.chars().take(19).collect()
 }
 
-/// The clone's COMMON git directory as `rev-parse --git-common-dir` names it, else `<root>/.git`: the owed part B and the task starts
-/// read here are written there from any tree of the clone (451 T442).
-fn git_dir(root: &Path) -> PathBuf {
-    let (_, out) = git(
-        root,
-        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
-    );
-    let text = strip(&String::from_utf8_lossy(&out)).to_owned();
-    Some(text)
-        .filter(|t| !t.is_empty())
-        .map_or(root.join(".git"), PathBuf::from)
+/// The repository's COMMON git directory, the layout resolver's (`l7r_shared::layout::common_dir`, 463 T063): read from the files - a
+/// linked tree's `.git` is a FILE naming its git directory - in either layout; none where no `.git` stands above `root`. The owed part
+/// B and the task starts read here are written there from any tree (451 T442).
+fn git_dir(root: &Path) -> Option<PathBuf> {
+    layout::common_dir(root)
 }
 
 /// A file's lines, "" where it is not a file.
@@ -115,7 +110,7 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
     else {
         return false;
     };
-    let common = PathBuf::from(common_text(root));
+    let common = git_dir(root).unwrap_or_default();
     let open: Vec<&str> = text
         .lines()
         .filter_map(|l| l.strip_prefix("- [ ] "))
@@ -130,10 +125,9 @@ fn parked_stop(root: &Path, feature: &str) -> bool {
 
 /// Why the feature may not be set down yet - an open task owes a part B the round arbiter has not ruled on since - or none.
 fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
-    let gd = git_dir(root);
-    // `except (OSError, ValueError)`: unreadable, not UTF-8 or not JSON reads as nothing owed
-    let owed = std::fs::read(gd.join("approach-owed.json"))
-        .ok()
+    // `except (OSError, ValueError)`: unreadable, not UTF-8 or not JSON reads as nothing owed; no git directory, nothing owed
+    let owed = git_dir(root)
+        .and_then(|gd| std::fs::read(gd.join("approach-owed.json")).ok())
         .and_then(|b| String::from_utf8(b).ok())
         .and_then(|t| serde_json::from_str::<Value>(&t).ok());
     let Some(owed) = owed else {
@@ -201,12 +195,13 @@ fn unruled(root: &Path, feature: &str) -> Result<Option<String>, String> {
 
 /// The feature's last task-start stamp in this clone, "" where none.
 fn since_start(root: &Path, feature: &str) -> Result<String, String> {
-    let gd = git_dir(root);
     let mut last = String::new();
+    // no git directory: no file (`lines_of` reads a path that is no file as none), never a relative `task-starts.jsonl`
+    let starts = git_dir(root)
+        .map(|gd| gd.join("task-starts.jsonl"))
+        .unwrap_or_default();
     // a start and its `make task-unstart` read as no start (451 T359)
-    let live = l7r_shared::speckit::marks::live_starts(
-        &lines_of(&gd.join("task-starts.jsonl"))?.join("\n"),
-    );
+    let live = l7r_shared::speckit::marks::live_starts(&lines_of(&starts)?.join("\n"));
     for raw in live.lines() {
         let Some(row) = row_of(raw)? else {
             continue;
@@ -377,11 +372,9 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
             Err(why) => return raised("set-down", String::new(), "", &why),
         }
     }
-    let common = Some(common_text(cwd))
-        .filter(|c| !c.is_empty())
-        .ok_or(std::io::Error::other(
-            "subprocess.CalledProcessError: git rev-parse --git-common-dir failed",
-        ));
+    let common = git_dir(cwd).ok_or(std::io::Error::other(
+        "subprocess.CalledProcessError: git rev-parse --git-common-dir failed",
+    ));
     let mut row = json!({"feature": hit, "why": why, "utc": utc_text(now_secs())});
     if parked {
         row["ruling"] =
@@ -401,7 +394,7 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
         return raised("set-down", String::new(), "", &e.to_string());
     }
     let cleared = clear_mark(
-        Path::new(&common_text(cwd)),
+        &git_dir(cwd).unwrap_or_default(),
         &crate::toplevel_or_dot(cwd),
         hit,
     )

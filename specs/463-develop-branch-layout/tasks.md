@@ -154,3 +154,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T93 tree/src/state.rs second_red_gate: a builder, -land or -check tree's second red make done is owed in that tree's OWN git dir (owed_dir -> dir_of, .git/worktrees/<tree>/arbiter-owed.json), which no reader of arbiter-owed.json (checks::common_dir, the common dir) reads - so its tripwire never fires; 463 T066 kept today's rule and moved only the coordinator's to the common dir; decide whether every tree's (lane's stand-down aside) should owe in the common dir
       research: rendering
+- [ ] T95 builder-tree's tree_git_dir (rust/gate/crates/task/src/builder_tree.rs, about line 343) reads a failed git rev-parse --absolute-git-dir as the empty path, so last_handout writes prewarm-base and prewarm writes prewarm.log RELATIVE to the process's cwd, and the warm handout's message-store wipe removes a relative hooks-test/messages; read the tree's git dir from its .git file (the layout resolver's file reading) or skip on none - found in 463 T063
+      research: rendering

@@ -18,11 +18,10 @@ use super::{git, lock, note, refused, reply, save, text, Env, Pool};
 /// The runner's lock, in the lane's directory: the lane crate's `runner::check::LOCK` (this crate cannot build on that one).
 const RUNNER_LOCK: &str = "check.lock";
 
-/// Where the correctness tier's tree is made: `<clone>-check`, beside the clone.
+/// Where the correctness tier's tree is made: the resolver's tree of the role `check` - `<clone>-check` beside the clone today,
+/// `.worktrees/check` in the develop branch layout (463 T063).
 pub(super) fn path_of(p: &Pool) -> PathBuf {
-    let clones = p.clone.parent().unwrap_or(&p.clone);
-    let name = p.clone.file_name().unwrap_or_default().to_string_lossy();
-    clones.join(format!("{name}-check"))
+    p.layout.role_tree(builder_pool::CHECK)
 }
 
 /// Why the correctness tier's tree may not be dropped yet, None when it may: its runner lives (`l7r-lane/check.lock` held).

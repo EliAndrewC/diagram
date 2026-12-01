@@ -85,10 +85,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     std::fs::create_dir(root.join(".git/set-downs.jsonl")).unwrap();
     assert_eq!(down(&root, &[]).code, 1);
     assert_eq!(cli(&words(&[]), &root).code, 2);
-    assert_eq!(
-        git_dir(Path::new("/nonexistent/x")),
-        Path::new("/nonexistent/x/.git")
-    );
+    assert_eq!(git_dir(Path::new("/nonexistent/x")), None);
 }
 
 #[test]
@@ -449,7 +446,48 @@ fn a_linked_worktree_reads_the_clones_owed_part_b() {
     .unwrap();
     assert_eq!(
         git_dir(&wt),
-        std::fs::canonicalize(root.join(".git")).unwrap()
+        Some(std::fs::canonicalize(root.join(".git")).unwrap())
     );
     assert_eq!(down(&wt, &[]).code, 2);
+}
+
+/// 463 T063: the common directory is the layout resolver's, read from the files: in the develop branch layout the coordinator's tree
+/// (`<checkout>/.worktrees/coordinator`, its `.git` a FILE) reads the checkout's owed part B and writes its row in the checkout's
+/// `.git`; where no `.git` stands above a path there is none, never `<path>/.git` joined on.
+#[test]
+fn in_the_new_layout_the_coordinator_s_tree_reads_and_writes_the_checkout_s_git_directory() {
+    let dir = repo("set-down-layout");
+    let root = root_of(&dir);
+    let coordinator = root.join(".worktrees").join("coordinator");
+    let added = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(["worktree", "add", "-q", "--detach"])
+            .arg(&coordinator),
+    )
+    .unwrap()
+    .status;
+    assert!(added.success());
+    assert!(coordinator.join(".git").is_file());
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    let common = std::fs::canonicalize(root.join(".git")).unwrap();
+    assert_eq!(git_dir(&coordinator), Some(common.clone()));
+    std::fs::write(
+        common.join("approach-owed.json"),
+        r#"[{"feature": "9001-x", "task": "T01", "trigger": "cohort@x", "part": "B", "utc": "2026-10-21T19:28:05Z"}]"#,
+    )
+    .unwrap();
+    assert_eq!(down(&coordinator, &[]).code, 2);
+    let said = down(&coordinator, &[("SET_DOWN_OK", "the cap wind-down")]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(common.join("set-downs.jsonl").is_file());
+    assert!(!coordinator.join(".git").is_dir());
+    assert_eq!(git_dir(Path::new("/nonexistent/x")), None);
 }

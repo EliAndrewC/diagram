@@ -63,6 +63,7 @@ use std::process::{Command, Stdio};
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::{self, Tree};
+use l7r_shared::layout::Layout;
 use l7r_shared::speckit::marks;
 use serde_json::json;
 
@@ -75,6 +76,8 @@ const RESERVED: &str = "builder-tree: refused - `lane`, `check` and `coordinator
 const NO_FEATURE: &str = "builder-tree: refused - a hold names its feature (F=<feature>, or SPECIFY_FEATURE): a tree is freed when that feature's tasks.md shows its tasks ticked, and a hold naming none would never be\n";
 const LOG: &str = l7r_shared::builder_queue::LOG;
 const LOCK: &str = "builder-pool.lock";
+/// The lane's tree's role, the resolver's word for it (`l7r_shared::layout::Layout::role_tree`).
+pub(crate) const LAND: &str = "land";
 /// `take`'s last word for an integrate repair's handout (461 T95): an apply of its last change that stops in conflict is left in the
 /// tree, its paths unmerged, for the builder whose job is that conflict - any other handout's is refused, the tree put back.
 pub(crate) const CONFLICT_KEPT: &str = "conflict-kept";
@@ -85,9 +88,11 @@ pub(crate) const AT: &str = "at=";
 /// in the tree at that ref by the land crate's `land --keep` door, its conflict left for the builder (`keep.rs` there).
 pub(crate) const KEEP: &str = "keep=";
 
-/// The clone a command runs in: its git common directory, its main worktree and that tree's HEAD.
+/// The clone a command runs in: its git common directory, its layout (`l7r_shared::layout`, 463 T063: where each tree of a role is
+/// made), the coordinator's tree - today's clone, `.worktrees/coordinator` in the develop branch layout - and that tree's HEAD.
 pub(crate) struct Pool {
     pub(crate) common: PathBuf,
+    pub(crate) layout: Layout,
     pub(crate) clone: PathBuf,
     pub(crate) head: String,
 }
@@ -133,13 +138,15 @@ pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
     marks::places_of(&at).ok_or(NoPool::NotARepo)
 }
 
-/// The pool `cwd` is in: its common directory ([`places`]), the clone and its HEAD.
+/// The pool `cwd` is in: its common directory ([`places`]), its layout, the coordinator's tree and its HEAD.
 pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
     let (common, _) = places(cwd)?;
-    let clone = marks::main_top(&common);
+    let layout = Layout::from_common(&common);
+    let clone = layout.coordinator();
     let head = text(&crate::git_out(&clone, &["rev-parse", "HEAD"])?.stdout);
     Ok(Pool {
         common,
+        layout,
         clone,
         head,
     })
@@ -442,14 +449,14 @@ fn reserved(tasks: &[String]) -> bool {
     })
 }
 
-/// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the clone - else `<clone>-land`.
+/// Where the lane's tree is: `L7R_LANE_TREE` - a path, or a name beside the lane's own tree - else the resolver's tree of the role
+/// `land` (`<clone>-land` today, `.worktrees/land` in the develop branch layout, 463 T063).
 fn lane_path(p: &Pool, env: &Env) -> PathBuf {
-    let clones = p.clone.parent().unwrap_or(&p.clone);
+    let land = p.layout.role_tree(LAND);
     if env.lane_tree.is_empty() {
-        let name = p.clone.file_name().unwrap_or_default().to_string_lossy();
-        return clones.join(format!("{name}-land"));
+        return land;
     }
-    clones.join(&env.lane_tree)
+    land.parent().unwrap_or(&land).join(&env.lane_tree)
 }
 
 /// The refusal when every builder's tree is held and the pool is at its cap: each holder and since when, and how to free one.
@@ -612,11 +619,10 @@ fn make_cold(
     mut notes: String,
     turn: Lock,
 ) -> Reply {
-    let name = p.clone.file_name().unwrap_or_default().to_string_lossy();
-    let clones = p.clone.parent().unwrap_or(&p.clone);
     let taken = |c: &Path| c.exists() || trees.iter().any(|t| t.tree == c);
+    // a builder's tree is the role `b<N>`, made where the resolver says (463 T063)
     let tree = (1..10_000)
-        .map(|n| clones.join(format!("{name}-b{n}")))
+        .map(|n| p.layout.role_tree(&format!("b{n}")))
         .find(|c| !taken(c))
         .unwrap_or_default();
     let tree_text = tree.to_string_lossy().into_owned();

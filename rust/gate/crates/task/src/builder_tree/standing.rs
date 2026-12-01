@@ -16,6 +16,10 @@ use super::{
 };
 use crate::{git, reply};
 
+/// The roles of the trees the tools make and own (the resolver's words, `l7r_shared::layout::Layout::role_tree`): no builder adopts
+/// one, but the lane's tree, `land`, is adopted as the lane's.
+const TOOLS_ROLES: [&str; 4] = [super::LAND, "tooling", "review", builder_pool::CHECK];
+
 /// The size of a tree's build cache as `du -sh` says it, `none` where there is none.
 fn cache_size(cache: &Path) -> String {
     if !cache.is_dir() {
@@ -175,19 +179,23 @@ pub(super) fn adopt(p: &Pool, arg: &str, tasks: &[String], feature: &str, env: &
     let mut trees = builder_pool::read_all(&p.common);
     let lane = marks::same_tree(Path::new(arg), &lane_path(p, env));
     let listed = text(&git(&p.clone, &["worktree", "list", "--porcelain"]).1);
+    // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `land` was the retired
+    // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1); each where the resolver makes its role (463 T063);
+    // and the coordinator's tree and the main checkout are nobody's to adopt
+    let not_builders: Vec<PathBuf> = TOOLS_ROLES
+        .iter()
+        .filter(|_| !lane)
+        .map(|r| p.layout.role_tree(r))
+        .chain([p.clone.clone(), p.layout.main_checkout()])
+        .collect();
     let known = listed
         .lines()
         .filter_map(|l| l.strip_prefix("worktree "))
-        // the landings' and the review's trees are their tools' (`land-tooling.sh`, `review-tree.sh`; `-land` was the retired
-        // `land-alone.sh`'s), but the lane's, which joins as its own (feature 461 D1)
-        .filter(|w| {
-            lane || !["-land", "-tooling", "-review", "-check"]
-                .iter()
-                .any(|s| w.ends_with(s))
-        })
         .find(|w| {
             marks::same_tree(Path::new(w), Path::new(arg))
-                && !marks::same_tree(Path::new(w), &p.clone)
+                && !not_builders
+                    .iter()
+                    .any(|n| marks::same_tree(Path::new(w), n))
         });
     let Some(tree) = known.map(PathBuf::from) else {
         return refused(format!("builder-tree-adopt: {arg} is not a builder's worktree of {} (a worktree beside its main tree, not the landing's or the review's)\n", p.clone.display()));
