@@ -8,9 +8,12 @@
 //! 1. refused, nothing done, unless `hand-in-base` is `staged` (at `origin` and `clone` a filing goes to main by
 //!    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
 //!    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
-//! 2. the clone's tracked changes, the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`, `tasks-done.md`: 464 T81
-//!    stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the new paths `FILES` names,
-//!    committed on its HEAD as `MSG` (refused with none given);
+//! 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
+//!    review ledger: `l7r_shared::coordinator`, 462 T626), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
+//!    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
+//!    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
+//!    dispatched agent's draft in the same clone - is left as it stands and named in one notice line, and steps 3 to 5 then run in a
+//!    scratch tree of the clone, so no merge's checkout or reset reaches it;
 //! 3. that HEAD brought under `staging` by the swap (`branches::advance`, the one function that moves it): a fast-forward where
 //!    `staging`'s tip is already HEAD's ancestor, else HEAD merged onto the tip by the taking of main's rules and verified end
 //!    (`take_main::merge_as`) - so the clone's HEAD is always an ancestor of `staging` after, and what is unfiled is
@@ -31,6 +34,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Base;
+use l7r_shared::coordinator;
 use l7r_shared::speckit::archive;
 
 use super::branches::{self, short, Swap, STAGING};
@@ -136,26 +140,81 @@ fn ground(tree: &Path) -> Result<Option<String>, String> {
     Ok(None)
 }
 
-/// Step 2: the clone's tracked changes and `files` committed on HEAD as `msg`; whether a commit was made.
-fn committed(tree: &Path, msg: &str, files: &[String]) -> Result<Result<bool, String>, String> {
-    let changed = !git(tree, &["status", "--porcelain", "--untracked-files=no"])?
-        .1
-        .trim()
-        .is_empty();
-    if !changed && files.is_empty() {
-        return Ok(Ok(false));
+/// Whether `path` is one `files` names, itself or under a directory it names.
+fn named(path: &str, files: &[String]) -> bool {
+    files.iter().any(|f| {
+        let f = f.trim_start_matches("./").trim_end_matches('/');
+        path == f || path.strip_prefix(f).is_some_and(|r| r.starts_with('/'))
+    })
+}
+
+/// What step 2 came to: whether a commit was made, and the uncommitted paths it left - not the coordinator's, not named.
+type Committed = (bool, Vec<String>);
+
+/// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
+/// `tasks.md` and `request.md`, the reviewer notes, the review ledger), the tick's staged archive writes and the paths `files`
+/// names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
+/// tracked change, and swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6
+/// (2026-12-01).
+fn committed(
+    tree: &Path,
+    msg: &str,
+    files: &[String],
+) -> Result<Result<Committed, String>, String> {
+    let changed = git(tree, &["diff", "--no-renames", "--name-only", "-z"])?.1;
+    let (mine, left): (Vec<String>, Vec<String>) = changed
+        .split('\0')
+        .map(str::trim)
+        .filter(|p| !p.is_empty())
+        .map(str::to_owned)
+        .partition(|p| coordinator::kept_path(p) || named(p, files));
+    let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
+    if mine.is_empty() && files.is_empty() && !staged {
+        return Ok(Ok((false, left)));
     }
     if msg.trim().is_empty() {
         return Ok(Err("the clone holds changes to file and no MSG= names the commit: make file-staged MSG=\"<subject>\"".to_owned()));
     }
-    must(tree, &["add", "-u"])?;
-    if !files.is_empty() {
-        let mut args = vec!["add", "--"];
-        args.extend(files.iter().map(String::as_str));
-        must(tree, &args)?;
+    for paths in [&mine, &files.to_vec()] {
+        if !paths.is_empty() {
+            let mut args = vec!["add", "--"];
+            args.extend(paths.iter().map(String::as_str));
+            must(tree, &args)?;
+        }
     }
     must(tree, &["commit", "-q", "-m", msg])?;
-    Ok(Ok(true))
+    Ok(Ok((true, left)))
+}
+
+/// Steps 3 to 5 where another agent's uncommitted work stands in the clone (462 T626): the swap run in a scratch tree of the clone
+/// at `head`, so a merge's checkout and a stopped merge's `reset --hard` (`take_main::merge_as`) never reach those files, then the
+/// clone moved to the tip by a plain checkout, which carries them; where that checkout would overwrite one, the clone is left at
+/// `head`, which `staging` holds, and the second value says so.
+fn filed_aside(
+    tree: &Path,
+    head: &str,
+    between: Option<&dyn Fn()>,
+) -> Result<(Filed, Option<String>), String> {
+    let aside = common_dir(tree)?.join(format!("l7r-file-staged-{}", std::process::id()));
+    let place = aside.to_string_lossy().into_owned();
+    must(tree, &["worktree", "add", "-q", "--detach", &place, head])?;
+    let done = filed(&aside, head, between);
+    let _ = git(tree, &["worktree", "remove", "--force", &place]);
+    let done = done?;
+    let mut note = None;
+    if let Ok((_, to, _)) = &done {
+        let (rc, out) = git(tree, &["checkout", "-q", "--detach", to])?;
+        if rc != 0 {
+            note = Some(format!(
+                "file-staged: the clone left at its commit {}, which {STAGING} holds: its checkout of {} stops on another agent's uncommitted work ({}) - once that is committed: git -C {} checkout --detach {STAGING}\n",
+                short(head),
+                short(to),
+                lines(&out).join(" | "),
+                tree.display()
+            ));
+        }
+    }
+    Ok((done, note))
 }
 
 /// Step 3 and 4: `head` brought under `staging`, a lost swap done again on the tip that stands; `between` the test seam between
@@ -229,10 +288,27 @@ fn run(
     if let Some(why) = ground(tree)? {
         return Ok(refused(&why));
     }
-    let made = match committed(tree, msg, files)? {
-        Ok(made) => made,
+    let (made, left) = match committed(tree, msg, files)? {
+        Ok(done) => done,
         Err(why) => return Ok(refused(&why)),
     };
+    let mut reply = filing(tree, &left, made, between)?;
+    if !left.is_empty() {
+        reply.stdout.push_str(&format!(
+            "file-staged: left uncommitted, not the coordinator's (name it in FILES= to file it): {}\n",
+            left.join("; ")
+        ));
+    }
+    Ok(reply)
+}
+
+/// Steps 3 to 5 and their reply, `made` whether step 2 committed and `left` the paths it left uncommitted.
+fn filing(
+    tree: &Path,
+    left: &[String],
+    made: bool,
+    between: Option<&dyn Fn()>,
+) -> Result<Reply, String> {
     let head = must(tree, &["rev-parse", "HEAD"])?;
     let unfiled = must(tree, &["rev-list", "--count", &format!("{STAGING}..HEAD")])?;
     if unfiled == "0" {
@@ -245,14 +321,21 @@ fn run(
             0,
         ));
     }
-    match filed(tree, &head, between)? {
+    let (done, note) = if left.is_empty() {
+        (filed(tree, &head, between)?, None)
+    } else {
+        filed_aside(tree, &head, between)?
+    };
+    match done {
         Ok((from, to, how)) => Ok(said(
             format!(
-                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({how}); the clone stands at it - the correctness tier promotes it to develop (make lane-start where it is not running)\n",
+                "file-staged: {} commit(s) of the clone{} filed onto {STAGING}, {} -> {} ({how}); {} - the correctness tier promotes it to develop (make lane-start where it is not running)\n{}",
                 unfiled,
                 if made { ", one just committed," } else { "" },
                 short(&from),
-                short(&to)
+                short(&to),
+                if note.is_some() { "the clone at its commit below it" } else { "the clone stands at it" },
+                note.unwrap_or_default()
             ),
             String::new(),
             0,

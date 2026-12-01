@@ -16,6 +16,8 @@ pub mod checks;
 pub mod cited_url;
 pub mod consulted;
 pub mod context;
+// GUARD_EDIT_OK: feature 462 T626 - adding an operation, the coordinator's kept files the guard and file-staged share
+pub mod coordinator;
 pub mod difflib;
 pub mod env;
 pub mod escape;

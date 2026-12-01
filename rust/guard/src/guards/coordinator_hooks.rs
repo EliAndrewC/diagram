@@ -112,15 +112,11 @@ pub(crate) fn held(path: &str, clone: &Path) -> Option<(Rule, String)> {
 }
 
 /// Whether the clone's file `parts` is one the coordinator keeps by hand (461 T255): a feature's `tasks.md` and `request.md`, the
-/// reviewer notes, the review ledger - and its git directory, the records and reports its make targets write.
+/// reviewer notes, the review ledger (the one list, `l7r_shared::coordinator`, which `make file-staged` commits alone, 462 T626) -
+/// and its git directory, the records and reports its make targets write.
+// GUARD_EDIT_OK: feature 462 T626 - the kept list moved to the shared library, unchanged, so file-staged reads the same four files
 fn kept(parts: &[&str]) -> bool {
-    matches!(
-        parts,
-        ["specs", _, "tasks.md" | "request.md"]
-            | ["specs", "449-rust-codebase", "port-talk-gm-goal.md"]
-            | ["dev", "review-ledger.md"]
-            | [".git", ..]
-    )
+    matches!(parts, [".git", ..]) || crate::shared::coordinator::kept(parts)
 }
 
 /// The rule that holds `path` for the Edit, Write and `NotebookEdit` tools (461 T255) and the shell (461 T260, `held_shell`): a

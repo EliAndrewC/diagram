@@ -215,7 +215,13 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     // code both sides changed: no rule resolves it
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
-    let said = file(&w.root, "the clone's code", &[], None);
+    // not the coordinator's file, so named (462 T626)
+    let said = file(
+        &w.root,
+        "the clone's code",
+        &["rust/lib.rs".to_owned()],
+        None,
+    );
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr.contains(
@@ -546,4 +552,139 @@ fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() 
         .contains("refs/heads/staging does not exist - make tiers-init makes it"));
     let said = file_from(&w.root.join("nowhere"), &head);
     assert_eq!(said.code, 1);
+}
+
+const SPEC_MD: &str = "specs/451-x/spec.md";
+const DRAFT: &str = "# a spec-amend's half-written draft\n";
+
+/// A clone whose `staging` and HEAD hold a feature's spec.md, which a dispatched agent has begun to rewrite in the clone.
+fn with_a_foreign_draft(tag: &str) -> World {
+    let w = World::new(tag, STAGED);
+    put(&w.root, SPEC_MD, "# the spec\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the spec"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, SPEC_MD, DRAFT);
+    w
+}
+
+fn the_draft_stands(w: &World) {
+    assert_eq!(
+        std::fs::read_to_string(w.root.join(SPEC_MD)).unwrap(),
+        DRAFT
+    );
+    assert_eq!(
+        git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
+        format!("M {SPEC_MD}")
+    );
+}
+
+/// 462 T626, RED FIRST: `make file-staged` ran `git add -u` and swept a dispatched spec-amend's half-written 346 spec.md into the
+/// coordinating session's commit 875c1b0ab6 'shakedown baseline' (2026-12-01). A filing commits only the coordinator's own paths
+/// (a feature's tasks.md and request.md, the reviewer notes, the review ledger) and those FILES names; any other uncommitted path is
+/// left as it stands, named in one notice - through a fast-forward, a merge and a merge that stops.
+#[test]
+fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft_alone() {
+    let w = with_a_foreign_draft("file-staged-foreign");
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        TASKS_MD
+    );
+    assert!(
+        said.stdout.contains(&format!(
+            "file-staged: left uncommitted, not the coordinator's (name it in FILES= to file it): {SPEC_MD}"
+        )),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    the_draft_stands(&w);
+    // the draft alone: no MSG owed, nothing to file, the notice still said
+    let said = file(&w.root, "", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
+    assert!(said.stdout.contains(SPEC_MD), "{}", said.stdout);
+    the_draft_stands(&w);
+    // a tip a hand-in moved: merged, the draft untouched, the clone at staging's new tip
+    let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
+    put(&w.root, TASKS_MD, &with_task("T11"));
+    let said = file(&w.root, "451: T11 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert_eq!(w.rev(STAGING), w.rev("HEAD"));
+    assert_eq!(w.rev("HEAD^1"), handed);
+    assert!(w.root.join("rust/handed.rs").exists());
+    the_draft_stands(&w);
+    // a merge no rule finishes stops: staging unmoved, the draft untouched (the merge's reset never reaches it)
+    let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
+    put(&w.root, "rust/lib.rs", "fn c() {}\n");
+    let said = file(
+        &w.root,
+        "the clone's code",
+        &["rust/lib.rs".to_owned()],
+        None,
+    );
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(said.stderr.contains("rust/lib.rs"), "{}", said.stderr);
+    assert_eq!(w.rev(STAGING), held);
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "the clone's code"
+    );
+    the_draft_stands(&w);
+    // named in FILES, the draft is filed
+    git(
+        &w.root,
+        &["merge", "-q", "--no-edit", "-X", "theirs", STAGING],
+    );
+    let said = file(&w.root, "346: the spec", &[SPEC_MD.to_owned()], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!said.stdout.contains("left uncommitted"), "{}", said.stdout);
+    assert_eq!(
+        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
+        SPEC_MD
+    );
+    assert!(git(&w.root, &["status", "--porcelain", "--untracked-files=no"]).is_empty());
+}
+
+/// 462 T626: a hand-in on `staging` changed the very file an agent is drafting in the clone - the filing is merged aside and
+/// `staging` moved, but the clone's checkout of the tip would overwrite the draft, so the clone stays at its commit (which `staging`
+/// holds), the draft untouched, and the reply says how to move it once the draft is committed.
+#[test]
+fn a_tip_that_changed_the_drafted_file_leaves_the_clone_at_its_commit_and_the_draft_alone() {
+    let w = with_a_foreign_draft("file-staged-foreign-tip");
+    w.hand_in(&[(SPEC_MD, "# the spec, as a hand-in left it\n")]);
+    put(&w.root, TASKS_MD, &with_task("T10"));
+    let said = file(&w.root, "451: T10 filed", &[], None);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(said.stdout.contains("(merged)"), "{}", said.stdout);
+    assert!(
+        said.stdout.contains("the clone at its commit below it")
+            && said.stdout.contains("checkout --detach refs/heads/staging"),
+        "{}",
+        said.stdout
+    );
+    assert_eq!(
+        git(&w.root, &["log", "-1", "--format=%s"]),
+        "451: T10 filed"
+    );
+    assert_eq!(w.rev("staging^2"), w.rev("HEAD"));
+    the_draft_stands(&w);
+    assert!(
+        git(&w.root, &["worktree", "list"]).lines().count() == 2,
+        "the scratch tree is removed"
+    );
+}
+
+/// A path FILES names is named itself or by a directory above it, written with `./` or a trailing `/`; a sibling is not.
+#[test]
+fn a_named_path_is_the_path_or_under_a_named_directory() {
+    let files = ["./specs/451-x/".to_owned(), "rust/lib.rs".to_owned()];
+    assert!(super::named("specs/451-x/spec.md", &files));
+    assert!(super::named("rust/lib.rs", &files));
+    assert!(!super::named("specs/451-xy/spec.md", &files));
+    assert!(!super::named("rust/lib.rs.bak", &files));
 }

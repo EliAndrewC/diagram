@@ -777,6 +777,10 @@ const LEDGER_READERS: &[(&str, &str)] = &[
         "no row read: the ledger named as one of the files the coordinator may write (461 T255)",
     ),
     (
+        "rust/guard/shared/src/coordinator.rs",
+        "no row read: the ledger named in the coordinator's kept files, which make file-staged commits alone (462 T626)",
+    ),
+    (
         "rust/gate/crates/cohort/src/push.rs",
         "the push table's ledger-owed row: a check's pass with no row",
     ),
