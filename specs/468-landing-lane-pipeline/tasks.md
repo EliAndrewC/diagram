@@ -60,3 +60,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T36 [bugfix] make builder-done's one commit swept a background make task-add's uncommitted write in the same tree into a task's hand-in (463 T90's hand-in 4f5877ceb4 carried a duplicate T103, 2026-12-01): builder-done commits only the paths the task changed and its own records, never a tasks.md or plan.md task line it did not write; a stray write is named in the hand-in's output and left out
       research: rendering
+- [ ] T37 468 T20's append wakes the coordinating session once per appended red: lane-72's lint reds woke it crate after crate (rust/gate, arbiter, checks, ci, claims ..., 2026-12-01 ~19:40Z), each a 'tell the builder at work on it' line, when one shared-crate error turned every dependent crate red. Coalesce: one wake per attempt for all reds appended within L7R_APPEND_WAKE_S of each other (a GUESS knob), and say when the reds share a likely root (every red crate depends on one red crate)
+      research: rendering
