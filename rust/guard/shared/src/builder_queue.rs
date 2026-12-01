@@ -754,7 +754,8 @@ pub fn builders(at: Option<&Path>) -> usize {
         return n;
     }
     let stepped = at
-        .and_then(crate::tiers::common_of)
+        // GUARD_EDIT_OK: feature 463 T006 - the walk is the layout resolver's (tiers::common_of repeats it, G1's to retire)
+        .and_then(crate::layout::common_dir)
         .and_then(|c| crate::builder_auto::read(&c));
     crate::builder_auto::within(recorded(at, BUILDERS), stepped)
 }
@@ -808,6 +809,20 @@ pub enum Verdict {
 /// directory order. A clone with no pool has no free tree: quiet. A `queue.txt` that cannot be read hides no other: another
 /// feature may hold a file of that name in another form (a page session's, as features 269 and 280 do), so the walk goes on
 /// past it, and the first unread one is the verdict only where no queue has an entry to hand out.
+// GUARD_EDIT_OK: feature 463 T006 - the queue's common directory read through the layout resolver (FR-008, both shapes)
+/// THE GIT COMMON DIRECTORY OF THE TREE `clone`, where the pool's registry, its log and the lane's log are (463 T006): today's clone
+/// holds it as its own `.git` directory, the answer as before; the develop branch layout's coordinator tree
+/// (`/diagram/.worktrees/coordinator`) holds a `.git` FILE, resolved by [`crate::layout::common_dir`] to `/diagram/.git`. A tree
+/// with no `.git` of its own is never resolved upward (a scratch directory would reach the mirror's, as 463 T004 found): `<clone>/.git`.
+pub(crate) fn common_of(clone: &Path) -> PathBuf {
+    let own = clone.join(".git");
+    if own.is_file() {
+        crate::layout::common_dir(clone).unwrap_or(own)
+    } else {
+        own
+    }
+}
+
 #[must_use]
 pub fn idle(clone: &Path, builders: usize) -> Verdict {
     idle_past(clone, builders, "")
@@ -818,7 +833,7 @@ pub fn idle(clone: &Path, builders: usize) -> Verdict {
 /// why the pick cannot be worked yet (FR-011): the next the policy ranks is named in its place.
 #[must_use]
 pub fn idle_past(clone: &Path, builders: usize, skip: &str) -> Verdict {
-    let common = clone.join(".git");
+    let common = common_of(clone);
     let trees = crate::builder_pool::read(&common);
     let held = trees.iter().filter(|t| !t.free()).count();
     let Some(free) = trees.iter().find(|t| t.free() && t.tree.is_dir()) else {

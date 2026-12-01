@@ -927,3 +927,67 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     let w = policy::asked(&clone, "451", &["T3".to_owned()]);
     assert!(!w.bugfix, "{w:?}");
 }
+
+// GUARD_EDIT_OK: feature 463 T006 - the queue's common directory read through the layout resolver, both shapes
+/// 463 T006 (FR-008): in the develop branch layout the coordinator's tree is a worktree (`/diagram/.worktrees/coordinator`) whose
+/// `.git` is a file, so `<tree>/.git/builder-pool.json` is nothing there: the queue resolves the common directory (`/diagram/.git`)
+/// and reads the pool's registry from it, and the idle rule and the policy's ranking see the free tree as in today's clone.
+#[test]
+fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
+    let dir = TempDir::new("builder-queue-layout");
+    let checkout = std::fs::canonicalize(dir.path()).unwrap().join("diagram");
+    std::fs::create_dir_all(&checkout).unwrap();
+    git(&checkout, &["init", "-q"]);
+    git(&checkout, &["commit", "-q", "--allow-empty", "-m", "one"]);
+    let coord = checkout.join(".worktrees/coordinator");
+    git(
+        &checkout,
+        &[
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &coord.to_string_lossy(),
+        ],
+    );
+    assert!(coord.join(".git").is_file());
+    put(
+        &coord.join("specs/451-x/tasks.md"),
+        "- [x] T1 landed\n- [ ] T3 open\n",
+    );
+    put(
+        &coord.join("specs/451-x/queue.txt"),
+        "T3 fix jobs=1 crates=rust/guard files=a\n",
+    );
+    let b1 = checkout.join(".worktrees/b1");
+    std::fs::create_dir_all(&b1).unwrap();
+    let common = checkout.join(".git");
+    let entry = |t: &Path, tasks: &[&str]| tree(&t.to_string_lossy(), "", tasks);
+    crate::builder_pool::write(
+        &common,
+        &[
+            entry(&coord, &[crate::builder_pool::COORDINATOR]),
+            entry(&checkout.join(".worktrees/b0"), &["T5"]),
+            entry(&b1, &[]),
+        ],
+    )
+    .unwrap();
+    let Verdict::Idle(i) = idle(&coord, 3) else {
+        panic!("{:?}", idle(&coord, 3));
+    };
+    assert_eq!((i.tree, i.tasks.as_str()), (b1, "451 T3"));
+    let r = policy::ranked(&coord, "");
+    assert_eq!(
+        r.work.first().map(|w| w.work.name()),
+        Some("451 T3".to_owned())
+    );
+    // the coordinator's reserved tree is outside the count, as the lane's and the check's are: one tree is held
+    assert!(matches!(idle(&coord, 2), Verdict::Idle(_)));
+    assert_eq!(idle(&coord, 1), Verdict::Quiet);
+    assert_eq!(common_of(&coord), common);
+    // today's clone: its own `.git` directory, the answer as before; a tree with none is never resolved upward
+    let (_d, clone) = world("layout-today", "T3 fix files=a\n", POOL);
+    assert_eq!(common_of(&clone), clone.join(".git"));
+    let bare = dir.join("bare");
+    assert_eq!(common_of(&bare), bare.join(".git"));
+}

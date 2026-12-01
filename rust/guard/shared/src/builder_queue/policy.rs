@@ -686,7 +686,8 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
             continue;
         }
         let ruled = crate::guards::set_down_hooks::holds::named(g.clone, &name);
-        let common = g.clone.join(".git");
+        // GUARD_EDIT_OK: feature 463 T006 - the common directory through the layout resolver, the coordinator's worktree's too
+        let common = super::common_of(g.clone);
         let mut blocked = |id: &String, title: &String| {
             ruled.contains(id)
                 || crate::parked::held_task(g.clone, &common, title).is_some()
@@ -924,7 +925,8 @@ pub fn handout<'a>(work: &[&'a Ranked]) -> (Vec<&'a Ranked>, Option<Ranked>) {
 /// unlisted performance tasks, ranked by the policy, `prefer` the caller's feature key (empty for none).
 #[must_use]
 pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
-    let common = clone.join(".git");
+    // GUARD_EDIT_OK: feature 463 T006 - the common directory through the layout resolver, the coordinator's worktree's too
+    let common = super::common_of(clone);
     let trees = crate::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
     let (mut boards, mut unread) = (Vec::new(), Vec::new());
