@@ -37,7 +37,7 @@ three kinds of step, in this order:
    removed, the clone parked, and last the park deleted.
 
 **The sizing.** A builder's brief is one task, at most three jobs (`CLAUDE.md`), and a task past about three files is split
-(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 146 code files and about 230 test
+(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 147 code files and about 230 test
 files that hold the old shape, and one more code file by its git call (`no_branch_hooks/main_push.rs`; 47 others that ask git
 for the common directory or the tree's top need no unit, each named with why in FR-004's list), so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
 those files' own tests) and at most three jobs, each tagged `research: rendering` (tooling). The units of a step run in the pool at once,
@@ -345,17 +345,21 @@ built from `develop` within minutes (464 T62).
   log): the hand-in `7409c9b13b` (358 T08 T15, on `staging`) was the correctness tier's snapshot `check-479` at 12:06:56Z, its
   run green and `develop` moved at 12:07:44Z, the lane's batch `lane-66` (mode `snapshot`) at 12:18:39Z and landed on `main` at
   13:17:15Z (`git merge-base --is-ancestor 7409c9b13b origin/main`). The unit writes that trace in `migration.md` (SC-006).
-  No precondition on the research-pointer check's fix, 467 T28 (filed, `[bugfix]`): the check reads the gate's research crate's
+  No precondition on the research-pointer check's fix, 467 T28 (landed at `74f7853c7d`): the check reads the gate's research crate's
   source path (`rust/gate/crates/research/src`) as the retired research page directory when a slash follows it. Steps 1, 10
   and 11 rebuild a list that writes that path (step 1 re-runs the census, steps 10 and 11 verify by it), and would turn the
   check red again (467 T28's own words). The plan does not hold those steps on the fix - the session's choice, the easier route,
   so that no step of 463 waits on another feature's task: until 467 T28 lands, each of those steps' lists, this plan and its tasks write that path
   without its trailing slash, as here.
-- **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and both census commands (below) re-run, their counts
-  recorded; (2) the inventory: every entry of the clone's git directory and of `/diagram/.clones/`'s dot entries with its rule
+- **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and all four of FR-004's commands (below) re-run, their
+  counts recorded, and every hit in no unit of steps 2 to 4 given, before step 2 starts, either a unit (a new one, or a file
+  added to a unit with room) or a reason named with it, as FR-004's list names the 47 git calls' (so that a file landed between
+  the plan and step 1 does not escape the migration, as `research_pointers.rs` first did); (2) the inventory: every entry of the clone's git directory and of `/diagram/.clones/`'s dot entries with its rule
   (FR-007), every cache's size, the disk free, and each census document classed current or history; (3) the other clones (D8),
   each with its finding.
-- **Verification**: `migration.md` holds each figure with its date and method; the spec lint clean.
+- **Verification**: `migration.md` holds each figure with its date and method, and each of the four commands' hits in no unit
+  with the unit it was given or its reason; this plan's lists of steps 2 to 4 hold every unit so given (an edit of the plan, in
+  the unit; where these are recorded is the drafter's choice, not the reviewer's words); the spec lint clean.
 - **Pipeline after**: unchanged. **Rollback**: a revert (a record).
 
 ### Step 2 - the resolver, and the guard on it (D2, D3)
@@ -409,7 +413,10 @@ built from `develop` within minutes (464 T62).
   - **T1**: `arbiter/src/arbiter/home.rs`, `archive/src/store.rs`, `author/src/claim.rs`
   - **T2**: `checks/src/checks/documents/claude_md_quotes.rs`, `checks/src/checks/documents/one_root_claude_md.rs`, `checks/src/checks/file_scale.rs`
   - **T3**: `checks/src/checks/house_style_delta.rs`, `checks/src/checks/spec_lint.rs`, `checks/src/checks/stale_dirs.rs`
-  - **T4**: `ci/src/ci/config.rs`, `ci/src/ci/switches.rs`
+  - **T4**: `ci/src/ci/config.rs`, `ci/src/ci/switches.rs`, `checks/src/checks/research_pointers.rs` (`from_root`, at its
+    line 123, counts a path as starting from the repository's root under `.../diagram/.clones/<name>/` only; it also counts
+    the new layout's `.../diagram/.worktrees/<name>/`, so that a pointer written from a worktree is still read; found by
+    spec-fidelity's round 2 of the plan, 2026-12-01, the file added by 467 T28 at `74f7853c7d`)
   - **T5**: `claims/src/claims/flight.rs`, `claims/src/claims/silent.rs`, `cohort/src/speckit_todo/report.rs`
   - **T6**: `core/src/record/repo.rs`, `diffrun/src/reuse.rs`, `downloads/src/record/downloads/add.rs`
   - **T7**: `land/src/land.rs`, `land/src/land/carry.rs`, `land/src/land/eject_revert.rs`
@@ -666,7 +673,8 @@ git grep -l -E '\.clones|session[ _-]clones?|clone_dir|clone_of|clones_dir|no_br
 ```
 
 **The narrow census** - the old shape only, without the names that stay (`hand_in_base`, `no_branch`, `sync-with-main`, ...):
-the target steps 10 and 11 bring to "history only". 436 files on 2026-12-01 (observed, method: the command, `| wc -l`); the code
+the target steps 10 and 11 bring to "history only". 437 files (measured 2026-12-01 at `1f2cc74959`, method: the command,
+`| wc -l`; 436 at `05cd019b01`, the one added `research_pointers.rs`, by `diff` of the two lists); the code
 files among them are the units of steps 2 to 4, by the third command below:
 
 ```sh
@@ -675,8 +683,9 @@ git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_R
 
 **The code files** - the narrow pattern, with the common directory's parent taken for the clone (spec-fidelity's round 1,
 2026-12-01, which found it in five files no unit held), over the Rust, the scripts and the Makefile, test files and comment
-lines left out: 146 files (measured 2026-12-01 at `2b6fedf7c6` and again at `05cd019b01`, method: the command, `| wc -l`; 141
-without the parent), every one a unit's file above. The test files that hold the old shape, about 230 (observed 2026-12-01, the
+lines left out: 147 files (measured 2026-12-01 at `1f2cc74959`, method: the command, `| wc -l`; 142 without the parent),
+every one a unit's file above. It was 146 at `2b6fedf7c6` and again at `05cd019b01` (141 without the parent); the one added,
+by `diff` of the two lists, is `checks/src/checks/research_pointers.rs`, from 467 T28 (`74f7853c7d`), now in T4. The test files that hold the old shape, about 230 (observed 2026-12-01, the
 narrow pattern over the test paths alone), are step 1's to recount by unit:
 
 ```sh
@@ -685,7 +694,7 @@ git grep -n -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_R
 
 **The git calls** - the code that asks git for the common directory or the tree's top, test files and comment lines left out
 (the narrow census has neither; added after spec-fidelity's round 1 of the plan, 2026-12-01): 85 files (measured 2026-12-01 at
-`05cd019b01`, method: the command, `| wc -l`), 37 of them a unit's file above, and one a document of step 10 (D11,
+`05cd019b01` and again at `1f2cc74959`, method: the command, `| wc -l`), 37 of them a unit's file above, and one a document of step 10 (D11,
 `scripts/container/builder-report-format.md`):
 
 ```sh
@@ -718,11 +727,12 @@ whose answer is then turned into the clone, by a parent or a `<clone>-<n>` sibli
   `rust/guard/src/guards/static_runs_hooks.rs`, `rust/guard/src/suite_tools/messages.rs`; and `scripts/gates/plan-gate.sh`,
   `scripts/measure/inline-census.sh`.
 
-The wide census, 680 files (measured 2026-12-01 at `05cd019b01`, method: the command, `| wc -l`; 679 at that commit without
+The wide census, 681 files (measured 2026-12-01 at `1f2cc74959`, method: the command, `| wc -l`; 680 at that commit without
 the parent, which adds one file, `shared/src/builder_queue/repairs.rs`; the listing first made held 677, and the tree has since
-added `lane/src/runner/clone_of.rs` and its `tests.rs`):
+added `lane/src/runner/clone_of.rs` and its `tests.rs`, then, after `05cd019b01`'s 680, `checks/src/checks/research_pointers.rs`
+by 467 T28 at `74f7853c7d`, by `diff` of the two lists):
 `rust/guard/src` 114, `rust/gate/crates/lane` 73, `rust/guard/shared` 65, `tests` 61, `rust/gate/crates/land` 60, `rust/gate/crates/measure` 45, `rust/gate/crates/task` 40,
-`dev` 30, `scripts` 29, `rust/gate/crates/reviews` 25, `docs` 13, `plan` 12, `checks` 12, `.claude` 10, `core` 9, `record` 8,
+`dev` 30, `scripts` 29, `rust/gate/crates/reviews` 25, `docs` 13, `plan` 12, `checks` 13, `.claude` 10, `core` 9, `record` 8,
 `pages` 8, `claims` 7, `ci` 6, `trials` 5, `tree` 5, `owed` 5, `rustc` 4, `cohort` 4, `arbiter` 4, `.specify` 4, the root 4,
 `downloads` 3, `diffrun` 3, `author` 3, `pool` 2, one each in `rust/guard/CLAUDE.md`, `uncited`, `semantic`, `research`,
 `bundle`, `rust/gate`, `l7r`. Of them 345 are tests and fixtures (a path with `tests`, `_tests.rs` or `fixtures`, counted by
@@ -760,7 +770,7 @@ rust/gate/crates/author/src/trial/ (1): tests.rs
 rust/gate/crates/bundle/src/record/helpers/ (1): tests.rs
 rust/gate/crates/checks/src/checks/audit_register/ (2): detect.rs tests.rs
 rust/gate/crates/checks/src/checks/documents/ (3): claude_md_quotes.rs derived_quick.rs one_root_claude_md.rs
-rust/gate/crates/checks/src/checks/ (4): file_scale.rs house_style_delta.rs spec_lint.rs stale_dirs.rs
+rust/gate/crates/checks/src/checks/ (5): file_scale.rs house_style_delta.rs research_pointers.rs spec_lint.rs stale_dirs.rs
 rust/gate/crates/checks/src/checks/file_scale/ (1): tests.rs
 rust/gate/crates/checks/src/checks/house_style_delta/ (1): tests.rs
 rust/gate/crates/checks/src/checks/spec_lint/ (1): tests.rs
