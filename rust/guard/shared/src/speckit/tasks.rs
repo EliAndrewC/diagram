@@ -132,9 +132,85 @@ pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
     let [spec] = named[..] else {
         return String::new();
     };
-    let read = |rel: &str| git(&["show", &format!("{rev}:{spec}/{rel}")]);
+    // 472 T08: the files read in two `git cat-file --batch` calls - the index and both tails, then the parts it names - where a `git
+    // show` a file cost 130 starts a `make builder-done` for 461's 127 parts (0.57-0.80 s of its keep:next, observed 2026-12-01,
+    // method: a git shim on PATH counting calls, and a timed copy of policy::ranked against the clone, load average 32)
+    let first = blobs(dir, rev, spec, &[super::archive::INDEX, OPEN, DONE]);
+    let parts = super::archive::part_paths(&|rel| first.get(rel).cloned().flatten(), DONE);
+    let more = blobs(dir, rev, spec, &parts);
+    let read = |rel: &str| first.get(rel).or_else(|| more.get(rel)).cloned().flatten();
     let done = super::archive::text(&read, DONE);
     joined(&read(OPEN).unwrap_or_default(), &done)
+}
+
+/// The files `rels` of `spec` (a directory path in the repository) as `rev` holds them, read by ONE `git cat-file --batch` under
+/// `dir`: each `None` where the rev lacks it, every one `None` where git cannot be run or its output is cut short.
+fn blobs(
+    dir: &Path,
+    rev: &str,
+    spec: &str,
+    rels: &[impl AsRef<str>],
+) -> std::collections::HashMap<String, Option<String>> {
+    use std::io::Write as _;
+    let mut out: std::collections::HashMap<String, Option<String>> =
+        rels.iter().map(|r| (r.as_ref().to_owned(), None)).collect();
+    if rels.is_empty() {
+        return out;
+    }
+    let ask: String = rels
+        .iter()
+        .map(|r| format!("{rev}:{spec}/{}\n", r.as_ref()))
+        .collect();
+    let mut cmd = std::process::Command::new("git");
+    cmd.arg("-C")
+        .arg(dir)
+        .args(["cat-file", "--batch"])
+        .stdin(std::process::Stdio::piped())
+        .stdout(std::process::Stdio::piped())
+        .stderr(std::process::Stdio::null());
+    let Ok(mut child) = crate::spawn::spawn(&mut cmd) else {
+        return out;
+    };
+    // written from its own thread: a reply larger than the pipe would otherwise stop git while the asks are still being written
+    let writer = child.stdin.take().map(|mut stdin| {
+        std::thread::spawn(move || {
+            let _ = stdin.write_all(ask.as_bytes());
+        })
+    });
+    let Ok(done) = child.wait_with_output() else {
+        return out;
+    };
+    if let Some(w) = writer {
+        let _ = w.join();
+    }
+    let mut rest = &done.stdout[..];
+    for rel in rels {
+        let Some(end) = rest.iter().position(|b| *b == b'\n') else {
+            break;
+        };
+        let head = String::from_utf8_lossy(&rest[..end]).into_owned();
+        rest = &rest[end + 1..];
+        // `<oid> <type> <size>`, else `<name> missing` (or `ambiguous`), which carries no body
+        let mut words = head.rsplitn(3, ' ');
+        let (size, kind) = (
+            words.next().unwrap_or_default(),
+            words.next().unwrap_or_default(),
+        );
+        let Ok(size) = size.parse::<usize>() else {
+            continue;
+        };
+        let Some(body) = rest.get(..size) else {
+            break;
+        };
+        if kind == "blob" {
+            out.insert(
+                rel.as_ref().to_owned(),
+                Some(String::from_utf8_lossy(body).into_owned()),
+            );
+        }
+        rest = rest.get(size + 1..).unwrap_or_default();
+    }
+    out
 }
 
 /// Does the archived text hold `task` ticked?

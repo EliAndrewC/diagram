@@ -110,6 +110,16 @@ pub fn text(read: Read, record: &str) -> String {
     joined(read, &strings(&index(read)["parts"][record]), record)
 }
 
+/// The feature-relative paths of `record`'s parts, in order, as the index names them: what [`text`] reads before the flat file, so a
+/// reader of a revision can fetch them in one git call (472 T08).
+#[must_use]
+pub fn part_paths(read: Read, record: &str) -> Vec<String> {
+    strings(&index(read)["parts"][record])
+        .iter()
+        .map(|p| format!("{DIR}/{p}"))
+        .collect()
+}
+
 /// Every archived plan section of feature directory `d` ([`text`] of the working tree's plan-done.md).
 #[must_use]
 pub fn plan_done(d: &Path) -> String {

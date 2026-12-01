@@ -22,9 +22,9 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md` (449 T142), where nearly every landed task is
     // at `staged`, `staging`'s copy (464 T154, [`spec_text`])
-    let read = |name: &str| spec_text(dir, name);
-    let tasks =
-        read("tasks.md") + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
+    // tasks.md read once (472 T08: at `staged` each read is a `git show`, and this one was asked twice)
+    let open_md = spec_text(dir, "tasks.md");
+    let tasks = open_md.clone() + "\n" + &crate::speckit::tasks::done_text(dir).unwrap_or_default();
     let ticked = tasks
         .lines()
         .map(str::trim_start)
@@ -35,7 +35,7 @@ pub fn facts(clone: &Path, common: &Path, dir: &Path, trees: &[Tree]) -> Facts {
         .filter_map(|l| l.split_whitespace().next())
         .map(str::to_owned)
         .collect();
-    let open = read("tasks.md")
+    let open = open_md
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {

@@ -125,3 +125,80 @@ fn taken_names_each_id_on_two_task_lines_once() {
     assert_eq!(line_id("  - [ ] T7 x"), None);
     assert!(taken("- [ ] T1 a\n- [ ] T2 b\n").is_empty());
 }
+
+fn git_at(at: &Path, args: &[&str]) {
+    let out = std::process::Command::new("git")
+        .arg("-C")
+        .arg(at)
+        .args(args)
+        .output()
+        .unwrap();
+    assert!(out.status.success(), "git {args:?}");
+}
+
+/// 472 T08: a rev's tasks read whole - its archive's parts in the index's order (a part's header line dropped), then the flat
+/// tail, then nothing for a part the index names that the rev lacks - and "" for a missing rev, key or a key two directories match.
+#[test]
+fn all_text_at_reads_the_revs_parts_in_order_then_its_tails() {
+    let tmp = TempDir::new("guard-speckit-all-text-at");
+    let root = tmp.path().to_path_buf();
+    git_at(&root, &["init", "-q", "-b", "main"]);
+    let spec = "specs/9-scratch";
+    put(
+        &root,
+        &format!("{spec}/tasks.md"),
+        "# Tasks\n\n- [ ] T5 open\n",
+    );
+    put(
+        &root,
+        &format!("{spec}/tasks-done.md"),
+        "- [x] T4 the tail\n",
+    );
+    put(
+        &root,
+        &format!("{spec}/archive/index.json"),
+        r#"{"parts": {"tasks-done.md": ["2-T3-T3.md", "1-T1-T2.md", "9-gone.md"]}}"#,
+    );
+    put(
+        &root,
+        &format!("{spec}/archive/2-T3-T3.md"),
+        "# part 2\n\n- [x] T3 third",
+    );
+    put(
+        &root,
+        &format!("{spec}/archive/1-T1-T2.md"),
+        "# part 1\n\n- [x] T1 first\n- [x] T2 second\n",
+    );
+    put(&root, "specs/10-a/tasks.md", "- [ ] T1 a\n");
+    put(&root, "specs/10-b/tasks.md", "- [ ] T1 b\n");
+    for args in [
+        &["add", "-A"][..],
+        &[
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-q",
+            "-m",
+            "base",
+        ],
+    ] {
+        git_at(&root, args);
+    }
+    // the working tree moves on: the rev's text is read, never the tree's
+    put(
+        &root,
+        &format!("{spec}/tasks.md"),
+        "# Tasks\n\n- [ ] T6 later\n",
+    );
+    assert_eq!(
+        all_text_at(&root, "HEAD", "9"),
+        "# Tasks\n\n- [ ] T5 open\n- [x] T3 third\n- [x] T1 first\n- [x] T2 second\n- [x] T4 the tail\n"
+    );
+    assert_eq!(all_text_at(&root, "no-such-rev", "9"), "");
+    assert_eq!(all_text_at(&root, "HEAD", "11"), "");
+    assert_eq!(all_text_at(&root, "HEAD", "10"), "");
+}
