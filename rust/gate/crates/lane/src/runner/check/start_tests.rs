@@ -6,7 +6,9 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
-use super::{holder, start, stop};
+use std::cell::Cell;
+
+use super::{holder, stand, start, stop, verified};
 
 const WAIT_S: f64 = 3.0;
 
@@ -152,4 +154,61 @@ fn a_tree_lock_that_cannot_be_opened_starts_no_tier_runner() {
     assert_eq!(said.code, 1);
     assert!(holder(&common).is_none());
     assert!(said.stderr.contains("land-alone.lock"), "{}", said.stderr);
+}
+
+/// A git that could not answer is asked again until it does (462 T635): the branches standing once it answers are read as standing,
+/// a `not a commit` (exit 1) as missing, and one that never answers within the wait is said, never read as a branch missing.
+#[test]
+fn a_git_that_cannot_answer_is_asked_again_never_read_as_a_branch_missing() {
+    let common = Path::new("/nowhere");
+    let asked = Cell::new(0);
+    let flaky = |_: &str| {
+        asked.set(asked.get() + 1);
+        if asked.get() < 3 {
+            Err("Bad address (os error 14)".to_owned())
+        } else {
+            Ok(true)
+        }
+    };
+    assert_eq!(stand(common, WAIT_S, &flaky), Ok(true));
+    assert_eq!(asked.get(), 4);
+    let develop_missing = |r: &str| Ok(r.contains("staging"));
+    assert_eq!(stand(common, WAIT_S, &develop_missing), Ok(false));
+    let never = |_: &str| Err("exit status: 128 fatal: x".to_owned());
+    assert_eq!(
+        stand(common, 0.05, &never),
+        Err("git -C /nowhere could not say whether refs/heads/staging^{commit} stands: exit status: 128 fatal: x".to_owned())
+    );
+    let run = |code: i32| {
+        verified(
+            std::process::Command::new("sh")
+                .args(["-c", &format!("echo said >&2; exit {code}")])
+                .output(),
+        )
+    };
+    assert_eq!(run(0), Ok(true));
+    assert_eq!(run(1), Ok(false));
+    assert_eq!(run(128), Err("exit status: 128 said".to_owned()));
+    assert_eq!(
+        verified(Err(std::io::Error::other("no git"))),
+        Err("no git".to_owned())
+    );
+}
+
+/// A start where git cannot say whether the branches stand starts nothing and says so, exit 1 - not "no branches", exit 0.
+#[test]
+fn a_start_git_cannot_answer_for_starts_nothing_and_says_why() {
+    let dir = l7r_shared::tempdir::TempDir::new("check-start-unanswered");
+    let common = dir.join("no-clone");
+    let exe = fake_launcher(&dir, &common);
+    let said = start(&common, &exe, "setsid", 0.05);
+    assert_eq!(said.code, 1);
+    assert_eq!(said.stdout, "");
+    assert!(
+        said.stderr.starts_with(&format!("lane: git -C {} could not say whether refs/heads/staging^{{commit}} stands: exit status: 128", common.display()))
+            && said.stderr.ends_with(" - the correctness tier's runner is not started; run make lane-start again\n"),
+        "{}",
+        said.stderr
+    );
+    assert!(holder(&common).is_none());
 }

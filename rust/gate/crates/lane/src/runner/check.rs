@@ -65,12 +65,75 @@ pub fn argv(exe: &Path, common: &Path) -> Vec<String> {
     ]
 }
 
-/// Both tiers' branches stand in the clone of `common`.
+/// Both tiers' branches stand in the clone of `common` (a git that could not answer read as not).
 #[must_use]
 pub fn ready(common: &Path) -> bool {
-    [snapshot_ref("staging"), snapshot_ref("develop")]
-        .iter()
-        .all(|r| crate::lane::git(common, &["rev-parse", "-q", "--verify", r]).is_some())
+    matches!(stand(common, 0.0, &|r| verify(common, r)), Ok(true))
+}
+
+/// Whether both tiers' branches stand, each asked by `ask` until it answers, for up to `wait_s`; the last failure where one never
+/// did. Why (462 T635): a git that could not run or answer was read as a branch missing, so a start under load said "no staging
+/// and develop branches", exit 0, and started nothing - the start test's one red (`holder()` None, 2026-12-01), reproduced 50 of
+/// 50 by a git failing its first `rev-parse` (exit 128); a spawn failing under load is measured in this crate (EFAULT, 1 crate
+/// run of 16, 2026-12-01). Only git's own "not a commit" (exit 1) is the branch missing.
+///
+/// # Errors
+///
+/// A branch git never answered for within `wait_s`: what it last said.
+fn stand(
+    common: &Path,
+    wait_s: f64,
+    ask: &dyn Fn(&str) -> Result<bool, String>,
+) -> Result<bool, String> {
+    for name in ["staging", "develop"] {
+        let r = snapshot_ref(name);
+        let last = std::cell::RefCell::new(ask(&r));
+        if last.borrow().is_err() {
+            super::within(wait_s, || {
+                let now = ask(&r);
+                let done = now.is_ok();
+                *last.borrow_mut() = now;
+                done
+            });
+        }
+        match last.into_inner() {
+            Ok(true) => {}
+            Ok(false) => return Ok(false),
+            Err(e) => {
+                return Err(format!(
+                    "git -C {} could not say whether {r} stands: {e}",
+                    common.display()
+                ))
+            }
+        }
+    }
+    Ok(true)
+}
+
+/// `git rev-parse -q --verify <r>` in `common`'s clone, read by [`verified`].
+fn verify(common: &Path, r: &str) -> Result<bool, String> {
+    verified(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(common)
+            .args(["rev-parse", "-q", "--verify", r])
+            .output(),
+    )
+}
+
+/// A `rev-parse -q --verify`'s answer: exit 0 the commit stands, exit 1 it does not; anything else - no git run, a signal, git's
+/// own error (128) - no answer.
+fn verified(out: std::io::Result<std::process::Output>) -> Result<bool, String> {
+    let out = out.map_err(|e| e.to_string())?;
+    match out.status.code() {
+        Some(0) => Ok(true),
+        Some(1) => Ok(false),
+        _ => Err(format!(
+            "{} {}",
+            out.status,
+            String::from_utf8_lossy(&out.stderr).trim()
+        )),
+    }
 }
 
 fn snapshot_ref(name: &str) -> String {
@@ -105,12 +168,18 @@ pub fn start(common: &Path, exe: &Path, launcher: &str, wait_s: f64) -> Reply {
             0,
         );
     }
-    if !ready(common) {
-        return reply(
+    match stand(common, wait_s, &|r| verify(common, r)) {
+        Ok(true) => {}
+        Ok(false) => return reply(
             "lane: the correctness tier has no staging and develop branches (make tiers-init makes them) - its runner is not started\n".to_owned(),
             String::new(),
             0,
-        );
+        ),
+        Err(e) => return reply(
+            String::new(),
+            format!("lane: {e} - the correctness tier's runner is not started; run make lane-start again\n"),
+            1,
+        ),
     }
     // THE LANE'S TREE'S LOCK (461 T192, the lane's start's rule, 461 T113 and T115): the launcher spawned is the lane tree's, which
     // builds a stale `l7r-gate` there before it `exec`s - so the build runs here, under the tree's lock, tried; where another holds
