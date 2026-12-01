@@ -206,3 +206,64 @@ fn every_spelling_of_git_and_rm_is_refused_where_the_bare_one_is() {
         assert_eq!(ask(&cmd, &main), None, "{cmd}");
     }
 }
+
+/// 463 T013 (FR-008): in the develop branch layout every tree is `<checkout>/.worktrees/<role>` and the one registry is the main
+/// checkout's (`<checkout>/.git`, its coordinator's entry the layout's switch): a hand-made worktree there is refused as one under the
+/// clones directory is, and a pool tree, the coordinator's, and their caches are kept; today's layout leaves `.worktrees/` alone.
+#[test]
+fn in_the_develop_branch_layout_the_worktrees_directory_is_the_pool_s() {
+    let dir = crate::shared::tempdir::TempDir::new("builder-pool-layout");
+    let main = dir.join("m");
+    std::fs::create_dir_all(main.join(".git")).unwrap();
+    let held = |tree: &str, task: &str| Tree {
+        tree: main.join(".worktrees").join(tree),
+        feature: String::new(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    let m = main.to_string_lossy();
+    let at = main.join(".worktrees/coordinator");
+    let ask_at = |cmd: &str| {
+        refusal(
+            cmd,
+            &at.to_string_lossy(),
+            &main,
+            "/h",
+            Path::new("/h/.cache/l7r-cargo-target"),
+        )
+    };
+    // today's shape (no coordinator's entry): `.worktrees/` is no pool's directory
+    write(&main.join(".git"), &[held("b1", "T1")]).unwrap();
+    let add = format!("git -C {m} worktree add --detach {m}/.worktrees/b9 HEAD");
+    assert_eq!(ask_at(&add), None);
+    write(
+        &main.join(".git"),
+        &[
+            held("coordinator", crate::shared::builder_pool::COORDINATOR),
+            held("b1", "T1"),
+        ],
+    )
+    .unwrap();
+    for cmd in [
+        add.clone(),
+        "git worktree add ../b9".to_owned(),
+        format!("git -C {m} worktree add {m}/.clones/c-x"),
+    ] {
+        assert_eq!(ask_at(&cmd), Some(ADD), "{cmd}");
+    }
+    for cmd in [
+        format!("git -C {m} worktree remove --force {m}/.worktrees/b1"),
+        format!("rm -rf {m}/.worktrees/coordinator"),
+        format!("rm -rf {m}/.worktrees"),
+        "rm -rf ~/.cache/l7r-cargo-target/b1".to_owned(),
+    ] {
+        assert_eq!(ask_at(&cmd), Some(REMOVE), "{cmd}");
+    }
+    for cmd in [
+        format!("git -C {m} worktree add --detach /tmp/t013/wt HEAD"),
+        format!("git worktree add {m}/.worktrees"),
+        "rm -rf ~/.cache/l7r-cargo-target/b2".to_owned(),
+    ] {
+        assert_eq!(ask_at(&cmd), None, "{cmd}");
+    }
+}

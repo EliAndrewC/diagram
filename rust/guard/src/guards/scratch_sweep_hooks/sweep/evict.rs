@@ -40,6 +40,8 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use crate::shared::layout::{self, Layout};
+
 use super::cargo::{in_use, BUILT_INTO};
 use super::{bytes, children, newest, Config};
 
@@ -112,16 +114,13 @@ pub(super) fn choose(
     out
 }
 
-/// The names of the pool trees whose build directories the budget never takes (451 T526): in each clone's registry, a held tree, the
+/// The names of the pool trees whose build directories the budget never takes (451 T526): in each registry (each clone's, and the main
+/// checkout's in the develop branch layout, 463 T013 - [`registries`]), a held tree, the
 /// lane's tree, and the first `c.builders` of the rest that are on disk (a handout skips a tree gone from disk), in the registry's order
 /// - where the environment names no count, the clone's own recorded one (`make builders-set`, 461 T161).
 fn kept(c: &Config) -> Vec<String> {
-    let mut clones: Vec<PathBuf> = std::fs::read_dir(&c.clones)
-        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
-        .unwrap_or_default();
-    clones.sort();
     let mut out = Vec::new();
-    for clone in clones {
+    for (clone, common) in registries(c) {
         let mut handed = 0;
         let count = c.builders.unwrap_or_else(|| {
             crate::shared::builder_queue::recorded(
@@ -129,19 +128,46 @@ fn kept(c: &Config) -> Vec<String> {
                 crate::shared::builder_queue::BUILDERS,
             )
         });
+        // the lane's tree by its role's name, wherever the layout makes it (`<clone>-land` today, `.worktrees/land` in the new layout)
+        let land = Layout::from_common(&common).role_tree("land");
         // the registry whole: `read` leaves the lane's tree out (GUARD_EDIT_OK: feature 461 T13 - the lane's holder kept by the sweep)
-        for t in crate::shared::builder_pool::read_all(&clone.join(".git")) {
+        for t in crate::shared::builder_pool::read_all(&common) {
             let Some(name) = t.tree.file_name().map(|n| n.to_string_lossy().into_owned()) else {
                 continue;
             };
             let lane = name.ends_with("-land")
+                || t.tree == land
                 || t.feature == "lane"
                 || t.tasks.iter().any(|k| k == "lane");
-            let within = !lane && t.tree.is_dir() && handed < count;
+            // a reserved holder's tree (the correctness tier's, the coordinator's) is no builder's: kept, and not counted (463 T013)
+            let within = !lane && !t.reserved() && t.tree.is_dir() && handed < count;
             handed += usize::from(within);
             if lane || within || !t.free() {
                 out.push(name);
             }
+        }
+    }
+    out
+}
+
+/// Each registry the sweep keeps trees of, once, with a tree of it (463 T013, FR-008): the main checkout's (`c.mirror`, the develop
+/// branch layout's one registry; today's mirror holds none), then each tree's under the clones directory in name order, each resolved
+/// by the layout resolver - a worktree's `.git` is a file naming its clone's, which `<tree>/.git` read as an empty registry. A
+/// directory with no `.git` of its own is skipped, never resolved upward (to the mirror's). As `builder_pool::pools` walks (463 T004).
+fn registries(c: &Config) -> Vec<(PathBuf, PathBuf)> {
+    let mut dirs: Vec<PathBuf> = std::fs::read_dir(&c.clones)
+        .map(|d| d.filter_map(Result::ok).map(|e| e.path()).collect())
+        .unwrap_or_default();
+    dirs.sort();
+    let mut out: Vec<(PathBuf, PathBuf)> = Vec::new();
+    for dir in std::iter::once(c.mirror.clone()).chain(dirs) {
+        let common = dir
+            .join(".git")
+            .exists()
+            .then(|| layout::common_dir(&dir))
+            .flatten();
+        if let Some(common) = common.filter(|k| out.iter().all(|(_, o)| o != k)) {
+            out.push((dir, common));
         }
     }
     out
@@ -171,8 +197,9 @@ fn head_moved(tree: &Path) -> Option<SystemTime> {
     let dir = if git.is_dir() {
         git
     } else {
+        // a relative `gitdir:` is the `.git` file's directory's (463 T013: `worktree.useRelativePaths`); an absolute one replaces it
         let text = std::fs::read_to_string(&git).ok()?;
-        PathBuf::from(text.trim().strip_prefix("gitdir:")?.trim())
+        tree.join(text.trim().strip_prefix("gitdir:")?.trim())
     };
     let t = std::fs::metadata(dir.join("logs/HEAD"))
         .ok()?

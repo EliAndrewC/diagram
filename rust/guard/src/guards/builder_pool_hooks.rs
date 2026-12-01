@@ -9,7 +9,8 @@
 //! - `git worktree add` of a tree under the clones directory (`<mirror>/.clones/`). The trees the tooling makes there - the
 //!   lane's (`<clone>-land`, once the retired `scripts/land-alone.sh`'s), the tooling landing's (`scripts/land-tooling.sh`), the review's
 //!   (`scripts/gates/review-tree.sh`) and the pool's own - are made inside those programs, which no hook reads: they are exempt by
-//!   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes.
+//!   where the call is made, not by a name a hand command could take. A scratch worktree outside the clones directory passes. In the
+//!   develop branch layout (463 T013, the layout resolver's `Shape::Layout`) the main checkout's `.worktrees/` is refused alike.
 //! - `git worktree remove` or `move` of a pool tree (a move chills its cache as a removal does: measured 2026-11-26, 0.11 s to
 //!   66.5 s), and an `rm` whose operand is a pool tree, its build cache or a directory holding either.
 //!
@@ -27,6 +28,7 @@ use std::path::{Path, PathBuf};
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::builder_pool;
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout::{self, Layout, Shape};
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::shape::shlex;
@@ -81,8 +83,20 @@ pub(crate) fn refusal(
     home: &str,
     cache: &Path,
 ) -> Option<&'static str> {
-    let clones = main.join(".clones");
-    // the registry whole: the lane's tree and its cache are kept as a builder's are (461 T45)
+    let clones = main.join(layout::CLONES);
+    // where the tooling makes trees (463 T013, FR-008): the clones directory, and in the develop branch layout - the layout
+    // resolver's word, the main checkout's registry naming the coordinator's tree - the main checkout's `.worktrees/` as well
+    let trees = Layout::of(main)
+        .filter(|l| l.shape() == Shape::Layout)
+        .map(|l| l.main_checkout().join(layout::WORKTREES));
+    let by_hand = |path: &Path| {
+        [Some(&clones), trees.as_ref()]
+            .into_iter()
+            .flatten()
+            .any(|d| path.starts_with(d) && path != d)
+    };
+    // the registry whole: the lane's tree and its cache are kept as a builder's are (461 T45); the main checkout's registry, the
+    // new layout's one, read first (463 T004)
     let pool = builder_pool::pools_all(&clones);
     walk(cmd, Some(dir), &main.to_string_lossy(), home)
         .targets
@@ -90,7 +104,7 @@ pub(crate) fn refusal(
         .find_map(|t| {
             let path = PathBuf::from(t.path.as_deref()?);
             match verb(&t.head)? {
-                "add" => (path.starts_with(&clones) && path != clones).then_some(ADD),
+                "add" => by_hand(&path).then_some(ADD),
                 "remove" => pool.iter().any(|p| p.tree == path).then_some(REMOVE),
                 _ => pool
                     .iter()
@@ -179,3 +193,4 @@ mod tests;
 // GUARD_EDIT_OK: feature 451 T285 - adding a guard, the builder pool's
 // GUARD_EDIT_OK: feature 461 T45 - the guard reads the registry whole, so the lane's tree and its warm cache are kept
 // GUARD_EDIT_OK: feature 464 T89 - adding an operation, a kill of the lane's runner refused naming make lane-stop NOW=1
+// GUARD_EDIT_OK: feature 463 T013 - the trees' directory read from the layout resolver, the develop branch layout's `.worktrees/` too

@@ -307,3 +307,74 @@ fn each_clone_s_pool_is_counted_apart() {
     let of = ["p1", "p2", "p3", "p4", "q1", "q2", "q3", "q4"];
     assert_eq!(taken(&c, &[], &of), ["p4", "q4"]);
 }
+
+/// 463 T013 (FR-008): in the develop branch layout the one registry is the main checkout's (`<mirror>/.git`, the coordinator's entry
+/// the layout's switch) and its trees stand at `<mirror>/.worktrees/<role>`: the sweep keeps its trees as it keeps a clone's - the
+/// first three builders' on disk, the coordinator's and the lane's (`land`) uncounted - and takes the fourth's. A clone's worktree
+/// beside it (`.git` a file) is its clone's registry, read once.
+#[test]
+fn the_main_checkout_s_registry_is_kept_as_a_clone_s_is() {
+    let (_base, c) = world();
+    let k = &c.cargo;
+    let trees = c.mirror.join(".worktrees");
+    let mut list = Vec::new();
+    for (name, task) in [
+        ("coordinator", crate::shared::builder_pool::COORDINATOR),
+        ("land", ""),
+        ("b1", ""),
+        ("b2", "T1"),
+        ("b3", ""),
+        ("b4", ""),
+    ] {
+        std::fs::create_dir_all(trees.join(name)).unwrap();
+        for p in ["debug/x", "cover-gate/x"] {
+            put(k, &k.join(name).join(p), 40_000, 30);
+        }
+        list.push(crate::shared::builder_pool::Tree {
+            tree: trees.join(name),
+            feature: String::new(),
+            tasks: if task.is_empty() {
+                Vec::new()
+            } else {
+                vec![task.to_owned()]
+            },
+            since: String::new(),
+        });
+    }
+    std::fs::create_dir_all(c.mirror.join(".git")).unwrap();
+    crate::shared::builder_pool::write(&c.mirror.join(".git"), &list).unwrap();
+    let of = ["coordinator", "land", "b1", "b2", "b3", "b4"];
+    assert_eq!(taken(&c, &[], &of), ["b4"]);
+    // a clone's worktree under the clones directory resolves to its clone's registry, counted once with it
+    pool(
+        &c,
+        "busy",
+        &[("p1", false), ("p2", false), ("p3", false), ("p4", false)],
+    );
+    std::fs::write(
+        c.clones.join("p1/.git"),
+        format!(
+            "gitdir: {}/.git/worktrees/p1\n",
+            c.clones.join("busy").display()
+        ),
+    )
+    .unwrap();
+    std::fs::create_dir_all(c.clones.join("busy/.git/worktrees/p1")).unwrap();
+    std::fs::write(c.clones.join("busy/.git/worktrees/p1/commondir"), "../..\n").unwrap();
+    assert_eq!(
+        taken(&c, &[], &["b4", "p1", "p2", "p3", "p4"]),
+        ["b4", "p4"]
+    );
+}
+
+/// A worktree's `.git` file may name its administrative directory relative to itself (`worktree.useRelativePaths`): its HEAD log is
+/// read there, so a tree whose HEAD moved within the knob is active.
+#[test]
+fn a_relative_gitdir_s_head_log_is_read() {
+    let (base, c) = world();
+    let tree = c.clones.join("rel");
+    std::fs::create_dir_all(&tree).unwrap();
+    put(&base, &base.join("admin/rel/logs/HEAD"), 10, 1);
+    std::fs::write(tree.join(".git"), "gitdir: ../../admin/rel\n").unwrap();
+    assert!(super::head_moved(&tree).is_some_and(|t| t >= cutoff()));
+}

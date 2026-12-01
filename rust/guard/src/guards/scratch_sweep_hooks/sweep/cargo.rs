@@ -38,6 +38,8 @@ use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::time::SystemTime;
 
+use crate::shared::layout;
+
 use super::{children, newest, Config};
 
 /// The newest variants of a crate a store always keeps.
@@ -184,12 +186,19 @@ pub(crate) struct Budget {
     pub idle: SystemTime,
 }
 
-/// The names of the trees whose build directories are never removed whole: the mirror's and every clone's; None where the clones
-/// directory cannot be read.
+/// The names of the trees whose build directories are never removed whole: the mirror's and every clone's, and in the develop branch
+/// layout the landing trees' roles (463 T013); None where the clones directory cannot be read, in today's layout.
 pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
-    let clones = std::fs::read_dir(&c.clones).ok()?;
+    // the develop branch layout (463 T013, FR-008), the layout resolver's word on the main checkout: its registered worktrees and its
+    // landing trees' roles are the live trees, so a clones directory gone (or never made) reads as none, not as unread
+    let layout = layout::Layout::of(&c.mirror).filter(|l| l.shape() == layout::Shape::Layout);
+    let clones = match std::fs::read_dir(&c.clones) {
+        Ok(d) => d.flatten().collect(),
+        Err(_) if layout.is_some() => Vec::new(),
+        Err(_) => return None,
+    };
     let mut names: Vec<String> = clones
-        .flatten()
+        .iter()
         .filter(|e| e.file_type().is_ok_and(|t| t.is_dir()))
         .map(|e| e.file_name().to_string_lossy().into_owned())
         .collect();
@@ -198,6 +207,14 @@ pub(super) fn trees(c: &Config) -> Option<Vec<String>> {
         .flat_map(|n| LANDING.iter().map(move |s| format!("{n}{s}")))
         .collect();
     names.extend(tooling);
+    // the same landing trees made at their roles under `.worktrees/` (`land`, `tooling`, `land-tooling`), whether or not on disk
+    names.extend(layout.iter().flat_map(|l| {
+        LANDING.iter().filter_map(|s| {
+            l.role_tree(s.trim_start_matches('-'))
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+        })
+    }));
     names.extend(
         c.mirror
             .file_name()

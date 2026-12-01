@@ -423,3 +423,36 @@ fn past_the_budget_a_profile_taken_whole_lists_none_of_its_variants() {
         2
     );
 }
+
+/// 463 T013 (FR-008): in the develop branch layout (the main checkout's registry naming the coordinator's tree) the live trees are
+/// the main checkout's registered worktrees and its landing trees' roles (`land`, `tooling`, `land-tooling`), so with no clones
+/// directory a dead build directory still goes whole; in today's layout that clones directory unread keeps everything.
+#[test]
+fn in_the_develop_branch_layout_the_main_checkout_names_the_live_trees() {
+    let (base, mut c) = world();
+    let k = c.cargo.clone();
+    c.clones = base.join("no-clones");
+    c.mirror = base.join("diagram");
+    let gone = base.join("nowhere");
+    for name in ["b1", "land", "tooling", "land-tooling", "dead"] {
+        built_from(&k, &k.join(name), &gone.join(name), 9);
+    }
+    // today's shape: the mirror's registry holds no coordinator, and no clones directory reads - nothing taken whole
+    std::fs::create_dir_all(c.mirror.join(".git/worktrees/b1")).unwrap();
+    let b1 = c.mirror.join(".worktrees/b1");
+    std::fs::create_dir_all(&b1).unwrap();
+    std::fs::write(
+        c.mirror.join(".git/worktrees/b1/gitdir"),
+        format!("{}/.git\n", b1.display()),
+    )
+    .unwrap();
+    assert!(names(&plan(&c, cutoff(), &[], within()), &c).is_empty());
+    let coordinator = crate::shared::builder_pool::Tree {
+        tree: c.mirror.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&c.mirror.join(".git"), &[coordinator]).unwrap();
+    assert_eq!(names(&plan(&c, cutoff(), &[], within()), &c), ["dead"]);
+}
