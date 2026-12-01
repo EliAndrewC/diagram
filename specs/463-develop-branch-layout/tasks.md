@@ -202,3 +202,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T83 scripts/container/setup-dev-env.sh has no test suite: its git-config section's main checkout, now read from l7r-gate.sh layout main-checkout with a fallback to its own tree (463 T069), runs untested in either shape; a seam to run that section alone (no apt, no sudo) and a case for each shape
       research: rendering
+- [ ] T84 verify-gate.log's writers read where verify_wait.sh now does: scripts/gates/review-tree.sh (ln -sfn at $ROOT/.git/verify-gate.log, line 219; T070's file) and one-gate.sh's message write the link in `l7r-gate.sh layout common`, the dir T074's verify_wait.sh reads - same place in the clone, but a worktree's .git is a file in the develop branch layout; check at T070's landing, else file the writer's switch
+      research: rendering

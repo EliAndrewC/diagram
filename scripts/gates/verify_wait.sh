@@ -10,8 +10,10 @@
 #
 # Exit 0 green, 1 red or not green, 3 no gate log, 4 timed out (90 min), 5 the gate's writer is gone with no verdict.
 set -uo pipefail
-root=$(git rev-parse --show-toplevel)
-link="$root/.git/verify-gate.log"
+# THE LINK IS IN THE GIT COMMON DIRECTORY, the layout resolver's answer (feature 463 T074, plan D2; `l7r-gate.sh layout`, T076):
+# `<clone>/.git` today, as before; `/diagram/.git` in the develop branch layout, where the coordinator's worktree's `.git` is a file.
+common=$("$(dirname "${BASH_SOURCE[0]}")/l7r-gate.sh" layout common) || { echo "verify-wait: not in a git tree"; exit 3; }
+link="$common/verify-gate.log"
 log=$(readlink -f "$link" 2>/dev/null || true)
 if [ -z "$log" ] || [ ! -f "$log" ]; then
   echo "verify-wait: no gate log at $link - start one with make verify"

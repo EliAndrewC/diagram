@@ -3,7 +3,8 @@
 #
 #   scripts/pages/pull-queue.sh <n>
 #
-# A local `git pull` from `.clones/<this clone>-<n>` - never a push. The pages this feature regenerates are then
+# A local `git pull` from the queue's tree - `.clones/<the clone>-<n>` today, `.worktrees/queue-<n>` in the develop branch
+# layout (feature 463 T074) - never a push. The pages this feature regenerates are then
 # REBUILT, always, never merged by hand (plan review): a conflict in one of them takes this side and is rebuilt; a
 # conflict anywhere else stops here for a person; and whether or not the merge was clean, `make glossary` and `make
 # record` run after it and whatever they change is committed (since feature 301 `make record` builds the site, which is
@@ -13,8 +14,13 @@ set -euo pipefail
 N=${1:-}
 [ -n "$N" ] || { echo "usage: pull-queue.sh <n>" >&2; exit 2; }
 ROOT=$(git rev-parse --show-toplevel)
-Q="$(dirname "$ROOT")/$(basename "$ROOT")-$N"
-[ -d "$Q/.git" ] || { echo "pull-queue: no queue clone at $Q" >&2; exit 2; }
+# WHERE THE QUEUE IS, the layout resolver's answer (feature 463 T074, plan D2 and D8; `l7r-gate.sh layout`, T076): today the clone
+# `<clone>-<n>` beside the session clone, in the develop branch layout the worktree `<checkout>/.worktrees/queue-<n>`, whose `.git`
+# is a file - so the test is that a tree stands there, never that its `.git` is a directory.
+LAYOUT="$(dirname "${BASH_SOURCE[0]}")/../gates/l7r-gate.sh"
+if [ "$("$LAYOUT" layout shape)" = layout ]; then ROLE="queue-$N"; else ROLE="$N"; fi
+Q=$("$LAYOUT" layout role-tree "$ROLE")
+[ -e "$Q/.git" ] || { echo "pull-queue: no queue tree at $Q" >&2; exit 2; }
 # the check briefs a queue's write session generates are left untracked by the sessions that run them (queue 2 of
 # feature 265, the first pull-back); they are the queue's record, so a finished queue's are committed here
 # (-uall: without it a new untracked directory is listed as `?? specs/`, never as the brief inside it)
@@ -29,7 +35,10 @@ fi
 # of answered quote-checks came back owed. Before the pull, each of the queue's records is merged in - a unit this
 # clone never answered is copied, one both answered keeps every fingerprint either answered and the newer record.
 # (feature 449 T87: the merge is `l7r-gate record merge-answers`, one writer of the answer store, by atomic rename.)
-"$(dirname "${BASH_SOURCE[0]}")/../gates/l7r-gate.sh" record merge-answers "$Q" "$ROOT"
+# A queue WORKTREE shares this tree's git common directory, and so its answer store: nothing to merge (463 T074, D8).
+if [ "$(cd "$Q" && "$LAYOUT" layout common)" != "$("$LAYOUT" layout common)" ]; then
+  "$LAYOUT" record merge-answers "$Q" "$ROOT"
+fi
 # the files this feature regenerates - rebuilt below, so either side of a conflict in them will do
 GENERATED='(^|/)research/[^/]+\.html$|(^|/)research/site/|(^|/)research/SOURCES\.html$|(^|/)assets/glossary\.(json|js)$|(^|/)research/assets/glossary'
 # the run and bypass logs are NOT in it: nothing rebuilds them, so taking one side would lose the other's entry
