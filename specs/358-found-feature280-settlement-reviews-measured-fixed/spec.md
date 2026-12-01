@@ -130,7 +130,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
       43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's throwaway test). None is more than `1 ft` from
       the inset. Pond 12 side 1 (a short side, 113.5 ft, observed 2026-12-01, method: T01's throwaway test) has no straight
       run, its two corners' arcs meeting: reported here by name (E2), and how it stands to the closing test is E3.
-    - The rows: 24,540 crowns on a side's straight run, in 7 rows at offsets 3.135 to 40.750 ft, each row's range exactly its
+    - The rows: today's rows are crowns stationed along an offset ring, not drawn loops, so each crown is measured against its
+      row's offset (plan M2's reading of "each mulberry row loop", the drafter's, not the entry's). 24,540 crowns on a side's straight run, in 7 rows at offsets 3.135 to 40.750 ft, each row's range exactly its
       offset on long sides and short (observed 2026-12-01, method: T01's throwaway test); none is more than `1 ft` off. The
       118 crowns whose nearest point of the parcel's line is a corner, all at reflex corners of merged pairs, each stand on
       their row's offset from their own side's line (largest residual 0.000 ft, observed 2026-12-01, method: T01's throwaway
@@ -148,8 +149,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   MUST NOT read it as a cap stuck on a pipe - the glyph-check as this item's judge is the drafter's choice, not the entry's.
   A column creek's mouth on the drain is judged by its drawn end, and neither closes nor builds this item (PE2, the Exceptions
   section).
-  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R2; the same run, commit and throwaway test as
-    FR-003's, reading every channel whose end lies within its own half width plus the drain's of the drain's centerline: 8
+  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R2; on Kuwabata, the one polder map, as Today's
+    engine records; the same run, commit and throwaway test as FR-003's, reading every channel whose end lies within its own half width plus the drain's of the drain's centerline: 8
     joints). Both toes, `w_toe` and `e_toe`, end 0.000 ft from the drain's end and 0.000 ft from its centerline, each drawn
     6.202 ft wide against the drain's 6.202 ft (observed 2026-12-01, method: T01's throwaway test): the ring's corner is one
     continuous channel. The `outfall_join` is reported, not judged.
@@ -214,7 +215,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   purpose, so the cap reaches the line and no farther (the claim at `ditches`, `rust/phases/src/field/polder.rs`; 0019's
   drawing page, `#creek-mouth-on-ring-canal`: "Its end is drawn to the ring canal's middle line and no farther"). A mouth
   whose drawn end stops more than `0.1 ft` (GUESS, M3's tolerance) short is recorded by name with its figures and position
-  and read by a `glyph-check` at 7x: a gap read is a defect, fixed in this work; a gap no reader sees is not one, and the
+  and read by a `glyph-check` at 7x: a gap read is a defect, fixed in this work, deferred only where its fix is judged an
+  overhaul and then with the measurement, the mechanism, the sketch and a named destination (plan M3); a gap no reader sees is not one, and the
   claim at `ditches` is restated to what is drawn (XIV). The creek mouths neither close nor build FR-006; the toes alone do.
 - **E3** (FR-003, the drafter's reading of the 2026-12-01 re-measurement, for `spec-fidelity` to rule on): FR-003's closing
   test is read over each side's straight run, as FR-003 words its measure ("along each side"), so two things R1 records stand
