@@ -150,3 +150,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T92 the shared research claims sheet and its lock are still read under /diagram/.clones/ by three readers: pages/research_claims.rs SHEET (T058 left it), reviews/ledger_passes/trace.rs DEFAULT_SHEET (T061 left it) and the Makefile. migration.md says the sheet moves with T18, but T18 did not move it. Move the sheet to its new-layout home, per D1, and switch all three readers in one unit so they never disagree
       research: rendering
+- [ ] T93 tree/src/state.rs second_red_gate: a builder, -land or -check tree's second red make done is owed in that tree's OWN git dir (owed_dir -> dir_of, .git/worktrees/<tree>/arbiter-owed.json), which no reader of arbiter-owed.json (checks::common_dir, the common dir) reads - so its tripwire never fires; 463 T066 kept today's rule and moved only the coordinator's to the common dir; decide whether every tree's (lane's stand-down aside) should owe in the common dir
+      research: rendering

@@ -5,6 +5,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use l7r_shared::layout;
 use l7r_shared::log::civil;
 use serde_json::{json, Value};
 
@@ -33,6 +34,9 @@ impl State {
 }
 
 /// Where the record lives for this checkout: a worktree's `.git` is a file naming its own git directory, so two worktrees of one repository never share a record.
+/// Deliberately the tree's OWN git directory and not the layout resolver's common one (463 T066): `make`'s gate files
+/// (`--absolute-git-dir`) and the pair guard's `own_git_dir` read the record there, so in the develop branch layout the
+/// coordinator's is `/diagram/.git/worktrees/coordinator/verification-state.json` (moving the clone's record at the migration: T91).
 fn state_file(root: &Path) -> PathBuf {
     let dotgit = root.join(".git");
     let text = std::fs::read_to_string(&dotgit).unwrap_or_default();
@@ -40,6 +44,18 @@ fn state_file(root: &Path) -> PathBuf {
         Some(rest) => root.join(rest.trim()).join(NAME),
         None => dotgit.join(NAME),
     }
+}
+
+/// Where a second red gate is owed (463 T066, FR-008): the git common directory for the coordinator's tree, where every reader of
+/// `arbiter-owed.json` (`checks::common_dir`) looks - today the clone, whose own git directory IS the common one, so its answer is
+/// unchanged; in the develop branch layout `/diagram/.worktrees/coordinator`, whose own is `.git/worktrees/coordinator`, where a
+/// row would be read by nobody. Any other tree keeps today's rule, its own git directory ([`dir_of`]). Which tree is the
+/// coordinator's is the resolver's word (the registry's entry, else the common directory's parent), never a name.
+fn owed_dir(root: &Path) -> PathBuf {
+    let here = std::fs::canonicalize(root).ok();
+    layout::Layout::of(root)
+        .filter(|l| here.is_some() && std::fs::canonicalize(l.coordinator()).ok() == here)
+        .map_or_else(|| dir_of(root), |l| l.common().to_path_buf())
 }
 
 fn dir_of(root: &Path) -> PathBuf {
@@ -117,7 +133,7 @@ fn second_red_gate(root: &Path, now: f64, run: &Run) -> Result<(), String> {
             row["tasks"] = json!(tasks);
         }
     }
-    l7r_shared::checks::with_owed(&dir_of(root), &mut |owed| {
+    l7r_shared::checks::with_owed(&owed_dir(root), &mut |owed| {
         if let Some(map) = owed.as_object_mut() {
             map.insert(trigger.clone(), row.clone());
         }
@@ -178,7 +194,11 @@ fn lane_run(root: &Path, run: &Run) -> bool {
     if run.batch.is_empty() {
         return false;
     }
-    let common = l7r_shared::checks::common_dir(root);
+    // the common directory from the files, through the layout resolver (463 T066): the clone's `.git` today, `/diagram/.git` from
+    // `/diagram/.worktrees/land` in the new layout; none where no repository stands above, and so no lane
+    let Some(common) = layout::common_dir(root) else {
+        return false;
+    };
     let here = std::fs::canonicalize(root).unwrap_or_default();
     let in_tree = l7r_shared::builder_pool::read_all(&common)
         .iter()

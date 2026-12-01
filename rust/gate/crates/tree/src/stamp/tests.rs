@@ -5,7 +5,8 @@ use std::process::Command;
 
 use super::{
     answer, area_files, area_named, cli, coverage_sources, exclusions, hash_files, in_raw_area,
-    listing, matches, record, salt, selftest, selftest_in, selftest_reply, Rule, GATE_RECIPE,
+    listing, matches, record, salt, selftest, selftest_in, selftest_reply, stamp_path, Rule,
+    GATE_RECIPE,
 };
 
 fn repo(tag: &str) -> l7r_shared::tempdir::TempDir {
@@ -490,5 +491,58 @@ fn the_self_test_passes_on_the_real_id_and_fails_on_a_wrong_row() {
     assert_eq!(
         (refused.code, refused.stderr.as_str()),
         (1, "gate-stamp selftest: why\n")
+    );
+}
+
+/// The develop branch layout from files alone (feature 463 T066, FR-008): `<dir>/.git` the common directory, the registry naming
+/// `<dir>/.worktrees/coordinator` the coordinator's tree, and each role's tree a worktree whose `.git` FILE names its git directory,
+/// whose `commondir` names the common one - no git repository behind it, so only a reader of the files finds the common directory.
+fn layout_world(dir: &Path) -> PathBuf {
+    let common = dir.join(".git");
+    for role in ["coordinator", "b1"] {
+        put(dir, &format!(".git/worktrees/{role}/commondir"), "../..\n");
+        let gitdir = common.join("worktrees").join(role);
+        put(
+            dir,
+            &format!(".worktrees/{role}/.git"),
+            &format!("gitdir: {}\n", gitdir.display()),
+        );
+    }
+    let coordinator = l7r_shared::builder_pool::Tree {
+        tree: dir.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: "2026-12-01T00:00:00Z".to_owned(),
+    };
+    l7r_shared::builder_pool::write(&common, &[coordinator]).unwrap();
+    std::fs::canonicalize(common).unwrap()
+}
+
+/// Feature 463 T066 (FR-008): in the develop branch layout every tree's green stamps are the checkout's common directory's, the
+/// coordinator's and a builder's alike, so a key one tree went green at is the other's too (451 T304's sharing) - read from the
+/// files, as the resolver reads them, with no git asked; and in today's shape the clone's own `.git`, as before.
+#[test]
+fn in_the_new_layout_every_tree_keeps_its_stamps_in_the_checkout_s_common_directory() {
+    let dir = l7r_shared::tempdir::TempDir::new("gate-stamp-layout");
+    let common = layout_world(&dir);
+    let diagram = area_named("diagram").unwrap();
+    let want = (
+        Some(l7r_shared::layout::Shape::Layout),
+        Some(common.join("gate-green-diagram")),
+    );
+    for role in ["coordinator", "b1"] {
+        let tree = dir.join(".worktrees").join(role);
+        let shape = l7r_shared::layout::Layout::of(&tree).map(|l| l.shape());
+        let got = (shape, stamp_path(&tree, diagram));
+        assert_eq!(got, want, "{role}");
+    }
+    let today = repo("stamp-today");
+    assert_eq!(
+        stamp_path(&today, diagram),
+        Some(
+            std::fs::canonicalize(today.join(".git"))
+                .unwrap()
+                .join("gate-green-diagram")
+        )
     );
 }

@@ -4,8 +4,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use super::{
-    already_verified, cli, read, record, second_red_gate, state_file, utc, write, Run, FAILED,
-    GREEN,
+    already_verified, cli, lane_run, read, record, second_red_gate, state_file, utc, write, Run,
+    FAILED, GREEN,
 };
 
 fn git(dir: &Path, args: &[&str]) {
@@ -327,4 +327,82 @@ mod lane {
         lane_tree(&dir, &other_tree);
         assert!(owed_after_two_reds(&dir, "b2", me));
     }
+}
+
+/// THE DEVELOP BRANCH LAYOUT (feature 463 T066, FR-008), from files alone: `<dir>/.git` the common directory; `.worktrees/<role>`
+/// each a worktree whose `.git` FILE names its own git directory, whose `commondir` names the common one; the registry naming the
+/// coordinator's tree and the lane's. The common directory, canonical, is the answer.
+fn layout_world(dir: &Path) -> PathBuf {
+    use l7r_shared::builder_pool::{self, Tree, COORDINATOR, LANE};
+    let common = dir.join(".git");
+    for role in ["coordinator", "b1", "land"] {
+        put(dir, &format!(".git/worktrees/{role}/commondir"), "../..\n");
+        let gitdir = common.join("worktrees").join(role);
+        put(
+            dir,
+            &format!(".worktrees/{role}/.git"),
+            &format!("gitdir: {}\n", gitdir.display()),
+        );
+    }
+    let held = |role: &str, by: &str| Tree {
+        tree: dir.join(".worktrees").join(role),
+        feature: String::new(),
+        tasks: vec![by.to_owned()],
+        since: "2026-12-01T00:00:00Z".to_owned(),
+    };
+    builder_pool::write(
+        &common,
+        &[held("coordinator", COORDINATOR), held("land", LANE)],
+    )
+    .unwrap();
+    std::fs::canonicalize(common).unwrap()
+}
+
+/// Feature 463 T066 (FR-008; T059's T91): in the new layout each tree keeps its OWN record, as `make`'s `--absolute-git-dir` files
+/// and the pair guard's `own_git_dir` read it - the coordinator's under `.git/worktrees/coordinator`, never the common directory -
+/// but the coordinator's second red gate is owed where every reader of `arbiter-owed.json` looks, the common directory, as the
+/// clone's is today; a builder's tree keeps today's rule, its own git directory.
+#[test]
+fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_directory() {
+    let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout");
+    let common = layout_world(&dir);
+    let coordinator = dir.join(".worktrees/coordinator");
+    let b1 = dir.join(".worktrees/b1");
+    assert_eq!(
+        state_file(&coordinator),
+        common.join("worktrees/coordinator/verification-state.json")
+    );
+    assert_eq!(
+        state_file(&b1),
+        common.join("worktrees/b1/verification-state.json")
+    );
+    second_red_gate(&coordinator, 0.0, &Run::default()).unwrap();
+    assert!(common.join("arbiter-owed.json").is_file());
+    assert!(!common
+        .join("worktrees/coordinator/arbiter-owed.json")
+        .exists());
+    second_red_gate(&b1, 0.0, &Run::default()).unwrap();
+    assert!(common.join("worktrees/b1/arbiter-owed.json").is_file());
+}
+
+/// Feature 463 T066 (FR-008): the lane's stand-down reads the registry, the lane's log and its lock from the common directory in the
+/// new layout too: a run in `.worktrees/land` with its batch open is the lane's; the same run in a builder's tree, or where no
+/// repository stands, is not.
+#[test]
+fn in_the_new_layout_the_lane_s_run_is_known_from_its_tree() {
+    let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout-lane");
+    let common = layout_world(&dir);
+    put(
+        &common,
+        "l7r-lane/lane.jsonl",
+        r#"{"event":"batch","batch":"b1","changes":["c1"]}"#,
+    );
+    let run = Run {
+        batch: "b1".to_owned(),
+        ..Run::default()
+    };
+    assert!(lane_run(&dir.join(".worktrees/land"), &run));
+    assert!(!lane_run(&dir.join(".worktrees/b1"), &run));
+    let bare = l7r_shared::tempdir::TempDir::new("gate-state-no-repository");
+    assert!(!lane_run(&bare, &run));
 }
