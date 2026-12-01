@@ -20,15 +20,19 @@ const GATE_POLL_S: u64 = 1;
 /// refused (`GATE REFUSED: a make done is already running`), the refusal read as a red placed on no change and bisected, and the old
 /// gate's lint of a tree moved under it was read as the prefixes' reds. Waited, not killed: the gate ends by itself and no output of
 /// it is read; the wait is minutes, the cost of a restart mid-attempt.
-fn gate_left(l: &Lane, id: &str) -> Result<(), String> {
+pub(super) fn gate_left(l: &Lane, id: &str, wait_s: f64) -> Result<(), String> {
     let Some(t) = l7r_shared::builder_pool::read_all(l.common)
         .into_iter()
         .find(l7r_shared::builder_pool::Tree::lane)
     else {
         return Ok(());
     };
-    let dir = super::git(&t.tree, &["rev-parse", "--absolute-git-dir"]).1;
-    let dir = PathBuf::from(dir.trim());
+    let dir = super::gate_lock::git_dir(&t.tree, wait_s, &|| {
+        super::git(&t.tree, &["rev-parse", "--absolute-git-dir"])
+    })
+    .map_err(|e| {
+        format!("lane: batch {id}: {e} - the tree is not brought while a gate may hold it")
+    })?;
     let mut said = false;
     while let Some(pid) = l7r_gate_tree::lock::holder(&dir, Path::new("/proc")) {
         if !said {
@@ -44,7 +48,7 @@ fn gate_left(l: &Lane, id: &str) -> Result<(), String> {
 /// The tree brought to `origin/main` for batch `id` (T13's `builder-tree lane`), nothing built - once no killed runner's gate holds
 /// it ([`gate_left`]).
 pub(super) fn reset(l: &Lane, id: &str) -> Result<PathBuf, String> {
-    gate_left(l, id)?;
+    gate_left(l, id, super::gate_lock::GIT_DIR_WAIT_S)?;
     let brought = l7r_gate_task::builder_tree::cli(&["lane".to_owned()], &l.clone_dir());
     if brought.code != 0 {
         return Err(format!("lane: batch {id}: {}", brought.stderr.trim()));

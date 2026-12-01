@@ -8,12 +8,20 @@ use super::*;
 
 /// The gate lock's refusal as a stand-in step: with a counter file `<name>` in the common directory, each run takes one off it, and
 /// the run that finds it at 0 is refused as `l7r_gate_tree::lock` refuses one - first starting a live stand-in gate (`/bin/sh` run
-/// as `<common>/make -c 'sleep 2; :' done`, which the lock reads as a running `make done`) and naming it in the tree's
-/// `gate.lock`, unless a `lock-dead` file says no gate is left to hold it.
+/// as `<common>/make -c <holder> done`, which the lock reads as a running `make done`), unless a `lock-dead` file says no gate is
+/// left to hold it. The stand-in names ITSELF in the tree's `gate.lock` once it runs as that make, and the refusal waits for the
+/// lock to name it; it lives until the lane's log holds one `again` line (the runner read it live) or `beside` line (the gate
+/// beside a review dropped) more than when it started, or 60 s. WHY (462 T637): it was started in the background, named by `$!` and given `sleep 2` to live, so under load the runner
+/// could read the lock before the forked shell had become the make - read 36 ms after the lock was written and not live, the
+/// test's one red of 16 whole-crate runs at 4 copies at once beside 8 busy loops (observed 2026-12-01) - and a read past 2 s would
+/// have found it gone.
 pub(super) fn lock_lines(name: &str) -> String {
+    let holder = r#"a=$$(grep -cE "\"event\":\"(again|beside)\"" "$$2"); echo "{\"pid\": $$$$, \"t\": 0}" > "$$1.tmp" && mv "$$1.tmp" "$$1"; i=0; while [ "$$(grep -cE "\"event\":\"(again|beside)\"" "$$2")" = "$$a" ] && [ $$i -lt 600 ]; do sleep 0.1; i=$$((i+1)); done"#;
+    let start = r#"g=$$(git rev-parse --absolute-git-dir); rm -f "$$g/gate.lock"; ln -sf /bin/sh "$$c/make"; "$$c/make" -c '@HOLDER@' done "$$g/gate.lock" "$$c/l7r-lane/lane.jsonl" >/dev/null 2>&1 & i=0; until [ -s "$$g/gate.lock" ] || [ $$i -ge 3000 ]; do sleep 0.01; i=$$((i+1)); done"#;
     format!(
         "\t{}\n",
-        r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/@NAME@" ]; then n=$$(cat "$$c/@NAME@"); echo $$((n-1)) > "$$c/@NAME@"; if [ "$$n" -eq 0 ]; then if [ ! -f "$$c/lock-dead" ]; then ln -sf /bin/sh "$$c/make"; "$$c/make" -c 'sleep 2; :' done >/dev/null 2>&1 & echo "{\"pid\": $$!, \"t\": 0}" > "$$(git rev-parse --absolute-git-dir)/gate.lock"; fi; echo 'GATE REFUSED: a `make done` is already running in this clone (pid 1, started 01:24:48): two gates on one tree write the same maps and coverage files and fail together (feature 375 follow-up). Wait for its notification, or stop it first.' >&2; exit 1; fi; fi"#
+        r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/@NAME@" ]; then n=$$(cat "$$c/@NAME@"); echo $$((n-1)) > "$$c/@NAME@"; if [ "$$n" -eq 0 ]; then if [ ! -f "$$c/lock-dead" ]; then @START@; fi; echo 'GATE REFUSED: a `make done` is already running in this clone (pid 1, started 01:24:48): two gates on one tree write the same maps and coverage files and fail together (feature 375 follow-up). Wait for its notification, or stop it first.' >&2; exit 1; fi; fi"#
+            .replace("@START@", &start.replace("@HOLDER@", holder))
             .replace("@NAME@", name)
     )
 }
