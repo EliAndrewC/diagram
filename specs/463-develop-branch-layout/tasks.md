@@ -178,3 +178,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T106 the claims-file guard (rust/guard/src/guards/claims_file_hooks.rs) fires on a mention: a make task-add whose quoted TITLE named the sheet's file and the word cp was refused (463 T102's builder, 2026-12-01), against the root CLAUDE.md's match invocations, not mentions; a red test of that command first, then read the sheet's path only outside a quoted argument
       research: rendering
+- [ ] T107 (waits: T030 lands) step 8's claims-sheet move: run 'make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"' from the clone (463 T104's command; its report .git/l7r-reports/463-T104.md), with THEN the place-2 registry write that makes the new layout live, so the sheet moves and the switch happens under one lock; T99's checklist names it at its place in the order
+      research: rendering
