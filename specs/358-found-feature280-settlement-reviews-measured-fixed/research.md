@@ -18,7 +18,8 @@ rice), crop mulberry; 7 rows to the bank, at offsets 3.135, 9.404, 15.673, 21.94
 `a`), measured from the parcel side's line: 230 figures over the 22 ponds, range 43.884 to 43.884 ft
 (observed 2026-12-01, method: T01's throwaway test), median 43.884, against the inset 43.884 - the bank is the inset on every straight run, long sides and
 short alike (each pond's range, median and each side's two figures, marked long or short, are in the run's output,
-`measure/t01-kuwabata-output.txt`). Off by more than `1 ft`: none.
+`measure/t01-kuwabata-output.txt`). Off by more than `1 ft`: none. Those 230 are T01's run, without pond 12 side 1's meeting
+point; with it (below), 232 figures, the same range and median.
 
 - **No straight run (E2, named, not excepted):** one side, pond 12 side 1 (a short side, 113.5 ft,
   observed 2026-12-01, method: T01's throwaway test): its two corners' rounding
