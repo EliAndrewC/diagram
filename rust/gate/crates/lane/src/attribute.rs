@@ -627,11 +627,9 @@ pub fn refusal(reds: &[Red], changes: &[Change]) -> Refusal {
         return Refusal::Unnamed(unnamed);
     }
     // A FILING'S WAIT (462 T636): a change every row naming which is a filing waits, the rows' commands named, never ejected
-    for i in 0..changes.len() {
-        let naming: Vec<&(&Red, &String)> = rows
-            .iter()
-            .filter(|(r, _)| touches(r, &changes[i]))
-            .collect();
+    for (i, change) in changes.iter().enumerate() {
+        let naming: Vec<&(&Red, &String)> =
+            rows.iter().filter(|(r, _)| touches(r, change)).collect();
         if naming.is_empty() || !naming.iter().all(|(_, t)| filing(t)) {
             continue;
         }
