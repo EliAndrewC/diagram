@@ -231,7 +231,10 @@ pub(super) fn held(quote: char, body: &str, programs: &mut Vec<Program>) -> Stri
 
 /// A segment as its command wrote it, for a message (451 T417): every stand-in shown as the character it holds, quotes too.
 pub(super) fn shown(seg: &str) -> String {
-    seg.chars().map(|c| stood_for(c).unwrap_or(c)).collect()
+    super::marks::unmarked(seg)
+        .chars()
+        .map(|c| stood_for(c).unwrap_or(c))
+        .collect()
 }
 
 /// A word as the shell reads it where the walk reads a place (451 T83): a held body's characters back and its quotes off.
@@ -252,8 +255,9 @@ pub(super) fn unheld(word: &str) -> std::borrow::Cow<'_, str> {
 /// README's place (`readme_hooks`), a write's tool (make-only, gate-write) and every message judge the text they judged; a
 /// stand-in outside a held word, an arithmetic's (`split::arithmetic`), shown as the character it hides.
 pub(super) fn blanked(seg: &str) -> std::borrow::Cow<'_, str> {
+    let seg = super::marks::unmarked(seg); // 467 T18: a bare read's split marks, `py_c`'s alone
     if !seg.chars().any(|c| stood_for(c).is_some()) {
-        return std::borrow::Cow::Borrowed(seg);
+        return seg;
     }
     let (mut text, mut open) = (String::with_capacity(seg.len()), None);
     for c in seg.chars() {

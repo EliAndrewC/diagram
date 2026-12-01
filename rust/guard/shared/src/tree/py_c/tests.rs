@@ -465,10 +465,9 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
         format!("read D; python3 -c {p} a $D/x"),                       // a word nothing is known of
         format!("python3 -c {p} a $(cat w)"),                           // a word led by a substitution
         format!("python3 -c {p} a > /tmp/q/a"),                         // the redirect is no word: an index past the words
-        format!("for f in Seeing*; do python3 -c {p} $f /tmp/q/$f.txt; done"), // a glob's value before it, bash's split shifting it
-        format!("for f in 0005*; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done"), // bx#58694's, though its matches hold no blank
-        format!("for f in 0053-*; do python3 -c {p} \"$f\" /tmp/q/txt/$f.txt; done"), // quoted, which the walk cannot see (T140)
         format!("for f in \"a b\"; do python3 -c {p} $f /tmp/q/a; done"), // a loop's value with a blank, `bind`'s `a_b`
+        format!("for f in a*{{b,c}}; do python3 -c {p} $f /tmp/q/a; done"), // a loop's value with a brace, never expanded here
+        format!("X='a *'; python3 -c {p} $X /tmp/q/a"),                 // an environment's value split and globbed
         format!("read f; python3 -c {p} $f /tmp/q/a"),                  // a value read from input
         "python3 -c \"import sys; open(sys.argv[0],'w').write('x')\" /tmp/q/a".to_owned(), // the `-c` itself
         "python3 -c \"import sys; open(sys.argv[1],'w').write('x'); open('y','w')\" /tmp/q/a".to_owned(), // another write
@@ -494,6 +493,96 @@ fn an_argv_write_the_walk_cannot_bind_keeps_heads_reading() {
     }
 }
 
+/// 467 T18 (462 T140, 451 T140; found by T89, 2026-11-21): the walk keeps a word's quoting for the binding. A quoted `"$f"` is one
+/// word whatever its loop's value - ux#2209's and bx#54240's `for f in 0053-*; do python3 -I -c "...open(sys.argv[2],'w')..." "$f"
+/// "<scratchpad>/txt/${f%.html}.txt"; done`, each refused standing in the mirror at HEAD - and so is a quoted value read from input;
+/// a bare `$f` over a glob is one word where the glob, expanded where the shell stands, matches no name with a blank (bx#58694's
+/// `0005*` in `research/questions`, and T79's probe #2), and splits where one does (`Seeing from Above.pdf`, T89's `/tmp/t89/split`);
+/// a bare loop value with a blank splits, and a typed `_` is no blank.
+#[test]
+fn a_quoted_word_is_one_word_and_a_bare_glob_splits_only_on_a_blank_name() {
+    let d = crate::tempdir::TempDir::new("guard-t18");
+    let main = d.path().to_string_lossy().into_owned();
+    let (q, blank) = (format!("{main}/q"), format!("{main}/b"));
+    for (dir, names) in [
+        (&q, ["0053-a.html", "0005-x.html", "c.html"]),
+        (
+            &blank,
+            ["0053-a b.html", "0005 x.html", "Seeing from Above.pdf"],
+        ),
+    ] {
+        std::fs::create_dir_all(dir).unwrap();
+        for n in names {
+            std::fs::write(format!("{dir}/{n}"), "").unwrap();
+        }
+    }
+    let walked = |cmd: &str| -> Vec<(Option<String>, &'static str, &'static str)> {
+        crate::tree::walk_judged(cmd, Some(&main), &main, "/h")
+            .targets
+            .into_iter()
+            .filter(|t| t.how != "read")
+            .map(|t| (t.path, t.class, t.how))
+            .collect()
+    };
+    let p = "\"import sys; open(sys.argv[2],'w').write('x')\"";
+    let looped = placed(None, "elsewhere", "named");
+    let scratch = placed(Some("/tmp/q/a.txt"), "elsewhere", "named");
+    let head = placed(Some(&blank), "main", "shell"); // HEAD's reading, a write where the shell stands
+    let mut cases = Vec::new();
+    for dir in [&q, &blank] {
+        // ux#2209's and bx#54240's shape: quoted, one word, wherever its glob's matches hold a blank
+        cases.push((format!("cd {dir}; for f in 0053-*; do python3 -I -c {p} \"$f\" \"/tmp/q/txt/${{f%.html}}.txt\"; done"), &looped));
+        cases.push((
+            format!("cd {dir}; read f; python3 -I -c {p} \"$f\" /tmp/q/a.txt"),
+            &scratch,
+        ));
+        cases.push((
+            format!("cd {dir}; for f in \"a b\"; do python3 -I -c {p} \"$f\" /tmp/q/a.txt; done"),
+            &scratch,
+        ));
+    }
+    // bx#58694's and T79's probe #2: a bare `$f` over a glob whose matches hold no blank
+    for glob in ["0005*", "*.html", "0053-?.htm[l]"] {
+        cases.push((
+            format!("cd {q}; for f in {glob}; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done"),
+            &looped,
+        ));
+    }
+    cases.push((
+        format!("cd {q}; python3 -I -c {p} sweet_potato /tmp/q/a.txt"),
+        &scratch,
+    )); // a typed `_`, no blank
+        // where a match holds a blank, bash's split shifts the words past it: HEAD's reading
+    for glob in ["0005*", "Seeing*", "*"] {
+        cases.push((
+            format!("cd {blank}; for f in {glob}; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done"),
+            &head,
+        ));
+    }
+    let misread: Vec<String> = cases
+        .iter()
+        .filter_map(|(cmd, want)| {
+            let got = walked(cmd);
+            (got != **want).then(|| format!("{cmd}\n  got {got:?}\n  want {want:?}"))
+        })
+        .collect();
+    let report = format!(
+        "{} of {} misread:\n{}",
+        misread.len(),
+        cases.len(),
+        misread.join("\n")
+    );
+    assert!(misread.is_empty(), "{report}");
+    // where the shell stands is unknown: no glob is expanded, HEAD's reading
+    let unknown =
+        format!("cd $(pwd)/b; for f in 0005*; do python3 -I -c {p} $f /tmp/q/txt/$f.txt; done");
+    let shell = walked(&unknown)
+        .into_iter()
+        .filter(|w| w.2 == "shell")
+        .count();
+    assert_eq!(shell, 1, "{unknown}");
+}
+
 /// 451 T89: the binding read alone - the `sys.argv[N]` a program writes, where it writes nowhere else, and the word each N holds
 /// (`tree::program`'s reader is to call `argv_word` too, T125).
 #[test]
@@ -501,29 +590,35 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
     let env = super::Env::new();
     let after = ["a", ">", "/tmp/log", "2>&1", "\"\"", "/tmp/q/b"];
     let got: Vec<_> = (0..5)
-        .map(|n| super::argv_word(n, &after, &env, "/h"))
+        .map(|n| super::argv_word(n, &after, &env, "/h", None))
         .collect();
     let want = [None, Some("a"), Some("\"\""), Some("/tmp/q/b"), None];
     assert_eq!(got, want);
-    // a word bash may split - a loop's or a read's value (`$__unread__`), `bind`'s `_` for a blank - is the word where it is the
-    // one asked for, its first piece where its start lies, and shifts every index past it, so none past it is known
-    let split = ["0005$__unread__", "sweet_potato", "$__unread__", "/tmp/q/b"];
+    // a word bash may split - a bare read `bind` marks (467 T18): a value read from input, a loop's value with a blank, a glob's
+    // where the shell stands is unknown - is the word where it is the one asked for, its first piece where its start lies, and
+    // shifts every index past it, so none past it is known; unmarked (quoted, or a typed `_`), it is one word
+    use crate::tree::marks::{mark, split_of, SPLITS};
+    let (read, blank, glob) = (
+        format!("$__unread__{SPLITS}"),
+        format!("sweet_potato{SPLITS}"),
+        format!("0005$__unread__{}", mark(&split_of("0005*"))),
+    );
+    let split = [glob.as_str(), blank.as_str(), read.as_str(), "/tmp/q/b"];
     let split_got: Vec<_> = (0..4)
-        .map(|k| super::argv_word(1, &split[k..], &env, "/h"))
+        .map(|k| super::argv_word(1, &split[k..], &env, "/h", None))
         .collect();
-    let split_want = [
-        Some("0005$__unread__"),
-        Some("sweet_potato"),
-        Some("$__unread__"),
-        Some("/tmp/q/b"),
-    ];
-    assert_eq!(split_got, split_want);
+    assert_eq!(split_got, split.map(Some));
     let past: Vec<_> = split[..3]
         .iter()
-        .map(|w| super::argv_word(2, &[w, "/tmp/q/b"], &env, "/h"))
+        .map(|w| super::argv_word(2, &[w, "/tmp/q/b"], &env, "/h", None))
         .collect();
     assert_eq!(past, [None, None, None]);
-    let process = super::argv_word(2, &["<(x)", "/tmp/q/b"], &env, "/h");
+    let one: Vec<_> = ["0005$__unread__", "sweet_potato", "$__unread__"]
+        .iter()
+        .map(|w| super::argv_word(2, &[w, "/tmp/q/b"], &env, "/h", None))
+        .collect();
+    assert_eq!(one, [Some("/tmp/q/b"); 3]);
+    let process = super::argv_word(2, &["<(x)", "/tmp/q/b"], &env, "/h", None);
     assert_eq!(process, None); // a process substitution is a word, its path the shell's
     let s = |p: &str| super::argv_writes(p, '\'', Some(M)); // run in a place no module of its imports lies in
     for (program, want) in [

@@ -32,7 +32,7 @@ use std::path::Path;
 
 use fancy_regex::Regex;
 
-use super::{path_write, program_of, quoted, substituted, Env, Known, Program, Write};
+use super::{marks, path_write, program_of, quoted, substituted, Env, Known, Program, Write};
 use crate::regex::Lazy;
 
 fn re(pattern: &str) -> Regex {
@@ -646,10 +646,11 @@ fn argv_writes(body: &str, quote: char, dir: Option<&str>) -> Option<Vec<usize>>
 }
 
 /// Whether a word of a command after a program is one word of the program's argv as bash makes it, `$__unread__` (`bind`'s
-/// mark for a loop's value cut at a glob, or a name read from input) counting one where it is the word asked for, its first piece
-/// lying where its start does (one bash may split ends the count past it, `may_split`). A plain quoted word reaches the walk without its quotes, so a value holding a blank or empty may be one word
-/// or none and more - not one; nor is a glob, a brace, `$@`, a substitution of either kind or a name the walk does not know. A held word (a quoted
-/// body with a blank or shell character) is one where it is quoted whole.
+/// mark for a loop's value cut at a glob, or a name read from input) counting one - quoted, bash splits it never; bare, one where
+/// it is the word asked for, its first piece lying where its start does (one bash may split ends the count past it, `may_split`).
+/// A name the walk binds in `env` holding a blank, or empty, may be one word or none and more - not one; nor is a glob, a brace,
+/// `$@`, a substitution of either kind or a name the walk does not know. A held word (a quoted body with a blank or shell
+/// character) is one where it is quoted whole.
 fn one_word(word: &str, env: &Env, home: &str) -> bool {
     let quote = |c: Option<char>| {
         c.is_some_and(|c| c == quoted::stand_in('"') || c == quoted::stand_in('\''))
@@ -669,7 +670,14 @@ fn one_word(word: &str, env: &Env, home: &str) -> bool {
 /// (a `-c` program's word, or stdin's `-`) as the walk holds them, a name it binds in the text (`bind`) or in `env`. A redirect
 /// is no word of argv, and a name unset is dropped from the text by `bind`, as bash drops its unquoted expansion. None for 0 -
 /// the `-c` or `-` itself - for an index past the words, and where a word up to it may be other than one word (`one_word`).
-pub(super) fn argv_word<'a>(n: usize, after: &[&'a str], env: &Env, home: &str) -> Option<&'a str> {
+/// `eff` is where the shell stands, where a bare loop value's glob is expanded (467 T18).
+pub(super) fn argv_word<'a>(
+    n: usize,
+    after: &[&'a str],
+    env: &Env,
+    home: &str,
+    eff: Option<&str>,
+) -> Option<&'a str> {
     let (mut words, mut k) = (after.iter(), 0);
     while let Some(&w) = words.next() {
         if let Some(c) = REDIRECT_WORD.captures(w) {
@@ -685,21 +693,11 @@ pub(super) fn argv_word<'a>(n: usize, after: &[&'a str], env: &Env, home: &str) 
         if k == n {
             return Some(w);
         }
-        if may_split(w) {
+        if marks::may_split(w, env, home, eff) {
             return None; // every index past it shifts by what bash makes of it
         }
     }
     None
-}
-
-/// 451 T89, the session's ruling (2026-11-21, option A): whether bash may split a word into more than one - a loop's value cut
-/// at a glob or a value read from input (`$__unread__`), or a loop's value with a blank or shell character, which `bind` writes
-/// `_` (a typed `_` cannot be told from it, so it counts too). `for f in <glob with a blank-named match>; do python3 -c
-/// "...open(sys.argv[2],'w')..." $f /tmp/q/$f.txt; done` writes the name's second piece where the shell stands (measured
-/// 2026-11-21, `/tmp/t89/split`), so such a word keeps HEAD's reading past it. A quoted `"$f"` is one word, but the walk holds
-/// it without its quotes; the walk carrying them is filed (T140).
-fn may_split(word: &str) -> bool {
-    word.contains(super::bind::UNREAD) || word.contains('_')
 }
 
 /// 451 T89: the writes of the `python3 -c` program at `toks[at + 1]` that writes only through `sys.argv` (`argv_writes`), each
@@ -734,7 +732,7 @@ pub(super) fn stdin_argv_places(
     argv_writes(body, quote, eff)?
         .into_iter()
         .map(|n| {
-            let w = path_write(argv_word(n, after, env, home)?, env, home, eff);
+            let w = path_write(argv_word(n, after, env, home, eff)?, env, home, eff);
             (w.0.is_some() || w.2 != Known::Nothing).then_some(w)
         })
         .collect()

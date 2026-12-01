@@ -10,6 +10,7 @@
 
 use std::collections::{HashMap, HashSet};
 
+use super::marks::{mark, split_of, Split};
 use super::{assignments, expand, is_word, look_refuses, re, strip_quote_chars, Env};
 use crate::regex::Lazy;
 use crate::shape::shlex;
@@ -146,24 +147,26 @@ pub(super) fn sourced(text: &str) -> bool {
 enum Bound {
     /// Left for the walk: the command assigns it once (`env_from`), or the walk sets it (`HOME`, `PWD`, `OLDPWD`, a placeholder).
     Kept,
-    /// Each of a loop's literal values, word-safe.
-    Values(Vec<String>),
+    /// Each of a loop's literal values, word-safe, with how bash splits it read bare (467 T18).
+    Values(Vec<(String, Split)>),
     /// Assigned more than once: each assignment (its name's offset) a binding of its own, the reads renamed to it.
     Assigned(Vec<usize>),
     /// Assigned more than once in straight-line code (`straight`): one binding, each assignment (its name's offset and end) renamed
     /// apart and each read to the one last before it; a read before any, the environment's value or empty (451 T91).
-    Straight(Vec<(usize, usize)>, String),
+    Straight(Vec<(usize, usize)>, String, Split),
     Unknown,
     /// No one assigns it: the environment's value, or empty.
-    Unset(String),
+    Unset(String, Split),
 }
 
-/// One `$NAME` or `${NAME...}` the shell expands: its span, its name and, braced, what follows the name inside the braces.
+/// One `$NAME` or `${NAME...}` the shell expands: its span, its name, braced, what follows the name inside the braces, and whether
+/// it stands inside double quotes, where bash splits no value (467 T18).
 struct Read {
     start: usize,
     end: usize,
     name: String,
     op: Option<String>,
+    quoted: bool,
 }
 
 /// The spans of every name the shell expands in `text`: past a single-quoted span, a `\`-escaped character and `$$`.
@@ -196,6 +199,7 @@ fn reads(text: &str) -> Vec<Read> {
                         end,
                         name: text[at..at + len].to_owned(),
                         op,
+                        quoted: double,
                     });
                     i = end;
                     continue;
@@ -227,13 +231,21 @@ fn word_safe(value: &str) -> String {
     }
 }
 
-/// A loop's word list as its values, or None where a word is a substitution or the list does not split.
-fn loop_values(list: &str) -> Option<Vec<String>> {
+/// A loop's word list as its values, each with how bash splits it read bare, or None where a word is a substitution or the list
+/// does not split.
+fn loop_values(list: &str) -> Option<Vec<(String, Split)>> {
     let words = shlex(list).filter(|w| !w.is_empty())?;
     words
         .iter()
-        .map(|w| (!w.contains("$(") && !w.contains('`')).then(|| word_safe(w)))
+        .map(|w| (!w.contains("$(") && !w.contains('`')).then(|| (word_safe(w), split_of(w))))
         .collect()
+}
+
+/// A name's value in the environment, word-safe, with how bash splits it read bare; empty where it is unset.
+fn from_env(name: &str) -> (String, Split) {
+    crate::env::opt(name).map_or((String::new(), Split::No), |v| {
+        (word_safe(&v), split_of(&v))
+    })
 }
 
 /// How each name `text` reads is bound.
@@ -271,7 +283,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
                 .to_owned()
         }));
     }
-    let mut values: HashMap<String, Vec<String>> = HashMap::new();
+    let mut values: HashMap<String, Vec<(String, Split)>> = HashMap::new();
     for c in LOOP.captures_iter(text).map_while(Result::ok) {
         let name = c.get(1).map_or("", |m| m.as_str()).to_owned();
         if let Some(v) = c.get(2).and_then(|l| loop_values(l.as_str())) {
@@ -314,24 +326,23 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
                 Bound::Values(
                     v.iter()
                         .cloned()
-                        .chain(a)
-                        .filter(|x| seen.insert(x.clone()))
+                        .chain(a.into_iter().map(|x| (x, Split::No)))
+                        .filter(|x| seen.insert(x.0.clone()))
                         .collect(),
                 )
             })
         } else if at.len() > 1 && distinct_values(text, &at) {
             straight(text, n, read, &all).map_or(Bound::Assigned(at), |bare| {
-                Bound::Straight(
-                    bare,
-                    crate::env::opt(n).map_or_else(String::new, |v| word_safe(&v)),
-                )
+                let (value, split) = from_env(n);
+                Bound::Straight(bare, value, split)
             })
         } else if !all.is_empty() {
             Bound::Kept
         } else if sourced {
             Bound::Unknown
         } else {
-            Bound::Unset(crate::env::opt(n).map_or_else(String::new, |v| word_safe(&v)))
+            let (value, split) = from_env(n);
+            Bound::Unset(value, split)
         };
         out.insert(r.name.clone(), bound);
     }
@@ -582,7 +593,9 @@ fn straight(
 
 /// What a read becomes in one binding, `pick` the index of its name's value or assignment there; None where it stays as written.
 /// `${NAME:?}` is NAME; `${NAME:-WORD}` WORD where no one assigns NAME; `${NAME%SUFFIX}`, a literal suffix holding no `/`, lies in
-/// NAME's directory (bx#31289's `"${f%.xls}.txt"`, measured 2026-11-21); any other expansion is unknown.
+/// NAME's directory (bx#31289's `"${f%.xls}.txt"`, measured 2026-11-21); any other expansion is unknown. A read outside double
+/// quotes carries the mark of how bash may split its value (467 T18, `marks`): its value's own, a glob's where it was cut at one,
+/// and `SPLITS` where the walk cannot read it; an empty value carries none, as bash drops it.
 fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> {
     let op = r.op.as_deref().unwrap_or("");
     let plain = op.is_empty() || op.starts_with('?') || op.starts_with(":?");
@@ -592,15 +605,17 @@ fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> 
     let cut = op
         .strip_prefix('%')
         .is_some_and(|p| !p.contains(['/', '*', '?', '[']));
-    let value = match bound {
-        Bound::Values(v) => Some(v[pick].clone()),
-        Bound::Unset(v) => Some(v.clone()),
-        Bound::Straight(at, unset) if last_before(at, r.start).is_none() => Some(unset.clone()),
-        _ => None,
+    let (value, split) = match bound {
+        Bound::Values(v) => (Some(v[pick].0.clone()), v[pick].1.clone()),
+        Bound::Unset(v, s) => (Some(v.clone()), s.clone()),
+        Bound::Straight(at, unset, s) if last_before(at, r.start).is_none() => {
+            (Some(unset.clone()), s.clone())
+        }
+        _ => (None, Split::No),
     };
     let name = match bound {
         Bound::Assigned(_) => format!("__v_{}", r.name),
-        Bound::Straight(at, _) => {
+        Bound::Straight(at, _, _) => {
             format!("__s{}_{}", last_before(at, r.start).unwrap_or(0), r.name)
         }
         _ => r.name.clone(),
@@ -628,6 +643,16 @@ fn replaced(r: &Read, bound: &Bound, pick: usize, text: &str) -> Option<String> 
         // as `/f`, where bash writes the mirror's `x/f`; `substituted` takes it as bash does
         _ if default.is_some() => format!("${{{name}{op}}}"),
         _ => format!("${{{name}}}"),
+    };
+    let split = match split {
+        Split::Glob(_) | Split::May => split,
+        Split::No if new.contains(UNREAD) => Split::May,
+        Split::No => Split::No,
+    };
+    let new = if r.quoted || new.is_empty() {
+        new
+    } else {
+        new + &mark(&split)
     };
     (new != text[r.start..r.end]).then_some(new)
 }
@@ -670,7 +695,7 @@ pub(super) fn bound_texts(text: &str) -> Vec<String> {
     let apart: Vec<(usize, usize, String)> = bound
         .iter()
         .filter_map(|(n, b)| match b {
-            Bound::Straight(at, _) => Some(
+            Bound::Straight(at, _, _) => Some(
                 at.iter()
                     .enumerate()
                     .map(move |(k, (s, _))| (*s, s + n.len(), format!("__s{k}_{n}"))),

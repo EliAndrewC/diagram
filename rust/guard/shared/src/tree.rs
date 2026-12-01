@@ -16,6 +16,7 @@ mod cdpath;
 mod class;
 mod git;
 mod make_dir;
+mod marks;
 pub mod program;
 mod py_c;
 mod python;
@@ -293,6 +294,7 @@ fn expand(token: &str, env: &Env, home: &str) -> Option<String> {
 /// A token with every variable the command sets, and `~`, substituted; the rest left as written.
 fn substituted(token: &str, env: &Env, home: &str) -> String {
     let word = unheld(token);
+    let word = marks::unmarked(&word); // 467 T18: a bare read's split marks, `py_c`'s alone
     let token: &str = &word;
     let mut token = token
         .strip_prefix('~')
