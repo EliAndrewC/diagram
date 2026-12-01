@@ -1,7 +1,7 @@
 # Research: Feature 358 - the dike pond and the polder corner
 
-R1 (M1 and M2, the bank and the rows), R2 (M3, the joints) and R4 (the XIII baseline) are written by their tasks (`plan.md`,
-Phase 0 and the Constitution Check). R3 is the XII opening bookend, written with the plan.
+R1 (M1 and M2, the bank and the rows), R2 (M3, the joints), R4 (the XIII baseline) and R5 (SC-002, M1 to M3 after the
+re-roll) are written by their tasks (`plan.md`, Phase 0, Phase 3 and the Constitution Check). R3 is the XII opening bookend, written with the plan.
 
 ## R3: the XII opening bookend (2026-12-01)
 
@@ -23,7 +23,7 @@ already says it was; the fix adds no claim about the world.
 - **The record's limits, kept.**
   - The corners are drawn rounded, a GUESS (`#pond-corners-rounded`), which E2 excepts from the measure.
   - The least pond is a fallback of the drawing (`#least-pond`): "Where the bank that the village's split asks for is more than
-    a parcel holds, the water is still drawn, a tenth of the parcel across" (plan exception PE1).
+    a parcel holds, the water is still drawn, a tenth of the parcel across" (plan exception PE1, measured and named, excepted from FR-003's closing test).
 
 ### The ring canal's corner and the creek mouths (FR-006)
 

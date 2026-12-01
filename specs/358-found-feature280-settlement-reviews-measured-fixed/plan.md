@@ -20,7 +20,7 @@ So the plan opens with the measurement (Phase 0). The build phases (1 and 2) and
 
 One measurement task, one builder. It follows 449 T427's method ("Measured 2026-11-24 with a throwaway test reading each rolled stage ... removed before landing", `specs/449-rust-codebase/plan-done.md`): a throwaway test in `rust/phases` rolls Kuwabata's spec (`pool/hamlets/kuwabata/kuwabata.spec.json`) through `driver::roll`, then reads `Rolled::polder` (`field::staged::PolderStage`). It is run with `make rust-test CRATE=rust/phases ONLY=<its name>`, and removed before the hand-in.
 
-**Reading the stage, not parsing the SVG, is the drafter's choice.** The driver's SVG carries no class tags, and the stage holds the points the SVG writes, each written at one decimal (`driver::svg::path`). Before measuring, the test checks that the roll's `ink_classes` equal Kuwabata's record of 2026-11-28, so the stage it reads is the map drawn.
+**Reading the stage, not parsing the SVG, is the drafter's choice.** The driver's SVG carries no class tags, and the stage holds the points the SVG writes, each written at one decimal (`driver::svg::path`). Before measuring, the test checks that the roll's `ink_classes` equal Kuwabata's standing record (`kuwabata.driver.json`), so the stage it reads is the map drawn: in Phase 0 the record of 2026-11-28, and in each later run (below, "Running M1 to M3 again") the record the last redraw wrote.
 
 ### M1: FR-003, the bank (as the spec words it)
 
@@ -40,7 +40,7 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
   - each crown assigned to the row whose offset it is nearest.
 - **Recorded:** each row's range and median against its offset, per side, long or short.
 - **The same `1 ft` test** as M1.
-- **A row drawn on the parcel's line** (`shrunk` falls back to the ring itself where `pushed_in` refuses) is reported by name.
+- **A row drawn on the parcel's line** (`shrunk` falls back to the ring itself where `pushed_in` refuses) is measured and named with its figures, and excepted from the closing test as PE1 (below).
 
 ### M3: FR-006, the joints (as the spec words it)
 
@@ -51,25 +51,39 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
   - the gap between the two ends (the channel's end to the drain's nearest end point);
   - the distance from the channel's end to the drain's centerline (the filed "centerlines ... apart");
   - the drawn widths of both strokes at the joint: the width of the last segment `Svg::taper` draws, not `w_tail`, as `taper` draws each segment at its middle's width;
-  - the channel's kind (`pond canal` or `drainage ditch`).
+  - the channel's kind (`pond canal` or `drainage ditch`);
+  - the joint's position (the channel's end, in the SVG's feet), so the `glyph-check` of the joint can find it (D4).
 - **The closing test (FR-006): "ends short and off the drain's line".** A toe's course end is more than `0.1 ft` from the drain's centerline and more than `0.1 ft` from the drain's end. The `0.1 ft` is the drafter's choice, a GUESS, tied to the one decimal the SVG writes.
-- **The creek mouths are judged by their drawn end** (plan decision D3). Their course stops half a width short of the ring's middle line on purpose, so that the round cap reaches the line and no farther: `ditches`, and 0019's drawing page, `#creek-mouth-on-ring-canal` ("Its end is drawn to the ring canal's middle line and no farther"). So a creek mouth "ends short" only where its course end plus its cap's half width stops more than `0.1 ft` short of the drain's centerline. This is **plan exception PE2**, named for `spec-fidelity`: FR-006 names "every joint where a pond canal ... meets the drain trunk", and its fix names the toe.
+- **The column creeks' mouths on the drain are judged by their drawn end** (plan decision D3). Their course stops half a width short of the ring's middle line on purpose, so that the round cap reaches the line and no farther: `ditches` (`rust/phases/src/field/polder.rs`, the `short` it lays), and 0019's drawing page, `#creek-mouth-on-ring-canal` ("Its end is drawn to the ring canal's middle line and no farther"). So a creek mouth "ends short" only where its course end plus its cap's half width stops more than `0.1 ft` short of the drain's centerline. This is **plan exception PE2**, ruled legitimate by `spec-fidelity` (round 1), for the column creeks opening on the drain only: FR-006 names "every joint where a pond canal ... meets the drain trunk", and its fix names the toe.
+- **What closes or builds FR-006.** The toes alone, by the closing test above. The creek mouths are judged by PE2's drawn end, and do not close or build FR-006.
+- **A creek mouth whose drawn end still falls short** goes against the claim at `ditches` (its end drawn to the ring canal's middle line), so it is a defect. Its fix is not in FR-006's sketch, so it is filed under XIV with its visible effect, the measurement that establishes it (R2) and its mechanism, not built here and not only reported to the session.
 
-### The least pond: plan exception PE1, named for `spec-fidelity`
+### The least pond and the row on the parcel's line: plan exception PE1
 
 `ponds::rounded` does not offset every parcel. Where `held` refuses the offset (the bank asks more than the parcel holds, a side of the water would be under a tenth of the parcel's, or the water would fold over its bank), it draws the least pond: the parcel shrunk about its middle to a tenth (`LEAST_SHARE`; 0018's drawing page, `#least-pond`). The offset cannot be drawn there, by construction.
 
-- **The test** (plan decision D2): a least pond counts as FR-003's defect only where its measured bank still varies past the spec's bound. M1 measures it as it measures every pond, along each straight run, and judges it by M1's own closing test: a side's bank more than `1 ft` (GUESS, a knob) from the inset. No other comparator is added, the simpler route and the drafter's choice.
-- **A prediction from reading the code, NOT a measurement:** a least pond is drawn where the inset does not fit its parcel as an offset, so its bank is expected to stand off the inset on some side, and the least pond to fail. M1 decides it.
-- M1 counts and names every least pond on Kuwabata separately, with its bank's figures. 449 found least ponds on rolled blocks ("three of 80 blocks (seeds 14, 51, 54)", T420) and reported Kuwabata "byte for byte" under the least pond's floor (`specs/449-rust-codebase/plan-done.md`), which gives no count of Kuwabata's least ponds; M1 takes it.
-- A least pond that fails is handled under Phase 1, step 4.
+PE1 was ruled legitimate by `spec-fidelity` (round 1), as an exception from the build: the offset cannot be drawn where the bank is wider than the parcel or the water would fold over its bank, and on a sliver drawing it literally would bring back the water "thinner than the page's least pond" that 449 D8 recorded and fixed (`specs/449-rust-codebase/plan-done.md`).
+
+- **Which are excepted, and how the test knows them.** A least pond is a pond whose parcel `ponds::held(ring, inset)` refuses (`None`). A row drawn on the parcel's line is a row whose offset `ponds::pushed_in(ring, offset)` refuses (`None`), where `landuse::shrunk` falls back to the ring. The measurement test asks the same two calls on each parcel, with the inset and offsets the roll used.
+- **Measured and named, not judged** (plan decision D2). M1 and M2 measure each of them as they measure every pond and row, along each straight run, and record it by name with its figures. Each is excepted from FR-003's closing test and from SC-002's measure as PE1.
+- **FR-003 closes or builds on the offset ponds and the rows alone**: the ponds `held` lets through and the rows `pushed_in` draws. A least pond or a row on the parcel's line neither closes FR-003 nor starts its build.
+- **The spec's words.** FR-003 says "Only each corner's rounding arc, as drawn, is excepted", which otherwise forbids PE1. So PE1 and PE2 are written into `spec.md` beside E2 by a `spec-cycle` task, which gets its own review (below, "Recorded where").
+- **The count.** 449 found least ponds on rolled blocks ("three of 80 blocks (seeds 14, 51, 54)", T420) and reported Kuwabata "byte for byte" under the least pond's floor (`specs/449-rust-codebase/plan-done.md`), which gives no count of Kuwabata's least ponds. The claim at `banks_held` (`rust/phases/src/field/polder/creeks.rs`) says Kuwabata's block keeps its whole bend because every parcel holds its bank, so this branch may well be empty on Kuwabata. M1 counts and names them; the plan does not assume the count.
 
 ### Recorded where (plan decision D1)
 
 - Each re-measurement task's builder records its figures in `research.md`: R1 holds M1 and M2, R2 holds M3. Each carries the date, the commit, and the test's source pasted whole, since the test itself is removed.
-- A `spec-cycle` dispatch then carries each item's outcome into `spec.md`, beside FR-003 and FR-006, as FR-003, FR-006 and SC-001 require. It is its own task line in tasks.md, after the measurement task (Sizing, below).
+- **The exceptions into the spec.** A `spec-cycle` dispatch writes PE1 and PE2 into `spec.md` beside E2, as the round-1 rulings word them. It is its own task line in tasks.md and gets its own `spec-fidelity` review. It runs alongside Phase 0 and is FAITHFUL before the outcome below is carried in, since that outcome rests on PE1 and PE2: this order is the drafter's choice.
+- A `spec-cycle` dispatch then carries each item's outcome into `spec.md`, beside FR-003 and FR-006, as FR-003, FR-006 and SC-001 require. It is its own task line in tasks.md, after the measurement task and the exceptions' task (Sizing, below).
 
 **Nothing in Phases 1 to 3 starts before R1 and R2 are committed and each item's outcome stands in the spec.**
+
+### Running M1 to M3 again (SC-002, and each build's Kuwabata check)
+
+The measurement test is removed at Phase 0's hand-in, so each later run restores it from the source pasted whole into R1 and R2, as a throwaway test in `field/polder/tests.rs` again, runs it with `make rust-test CRATE=rust/phases ONLY=<its name>`, and removes it again before that task's hand-in. Its `ink_classes` check reads the record the last redraw wrote (above).
+
+- **Each build's Kuwabata half** (Phase 1 step 2, Phase 2 step 2) runs it after its redraw, as that half's check. Those figures are not SC-002's.
+- **SC-002's figures** come from the run after Phase 3's re-roll, as SC-002 says ("measured after the re-roll"). It runs on Kuwabata, the one pool hamlet the two items apply to (Scale/Scope), and its figures are recorded in `research.md` as R5, PE1's excepted ponds and rows named apart.
 
 ## Plan decisions
 
@@ -78,14 +92,18 @@ The session's answers of 2026-12-01 to this plan's first draft. Each decision sa
 | Id | Decision | Route taken | Its knob |
 |---|---|---|---|
 | D1 | Who writes the re-measurement into `spec.md` | Each re-measurement task's builder records its figures in `research.md`; a `spec-cycle` dispatch carries the outcome beside FR-003 and FR-006, as its own task line. The same holds for Phase 3's closing record. | none |
-| D2 | PE1, the least pond | Judged under FR-003: a defect only where the measured bank still varies past the spec's bound, read as M1's own test (a side's bank more than `1 ft` from the inset), with no comparator added, the drafter's reading. | `1 ft`, GUESS, the spec's own bound |
-| D3 | PE2, the creek mouths | Judged by the drawn end: the course end plus the cap's half width, against the drain's centerline. | `0.1 ft`, GUESS, M3's tolerance |
-| D4 | The reviews' picture | Each review task renders the driver's SVG to the review PNG with `resvg <map>.driver.svg <map>.png` (for Kuwabata: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png`). A map drawing CONVENTION. It does not wait on 444 T42. | none |
+| D2 | PE1, the least pond and the row on the parcel's line | Measured by M1's and M2's own measure, with no comparator added, and named with its figures; excepted from FR-003's closing test and SC-002's measure (`spec-fidelity`, round 1). FR-003 closes or builds on the offset ponds and the rows alone. | `1 ft`, GUESS, the spec's own bound, for the ponds and rows judged |
+| D3 | PE2, the column creeks' mouths on the drain | Judged by the drawn end: the course end plus the cap's half width, against the drain's centerline. One still short is a defect filed under XIV (M3). | `0.1 ft`, GUESS, M3's tolerance |
+| D4 | The reviews' picture | Each review task renders the driver's SVG to the review PNG with `resvg <map>.driver.svg <map>.png` (for Kuwabata: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png`), and the dispatch points the reviewers at the driver's SVG and record, the drawing the PNG is (below). A map drawing CONVENTION. It does not wait on 444 T42. | none |
 
 - **D2, D3: where the knobs live.** The `1 ft` and the `0.1 ft` are constants of the throwaway measurement test, labeled GUESS there. That test is removed before its hand-in, so no claim in the code carries them. Their record is this table and R1/R2's pasted source; this plan does not say that `make tunables` lists them.
 - **D4, the grounds.** `glyph-check` and `settlement-review` read a map's `.png` (`.claude/agents/glyph-check.md`, `settlement-review.md`; `rust/gate/crates/reviews/src/reviews/snapshot.rs`, `SUFFIXES`). Today's driver writes no hamlet `.png`; that gap is open as 444 T42, and Kuwabata's own reviews have been deferred since the port (`dev/deferred-reviews.jsonl`, `settlement-review--kuwabata`). `/usr/bin/resvg` is installed (observed 2026-12-01, `which resvg`).
 - **D4, the order.** The gate's roll cache evicts a pool map's standing `.png` when it regenerates the map (`snapshot.rs`, its header). So the render is the review task's step after the last redraw of the map, just before the reviews.
-- **D4, what lies beside it.** Kuwabata's folder also holds `kuwabata.svg`, an older drawing than `kuwabata.driver.svg` (dated 2026-11-07 against 2026-11-28; the two differ, observed 2026-12-01 with `cmp`). The review snapshot copies the unit's `.svg` beside its `.png` (`SUFFIXES`). The command is the session's as given; the review reads the PNG.
+- **D4, what lies beside it** (`spec-fidelity`, round 1). The review snapshot copies the unit's `.json`, `.svg`, `.png`, `.html` and `.notes.md` (`snapshot.rs`, `SUFFIXES`), never `<map>.driver.svg` or `<map>.driver.json`. Kuwabata's `kuwabata.svg`, `kuwabata.json` and `kuwabata.html` are an older drawing, dated 2026-11-07 against the driver files' 2026-11-28: the SVG's viewBox is `2198 1501 1320 1957` against the driver SVG's `1960.8 2046 2025.5 1743.1`, and the `.json` is a manifest of per-instance records with `meta.ftpx`, where `kuwabata.driver.json` holds a summary (`ink_classes`, `counts`, `stages`) with no `meta` (observed 2026-12-01, `ls -la`, `head`, `jq keys`). So a reviewer reading the snapshot's `.svg` or `.json` would measure the 2026-11-07 drawing, not the PNG.
+- **D4, the drawing the reviewers read.** In the same step as the render, after the last redraw, each review's dispatch names, by their paths in the clone, `pool/hamlets/kuwabata/kuwabata.png` (the render), `kuwabata.driver.svg` and `kuwabata.driver.json` as the drawing under review, and names the snapshot's `kuwabata.svg`, `kuwabata.json` and `kuwabata.html` as the 2026-11-07 drawing, not to be read. Pointing the dispatch at the driver files, over overwriting the snapshot's files, is the drafter's choice: it writes no pool file, and the older `.json` is a different shape that the driver's record cannot stand in for.
+  - **The scale.** `kuwabata.driver.json` has no `meta.ftpx`, so the dispatch states it: 1 ft per px. The driver SVG is drawn in feet (`driver::svg`, "`margin` feet round it") and its `width` equals its viewBox's width (2025.5, observed 2026-12-01), so `resvg`'s render is one px per foot.
+  - **Finding the joint.** The driver SVG carries no class tags and its record holds no per-instance records, so the dispatch gives each joint's position as R2 records it (M3), the drafter's choice.
+  - **The `before` side** (main): main's `kuwabata.png` is a render of 2026-11-04, older than both drawings (observed 2026-12-01, `ls -la` on the mirror; the file is ignored, `.gitignore`'s `pool/*/*/*.png`). So the review task renders main's `kuwabata.driver.svg` with the same `resvg` command to a PNG outside the pool, and the dispatch names it and main's driver files as the `before` drawing, the drafter's choice.
 
 ## Technical Context
 
@@ -121,10 +139,10 @@ Nothing under `rust/parked/`.
 
 **Single-artifact target** (constitution VI):
 - **The reference.** Kuwabata (`make map MAP=pool/hamlets/kuwabata`, or `make hamlet SPEC=pool/hamlets/kuwabata/kuwabata.spec.json`). Its rebuild time is printed by `make hamlet` and recorded at the first build.
-- **The pool half.** The other four pool hamlets (`make maps TIER=hamlets SCOPE=all`), with `make maps-moved` naming which drawings moved, and the two cohorts above as the regression bed.
+- **The pool half.** The other four pool hamlets (`make maps TIER=hamlets SCOPE=all`, run once, at Phase 3), with `make maps-moved` naming which drawings moved, and the two cohorts above as the regression bed.
 - No engine knob is added. The `1 ft` (M1, M2, D2) and the `0.1 ft` (M3, D3) are GUESS knobs of the measurement, not of the engine (Plan decisions).
 
-**Every step is two steps.** Each build phase below has its Kuwabata half and its pool half, as separate tasks.
+**Every step is two steps.** Each build phase below has its Kuwabata half and its pool half, as separate tasks. Each build's pool half is Phase 3's one pool run, so no pool run happens with one fix in while another is still to build (`spec-fidelity`, round 1; User Story 2). Where only one item builds, its pool half is Phase 3's run too, so the pool is run once in every case: the drafter's choice, the simpler route.
 
 ## Performance bookends (constitution VI) - owed only if Phase 1 or 2 builds
 
@@ -144,7 +162,7 @@ A stage rising past its budget is diagnosed here in writing, with the number (fe
 - **IV, V**: N/A - no SOURCE block is touched.
 - **VI**: PASS.
   - Each task lists its checks: `make rust-test CRATE=rust/phases`, `make done`, and the reviews a map's delta owes (`make verify`).
-  - Each build has its two halves: Kuwabata, then the pool.
+  - Each build has its two halves: Kuwabata, then the pool, the pool half run once for every build at Phase 3.
   - The closing reviews are FR-011's.
 - **VII, VIII, IX**: N/A - no in-world content.
 - **X**: PASS.
@@ -173,7 +191,7 @@ No gate is DEFERRED; Complexity Tracking is empty.
 
 ## Phase 1: FR-003, built only if M1 or M2 finds the bank still thin
 
-Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulberry row fails. A failing least pond alone starts no `research-pass` and no build (step 4).
+Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulberry row that `pushed_in` draws fails M1's or M2's closing test. A least pond or a row on the parcel's line is excepted as PE1 and starts nothing.
 
 1. **The research (FR-012), before the build.**
    - The fix rests on the inset, which the Decisions Recorded table classes guess. 0018's drawing page records it as a GUESS, searched and silent ("that one inset serves every parcel is this project's GUESS").
@@ -182,12 +200,9 @@ Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulber
 2. **Kuwabata (reference).**
    - The red test first.
    - Then the fix where M1 or M2 placed the cause: in `ponds::held` and `ponds::rounded` for the water, and `landuse::shrunk` for the rows, each the parcel offset inward by the inset (a polygon buffer).
-   - `make map MAP=pool/hamlets/kuwabata`. M1 and M2 are re-run (SC-002), and the water's share of each parcel is recorded beside them. No target is stated, so it is recorded, not judged.
+   - `make map MAP=pool/hamlets/kuwabata`. M1 and M2 are run again ("Running M1 to M3 again"), as this half's check, and the water's share of each parcel is recorded beside them. No target is stated, so it is recorded, not judged.
    - Class: `research: physical` (how a pond sits in its parcel), at most three jobs: test, fix, redraw and re-measure.
-3. **The pool half.**
-   - `make maps TIER=hamlets SCOPE=all`. `make maps-moved` is expected to name Kuwabata alone (the callers, under Scale/Scope); any other map it names is diagnosed before the hand-in.
-   - The two cohorts and `make seeds` must hold R4's pass counts.
-4. **A least pond that fails D2's test is reported to the session, not built.** The sketch's fix is the offset by the inset, and `held` refuses it on a least pond by construction; a fix the entries do not sketch is out of scope (the spec's Out of scope). This is the drafter's choice, the same as Phase 2's for a creek mouth.
+3. **The pool half** is Phase 3's one pool run, with its checks there.
 
 ## Phase 2: FR-006, built only if M3 finds a toe still short and off the line
 
@@ -195,37 +210,39 @@ Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulber
 2. **Kuwabata (reference).**
    - The red test first.
    - Then `ditches` ends the toe ON the drain's centerline: the sketch's first route, taken over the taper as the simpler (the spec's choice).
-   - `make map MAP=pool/hamlets/kuwabata`, and M3 is re-run (SC-002).
-   - The `glyph-check` of the joint at 7x (FR-006) reads the PNG rendered by D4, after the redraw.
-   - A creek mouth that fails PE2's test is reported to the session, not built: FR-006's fix names the toe, and a fix the entries do not sketch is out of scope (the spec's Out of scope).
-3. **The pool half.** As in Phase 1's step 3.
-   - If Phase 1 also built, the two halves are one pool run at the wave's end (Phase 3), not two.
+   - `make map MAP=pool/hamlets/kuwabata`, and M3 is run again ("Running M1 to M3 again"), as this half's check.
+   - The `glyph-check` of the joint at 7x (FR-006) reads the drawing D4 names: the PNG rendered after the redraw, with `kuwabata.driver.svg` and `kuwabata.driver.json`, in the same step.
+   - A creek mouth that still falls short by PE2's test is filed under XIV (M3), not built.
+3. **The pool half** is Phase 3's one pool run, with its checks there. If Phase 1 also built, Phase 1's pool half is that same run.
 
 ## Phase 3: the wave's end (FR-011), owed only if Phase 1 or 2 built
 
-1. **One re-roll of the pool hamlets** with every built fix in: `make maps TIER=hamlets SCOPE=all`.
-   - `make maps-moved` names the maps whose drawings moved.
+1. **One re-roll of the pool hamlets** with every built fix in: `make maps TIER=hamlets SCOPE=all`. It is every build's pool half.
+   - `make maps-moved` names the maps whose drawings moved. It is expected to name Kuwabata alone (the callers, under Scale/Scope); any other map it names is diagnosed before the hand-in.
    - The pool gate (`make maps`, its pass) is green.
-2. **The reviews of what moved:**
+   - The two cohorts and `make seeds` hold R4's pass counts.
+2. **SC-002's measure:** M1 to M3 run again after the re-roll ("Running M1 to M3 again"), on each built item's measure, PE1's ponds and rows excepted, the figures recorded as R5.
+3. **The reviews of what moved:**
    - the `glyph-check` each redrawn element owes, detected by `make verify`'s owed list (`docs/reviews.md`; `owed/redrawn.rs`);
    - a `settlement-review` of each pool hamlet the fixes moved, which is expected to be Kuwabata alone.
-   - Both read the PNG rendered by D4, after the re-roll, so the cache's eviction cannot take it.
-3. **The closing bookends:**
+   - Both read the drawing D4 names, the render made in the same step after the re-roll (so the cache's eviction cannot take it), with the driver's SVG and record beside it.
+4. **The closing bookends:**
    - XII: the rendered Kuwabata, against R3.
    - XIII: the baseline commands again, and zero new failures.
    - `make work-budget`.
    - `make done`.
-4. **The closing record:** each item's outcome, and SC-002's figures, recorded by the builder in `research.md`, then carried beside FR-003 and FR-006 in the spec by a `spec-cycle` dispatch, its own task line (D1).
+5. **The closing record:** each item's outcome, and SC-002's figures (R5), recorded by the builder in `research.md`, then carried beside FR-003 and FR-006 in the spec by a `spec-cycle` dispatch, its own task line (D1).
 
 If neither item was built, Phase 3 is not run: no map moved, and no re-roll is owed (FR-011, SC-003).
 
 ## Sizing (for tasks.md)
 
 - **Phase 0:** one builder, KIND measurement, three measures (M1, M2, M3), `research: rendering`. The measurement asserts nothing about the world; it reads the drawing.
-- **The spec record (D1):** a `spec-cycle` dispatch, its own task line after Phase 0's hand-in, carrying R1's and R2's outcomes beside FR-003 and FR-006.
-- **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs (`research: physical`, its five boxes), then the pool half (`research: rendering`: a run of the pool and its checks, no decision).
-- **Phase 2:** one builder of at most three jobs (`research: rendering`), then the pool half (`research: rendering`).
-- **Phase 3:** the re-roll and its reviews (`research: rendering`), then the closing bookends (`research: rendering`; XII's re-examination reads the picture against R3 and decides nothing new), then a `spec-cycle` dispatch for the closing record, its own task line (D1).
+- **The exceptions (PE1, PE2):** a `spec-cycle` dispatch, its own task line, alongside Phase 0, writing PE1 and PE2 into `spec.md` beside E2; FAITHFUL before the spec record below.
+- **The spec record (D1):** a `spec-cycle` dispatch, its own task line after Phase 0's hand-in and the exceptions' task, carrying R1's and R2's outcomes beside FR-003 and FR-006.
+- **Phase 1:** a `research-pass` dispatch, then one builder of at most three jobs (`research: physical`, its five boxes); its pool half is Phase 3's run.
+- **Phase 2:** one builder of at most three jobs (`research: rendering`); its pool half is Phase 3's run.
+- **Phase 3:** the one pool run and its checks, every build's pool half (`research: rendering`: a run of the pool and its checks, no decision), then SC-002's measure (`research: rendering`, R5), then the reviews of what moved (`research: rendering`), then the closing bookends (`research: rendering`; XII's re-examination reads the picture against R3 and decides nothing new), then a `spec-cycle` dispatch for the closing record, its own task line (D1).
 
 Each build task is cut so that no builder carries more than three jobs.
 
@@ -239,7 +256,7 @@ specs/358-found-feature280-settlement-reviews-measured-fixed/
 ├── spec.md                 # FAITHFUL, round 2 (97a682ed69)
 ├── shakedown-baseline.md   # the landing pipeline's baseline (not this plan's)
 ├── plan.md                 # this file
-├── research.md             # R3 the XII opening now; R1, R2 (Phase 0) and R4 (XIII) written by their tasks
+├── research.md             # R3 the XII opening now; R1, R2 (Phase 0), R4 (XIII) and R5 (SC-002) written by their tasks
 └── tasks.md                # /speckit-tasks, after this plan's review is FAITHFUL
 ```
 
@@ -262,3 +279,5 @@ rust/phases/src/field/
 Empty - no Constitution Check gate is violated.
 
 ## Review history
+
+- 2026-12-01, round 1: CHANGES REQUIRED, 4 items (PE1 and PE2 excepted, spec-cycled; reviewers read the driver drawing; M1-M3 restored after re-roll; one pool run per wave), applied.
