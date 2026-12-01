@@ -13,12 +13,15 @@
 //! SAID ONCE (465 T18): a hand-in a batch's line names stays the lane's after its done ref goes (`lane_log::on_lane`), so each step
 //! asked its tick again and wrote the same `owed` line again - 465 T14's "has no report.md" on every poll of 2026-12-01 06:55Z to
 //! 07:03Z, each waking `make lane-wait` for nothing to act on. A refusal an earlier `owed` line of this kind gave FOR THE SAME BATCH
-//! is not said again (the tick is still asked: one that now goes is made); and under the staged setting a task `staging` already
+//! (every batch of the hand-ins whose ticks GAVE it, never another hand-in's of the step: lane-56's tier review, f92) is not said
+//! again (the tick is still asked: one that now goes is made); and under the staged setting a task `staging` already
 //! ticks is neither ticked on main nor said - the snapshot carries `staging`'s tick to main with the filings after it. WHY THE BATCH
 //! AND NOT THE WHOLE LOG (lane-54's tier review, f91): a refusal keyed by feature alone (`direct::tick_held`'s "no single
 //! specs/<f>* directory", `settle`'s and `after_ticks`' `"<f>: <e>"`) said once for good would silence a later batch's hand-in of
 //! another task of that feature, its tick never made on main. Not by `at` either: the step's lines name no batch, so each line
-//! stores the batches its hand-ins rode (`batches`), and the step's repeats of one batch's refusal stay one line. A hand-in no batch
+//! stores, for each refusal, the keys of the hand-ins that gave it (`keyed`; `batches` their union), and the step's repeats of one
+//! batch's refusal stay one line. Keyed on the step's whole set instead (f92), a hand-in that ticked cleanly with a new key brought an
+//! earlier refusal back, and its line then recorded that key as told, silencing a later hand-in of it for good. A hand-in no batch
 //! names (a hand push, the direct route) keys by its OWN COMMIT, never by `at`: at the step `at` is always "the step", so every such
 //! hand-in shared one key and a second one's feature-keyed refusal was dropped, its tick owed in silence for good (lane-54's
 //! fix-up review, f91 (1)). And a refusal is dropped only when EVERY key the hand-ins rode has an earlier line giving it, not any
@@ -104,45 +107,69 @@ pub(super) fn tick(
     let on: Vec<&HandIn> = open.iter().collect();
     let note = format!("landed on main by another route (a hand push or the direct route) - ticked by the lane ({at}), no gate");
     let how = format!("the lane, on main by another route: {at}");
-    let (_, why, _) = direct::tick_held(tree, &on, &note, &how, &direct::push);
-    // each refusal said once a batch (465 T18, f91): those an earlier line of this kind gave for these batches are dropped
+    let (_, gave, _) = direct::tick_held_by(tree, &on, &note, &how, &direct::push);
+    // each refusal said once a key of the hand-ins that gave it (465 T18, f91; f92): those an earlier line gave for them dropped
     let lane = log::read(l.common);
-    let rode = rode(&lane, &on);
-    let why: Vec<String> = why
-        .into_iter()
-        .filter(|w| !said_before(&lane, &rode, w))
-        .collect();
-    if why.is_empty() {
+    let keys = keys(&lane, &on);
+    let mut said: Vec<(String, BTreeSet<String>, BTreeSet<String>)> = Vec::new();
+    for (w, from) in gave {
+        let i = said
+            .iter()
+            .position(|(x, _, _)| *x == w)
+            .unwrap_or_else(|| {
+                said.push((w, BTreeSet::new(), BTreeSet::new()));
+                said.len() - 1
+            });
+        for c in from {
+            said[i].1.extend(keys.get(&c).cloned());
+            said[i].2.insert(c);
+        }
+    }
+    said.retain(|(w, rode, _)| !said_before(&lane, rode, w));
+    if said.is_empty() {
         return Ok(());
     }
-    let said = format!(
+    let gave_by: BTreeSet<&String> = said.iter().flat_map(|(_, _, c)| c).collect();
+    let by: Vec<&HandIn> = on
+        .iter()
+        .copied()
+        .filter(|h| gave_by.contains(&h.commit))
+        .collect();
+    let why: Vec<&String> = said.iter().map(|(w, _, _)| w).collect();
+    let rode: BTreeSet<&String> = said.iter().flat_map(|(_, r, _)| r).collect();
+    let keyed: serde_json::Map<String, serde_json::Value> =
+        said.iter().map(|(w, r, _)| (w.clone(), json!(r))).collect();
+    let told = format!(
         "lane: {} reached main by another route, but not every tick ({at}): {} - tick each by `make tick F= T= NOTE=`",
-        super::named(&on),
-        why.join("; ")
+        super::named(&by),
+        why.iter().map(|w| w.as_str()).collect::<Vec<_>>().join("; ")
     );
     l.append(
         "owed",
-        &json!({"why": OWED, "at": at, "line": said, "refusals": why, "batches": rode}),
+        &json!({"why": OWED, "at": at, "line": told, "refusals": why, "batches": rode, "keyed": keyed}),
     )
 }
 
-/// The keys `on` rode: each hand-in's latest batch whose `changes` name its commit, or, for one no batch names, its own commit (f91).
-fn rode(lane: &[serde_json::Value], on: &[&HandIn]) -> BTreeSet<String> {
+/// The key each of `on` rode, by its commit: its latest batch whose `changes` name its commit, or, for one no batch names, its own
+/// commit (f91).
+fn keys(lane: &[serde_json::Value], on: &[&HandIn]) -> std::collections::BTreeMap<String, String> {
     let batches = log::batches(lane);
     on.iter()
         .map(|h| {
-            batches
+            let key = batches
                 .iter()
                 .rev()
                 .find(|b| b.changes.iter().any(|c| log::names(&h.commit, c)))
-                .map_or_else(|| h.commit.clone(), |b| b.id.clone())
+                .map_or_else(|| h.commit.clone(), |b| b.id.clone());
+            (h.commit.clone(), key)
         })
         .collect()
 }
 
-/// Whether refusal `w` was said before for every key of `rode` (f91 (2): every, not any): each key has an `owed` line [`OWED`] of
-/// `lane` naming it (its `batches`, or, a line from before them, its `at`) that gave `w` - by its `refusals` (465 T18), or, a line
-/// from before them, its text. An empty `rode` was said for nothing.
+/// Whether refusal `w` was said before for every key of `rode` - the keys of the hand-ins that gave it (f92) - (f91 (2): every, not
+/// any): each key has an `owed` line [`OWED`] of `lane` that gave `w` for it - by its `keyed` entry for `w` (f92); a line from
+/// before `keyed`, by its `refusals` (465 T18) or, from before them, its text, and naming the key in its `batches` or, from before
+/// them, its `at`. An empty `rode` was said for nothing.
 pub(super) fn said_before(lane: &[serde_json::Value], rode: &BTreeSet<String>, w: &str) -> bool {
     let gave: Vec<&serde_json::Value> = lane
         .iter()
@@ -154,10 +181,14 @@ pub(super) fn said_before(lane: &[serde_json::Value], rode: &BTreeSet<String>, w
             )
         })
         .collect();
-    let keyed = |x: &serde_json::Value, k: &str| {
-        x["batches"]
+    let keyed = |x: &serde_json::Value, k: &str| match x["keyed"].as_object() {
+        Some(by) => by
+            .get(w)
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|b| b.iter().any(|y| y == k)),
+        None => x["batches"]
             .as_array()
-            .map_or_else(|| x["at"].as_str() == Some(k), |b| b.iter().any(|y| y == k))
+            .map_or_else(|| x["at"].as_str() == Some(k), |b| b.iter().any(|y| y == k)),
     };
     !rode.is_empty() && rode.iter().all(|k| gave.iter().any(|x| keyed(x, k)))
 }
