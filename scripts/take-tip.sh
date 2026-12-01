@@ -246,8 +246,13 @@ def archive_merge(root, old, tip, msg, conflicted):
     gate = os.path.join(root, 'scripts', 'gates', 'l7r-gate.sh')
     if not conflicted or not all(ARCHIVE.match(p) for p in conflicted) or not os.access(gate, os.X_OK):
         return None
-    common = git(root, 'rev-parse', '--git-common-dir').stdout.decode().strip()
-    at = tempfile.mkdtemp(prefix='take-tip-', dir=os.path.join(root, common))
+    # the common directory is the layout resolver's (463 T072, plan D2): `l7r-gate layout common`, asked in the tree, in both shapes
+    r = subprocess.run(['bash', gate, 'layout', 'common'], cwd=root, capture_output=True)
+    common = r.stdout.decode().strip()
+    if r.returncode or not common:
+        sys.stderr.write(r.stderr.decode(errors='replace'))
+        return None
+    at = tempfile.mkdtemp(prefix='take-tip-', dir=common)
     # sparse by the environment's config and the worktree's own pattern file, never `git sparse-checkout set`, which turns on
     # extensions.worktreeConfig in the clone's shared config for good
     env, n = dict(os.environ), int(os.environ.get('GIT_CONFIG_COUNT', '0') or 0)

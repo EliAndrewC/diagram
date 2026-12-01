@@ -29,7 +29,8 @@
 # Never a force push: a branch another container moved is fetched, merged in as a restore is, and pushed on top.
 #
 # THE TOKEN is the project's (`l7r-gate github-token`), handed to git through GIT_ASKPASS (git-askpass-token.sh) as sync-with-main.sh
-# hands it: never printed, never on a command line, never in a config. Seams (tests/hooks/test-state-sync.sh): STATE_REMOTE (the
+# hands it: never printed, never on a command line, never in a config - so in the develop branch layout, whose trees share
+# /diagram's config, the credential stays per process and per worktree and /diagram's `origin` is never changed (463 T072, S4). Seams (tests/hooks/test-state-sync.sh): STATE_REMOTE (the
 # remote; a test's is a local bare fixture), STATE_SEGMENT. With no STATE_REMOTE, a clone whose origin is not GitHub main's does
 # nothing - a fixture clone of another suite can never reach the real repository.
 set -uo pipefail
@@ -39,8 +40,16 @@ case "$ACTION" in push) SAY=state-push ;; restore) SAY=state-restore ;; *) echo 
 DETACH=""; FRESH=""; FROM=""
 for a in "$@"; do case "$a" in --detach) DETACH=1 ;; --if-fresh) FRESH=1 ;; *) FROM=$a ;; esac; done
 
-C=$(git rev-parse --path-format=absolute --git-common-dir 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
-OWNER=$(dirname "$C")            # the clone the common .git belongs to: a worktree's state is its clone's
+# THE COMMON DIRECTORY IS THE LAYOUT RESOLVER'S (463 T072, plan D2): `l7r-gate layout common`, asked in the working directory, in both
+# shapes - today's clone (`<clone>/.git`) and the develop branch layout (`/diagram/.git`, every tree under `/diagram/.worktrees/`).
+C=$("$HERE/gates/l7r-gate.sh" layout common 2>/dev/null) || { echo "$SAY: not inside a git checkout" >&2; [ "$ACTION" = push ] && exit 0; exit 1; }
+# the tree whose `.git` the common directory is - the clone today, `/diagram` in the new layout - so a worktree's state is its
+# repository's: the root `record merge-answers` joins `.git/record-checks` to, and the branch's name. Its parent, not a resolver
+# name: no one name is that tree in both shapes (the coordinator's is a worktree in the new layout), and `.git`'s parent is git's own
+# fact, no layout rule. In the new layout the branch is `diagram`, not the clone's name: the state moves into /diagram/.git at the
+# cutover (migration.md, `tooling-state.git/` and `record-checks/` moved in), and its first push fetches the branch `diagram`, finds
+# none and commits the whole state there; `restore <clone name>` still reads the clone's old branch.
+OWNER=$(dirname "$C")
 CLONE=$(basename "$OWNER")
 FROM=${FROM:-$CLONE}
 M="$C/tooling-state.git"; STAGE="$C/tooling-state.stage"; LOG="$C/tooling-state.log"; LOCK="$C/tooling-state.lock"

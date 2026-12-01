@@ -402,3 +402,68 @@ fn owed_names_only_the_dirty_sectioned_files_the_tip_changed() {
     std::fs::create_dir_all(dir.join("bare")).unwrap();
     assert_eq!(take(&dir.join("bare"), &["origin/main"]).0, 2);
 }
+
+/// THE ARCHIVE MERGE'S SCRATCH TREE IN BOTH SHAPES (463 T072, plan D2): where the clone's commits and the tip's conflict only in a
+/// feature's done file, take-tip makes its scratch worktree in the git common directory the tree's `l7r-gate layout common` names
+/// - asked, never derived - in today's clone (the take run in the clone itself) and in the develop branch layout (the take run in a
+/// linked tree under `.worktrees/`, whose common directory is the main checkout's `.git`). The tree's gate is a stub that logs each
+/// call, answers `layout common` as git does (the resolver's own answers are `rust/gate/src/layout/tests.rs`'s) and refuses
+/// `land --merge-archive`, so the take stops, nothing moved, and the scratch tree is gone after.
+#[test]
+fn the_archive_merge_asks_the_resolver_for_its_scratch_tree_s_home_in_both_shapes() {
+    for linked in [false, true] {
+        let tag = if linked { "layout-new" } else { "layout-clone" };
+        let (dir, c, o) = world(
+            tag,
+            &[(
+                "specs/465-x/tasks-done.md",
+                "# 465-x - ticked\n\n- [x] T1 one\n",
+            )],
+        );
+        let log = dir.join("gate.log");
+        let stub = format!(
+            "#!/usr/bin/env bash\necho \"$* | $PWD\" >> '{}'\ncase \"$1\" in\n  layout) git rev-parse --path-format=absolute --git-common-dir ;;\n  *) exit 1 ;;\nesac\n",
+            log.display()
+        );
+        put(&c, "scripts/gates/l7r-gate.sh", &stub);
+        // the origin by its absolute path: a linked tree's fetch reads `../origin.git` from where it stands
+        sh(&c, "git remote set-url origin \"$(cd .. && pwd)/origin.git\" && chmod +x scripts/gates/l7r-gate.sh && git add -A && git commit -qm gate && git push -q origin HEAD:main 2>/dev/null");
+        sh(&o, "git pull -q origin main 2>/dev/null");
+        let tree = if linked {
+            sh(&c, "git worktree add -q --detach .worktrees/coordinator");
+            c.join(".worktrees/coordinator")
+        } else {
+            c.clone()
+        };
+        let common = std::fs::canonicalize(c.join(".git")).unwrap();
+        sh(&tree, "printf -- '- [x] T92 ninety-two\\n' >> specs/465-x/tasks-done.md && git commit -qam 'tick T92'");
+        tip(
+            &tree,
+            &o,
+            &[(
+                "specs/465-x/tasks-done.md",
+                "# 465-x - ticked\n\n- [x] T1 one\n- [x] T240 two-four-oh\n",
+            )],
+        );
+        let before = sh(&tree, "git rev-parse HEAD");
+        let (code, out) = take(&tree, &["origin/main"]);
+        assert_eq!(code, 1, "{tag}: {out}");
+        assert!(out.contains("nothing moved"), "{tag}: {out}");
+        assert_eq!(sh(&tree, "git rev-parse HEAD"), before, "{tag}");
+        let calls = std::fs::read_to_string(&log).unwrap_or_default();
+        let lines: Vec<&str> = calls.lines().collect();
+        assert_eq!(lines.len(), 2, "{tag}: {calls}");
+        let first = format!("layout common | {}", tree.display());
+        assert_eq!(lines[0], first);
+        let scratch = format!("land --merge-archive | {}/take-tip-", common.display());
+        assert!(lines[1].starts_with(&scratch), "{tag}: {calls}");
+        let trees = sh(&tree, "git worktree list");
+        assert!(!trees.contains("/take-tip-"), "{trees}");
+        let left = std::fs::read_dir(&common).unwrap().flatten();
+        let names: Vec<String> = left
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect();
+        let stray = names.iter().any(|n| n.starts_with("take-tip-"));
+        assert!(!stray, "{names:?}");
+    }
+}

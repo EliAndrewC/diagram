@@ -216,6 +216,30 @@ seen "$(cat "$R2/.git/l7r-records/bypass-log/2026-11/b.json")" 'kept here' && [ 
 OUT=$(run "$R2" restore)
 seen "$OUT" '0 records' && ok "a second restore adds nothing" || no "a second restore adds nothing" "$OUT"
 
+echo "18. the develop branch layout (463 T072, plan D2): the common directory the resolver names, /diagram's config untouched"
+# a main checkout holding the common directory, its trees under .worktrees/, the registry naming the coordinator's (D3)
+layout_repo() { # <checkout>: the new shape's fixture, a coordinator's tree and a builder's
+  clone "$1" && git -C "$1" remote add origin https://github.com/EliAndrewC/diagram
+  git -C "$1" worktree add -q --detach "$1/.worktrees/coordinator" && git -C "$1" worktree add -q --detach "$1/.worktrees/b1"
+  printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$1/.worktrees/coordinator" > "$1/.git/builder-pool.json"
+}
+N="$T/n/diagram"; layout_repo "$N"
+[ "$(cd "$N/.worktrees/b1" && "$REPO/scripts/gates/l7r-gate.sh" layout shape 2>&1)" = layout ] && ok "the fixture is the new shape (the resolver says layout)" || no "the fixture is the new shape"
+CFG=$(cat "$N/.git/config")
+answer "$N" "quote-check%3A0011" 2026-12-01T00:00:00Z fb PASS
+lines "$N" 463-z.jsonl 1 2
+OUT=$(run "$N/.worktrees/b1" push)
+seen "$(rgit show 'diagram:record-checks/quote-check%3A0011.json' 2>&1)" '"fb"' && seen "$(rgit ls-tree -r --name-only diagram 2>&1)" '^l7r-events/463-z.jsonl/' && ok "a builder's tree pushes the common directory's state, on the branch diagram" || no "a builder's tree pushes /diagram/.git's state" "$OUT"
+answer "$N" "intro-check%3A0012" 2026-12-01T00:00:00Z fc PASS
+OUT=$(run "$N/.worktrees/coordinator" push)
+seen "$(rgit show 'diagram:record-checks/intro-check%3A0012.json' 2>&1)" '"fc"' && ! rgit rev-parse -q --verify coordinator >/dev/null && ! rgit rev-parse -q --verify b1 >/dev/null && ok "the coordinator's tree pushes the same branch, no tree's own" || no "the coordinator's tree pushes the branch diagram" "$OUT"
+[ -d "$N/.git/tooling-state.git" ] && [ ! -e "$N/.worktrees/coordinator/tooling-state.git" ] && ok "the mirror is under /diagram/.git" || no "the mirror is under /diagram/.git"
+[ "$(cat "$N/.git/config")" = "$CFG" ] && ! ls "$N"/.git/config.worktree "$N"/.git/worktrees/*/config.worktree >/dev/null 2>&1 && ok "/diagram's config, its origin among it, is unchanged and no tree's config is written" || no "the pushes changed a config" "$(cat "$N/.git/config")"
+N2="$T/n2/diagram"; layout_repo "$N2"
+OUT=$(run "$N2/.worktrees/coordinator" restore diagram)
+[ -f "$N2/.git/record-checks/quote-check%3A0011.json" ] && [ -f "$N2/.git/l7r-events/463-z.jsonl" ] && ok "a restore from the coordinator's tree lands in /diagram/.git" || no "a restore lands in /diagram/.git" "$OUT"
+grep -q 'gates/l7r-gate.sh" layout common' "$SYNC" && ! grep -q 'rev-parse.*--git-common-dir' "$SYNC" && ok "the common directory is the resolver's, asked, never derived" || no "state-sync derives the common directory itself"
+
 echo
 echo "state-sync: $PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]
