@@ -47,6 +47,7 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | plan-done.md | `plan-done/018-T150-T150.md` | 2282 |
 | plan-done.md | `plan-done/019-T152-T152.md` | 2372 |
 | plan-done.md | `plan-done/020-T154-T154.md` | 2373 |
+| plan-done.md | `plan-done/021-T159-T159.md` | 2282 |
 | tasks-done.md | `tasks-done/001-T01-T21.md` | 64316 |
 | tasks-done.md | `tasks-done/002-T22-T43.md` | 64222 |
 | tasks-done.md | `tasks-done/003-T44-T125.md` | 64901 |
@@ -67,3 +68,4 @@ spent its context on it (the GM 2026-11-27; 451 T536, T537). `make archive-split
 | tasks-done.md | `tasks-done/018-T150-T150.md` | 692 |
 | tasks-done.md | `tasks-done/019-T152-T152.md` | 740 |
 | tasks-done.md | `tasks-done/020-T154-T154.md` | 524 |
+| tasks-done.md | `tasks-done/021-T159-T159.md` | 948 |
