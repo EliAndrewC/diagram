@@ -661,3 +661,59 @@ fn a_literal_a_function_writes_as_given_is_spanned() {
         assert_eq!(got, want, "{body}");
     }
 }
+
+/// 467 T17 (t79's stdin probe, found by 451 T118): a directory bound alone to a name only read through an f-string or opened to
+/// read, a copy's source, a tempfile's affix and an argument of a lambda wrapping a subprocess name nothing, as make-only (fail-closed,
+/// beside no computed write), gate-write and the event log (placed) read them; the name written, joined, rebound or handed on, a
+/// copy's destination, a lambda that writes, and a literal beside such a keyword elsewhere stay named.
+#[test]
+fn t79s_three_names_are_reads() {
+    // the names the shapes hold, as the guards' tests take a file: an f-string's text and a mode are no names here
+    let names = [
+        "/w/fx",
+        "/w/scripts",
+        "/w/a.py",
+        "/w/run.",
+        "/w/.json",
+        "/w/run.d",
+        "/w/.gitignore",
+    ];
+    let any = |p: &str| names.contains(&p);
+    for body in [
+        "FX = 'fx'\nd = json.load(open(f\"{FX}/x.json\"))\ne = open(f'{FX}/y.json', 'r').read()\nf = open(FX)",
+        "FX = 'fx'\ns = Path(f'{FX}/a.json').read_text()\nprint('FX', f'{1}')",
+        "shutil.copytree('scripts', d)\nshutil.copy('a.py', dst)",
+        "t = tempfile.mkdtemp(prefix=\"run.\", dir=d)\nu = tempfile.mkstemp(suffix = '.json')",
+        "git = lambda *a: subprocess.run(['git', *a], check=True)\ngit('-C', M, 'add', '.gitignore')",
+    ] {
+        for placed in [false, true] {
+            let got = all_program_names(body, Some("/w"), true, placed, &any);
+            assert!(got.is_empty(), "{body} placed={placed}: {got:?}");
+        }
+    }
+    for (body, want) in [
+        ("FX = 'fx'\nopen(f'{FX}/x.json', 'w')", "/w/fx"),
+        ("FX = 'fx'\nshutil.rmtree(FX)", "/w/fx"),
+        ("FX = 'fx'\nprint(1)", "/w/fx"),
+        ("FX = 'fx'\nFX = 'b'\nopen(FX)", "/w/fx"),
+        ("FX = 'fx' + s\nopen(FX)", "/w/fx"),
+        (
+            "FX = 'fx'\nd = open(f'{FX}/x.json').read() + f'{FX}'\nput(f'{FX}/y')",
+            "/w/fx",
+        ),
+        ("shutil.copytree(d, 'scripts')", "/w/scripts"),
+        ("w = lambda p: open(p, 'w')\nw('a.py')", "/w/a.py"),
+        (
+            "git = lambda *a: subprocess.run(['git', *a])\ngit = print\ngit('a.py')",
+            "/w/a.py",
+        ),
+        (
+            "def git(*a): subprocess.run(['git', *a])\ngit('a.py')",
+            "/w/a.py",
+        ),
+        ("t = mkdtemp(dir='run.d')", "/w/run.d"),
+    ] {
+        let got = all_program_names(body, Some("/w"), true, true, &any);
+        assert!(got.contains(&want.to_owned()), "{body}: {got:?}");
+    }
+}

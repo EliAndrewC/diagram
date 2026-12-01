@@ -78,3 +78,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T39 flock is no wrapper to spelled::command_at (rust/guard/shared/src/spelled.rs WRAPPERS), so tree.rs words(), phase_source_hooks search.rs command() and gate_write_hooks head_of read flock <lock> make <target> as flock, not make: 155 commands of the sessions' transcripts to 2026-12-01 ran make behind flock (flock $S/heavy.lock make rust-test ...), measured by 467 T03, no wrong verdict found in them (their redirects land in scratch) but make's own place (tree make_dir) and a gate-write make pass are missed; likewise time -f FMT is unread by spelled's VALUED (shared::make's POS reads it since 467 T03) - measured first which guard verdict moves, red first on that shape
       research: rendering
+- [ ] T40 rust/guard/shared/src/tree.rs is 1,005 lines, past the 1,000-line bar (check-file-scale, measured 2026-12-01 by 467 T17's builder-checks on the hand-in base 7284a4b695; grown by 467 T19's b2efde4c48): split it into a directory-module as Principle X clause 13 prescribes
+      research: rendering

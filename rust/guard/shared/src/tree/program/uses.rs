@@ -35,7 +35,156 @@ pub(super) fn only_read(body: &str, lit: &str, masked: &OnceCell<String>) -> boo
                 || SPEC_BEFORE.is_match(before)
                 || chain_read(body, masked, (start, start + m.len()))
                 || display_run(body, masked, start, false)
+                || copy_source(before, after)
+                || wrapper_run(body, masked, start)
+                || name_read(body, masked, start)
         })
+}
+
+/// Whether the text `before` a literal ends with a name's affix keyword, `prefix=` or `suffix=` (tempfile's and its kin's) - a piece
+/// of a name the call makes, text and never a path (467 T17: t79's stdin probe, `tempfile.mkdtemp(prefix="run.", dir="/tmp/t79")`,
+/// refused by gate-write as a write of `run.` where the shell stands).
+fn affix_keyword(before: &str) -> bool {
+    let Some(head) = before.trim_end().strip_suffix('=') else {
+        return false;
+    };
+    let head = head.trim_end();
+    ["prefix", "suffix"]
+        .iter()
+        .any(|k| head.strip_suffix(k).is_some_and(|x| !x.ends_with(word)))
+}
+
+/// The copies whose first argument is the source, read: shutil's - CONVENTION, Python's own names.
+const COPIES: [&str; 6] = [
+    "copytree", "copyfile", "copy2", "copy", "copymode", "copystat",
+];
+
+/// Whether a literal, `before` and `after` it, is a copy's source: the first argument of one of `COPIES`, another after it
+/// (`shutil.copytree("scripts", d)` - 467 T17, as T33's window#68 and #69: the source read whole, refused by gate-write as a write
+/// of `scripts` beside the copy's computed destination). The destination is no source, and a copy stays a computed write.
+fn copy_source(before: &str, after: &str) -> bool {
+    let call = before.trim_end().strip_suffix('(').map(str::trim_end);
+    call.is_some_and(|f| {
+        COPIES
+            .iter()
+            .any(|c| f.strip_suffix(c).is_some_and(|x| !x.ends_with(word)))
+    }) && after.trim_start().starts_with(',')
+}
+
+/// The name a call whose parenthesis stands at `open` calls, read on the mask: a whole name, no `.` before it.
+fn callee(mask: &str, open: usize) -> Option<&str> {
+    let head = mask[..open].trim_end();
+    let start = head.rfind(|c: char| !word(c)).map_or(0, |i| i + 1);
+    let n = &head[start..];
+    (name(n) && !head[..start].ends_with('.')).then_some(n)
+}
+
+/// Each line of the mask binding the name `n` (`n = ..`, not `n == ..`): the text after its `=`.
+fn bindings<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = &'m str> + 'm {
+    mask.lines().filter_map(move |l| {
+        let v = l
+            .trim_start()
+            .strip_prefix(n)?
+            .trim_start()
+            .strip_prefix('=')?;
+        (!v.starts_with('=')).then_some(v)
+    })
+}
+
+/// Whether the literal quoted at `from` is an argument of a call to a local wrapper of a subprocess - a name bound once to a lambda
+/// whose body runs one of `RUNS` and writes nothing (`git = lambda *a: subprocess.run(["git", *a])`, `git("-C", MAIN, "add",
+/// ".gitignore")`): its argv, a command RUN as `ARGV_BEFORE`'s (467 T17: t79's stdin probe, refused by gate-write as a write of the
+/// `.gitignore` where the shell stands, which the program adds in another tree, and listed by the event log as one). A wrapper by
+/// `def`, bound twice, or whose body opens or writes, is not read here and fails closed.
+fn wrapper_run(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
+    if !body.contains("lambda") {
+        return false;
+    }
+    let mask = masked.get_or_init(|| mask(body));
+    let Some(n) = open_at(mask, from)
+        .filter(|&o| mask.as_bytes()[o] == b'(')
+        .and_then(|o| callee(mask, o))
+    else {
+        return false;
+    };
+    let mut bound = bindings(mask, n);
+    let (Some(v), None) = (bound.next(), bound.next()) else {
+        return false;
+    };
+    let run = v
+        .trim_start()
+        .strip_prefix("lambda")
+        .filter(|r| !r.starts_with(word))
+        .and_then(|r| r.split_once(':'))
+        .map_or("", |(_, run)| run);
+    let runs = RUNS.iter().any(|r| {
+        run.match_indices(&format!("{r}("))
+            .any(|(i, _)| !run[..i].ends_with(word))
+    });
+    runs && !run.contains("open(") && !run.contains(".write")
+}
+
+/// Whether the literal quoted at `from` is bound alone to a name (`FX = 'tests/hooks/fixtures'`, nothing else on its line) whose
+/// every other use is a read: the name, or an f-string holding it as a placeholder, opened to read or read through `Path`
+/// (`open(f"{FX}/x.json")`) - 467 T17: t79's stdin probe, a directory refused by gate-write beside the program's computed writes
+/// (`open(f"{MAIN}/.gitignore", "w")`), which a directory only read cannot hold. A name bound twice, written, joined or handed on is
+/// not read here and fails closed.
+fn name_read(body: &str, masked: &OnceCell<String>, from: usize) -> bool {
+    let line_at = body[..from].rfind('\n').map_or(0, |i| i + 1);
+    let Some((lhs, rhs)) = body[line_at..from].split_once('=') else {
+        return false;
+    };
+    let n = lhs.trim();
+    if !name(n) || !rhs.trim().is_empty() || rhs.starts_with('=') {
+        return false;
+    }
+    let mask = masked.get_or_init(|| mask(body));
+    let Some(to) = mask[from + 1..].find(['\'', '"']).map(|i| from + 2 + i) else {
+        return false;
+    };
+    if !mask[to..].lines().next().unwrap_or("").trim().is_empty() {
+        return false;
+    }
+    let bind = line_at + lhs.len() - lhs.trim_start().len();
+    // a use read whole: the span `(s, e)` - the name, or the string holding it - opened to read or read through `Path`
+    let read = |(s, e): (usize, usize)| {
+        let back = body[..s]
+            .char_indices()
+            .rev()
+            .nth(299)
+            .map_or(0, |(i, _)| i);
+        let (before, after) = (&body[back..s], &body[e..]);
+        (OPEN_BEFORE.is_match(before) && OPEN_AFTER.is_match(after))
+            || (PATH_BEFORE.is_match(before) && PATH_AFTER.is_match(after))
+    };
+    // at least one use read: a name never used again fails closed, as a bound literal did (`q = 'b.rs'`)
+    let used = std::cell::Cell::new(false);
+    let read = |span| {
+        used.set(true);
+        read(span)
+    };
+    let all = uses(mask, n).all(|at| at == bind || read((at, at + n.len())))
+        && body.match_indices(n).all(|(i, _)| {
+            if mask.as_bytes()[i] != b'~' {
+                return true;
+            }
+            let open = mask[..i].rfind(|c: char| c != '~').unwrap_or(0);
+            // the name's text in a string is text, but not in an f-string's placeholder: a `{` with no `}` after it before the name
+            let inside = &body[open + 1..i];
+            if !inside
+                .rfind('{')
+                .is_some_and(|o| !inside[o..].contains('}'))
+            {
+                return true;
+            }
+            let close = mask[i..]
+                .find(|c: char| c != '~')
+                .map_or(mask.len(), |j| i + j);
+            let prefix =
+                mask[..open].len() - mask[..open].trim_end_matches(['f', 'F', 'r', 'R']).len();
+            read((open - prefix, (close + 1).min(body.len())))
+        });
+    all && used.get()
 }
 
 /// The innermost bracket open at `at` on its line, read on the mask: where it stands.
@@ -238,6 +387,9 @@ fn display_run(body: &str, masked: &OnceCell<String>, from: usize, tests: bool) 
 /// of a display bound to a name only tested, run or never used (`display_run`). A `for`'s `in` iterates, and tests nothing. Placed
 /// alone: make-only, fail-closed, counts a literal tested, as it counts one compared, since the name tested may be the name written.
 pub(super) fn tested(body: &str, masked: &OnceCell<String>, (from, to): (usize, usize)) -> bool {
+    if affix_keyword(&body[..from]) {
+        return true;
+    }
     let after = body[to..].trim_start();
     let after = after
         .strip_prefix("not")

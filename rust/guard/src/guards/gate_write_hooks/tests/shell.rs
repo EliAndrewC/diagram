@@ -440,3 +440,61 @@ fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
     }
     assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
 }
+
+/// 467 T17 (found by 451 T118, measured 2026-11-21: t79's stdin probe, the three names T118's readings left): a running gate lets
+/// through a directory only read through an f-string join beside the program's computed writes (`FX`'s `open(f"{FX}/x.json")`), a
+/// copy's source (`shutil.copytree("scripts", d)`, T33's window#68 and #69), a tempfile's dotted affix (`prefix="run."`) and an
+/// argument of a local wrapper of subprocess (`git = lambda *a: subprocess.run(["git", *a])`, `git(.., "add", ".gitignore")`) - and
+/// still refuses the directory's f-string written, a copy's literal destination, a literal opened by that name, and a lambda that
+/// writes its argument.
+#[test]
+fn a_running_gate_lets_through_t79s_three_names() {
+    let w = world("t17");
+    std::fs::create_dir_all(w.top.join("tests/hooks/fixtures")).unwrap();
+    std::fs::create_dir_all(w.top.join("scripts/hooks")).unwrap();
+    std::fs::write(w.top.join(".gitignore"), "build/\n").unwrap();
+    w.make(62, "make", "done", &w.top);
+    let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
+    let mut wrong = Vec::new();
+    let head = "import json, os, shutil, subprocess, tempfile, pathlib\nMAIN = '/tmp/t79/main'\nout = os.path.join(MAIN, 'o')\n";
+    for cmd in [
+        py(&format!("{head}FX = 'tests/hooks/fixtures'\nd = json.load(open(f\"{{FX}}/x.json\"))\ne = open(f'{{FX}}/y.json', 'r').read()\nopen(f\"{{MAIN}}/.gitignore\", \"w\").write('x')\nopen(out, \"w\").write(str(d))")),
+        py(&format!("{head}d = pathlib.Path(tempfile.mkdtemp())\nshutil.copytree(\"scripts\", d / 's')\n(d / \"hm_house.py\").write_text('x')")),
+        py(&format!("{head}t = tempfile.mkdtemp(prefix=\"run.\", dir=\"/tmp/t79\")\nopen(out, 'w').write(t)")),
+        py(&format!("{head}git = lambda *a: subprocess.run([\"git\", *a], check=True)\ngit(\"-C\", MAIN, \"add\", \".gitignore\")\nopen(out, 'w').write('x')")),
+    ] {
+        let got = w.bash(&cmd);
+        if !got.is_empty() {
+            wrong.push(format!("refused: {cmd}: {got:?}"));
+        }
+    }
+    for (cmd, file) in [
+        (
+            py(&format!("{head}FX = 'tests/hooks/fixtures'\nopen(f\"{{FX}}/x.json\", 'w').write('x')\nopen(out, 'w')")),
+            "tests/hooks/fixtures",
+        ),
+        (
+            py(&format!("{head}FX = 'tests/hooks/fixtures'\nshutil.rmtree(FX)\nopen(out, 'w')")),
+            "tests/hooks/fixtures",
+        ),
+        (
+            py(&format!("{head}shutil.copytree('/tmp/t79/s', 'scripts')\nshutil.copy(out, 'l7r/x/a.py')")),
+            "scripts",
+        ),
+        (
+            py(&format!("{head}t = tempfile.mkdtemp(prefix=\"run.\")\nopen('run.py', 'w').write(t)")),
+            "run.py",
+        ),
+        (
+            py(&format!("{head}put = lambda p: open(p, 'w').write('x')\nput('l7r/x/a.py')")),
+            "l7r/x/a.py",
+        ),
+    ] {
+        let got = w.bash(&cmd);
+        let words = format!("a shell write of {file}");
+        if !refused(&got, &words) {
+            wrong.push(format!("passed: {cmd}: {got:?}"));
+        }
+    }
+    assert!(wrong.is_empty(), "{wrong:#?}");
+}
