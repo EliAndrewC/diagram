@@ -687,6 +687,8 @@ mod benefit;
 mod bugfix_rank;
 // GUARD_EDIT_OK: feature 461 T225 - the handout names a bundle of small related tasks
 mod bundle;
+// GUARD_EDIT_OK: feature 463 T77 - the ranking in the develop branch layout reads the pool's held trees from the common directory
+mod layout;
 mod on_main;
 // GUARD_EDIT_OK: feature 461 T200 - an entry whose brief the sizing refuses is set aside, never the pick
 mod sized;
