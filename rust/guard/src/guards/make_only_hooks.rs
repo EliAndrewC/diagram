@@ -265,15 +265,24 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
         seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
     };
     // a program `py_c` judged a read writes nothing, where it stands too (451 T33: a `-c` read in a guard directory was refused);
-    // a writer is judged by where it stands and by the files its body names; a `CDPATH`, which the walk does not read, can carry a
+    // a writer is judged by where it stands and by the files its body names; a `CDPATH`, which the walk places only where the disk shows it (467 T10), can carry a
     // `cd` out of scratch into a tree, and a `worktree add` makes a project's worktree in scratch before any pointer shows it, so a
     // command naming either keeps HEAD's reading by name (451 T87: `CDPATH=/diagram/.clones cd s`, `git -C <clone> worktree add`)
     let words: Vec<&str> = cmd.split_whitespace().collect();
     let kept = cmd.contains("CDPATH") || words.windows(2).any(|w| w == ["worktree", "add"]);
+    // a write the walk leaves unplaced - a `cd` under a `CDPATH` it cannot resolve (467 T10) - is read by the names its segment
+    // writes, from `/` as a command whose directory is unknown is (`classify`)
+    let unplaced = |t: &Target| {
+        t.path.is_none()
+            && t.whole
+                .split_whitespace()
+                .any(|w| named(&format!("/{}", w.trim_matches(['"', '\'']))))
+    };
     let on_guard = targets.iter().filter(|t| t.how != "read").any(|t| {
-        t.path
-            .as_deref()
-            .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
+        (kept && unplaced(t) && text_tool(&t.whole))
+            || t.path
+                .as_deref()
+                .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
                 interp::program_names_guard(b, t.path.as_deref(), true)
                     || (kept && interp::program_names_named(b, t.path.as_deref()))

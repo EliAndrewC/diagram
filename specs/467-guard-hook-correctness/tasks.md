@@ -74,3 +74,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T34 shared::tree::python::with_argv binds a program's argv only after a -c program or a stdin '-': a script file's program (467 T02's script_program, python3 script.py $C) and a stdin '-' behind a flag taking its own word (-W x -) keep a sys.argv root unread, and a one-line -c root bound after ';' is not rewritten (program::argv_rooted reads whole lines) - each fails open as before 467 T06; none met in T06's finding, not measured in the corpus
       research: rendering
+- [ ] T35 the shell walk reads a pushd's own options as its directory (rust/guard/shared/src/tree/cdpath.rs word(): pushd -n x moves the walk to <here>/-n, bash does not move; pushd +N/-N rotate the stack, unread), found by 467 T10 2026-12-01
+      research: rendering

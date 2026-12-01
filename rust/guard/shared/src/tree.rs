@@ -12,6 +12,7 @@ use super::regex::Lazy;
 use super::shape::strip_heredocs;
 
 mod bind;
+mod cdpath;
 mod class;
 mod git;
 mod make_dir;
@@ -373,6 +374,10 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
         ("HOME".to_owned(), home.to_owned()),
         ("OLDPWD".to_owned(), String::new()),
     ]);
+    // the environment's `CDPATH`, which a `cd` reads as the command's own (467 T10); an assignment below overrides it
+    if let Some(cdpath) = super::env::opt("CDPATH") {
+        env.insert("CDPATH".to_owned(), cdpath);
+    }
     if let Some(c) = start {
         env.insert("PWD".to_owned(), c.to_owned());
     }
@@ -799,14 +804,21 @@ fn cd_to(
     eff: Option<String>,
     main: &str,
 ) -> (Option<String>, Option<&'static str>) {
-    let known = toks
-        .get(1)
-        .filter(|t| !matches!(**t, "--" | "-"))
-        .map(|t| known_place(t, env, home, eff.as_deref()));
-    let to = match toks.get(1) {
-        None | Some(&"--") => Some(home.to_owned()),
-        Some(&"-") => None,
-        Some(t) => resolve(t, env, home, eff.as_deref()),
+    let arg = cdpath::word(toks).filter(|t| !t.is_empty());
+    // 467 T10: a `CDPATH` the command sets or exports, else the environment's (`env_from`), takes the word as bash takes it
+    let via = arg.filter(|t| *t != "-").map(|t| {
+        let word = substituted(strip_quote_chars(t), env, home);
+        cdpath::through(&word, env.get("CDPATH").map(String::as_str), eff.as_deref())
+    });
+    let known = match (&via, arg) {
+        (Some(cdpath::Via::Unread), Some(t)) => Some(known_place(t, env, home, eff.as_deref())),
+        _ => None,
+    };
+    let to = match (via, arg) {
+        (_, None) => Some(home.to_owned()),
+        (Some(cdpath::Via::To(to)), _) => Some(to),
+        (Some(cdpath::Via::Unread), Some(t)) => resolve(t, env, home, eff.as_deref()),
+        _ => None,
     };
     moved(env, to.clone(), eff);
     let class = cd_class(to.as_deref(), known, main);
