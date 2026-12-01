@@ -42,16 +42,16 @@ fn state_file(root: &Path) -> PathBuf {
     layout::own_git_dir(root).join(NAME)
 }
 
-/// Where a second red gate is owed (463 T066, FR-008): the git common directory for the coordinator's tree, where every reader of
-/// `arbiter-owed.json` (`checks::common_dir`) looks - today the clone, whose own git directory IS the common one, so its answer is
-/// unchanged; in the develop branch layout `/diagram/.worktrees/coordinator`, whose own is `.git/worktrees/coordinator`, where a
-/// row would be read by nobody. Any other tree keeps today's rule, its own git directory ([`dir_of`]). Which tree is the
-/// coordinator's is the resolver's word (the registry's entry, else the common directory's parent), never a name.
+/// Where a second red gate is owed (463 T066, T93; FR-008): the git common directory of whatever tree the gate ran in, through the
+/// layout resolver - where every reader of `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold on the next `make
+/// done`, the landing's `gate-held`, `make arbiter-bundle` and `make arbiter-ruled`). The row is shared state, not a per-tree
+/// record: the count of reds in a row is the tree's own (`last-gate`, [`dir_of`]), but the hold and its ruling are the clone's.
+/// Today the clone's own git directory IS the common one, so its answer is unchanged; a pool tree (`<clone>-b1`, `-land`,
+/// `-check`) or, in the develop branch layout, any `.worktrees/<role>` has its own under `<common>/worktrees/<id>`, where a row
+/// was read by nobody and the tripwire never fired (T93; T066 had moved only the coordinator's). The lane's own run never comes
+/// here ([`lane_run`]). Its own git directory only where no repository stands above (the resolver's None), as before.
 fn owed_dir(root: &Path) -> PathBuf {
-    let here = std::fs::canonicalize(root).ok();
-    layout::Layout::of(root)
-        .filter(|l| here.is_some() && std::fs::canonicalize(l.coordinator()).ok() == here)
-        .map_or_else(|| dir_of(root), |l| l.common().to_path_buf())
+    layout::common_dir(root).unwrap_or_else(|| dir_of(root))
 }
 
 fn dir_of(root: &Path) -> PathBuf {

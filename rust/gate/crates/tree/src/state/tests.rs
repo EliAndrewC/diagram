@@ -361,7 +361,7 @@ fn layout_world(dir: &Path) -> PathBuf {
 /// Feature 463 T066 (FR-008; T059's T91): in the new layout each tree keeps its OWN record, as `make`'s `--absolute-git-dir` files
 /// and the pair guard's `own_git_dir` read it - the coordinator's under `.git/worktrees/coordinator`, never the common directory -
 /// but the coordinator's second red gate is owed where every reader of `arbiter-owed.json` looks, the common directory, as the
-/// clone's is today; a builder's tree keeps today's rule, its own git directory.
+/// clone's is today - and so is a builder's (463 T93: owed in its own git directory, it was read by nobody).
 #[test]
 fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_directory() {
     let dir = l7r_shared::tempdir::TempDir::new("gate-state-layout");
@@ -381,8 +381,10 @@ fn in_the_new_layout_the_coordinator_s_second_red_gate_is_owed_in_the_common_dir
     assert!(!common
         .join("worktrees/coordinator/arbiter-owed.json")
         .exists());
+    std::fs::remove_file(common.join("arbiter-owed.json")).unwrap();
     second_red_gate(&b1, 0.0, &Run::default()).unwrap();
-    assert!(common.join("worktrees/b1/arbiter-owed.json").is_file());
+    assert!(common.join("arbiter-owed.json").is_file());
+    assert!(!common.join("worktrees/b1/arbiter-owed.json").exists());
 }
 
 /// Feature 463 T066 (FR-008): the lane's stand-down reads the registry, the lane's log and its lock from the common directory in the
@@ -431,4 +433,41 @@ fn in_the_new_layout_the_move_in_puts_each_tree_record_where_the_coordinator_rea
         let into_own = bucket.is_some_and(|b| b.contains("worktrees/coordinator"));
         assert!(into_own, "{name}: {bucket:?}");
     }
+}
+
+/// Feature 463 T93: TODAY'S LAYOUT, a pool tree `<clone>-b1` beside the clone (a linked worktree, its own git directory
+/// `<clone>/.git/worktrees/<id>`): its second red `make done` is owed in the clone's common directory, where every reader of
+/// `arbiter-owed.json` looks (`checks::common_dir`: the gate's hold, `make arbiter-bundle`, the landing's `gate-held`) - never in
+/// its own git directory, where it was read by nobody and the tripwire never fired. The clone's own is where it always was.
+#[test]
+fn today_a_pool_tree_s_second_red_gate_is_owed_where_its_readers_look() {
+    let (_keep, dir) = repo("t93-clone");
+    let trees = l7r_shared::tempdir::TempDir::new("gate-state-t93-trees");
+    let b1 = trees.join("clone-b1");
+    git(
+        &dir,
+        &["worktree", "add", "-q", "--detach", b1.to_str().unwrap()],
+    );
+    let common = std::fs::canonicalize(dir.join(".git")).unwrap();
+    let own = l7r_shared::layout::own_git_dir(&b1);
+    assert_ne!(std::fs::canonicalize(&own).unwrap(), common);
+    record(&b1, FAILED, "done", &Run::default()).unwrap();
+    assert!(!common.join("arbiter-owed.json").exists());
+    record(&b1, FAILED, "done", &Run::default()).unwrap();
+    assert!(!own.join("arbiter-owed.json").exists());
+    // the clone's gate and the tree's are both held by the tree's second red
+    let held = |at: &Path| l7r_shared::checks::arbiter::blocking(at, "", true).len();
+    assert_eq!((held(&dir), held(&b1)), (1, 1));
+    std::fs::remove_file(common.join("arbiter-owed.json")).unwrap();
+    record(&dir, FAILED, "done", &Run::default()).unwrap();
+    record(&dir, FAILED, "done", &Run::default()).unwrap();
+    assert!(dir.join(".git/arbiter-owed.json").is_file());
+}
+
+/// Feature 463 T93: where no repository stands above the tree, the row is owed in its own `.git` as before (the resolver's None).
+#[test]
+fn with_no_repository_a_second_red_gate_is_owed_in_the_tree_s_own_git_directory() {
+    let dir = l7r_shared::tempdir::TempDir::new("gate-state-t93-bare");
+    std::fs::write(dir.join(".git"), "no gitdir here\n").unwrap();
+    assert_eq!(super::owed_dir(&dir), dir.join(".git"));
 }
