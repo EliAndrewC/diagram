@@ -27,26 +27,26 @@ boxes here (observed 2026-12-01, method: counting `- [ ]` lines in this feature'
 - **FR-001 What it holds.** The tasks open in 462 on 2026-12-01 that 462 T645 sorted into this category - disk and scratch
   hygiene: the scratch sweeps, the archive split, the clone's .git size (the category's description is `request.md`'s, not the
   GM's words). Each moved whole and was renumbered T01 onward here, naming its 462 id in its line, `(462 T<n>)`. The categories
-  are the session's: the GM's "each of the categories you mentioned" took the session's list, and which task falls in which
-  category is the session's sort at 462 T645.
+  are the session's: the GM's "each of the categories you mentioned" (2026-12-01) took the session's list, and which task falls in
+  which category is the session's sort at 462 T645.
 
 - **FR-002 Each task carries its own plan.** Each task's plan section moved whole from 462's `plan.md` into this feature's
   `plan.md` under its new id; the feature has no design of its own. This is a fact of the move (462 T645), not the GM's words.
 
-- **FR-003 Worked alongside feature 463, which comes first.** The GM: "work all 8 of those features alongside what you are already
-  doing", and of feature 463 (the develop branch layout): "I would expect that you might need to give priority to the develop
-  branch refactor ... And I do think that that one is a higher priority than the rest". So 463 is worked first, and this feature's
-  tasks are interleaved beside it ("You can interleave and prioritize them"), ranked "in whatever priority order the scheduler and
-  existing prioritization mechanisms indicate" (his words). Reading "first" as: a task of this feature does not take a builder
-  while a ready task of 463 waits for one - the session's reading, not his words.
+- **FR-003 Worked alongside feature 463, which comes first.** The GM, 2026-12-01: "work all 8 of those features alongside what you
+  are already doing", and of feature 463 (the develop branch layout): "I would expect that you might need to give priority to the
+  develop branch refactor ... And I do think that that one is a higher priority than the rest". So 463 is worked first, and this
+  feature's tasks are interleaved beside it ("You can interleave and prioritize them"), ranked "in whatever priority order the
+  scheduler and existing prioritization mechanisms indicate" (his words). Reading "first" as: a task of this feature does not take
+  a builder while a ready task of 463 waits for one - the session's reading, not his words.
 
   **Exception, for spec-fidelity to rule on:** a task of this feature is held while the step of 463 in progress would make working
   it unsafe. This is the session's reading of his "there might be challenges to having literally anything else worked while that
-  is in progress", which states an expectation, not an order. Which of 463's steps are unsafe for which task, and how the hold is
-  kept, this spec does not settle.
+  is in progress" (2026-12-01), which states an expectation, not an order. Which of 463's steps are unsafe for which task, and how
+  the hold is kept, this spec does not settle.
 
-- **FR-004 Done.** The GM: "I want those done as well". The feature closes when every task in its `tasks.md` is ticked or
-  withdrawn; that trigger is the session's.
+- **FR-004 Done.** The GM, 2026-12-01: "I want those done as well". The feature closes when every task in its `tasks.md` is ticked
+  or withdrawn; that trigger is the session's.
 
 ## Out of scope
 
