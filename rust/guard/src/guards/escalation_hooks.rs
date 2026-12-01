@@ -207,11 +207,23 @@ fn checklist_item(lines: &[String], at: usize) -> bool {
 
 /// (the lines that ASK the reader, the lines that only OFFER): an ask wins over an offer on the same line.
 pub(crate) fn classify(text: &str) -> (Vec<String>, Vec<String>) {
+    let (asks, offers) = sorted(text);
+    let shown = |v: Vec<(String, String)>| v.into_iter().map(|(s, _)| short(&s)).collect();
+    (shown(asks), shown(offers))
+}
+
+/// `classify`'s lines in full, each with the line as written: a kept id is read from the line as written (467 T22), since the
+/// blanking takes a backquoted `451#3` out and the shown line stops at 200 characters.
+fn sorted(text: &str) -> (Vec<(String, String)>, Vec<(String, String)>) {
     let (mut asks, mut offers) = (Vec::new(), Vec::new());
     let body = blank(&FENCE, text);
-    let lines: Vec<String> = lines_kept(&body)
+    let raws: Vec<String> = lines_kept(&body)
         .into_iter()
-        .map(|raw| blank(&QUOTED, &blank(&CODE, &blank(&DESCRIBED, raw.trim()))))
+        .map(|raw| raw.trim().to_owned())
+        .collect();
+    let lines: Vec<String> = raws
+        .iter()
+        .map(|raw| blank(&QUOTED, &blank(&CODE, &blank(&DESCRIBED, raw))))
         .collect();
     for (at, s) in lines.iter().enumerate() {
         if s.starts_with('>') {
@@ -223,10 +235,11 @@ pub(crate) fn classify(text: &str) -> (Vec<String>, Vec<String>) {
             && matches_any(&ADDRESSED, s)
             && !matches_any(&REPORTED, s)
             && !checklist_item(&lines, at);
+        let pair = (s.clone(), raws[at].clone());
         if matches_any(&ASK, s) || stated_ask(s) || question {
-            asks.push(short(s));
+            asks.push(pair);
         } else if offer {
-            offers.push(short(s));
+            offers.push(pair);
         }
     }
     (asks, offers)
@@ -389,9 +402,20 @@ pub(crate) fn unnamed(clone: &Path, input: &Value) -> Vec<String> {
         .collect()
 }
 
-/// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None.
+/// Does `line` name the kept id `id` (`432#0`), not a longer number that ends or starts with it (`1432#0`, `432#01`)?
+fn names_id(line: &str, id: &str) -> bool {
+    line.match_indices(id).any(|(at, _)| {
+        let before = line[..at].chars().next_back();
+        let after = line[at + id.len()..].chars().next();
+        !before.is_some_and(|c| c.is_ascii_digit()) && !after.is_some_and(|c| c.is_ascii_digit())
+    })
+}
+
+/// `ask<TAB>line` or `offer<TAB>line` when the turn owes the filter, or None. An ask or an offer that names a question
+/// `escalation-check` kept (`<feature>#<row>`, open in a `gm-review.jsonl`) has been filtered: its restatement in a later turn
+/// owes the filter nothing (467 T22: offers too, which the kept-id pass once skipped).
 pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, String)> {
-    let (asks, offers) = classify(field(input, "last_assistant_message"));
+    let (asks, offers) = sorted(field(input, "last_assistant_message"));
     let cwd_given = field(input, "cwd");
     let kept: BTreeSet<String> = kept_rows(if cwd_given.is_empty() {
         clone
@@ -401,10 +425,13 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
     .into_iter()
     .map(|(id, _)| id)
     .collect();
-    let asks: Vec<String> = asks
-        .into_iter()
-        .filter(|a| !kept.iter().any(|k| a.contains(k.as_str())))
-        .collect();
+    let fresh = |v: Vec<(String, String)>| -> Vec<String> {
+        v.into_iter()
+            .filter(|(_, raw)| !kept.iter().any(|k| names_id(raw, k)))
+            .map(|(s, _)| short(&s))
+            .collect()
+    };
+    let (asks, offers) = (fresh(asks), fresh(offers));
     if (asks.is_empty() && offers.is_empty()) || filtered_since_gm(field(input, "transcript_path"))
     {
         return None;
@@ -564,6 +591,9 @@ fn refuse_stop(event: &Event, session: &Session, rule: &str, text: String) -> Ve
     vec![Answer::Refuse(text)]
 }
 
+/// The way past a restatement of what an earlier escalation-check kept (467 T22): its kept id named on the line.
+const KEPT_BEFORE: &str = "An escalation-check kept it earlier? Name its id (`<feature>#<row>`) on the line; one kept ad hoc takes an id from\n`make gm-question F= Q= SOURCE=`, then `make gm-escalated F= ROW= VERDICT=KEEP REASON=\"<the check's reason>\"`.";
+
 /// A question with no review behind it is filtered too, refused once per message.
 fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {
     let Some((what, line)) = judge_ask(&event.input, clone) else {
@@ -575,9 +605,9 @@ fn ask_unfiltered(event: &Event, session: &Session, clone: &Path) -> Vec<Answer>
     }
     write_fields(clone, &[("asked_told", key)]);
     if what == "offer" {
-        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nAn offer is fine, and is not a question, but only for a decision that might otherwise have been floated as one.\nDispatch `escalation-check` with the draft as its prompt: it keeps the significant offers and cuts the routine.\nIf the line offers him nothing, go on and say nothing of this to him."));
+        return refuse_stop(event, session, "offer-unfiltered", format!("OFFER UNFILTERED: your final message offers a decision back to the GM and no escalation-check has read it:\n  {line}\nAn offer is fine, and is not a question, but only for a decision that might otherwise have been floated as one.\nDispatch `escalation-check` with the draft as its prompt: it keeps the significant offers and cuts the routine.\n{KEPT_BEFORE}\nIf the line offers him nothing, go on and say nothing of this to him."));
     }
-    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps. A question the record or the\nresearch answers is not his (root CLAUDE.md, \"Research\"); his are taste and genuine forks.\nIf the line puts nothing to him, go on and say nothing of this to him."))
+    refuse_stop(event, session, "question-unfiltered", format!("QUESTION UNFILTERED: your final message puts something to the GM and no escalation-check has read it:\n  {line}\nDispatch `escalation-check` with the draft as its prompt and send what it keeps. A question the record or the\nresearch answers is not his (root CLAUDE.md, \"Research\"); his are taste and genuine forks.\n{KEPT_BEFORE}\nIf the line puts nothing to him, go on and say nothing of this to him."))
 }
 
 fn stop(event: &Event, session: &Session, clone: &Path) -> Vec<Answer> {

@@ -414,6 +414,36 @@ fn a_kept_question_is_named_and_a_named_one_is_no_new_ask() {
     assert!(unnamed(&d, &json!({"transcript_path": "/no/such"})).is_empty());
 }
 
+/// 467 T22 (451 T335): an offer the escalation-check kept, restated in a later turn of the session, names its kept id and is not
+/// owed the filter again; a number that only ends in the id (`1432#0`, `432#01`) is not that id.
+#[test]
+fn a_kept_offer_restated_by_its_id_is_no_new_offer() {
+    let d = world("kept-offer");
+    ledger(&d, "");
+    let row = json!({"kind": "question", "status": "kept", "kept": "2026-11-08T00:00:00Z", "question": "three at once?"});
+    std::fs::write(d.join("specs/432-x/gm-review.jsonl"), format!("{row}\n")).unwrap();
+    let tr = transcript(&d, &[gm("2026-11-08T05:00:00Z")]);
+    let said =
+        |text: &str| json!({"transcript_path": tr, "last_assistant_message": text, "cwd": d});
+    let restated = said("Three at once stays only for work that compiles nothing, and I can drop that rule (432#0).");
+    assert!(judge_ask(&restated, &d).is_none());
+    assert!(stop_with(&restated, &d).is_empty());
+    assert!(judge_ask(&said("I can drop that rule (`432#0`)."), &d).is_none());
+    let long = format!("I can drop that rule, {} (432#0).", "x".repeat(300));
+    assert!(judge_ask(&said(&long), &d).is_none());
+    assert!(judge_ask(&said("Should I take 432#0?"), &d).is_none());
+    for other in [
+        "I can drop that rule (1432#0).",
+        "I can drop that rule (432#01).",
+    ] {
+        assert_eq!(judge_ask(&said(other), &d).map(|(w, _)| w), Some("offer"));
+    }
+    let ask = said("Should I keep it, 1432#0?");
+    assert_eq!(judge_ask(&ask, &d).map(|(w, _)| w), Some("ask"));
+    let got = stop_with(&said("I can revert it."), &d);
+    assert!(refused(&got, "Name its id"), "{got:?}");
+}
+
 #[test]
 fn a_gm_message_is_told_from_a_hook_echo() {
     let d = world("gm");
