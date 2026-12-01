@@ -42,8 +42,10 @@ SOURCES=("$TREE/rust/guard" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TR
 if [ -n "$HOOK" ] && [ -z "${L7R_GUARD_PRINT_FRESH:-}${L7R_GUARD_BUILD_SECS:-}" ] \
   && { [ -n "${L7R_TOOLS_DIR:-}" ] || [ -z "${L7R_GUARD_TARGET:-}${L7R_GUARD_CARGO:-}" ]; }; then
   tools=${L7R_TOOLS_DIR:-$HOME/.cache/l7r-tools}
-  # (`on` names the clone the tools come from: one that is gone, a fixture's, turns nothing on)
-  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -d "$on/.git" ] && [ -x "$tools/good/l7r-guard" ]; then
+  # (`on` names the tree the tools come from: one that is gone, a fixture's, turns nothing on. A tree stands where its `.git` does, a
+  # directory in a clone or a file in a worktree - the develop branch layout's coordinator tree (feature 463 T073, D2). No layout call
+  # here: whether a named tree stands needs none, and every hook call pays a process)
+  if [ -r "$tools/on" ] && read -r on < "$tools/on" && [ -e "$on/.git" ] && [ -x "$tools/good/l7r-guard" ]; then
     export L7R_GUARD_TREE="$TREE"
     exec "$tools/good/l7r-guard" "$@"
   fi

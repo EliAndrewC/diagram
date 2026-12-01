@@ -24,6 +24,15 @@
 # session.
 set -uo pipefail
 ROOT=$(git rev-parse --show-toplevel)
+# THE TREE THE SESSIONS RUN IN (feature 463 T073, plan D8), from the layout resolver (D2): in the clone shape, today's, the tree this
+# is started from, as before; in the develop branch layout, the pages role's worktree (`/diagram/.worktrees/pages`), wherever it is
+# started, its sessions named like that tree for the clone-sync hooks' routing. The briefs are named by absolute path (the target's rule).
+GATE="$ROOT/scripts/gates/l7r-gate.sh"
+SHAPE=$(cd "$ROOT" && "$GATE" layout shape) || { echo "page-session: l7r-gate layout shape failed" >&2; exit 2; }
+if [ "$SHAPE" = layout ]; then
+  ROOT=$(cd "$ROOT" && "$GATE" layout role-tree pages) && [ -n "$ROOT" ] || { echo "page-session: l7r-gate layout role-tree pages failed" >&2; exit 2; }
+  [ -e "$ROOT/.git" ] || { echo "page-session: the page sessions' tree $ROOT is not made yet (feature 463 step 7); make it as a worktree of the pages role, then run this again" >&2; exit 2; }
+fi
 BRIEFS=${1:-}; NAME=${2:-$(basename "$ROOT")}; MODEL=${3:-}; EFFORT=${4:-}; AGENTS=${5:-}
 [ -n "$BRIEFS" ] || { echo "page-session: BRIEF=<file> (or several, space-separated, run one after another) is required" >&2; exit 2; }
 for b in $BRIEFS; do f=${b#then:}; case $f in resume:*) f=${f#resume:*:};; esac; [ -f "$f" ] || { echo "page-session: no brief or step at $f" >&2; exit 2; }; done
@@ -37,4 +46,4 @@ EXTRA=(); [ -n "$MODEL" ] && EXTRA+=(--model "$MODEL")
 if [ -n "$AGENTS" ]; then [ -f "$AGENTS" ] || { echo "page-session: no agents file at $AGENTS" >&2; exit 2; }; EXTRA+=(--agents "$(cat "$AGENTS")"); fi
 MANGLED=$(printf '%s' "$ROOT" | sed 's#[/.]#-#g')
 # shellcheck disable=SC2086 # BRIEFS is a space-separated list on purpose
-exec "$ROOT/scripts/gates/l7r-gate.sh" page-session "$ROOT" "$NAME" "$HOME/.claude/projects/$MANGLED" "${EXTRA[@]}" -- $BRIEFS
+exec "$GATE" page-session "$ROOT" "$NAME" "$HOME/.claude/projects/$MANGLED" "${EXTRA[@]}" -- $BRIEFS

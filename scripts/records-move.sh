@@ -9,10 +9,13 @@
 # the store under the same relative path - the month folders kept. A file already in the store is kept (cp -n): a record is written
 # once and never changed, so a name both hold is the same record. The directory's documentation (CLAUDE.md, now docs/records/) is not a
 # record and is not copied. It ends by checking that every name it read is in the store, and says per log: read, copied, already there.
-# Run it again at will: a second run copies nothing. Run it in every clone (a pool tree shares its clone's store).
+# Run it again at will: a second run copies nothing. Run it in every clone (a pool tree shares its clone's store; in the develop
+# branch layout every tree shares the one).
 set -uo pipefail
 ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "records-move: not inside a git checkout" >&2; exit 2; }
-C=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) || exit 2
+# the common directory from the layout resolver (feature 463 T073, D2): `<clone>/.git` today, `/diagram/.git` in the develop branch
+# layout, where every tree shares the one store; asked in the tree, as the wrapper keeps the working directory
+C=$(cd "$ROOT" && "$ROOT/scripts/gates/l7r-gate.sh" layout common) && [ -n "$C" ] || { echo "records-move: l7r-gate layout common gave no git common directory" >&2; exit 2; }
 STORE="$C/l7r-records"
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 bad=0
