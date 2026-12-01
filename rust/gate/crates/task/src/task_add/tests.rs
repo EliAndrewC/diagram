@@ -147,18 +147,19 @@ fn each_refusal_and_raise() {
         (2, "task-add: SECTION=nope.md is not a file\n")
     );
     // a feature with no plan gets one; files that are not UTF-8 raise, the warning printed first
+    // each filing below a title of its own: a title an open box holds is refused (468 T36)
     std::fs::remove_file(d.join("plan.md")).ok();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 0);
+    assert_eq!(cli(&words(&["9001"]), &root, "t1").code, 0);
     assert!(d.join("plan.md").is_file());
     put(&root, "bad.md", "x");
     std::fs::write(root.join("bad.md"), [0xff]).unwrap();
     assert_eq!(
-        cli(&words(&["9001", "--section", "bad.md"]), &root, "t").code,
+        cli(&words(&["9001", "--section", "bad.md"]), &root, "t2").code,
         1
     );
     put(&root, "ok.md", "### {T}\n");
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
-    let raised = cli(&words(&["9001", "--section", "ok.md"]), &root, "t");
+    let raised = cli(&words(&["9001", "--section", "ok.md"]), &root, "t3");
     assert!(
         raised.code == 1
             && raised
@@ -166,7 +167,7 @@ fn each_refusal_and_raise() {
                 .starts_with("task-add: SECTION=ok.md's checklist item 6")
     );
     std::fs::write(d.join("plan-done.md"), [0xff]).unwrap();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
+    assert_eq!(cli(&words(&["9001"]), &root, "t4").code, 1);
     std::fs::remove_file(d.join("plan-done.md")).unwrap();
     std::fs::write(d.join("plan.md"), "").unwrap();
     // a feature named by an absolute path is outside the root: written, then the Python's `relative_to` raised
@@ -186,7 +187,7 @@ fn each_refusal_and_raise() {
             .unwrap()
     };
     ro("444");
-    let blocked = cli(&words(&["9001"]), &root, "t");
+    let blocked = cli(&words(&["9001"]), &root, "t5");
     ro("644");
     assert_eq!(blocked.code, 1);
     std::fs::write(d.join("plan.md"), "").unwrap();
@@ -198,11 +199,11 @@ fn each_refusal_and_raise() {
             .unwrap()
     };
     plan_ro("444");
-    let blocked = cli(&words(&["9001"]), &root, "t");
+    let blocked = cli(&words(&["9001"]), &root, "t6");
     plan_ro("644");
     assert_eq!(blocked.code, 1);
     std::fs::write(d.join("tasks.md"), [0xff]).unwrap();
-    assert_eq!(cli(&words(&["9001"]), &root, "t").code, 1);
+    assert_eq!(cli(&words(&["9001"]), &root, "t7").code, 1);
     assert_eq!(crate::cli("task-add", &words(&[]), &root).code, 2);
 }
 
@@ -844,4 +845,5 @@ fn the_entry_refuses_a_call_with_no_feature() {
 }
 
 mod benefit;
+mod in_flight;
 mod released;

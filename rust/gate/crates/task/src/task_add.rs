@@ -439,6 +439,10 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         Ok(held) => held,
         Err(refused) => return refused,
     };
+    // a title an open box of the feature already holds word for word (468 T36: 468 T31 and T32 filed again as T33 and T34)
+    if let Some(refused) = duplicate(&d, &args[0], title) {
+        return refused;
+    }
     match file(
         &root,
         &d,
@@ -449,12 +453,30 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         performance,
     ) {
         Ok((out, err, filing, placed)) => {
+            let marked = Unmark(&filing);
             let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
                 .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
-            match released {
-                Some(_) if said.code == 0 => released::file(&root, &d, &filing.tid, said, env),
+            // the end under the tree's lock, after any hand-in that set this filing aside (468 T36): a tree held at the start that
+            // its hand-in released meanwhile files the kept box onto staging as a released tree's filing is (464 T147)
+            let tree = in_flight::hold(&root);
+            let late = released.is_none() && released::of(&root).is_some();
+            drop(marked);
+            let late = late.then(|| released::of(&root)).flatten();
+            let ended = match (&released, late) {
+                (Some(_), _) if said.code == 0 => released::file(&root, &d, &filing.tid, said, env),
+                (None, Some(r)) if said.code == 0 => match released::refusal(&r, &root, &args[0]) {
+                    Some(no) => {
+                        let mut said = said;
+                        let _ = write!(said.stderr, "task-add: {} is kept in {} uncommitted, but its hand-in released the tree while it ran: {}", filing.tid, root.display(), no.stderr);
+                        said.code = 1;
+                        said
+                    }
+                    None => released::file(&root, &d, &filing.tid, said, env),
+                },
                 _ => said,
-            }
+            };
+            drop(tree);
+            ended
         }
         Err((err, why)) => raised("task-add", String::new(), &err, &why),
     }
@@ -487,6 +509,8 @@ pub(crate) fn lock(root: &Path, d: &Path, env: Env) -> Result<std::fs::File, Rep
 /// One filing's own text: its id, its box's title and research line, and its section (`{T}` for the id), put into the CURRENT
 /// tasks.md and plan.md by [`Filing::put_in`] and taken out of them again by [`Filing::take_out`].
 struct Filing<'a> {
+    /// The tree the filing writes in, whose own git directory keeps its in-flight mark (468 T36, [`in_flight`]).
+    root: &'a Path,
     d: &'a Path,
     tid: String,
     title: &'a str,
@@ -510,10 +534,22 @@ fn current(path: &Path) -> Result<String, String> {
 impl Filing<'_> {
     /// The box into tasks.md, before the GM's, and the section into plan.md, before the close, by the rules of [`add_box`] and
     /// [`add_section`] over the files as they are now.
+    /// Under the tree's filing lock, its in-flight mark written first (468 T36), so a hand-in never stages the text half written.
     fn put_in(&self) -> Result<Placed, String> {
+        let _tree = in_flight::hold(self.root)?;
         let (tasks_path, plan_path) = (self.d.join("tasks.md"), self.d.join("plan.md"));
         let tasks = read_strict(&tasks_path)?;
         let boxed = add_box(&tasks, &self.tid, self.title, self.physical);
+        let core = |t: &str| t.trim_start_matches('\n').to_owned();
+        let plan_now = std::fs::read_to_string(&plan_path).unwrap_or_default();
+        let marked = add_section(&plan_now, &self.tid, &self.section);
+        in_flight::mark(
+            self.root,
+            self.d,
+            &self.tid,
+            &core(&boxed.text),
+            &core(&marked.text),
+        )?;
         write_file(&tasks_path, boxed.applied(&tasks).as_bytes())?;
         let plan_made = !plan_path.is_file();
         let plan = if plan_made {
@@ -533,6 +569,7 @@ impl Filing<'_> {
     /// The box and the section taken out of the files as they are now, whatever else was written meanwhile, and a plan.md the filing
     /// made removed when nothing else is in it; each file tried, then an error naming each that could not be.
     fn take_out(&self, placed: &Placed) -> Result<(), String> {
+        let _tree = in_flight::hold(self.root)?;
         let failed: Vec<String> = [
             ("tasks.md", &placed.tasks, "box"),
             ("plan.md", &placed.plan, "section"),
@@ -598,7 +635,7 @@ fn checked(
     }
     if added.is_empty() {
         let already: String = with.iter().map(quick::Failure::shown).collect();
-        let _ = write!(err, "task-add: make quick is already red, and not by {tid} - the same failures without it, so it is kept:\n{already}");
+        let _ = write!(err, "task-add: make quick is already red, and not by {tid} - the same failures without it, so it is kept:\n{already}task-add: {tid} FILED and kept - the failures above are make quick's own, not this filing's (468 T36: a tail of this output read them as a refusal)\n");
         return Ok(reply(out, err, 0));
     }
     if !quick_ok.is_empty() {
@@ -616,9 +653,35 @@ fn checked(
     Ok(reply(String::new(), format!("{err}task-add: refused - {tid} withdrawn, its box and section taken out of tasks.md and plan.md: make quick's checks fail on what it wrote and not without it (feature 451 FR-011):\n{listed}Fix the title or the section and file it again: make task-add F={number} TITLE=\"...\" - or file it anyway: make task-add F={number} TITLE=\"...\" QUICK_OK=\"<reason>\" (recorded)\n"), 2))
 }
 
+/// A filing's in-flight mark, removed when its run ends however it ends (468 T36).
+struct Unmark<'a, 'b>(&'a Filing<'b>);
+
+impl Drop for Unmark<'_, '_> {
+    fn drop(&mut self) {
+        in_flight::unmark(self.0.root, self.0.d, &self.0.tid);
+    }
+}
+
+/// THE SAME FILING TWICE (468 T36): 468 T26's builder filed two tasks, read the `tail -3` of a filing kept on a quick already red -
+/// the red's fix lines - as a refusal, and filed both again word for word as T33 and T34. A title an open box of `d` holds word for word
+/// is refused, nothing written and no id taken, naming that box.
+fn duplicate(d: &Path, number: &str, title: &str) -> Option<Reply> {
+    static OPEN: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[ \] (T[0-9]+[a-z]?) (.*)$"));
+    let tasks = std::fs::read_to_string(d.join("tasks.md")).ok()?;
+    let held = OPEN
+        .captures_iter(&tasks)
+        .map_while(Result::ok)
+        .find(|c| c[2].trim_end() == title)?;
+    Some(reply(
+        String::new(),
+        format!("task-add: refused - nothing written, no id taken: {} already holds this title word for word in {}/tasks.md, so it is filed (468 T36); to file another task, give it a title of its own: make task-add F={number} TITLE=\"...\"\n", &held[1], d.file_name().unwrap_or_default().to_string_lossy()),
+        2,
+    ))
+}
+
 /// The box and the section written: what was printed, the filing and where its text went, or what raised after what was printed.
 fn file<'a>(
-    root: &Path,
+    root: &'a Path,
     d: &'a Path,
     title: &'a str,
     section: &str,
@@ -638,6 +701,7 @@ fn file<'a>(
     }
     let fail = |why: String| (err.clone(), why);
     let filing = Filing {
+        root,
         d,
         tid: next_id(d).map_err(fail)?,
         title,
@@ -668,6 +732,7 @@ fn file<'a>(
 }
 
 mod held;
+pub mod in_flight;
 mod quick;
 mod released;
 

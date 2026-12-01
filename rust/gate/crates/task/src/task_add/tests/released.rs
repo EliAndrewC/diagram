@@ -356,3 +356,27 @@ fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
         before
     );
 }
+
+/// 468 T36, RED FIRST: a filing started in a held tree whose hand-in released the tree while the filing's `make quick` ran (the hand-in
+/// set its box aside and put it back) is kept in a released tree - so its own end commits it and files it onto `staging`, as a filing
+/// made after the hand-in is, never left uncommitted there.
+#[test]
+fn a_filing_whose_tree_was_released_while_it_ran_files_onto_staging_at_its_end() {
+    let (dir, root) = pool("held-then-released", &["T01"], "staged", 0);
+    let freed = serde_json::json!({"trees": [{"tree": root, "feature": "9001", "tasks": [], "since": "t"}]});
+    put(
+        &root,
+        "early.sh",
+        &format!("printf '%s' '{freed}' > .git/builder-pool.json\nexit 0\n"),
+    );
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(
+        head_subject(&root),
+        "9001 T05 filed from the pool tree repo after its hand-in (464 T147)"
+    );
+    assert!(
+        dir.join("gate.log").exists(),
+        "nothing was filed onto staging"
+    );
+}
