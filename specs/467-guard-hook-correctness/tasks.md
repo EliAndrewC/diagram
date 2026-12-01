@@ -96,3 +96,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T49 make hooks-changed selects a shared module's DIRECT readers only (467 T38, rust/guard/src/suite_tools/deps/own/readers.rs): a guard reaching it through another shared module (spelled -> tree -> make-only) is left to the crates' tests and the promotion's full run; the closure over shared modules selects 55 of 60 guard modules (it reaches log and session), depth 1 sans protocol/log/session 23-44 (measured 2026-12-01) - measure whether a regression ever slipped through an indirect reader before widening
       research: rendering
+- [ ] T50 staging's rust/guard/shared/src/tree/marks.rs (467 T18) is not rustfmt-stable: make builder-checks' format step reflows the trailing comment at line 286 ('// the root's own names are listed...') under the line before it on every run, so each builder whose tree carries the shared crate gets a 1-line marks.rs diff to undo by hand (seen twice in 467 T37, 2026-12-01); move the comment above its statement or onto its own line
+      research: rendering

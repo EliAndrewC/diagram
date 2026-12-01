@@ -474,3 +474,44 @@ fn the_nesting_scan_closes_where_bash_closes() {
     let deep = format!("\"{}{}\"", "$(".repeat(100), ")".repeat(100));
     assert_eq!(nested_spans(&deep), [(0, deep.len() - 1)]);
 }
+
+/// 467 T37: a case pattern's `)` inside a substitution closes nothing, as bash reads it - the nesting scan (`nested_spans`) and a
+/// held body's substitution (`substitution_end`) read the case to its `esac`; a `case` that is no command's first word is a word.
+#[test]
+fn a_case_patterns_paren_inside_a_substitution_closes_nothing() {
+    let (_d, m, _c) = super::mirror("held-case");
+    let spans = |text: &str| {
+        let end = text.rfind("\" \"").unwrap_or(0);
+        vec![(0, end), (end + 2, text.len() - 1)]
+    };
+    let mut wrong = Vec::new();
+    for text in [
+        "\"$(case $x in a) echo \"b\";; esac)\" \"c\"",
+        "\"$(case $x in a|b) echo;& (c) echo \"d\";;& *) :;; esac)\" \"e\"",
+        "\"$(case $x in\n a) echo;;\n esac)\" \"e\"",
+        "\"$(if :; then case $x in @(a|b)) echo \"c\";; esac; fi)\" \"d\"",
+        "\"$(case $x in a) case $y in b) echo \"c\";; esac;; esac)\" \"d\"",
+        "\"$(echo case x in a)\" \"b\"",
+    ] {
+        if nested_spans(text) != spans(text) {
+            wrong.push(format!("{text:?}: {:?}", nested_spans(text)));
+        }
+    }
+    let stand_in = super::super::quoted::stand_in;
+    let body = "$(case $x in a) echo b;; esac)/c";
+    let got = held('"', body, &mut Vec::new());
+    let want = format!("{}{body}{}", stand_in('"'), stand_in('"'));
+    if got != want {
+        wrong.push(format!("held {body:?}: {got:?}"));
+    }
+    let cmd = format!("echo \"$(case $x in a) echo \"b\";; esac)\" && cp /tmp/a \"{m}/x y\"");
+    let got = writes(&cmd, "/tmp", &m);
+    if got != [at(&format!("{m}/x y"), "main", "named")] {
+        wrong.push(format!("{cmd}: {got:?}"));
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} of 8 read wrong: {wrong:#?}",
+        wrong.len()
+    );
+}

@@ -5,6 +5,9 @@ use std::fmt::Write as _;
 
 use super::python::{Program, PYTHON_C_BEFORE};
 
+mod cases;
+use cases::Cases;
+
 /// A quoted body that is one plain word - no whitespace and none of `;|&()<>` or a backquote - read without the pattern it was
 /// (`PLAIN_QUOTE_BODY`, 451 T97): its `\s` is Unicode's `White_Space`, as `char::is_whitespace` is (`tests/builds.rs` holds the two
 /// equal on every character to U+3100 and U+FEFF).
@@ -113,10 +116,17 @@ impl Nest<'_> {
 
     /// Where a substitution's text read from `p` ends - its `)` at depth 0, or its closing backquote - read as shell text outside
     /// quotes: an escape takes the character after it, a quote opens a string of its own, a `$(` or backquote nests.
+    /// A case pattern's parenthesis is neither (467 T37, `cases`).
     fn sub(&mut self, mut p: usize, end: u8, deep: u8) -> Option<usize> {
-        let mut depth = 0_usize;
+        let (mut depth, mut cases) = (0_usize, Cases::new());
         loop {
-            match self.step(p)? {
+            let c = self.step(p)?;
+            if matches!(c, b'\\' | b'\'' | b'"' | b'`')
+                || (c == b'$' && self.b.get(p + 1) == Some(&b'('))
+            {
+                cases.quoted();
+            }
+            match c {
                 b'\\' => p += 1,
                 b'\'' => {
                     p += 1;
@@ -130,6 +140,7 @@ impl Nest<'_> {
                 b'$' if self.b.get(p + 1) == Some(&b'(') => {
                     p = self.sub(p + 2, b')', deep.checked_sub(1)?)?;
                 }
+                _ if cases.paren(char::from(c)) => {}
                 b'(' => depth += 1,
                 b')' if end == b')' && depth == 0 => return Some(p),
                 b')' => depth = depth.saturating_sub(1),
@@ -141,7 +152,8 @@ impl Nest<'_> {
 }
 
 /// Where the `$(...)` opening at `at` of a double-quoted body closes, read as bash nests it (467 T13): a parenthesis inside the
-/// substitution's own quotes or backquotes, or escaped, closes nothing, and a `$(` inside its double quotes nests. The walk reads it
+/// substitution's own quotes or backquotes, or escaped, or a case pattern's (467 T37, `cases`), closes nothing, and a `$(` inside
+/// its double quotes nests. The walk reads it
 /// as the substitution it is, as it reads one outside quotes (`mkdir -p "$(dirname $F)"` makes F's directory, 451 T79's
 /// `dir_base`; `echo "$(touch '/diagram/x')"` a write of `/diagram/x`, read as none before T13, which hid a substitution holding a
 /// quote and every `$(` after it). A `$((` is arithmetic, no substitution: read as one, `"$((a > b))"` was a write of `b`. None
@@ -150,12 +162,16 @@ fn substitution_end(chars: &[char], at: usize) -> Option<usize> {
     if chars.get(at..at + 2) != Some(&['$', '('][..]) || chars.get(at + 2) == Some(&'(') {
         return None;
     }
-    let (mut depth, mut k) = (1_usize, at + 2);
+    let (mut depth, mut k, mut cases) = (1_usize, at + 2, Cases::new());
     while k < chars.len() {
+        if matches!(chars[k], '\\' | '\'' | '`' | '"') {
+            cases.quoted();
+        }
         match chars[k] {
             '\\' => k += 1,
             q @ ('\'' | '`') => k += chars.get(k + 1..)?.iter().position(|&c| c == q)? + 1,
             '"' => k = double_end(chars, k)?,
+            c if cases.paren(c) => {}
             '(' => depth += 1,
             ')' if depth == 1 => return Some(k),
             ')' => depth -= 1,
