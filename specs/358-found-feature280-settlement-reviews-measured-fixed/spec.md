@@ -87,7 +87,7 @@ The requirements are the two items live stages draw, under the ids the first spe
 (FR-011) and the research rule (FR-012) over those two. Every other item is held (the Held section); the first spec's FR-000,
 FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the narrowing (2026-12-01).
 
-- **FR-003** (a dike pond's water shrunk, not offset; drawn by the live `field` stage): its first step MUST re-measure it on
+- **FR-003** (a dike pond's water shrunk, not offset; live, as Today's engine records): its first step MUST re-measure it on
   today's engine, as filed - on Kuwabata's dike ponds, the bank's width (parcel edge to water edge) along each side, its range and
   median against the inset, and the same for each mulberry row loop - the method and date recorded in this spec beside the item.
   If the bank no longer runs thin on the long sides and fat at the ends, the item closes with that measurement and nothing is built
@@ -96,9 +96,9 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   re-measured and recorded (the sketch's "re-measure the share"; no target is stated, so it is recorded, not judged). "Still runs
   thin": a side's bank more than `1 ft` (GUESS, a knob) from the inset, the rounded corners excepted - EXCEPTION E2, for
   `spec-fidelity` to rule on: today's ponds round their corners, where a bank is wider by construction.
-- **FR-006** (356, two ways meeting where the material changes; the polder ring's corner, drawn by the live driver): its first step
-  MUST re-measure it on today's engine, as filed - on each polder map, every joint where a pond canal or ring toe meets the drain
-  trunk: the gap between their ends and between their centerlines, and their widths - the method and date recorded in this spec
+- **FR-006** (356, two ways meeting where the material changes; the polder ring's corner, live, as Today's engine
+  records): its first step MUST re-measure it on today's engine, as filed - on each polder map, every joint where a pond canal or
+  ring toe meets the drain trunk: the gap between their ends and between their centerlines, and their widths - the method and date recorded in this spec
   beside the item. If no joint still ends short and off the drain's line, the item closes with that measurement and nothing is
   built. If a joint still ends short and off the drain's line, the toe MUST end ON the drain's centerline (the sketch's first route;
   taken over the taper as the simpler, the drafter's choice), and a `glyph-check` of the joint at 7x (the zoom the entry judged at)
@@ -106,8 +106,8 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
 - **FR-011** (the wave's end): after FR-003 and FR-006 are settled, if either was built, the pool hamlets MUST be re-rolled once on
   the engine with every built fix in, and what the built fixes moved reviewed: the `glyph-check` each element they redrew owes
   (detected, `docs/reviews.md`) and a `settlement-review` of each pool hamlet whose map they moved - the filed "a pool re-roll and
-  its review", read as the whole-map review of each moved map (the drafter's choice). The cohort is not rolled: only held items'
-  requirements named it (the drafter's choice). If neither was built, no re-roll is owed.
+  its review", read as the whole-map review of each moved map (the drafter's choice). The first spec also rolled the cohort; that is
+  dropped here, the drafter's choice, as the only items measured on the cohort are held. If neither was built, no re-roll is owed.
 - **FR-012** (the research a fix rests on): before a still-there item's fix is built, each rendering or physical decision it rests
   on that the record does not settle - the Decisions Recorded rows classed guess - MUST be searched by a `research-pass` (the
   research switch is open: `request.md`, "a research question is searched, not deferred"), or drawn as a best guess labeled
