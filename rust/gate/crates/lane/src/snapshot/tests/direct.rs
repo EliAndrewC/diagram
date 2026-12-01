@@ -596,3 +596,80 @@ fn a_refused_tick_leaves_its_pending_arbiter_fix_open_and_pending() {
     assert!(!here.contains("fix_of"), "{here}");
     assert_eq!(landing::pending(&w.root).len(), 1);
 }
+
+/// 465 T01: a log the refused tick's undo cannot put back is said in `why`, beside the feature; a settled fix whose ticks all went
+/// hands its triggers on, and no fix does nothing.
+#[test]
+fn a_log_the_undo_cannot_put_back_is_said_and_a_settled_fix_hands_on_its_triggers() {
+    use l7r_gate_reviews::reviews::closing::landing::Settled;
+    let gone = std::env::temp_dir().join("l7r-465-t01-no-such-dir/arbiter.jsonl");
+    let settled = || Settled {
+        triggers: vec!["ask:x".to_owned()],
+        rows: Vec::new(),
+        homes: vec![(gone.clone(), Vec::new())],
+    };
+    let (mut why, mut triggers) = (Vec::new(), Vec::new());
+    direct::after_ticks(Some(settled()), false, "77", &mut why, &mut triggers);
+    assert_eq!(why.len(), 1, "{why:?}");
+    let first = &why[0];
+    let said = "77: arbiter-fix-landing.json: ";
+    assert!(first.starts_with(said), "{first}");
+    assert!(triggers.is_empty());
+    direct::after_ticks(Some(settled()), true, "77", &mut why, &mut triggers);
+    direct::after_ticks(None, false, "77", &mut why, &mut triggers);
+    assert_eq!(triggers, ["ask:x"]);
+    assert_eq!(why.len(), 1, "{why:?}");
+}
+
+/// 465 T01: a fix pending on the ticked task whose home's log cannot be written (here a link to a read-only file) is said in
+/// `tick_why` and left pending; the task still ticks.
+#[test]
+fn a_pending_fix_whose_log_cannot_be_written_is_said_and_the_task_still_ticks() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    use std::os::unix::fs::PermissionsExt;
+    let (w, _origin) = world("direct-arbiter-fix-unwritable");
+    let side = w.root.with_file_name("hand");
+    git(
+        &w.root,
+        &["worktree", "add", "-q", "--detach", &side.to_string_lossy()],
+    );
+    git(&side, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(side.join("specs/77-x")).unwrap();
+    let open = serde_json::json!({"trigger": "ask:ro", "fix": "open", "tooling_fix": "the fix"});
+    let target = w.root.with_file_name("read-only.jsonl");
+    std::fs::write(&target, format!("{open}\n")).unwrap();
+    std::fs::set_permissions(&target, std::fs::Permissions::from_mode(0o444)).unwrap();
+    std::os::unix::fs::symlink(&target, side.join("specs/77-x/arbiter.jsonl")).unwrap();
+    let s = handed_in(&w, "T01", &format!("- [ ] T08 still open\n{BLOCKING}"), "");
+    let entry = serde_json::json!({"trigger": "ask:ro", "feature": "77-x", "task": "T01", "home": "77-x",
+        "note": "built", "test": "tests/t.rs", "files": ["f.rs"], "utc": "2026-12-01T02:40:00Z", "commit": s});
+    landing::add(&w.root, entry).unwrap();
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]), "{l}");
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(why.starts_with("77: arbiter-fix-landing.json: "), "{why}");
+    assert_eq!(landing::pending(&w.root).len(), 1);
+    assert_eq!(tick_owed(&w).len(), 1);
+}
+
+/// 465 T01: the pending file that cannot be written once the ticks pushed is said in `tick_why`; the ticks stand on main.
+#[test]
+fn a_pending_file_that_cannot_be_written_after_the_ticks_pushed_is_said() {
+    use l7r_gate_reviews::reviews::closing::landing;
+    use std::os::unix::fs::PermissionsExt;
+    let (w, _origin) = world("direct-forget-unwritable");
+    let s = handed_in(&w, "T01", &format!("- [ ] T08 still open\n{BLOCKING}"), "");
+    // a fix pending on another feature's task: kept, so the file is written again, and it is read-only
+    let entry = serde_json::json!({"trigger": "ask:other", "feature": "78-y", "task": "T05", "home": "78-y",
+        "note": "built", "test": "tests/t.rs", "files": ["f.rs"], "utc": "2026-12-01T02:40:00Z", "commit": s});
+    landing::add(&w.root, entry).unwrap();
+    let file = w.common.join(landing::PENDING);
+    std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
+    assert!(stepped(&w, &|_, _| 0, &direct::push, &|_| Ok(())));
+    let l = &of(&w, direct::EVENT)[0];
+    assert_eq!(l["ticked"], serde_json::json!(["77 T01"]), "{l}");
+    let why = l["tick_why"][0].as_str().unwrap();
+    assert!(why.starts_with("arbiter-fix-landing.json: "), "{why}");
+    assert_eq!(landing::pending(&w.root).len(), 1);
+}

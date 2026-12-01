@@ -390,3 +390,54 @@ fn make_lane_and_lane_wait_read_an_alone_batch_awaiting_its_review_as_waiting_no
     assert!(crate::wake::dead(&lane).is_none());
     assert!(crate::wake::stalled(&lane, 1.0e12, 1.0).is_none());
 }
+
+/// The gate's red test of the crate `lib/two`, written to the feature's event log in the lane's tree when `gate-red` stands, as
+/// the checks write theirs - so the red is read by crate, not as the bare exit.
+const PHASE_RED: &str = concat!(
+    "\t",
+    r#"@c=$$(git rev-parse --path-format=absolute --git-common-dir); if [ -f "$$c/gate-red" ]; then mkdir -p "$$c/l7r-events"; now=$$(date -u +%Y-%m-%dT%H:%M:%S.%N | cut -c1-23)Z; echo '{"ev":"Phase","src":"rust","step":"test","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}' | sed "s|@TREE@|$$(pwd)|; s|@T@|$$now|g" >> "$$c/l7r-events/$$SPECIFY_FEATURE.jsonl"; fi"#,
+    "\n"
+);
+
+/// 465 T01: a red gate whose Phase lines name a crate files its integrate repair with those units, not the bare exit.
+#[test]
+fn a_red_gate_read_by_its_phase_lines_files_the_repair_with_their_units() {
+    let w = alone_world_with("lane-alone-red-units", false, PHASE_RED);
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    let main = main_at(&w);
+    std::fs::write(w.common.join("gate-red"), "").unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true), "{:?}", w.lane());
+    assert_eq!(main_at(&w), main);
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1, "{entries:?}");
+    assert_eq!(entries[0]["why"], "red");
+    let units = entries[0]["units"].to_string();
+    assert!(units.contains("lib/two"), "{units}");
+    assert!(!units.contains("make done exit"), "{units}");
+    let run = w.lane().into_iter().find(|x| x["event"] == "run").unwrap();
+    assert!(run["red"].to_string().contains("lib/two"), "{run}");
+}
+
+/// 465 T01: a runner whose tree's tool moved forms no alone batch - no `batch` line - and leaves it to the tree's own build.
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_alone_batch() {
+    let w = super::super::outrun::stamped(
+        "lane-alone-outrun",
+        r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#,
+    );
+    w.staged();
+    w.filing("rust/x/src/lib.rs", "pub fn x() {}\n");
+    let main = main_at(&w);
+    let moved = std::cell::RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &now,
+        env: &super::super::outrun::old,
+        moved: &moved,
+    };
+    assert_eq!(step(&l), Ok(false), "{:?}", w.lane());
+    assert!(log::batches(&w.lane()).is_empty(), "{:?}", w.lane());
+    assert!(moved.take().is_some());
+    assert_eq!(main_at(&w), main);
+}

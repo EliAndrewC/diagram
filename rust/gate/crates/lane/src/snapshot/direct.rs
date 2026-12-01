@@ -258,16 +258,7 @@ pub(crate) fn tick_held(
                     }
                 }
             }
-            match fix {
-                // a refused tick leaves the fix pending for the tick that goes: its rows put back at once, before the next settles
-                Some(s) if !all_ticked => {
-                    if let Err(e) = s.undo() {
-                        why.push(format!("{feature}: {e}"));
-                    }
-                }
-                Some(s) => triggers.extend(s.triggers),
-                None => {}
-            }
+            after_ticks(fix, all_ticked, feature, &mut why, &mut triggers);
             if !dirs.contains(&dir) {
                 dirs.push(dir);
             }
@@ -307,6 +298,27 @@ pub(crate) fn tick_held(
         why.push(e);
     }
     (done, why, commits)
+}
+
+/// The fixes [`settle`] settled for `feature`, once its ticks ran (464 T161): where `all_ticked` is false the fix stays pending for
+/// the tick that goes, its rows put back at once, before the next settles (a log not put back said in `why`); else its triggers
+/// added to `triggers`, forgotten once the ticks push. Out of [`tick_held`] so a log that cannot be put back is tested (465 T01).
+pub(crate) fn after_ticks(
+    fix: Option<landing::Settled>,
+    all_ticked: bool,
+    feature: &str,
+    why: &mut Vec<String>,
+    triggers: &mut Vec<String>,
+) {
+    match fix {
+        Some(s) if !all_ticked => {
+            if let Err(e) = s.undo() {
+                why.push(format!("{feature}: {e}"));
+            }
+        }
+        Some(s) => triggers.extend(s.triggers),
+        None => {}
+    }
 }
 
 /// The done row of each round-arbiter tooling fix pending on one of `own` (feature `dir`) whose work `tree`'s HEAD holds, written
