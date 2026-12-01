@@ -17,3 +17,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T13 [bugfix] the archive merge rule (464 T133, 465 T05/T06) leaves a new feature's top-level tasks-done.md and plan-done.md to the merge's own resolution: 465's two sides (the lane's ticks of T01-T03 on main, the session's tick of T09 on staging) conflicted at the sync of ~06:30Z 2026-12-01 and stopped it until the session united them by hand - union both sides' entries in the unarchived done files as the rule does archive parts
       research: rendering
+- [ ] T15 [bugfix] rebuild 462 T549 on today's code: its done ref (refs/l7r/done/462-T549, 1136054db4 'a queue whose #! order=queue header governs is handed out and started in its order') names a commit that never reached staging - found by 465 T12's new check - and it no longer carries (make carry stopped on 9 unmerged paths, rust/gate/crates/task/src/task_start.rs first); port it from the old commit, then delete the stale done ref
+      research: rendering
