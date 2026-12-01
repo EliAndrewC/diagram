@@ -226,3 +226,4 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-01, round 1 (spec-fidelity, tasks.md): FAITHFUL.
 - 2026-12-01: amended - SC-007 added for the withdrawn FR-003, in the form 377's SC-006 takes, so spec-lint is clean for
   T001's check. Owes its own review pass.
+- 2026-12-01, the SC-007 amendment's round 1 (spec-fidelity, on fb57471edd): FAITHFUL.
