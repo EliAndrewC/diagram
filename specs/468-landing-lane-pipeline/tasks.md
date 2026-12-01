@@ -42,3 +42,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T14 the lane crate's lint is red on develop independent of any batch: clippy::needless_range_loop at rust/gate/crates/lane/src/attribute.rs:630 (seen by 468 T09's builder, 2026-12-01); every batch touching the lane crate will meet it at the gate and pay a fix-up for it. Fix the loop (behavior unchanged)
       research: rendering
+- [ ] T15 a batch's lint reds are mended by a fix-up BUILDER even where clippy can mend them itself: 8 of the 12 batches landed 2026-12-01 06:20-14:20Z needed a fix-up, most for lint (format_collect, case_sensitive_file_extension_comparisons, needless_range_loop). Before owing a fix-up for a red that is lint alone, the lane runs 'cargo clippy --fix' (machine-applicable suggestions only) on the red crates in its own tree, re-runs the lint, and carries the result as the batch's fix-up commit when it is clean and the tests pass; only what clippy cannot mend owes a builder. Measure first: how many of the day's lint reds clippy --fix mends (replay the lane-54, lane-57, lane-64, lane-65 reds)
+      research: rendering
