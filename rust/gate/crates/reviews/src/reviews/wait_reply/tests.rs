@@ -1,0 +1,207 @@
+//! An agent's reply awaited by its form (468 T33), red first: lane-71's interim stop ("I'll wait for the background task's
+//! completion notification.") is no reply in any form; each form's closing line is; and the agent files that dispatch or reply
+//! name the wait (T33) and the rule against ending a turn on one's own background work (T34).
+
+use std::path::{Path, PathBuf};
+use std::time::Duration;
+
+use serde_json::json;
+
+use super::{await_reply, cli, final_reply, Form};
+
+fn said(id: &str, text: &str) -> String {
+    json!({"type": "assistant", "message": {"id": id, "content": [{"type": "text", "text": text}]}})
+        .to_string()
+}
+
+fn used(id: &str) -> String {
+    json!({"type": "assistant", "message": {"id": id, "content": [{"type": "tool_use", "name": "Bash", "input": {}}]}}).to_string()
+}
+
+const INTERIM: &str = "I'll wait for the background task's completion notification.";
+const CHANGES: &str = "1. FR-003 says X; it should say Y.\n\nCHANGES REQUIRED\n1. FR-003: say Y.";
+const AMENDED: &str = "COMMIT: 0123abc 468: FR-003 says Y\nCHANGED: FR-003 - says Y\nCHECKS: stale-terms clean, spec-lint clean\nNOT SETTLED: nothing\nNEXT: spec-fidelity on 0123abc";
+
+fn transcript(last: &str) -> String {
+    [
+        used("m1"),
+        said("m2", INTERIM),
+        used("m3"),
+        said("m4", last),
+    ]
+    .join("\n")
+}
+
+#[test]
+fn an_interim_stop_is_no_reply_in_any_form() {
+    let interim = [used("m1"), said("m2", INTERIM)].join("\n");
+    for form in [Form::Verdict, Form::SpecFidelity, Form::SpecAmend] {
+        assert_eq!(final_reply(&interim, form), None, "{form:?}");
+        assert_eq!(final_reply("", form), None, "{form:?}");
+    }
+}
+
+#[test]
+fn spec_fidelity_replies_by_a_line_its_verdict_word_opens() {
+    assert_eq!(
+        final_reply(&transcript(CHANGES), Form::SpecFidelity).as_deref(),
+        Some(CHANGES)
+    );
+    for closing in [
+        "All items resolved.\n\nFAITHFUL",
+        "**FAITHFUL**",
+        "## Verdict: `CHANGES REQUIRED`\n1. x",
+        "- NOT-REVIEWABLE: FR-2's figure has no source",
+        "VERDICT: FAITHFUL",
+    ] {
+        let got = final_reply(&transcript(closing), Form::SpecFidelity);
+        assert_eq!(got.as_deref(), Some(closing), "{closing}");
+    }
+    // the words inside a sentence are no verdict: an interim plan names them
+    let musing = "Once the run ends I will return FAITHFUL or CHANGES REQUIRED.";
+    assert_eq!(final_reply(&transcript(musing), Form::SpecFidelity), None);
+    // a verdict in an earlier message is not the reply while a later one holds none
+    let later = [said("m1", CHANGES), said("m2", INTERIM)].join("\n");
+    assert_eq!(final_reply(&later, Form::SpecFidelity), None);
+    // the other forms' closing lines are not spec-fidelity's
+    assert_eq!(final_reply(&transcript(AMENDED), Form::SpecFidelity), None);
+}
+
+#[test]
+fn spec_amend_and_the_tier_review_reply_by_their_own_lines_and_a_streamed_message_is_joined() {
+    assert_eq!(
+        final_reply(&transcript(AMENDED), Form::SpecAmend).as_deref(),
+        Some(AMENDED)
+    );
+    let unsettled = "NOT SETTLED: the GM's words name two rates";
+    assert_eq!(
+        final_reply(&transcript(unsettled), Form::SpecAmend).as_deref(),
+        Some(unsettled)
+    );
+    assert_eq!(final_reply(&transcript(CHANGES), Form::SpecAmend), None);
+    let streamed = [
+        used("m1"),
+        said("m2", "OPEN f110 | stops: no"),
+        said("m2", "VERDICT: FINDINGS\nSTOPS: no"),
+    ]
+    .join("\n");
+    assert_eq!(
+        final_reply(&streamed, Form::Verdict).as_deref(),
+        Some("OPEN f110 | stops: no\n\nVERDICT: FINDINGS\nSTOPS: no")
+    );
+    assert_eq!(final_reply(&transcript(CHANGES), Form::Verdict), None);
+    // a record with no id stands alone
+    let bare =
+        json!({"type": "assistant", "message": {"content": [{"type": "text", "text": AMENDED}]}})
+            .to_string();
+    assert_eq!(
+        final_reply(&bare, Form::SpecAmend).as_deref(),
+        Some(AMENDED)
+    );
+}
+
+#[test]
+fn the_reply_is_saved_whole_once_it_comes_and_owed_with_the_command_again_until_then() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply");
+    let out = dir.path().join("agent.output");
+    let reply = dir.path().join("deep/round-1.md");
+    let zero = Duration::ZERO;
+    // a wait reads the transcript again each step until its bound
+    let tick = Duration::from_millis(1);
+    assert_eq!(
+        await_reply(&out, &reply, Form::SpecAmend, tick, tick)
+            .unwrap()
+            .1,
+        3
+    );
+    // not yet written, then interim: owed, exit 3, the same command named
+    let (said_, code) = await_reply(&out, &reply, Form::SpecFidelity, zero, zero).unwrap();
+    assert_eq!(code, 3, "{said_}");
+    let named = said_.contains("not yet written") && said_.contains("run the same command again");
+    assert!(named, "{said_}");
+    std::fs::write(&out, [used("m1"), said("m2", INTERIM)].join("\n")).unwrap();
+    let (said_, code) = await_reply(&out, &reply, Form::SpecFidelity, zero, zero).unwrap();
+    assert_eq!(code, 3, "{said_}");
+    let idle = said_.contains(INTERIM) && said_.contains("unchanged for 0 min");
+    assert!(idle, "{said_}");
+    assert!(!reply.exists());
+    // the reply: saved whole, its directory made
+    std::fs::write(&out, transcript(CHANGES)).unwrap();
+    let (said_, code) = await_reply(&out, &reply, Form::SpecFidelity, zero, zero).unwrap();
+    assert_eq!(code, 0, "{said_}");
+    assert_eq!(
+        std::fs::read_to_string(&reply).unwrap(),
+        format!("{CHANGES}\n")
+    );
+    assert!(said_.contains(&reply.display().to_string()), "{said_}");
+    // a reply's file that cannot be written is an error
+    let blocked = dir.path().join("agent.output/x.md");
+    assert!(await_reply(&out, &blocked, Form::SpecFidelity, zero, zero).is_err());
+}
+
+#[test]
+fn the_command_line_names_the_form_and_refuses_an_unknown_one() {
+    let dir = l7r_gate_core::ci::fixtures::scratch("wait-reply-cli");
+    let out = dir.path().join("a.output");
+    std::fs::write(&out, transcript(AMENDED)).unwrap();
+    let reply = dir.path().join("r.md");
+    let args = |form: &str| {
+        [
+            form,
+            &out.display().to_string(),
+            &reply.display().to_string(),
+        ]
+        .map(str::to_owned)
+    };
+    let done = cli(&args("spec-amend"));
+    assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
+    assert_eq!(
+        std::fs::read_to_string(&reply).unwrap(),
+        format!("{AMENDED}\n")
+    );
+    for name in ["verdict", "spec-fidelity", "spec-amend"] {
+        assert!(Form::named(name).is_some(), "{name}");
+    }
+    let bad = cli(&args("faithful"));
+    assert_eq!(bad.code, 2);
+    assert!(
+        bad.stderr.contains("verdict|spec-fidelity|spec-amend"),
+        "{}",
+        bad.stderr
+    );
+    assert_eq!(cli(&[]).code, 2);
+    let unwritable = cli(&[
+        "spec-amend".to_owned(),
+        out.display().to_string(),
+        out.join("r.md").display().to_string(),
+    ]);
+    assert_eq!(unwritable.code, 1, "{}", unwritable.stderr);
+}
+
+fn agent(name: &str) -> String {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    std::fs::read_to_string(Path::new(&root).join(".claude/agents").join(name)).unwrap()
+}
+
+#[test]
+fn spec_cycle_waits_for_each_reply_in_its_own_turn_and_promises_no_foreground() {
+    let text = agent("spec-cycle.md");
+    for wait in [
+        "make wait-reply FORM=spec-amend",
+        "make wait-reply FORM=spec-fidelity",
+    ] {
+        assert!(text.contains(wait), "spec-cycle.md lost `{wait}` (468 T33)");
+    }
+    let foreground = text.contains("in the FOREGROUND");
+    assert!(!foreground, "spec-cycle.md: a foreground promise (468 T33)");
+}
+
+#[test]
+fn a_reviewer_finishes_its_verdict_in_its_own_turn() {
+    for name in ["spec-fidelity.md", "spec-fidelity-verify.md"] {
+        let text = agent(name);
+        let rule = text.contains("Finish your verdict in your own turn");
+        let wait = text.contains("timeout 170 tail --pid=");
+        assert!(rule && wait, "{name} lost its in-turn rule (468 T34)");
+    }
+}

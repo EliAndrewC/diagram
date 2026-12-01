@@ -846,6 +846,9 @@ tier-review:    ## [project] the tier review of a batch at the tier review-tier 
 tier-findings:  ## [project] the tier review's findings a class at a time - findings, how many a dependent had to change for, how many had occurred before the fix - over l7r-lane/findings.jsonl, the process reviewer's figures, never a bare count (feature 464 T06)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tier-findings
 
+wait-reply:     ## [project] a dispatching agent's wait for its agent's reply in its own turn (468 T33): a nested Agent dispatch is always asynchronous, so the dispatcher (spec-cycle) runs this in the same turn - it waits up to 160 s a call for the agent's FINAL message in FORM (verdict: a VERDICT: line; spec-fidelity: a line opening FAITHFUL, CHANGES REQUIRED or NOT-REVIEWABLE; spec-amend: a COMMIT: or NOT SETTLED: line), an interim stop never counted, saves it whole to REPLY, exit 0; exit 3 while owed - run it again   FORM=verdict|spec-fidelity|spec-amend OUTPUT=<the launch's output_file> REPLY=<file>
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews wait-reply "$(FORM)" "$(OUTPUT)" "$(REPLY)"
+
 coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (dev/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
 

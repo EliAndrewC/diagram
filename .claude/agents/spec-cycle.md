@@ -37,32 +37,45 @@ Everything you read, run and write is in the CLONE the prompt names, never in `/
 under that clone - a Bash call keeps no working directory - and write every git call as `git -C <clone>`. Send the reads you
 already know you need in ONE message.
 
-## Every dispatch: foreground, and fresh
+## Every dispatch: launched, waited for in your own turn, and fresh (468 T33)
 
-- Dispatch each agent with the Agent tool in the FOREGROUND - never `run_in_background`. A foreground call returns its reply to you
-  in the same turn; a background one ends your turn on a wait, and its notice wakes the coordinating session for nothing - the
-  chatter this agent exists to end.
+- Your Agent dispatch is ALWAYS asynchronous: asked for the foreground or not, it returns "Async agent launched" with the agent's
+  `output_file` (468 T26's measurement: every nested dispatch that launched under Claude Code 2.1.321-2.1.332). Ending your turn to
+  wait for its notice loses the reply: an agent that stops on background work of its own sends an INTERIM notice first, and once
+  you have returned, its real reply wakes the coordinating session instead - lane-71's lost reply, an hour with 29 hand-ins behind
+  it. So, in the SAME turn as each dispatch, wait with `cd <CLONE> && make wait-reply FORM=<spec-amend|spec-fidelity>
+  OUTPUT=<the launch's output_file> REPLY=<CLONE>/.git/l7r-spec-cycle/<FEATURE>-r<n>-<amend|fidelity>.md`: it waits up to 160 s a
+  call for the agent's FINAL message in its form (`spec-amend`'s `COMMIT:` or `NOT SETTLED:` line; `spec-fidelity`'s line opening
+  `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`), saves it WHOLE and exits 0; exit 3 means not yet - run the same command
+  again, as many times as it takes. Read the reply from that file. Its exit-3 line says how long the transcript has stood unchanged:
+  at 45 minutes or more (a GUESS ceiling, past any check a reviewer runs) the agent ended with no reply in its form - a "Prompt is
+  too long" error, a report with no verdict word - and the cycle ends (step 6) with `no reply in form: <its last words>`. Do not read the output file yourself, and treat any notice about
+  the agent as nothing to act on but that command.
 - Never `SendMessage` an agent you dispatched: measured 2026-11-29 (464 T84's probe, a nested agent resumed by `SendMessage`), the
   message resumes it in the background and its reply comes only as a later notice, after your turn has ended. Each round's
   `spec-amend` is a FRESH dispatch carrying the verdict and the commit it judged; its context is the spec as committed.
-- `subagent_type` is the defined agent's name (`spec-amend`, `spec-fidelity`), so each runs on its own pinned tier; no `model`.
+- `subagent_type` is the defined agent's name (`spec-amend`, `spec-fidelity`), so each runs on its own pinned tier; no `model`, no
+  `run_in_background` (it launches in the background whatever you ask; the wait above is yours).
 
 ## The loop
 
 1. **Draft.** Dispatch `spec-amend`: `Feature <FEATURE> in <CLONE>: <WHAT>. The GM's words: the request.md section "<HEADING>".`
-   (and, for a first spec, the Approved and Affects lines as given). Its report opens `COMMIT: <sha> <subject>`. A report whose
+   (and, for a first spec, the Approved and Affects lines as given). Wait for its report with `make wait-reply FORM=spec-amend`
+   (above); it opens `COMMIT: <sha> <subject>`. A report whose
    NOT SETTLED line is not `nothing`, or with no COMMIT, ends the cycle (step 6).
 2. **Judge, round n.** Dispatch `spec-fidelity`: `MODE 2: SPECIFICATION REVIEW of feature specs/<feature dir> in <CLONE>, at commit
    <sha> (git -C <CLONE> show <sha>: the amendment). The GM's request, verbatim: specs/<feature dir>/request.md, the section
    "<HEADING>"; read it whole.` Name `specs/<feature dir>` in the prompt: `review_round_hooks.rs` counts the feature's rounds by it
    and, on every round after the first, rewrites the prompt with the previous verdict and the diff and routes it to
-   `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. A refusal by a guard is answered as
+   `spec-fidelity-verify` - dispatch it as `spec-fidelity` every round and let the guard route it. Wait for its reply with
+   `make wait-reply FORM=spec-fidelity` (above). A refusal by a guard is answered as
    its message says (the prompt amended, never an escape token you were not given) and the dispatch sent again once.
 3. **Read the verdict word** - the reply's last `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`:
    - `CHANGES REQUIRED`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <CLONE>: apply this spec-fidelity verdict, round <n>,
-     on commit <sha>, to <WHAT>. The verdict, verbatim:` then the whole reply. Back to step 2 on its new commit, round n+1.
+     on commit <sha>, to <WHAT>. The verdict, verbatim:` then the whole reply as its saved file holds it, and wait for its report.
+     Back to step 2 on its new commit, round n+1.
    - `FAITHFUL`: dispatch a fresh `spec-amend`: `Feature <FEATURE> in <CLONE>: spec-fidelity returned FAITHFUL at round <n> on
-     commit <sha>; record it (your Review history line) and commit.` Then step 4.
+     commit <sha>; record it (your Review history line) and commit.` Wait for its report, then step 4.
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 6).
 4. **The round cap.** The fifth round not FAITHFUL ends the cycle: past five the round arbiter rules (`review_round_hooks.rs`
    refuses a sixth dispatch and names `make arbiter-bundle`), and that ruling is the session's to ask, not yours.

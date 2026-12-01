@@ -1,0 +1,234 @@
+//! AN AGENT'S REPLY, AWAITED IN THE DISPATCHER'S OWN TURN (468 T33): `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`,
+//! `make wait-reply FORM= OUTPUT= REPLY=` - the wait a dispatching agent (`spec-cycle` for its `spec-amend` and `spec-fidelity`
+//! rounds) runs on an agent it launched, generalized from 468 T26's `make tier-review DO=reply` by the reply's FORM.
+//!
+//! WHY: a subagent's Agent dispatch is ALWAYS asynchronous - asked for the foreground or not, it returns "Async agent launched"
+//! with the agent's `output_file` (468 T26's measurement: every nested dispatch that launched under Claude Code 2.1.321 to 2.1.332).
+//! A dispatcher that ends its turn to wait is gone when the reply comes, so the reply's notice wakes the coordinating session
+//! instead and the reply is lost (lane-71, 2026-12-01: over an hour, 29 hand-ins behind it). And an agent that ends its own turn on
+//! background work of its own sends an INTERIM message first ("I'll wait for the background task's completion notification."), so
+//! the reply is the agent's FINAL message only where it holds its form's closing line: this command waits in a Bash call of the
+//! dispatcher's own turn, at most [`WAIT`] a call (under the 180 s at which a subagent's foreground call is moved to the background,
+//! 464 T86), exit 3 to be run again, and saves the reply WHOLE as it reads it.
+
+use std::path::Path;
+use std::thread::sleep;
+use std::time::{Duration, Instant};
+
+use serde_json::Value;
+
+use super::tier_review;
+use crate::Reply;
+
+/// A call's longest wait (GUESS knob, T26's: under the 180 s at which a subagent's foreground call is moved to the background, 464 T86).
+pub const WAIT: Duration = Duration::from_secs(160);
+/// How often the transcript is read again while it waits (GUESS knob, T26's: a reading is a file of well under a megabyte).
+pub const STEP: Duration = Duration::from_secs(2);
+
+/// The reply forms an agent's final message is known by.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Form {
+    /// The tier review's: a line opening `VERDICT:` (`tier_review::VERDICT`, 468 T26).
+    Verdict,
+    /// `spec-fidelity`'s and `spec-fidelity-verify`'s: a line that opens with `FAITHFUL`, `CHANGES REQUIRED` or `NOT-REVIEWABLE`.
+    SpecFidelity,
+    /// `spec-amend`'s report: a line opening `COMMIT:` or `NOT SETTLED:`.
+    SpecAmend,
+}
+
+impl Form {
+    /// Every form's command-line name, as the usage line gives them.
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend";
+
+    /// The form a command line names, None for an unknown one.
+    #[must_use]
+    pub fn named(name: &str) -> Option<Self> {
+        match name {
+            "verdict" => Some(Self::Verdict),
+            "spec-fidelity" => Some(Self::SpecFidelity),
+            "spec-amend" => Some(Self::SpecAmend),
+            _ => None,
+        }
+    }
+
+    /// Whether one line of a message closes a reply of this form. A spec-fidelity verdict word counts where it OPENS the line once
+    /// its markup (`#`, `*`, `` ` ``, `-`, `>`) and a `Verdict:` lead are stripped, so a sentence that names the words in passing -
+    /// an interim plan's "I will return FAITHFUL or CHANGES REQUIRED" - is no verdict.
+    fn closes(self, line: &str) -> bool {
+        let bare = line.trim_start();
+        match self {
+            Self::Verdict => bare.starts_with(tier_review::VERDICT),
+            Self::SpecAmend => bare.starts_with("COMMIT:") || bare.starts_with("NOT SETTLED:"),
+            Self::SpecFidelity => {
+                let markup = |c: char| c.is_whitespace() || "#*`->".contains(c);
+                let mut word = bare.trim_start_matches(markup);
+                if let Some(rest) = word
+                    .strip_prefix("Verdict")
+                    .or_else(|| word.strip_prefix("VERDICT"))
+                {
+                    word = rest.trim_start_matches(|c: char| markup(c) || c == ':');
+                }
+                ["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"]
+                    .iter()
+                    .any(|v| word.starts_with(v))
+            }
+        }
+    }
+}
+
+/// An assistant record's message id and text blocks; None for any other record.
+fn texts(record: &Value) -> Option<(Option<String>, Vec<String>)> {
+    if record.get("type").and_then(Value::as_str) != Some("assistant") {
+        return None;
+    }
+    let message = record.get("message")?;
+    let said = message
+        .get("content")?
+        .as_array()?
+        .iter()
+        .filter(|b| b.get("type").and_then(Value::as_str) == Some("text"))
+        .filter_map(|b| b.get("text").and_then(Value::as_str))
+        .map(str::to_owned)
+        .collect();
+    Some((
+        message.get("id").and_then(Value::as_str).map(str::to_owned),
+        said,
+    ))
+}
+
+fn records(transcript: &str) -> Vec<(Option<String>, Vec<String>)> {
+    transcript
+        .lines()
+        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+        .filter_map(|r| texts(&r))
+        .collect()
+}
+
+/// The agent's final reply in its JSONL `transcript`, in `form`, or None while it has none: the text of the last assistant message
+/// that has any (the records sharing its message id, a streamed message's blocks, joined by a blank line), and only where one of
+/// its lines closes `form`.
+#[must_use]
+pub fn final_reply(transcript: &str, form: Form) -> Option<String> {
+    let records = records(transcript);
+    let at = records.iter().rposition(|(_, t)| !t.is_empty())?;
+    let reply = match &records[at].0 {
+        Some(id) => records
+            .iter()
+            .filter(|(i, _)| i.as_ref() == Some(id))
+            .flat_map(|(_, t)| t.iter().map(String::as_str))
+            .collect::<Vec<_>>()
+            .join("\n\n"),
+        None => records[at].1.join("\n\n"),
+    };
+    reply
+        .lines()
+        .any(|l| form.closes(l))
+        .then(|| reply.trim().to_owned())
+}
+
+/// The last words of a transcript with no reply yet, for the owed line: its last assistant text, cut.
+fn last_words(transcript: &str) -> String {
+    records(transcript)
+        .into_iter()
+        .filter_map(|(_, t)| t.last().cloned())
+        .last()
+        .unwrap_or_else(|| "none yet".to_owned())
+        .chars()
+        .take(160)
+        .collect::<String>()
+        .replace('\n', " ")
+}
+
+/// How long the transcript `out` has stood unchanged, for the owed line: the dispatcher's ceiling on an agent that ended with no
+/// reply in its form (a "Prompt is too long" error, a report with no verdict), which no wait would ever see.
+fn idle(out: &Path) -> String {
+    std::fs::metadata(out)
+        .and_then(|m| m.modified())
+        .ok()
+        .and_then(|at| at.elapsed().ok())
+        .map_or_else(
+            || "its transcript not yet written".to_owned(),
+            |d| format!("its transcript unchanged for {} min", d.as_secs() / 60),
+        )
+}
+
+/// Wait up to `wait` for the agent's final reply in `form` in its transcript `out`, reading it every `step`; once it is there,
+/// write it WHOLE to `reply`, its directory made (exit 0), else say it is owed and how to wait on (exit 3). A transcript not yet
+/// written reads as no reply.
+///
+/// # Errors
+///
+/// The reply's file that cannot be written.
+pub fn await_reply(
+    out: &Path,
+    reply: &Path,
+    form: Form,
+    wait: Duration,
+    step: Duration,
+) -> Result<(String, i32), String> {
+    let start = Instant::now();
+    loop {
+        let transcript = std::fs::read_to_string(out).unwrap_or_default();
+        if let Some(text) = final_reply(&transcript, form) {
+            let cannot = |e: std::io::Error| {
+                format!(
+                    "wait-reply: cannot write the reply to {}: {e}\n",
+                    reply.display()
+                )
+            };
+            if let Some(dir) = reply.parent() {
+                std::fs::create_dir_all(dir).map_err(cannot)?;
+            }
+            std::fs::write(reply, format!("{text}\n")).map_err(cannot)?;
+            return Ok((
+                format!(
+                    "wait-reply: the agent's reply saved to {} ({} bytes)\n",
+                    reply.display(),
+                    text.len() + 1
+                ),
+                0,
+            ));
+        }
+        if start.elapsed() >= wait {
+            return Ok((
+                format!(
+                    "wait-reply: no final reply yet in {} ({}; its last words: \"{}\") - run the same command again; it waits up to {} s a call. never end your turn on the agent: its later notice would wake the coordinating session, not you (468 T33)\n",
+                    out.display(),
+                    idle(out),
+                    last_words(&transcript),
+                    WAIT.as_secs()
+                ),
+                3,
+            ));
+        }
+        sleep(step);
+    }
+}
+
+/// `l7r-gate reviews wait-reply <form> <output-file> <reply-file>`: exit 0 saved, 3 owed (run it again), 1 unwritable, 2 usage.
+#[must_use]
+pub fn cli(args: &[String]) -> Reply {
+    let usage = || {
+        super::reply(
+            String::new(),
+            format!(
+                "usage: l7r-gate reviews wait-reply {} <output-file> <reply-file> (make wait-reply FORM= OUTPUT= REPLY=)\n",
+                Form::NAMES
+            ),
+            2,
+        )
+    };
+    let [name, out, file] = args else {
+        return usage();
+    };
+    let Some(form) = Form::named(name) else {
+        return usage();
+    };
+    match await_reply(Path::new(out), Path::new(file), form, WAIT, STEP) {
+        Ok((said, code)) => super::reply(said, String::new(), code),
+        Err(e) => super::reply(String::new(), e, 1),
+    }
+}
+
+#[cfg(test)]
+mod tests;

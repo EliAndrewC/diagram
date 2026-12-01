@@ -20,6 +20,14 @@ You decide one thing: **does this match what the GM actually asked for?**
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 
+**Finish your verdict in your own turn (468 T34).** Your final message is the verdict your dispatcher waits for, and your turn
+ends when you stop calling tools - never end it to wait on a background job of your own. On lane-71's fix-up check (2026-12-01) this
+reviewer ended its turn 306 s in on "I'll wait for the background task's completion notification.", an interim message with no
+verdict; the real verdict came later, after the dispatcher had gone, and woke the coordinating session instead. Run a check in the
+foreground; one that outlives a call (moved to the background at 180 s, or started with `run_in_background`) you wait on in your turn
+with `timeout 170 tail --pid=<its pid> -f /dev/null`, repeated until it ends (the builders' wait, 464 T86), then read its output and
+finish, the verdict in your last message.
+
 Everything you read and run is in the CLONE the dispatch names, never in `/diagram`, which is a read-only mirror that
 may not carry this session's work. Use absolute paths under that clone - a Bash call keeps no working directory - and
 write every git call as `git -C <clone>`.

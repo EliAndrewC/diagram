@@ -56,3 +56,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T34 [bugfix] spec-fidelity, dispatched by tier-cycle on lane-71's fix-up check, ended its own turn on its own background work ('I'll wait for the background task's completion notification.', 306 s in), sending an interim notice with no verdict - the trigger of 468 T26's lost reply; a reviewer with nothing else to do waits on its own runs in its turn (timeout 170 tail --pid, as builders do, 464 T86) - .claude/agents/spec-fidelity.md
       research: rendering
+- [ ] T35 [tidy] fold 468 T26's rust/gate/crates/lane/src/review/reply.rs onto T33's general rust/gate/crates/reviews/src/reviews/wait_reply.rs (make wait-reply FORM=verdict is the same wait: the same transcript reading, WAIT 160 s and STEP 2 s): make tier-review DO=reply calls reviews::wait_reply::await_reply with Form::Verdict, or tier-cycle.md names make wait-reply FORM=verdict, and the duplicate reading and its tests go - T33 could not build on T26, whose hand-in was on staging, not in T33's tree
+      research: rendering

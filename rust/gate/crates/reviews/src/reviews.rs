@@ -25,6 +25,7 @@ pub mod owed;
 pub mod prereq;
 pub mod snapshot;
 pub mod tier_review;
+pub mod wait_reply;
 
 use std::path::{Component, Path, PathBuf};
 use std::process::Command;
@@ -55,9 +56,10 @@ pub fn cli(args: &[String]) -> Reply {
         Some("review-cost") => ledger::cost_cli(rest, &std::env::var("HOME").unwrap_or_default()),
         Some("ledger-owed") => ledger_passes::cli(rest, &ledger_passes::Env::of_process()),
         Some("ledger-passes") => ledger_passes::passes_cli(rest, &ledger_passes::Env::of_process()),
+        Some("wait-reply") => wait_reply::cli(rest),
         _ => reply(
             String::new(),
-            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes ...\n".to_owned(),
+            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply ...\n".to_owned(),
             2,
         ),
     }
