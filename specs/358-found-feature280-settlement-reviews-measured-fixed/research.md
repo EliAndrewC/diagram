@@ -10,28 +10,33 @@ Measured 2026-12-01 at commit `6619053eae` (develop's tip; no commit has touched
 `make rust-test CRATE=rust/phases ONLY=t01_kuwabata_measured` and removed before the hand-in. The roll's `ink_classes` equal
 `pool/hamlets/kuwabata/kuwabata.driver.json`'s (the record of 2026-11-28), so the stage read is the map drawn.
 
-**The village's inset** (`converted`'s third field): 43.884 ft. 22 parcels, all ponds (3 `pond`, 19 `fry`; no rice), crop
-mulberry; 7 rows to the bank, at offsets 3.135, 9.404, 15.673, 21.942, 28.211, 34.480 and 40.750 ft.
+**The village's inset** (`converted`'s third field): 43.884 ft (observed 2026-12-01, method: T01's throwaway test). 22 parcels, all ponds (3 `pond`, 19 `fry`; no
+rice), crop mulberry; 7 rows to the bank, at offsets 3.135, 9.404, 15.673, 21.942, 28.211, 34.480 and 40.750 ft
+(observed 2026-12-01, method: T01's throwaway test).
 
 **M1, the bank.** Every pond's every side, at both ends of its straight run (corner i's arc end `b` to corner i+1's arc start
-`a`), measured from the parcel side's line: 230 figures over the 22 ponds, range 43.884 to 43.884 ft, median 43.884, against the
-inset 43.884 - the bank is the inset on every straight run, long sides and short alike (each pond's range, median and each
-side's two figures, marked long or short, are in the run's output below). Off by more than `1 ft`: none.
+`a`), measured from the parcel side's line: 230 figures over the 22 ponds, range 43.884 to 43.884 ft
+(observed 2026-12-01, method: T01's throwaway test), median 43.884, against the inset 43.884 - the bank is the inset on every straight run, long sides and
+short alike (each pond's range, median and each side's two figures, marked long or short, are in the run's output,
+`measure/t01-kuwabata-output.txt`). Off by more than `1 ft`: none.
 
-- **No straight run (E2, named, not excepted):** one side, pond 12 side 1 (a short side, 113.5 ft): its two corners' rounding
+- **No straight run (E2, named, not excepted):** one side, pond 12 side 1 (a short side, 113.5 ft,
+  observed 2026-12-01, method: T01's throwaway test): its two corners' rounding
   arcs meet. Its corner 2 is a reflex corner (215.3 degrees).
 
 **M2, the mulberry rows.** 24,658 crowns, each assigned to the pond whose parcel holds it (none unassigned).
 
 - **On a side's straight run** (the crown's nearest point of its parcel's line lies inside a side): 24,540 crowns, each row's
   range on long sides and on short sides exactly its offset (for example row 0, 3.135 to 3.135 ft on 1,753 short-side and 2,539
-  long-side crowns; row 6, 40.750 to 40.750 ft on 962 and 1,755). Off its row's offset by more than `1 ft`: none.
+  long-side crowns, and row 6, 40.750 to 40.750 ft on 962 and 1,755,
+  observed 2026-12-01, method: T01's throwaway test). Off its row's offset by more than `1 ft`: none.
 - **At a corner** (the crown's nearest point of its parcel's line is a corner, so no side's straight run; reported apart, the
   measurement's reading): 118 crowns, all at reflex corners of merged pairs (interior 187.9 to 232.2 degrees, ten corners in ten
-  ponds). Each stands exactly on its row's offset from its own side's line (largest residual 0.000 ft). Measured to the corner,
-  17 stand more than `1 ft` FARTHER than their offset (the bank wider there, never thinner): pond 8 corner 2 (232.2 degrees), 13
-  of 34 crowns, up to 3.962 ft; pond 12 corner 2 (215.3 degrees), 4 of 24 crowns, up to 1.694 ft. Every other corner's crowns
-  stand within 0.461 ft.
+  ponds). Each stands exactly on its row's offset from its own side's line (largest residual 0.000 ft,
+  observed 2026-12-01, method: T01's throwaway test). Measured to the corner, 17 stand more than `1 ft` FARTHER than their offset (the bank wider
+  there, never thinner): pond 8 corner 2 (232.2 degrees), 13 of 34 crowns, up to 3.962 ft, and pond 12 corner 2 (215.3
+  degrees), 4 of 24 crowns, up to 1.694 ft (observed 2026-12-01, method: T01's throwaway test). Every other corner's crowns stand within 0.461 ft
+  (observed 2026-12-01, method: T01's throwaway test).
 
 **PE1.** Least ponds (`ponds::held(ring, inset)` refuses): **0**. Rows on the parcel's line (`ponds::pushed_in(ring, offset)`
 refuses, with the offsets above): **0**; crowns within `0.1 ft` of a parcel's line in such a parcel: 0. The count is measured:
@@ -47,7 +52,8 @@ FR-003 is T04's to carry into the spec.
 Measured with the same run, commit and test as R1 (the source is pasted whole at the end of this section).
 
 **The drain trunk** (seg `drain`): 2 points, from (3416.0, 3416.0) to (2334.0, 3416.0) in the SVG's feet, `w` 6.202 ft and
-`w_tail` 6.202 ft (the block's creek width), drawn at 6.202 ft (`Svg::taper` draws one line, the taper under 0.2 ft).
+`w_tail` 6.202 ft (the block's creek width), drawn at 6.202 ft (observed 2026-12-01, method: T01's throwaway test; `Svg::taper` draws one
+line, the taper under its `0.2 ft` threshold).
 
 **The joints** (every channel whose first or last point lies within its own half width plus the drain's of the drain's
 centerline): 8.
@@ -56,15 +62,15 @@ centerline): 8.
 |---|---|---|---|---|---|---|
 | `w_toe` (#1) | pond canal | last (3416.0, 3416.0) | 0.000 | 0.000 | 6.202 / 6.202 | toe on the line and at the end |
 | `e_toe` (#2) | pond canal | last (2334.0, 3416.0) | 0.000 | 0.000 | 6.202 / 6.202 | toe on the line and at the end |
-| column (#4) | pond canal | last (3239.1, 3412.8) | 176.930 | 3.232 | 6.202 / 6.202 | creek mouth: drawn end short by 0.133 (0.101 from the SVG's one-decimal points) - SHORT |
+| column (#4) | pond canal | last (3239.1, 3412.8) | 176.930 | 3.232 | 6.202 / 6.202 | creek mouth: drawn end short by 0.133 (0.101 from the SVG's one-decimal points) - SHORT; T03: no gap read |
 | column (#5) | pond canal | last (3057.3, 3412.9) | 358.698 | 3.136 | 6.202 / 6.202 | creek mouth: short by 0.054 (0.016) |
 | column (#6) | pond canal | last (2874.8, 3413.2) | 540.788 | 2.769 | 6.202 / 6.202 | creek mouth: past the line by 0.326 (0.296) |
-| column (#7) | pond canal | last (2692.3, 3412.6) | 358.298 | 3.413 | 6.202 / 6.202 | creek mouth: drawn end short by 0.441 (0.420 from the SVG's one-decimal points) - SHORT |
+| column (#7) | pond canal | last (2692.3, 3412.6) | 358.298 | 3.413 | 6.202 / 6.202 | creek mouth: drawn end short by 0.441 (0.420 from the SVG's one-decimal points) - SHORT; T03: no gap read |
 | column (#8) | pond canal | last (2510.7, 3413.0) | 176.678 | 3.040 | 6.202 / 6.202 | creek mouth: past the line by 0.041 (0.086) |
 | `outfall_join` (#10) | drainage ditch | first (2334.0, 3416.0) | 0.000 | 0.000 | 6.202 / 6.202 | reported, not judged |
 
-A creek mouth's drawn end is its course end plus its round cap's half width (3.101 ft), carried along its last segment to the
-drain's line (PE2, D3); "short by" is how far that drawn end stops short of the drain's centerline, a negative figure past it.
+A creek mouth's drawn end is its course end plus its round cap's half width (3.101 ft,
+observed 2026-12-01, method: T01's throwaway test), carried along its last segment to the drain's line (PE2, D3); "short by" is how far that drawn end stops short of the drain's centerline, a negative figure past it.
 
 **The closing test (D3, `0.1 ft`, GUESS):** neither toe's course end is more than `0.1 ft` from the drain's centerline (both
 0.000) nor from the drain's end (both 0.000). **FR-006 is gone on Kuwabata by the closing test.** The ring's corner is one
@@ -72,85 +78,28 @@ continuous channel: each toe ends on the drain's end point at the drain's width.
 
 **The creek mouths short past `0.1 ft` (PE2, recorded by name; they neither close nor build FR-006):**
 
-- column #4, course end (3239.1, 3412.8), drawn tip (3239.2, 3415.9): short by 0.133 ft (0.101 ft from the SVG's points).
-- column #7, course end (2692.3, 3412.6), drawn tip (2691.5, 3415.6): short by 0.441 ft (0.420 ft from the SVG's points).
+- column #4, course end (3239.1, 3412.8), drawn tip (3239.2, 3415.9): short by 0.133 ft (0.101 ft from the SVG's points,
+  observed 2026-12-01, method: T01's throwaway test). **T03: NO GAP read.** At 7x the creek's round cap passes the drain's top edge and sits on the
+  drain band's upper part, no bank or background showing between them: the creek reads as flowing into the drain.
+- column #7, course end (2692.3, 3412.6), drawn tip (2691.5, 3415.6): short by 0.441 ft (0.420 ft from the SVG's points,
+  observed 2026-12-01, method: T01's throwaway test). **T03: NO GAP read.** The creek comes in at a slant and bends to vertical just above the drain;
+  its cap overlaps the drain's top edge with no break, and reads as a mouth flowing into the drain.
 
-So T03 is owed: the glyph check of these two mouths at 7x, its outcome recorded here beside their figures.
+**T03's reading (2026-12-01, 358 T03).** `pool/hamlets/kuwabata/kuwabata.png` rendered by
+`resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png` (D4), the drawing at develop's tip
+`5abfbf852f`, one SVG unit to the pixel; one `glyph-check` dispatch over both mouths, each read at 7x (an 80 by 80 foot window
+around its course end, rendered from the same SVG with only the viewBox changed) and once at fit zoom. Outcome: no gap read at
+either mouth, at 7x or at fit zoom, where both columns show as solid T-joints like the other columns. The check noted one thing
+that does not cause a misreading: the creek is a lighter blue than the drain, so at 7x its cap shows as a pale rounded knob on
+the drain's upper half; it still reads as the creek's end entering the drain and cannot be seen at fit zoom. So neither short
+mouth is a defect (XIV): no fix is owed (T07 not owed), and T08 restates the claim at `field::polder::ditches` to what is
+drawn.
 
 ### The run's output (R1 and R2)
 
-```
-the roll's ink_classes equal the record's: "ink_classes": {"-": 1, "drainage ditch": 3, "fish pond": 3, "fry pond": 19, "marsh": 9, "mulberry dike": 24681, "paddy": 16, "perimeter dike": 1511, "pond": 1, "pond canal": 26, "sluice gate": 10, "wet paddy": 6},
-inset 43.884 ft; parcels 22; crop mulberry
-
-== M1 (FR-003, the bank) ==
-pond 0 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 160.0]: 43.884 43.884; s1[short 156.9]: 43.884 43.884; s2[long 195.3]: 43.884 43.884; s3[short 151.7]: 43.884 43.884; s4[long 171.0]: 43.884 43.884; s5[long 171.0]: 43.884 43.884;
-pond 1 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 155.0]: 43.884 43.884; s1[long 174.7]: 43.884 43.884; s2[short 135.8]: 43.884 43.884; s3[short 124.3]: 43.884 43.884; s4[long 171.0]: 43.884 43.884; s5[long 171.0]: 43.884 43.884;
-pond 2 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 126.7]: 43.884 43.884; s1[long 176.4]: 43.884 43.884; s2[long 193.3]: 43.884 43.884; s3[short 160.0]: 43.884 43.884; s4[long 171.0]: 43.884 43.884; s5[long 171.0]: 43.884 43.884;
-pond 3 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 160.0]: 43.884 43.884; s1[short 156.4]: 43.884 43.884; s2[long 221.1]: 43.884 43.884; s3[short 140.9]: 43.884 43.884; s4[long 196.6]: 43.884 43.884; s5[short 153.5]: 43.884 43.884;
-pond 4 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 143.2]: 43.884 43.884; s1[long 180.2]: 43.884 43.884; s2[short 107.9]: 43.884 43.884; s3[short 117.3]: 43.884 43.884; s4[short 132.2]: 43.884 43.884; s5[long 174.7]: 43.884 43.884;
-pond 5 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 119.2]: 43.884 43.884; s1[long 182.8]: 43.884 43.884; s2[long 206.9]: 43.884 43.884; s3[short 160.0]: 43.884 43.884; s4[long 198.4]: 43.884 43.884; s5[long 179.3]: 43.884 43.884;
-pond 6 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 160.0]: 43.884 43.884; s1[short 159.0]: 43.884 43.884; s2[long 182.2]: 43.884 43.884; s3[short 148.4]: 43.884 43.884;
-pond 7 (pond, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 185.3]: 43.884 43.884; s1[long 256.0]: 43.884 43.884; s2[short 196.2]: 43.884 43.884; s3[long 221.3]: 43.884 43.884; s4[short 188.4]: 43.884 43.884; s5[long 230.3]: 43.884 43.884;
-pond 8 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 219.9]: 43.884 43.884; s1[short 93.4]: 43.884 43.884; s2[short 154.1]: 43.884 43.884; s3[long 188.9]: 43.884 43.884; s4[long 173.4]: 43.884 43.884; s5[short 101.9]: 43.884 43.884;
-pond 9 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 186.2]: 43.884 43.884; s1[short 174.1]: 43.884 43.884; s2[short 160.0]: 43.884 43.884; s3[long 189.2]: 43.884 43.884;
-pond 10 (pond, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 160.0]: 43.884 43.884; s1[short 135.8]: 43.884 43.884; s2[long 221.3]: 43.884 43.884; s3[long 214.9]: 43.884 43.884; s4[long 250.7]: 43.884 43.884; s5[short 168.5]: 43.884 43.884;
-pond 11 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 216.8]: 43.884 43.884; s1[short 168.4]: 43.884 43.884; s2[long 227.8]: 43.884 43.884; s3[short 179.1]: 43.884 43.884;
-pond 12 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 228.7]: 43.884 43.884; s1[short 113.5]: no straight run; s2[long 175.3]: 43.884 43.884; s3[long 190.1]: 43.884 43.884; s4[short 155.1]: 43.884 43.884; s5[short 95.0]: 43.884 43.884;
-pond 13 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 186.1]: 43.884 43.884; s1[long 208.6]: 43.884 43.884; s2[short 160.0]: 43.884 43.884; s3[short 177.4]: 43.884 43.884;
-pond 14 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 160.0]: 43.884 43.884; s1[long 151.0]: 43.884 43.884; s2[long 155.6]: 43.884 43.884; s3[short 124.7]: 43.884 43.884;
-pond 15 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 154.5]: 43.884 43.884; s1[long 209.4]: 43.884 43.884; s2[long 181.5]: 43.884 43.884; s3[short 124.1]: 43.884 43.884; s4[long 182.1]: 43.884 43.884; s5[long 222.3]: 43.884 43.884;
-pond 16 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 128.0]: 43.884 43.884; s1[short 129.9]: 43.884 43.884; s2[long 164.3]: 43.884 43.884; s3[long 145.7]: 43.884 43.884; s4[long 176.2]: 43.884 43.884; s5[short 115.6]: 43.884 43.884;
-pond 17 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 145.3]: 43.884 43.884; s1[long 175.8]: 43.884 43.884; s2[short 160.0]: 43.884 43.884; s3[long 208.5]: 43.884 43.884;
-pond 18 (pond, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 160.0]: 43.884 43.884; s1[long 171.0]: 43.884 43.884; s2[long 171.0]: 43.884 43.884; s3[short 132.7]: 43.884 43.884; s4[long 204.9]: 43.884 43.884; s5[short 166.2]: 43.884 43.884;
-pond 19 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 129.3]: 43.884 43.884; s1[long 160.0]: 43.884 43.884; s2[short 132.1]: 43.884 43.884; s3[long 167.8]: 43.884 43.884;
-pond 20 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 135.7]: 43.884 43.884; s1[long 171.0]: 43.884 43.884; s2[long 171.0]: 43.884 43.884; s3[short 144.2]: 43.884 43.884; s4[long 163.3]: 43.884 43.884; s5[short 133.2]: 43.884 43.884;
-pond 21 (fry, 4 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[short 143.8]: 43.884 43.884; s1[long 160.0]: 43.884 43.884; s2[long 160.0]: 43.884 43.884; s3[long 171.4]: 43.884 43.884;
-M1 judged (offset ponds): 230 figures, range 43.884..43.884, median 43.884; off by > 1 ft: 0 []; least ponds (PE1): 0 []; sides with no straight run: 1 ["pond 12 side 1 (short, 113.5 ft)"]
-
-== M2 (FR-003, the mulberry rows) ==
-rows 7, offsets [3.135, 9.404, 15.673, 21.942, 28.211, 34.480, 40.750]
-row 0 (offset 3.135) short sides: 1753 crowns, range 3.135..3.135, median 3.135
-row 0 (offset 3.135) long sides: 2539 crowns, range 3.135..3.135, median 3.135
-row 1 (offset 9.404) short sides: 1627 crowns, range 9.404..9.404, median 9.404
-row 1 (offset 9.404) long sides: 2407 crowns, range 9.404..9.404, median 9.404
-row 2 (offset 15.673) short sides: 1493 crowns, range 15.673..15.673, median 15.673
-row 2 (offset 15.673) long sides: 2275 crowns, range 15.673..15.673, median 15.673
-row 3 (offset 21.942) short sides: 1363 crowns, range 21.942..21.942, median 21.942
-row 3 (offset 21.942) long sides: 2144 crowns, range 21.942..21.942, median 21.942
-row 4 (offset 28.211) short sides: 1231 crowns, range 28.211..28.211, median 28.211
-row 4 (offset 28.211) long sides: 2012 crowns, range 28.211..28.211, median 28.211
-row 5 (offset 34.480) short sides: 1096 crowns, range 34.480..34.480, median 34.480
-row 5 (offset 34.480) long sides: 1883 crowns, range 34.480..34.480, median 34.480
-row 6 (offset 40.750) short sides: 962 crowns, range 40.750..40.750, median 40.750
-row 6 (offset 40.750) long sides: 1755 crowns, range 40.750..40.750, median 40.750
-M2 judged (drawn rows, straight runs): crowns 24540, off by > 1 ft: 0 []; unassigned 0; rows on the parcel's line (PE1): 0 []; their crowns within 0.1 ft of the line: 0
-crowns whose nearest point of the parcel's line is a corner (no straight run; reported apart): 118; of them farther from the corner than their row's offset by > 1 ft: 17; each from its own side's line against its row's offset, largest residual 0.000 ft
-  pond 0 corner 2 (interior 190.9 deg, reflex): 6 crowns, to the corner minus their row's offset 0.000..0.126, 0 past 1 ft
-  pond 3 corner 2 (interior 201.5 deg, reflex): 14 crowns, to the corner minus their row's offset 0.000..0.461, 0 past 1 ft
-  pond 4 corner 5 (interior 187.9 deg, reflex): 5 crowns, to the corner minus their row's offset 0.008..0.073, 0 past 1 ft
-  pond 5 corner 5 (interior 189.1 deg, reflex): 3 crowns, to the corner minus their row's offset 0.014..0.114, 0 past 1 ft
-  pond 7 corner 5 (interior 188.8 deg, reflex): 7 crowns, to the corner minus their row's offset 0.005..0.051, 0 past 1 ft
-  pond 8 corner 2 (interior 232.2 deg, reflex): 34 crowns, to the corner minus their row's offset 0.000..3.962, 13 past 1 ft
-  pond 10 corner 2 (interior 191.5 deg, reflex): 7 crowns, to the corner minus their row's offset 0.013..0.100, 0 past 1 ft
-  pond 12 corner 2 (interior 215.3 deg, reflex): 24 crowns, to the corner minus their row's offset 0.001..1.694, 4 past 1 ft
-  pond 15 corner 5 (interior 194.6 deg, reflex): 8 crowns, to the corner minus their row's offset 0.000..0.291, 0 past 1 ft
-  pond 16 corner 2 (interior 198.5 deg, reflex): 10 crowns, to the corner minus their row's offset 0.003..0.290, 0 past 1 ft
-
-== M3 (FR-006, the joints on the drain) ==
-drain: 2 points, w 6.202 to w_tail 6.202, drawn widths [6.202], ends (3416.0, 3416.0) and (2334.0, 3416.0)
-#1 w_toe (lateral, pond canal) last end (3416.0, 3416.0): gap to the drain's nearest end 0.000, to its centerline 0.000; drawn widths 6.202 / drain 6.202; toe: on the line or at the end
-#2 e_toe (main, pond canal) last end (2334.0, 3416.0): gap to the drain's nearest end 0.000, to its centerline 0.000; drawn widths 6.202 / drain 6.202; toe: on the line or at the end
-#4 column (lateral, pond canal) last end (3239.1, 3412.8): gap to the drain's nearest end 176.930, to its centerline 3.232; drawn widths 6.202 / drain 6.202; creek mouth (PE2): course end to the drain's line along its course 3.234, drawn end short by 0.133 (from the SVG's one-decimal points 0.101), drawn tip (3239.2, 3415.9) - SHORT
-#5 column (lateral, pond canal) last end (3057.3, 3412.9): gap to the drain's nearest end 358.698, to its centerline 3.136; drawn widths 6.202 / drain 6.202; creek mouth (PE2): course end to the drain's line along its course 3.155, drawn end short by 0.054 (from the SVG's one-decimal points 0.016), drawn tip (3057.7, 3415.9)
-#6 column (lateral, pond canal) last end (2874.8, 3413.2): gap to the drain's nearest end 540.788, to its centerline 2.769; drawn widths 6.202 / drain 6.202; creek mouth (PE2): course end to the drain's line along its course 2.775, drawn end short by -0.326 (from the SVG's one-decimal points -0.296), drawn tip (2874.6, 3416.3)
-#7 column (lateral, pond canal) last end (2692.3, 3412.6): gap to the drain's nearest end 358.298, to its centerline 3.413; drawn widths 6.202 / drain 6.202; creek mouth (PE2): course end to the drain's line along its course 3.542, drawn end short by 0.441 (from the SVG's one-decimal points 0.420), drawn tip (2691.5, 3415.6) - SHORT
-#8 column (lateral, pond canal) last end (2510.7, 3413.0): gap to the drain's nearest end 176.678, to its centerline 3.040; drawn widths 6.202 / drain 6.202; creek mouth (PE2): course end to the drain's line along its course 3.060, drawn end short by -0.041 (from the SVG's one-decimal points -0.086), drawn tip (2510.3, 3416.0)
-#10 outfall_join (drain, drainage ditch) first end (2334.0, 3416.0): gap to the drain's nearest end 0.000, to its centerline 0.000; drawn widths 6.202 / drain 6.202; reported, not judged
-M3: joints 8; toes short and off the line: 0 []; creek mouths short past 0.1 ft: 2 ["column #4 at (3239.1, 3412.8) short 0.133", "column #7 at (2692.3, 3412.6) short 0.441"]
-
-CLOSING TESTS: FR-003 gone (offset ponds' banks and drawn rows on straight runs, PE1 excepted); FR-006 gone (the toes)
-```
+The throwaway test's output, as the run printed it, is `measure/t01-kuwabata-output.txt` in this feature's directory (moved
+there verbatim from this section by 358 T03, so the record's prose carries each figure's label and the raw output stays as
+printed).
 
 ### The throwaway test (R1 and R2), pasted whole
 
