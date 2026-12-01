@@ -59,8 +59,8 @@ For each of Kuwabata's dike ponds (`converted`'s parcels of kind `pond` and `fry
 
 `ponds::rounded` does not offset every parcel. Where `held` refuses the offset (the bank asks more than the parcel holds, a side of the water would be under a tenth of the parcel's, or the water would fold over its bank), it draws the least pond: the parcel shrunk about its middle to a tenth (`LEAST_SHARE`; 0018's drawing page, `#least-pond`). The offset cannot be drawn there, by construction.
 
-- **The test** (plan decision D2): a least pond counts as FR-003's defect only where its measured bank still varies past the spec's bound. M1 measures it as it measures every pond, side by side along each straight run. It fails where a side's bank is more than `1 ft` (GUESS, a knob) from its own pond's median bank: the pond's median takes the inset's place in the spec's test, since a least pond is drawn without the inset.
-- **A prediction from reading the code, NOT a measurement:** a shrink about the middle gives a parcel that is not square a thinner bank on its long sides than at its ends, so a least pond in such a parcel is expected to fail. M1 decides it.
+- **The test** (plan decision D2): a least pond counts as FR-003's defect only where its measured bank still varies past the spec's bound. M1 measures it as it measures every pond, along each straight run, and judges it by M1's own closing test: a side's bank more than `1 ft` (GUESS, a knob) from the inset. No other comparator is added, the simpler route and the drafter's choice.
+- **A prediction from reading the code, NOT a measurement:** a least pond is drawn where the inset does not fit its parcel as an offset, so its bank is expected to stand off the inset on some side, and the least pond to fail. M1 decides it.
 - M1 counts and names every least pond on Kuwabata separately, with its bank's figures. 449 found least ponds on rolled blocks ("three of 80 blocks (seeds 14, 51, 54)", T420) and reported Kuwabata "byte for byte" under the least pond's floor (`specs/449-rust-codebase/plan-done.md`), which gives no count of Kuwabata's least ponds; M1 takes it.
 - A least pond that fails is handled under Phase 1, step 4.
 
@@ -78,13 +78,14 @@ The session's answers of 2026-12-01 to this plan's first draft. Each decision sa
 | Id | Decision | Route taken | Its knob |
 |---|---|---|---|
 | D1 | Who writes the re-measurement into `spec.md` | Each re-measurement task's builder records its figures in `research.md`; a `spec-cycle` dispatch carries the outcome beside FR-003 and FR-006, as its own task line. The same holds for Phase 3's closing record. | none |
-| D2 | PE1, the least pond | Judged under FR-003 by its banks' spread: a defect only where the measured bank still varies past the spec's bound. "Varies" is read as a side's bank more than the bound from its own pond's median bank, the drafter's reading. | `1 ft`, GUESS, the spec's own bound reused |
+| D2 | PE1, the least pond | Judged under FR-003: a defect only where the measured bank still varies past the spec's bound, read as M1's own test (a side's bank more than `1 ft` from the inset), with no comparator added, the drafter's reading. | `1 ft`, GUESS, the spec's own bound |
 | D3 | PE2, the creek mouths | Judged by the drawn end: the course end plus the cap's half width, against the drain's centerline. | `0.1 ft`, GUESS, M3's tolerance |
 | D4 | The reviews' picture | Each review task renders the driver's SVG to the review PNG with `resvg <map>.driver.svg <map>.png` (for Kuwabata: `resvg pool/hamlets/kuwabata/kuwabata.driver.svg pool/hamlets/kuwabata/kuwabata.png`). A map drawing CONVENTION. It does not wait on 444 T42. | none |
 
 - **D2, D3: where the knobs live.** The `1 ft` and the `0.1 ft` are constants of the throwaway measurement test, labeled GUESS there. That test is removed before its hand-in, so no claim in the code carries them. Their record is this table and R1/R2's pasted source; this plan does not say that `make tunables` lists them.
 - **D4, the grounds.** `glyph-check` and `settlement-review` read a map's `.png` (`.claude/agents/glyph-check.md`, `settlement-review.md`; `rust/gate/crates/reviews/src/reviews/snapshot.rs`, `SUFFIXES`). Today's driver writes no hamlet `.png`; that gap is open as 444 T42, and Kuwabata's own reviews have been deferred since the port (`dev/deferred-reviews.jsonl`, `settlement-review--kuwabata`). `/usr/bin/resvg` is installed (observed 2026-12-01, `which resvg`).
 - **D4, the order.** The gate's roll cache evicts a pool map's standing `.png` when it regenerates the map (`snapshot.rs`, its header). So the render is the review task's step after the last redraw of the map, just before the reviews.
+- **D4, what lies beside it.** Kuwabata's folder also holds `kuwabata.svg`, an older drawing than `kuwabata.driver.svg` (dated 2026-11-07 against 2026-11-28; the two differ, observed 2026-12-01 with `cmp`). The review snapshot copies the unit's `.svg` beside its `.png` (`SUFFIXES`). The command is the session's as given; the review reads the PNG.
 
 ## Technical Context
 
@@ -171,6 +172,8 @@ A stage rising past its budget is diagnosed here in writing, with the number (fe
 No gate is DEFERRED; Complexity Tracking is empty.
 
 ## Phase 1: FR-003, built only if M1 or M2 finds the bank still thin
+
+Steps 1 to 3 run only where an offset pond (one `held` lets through) or a mulberry row fails. A failing least pond alone starts no `research-pass` and no build (step 4).
 
 1. **The research (FR-012), before the build.**
    - The fix rests on the inset, which the Decisions Recorded table classes guess. 0018's drawing page records it as a GUESS, searched and silent ("that one inset serves every parcel is this project's GUESS").
