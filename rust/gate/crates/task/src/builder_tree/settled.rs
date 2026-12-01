@@ -139,6 +139,12 @@ fn fileable(rel: &str) -> bool {
 /// The clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left out
 /// (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main` or
 /// a commit cannot be read: every commit counts.
+///
+/// A CHANGE `staging` ALREADY HOLDS IS NO COUNT (468 T16): while 468 T13 holds a spec draft back, a filing gives `staging` a
+/// commit of its own - the filing's tree less the held directory - and leaves the clone's HEAD where it stood, so every commit of
+/// the clone's own under the draft stays unreachable from `staging` though its change is there; on reachability alone each one
+/// changing a file outside the spec set refused every brief until the draft turned FAITHFUL. So a commit's paths outside the spec
+/// set count only where `staging`'s content differs from that commit's ([`lacks`]).
 pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
     let (rc, out) = git(
         &p.clone,
@@ -168,15 +174,45 @@ pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
                         sha,
                     ],
                 );
-                (rc == Some(0)).then(|| Own {
-                    short: sha.get(..10).unwrap_or(sha).to_owned(),
-                    code: String::from_utf8_lossy(&paths)
-                        .split('\0')
-                        .filter(|f| !f.is_empty() && !fileable(f))
-                        .map(str::to_owned)
-                        .collect(),
-                })
+                let code: Vec<String> = String::from_utf8_lossy(&paths)
+                    .split('\0')
+                    .filter(|f| !f.is_empty() && !fileable(f))
+                    .map(str::to_owned)
+                    .collect();
+                (rc == Some(0))
+                    .then(|| lacks(p, sha, code))
+                    .flatten()
+                    .map(|code| Own {
+                        short: sha.get(..10).unwrap_or(sha).to_owned(),
+                        code,
+                    })
             })
+            .collect()
+    })
+}
+
+/// Of `code`, the paths commit `sha` changes, those whose content at `sha` `refs/heads/staging` lacks (468 T16): none where
+/// `code` is empty; None where the two cannot be compared.
+fn lacks(p: &Pool, sha: &str, code: Vec<String>) -> Option<Vec<String>> {
+    if code.is_empty() {
+        return Some(code);
+    }
+    let mut args = vec![
+        "diff",
+        "--no-renames",
+        "--name-only",
+        "-z",
+        "refs/heads/staging",
+        sha,
+        "--",
+    ];
+    args.extend(code.iter().map(String::as_str));
+    let (rc, out) = git(&p.clone, &args);
+    (rc == Some(0)).then(|| {
+        String::from_utf8_lossy(&out)
+            .split('\0')
+            .filter(|f| !f.is_empty())
+            .map(str::to_owned)
             .collect()
     })
 }

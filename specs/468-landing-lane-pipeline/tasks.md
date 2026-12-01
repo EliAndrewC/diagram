@@ -52,3 +52,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T42 make carry logs each carry-over's base commit and its conflicted files by class (spec, generated, registry, record log, code), and a landing's held files go on the event log, so the cost of an overlap is measured (T03's last part; rust/gate/crates/land/src/land/carry.rs writes no event line today; dev/measurements/2026-11-26/file-overlap/m15-results.md measured it by hand from git history)
       research: rendering
+- [ ] T43 fix: at hand-in-base staged with start-base origin, builder-tree's unfiled() counts every commit staging..HEAD (rust/gate/crates/task/src/builder_tree/settled.rs), so a spec draft 468 T13 holds back refuses every handout until FAITHFUL - make file-staged cannot clear it; measure whether that setting is reachable (make tiers) and, if so, leave held spec directories out of the count
+      research: rendering

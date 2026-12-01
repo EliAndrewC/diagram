@@ -220,3 +220,59 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
     );
     assert_eq!(git(&root, &["rev-parse", STAGING]), head);
 }
+
+/// 468 T16, RED FIRST: while 468 T13 holds a spec draft back, a filing gives `staging` a commit of its own (its tree the filing's
+/// less the held directory) and leaves the clone's HEAD where it stood, ahead of `staging` by design. The held draft alone is let
+/// through (a spec file, filed by the handout); but every other commit of the clone's own under it - one `make file-staged` already
+/// filed, its change on `staging` - stayed unreachable from `staging` and refused every brief until the draft turned FAITHFUL. Only
+/// a commit whose change `staging` lacks counts: compared by content, `staging` against the clone's HEAD.
+#[test]
+fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds() {
+    let (dir, root) = world("pool-held-draft");
+    let mut e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    // the real doors with origin/main already under staging and every new change held: staging unmoved, exit 0
+    let holding = dir.join("land-doors-holding");
+    l7r_gate_core::write_executable(
+        &holding,
+        &format!(
+            "#!/bin/sh\n[ \"$2\" = --take-main ] && {{ echo 'take-main: nothing to take'; exit 0; }}\n[ \"$2\" = --file-onto-staging ] && {{ echo 'file-staged: nothing new: every change it holds is held back'; exit 0; }}\nexec \"{}\" \"$@\"\n",
+            e.land[0]
+        ),
+    );
+    e.land[0] = holding.to_string_lossy().into_owned();
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &base]);
+    }
+    // staging as a holding filing left it: the clone's tooling commit filed, the draft held - a commit of staging's own
+    commit(&root, "scripts/tool.py", "tool = 1\n");
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    let filed = git(&root, &["rev-parse", "HEAD"]);
+    // the clone: the held draft, then the same tooling change as the clone made it (staging lacks both commits, not the tool)
+    git(&root, &["reset", "-q", "--hard", &base]);
+    commit(&root, "specs/467-held/spec.md", "# 467 draft\n");
+    // the held draft alone and one brief: handed out (468 T10's let-through already)
+    let said = run(&words(&["take", "T00", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    commit(&root, "scripts/tool.py", "tool = 1\n");
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert_eq!(git(&root, &["rev-parse", STAGING]), filed);
+    // a change staging truly lacks still refuses, named
+    commit(&root, "scripts/tool.py", "tool = 2\n");
+    let code = git(&root, &["rev-parse", "--short=10", "HEAD"]);
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks")
+            && said.stderr.contains(&code)
+            && said.stderr.contains("scripts/tool.py"),
+        "{}",
+        said.stderr
+    );
+}
