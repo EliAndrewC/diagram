@@ -192,3 +192,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T75 (waits: T003 lands) Step 2, a G1 follow-up: Session::name (the guard log's session name, rust/guard/shared/src/session.rs) still reads the claim map, not the layout registry, so after step 8's cutover it would not follow Session::clone_dir to the coordinator's tree and the guard log would name the wrong session (463 T003's builder, 2026-12-01). Answer it from the resolver like Session::clone_dir, today's names unchanged (tests), the new layout's coordinator named
       research: rendering
+- [ ] T77 (waits: T006 lands) Step 2, a G4 follow-up: builder_queue::policy::ranked reads its registry and queues at clone.join(".git"), which in the new layout's coordinator worktree is a FILE (a gitdir pointer), not a directory, so the policy would read nothing after step 8 (463 T007's builder, 2026-12-01; T006 G4 left it). Read them through the layout resolver's common dir, today's ranking unchanged (tests), the new layout ranked, red-first
+      research: rendering
