@@ -200,3 +200,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T82 migration.md's state list moves claims-searched.json into /diagram/.git (the common dir), but silent.rs kept_at reads it from the tree's OWN git dir - the coordinator's is /diagram/.git/worktrees/coordinator/ - so at step 8 the clone's held searches land where the coordinator never reads them (a held silent line held again once); move it to <checkout>/.git/worktrees/coordinator/claims-searched.json instead (found by 463 T045)
       research: rendering
+- [ ] T83 scripts/container/setup-dev-env.sh has no test suite: its git-config section's main checkout, now read from l7r-gate.sh layout main-checkout with a fallback to its own tree (463 T069), runs untested in either shape; a seam to run that section alone (no apt, no sudo) and a case for each shape
+      research: rendering

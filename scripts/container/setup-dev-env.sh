@@ -210,8 +210,14 @@ echo "    installed - takes effect in NEW shells (or run: source ~/.bashrc)"
 # 2026-08-25, the split repository's first session). scripts/sync-with-main.sh also establishes
 # them on every run; doing it here too means a brand-new container is ready before any clone exists.
 echo "==> main's repo-local git config"
-if [ "$(git -C "$REPO" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
-    git -C "$REPO" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
+# THE MAIN CHECKOUT FROM THE LAYOUT RESOLVER (feature 463 T069, plan D2): `l7r-gate.sh layout main-checkout`, asked in this tree
+# unbuilt - develop's shared tools build where on (L7R_GATE_TOOLS), else this tree's binary (a fresh container has none yet,
+# and this runs before any build); no answer - no binary, or one built before
+# T076 - leaves today's answer, this script's own tree, which the SessionStart hook runs from the mirror (step 11 deletes that arm).
+MAIN=$(cd "$REPO" && L7R_GATE_TOOLS=1 L7R_GATE_STALE_OK=1 L7R_GATE_NO_BUILD=1 "$REPO/scripts/gates/l7r-gate.sh" layout main-checkout 2>/dev/null) || MAIN=$REPO
+[ -n "$MAIN" ] || MAIN=$REPO
+if [ "$(git -C "$MAIN" config --get receive.denyCurrentBranch || true)" != updateInstead ]; then
+    git -C "$MAIN" config receive.denyCurrentBranch updateInstead && echo "    set receive.denyCurrentBranch=updateInstead"
 fi
 # THE COMMITTER IDENTITY IS THE GM'S SHARED ONE (GM 2026-08-27, feature 133 T51): ~/.claude is the
 # one home directory mounted into every working container, so ~/.claude/gitconfig holds the name
@@ -221,13 +227,13 @@ if [ -f "$HOME/.claude/gitconfig" ]; then
     if ! grep -qs 'claude/gitconfig' "$HOME/.gitconfig" 2>/dev/null; then
         printf '[include]\n\tpath = ~/.claude/gitconfig\n' >> "$HOME/.gitconfig" && echo "    ~/.gitconfig includes ~/.claude/gitconfig"
     fi
-    git -C "$REPO" config user.name "$(git config --file "$HOME/.claude/gitconfig" --get user.name)"
-    git -C "$REPO" config user.email "$(git config --file "$HOME/.claude/gitconfig" --get user.email)"
-    echo "    committer identity from ~/.claude/gitconfig: $(git -C "$REPO" config user.name) <$(git -C "$REPO" config user.email)>"
-elif [ -z "$(git -C "$REPO" config --get user.email || true)" ] && [ -n "$(git -C "$REPO" log -1 --format=%ae 2>/dev/null)" ]; then
-    git -C "$REPO" config user.name "$(git -C "$REPO" log -1 --format=%an)"
-    git -C "$REPO" config user.email "$(git -C "$REPO" log -1 --format=%ae)"
-    echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$REPO" config user.name) <$(git -C "$REPO" config user.email)>"
+    git -C "$MAIN" config user.name "$(git config --file "$HOME/.claude/gitconfig" --get user.name)"
+    git -C "$MAIN" config user.email "$(git config --file "$HOME/.claude/gitconfig" --get user.email)"
+    echo "    committer identity from ~/.claude/gitconfig: $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
+elif [ -z "$(git -C "$MAIN" config --get user.email || true)" ] && [ -n "$(git -C "$MAIN" log -1 --format=%ae 2>/dev/null)" ]; then
+    git -C "$MAIN" config user.name "$(git -C "$MAIN" log -1 --format=%an)"
+    git -C "$MAIN" config user.email "$(git -C "$MAIN" log -1 --format=%ae)"
+    echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
 fi
 
 # A FILE ADDED UNDER A RENAMED DIRECTORY FOLLOWS THE RENAME (feature 329, research.md R5). Feature 329 moved the
