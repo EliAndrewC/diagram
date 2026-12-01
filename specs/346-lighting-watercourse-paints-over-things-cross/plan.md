@@ -28,7 +28,7 @@ The spec asks for the defect to be re-measured on today's engine first (FR-001),
   - So the 2026-12-01 figures in the spec's Summary were measured on this file and not on today's engine. That is the round-1 reviewer's measurement, as the spec labels it.
 - **Today's driver draws no footbridge and no washing place on Inashiro.**
   - Its record's `ink_classes` are `weir` 1, `stream` 2, `irrigation ditch` 41, `drainage ditch` 2 (and the field's and the pond's classes). Its stages are `water_frame`, `field`, `sink`, `seat` and `hem` (observed 2026-12-01, method: `jq '.ink_classes, .stages'` on `pool/hamlets/inashiro/inashiro.driver.json`, written 2026-11-28).
-  - No Rust code draws either class: a grep of `footbridge|washing place` over `rust/phases/src` and `rust/parked/src` finds nothing (observed 2026-12-01). The parked stages (`homesteads`, `track`, `appurtenances`) are not to be resumed on the session's own judgment (`rust/parked/CLAUDE.md`, the GM 2026-11-21, "Stop before homesteads, and talk first").
+  - No Rust code draws either class: a grep of `footbridge|washing place` over `rust/phases/src` and `rust/parked/src` finds nothing (observed 2026-12-01). Both are unported, in no live stage and in no parked one.
   - The driver's SVG carries no class tags (0 `data-k` or `data-kind`, observed 2026-12-01, method: grep of `inashiro.driver.svg`), so nothing yet hands a page writer its (string, class) pairs for a hamlet.
   - On today's engine the one crossing Inashiro draws is its weir over the stream.
 - **The mechanism is in today's page assets, unchanged.** This is evidence about the mechanism, not FR-001's record.
@@ -44,7 +44,7 @@ The spec asks for the defect to be re-measured on today's engine first (FR-001),
 
 **Precondition P2:** the class lists FR-001 names are drawn.
 - Today's engine draws the weir, the stream, the irrigation ditch and the drainage ditch.
-- The footbridge and the washing place come back only when the stage that draws them is resumed or rebuilt, and that is the GM's call (`rust/parked/CLAUDE.md`).
+- The footbridge and the washing place are unported. They come back only when some feature ports or rebuilds what draws them; this plan does not.
 - Until then, FR-001's runs measure what today's engine draws. FR-001's own wording covers that: "every class the report shows repainted", and "naming each crossing class that has no pixels on screen in the view".
 
 **Step 1, once P1 holds (FR-001, SC-001).** Run the three invocations FR-001 names on the page today's engine wrote, and record them in `research.md` R1 with the date, the commit and the page's mtime:
@@ -58,8 +58,8 @@ make page-lit MAP=pool/hamlets/inashiro/inashiro.html CLASS="drainage ditch"
 - The record holds every repainted class's changed-pixel share, and each crossing class with no pixels on screen in the view.
 - **The exception:** if every share of a class with pixels on screen is at or under SC-002's `2%`, the feature records that and closes, building nothing (FR-001's exception, for `spec-fidelity` to rule on).
 - **If P2 does not hold when P1 does**, the runs are still taken and recorded. Two outcomes follow:
-  - If the weir is the only crossing and it shows no share above the bound, the exception applies on today's drawing.
-  - If it does show one, FR-002 is built against it.
+  - If some crossing class with pixels on screen in the view (the weir, say) shows a share above the bound, FR-002 is built against it.
+  - Otherwise nothing is settled: the footbridge and the washing place are not drawn, and an undrawn class or a class with no pixels on screen settles nothing (FR-001). The feature neither closes under the exception nor builds. The record goes back to the session with the finding.
 - The plan does not wait on P2 beyond P1 (a choice). FR-002's rule is general, and the spec's requirements name what is drawn, not which stage draws it.
 
 **Nothing in Phases 1 to 3 starts before step 1's record is committed.**
@@ -73,6 +73,8 @@ The spec's measuring page does not exist on today's engine. Three routes are ope
 - (c) Accept the 2026-11-07 page as FR-001's record.
 
 Route (b) has no candidate today: no page today's engine writes has a stroked watercourse. Choosing (b) or (c) is a spec amendment, the session's or the GM's.
+
+Also open: the spec's Decisions Recorded table does not list the `over_lit` watercourse list (Phase 1), and the plan cannot add it.
 
 ## Technical Context
 
@@ -140,8 +142,8 @@ Route (b) has no candidate today: no page today's engine writes has a stroked wa
 - **X**: PASS.
   - The overlap record is new non-trivial behavior, red first. Its test is a synthetic sheet: a stroked stream, a footbridge drawn after it across it, one drawn before it, and a later leaf near it but clear of the stroke. The record must name the first footbridge alone.
   - Coverage 100% over `rust/mode_a` (`make static`'s `rust cover`).
-  - The overlap is answered by one index built once a page (clause 15): each watercourse leaf's stroke filed by segment in a `BoxGrid` (`merge.rs`, feature 278), each segment's box padded by half its stroke width. A later leaf asks `near` for candidates, then an exact test with `geo`: does the leaf's extent lie within half the stroke's width of a candidate segment?
-  - A box test alone is refused. A long diagonal ditch's box covers most of the map, which would hand back feature 201's whole-class restacking.
+  - The overlap is answered by one index built once a page (clause 15): each watercourse leaf's stroke filed by segment in a `BoxGrid` (`merge.rs`, feature 278), each segment's box padded by half its stroke width. A later leaf is tested by its own subpaths, each subpath's box asking `near` for candidates, then an exact test with `geo`: does that subpath come within half the stroke's width (plus its own half stroke width) of a candidate segment?
+  - A box test alone is refused on either side. A long diagonal ditch's box covers most of the map, and so does a scatter written as one many-subpath `<path>`. Either would hand back feature 201's whole-class restacking, and a leaf shown whole would repaint what the picture drew after it away from the water.
   - The watercourse list is configuration, not code: a key in `assets/page-text.json`, as `plain_cursor` is.
   - No function past 100 lines. The record goes in a new module, `rust/mode_a/src/page/over.rs`, so that `merge.rs` (561 lines) and `render.rs` (392 lines) are not grown toward 1,000.
 - **XII**: N/A for the bookends - the feature changes what the page SHOWS when lit, not what a generator asserts about the world.
@@ -149,7 +151,8 @@ Route (b) has no candidate today: no page today's engine writes has a stroked wa
   - The watercourse list is a CONVENTION of the page, labeled at its key.
   - No research question is owed (the spec's Decisions Recorded, the research rules).
 - **XIII**: PASS.
-  - The baseline is taken after step 1 on unmodified code in a detached worktree (`git worktree add --detach`): `make rust-test CRATE=rust/mode_a`, `make page-check`, `make picture-diff` of each pool sheet's PNG and SVG, and `make page-lit` on Hayakawa's page lighting `river`, `road` and `river landing` (a filled and a stroked class on a page the engine writes today, as SC-005's control for the unchanged wash and vector page).
+  - The baseline is taken after step 1 on unmodified code in a detached worktree (`git worktree add --detach`): `make rust-test CRATE=rust/mode_a`, `make page-check`, `make picture-diff` of each pool sheet's PNG and SVG, and `make page-lit` on Hayakawa's page lighting `river`, `road` and `river landing`. That page has raster mode (its payload's `"r": 2.0`, observed 2026-12-01, method: grep of `hayakawa-magistracy.html`), so it is a control for the unchanged wash and vector page (SC-005) on a page the engine writes today.
+  - `rust/mode_a/src/page/held/cases.rs` pins `render_page`'s and `hit_layer`'s answers, and some cases tag strings `stream` (lines 512-544, observed 2026-12-01, method: grep). A pin the record moves is changed to say what moved and why, never held to the old bytes (constitution XIII, v2.35.0).
   - Zero new failures at merge. A differing page that keeps every check and claim is not a regression.
 - **XIV**: PASS - the defect is this feature's. Anything found on the way is fixed or filed with its visible effect.
 - **XVI**: PASS - the plan builds FR-002's general rule and nothing past it. Waiting on P1 is named above as the drafter's choice, not the GM's.
@@ -161,9 +164,12 @@ No gate is DEFERRED; Complexity Tracking is empty.
 
 ### The record at page-write time (FR-002)
 
-- **Where:** `rust/mode_a/src/page/over.rs`, called from `render_page` after the strings are wrapped and merged. Its input is the page's own serialization, never the SVG or the PNG (FR-005).
+- **Where:** `rust/mode_a/src/page/over.rs`, called from `render_page` on the classed strings BEFORE they are wrapped. `wrap` runs `merge_primitives` per string (`page/hits.rs`, line 202), so the record must run before the merge. Its input is the page's own serialization, never the SVG or the PNG (FR-005).
+- **Over-leaves stay out of merged paths.** The merge gathers only same-styled `line`, `circle` and `ellipse` elements, and its style key is every attribute but the coordinates (`merge.rs`, `style_key`). A primitive that carries `data-over` therefore never shares a bucket with one that does not, so a merged path is never shown whole for one member's sake.
+- **A many-subpath leaf is split on the page.** Where only some of a `<path>`'s subpaths meet the stroke, the page writes them as two adjacent elements, the subpaths that meet it (carrying `data-over`) and the rest, in their order. The merge's own rule (feature 153) holds: a translucent or outlined path whose subpaths overlap each other is not split, and is shown whole.
 - **Which classes:** the watercourse classes, read from a new `page-text.json` key, `over_lit`: `stream`, `irrigation ditch`, `drainage ditch`, and the stroked water classes the glossary names (`delivery ditch`, `field channel`).
   - This is a choice: FR-002 names "any other stroked water class the page lights", and a list is the simpler rule. A class on the list but not on the page costs nothing.
+  - It is a new rendering decision (a CONVENTION of the page, labeled at its key). The spec's Decisions Recorded table does not list it yet, and this plan does not edit the spec.
 - **Which leaves:** for each listed class present on the page, every leaf of another class that comes AFTER the overlapped watercourse leaf in document order and whose extent meets its stroke, by the index above.
   - A leaf earlier in the order is under the water on the sheet and stays hidden.
   - The class's own leaves and the invisible hit copies (`class="hit"`) are excluded.
@@ -183,7 +189,7 @@ No gate is DEFERRED; Complexity Tracking is empty.
 ### Pricing (FR-003, SC-003) - before FR-002 is built
 
 1. On the reference page as today's engine writes it, time the hover cost of lighting each watercourse, and a wheel turn with nothing lit, by hand in Chrome (feature 201's R2 method: milliseconds per hover action). Record them in `research.md` R2.
-2. Prototype the candidate by hand-editing a scratch copy of that page: the `data-over` attributes from a first run of the record, and the two asset lines. Time the same actions and record them side by side, with each class's over-leaf count.
+2. Prototype the candidate by hand-editing a scratch copy of that page: the `data-over` attributes from a first run of the record, and the two asset lines. Time the same actions and record them side by side, with each class's over-leaf count. Run the FR-001 `make page-lit` invocations on the scratch copy as well, so the prototype's shares and its repainted classes are known before anything is built.
 3. If the growth is within SC-003's knobs, build it. If not, the plan is amended with the measured figures before anything ships. The spec leaves the mechanism to the plan, held to SC-003.
 
 The SC-003 knobs are then replaced by the measured figures, as the spec says.
@@ -192,6 +198,7 @@ The SC-003 knobs are then replaced by the measured figures, as the spec says.
 
 1. **Reference page.** After the change:
    - `make page-lit` for each FR-001 class: every class step 1 showed repainted where it crosses is at or under `2%` (SC-002), and a lit `OUT=` screenshot is saved for the record.
+   - The same reports name no class repainted above `2%` that step 1's report did not. SC-002's set is step 1's classes, so it cannot see a class the fix newly repaints by showing a leaf; this check does (a choice: the bound reused, the spec names none for it).
    - `make page-lit ... VECTOR=1` for each watercourse, and `make page-lit` lighting the paddy: the shares equal the baseline within the knob (SC-005).
    - `make picture-diff` of Inashiro's PNG and SVG before and after: no differing share attributable to this feature (SC-004).
    - The hover times again (SC-003).
@@ -221,9 +228,10 @@ The root `CLAUDE.md`'s SPECKIT marker is not updated: it lies outside `specs/346
 
 ```text
 rust/mode_a/src/page/
-├── over.rs                # NEW: the overlap record (index by segment, exact test, data-over written)
+├── over.rs                # NEW: the overlap record (index by segment, exact test per subpath, data-over written, a path split)
 ├── over/tests.rs          # NEW: red first, the synthetic stream and its crossings
-└── render.rs              # render_page calls over.rs after the merge
+├── render.rs              # render_page calls over.rs before wrap (and so before the merge)
+└── held/cases.rs          # a pin the record moves, changed to say so
 l7r/diagram/interactive/
 ├── assets/page.js         # the [data-over] index; `up` set and cleared in highlight
 ├── assets/page.css        # :not(.up) on the raster hide rule, with its comment
