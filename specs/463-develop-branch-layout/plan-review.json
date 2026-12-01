@@ -1,0 +1,301 @@
+{
+ "feature": "463-develop-branch-layout",
+ "plan_sha256": "d89157f14f9a3207b7202ff0ec225e990d97565f28496c13ccd9a4323c703021",
+ "blocks": {
+  "preamble": {
+   "sha256": "265fea82a6a8f564fb7b7cf2bc5cbbca634599815c8f3ccc02931c05955b0e3d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Summary": {
+   "sha256": "986346ff8a7c9e786dbab46f397ca2d7a7295ef5116f6e24f8ab0360de3dd205",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Technical Context": {
+   "sha256": "a904df2c9c0e74e4efceb07eb0df66fdf0bc6940ecd16ab3e64727485b7cf309",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Constitution Check": {
+   "sha256": "d038816bac8221cdda164978ae2879c95d0553c4e48c22ea38099ecf5746e1cd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Design decisions": {
+   "sha256": "5a29842048c72033852f74f142bb72e8562a83f0748aa3d4a2dccaea0dc11535",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D1 - the layout's names (FR-002)": {
+   "sha256": "3f0ee0e010461c421262b429a44c99ef427bb5b3608cb3bf18f464c213dc150d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D2 - one resolver, `rust/guard/shared/src/layout.rs` (FR-004)": {
+   "sha256": "7cb898b1fcb64ecaddbce62900674293b616ff44bc0471018abf4a40d0a66070",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D3 - the registry names the coordinator's tree": {
+   "sha256": "92c1996474760c2ab7868c9fd025117c8d3b0ff30f254e721a6fa9bab887f87c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D4 - trees made anew off `/diagram`, caches cold and counted (FR-007)": {
+   "sha256": "2b5aca310b489fc1b86d6e269f1d9209edeedb0ed3a4566e86f636f6721a6d64",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D5 - task branches in place of the done refs (FR-002, step 9)": {
+   "sha256": "3a39ac7fde43a1bcc7f521f5a3ef4db04bb02e8de85d5f4b35f00f679ff128ac",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D6 - the migration's command: `make layout-check`, `make layout-move STEP=<s>`, `make layout-restore STEP=<s>`": {
+   "sha256": "e697a1b7d699c84f82248f584ab6ba4deef4b34a3752852ed7c04ceb2b268a0d",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D7 - the cutover's preconditions, and the drain (US3, FR-007)": {
+   "sha256": "55cf93e12fb16eec67553642e5c99440db04c0f803b463fbd9599a09d06e4eba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D8 - clones other than the coordinator's (SC-002)": {
+   "sha256": "111dde66e47a2e94982562c0eefefdd4b29cfd1732dec969247f01a61d5f105f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### D9 - handout priority: 463 first, as far as the record ranks it; the rest is his to rule (Q3)": {
+   "sha256": "aa9badf5db5fa2ff2d32ffc7a584c7328e3e80cfecfb2c56ac223481834c265f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## FR-007's four places": {
+   "sha256": "e78a1d1a3a0a1912691cc4568ae9213f5d0e0b2d4cf67e45ce626de9692b6c33",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## The steps": {
+   "sha256": "90dfff29e1b6ef357b7257d0fad1a14a5146d3ae21dbebfcea83da0b9ba65343",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 1 - the baseline and the inventory (one unit, records only)": {
+   "sha256": "cc7ded9b836564b4ee92a7e7d28a085f7d30bbc6a5e74818ca42fba92a2f2cdb",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 2 - the resolver, and the guard on it (D2, D3)": {
+   "sha256": "234564fd9242e03ba76e6976ab4393477e540bf509ebd257ee20edc496a8457f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 3 - the resolver in the gate's crates": {
+   "sha256": "70ec4f680eed59d2e5129ea1ad2eac59455d193f624b5d2603c5e68ec8d50c63",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 4 - the scripts and the Makefile": {
+   "sha256": "b2f8506b55b52e295eb1c55a1dbf16c93406744e2902cf0a6c0ae382b67248ba",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 5 - the new shape end to end, on a scratch world (one unit)": {
+   "sha256": "358a55da8fb569fca8d85bb37ec8934110cef91cb87e574a9c5f6c8000e544bd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 6 - the migration's command, on a scratch world (D6, D7)": {
+   "sha256": "4db903931d4b767a81932a747905c6a9378054e2a8bc081bc38ede4e43ef68fd",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 7 - the move, part 1: the new trees made and warmed (one unit, additive)": {
+   "sha256": "28b669f40e50b65ed12fe07471fd49bd65f3e37fee2bc7ea8a8f6413e06b068a",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 8 - the move, part 2: the cutover (one unit; the one pause, in its cutover and in its restore)": {
+   "sha256": "adb6c5aa5f9c64568a17bfb6f2079f2576928c3082fc75128beda2f3aece700c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 9 - task branches in place of the done refs (D5)": {
+   "sha256": "4f0a75509b5a8d5bd99a7b9dbae07e0aff4e9ab1a24b883d3d8334e85ac48109",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 10 - the documents (US1)": {
+   "sha256": "742dc0cbe27bfc7d520fc00055e12e251f9fbeb36d02becff10c3dffa3c07e1c",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 11 - the old shape's arms removed": {
+   "sha256": "67d60e79835ee9c36ee9adafcd3bcc82ea2a557a804f0a06a73f43bbfb070737",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 12 - the clone and the old trees parked (one unit)": {
+   "sha256": "7401d138ecc2d39c116bdca9494c97912c7c48fda264f86a7fb5c21dbc405144",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Step 13 - the park deleted (one unit; the point of no return)": {
+   "sha256": "ba059f1baa9bb2b9bf3a4448ab6e1a53e2ce883035c85ae0cf8dfa6a1ef5ef08",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Open questions": {
+   "sha256": "e0d328201506ee70c905175ed3052703cd138b652e4095be30e2c3b0a8a107ad",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Project Structure": {
+   "sha256": "78aa41f093ec3faedcbfbaf4620358dd38cb2532a522b49bf2a2b804d0d2fc7f",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Documentation (this feature)": {
+   "sha256": "79581b8772a25f2197014cade77dae80962194a9dc4e20671e8b2400aab74285",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "### Source code (repository root)": {
+   "sha256": "e53348743685e16c9c61509a9627604f9cb5c2bd936a47da04ecb862a401cdfc",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## Complexity Tracking": {
+   "sha256": "720c726044714c40cf6c4b3a5c0fc40fc32708d11d024c476d200880e024f866",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  },
+  "## FR-004's list": {
+   "sha256": "34c5bd6cb1f3e8a45de7e27a20713b48de76f548592ad832dfe29320f31bebb2",
+   "verdict": "CLEAR",
+   "reviewed": "2026-12-01"
+  }
+ },
+ "reviewed": "2026-12-01",
+ "declared": "spec-fidelity",
+ "decisions": [
+  {
+   "id": "D1-names",
+   "summary": "Trees under /diagram/.worktrees/, the coordinator's tree named `coordinator`, the roles b<N>, check, land, review, pages; host state moved to .worktrees/.<name>; .worktrees/ gitignored",
+   "class": "within",
+   "why": "The spec (Decisions) leaves the worktree's name to the plan as a CONVENTION; FR-002's 'fixed, standard name' and US1's outside reader are both served, and no session name remains."
+  },
+  {
+   "id": "D1-detached",
+   "summary": "The coordinator's tree is detached, not a worktree named `develop` on the `develop` branch as the session's 2026-11-28 answer (before his 'Okay, that sounds good') described",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "The 'sounds good' approved filing a feature for a proposal he had himself called a question, not a decision. That proposal predates his own three-branch decision (461 request.md, 'option 3, as three branches', confirmed 'Yes, that sounds great'): 'staging is the branch that builders merge their work into, and then we will have a correctness check tier that ... ensures the correctness of tasks that have landed in the staging tier, thus pushing them to develop'. By his words `develop` moves only by that tier (land/branches.rs `advance`, a git update-ref compare-and-swap). A coordinator tree with `develop` checked out would put commits on `develop` past the tier he placed in front of it, and its index would go stale on every swap. A tree named `develop` on no `develop` branch would mislead the outside reader the request exists to serve. The exception is implied by his own later words; it is disclosed and named to him."
+  },
+  {
+   "id": "D2-resolver",
+   "summary": "One resolver (rust/guard/shared/src/layout.rs) answering both shapes; tools learn both shapes before anything moves on disk (steps 2-6)",
+   "class": "within",
+   "why": "Implementation of FR-004's migration and FR-008's 'each step landing green on its own, the session able to work between any two'; no requirement narrowed."
+  },
+  {
+   "id": "XVI-c/D2-same-step",
+   "summary": "FR-004's 'a guard and the layout it guards change in the same step' read as met by construction: the guards learn both shapes in steps 2-4, the layout moves at step 8, and every guard follows the one record (the registry) at once; where a guard's rule itself changes (H2 name routing, B3 task branches) the rule and its layout land in one unit or come into force by one switch (hand-in-ref)",
+   "class": "narrowing",
+   "why": "Literally the guard code changes in steps 2-4 and the layout in step 8, so this is a reading and it is ruled. FR-008 requires steps that each land green with the session able to work between any two. A guard whose rule changed before its layout moved would refuse work in the layout still in force, and a guard and a layout changed in one landing would be a step that cannot be proven before it moves the ground. The clause exists so that no guard and its layout disagree, and that is kept: until the cutover every guard answers today's shape exactly as now, and at the cutover the record changes and every guard follows in the same act. The one rule that changes meaning (the no-branch guard's task branches) takes force with its layout by the single hand-in-ref switch. The spec's own FR-008 implies the reading, and the reading keeps the purpose.",
+   "ruling": "LEGITIMATE"
+  },
+  {
+   "id": "D3-registry-coordinator",
+   "summary": "The registry gains a reserved holder `coordinator`; name routing answers it first and the claim map only where none, so a session needs no particular name after step 8",
+   "class": "within",
+   "why": "Serves US1 and SC-002 ('a session with any name')."
+  },
+  {
+   "id": "D4-cold-caches",
+   "summary": "Builder trees made anew off /diagram, caches cold; expected cold builds and disk stated before step 7 lands; warmed before cutover where disk allows, the rest warmed on first use and counted; keeping the old paths rejected",
+   "class": "within",
+   "why": "US3 permits exactly this: 'or the cold rebuilds the move costs are counted and stated in the migration's record before the step that causes them lands'; keeping old paths would keep the session's name in every tree, against the request's purpose."
+  },
+  {
+   "id": "D5-task-branches",
+   "summary": "task/<feature>-<tasks> branches made by the handout in place of done refs, behind a hand-in-ref switch (done-ref | branch); readers keep reading done refs while any stand; the no-branch guard allows only the handout's task branches and still refuses a session's hand-made branch; the branch deleted where the done ref is deleted today",
+   "class": "within",
+   "why": "FR-002 asks for ordinary task branches in place of the private done refs; FR-004 asks that the guard forbidding a branch be migrated, which it is, for the branches the layout makes. Nothing in the request asks to lift 'No feature branches' for a session. Deleting the branch at the carry's verified end is today's process (461's), which the spec leaves to 461."
+  },
+  {
+   "id": "D6-command",
+   "summary": "make layout-check / layout-move STEP=<trees|cutover|park> / layout-restore, fast-forward-only ref carries, files checked by rows and SHA-256 and renamed .moved-463, never deleted",
+   "class": "within",
+   "why": "The mechanism for FR-007's and US3's checks; nothing narrowed."
+  },
+  {
+   "id": "D7-pause",
+   "summary": "Step 8's cutover (and its restore) pauses handouts until every old pool tree is free and holds the lane between batches for its minutes, the one exception to 'no step leaves the lane or the pool unable to run'; its minutes recorded",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "Git cannot hand a worktree holding work from one repository to another, so a tree with work in it must either finish or be lost; US3 itself gives the alternative 'or the move waits for it', and FR-008's 'the session able to work between any two of them' is kept, the pause being inside one step. The GM anticipated it: 'there might be challenges to having literally anything else worked while that is in progress'. The pause is the spec's own permitted wait, bounded and measured, and it guts nothing of US3."
+  },
+  {
+   "id": "D8-other-clones",
+   "summary": "diagram-research (34 commits not on its origin/main) parked only if its work is found elsewhere, else named to the GM and left standing until he rules (Q1); pages clone's role moved to a worktree and the clone parked by the same rule; page queues made worktrees",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "SC-002's 'no session clone exists' may be unmet for diagram-research until he answers, but the plan does not read SC-002 as met without it: it puts the question to him and blocks no step on it. The alternative, disposing of another session's work found nowhere else, would break the spec's own US3 rule that no tree is removed while it holds work found nowhere else. Deferring to the GM is not a carve-out by the session. The pages clone and queues are moved to worktrees, which is FR-002 in full."
+  },
+  {
+   "id": "D9-priority",
+   "summary": "Handout priority left as dev/builder-policy.txt stands (class perf and class bugfix ahead of every feature, 463 ahead of unclassed 467-474 tasks by name order) until the GM rules on Q3 which of his two sets of words governs",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "His 2026-12-01 'that one is a higher priority than the rest' stands against his 2026-11-28 class bugfix line 'over everything else regardless of what feature they are attached to', and the same 2026-12-01 sentence defers 'other than that' to 'existing prioritization mechanisms'. The conflict is between the GM's own words, not one invented by the session. The plan settles neither reading and writes no line of dev/builder-policy.txt ('Only the GM's words set') without his words. It leaves the record as it stands, under which 463 already outranks the other features' unclassed tasks, and it puts the question to him as Q3."
+  },
+  {
+   "id": "Sizing/Q2",
+   "summary": "463 kept as one feature of about 151 tasks under one plan with a rolling tasks.md (a cap of about 30 open, a GUESS) while whether to split it as 466 was is put to the GM (Q2)",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "His 'too many tasks for a single feature' was said of 466 (his whole message, in 467's request.md: 'Looking over the tasks moved to 466 ...'), and his remedy there was to file new features. Filing a feature needs his approval (feature 377), so the session cannot split 463 by itself. The plan does not read his worry as answered: it labels the rolling form as its own measure of tasks open at once, not a size reduction, and asks him. Step 1 is the same either way."
+  },
+  {
+   "id": "Order-steps",
+   "summary": "Thirteen steps: baseline/inventory, tools in both shapes (2-4), scratch-world proofs (5-6), trees made (7), cutover (8), task branches (9), documents (10), old arms removed (11), clone parked (12), park deleted after a day (13, PARK_DAYS a GUESS)",
+   "class": "within",
+   "why": "FR-008 (the move last, after 461's three branches ran, which step 1 shows by trace 7409c9b13b), the spec's Order of work 3 ('the session clone retired once nothing reads it'), and US3 (step 13 reads every ref reachable before deleting)."
+  },
+  {
+   "id": "XIV-fixes",
+   "summary": "Defects that would appear in the new shape fixed where found (main_tree mirror cut, tiers::clone_of base read, builder_pool::across, carry's ONLY IN THE CLONE, lane snapshot tools(), verify_wait.sh)",
+   "class": "within",
+   "why": "Each would give a wrong outcome under FR-002's layout (FR-006's base read included); fixing them is part of migrating every guard and script that names the old layout (FR-004)."
+  },
+  {
+   "id": "FR004-census",
+   "summary": "FR-004's list from four stated commands (wide, narrow, code-file, git-call), with exclusions named as records, none cut by head; the 47 git-call files given no unit each with a reason; step 1 re-runs all four and gives every new hit a unit or a reason",
+   "class": "within",
+   "why": "FR-004 asks for the list with its command, walked outward from the named functions, including strings in Makefiles and scripts; the plan does that and closes the gap of files landing between plan and step 1."
+  },
+  {
+   "id": "FR007-state",
+   "summary": "The four places' before/after and checks, plus the rest of the common directory's entries by rule: an append-only log both copies write is merged, a state file only the clone writes is moved in (/diagram's renamed .pre-463 and kept), a dead log is left",
+   "class": "within",
+   "why": "FR-007 asks for each place's before, after and check; the extra rules carry US3's 'nothing lost' to the entries the four do not name."
+  },
+  {
+   "id": "Step10-current-only",
+   "summary": "Step 10 migrates only the documents step 1 classes current; a history line in them is kept and marked as history; the census excludes specs/, research/, archives and dated run records, and keeps the four tests/hooks/fixtures dated records as history",
+   "class": "narrowing",
+   "ruling": "LEGITIMATE",
+   "why": "FR-004 says 'every ... document that names a session clone'. Its success criterion SC-002 measures it as 'no document names the old layout as current', and US1's acceptance as 'the documents that describe where work happens'. A dated record of what happened (a feature's spec, an audit of a past measurement, a fixture captured from a past session) names the old layout as history, and rewriting it would falsify the record without serving the outside reader. The exception is implied by the spec's own words. The classing is delegated to step 1, and the criterion it applies is SC-002's: does the document state the old layout as how work is done now. Step 1 records the class of each census document in migration.md, and step 11's verification ('the narrow census finds only the files step 1 classed history') makes the classing reviewable. A current document cannot escape by being called history without that record showing it."
+  },
+  {
+   "id": "Origin-remote",
+   "summary": "/diagram's origin remote left as it stands; push credentials per worktree (extensions.worktreeConfig); staging/develop on origin left to 461's backup push",
+   "class": "within",
+   "why": "The spec's Out of scope leaves pushes to 461; the remote is kept by an existing GM ruling the request does not touch."
+  }
+ ],
+ "verdict": "CLEAR"
+}
