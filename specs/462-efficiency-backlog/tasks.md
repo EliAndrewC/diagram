@@ -260,3 +260,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T627 [bugfix] a lane batch whose make land first pass refuses on its own change's push-check (lane-63, 2026-12-01: spec-lint on 358 T05's research.md, three unlabeled timings) beside an open tier finding stops the runner and owes no fix-up - make builder-next prints no repair, and builder-brief KIND=fixup refuses without one - so the batch stalls until the session hand-fixes it. A first-pass refusal a fix-up can fix (spec-lint, a finding) owes the batch's one fix-up, its refusal text whole in the brief
       research: rendering
+- [ ] T628 [bugfix] 462 T626's file-staged leaves uncommitted the plan.md section make task-add itself writes (2026-12-01: 358 T15 and 462 T627's plan sections left behind, filed by hand with FILES=), so every filing needs a second file-staged; file-staged takes the plan sections task-add wrote this session as the session's own
+      research: rendering
