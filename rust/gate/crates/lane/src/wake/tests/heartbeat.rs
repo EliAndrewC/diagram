@@ -1,0 +1,80 @@
+//! The heartbeat's wake (464 T160): `origin/main` unmoved past its ceiling while the lane has work wakes the wait once a ceiling.
+
+use std::cell::Cell;
+
+use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
+use l7r_shared::tempdir::TempDir;
+
+use super::super::{wait, Wait, FIXUP_STALL_S, STALL_S};
+use super::{git, tick, HOLD_S};
+use crate::log;
+
+/// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it - no
+/// batch, no hand-in, no runner, so no line above would ever come (464 T159's develop of filings only; lane-43's 12 h) - wakes the
+/// wait with one line naming what the lane waits on, written as an `owed` line; a re-armed wait is quiet for the rest of that
+/// ceiling and says it again at the next.
+#[test]
+fn main_unmoved_past_the_ceiling_with_develop_ahead_wakes_the_wait_once_a_ceiling() {
+    let t = TempDir::new("lane-wake-heartbeat");
+    git(t.path(), &["init", "-q"]);
+    git(t.path(), &["commit", "-q", "--allow-empty", "-m", "main"]);
+    let main = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/remotes/origin/main", &main]);
+    git(
+        t.path(),
+        &["commit", "-q", "--allow-empty", "-m", "file-staged"],
+    );
+    let tip = git(t.path(), &["rev-parse", "HEAD"]);
+    git(t.path(), &["update-ref", "refs/heads/develop", &tip]);
+    let at: f64 = git(t.path(), &["log", "-1", "--format=%ct", &main])
+        .parse()
+        .unwrap();
+    let common = t.path().join(".git");
+    let clock = Cell::new(at + 2.0 * HEARTBEAT_S + 10.0);
+    let sleeps = Cell::new(0);
+    let now = || clock.get();
+    let sleep = |s: f64| {
+        clock.set(clock.get() + s);
+        sleeps.set(sleeps.get() + 1);
+        tick(sleeps.get());
+    };
+    let alive = || false;
+    let w = Wait {
+        common: &common,
+        poll_s: 5.0,
+        grace_s: 30.0,
+        stall_s: STALL_S,
+        fixup_stall_s: FIXUP_STALL_S,
+        hold_s: HOLD_S,
+        heartbeat_s: HEARTBEAT_S,
+        now: &now,
+        sleep: &sleep,
+        alive: &alive,
+        waiting: None,
+    };
+    let first = wait(&w).unwrap();
+    assert_eq!(first.len(), 1, "{first:?}");
+    assert!(
+        first[0].starts_with(&format!(
+            "lane: origin/main ({}) has not moved for 120 minutes",
+            &main[..10]
+        )),
+        "{first:?}"
+    );
+    assert!(
+        first[0].contains("develop 1 commit(s) ahead of origin/main; the runner is not running"),
+        "{first:?}"
+    );
+    assert_eq!(sleeps.get(), 0);
+    let lane = log::read(&common);
+    let said = lane.iter().filter(|l| l["why"] == "heartbeat").count();
+    assert_eq!(said, 1);
+    // re-armed: quiet the rest of the second ceiling, said again at the third
+    let again = wait(&w).unwrap();
+    assert!(
+        again[0].contains("has not moved for 180 minutes"),
+        "{again:?}"
+    );
+    let polls = sleeps.get();
+    assert!((700..=720).contains(&polls), "{polls}");
+}

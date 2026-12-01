@@ -5,6 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::path::Path;
 
+use l7r_shared::lane_wake::heartbeat::HEARTBEAT_S;
 use l7r_shared::tempdir::TempDir;
 use serde_json::{json, Value};
 
@@ -69,6 +70,7 @@ fn run_on(
         stall_s: STALL_S,
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
+        heartbeat_s: HEARTBEAT_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -341,6 +343,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         stall_s: STALL_S,
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
+        heartbeat_s: HEARTBEAT_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -642,6 +645,7 @@ fn run_live_at(common: &Path, start: f64, at_sleep: &dyn Fn(usize)) -> Result<Ve
         stall_s: STALL_S,
         fixup_stall_s: FIXUP_STALL_S,
         hold_s: HOLD_S,
+        heartbeat_s: HEARTBEAT_S,
         now: &now,
         sleep: &sleep,
         alive: &alive,
@@ -952,3 +956,6 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         None
     );
 }
+
+// 464 T160: the heartbeat's wake, in its own file (this one is at the 1,000-line bar)
+mod heartbeat;

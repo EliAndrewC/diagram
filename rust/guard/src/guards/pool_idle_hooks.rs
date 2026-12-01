@@ -34,6 +34,12 @@
 //! its bundle (`shared::lane_wake::owed`), the Stop is held naming the `owed` line - a `make lane-wait` running or not, since that line was already shown and wakes nothing
 //! again - and `LANE_WAIT_OK` passes it only with a reason naming a stop the GM asked for or the soft cap's set-down, recorded.
 //!
+//! THE HEARTBEAT (464 T160, T158's part 3): while `origin/main` has not moved for `LANE_HEARTBEAT_S` (an hour, a GUESS knob) and the
+//! lane has work - `develop` ahead of it, a batch open, a hand-in waiting (`shared::lane_wake::heartbeat`) - the Stop is held naming
+//! what the lane waits on, unless a `make lane-wait` of the clone runs (it writes the stall's line each ceiling, and so wakes the
+//! session); `LANE_WAIT_OK` passes it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake
+//! the session - lane-43 held the lane 12 h with no runner's line said.
+//!
 //! THIS REVERSES A RETIREMENT: 451 T88's rolling-dispatch Stop block and its `L7R_BUILDERS` were retired by 451 T183 (D10) on the
 //! GM's "does nothing and adds nothing to the context if we are still active". T313's words are later and ask for the refusal; it
 //! is narrower than T88's - it reads a written queue and the pool's registry, never a transcript, and says one command.
@@ -120,6 +126,10 @@ pub(crate) enum Lane {
     // GUARD_EDIT_OK: feature 464 T66 - an owed tier review or fix-up check dispatch holds the Stop
     /// Held: a tier review or fix-up check is owed and this session has not dispatched it - the lane's `owed` line naming it.
     Owed(String),
+    // GUARD_EDIT_OK: feature 464 T160 - origin/main unmoved past the heartbeat's ceiling while the lane has work holds the Stop
+    /// Held: `origin/main` has not moved for the heartbeat's ceiling while the lane has work (`shared::lane_wake::heartbeat`) and no
+    /// `make lane-wait` of the clone runs, or a `LANE_WAIT_OK` claims the runners will wake the session - the stall's line, the clone.
+    Stalled { line: String, clone: PathBuf },
 }
 
 /// Whether a `LANE_WAIT_OK` reason names what passes an owed dispatch (464 T66, FR-012: "save a stop the GM asked for or the soft
@@ -158,22 +168,42 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
         !lane_wake::owed::dispatched(transcript, &o.bundle)
             && !lane_wake::owed::logged(events, &o.bundle, &o.since)
     });
+    // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: main unmoved past its ceiling while the lane has work, read once a stop
+    let common = clone.join(".git");
+    let stalled = |s: lane_wake::heartbeat::Stall| Lane::Stalled {
+        line: s.line(),
+        clone: clone.to_path_buf(),
+    };
+    let stall = || {
+        lane_wake::heartbeat::stall(
+            &common,
+            crate::shared::checks::now(),
+            lane_wake::heartbeat::bound(),
+        )
+    };
     if let Some(why) = reason(&LANE_ESCAPE, field(input, "last_assistant_message")) {
         return match owed {
             _ if !enough(&why) => Lane::NoReason,
             Some(o) if !excuses(&why) => Lane::Owed(o.line),
+            // while the stall stands, a claim that the runners will wake the session is refused: no line of theirs has for an hour
+            None if !excuses(&why) => stall().map_or(Lane::Escaped(why), stalled),
             _ => Lane::Escaped(why),
         };
     }
     if let Some(o) = owed {
         return Lane::Owed(o.line);
     }
-    let Some(why) = lane_wake::holds(&clone.join(".git")) else {
-        return Lane::Quiet;
-    };
-    if waits(proc, clone) {
+    let (stood, held) = (stall(), lane_wake::holds(&common));
+    // a lane-wait running passes the stall too: the wait writes its line each ceiling the stall lasts, and so wakes the session
+    if (stood.is_none() && held.is_none()) || waits(proc, clone) {
         return Lane::Quiet;
     }
+    if let Some(s) = stood {
+        return stalled(s);
+    }
+    let Some(why) = held else {
+        return Lane::Quiet;
+    };
     Lane::Held {
         why,
         clone: clone.to_path_buf(),
@@ -212,6 +242,11 @@ pub(crate) fn lane_refusal(lane: &Lane) -> Option<String> {
         )),
         Lane::Owed(owed) => Some(format!(
             "pool-idle: a tier review dispatch is owed on the lane, and this session has not made it - the batch's critical path waits on it (464 T66):\n  {owed}\nDispatch it before this turn ends. {LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n"
+        )),
+        // GUARD_EDIT_OK: feature 464 T160 - the stall's block: its line, the wait that wakes the session each ceiling, the escape's one ground
+        Lane::Stalled { line, clone } => Some(format!(
+            "pool-idle: the lane has stalled, and no runner's line has said so (464 T160):\n  {line}\nAct on what it waits on, and start the wait that wakes this session each hour the stall lasts, with run_in_background: true:\n  make -C {} lane-wait\n{LANE_TOKEN} passes it only with a reason naming a stop the GM asked for or the soft cap's set-down.\n",
+            clone.display()
         )),
     }
 }
@@ -343,6 +378,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         ),
         Lane::Held { why, .. } => log("blocked", why, "lane-unwatched"),
         Lane::Owed(owed) => log("blocked", owed, "lane-dispatch-owed"),
+        Lane::Stalled { line, .. } => log("blocked", line, "lane-stalled"),
     }
     // GUARD_EDIT_OK: feature 461 T152 - the hold rule: the stop held once hand-ins wait under an old hold, a standing one's line ending another rule's block
     let hold_said = judge_hold(&event.input, clone, crate::shared::checks::now(), stale_s());

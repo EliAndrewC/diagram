@@ -196,6 +196,9 @@ pub fn waiting(common: &Path, lane: &[Value]) -> Vec<crate::lane_log::HandIn> {
 // GUARD_EDIT_OK: feature 464 T66 - the dispatch the lane owes its coordinator, read by pool-idle-hooks' lane rule
 pub mod owed;
 
+// GUARD_EDIT_OK: feature 464 T160 - the coordinator's heartbeat: origin/main unmoved past a ceiling while the lane has work
+pub mod heartbeat;
+
 #[cfg(test)]
 mod tests;
 

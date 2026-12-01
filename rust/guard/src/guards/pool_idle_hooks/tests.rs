@@ -697,3 +697,79 @@ fn a_dispatch_in_the_event_log_and_not_this_transcript_passes_the_owed_rule() {
         Lane::Quiet
     );
 }
+
+/// A clone whose `origin/main` last moved at `date` (its commit and its reflog entry; `None` now) and whose `develop` is one commit
+/// ahead of it, the lane's log empty - develop holding only filings, as 464 T159 found - and a `/proc` with no process.
+fn stalled_world(tag: &str, date: Option<&str>) -> (TempDir, PathBuf, PathBuf) {
+    let dir = TempDir::new(&format!("guard-pool-idle-stall-{tag}"));
+    let clone = dir.join("c");
+    std::fs::create_dir_all(&clone).unwrap();
+    let git = |args: &[&str]| {
+        let mut c = std::process::Command::new("git");
+        c.arg("-C")
+            .arg(&clone)
+            .args(["-c", "user.name=t", "-c", "user.email=t@t"])
+            .args(args);
+        if let Some(d) = date {
+            c.env("GIT_COMMITTER_DATE", d).env("GIT_AUTHOR_DATE", d);
+        }
+        let out = c.output().unwrap();
+        String::from_utf8_lossy(&out.stdout).trim().to_owned()
+    };
+    git(&["init", "-q"]);
+    git(&["commit", "-q", "--allow-empty", "-m", "main"]);
+    let main = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/remotes/origin/main", &main]);
+    git(&["commit", "-q", "--allow-empty", "-m", "file-staged"]);
+    let develop = git(&["rev-parse", "HEAD"]);
+    git(&["update-ref", "refs/heads/develop", &develop]);
+    let proc = dir.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    (dir, clone, proc)
+}
+
+/// RED FIRST (464 T160, T158's part 3): `origin/main` unmoved past the heartbeat's ceiling while `develop` is ahead of it holds the
+/// coordinator's Stop, naming what the lane waits on, where no `make lane-wait` of the clone runs - even with no batch open and no
+/// hand-in waiting, where the lane rule above is quiet (lane-43's 12 h; 464 T159's develop of filings only); `LANE_WAIT_OK` passes
+/// it only on the GM's stop or the soft cap's set-down, never on a claim that the runners will wake the session. A wait running
+/// passes it (the wait wakes the session each ceiling the stall lasts); main moved within the ceiling, or nothing ahead, is quiet.
+#[test]
+fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_wait_runs() {
+    let (_dir, clone, proc) = stalled_world("old", Some("2026-11-30T12:26:00Z"));
+    let said = judge_lane(
+        &stop("Handed out; the runners will wake me."),
+        Some(&clone),
+        &proc,
+    );
+    let block = lane_refusal(&said).unwrap_or_default();
+    assert!(block.contains("origin/main"), "{block}");
+    assert!(block.contains("has not moved for"), "{block}");
+    assert!(
+        block.contains("develop 1 commit(s) ahead of origin/main"),
+        "{block}"
+    );
+    assert!(block.contains("the runner is not running"), "{block}");
+    assert!(
+        block.contains(&format!("make -C {} lane-wait", clone.display())),
+        "{block}"
+    );
+    // a claim that the runners will wake it is refused while the line stands
+    let claim = "Waiting.\nLANE_WAIT_OK: the runners will wake me when the batch lands";
+    let said = judge_lane(&stop(claim), Some(&clone), &proc);
+    assert!(
+        lane_refusal(&said).is_some_and(|b| b.contains("has not moved for")),
+        "{said:?}"
+    );
+    // the GM's stop, or the soft cap's set-down, passes it
+    let gm = "LANE_WAIT_OK: the GM asked to stop for tonight";
+    assert_eq!(
+        judge_lane(&stop(gm), Some(&clone), &proc),
+        Lane::Escaped("the GM asked to stop for tonight".to_owned())
+    );
+    // a lane-wait of the clone running passes it: the wait wakes the session each ceiling
+    process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
+    assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
+    // main moved within the ceiling: quiet
+    let (_d2, fresh, proc2) = stalled_world("fresh", None);
+    assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
+}

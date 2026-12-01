@@ -42,6 +42,13 @@
 //! landing by hand (younger than the bound at that turn's Stop) would otherwise leave the hand-ins waiting with nothing to wake
 //! the session - the "idle since 3am" failure the stall line above was built for.
 //!
+//! THE HEARTBEAT (464 T160, T158's part 3; `l7r_shared::lane_wake::heartbeat`): every line above is a runner's or a stall the
+//! wait can name from the lane's log, and lane-43 held the lane 12 h (12:26Z 2026-11-30 to 00:56Z 2026-12-01) with none of them
+//! said. So, past them all, once `origin/main` has not moved for [`Wait::heartbeat_s`] while the lane has work (`develop` ahead of
+//! it, a batch open, a hand-in waiting), the wait writes one `owed` line naming what the lane waits on, `"why": "heartbeat"`, keyed
+//! by main's tip and the ceiling's count - said once a ceiling, so an hourly wake while the stall lasts, never one a poll. The
+//! pool-idle Stop rule holds the session's Stop over the same stall where no wait runs.
+//!
 //! Its command line is exactly `<dir>/l7r-gate lane wait`, no flag (its knobs from the environment), because the stall watchdog's
 //! `waits_on_lane` (`stall_watchdog_hooks/pass.rs`, 461 T12) matches that argv.
 
@@ -53,7 +60,7 @@ use std::time::{Duration, SystemTime};
 use l7r_gate_core::Reply;
 use l7r_gate_task::builder_done::REFS;
 use l7r_shared::lane_hold::Hold;
-use l7r_shared::lane_wake::take_unread;
+use l7r_shared::lane_wake::{heartbeat, take_unread};
 use serde_json::json;
 
 use crate::log::{self, Batch, HandIn};
@@ -99,6 +106,9 @@ pub struct Wait<'a> {
     pub fixup_stall_s: f64,
     /// `lane_hold::STALE_S`, or its knob `LANE_HOLD_STALE_S`: the age at which a hold over waiting work wakes the wait.
     pub hold_s: f64,
+    /// `l7r_shared::lane_wake::heartbeat::HEARTBEAT_S`, or its knob `LANE_HEARTBEAT_S` (464 T160): how long `origin/main` may stand
+    /// unmoved while the lane has work before the wait says so - once a ceiling the stall lasts.
+    pub heartbeat_s: f64,
     /// Seconds since the epoch.
     pub now: &'a dyn Fn() -> f64,
     pub sleep: &'a dyn Fn(f64),
@@ -452,6 +462,17 @@ pub fn wait(w: &Wait) -> Result<Vec<String>, String> {
                     (!hs.is_empty()).then(|| (json!({"unserved": shas}), unserved_line(&all, &hs)))
                 })
         };
+        // THE HEARTBEAT (464 T160): main unmoved past its ceiling while the lane has work, said once a ceiling - asked last, so a
+        // line that names the stall's cause is said first; its lane work read only past the ceiling
+        if let Some(q) = heartbeat::quiet(w.common, (w.now)(), w.heartbeat_s) {
+            if !q.said(&all) {
+                if let Some(s) = heartbeat::standing(w.common, q, (w.now)()) {
+                    let now = l7r_gate_core::record::repo::utc_now();
+                    log::append(w.common, &now, "owed", &s.fields())?;
+                    continue;
+                }
+            }
+        }
         match stranded {
             Some((mut fields, line)) => {
                 let first = *since.get_or_insert((w.now)());
@@ -493,9 +514,10 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
             runner::knob(env, "LANE_STALL_S", STALL_S)?,
             runner::knob(env, "LANE_FIXUP_STALL_S", FIXUP_STALL_S)?,
             runner::knob(env, "LANE_HOLD_STALE_S", l7r_shared::lane_hold::STALE_S)?,
+            runner::knob(env, heartbeat::KNOB, heartbeat::HEARTBEAT_S)?,
         ))
     });
-    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s) = match knobs {
+    let (poll_s, grace_s, stall_s, fixup_stall_s, hold_s, heartbeat_s) = match knobs {
         Ok(k) => k,
         Err(stderr) => {
             return Reply {
@@ -522,6 +544,7 @@ pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
         stall_s,
         fixup_stall_s,
         hold_s,
+        heartbeat_s,
         now: &now,
         sleep: &sleep,
         alive: &alive,
