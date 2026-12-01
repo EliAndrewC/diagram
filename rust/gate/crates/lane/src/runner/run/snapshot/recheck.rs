@@ -4,14 +4,20 @@
 //! 554ad8403c, red in three crates' lint on 465 T16; `staging`'s tip by then held T18's re-hand 3739c26c53, which carried the fix-up
 //! r94 that mended that lint, yet the lane filed integrate repair r96 and its builder found nothing to do.
 //!
-//! - WHEN: every unit of the red is a crate's red Phase line of ONE step a re-run answers alone ([`STEPS`]: `lint`, `format`,
-//!   `test`), each crate a directory of `staging`'s tip, no several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the
-//!   snapshot (else it holds nothing newer); and the batch has not re-checked at that tip already. That is one run for each
-//!   `staging` tip the batch meets, not one a batch: every ejection's revert lands on `staging` too and moves its tip, so a batch
-//!   runs at most one more re-check than it has ejections. Any other red (a cover, a build, a hook suite, a failing test's file, a
-//!   first-pass row, a review finding) goes on as before: the label is the algorithmically easier route, not a limit of a
-//!   crate-scoped run - a `cover-run` or `cover-build` unit names its crates, and a `<file> test` unit's crate is known from its
-//!   path, so those two could be re-checked too (tier review lane-57's f94, left for a task of its own).
+//! - WHEN: every unit of the red is of ONE step a crate-scoped re-run answers alone ([`STEP_OF`]): a crate's red Phase line of
+//!   `lint`, `format` or `test`; a crate family's `cover-build` or a crate's `cover-run` (465 T22: both the `cover` step,
+//!   `l7r-gate.sh rust cover --crate`); a file the cover step names (`<file> cover-run`, its crate's `cover`) or a failing test's
+//!   file (`<file> test`, its crate's `test`), the crate the nearest directory above the file on `staging`'s tip whose
+//!   `Cargo.toml` is a `[package]` ([`crates_of`]). Each crate a directory of `staging`'s tip and each file a file of it, no
+//!   several-crate unit cut short (`(+<k> more)`); `staging`'s tip is not the snapshot (else it holds nothing newer); and the
+//!   batch has not re-checked at that tip already. That is one run for each `staging` tip the batch meets, not one a batch: every
+//!   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
+//!   Any other red (a build, a hook suite, a guard message, a
+//!   first-pass row, a review finding, units of two steps) goes on as before: the label is the algorithmically easier route, the
+//!   units naming a crate being the ones a crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
+//!   test red `staging`'s tip had mended still filed the no-op repair T20 exists to stop (r98's candidate).
+//! - COST: one `make rust-recheck` over the failing units' crates alone; a `cover` re-check is that crate family's coverage build
+//!   and run (the heaviest step, the cost a repair's builder would pay anyway in its own gate).
 //! - GREEN on `staging`'s tip: a `recheck` line (`code` 0), the repair DROPPED in the batch's one end line, nothing ejected or filed;
 //!   the batch ends with what landed and its changes wait for `develop`'s next snapshot, which holds the fix. No batch forms again on
 //!   the same snapshot ([`waits`]): the correctness tier moves `develop` on to the fix.
@@ -30,30 +36,68 @@ use crate::log;
 pub const EVENT: &str = "recheck";
 /// The Makefile's target that runs one step over its crates.
 const TARGET: &str = "rust-recheck";
-/// The steps a crate-scoped run answers alone.
-const STEPS: [&str; 3] = ["lint", "format", "test"];
+/// Each red unit's step and the step a crate-scoped run of it is (465 T22: a cover red is `l7r-gate.sh rust cover --crate`).
+const STEP_OF: [(&str, &str); 5] = [
+    ("lint", "lint"),
+    ("format", "format"),
+    ("test", "test"),
+    ("cover-build", "cover"),
+    ("cover-run", "cover"),
+];
 
-/// The one step and the crates of `units`, where every unit is `<dir> ... <step>` of one step of [`STEPS`] and no unit is cut short.
+/// The one run's step and the paths of `units` - crates' directories, and the files a `<file> test` or `<file> cover-run` unit
+/// names - where every unit is `<path> ... <step>` of one run's step of [`STEP_OF`] and no unit is cut short.
 fn checkable(units: &[String]) -> Option<(String, Vec<String>)> {
     let mut step: Option<&str> = None;
-    let mut crates: Vec<String> = Vec::new();
+    let mut paths: Vec<String> = Vec::new();
     for u in units {
         let words: Vec<&str> = u.split_whitespace().collect();
         let (last, dirs) = words.split_last()?;
-        if !STEPS.contains(last) || dirs.is_empty() || dirs.iter().any(|d| d.starts_with('(')) {
+        let (_, run) = STEP_OF.iter().find(|(s, _)| s == last)?;
+        if dirs.is_empty()
+            || dirs.iter().any(|d| d.starts_with('('))
+            || step.is_some_and(|s| s != *run)
+        {
             return None;
         }
-        if step.is_some_and(|s| s != *last) {
-            return None;
-        }
-        step = Some(last);
+        step = Some(run);
         for d in dirs {
-            if !crates.iter().any(|c| c == d) {
-                crates.push((*d).to_owned());
+            if !paths.iter().any(|c| c == d) {
+                paths.push((*d).to_owned());
             }
         }
     }
-    Some((step?.to_owned(), crates))
+    Some((step?.to_owned(), paths))
+}
+
+/// The crates of `paths` in `tree` (465 T22), each once: a directory is a crate; a file is the nearest directory above it, below
+/// `tree`, whose `Cargo.toml` is a `[package]` (the workspace's manifest at `rust/` is none). None where a path is neither, or a
+/// file is under no crate: the red goes on as before.
+fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
+    let mut crates: Vec<String> = Vec::new();
+    for p in paths {
+        let at = tree.join(p);
+        let c = if at.is_dir() {
+            p.clone()
+        } else if at.is_file() {
+            Path::new(p)
+                .ancestors()
+                .skip(1)
+                .filter(|a| !a.as_os_str().is_empty())
+                .find(|a| {
+                    std::fs::read_to_string(tree.join(a).join("Cargo.toml"))
+                        .is_ok_and(|m| m.lines().any(|l| l.trim() == "[package]"))
+                })?
+                .to_string_lossy()
+                .into_owned()
+        } else {
+            return None;
+        };
+        if !crates.contains(&c) {
+            crates.push(c);
+        }
+    }
+    Some(crates)
 }
 
 /// Whether a green re-check ended a batch frozen at `d` (the module's doc): no batch forms again there.
@@ -76,7 +120,7 @@ pub(super) fn dropped(
     set: &[&HandIn],
     r: &Redden,
 ) -> Result<Option<String>, String> {
-    let Some((step, crates)) = checkable(&r.units) else {
+    let Some((step, paths)) = checkable(&r.units) else {
         return Ok(None);
     };
     let Some(tip) = branches::tip(tree, STAGING)? else {
@@ -100,11 +144,11 @@ pub(super) fn dropped(
         let _ = git(tree, &["checkout", "-q", "--detach", &back]);
         return Ok(None);
     }
-    let code = if crates.iter().all(|c| tree.join(c).is_dir()) {
-        Some(run(tree, id, set, &step, &crates, &r.attempt)?)
-    } else {
-        None
-    };
+    // the crates read on the tip itself: a file's crate is where the tip has it (465 T22)
+    let crates = crates_of(tree, &paths).unwrap_or_default();
+    let code = (!crates.is_empty())
+        .then(|| run(tree, id, set, &step, &crates, &r.attempt))
+        .transpose()?;
     let _ = git(tree, &["reset", "-q", "--hard"]);
     let _ = git(tree, &["checkout", "-q", "--detach", &back]);
     let Some(code) = code else {
@@ -128,7 +172,7 @@ pub(super) fn dropped(
     )))
 }
 
-/// `make rust-recheck STEP= CRATE=` in `tree`, its output kept beside `attempt`: its exit (-1 where it could not start or be kept).
+/// `make rust-recheck STEP= CRATE=` in `tree` (`cover` too, 465 T22), its output kept beside `attempt`: its exit (-1 where it could not start or be kept).
 fn run(
     tree: &Path,
     id: &str,

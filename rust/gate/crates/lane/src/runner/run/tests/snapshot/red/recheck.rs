@@ -16,6 +16,11 @@ const LINT: &str = concat!(
     r#"{"ev":"Phase","src":"rust","step":"lint","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two"]}"#,
     "\n"
 );
+/// The gate's red `cover-build` of the crate family `lib/two` and `lib/three` (465 T22).
+const COVER_BUILD: &str = concat!(
+    r#"{"ev":"Phase","src":"rust","step":"cover-build","t0":"@T@","t1":"@T@","code":101,"clone":"@TREE@","crates":["lib/two","lib/three"]}"#,
+    "\n"
+);
 
 /// The re-check's stand-in (`make rust-recheck`): its words kept in the common directory's `rechecked` file, green where the tree
 /// holds `lib/two/fixed.rs` - the fix a later hand-in carries.
@@ -27,7 +32,7 @@ const RECHECK: &str = concat!(
 
 /// A staged world whose Makefile has the re-check's stand-in, on `origin/main` before `staging` and `develop` are made there; T01
 /// and T02 (`lib/two`) on `develop`, T02 red in `phase`'s step; and, where `fixed`, a later hand-in T03 on `staging` alone that
-/// mends it (`develop` left at T02, as the correctness tier had not yet moved it). The world, T01's commit, T02's, `staging`'s tip.
+/// mends it with the crate `lib/three` beside it (`develop` left at T02, as the correctness tier had not yet moved it). The world, T01's commit, T02's, `staging`'s tip.
 fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String) {
     let w = world(tag);
     let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
@@ -39,11 +44,52 @@ fn lane55(tag: &str, phase: &str, fixed: bool) -> (World, String, String, String
     let one = w.on_develop("T01", "a.txt", "a\n");
     let two = w.on_develop("T02", "lib/two/x.rs", "x\n");
     std::fs::write(w.common.join("phase-T02"), phase).unwrap();
-    let file = if fixed { "lib/two/fixed.rs" } else { "c.txt" };
-    w.on_develop("T03", file, "fixed\n");
+    if fixed {
+        // the fix, and the crate `lib/three` a family's red names beside `lib/two` (465 T22)
+        w.on_develop_all(
+            "T03",
+            &[("lib/two/fixed.rs", "fixed\n"), ("lib/three/y.rs", "y\n")],
+        );
+    } else {
+        w.on_develop("T03", "c.txt", "fixed\n");
+    }
     git(&w.clone, &["update-ref", "refs/heads/develop", &two]);
     let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
     (w, one, two, staging)
+}
+
+/// lane-57's shape (465 T22, the tier review's f94): a red the attempt's OUTPUT names by a file - `said`, T02's refusal-free red text -
+/// T02 adding `rust/two/src/a.rs` to the crate `rust/two`, and a later hand-in T03 on `staging` alone that mends it. The world and
+/// `staging`'s tip.
+fn by_file(tag: &str, said: &str) -> (World, String) {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    put(&w.clone, "Makefile", &format!("{makefile}{RECHECK}"));
+    put(&w.clone, "rust/Cargo.toml", "[workspace]\n");
+    put(
+        &w.clone,
+        "rust/two/Cargo.toml",
+        "[package]\nname = \"two\"\n",
+    );
+    git(&w.clone, &["add", "-A"]);
+    git(
+        &w.clone,
+        &[
+            "commit",
+            "-qm",
+            "the re-check's stand-in, the crate rust/two",
+        ],
+    );
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.staged();
+    w.on_develop("T01", "a.txt", "a\n");
+    let two = w.on_develop("T02", "rust/two/src/a.rs", "x\n");
+    std::fs::write(w.common.join("refuse-T02"), said).unwrap();
+    w.on_develop("T03", "lib/two/fixed.rs", "fixed\n");
+    git(&w.clone, &["update-ref", "refs/heads/develop", &two]);
+    let staging = git(&w.clone, &["rev-parse", "refs/heads/staging"]);
+    (w, staging)
 }
 
 fn of(w: &World, event: &str) -> Vec<Value> {
@@ -139,4 +185,48 @@ fn no_re_check_where_staging_s_tip_is_the_snapshot() {
     assert!(of(&w, "recheck").is_empty());
     assert!(!w.common.join("rechecked").exists());
     assert_eq!(of(&w, "eject")[0]["change"], json!(two));
+}
+
+/// 465 T22: a crate family's red `cover-build` is the crate-scoped `cover` step over its crates, once.
+#[test]
+fn a_cover_build_red_green_on_staging_s_tip_drops_its_repair() {
+    let (w, _, _, _) = lane55("lane-recheck-cover-build", COVER_BUILD, true);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(repairs::read(&w.common).is_empty());
+    let asked = std::fs::read_to_string(w.common.join("rechecked")).unwrap();
+    assert_eq!(asked, "STEP=cover CRATE=lib/two lib/three\n");
+    assert!(w.owed().join("\n").contains("repair dropped"));
+}
+
+/// 465 T22 (lane-57's f94): a failing test's file is its crate's `test` step, the crate read from the path on `staging`'s tip.
+#[test]
+fn a_failing_test_s_file_green_on_staging_s_tip_drops_its_repair() {
+    let said = "thread 'a::t' panicked at two/src/a.rs:1:1:\nred\n";
+    let (w, staging) = by_file("lane-recheck-test-file", said);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    let rechecks = of(&w, "recheck");
+    assert_eq!(rechecks.len(), 1, "{rechecks:?}");
+    assert_eq!(rechecks[0]["staging"], json!(staging));
+    assert_eq!(rechecks[0]["units"], json!(["rust/two/src/a.rs test"]));
+    assert_eq!(rechecks[0]["crates"], json!(["rust/two"]));
+    let asked = std::fs::read_to_string(w.common.join("rechecked")).unwrap();
+    assert_eq!(asked, "STEP=test CRATE=rust/two\n");
+    assert!(of(&w, "eject").is_empty(), "{:?}", of(&w, "eject"));
+    assert!(repairs::read(&w.common).is_empty());
+}
+
+/// 465 T22: a file the cover step names is its crate's `cover` step - green there, no fix-up is owed.
+#[test]
+fn a_file_no_test_reaches_green_on_staging_s_tip_owes_no_fix_up() {
+    let said = "rust/two/src/a.rs - lines no test reaches: 3\n";
+    let (w, _) = by_file("lane-recheck-cover-file", said);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(of(&w, "fixup").is_empty(), "{:?}", of(&w, "fixup"));
+    assert!(repairs::read(&w.common).is_empty());
+    let asked = std::fs::read_to_string(w.common.join("rechecked")).unwrap();
+    assert_eq!(asked, "STEP=cover CRATE=rust/two\n");
 }

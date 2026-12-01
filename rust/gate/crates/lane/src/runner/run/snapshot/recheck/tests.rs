@@ -1,9 +1,14 @@
-//! Which reds a re-check on `staging`'s tip answers (465 T20).
+//! Which reds a re-check on `staging`'s tip answers (465 T20), and over which crates (465 T22).
 
 use super::*;
+use l7r_gate_core::ci::fixtures::{put, scratch};
 
 fn units(us: &[&str]) -> Vec<String> {
     us.iter().map(|u| (*u).to_owned()).collect()
+}
+
+fn owned(xs: &[&str]) -> Vec<String> {
+    units(xs)
 }
 
 #[test]
@@ -21,18 +26,74 @@ fn one_step_over_crate_units_is_checkable_each_crate_once() {
     );
 }
 
+/// 465 T22: a cover-build or cover-run unit is the crate-scoped `cover` step over its crates, a file the cover step names one of them.
+#[test]
+fn cover_units_are_one_cover_step_over_their_crates_and_files() {
+    let got = checkable(&units(&[
+        "rust/a rust/b cover-build",
+        "rust/b cover-run",
+        "rust/c/src/x.rs cover-run",
+    ]));
+    let want = owned(&["rust/a", "rust/b", "rust/c/src/x.rs"]);
+    assert_eq!(got, Some(("cover".to_owned(), want)));
+}
+
+/// 465 T22: a failing test's file is the `test` step beside a crate's red test line.
+#[test]
+fn a_failing_test_s_file_is_the_test_step() {
+    let got = checkable(&units(&["rust/a/src/x.rs test", "rust/b test"]));
+    let want = owned(&["rust/a/src/x.rs", "rust/b"]);
+    assert_eq!(got, Some(("test".to_owned(), want)));
+}
+
 #[test]
 fn other_reds_are_not_checkable() {
     for us in [
-        &["a cover-run"][..],
+        &["a build"][..],
         &["lint"],
         &["a b c (+2 more) lint"],
+        &["a b c (+2 more) cover-build"],
         &["a lint", "b test"],
+        &["a cover-run", "b test"],
+        &["hooks agent-model-hooks.sh"],
         &["first-pass T01: refused"],
         &[],
     ] {
         assert_eq!(checkable(&units(us)), None, "{us:?}");
     }
+}
+
+/// A tree with a workspace manifest at `rust/`, the crate `rust/x` and its file, and a file under no crate.
+fn tree(tag: &str) -> l7r_shared::tempdir::TempDir {
+    let d = scratch(tag);
+    put(
+        d.path(),
+        "rust/Cargo.toml",
+        "[workspace]\nmembers = [\"x\"]\n",
+    );
+    put(d.path(), "rust/x/Cargo.toml", "[package]\nname = \"x\"\n");
+    put(d.path(), "rust/x/src/deep/a.rs", "\n");
+    put(d.path(), "rust/top.rs", "\n");
+    d
+}
+
+/// 465 T22: a crate is itself, a file is the nearest crate holding it (`[package]`, not the workspace's manifest), each once.
+#[test]
+fn a_file_s_crate_is_the_nearest_package_above_it() {
+    let d = tree("recheck-crates");
+    let got = crates_of(d.path(), &owned(&["rust/x/src/deep/a.rs", "rust/x"]));
+    assert_eq!(got, Some(owned(&["rust/x"])));
+}
+
+/// 465 T22: a path the tip lacks, or a file under no crate, leaves the red as it was (no re-check).
+#[test]
+fn a_missing_path_or_a_file_under_no_crate_is_not_checkable() {
+    let d = tree("recheck-none");
+    assert_eq!(crates_of(d.path(), &owned(&["rust/gone"])), None);
+    assert_eq!(
+        crates_of(d.path(), &owned(&["rust/x", "rust/top.rs"])),
+        None
+    );
 }
 
 #[test]
