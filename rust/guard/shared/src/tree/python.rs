@@ -186,3 +186,94 @@ pub(super) fn stdin_program(
         _ => Stdin::Unread,
     }
 }
+
+/// How far a walk judges the Python programs a command runs (`walk`, `walk_judged`, `walk_scripts`).
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Judge {
+    /// A program run from stdin is no target (`walk`).
+    Plain,
+    /// One run from stdin that can write is a write where the shell stands (`walk_judged`, 451 T42).
+    Stdin,
+    /// And so is one run from a script file (`walk_scripts`, 467 T02).
+    Scripts,
+}
+
+/// The largest script file read at the call: CONVENTION (467 T02, T51's design: a scratch script is a few kilobytes, past any the
+/// corpora hold), so a large file is never read whole on a call.
+const SCRIPT_BYTES: u64 = 1 << 20;
+
+/// The script a Python command line runs by its path - the first word past the interpreter's flags - None where it runs `-c`, a
+/// module, stdin or nothing (467 T02).
+fn script_word<'a>(toks: &[&'a str]) -> Option<&'a str> {
+    let mut i = 1;
+    while let Some(t) = toks.get(i) {
+        if *t == "-" || t.starts_with('<') {
+            return None;
+        }
+        let Some(flags) = t.strip_prefix('-') else {
+            return Some(t);
+        };
+        let cluster = flags.trim_start_matches(|c| PY_FLAGS.contains(c));
+        match cluster {
+            "" if !flags.is_empty() => {}
+            "W" | "X" => i += 1, // its argument the next word
+            _ if cluster.starts_with(['W', 'X']) => {}
+            _ => return None, // `-c`, `-m`, a long option
+        }
+        i += 1;
+    }
+    None
+}
+
+/// The script a segment writes from its own heredoc, `cat > P <<'EOF'` (467 T02: 38 of T33's 48 script-and-writer pairs run the
+/// script in the command that writes it, so at the call the file is absent or stale): P resolved, and the heredoc's program.
+pub(super) fn heredoc_written(
+    seg: &str,
+    toks: &[&str],
+    programs: &[Program],
+    env: &Env,
+    (home, eff): (&str, Option<&str>),
+) -> Option<(String, Program)> {
+    if toks.first().map(|h| crate::spelled::name_of(h)) != Some("cat") {
+        return None;
+    }
+    let body = toks
+        .iter()
+        .find_map(|t| match heredoc_program(t, programs) {
+            Some(Stdin::Program(q, b)) => Some((q, b)),
+            _ => None,
+        })?;
+    let target = super::redirect::redirects(seg).into_iter().last()?;
+    Some((resolve(target, env, home, eff)?, body))
+}
+
+/// The program a Python segment runs from a script file (467 T02): the text the command's own heredoc last wrote to that path
+/// (`written`), else the file there at the call, a regular file of at most `SCRIPT_BYTES`; a computed path, or a file absent,
+/// unreadable or larger, fails open, as no program.
+pub(super) fn script_program(
+    toks: &[&str],
+    written: &[(String, Program)],
+    env: &Env,
+    home: &str,
+    eff: Option<&str>,
+) -> Stdin {
+    let is_python = toks
+        .first()
+        .is_some_and(|h| PYTHON.is_match(h.rsplit('/').next().unwrap_or(h)));
+    let Some(path) = is_python
+        .then(|| script_word(toks))
+        .flatten()
+        .filter(|w| !w.contains('$'))
+        .and_then(|w| resolve(w, env, home, eff))
+    else {
+        return Stdin::None;
+    };
+    if let Some((_, (q, body))) = written.iter().rev().find(|(p, _)| *p == path) {
+        return Stdin::Program(*q, body.clone());
+    }
+    std::fs::metadata(&path)
+        .ok()
+        .filter(|m| m.is_file() && m.len() <= SCRIPT_BYTES)
+        .and_then(|_| std::fs::read_to_string(&path).ok())
+        .map_or(Stdin::None, |text| Stdin::Program('\'', text))
+}

@@ -500,7 +500,8 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
                 || unseen(c, &["--would-write", rel]));
         (!unseen_here).then(|| rel.to_owned())
     };
-    let walk = crate::shared::tree::walk_judged(cmd, Some(&here), "", &home);
+    // a program run from a script file read too (467 T02)
+    let walk = crate::shared::tree::walk_scripts(cmd, Some(&here), "", &home);
     walk.targets.iter().find_map(|t| {
         let (head, sub) = head_of(&t.head);
         // git's `commit` and `add` are judged above, by the tree check's own word, before the command's other writes (451 T530)

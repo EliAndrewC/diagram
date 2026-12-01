@@ -624,6 +624,36 @@ fn the_guards_own_sources_are_guard_writes_from_the_shell_but_their_tests_are_no
     }
 }
 
+/// 467 T02 (found by 451 T33, 2026-11-20; T51's second plan review, 2026-11-21): a Python program run from a script file is read as
+/// one run from stdin is - the command's own heredoc that writes its path, else the file at the call - so a script that writes a
+/// guard file is a guard write, and one that only reads a guard file, or whose path is computed or absent, is left alone.
+#[test]
+fn a_script_file_that_writes_a_guard_file_is_a_guard_write() {
+    let d = crate::shared::tempdir::TempDir::new("make-only-t02");
+    let s = d.display().to_string();
+    let edit = "p='scripts/hooks/l7r-hook'; s=open(p).read()\nopen(p,'w').write(s)";
+    std::fs::write(d.join("edit.py"), edit).unwrap();
+    std::fs::write(
+        d.join("read.py"),
+        "print(open('scripts/hooks/l7r-hook').read())",
+    )
+    .unwrap();
+    for cmd in [
+        format!("python3 {s}/edit.py"),
+        format!("cat > {s}/fresh.py <<'EOF'\n{edit}\nEOF\npython3 {s}/fresh.py"),
+    ] {
+        assert_eq!(v(&cmd), "guard-write", "{cmd}");
+    }
+    for cmd in [
+        format!("python3 {s}/read.py"),
+        format!("cat > {s}/fresh2.py <<'EOF'\nprint(open('Makefile').read())\nEOF\npython3 {s}/fresh2.py"),
+        "python3 $S/walk.py".to_owned(),
+        format!("python3 {s}/absent.py"),
+    ] {
+        assert_eq!(v(&cmd), "ok", "{cmd}");
+    }
+}
+
 /// 451 T33: what T33's readers must leave alone - a tee or a copy outside the guard files, a Python program that reads a guard
 /// file (where the shell stands in a guard directory too: a `-c` read there was refused before T33), one that reads a guard file
 /// and writes elsewhere, a shell or Perl body that only reads, a loop writing scratch.

@@ -349,3 +349,65 @@ fn a_head_is_read_past_its_wrappers_and_their_options() {
     assert_eq!(head_of("/tmp/mygit commit"), ("mygit", ""));
     assert_eq!(head_of("env"), ("", ""));
 }
+
+/// 467 T02 (found by 451 T33, 2026-11-20; measured by T51 2026-11-21): a Python program run from a SCRIPT FILE (`python3 <path>.py`)
+/// is judged as one run from stdin is - its text the command's own heredoc that writes that path before the run (`cat > P
+/// <<'EOF'`, 38 of T33's 48 script-and-writer pairs), else the file there at the call - so a running gate refuses a script that
+/// rewrites a tracked file, and lets through one that reads, writes elsewhere, reads through a join (window#306), or whose path is
+/// computed or absent (window#302's `$S/walk.py`), which fails open.
+#[test]
+fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
+    let w = world("t02-script");
+    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    w.make(61, "make", "done", &w.top);
+    let scratch = w.top.parent().unwrap().join("t02-scratch");
+    std::fs::create_dir_all(&scratch).unwrap();
+    let s = scratch.display().to_string();
+    let on_disk = |name: &str, body: &str| {
+        std::fs::write(scratch.join(name), body).unwrap();
+        format!("python3 {s}/{name}")
+    };
+    let written = |name: &str, body: &str| {
+        format!("cat > {s}/{name} <<'EOF'\n{body}\nEOF\npython3 -u {s}/{name} --flag")
+    };
+    let edit = "p = 'l7r/x/a.py'\nt = open(p).read()\nopen(p, 'w').write(t)";
+    for cmd in [
+        on_disk("edit.py", edit),
+        written("fresh.py", edit),
+        // the heredoc the command writes is the text run, not a stale file of that name
+        format!(
+            "{}; cat > {s}/stale.py <<'EOF'\n{edit}\nEOF\npython3 {s}/stale.py",
+            on_disk("stale.py", "print(1)")
+        ),
+        // the script's path resolved where the shell stands, its literals where the program runs
+        format!(
+            "cd {s} && cd {} && python3 ../t02-scratch/edit.py",
+            w.top.display()
+        ),
+    ] {
+        let got = w.bash(&cmd);
+        assert!(
+            refused(&got, "a shell write of l7r/x/a.py"),
+            "{cmd}: {got:?}"
+        );
+    }
+    for cmd in [
+        on_disk("read.py", "print(open('l7r/x/a.py').read())"),
+        on_disk(
+            "out.py",
+            "t = open('l7r/x/a.py').read()\nopen('/tmp/t02-o', 'w').write(t)",
+        ),
+        written(
+            "join.py",
+            "import pathlib\nroot = pathlib.Path('.')\nhook = (root / 'scripts' / 'house-style-hooks.sh').read_text()\nopen('/tmp/t02-o', 'w').write(hook)",
+        ),
+        format!("python3 $S/walk.py; python3 {s}/absent.py"),
+        format!("python3 -m json.tool {s}/edit.py"),
+        format!("python3 -c 'print(1)' {s}/edit.py"),
+        // run where its relative literal lands outside the tree
+        format!("cd {s} && python3 edit.py"),
+    ] {
+        let got = w.bash(&cmd);
+        assert!(got.is_empty(), "{cmd}: {got:?}");
+    }
+}
