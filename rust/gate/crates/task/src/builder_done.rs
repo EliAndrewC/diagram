@@ -290,7 +290,7 @@ fn entry_of(p: &Pool, tree: &Path, holder: &str) -> Option<u64> {
 
 /// THE KIND THE TREE'S BUILDER WAS BRIEFED AS (461 T44): the last [`briefs`] line's `kind` - `make builder-brief` writes it, the
 /// builder never names it, so no builder can choose the hand-in's milder mode for itself. None for a tree briefed by no command.
-fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
+pub(crate) fn kind_of(p: &Pool, tree: &Path, holder: &str) -> Option<String> {
     briefs(p, tree, holder)
         .iter()
         .filter_map(|e| e["kind"].as_str().map(str::to_owned))

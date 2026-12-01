@@ -420,6 +420,14 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
     {
         return refused;
     }
+    // a held tree whose hand-in keeps its filing off staging (464 T173): refused before the id is read
+    if let Some(refused) = released
+        .is_none()
+        .then(|| held::refusal(&root, &args[0], title))
+        .flatten()
+    {
+        return refused;
+    }
     let _held = match lock(&root, &d, env) {
         Ok(held) => held,
         Err(refused) => return refused,
@@ -651,6 +659,7 @@ fn file<'a>(
     Ok((out, err, filing, placed))
 }
 
+mod held;
 mod quick;
 mod released;
 

@@ -37,3 +37,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T174 [bugfix] the lane crate's cover is red on develop 589f4c3ac5 beyond lane-45's f81 ten (make crate-checks CRATE=rust/gate/crates/lane, 2026-12-01): rust/gate/crates/lane/src/snapshot/direct.rs 246-248, 265, 307 - 464 T161's settle, undo and forget error arms, which need an injected failure; and wake.rs 473, the heartbeat's continue, which 464 T169 (in flight) moves into the None arm - reach them with tests or the next batch touching the lane crate goes red on its cover
       research: rendering
+- [ ] T176 the lane crate's coverage beyond T172's ten lines: at d6ce453a49 make crate-checks CRATE=rust/gate/crates/lane also listed runner/run/snapshot/alone.rs 100,208,233 (464 T163), snapshot/direct.rs 246,247,248,265,307 and wake.rs 473 as lines no test reaches (measured before 4c6391a8c5; re-run cover on staging, reach what is still listed)
+      research: rendering

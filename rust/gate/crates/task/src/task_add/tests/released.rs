@@ -162,3 +162,74 @@ fn a_held_tree_s_filing_is_left_for_its_hand_in() {
     assert!(dirty(&root).contains("tasks.md"));
     assert!(!dir.join("gate.log").exists());
 }
+
+/// The pool's log of `root`'s hold by 9001 `tasks`: its take, then a brief as `kind`.
+fn briefed(root: &Path, tasks: &str, kind: &str) {
+    let tree = root.to_string_lossy();
+    let detail = format!("9001 {tasks}");
+    let take = serde_json::json!({"utc": "2026-12-01T00:00:00Z", "event": "take", "tree": tree, "detail": detail});
+    let brief = serde_json::json!({"utc": "2026-12-01T00:00:01Z", "event": "brief", "tree": tree, "detail": detail, "kind": kind});
+    put(root, ".git/builder-pool.log", &format!("{take}\n{brief}\n"));
+}
+
+/// The ids the clone's reservation file holds.
+fn reserved(root: &Path) -> String {
+    std::fs::read_to_string(root.join(".git/task-ids.txt")).unwrap_or_default()
+}
+
+/// 464 T173, RED FIRST: a held tree briefed as a fix-up hands in onto its batch's ref, and a build half's (at `staged`) waits off
+/// `staging` for its closing half - a box filed there reported an id (T164, T165 on 2026-12-01) no other tree saw, and one a
+/// superseded batch dropped. Refused, nothing written and no id reserved, naming the clone's filing.
+#[test]
+fn a_fix_up_s_or_a_build_half_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
+    for (tag, kind, base) in [
+        ("held-fixup", "fixup", "staged"),
+        ("held-fixup-origin", "fixup", ""),
+        ("held-build-half", "build-half", "staged"),
+    ] {
+        let (dir, root) = pool(tag, &["T01"], base, 0);
+        briefed(&root, "T01", kind);
+        let before = std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap();
+        let said = filed(&dir, &root);
+        assert_eq!(said.code, 2, "{kind} {base}: {}", said.stdout);
+        assert!(
+            said.stderr
+                .starts_with("task-add: refused - nothing written, no id taken: ")
+                && said
+                    .stderr
+                    .contains(&format!("is held by 9001 T01, briefed as {kind}")),
+            "{}",
+            said.stderr
+        );
+        assert!(
+            said.stderr.contains("NOT filed: ")
+                && said
+                    .stderr
+                    .contains("make task-add F=9001 TITLE=\"a late find\""),
+            "{}",
+            said.stderr
+        );
+        assert_eq!(
+            std::fs::read(root.join("specs/9001-x/tasks.md")).unwrap(),
+            before
+        );
+        assert!(!reserved(&root).contains("T05"), "{}", reserved(&root));
+        assert!(!dir.join("gate.log").exists());
+    }
+}
+
+/// A build half's tree off `staged` hands in where a fix does, and a held fix's tree files as before: both left for the hand-in.
+#[test]
+fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
+    for (tag, kind, base) in [
+        ("held-build-half-origin", "build-half", ""),
+        ("held-fix", "fix", "staged"),
+    ] {
+        let (dir, root) = pool(tag, &["T01"], base, 0);
+        briefed(&root, "T01", kind);
+        let said = filed(&dir, &root);
+        assert_eq!(said.code, 0, "{kind}: {}", said.stderr);
+        assert!(dirty(&root).contains("tasks.md"));
+        assert!(!dir.join("gate.log").exists());
+    }
+}
