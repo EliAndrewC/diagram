@@ -1,0 +1,232 @@
+# Feature 463 - the migration's record
+
+Begun by step 1 (unit U1, task T001); each later step appends its section before it lands (plan, "Project Structure"). Every
+figure carries its date and method. Step 1 was taken in the pool tree `/diagram/.clones/diagram-backlog-b1`, detached at
+`develop`'s tip `03fb2111d8` (its HEAD unedited while the baselines ran), on 2026-12-01.
+
+## Step 1 - the baseline and the inventory
+
+### The precondition (FR-008, SC-006)
+
+A hand-in has passed `staging`, `develop` and `main`: the hand-in `7409c9b13b` (358 T08 T15) was the correctness tier's snapshot
+`check-479` at 12:06:56Z, its run green (`code` 0) at 12:07:43Z and `develop` moved at 12:07:44Z; the lane's batch `lane-66`
+(mode `snapshot`) opened at 12:18:39Z and landed it on `main` at 13:17:15Z, 2 runs, 1.8 minutes (observed 2026-12-01, method:
+the rows `snapshot`, `run`, `moved`, `batch` and `landed` of `/diagram/.clones/diagram-backlog/.git/l7r-lane/lane.jsonl` naming
+`7409c9b13b`, `check-479` and `lane-66`; and `git merge-base --is-ancestor 7409c9b13b origin/main` true in the clone).
+
+### The XIII baselines
+
+Taken in the pool tree above, a detached worktree of the clone, at `03fb2111d8` with no tracked file edited (this record, the one
+new file, untracked while they ran), 2026-12-01 15:09Z to 15:25Z, the machine at load 29 to 36 on 22 cores:
+
+- `make rust-test`: exit 0, "test clean on 35 crate(s)"; 34 `test result` lines, 6,001 passed, 0 failed, 0 ignored
+  (`rust/guard/shared` 786, `rust/mode_a` 362, ...); about 11 minutes, part of it waiting on a build slot (observed 2026-12-01,
+  method: the run's log summed by `grep -oE 'test result: ok\. [0-9]+ passed; [0-9]+ failed; [0-9]+ ignored'`, and its
+  start and end times).
+- `make hooks-test HOOKS_ALL=1`: exit 0, "66 guard suites green, 0 unchanged since they last went green"; 417 guard
+  wordings each reviewed or baselined; the slowest suites `sync-with-main.sh` 126.3 s, `entry-gate.sh` 92.6 s,
+  `l7r-gate.sh.2` 90.1 s; about 5 minutes (observed 2026-12-01, method: the run's summary lines). The suites print no case
+  counts, so the suite count is the baseline each later step is held to.
+
+### FR-004's four commands, re-run
+
+Each run at the top of the tree above, at `03fb2111d8`, exactly as the plan's "FR-004's list" writes it (observed 2026-12-01,
+method: the command, `| wc -l`; each list compared with the same command run against `1f2cc74959`, the plan's commit, by `diff`):
+
+| command | at `1f2cc74959` (the plan) | at `03fb2111d8` (step 1) | the difference |
+|---|---|---|---|
+| the wide census | 681 | 681 | none |
+| the narrow census | 437 | 438 | `rust/gate/crates/lane/src/lane.rs` added |
+| the code files | 147 | 148 | `rust/gate/crates/lane/src/lane.rs` added |
+| the git calls | 85 | 84 | `rust/gate/crates/lane/src/lane.rs` gone |
+
+The one file that moved is `lane/src/lane.rs`: 468 T09 (`c21c8157f3`) made its `common_dir` call `runner::clone_of::of` (T28's
+file) in place of its own `git rev-parse --git-common-dir`, so it left the git calls and, by the name `clone_of`, entered the
+narrow census and the code files (observed 2026-12-01, method: `git grep -n` of the code-file pattern in that file - its lines
+182, 186 and 188 - and `git log -3` of it).
+
+**Every hit in no unit, with its unit or its reason.** Of the 148 code files, 147 are a unit's file of steps 2 to 4 (the parse
+of the plan's unit lines G1 to G8, H1 to H15, T1 to T28 and S1 to S6, observed 2026-12-01, method: a script over `plan.md`'s
+step 2 to 4 bullets, each file compared with the list). The one in no unit:
+
+- `rust/gate/crates/lane/src/lane.rs` - **no unit; its reason is the plan's first reason for the git calls**, kept: it reads an
+  entry of the git common directory itself, never the directory's parent. `common_dir` returns git's common directory (through
+  `clone_of::of`, whose own derivation T28 moves), and `clone_or` hands that directory, unchanged, to the lane's verbs as their
+  home (`l7r-lane/` under it); it takes no `.parent()` (observed 2026-12-01, method: `grep -n 'parent()'` over the file, no
+  hit, and its lines 32, 187 to 197 and 247 read). In both shapes the answer is the shared common directory, the clone's `.git`
+  today and `/diagram/.git` after step 8. So no unit of steps 2 to 4 gains a file, and the plan's step lists stand unedited; its
+  "FR-004's list" still counts `lane.rs` among the 47 git calls, a count this record supersedes (84 git calls, 46 with a reason,
+  37 in a unit, 1 a document).
+
+Of the 84 git-call files, 37 are a unit's file, `scripts/container/builder-report-format.md` is step 10's (D11), and the other
+46 are each named in the plan's two reasons, all found (observed 2026-12-01, method: each git-call file not in a unit matched
+against the paths the plan's reason bullets name; none unmatched). The narrow census's 438 and the wide census's 681 are the
+documents' and the tests' as well as the code's: their code is the 148 above; their documents are classed below; their tests
+are recounted by unit below.
+
+**The tests, recounted by unit.** 252 test and fixture files hold the old shape (observed 2026-12-01, method: the code-file
+pattern over `rust/**/*.rs`, `scripts/**`, `Makefile` and `tests/**`, keeping only the paths the code-file command's test filter
+drops, `| sort -u | wc -l`; the plan's "about 230" was the Rust and script paths alone). Each is given the unit of the file it
+tests (a `tests.rs`, `tests/` or `_tests.rs` beside a unit's file, a `tests/hooks/test-<guard>.sh` by its guard's file), 177 of
+them (method: a script walking each test path up to the nearest unit's file):
+
+G1 2, G3 5, G4 2, G5 5, G6 3, G7 3, G8 4, H1 4, H2 3, H3 4, H4 4, H5 2, H6 4, H7 7, H8 3, H9 5, H10 5, H11 4, H12 4, H13 4, H14
+4, H15 2, S2 1, S3 2, S4 1, T1 1, T2 1, T3 2, T4 2, T6 1, T7 10, T8 8, T9 7, T10 11, T12 2, T13 2, T14 2, T15 5, T16 7, T18 4,
+T19 2, T20 2, T21 2, T22 2, T23 6, T24 4, T25 1, T26 2, T27 1, T28 3.
+
+Each goes with its unit's step-11 twin (R-G1 to R-S6). The other 75 test files test no unit's file; each, by the tokens it
+holds (method: `git grep -h -o` of the pattern in each, grouped):
+
+- **44 build a scratch world's own `.git` or a linked worktree of it** (`join(".git")` or "linked worktree" alone): a scratch
+  repository's directory, the same in both shapes; no unit.
+- **19 hold an old-shape path as a string**: 13 Rust suites (`archive/src/manifest`, `author/src/trial`,
+  `cohort/src/speckit_todo`, `downloads/src/record/downloads`, `measure/src/measure/guard_log`, `owed/src/record/owed`,
+  `uncited/src/testkit.rs`, `shared/src/guards/house_style_hooks`, `arbiter/src/arbiter/tests/home.rs`,
+  `archive/src/testkit.rs`, `bundle/src/record/helpers`, `lane/src/attribute/tests.rs`,
+  `guard/src/guards/make_only_hooks/tests.rs`), each a path the code under test takes as its argument, no unit; and 6 files of
+  `tests/` (`test-claims-file-hooks.sh`, `test-gate-hooks.sh`, `test-make-only-hooks.sh`, the 3 `tests/tooling/fixtures/brief_load/`
+  files): step 11's R-X units, recounted there.
+- **6 make or read a done ref** (`refs/l7r/done`): `lane/src/hold/tests.rs`, `lane/src/lane/tests.rs`, `lane/src/wake/tests.rs`,
+  `task/src/tick/refusal/tests.rs`, `task/src/builder_brief/tests.rs`, `shared/src/lane_hold/tests.rs` - step 9's (D5): done
+  refs stay read while any stands, so they hold until step 11.
+- **2 name the clone in a doc comment of a dated measurement** (`plan/src/plan/tests/parse.rs`, `plan/tests/shared.rs`):
+  history, kept.
+- **4 are dated records of past sessions** (`tests/hooks/fixtures/bash-parse-corpus-2026-09.json`,
+  `command-window-2026-09-13.json`, `guard-refusals-2026-09.json`, `main-tree-refusals-2026-09.json`): history, kept, as step
+  11 says.
+
+Step 11's own count stands: the code-file pattern finds 27 suites in `tests/hooks/*.sh`, 3 files in `tests/tooling` and 4 in
+`tests/hooks/fixtures/` (observed 2026-12-01, method: `git grep -l` of the pattern over each, `| wc -l`); 22 of the 27 suites
+are also a unit's guard suite above, and 5 are no unit's (`test-claims-file-hooks.sh`, `test-gate-hooks.sh`,
+`test-make-only-hooks.sh`, `test-parts.3.sh`, `test-review-gate.sh`).
+
+### The inventory (FR-007)
+
+**The clone's git directory**, `/diagram/.clones/diagram-backlog/.git`: 316 entries, 35 of them with a namesake in
+`/diagram/.git` (13 git's own, 22 the tools'), and 3 of `/diagram/.git`'s with none in the clone (`branches`, `filter-repo`,
+`sync-with-main.lock`) (observed 2026-12-01 about 15:10Z, method: `ls` of each, `comm` of the two, `du -sk` per entry, the
+newest file's mtime under each entry). Each entry's rule, by the plan's three ("FR-007's four places"): a file written in the
+last 2 days is live; an older one is live where code names it (method: `git grep -l -F <entry>` over `rust`, `scripts` and the
+`Makefile`, tests left out), else dead. GUESS: the 2-day line, a knob step 8 may move; an entry it misclasses as dead stays in
+the parked clone, read back by step 8's restore.
+
+- **git's own - stays; its refs carried by place 4, its worktrees by place 2** (14, 347 MB): `COMMIT_EDITMSG`, `FETCH_HEAD`,
+  `HEAD`, `ORIG_HEAD`, `config`, `description`, `hooks/`, `index`, `info/`, `logs/`, `objects/`, `packed-refs`, `refs/`,
+  `worktrees/` (the first thirteen with namesakes).
+- **place 1, the lane's log - copied, rows and SHA-256 equal, the old renamed `l7r-lane.moved-463`** (1, 17 MB): `l7r-lane/`
+  (`lane.jsonl` 3,602 rows, `repairs.jsonl` 108, `findings.jsonl` 184, `attempts/` 787 files, `reviews/`, `read-mark`,
+  `backup-push.json` and four locks; observed 2026-12-01, method: `wc -l`, `ls | wc -l`).
+- **place 2, the pool - the registry rewritten for `/diagram/.worktrees` at step 8** (1): `builder-pool.json` (8 trees: b1 to
+  b3, t269 to t271 held by tasks; `-land` and `-check` reserved; observed 2026-12-01, method: `cat`).
+- **append-only, both copies written - merged** (2, 252 MB): `l7r-events/`, `tool-usage.jsonl` (each newest today in both).
+- **append-only, the clone's copy live and `/diagram`'s dead - merged, the clone's rows appended** (3, 17 MB):
+  `check-passes.jsonl`, `check-replies/`, `l7r-said/` (`/diagram`'s newest 5.0, 6.7 and 8.2 days old).
+- **append-only, the clone's only - moved in** (21, 57 MB): `builder-pool.log`, `l7r-events-dispatches/`, `l7r-handoffs/`,
+  `l7r-hooks-failed/`, `l7r-owed.jsonl`, `l7r-promises.jsonl`, `l7r-records/`, `l7r-reports/`, `sync-done.log`,
+  `task-starts.jsonl`, `tooling-state.log`; and, written rarely but named by code, `dropped-dispatches.jsonl`,
+  `l7r-guard-permits.jsonl`, `land-cohort.log`, `land-fresh.log`, `land-tooling-steps.jsonl`, `land-tooling.jsonl`,
+  `land-tooling.log`, `set-downs.jsonl`, `tool-build.log`, `verify-gate.log`.
+- **state, written by the clone, with a namesake - moved in, `/diagram`'s renamed `<name>.pre-463` and kept** (13, 52 MB):
+  `arbiter-owed.json`, `checkpoint-admitted`, `checks-open.json`, `escalation-state.json`, `gate-green-hooks`, `hooks-test/`,
+  `l7r-agent-prompts/`, `pairing-state.json`, `semantic-id-cache-2.json`; and, written rarely but named by code,
+  `finished-run.seen`, `gate-phases`, `gate-stats-start.json`, `pairing-key`.
+- **state, the clone's only - moved in** (43, 484 MB): `arbiter-fix-landing.json`, `claims-in-flight/`, `gate-green-browser`,
+  `gate-green-diagram`, `gate-green-page`, `glyph-clock.json`, `idle-listed/`, `l7r-builders-auto.json`, `l7r-census/`,
+  `l7r-coordinator-permit.json`, `l7r-lists/`, `push-gates/`, `review-round/`, `review-rounds.json`, `review-snapshot/`,
+  `rust-checks/`, `sync-with-main.stamp`, `task-ids.txt`, `task-marks/`, `tooling-state.git/`, `verification-state.json`,
+  `work-budget-review/`; and, written rarely but named by code, `approach-owed.json`, `claims-page-blobs.json`,
+  `claims-searched.json`, `closing-checks/`, `gate-baseline/`, `gate-failures`, `gate-preflight-red`, `gate-tree.json`,
+  `last-gate`, `last-run-record`, `maps-state.json`, `modal-batches.json`, `page-sessions/`, `plan-index/`, `plan-seen/`,
+  `quote-verbatim/`, `record-checks/`, `review-dispositions/`, `review-trees/`, `review-verdicts/`, `rust-tests/`.
+- **a cache - not moved, rebuilt on first use** (1, 84 MB): `l7r-cache/` (a namesake in `/diagram/.git`).
+- **a credential - set per worktree by S4, never copied into a tracked file** (1): `github-credentials`.
+- **a lock or pid - not moved; its writer makes it anew** (21): `arbiter-owed.json.lock`, `checks-open.lock`, `gate.lock`,
+  `l7r-refresh.lock`, `l7r-sampler.pid`, `land-alone.lock`, `land-fresh.lock`, `review-tree.lock`, `tooling-state.lock`, and 12
+  `task-add-<feature>.lock`.
+- **dead - left, parked with the clone at step 12** (195, 19 MB): 183 logs - 58 `verify-gate-<epoch>.log`, 18
+  `t<n>-land.log`, 11 `cohort*.log`, 10 `merge-*.log`, 8 `verify6*`/`verify7*`, 8 `quick-*.log`, 7 `done-*.log`, 6
+  `land-tooling<n>.log`, 4 `gate-t01*.log` and 53 others, each of a dated session run, the newest 2.1 days old - and 12 states:
+  `ci-verdict`, `lost-found/`, `perf-ab/`, `probe-baselines/`, `quick-pool-stamp`, `semantic-dumps/`, `semantic-id-cache.json`
+  (a namesake, 44 days old there), `t241-parked-note.patch`, `t241-parked.patch`, `t259-bundle.patch`, `t31-parked/`,
+  `t31-parked2/` (the last two, and `t122-land.log`, named only as examples in the disk audit's code).
+
+**The hand-ins in flight** (place 4): 23 refs under `refs/l7r` - 12 `done`, 5 `base`, 2 `fixup-ended`, 1 each `batch`,
+`hand-in`, `held`, `kept` - and the branches `staging` `691d6d7d45`, `develop` `456b4ef356`, `main` `c5e9c576da` (observed
+2026-12-01 about 15:15Z, method: `git for-each-ref refs/l7r refs/heads` in the clone; the plan's 11 done refs were the same
+day's earlier count).
+
+**The pool's trees** (place 2): 10 worktrees of the clone - the clone, `-b1` to `-b3`, `-t269` to `-t271`, `-check`, `-land`,
+and `-review` (`eee909ad1d`, last written 2026-11-25, in no registry entry: a review tree, step 12 parks it with the rest)
+(observed 2026-12-01, method: `git worktree list`, the registry).
+
+**`/diagram/.clones/`'s own entries** (observed 2026-12-01, method: `ls -la`, `du -sh`, and `git grep -l -F <entry>` over `rust`,
+`scripts`, `Makefile` and `.claude` for its readers). Each moves to `/diagram/.worktrees/` in the step that moves its last
+reader (D1), else stays with `.clones/` until step 12:
+
+- `.render-sync.log` (720 KB), `.render-sync.running`, `.render-sync.status` - read by `sync-with-main.sh` (S3) and
+  `measure/maps_moved.rs` (T15): moved with S3's render-sync step; live (written 10:10 that day).
+- `.session-clones/` (5.3 MB, 2,869 claim files) - the claim map, read by `shared/session.rs` (G1), `tree/verdict.rs` (G3),
+  `event_log_hooks.rs` (G5), `clone_sync_hooks.rs` (H2), `pages/runner/work.rs` (T18): kept until R0 (step 11) deletes the
+  routing, then parked; D3 reads the registry first.
+- `.sync.lock` - read by `sync-with-main.sh` (S3) and `land/backup.rs` (in no unit: it reads the common directory's entries);
+  moved with S3.
+- `.tools/` (15 MB; session scripts and briefs, newest 2026-09-29) - named by `measure/fix_yield.rs`, `tool_yield.rs`,
+  `record/sources.rs`, `research/tools/memo.rs`, `task/builder_tree/park.rs`: moved with the last of those; a record, kept.
+- `.ritual.lock` (2026-08-25) - read by nothing: dead, left.
+- `RESEARCH-CLAIMS.md` (196 KB) and its `.lock` - read by the `Makefile`, `pages/research_claims.rs` (T18) and
+  `reviews/ledger_passes/trace.rs` (T21): moved with T18.
+- `RESEARCH-PEER-CHECKS.log` (32 KB, 2026-09-29) - read by nothing: dead, left.
+
+**Every cache's size** (`~/.cache/l7r-cargo-target/`, observed 2026-12-01 about 15:15Z, method: `du -s --block-size=1G` per
+directory): `diagram-backlog-t269` 21 GB, `-t270` 17, `-b1` 15, `-land` 15, `-t271` 15, `-check` 13, `-b3` 12, `-b2` 10,
+`diagram-backlog` 4, `diagram` 3, `wt` 3, `wt64` 2, `dev-tip` 1, `diagram-backlog-land-tooling` 1, `diagram-backlog-tooling`
+1, `wt66` 1: 134 GB in all. Seven (`diagram`, `wt`, `wt64`, `wt66`, `dev-tip`, the two `-tooling`) are no tree of the pool's;
+the sweep's dead-tree rule takes them. The clone's own cache is 4 GB against 104 GB on 2026-11-27 (461 plan D1).
+
+**The disk**: 199 GB free of 461 GB (55% used) on `/diagram`'s volume, the same device as `/` (observed 2026-12-01, method:
+`df -h /diagram /home/agent/.cache`).
+
+**The census documents, each classed** (the 60 files of the wide census that are neither code, test, fixture nor setting,
+observed 2026-12-01, method: the wide census's list less `.rs`, `.sh`, the `Makefile`, test and fixture paths and the settings
+files; each hit line read by field):
+
+- **Current** - restated by step 10: `CLAUDE.md`; `docs/` `container.md`, `diff-run.md`, `efficiency-tooling.md`, `guards.md`,
+  `iteration-loop.md`, `make-targets.html`, `process-decisions.md`, `research-doctrine.md`, `reviews.md`, `session-clones.md`,
+  `spec-kit-and-reviews.md`, `records/perf-log.md` (its `<utc>-<label>-<clone>` file name rule); `l7r/diagram/CLAUDE.md`,
+  `rust/gate/CLAUDE.md`, `rust/guard/CLAUDE.md`, `scripts/CLAUDE.md`; `scripts/container/` `builder-brief.md`,
+  `builder-report-format.md`, `page-session-rules.md`; `.claude/agents/` (8) and `.claude/skills/speckit-specify/SKILL.md`;
+  `.specify/memory/constitution.md`; `dev/` `cache.md`, `loop.md`; and the audits whose rule names the clone or a done ref -
+  `dev/audits/builder-done.md` (falsifier, cost), `hand-in-base.md` (for, covers), `plan-review-merge-driver.md` (for),
+  `tooling-state.md` (`FROM=<clone>`), `unfinished-carry-over.md`.
+- **Current, right in both shapes** - their hits are `$(git rev-parse --git-common-dir)/...` commands or the name
+  `sync-with-main.sh`, which stays: `dev/audits/backup-push.md`, `builder-count-auto.md`, `hand-in-tries.md`,
+  `lane-end-carry-tries.md`, `spawn-tries.md`, `started-task-mark-per-tree.md`, `take-main-tries.md`; no unit.
+- **History** - kept, each hit a dated measurement or a record: `dev/audits/` `build-slot.md`, `builder-count.md`,
+  `builder-prewarm.md`, `compile-noop-threshold.md`, `declined-build-levers.md`, `declined-shallow-clones.md` (declined
+  options, kept with their numbers), `disk-budget.md`, `landing-first-pass-push-table.md`, `memory-sampler.md` (its command
+  line names `make sampler`, which stays), `review-tree.md`, `task-progress.md`, `under-load.md`; `dev/review-ledger.md` (338
+  hit rows, each a dated pass), `dev/timings.md` (`/diagram/.clones/aws`, a dated run), `dev/gate.md` (a past bug's account);
+  `docs/gm-rulings.md` (a ruling's words). So step 10's D13 restates `dev/review-ledger.md` and `dev/timings.md` only where a
+  row's text is not a dated record, and takes no `docs/gm-rulings.md`; D14 onward takes the 5 current audits (two units).
+
+### The other clones (D8)
+
+- **`/diagram/.clones/diagram-research`** - clean (`git status --porcelain` empty; 53 ignored files, pool renders and caches),
+  on `main` at `6514ef010a` (2026-11-25 00:33, "454: C4 handoff correction to S4's lines"), no stash, no other local ref. Its
+  `origin/main` was fetched today (`FETCH_HEAD` 2026-12-01 10:06 local, by the escalation check). 34 commits are on no ref of
+  `origin` (`main`, `develop`, `staging` and each `backup/*`: `git rev-list --count <ref>..HEAD` 34 or more for every one): 30
+  non-merge commits, 2026-11-24 21:10 to 2026-11-25 00:33, and 4 merges of `main` into the clone (sync-ins). `git cherry
+  origin/main HEAD` marks all 30 `+` and none `-`, and none of their 30 subjects is on `main` since 2026-11-20; together they
+  change 97 files, +1,952 -20 lines (research archive 26, `l7r/diagram` 25, research sources 23, research questions 13, spec 454
+  6) (observed 2026-12-01, method: those commands in that clone). The escalation check's "4 already on main under other ids"
+  were the 4 merges, which `git cherry` does not list; **the 30 non-merge commits are found nowhere else**. Finding: work found
+  nowhere else, so by D8 it is named to the GM (Open questions, Q1) and stands until he rules. Recorded as the commits to keep on
+  a named ref: `archive/diagram-research` at `6514ef010a` (its 34 commits since `2ec64a1e48`, the merge base), pushed to
+  `origin` before that clone is parked (step 12). Not pushed by this step: records only.
+- **`/diagram/.clones/diagram-backlog-pages`** - clean (71 ignored files, renders and caches), on `main` at `b6b6dc4a0`
+  (2026-10-25 14:20), no stash, no other local ref. Its 19 commits not on its `backlog/main` (2026-10-25 12:59 to 14:20) are
+  every one in the session clone's objects and an ancestor of its `origin/main` (observed 2026-12-01, method: `git cat-file -e`
+  and `git merge-base --is-ancestor <commit> origin/main` in the session clone, 19 of 19). Finding: all its work is on `origin`;
+  by D8 it is parked at step 12, its role moved to `/diagram/.worktrees/pages` (S5, S6, step 7).
+- No queue clone (`<clone>-<n>`) stands (observed 2026-12-01, method: `ls -d /diagram/.clones/*/`: the session clone, its 10
+  pool and role trees, the two clones above).
