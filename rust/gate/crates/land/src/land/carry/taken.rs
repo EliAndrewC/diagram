@@ -11,9 +11,18 @@
 //!
 //! A box under an id HEAD holds with OTHER words is another task, not this one again: kept, for spec-lint's duplicate-id check to
 //! name (464 T131) - dropping it would lose a task silently. A box the change ticked is no second line: the id's count does not grow.
+//!
+//! HEAD's boxes are its tasks.md and its archive (tasks-done.md, its parts) read as one, as spec-lint's taken-id check reads them
+//! (`land/taken_ids.rs`; 468 T12). WHY: repair r105's re-hand of 462 T637 re-applied 88a5e4aff0, whose task-add had filed T641, onto
+//! a base where a landing had ticked T641 and `make tick` had moved it to tasks-done.md; read from tasks.md alone T641 was not held,
+//! so 95972648e6 revived its box open and the correctness tier refused every snapshot ("task id T641 is on two task lines") until
+//! 462 T648 removed it.
 
 use std::collections::HashMap;
 use std::path::Path;
+
+use l7r_shared::speckit::archive;
+use l7r_shared::speckit::tasks::{done_text, joined, DONE};
 
 use super::super::unfinished::{git, index_paths, lines};
 use super::ledger::NO_UNION;
@@ -59,10 +68,12 @@ fn added(diff: &str) -> Vec<usize> {
     out
 }
 
-/// `merged` without each box at an `added` line whose id `base` holds with its words and that `merged` holds more often than `base`,
-/// with the added lines under it; the ids dropped.
-fn dropped(base: &str, merged: &str, added: &[usize]) -> (String, Vec<String>) {
-    let (held, now) = (boxes(base), boxes(merged));
+/// `merged` without each box at an `added` line whose id `base` holds with its words and that `merged` with `done` (the working
+/// tree's archive) holds more often than `base`, with the added lines under it; the ids dropped. `base` is HEAD's tasks.md and its
+/// archive as one.
+fn dropped(base: &str, merged: &str, done: &str, added: &[usize]) -> (String, Vec<String>) {
+    let all = joined(merged, done);
+    let (held, now) = (boxes(base), boxes(&all));
     let mut extra: HashMap<&str, usize> = now
         .iter()
         .filter_map(|(id, all)| {
@@ -104,13 +115,26 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
     );
     let mut said = Vec::new();
     for path in names.iter().filter(|p| spec_file(p, "tasks.md")) {
-        let (rc, base) = git(root, &["show", &format!("HEAD:{path}")])?;
+        let (rc, open) = git(root, &["show", &format!("HEAD:{path}")])?;
+        let dir = path.strip_suffix("tasks.md").unwrap_or(path);
+        let read = |rel: &str| {
+            git(root, &["show", &format!("HEAD:{dir}{rel}")])
+                .ok()
+                .filter(|(rc, _)| *rc == 0)
+                .map(|(_, out)| out)
+        };
+        let base = joined(
+            if rc == 0 { &open } else { "" },
+            &archive::text(&read, DONE),
+        );
         let text = std::fs::read_to_string(root.join(path)).unwrap_or_default();
-        let (held, now) = (boxes(&base), boxes(&text));
+        let done = done_text(&root.join(dir)).unwrap_or_default();
+        let all = joined(&text, &done);
+        let (held, now) = (boxes(&base), boxes(&all));
         let grew = now
             .iter()
             .any(|(id, all)| held.get(id).is_some_and(|was| all.len() > was.len()));
-        if rc != 0 || !grew {
+        if !grew {
             continue;
         }
         let diff = git(
@@ -126,7 +150,7 @@ pub(super) fn again(root: &Path, sha: &str) -> Result<Vec<String>, String> {
             ],
         )?
         .1;
-        let (kept, ids) = dropped(&base, &text, &added(&diff));
+        let (kept, ids) = dropped(&base, &text, &done, &added(&diff));
         if ids.is_empty() {
             continue;
         }

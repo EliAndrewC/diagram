@@ -29,13 +29,28 @@ fn only_an_added_box_of_a_held_id_and_words_is_dropped_with_the_lines_under_it()
     let base = "- [ ] T1 one\n  r\n- [ ] T2 two\n  r\n";
     // line 5-6 add T1 again, 7-8 add T2 with other words, 9 a new T3
     let merged = "- [ ] T1 one\n  r\n- [ ] T2 two\n  r\n- [ ] T1 one\n  r\n- [ ] T2 other\n  r\n- [ ] T3 new\n";
-    let (kept, ids) = dropped(base, merged, &[5, 6, 7, 8, 9]);
+    let (kept, ids) = dropped(base, merged, "", &[5, 6, 7, 8, 9]);
     assert_eq!(ids, ["T1"]);
     assert_eq!(
         kept,
         "- [ ] T1 one\n  r\n- [ ] T2 two\n  r\n- [ ] T2 other\n  r\n- [ ] T3 new\n"
     );
     // the same box not added by the apply (both stood before it) is left
-    let (kept, ids) = dropped(base, merged, &[9]);
+    let (kept, ids) = dropped(base, merged, "", &[9]);
     assert_eq!((kept.as_str(), ids.len()), (merged, 0));
+}
+
+#[test]
+fn an_added_box_the_base_holds_only_in_its_archive_is_dropped() {
+    // 468 T12: the base's tasks.md and its archive read as one - r105's T641, ticked and archived, filed again open
+    let (open, done) = ("- [ ] T2 two\n", "- [x] T1 one\n  r\n");
+    let base = format!("{open}{done}");
+    let merged = "- [ ] T2 two\n- [ ] T1 one\n  r\n";
+    assert_eq!(
+        dropped(&base, merged, done, &[2, 3]),
+        (open.to_owned(), vec!["T1".to_owned()])
+    );
+    // a box the change itself ticked and archived is no second line
+    let (kept, ids) = dropped("- [ ] T1 one\n", "", done, &[]);
+    assert_eq!((kept.as_str(), ids.len()), ("", 0));
 }

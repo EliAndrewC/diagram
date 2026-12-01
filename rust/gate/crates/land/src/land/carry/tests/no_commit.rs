@@ -588,3 +588,77 @@ fn the_commit_form_files_no_task_line_the_base_already_holds() {
     );
     assert_eq!(git(root, &["status", "--porcelain"]), "");
 }
+
+/// 468 T12's sides of `specs/462-efficiency-backlog/`, from the r105 repair: the ejected change 88a5e4aff0 filed T641's box after
+/// T647 in tasks.md; a landing then ticked T641 and `make tick` moved it to tasks-done.md, so the base 95972648e6 was re-applied
+/// onto holds it in the archive alone. The box's words are T641's own, abridged.
+const R105_TASKS: &str = "specs/462-efficiency-backlog/tasks.md";
+const R105_DONE: &str = "specs/462-efficiency-backlog/tasks-done.md";
+const R105_T641: &str = "T641 [bugfix] flaky lane test runner::tests::a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does (rust/gate/crates/lane/src/runner/tests.rs:553): red 1 of 16 whole-crate runs";
+
+/// A clone at the parent's tasks.md, a builder's commit filing T641 over it, and the clone moved on to T641 ticked and archived:
+/// the builder's commit's sha.
+fn r105(tag: &str) -> (l7r_shared::tempdir::TempDir, std::path::PathBuf, String) {
+    let (dir, root, builder) = trees(tag);
+    let parent = "# Tasks\n\n- [ ] T647 git starts still unretried\n      research: rendering\n";
+    commit(
+        &root,
+        "the parent",
+        &[
+            (R105_TASKS, parent),
+            (
+                R105_DONE,
+                "# Done\n\n- [x] T640 a tick\n      research: rendering\n",
+            ),
+        ],
+    );
+    git(&builder, &["merge", "-q", "--ff-only", "main"]);
+    let filed = format!("{parent}- [ ] {R105_T641}\n      research: rendering\n");
+    commit(
+        &builder,
+        "462 T637: the ejected change, its task-add filing T641",
+        &[(R105_TASKS, &filed), ("rust/held.rs", "fn held() {}\n")],
+    );
+    let archived = format!(
+        "# Done\n\n- [x] T640 a tick\n      research: rendering\n- [x] {R105_T641}\n      research: rendering\n"
+    );
+    commit(
+        &root,
+        "develop's tip: T641 ticked and archived",
+        &[(R105_TASKS, parent), (R105_DONE, &archived)],
+    );
+    let sha = head(&builder);
+    (dir, root, sha)
+}
+
+#[test]
+fn a_re_applied_change_revives_no_box_the_base_archived() {
+    // RED FIRST (468 T12): taken::again read HEAD's tasks.md alone, so T641 - ticked and in tasks-done.md - was not held and the
+    // re-apply's box stood: 95972648e6 revived it open, and the correctness tier refused every snapshot 'task id T641 is on two
+    // task lines' until 462 T648
+    let (_dir, root, sha) = r105("apply-r105");
+    let root = &root;
+    let applied = apply(root, &sha, false);
+    let Ok(Applied::Verified { resolved, .. }) = applied else {
+        panic!("{applied:?}")
+    };
+    let text = std::fs::read_to_string(root.join(R105_TASKS)).unwrap();
+    let done = std::fs::read_to_string(root.join(R105_DONE)).unwrap();
+    assert_eq!(
+        (boxed(&text, "T641"), boxed(&done, "T641")),
+        (0, 1),
+        "{text}"
+    );
+    assert_eq!(
+        resolved,
+        [format!(
+            "{R105_TASKS} (a task line the base holds, dropped: T641)"
+        )]
+    );
+    // the commit form alike
+    let (_dir, root, sha) = r105("carry-r105");
+    let said = cli(&[String::new(), sha], &root);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    let text = git(&root, &["show", &format!("HEAD:{R105_TASKS}")]);
+    assert_eq!(boxed(&text, "T641"), 0, "{text}");
+}
