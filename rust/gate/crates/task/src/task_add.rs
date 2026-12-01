@@ -412,6 +412,14 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         Ok(lines) => lines,
         Err(why) => return reply(String::new(), format!("task-add: refused, nothing written - make quick's checks cannot be listed, so what it writes cannot be checked (feature 451 T19): {why}\nRun it from the repository, whose Makefile has `quick:`.\n"), 2),
     };
+    // a pool tree no task holds (464 T147): its filing committed and filed onto staging below, or refused here where nothing would
+    let released = released::of(&root);
+    if let Some(refused) = released
+        .as_ref()
+        .and_then(|r| released::refusal(r, &root, &args[0]))
+    {
+        return refused;
+    }
     let _held = match lock(&root, &d, env) {
         Ok(held) => held,
         Err(refused) => return refused,
@@ -426,8 +434,12 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         performance,
     ) {
         Ok((out, err, filing, placed)) => {
-            checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
-                .unwrap_or_else(|why| raised("task-add", String::new(), "", &why))
+            let said = checked(&root, &filing, &placed, &lines, (out, err), &quick_ok)
+                .unwrap_or_else(|why| raised("task-add", String::new(), "", &why));
+            match released {
+                Some(_) if said.code == 0 => released::file(&root, &d, &filing.tid, said, env),
+                _ => said,
+            }
         }
         Err((err, why)) => raised("task-add", String::new(), &err, &why),
     }
@@ -640,6 +652,7 @@ fn file<'a>(
 }
 
 mod quick;
+mod released;
 
 #[cfg(test)]
 mod tests;

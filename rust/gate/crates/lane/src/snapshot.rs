@@ -61,6 +61,10 @@ pub const TAKEN: &str = "taken-ids";
 /// lint errors in the builders affects our task throughput ... Whereas adding more rounds to the lengthier step of having to land
 /// develop branch changes on main is not something that blocks future tasks"; 464 T101 had ejected a lint red at the hand-in.
 pub const REPORTED: [&str; 1] = ["lint-changed"];
+/// The Phase steps of the [`REPORTED`] checks (464 T150): a red snapshot's placement reads none of their lines, so a lint red - the
+/// base's own debt among them (r65, 464 T104, ejected on rust/guard's lint at check-235, 2026-11-30 05:12Z) - charges no change
+/// beside a test red, as it charges none alone.
+pub const REPORTED_STEPS: [&str; 1] = ["lint"];
 
 /// What one step reads and calls, handed in so a test drives it.
 pub struct Tier<'a> {

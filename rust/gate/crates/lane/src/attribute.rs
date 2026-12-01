@@ -118,6 +118,17 @@ impl Red {
         matches!(self.kind, Kind::Row(_))
     }
 
+    /// Whether this is a crate's red Phase line of `step` (464 T150: the correctness tier drops its `lint` lines, whose check it
+    /// reports and never ejects, 464 T153).
+    #[must_use]
+    pub fn of_step(&self, step: &str) -> bool {
+        matches!(self.kind, Kind::Crates(_))
+            && self
+                .unit
+                .strip_suffix(step)
+                .is_some_and(|u| u.ends_with(' '))
+    }
+
     /// The crates' directories of a red `test` Phase line (464 T103): what the correctness tier runs again on `develop` alone to
     /// ask whether the red is `develop`'s own; none for any other unit.
     #[must_use]

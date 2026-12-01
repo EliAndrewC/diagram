@@ -1,0 +1,108 @@
+//! A FILING FROM A RELEASED POOL TREE (feature 464 T147). A builder files what it finds from its own tree (451 T289), and its hand-in
+//! commits the tree whole - but a filing made AFTER `make builder-done` was left uncommitted in the released tree: 461 T247's builder
+//! filed T250 in t269 (2026-11-30 ~12:30Z), 464 T58's builder T112 in b2 the night before. The task was unbriefable ("no task T250")
+//! and the tree refused its next handout until the coordinator carried the work by hand.
+//!
+//! So `make task-add` in a pool tree no task holds (its hand-in done, or never handed out) commits the filing there - its tasks.md
+//! and plan.md, nothing else - and files that commit onto `staging` as `make file-staged` does, through the land crate's door
+//! `land --file-onto-staging <sha>` (464 T130's, run as the gate binary's program: the land crate builds on this one). At a
+//! `hand-in-base` other than `staged` no branch would carry it, so the filing is refused before anything is written, naming the
+//! two routes that do. A held tree's filing is untouched: its hand-in commits it.
+//!
+//! Chosen over "builder-done refuses before a pending filing": builder-done cannot see a filing made after it, which is the case
+//! that went wrong; the brief's own order (HAND IN last, the report after it) puts a late find exactly there.
+
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use l7r_shared::builder_pool::{self, Base};
+
+use crate::tick::Env;
+use crate::{git, reply, Reply};
+
+/// A pool tree no task holds: its clone's git common directory.
+pub(super) struct Released {
+    common: PathBuf,
+}
+
+/// `root` is a builder's pool tree that no task holds (the clone's own tree and a held tree are not).
+pub(super) fn of(root: &Path) -> Option<Released> {
+    let common = PathBuf::from(crate::common_text(root));
+    let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
+    let here = canon(root);
+    builder_pool::read(&common)
+        .into_iter()
+        .find(|t| canon(&t.tree) == here)
+        .filter(builder_pool::Tree::free)
+        .map(|_| Released { common })
+}
+
+/// The refusal, before anything is written, where no branch would carry a released tree's filing.
+pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
+    let base = l7r_shared::tiers::hand_in_base(&r.common);
+    (base != Ok(Base::Staged)).then(|| {
+        reply(
+            String::new(),
+            format!(
+                "task-add: refused - nothing written: {} is a pool tree no task holds (its hand-in done), and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the clone: make task-add F={number} TITLE=\"...\" in {}\n",
+                root.display(),
+                l7r_shared::tiers::clone_of(&r.common).display()
+            ),
+            2,
+        )
+    })
+}
+
+/// The filing `tid` of `d` committed in the released tree `root` and filed onto `staging`; `said` is the filing's own reply.
+pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply {
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let number = name.split('-').next().unwrap_or_default();
+    let paths: Vec<String> = ["tasks.md", "plan.md"]
+        .iter()
+        .map(|f| d.join(f).to_string_lossy().into_owned())
+        .collect();
+    let msg = format!(
+        "{number} {tid} filed from the pool tree {} after its hand-in (464 T147)",
+        root.file_name().unwrap_or_default().to_string_lossy()
+    );
+    let mut args = vec!["commit", "-q", "-m", &msg, "--"];
+    args.extend(paths.iter().map(String::as_str));
+    git(root, &["add", "--", &paths[0], &paths[1]]);
+    if git(root, &args).0 != Some(0) {
+        said.stderr.push_str(&format!("task-add: {tid} is written but NOT committed in {} - commit its tasks.md and plan.md there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)\n", root.display()));
+        said.code = 1;
+        return said;
+    }
+    let exe = env("L7R_GATE_BIN")
+        .map(PathBuf::from)
+        .or_else(|| std::env::current_exe().ok())
+        .unwrap_or_default();
+    let ran = Command::new(&exe)
+        .args(["land", "--file-onto-staging", "HEAD"])
+        .current_dir(root)
+        .output();
+    let (code, out) = ran.map_or_else(
+        |e| (2, format!("{} could not run: {e}\n", exe.display())),
+        |o| {
+            (
+                o.status.code().unwrap_or(2),
+                format!(
+                    "{}{}",
+                    String::from_utf8_lossy(&o.stdout),
+                    String::from_utf8_lossy(&o.stderr)
+                ),
+            )
+        },
+    );
+    said.stdout.push_str(&format!(
+        "task-add: {tid} committed in the released pool tree {} (464 T147)\n",
+        root.display()
+    ));
+    if code == 0 {
+        said.stdout.push_str(&out);
+    } else {
+        said.stderr.push_str(&format!("{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)\n", root.display()));
+        said.code = 1;
+    }
+    said
+}

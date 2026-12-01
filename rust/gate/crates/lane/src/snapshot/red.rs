@@ -39,7 +39,7 @@ use l7r_gate_land::land::eject_revert::{eject, Ejected, Ejection};
 use l7r_shared::lane_log::{ejected, write};
 use serde_json::{json, Value};
 
-use super::{line, Tier, RED};
+use super::{line, Tier, RED, REPORTED, REPORTED_STEPS};
 use crate::attribute::{self, Change, Red, Verdict};
 use crate::log;
 use crate::tripwire::{self, Trip};
@@ -164,7 +164,9 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     ));
     let changes = changes(snap.tree, snap.chain, &lane, &hand_ins);
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    let reds = attribute::reds(&events(t.common), snap.span, snap.tree, &output);
+    let mut reds = attribute::reds(&events(t.common), snap.span, snap.tree, &output);
+    // a reported check's red is placed on no change (464 T150)
+    reds.retain(|r| !REPORTED_STEPS.iter().any(|s| r.of_step(s)));
     let verdict = attribute::attribute(&reds, &changes);
     let how = match &verdict {
         Verdict::Placed(_) => "record",
@@ -324,7 +326,8 @@ fn prefix(t: &Tier, snap: &Snap, spans: &[Span], k: usize) -> Result<(bool, Path
     let mut code = 0;
     for target in t.checks {
         let c = (t.make)(&tree, target, &attempt);
-        if c != 0 {
+        // a reported check's red turns no prefix red (464 T150): the bisection would charge it to the first change that runs it
+        if c != 0 && !REPORTED.contains(&target.as_str()) {
             red.push(target.clone());
             if code == 0 {
                 code = c;
