@@ -101,10 +101,9 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(
         said.stdout.contains("committed as") && said.stdout.contains("is free (9001 T01 released)")
     );
-    let brief = said
-        .stdout
-        .find("  1. no next dispatch named: specs/9001-x/queue.txt: ")
-        .unwrap();
+    // 470 T17: the feature has no queue.txt - step 1 is the policy's ranking, never a missing-file error
+    assert!(!said.stdout.contains("No such file"), "{}", said.stdout);
+    let brief = said.stdout.find("  1. ").unwrap();
     assert!(brief < said.stdout.find(&carry).unwrap());
     // 451 T450: the landing carries the commit; make carry is named for a carry by hand or a stopped one
     let land = format!("  2. make land F=9001 T=\"T01\" NOTE=\"<what was verified>\" - it carries this commit first (by hand, or where a carry stopped: {carry})\n");
@@ -682,9 +681,23 @@ fn the_next_dispatch_prefers_performance_work_of_any_queue() {
     std::fs::remove_file(root.join("specs/9002-y/queue.txt")).unwrap();
     std::fs::remove_file(root.join("specs/9001-x/queue.txt")).unwrap();
     let next = crate::builder_queue::dispatch(&p, "9001");
-    assert!(next.starts_with("no next dispatch named: specs/9001-x/queue.txt: No such file or directory (os error 2) - make queue-add T=<task(s)> KIND=<kind> F=9001 starts the queue\n"), "{next}");
-    let pick = "\n     make builder-brief T=T05 F=9002 KIND=fix   (9002 T05, open in specs/9002-y/tasks.md with no queue line: the scheduling policy's pick - ";
-    assert!(next.contains(pick), "{next}");
+    // 470 T17: a feature with no queue.txt is no error - the policy's pick (here an unlisted task) is step 1 itself, and no
+    // missing-file error is printed
+    let pick = "make builder-brief T=T05 F=9002 KIND=fix   (9002 T05, open in specs/9002-y/tasks.md with no queue line: the scheduling policy's pick - ";
+    assert!(next.starts_with(pick), "{next}");
+    let clean = !next.contains("No such file") && !next.contains("no next dispatch named");
+    assert!(clean, "{next}");
+    // and nothing ranked to hand out either: said as no next dispatch, by make builder-next's ranking, still no missing-file error
+    put(
+        &root,
+        "specs/9002-y/tasks.md",
+        "- [x] T05 [perf] split the suite\n- [x] T06 [perf] the faster gate\n",
+    );
+    put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
+    let next = crate::builder_queue::dispatch(&p, "9001");
+    let none = "no next dispatch: the scheduling policy ranks no work free to hand out, and feature 9001 has no queue.txt (make builder-next F=9001 names what each feature waits on)\n";
+    assert!(next.starts_with(none), "{next}");
+    assert!(!next.contains("No such file"), "{next}");
 }
 
 /// What `make land` carries (451 T397 part (c)): the landed tasks' done commits HEAD lacks, each once - two tasks of one bundle

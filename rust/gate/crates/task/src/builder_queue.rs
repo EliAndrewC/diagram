@@ -344,7 +344,8 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str) -> Said {
 
 /// THE NEXT DISPATCH, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over EVERY queue, repair and
 /// unlisted task of the clone ([`said`], the done task's own feature preferred at the policy's step 3), with what it passed over; or
-/// why there is none: no entry to hand out, or the feature's queue missing or malformed (never a refusal: the tree is committed).
+/// why there is none: no entry to hand out, the feature's queue malformed or its directory missing (never a refusal: the tree is
+/// committed). A feature with no queue.txt is no error (470 T17): the pick is named alone, or with none a plain line.
 pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
@@ -359,7 +360,17 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
         }
     };
     let own = r.boards.iter().find(|b| b.key == key);
-    if own.is_none() {
+    // 470 T17: a feature with no queue.txt is no error - the policy ranks its open work unlisted (470 T16), so step 1 is the
+    // ranking's pick as make builder-next names it, and with none a plain line; never the missing file's OS error
+    let unqueued =
+        own.is_none() && feature_dir(&p.clone, &key).is_some_and(|d| !d.join("queue.txt").exists());
+    if unqueued && s.pick.is_none() {
+        let _ = writeln!(
+            out,
+            "no next dispatch: the scheduling policy ranks no work free to hand out, and feature {key} has no queue.txt (make builder-next F={key} names what each feature waits on)"
+        );
+    }
+    if own.is_none() && !unqueued {
         let why = boards(p, feature).err().unwrap_or_default();
         let pad = lead(&out);
         let _ = writeln!(

@@ -537,14 +537,13 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
         "{}",
         alone.stderr
     );
-    // builder-done's step 1: with no queue the repair still, the missing queue said first
+    // builder-done's step 1: with no queue the repair still, the missing queue no error (470 T17)
     let p = crate::builder_tree::pool(&root).unwrap();
     let step = super::dispatch(&p, "9001");
     let rest = rest.replace("  repair", "     repair");
     let line =
         format!("{r1}   ({about}: the scheduling policy's pick - an owed repair (r1) of the lane, its batch's critical path, first of all, then feature 9001 (share))\n{rest}");
-    assert!(step.starts_with("no next dispatch named: "), "{step}");
-    assert!(step.ends_with(&format!("\n     {line}")), "{step}");
+    assert_eq!(step, line);
     // with a queue: the repair first all the same, the queue's entry after it in the ranking
     put(&root, "specs/9001-x/queue.txt", one);
     let step = super::dispatch(&p, "9001");
