@@ -40,7 +40,7 @@ use crate::shape::triple_quoted_spans;
 mod parse;
 mod uses;
 
-use parse::{closing, name, split, trimmed, word, Program};
+use parse::{closing, name, split, top_level, trimmed, word, Program};
 use uses::{chain_read, only_read, tested};
 
 fn re(pattern: &str) -> Regex {
@@ -397,7 +397,13 @@ fn each(
 /// T93's commands, 36 in 27 of the session's, measured 2026-11-21 (`/tmp/t110/scripts/toplevel.py`); its gate a top-level line that
 /// could bind a root.
 fn bound(body: &str) -> Vec<(usize, String)> {
-    if !body.contains("def ") && !body.lines().any(could_root) {
+    // the gate reads a top-level line's statements after a `;` too, as `Program::statements` does (467 T34: `python3 -c "import
+    // sys; r = sys.argv[1]; ..."`, its root rewritten by `argv_rooted`)
+    let could = |line: &str| {
+        let mut parts = line.split(';');
+        parts.next().is_some_and(could_root) || parts.any(|p| could_root(p.trim_start()))
+    };
+    if !body.contains("def ") && !body.lines().any(could) {
         return Vec::new();
     }
     let p = Program::new(body);
@@ -437,8 +443,10 @@ pub fn bound_literals(body: &str) -> Vec<(usize, usize)> {
 /// `def sub(rel, ...)` writing `r / rel`, three files of the clone no event line named): a top-level statement of its own, `NAME =
 /// sys.argv[N]`, `Path(sys.argv[N])` or `pathlib.Path(sys.argv[N])`, its `sys.argv[N]` written as `'<word>'`, the word `argv(N)`
 /// gives - the command's word placed as the walk places a path - so `bound` reads it as a root as it reads a literal. A word that
-/// is no literal's text (a quote, a blank, a backslash), one `argv` cannot give, a statement on one line with others (`;`), and a
-/// root bound any other way are left as written: they fail open, as before.
+/// is no literal's text (a quote, a blank, a backslash), one `argv` cannot give, and a root bound any other way are left as written:
+/// they fail open, as before. A statement is read on the program's mask (`Program::statements`), so one after `;` on a top-level
+/// line is read as one on a line of its own (`python3 -c "import sys; r = sys.argv[1]; ..."`, 467 T34) and a `;` inside a string
+/// splits nothing; a line indented under a block is no top level.
 #[must_use]
 pub fn argv_rooted<'b>(
     body: &'b str,
@@ -448,25 +456,28 @@ pub fn argv_rooted<'b>(
         return body.into();
     }
     let mut out = String::with_capacity(body.len());
-    let mut changed = false;
-    for line in body.split_inclusive('\n') {
-        match argv_root(line).and_then(|(at, len, n)| Some((at, len, argv(n)?))) {
-            Some((at, len, word)) if !word.is_empty() && word.chars().all(in_literal) => {
-                out.push_str(&line[..at]);
-                out.push('\'');
-                out.push_str(&word);
-                out.push('\'');
-                out.push_str(&line[at + len..]);
-                changed = true;
-            }
-            _ => out.push_str(line),
+    let mut done = 0;
+    for (s, e) in Program::new(body).statements((0, body.len())) {
+        let Some((at, len, word)) = top_level(body, s)
+            .then(|| argv_root(&body[s..e]))
+            .flatten()
+            .and_then(|(at, len, n)| Some((s + at, len, argv(n)?)))
+        else {
+            continue;
+        };
+        if !word.is_empty() && word.chars().all(in_literal) {
+            out.push_str(&body[done..at]);
+            out.push('\'');
+            out.push_str(&word);
+            out.push('\'');
+            done = at + len;
         }
     }
-    if changed {
-        out.into()
-    } else {
-        body.into()
+    if done == 0 {
+        return body.into();
     }
+    out.push_str(&body[done..]);
+    out.into()
 }
 
 /// Where a line's `sys.argv[N]` starts, its length and N, where the line is a top-level root's binding from it (`argv_rooted`).

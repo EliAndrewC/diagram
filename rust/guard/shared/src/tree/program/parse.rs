@@ -139,6 +139,14 @@ pub(super) fn split(mask: &str, (from, to): (usize, usize), sep: &[u8]) -> Vec<(
     out
 }
 
+/// Whether a statement starting at `s` stands at the program's top level: its line starts unindented, so one after a `;` on such
+/// a line counts as one at the line's start (467 T34: `python3 -c "import sys; r = ...; ..."` binds its root after a `;`; before it
+/// only a statement at a line's start did), and one indented under a block never does.
+pub(super) fn top_level(text: &str, s: usize) -> bool {
+    let line = text[..s].rfind('\n').map_or(0, |i| i + 1);
+    !text[line..].starts_with([' ', '\t'])
+}
+
 /// The span with the whitespace at its ends dropped, read on the mask, so a comment ends a statement as a blank does.
 pub(super) fn trimmed(text: &str, (from, to): (usize, usize)) -> (usize, usize) {
     let s = &text[from..to];
@@ -154,8 +162,7 @@ impl<'a> Program<'a> {
             roots: Vec::new(),
         };
         for (s, e) in p.statements((0, text.len())) {
-            let at_line = s == 0 || p.mask[..s].ends_with('\n');
-            let Some((n, rhs)) = p.assigned((s, e)).filter(|_| at_line) else {
+            let Some((n, rhs)) = p.assigned((s, e)).filter(|_| top_level(&p.mask, s)) else {
                 continue;
             };
             let value = p.literal(rhs).or_else(|| {

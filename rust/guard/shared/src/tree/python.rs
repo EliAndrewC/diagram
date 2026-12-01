@@ -130,7 +130,9 @@ pub(super) fn program_of<'a>(word: Option<&&str>, programs: &'a [Program]) -> Op
 }
 
 /// The program a Python segment runs with each root it binds from its shell arguments read as the word the command passes, placed
-/// where the walk places a path (467 T06, `program::argv_rooted`): its argv the words after the `-c` program, or after a stdin `-`.
+/// where the walk places a path (467 T06, `program::argv_rooted`): its argv the words after the `-c` program, or after the word past
+/// the interpreter's flags it runs - a stdin `-` (`stdin_dash`) or a script file's path (`script_word`), a flag's own word (`-W x`)
+/// passed over (467 T34).
 pub(super) fn with_argv(
     body: String,
     toks: &[&str],
@@ -139,9 +141,9 @@ pub(super) fn with_argv(
     eff: Option<&str>,
 ) -> String {
     let from = python_c(toks).map(|c| c + 2).or_else(|| {
-        let flags = |t: &&&str| t.starts_with('-') && **t != "-";
-        let at = toks.iter().skip(1).take_while(|t| flags(t)).count() + 1;
-        (toks.get(at) == Some(&"-")).then_some(at + 1)
+        stdin_dash(toks)
+            .or_else(|| script_word(toks))
+            .map(|at| at + 1)
     });
     let after = from.and_then(|f| toks.get(f..)).unwrap_or_default();
     let word = |n: usize| {

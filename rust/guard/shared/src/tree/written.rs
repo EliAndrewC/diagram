@@ -466,10 +466,6 @@ mod tests {
         // an argument the walk cannot bind, or one past the words, places nothing
         assert!(named(&format!("python3 - $UNSET_X <<'EOF'\n{body}EOF")).is_empty());
         assert!(named(&format!("python3 - <<'EOF'\n{body}EOF")).is_empty());
-        assert!(named(&format!(
-            "python3 -W x - {d}/c/rust/gate/crates <<'EOF'\n{body}EOF"
-        ))
-        .is_empty());
         // the reader's own forms: only a root's binding, a whole statement, its word a literal's text
         let arg = |n: usize| (n == 1).then(|| "/r".to_owned());
         let rooted = |b: &str| crate::tree::program::argv_rooted(b, &arg).into_owned();
@@ -482,7 +478,6 @@ mod tests {
             "R = sys.argv[a]\n",
             "R = sys.argv[2]\n",
             "R = sys.argv[1] + 'x'\n",
-            "R = sys.argv[1]; open(R, 'w')\n",
             "  R = sys.argv[1]\n",
             "R = len(sys.argv)\n",
         ] {
@@ -493,6 +488,59 @@ mod tests {
             crate::tree::program::argv_rooted("R = sys.argv[1]", &blank),
             "R = sys.argv[1]"
         );
+    }
+
+    /// 467 T34: a stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`,
+    /// read the root from the program's argument as 467 T06's forms do.
+    #[test]
+    fn a_root_from_the_argument_is_read_past_a_flag_word_and_after_a_semicolon() {
+        let dir = TempDir::new("written-argv-root-t34");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::create_dir_all(dir.path().join("c")).unwrap();
+        std::fs::write(dir.path().join("c/a.rs"), "x").unwrap();
+        let named = |cmd: &str| -> Vec<String> {
+            written(cmd, &d, "")
+                .into_iter()
+                .filter(|p| p.contains("/c/"))
+                .collect()
+        };
+        let want = vec![format!("{d}/c/a.rs")];
+        let body = "import sys\nr = sys.argv[1]\nopen(r + '/a.rs', 'w').write('x')\n";
+        // a literal root after `;` is a root too (it was none: `Program::new` took one at a line's start alone)
+        let lit =
+            format!("import pathlib; r = pathlib.Path('{d}/c'); (r / 'a.rs').write_text('x')");
+        assert_eq!(named(&format!("python3 - <<'EOF'\n{lit}\nEOF")), want);
+        let block = format!("import pathlib\nif 1:\n    a = 1; r = pathlib.Path('{d}/c')\n(r / 'a.rs').write_text('x')\n");
+        assert!(named(&format!("python3 - <<'EOF'\n{block}EOF")).is_empty());
+        assert_eq!(
+            named(&format!("python3 -W x - {d}/c <<'EOF'\n{body}EOF")),
+            want
+        );
+        assert_eq!(
+            named(&format!("python3 -X dev -I - c <<'EOF'\n{body}EOF")),
+            want
+        );
+        let one =
+            "import sys, pathlib; r = pathlib.Path(sys.argv[1]); (r / 'a.rs').write_text('x')";
+        assert_eq!(named(&format!("python3 -c \"{one}\" {d}/c")), want);
+        // the reader's own forms: a statement after `;` on a top-level line, never one inside a block or a string
+        let arg = |n: usize| (n == 1).then(|| "/r".to_owned());
+        let rooted = |b: &str| crate::tree::program::argv_rooted(b, &arg).into_owned();
+        assert_eq!(
+            rooted("R = sys.argv[1]; open(R, 'w')\n"),
+            "R = '/r'; open(R, 'w')\n"
+        );
+        assert_eq!(
+            rooted("import sys; R = Path(sys.argv[1])"),
+            "import sys; R = Path('/r')"
+        );
+        for kept in [
+            "if x:\n    a = 1; R = sys.argv[1]\n",
+            "s = 'a; R = sys.argv[1]'\n",
+            "f(a); R == sys.argv[1]\n",
+        ] {
+            assert_eq!(rooted(kept), kept);
+        }
     }
 
     /// 461 T148: a git write's files, where git runs; a directory it names kept; a merge, a switch and a read name none.

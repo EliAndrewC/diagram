@@ -159,3 +159,31 @@ fn a_script_writes_the_word_its_argv_names() {
         "{short}"
     );
 }
+
+/// 467 T34: a script file's program reads a root it binds from its own arguments as the word the command passes (467 T06's
+/// reading, before it given only to a `-c` program and a stdin `-` one).
+#[test]
+fn a_script_reads_a_root_from_its_own_arguments() {
+    let d = crate::tempdir::TempDir::new("guard-tree-t34");
+    let s = d.display().to_string();
+    let body = "import sys\nr = sys.argv[1]\nopen(r + '/a.rs', 'w').write('x')\n";
+    std::fs::write(d.join("w.py"), body).unwrap();
+    let want = |w: &str| vec![Some(body.replace("sys.argv[1]", &format!("'{w}'")))];
+    assert_eq!(
+        programs(&format!("python3 {s}/w.py /dest"), "/w"),
+        want("/dest")
+    );
+    assert_eq!(
+        programs(&format!("python3 -W x -I {s}/w.py dest"), "/w"),
+        want("/w/dest")
+    );
+    // no word for it, or one the walk cannot bind, leaves the program as written
+    assert_eq!(
+        programs(&format!("python3 {s}/w.py"), "/w"),
+        vec![Some(body.to_owned())]
+    );
+    assert_eq!(
+        programs(&format!("python3 {s}/w.py $UNSET_X"), "/w"),
+        vec![Some(body.to_owned())]
+    );
+}
