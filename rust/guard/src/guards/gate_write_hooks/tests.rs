@@ -670,3 +670,50 @@ fn the_inert_method_blanks_only_what_it_can_read() {
 }
 
 mod shell;
+
+/// 463 T018, RED FIRST (FR-008): in the develop branch layout every tree is nested in the main checkout (`<main>/.worktrees/<role>`,
+/// its `.git` a file), so a write is the NEAREST tree's: a file of the coordinator's tree is no file of the main checkout's gate,
+/// which never sees inside a tree nested in it (git stops at the nested `.git`). The old code took a path under the gated tree's top
+/// for the gated tree's and refused the coordinator's own edits while a `make done` ran in the main checkout. A gate in the lane's
+/// nested tree still holds what lands there, wherever it is sent from - as today's `<clone>-land` does.
+#[test]
+fn in_the_develop_branch_layout_a_write_is_its_nearest_tree_s() {
+    let w = world("layout");
+    let base = w.top.parent().unwrap().join("diagram");
+    let (main, coordinator, land) = crate::guards::finished_run_hooks::tests::layout_trees(&base);
+    for t in [&main, &coordinator, &land] {
+        std::fs::create_dir_all(t.join("scripts/gates")).unwrap();
+        crate::guards::write_executable(
+            &t.join("scripts/gates/l7r-gate.sh"),
+            &format!("#!/bin/sh\n[ -f {}/unseen ]\n", t.display()),
+        );
+    }
+    assert_eq!(top_of(&coordinator.join("a.md")), coordinator);
+    let edit = |file: &Path| json!({"file_path": file, "old_string": "a", "new_string": "b"});
+    let from = |cmd: &str| w.run_from(&coordinator, "Bash", &json!({"command": cmd}));
+    let (co, la) = (coordinator.display(), land.display());
+    // a gate in the main checkout: the coordinator's own tree is its own
+    w.make(70, "/usr/bin/make", "done", &main);
+    let own = w.run_from(&coordinator, "Edit", &edit(&coordinator.join("a.md")));
+    assert_eq!(own, Vec::new());
+    assert_eq!(from(&format!("echo b > {co}/a.md")), Vec::new());
+    assert_eq!(from("git add -A && git commit -qm x"), Vec::new());
+    let into = w.run_from(&coordinator, "Edit", &edit(&main.join("a.md")));
+    assert!(refused(&into, "an Edit of a.md"));
+    std::fs::remove_dir_all(w.proc.join("70")).unwrap();
+    // a gate in the lane's tree: what lands there is held, the coordinator's own tree is not
+    w.make(71, "/usr/bin/make", "done", &land);
+    let into = w.run_from(&coordinator, "Edit", &edit(&land.join("a.md")));
+    assert!(refused(&into, "an Edit of a.md"));
+    assert!(refused(
+        &from(&format!("git -C {la} commit -qm x")),
+        "a git commit or add"
+    ));
+    assert!(refused(
+        &from(&format!("echo b > {la}/a.md")),
+        "a shell write of a.md"
+    ));
+    assert_eq!(from(&format!("echo b > {co}/a.md")), Vec::new());
+    let own = w.run_from(&coordinator, "Edit", &edit(&coordinator.join("a.md")));
+    assert_eq!(own, Vec::new());
+}

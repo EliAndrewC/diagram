@@ -763,3 +763,103 @@ fn a_tree_that_names_no_run_of_its_own_is_told_of_none() {
     assert_eq!(report(&tree, true, 1_000_000_060), None);
     assert_eq!(report(&clone, true, 1_000_000_060), None);
 }
+
+/// THE DEVELOP BRANCH LAYOUT (463 T018), made by git: the main checkout `<base>` holds the common directory, and its trees stand under
+/// `<base>/.worktrees/` - the coordinator's (the registry's reserved entry, which makes the shape `Layout`) and the lane's - each a
+/// `.git` FILE. The main checkout, the coordinator's tree and the lane's.
+pub(crate) fn layout_trees(base: &Path) -> (PathBuf, PathBuf, PathBuf) {
+    use crate::shared::builder_pool::{write, Tree, COORDINATOR};
+    use crate::shared::tool::ask;
+    std::fs::create_dir_all(base).unwrap();
+    let main = base.canonicalize().unwrap();
+    let m = main.display().to_string();
+    let git = |args: &[&str]| assert!(ask(Path::new("/"), "git", args, "").ok(), "{args:?}");
+    git(&["init", "-q", &m]);
+    std::fs::write(main.join("a.md"), "a\n").unwrap();
+    git(&["-C", &m, "add", "-A"]);
+    git(&[
+        "-C",
+        &m,
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "user.name=t",
+        "commit",
+        "-qm",
+        "base",
+    ]);
+    let tree = |role: &str| {
+        let t = main.join(crate::shared::layout::WORKTREES).join(role);
+        git(&[
+            "-C",
+            &m,
+            "worktree",
+            "add",
+            "-q",
+            "--detach",
+            &t.display().to_string(),
+        ]);
+        t.canonicalize().unwrap()
+    };
+    let (coordinator, land) = (tree(COORDINATOR), tree("land"));
+    let entry = Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    write(&main.join(".git"), &[entry]).unwrap();
+    (main, coordinator, land)
+}
+
+/// 463 T018 (FR-008): in the develop branch layout every tree is nested in the main checkout and its `.git` is a file. A run is the
+/// NEAREST tree's, the main checkout's common directory is the one the refusal and the said-once mark are kept under, and the tree's
+/// own marks stay in its own git dir - as today's clone and its `-land` tree have them.
+#[test]
+fn in_the_develop_branch_layout_a_run_is_its_own_tree_s_and_the_common_dir_the_checkout_s() {
+    use crate::shared::layout::{Layout, Shape};
+    let mut w = world("layout");
+    let (main, coordinator, land) = layout_trees(&w.root.join("diagram"));
+    assert_eq!(Layout::of(&coordinator).unwrap().shape(), Shape::Layout);
+    assert_eq!(super::common_of(&coordinator), main.join(".git"));
+    assert_eq!(super::common_of(&land), main.join(".git"));
+    assert_eq!(super::common_of(&main), main.join(".git"));
+    assert_eq!(
+        super::clone_of(&coordinator.display().to_string()),
+        Some(coordinator.clone())
+    );
+    assert_eq!(super::runs::owner(&land.join("a.md")), Some(land.clone()));
+    assert_eq!(super::runs::owner(&main.join("a.md")), Some(main.clone()));
+    // the lane's run is the lane's, never the coordinator's nor the main checkout's that holds both
+    let out = w.root.join("run.log");
+    std::fs::write(&out, "").unwrap();
+    w.add(100, "make", 1, &land, &["make", "done"], Some(&out));
+    w.clone = coordinator.clone();
+    assert!(w.run("Stop").is_empty());
+    w.clone = main.clone();
+    assert!(w.run("Stop").is_empty());
+    // the coordinator's own run refuses its Stop once, the mark in its own git dir
+    w.add(
+        101,
+        "make",
+        1,
+        &coordinator,
+        &["make", "sleeper"],
+        Some(&out),
+    );
+    w.clone = coordinator.clone();
+    assert!(refused(&w.run("Stop")).contains("`make sleeper`"));
+    let own = crate::guards::event_log_hooks::own_git_dir(&coordinator);
+    assert_eq!(own, main.join(".git/worktrees/coordinator"));
+    assert_eq!(
+        std::fs::read_to_string(own.join("live-run.told")).unwrap(),
+        "101"
+    );
+    assert!(!main.join(".git/live-run.told").exists());
+    assert!(w.run("SessionStart").is_empty());
+    // a `.git` file naming no `gitdir:` is its own answer, as before
+    let odd = w.root.join("odd");
+    std::fs::create_dir_all(&odd).unwrap();
+    std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
+    assert_eq!(super::common_of(&odd), odd.join(".git"));
+}

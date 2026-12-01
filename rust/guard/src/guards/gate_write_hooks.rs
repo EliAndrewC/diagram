@@ -256,11 +256,14 @@ fn escaped(event: &Event, session: &Session, cmd: &str) -> Option<Vec<Answer>> {
     }
 }
 
+/// The file's place in the tree `top`, where it is that tree's file: its NEAREST tree is `top` (463 T018). WHY: in the develop
+/// branch layout every tree stands nested in the main checkout (`<main>/.worktrees/<role>`), and a file of a nested tree is none of
+/// the outer tree's gate, which git never reads past the nested `.git`; the path's prefix alone took the coordinator's own edit for a
+/// write into the main checkout's gate.
 fn relative_in(top: &Path, file: &str) -> Option<String> {
-    realpath(Path::new(file))
-        .strip_prefix(realpath(top))
-        .ok()
-        .map(|r| r.to_string_lossy().into_owned())
+    let (file, top) = (realpath(Path::new(file)), realpath(top));
+    let rel = file.strip_prefix(&top).ok()?;
+    (top_of(&file) == top).then(|| rel.to_string_lossy().into_owned())
 }
 
 fn input_field<'a>(event: &'a Event, key: &str) -> &'a str {
@@ -485,7 +488,11 @@ fn shell_write(event: &Event, cmd: &str, c: &Gate) -> Option<String> {
         } else {
             path.strip_prefix(&format!("{top}/"))?
         };
-        if rel == ".git" || rel.starts_with(".git/") {
+        // a path of a tree nested in this one is that tree's (463 T018, `relative_in`)
+        if rel == ".git"
+            || rel.starts_with(".git/")
+            || top_of(&realpath(Path::new(path))) != Path::new(&top)
+        {
             return None;
         }
         let unseen_here = !rel.is_empty()

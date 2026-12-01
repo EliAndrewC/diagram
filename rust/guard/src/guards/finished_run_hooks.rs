@@ -167,6 +167,13 @@ fn clone_of(dir: &str) -> Option<PathBuf> {
     runs::owner(Path::new(dir)).filter(|_| Path::new(dir).is_dir())
 }
 
+/// The git common directory of the tree a run is judged in, asked of the layout resolver (463 T018): `<clone>/.git` today, the main
+/// checkout's `.git` from a tree under `.worktrees/`, whose `.git` is a file. `tree` holds a `.git` (`clone_of`), so the resolver's
+/// walk stops at it; where its `.git` file names no `gitdir:`, the `.git` itself, as before.
+fn common_of(tree: &Path) -> PathBuf {
+    crate::shared::layout::common_dir(tree).unwrap_or_else(|| tree.join(".git"))
+}
+
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, &Ctx::real())
 }
@@ -182,7 +189,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     // A COMPACTION FORGETS WHAT WAS SAID (451 T171): a SessionStart reports nothing; after a compaction, a clear or a resume, the next
     // Stop says the refusal in full
     if event.name == "SessionStart" {
-        let git_dir = crate::guards::event_log_hooks::common_git_dir(&clone);
+        let git_dir = common_of(&clone);
         let said = crate::shared::once::file(&git_dir, &event.input);
         crate::shared::once::forget(said.as_deref(), field(&event.input, "source"));
         return Vec::new();
@@ -206,10 +213,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         let transcript = Path::new(field(&event.input, "transcript_path"));
         let me = field(&event.input, "session_id");
         // AN UNCHANGED REFUSAL IS SAID ONCE (451 T171): in full, then in one line until it changes or a Stop passes without it
-        let said = crate::shared::once::file(
-            &crate::guards::event_log_hooks::common_git_dir(&clone),
-            &event.input,
-        );
+        let said = crate::shared::once::file(&common_of(&clone), &event.input);
         if let Some(refusal) = hold(&clone, c, (transcript, me), &mut lines, &fire) {
             let words = crate::shared::once::say(said.as_deref(), "finished-run", &refusal, c.now);
             return vec![Answer::Refuse(words)];
@@ -357,10 +361,7 @@ fn hold(
         .collect::<Vec<_>>()
         .join("\n");
     fire("blocked", &listed, "run-still-going");
-    Some(refusal(
-        &unwatched,
-        &crate::shared::checks::common_dir(clone),
-    ))
+    Some(refusal(&unwatched, &common_of(clone)))
 }
 
 /// One line for a run that will wake the session, recorded.
@@ -451,4 +452,4 @@ pub(crate) fn with(args: &[String], c: &Ctx) -> Reply {
 }
 
 #[cfg(test)]
-mod tests;
+pub(crate) mod tests;
