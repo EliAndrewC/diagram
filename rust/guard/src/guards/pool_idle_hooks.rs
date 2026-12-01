@@ -170,9 +170,15 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     });
     // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: main unmoved past its ceiling while the lane has work, read once a stop
     let common = clone.join(".git");
-    let stalled = |s: lane_wake::heartbeat::Stall| Lane::Stalled {
-        line: s.line(),
-        clone: clone.to_path_buf(),
+    // GUARD_EDIT_OK: feature 464 T168 - a held stall records its ceiling as shown, so the wait its block asks for stays quiet
+    let stalled = |s: lane_wake::heartbeat::Stall| {
+        // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot
+        // be written costs only the wake the wait then gives
+        let _ = s.record_shown(&common, crate::shared::checks::now());
+        Lane::Stalled {
+            line: s.line(),
+            clone: clone.to_path_buf(),
+        }
     };
     let stall = || {
         lane_wake::heartbeat::stall(

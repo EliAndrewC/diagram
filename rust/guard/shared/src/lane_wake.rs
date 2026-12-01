@@ -88,12 +88,13 @@ fn take(dir: &Path) -> Vec<String> {
     lines
 }
 
-/// The `line` of each `owed` event among `bytes`' lines; a line that does not parse is skipped, as the log's reader skips it.
+/// The `line` of each `owed` event among `bytes`' lines; a line that does not parse is skipped, as the log's reader skips it, and
+/// one written `shown` (464 T168: the Stop rule's block showed it) is passed over.
 fn owed(bytes: &[u8]) -> Vec<String> {
     String::from_utf8_lossy(bytes)
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter(|l| l["event"] == "owed")
+        .filter(|l| l["event"] == "owed" && l[heartbeat::SHOWN] != true)
         .filter_map(|l| l["line"].as_str().map(str::to_owned))
         .collect()
 }

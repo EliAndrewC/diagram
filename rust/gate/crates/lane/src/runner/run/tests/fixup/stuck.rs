@@ -153,3 +153,34 @@ fn a_fix_up_owed_past_the_ceiling_with_no_commit_is_said_again_each_ceiling_and_
         "{line}"
     );
 }
+
+/// 464 T166 (lane-45's f81): a batch that ejected one change before it asked its fix-up, its remaining change then landed on
+/// `origin/main` by another route, ends as superseded naming the ejection that stands - and, its fix-up never briefed, says so of
+/// its tree.
+#[test]
+fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
+    let w = gapped(
+        "lane-fixup-superseded-ejected",
+        "a.txt - lines no test reaches: 3\n",
+    );
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    w.hand_in("461", "T02", "lib/two/x.rs", "x\n");
+    std::fs::write(w.common.join("phase-T02"), PHASE).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(of(&w, "eject").len(), 1);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    land_by_hand(&w, &[&one]);
+    assert_eq!(step(&l), Ok(true));
+    let owed = w.lane().pop().unwrap();
+    assert_eq!(owed["why"], "superseded");
+    let said = owed["line"].as_str().unwrap();
+    assert!(
+        said.contains("nothing landed by the lane, its 1 earlier ejection(s) standing"),
+        "{said}"
+    );
+    assert!(
+        said.contains("its fix-up's tree: no pool tree was briefed for it"),
+        "{said}"
+    );
+}

@@ -37,6 +37,8 @@ pub const HEARTBEAT_S: f64 = 60.0 * 60.0;
 pub const KNOB: &str = "LANE_HEARTBEAT_S";
 /// The `why` of the `owed` line the wait writes for a standing stall, the key - with `main` and `period` - of "said once a ceiling".
 pub const WHY: &str = "heartbeat";
+/// The field of an `owed` line a reader passes over (464 T168): written `true` where the Stop rule's block already showed the line.
+pub const SHOWN: &str = "shown";
 /// The remote-tracking ref whose moves are the lane's progress.
 const MAIN: &str = "refs/remotes/origin/main";
 /// The branch the correctness tier moves (461 plan D16), ahead of main while the lane owes a landing.
@@ -121,7 +123,11 @@ pub fn quiet(common: &Path, now: f64, bound: f64) -> Option<Quiet> {
         return None;
     }
     // the count of whole ceilings, at least one past the test above
-    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    #[allow(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a positive count of whole hours, far inside u64"
+    )]
     let period = (quiet_s / bound).floor() as u64;
     Some(Quiet {
         main,
@@ -154,6 +160,36 @@ impl Stall {
     #[must_use]
     pub fn fields(&self) -> Value {
         json!({"why": WHY, "main": self.quiet.main, "period": self.quiet.period, "line": self.line()})
+    }
+}
+
+impl Stall {
+    /// RECORDED AS SHOWN (464 T168, lane-45's f78): the Stop rule's block shows this line itself, so it writes this ceiling's `owed`
+    /// line marked [`SHOWN`] - keyed as the wait's, by main's tip and the ceiling's count ([`Quiet::said`]) - and the `make lane-wait`
+    /// the block asks for finds the ceiling said and stays quiet until the next one, where it wrote the line, returned at once and
+    /// left the next Stop held again: two extra wakes a stall. A [`SHOWN`] line is never taken by a reader (`super::take_unread`),
+    /// so neither the wait nor the prompt hook shows again what the block showed. Written once a ceiling; `now` in seconds.
+    ///
+    /// # Errors
+    ///
+    /// The lane's log that cannot be written, as a line naming it.
+    pub fn record_shown(&self, common: &Path, now: f64) -> Result<(), String> {
+        if self
+            .quiet
+            .said(&lines_of(&super::dir(common).join(super::FILE)))
+        {
+            return Ok(());
+        }
+        let mut fields = self.fields();
+        fields[SHOWN] = json!(true);
+        #[allow(
+            clippy::cast_possible_truncation,
+            clippy::cast_sign_loss,
+            reason = "the clock's seconds past the epoch, positive and far inside u64"
+        )]
+        let (y, mo, d, h, mi, s) = crate::log::civil(now.max(0.0) as u64);
+        let utc = format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z");
+        crate::lane_log::write::append(common, &utc, "owed", &fields)
     }
 }
 

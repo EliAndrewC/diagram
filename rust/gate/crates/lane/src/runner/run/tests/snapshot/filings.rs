@@ -138,3 +138,25 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
     assert_eq!(landed[FILINGS], json!(2));
     assert_eq!(git(&w.clone, &["rev-parse", "origin/main"]), next);
 }
+
+/// 464 T166 (lane-45's f81): a runner whose tree's tool moved forms no filings batch either - it names the move and leaves develop
+/// ahead for the tree's own build, as it forms no batch of hand-ins (461 T153).
+#[test]
+fn a_runner_whose_tree_s_tool_moved_forms_no_filings_batch() {
+    let w = super::super::outrun::stamped(
+        "lane-snapshot-filings-outrun",
+        r#"{"commit": "bbbbbbbbbbbb2222", "dirty": {}}"#,
+    );
+    w.staged();
+    w.filing("specs/464-z/tasks.md", "- [ ] T01 one\n");
+    let moved = std::cell::RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &now,
+        env: &super::super::outrun::old,
+        moved: &moved,
+    };
+    assert_eq!(step(&l), Ok(false), "{:?}", w.lane());
+    assert!(log::batches(&w.lane()).is_empty(), "{:?}", w.lane());
+    assert!(moved.take().is_some());
+}

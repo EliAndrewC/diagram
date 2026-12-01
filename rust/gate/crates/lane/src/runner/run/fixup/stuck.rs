@@ -171,3 +171,6 @@ pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
         &json!({"batch": b.id, "why": UNBUILT, "at": now, "line": words}),
     )
 }
+
+#[cfg(test)]
+mod tests;

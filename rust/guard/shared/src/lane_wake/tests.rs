@@ -90,3 +90,16 @@ fn a_reader_that_cannot_get_the_lock_takes_nothing() {
     assert!(take_unread(t.path()).is_empty());
     assert!(unread(t.path()));
 }
+
+/// 464 T168: an `owed` line written `shown` - the heartbeat the Stop rule's block already showed - is passed over, never taken; the
+/// mark still moves past it, and the lines around it are taken as ever.
+#[test]
+fn an_owed_line_written_shown_is_never_taken() {
+    let t = TempDir::new("lane-wake-shown");
+    append(t.path(), &owed("lane: before"));
+    let shown = serde_json::json!({"utc": "2026-11-28T03:00:00Z", "event": "owed", "why": "heartbeat", "shown": true, "line": "lane: shown"});
+    append(t.path(), &format!("{shown}\n"));
+    append(t.path(), &owed("lane: after"));
+    assert_eq!(take_unread(t.path()), ["lane: before", "lane: after"]);
+    assert!(!unread(t.path()));
+}

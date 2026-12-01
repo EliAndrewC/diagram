@@ -267,7 +267,7 @@ fn discard(sub: &str, args: &[String]) -> bool {
             let before = args
                 .iter()
                 .position(|a| a == "--")
-                .map_or(&args[..], |k| &args[..k]);
+                .map_or(args, |k| &args[..k]);
             let (ops, _) = git_operands(before, &["-b", "-B", "--orphan"]);
             let dashed = before.len() < args.len();
             match ops[..] {

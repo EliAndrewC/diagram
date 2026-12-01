@@ -773,3 +773,34 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
     let (_d2, fresh, proc2) = stalled_world("fresh", None);
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
 }
+
+/// RED FIRST (464 T168, finding f78): the Stop the stall holds SHOWS its line, so it records that ceiling's `owed` heartbeat line as
+/// shown - keyed by main's tip and the ceiling's count, never taken by a reader - and the `make lane-wait` the block asks for finds
+/// the ceiling said and stays quiet until the next one, where it returned at once and the next Stop was held again (two extra wakes a
+/// stall). Recorded once a ceiling: a second held Stop writes no second line.
+#[test]
+fn a_held_stall_records_its_ceiling_as_shown_so_the_wait_it_asks_for_stays_quiet() {
+    let (_dir, clone, proc) = stalled_world("shown", Some("2026-11-30T12:26:00Z"));
+    let common = clone.join(".git");
+    let said = judge_lane(&stop("done"), Some(&clone), &proc);
+    assert!(matches!(said, Lane::Stalled { .. }), "{said:?}");
+    let log = crate::shared::lane_log::lines_of(&crate::shared::lane_log::write::path(&common));
+    let beats: Vec<&Value> = log.iter().filter(|l| l["why"] == "heartbeat").collect();
+    assert_eq!(beats.len(), 1, "{log:?}");
+    assert_eq!(beats[0]["event"], "owed");
+    assert_eq!(beats[0]["shown"], true);
+    let q = crate::shared::lane_wake::heartbeat::quiet(
+        &common,
+        crate::shared::checks::now(),
+        crate::shared::lane_wake::heartbeat::bound(),
+    )
+    .unwrap();
+    assert!(q.said(&log), "{log:?}");
+    // never taken: the prompt hook and the wait show nothing the block already showed
+    assert!(crate::shared::lane_wake::take_unread(&common).is_empty());
+    // held again with no wait running, the ceiling not written twice
+    let again = judge_lane(&stop("done"), Some(&clone), &proc);
+    assert!(matches!(again, Lane::Stalled { .. }), "{again:?}");
+    let log = crate::shared::lane_log::lines_of(&crate::shared::lane_log::write::path(&common));
+    assert_eq!(log.iter().filter(|l| l["why"] == "heartbeat").count(), 1);
+}

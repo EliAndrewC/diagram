@@ -656,3 +656,19 @@ fn an_audit_register_row_naming_its_file_routes_to_the_change_adding_it() {
         matches!(refusal(&r, &changes), Refusal::Named(named) if named.len() == 1 && named[0].0 == 0)
     );
 }
+
+/// 464 T166 (lane-45's f81): only a crate's red `test` line names crates the correctness tier probes on `develop` alone (464 T103);
+/// a crate's red line of any other step names none.
+#[test]
+fn only_a_crate_s_red_test_line_names_crates_to_probe() {
+    let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+    let events = [
+        phase("test", 101, a, b, "/lane", &["rust/guard"]),
+        phase("format", 1, a, b, "/lane", &["rust/gate"]),
+    ];
+    let found = reds(&events, SPAN, Path::new("/lane"), "");
+    let test = found.iter().find(|r| r.unit.ends_with(" test")).unwrap();
+    assert_eq!(test.tested_crates(), ["rust/guard"]);
+    let format = found.iter().find(|r| r.unit.ends_with(" format")).unwrap();
+    assert!(format.tested_crates().is_empty(), "{found:?}");
+}

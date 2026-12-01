@@ -159,14 +159,16 @@ fn a_crate_develop_does_not_hold_is_probed_green_without_a_run() {
     assert_eq!(of(&w, "probe")[0]["code"], 0);
 }
 
+/// A red `build` (464 T166, lane-45's f81: a `lint` red stood here, which 464 T150 drops before attribution as a reported step, so
+/// the probe's refusal of a red that is no test went untested).
 #[test]
 fn a_red_that_is_no_crate_s_test_is_not_probed() {
     let w = world(
-        "check-develop-lint",
+        "check-develop-build",
         &["crate_b/lib.rs", "crate_b/broken.rs"],
     );
     let one = w.hand_in("crate_b/t1.rs");
-    assert!(stepped_as(&w, "lint"));
+    assert!(stepped_as(&w, "build"));
     assert_eq!(of(&w, "eject")[0]["change"], one.as_str());
     assert_eq!(of(&w, "eject")[0]["why"], "red");
     assert!(of(&w, "probe").is_empty());
