@@ -501,3 +501,46 @@ fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordina
         "no session id"
     );
 }
+
+/// Feature 463 T75: the guard log's name follows `clone_dir` - the claim map's (or the name's) clone while the registry names no
+/// coordinator, the coordinator's tree's own name once it does, for a claimed session and an unnamed one alike; no id, no name.
+#[test]
+fn the_new_layout_names_the_coordinator_s_tree_in_the_guard_log() {
+    let d = scratch("layout-name");
+    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coord, "coordinator");
+    std::fs::create_dir_all(checkout.join(".clones/.session-clones")).unwrap();
+    std::fs::write(
+        checkout.join(".clones/.session-clones/sid-l"),
+        format!("{}/.clones/old-name\n", checkout.display()),
+    )
+    .unwrap();
+    let sd = d.join("sessions");
+    std::fs::create_dir_all(&sd).unwrap();
+    std::fs::write(
+        sd.join("1.json"),
+        r#"{"sessionId": "sid-r", "name": "Renamed One"}"#,
+    )
+    .unwrap();
+    assert_eq!(session(&checkout, &sd, "", "sid-l").name(), "old-name");
+    assert_eq!(session(&checkout, &sd, "", "sid-r").name(), "renamed-one");
+    assert_eq!(session(&checkout, &sd, "", "sid-unnamed").name(), "");
+
+    let entry = crate::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    for id in ["sid-l", "sid-r", "sid-unnamed"] {
+        let s = session(&checkout, &sd, "", id);
+        assert_eq!(s.name(), "coordinator", "{id}: the registry first");
+        assert_eq!(s.clone_dir(), Some(coord.as_path()), "{id}");
+        assert_eq!(s.name(), "coordinator", "{id}: read once, the same");
+    }
+    assert_eq!(session(&checkout, &sd, "", "").name(), "", "no session id");
+}

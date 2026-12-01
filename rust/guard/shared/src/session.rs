@@ -27,6 +27,7 @@ pub struct Session {
     pub sessions_dir: PathBuf,
     main: OnceCell<PathBuf>,
     map: OnceCell<MapEntry>,
+    coordinator: OnceCell<Option<PathBuf>>,
     clone: OnceCell<Option<PathBuf>>,
     named: OnceCell<String>,
     text: OnceCell<Option<String>>,
@@ -65,6 +66,7 @@ impl Session {
             sessions_dir,
             main: OnceCell::new(),
             map: OnceCell::new(),
+            coordinator: OnceCell::new(),
             clone: OnceCell::new(),
             named: OnceCell::new(),
             text: OnceCell::new(),
@@ -119,25 +121,54 @@ impl Session {
     /// The clone's directory name, the guard log's `session_name` - or "" where it does not resolve. Named as `guard_log` named it from
     /// the text `clone-resolve.sh resolve` printed (feature 449 T143): the claim map's text as it stands, its last line and that line's
     /// part after its last `/` (`tail -1`, `${name##*/}`), a byte that is not UTF-8 one character as Python's `surrogateescape` read it,
-    /// and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives.
+    /// and nothing for a map that cannot be read (the script's `cat` failing under `set -e`); else the clone the name gives. Where the
+    /// registry names the coordinator's tree, that tree's own name, as `clone_dir` follows it there (463 T75, D3).
     pub fn name(&self) -> String {
         self.named
-            .get_or_init(|| match self.map_entry() {
-                MapEntry::Text(raw) => {
-                    let mut text: &[u8] = raw;
-                    text = text.strip_suffix(b"\n").unwrap_or(text);
-                    let line = text.rsplit(|b| *b == b'\n').next().unwrap_or_default();
-                    let base = line.rsplit(|b| *b == b'/').next().unwrap_or_default();
-                    let kept: Vec<u8> = base.iter().copied().filter(|b| *b != 0).collect();
-                    crate::log::surrogate_escaped(&kept)
+            .get_or_init(|| {
+                if let Some(c) = self.coordinator() {
+                    return c
+                        .file_name()
+                        .map(|n| n.to_string_lossy().into_owned())
+                        .unwrap_or_default();
                 }
-                MapEntry::Unreadable => String::new(),
-                MapEntry::Absent => self
-                    .canonical()
-                    .and_then(|c| c.file_name().map(|n| n.to_string_lossy().into_owned()))
-                    .unwrap_or_default(),
+                self.claimed_or_named()
             })
             .clone()
+    }
+
+    /// `name`'s answer where the registry names no coordinator: the claim map's last line's base, else the name's clone.
+    fn claimed_or_named(&self) -> String {
+        match self.map_entry() {
+            MapEntry::Text(raw) => {
+                let mut text: &[u8] = raw;
+                text = text.strip_suffix(b"\n").unwrap_or(text);
+                let line = text.rsplit(|b| *b == b'\n').next().unwrap_or_default();
+                let base = line.rsplit(|b| *b == b'/').next().unwrap_or_default();
+                let kept: Vec<u8> = base.iter().copied().filter(|b| *b != 0).collect();
+                crate::log::surrogate_escaped(&kept)
+            }
+            MapEntry::Unreadable => String::new(),
+            MapEntry::Absent => self
+                .canonical()
+                .and_then(|c| c.file_name().map(|n| n.to_string_lossy().into_owned()))
+                .unwrap_or_default(),
+        }
+    }
+
+    /// The coordinator's tree where the registry names one (D3, `Shape::Layout`), read once and shared by `clone_dir` and `name`;
+    /// None with no session id, as both answer nothing without one.
+    fn coordinator(&self) -> Option<&Path> {
+        self.coordinator
+            .get_or_init(|| {
+                if self.id.is_empty() {
+                    return None;
+                }
+                crate::layout::Layout::of(self.main())
+                    .filter(|l| l.shape() == crate::layout::Shape::Layout)
+                    .map(|l| l.coordinator())
+            })
+            .as_deref()
     }
 
     /// The claim map's entry for this session, read once.
@@ -181,10 +212,8 @@ impl Session {
             return None;
         }
         // the registry's word first (D3): once step 8 names the coordinator's tree, a session needs no particular name (US1)
-        if let Some(l) = crate::layout::Layout::of(self.main()) {
-            if l.shape() == crate::layout::Shape::Layout {
-                return Some(l.coordinator());
-            }
+        if let Some(c) = self.coordinator() {
+            return Some(c.to_path_buf());
         }
         if let MapEntry::Text(raw) = self.map_entry() {
             if let Ok(c) = std::str::from_utf8(raw) {
