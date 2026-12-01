@@ -426,3 +426,34 @@ fn builder_reuse_reads_fresh_or_warm_and_anything_else_is_refused() {
     assert_eq!((done.from.as_str(), done.to.as_str()), ("hot", "warm"));
     assert!(describe(t.path()).contains("  builder-reuse      warm "));
 }
+
+/// Feature 463 T003 (D2, FR-006): once the registry names the coordinator's tree, the switch record is read from it - not from the
+/// common directory's parent, which in the develop branch layout is the main checkout `/diagram`.
+#[test]
+fn the_new_layout_reads_the_switch_record_from_the_coordinator_s_tree() {
+    let t = TempDir::new("tiers-layout");
+    let checkout = t.path().canonicalize().unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    write(
+        &coord,
+        &json!({HAND_IN_BASE: {"state": "staged"}}).to_string(),
+    );
+    write(
+        &checkout,
+        &json!({HAND_IN_BASE: {"state": "origin"}}).to_string(),
+    );
+    // before the registry names it: today's answer, the common directory's parent
+    assert_eq!(clone_of(&common), checkout);
+    assert_eq!(hand_in_base(&common).unwrap(), Base::Origin);
+    let entry = crate::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(clone_of(&common), coord);
+    assert_eq!(hand_in_base(&common).unwrap(), Base::Staged);
+}

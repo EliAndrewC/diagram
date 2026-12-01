@@ -89,11 +89,19 @@ impl Session {
                     .map(Path::to_path_buf)
             });
             match top {
-                Some(t) => t
-                    .to_string_lossy()
-                    .split("/.clones/")
-                    .next()
-                    .map_or(t.clone(), PathBuf::from),
+                // the layout resolver's main checkout (463 T003, D2): the common directory's parent cut at `/.clones/` today, the
+                // checkout itself for a tree `<checkout>/.worktrees/<role>`; a `.git` naming no common directory is cut as before
+                Some(t) => crate::layout::Layout::of(&t)
+                    .filter(|l| l.common().is_dir())
+                    .map_or_else(
+                        || {
+                            t.to_string_lossy()
+                                .split("/.clones/")
+                                .next()
+                                .map_or(t.clone(), PathBuf::from)
+                        },
+                        |l| l.main_checkout(),
+                    ),
                 // no work tree: the tree the guard runs from, as `derive_main` fell back to the script's own (`shared::env`: a test
                 // reads its own environment, never a session's exported tree, feature 451 T32)
                 None => crate::env::opt("L7R_GUARD_TREE")
@@ -102,7 +110,8 @@ impl Session {
         })
     }
 
-    /// The session's clone, or None where it does not resolve (`resolve`).
+    /// The session's clone, or None where it does not resolve (`resolve`): the registry's coordinator tree first, the claim map and
+    /// the session's name only where the registry names none (463 T003, D3).
     pub fn clone_dir(&self) -> Option<&Path> {
         self.clone.get_or_init(|| self.resolve()).as_deref()
     }
@@ -170,6 +179,12 @@ impl Session {
     fn resolve(&self) -> Option<PathBuf> {
         if self.id.is_empty() {
             return None;
+        }
+        // the registry's word first (D3): once step 8 names the coordinator's tree, a session needs no particular name (US1)
+        if let Some(l) = crate::layout::Layout::of(self.main()) {
+            if l.shape() == crate::layout::Shape::Layout {
+                return Some(l.coordinator());
+            }
         }
         if let MapEntry::Text(raw) = self.map_entry() {
             if let Ok(c) = std::str::from_utf8(raw) {

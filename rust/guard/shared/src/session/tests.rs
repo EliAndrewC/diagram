@@ -425,3 +425,79 @@ fn a_transcript_that_cannot_be_read_ends_the_lookup() {
     let d = scratch("unreadable");
     assert!(last_title(&mut std::fs::File::open(&*d).unwrap(), 8).is_err());
 }
+
+/// A worktree at `tree` of the repository whose common directory is `common` (`gitdir` and `commondir`, as git writes them).
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// Feature 463 T003 (D2, D3): in the develop branch layout a tree is `<checkout>/.worktrees/<role>`, so the mirror is the common
+/// directory's parent, never the tree's top; and once the registry names the coordinator's tree, the name routing answers it
+/// before the claim map.
+#[test]
+fn the_new_layout_s_mirror_is_the_checkout_and_its_clone_the_registry_s_coordinator() {
+    let d = scratch("layout");
+    let checkout = std::fs::canonicalize(&*d).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coord, "coordinator");
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    std::fs::create_dir_all(b1.join("rust")).unwrap();
+    let mut s = Session::from_input(&json!({"cwd": b1.join("rust").to_string_lossy()}));
+    s.main_seam = None;
+    assert_eq!(
+        s.main(),
+        checkout.as_path(),
+        "the checkout, not the tree's top"
+    );
+    // a `.git` naming no common directory that stands (gone, or of no form): the top cut at `/.clones/`, as before
+    for body in ["gitdir: /no/such/gitdir\n", "junk\n"] {
+        let odd = checkout.join(".clones/odd");
+        std::fs::create_dir_all(&odd).unwrap();
+        std::fs::write(odd.join(".git"), body).unwrap();
+        let mut o = Session::from_input(&json!({"cwd": odd.to_string_lossy()}));
+        o.main_seam = None;
+        assert_eq!(o.main(), checkout.as_path(), "{body}");
+    }
+
+    // a claim map naming another clone: it answers while the registry names no coordinator
+    std::fs::create_dir_all(checkout.join(".clones/.session-clones")).unwrap();
+    std::fs::write(
+        checkout.join(".clones/.session-clones/sid-l"),
+        format!("{}/.clones/old-name\n", checkout.display()),
+    )
+    .unwrap();
+    let before = session(&checkout, &d.join("none"), "", "sid-l");
+    assert_eq!(
+        before.clone_dir(),
+        Some(checkout.join(".clones/old-name").as_path())
+    );
+    let entry = crate::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[entry]).unwrap();
+    let after = session(&checkout, &d.join("none"), "", "sid-l");
+    assert_eq!(
+        after.clone_dir(),
+        Some(coord.as_path()),
+        "the registry first"
+    );
+    // a session with no name at all: still the coordinator's tree, as no name is needed once step 8 has run
+    let unnamed = session(&checkout, &d.join("none"), "", "sid-unnamed");
+    assert_eq!(unnamed.clone_dir(), Some(coord.as_path()));
+    assert!(
+        session(&checkout, &d.join("none"), "", "")
+            .clone_dir()
+            .is_none(),
+        "no session id"
+    );
+}

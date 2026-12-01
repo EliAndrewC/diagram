@@ -186,10 +186,12 @@ pub fn knob(name: &str) -> Result<&'static Knob, String> {
     }
 }
 
-/// The clone a git common directory belongs to: the main worktree, whose `dev/switches.json` is the record every tree reads.
+/// The tree whose `dev/switches.json` is the record every tree of the repository whose git common directory is `common` reads: the
+/// layout resolver's switch home (463 T003, D2) - the common directory's parent today (the clone), the coordinator's tree once the
+/// registry names it, never the main checkout `/diagram` (FR-006).
 #[must_use]
 pub fn clone_of(common: &Path) -> PathBuf {
-    common.parent().unwrap_or(common).to_path_buf()
+    crate::layout::Layout::from_common(common).switch_home()
 }
 
 /// The record's file parsed: an empty object where there is none.
@@ -311,26 +313,11 @@ pub fn review_tier(common: &Path) -> Result<ReviewTier, String> {
     })
 }
 
-/// The git common directory of the tree holding `path`, found from the files alone - `.git` a directory, or a worktree's `.git`
-/// file naming its git directory, whose `commondir` names the common one - so a reader on a gate's or a hook's path spawns no git.
+/// The git common directory of the tree holding `path`, found from the files alone - the layout resolver's
+/// [`common_dir`](crate::layout::common_dir) (463 T003), so a reader on a gate's or a hook's path spawns no git.
 #[must_use]
 pub fn common_of(path: &Path) -> Option<PathBuf> {
-    let found = path
-        .ancestors()
-        .map(|a| a.join(".git"))
-        .find(|g| g.exists())?;
-    if found.is_dir() {
-        return Some(found);
-    }
-    let text = std::fs::read_to_string(&found).ok()?;
-    let named = Path::new(text.trim().strip_prefix("gitdir:")?.trim());
-    let dir = found.parent()?.join(named);
-    // `commondir` is relative (`../..`): resolved, so [`clone_of`]'s parent is the main worktree and not `.git/worktrees`
-    let common = match std::fs::read_to_string(dir.join("commondir")) {
-        Ok(common) => dir.join(common.trim()),
-        Err(_) => dir,
-    };
-    Some(common.canonicalize().unwrap_or(common))
+    crate::layout::common_dir(path)
 }
 
 /// THE REVIEW TIER OF THE TREE HOLDING `path`, as every reader of 461 T173 asks it (the plan gate, `make decide`, the tick's plan
