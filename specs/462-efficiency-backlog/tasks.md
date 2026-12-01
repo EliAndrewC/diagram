@@ -260,3 +260,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T629 [bugfix] builders hand in spec-lint reds that only push-checks finds: 358 T05 left 3 and 358 T01 left 11 unlabeled figures in specs/358-*/research.md (2026-12-01), each stalling a lane batch's first pass (462 T627). make builder-checks runs spec-lint --delta on the spec files the hand-in touches (seconds, not lint - the GM's no-lint ruling stands), its findings named before the hand-in
       research: rendering
+- [ ] T630 [bugfix] make feature-report WRITE=1 splits a large report into specs/<f>/report/*.md parts that report.md links, but leaves the parts untracked for the session to add by hand: 461's two parts sat uncommitted from 2026-12-01 01:54Z to ~12:00Z, report.md's links broken on main. WRITE=1 prints every file it wrote, and file-staged takes report.md and its report/ parts as the session's own
+      research: rendering
