@@ -9,7 +9,8 @@
 //!    `scripts/sync-with-main.sh done`, as before), outside the clone's own tree (a pool tree hands in by `make builder-done`), on
 //!    unfinished work (`unfinished::refusals_sparing`, the tick's staged archive writes spared) or where `staging` does not exist;
 //! 2. the clone's tracked changes to the coordinator's own files (a feature's `tasks.md` and `request.md`, the reviewer notes, the
-//!    review ledger: `l7r_shared::coordinator`, 462 T626), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
+//!    review ledger: `l7r_shared::coordinator`, 462 T626; a plan.md whose only change is the sections `make task-add` wrote beside
+//!    the boxes filed: `sections`, 462 T628), the tick's staged archive writes (`specs/*/archive/**`, `plan-done.md`,
 //!    `tasks-done.md`: 464 T81 stages them, 464 T95 lets them through step 1, where any other staged path still refuses), and the
 //!    paths `FILES` names, new or tracked, committed on its HEAD as `MSG` (refused with none given); any other changed path - a
 //!    dispatched agent's draft in the same clone - is left as it stands and named in one notice line, and steps 3 to 5 then run in a
@@ -152,7 +153,8 @@ fn named(path: &str, files: &[String]) -> bool {
 type Committed = (bool, Vec<String>);
 
 /// Step 2 (462 T626): of the clone's tracked changes, the coordinator's own ([`l7r_shared::coordinator::kept_path`]: a feature's
-/// `tasks.md` and `request.md`, the reviewer notes, the review ledger), the tick's staged archive writes and the paths `files`
+/// `tasks.md` and `request.md`, the reviewer notes, the review ledger; and a plan.md whose only change is the sections `make task-add`
+/// wrote, [`sections`], 462 T628), the tick's staged archive writes and the paths `files`
 /// names, committed on HEAD as `msg`; any other changed path left as it stands, named. Before 462 T626 a `git add -u` took every
 /// tracked change, and swept a dispatched spec-amend's half-written 346 spec.md into the session's commit 875c1b0ab6
 /// (2026-12-01).
@@ -162,12 +164,15 @@ fn committed(
     files: &[String],
 ) -> Result<Result<Committed, String>, String> {
     let changed = git(tree, &["diff", "--no-renames", "--name-only", "-z"])?.1;
-    let (mine, left): (Vec<String>, Vec<String>) = changed
-        .split('\0')
-        .map(str::trim)
-        .filter(|p| !p.is_empty())
-        .map(str::to_owned)
-        .partition(|p| coordinator::kept_path(p) || named(p, files));
+    let (mut mine, mut left) = (Vec::new(), Vec::new());
+    for p in changed.split('\0').map(str::trim).filter(|p| !p.is_empty()) {
+        // a plan.md whose only change is the sections task-add wrote beside the boxes filed (462 T628)
+        if coordinator::kept_path(p) || named(p, files) || sections::task_add_s(tree, p)? {
+            mine.push(p.to_owned());
+        } else {
+            left.push(p.to_owned());
+        }
+    }
     let staged = git(tree, &["diff", "--cached", "--quiet"])?.0 != 0;
     if mine.is_empty() && files.is_empty() && !staged {
         return Ok(Ok((false, left)));
@@ -450,6 +455,8 @@ pub fn cli(tree: &Path) -> Reply {
         .collect();
     file(tree, &msg, &files, None)
 }
+
+mod sections;
 
 #[cfg(test)]
 mod tests;
