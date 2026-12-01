@@ -278,3 +278,30 @@ echo "$4 $5: no current CLEAR verdict"; exit 1"#,
     let mark = refused(&none, "999-x T2: decide first (the mark's)");
     assert!(mark, "{none:?}");
 }
+
+/// A repository path is read whole in either layout (463 T016, plan D2): a clone's tree `/diagram/.clones/<name>/` today, a tree of
+/// the develop branch layout `/diagram/.worktrees/<role>/`, the main checkout's own.
+#[test]
+fn a_repository_path_is_read_whole_in_either_layout() {
+    let found = |text: &str| -> Vec<String> {
+        super::REPO_PATHS
+            .find_iter(text)
+            .map_while(Result::ok)
+            .map(|m| m.as_str().to_owned())
+            .collect()
+    };
+    for path in [
+        "/diagram/.clones/diagram-backlog/research/questions/0123-x.html",
+        "/diagram/.worktrees/coordinator/research/questions/0123-x.html",
+        "/diagram/.worktrees/b1/research/sources/010-works-cited/1-key-a.html",
+        "/diagram/research/questions/0123-x.html",
+        "research/questions/0123-x.html",
+    ] {
+        assert_eq!(found(&format!("read {path} now")), vec![path.to_owned()]);
+    }
+    // a tree's name is one component: no deeper directory is taken for it
+    assert_eq!(
+        found("/diagram/.worktrees/a/b/research/q.html"),
+        vec!["research/q.html".to_owned()]
+    );
+}

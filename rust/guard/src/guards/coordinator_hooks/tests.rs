@@ -770,3 +770,78 @@ fn a_shell_write_outside_the_four_files_the_coordinator_keeps_goes_to_a_builder(
         assert!(bash(&clone, &free).is_empty(), "{free}");
     }
 }
+
+/// THE NEW LAYOUT (463 T016, plan D2): the checkout's `.git` is the common directory, the coordinator's tree is the registry's
+/// `<checkout>/.worktrees/coordinator`, its `.git` a gitdir FILE, a builder's tree `b1` beside it (`builders`) - and the main
+/// checkout's own files. Returns the checkout and the coordinator's tree.
+fn layout_world(tag: &str, builders: bool) -> (TempDir, PathBuf, PathBuf) {
+    let dir = TempDir::new(&format!("guard-coordinator-layout-{tag}"));
+    let checkout = dir.path().canonicalize().unwrap().join("diagram");
+    let common = checkout.join(".git");
+    let coord = checkout.join(".worktrees/coordinator");
+    let b1 = checkout.join(".worktrees/b1");
+    for (tree, id) in [(&coord, "coordinator"), (&b1, "b1")] {
+        let gd = common.join("worktrees").join(id);
+        put(&gd.join("commondir"), "../..\n");
+        put(&tree.join(".git"), &format!("gitdir: {}\n", gd.display()));
+    }
+    let mut trees =
+        vec![json!({"tree": coord, "feature": "", "tasks": ["coordinator"], "since": ""})];
+    if builders {
+        trees.push(json!({"tree": b1, "feature": "463", "tasks": ["T16"], "since": ""}));
+    }
+    put(
+        &common.join("builder-pool.json"),
+        &json!({ "trees": trees }).to_string(),
+    );
+    for f in [
+        "specs/463-x/spec.md",
+        "specs/463-x/tasks.md",
+        "rust/guard/src/lib.rs",
+    ] {
+        put(&coord.join(f), "x\n");
+    }
+    put(&b1.join("rust/guard/src/lib.rs"), "x\n");
+    put(&checkout.join("rust/guard/src/lib.rs"), "x\n");
+    (dir, checkout, coord)
+}
+
+#[test]
+fn the_coordinators_tree_of_the_new_layout_is_held_as_the_clone_is() {
+    let (_dir, checkout, coord) = layout_world("held", true);
+    // the session resolves to the registry's coordinator tree (Session's resolver, 463 T003), so the guard judges there
+    let session = Session::with_env(&json!({"session_id": "s1", "cwd": coord}), |_| None);
+    assert_eq!(session.clone_dir(), Some(coord.as_path()));
+    let input = json!({"file_path": coord.join("rust/guard/src/lib.rs"), "old_string": "x", "new_string": "y"});
+    let e = event("Edit", &input, &coord);
+    crate::shared::log::quiet();
+    let got = judge(&e, &session, session.clone_dir(), 1000.0);
+    assert!(refused(&got, "BLOCKED: rust/guard/src/lib.rs"));
+    assert!(refused(
+        &edit(&coord, "specs/463-x/spec.md"),
+        "BLOCKED: specs/463-x/spec.md"
+    ));
+    assert!(edit(&coord, "specs/463-x/tasks.md").is_empty());
+    // a builder's tree and the main checkout are no file of the coordinator's tree
+    for other in [
+        checkout.join(".worktrees/b1/rust/guard/src/lib.rs"),
+        checkout.join("rust/guard/src/lib.rs"),
+    ] {
+        let input = json!({"file_path": other, "old_string": "x", "new_string": "y"});
+        let got = ask(&event("Edit", &input, &coord), &coord, 1000.0);
+        assert_eq!(got, Vec::new(), "{other:?}");
+    }
+    // the permit is kept in the common directory, never under the tree's `.git` file
+    assert!(bash(&coord, "COORDINATOR_EDIT_OK=\"the layout case\" true").is_empty());
+    assert!(checkout.join(".git").join(PERMIT_FILE).is_file());
+    assert_eq!(permit(&coord, 1001.0).as_deref(), Some("the layout case"));
+    assert!(edit(&coord, "rust/guard/src/lib.rs").is_empty());
+}
+
+#[test]
+fn a_registry_holding_only_the_coordinators_tree_is_no_pool() {
+    // the coordinator's own entry is no builder to hand the work to (the rule a clone with no pool passes by)
+    let (_dir, _checkout, coord) = layout_world("alone", false);
+    assert!(edit(&coord, "rust/guard/src/lib.rs").is_empty());
+    assert!(bash(&coord, "echo y > rust/guard/src/lib.rs").is_empty());
+}

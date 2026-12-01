@@ -13,7 +13,9 @@
 //!   whether a call is the main session's.
 //!
 //! WHO IS THE COORDINATOR: a payload with no `agent_id` (as `pool_idle_hooks` and `context_cap_hooks` tell a subagent), in a clone
-//! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). A subagent's every call, a session whose clone does
+//! that resolves and HAS A BUILDER POOL (`shared::builder_pool`'s registry). In the develop branch layout (feature 463) the clone is
+//! the layout resolver's coordinator tree (`<checkout>/.worktrees/coordinator`, `Session`'s answer once the registry names it), its
+//! common directory the checkout's `.git` (`common_of`), and the coordinator's own registry entry is no pool. A subagent's every call, a session whose clone does
 //! not resolve and a clone with no pool pass: a session with no builders has nobody to hand the work to.
 //!
 //! WHAT A WRITE IS: an Edit, Write or `NotebookEdit`'s file, and a Bash command's files as `shared::tree::written` reads them - the
@@ -44,7 +46,7 @@
 //! carry no command), in any Bash command first (`COORDINATOR_EDIT_OK="<reason>" true`), which opens a permit of `PERMIT_SECONDS`
 //! for the session's edits (`<git common dir>/l7r-coordinator-permit.json`); `CARRY_HERE_OK="<reason>"` for (c).
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
@@ -244,9 +246,20 @@ fn now(seam: Option<String>) -> f64 {
     seam.and_then(|n| n.parse().ok()).unwrap_or(clock)
 }
 
+/// The git common directory of the coordinator's tree `clone`, by the layout resolver (463 T016, plan D2): `<clone>/.git` today, the
+/// checkout's `.git` for the develop branch layout's `<checkout>/.worktrees/coordinator`, whose `.git` is a gitdir FILE. A tree with
+/// no `.git` of its own is never resolved upward (463 T004's rule: the walk would reach the mirror's): its `<clone>/.git`, which holds
+/// nothing.
+fn common_of(clone: &Path) -> PathBuf {
+    Some(clone)
+        .filter(|c| c.join(".git").exists())
+        .and_then(crate::shared::layout::common_dir)
+        .unwrap_or_else(|| clone.join(".git"))
+}
+
 /// The reason of the clone's live permit, or None.
 fn permit(clone: &Path, at: f64) -> Option<String> {
-    let store = crate::shared::checks::common_dir(clone).join(PERMIT_FILE);
+    let store = common_of(clone).join(PERMIT_FILE);
     let row: Value = serde_json::from_str(&std::fs::read_to_string(store).ok()?).ok()?;
     let age = at - row["at"].as_f64()?;
     (0.0..PERMIT_SECONDS)
@@ -255,7 +268,7 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
 }
 
 fn grant(clone: &Path, at: f64, why: &str) {
-    let store = crate::shared::checks::common_dir(clone).join(PERMIT_FILE);
+    let store = common_of(clone).join(PERMIT_FILE);
     let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
 }
 
@@ -300,8 +313,12 @@ pub(crate) fn judge(
     if tool && edit_hit.is_none() {
         return Vec::new();
     }
-    // a clone with no builder pool has no builder to hand the work to
-    if crate::shared::builder_pool::read_all(&crate::shared::checks::common_dir(clone)).is_empty() {
+    // a clone with no builder pool has no builder to hand the work to; the coordinator's own entry in the registry (463 T016, the
+    // develop branch layout's switch, D3) is no builder, while the lane's and the correctness tier's trees count, as they did
+    if !crate::shared::builder_pool::read_all(&common_of(clone))
+        .iter()
+        .any(|t| !t.coordinator())
+    {
         return Vec::new();
     }
     let record = |what: &str, detail: &str, rule: &str| {

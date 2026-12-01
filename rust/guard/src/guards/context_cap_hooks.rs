@@ -329,7 +329,7 @@ fn own_cap(
     // ITS HANDOFF, ITS TASK AND ITS PERMIT IN THE SESSION'S CLONE, whatever tree its shell stands in (451 T60, [`seat`])
     let home = seat(clone(), &tree);
     let (root, _, _, task) = filed_at(&with_cwd(input, &home), here, env)?;
-    let dir = common_git_dir(&root).join(HANDOFFS);
+    let dir = common_of(&root).join(HANDOFFS);
     // THE FILES ITS BRIEF NAMES there (451 T352, [`named`]): the exit takes them, and the refusal names the first
     let brief = split::brief(&own);
     let briefed = named::named(&brief, &dir);
@@ -340,7 +340,7 @@ fn own_cap(
     let ti = input.get("tool_input").unwrap_or(&Value::Null);
     let file = field(ti, "file_path");
     // ITS REPORT FILE (464 T104): the stop point's last write, so a builder past the cap or in the band still leaves its report
-    let reports = common_git_dir(&root).join(REPORTS);
+    let reports = common_of(&root).join(REPORTS);
     if ["Write", "Edit", "Read"].contains(&tool)
         && (is_handoff(file, &dir, agent)
             || in_dir_named(file, &briefed)
@@ -479,7 +479,7 @@ fn task_landed(
     let in_force = || {
         let d = dispatch.as_deref()?;
         // a start and its `make task-unstart` read as no start (451 T359)
-        crate::shared::speckit::marks::starts_text(&common_git_dir(root))
+        crate::shared::speckit::marks::starts_text(&common_of(root))
             .lines()
             .filter_map(|l| serde_json::from_str::<Value>(l.trim()).ok())
             .filter(|e| {
@@ -564,7 +564,7 @@ fn task_named(description: &str) -> Option<String> {
 /// The handoff a resumed builder's refusal names: a file its brief names there that is written (451 T352, [`named`]), else one it
 /// wrote ending `<agent>.md`, else the brief's first, else the one the cap would name.
 fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> PathBuf {
-    let dir = common_git_dir(tree).join(HANDOFFS);
+    let dir = common_of(tree).join(HANDOFFS);
     let briefed = named::named(brief, &dir);
     let mine = format!("{agent}.md");
     briefed
@@ -584,6 +584,16 @@ fn handoff_of(tree: &Path, task: Option<&str>, agent: &str, brief: &str) -> Path
         })
         .or_else(|| briefed.first().cloned())
         .unwrap_or_else(|| dir.join(task.map_or_else(|| mine.clone(), |t| format!("{t}-{mine}"))))
+}
+
+/// The git common directory of the tree `root`, where the handoffs, the reports and the task starts are, by the layout resolver (463
+/// T016, plan D2): `<clone>/.git` today, the checkout's `.git` for a tree `<checkout>/.worktrees/<role>`, whose `.git` is a gitdir
+/// FILE. A tree with no `.git` of its own is never resolved upward (463 T004's rule): `event_log_hooks::common_git_dir`'s answer.
+fn common_of(root: &Path) -> PathBuf {
+    Some(root)
+        .filter(|r| r.join(".git").exists())
+        .and_then(crate::shared::layout::common_dir)
+        .unwrap_or_else(|| common_git_dir(root))
 }
 
 /// A name safe to join into a path: letters, digits, `-` and `_`, and not empty.

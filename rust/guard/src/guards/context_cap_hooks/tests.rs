@@ -687,3 +687,57 @@ fn landed(task: &str) -> Said {
 /// RED FIRST, D10's cases: a `SendMessage` to a builder past the cap, or to one whose task has landed since its dispatch or is ticked,
 /// refused; a landing refused or before the dispatch, an open task, a defined agent, passing.
 mod resume;
+
+/// THE NEW LAYOUT (463 T016, plan D2): a builder's tree `<checkout>/.worktrees/b1` and the coordinator's beside it, each `.git` a
+/// gitdir FILE, the checkout's `.git` the common directory. Its handoff and its report are the common directory's, from either
+/// seat - the call's own tree or the session's coordinator tree - and never a path under a tree's `.git` file.
+#[test]
+fn a_builder_of_the_new_layout_hands_off_into_the_common_directory() {
+    let f = Fixture::new("layout", &[call(350_000)], None);
+    let checkout = std::fs::canonicalize(f.dir.path()).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    let tree = |id: &str| {
+        let t = checkout.join(".worktrees").join(id);
+        let gd = common.join("worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(&t).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+        t
+    };
+    let (b1, coord) = (tree("b1"), tree("coordinator"));
+    let handoff = common.join("l7r-handoffs").join(format!("{AID}.md"));
+    let report = common.join("l7r-reports/463-T016.md");
+    let at = |tool: &str, ti: Value| {
+        let mut input = f.input("builder", tool, ti);
+        input["cwd"] = json!(b1);
+        input
+    };
+    let seated = coord.clone();
+    let coordinator = move || Some(seated.clone());
+    for clone in [&no_clone as &dyn Fn() -> Option<PathBuf>, &coordinator] {
+        let judged = |input: &Value| judge(input, Path::new("/"), &none, CONTEXT_CAP_TOKENS, clone);
+        assert_eq!(
+            judged(&at("Bash", json!({"command": "make quick"}))),
+            Some(Said::Refused {
+                agent: AID.to_owned(),
+                tokens: 350_000,
+                handoff: handoff.clone(),
+                code: false
+            })
+        );
+        for file in [&handoff, &report] {
+            let input = at("Write", json!({"file_path": file, "content": "x"}));
+            assert_eq!(
+                judged(&input),
+                Some(Said::Handoff(file.display().to_string()))
+            );
+        }
+        let under_the_file = b1.join(".git/l7r-reports/463-T016.md");
+        let input = at(
+            "Write",
+            json!({"file_path": under_the_file, "content": "x"}),
+        );
+        assert!(matches!(judged(&input), Some(Said::Refused { .. })));
+    }
+}

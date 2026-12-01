@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::checks::handle;
 use crate::shared::escape;
+use crate::shared::layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -53,8 +54,15 @@ static CHECK_BUNDLE_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_BUNDLE_OK
 static CHECK_NOT_OWED_OK: LazyLock<Regex> = LazyLock::new(|| re(r#"CHECK_NOT_OWED_OK="([^"]*)""#));
 static MANIFESTS: LazyLock<Regex> = LazyLock::new(|| re(r#"(/[^\s`"<>)]*MANIFEST\.md)"#));
 static OWED_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^owed-checks: *(.*)$"));
-static REPO_PATHS: LazyLock<Regex> =
-    LazyLock::new(|| re(r#"(?<![\w.-])(?:/diagram(?:/\.clones/[\w.-]+)?/)?research/[^\s`"<>)]+"#));
+/// A repository's research path, read whole with its tree's prefix where it has one: a session clone's `/diagram/.clones/<name>/`
+/// today, a tree of the develop branch layout's `/diagram/.worktrees/<role>/` (463 T016: the layout resolver's two directories).
+static REPO_PATHS: LazyLock<Regex> = LazyLock::new(|| {
+    let trees = [layout::CLONES, layout::WORKTREES].map(|d| d.replace('.', r"\."));
+    re(&format!(
+        r#"(?<![\w.-])(?:/diagram(?:/(?:{})/[\w.-]+)?/)?research/[^\s`"<>)]+"#,
+        trees.join("|")
+    ))
+});
 static QUESTION: LazyLock<Regex> = LazyLock::new(|| re(r"research/questions/(\d{4})-[^/]*\.html$"));
 static WORK_CITED: LazyLock<Regex> =
     LazyLock::new(|| re(r"research/sources/010-works-cited/\d+-([a-z0-9-]+)\.html$"));
