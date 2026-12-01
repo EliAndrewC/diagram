@@ -30,12 +30,9 @@ point; with it (below), 232 figures, the same range and median.
   with one change, its `dist(a, b) < 1e-6` branch no longer ending in `continue`, so the meeting point falls through to
   `line_dist` as both ends of a straight run of no length and into the closing test; run at commit `1db53554c8`, where
   `rust/phases` and `pool/hamlets/kuwabata` are as at `6619053eae`, and removed again). Off by more than `1 ft`: no. Its
-  output differs from `measure/t01-kuwabata-output.txt` in two lines only:
-
-  ```text
-  pond 12 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 228.7]: 43.884 43.884; s1[short 113.5]: no straight run, its meeting point: s1[short 113.5]: 43.884 43.884; s2[long 175.3]: 43.884 43.884; s3[long 190.1]: 43.884 43.884; s4[short 155.1]: 43.884 43.884; s5[short 95.0]: 43.884 43.884;
-  M1 judged (offset ponds): 232 figures, range 43.884..43.884, median 43.884; off by > 1 ft: 0 []; least ponds (PE1): 0 []; sides with no straight run: 1 ["pond 12 side 1 (short, 113.5 ft)"]
-  ```
+  output differs from `measure/t01-kuwabata-output.txt` in two lines only, the pond 12 line and the M1 summary line, both
+  moved verbatim to `measure/t04-meeting-point-output.txt` (358 T08, so the record's prose carries each figure's label and the
+  raw output stays as printed, as 358 T03 did for T01's run).
 
   The changed branch, in place of the source's three lines from `let _ = write!(each, ...` to the closing brace:
 
@@ -595,6 +592,10 @@ already says it was; the fix adds no claim about the world.
 None. No design was dropped on its grounding.
 
 ## R4: the XIII baseline and the VI opening bookend (2026-12-01, T05)
+
+**A record no build used (358 T15, lane-63's f99).** Nothing in 358 builds: FR-003 and FR-006 closed by re-measurement (R1, R2),
+T06 and T07 withdrawn, and T08 restates the claim at `field::polder::ditches` in words only, moving no map. So no build edit had a
+start commit to diff against `6619053eae`, no build read these counts, and R4 is kept as taken, not taken again.
 
 Taken on unmodified code, before any build's first edit: the detached pool tree `diagram-backlog-t270` at develop's tip
 `6619053eae` (staging's tip `6b56ebdb99` differs from it in no file under `rust/`, `l7r/` or `pool/`). T09 and the closing

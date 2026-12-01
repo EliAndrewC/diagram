@@ -1,0 +1,2 @@
+pond 12 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 228.7]: 43.884 43.884; s1[short 113.5]: no straight run, its meeting point: s1[short 113.5]: 43.884 43.884; s2[long 175.3]: 43.884 43.884; s3[long 190.1]: 43.884 43.884; s4[short 155.1]: 43.884 43.884; s5[short 95.0]: 43.884 43.884;
+M1 judged (offset ponds): 232 figures, range 43.884..43.884, median 43.884; off by > 1 ft: 0 []; least ponds (PE1): 0 []; sides with no straight run: 1 ["pond 12 side 1 (short, 113.5 ft)"]
