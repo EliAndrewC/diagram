@@ -75,6 +75,12 @@
       American spellings, hyphens only
       verify: `make rust-test CRATE=rust/phases`; one `make quick` after the whole diff is re-read for convention misses
       verify (the withdrawal for a governed cause): an open box whose title starts "The creek-mouth fix on Kuwabata" is in `specs/358-found-feature280-settlement-reviews-measured-fixed/tasks.md`, with its five research boxes, before T07's box is withdrawn
+- [x] T08 Restate the claim at `field::polder::ditches` (`rust/phases/src/field/polder.rs`) to what is drawn, where T03 records a short creek mouth whose gap no reader sees (plan M3; XIV, 2.36.0)
+      owed only where T03 reads no gap at a mouth R2 records short. Else `make task-withdraw F=358 T=T08 WHY="<T03's outcome>"`.
+      one job: the claim's words only; the code is left alone. It moves no map, so it owes no re-roll and no review of what moved. `make done` covers it.
+      research: rendering
+      American spellings, hyphens only
+      verify: DONE. landed in batch T08+T15: 358 T08 T15 (r101 re-hand): the creek-mouth claim restated to what is drawn - landed by the lane, batch lane-66
 - [x] T09 One re-roll of the pool hamlets with every built fix in, every build's pool half (plan Phase 3, step 1) Withdrawn 2026-12-01: Phase 3 is owed only if Phase 1, T06, T07 or the creek-mouth filing built; none did (FR-003, FR-006 closed by re-measurement, T06 and T07 withdrawn, T08 words only)
       `make maps TIER=hamlets SCOPE=all`, the one re-roll with the fixes in (T05's run of it is the baseline, on unmodified code). Then `make maps-moved`, expected to name Kuwabata alone (plan, Scale/Scope). Any other map it names is diagnosed before the hand-in.
       the pool gate (`make maps`, its pass) green; `make cohort FIELD=mulberry_dike_fishpond`, `make cohort FIELD=polder_grid` and `make seeds` hold R4's pass counts. Where a fix moves a seed's roll, the pass rate does not drop, and each newly failing seed is diagnosed in the closing notes (XIII).
@@ -108,3 +114,6 @@
       research: rendering
       American spellings, hyphens only
       verify: DONE. docs/records/bypass-log.md has no entry during 358 (its last is 2026-11-28). The one gate bypass in the window was the session's direct route (MAIN_PUSH_OK, 2026-12-01 ~10:55Z, main 6619053eae..d53ebc2527, landing 358 T01, T05 and 462 T626 past lane-63's 89-minute stall, 462 T627): justified in retrospect under the GM's standing direct route; it carried T01's 11 unlabeled figures to main, cleared by T03 in lane-64
+- [x] T15 lane-63's tier review f99 (scope): T05 took R4 at 6619053eae ahead of T00's CLEAR and T04's gate. Before the first 358 build edit (T06 or T07), run git diff 6619053eae <the build's start commit> -- rust/phases l7r pool: if anything changed, take R4 again at the start commit; if nothing changed, say so beside R4's commit; if nothing builds, mark R4 a record no build used
+      research: rendering
+      verify: DONE. landed in batch T08+T15: 358 T08 T15 (r101 re-hand): the creek-mouth claim restated to what is drawn - landed by the lane, batch lane-66

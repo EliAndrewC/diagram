@@ -47644,19 +47644,18 @@
  },
  "rust/phases/src/field/polder.rs::ditches#a creek's mouth on the ring canal": {
   "body": "6cc6f4949774cccb",
-  "claim": "a creek's mouth on the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a creek between ponds stops where it meets the ring canal, its end drawn to the ring canal's middle line and no farther, never across it onto the dike's foot - each creek's course stops half its width short of the ring canal's middle line as the lattice places it, so its rounded end reaches about that line, within half a foot short of it or past it where the warped lattice's line and the straight drain part (on Kuwabata's drain, five mouths from 0.441 ft short to 0.326 ft past, measured 2026-12-01, feature 358 T01; the two short mouths read with no gap at 7x and at fit zoom, the cap overlapping the drain's edge, glyph check 2026-12-01, feature 358 T03), inside the ring's water now the ring is no narrower than the creek (#ring-canal-width-dike-pond; every end's far reach inside the ring's far edge over 80 rolled dike-pond blocks, measured 2026-11-24, feature 449 T427) - drawn through to the line, the end of an 8 ft creek stood 4 ft past it, onto the dike's foot (4 of some 2,700 ends over 80 rolled blocks reached the dike's inner face, measured 2026-11-24, feature 449 T420)",
-  "code": "abdf8654add002cf",
+  "claim": "a creek's mouth on the ring canal - polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing: a creek between ponds stops where it meets the ring canal, its end drawn to the ring canal's middle line and no farther, never across it onto the dike's foot - each creek's course stops half its width short of the ring canal's middle line as the lattice places it, so its rounded end reaches about that line, short of it or past it where the warped lattice's line and the straight drain part (on Kuwabata's drain, five mouths from 0.441 ft short to 0.326 ft past, measured 2026-12-01, feature 358 T01; the two short mouths read with no gap at 7x and at fit zoom, the cap overlapping the drain's edge, glyph check 2026-12-01, feature 358 T03), inside the ring's water now the ring is no narrower than the creek (#ring-canal-width-dike-pond; every end's far reach inside the ring's far edge over 80 rolled dike-pond blocks, measured 2026-11-24, feature 449 T427) - drawn through to the line, the end of an 8 ft creek stood 4 ft past it, onto the dike's foot (4 of some 2,700 ends over 80 rolled blocks reached the dike's inner face, measured 2026-11-24, feature 449 T420)",
+  "code": "cea1fbb6208927e0",
   "core": "6d1d1b7cff1e1887",
   "date": "2026-12-01",
-  "note": "§19 records this as a GUESS. Each creek is drawn to the ring canal's middle line: it stops `w/2` short of the line (`short`), so its rounded end reaches the line. The claim states the sub-foot overshoot itself (0.326 ft past), and that end still lies in the ring's water, not on the dike's foot. §18 keeps the ring at least as wide as the creek",
+  "note": "§19 records this as a GUESS (end drawn to the ring canal's middle line and no farther); `short = w / 2.0` on the station span puts the rounded end at about that line; the 0.326 ft overshoot lies inside the ring's water, which is at least the creek's width, and never reaches the dike's foot",
   "pages": {
    "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html": "1a8d2810a9ba7323"
   },
   "reads": "ce1969726ee48761",
   "research": "0640985f1cb092b8",
   "rests": [
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:3daf5360c896ad19",
-   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:425944624bb66aef"
+   "0019-polders-fields-diked-against-the-fluctuating-water-weitian-waju.drawing.html:3daf5360c896ad19"
   ],
   "verdict": "IN-STEP"
  },
