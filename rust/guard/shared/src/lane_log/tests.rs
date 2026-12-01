@@ -529,6 +529,24 @@ fn a_moot_repair_is_named_by_its_moot_line() {
     assert_eq!(mooted(&pool, ""), None);
 }
 
+/// 465 T04: a repair is answered on main by a done line naming it in `repair_of` whose commit main holds - an integrate repair's,
+/// handed nothing in - and by no other line: a hand-in of no repair, a moot line, a done line of another repair or none.
+#[test]
+fn a_repair_is_answered_on_main_by_its_done_commit_on_main() {
+    use super::answered_on_main;
+    let pool = [
+        done("u1", "461 T01", A),
+        json!({"utc": "u2", "event": "done", "detail": "461 T01", "commit": B, "repair_of": "r4"}),
+        json!({"utc": "u3", "event": "moot", "repair_of": "r5", "moot": "its code is on origin/main"}),
+    ];
+    let main = |c: &str| c == B;
+    assert!(answered_on_main(&pool, "r4", main));
+    assert!(!answered_on_main(&pool, "r4", |_: &str| false));
+    assert!(!answered_on_main(&pool, "r5", |_: &str| true));
+    assert!(!answered_on_main(&pool, "r6", |_: &str| true));
+    assert!(!answered_on_main(&pool, "", |_: &str| true));
+}
+
 /// 464 T129: a hand-in's `<feature>:<task>` is that feature's task, a bare id the hand-in's own; a malformed one is left as written.
 #[test]
 fn a_qualified_task_of_a_hand_in_is_read_as_its_own_feature_s() {
