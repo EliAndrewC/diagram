@@ -346,3 +346,48 @@ fn the_engine_edit_question_rides_an_earlier_fresh_gate_call() {
     assert!(crate::shared::tool::ask_gate(&w.root, &launcher, &["warm"], "").ok());
     assert!(refused(&w.edit(&f), "a map review is still running"));
 }
+
+/// 463 T017, the develop branch layout (D2): the main checkout holds the common directory and every tree is
+/// `<checkout>/.worktrees/<role>`, the coordinator's named in its registry; a review reading `.worktrees/review` holds that tree
+/// alone, and the coordinator's tree stays free. RED FIRST: a `.git` file that names no `gitdir:` resolves to no common directory,
+/// so it is no worktree and its review holds every tree; the old `join(".git").exists()` took it for one.
+#[test]
+fn in_the_develop_branch_layout_a_review_holds_its_own_worktree_alone() {
+    let w = world("layout");
+    let checkout = w.root.join("diagram");
+    let common = checkout.join(".git");
+    let tree = |role: &str| {
+        let gd = common.join("worktrees").join(role);
+        let t = checkout.join(".worktrees").join(role);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(&t).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(t.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+        t.canonicalize().unwrap()
+    };
+    let (coord, review) = (tree("coordinator"), tree("review"));
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = crate::shared::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), crate::shared::layout::Shape::Layout);
+    assert_eq!(layout.role_tree("review"), review);
+    w.reviewing("l1", "building-review", &review);
+    let free = w.edit(&coord.join("rust/guard/src/x.rs"));
+    assert!(free.is_empty(), "the coordinator's tree is free: {free:?}");
+    let got = w.edit(&review.join("rust/phases/src/x.rs"));
+    let held = refused(&got, "  running: l1 building-review live");
+    assert!(held, "the worktree the review reads is held: {got:?}");
+    let bare = checkout.join(".worktrees/bare");
+    std::fs::create_dir_all(&bare).unwrap();
+    std::fs::write(bare.join(".git"), "no pointer here\n").unwrap();
+    w.reviewing("l2", "glyph-check", &bare.canonicalize().unwrap());
+    let got = w.edit(&coord.join("x.rs"));
+    let held = refused(&got, "  running: l2 glyph-check live") && !refused(&got, "l1");
+    // a tree whose .git names no git directory is no worktree
+    assert!(held, "{got:?}");
+}

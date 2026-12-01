@@ -493,3 +493,30 @@ fn a_review_armed_in_a_linked_worktree_is_the_clones() {
     assert_eq!(armed(&tree), "building-review");
     assert!(clone.join(".git/escalation-state.json").is_file());
 }
+
+/// 463 T017, the develop branch layout (D2): the escalation state stands in the git common directory the resolver reads - the main
+/// checkout's, where the registry names the coordinator's linked worktree - so an arming in the coordinator's tree is read from the
+/// checkout too. A path with no `.git` above it has no state: it reads as none and an arming there writes nothing.
+#[test]
+fn in_the_develop_branch_layout_the_state_is_the_checkout_s() {
+    let d = world("layout");
+    let (checkout, coord) = crate::guards::linked_worktree(&d);
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&checkout.join(".git"), &[entry]).unwrap();
+    let shape = crate::shared::layout::Layout::of(&coord).map(|l| l.shape());
+    assert_eq!(shape, Some(crate::shared::layout::Shape::Layout));
+    ledger(&coord, "");
+    agent("building-review", "go", &coord);
+    assert_eq!(armed(&checkout), "building-review");
+    assert_eq!(armed(&coord), "building-review");
+    assert!(checkout.join(".git/escalation-state.json").is_file());
+    let nowhere = crate::shared::tempdir::TempDir::new("guard-esc-norepo");
+    assert!(crate::shared::layout::common_dir(&nowhere).is_none());
+    super::arm(&nowhere, "building-review");
+    assert_eq!(armed(&nowhere), "");
+}

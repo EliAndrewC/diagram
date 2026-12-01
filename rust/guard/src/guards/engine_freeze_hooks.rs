@@ -97,7 +97,8 @@ pub(crate) struct Review {
 
 /// The tree a review reads (451 T164): its dispatch prompt's `Review tree: <tree>, a worktree at <commit>` line, the first record of
 /// its transcript; `None` where the prompt names none (a snapshot taken in the clone, a prompt not the tooling's) or the tree named is
-/// not a worktree, so that review holds every tree, as before T175.
+/// not a worktree - no `.git` of its own, or one naming no git directory (463 T017, through `shared::layout`) - so that review holds
+/// every tree, as before T175. The tree is `<clone>-review` today and `<checkout>/.worktrees/review` in the develop branch layout.
 fn review_tree(transcript: &Path) -> Option<PathBuf> {
     let file = std::fs::File::open(transcript).ok()?;
     let first = std::io::BufRead::lines(std::io::BufReader::new(file))
@@ -112,7 +113,9 @@ fn review_tree(transcript: &Path) -> Option<PathBuf> {
             .split_once(", a worktree at ")?
             .0,
     );
-    (tree.is_absolute() && tree.join(".git").exists()).then_some(tree)
+    // a worktree in either layout (463 T017): its own `.git`, a directory or a file the resolver reads a git common directory from
+    let worktree = tree.join(".git").exists() && crate::shared::layout::common_dir(&tree).is_some();
+    (tree.is_absolute() && worktree).then_some(tree)
 }
 
 /// Every unfinished map-review agent of this session.

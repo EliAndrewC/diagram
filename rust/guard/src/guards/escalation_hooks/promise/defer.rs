@@ -100,16 +100,18 @@ fn holds(clone: &Path, rev: &str, commit: &str) -> bool {
 /// THE TASKS OF [`FEATURES`] ALREADY BUILT (461 T241), as `<feature> T<n>`: each whose last hand-in [`on_main::read`] places on
 /// origin/main, staging or develop, and each whose done ref (`refs/l7r/done/<feature>-T<n>`) origin/main or staging holds.
 fn built(clone: &Path) -> BTreeSet<String> {
-    let common = crate::guards::event_log_hooks::common_git_dir(clone);
+    // the pool's log in the git common directory the resolver reads, in either layout (463 T017); none outside a repository
+    let common = crate::shared::layout::common_dir(clone);
     let open_of = |k: &str| {
         FEATURES
             .contains(&k)
             .then(|| open_ids(clone, k))
             .unwrap_or_default()
     };
-    let mut out: BTreeSet<String> = on_main::read(clone, &common, &open_of)
+    let mut out: BTreeSet<String> = common
         .iter()
-        .map(on_main::Owed::name)
+        .flat_map(|c| on_main::read(clone, c, &open_of))
+        .map(|o| o.name())
         .collect();
     let refs = std::process::Command::new("git")
         .arg("-C")
@@ -141,8 +143,10 @@ fn built(clone: &Path) -> BTreeSet<String> {
 
 /// The open, unranked, unbriefed, unbuilt tasks `line` names; `done` the built ones ([`built`]), read at the first open task named.
 fn owed(clone: &Path, line: &str, done: &OnceCell<BTreeSet<String>>) -> Vec<Owed> {
-    let trees =
-        crate::shared::builder_pool::read(&crate::guards::event_log_hooks::common_git_dir(clone));
+    // the registry in the git common directory the resolver reads, in either layout (463 T017)
+    let trees = crate::shared::layout::common_dir(clone)
+        .map(|c| crate::shared::builder_pool::read(&c))
+        .unwrap_or_default();
     let mut out = Vec::new();
     for c in TASK.captures_iter(line).map_while(Result::ok) {
         let id = format!("T{}", c.get(2).map_or("", |m| m.as_str()));

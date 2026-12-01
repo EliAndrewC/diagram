@@ -184,3 +184,46 @@ fn a_task_built_and_on_main_or_staging_is_not_deferred() {
     assert!(got.contains("461 T58") && got.contains("461 T59"), "{got}");
     assert!(!got.contains("461 T237"), "{got}");
 }
+
+/// 463 T017, the develop branch layout (D2): the coordinator works in a linked worktree (its `.git` a FILE) whose tasks.md holds
+/// the boxes, while the pool's registry and log stand in the git common directory the resolver reads - the checkout's, where the
+/// registry names the coordinator's tree. A task a builder's tree holds, or whose hand-in is on origin/main, passes; one neither
+/// is held.
+#[test]
+fn in_the_develop_branch_layout_the_registry_and_log_are_the_checkout_s() {
+    crate::shared::log::quiet();
+    let base = crate::shared::tempdir::TempDir::new("guard-defer-layout");
+    let (checkout, coord) = crate::guards::linked_worktree(&base);
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(coord.join("specs/461-landing-lane")).unwrap();
+    std::fs::write(
+        coord.join("specs/461-landing-lane/tasks.md"),
+        "- [ ] T58 a lane bug\n- [ ] T95 briefed\n- [ ] T237 on main\n",
+    )
+    .unwrap();
+    let tree = |path: PathBuf, task: &str| crate::shared::builder_pool::Tree {
+        tree: path,
+        feature: "461-landing-lane".to_owned(),
+        tasks: vec![task.to_owned()],
+        since: String::new(),
+    };
+    let held = [
+        tree(coord.clone(), crate::shared::builder_pool::COORDINATOR),
+        tree(checkout.join(".worktrees/b1"), "T95"),
+    ];
+    crate::shared::builder_pool::write(&common, &held).unwrap();
+    let layout = crate::shared::layout::Layout::of(&coord).unwrap();
+    assert_eq!(layout.shape(), crate::shared::layout::Shape::Layout);
+    assert_eq!(layout.common(), common.canonicalize().unwrap());
+    let on_main = commit(&coord, "461 T237: the fix");
+    git(&coord, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    std::fs::write(common.join("builder-pool.log"), done("461 T237", &on_main)).unwrap();
+    for last in [
+        "T95 is still open.",
+        "461 T237 is still open: it waits on its tick.",
+    ] {
+        assert_eq!(stop(&coord, last), None, "{last}");
+    }
+    let got = stop(&coord, "T58 is still open.").unwrap();
+    assert!(got.contains("461 T58"), "{got}");
+}

@@ -415,14 +415,15 @@ pub(crate) fn judge_ask(input: &Value, clone: &Path) -> Option<(&'static str, St
         .or_else(|| offers.into_iter().next().map(|o| ("offer", o)))
 }
 
-fn state_path(clone: &Path) -> PathBuf {
-    // the session's, so a linked worktree of the clone keeps it in the common git dir (451 T441)
-    crate::guards::event_log_hooks::common_git_dir(clone).join("escalation-state.json")
+/// The state's file: the session's, so every tree keeps it in the git common directory (451 T441) the resolver reads (463 T017) -
+/// `<clone>/.git` today, the main checkout's `.git` in the develop branch layout; none where no `.git` stands above `clone`.
+fn state_path(clone: &Path) -> Option<PathBuf> {
+    crate::shared::layout::common_dir(clone).map(|c| c.join("escalation-state.json"))
 }
 
 fn read_state(clone: &Path) -> Map<String, Value> {
-    std::fs::read_to_string(state_path(clone))
-        .ok()
+    state_path(clone)
+        .and_then(|p| std::fs::read_to_string(p).ok())
         .and_then(|t| serde_json::from_str(&t).ok())
         .unwrap_or_default()
 }
@@ -440,10 +441,11 @@ fn write_fields(clone: &Path, fields: &[(&str, String)]) {
     for (k, v) in fields {
         state.insert((*k).to_owned(), Value::String(v.clone()));
     }
-    let path = state_path(clone);
-    let tmp = path.with_extension("json.tmp");
-    if std::fs::write(&tmp, Value::Object(state).to_string()).is_ok() {
-        let _ = std::fs::rename(tmp, path);
+    if let Some(path) = state_path(clone) {
+        let tmp = path.with_extension("json.tmp");
+        if std::fs::write(&tmp, Value::Object(state).to_string()).is_ok() {
+            let _ = std::fs::rename(tmp, path);
+        }
     }
 }
 
