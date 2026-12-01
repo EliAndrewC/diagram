@@ -191,8 +191,11 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
         return match owed {
             _ if !enough(&why) => Lane::NoReason,
             Some(o) if !excuses(&why) => Lane::Owed(o.line),
-            // while the stall stands, a claim that the runners will wake the session is refused: no line of theirs has for an hour
-            None if !excuses(&why) => stall().map_or(Lane::Escaped(why), stalled),
+            // while the stall stands, a claim that the runners will wake the session is refused: no line of theirs has for an hour -
+            // unless a lane-wait of the clone runs, which wakes it each ceiling (464 T170, lane-45's f80)
+            None if !excuses(&why) && !waits(proc, clone) => {
+                stall().map_or(Lane::Escaped(why), stalled)
+            }
             _ => Lane::Escaped(why),
         };
     }

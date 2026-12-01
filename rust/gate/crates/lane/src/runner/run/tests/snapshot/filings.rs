@@ -132,7 +132,7 @@ fn a_filings_push_that_fails_ends_its_batch_said_once_and_the_mirror_is_refreshe
         .lane()
         .into_iter()
         .filter(|x| x["event"] == "landed")
-        .last()
+        .next_back()
         .unwrap();
     assert_eq!(landed["mirror"], true, "{landed}");
     assert_eq!(landed[FILINGS], json!(2));

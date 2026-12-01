@@ -71,16 +71,17 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_stands_naming_what_it_waits_
         ]
     );
     let line = s.line();
-    assert!(
-        line.starts_with(&format!(
-            "lane: origin/main ({}) has not moved for 122 minutes",
-            &main[..10]
-        )),
-        "{line}"
+    let head = format!(
+        "lane: origin/main ({}) has not moved for 122 minutes",
+        &main[..10]
     );
-    assert!(
-        line.contains("develop 2 commit(s) ahead of origin/main; the runner is not running"),
-        "{line}"
+    assert_eq!(line.get(..head.len()), Some(head.as_str()));
+    let waits = line
+        .split_once("it waits on: ")
+        .and_then(|(_, r)| r.split(" - ").next());
+    assert_eq!(
+        waits,
+        Some("develop 2 commit(s) ahead of origin/main; the runner is not running")
     );
     // its owed line's key, said once a ceiling
     let f = s.fields();
@@ -120,4 +121,52 @@ fn no_origin_main_says_nothing() {
     assert_eq!(quiet(t.path(), 1e12, 3600.0), None);
     git(t.path(), &["init", "-q"]);
     assert_eq!(quiet(t.path(), 1e12, 3600.0), None);
+}
+
+/// A waiting hand-in `origin/main` does not contain stands as work, one it contains does not; a standing hold is named beside it.
+#[test]
+fn a_waiting_hand_in_main_lacks_stands_and_a_hold_is_named_beside_it() {
+    let t = TempDir::new("heartbeat-hand-in");
+    let (main, at) = repo(&t, 1);
+    let tip = git(t.path(), &["rev-parse", "refs/heads/develop"]);
+    let done = |commit: &str, detail: &str| {
+        json!({"event": "done", "handed_in": true, "detail": detail, "commit": commit, "utc": "2026-11-28T01:00:00Z"})
+            .to_string()
+            + "\n"
+    };
+    git(t.path(), &["update-ref", "refs/l7r/done/464-T1", &main]);
+    git(t.path(), &["update-ref", "refs/l7r/done/464-T2", &tip]);
+    let log = done(&main, "464 T1") + &done(&tip, "464 T2");
+    std::fs::write(t.path().join(crate::builder_queue::LOG), log).unwrap();
+    lane(t.path(), &[json!({"event": "start"})]);
+    let hold = crate::lane_hold::Hold {
+        utc: "2026-11-28T01:00:00Z".to_owned(),
+        reason: "a test".to_owned(),
+        who: "t".to_owned(),
+    };
+    crate::lane_hold::write(t.path(), &hold).unwrap();
+    let now = at + 7200.0;
+    let s = stall(t.path(), now, 3600.0).unwrap();
+    assert_eq!(
+        s.waits_on[0],
+        format!("1 hand-in(s) waiting (464 T2 ({}))", &tip[..10])
+    );
+    assert_eq!(s.waits_on[1], "develop 1 commit(s) ahead of origin/main");
+    let named = s.waits_on.last().unwrap();
+    assert!(named.starts_with("the lane is HELD (") && named.ends_with(", by t: a test)"));
+}
+
+/// The ceiling's knob: a positive number of seconds, else the default.
+#[test]
+fn the_ceiling_is_its_knob_where_that_is_a_positive_number() {
+    for (value, want) in [
+        ("120", 120.0),
+        ("-5", super::HEARTBEAT_S),
+        ("x", super::HEARTBEAT_S),
+    ] {
+        crate::env::set(super::KNOB, value);
+        assert!((super::bound() - want).abs() < f64::EPSILON);
+    }
+    crate::env::unset(super::KNOB);
+    assert!((super::bound() - super::HEARTBEAT_S).abs() < f64::EPSILON);
 }

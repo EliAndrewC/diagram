@@ -115,10 +115,10 @@ pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<
         landed["mirror_why"] = json!(e);
     }
     l.append("landed", &landed)?;
-    let line = format!(
+    let owed = format!(
         "lane: batch {id} fast-forwarded main to develop {} - {n} filing commit(s), no hand-in (no gate, no tick)",
         short(d)
     );
-    l.append("owed", &json!({"batch": id, "line": line}))?;
+    l.append("owed", &json!({"batch": id, "line": owed}))?;
     Ok(true)
 }

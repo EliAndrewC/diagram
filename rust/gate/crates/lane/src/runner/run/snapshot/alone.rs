@@ -162,7 +162,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
                 short(d)
             );
             let line = repair(l, &tree, id, "main", vec![what.clone()], &what)?;
-            return end(l, id, d, n, line);
+            return end(l, id, d, n, &line);
         }
         let s = super::red::Snap { id, d, tree: &tree };
         if super::review::asked_here(l.common) {
@@ -177,7 +177,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
                         red.units(),
                         "the tier review's findings",
                     )?;
-                    return end(l, id, d, n, line);
+                    return end(l, id, d, n, &line);
                 }
                 State::Green => {}
             }
@@ -233,7 +233,7 @@ pub(in crate::runner::run) fn run(l: &Lane, id: &str, d: &str) -> Result<(), Str
                 units
             };
             let line = repair(l, &tree, id, "red", units, &at)?;
-            return end(l, id, d, n, line);
+            return end(l, id, d, n, &line);
         }
         return pushed(l, id, d, &tree, n);
     }
@@ -254,7 +254,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
             vec![e.clone()],
             &format!("git push of the candidate: {e}"),
         )?;
-        return end(l, id, d, n, line);
+        return end(l, id, d, n, &line);
     }
     l.append("push", &json!({"batch": id, "set": [], "code": 0}))?;
     let mirror = crate::snapshot::direct::mirror(&l.clone_dir());
@@ -293,6 +293,7 @@ fn repair(
     units: Vec<String>,
     attempt: &str,
 ) -> Result<String, String> {
+    let said = units.join("; ");
     let entry = crate::repairs::Entry {
         feature: feature(l, tree, id),
         tasks: Vec::new(),
@@ -300,19 +301,18 @@ fn repair(
         ejected: Vec::new(),
         batch: id.to_owned(),
         why: why.to_owned(),
-        units: units.clone(),
+        units,
         attempt: attempt.to_owned(),
     };
     let r = crate::repairs::file(l.common, &l7r_gate_core::record::repo::utc_now(), &entry)?;
     Ok(format!(
-        "lane: batch {id} (develop's own commits, no hand-in) ended {why} ({}) - filed as integrate repair {r}, nothing landed: main stays where it is until develop moves",
-        units.join("; ")
+        "lane: batch {id} (develop's own commits, no hand-in) ended {why} ({said}) - filed as integrate repair {r}, nothing landed: main stays where it is until develop moves"
     ))
 }
 
 /// The batch's end with nothing landed: its `landed` line and ONE `owed` line `line`, keyed [`filings::HELD`] by `d` so the tip is
 /// held (the module's doc, step 4).
-fn end(l: &Lane, id: &str, d: &str, runs: usize, line: String) -> Result<(), String> {
+fn end(l: &Lane, id: &str, d: &str, runs: usize, line: &str) -> Result<(), String> {
     fixup::ended(l, id);
     let lines = batch_lines(l, id);
     let (mut fields, _, _) = landed_line(&lines, id, &[], runs);

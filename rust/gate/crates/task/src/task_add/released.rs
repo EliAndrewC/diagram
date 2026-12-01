@@ -12,6 +12,7 @@
 //! Chosen over "builder-done refuses before a pending filing": builder-done cannot see a filing made after it, which is the case
 //! that went wrong; the brief's own order (HAND IN last, the report after it) puts a late find exactly there.
 
+use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -69,7 +70,7 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
     args.extend(paths.iter().map(String::as_str));
     git(root, &["add", "--", &paths[0], &paths[1]]);
     if git(root, &args).0 != Some(0) {
-        said.stderr.push_str(&format!("task-add: {tid} is written but NOT committed in {} - commit its tasks.md and plan.md there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)\n", root.display()));
+        let _ = writeln!(said.stderr, "task-add: {tid} is written but NOT committed in {} - commit its tasks.md and plan.md there, then: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
         said.code = 1;
         return said;
     }
@@ -94,14 +95,15 @@ pub(super) fn file(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) 
             )
         },
     );
-    said.stdout.push_str(&format!(
-        "task-add: {tid} committed in the released pool tree {} (464 T147)\n",
+    let _ = writeln!(
+        said.stdout,
+        "task-add: {tid} committed in the released pool tree {} (464 T147)",
         root.display()
-    ));
+    );
     if code == 0 {
         said.stdout.push_str(&out);
     } else {
-        said.stderr.push_str(&format!("{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)\n", root.display()));
+        let _ = writeln!(said.stderr, "{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
         said.code = 1;
     }
     said

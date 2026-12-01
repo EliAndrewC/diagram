@@ -126,7 +126,7 @@ pub fn quiet(common: &Path, now: f64, bound: f64) -> Option<Quiet> {
     #[allow(
         clippy::cast_possible_truncation,
         clippy::cast_sign_loss,
-        reason = "a positive count of whole hours, far inside u64"
+        reason = "quiet_s >= bound > 0 here, so the floored ratio is a small positive count"
     )]
     let period = (quiet_s / bound).floor() as u64;
     Some(Quiet {

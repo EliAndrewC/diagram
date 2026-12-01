@@ -331,6 +331,26 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
     Ok(tagged(title, UNKNOWN))
 }
 
+/// `title` with its class marks: `[bugfix]` where `fix` asks it, then `[blocking]` written first where `block` does - a mark it
+/// already bears, or an empty title, left as it is.
+fn tag(title: &str, fix: bool, block: bool) -> String {
+    let tagged = format!("{} {title}", l7r_shared::builder_queue::policy::BUGFIX_TAG);
+    let title = if fix && !title.is_empty() && !l7r_shared::builder_queue::policy::bugfix(title) {
+        tagged.as_str()
+    } else {
+        title
+    };
+    let blocked = format!(
+        "{} {title}",
+        l7r_shared::builder_queue::policy::BLOCKING_TAG
+    );
+    if block && !title.is_empty() && !l7r_shared::builder_queue::policy::blocking(title) {
+        blocked
+    } else {
+        title.to_owned()
+    }
+}
+
 /// [`cli`] with the environment's variables read through `env` (a closure in the tests).
 pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> Reply {
     let physical = words.iter().any(|a| a == "--physical");
@@ -351,23 +371,8 @@ pub(crate) fn cli_with(words: &[String], cwd: &Path, title: &str, env: Env) -> R
         section = args.get(i + 1).cloned().unwrap_or_default();
         args.drain(i..(i + 2).min(args.len()));
     }
-    let title = strip(title);
-    let tagged = format!("{} {title}", l7r_shared::builder_queue::policy::BUGFIX_TAG);
-    let title = if fix && !title.is_empty() && !l7r_shared::builder_queue::policy::bugfix(title) {
-        tagged.as_str()
-    } else {
-        title
-    };
-    let blocked = format!(
-        "{} {title}",
-        l7r_shared::builder_queue::policy::BLOCKING_TAG
-    );
-    let title = if block && !title.is_empty() && !l7r_shared::builder_queue::policy::blocking(title)
-    {
-        blocked.as_str()
-    } else {
-        title
-    };
+    let tagged = tag(strip(title), fix, block);
+    let title = tagged.as_str();
     if args.len() != 1 || title.is_empty() {
         return reply(
             String::new(),

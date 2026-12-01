@@ -523,6 +523,8 @@ mod tests {
         assert_eq!(written("printf x | tee -a a.md >> b.md", &d, ""), both);
         assert_eq!(written("echo x | tee a.md 2>b.md", &d, ""), both);
         assert_eq!(written("cp x.md a.md > b.md", &d, ""), both);
+        // an input redirect's file is read, never written
+        assert_eq!(written("tee a.md < in.md > b.md", &d, ""), both);
     }
 
     /// 461 T260: a git DISCARD - the committed text put back (`checkout [HEAD] -- <paths>`, a sole path on disk, `restore` from no
@@ -540,6 +542,7 @@ mod tests {
             "git checkout a.md",
             "git restore a.md",
             "git restore -s HEAD a.md",
+            "git restore -sHEAD a.md",
             "git restore --source=HEAD --staged --worktree a.md",
             "git checkout -- a.md 2>&1 | tail -1",
         ] {
@@ -551,6 +554,7 @@ mod tests {
             "git checkout -m -- a.md",
             "git restore --source=staging a.md",
             "git restore -s HEAD~1 a.md",
+            "git restore -sstaging a.md",
             "git checkout -- a.md; echo y >> a.md",
             "echo y > a.md",
         ] {

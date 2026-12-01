@@ -233,3 +233,14 @@ fn a_build_half_off_staged_and_a_fix_file_for_their_hand_in() {
         assert!(!dir.join("gate.log").exists());
     }
 }
+
+/// With no `L7R_GATE_BIN` the door is the running binary itself - here the test binary, which refuses `land`'s flags - and its red
+/// is said; a root that does not exist is no pool tree.
+#[test]
+fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
+    let (_dir, root) = pool("released-self", &[], "staged", 0);
+    let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&[]));
+    assert_eq!(said.code, 1);
+    assert!(said.stderr.contains("NOT filed onto staging"));
+    assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
+}
