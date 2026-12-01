@@ -93,6 +93,7 @@ B="$T/b/.clones/alpha"; clone "$B"
 OUT=$(run "$B" restore); RC=$?
 [ "$RC" = 0 ] && seen "$OUT" 'state-restore: .*2 answers' && ok "the restore says what it brought" || no "the restore says what it brought" "rc=$RC $OUT"
 cmp -s "$A/.git/l7r-events/451-x.jsonl" "$B/.git/l7r-events/451-x.jsonl" && ok "the log is back, whole" || no "the log is back"
+seen "$OUT" 'No such file' && no "a log the store lacked printed the shell's redirect error (463 T98)" "$OUT" || ok "a log the store lacks is restored without a stray 'No such file or directory' (463 T98)"
 cmp -s "$A/.git/record-checks/intro-check%3A0002.json" "$B/.git/record-checks/intro-check%3A0002.json" && ok "the answers are back" || no "the answers are back"
 
 echo "5. a restore never overwrites what is newer here"

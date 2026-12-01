@@ -128,7 +128,7 @@ merge_in() { # <ref>: that commit's answers and logs merged into this clone's, n
     [ -d "$seg" ] || continue
     name=$(basename "$seg"); target="$C/l7r-events/$name"
     cat "$seg"* > "$TMP/log"
-    before=$(wc -l < "$target" 2>/dev/null || echo 0)
+    before=$({ wc -l < "$target"; } 2>/dev/null || echo 0)  # braced: a redirect's own error is outside a plain 2>/dev/null (463 T98)
     if [ -f "$target" ]; then awk 'NR == FNR { has[$0] = 1; next } !($0 in has)' "$target" "$TMP/log" >> "$target"
     else cp "$TMP/log" "$target"; fi
     LINES=$(( LINES + $(wc -l < "$target") - before ))
