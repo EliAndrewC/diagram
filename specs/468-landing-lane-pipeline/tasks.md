@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T41 task-add's refusal of a title an open box holds word for word (rust/gate/crates/task/src/task_add.rs duplicate, landed inside 468 T36's e34d1e82f1 for the T31/T32 = T33/T34 incident) is a behavior lane-73's tier review (f120, scope) found no task asked for: file it for approval on its own, or take it out
       research: rendering
+- [ ] T42 make carry logs each carry-over's base commit and its conflicted files by class (spec, generated, registry, record log, code), and a landing's held files go on the event log, so the cost of an overlap is measured (T03's last part; rust/gate/crates/land/src/land/carry.rs writes no event line today; dev/measurements/2026-11-26/file-overlap/m15-results.md measured it by hand from git history)
+      research: rendering
