@@ -69,3 +69,58 @@ fn a_scratch_record_is_its_own_tree() {
     let tree = tree_of(&root);
     assert_eq!(tree, root.to_path_buf());
 }
+
+/// `cmd` run in `dir`, which must succeed.
+fn run_in(dir: &Path, cmd: &[&str]) {
+    let done = std::process::Command::new(cmd[0])
+        .args(&cmd[1..])
+        .current_dir(dir)
+        .output()
+        .unwrap();
+    let (ok, err) = (done.status.success(), String::from_utf8_lossy(&done.stderr));
+    assert!(ok, "{err}");
+}
+
+#[test]
+fn the_mirror_is_the_resolver_s_main_checkout_in_both_layouts() {
+    use super::mirror_of;
+    let dir = crate::checks::scratch("repo-mirror");
+    let checkout = dir.join("diagram");
+    std::fs::create_dir_all(&checkout).unwrap();
+    run_in(&checkout, &["git", "init", "-q"]);
+    run_in(
+        &checkout,
+        &[
+            "git",
+            "-c",
+            "user.email=t@t",
+            "-c",
+            "user.name=t",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "c",
+        ],
+    );
+    let checkout = std::fs::canonicalize(&checkout).unwrap();
+    // the develop branch layout: a tree under `.worktrees`, its `.git` a file - the mirror is the checkout, not the tree
+    run_in(
+        &checkout,
+        &["git", "worktree", "add", "-q", "--detach", ".worktrees/b1"],
+    );
+    let tree = checkout.join(".worktrees/b1");
+    assert!(tree.join(".git").is_file());
+    assert_eq!(mirror_of(&tree), checkout);
+    assert_eq!(mirror_of(&tree.join("research")), checkout);
+    // today's: the checkout itself, a session clone and the clone's pool tree beside it (its `.git` a file too)
+    assert_eq!(mirror_of(&checkout), checkout);
+    run_in(&checkout, &["git", "clone", "-q", ".", ".clones/s"]);
+    let clone = checkout.join(".clones/s");
+    assert_eq!(mirror_of(&clone), checkout);
+    run_in(
+        &clone,
+        &["git", "worktree", "add", "-q", "--detach", "../s-b1"],
+    );
+    assert_eq!(mirror_of(&checkout.join(".clones/s-b1")), checkout);
+}

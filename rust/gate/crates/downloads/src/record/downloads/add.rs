@@ -292,16 +292,20 @@ fn iso_utc() -> String {
     )
 }
 
+/// The highest number any list or the ledger holds: the mirror's list, this tree's, and every tree's under the mirror - the session
+/// clones and their trees (`.clones/`, today's layout) and the develop branch layout's trees (`.worktrees/`, feature 463 T046), both
+/// read while the move between them runs (FR-008).
 fn highest_held(root: &Path, mirror: &Path, ledger: &Path) -> Result<u64, String> {
-    let clones = mirror.join(".clones");
     let mut paths = vec![mirror.join(CANON), root.join(CANON)];
-    paths.extend(
-        std::fs::read_dir(&clones)
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path().join(CANON)),
-    );
+    for trees in [l7r_shared::layout::CLONES, l7r_shared::layout::WORKTREES] {
+        paths.extend(
+            std::fs::read_dir(mirror.join(trees))
+                .into_iter()
+                .flatten()
+                .flatten()
+                .map(|e| e.path().join(CANON)),
+        );
+    }
     let mut held: Vec<u64> = Vec::new();
     for path in paths.iter().filter(|p| p.is_file()) {
         held.extend(numbers_in(&read(path)?));

@@ -196,6 +196,28 @@ fn a_reset_world_is_a_fresh_one_after_a_case_that_writes_deletes_and_adds() {
 }
 
 #[test]
+fn a_world_made_from_a_tree_whose_git_is_a_file_resets_to_a_fresh_one() {
+    // feature 463 T046: the develop branch layout's trees are worktrees, their `.git` a file. The world is a clone of one, so its own
+    // `.git` - the one the reset copies and restores - is a directory in either layout
+    let (mut w, _) = World::new("WORKTREE");
+    let repo = w.tmp.path().join("repo");
+    git(&repo, &["worktree", "add", "-q", "--detach", "../tree"]);
+    let tree = w.tmp.path().join("tree");
+    assert!(tree.join(".git").is_file());
+    std::fs::write(tree.join("top.txt"), "from the tree\n").unwrap();
+    w.co.repo = "tree".to_owned();
+    let (reused, fresh) =
+        w.reset_and_fresh("printf 'TOP\\n' > top.txt; rm b.txt; printf u > u.txt");
+    assert_eq!(reused, fresh);
+    assert!(fresh
+        .iter()
+        .any(|l| l.starts_with("c/top.txt ") && l.ends_with("from the tree\n")));
+    assert!(fresh
+        .iter()
+        .any(|l| l.starts_with("c/.git ") && l.contains(" dir")));
+}
+
+#[test]
 fn a_reset_world_is_a_fresh_one_after_a_case_that_changes_modes_and_kinds() {
     let (w, _) = World::new("");
     let (reused, fresh) = w.reset_and_fresh(

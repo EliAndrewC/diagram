@@ -552,6 +552,37 @@ fn add_takes_the_next_number_across_the_clones_and_the_ledger() {
 }
 
 #[test]
+fn add_takes_the_next_number_across_the_develop_branch_layout_s_trees() {
+    // feature 463 T046: a tree under `.worktrees`, its `.git` a file - the lock and the ledger are the checkout's, and a sibling
+    // tree's list counts
+    let mirror = repo("addw");
+    commit(&mirror);
+    let mirror = std::fs::canonicalize(&mirror).unwrap();
+    git(
+        &mirror,
+        &["worktree", "add", "-q", "--detach", ".worktrees/b1"],
+    );
+    let root = mirror.join(".worktrees/b1");
+    assert!(root.join(".git").is_file());
+    put(
+        &mirror.join(".worktrees/other"),
+        CANON,
+        &entry_text("7", "O", "- o"),
+    );
+    put(
+        &root,
+        CANON,
+        &format!("# T\n\n{}", entry_text("3", "A", "- a")),
+    );
+    let c = ctx(&root, &scratch("addw-inbox"));
+    let ids = add::add(&c, &draft("Plain", "research/contents.json#a-section")).unwrap();
+    assert_eq!(ids, ["8"]);
+    let ledger = std::fs::read_to_string(mirror.join(".specify/download-ids.jsonl")).unwrap();
+    assert!(ledger.starts_with("{\"n\": 8, \"clone\": "));
+    assert!(!root.join(".specify/download-ids.jsonl").exists());
+}
+
+#[test]
 fn a_held_lock_is_a_refusal_naming_the_file() {
     let root = repo("addlock");
     put(&root, CANON, "# T\n");

@@ -156,17 +156,27 @@ pub fn utc_now() -> String {
     format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")
 }
 
-/// The mirror: a clone's grandparent when its parent is `.clones`, else the root itself - the derivation `sync-with-main.sh` uses. One
-/// copy (feature 449 T135, `ask:449-phase3-remainder`, FR-003): `make download-add`'s numbers and `make claim`'s both take their lock
-/// under it, where each held its own until the claim's port.
+/// The mirror, the main checkout: the layout resolver's answer for the tree holding `root` (feature 463 T046, plan D2) - `/diagram`
+/// for a session clone `/diagram/.clones/<name>`, a pool tree beside it, or a tree of the develop branch layout
+/// `/diagram/.worktrees/<role>` (whose `.git` is a file, so the mirror is read from the common directory, never a `.git` joined onto the
+/// tree). Where no `.git` stands above `root`, today's textual rule: a clone's grandparent when its parent is `.clones`, else the root
+/// itself. One copy (feature 449 T135, `ask:449-phase3-remainder`, FR-003): `make download-add`'s numbers and `make claim`'s both
+/// take their lock under it, where each held its own until the claim's port.
 #[must_use]
 pub fn mirror_of(root: &Path) -> std::path::PathBuf {
-    match root.parent() {
-        Some(parent) if parent.file_name().is_some_and(|n| n == ".clones") => {
-            parent.parent().unwrap_or(root).to_owned()
-        }
-        _ => root.to_owned(),
-    }
+    l7r_shared::layout::Layout::of(root).map_or_else(
+        || match root.parent() {
+            Some(parent)
+                if parent
+                    .file_name()
+                    .is_some_and(|n| n == l7r_shared::layout::CLONES) =>
+            {
+                parent.parent().unwrap_or(root).to_owned()
+            }
+            _ => root.to_owned(),
+        },
+        |layout| layout.main_checkout(),
+    )
 }
 
 /// `flock` on the lock file at `path`, polled every 20 ms so a hung holder is a refusal rather than a hang: the open file holding it
