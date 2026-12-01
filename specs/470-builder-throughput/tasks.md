@@ -44,3 +44,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T15 (462 T616) a SendMessage carrying a BUILDER-BRIEF marker while the builder-reuse knob is fresh is refused by nothing (builder_brief_hooks.rs reads Agent dispatches only), so the knob's value is held by the doc alone (scripts/container/builder-brief.md, 462 T588); a guard of its own, two builders
       research: rendering
+- [ ] T16 [bugfix] make builder-next ranks no task of a feature that has neither a queue.txt nor a started task: 467-474 (115 open tasks, specs FAITHFUL, 2026-12-01) were invisible to it - 'builder-next: 0 of 6 builders in flight' with every tree free - so the session picked by hand under SCHED_OK. An open feature with a FAITHFUL spec and open boxes is ranked by the policy's classes and forms like any other
+      research: rendering
