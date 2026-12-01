@@ -353,3 +353,36 @@ fn an_escaped_dollar_and_an_arithmetic_are_no_substitution() {
     let shown: Vec<&str> = w.targets.iter().map(|t| t.segment.as_str()).collect();
     assert_eq!(shown, ["echo $((a > b)) > /tmp/q"]);
 }
+
+/// 467 T08 (found by 451 T83, 2026-11-21): an assignment's value is the shell's word, its quoted blank mid-word kept - read from the
+/// raw text up to the first blank, `D=<mirror>/"x y"; cp /tmp/a $D/f` was a write of `<mirror>/"x/f`, refused but its path named
+/// wrong - and a quoted part next to a plain one is the same word (`D="<mirror>"/sub`), as the walk reads a write's word.
+#[test]
+fn an_assignment_is_the_whole_word_its_quotes_make() {
+    let (_d, m, _c) = super::mirror("assigned");
+    let xyf = format!("{m}/x y/f");
+    let cases = [
+        format!("D={m}/\"x y\"; cp /tmp/a $D/f"),
+        format!("D={m}/'x y'; cp /tmp/a $D/f"),
+        format!("D=\"{m}\"/'x y'; cp /tmp/a $D/f"),
+        format!("D=\"{m}/x\"' y'; cp /tmp/a $D/f"),
+        format!("export D={m}/\"x y\" && cp /tmp/a \"$D/f\""),
+        format!("D={m}/x\\ y; cp /tmp/a $D/f"),
+    ];
+    let mut wrong: Vec<(String, Vec<Place>)> = cases
+        .into_iter()
+        .map(|cmd| (writes(&cmd, "/tmp", &m), cmd))
+        .filter(|(got, _)| *got != vec![at(&xyf, "main", "named")])
+        .map(|(got, cmd)| (cmd, got))
+        .collect();
+    let sub = format!("D=\"{m}\"/sub; cp /tmp/a $D/f");
+    let got = writes(&sub, "/tmp", &m);
+    if got != vec![at(&format!("{m}/sub/f"), "main", "named")] {
+        wrong.push((sub, got));
+    }
+    assert!(
+        wrong.is_empty(),
+        "{} of 7 read wrong: {wrong:#?}",
+        wrong.len()
+    );
+}

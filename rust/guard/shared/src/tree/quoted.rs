@@ -206,3 +206,43 @@ pub(super) fn quotes_to_paths(cmd: &str, mut programs: Vec<Program>) -> (String,
 pub(super) fn strip_quote_chars(token: &str) -> &str {
     token.trim_matches(|c| matches!(c, '"' | '\'') || matches!(stood_for(c), Some('"' | '\'')))
 }
+
+/// The value of an assignment whose `=` ends just before `rest`, as the shell reads its word (467 T08): its plain parts, quoted
+/// parts and `\`-escaped characters joined up to the first blank or `;&|)<>` outside quotes, each quoted part as the walk reads one
+/// (a plain body bare, any other `held`), an escaped character the walk splits at stood in, so `substituted` reads it back whole.
+/// Read before as one quoted body or one run of plain characters, `D=/diagram/"a b"` was `/diagram/"a` and `D="/diagram"/sub` was
+/// `/diagram` (found by 451 T83, 2026-11-21). A quote that does not close on its line is a plain character, as the old reading had it.
+pub(super) fn assigned_word(rest: &str) -> String {
+    let mut word = String::new();
+    let mut chars = rest.char_indices().peekable();
+    while let Some((at, c)) = chars.next() {
+        if c.is_whitespace() || ";&|)<>".contains(c) {
+            break;
+        }
+        let close = matches!(c, '"' | '\'')
+            .then(|| rest[at + 1..].find([c, '\n']))
+            .flatten()
+            .filter(|&k| rest[at + 1 + k..].starts_with(c));
+        if let Some(k) = close {
+            let body = &rest[at + 1..at + 1 + k];
+            if plain_quote_body(body) {
+                word.push_str(body);
+            } else {
+                word.push_str(&held(c, body));
+            }
+            while chars.next_if(|&(i, _)| i <= at + 1 + k).is_some() {}
+        } else if c == '\\' {
+            match chars.next() {
+                Some((_, next)) if hides(next) => word.push(stand_in(next)),
+                Some((_, next)) => {
+                    word.push(c);
+                    word.push(next);
+                }
+                None => word.push(c),
+            }
+        } else {
+            word.push(c);
+        }
+    }
+    word
+}

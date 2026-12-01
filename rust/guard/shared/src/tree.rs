@@ -31,7 +31,7 @@ use python::{
     carry_heredocs, heredoc_written, program_of, program_reads, python_c, script_program,
     stdin_program, with_argv, Judge, Program, Stdin, HEREDOC_WORD, PYTHON,
 };
-use quoted::{blanked, quotes_to_paths, strip_quote_chars, unheld};
+use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
 use split::{segments, Piece};
 pub use verdict::{context_line, explain, judge, Verdict};
@@ -384,10 +384,8 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
     });
     for c in assignments(&text) {
         let Some(named) = c.get(1) else { continue };
-        let value = (2..=4)
-            .find_map(|i| c.get(i))
-            .map_or("", |m| m.as_str())
-            .to_owned();
+        // the shell's word from the `=` on, its quoted parts held as the walk holds them (467 T08: a quoted blank mid-word was a cut)
+        let value = assigned_word(&text[named.end() + 1..]);
         // a `$(mktemp ...)` is the place mktemp makes (451 T79: `T=$(mktemp -d); git clone -q . $T/clone` standing in the mirror,
         // T50's tx#63, was read toward the mirror, observed 2026-11-21)
         let made = mktemp_call(&text[named.end() + 1..])
@@ -397,7 +395,9 @@ fn env_from(cmd: &str, start: Option<&str>, home: &str) -> Env {
                     .captures(&text[named.end() + 1..])
                     .and_then(|k| bind::dir_base(k.get(1).map_or("", |m| m.as_str()), &env, home))
             });
-        let expanded = made.unwrap_or_else(|| expand(&value, &env, home).unwrap_or(value));
+        let expanded = made.unwrap_or_else(|| {
+            expand(&value, &env, home).unwrap_or_else(|| unheld(&value).into_owned())
+        });
         env.insert(named.as_str().to_owned(), expanded);
     }
     env
