@@ -59,6 +59,7 @@ use crate::shared::escape::enough;
 use crate::shared::guards::event_log_hooks;
 use crate::shared::lane_hold;
 use crate::shared::lane_wake;
+use crate::shared::layout;
 use crate::shared::log::fire;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -164,12 +165,13 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
     // GUARD_EDIT_OK: feature 464 T85 - the dispatch also read from the clone's event logs, any session's or agent's
     let events = event_log_hooks::log_path(clone, "");
     let events = events.parent().unwrap_or(clone);
-    let owed = lane_wake::owed::dispatch_owed(&clone.join(".git")).filter(|o| {
+    // GUARD_EDIT_OK: feature 463 T021 - the common directory from the layout resolver: a tree of the new layout has a `.git` FILE
+    let common = common_of(clone);
+    let owed = lane_wake::owed::dispatch_owed(&common).filter(|o| {
         !lane_wake::owed::dispatched(transcript, &o.bundle)
             && !lane_wake::owed::logged(events, &o.bundle, &o.since)
     });
     // GUARD_EDIT_OK: feature 464 T160 - the heartbeat: main unmoved past its ceiling while the lane has work, read once a stop
-    let common = clone.join(".git");
     // GUARD_EDIT_OK: feature 464 T168 - a held stall records its ceiling as shown, so the wait its block asks for stays quiet
     let stalled = |s: lane_wake::heartbeat::Stall| {
         // the block shows the line: that ceiling said, so the wait it asks for sleeps to the next (lane-45's f78); a log that cannot
@@ -213,6 +215,13 @@ pub(crate) fn judge_lane(input: &Value, clone: Option<&Path>, proc: &Path) -> La
             clone: clone.to_path_buf(),
         },
     }
+}
+
+// GUARD_EDIT_OK: feature 463 T021 - the clone's git common directory asked of the layout resolver, never `.git` joined onto it
+/// The git common directory of the session's clone or coordinator's tree, from the layout resolver (463 T021): `<clone>/.git` today,
+/// the checkout's `.git` in the develop branch layout, whose trees' `.git` is a file; `<clone>/.git` where no repository holds it.
+fn common_of(clone: &Path) -> PathBuf {
+    layout::common_dir(clone).unwrap_or_else(|| clone.join(".git"))
 }
 
 /// Whether a `make lane-wait`, or the `l7r-gate lane wait` it runs, works in `clone` (461 T47's and T12's matchers).
@@ -300,7 +309,7 @@ pub(crate) fn judge_hold(input: &Value, clone: Option<&Path>, now: f64, bound: f
     let Some(clone) = clone else {
         return Hold::Quiet;
     };
-    let Some(s) = lane_hold::standing(&clone.join(".git"), now) else {
+    let Some(s) = lane_hold::standing(&common_of(clone), now) else {
         return Hold::Quiet;
     };
     let line = format!("pool-idle: {}", s.line(clone));

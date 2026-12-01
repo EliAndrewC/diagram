@@ -14,6 +14,7 @@ use serde_json::Value;
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout::Layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -168,11 +169,12 @@ fn stem_exists(dir: &Path, prefix: u64, key: &str) -> bool {
     })
 }
 
+// GUARD_EDIT_OK: feature 463 T021 - the ledger's checkout asked of the layout resolver, never a cut of the path at `.clones/`
+/// The main checkout the ledger lives in, the layout resolver's answer for the repository holding `root` (463 T021): today the
+/// clone's parent cut at `.clones/`, in the develop branch layout the checkout whose `.worktrees/` holds the tree; `root` itself where
+/// no repository holds it.
 fn mirror_of(root: PathBuf) -> PathBuf {
-    match root.parent().and_then(|p| Some((p, p.parent()?))) {
-        Some((p, up)) if p.file_name().is_some_and(|n| n == ".clones") => up.to_path_buf(),
-        _ => root,
-    }
+    Layout::of(&root).map_or(root, |l| l.main_checkout())
 }
 
 /// Whether the ledger holds this prefix for this kind and this key: a number taken by hand that collides is another key on a reserved prefix.

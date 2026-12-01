@@ -239,3 +239,23 @@ fn the_refusal_names_the_command_and_the_escape_needs_a_reason() {
     ));
     assert!(run(&json!({"command": "ls"}), "Bash").is_empty());
 }
+
+#[test]
+fn a_tree_of_the_new_layout_reads_the_main_checkout_s_ledger() {
+    // 463 T021 (FR-008): in the develop branch layout a tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE; the ledger
+    // `make reserve` writes is the main checkout's, which the layout resolver names - never a cut of the tree's path at `.clones/`
+    crate::shared::log::quiet();
+    let checkout = crate::shared::checks::testkit::new_layout("guard-newfile-layout", true);
+    let tree = checkout.join(".worktrees/coordinator");
+    std::fs::create_dir_all(tree.join(QUESTIONS)).unwrap();
+    std::fs::create_dir_all(checkout.join(".specify")).unwrap();
+    let row = json!({"kind": "question", "prefix": 244, "key": "new"}).to_string();
+    std::fs::write(checkout.join(".specify/prefixes.jsonl"), row).unwrap();
+    let at = tree.to_string_lossy().into_owned();
+    assert_eq!(write(&format!("{at}/{QUESTIONS}/0244-new.html"), &at), None);
+    assert_eq!(
+        write(&format!("{at}/{QUESTIONS}/0245-other.html"), &at),
+        Some(hit("question", "other"))
+    );
+    assert_eq!(mirror_of(tree), *checkout);
+}

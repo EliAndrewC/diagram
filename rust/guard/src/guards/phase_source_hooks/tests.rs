@@ -809,3 +809,46 @@ fn a_reader_is_read_however_it_is_spelled() {
     assert!(bash("command -v grep", &at).is_empty());
     assert!(bash(&format!("ls rust/cat {OLD}"), &at).is_empty());
 }
+
+#[test]
+fn a_tree_of_the_new_layout_reads_the_checkout_s_hold() {
+    // 463 T021 (FR-008): a tree of the develop branch layout has a `.git` FILE; the hold `make task-start` wrote is in the common
+    // directory the layout resolver names from the files alone, and the task's box is read in the tree itself
+    crate::shared::log::quiet();
+    let checkout = crate::shared::checks::testkit::new_layout("guard-phase-layout", true);
+    let tree = checkout.join(".worktrees/b1");
+    std::fs::create_dir_all(tree.join("l7r/diagram/old")).unwrap();
+    std::fs::create_dir_all(tree.join("specs/444-x")).unwrap();
+    std::fs::write(tree.join(OLD), "x\n").unwrap();
+    std::fs::write(tree.join("specs/444-x/tasks.md"), "- [ ] T9 rebuild\n").unwrap();
+    let state =
+        json!({"feature": "444-x", "task": "T9", "phase": "water", "files": [OLD], "allow": []});
+    let hold = checkout.join(".git/phase-sources.json");
+    std::fs::write(&hold, state.to_string()).unwrap();
+    let at = tree.to_string_lossy().into_owned();
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Read", "cwd": at, "tool_input": {"file_path": OLD}}),
+    };
+    let got = judge(
+        &e,
+        &Session::from_input(&e.input),
+        &at,
+        &hold.to_string_lossy(),
+        "2026-11-08T00:00:00Z",
+    );
+    assert!(refused(&got, "is the old code of `water`"));
+    // a directory that is no tree of any repository holds nothing
+    let none = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Read", "cwd": "/no/such/tree", "tool_input": {"file_path": OLD}}),
+    };
+    assert!(judge(
+        &none,
+        &Session::from_input(&none.input),
+        "/no/such/tree",
+        &hold.to_string_lossy(),
+        "now"
+    )
+    .is_empty());
+}

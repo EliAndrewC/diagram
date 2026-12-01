@@ -20,12 +20,12 @@ use crate::guards::feature_approval_hooks::problem;
 use crate::guards::finished_run_hooks::runs::realpath;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout;
 use crate::shared::log::{self, civil};
 use crate::shared::make::targets;
 use crate::shared::parked;
 use crate::shared::session::Session;
 use crate::shared::state::field;
-use crate::shared::tool::ask;
 
 /// The guard.
 pub const GUARD: Guard = Guard {
@@ -63,27 +63,21 @@ fn any_match(patterns: &str) -> bool {
         })
 }
 
-/// The held state, and the checkout it is for: `make task-start` wrote it and the task's box is still open.
+// GUARD_EDIT_OK: feature 463 T021 - the tree and its common directory from the files, the layout resolver's, no git started
+/// The held state, and the checkout it is for: `make task-start` wrote it and the task's box is still open. The checkout is the tree
+/// holding `cwd` (its nearest `.git`, a directory or a worktree's file), the state its git common directory's, which the layout
+/// resolver reads from the files alone (463 T021: a tree of the new layout has a `.git` FILE; no git is started).
 fn state_for(cwd: &str) -> Option<(String, Value)> {
-    let said = ask(
-        Path::new("/"),
-        "git",
-        &[
-            "-C",
-            cwd,
-            "rev-parse",
-            "--show-toplevel",
-            "--path-format=absolute",
-            "--git-common-dir",
-        ],
-        "",
-    );
-    let mut lines = said.out.lines();
-    let (top, common) = (lines.next()?.to_owned(), lines.next()?.to_owned());
-    let state: Value = serde_json::from_str(
-        &std::fs::read_to_string(Path::new(&common).join("phase-sources.json")).ok()?,
-    )
-    .ok()?;
+    let real = std::fs::canonicalize(cwd).ok()?;
+    let top = real
+        .ancestors()
+        .find(|a| a.join(".git").exists())?
+        .to_string_lossy()
+        .into_owned();
+    let common = layout::common_dir(&real)?;
+    let state: Value =
+        serde_json::from_str(&std::fs::read_to_string(common.join("phase-sources.json")).ok()?)
+            .ok()?;
     let tasks = std::fs::read_to_string(
         Path::new(&top)
             .join("specs")

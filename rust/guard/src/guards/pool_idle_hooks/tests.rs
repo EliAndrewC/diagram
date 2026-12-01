@@ -822,3 +822,35 @@ fn the_guard_blocks_a_stop_over_a_stall() {
     let held = out.contains("\"decision\":\"block\"") && out.contains("has not moved for");
     assert!(held, "{out}");
 }
+
+/// 463 T021 (FR-008): in the develop branch layout the coordinator's tree is `<checkout>/.worktrees/coordinator`, its `.git` a FILE;
+/// the lane's records are the common directory's, which the layout resolver names - never `.git` joined onto the tree. A clone
+/// under no repository reads the `.git` beside it, as today.
+#[test]
+fn the_coordinator_s_tree_of_the_new_layout_reads_the_lane_of_the_common_directory() {
+    let checkout = crate::shared::checks::testkit::new_layout("guard-pool-idle-layout", true);
+    let tree = checkout.join(".worktrees/coordinator");
+    let batch = json!({"event": "batch", "batch": "463-1", "changes": ["abcdef1"]});
+    put(
+        &checkout.join(".git/l7r-lane/lane.jsonl"),
+        &format!("{batch}\n"),
+    );
+    let hold = json!({"utc": "2026-11-28T19:00:00Z", "reason": "the hand landing of T21", "who": "the tree c"});
+    put(&checkout.join(".git/l7r-lane/hold.json"), &hold.to_string());
+    let proc = checkout.join("proc");
+    std::fs::create_dir_all(&proc).unwrap();
+    assert!(matches!(
+        judge_lane(&stop("done"), Some(&tree), &proc),
+        Lane::Held { why, .. } if why == "batch 463-1 is open"
+    ));
+    assert!(matches!(
+        judge_hold(&stop("done"), Some(&tree), HELD_AT + 754.0, 1800.0),
+        Hold::Named(l) if l.contains("the hand landing of T21")
+    ));
+    let nowhere = Path::new("/no/such/clone");
+    assert_eq!(judge_lane(&stop("done"), Some(nowhere), &proc), Lane::Quiet);
+    assert_eq!(
+        judge_hold(&stop("done"), Some(nowhere), HELD_AT, 1800.0),
+        Hold::Quiet
+    );
+}
