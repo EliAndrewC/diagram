@@ -7,5 +7,3 @@ moved tasks come from.
 
 No task is here yet. A task moved from 461 or 464 keeps its old id in its line (`(461 T<n>)`, `(464 T<n>)`); a new filing goes
 through `make task-add F=465`.
-- [ ] T22 [bugfix] 465 T20's re-check on staging's tip answers only crate lint, format and test units (rust/gate/crates/lane/src/runner/run/snapshot/recheck.rs): a cover-run or cover-build unit names its crates (l7r-gate.sh rust cover --crate runs crate-scoped) and a '<file> test' unit's crate is known from its path, yet both are left unchecked, so a red staging's tip already mended still files the no-op repair T20 exists to stop (lane-57's tier review f94, r98's candidate)
-      research: rendering
