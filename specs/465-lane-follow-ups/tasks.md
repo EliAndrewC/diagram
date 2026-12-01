@@ -25,3 +25,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T09 tick 464 T71 and T130 once 465 T04's change is on origin/main: their hand-in was ejected and answered by integrate repair r75 (7a4c2848d7, on main), and 465 T04 lets a landed or answered integrate repair release its tasks' ticks - the tick split out of T04's line by lane-50's fix-up r88 (review f85)
       research: rendering
+- [ ] T10 lane-50's fix-up check finding on 05e00b3437 (r88): rust/gate/crates/rustc tests/target_lock.rs asserts only is_some() where it means the ceiling notice - assert the notice's text and timing, so a wrong notice fails (.git/l7r-lane/reviews/lane-50-fixup.reply.md)
+      research: rendering
