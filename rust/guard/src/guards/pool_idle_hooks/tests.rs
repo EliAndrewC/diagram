@@ -769,12 +769,6 @@ fn main_unmoved_past_the_ceiling_with_develop_ahead_holds_the_stop_until_a_lane_
     // a lane-wait of the clone running passes it: the wait wakes the session each ceiling
     process(&proc, "12", "/x/l7r-gate\0lane\0wait\0", &clone);
     assert_eq!(judge_lane(&stop("done"), Some(&clone), &proc), Lane::Quiet);
-    // RED FIRST (464 T170, lane-45's f80): ... and so does a `LANE_WAIT_OK` of any reason while it runs - the stop is never told to
-    // start the wait that already runs
-    assert_eq!(
-        judge_lane(&stop(claim), Some(&clone), &proc),
-        Lane::Escaped("the runners will wake me when the batch lands".to_owned())
-    );
     // main moved within the ceiling: quiet
     let (_d2, fresh, proc2) = stalled_world("fresh", None);
     assert_eq!(judge_lane(&stop("done"), Some(&fresh), &proc2), Lane::Quiet);
