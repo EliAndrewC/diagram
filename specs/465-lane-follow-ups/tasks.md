@@ -13,3 +13,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T19 [bugfix] 464 T175's keep misses one end: lane-54 ended 'with what landed' when T18's revert on the candidate could not be made (2026-12-01 ~07:30Z), and its fix-up r94 (0b31645d3b, the lane and land lint fixes and f91's test) was kept nowhere - not on staging, not at refs/l7r/fixup-ended/lane-54 - so lane-55 met the same lint reds and charged 465 T16 (r96). Every end path of a batch with a fix-up commit keeps it (fixup::ended) and says so, the un-revertible-eject end included
       research: rendering
+- [ ] T20 lane repair r96 (lane-55) charged 465 T16 with lint reds in rust/gate lane and land that staging's tip 047e95923f already fixed (T18's re-hand 3739c26c53 carries all of r94 0b31645d3b): cherry-pick -n of r94 on the tip was an empty delta, lint clean, builder-done refused 'nothing to commit'. Before routing a repair (or an eject) the lane re-runs the red check on staging's current tip and drops the repair when it is green
+      research: rendering
