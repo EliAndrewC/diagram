@@ -9,19 +9,11 @@
 //! before: main holds its work). A hand-in a later one of its task superseded is never ticked here: the newer is the task's. Only
 //! the tasks its commit's message completes are ticked (461 T247: 22a0b96ac6's done line ticked 461 T198 and T202, which its
 //! `Leaves open:` line kept open, 336b688000).
-//!
-//! SAID ONCE (465 T18): a hand-in a batch's line names stays the lane's after its done ref goes (`lane_log::on_lane`), so each step
-//! asked its tick again and wrote the same `owed` line again - 465 T14's "has no report.md" on every poll of 2026-12-01 06:55Z to
-//! 07:03Z, each waking `make lane-wait` for nothing to act on. A refusal an earlier `owed` line of this kind gave is not said again
-//! (the tick is still asked: one that now goes is made); and under the staged setting a task `staging` already ticks is neither
-//! ticked on main nor said - the snapshot carries `staging`'s tick to main with the filings after it.
 
 use std::collections::BTreeSet;
 use std::path::Path;
 
 use serde_json::json;
-
-use l7r_gate_land::land::branches::{self, STAGING};
 
 use super::{all_hand_ins, held_by, Lane};
 use crate::log::{self, HandIn};
@@ -30,19 +22,11 @@ use crate::snapshot::direct;
 /// The `why` of the `owed` line a tick not made writes.
 pub const OWED: &str = "other-route-tick";
 
-/// `staging`'s tip as `dir` reads it, under the staged setting alone: there `staging`'s ticks reach main with the snapshot (465 T18).
-fn staging_tip(l: &Lane, dir: &Path) -> Option<String> {
-    super::snapshot::staged(l.common)
-        .then(|| branches::tip(dir, STAGING).ok().flatten())
-        .flatten()
-}
-
 /// Those of `hand_ins` read `landed` that `dir`'s `rev` holds by commit, not superseded among `all`, each narrowed to the tasks its
-/// message completes ([`direct::completed`], 461 T247) and `staging` (its tip, under the staged setting) leaves open (465 T18), with
-/// such a task `rev` leaves open.
+/// message completes ([`direct::completed`], 461 T247), with such a task `rev` leaves open.
 fn open_on(
     dir: &Path,
-    (rev, staging): (&str, Option<&str>),
+    rev: &str,
     (hand_ins, all): (&[HandIn], &[HandIn]),
     landed: &BTreeSet<String>,
 ) -> Vec<HandIn> {
@@ -56,15 +40,6 @@ fn open_on(
         .filter(|h| held.contains(&h.commit))
         // only what its message completes (461 T247): a measurement's left-open task asks no tree and no tick at each step
         .map(|h| direct::completed(dir, h))
-        // a task `staging` ticks is the snapshot's to carry to main (465 T18)
-        .map(|mut h| {
-            if let Some(s) = staging {
-                let text = l7r_shared::speckit::tasks::all_text_at(dir, s, &h.feature);
-                h.tasks
-                    .retain(|t| !l7r_shared::speckit::tasks::archived(&text, t));
-            }
-            h
-        })
         .filter(|h| {
             let text = l7r_shared::speckit::tasks::all_text_at(dir, rev, &h.feature);
             h.tasks
@@ -88,8 +63,7 @@ pub(super) fn tick(
     landed: &BTreeSet<String>,
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
-    let staging = staging_tip(l, tree);
-    let open = open_on(tree, ("HEAD", staging.as_deref()), (hand_ins, &all), landed);
+    let open = open_on(tree, "HEAD", (hand_ins, &all), landed);
     if open.is_empty() {
         return Ok(());
     }
@@ -97,9 +71,6 @@ pub(super) fn tick(
     let note = format!("landed on main by another route (a hand push or the direct route) - ticked by the lane ({at}), no gate");
     let how = format!("the lane, on main by another route: {at}");
     let (_, why, _) = direct::tick_held(tree, &on, &note, &how, &direct::push);
-    // each refusal said once (465 T18): those an earlier line of this kind gave are dropped
-    let lane = log::read(l.common);
-    let why: Vec<String> = why.into_iter().filter(|w| !said_before(&lane, w)).collect();
     if why.is_empty() {
         return Ok(());
     }
@@ -108,22 +79,7 @@ pub(super) fn tick(
         super::named(&on),
         why.join("; ")
     );
-    l.append(
-        "owed",
-        &json!({"why": OWED, "at": at, "line": said, "refusals": why}),
-    )
-}
-
-/// Whether an `owed` line [`OWED`] of `lane` gave refusal `w` - by its `refusals` (465 T18), or, a line from before them, its text.
-fn said_before(lane: &[serde_json::Value], w: &str) -> bool {
-    lane.iter()
-        .filter(|x| x["event"] == "owed" && x["why"] == OWED)
-        .any(|x| {
-            x["refusals"].as_array().map_or_else(
-                || x["line"].as_str().is_some_and(|t| t.contains(w)),
-                |r| r.iter().any(|y| y == w),
-            )
-        })
+    l.append("owed", &json!({"why": OWED, "at": at, "line": said}))
 }
 
 /// THE STEP'S TICKS (`super::step`, before it deletes the landed hand-ins' done refs): asked of the clone's `origin/main` first, so a
@@ -138,10 +94,7 @@ pub(super) fn at_step(
     landed: &BTreeSet<String>,
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
-    let clone = l.clone_dir();
-    let staging = staging_tip(l, &clone);
-    let at_main = ("origin/main", staging.as_deref());
-    if open_on(&clone, at_main, (hand_ins, &all), landed).is_empty() {
+    if open_on(&l.clone_dir(), "origin/main", (hand_ins, &all), landed).is_empty() {
         return Ok(());
     }
     let tree = super::bring::reset(l, "the step")?;
