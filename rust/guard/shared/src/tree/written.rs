@@ -381,6 +381,37 @@ mod tests {
         assert!(written("echo a > f.md", "", "").is_empty());
     }
 
+    /// 467 T36 (467 T11's flaw in the shared reader): a path a program only quotes - a single-quoted path inside another string, a
+    /// comment's - is no file it writes; the path it writes, and a plain literal beside such a string, still are.
+    #[test]
+    fn a_path_quoted_inside_a_programs_string_or_comment_is_not_written() {
+        let dir = TempDir::new("written-quoted");
+        let d = dir.path().to_string_lossy().into_owned();
+        for f in ["a.md", "Makefile", "out.md"] {
+            std::fs::write(dir.path().join(f), "x").unwrap();
+        }
+        let py = |body: &str| written(&format!("python3 - <<'PY'\n{body}\nPY"), &d, "");
+        let out = vec![format!("{d}/out.md")];
+        let mut wrong: Vec<String> = [
+            "open('out.md','w').write(\"see open('a.md','w') and open('Makefile','w')\")",
+            "msg = \"x='Makefile'\"\nopen('out.md','w').write(msg)",
+            "open('out.md','w').write('x')  # not open('Makefile','w')",
+            "# open('a.md','w')\nopen('out.md','w').write('it\\'s \"Makefile\"')",
+        ]
+        .into_iter()
+        .filter_map(|body| {
+            let got = py(body);
+            (got != out).then(|| format!("{body}: {got:?}"))
+        })
+        .collect();
+        // the path written stays named, whatever the strings beside it hold
+        let body = "open('a.md','w').write(\"see 'Makefile'\")";
+        if py(body) != [format!("{d}/a.md")] {
+            wrong.push(body.to_owned());
+        }
+        assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+    }
+
     /// 467 T06 (451 T110's measurement, 2026-11-21, toolu_01Lx6bv5ndC6P344KgUiTqyw): a program's root bound once at its top from its
     /// shell argument, `r = pathlib.Path(sys.argv[1])`, is a root as a literal is - the files its own function writes onto it are named.
     #[test]

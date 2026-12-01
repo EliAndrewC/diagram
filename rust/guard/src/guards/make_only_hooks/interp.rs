@@ -15,7 +15,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 
 use crate::guards::guard_file_hooks::{held, named};
-pub(crate) use crate::shared::tree::program::program_names;
+pub(crate) use crate::shared::tree::program::{code, program_names};
 
 fn re(pattern: &str) -> Regex {
     crate::shared::regex::build(pattern).unwrap_or_else(|e| unreachable!("{pattern}: {e}"))
@@ -58,58 +58,6 @@ fn guard_path(p: &str) -> bool {
 pub(super) fn program_names_guard(body: &str, dir: Option<&str>, reads: bool) -> bool {
     let dir = dir.filter(|_| !moves(body));
     program_names(body, dir, reads, false, &guard_path).is_some()
-}
-
-/// A Python program as its code alone, byte for byte (467 T11, 451 T131, found by T87 on 2026-11-21: a program writing a plan whose
-/// replacement text quoted `open('Makefile','w')` in a double-quoted string was refused as a guard write): each comment, and each
-/// string's content but a plain literal's (one line, no whitespace, quote or backslash: a path, as `program`'s `literals` reads one),
-/// blanked, so the Python patterns read a call only where the program makes it, and a path where the program spells it.
-pub(super) fn code(body: &str) -> String {
-    let b = body.as_bytes();
-    let mut out = b.to_vec();
-    let mut i = 0;
-    while let Some(&ch) = b.get(i) {
-        match ch {
-            b'#' => {
-                while let Some(o) = out.get_mut(i).filter(|o| **o != b'\n') {
-                    *o = b' ';
-                    i += 1;
-                }
-            }
-            q @ (b'\'' | b'"') => {
-                let triple = b.get(i + 1..i + 3) == Some(&[q, q][..]);
-                let start = i + if triple { 3 } else { 1 };
-                let (mut j, mut close) = (start, None);
-                while let Some(&c) = b.get(j) {
-                    if c == q && (!triple || b.get(j + 1..j + 3) == Some(&[q, q][..])) {
-                        close = Some(j);
-                        break;
-                    }
-                    if !triple && c == b'\n' {
-                        break;
-                    }
-                    j += if c == b'\\' { 2 } else { 1 };
-                }
-                let stop = close.unwrap_or(b.len()).min(j);
-                let plain = !triple
-                    && close.is_some()
-                    && b[start..stop]
-                        .iter()
-                        .all(|c| !c.is_ascii_whitespace() && !matches!(c, b'\\' | b'\'' | b'"'));
-                if !plain {
-                    for o in out[start..stop].iter_mut().filter(|o| **o != b'\n') {
-                        *o = b' ';
-                    }
-                }
-                i = close.map_or(stop, |e| e + if triple { 3 } else { 1 });
-                continue;
-            }
-            _ => {}
-        }
-        i += 1;
-    }
-    // a blanked run starts and ends at an ASCII quote, so whole characters are blanked and the copy stays UTF-8
-    String::from_utf8_lossy(&out).into_owned()
 }
 
 /// Whether a program changes its own directory (`os.chdir`, `os.fchdir`, `contextlib.chdir`), so where it stands says nothing of where

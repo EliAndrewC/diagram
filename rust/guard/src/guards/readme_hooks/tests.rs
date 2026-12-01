@@ -208,6 +208,31 @@ fn a_git_redirect_a_shell_program_and_a_python_program_are_judged_by_where_they_
     );
 }
 
+/// 467 T36 (467 T11's flaw in the shared reader): a README's write a program only quotes - in a comment on a line that writes, or
+/// inside another string - is no write of it; the README it writes is.
+#[test]
+fn a_readme_quoted_in_a_programs_comment_or_string_is_no_write() {
+    let py = |body: &str| {
+        bash(&format!(
+            "python3 - <<'EOF'\nimport pathlib, sys, os\n{body}\nEOF"
+        ))
+    };
+    let mut wrong: Vec<String> = [
+        "open('out.txt', 'w').write('x')  # not open('README.md','w')",
+        "open('out.txt', 'w').write('x')  # README.md",
+        "open('out.txt', 'w').write(\"x\") ; # open('docs/README.md', 'w')",
+        "open('out.txt', 'w').write(\"a 'README.md' b\")",
+    ]
+    .into_iter()
+    .filter_map(|body| py(body).map(|got| format!("{body}: {got}")))
+    .collect();
+    let written = "open('README.md', 'w').write('x')  # not open('out.txt','w')";
+    if py(written).as_deref() != Some("/repo/.clones/c/README.md") {
+        wrong.push(written.to_owned());
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
+
 /// The `.git` files and configs, by path under the fixture's root, as git writes them: a mirror whose origin is a neutral URL (the
 /// rule reads the mirror's own), a clone in it, and outside both a builder's worktree of the clone, a clone of the clone and a
 /// `file://` clone of that, a repository whose origin is the mirror's by another scheme, a `.git` file naming another's git dir

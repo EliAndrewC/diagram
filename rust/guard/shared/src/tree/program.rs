@@ -141,6 +141,62 @@ fn without_text(body: &str) -> String {
     text + &body[from..]
 }
 
+/// A Python program as its code alone, byte for byte (467 T11, 451 T131, found by T87 on 2026-11-21: a program writing a plan whose
+/// replacement text quoted `open('Makefile','w')` in a double-quoted string was refused as a guard write): each comment, and each
+/// string's content but a plain literal's (one line, no whitespace, quote or backslash: a path, as `literals` reads one),
+/// blanked, so the Python patterns read a call only where the program makes it, and a path where the program spells it. Moved here
+/// from make-only by 467 T36: [`each`] reads it, so gate-write, readme and the event log read a program's literals as make-only
+/// does - `literals` starts at any quote, and read a path a string or a comment only quotes (`"see open('a.md','w')"`) as one the
+/// program names.
+#[must_use]
+pub fn code(body: &str) -> String {
+    let b = body.as_bytes();
+    let mut out = b.to_vec();
+    let mut i = 0;
+    while let Some(&ch) = b.get(i) {
+        match ch {
+            b'#' => {
+                while let Some(o) = out.get_mut(i).filter(|o| **o != b'\n') {
+                    *o = b' ';
+                    i += 1;
+                }
+            }
+            q @ (b'\'' | b'"') => {
+                let triple = b.get(i + 1..i + 3) == Some(&[q, q][..]);
+                let start = i + if triple { 3 } else { 1 };
+                let (mut j, mut close) = (start, None);
+                while let Some(&c) = b.get(j) {
+                    if c == q && (!triple || b.get(j + 1..j + 3) == Some(&[q, q][..])) {
+                        close = Some(j);
+                        break;
+                    }
+                    if !triple && c == b'\n' {
+                        break;
+                    }
+                    j += if c == b'\\' { 2 } else { 1 };
+                }
+                let stop = close.unwrap_or(b.len()).min(j);
+                let plain = !triple
+                    && close.is_some()
+                    && b[start..stop]
+                        .iter()
+                        .all(|c| !c.is_ascii_whitespace() && !matches!(c, b'\\' | b'\'' | b'"'));
+                if !plain {
+                    for o in out[start..stop].iter_mut().filter(|o| **o != b'\n') {
+                        *o = b' ';
+                    }
+                }
+                i = close.map_or(stop, |e| e + if triple { 3 } else { 1 });
+                continue;
+            }
+            _ => {}
+        }
+        i += 1;
+    }
+    // a blanked run starts and ends at an ASCII quote, so whole characters are blanked and the copy stays UTF-8
+    String::from_utf8_lossy(&out).into_owned()
+}
+
 /// Whether a literal can be a file's path as the program spells it (451 T33's round-3 gate replay, measured 2026-11-20): an
 /// f-string's placeholder (`{C}/x.py`), a glob, a URL, an anchor (`a.md#fn-3`) and the text between two literals
 /// (`)[0].split(`) are not, and each was refused there as a write where the shell stood.
@@ -260,7 +316,8 @@ fn each(
     wanted: &dyn Fn(&str) -> bool,
     found: &mut dyn FnMut(String) -> bool,
 ) {
-    let (base, body) = (dir.unwrap_or("/"), without_text(body));
+    // the program's code alone (467 T36): a path a string or a comment only quotes is none it names
+    let (base, body) = (dir.unwrap_or("/"), without_text(&code(body)));
     // a literal holding `$` is a shell variable's text, which the program never expands (and could not be resolved here if it did)
     let path = |lit: &str| !lit.contains('$') && (!placed || shaped(lit));
     let bound = bound(&body);

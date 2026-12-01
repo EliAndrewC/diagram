@@ -411,3 +411,32 @@ fn a_running_gate_reads_a_script_file_as_it_reads_stdin() {
         assert!(got.is_empty(), "{cmd}: {got:?}");
     }
 }
+
+/// 467 T36 (467 T11's flaw in the shared reader): a running gate reads a Python program's code, not its strings or comments - a
+/// tracked file's path quoted inside another string, or in a comment, is no write of it; the same path written stays refused.
+#[test]
+fn a_running_gate_reads_a_programs_code_not_a_path_it_quotes() {
+    let w = world("t36-quoted");
+    std::fs::write(w.top.join("l7r/x/a.py"), "a\n").unwrap();
+    w.make(62, "make", "done", &w.top);
+    let py = |body: &str| format!("python3 - <<'EOF'\n{body}\nEOF");
+    let mut wrong: Vec<String> = [
+        py("open('/tmp/t36-gw', 'w').write(\"see open('l7r/x/a.py','w')\")"),
+        py("m = \"p='l7r/x/a.py'\"\nopen('/tmp/t36-gw', 'w').write(m)"),
+        py("open('/tmp/t36-gw', 'w').write('x')  # not open('l7r/x/a.py','w')"),
+        "python3 -c \"open('/tmp/t36-gw','w').write('x = open(\\\"l7r/x/a.py\\\", \\\"w\\\")')\""
+            .to_owned(),
+    ]
+    .into_iter()
+    .filter_map(|cmd| {
+        let got = w.bash(&cmd);
+        (!got.is_empty()).then(|| format!("{cmd}: {got:?}"))
+    })
+    .collect();
+    let written = py("open('l7r/x/a.py', 'w').write(\"see 'README.md'\")  # a note");
+    let got = w.bash(&written);
+    if !refused(&got, "a shell write of l7r/x/a.py") {
+        wrong.push(format!("{written}: {got:?}"));
+    }
+    assert!(wrong.is_empty(), "{} wrong: {wrong:#?}", wrong.len());
+}
