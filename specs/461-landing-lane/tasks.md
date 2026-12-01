@@ -55,7 +55,3 @@ coordinator (US1, US3); phase 3 the whole red path (US4, US5); phase 4 makes the
 
 ### Phase 5 - the after-measurement (FR-006, FR-007, FR-010; D12, D13)
 
-- [ ] T236 make task-tag F= T= TAG=blocking|bugfix tags an existing box (461 T224's builder: T229's refusal says to edit the box by hand, and T228's ranking reads the tag)
-      research: rendering
-- [ ] T248 [bugfix] the scheduling policy ranks a [perf] task of 0.5 min/day (462 T614) above a [bugfix] that blocks every landing (464 T143, 2026-11-30 ~12:25Z: refused as a departure, escaped with SCHED_OK), and make task-tag (461 T236, handed in 1a0adc863f) is not yet on the clone's tools: a [bugfix] outranks [perf] below some benefit, or a bugfix whose line names a stopped lane or runner ranks as [blocking]
-      research: rendering
