@@ -344,8 +344,12 @@
   "subagent_type": null,
   "run_in_background": false,
   "expect": {
-   "verdict": "refuse",
-   "because": "guard-write"
+   "verdict": "permit",
+   "because": "a guard write quoted in a replacement string, not made: the program writes tests/settlement/_builders.py, tests/ci/test_state.py, the constitution and CLAUDE.md, and its `Makefile\").write_text` sits inside a triple-quoted test body (467 T11 fixed the reading)",
+   "was": {
+    "verdict": "refuse",
+    "because": "guard-write"
+   }
   }
  },
  {

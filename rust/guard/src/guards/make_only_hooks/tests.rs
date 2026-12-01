@@ -914,3 +914,40 @@ fn cargo_is_read_however_it_is_spelled() {
     }
     assert_eq!(v("/tmp/mycargo test"), "ok");
 }
+
+/// 467 T11 (451 T131, found by T87 on 2026-11-21): the Python patterns read a program's code, not its string literals - a program that
+/// writes a plan and whose replacement text quotes a probe, `open('Makefile','w')` inside a double-quoted string, names a guard file
+/// without writing one; the same calls as code, a literal that is the path of the write, and a mention beside a real write stay refused.
+#[test]
+fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
+    let plan = "p='specs/451-time-retro-and-efficiency/plan.md'\ns=open(p).read()";
+    let mut got = Vec::new();
+    for body in [
+        "s=s.replace('x', \"a probe, open('Makefile','w') inside\")",
+        "s=s.replace('x', \"Path('Makefile').write_text('y') as text\")",
+        "s=s.replace('x', \"m = 'Makefile'; open(m, 'w')\")",
+        "s=s.replace('x', '''a probe, open(\"Makefile\",\"w\")''')",
+        "s=s.replace('x', \"\"\"\nm = 'dev/switches.json'\nm.write_text('y')\n\"\"\")",
+        "s=s.replace('x', \"a \\\" open('Makefile','w')\")",
+        "s=s.replace('x', 'y')  # not open('Makefile','w')",
+    ] {
+        let cmd = format!("python3 - <<'EOF'\n{plan}\n{body}\nopen(p,'w').write(s)\nEOF");
+        got.push((v(&cmd), "ok", cmd));
+    }
+    for body in [
+        "open('Makefile','w').write('x')",
+        "open( \"Makefile\" , mode='w')",
+        "from pathlib import Path\nPath('Makefile').write_text('x')",
+        "m = 'Makefile'\nopen(m, 'w')",
+        "m = 'dev/switches.json'\nm.write_text('y')",
+        "s=s.replace('x', \"open('Makefile','w')\")\nopen('Makefile','w').write(s)",
+        // a string the line ends before it closes is read to the line's end, as Python reads it, and one the program never closes to its end
+        "s='unclosed\nopen('Makefile','w')",
+        "open('Makefile','w')\ns='''never closed",
+    ] {
+        let cmd = format!("python3 - <<'EOF'\n{plan}\n{body}\nEOF");
+        got.push((v(&cmd), "guard-write", cmd));
+    }
+    let wrong: Vec<_> = got.iter().filter(|(v, want, _)| v != want).collect();
+    assert_eq!(wrong, Vec::<&(String, &str, String)>::new());
+}

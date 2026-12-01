@@ -254,8 +254,9 @@ fn script_names(cmd: &str, here: &str, names: &dyn Fn(&str) -> bool) -> bool {
 /// on a file that is not one, the programs whose guard files' names all land in scratch). The walk reads a command at its head, so the
 /// patterns over the text still judge what it cannot see (`find -exec sed -i`); the second answer is what lets it overrule them - a
 /// `settings.json` in a scratch directory, a suite written after a `cd` into `tests/hooks` (T227), a guard file's name written in
-/// scratch (451 T87) - and the third what the Python patterns no longer read.
-fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
+/// scratch (451 T87) - and the third the programs it read, each marked where its guard files' names all land in scratch, which the
+/// Python patterns no longer read (the rest they read as code alone, 467 T11).
+fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<(String, bool)>) {
     let home = std::env::var("HOME").unwrap_or_default();
     // the judged walk (451 T33): a Python program run from stdin that writes is a write where the shell stands, as a `-c` one is,
     // and one run from a script file too (467 T02)
@@ -284,6 +285,8 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
                 .as_deref()
                 .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
+                // its literals read where the program spells them, not inside another string (467 T11)
+                let b = &interp::code(b);
                 interp::program_names_guard(b, t.path.as_deref(), true)
                     || (kept && interp::program_names_named(b, t.path.as_deref()))
             })
@@ -297,11 +300,12 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
     let programs = targets
         .iter()
         .filter_map(|t| {
-            t.program
-                .as_deref()
-                .filter(|b| !kept && interp::program_names_scratch(b, t.path.as_deref()))
+            t.program.as_deref().map(|b| {
+                let scratch =
+                    !kept && interp::program_names_scratch(&interp::code(b), t.path.as_deref());
+                (b.to_owned(), scratch)
+            })
         })
-        .map(str::to_owned)
         .collect();
     (on_guard, scratch_hits_placed(&c, &targets, kept), programs)
 }
@@ -478,20 +482,26 @@ fn guard_write(cmd: &str, here: &str, depth: usize) -> bool {
     if !names(cmd) && !(cmd.contains("python") && script_names(cmd, here, &names)) {
         return false;
     }
-    let (c, raw) = (
-        replace_suites(&strip_quotes(&strip_heredocs(cmd))),
-        replace_suites(&without_stored_text(cmd)),
-    );
+    let c = replace_suites(&strip_quotes(&strip_heredocs(cmd)));
     let (on_guard, cleared, programs) = walked_write(cmd, here);
     let shell = on_guard || (!cleared && SHELL_WRITES.iter().any(|p| hit(p, &c)));
-    // a program the walk placed in scratch (451 T87), held once in the text, is no Python write of a guard file: the patterns read the rest
-    let raw = programs.iter().fold(raw, |text, body| {
-        if text.matches(body.as_str()).count() == 1 {
-            text.replacen(body.as_str(), &" ".repeat(body.len()), 1)
-        } else {
-            text
-        }
-    });
+    // a program the walk placed in scratch (451 T87), held once in the text, is no Python write of a guard file; any other the walk
+    // read, held once, is read as its code alone (467 T11), so a call or a binding quoted in its strings is none: the patterns read the rest
+    let raw = programs
+        .iter()
+        .fold(without_stored_text(cmd), |text, (body, scratch)| {
+            if text.matches(body.as_str()).count() == 1 {
+                let seen = if *scratch {
+                    " ".repeat(body.len())
+                } else {
+                    interp::code(body)
+                };
+                text.replacen(body.as_str(), &seen, 1)
+            } else {
+                text
+            }
+        });
+    let raw = replace_suites(&raw);
     let deeper = || {
         depth < interp::DEPTH
             && (interp::bodies(cmd).iter().any(|(shell, body)| {
