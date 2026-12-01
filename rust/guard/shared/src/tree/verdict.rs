@@ -6,12 +6,14 @@ use std::path::Path;
 use fancy_regex::Captures;
 use serde_json::{json, Value};
 
-use super::{join, re, relpath, walk_judged, Target, Walk, FUNCTION_DEF};
+use super::{join, re, relpath, walk_judged, Target, Walk, FUNCTION_DEF, TREE_DIRS};
 
-/// Every command-position `cd <main>[/sub]` of the original text made `cd <clone>[/sub]` (`_rewrite_cds`).
+/// Every command-position `cd <main>[/sub]` of the original text made `cd <clone>[/sub]` (`_rewrite_cds`); a `cd` into a trees'
+/// directory under the mirror (`TREE_DIRS`, either shape's, 463 T005) is left as written.
 fn rewrite_cds(cmd: &str, main: &str, clone: &str) -> String {
+    let trees = TREE_DIRS.map(fancy_regex::escape).join("|");
     let pat = re(&format!(
-        r#"(?m)((?:^|[;&|(\n]|&&|\|\|)\s*(?:\(\s*)?(?:cd|pushd)\s+)(["']?){}(?=/(?!\.clones(?:/|$))|["'\s;&|)]|$)"#,
+        r#"(?m)((?:^|[;&|(\n]|&&|\|\|)\s*(?:\(\s*)?(?:cd|pushd)\s+)(["']?){}(?=/(?!(?:{trees})(?:/|$))|["'\s;&|)]|$)"#,
         fancy_regex::escape(main)
     ));
     pat.replace_all(cmd, |c: &Captures| {

@@ -513,6 +513,25 @@ mod tests {
         assert_eq!(written("git apply d.patch", &b, ""), [format!("{b}/z.md")]);
     }
 
+    /// 463 T005 (FR-008): a patch's repository top is the nearest `.git`, a directory or a worktree's file, so in the develop
+    /// branch layout a tree under the checkout's `.worktrees/` is its own top, never the checkout holding the common directory.
+    #[test]
+    fn a_patchs_top_is_the_layout_tree_its_diff_runs_in() {
+        let dir = TempDir::new("written-layout");
+        let main = dir.path().canonicalize().unwrap().join("diagram");
+        let tree = main.join(".worktrees/b1");
+        std::fs::create_dir_all(main.join(".git/worktrees/b1")).unwrap();
+        std::fs::create_dir_all(tree.join("sub")).unwrap();
+        std::fs::write(tree.join(".git"), "gitdir: ../../.git/worktrees/b1\n").unwrap();
+        let t = tree.to_string_lossy().into_owned();
+        let got = written(
+            "git -C sub diff -- y.md > p.patch; git apply p.patch",
+            &t,
+            "",
+        );
+        assert_eq!(got, [format!("{t}/p.patch"), format!("{t}/sub/y.md")]);
+    }
+
     /// 461 T260, the replay of the main session's Bash calls: `tee -a a >> b` wrote a file named `>>` where the shell stood, the
     /// redirect's operator read as one of tee's files (4 calls of 2026-11-28 to 30, request.md appends among them).
     #[test]

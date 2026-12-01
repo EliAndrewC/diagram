@@ -12,6 +12,7 @@ use super::regex::Lazy;
 use super::shape::strip_heredocs;
 
 mod bind;
+mod class;
 mod git;
 mod make_dir;
 pub mod program;
@@ -24,6 +25,8 @@ mod verdict;
 // GUARD_EDIT_OK: feature 461 T129 - adding a guard, the coordinator's: the event log's write reader shared with it
 pub mod written;
 
+pub use class::classify;
+use class::{class_under, TREE_DIRS};
 use python::{
     carry_heredocs, program_of, program_reads, python_c, stdin_program, Program, Stdin,
     HEREDOC_WORD, PYTHON,
@@ -336,20 +339,6 @@ fn known_place(token: &str, env: &Env, home: &str, eff: Option<&str>) -> Known {
     }
 }
 
-/// Where a place the walk knows only the start of lies: the mirror or a clone where it starts in one, elsewhere where it starts
-/// outside the mirror's tree, and None where the mirror could lie under it (`/$X/b`) - nothing known of it after all.
-fn class_under(start: &str, main: &str) -> Option<&'static str> {
-    if start.starts_with(&format!("{main}/.clones/")) {
-        Some("clone")
-    } else if start.starts_with(&format!("{main}/")) {
-        Some("main")
-    } else if main.starts_with(start) {
-        None
-    } else {
-        Some("elsewhere")
-    }
-}
-
 /// THE ONE RULE for a place the walk cannot resolve, the same for every tool - a redirect's, a `cp`'s and a git form's alike (451
 /// T79; before, a `cp`'s went where the shell was last known whatever the walk knew of it, and one of T50's twelve git forms was
 /// not placed at all): what the walk knows of it decides. A place it knows the start of lies where that start does; what it knows
@@ -438,22 +427,6 @@ fn resolve(token: &str, env: &Env, home: &str, effective: Option<&str>) -> Optio
         return Some(normpath(&expanded));
     }
     effective.map(|e| normpath(&join(e, &expanded)))
-}
-
-/// The mirror outside its `.clones`, a clone, elsewhere, or unknown (`classify`).
-#[must_use]
-pub fn classify(path: Option<&str>, main: &str) -> &'static str {
-    let Some(path) = path else {
-        return "unknown";
-    };
-    let clones = format!("{main}/.clones");
-    if path == clones || path.starts_with(&format!("{clones}/")) {
-        "clone"
-    } else if path == main || path.starts_with(&format!("{main}/")) {
-        "main"
-    } else {
-        "elsewhere"
-    }
 }
 
 /// The segment's words with leading wrappers and `VAR=value` prefixes removed (`_words`).
