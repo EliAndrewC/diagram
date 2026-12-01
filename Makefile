@@ -1117,6 +1117,10 @@ research-claims: ## [project] the live claims on research questions, and nothing
 	@if [ -z "$$Q" ]; then printf 'make research-claims: Q="<question numbers>" is required - e.g. make research-claims Q="0060 0246"\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims query "$$Q"
 
+research-claims-move: ## [project] the claims sheet MOVED the one way that keeps every live claim - its lock taken waiting at most 2 s (still held: a claim mid-write, refused), copied to TO by temp and rename, compared byte for byte, THEN (the registry switch) run inside the hold, the old sealed read-only; a copy there that differs refused, an equal one reused (463 T104, step 8 of the develop branch layout)   TO=<dir> [THEN="<switch command>"]
+	@if [ -z "$(TO)" ]; then printf 'make research-claims-move: TO=<dir> is required - e.g. make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" research-claims move --to "$(TO)" $(if $(THEN),--then "$$THEN",)
+
 reserve: ## [project] reserve the next glossary, registry-entry or question number under a host-wide lock and write the file's stub - prints its path; fill it in (feature 265 FR-010: parallel queues never collide; feature 274: a write session's 11th registry key is refused; feature 303: a question's stub carries a tags marker to fill)   KIND=glossary|registry|question KEY=<term, key or heading id> [KEY_CAP_OK='<reason>']
 	@if [ -z "$$KIND" ] || [ -z "$$KEY" ]; then printf 'make reserve: KIND=glossary|registry|question KEY=<term, key or heading id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" record reserve "$$KIND" "$$KEY" $(if $(URL),--url "$$URL",) $(if $(TAGS),--tags "$(TAGS)",)

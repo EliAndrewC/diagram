@@ -205,25 +205,32 @@ reader (D1), else stays with `.clones/` until step 12:
   `/diagram/.worktrees/RESEARCH-CLAIMS.md` for every tree of `/diagram/.git` the moment that registry names the coordinator's
   tree (`Layout::shape`), so the sheet must stand there before that write and take no line in the old place after its copy:
   unmoved, it reads as empty and every live claim is gone at once. One item of step 8's carry list (463 T99, beside the
-  tooling-state carry, the credential install and the origin check), run inside the cutover's pause, in this order:
-  1. Hold the old lock: steps 2 and 3 run under `flock -x /diagram/.clones/RESEARCH-CLAIMS.md.lock`, so a claim that slipped
-     the pause waits instead of landing in the old sheet after the copy.
-  2. Copy: `mkdir -p /diagram/.worktrees`, the sheet copied to `/diagram/.worktrees/RESEARCH-CLAIMS.md.moving` and renamed onto
-     `RESEARCH-CLAIMS.md` (one rename, so no reader sees a part-written sheet), and an empty `RESEARCH-CLAIMS.md.lock` made
-     beside it. The two sheets compared byte for byte (`cmp`); a difference stops the cutover before the registry is touched.
-  3. Switch: place 2's registry write, its coordinator entry, still under the old lock. From here every tree reads the new
-     sheet, whose bytes equal the old. A writer that waited on the old lock gets it only after step 4, so its append fails on
-     the sealed sheet; rerun, it resolves the new one.
-  4. Seal: the old sheet made read-only (`chmod a-w`), then the lock released. It stays until step 12 parks `.clones/`: the
+  tooling-state carry, the credential install and the origin check), run inside the cutover's pause, by ONE command from the
+  clone (no `L7R_CLAIMS_SHEET`, so it resolves the old sheet) - the claims-file guard refuses any hand copy or move of the
+  sheet, with no escape, so this is the only way (463 T104):
+  `make research-claims-move TO=/diagram/.worktrees THEN="<place 2's registry write, its coordinator entry>"`
+  (`l7r-gate research-claims move`, `pages/research_claims/moving.rs`). It runs, in this order:
+  1. Hold the old lock, waiting at most 2 s (`HOLD_WAIT_S`): still held, a claim is mid-write and the move refuses (rerun
+     once it is free); a last line with no newline (an append cut off) refuses too. Steps 2 and 3 run inside the hold, so a
+     claim that slipped the pause waits instead of landing in the old sheet after the copy.
+  2. Copy: the directory made, the sheet written to `/diagram/.worktrees/RESEARCH-CLAIMS.md.moving`, synced and renamed onto
+     `RESEARCH-CLAIMS.md` (one rename, so no reader sees a part-written sheet), an empty `RESEARCH-CLAIMS.md.lock` made beside
+     it, and the copy read back and compared byte for byte; a difference raises before the switch runs. A copy already there
+     that differs is refused (it may hold claims made at the new place); an equal one is reused.
+  3. Switch: `THEN`, run by `sh -c` still inside the hold. From here every tree reads the new sheet, whose bytes equal the
+     old. A writer that waited on the old lock gets it only after step 4, so its append fails on the sealed sheet; rerun, it
+     resolves the new one. A failed switch refuses with the old sheet live and unsealed and the equal copy left in place:
+     fix it and rerun.
+  4. Seal: the old sheet made read-only (`a-w`), then the lock released. It stays until step 12 parks `.clones/`: the
      parked clone (its own common directory, the Clone shape) and a path in no repository (`claims_sheet`'s fallback) still
-     resolve to it, and a write there now fails loudly instead of landing in a sheet no tree reads.
+     resolve to it, and a write there now fails loudly instead of landing in a sheet no tree reads. A rerun over a sealed
+     sheet and an equal copy says it is already moved.
   5. Check, from the coordinator's tree: `make research-claims Q="<questions with live claims>"` names the claims it named from
      the clone before step 1.
 
-  Owed before step 8 runs it: the claims-file guard refuses any copy or read of the sheet in a session's Bash, with no escape,
-  so steps 2 and 4 are a tool command, never run by hand (463 T104); and a claim's owner is its tree's directory name, so after
-  the switch the coordinator claims as `coordinator` while the clone's live claims stay `diagram-backlog`'s and refuse it as
-  another session's (463 T105; until it is decided, released by name, `RELEASE=diagram-backlog`).
+  Owed before step 8 runs it: a claim's owner is its tree's directory name, so after the switch the coordinator claims as
+  `coordinator` while the clone's live claims stay `diagram-backlog`'s and refuse it as another session's (463 T105; until it
+  is decided, released by name, `RELEASE=diagram-backlog`).
 - `RESEARCH-PEER-CHECKS.log` (32 KB, 2026-09-29) - read by nothing: dead, left.
 
 **Every cache's size** (`~/.cache/l7r-cargo-target/`, observed 2026-12-01 about 15:15Z, method: `du -s --block-size=1G` per

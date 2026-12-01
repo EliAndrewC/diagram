@@ -222,7 +222,7 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
         (vec![], "the following arguments are required: op"),
         (
             vec!["nope"],
-            "argument op: invalid choice: 'nope' (choose from claim, query, sweep)",
+            "argument op: invalid choice: 'nope' (choose from claim, query, sweep, move)",
         ),
         (
             vec!["claim", "0060", "extra"],

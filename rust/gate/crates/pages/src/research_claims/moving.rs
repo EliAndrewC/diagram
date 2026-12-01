@@ -1,0 +1,175 @@
+//! The claims sheet MOVED, the one way that keeps every live claim (463 T104): `l7r-gate research-claims move --to <dir> [--then
+//! <switch>]`, `make research-claims-move TO=<dir> [THEN="<switch>"]`. WHY: step 8 of the develop branch layout's cutover moves the
+//! sheet to `/diagram/.worktrees/` (`specs/463-develop-branch-layout/migration.md`, its `.clones/` entry list, 463 T102), and
+//! `claims_file_hooks.rs` refuses any copy or move of the sheet in a session's Bash, with no escape; so the move is this command.
+//!
+//! The order (463 T102's): (1) the old sheet's lock taken, waiting at most [`HOLD_WAIT_S`] - still held, a claim is being written, and
+//! the move refuses rather than queue behind it; a last line with no newline (an append not under the lock, cut off) refuses too; (2) the sheet copied
+//! to `<dir>/<name>.moving`, synced, renamed onto `<dir>/<name>` (one rename, so no reader sees a part-written sheet), an empty
+//! `<name>.lock` made beside it, and the copy read back and compared byte for byte; (3) the switch (`--then`, the registry write that
+//! flips every reader to the new path) run by `sh -c` inside the hold - a failed switch leaves the old sheet live and unsealed and the
+//! equal copy in place, so a rerun reuses it; (4) the old sheet sealed read-only (`a-w`) and the lock released, so a writer that waited
+//! on it fails loudly on the sealed sheet instead of landing a line no tree reads. A copy already there that differs is refused (it may
+//! hold claims made at the new place); a sealed sheet with an equal copy is already moved.
+
+use std::io::Write as _;
+use std::os::unix::fs::PermissionsExt as _;
+use std::path::{Path, PathBuf};
+
+use l7r_shared::speckit::{py_name, py_parent};
+
+/// How long the move waits for the old sheet's lock before it refuses: a claim's append holds it for milliseconds, and a test
+/// process's other threads, forking, hold an inherited copy of a lock's descriptor for as long (a lock taken with no wait at all read
+/// as held in 2 of 52 parallel test runs, 463 T104). GUESS, a knob.
+pub const HOLD_WAIT_S: f64 = 2.0;
+
+/// What a move ended in: (0 moved or already moved, 1 refused; what is printed).
+pub type Moved = (i32, String);
+
+fn refused(why: &str) -> Moved {
+    (1, format!("research-claims move: REFUSED - {why}"))
+}
+
+fn io(path: &Path) -> impl Fn(std::io::Error) -> String + '_ {
+    move |e| format!("{}: {e}", path.display())
+}
+
+/// The copy at `dest` reads back as `bytes`.
+///
+/// # Errors
+///
+/// It differs, or cannot be read.
+pub fn verify(bytes: &[u8], dest: &Path) -> Result<(), String> {
+    let back = std::fs::read(dest).map_err(io(dest))?;
+    if back == bytes {
+        Ok(())
+    } else {
+        Err(format!(
+            "{}: the copy differs from the sheet after its rename ({} bytes against {})",
+            dest.display(),
+            back.len(),
+            bytes.len()
+        ))
+    }
+}
+
+/// `bytes` written to `<dest>.moving`, synced, renamed onto `dest` and the directory synced.
+fn place(bytes: &[u8], dest: &Path) -> Result<(), String> {
+    let temp = PathBuf::from(format!("{}.moving", dest.display()));
+    let mut fh = std::fs::File::create(&temp).map_err(io(&temp))?;
+    fh.write_all(bytes)
+        .and_then(|()| fh.sync_all())
+        .map_err(io(&temp))?;
+    std::fs::rename(&temp, dest).map_err(io(dest))?;
+    let dir = py_parent(dest);
+    std::fs::File::open(&dir)
+        .and_then(|d| d.sync_all())
+        .map_err(io(&dir))
+}
+
+/// The sheet at `sheet` moved into `to` as this module's header says, `then` the switch run inside the hold.
+///
+/// # Errors
+///
+/// What a directory, the lock, a write, the read-back or the seal raised.
+pub fn relocate(sheet: &Path, to: &Path, then: Option<&str>) -> Result<Moved, String> {
+    if !sheet.is_file() {
+        return Ok(refused(&format!("no sheet at {}", sheet.display())));
+    }
+    let lock_path = PathBuf::from(format!("{}.lock", sheet.display()));
+    let Some(lock) =
+        l7r_shared::tool::flock_within(&lock_path, HOLD_WAIT_S).map_err(io(&lock_path))?
+    else {
+        return Ok(refused(&format!(
+            "{} is held past {HOLD_WAIT_S} s: a claim is mid-write - rerun once it is free",
+            lock_path.display()
+        )));
+    };
+    let bytes = std::fs::read(sheet).map_err(io(sheet))?;
+    if !bytes.is_empty() && !bytes.ends_with(b"\n") {
+        return Ok(refused(&format!(
+            "{}'s last line has no newline: a line is half-written - finish or release it through make research-claim, then rerun",
+            sheet.display()
+        )));
+    }
+    std::fs::create_dir_all(to).map_err(io(to))?;
+    let dest = to.join(py_name(sheet));
+    let here = std::fs::canonicalize(py_parent(sheet)).map_err(io(sheet))?;
+    if std::fs::canonicalize(to).map_err(io(to))? == here {
+        return Ok(refused(&format!(
+            "{} is the sheet's own directory",
+            to.display()
+        )));
+    }
+    let sealed = std::fs::metadata(sheet).map_err(io(sheet))?.permissions();
+    let there = dest.is_file();
+    let equal = there && verify(&bytes, &dest).is_ok();
+    if sealed.mode() & 0o222 == 0 {
+        return Ok(if equal {
+            (
+                0,
+                format!(
+                    "research-claims move: already moved - {} is sealed and {} holds its bytes",
+                    sheet.display(),
+                    dest.display()
+                ),
+            )
+        } else {
+            refused(&format!(
+                "{} is already sealed and {} does not hold its bytes - compare the two by hand",
+                sheet.display(),
+                dest.display()
+            ))
+        });
+    }
+    if there && !equal {
+        return Ok(refused(&format!(
+            "{} is there and differs from the sheet (it may hold claims made at the new place) - compare the two by hand",
+            dest.display()
+        )));
+    }
+    if !equal {
+        place(&bytes, &dest)?;
+        verify(&bytes, &dest)?;
+    }
+    let new_lock = PathBuf::from(format!("{}.lock", dest.display()));
+    std::fs::OpenOptions::new()
+        .append(true)
+        .create(true)
+        .open(&new_lock)
+        .map_err(io(&new_lock))?;
+    let switched = match then {
+        Some(cmd) => {
+            let ran = std::process::Command::new("sh")
+                .args(["-c", cmd])
+                .status()
+                .map_err(io(Path::new("sh")))?;
+            if !ran.success() {
+                return Ok(refused(&format!(
+                    "the switch failed ({ran}): {} is still live and unsealed, the equal copy stays at {} - fix the switch and rerun",
+                    sheet.display(),
+                    dest.display()
+                )));
+            }
+            "the switch run inside the hold"
+        }
+        None => "no switch given",
+    };
+    let mut seal = sealed;
+    seal.set_mode(seal.mode() & !0o222);
+    std::fs::set_permissions(sheet, seal).map_err(io(sheet))?;
+    drop(lock);
+    let lines = bytes.iter().filter(|b| **b == b'\n').count();
+    Ok((
+        0,
+        format!(
+            "research-claims move: {lines} line(s), {} bytes, to {} (compared equal), {switched}; the old sheet {} sealed read-only",
+            bytes.len(),
+            dest.display(),
+            sheet.display()
+        ),
+    ))
+}
+
+#[cfg(test)]
+mod tests;
