@@ -57,12 +57,12 @@ pub(super) fn integrate(
 /// THE RULING'S REPAIR (461 T18, D7's table): each hold of a stopped batch whose ruling the clone's `specs/<spec>/arbiter.jsonl`
 /// now records filed as ONE repair entry (`why` `arbiter`, its units the ruling, `attempt` the trigger), then an `eject` line of each
 /// held change naming it (`of_batch`, `crate::tripwire`'s doc) and one `owed` line; true where one was filed. A kill between the entry
-/// and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree ([`Lane::clone_dir`], 463
+/// and its lines files it again under the same id (`repairs::file`). The clone is the coordinator's tree ([`Lane::coordinator_tree`], 463
 /// T050), never the common directory's parent, which in the develop branch layout is the main checkout.
 pub(super) fn file_ruled(l: &Lane) -> Result<bool, String> {
     let mut filed = false;
     for h in crate::tripwire::awaiting(&log::read(l.common)) {
-        let dir = l.clone_dir().join("specs").join(&h.spec);
+        let dir = l.coordinator_tree().join("specs").join(&h.spec);
         let rulings = l7r_shared::checks::arbiter::rulings_of(&dir);
         let Some(ruling) = rulings.get(&h.trigger) else {
             continue;

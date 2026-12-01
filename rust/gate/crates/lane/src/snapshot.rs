@@ -370,7 +370,7 @@ pub(crate) fn at<T>(path: &Path, r: std::io::Result<T>) -> Result<T, String> {
 ///
 /// The pool's refusal, as it said it.
 pub fn tree(common: &Path, commit: &str) -> Result<PathBuf, String> {
-    // the coordinator's tree (463 T068), as the lane runner's `clone_dir` asks the pool from (T050); the pool reads its common
+    // the coordinator's tree (463 T068), as the lane runner's `coordinator_tree` asks the pool from (T050); the pool reads its common
     // directory from either
     let clone = &l7r_shared::layout::Layout::from_common(common).coordinator();
     let mut args = vec!["check".to_owned()];

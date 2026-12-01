@@ -206,7 +206,7 @@ fn quiet(l: &Lane, lane: &[Value], d: &str) -> bool {
     });
     held || recheck::waits(lane, d) || super::unowned::waits(lane, d) || {
         let main = git(
-            &l.clone_dir(),
+            &l.coordinator_tree(),
             &["rev-parse", "-q", "--verify", "origin/main"],
         )
         .1;
@@ -251,7 +251,7 @@ pub(super) fn step(
     lane: &[Value],
 ) -> Result<bool, String> {
     red::hand_ins_built_on(l.common)?;
-    let clone = l.clone_dir();
+    let clone = l.coordinator_tree();
     let Some(d) = branches::tip(&clone, DEVELOP)? else {
         return Ok(false);
     };
@@ -302,7 +302,7 @@ pub(super) fn again(l: &Lane, b: &Batch, remaining: &[String]) -> Result<(), Str
         .unwrap_or_default()
         .to_owned();
     let all = super::all_hand_ins(l.common);
-    let clone = l.clone_dir();
+    let clone = l.coordinator_tree();
     let changes: Vec<HandIn> = remaining
         .iter()
         .filter_map(|c| all.iter().find(|h| log::names(&h.commit, c)).cloned())
@@ -344,7 +344,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
     // each change carried back onto `staging` after an ejection, its old commit and the new one (464 T12)
     let mut moved: Vec<(String, String)> = Vec::new();
     let (mut said, mut unowned): (Option<String>, bool) = (None, false);
-    let mut tree = l.clone_dir();
+    let mut tree = l.coordinator_tree();
     while !todo.is_empty() {
         tree = bring(l, id)?;
         // ALREADY ON MAIN (464 T77): a change `origin/main` holds by now - main moved by another route while the batch was open, as

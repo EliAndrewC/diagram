@@ -205,7 +205,7 @@ pub(super) fn at_step(
     landed: &BTreeSet<String>,
 ) -> Result<(), String> {
     let all = all_hand_ins(l.common);
-    let clone = l.clone_dir();
+    let clone = l.coordinator_tree();
     let staging = staging_tip(l, &clone);
     let at_main = ("origin/main", staging.as_deref());
     if open_on(&clone, at_main, (hand_ins, &all), landed).is_empty() {

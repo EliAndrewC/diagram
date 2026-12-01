@@ -72,7 +72,7 @@ pub(super) fn hold(l: &Lane, d: &str, batch: Option<&str>, why: &str) -> Result<
 ///
 /// A line that could not be written, or the run's own (`outrun`).
 pub(in crate::runner::run) fn step(l: &Lane, d: &str, lane: &[Value]) -> Result<bool, String> {
-    let clone = l.clone_dir();
+    let clone = l.coordinator_tree();
     let _ = git(&clone, &["fetch", "-q", "origin", "main"]);
     let ahead = rev_list(&clone, &[&format!("origin/main..{d}")]);
     if ahead.is_empty() || !holds(&clone, d, "origin/main") {

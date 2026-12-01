@@ -134,7 +134,7 @@ impl Lane<'_> {
     /// The clone - the coordinator's tree, as the layout resolver names it (463 T050, `l7r_shared::layout`): today the common
     /// directory's work tree, in the develop branch layout the registry's coordinator entry (where `specs/`, its rulings and its
     /// `origin/main` are read). Never the common directory's parent there, which is the main checkout.
-    fn clone_dir(&self) -> PathBuf {
+    fn coordinator_tree(&self) -> PathBuf {
         l7r_shared::layout::Layout::from_common(self.common).coordinator()
     }
 
@@ -207,7 +207,7 @@ pub fn step(l: &Lane) -> Result<bool, String> {
     let refs: BTreeSet<String> = named.iter().map(|(_, s)| s.clone()).collect();
     let all = all_hand_ins(l.common);
     let hand_ins = log::on_lane(all.clone(), &refs, &lane);
-    let on_main = log::landed_on(&l.clone_dir(), "origin/main", &hand_ins, &lane);
+    let on_main = log::landed_on(&l.coordinator_tree(), "origin/main", &hand_ins, &lane);
     other_route::at_step(l, &hand_ins, &on_main)?;
     // A HAND-IN READ LANDED WITH NO BATCH (461 T79's plan review): its done ref deleted, as a batch's step 4 deletes a landed change's,
     // so the Stop rule - which asks no rev (`lane_wake`) - reads no waiting hand-in that no batch will ever take

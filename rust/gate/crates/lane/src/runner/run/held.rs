@@ -24,7 +24,7 @@ use crate::log::HandIn;
 
 /// `origin/main` in the clone, as the step and a batch's end read it (no fetch: the lane's pushes and the clone's own move it).
 fn main_of(l: &Lane) -> String {
-    git(&l.clone_dir(), &["rev-parse", "origin/main"])
+    git(&l.coordinator_tree(), &["rev-parse", "origin/main"])
         .1
         .trim()
         .to_owned()

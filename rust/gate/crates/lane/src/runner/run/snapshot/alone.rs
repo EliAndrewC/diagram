@@ -62,7 +62,7 @@ fn unfixed(l: &Lane, lane: &[Value], d: &str) -> Option<(String, String)> {
         .iter()
         .any(|x| x["event"] == "landed" && x["landed"].as_array().is_some_and(Vec::is_empty));
     let snapshot = b.lines[0]["snapshot"].as_str().unwrap_or_default();
-    let clone = l.clone_dir();
+    let clone = l.coordinator_tree();
     if !red || super::holds(&clone, "origin/main", snapshot) {
         return None;
     }
@@ -142,7 +142,7 @@ pub(in crate::runner::run) fn step(
     if super::outrun(l, &id)? {
         return Ok(false);
     }
-    let commits = own_commits(&l.clone_dir(), d, review);
+    let commits = own_commits(&l.coordinator_tree(), d, review);
     l.append(
         "batch",
         &json!({"batch": id, "mode": MODE, "snapshot": d, "changes": [], ALONE: true, "engine": code, REVIEW_ONLY: commits}),
@@ -300,7 +300,7 @@ fn pushed(l: &Lane, id: &str, d: &str, tree: &Path, n: usize) -> Result<(), Stri
         return end(l, id, d, n, &line);
     }
     l.append("push", &json!({"batch": id, "set": [], "code": 0}))?;
-    let mirror = crate::snapshot::direct::mirror(&l.clone_dir());
+    let mirror = crate::snapshot::direct::mirror(&l.coordinator_tree());
     let _ = git(tree, &["reset", "-q", "--hard"]);
     super::after_push(l, id, tree)?;
     fixup::ended(l, id);

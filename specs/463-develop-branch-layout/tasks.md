@@ -168,3 +168,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T101 rust/gate/crates/task/src/builder_done.rs is 1002 lines on staging (f21057cc18), 2 past file-scale's 1,000-line bar, so make builder-checks' file-scale --delta is red for any tree based on staging that carries it in its delta: split it into a directory-module of files of about 666 lines as check-file-scale says - found in 463 T96
       research: rendering
+- [ ] T103 rust/gate/crates/task/src/builder_done.rs is 1002 lines on staging (past the 1,000 bar after 463 T95 16f8167e88 / T064): split it into a directory-module of ~666-line files; check-file-scale reds every builder whose tree diffs from develop's base across it (463 T90's builder, 2026-12-01)
+      research: rendering

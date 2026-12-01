@@ -53,7 +53,7 @@ fn release(l: &Lane, brief: Option<&Value>) -> String {
         return "no pool tree was briefed for it".to_owned();
     };
     let args = ["release".to_owned(), tasks.to_owned(), feature.to_owned()];
-    let r = l7r_gate_task::builder_tree::cli(&args, &l.clone_dir());
+    let r = l7r_gate_task::builder_tree::cli(&args, &l.coordinator_tree());
     let said = format!("{}{}", r.stdout, r.stderr);
     said.lines()
         .find(|x| !x.trim().is_empty())
@@ -72,7 +72,7 @@ pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
     if changes.is_empty() {
         return Ok(false);
     }
-    let on = l7r_gate_task::builder_done::held_by(&l.clone_dir(), "origin/main", &changes);
+    let on = l7r_gate_task::builder_done::held_by(&l.coordinator_tree(), "origin/main", &changes);
     if changes.iter().any(|c| !on.contains(c)) {
         return Ok(false);
     }
