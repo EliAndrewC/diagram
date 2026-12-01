@@ -71,3 +71,16 @@ fn a_name_no_crate_bears_is_refused_with_the_form_to_pass() {
     let done = dispatch(&world, &words(&["format", "--changed", "--crate", "nope"]));
     assert_eq!(done.code, 2);
 }
+
+#[test]
+fn a_crate_s_manifest_named_stands_as_given() {
+    let root = family();
+    let world = world_with(&root, "exit 0");
+    let done = dispatch(&world, &words(&["dead", "--crate", "rust/b/Cargo.toml"]));
+    assert_eq!(done.code, 0, "{}", done.stderr);
+    assert!(
+        !done.stdout.contains("--crate rust/b/Cargo.toml is"),
+        "{}",
+        done.stdout
+    );
+}
