@@ -55,8 +55,8 @@ the branch staging, so a task filed here after the move is not counted; 0b8524ee
   T607, T630, T631 and T635-T641, and 462 T645 (Out of scope). Both are the coordinating session's ruling of 2026-12-01, not the
   GM's words.
 
-  **462 T647.** It was filed in 462 at 12ed391642, before 462 T645's move (0b8524eed5), is not one of the kept tasks and was not
-  moved. By the GM's "pull those tasks into a new feature and then close out the existing one" and "the ten open bug fixes" (2026-12-01,
+  **462 T647.** It was filed in 462 at 12ed391642, before 462 T645's move (0b8524eed5), is not one of the kept tasks and was
+  not moved. By the GM's "pull those tasks into a new feature and then close out the existing one" and "the ten open bug fixes" (2026-12-01,
   466's `request.md`), it moves whole, as 462 T645 moved the rest, to its category's feature by the session's sort, and 462
   closes without it. Keeping it in 462 instead would be an exception, presumed NOT LEGITIMATE.
 
