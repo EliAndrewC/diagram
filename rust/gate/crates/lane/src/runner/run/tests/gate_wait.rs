@@ -5,7 +5,11 @@
 use super::*;
 
 /// A process whose command line a gate lock reads as a live `make done` (`l7r_gate_tree::lock`'s `running_gate`): `/bin/sh` run as
-/// `<dir>/make -c 'sleep <s>; :' done`, alive for `s` seconds - killed and waited for when dropped, so a red test leaves none.
+/// `<dir>/make -c <holder> done <lock> <log>` - killed and waited for when dropped, so a red test leaves none. The stand-in names
+/// ITSELF in `lock` once it runs as that make, and lives until the lane's log `log` holds a `gate-wait` line (the runner read it
+/// live), or 60 s. WHY (469 T08, 462 T646): it was given `sleep 3` to live and the test wrote its pid in the lock, so under load
+/// a runner that reached [`super::super::bring::gate_left`] past 3 s found it gone and waited for nothing - the test's one red of
+/// 16 whole-crate runs at 4 copies beside 8 busy loops (observed 2026-12-01, method: 462 T641's after loop).
 struct Gate(std::process::Child);
 
 impl Drop for Gate {
@@ -15,29 +19,43 @@ impl Drop for Gate {
     }
 }
 
-fn fake_gate(w: &World, s: u32) -> Gate {
+fn fake_gate(w: &World, lock: &std::path::Path) -> Gate {
     let make = w.dir.path().join("bin").join("make");
     std::fs::create_dir_all(make.parent().unwrap()).unwrap();
     std::os::unix::fs::symlink("/bin/sh", &make).unwrap();
-    std::process::Command::new(&make)
-        .args(["-c", &format!("sleep {s}; :"), "done"])
+    let holder = r#"echo "{\"pid\": $$, \"t\": 0}" > "$1.tmp" && mv "$1.tmp" "$1"; i=0; while ! grep -q '"event":"gate-wait"' "$2" 2>/dev/null && [ $i -lt 600 ]; do sleep 0.1; i=$((i+1)); done"#;
+    let gate = std::process::Command::new(&make)
+        .args(["-c", holder, "done"])
+        .arg(lock)
+        .arg(log::path(&w.common))
         .stdin(std::process::Stdio::null())
         .stdout(std::process::Stdio::null())
         .stderr(std::process::Stdio::null())
         .spawn()
         .map(Gate)
-        .unwrap()
+        .unwrap();
+    let pid = u64::from(gate.0.id());
+    let read = || {
+        std::fs::read_to_string(lock)
+            .ok()
+            .and_then(|s| serde_json::from_str::<Value>(&s).ok())
+            .is_some_and(|v| v["pid"] == pid)
+    };
+    assert!(
+        crate::runner::within(60.0, read),
+        "the stand-in gate never named itself in {}",
+        lock.display()
+    );
+    gate
 }
 
 #[test]
 fn a_killed_runner_s_gate_still_running_in_the_lane_s_tree_is_waited_out_before_the_batch_runs() {
     let w = world("lane-gate-wait");
     let one = w.hand_in("461", "T01", "a.txt", "a\n");
-    let mut gate = fake_gate(&w, 3);
     let land = w.dir.path().join("repo-land");
     let dir = git(&land, &["rev-parse", "--absolute-git-dir"]);
-    let lock = json!({"pid": gate.0.id(), "t": 0.0}).to_string();
-    std::fs::write(std::path::Path::new(&dir).join("gate.lock"), lock).unwrap();
+    let mut gate = fake_gate(&w, &std::path::Path::new(&dir).join("gate.lock"));
     let l = lane_of(&w);
     assert_eq!(step(&l), Ok(true));
     // the gate had ended before the batch's tree was brought, and the batch landed
