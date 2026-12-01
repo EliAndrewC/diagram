@@ -85,3 +85,4 @@ T645 itself; the other seven categories' tasks (features 468, 469, 470, 471, 472
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 4 items (462 T647 moved, ten named; FR-003 names the one pause; counts keyed on 462 ids;
   474 header and Occasions restated), applied.
+- 2026-12-01, round 2: FAITHFUL.
