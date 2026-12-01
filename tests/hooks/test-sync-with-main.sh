@@ -305,10 +305,12 @@ expect_out "origin of"
 case_13() {  # 1 s measured 2026-10-11
 echo "8b. the MIRROR's origin is the GM's: never re-pointed, and the mirror still refreshes by URL (2026-10-03)"
 D=$(topology h2)
-git -C "$D/main" remote set-url origin "ssh://git@example.invalid/gm-own-remote.git"
+# the GM's own origin, a remote that is not GitHub: a missing LOCAL one, never a network URL (469 T10: an ssh://...example.invalid
+# origin hung check-555 15+ minutes where the new-layout case of case_38 fetches origin by name)
+git -C "$D/main" remote set-url origin "file://$D/gm-own-remote.git"
 ( cd "$D/seed" && echo more > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
-OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's SSH origin on the mirror" 0 $?
-[ "$(git -C "$D/main" remote get-url origin)" = "ssh://git@example.invalid/gm-own-remote.git" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin was re-pointed"; FAIL=$((FAIL+1)); }
+OUT=$(syncmain "$D" sync-in); check "sync-in with the GM's own origin on the mirror" 0 $?
+[ "$(git -C "$D/main" remote get-url origin)" = "file://$D/gm-own-remote.git" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin was re-pointed"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  mirror did not fast-forward by URL"; FAIL=$((FAIL+1)); }
 [ "$(git -C "$D/main" rev-parse origin/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && PASS=$((PASS+1)) || { echo "FAIL  the mirror's origin/main was not refreshed"; FAIL=$((FAIL+1)); }
 }
@@ -896,9 +898,10 @@ OUT=$(cd "$M" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-i
 expect_out "this is MAIN"
 # the main checkout's origin the GM's own: a tree of the shared repository never re-points it (git takes the shared url first even
 # where a worktree's config names its own, so nothing is written), and says so
-git -C "$M" remote set-url origin "ssh://git@example.invalid/gm-own-remote.git"
+# a missing local remote, never a network URL: this sync-in fetches origin by name through the shared config (469 T10)
+git -C "$M" remote set-url origin "file://$D/gm-own-remote.git"
 OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" sync-in 2>&1)
-[ "$(git -C "$M" config --get-all remote.origin.url)" = "ssh://git@example.invalid/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
+[ "$(git -C "$M" config --get-all remote.origin.url)" = "file://$D/gm-own-remote.git" ] && yes_ || no_ "new layout: the mirror's origin was re-pointed: $(git -C "$M" config --get-all remote.origin.url)"
 expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
 }
 

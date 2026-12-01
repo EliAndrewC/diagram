@@ -111,6 +111,17 @@ check "a GIT_CONFIG_COUNT that is no number counts as none" '[ "$(tr "\n" " " < 
 fsrun HOOKS_SHIM=/dev/null HOOKS_ROOT="$H" GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=t568.kept GIT_CONFIG_VALUE_0=mine
 check "under the read recorder too" '[ "$(tr "\n" " " < "$H/fs.out")" = "none mine count=2 " ]'
 check "the runner's own git keeps its fsync: the entries go to the suite alone" '! grep -qE "^[[:space:]]*export[^#]*GIT_CONFIG_" "$H/hookrun.sh"'
+# feature 469 T10, T12: NO SUITE'S GIT RUNS AN SSH - a fixture's `git fetch` against an ssh remote hung 15+ minutes in check-555
+# (2026-12-01). T10 gave each suite BatchMode and a 5 s ConnectTimeout, and its own check against 192.0.2.1 went red in the tier
+# (check-557: past 10 s under load), so the check hung on the network it guarded against. The runner now gives each suite a
+# GIT_SSH_COMMAND that fails at once and names the fix, over whatever the session set. Hermetic: an `ssh` first on PATH records any
+# call and fails, so no case here reaches a host, and the unfixed runner's red shows as that call (and `timeout 15` bounds it).
+mkdir -p "$H/fakebin"; printf '#!/bin/sh\necho called >> "%s"\nexit 255\n' "$H/ssh.called" > "$H/fakebin/ssh"; chmod +x "$H/fakebin/ssh"
+printf '#!/bin/sh\ns=$(date +%%s); timeout 15 git ls-remote ssh://git@example.invalid/t12.git > /dev/null 2> "%s"; echo "rc=$? $(( $(date +%%s) - s ))" > "%s"\n' "$H/ssh.err" "$H/ssh.out" > "$H/ssh.sh"; chmod +x "$H/ssh.sh"
+rm -f "$H/ssh.out" "$H/ssh.err" "$H/ssh.called"; env -u HOOKS_SHIM PATH="$H/fakebin:$PATH" GIT_SSH_COMMAND=ssh TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ssh ssh.sh sha
+check "a suite's git runs no ssh, over the session's own GIT_SSH_COMMAND" '[ -f "$H/ssh.out" ] && [ ! -e "$H/ssh.called" ]'
+check "an ssh remote fails at once, not timed out" 'read -r rc secs < "$H/ssh.out"; [ "$rc" != rc=0 ] && [ "$rc" != rc=124 ] && [ "$secs" -le 2 ]'
+check "the failure names the fix" 'grep -q "no fixture may reach the network" "$H/ssh.err"'
 
 # THE SHARD FORM (feature 451 T20): two shards of a fixture suite `fx.sh`, the second red until its flag file exists; each run
 # outside make hooks-test's read recorder (HOOKS_SHIM unset), whose trace stamp is not what these cases pin
