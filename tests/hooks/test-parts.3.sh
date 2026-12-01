@@ -14,7 +14,7 @@ check() { if eval "$2"; then pass=$((pass + 1)); else fail=$((fail + 1)); echo "
 D=$(mktemp -d)
 trap 'rm -rf "$D"' EXIT
 A="$D/a"; B="$D/b"
-GATES="review-gate entry-gate claims-gate cohort-gate plan-gate closing-checks l7r-gate"
+GATES="review-gate entry-gate claims-gate cohort-gate plan-gate closing-checks review-tree l7r-gate"
 OTHERS="sync-with-main land-tooling state-sync"
 mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/dev"
 git -C "$A" init -q -b main
@@ -60,14 +60,14 @@ for k in $(printf '%s\n' "$out" | sed -n 's/^GUARD MESSAGE .*, key \([0-9a-f]\{1
 done
 git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
 out=$(mk "$A" hooks-test)
-check "reviewed, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 14 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "reviewed, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 count=$(mk "$A" guard-messages | sed -n 's/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p')
-check "its store holds every wording" '[ "${count:-0}" -ge 13 ]'
+check "its store holds every wording" '[ "${count:-0}" -ge 14 ]'
 
 # A FRESH TREE STILL SKIPS EVERY SUITE (the shared stamps, commit d7456c4c8d), and its store is filled all the same
 git -C "$A" worktree add -q --detach "$B" HEAD
 out=$(mk "$B" hooks-test)
-check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, 14 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+check "a fresh worktree of the same content runs no suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
 check "... none at all" '[ -z "$(ls "$B" | grep "^runs-")" ]'
 check "... and its own store holds every wording" '[ "$(mk "$B" guard-messages | sed -n "s/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p")" = "$count" ]'
 
