@@ -240,3 +240,6 @@
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
 - [x] T103 rust/gate/crates/task/src/builder_done.rs is 1002 lines on staging (past the 1,000 bar after 463 T95 16f8167e88 / T064): split it into a directory-module of ~666-line files; check-file-scale reds every builder whose tree diffs from develop's base across it (463 T90's builder, 2026-12-01) Withdrawn 2026-12-01: a duplicate of T101, swept into T90's hand-in (4f5877ceb4)
       research: rendering
+- [x] T104 step 8's claims sheet move (migration.md, the .clones/ entry list, 463 T102) needs a tool command: the claims-file guard (rust/guard/src/guards/claims_file_hooks.rs) refuses any copy, move or read of the sheet in a session's Bash with no escape, so its copy into /diagram/.worktrees/ (temp then rename, compared, under flock on the old lock, the registry write inside the hold) and the old sheet made read-only are a subcommand of l7r-gate research-claims, never run by hand
+      research: rendering
+      verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (the step), no gate
