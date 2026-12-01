@@ -19,6 +19,7 @@ use fancy_regex::Regex;
 
 use crate::Reply;
 
+mod across;
 mod alive;
 mod assertline;
 mod changed;
@@ -618,6 +619,18 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             (manifest, ask)
         })
         .collect();
+    // a check a fix-up's attempt keeps stands on its red attempt's green (468 T19, `across.rs`): asked before the owed run together
+    let mut asked = asked;
+    let mut kept_across = BTreeMap::new();
+    for (manifest, ask) in &mut asked {
+        if let Some((_, stands @ false)) = ask {
+            let shown = shown(world, manifest);
+            if let Some(line) = across::stands(world, cmd, manifest, &shown, inputs.as_ref()) {
+                kept_across.insert(manifest.to_path_buf(), line);
+                *stands = true;
+            }
+        }
+    }
     let mut together = owed_together(world, cmd, &asked, inputs.as_ref());
     for (manifest, ask) in asked {
         let shown = shown(world, manifest);
@@ -628,11 +641,16 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
             );
             continue;
         };
+        if let Some(line) = kept_across.get(manifest.as_path()) {
+            stdout.push_str(line);
+            continue;
+        }
         if stands {
             let _ = writeln!(
                 stdout,
                 "rust-checks: {cmd} unchanged on {shown} - its last green result stands"
             );
+            across::mark(world, cmd, manifest, inputs.as_ref());
             continue;
         }
         let (lane, ids) = ((verdict.built, &verdict.told), inputs.as_ref());
@@ -663,6 +681,7 @@ fn answer(world: &World, cmd: &str, named: &[String], formatting_check: bool) ->
                 inputs.as_ref(),
                 formatting_check,
             );
+            across::mark(world, cmd, manifest, inputs.as_ref());
         }
     }
     summed(world, cmd, (found.len(), bad, apart), stdout, stderr)

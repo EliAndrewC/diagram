@@ -98,7 +98,7 @@ use crate::{batch, tree_lock};
 use bring::{bring, outrun};
 
 /// What `make` in the lane's tree never inherits from the runner's caller (the module's doc).
-pub const STRIPPED: [&str; 11] = [
+pub const STRIPPED: [&str; 13] = [
     "MSG",
     "GUARD",
     "T",
@@ -110,6 +110,9 @@ pub const STRIPPED: [&str; 11] = [
     "MAKELEVEL",
     "L7R_FEATURE_DIRECTORY",
     super::LOCK_FD,
+    // an attempt's own and a fix-up's (468 T19, `fixup/across.rs`): told by the runner alone, never inherited
+    fixup::across::ATTEMPT,
+    fixup::across::ACROSS,
 ];
 /// The attempts' directory, in the lane's directory.
 pub const ATTEMPTS: &str = "attempts";

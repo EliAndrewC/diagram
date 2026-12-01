@@ -213,7 +213,7 @@ fn a_format_check_is_kept_and_a_rewrite_is_not() {
 }
 
 /// Two crates whose tests run from a built binary, `a` declaring what its tests read and `b` with counters.
-fn binary_world() -> (TempDir, Held<World>) {
+pub(super) fn binary_world() -> (TempDir, Held<World>) {
     let (root, a, b) = kept_crates();
     std::fs::write(&b, "[package]\n[features]\ncounters = []\n").unwrap();
     // a declares what its tests read: its binary key carries those paths, its own sources the binary
@@ -228,7 +228,7 @@ fn binary_world() -> (TempDir, Held<World>) {
 }
 
 /// The test runs: a crate's `cargo test`, or its built binary run directly (feature 449 T160).
-fn test_runs(w: &World) -> usize {
+pub(super) fn test_runs(w: &World) -> usize {
     calls(w)
         .iter()
         .filter(|c| {

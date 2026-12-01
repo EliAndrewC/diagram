@@ -475,3 +475,78 @@ fn an_owed_guard_message_a_change_carries_asks_the_fix_up_too() {
     assert_eq!(step(&l), Ok(true));
     assert_eq!(w.events(), ["batch", "carry", "run", "fixup", "owed"]);
 }
+
+/// THE CLASS TABLE (468 T19, `fixup/across.rs`): a fix-up answering only lint and format reds keeps the crate checks' tests and
+/// coverage; any red of no class - a coverage gap, a first-pass row - keeps nothing, and so does no red at all.
+#[test]
+fn a_fix_up_keeps_the_checks_its_reds_classes_share() {
+    let units = |u: &[&str]| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+    let all = ["test", "test-counters", "cover"];
+    assert_eq!(fixup::across::keeps(&units(&["lib/two lint"])), all);
+    assert_eq!(
+        fixup::across::keeps(&units(&["lib/two lint", "lib/one format"])),
+        all
+    );
+    assert!(fixup::across::keeps(&units(&["lib/two lint", "a.rs cover-run"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["first-pass lint"])).is_empty());
+    assert!(fixup::across::keeps(&units(&["lib/twolint"])).is_empty());
+    assert!(fixup::across::keeps(&[]).is_empty());
+}
+
+/// The landing's stand-in writes what each attempt was told to the common directory's `told`: its attempt, and what it keeps.
+fn telling(w: &World) {
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let told = "land:\n\t@echo \"$$L7R_LANE_ATTEMPT|$$L7R_KEPT_ACROSS\" >> \"$$(git rev-parse --path-format=absolute --git-common-dir)/told\"\n";
+    put(&w.clone, "Makefile", &makefile.replacen("land:\n", told, 1));
+    git(&w.clone, &["commit", "-qam", "the told stand-in"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+}
+
+fn told(w: &World) -> Vec<String> {
+    let text = std::fs::read_to_string(w.common.join("told")).unwrap_or_default();
+    text.lines().map(str::to_owned).collect()
+}
+
+/// RED FIRST (468 T19): a batch red only in a lint and a format has its fix-up's attempt told to keep the tests and coverage that
+/// passed at the red attempt, `<the fix-up's sha> <batch>-<red attempt> <checks>`; the red attempt itself is told only its own.
+#[test]
+fn a_lint_only_fix_up_s_attempt_is_told_to_keep_the_red_attempt_s_tests() {
+    let w = world("lane-fixup-across");
+    telling(&w);
+    w.hand_in("461", "T01", "lib/two/x.rs", "x\n");
+    w.hand_in("461", "T02", "lib/two/y.rs", "y\n");
+    let lint = PHASE.replace("\"test\"", "\"lint\"");
+    std::fs::write(w.common.join("phase-T01"), lint).unwrap();
+    let format = PHASE.replace("\"test\"", "\"format\"");
+    std::fs::write(w.common.join("phase-T02"), format).unwrap();
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(told(&w), ["lane-1-1|"]);
+    let fixed = fix(&w, "lane-1", "fixed.txt");
+    std::fs::remove_file(w.common.join("phase-T01")).unwrap();
+    std::fs::remove_file(w.common.join("phase-T02")).unwrap();
+    assert_eq!(step(&l), Ok(true));
+    let kept = format!(
+        "lane-1-2|{} lane-1-1 test,test-counters,cover",
+        &fixed[..10]
+    );
+    assert_eq!(told(&w), ["lane-1-1|".to_owned(), kept]);
+    assert_eq!(of(&w, "landed").len(), 1);
+}
+
+/// A coverage gap's fix-up adds tests, so its attempt keeps nothing (the class table): told its attempt alone.
+#[test]
+fn a_coverage_fix_up_s_attempt_keeps_nothing() {
+    let w = gapped(
+        "lane-fixup-across-gap",
+        "a.txt - lines no test reaches: 3\n",
+    );
+    telling(&w);
+    w.hand_in("461", "T01", "a.txt", "a\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    fix(&w, "lane-1", "fixed.txt");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(told(&w), ["lane-1-1|", "lane-1-2|"]);
+}

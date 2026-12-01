@@ -711,7 +711,7 @@ fn inputs<'a>(
 /// Where a crate's kept result for `cmd` lives: under the clone's git directory `dir`, none outside a repository (`dir` empty). The
 /// directory is the one [`Kept::read`] asked git for, once a run: asked again for each crate and check it was a `git` started two or
 /// three times a crate, a run of the runner's tests about 20 ms (feature 449 T167, FR-008's tenth of a second).
-fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf> {
+pub(super) fn kept_path(dir: &str, cmd: &str, manifest: &Path) -> Option<PathBuf> {
     (!dir.is_empty()).then(|| {
         Path::new(&dir).join("rust-checks").join(format!(
             "{cmd}-{}",

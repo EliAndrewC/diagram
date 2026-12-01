@@ -67,6 +67,7 @@ use crate::attribute::{self, Change, Red, Verdict};
 use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
+pub(super) mod across;
 mod stuck;
 
 /// Where a batch as carried is kept, its id after it (plan D22's candidate ref).

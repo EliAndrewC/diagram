@@ -62,8 +62,13 @@ pub(super) fn land(
         spec,
         mixed,
     };
+    // every attempt told its own, and a fix-up's what it keeps (468 T19, `fixup/across.rs`)
+    let label = format!("{id}-{n}");
+    let kept = fixup::across::of(l, id, tree, &shas);
+    let mut env = vec![(fixup::across::ATTEMPT, label.as_str())];
+    env.extend(kept.as_deref().map(|k| (fixup::across::ACROSS, k)));
     let status = args
-        .command(tree, id, &[])
+        .command(tree, id, &env)
         .stdout(file)
         .stderr(err)
         .spawn()

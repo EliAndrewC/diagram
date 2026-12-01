@@ -46,3 +46,7 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T22 develop a2bb917e46 is red in make static beyond lint: rust cover fails in 5 crates (cohort, land, lane, task, guard/shared - e.g. rust/guard/shared/src/guards/set_down_hooks.rs:705, tempdir/tests.rs:198-215 unreached) and check spec-lint --delta names specs/463-develop-branch-layout/spec.md:114 (FR-003 named by no success criterion); lint red in l7r_shared rust/guard/shared/src/builder_queue/unqueued.rs:36 (clippy double_ended_iterator_last, .last() -> .next_back()) fails 34 crates' lint. Observed 2026-12-01, method: 468 T17's make static in its pool tree, every step run
       research: rendering
+- [ ] T23 a coverage-gap fix-up's attempt keeps nothing (468 T19's class table, rust/gate/crates/lane/src/runner/run/fixup/across.rs KEEPS): the task line's 'a fix-up that changes code to answer a test or coverage red re-runs those units in its crates' - keep the test and cover results of the crates the fix-up's commit does not touch; price it per dev/audits/fixup-kept-results.md
+      research: rendering
+- [ ] T24 hooks-test kept across a lint or format fix-up (468 T19 left it out): its suite stamps are tests/hooks/hookrun.sh's, outside rust/gate/crates/rustc/src/rustc/across.rs - read L7R_KEPT_ACROSS and L7R_LANE_ATTEMPT there, mark a green suite at its attempt, stand on it where the table keeps hooks; add hooks to KEEPS' lint and format rows (dev/audits/fixup-kept-results.md)
+      research: rendering

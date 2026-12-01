@@ -1,0 +1,76 @@
+//! A CHECK PASSED STAYS PASSED ACROSS ITS FIX-UP (feature 468 T19; the GM 2026-12-01: "if all of our unit tests have passed, but
+//! there were linting errors, and then we fix the linting errors, then I don't think it's necessary to rerun the unit tests ... that
+//! will be caught during the next landing"). The lane tells each attempt's `make land` its attempt (`L7R_LANE_ATTEMPT=<batch>-<n>`)
+//! and a fix-up's attempt what its fix keeps (`L7R_KEPT_ACROSS=<sha> <batch>-<red attempt> <check,check>`, the lane's class table,
+//! `lane`'s `runner/run/fixup/across.rs`, `dev/audits/fixup-kept-results.md`).
+//!
+//! A crate green at an attempt - run green, or its kept key standing - is MARKED with that attempt beside its kept keys
+//! (`rust-checks/<check>-<crate>.attempts`, the last [`KEEP`]). A check the fix-up's attempt is told to keep STANDS on its red
+//! attempt's mark: not run, its line `kept across fix-up <sha>`, and no green kept for the fixed code - so its key, moved by the fix,
+//! runs at the next landing's gate, the backstop the GM named. A fresh run (`L7R_RUST_FRESH`) and a filtered one stand on nothing.
+
+use std::fmt::Write as _;
+use std::path::{Path, PathBuf};
+
+use super::kept::{kept_path, Kept};
+use super::World;
+
+/// The variable naming the attempt a run is part of (the lane's).
+const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
+/// The variable naming what a fix-up's attempt keeps (the lane's).
+const ACROSS: &str = "L7R_KEPT_ACROSS";
+/// The attempts a crate's check keeps marked (a GUESS knob: a batch's attempts before its one fix-up are few).
+const KEEP: usize = 8;
+
+/// Where `cmd`'s attempts of `manifest` are marked, beside its kept keys; none outside a repository.
+fn marks(inputs: &Kept, cmd: &str, manifest: &Path) -> Option<PathBuf> {
+    kept_path(&inputs.git_dir, cmd, manifest)
+        .map(|p| PathBuf::from(format!("{}.attempts", p.display())))
+}
+
+fn lines(at: &Path) -> Vec<String> {
+    let text = std::fs::read_to_string(at).unwrap_or_default();
+    text.lines().map(str::to_owned).collect()
+}
+
+/// A green `cmd` of `manifest` marked with the run's attempt, where the lane names one and the run is whole.
+pub(super) fn mark(world: &World, cmd: &str, manifest: &Path, inputs: Option<&Kept>) {
+    let attempt = world.root.opt(ATTEMPT).filter(|a| !a.trim().is_empty());
+    let at = inputs.and_then(|k| marks(k, cmd, manifest));
+    let (Some(attempt), Some(at), true) = (attempt, at, world.only.is_empty()) else {
+        return;
+    };
+    let mut kept = lines(&at);
+    kept.retain(|l| *l != attempt);
+    kept.push(attempt);
+    let from = kept.len().saturating_sub(KEEP);
+    let _ = std::fs::create_dir_all(at.parent().unwrap_or(&at));
+    let _ = std::fs::write(&at, kept[from..].join("\n") + "\n");
+}
+
+/// The line of a `cmd` of `manifest` (shown `shown`) kept across the fix-up the run is told of: where `cmd` is among the checks it
+/// keeps and the crate is marked green at its red attempt; else none, and the crate's check runs as before.
+pub(super) fn stands(
+    world: &World,
+    cmd: &str,
+    manifest: &Path,
+    shown: &str,
+    inputs: Option<&Kept>,
+) -> Option<String> {
+    if world.no_reuse || !world.only.is_empty() {
+        return None;
+    }
+    let told = world.root.opt(ACROSS)?;
+    let mut words = told.split_whitespace();
+    let (sha, attempt, checks) = (words.next()?, words.next()?, words.next()?);
+    let at = marks(inputs?, cmd, manifest)?;
+    let kept = checks.split(',').any(|c| c == cmd) && lines(&at).iter().any(|l| l == attempt);
+    kept.then(|| {
+        let mut line = String::new();
+        let _ = writeln!(
+            line,
+            "rust-checks: {cmd} kept across fix-up {sha} on {shown} - green at attempt {attempt}, not run again; no green kept for the fixed code, so the next landing's gate runs it"
+        );
+        line
+    })
+}
