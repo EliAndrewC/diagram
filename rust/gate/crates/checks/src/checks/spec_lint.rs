@@ -18,7 +18,6 @@ use fancy_regex::{Captures, Regex};
 use l7r_shared::guards::feature_approval_hooks::{
     form_problem, FIRST as APPROVAL_FIRST, FORM as APPROVAL_FORM,
 };
-use l7r_shared::layout::{CLONES, WORKTREES};
 use serde_json::Value;
 
 use super::spec_figures::{check_measured_figures, figure_source, is_check5, FIGURE};
@@ -158,8 +157,7 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).into_iter().flatten().flatten() {
         let path = entry.path();
         if path.is_dir() && !path.is_symlink() {
-            // another tree's copy of the files, in either layout (463 T043)
-            if ![CLONES, WORKTREES].iter().any(|t| entry.file_name() == *t) {
+            if entry.file_name() != ".clones" {
                 walk(&path, out);
             }
         } else {
