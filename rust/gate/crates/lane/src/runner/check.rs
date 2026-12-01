@@ -243,11 +243,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
         );
     };
     if now {
-        super::kill_group("TERM", pid);
-        if !super::within(wait_s, || !super::held_at(&lock)) {
-            super::kill_group("KILL", pid);
-            super::within(wait_s, || !super::held_at(&lock));
-        }
+        super::end_now(pid, &lock, wait_s);
         let wrote = append(
             common,
             "stop",

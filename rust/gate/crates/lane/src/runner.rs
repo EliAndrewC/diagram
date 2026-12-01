@@ -46,7 +46,7 @@ use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant, SystemTime};
 
 use l7r_gate_core::Reply;
-use l7r_shared::tool::{flock, flock_within};
+use l7r_shared::tool::flock_within;
 use serde_json::json;
 
 use crate::log::{self, Batch};
@@ -54,6 +54,7 @@ use crate::log::{self, Batch};
 mod built;
 pub mod check;
 mod clone_of;
+mod probe;
 pub mod run;
 mod settle;
 mod term;
@@ -61,6 +62,7 @@ mod term;
 pub(crate) use built::tool_moved;
 use built::{build, keep};
 pub use built::{built_from, built_line, tools_ref, Moved};
+use probe::{free, release};
 
 /// The `why` of the `stop` line of a runner a hold ended (461 T152), and of one that left at its start under a hold.
 pub const HELD: &str = "make lane-hold";
@@ -130,24 +132,6 @@ pub fn held(common: &Path) -> bool {
 /// Whether a runner holds the lock file `lock` (the lane's, or the correctness tier's: `check::LOCK`, 461 T135).
 pub(crate) fn held_at(lock: &Path) -> bool {
     std::fs::File::open(lock).is_ok_and(|f| !free(&f))
-}
-
-/// The probe: the lock asked for at once on `f`; true where it was got, and then let go at once by `flock -u` rather than by the
-/// file's close, which frees it only once every copy of the descriptor is closed - and a child another thread of the caller forks
-/// holds one until its `exec` (461 T14: the runner's tests read a runner that had ended, 2 runs in 10 under load).
-fn free(f: &std::fs::File) -> bool {
-    let got = flock(f, "-n");
-    if got {
-        let _ = flock(f, "-u");
-    }
-    got
-}
-
-/// The runner's lock let go by `flock -u` before the file closes, for [`free`]'s reason: a copy of the descriptor in a child forked
-/// meanwhile would otherwise hold it past the runner's end.
-fn release(lock: std::fs::File) {
-    let _ = flock(&lock, "-u");
-    drop(lock);
 }
 
 /// The live runner's pid: the lock held, and the pid written there only where that process holds the lock itself ([`holds`]).
@@ -563,13 +547,31 @@ fn start_built(
     )
 }
 
-/// `kill -<sig> -- -<pgid>`: the runner's whole process group, its gate's children with it.
+/// `kill -<sig> -- -<pgid>`: the runner's whole process group, its gate's children with it; a start that failed for a passing
+/// reason made again (462 T639: a `kill` not started left the runner alive with nothing said).
 fn kill_group(sig: &str, pid: u32) {
-    let _ = std::process::Command::new("kill")
-        .args([&format!("-{sig}"), "--", &format!("-{pid}")])
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status();
+    let _ = l7r_gate_core::spawn::spawn(
+        std::process::Command::new("kill")
+            .args([&format!("-{sig}"), "--", &format!("-{pid}")])
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null()),
+    )
+    .and_then(|mut c| c.wait());
+}
+
+/// GUESS: how long a `NOW=1` stop waits after its KILL for the lock to be let go, at the least. A KILL cannot be caught, so the wait
+/// ends at the release, and its bound is met only by a process the kernel cannot end at once; under load a killed runner took longer
+/// than a short `wait_s` to be gone (462 T639), and the stop said "stopped" of a runner still holding the lock.
+pub const KILL_WAIT_S: f64 = 10.0;
+
+/// `NOW=1`'s end of the runner `pid` holding the lock file `lock` (the lane's or the correctness tier's): its group sent TERM, then
+/// KILL where the lock is still held after `wait_s`, and the lock waited for again, at least [`KILL_WAIT_S`].
+fn end_now(pid: u32, lock: &Path, wait_s: f64) {
+    kill_group("TERM", pid);
+    if !within(wait_s, || !held_at(lock)) {
+        kill_group("KILL", pid);
+        within(wait_s.max(KILL_WAIT_S), || !held_at(lock));
+    }
 }
 
 /// `make lane-stop` (`now` false): the runner asked to end after its batch in flight, waited for `wait_s`; `NOW=1` (`now`): its
@@ -585,11 +587,7 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
         return reply(said.to_owned(), String::new(), 0);
     };
     if now {
-        kill_group("TERM", pid);
-        if !within(wait_s, || !held(common)) {
-            kill_group("KILL", pid);
-            within(wait_s, || !held(common));
-        }
+        end_now(pid, &lock_path(common), wait_s);
         let fields = json!({"pid": pid, "why": "make lane-stop NOW=1"});
         let wrote = log::append(
             common,
