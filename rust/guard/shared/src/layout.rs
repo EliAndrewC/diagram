@@ -1,0 +1,171 @@
+//! THE ONE RESOLVER OF THE REPOSITORY'S LAYOUT (feature 463 T002, plan D2; FR-004, FR-008). Every place a guard or a gate crate derives
+//! where something is - the main checkout, the git common directory, the coordinator's tree, the switch record's home, the tree the
+//! carry runs in, and where a tree of a role is made - asks this module, so the move from the session clone to the develop branch
+//! layout is one file's answer and not some 150 files' `split("/.clones/")`, `common.parent()`, `format!("{name}-b{n}")` and
+//! `<clone>-land` (T001's inventory, `specs/463-develop-branch-layout/migration.md`). The guard and the gate both read it: the gate
+//! already depends on `l7r_shared`, and the guard reaches no gate crate.
+//!
+//! BOTH SHAPES, until step 11 deletes the old arm here (FR-008: the pipeline keeps landing while the units of steps 2 to 4 switch):
+//!
+//! - [`Shape::Clone`], today's: the session clone `/diagram/.clones/<name>` holds the git common directory (`<clone>/.git`), its
+//!   trees stand beside it as `<clone>-<role>` (`-b1`, `-land`, `-check`), and the mirror `/diagram` is the main checkout.
+//! - [`Shape::Layout`], the new one: `/diagram/.git` is the common directory, `/diagram` the main checkout, and every tree is
+//!   `/diagram/.worktrees/<role>`, the coordinator's among them.
+//!
+//! WHICH SHAPE IS THE REGISTRY'S WORD, never a name (D3): the shape is [`Shape::Layout`] exactly where the pool's registry
+//! (`<common>/builder-pool.json`) holds a tree under the reserved holder [`COORDINATOR`](crate::builder_pool::COORDINATOR). No entry
+//! is written before step 8, so until then every answer is today's: the coordinator's tree falls back to the common directory's
+//! parent - the clone. Label: the algorithmically easier route (the record is silent; one read of a file every reader already reads).
+//!
+//! Everything here is read from files alone - `.git` a directory, or a worktree's `.git` file naming its git directory, whose
+//! `commondir` names the common one - so a hook or a gate's path spawns no git (as `Session::main` and `tiers::common_of` walk today).
+// GUARD_EDIT_OK: feature 463 T002 - adding an operation, the one layout resolver every later unit of steps 2 to 4 switches to
+
+use std::path::{Path, PathBuf};
+
+use crate::builder_pool;
+
+/// The directory under the main checkout that holds every tree of the new layout.
+pub const WORKTREES: &str = ".worktrees";
+
+/// The directory the session clones stand in, today's shape.
+pub const CLONES: &str = ".clones";
+
+/// Which layout a repository stands in.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shape {
+    /// Today's: the session clone holds the common directory; its trees are `<clone>-<role>` beside it.
+    Clone,
+    /// The develop branch layout: the main checkout holds the common directory; its trees are `<checkout>/.worktrees/<role>`.
+    Layout,
+}
+
+/// A repository's layout, read once from its git common directory and its registry.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Layout {
+    common: PathBuf,
+    coordinator: Option<PathBuf>,
+}
+
+impl Layout {
+    /// The layout of the tree holding `path` (any directory of any tree, or the path of a file in one); None where no `.git` stands
+    /// above it, or a `.git` file names no `gitdir:`.
+    #[must_use]
+    pub fn of(path: &Path) -> Option<Self> {
+        common_dir(path).map(|c| Self::from_common(&c))
+    }
+
+    /// The layout of the repository whose git common directory is `common` - the form for a caller that already holds it.
+    #[must_use]
+    pub fn from_common(common: &Path) -> Self {
+        let coordinator = builder_pool::read_all(common)
+            .into_iter()
+            .find(builder_pool::Tree::coordinator)
+            .map(|t| t.tree);
+        Self {
+            common: common.to_path_buf(),
+            coordinator,
+        }
+    }
+
+    /// Which shape: [`Shape::Layout`] where the registry names the coordinator's tree, else [`Shape::Clone`].
+    #[must_use]
+    pub fn shape(&self) -> Shape {
+        if self.coordinator.is_some() {
+            Shape::Layout
+        } else {
+            Shape::Clone
+        }
+    }
+
+    /// The git common directory: `<clone>/.git` today, `/diagram/.git` in the new layout.
+    #[must_use]
+    pub fn common(&self) -> &Path {
+        &self.common
+    }
+
+    /// The main checkout, the mirror: today the common directory's parent cut at `/.clones/` (`/diagram` for the clone
+    /// `/diagram/.clones/<name>`; the parent itself where it stands in no `.clones/`, a scratch world's); in the new layout the
+    /// common directory's parent.
+    #[must_use]
+    pub fn main_checkout(&self) -> PathBuf {
+        let parent = self.owner();
+        match self.shape() {
+            Shape::Layout => parent,
+            Shape::Clone => {
+                let text = parent.to_string_lossy();
+                match text.split_once(&format!("/{CLONES}/")) {
+                    Some((mirror, _)) => PathBuf::from(mirror),
+                    None => parent.clone(),
+                }
+            }
+        }
+    }
+
+    /// The coordinator's tree: the registry's entry under [`COORDINATOR`](builder_pool::COORDINATOR), else the common directory's
+    /// parent - today's clone (D3).
+    #[must_use]
+    pub fn coordinator(&self) -> PathBuf {
+        self.coordinator.clone().unwrap_or_else(|| self.owner())
+    }
+
+    /// Where the switch record (`dev/switches.json`) lives: the coordinator's tree (D2) - today's clone, the same answer
+    /// `tiers::clone_of` gives today.
+    #[must_use]
+    pub fn switch_home(&self) -> PathBuf {
+        self.coordinator()
+    }
+
+    /// The tree a carry runs in, where today's rule says "only in the clone": the coordinator's tree.
+    #[must_use]
+    pub fn carry_tree(&self) -> PathBuf {
+        self.coordinator()
+    }
+
+    /// Where the tree of `role` is made: `<clone>-<role>` beside the clone today, `<checkout>/.worktrees/<role>` in the new layout.
+    /// A role is the tree's own word - `land`, `check`, `b1` (a builder's, `b<N>`), `pages`, `coordinator`.
+    #[must_use]
+    pub fn role_tree(&self, role: &str) -> PathBuf {
+        match self.shape() {
+            Shape::Layout => self.main_checkout().join(WORKTREES).join(role),
+            Shape::Clone => {
+                let clone = self.owner();
+                let name = clone.file_name().unwrap_or_default().to_string_lossy();
+                let beside = clone.parent().unwrap_or(&clone);
+                beside.join(format!("{name}-{role}"))
+            }
+        }
+    }
+
+    /// The common directory's parent: the repository's own working tree (the clone today, `/diagram` in the new layout).
+    fn owner(&self) -> PathBuf {
+        self.common.parent().unwrap_or(&self.common).to_path_buf()
+    }
+}
+
+/// The git common directory of the tree holding `path`, from the files alone: the nearest `.git` above the path's real form - a
+/// directory is the answer; a file names its git directory (`gitdir:`, relative to the file or absolute), whose `commondir`
+/// (relative to it, `../..`) names the common one, or, with no `commondir`, is the answer. None where no `.git` stands above, or a
+/// `.git` file names no `gitdir:`. The answer is canonical where it exists.
+#[must_use]
+pub fn common_dir(path: &Path) -> Option<PathBuf> {
+    let start = std::fs::canonicalize(path).unwrap_or_else(|_| path.to_path_buf());
+    let found = start
+        .ancestors()
+        .map(|a| a.join(".git"))
+        .find(|g| g.exists())?;
+    if found.is_dir() {
+        return Some(found);
+    }
+    let text = std::fs::read_to_string(&found).ok()?;
+    let named = Path::new(text.trim().strip_prefix("gitdir:")?.trim());
+    let dir = found.parent()?.join(named);
+    let common = match std::fs::read_to_string(dir.join("commondir")) {
+        Ok(common) => dir.join(common.trim()),
+        Err(_) => dir,
+    };
+    Some(common.canonicalize().unwrap_or(common))
+}
+
+#[cfg(test)]
+mod tests;

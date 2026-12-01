@@ -1,0 +1,149 @@
+// GUARD_EDIT_OK: feature 463 T002 - adding an operation, the layout resolver's tests in both shapes
+use super::*;
+use crate::builder_pool::{Tree, COORDINATOR};
+use crate::tempdir::TempDir;
+
+/// A worktree at `tree` of the repository whose common directory is `common`: its `.git` file names `common/worktrees/<id>` (in
+/// `gitdir` form, as git writes it), whose `commondir` is `../..`.
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// The coordinator's entry written to the registry of `common`, the switch to the new layout (D3, step 8).
+fn name_coordinator(common: &Path, tree: &Path) {
+    let entry = Tree {
+        tree: tree.to_path_buf(),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(common, &[entry]).unwrap();
+}
+
+#[test]
+fn today_s_clone_answers_as_the_derivations_do_today() {
+    let dir = TempDir::new("layout-clone");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let mirror = root.join("diagram");
+    std::fs::create_dir_all(mirror.join(".git")).unwrap();
+    let clone = mirror.join(".clones/diagram-backlog");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(common.join("refs")).unwrap();
+    let b1 = mirror.join(".clones/diagram-backlog-b1");
+    worktree(&common, &b1, "diagram-backlog-b1");
+    std::fs::create_dir_all(b1.join("rust/guard")).unwrap();
+
+    // from the clone itself, from a tree beside it, from a file deep in one: the same answers
+    for at in [
+        clone.clone(),
+        b1.clone(),
+        b1.join("rust/guard"),
+        b1.join("rust/guard/none.rs"),
+    ] {
+        let l = Layout::of(&at).unwrap();
+        assert_eq!(l.shape(), Shape::Clone, "{}", at.display());
+        assert_eq!(l.common(), common.as_path());
+        assert_eq!(l.main_checkout(), mirror, "the mirror, cut at /.clones/");
+        // no registry entry: the common directory's parent
+        assert_eq!(l.coordinator(), clone);
+        assert_eq!(l.switch_home(), clone, "tiers::clone_of's answer today");
+        assert_eq!(l.carry_tree(), clone);
+        assert_eq!(
+            l.role_tree("land"),
+            mirror.join(".clones/diagram-backlog-land")
+        );
+        assert_eq!(l.role_tree("b2"), mirror.join(".clones/diagram-backlog-b2"));
+        assert_eq!(
+            l.role_tree("check"),
+            mirror.join(".clones/diagram-backlog-check")
+        );
+    }
+    // a registry of builders and the lane's tree, but no coordinator: still today's shape
+    let lane = Tree {
+        tree: mirror.join(".clones/diagram-backlog-land"),
+        feature: String::new(),
+        tasks: vec![crate::builder_pool::LANE.to_owned()],
+        since: String::new(),
+    };
+    crate::builder_pool::write(&common, &[lane]).unwrap();
+    assert_eq!(Layout::from_common(&common).shape(), Shape::Clone);
+
+    // the mirror itself, today: its own `.git`, no `.clones/` above it, so the main checkout is its parent's answer
+    let m = Layout::of(&mirror).unwrap();
+    assert_eq!(
+        (m.shape(), m.main_checkout(), m.coordinator()),
+        (Shape::Clone, mirror.clone(), mirror.clone())
+    );
+}
+
+#[test]
+fn the_new_layout_answers_from_the_checkout_once_the_registry_names_the_coordinator() {
+    let dir = TempDir::new("layout-new");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    let checkout = root.join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coord = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coord, "coordinator");
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    // before step 8 writes the entry, the checkout reads as today's shape: the coordinator is the common directory's parent
+    let before = Layout::of(&b1).unwrap();
+    assert_eq!(
+        (before.shape(), before.coordinator()),
+        (Shape::Clone, checkout.clone())
+    );
+    assert_eq!(before.role_tree("land"), root.join("diagram-land"));
+
+    name_coordinator(&common, &coord);
+    for at in [checkout.clone(), coord.clone(), b1.clone()] {
+        let l = Layout::of(&at).unwrap();
+        assert_eq!(l.shape(), Shape::Layout, "{}", at.display());
+        assert_eq!(l.common(), common.as_path());
+        assert_eq!(l.main_checkout(), checkout);
+        assert_eq!(l.coordinator(), coord);
+        // the switch record's home is the coordinator's tree, not the common directory's parent
+        assert_eq!(l.switch_home(), coord);
+        assert_eq!(l.carry_tree(), coord);
+        assert_eq!(l.role_tree("land"), checkout.join(".worktrees/land"));
+        assert_eq!(l.role_tree("b2"), checkout.join(".worktrees/b2"));
+    }
+}
+
+#[test]
+fn the_common_directory_is_read_from_the_files_alone() {
+    let dir = TempDir::new("layout-common");
+    let root = std::fs::canonicalize(dir.path()).unwrap();
+    // no `.git` above: no answer (a path under the temp root, which stands in no repository)
+    let bare = root.join("nothing/here");
+    std::fs::create_dir_all(&bare).unwrap();
+    assert_eq!(common_dir(&bare), None);
+    assert_eq!(Layout::of(&bare), None);
+    // a `.git` file naming no gitdir: no answer
+    let odd = root.join("odd");
+    std::fs::create_dir_all(&odd).unwrap();
+    std::fs::write(odd.join(".git"), "not a pointer\n").unwrap();
+    assert_eq!(common_dir(&odd), None);
+    // a relative `gitdir:` with no `commondir` (a submodule's): the git directory it names is the answer
+    let sub = root.join("super/sub");
+    std::fs::create_dir_all(root.join("super/.git/modules/sub")).unwrap();
+    std::fs::create_dir_all(&sub).unwrap();
+    std::fs::write(sub.join(".git"), "gitdir: ../.git/modules/sub\n").unwrap();
+    assert_eq!(common_dir(&sub), Some(root.join("super/.git/modules/sub")));
+    // a `gitdir:` naming a directory that is gone: the path as written, uncanonical
+    let gone = root.join("gone");
+    std::fs::create_dir_all(&gone).unwrap();
+    std::fs::write(gone.join(".git"), "gitdir: /no/such/gitdir\n").unwrap();
+    assert_eq!(common_dir(&gone), Some(PathBuf::from("/no/such/gitdir")));
+    // a common directory with no parent: its own path is its owner (the root, as `tiers::clone_of` answers)
+    let top = Layout::from_common(Path::new("/"));
+    assert_eq!(
+        (top.coordinator(), top.main_checkout()),
+        (PathBuf::from("/"), PathBuf::from("/"))
+    );
+    assert_eq!(top.role_tree("land"), PathBuf::from("/-land"));
+}

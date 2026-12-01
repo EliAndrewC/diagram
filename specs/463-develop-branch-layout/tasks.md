@@ -108,3 +108,5 @@ The rollback of every code unit, unless its step names another, is the plan's ru
       research: rendering
 - [ ] T39 plan.md, FR-004's list: restate the code-file and git-call counts to step 1's (148 and 84 at 03fb2111d8, observed 2026-12-01, method: the commands, wc -l): 468 T09 (c21c8157f3) moved rust/gate/crates/lane/src/lane.rs's git call into runner::clone_of, so lane.rs leaves the 47 (now 46) and joins the code files with its reason kept (it reads the common directory, no parent); no unit changes (specs/463-develop-branch-layout/migration.md, FR-004's four commands)
       research: rendering
+- [ ] T40 builder-tree's handout refusal of a reserved holder (rust/gate/crates/task/src/builder_tree.rs, fn reserved, line 434) names LANE and CHECK only, not builder_pool::COORDINATOR (463 T002): a handout naming task 'coordinator' is not refused; switch it to Tree's reserved words in the step-3 unit that holds builder_tree.rs
+      research: rendering

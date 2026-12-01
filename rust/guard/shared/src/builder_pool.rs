@@ -47,6 +47,13 @@ pub const LANE: &str = "lane";
 // GUARD_EDIT_OK: feature 461 T135 - a second reserved holder, the correctness tier's tree in the pool's registry
 pub const CHECK: &str = "check";
 
+/// THE COORDINATOR'S RESERVED HOLDER (feature 463 T002, plan D3): the coordinator's tree, written once by step 8 as
+/// `/diagram/.worktrees/coordinator`, is held by this one word as [`LANE`]'s and [`CHECK`]'s are - never free, never handed out,
+/// outside the cap, kept by the sweep ([`read_all`]). Its entry is the layout's switch: `crate::layout` reads the new shape exactly
+/// where the registry holds one, and until then answers today's clone.
+// GUARD_EDIT_OK: feature 463 T002 - a third reserved holder, the coordinator's tree in the pool's registry
+pub const COORDINATOR: &str = "coordinator";
+
 /// THE HAND-IN'S BASE, the knob `HAND_IN_BASE` (feature 461 plan D3, "The base by phase"; T22): where `make builder-done` applies a
 /// builder's work, and so where work lands. `origin` - `origin/main` after a fetch, phase 2, THE DEFAULT since T22 - or `clone`, the
 /// clone's HEAD, phase 1's - or, since 461 T130 (plan D17), `staged`: `staging`'s tip, the three branches, readable here and
@@ -112,10 +119,17 @@ impl Tree {
         self.tasks.len() == 1 && self.tasks[0] == CHECK
     }
 
-    /// It is a tool's tree, no builder's: the lane's or the correctness tier's ([`LANE`], [`CHECK`]).
+    /// It is the coordinator's tree: held by [`COORDINATOR`] alone (463 T002).
+    #[must_use]
+    pub fn coordinator(&self) -> bool {
+        self.tasks.len() == 1 && self.tasks[0] == COORDINATOR
+    }
+
+    /// It is a tool's tree, no builder's: the lane's, the correctness tier's or the coordinator's ([`LANE`], [`CHECK`],
+    /// [`COORDINATOR`]).
     #[must_use]
     pub fn reserved(&self) -> bool {
-        self.lane() || self.check()
+        self.lane() || self.check() || self.coordinator()
     }
 
     /// Who holds it, as a reader names it: `451 T285`, `T285` with no feature, `lane`, `free`.
@@ -361,6 +375,17 @@ mod tests {
         assert_eq!(read_all(&common), vec![check.clone(), held.clone()]);
         assert!(check.check() && check.reserved() && !check.lane() && lane.reserved());
         assert!(!held.reserved() && !free.reserved() && check.holder() == "check");
+        // the coordinator's tree (463 T002): reserved as the lane's is, out of the builders' reading, kept by the whole one
+        let coordinator = Tree {
+            tasks: vec![COORDINATOR.to_owned()],
+            ..lane.clone()
+        };
+        write(&common, &[coordinator.clone(), held.clone()]).unwrap();
+        assert_eq!(read(&common), vec![held.clone()]);
+        assert_eq!(read_all(&common), vec![coordinator.clone(), held.clone()]);
+        assert!(coordinator.coordinator() && coordinator.reserved() && !coordinator.lane());
+        assert!(!coordinator.check() && !lane.coordinator() && !held.coordinator());
+        assert_eq!(coordinator.holder(), "coordinator");
         // 461 T134: a held tree's start, kept while the hold is the same, dropped once it is another's or free
         write(&common, &[held.clone(), free.clone()]).unwrap();
         let at = Started {

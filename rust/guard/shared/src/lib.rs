@@ -31,6 +31,8 @@ pub mod lane_hold;
 pub mod lane_log;
 // GUARD_EDIT_OK: feature 461 T20 - adding an operation, the lane's read mark (make lane-wait and the prompt hook)
 pub mod lane_wake;
+// GUARD_EDIT_OK: feature 463 T002 - adding an operation, the one layout resolver (plan D2)
+pub mod layout;
 pub mod ledger;
 pub mod listed;
 pub mod log;
