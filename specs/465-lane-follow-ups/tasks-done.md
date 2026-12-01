@@ -9,3 +9,6 @@
 - [x] T03 lane-48's tier review findings f83 and f84 (edge, .git/l7r-lane/reviews/lane-48.reply.md, on 464 T163's alone batch): the batch ended superseded at ~04:40Z 2026-12-01 and its fix-up r86 was stopped unhanded - its work toward both is saved as .git/l7r-handoffs/r86-f83-f84.patch (10 files, alone.rs, filings.rs, the heartbeat test); start from it, red-first, and name each finding's outcome
       research: rendering
       verify: DONE. landed on main by another route (a hand push or the direct route) - ticked by the lane (lane-50), no gate
+- [x] T09 tick 464 T71 and T130 once 465 T04's change is on origin/main: their hand-in was ejected and answered by integrate repair r75 (7a4c2848d7, on main), and 465 T04 lets a landed or answered integrate repair release its tasks' ticks - the tick split out of T04's line by lane-50's fix-up r88 (review f85)
+      research: rendering
+      verify: DONE. 464 T71 and T130 ticked, released by 465 T04 (e109f54a26, on origin/main)
