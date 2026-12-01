@@ -1,5 +1,7 @@
 # Tasks - feature 358, the dike pond and the polder corner, re-measured on today's engine (one re-roll wave)
 
+Ticked tasks are archived in `tasks-done.md` (feature 449 T142): `make tick` moves each ticked task there with its lines; this file holds the open ones.
+
 **Input**: `spec.md` (narrowed, FAITHFUL at round 2, 97a682ed69: FR-003, FR-006, FR-011, FR-012, SC-001 to SC-005, E2); `plan.md`
 (FAITHFUL at round 4, a836c987b8, recorded 2692c64ffa: Phase 0, M1 to M3, PE1, PE2, D1 to D4, Phases 1 to 3, the creek-mouth fix,
 Sizing); `research.md` (R3); the GM's words in `request.md`, "The GM's request".
@@ -35,13 +37,6 @@ Kept above the phases: `make task-add` appends a filed box at the end of this fi
 
 ## Phase 0: the re-measurement (FR-003, FR-006, SC-001)
 
-- [ ] T00 The plan review the plan gate owes before any tick: `spec-fidelity` in its PLAN REVIEW mode on `request.md`, `spec.md` and `plan.md`
-      `specs/358-*/` has no `plan-review.json`, and without it the plan gate (`rust/gate/crates/plan/src/plan/status.rs`, `plan-review-missing`) refuses every tick. The plan's four rounds were the general spec-review mode, which writes no such record. PE1, PE2 and the creek-mouth exception were each ruled in those rounds.
-      one job: dispatch `spec-fidelity` in PLAN REVIEW mode on the three files; the reviewer records its JSON with `make plan-verdict F=358 FILE=<json> AS=spec-fidelity` (only the `spec-fidelity` subagent passes `AS=spec-fidelity`).
-      before T01's tick, and before any other.
-      research: rendering
-      American spellings, hyphens only
-      verify: `specs/358-found-feature280-settlement-reviews-measured-fixed/plan-review.json` exists with verdict CLEAR
 - [ ] T01 Re-measure FR-003 and FR-006 on Kuwabata on today's engine (plan Phase 0: M1, M2, M3), recorded as R1 and R2 in research.md
       builder: KIND=measurement, MEASURES=3 (M1, M2, M3); three jobs: the throwaway test, its run, the record
       the test: rolls `pool/hamlets/kuwabata/kuwabata.spec.json` through `driver::roll` and reads `Rolled::polder` (`field::staged::PolderStage`), following 449 T427's method (`specs/449-rust-codebase/plan-done.md`). Before measuring, it checks that the roll's `ink_classes` equal `pool/hamlets/kuwabata/kuwabata.driver.json`'s (the record of 2026-11-28).
