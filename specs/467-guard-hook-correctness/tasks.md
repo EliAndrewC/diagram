@@ -84,3 +84,9 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T42 spec-cycle commits dev/review-ledger.md whole: two cycles side by side in one clone each append rows to the one working-tree ledger, so a cycle's pathspec commit of it still carries the other's uncommitted rows (rust/guard/src/guards/spec_commit_hooks.rs allows the ledger to spec-cycle; .claude/agents/spec-cycle.md step 5) - stage only its own hunks, or give each cycle its own ledger file merged at landing
       research: rendering
+- [ ] T44 [blocking] carry lane-73's fix-up r113 (036805bbe2 in /diagram/.clones/diagram-backlog-b2, parent fd0593aa57) onto staging: it makes lint and format clean on all 34 crates that main now carries red (lane-73 went to main by the direct route, 2026-12-01) and rewords the discard-hooks worktree-removal refusal; make carry stopped on 9 conflicts against staging (rust/gate/crates/lane/src/review/reply/tests.rs, rust/gate/crates/rustc/src/rustc.rs, rust/guard/shared/src/builder_queue/tests.rs and 6 more) - resolve them keeping both sides' intent, run the crates' checks, hand in
+      research: rendering
+- [ ] T45 lane-73 review f119 (97d600c159, 467 T02): T02 landed before 467 T17 (2d82aac1b2, handed in) that it waits on, so walk_scripts carried T17's known false refusals into gate-write's and make-only's script-file route; once T17 lands, replay T33's window corpora (#68, #69) and the T93/T51/T118 shapes through both guards and pin #305 and #309 in their tests
+      research: rendering
+- [ ] T46 pages/src/runner.rs 211, 265, 384: the page-session runner's create_dir_all and File::create error paths are untested (r113's coverage reds, 2026-12-01)
+      research: rendering

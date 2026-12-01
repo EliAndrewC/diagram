@@ -96,3 +96,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T110 coverage left red by lane-72's fix-up r112 (d76da9541d): lane fixup.rs 673, snapshot/review.rs 404, stream.rs 122/177/186 (let-else early returns reached only through the runner's integration worlds) and arbiter home.rs 179 (a test asserting mirror_of(root) == None still leaves the let-else return listed, unexplained)
       research: rendering
+- [ ] T111 layout-resolver fallback closures are reached by tests only depending on where the scratch directory sits (r113's coverage reds, 2026-12-01): guard stall_watchdog_hooks/pass.rs 360, checks one_root_claude_md.rs 136, measure tool_yield/records.rs 88, reviews owed.rs 286, trials model_trial/case.rs 492 - give each a test whose tree is outside any layout
+      research: rendering
