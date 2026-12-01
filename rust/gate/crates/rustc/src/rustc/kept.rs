@@ -943,7 +943,8 @@ impl Verdict {
 /// and run again after its coverage pass, 25 builds (4.5 min) and 23 runs (2.1 min) after a green coverage run with no edit between,
 /// measured 2026-11-21 (the event log's Phase lines since 2026-11-20T12:35Z; an upper bound, as an edit made by the shell, or of the
 /// tree its tests read, is not seen there).
-pub(super) fn unit_tests_only(manifest: &Path) -> bool {
+#[must_use]
+pub fn unit_tests_only(manifest: &Path) -> bool {
     let dir = manifest.parent().unwrap_or(Path::new("."));
     let text = std::fs::read_to_string(manifest).unwrap_or_default();
     let targets = ["tests", "examples", "benches"];

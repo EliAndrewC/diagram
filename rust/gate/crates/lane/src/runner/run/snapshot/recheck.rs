@@ -14,8 +14,9 @@
 //!   ejection's revert lands on `staging` too and moves its tip, so a batch runs at most one more re-check than it has ejections.
 //!   Units of `test` beside `cover` ones are one `cover` run over all their paths (465 T22's f97: a test failing under coverage
 //!   turns its crate's cover red, so the snapshot tier records it as `<crate> cover-run` beside `<file> test`, and `cover` answers
-//!   both). Any other red (a build, a hook suite, a guard message, a first-pass row, a review finding, `lint` or `format` beside
-//!   another step) goes on as before: the label is the algorithmically easier route, the units naming a crate being the ones a
+//!   both) - but only where each `test` unit's crate on `staging`'s tip is its unit tests alone ([`cover_answers`], 465 T23: the
+//!   coverage build is `--lib` and skips the rest; elsewhere the red goes on as before). Any other red (a build, a hook suite, a
+//!   guard message, a first-pass row, a review finding, `lint` or `format` beside another step) goes on as before: the label is the algorithmically easier route, the units naming a crate being the ones a
 //!   crate-scoped run answers. WHY 465 T22: lane-57's tier review (f94) found a cover or
 //!   test red `staging`'s tip had mended still filed the no-op repair T20 exists to stop (r98's candidate).
 //! - COST: one `make rust-recheck` over the failing units' crates alone; a `cover` re-check is that crate family's coverage build
@@ -29,6 +30,7 @@ use std::path::Path;
 use std::process::Stdio;
 
 use l7r_gate_land::land::branches::{self, short, STAGING};
+use l7r_gate_rustc::rustc::unit_tests_only;
 use serde_json::{json, Value};
 
 use super::super::{features, git, in_tree, spec_of, HandIn, Lane, Redden};
@@ -107,6 +109,24 @@ fn crates_of(tree: &Path, paths: &[String]) -> Option<Vec<String>> {
     Some(crates)
 }
 
+/// Whether a `cover` run answers every `test` unit of `units` in `tree` (465 T23, lane-59's f98): each one's crate there is its unit
+/// tests alone (`rustc`'s `unit_tests_only`), as the gate lets a green cover stand for a crate's tests only there. The coverage build
+/// is `cargo test --no-run --lib`: a doctest, a `tests/` target, a binary's own tests or a test under `#[cfg(not(coverage))]` it never
+/// runs (`rust/gate/crates/checks/src/checks/research_pointers/tests.rs`'s pointer test one, observed 2026-12-01), so a green cover
+/// there could drop a repair `staging`'s tip still owes. True where `units` hold no `test` one.
+fn cover_answers(tree: &Path, units: &[String]) -> bool {
+    let tests: Vec<String> = units
+        .iter()
+        .filter_map(|u| u.strip_suffix(" test"))
+        .flat_map(str::split_whitespace)
+        .map(str::to_owned)
+        .collect();
+    crates_of(tree, &tests).is_some_and(|cs| {
+        cs.iter()
+            .all(|c| unit_tests_only(&tree.join(c).join("Cargo.toml")))
+    })
+}
+
 /// Whether a green re-check ended a batch frozen at `d` (the module's doc): no batch forms again there.
 pub(super) fn waits(lane: &[Value], d: &str) -> bool {
     lane.iter()
@@ -151,8 +171,11 @@ pub(super) fn dropped(
         let _ = git(tree, &["checkout", "-q", "--detach", &back]);
         return Ok(None);
     }
-    // the crates read on the tip itself: a file's crate is where the tip has it (465 T22)
-    let crates = crates_of(tree, &paths).unwrap_or_default();
+    // the crates read on the tip itself: a file's crate is where the tip has it (465 T22); a `test` unit in a `cover` run only where
+    // cover answers for it there (465 T23)
+    let crates = crates_of(tree, &paths)
+        .filter(|_| step != "cover" || cover_answers(tree, &r.units))
+        .unwrap_or_default();
     let code = (!crates.is_empty())
         .then(|| run(tree, id, set, &step, &crates, &r.attempt))
         .transpose()?;

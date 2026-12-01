@@ -17,6 +17,8 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_land = { path = "../land" }
 # the tier review's findings log and its classes (464 T06)
 l7r_gate_reviews = { path = "../reviews" }
+# `unit_tests_only`: a `test` unit is folded into a `cover` re-check only where a green cover answers for it (465 T23)
+l7r_gate_rustc = { path = "../rustc" }
 l7r_gate_task = { path = "../task" }
 # the lane's tree's gate lock, a killed runner's gate waited out before the tree is brought (464 T82)
 l7r_gate_tree = { path = "../tree" }

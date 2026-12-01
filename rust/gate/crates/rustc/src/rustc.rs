@@ -42,11 +42,11 @@ mod times;
 mod tmpfs;
 mod under_load;
 use cover::{covered_each, uncovered_each};
+/// Whether a crate's `cargo test` is its unit tests alone, so a green coverage run answers for it (the lane's re-check reads it too, 465 T23).
+pub use kept::unit_tests_only;
 #[cfg(test)]
 use kept::{content_ids, declared_reads, relative, verdict_key};
-use kept::{
-    kept_reads, undeclared, undeclared_refusal, unit_tests_only, Kept, Reads, Told, Verdict,
-};
+use kept::{kept_reads, undeclared, undeclared_refusal, Kept, Reads, Told, Verdict};
 use run::{
     cargo, cargo_call, cargo_in, cargo_small, leak_checked, run, run_in, run_seen, tested,
     tests_tmp, Ran,

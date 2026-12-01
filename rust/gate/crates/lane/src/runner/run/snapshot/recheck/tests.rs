@@ -237,3 +237,58 @@ fn an_attempt_file_that_cannot_be_created_is_a_run_that_could_not_start() {
     assert_eq!(lines[0]["code"], -1);
     assert_eq!(lines[0]["step"], "lint");
 }
+
+/// A staged world whose crate `rust/c` holds the test file `src/t.rs` and one feature directory (a re-check's `SPECIFY_FEATURE`), and beside it `extra` (a path and its text) where given.
+fn world_with(tag: &str, extra: Option<(&str, &str)>) -> World {
+    use l7r_gate_core::ci::fixtures::{commit, git as fx};
+    let w = world(tag, false);
+    commit(&w.root, "rust/c/src/t.rs", "\n");
+    commit(&w.root, "specs/001-x/spec.md", "\n");
+    if let Some((path, text)) = extra {
+        commit(&w.root, path, text);
+    }
+    let base = fx(&w.root, &["rev-parse", "HEAD"]);
+    commit(&w.root, "f.txt", "y\n");
+    fx(&w.root, &["branch", "staging"]);
+    fx(&w.root, &["checkout", "-q", "--detach", &base]);
+    World { base, ..w }
+}
+
+/// 465 T23 (lane-59's f98): a `test` unit is folded into `cover` only where its crate's `cargo test` is its unit tests alone
+/// (`rustc`'s `unit_tests_only`), as the gate lets a green cover answer only there. A crate with an integration test (`tests/`), whose
+/// `test` unit a coverage build (`--lib`) never runs, beside a `cover-run`: no re-check, the red goes on as before.
+#[test]
+fn a_test_of_a_crate_with_more_than_unit_tests_beside_a_cover_run_is_not_re_checked() {
+    let w = world_with(
+        "lane-recheck-notunit",
+        Some(("rust/c/tests/it.rs", "#[test]\nfn t() {}\n")),
+    );
+    let attempt = w.root.with_file_name("lane-1-1.log");
+    let r = red(
+        &["rust/c cover-run", "rust/c/src/t.rs test"],
+        &attempt.to_string_lossy(),
+    );
+    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert_eq!(head(&w), w.base);
+    assert!(rechecks(&w).is_empty());
+}
+
+/// 465 T23: the same red over a crate of unit tests alone is one `cover` re-check (red here: the fixture has no Makefile).
+#[test]
+fn a_test_of_a_unit_tests_only_crate_beside_a_cover_run_is_one_cover_re_check() {
+    let w = world_with("lane-recheck-unit", None);
+    let attempt = w.root.with_file_name("lane-1-1.log");
+    let r = red(
+        &["rust/c cover-run", "rust/c/src/t.rs test"],
+        &attempt.to_string_lossy(),
+    );
+    let got = dropped(&lane(&w), "lane-1", &w.base, &w.root, &[], &r).unwrap();
+    assert_eq!(got, None);
+    assert_eq!(head(&w), w.base);
+    let lines = rechecks(&w);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0]["step"], "cover");
+    assert_eq!(lines[0]["crates"], json!(["rust/c"]));
+    assert_ne!(lines[0]["code"], 0);
+}
