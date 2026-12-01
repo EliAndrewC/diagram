@@ -8,6 +8,7 @@
 #        hookrun.sh --sweep [<gitdir>]                                   remove killed runners' leftover directories, and bound the kept failed logs, once a run
 #        hookrun.sh --keep <gitdir> <job> <log>                          keep a failed log no job wrote; print its name
 #        hookrun.sh --swept <work-dir> <gitdir> <guard> <suite> <sha>   a job of a run that has swept: it lists no temp directory
+#        hookrun.sh --bound                                              the seconds a suite may run (HOOKS_SUITE_TIMEOUT_S, validated)
 #
 # WHY THIS EXISTS: `hooks-test` ran its 21 suites one after another - 94 s, against 17 s for the
 # entire 2,286-test Python suite, which pytest runs in parallel. When a shared helper changes, the
@@ -79,6 +80,36 @@ stamp_key() { # <gitdir> <guard> <key> [<shard>...]: the key first with its shar
   line=$key; [ "$#" -eq 0 ] || line="$key $*"
   mkdir -p "${f%/*}" && { printf '%s\n' "$line"; if [ -f "$f" ]; then cat "$f"; echo; fi; } | awk -v k="$key" -v n="$(stamp_keep)" 'NF && (NR == 1 || $1 != k) && ++c <= n' > "$f.$$.part" && mv -f "$f.$$.part" "$f" && rm -f "$f.jobs"   # the one shard list before T304
 }
+# THE WALL-TIME BOUND (feature 469 T09; HOOKS_SUITE_TIMEOUT_S, a GUESS knob: 1200 s): test-sync-with-main.sh hung 77 minutes in
+# the correctness tier's check-554 (2026-12-01 17:24-18:41Z), a fixture's git push blocked in git-receive-pack, and held the tier and
+# main until the session killed it. A suite past the bound is failed, its name and "timed out after N s" in its log, and its whole
+# process tree killed - TERM, then after SUITE_GRACE_S (2 s, a GUESS: a suite's EXIT trap removes its scratch in well under it) KILL
+# to whatever is left. 1200 s is 2.8x the slowest green suite in the event log's 28,508 suite runs since 2026-11-22 (house-style-hooks.sh
+# 432.0 s in a loaded land run of 2026-11-28; every suite's 99th percentile under 243 s); the audit is dev/audits/hook-suite-timeout.md.
+# A value that is no positive count keeps the default: no setting turns the bound off.
+suite_bound() { local b=${HOOKS_SUITE_TIMEOUT_S:-1200}; case $b in '' | *[!0-9]* | 0) b=1200 ;; esac; printf '%s' "$b"; }
+SUITE_GRACE_S=2
+# every descendant of a pid, and every process in a group of theirs (the suite runs in a session of its own, its group its own), read
+# from one ps call - so a process whose parent was killed first, reparented to init, is still found by its group in the second pass.
+# The runner's own group (setsid's parent, when it forks, is in it; so are xargs and make) and the runner are never among them.
+tree_of() { # <pid> [<pgid>...]
+  local r=$1; shift
+  ps -eo pid=,ppid=,pgid= | awk -v r="$r" -v me="$$" -v mine="$(ps -o pgid= -p $$ | tr -d ' ')" -v gs="$*" '
+    BEGIN { n = split(gs, a, " "); for (i = 1; i <= n; i++) if (a[i] != mine) grp[a[i]] = 1 }
+    { p[NR] = $1; pp[NR] = $2; g[NR] = $3 }
+    END { s[r] = 1; do { c = 0; for (i = 1; i <= NR; i++) if (!(p[i] in s) && ((pp[i] in s) || (g[i] in grp))) { s[p[i]] = 1; c = 1; if (g[i] != mine) grp[g[i]] = 1 } } while (c)
+          for (k in s) if (k != me) print k }'
+}
+kill_tree() { # <pid>: TERM the tree, then KILL what outlives the grace, found again by the groups the first pass saw
+  local t g p live; t=$(tree_of "$1"); [ -n "$t" ] || return 0
+  g=$(for p in $t; do ps -o pgid= -p "$p" 2>/dev/null; done | tr -d ' ' | sort -u | tr '\n' ' ')
+  kill -TERM $t 2>/dev/null
+  for _ in $(seq $((SUITE_GRACE_S * 10))); do
+    live=""; for p in $t; do kill -0 "$p" 2>/dev/null && live=1 && break; done   # one pid at a time: kill -0 of a list fails on its first gone pid
+    [ -n "$live" ] || return 0; timeout 0.1 tail -f /dev/null 2>/dev/null
+  done
+  t="$t $(tree_of "$1" $g)"; kill -KILL $t 2>/dev/null; return 0
+}
 shard_k() { SK=${1%.sh}; SK=${SK##*.}; case $SK in '' | *[!0-9]*) return 1 ;; esac; }
 shards_of() { local f; local -a by=(); for f in "$1/${2%.sh}".*.sh; do [ -f "$f" ] && shard_k "$f" && by[10#$SK]=${f##*/}; done; SH="${by[*]}"; }
 case ${1:-} in
@@ -123,6 +154,7 @@ case ${1:-} in
   exit 0 ;;
 --sweep) sweep_gone; [ -z "${2:-}" ] || bound_failed "$2"; exit 0 ;;
 --keep) keep_failed "${2:?gitdir}" "${3:?job}" "${4:?log}"; exit $? ;;
+--bound) suite_bound; echo; exit 0 ;;
 esac
 SWEPT=""; if [ "${1:-}" = --swept ]; then SWEPT=1; shift; fi
 
@@ -151,8 +183,9 @@ export PARTS_MAX=${PARTS_MAX:-2}
 [ -n "$SWEPT" ] || sweep_gone
 SUITE_TMP=$(mktemp -d "${TMPDIR:-/tmp}/l7r-hooks-suite-$GUARD-p$$.XXXXXX")
 trap 'rm -rf "$SUITE_TMP"' EXIT
-trap 'pkill -P $$ 2>/dev/null; exit 130' INT
-trap 'pkill -P $$ 2>/dev/null; exit 143' TERM
+SUITE_PID=""
+trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 130' INT
+trap '[ -n "$SUITE_PID" ] && kill_tree "$SUITE_PID"; pkill -P $$ 2>/dev/null; exit 143' TERM
 # GUARD_EDIT_OK: feature 383 amendment 3 (plan D27), adding an operation - under the C-library recorder when make hooks-test built
 # it, so a green suite's reads are kept (`l7r-guard trace`): a fixture's copy of scripts/ counts as the file it copies,
 # the fixture's cp does not
@@ -171,18 +204,33 @@ export L7R_MESSAGE_CORPUS="$WORK/$ID.messages"
 # commits (930 against 956); kept because it removes work and costs nothing (dev/measurements/2026-11-28/t568-hooks-fsync/results.md).
 GN=${GIT_CONFIG_COUNT:-0}; case $GN in '' | *[!0-9]*) GN=0 ;; esac
 UNSYNCED_GIT=("GIT_CONFIG_COUNT=$((GN + 1))" "GIT_CONFIG_KEY_$GN=core.fsync" "GIT_CONFIG_VALUE_$GN=none")
+# the suite runs in the background in a session of its own (setsid, so its process group is its own and the bound's kill reaches every
+# process of it), a watchdog beside it; `wait` returns when the suite ends, or when the watchdog has killed it
+BOUND=$(suite_bound)
 if [ -n "${HOOKS_SHIM:-}" ] && [ -n "${HOOKS_ROOT:-}" ]; then
   rm -f "$WORK/$ID.reads"
-  env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
-    L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1; rc=$?
+  setsid -w env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" LD_PRELOAD="$HOOKS_SHIM${LD_PRELOAD:+ $LD_PRELOAD}" UV_USE_IO_URING=0 L7R_TEST_DEP_LOG="$WORK/$ID.reads" L7R_TEST_DEP_ROOT="$HOOKS_ROOT" \
+    L7R_TEST_DEP_FILE="$GUARD" L7R_TEST_DEP_SKIP="cp" L7R_TEST_DEP_MAP=scripts "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1 &
 else
-  env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1; rc=$?
+  setsid -w env TMPDIR="$SUITE_TMP" "${UNSYNCED_GIT[@]}" "$HERE/$SUITE" < /dev/null > "$WORK/$ID.log" 2>&1 &
+fi
+SUITE_PID=$!
+rm -f "$WORK/$ID.timedout"; TIMED_OUT=""
+( trap 'exit 0' TERM; sleep "$BOUND" & wait $!; : > "$WORK/$ID.timedout"; kill_tree "$SUITE_PID" ) < /dev/null > /dev/null 2>&1 &
+WATCH=$!
+wait "$SUITE_PID"; rc=$?
+# a watchdog that fired is left to finish its kill (at most the grace and two ps calls); one that did not is stopped with its sleep
+if [ -e "$WORK/$ID.timedout" ]; then wait "$WATCH" 2>/dev/null; else kill -TERM "$WATCH" 2>/dev/null; pkill -P "$WATCH" 2>/dev/null; wait "$WATCH" 2>/dev/null; fi
+SUITE_PID=""
+if [ -e "$WORK/$ID.timedout" ]; then
+  rm -f "$WORK/$ID.timedout"; rc=124; TIMED_OUT=1
+  printf '\nTIMEOUT: %s timed out after %s s (HOOKS_SUITE_TIMEOUT_S); its process tree was killed so the run, and any tier holding it, goes on\n  fix: the log above ends where the suite blocked - rerun it alone (bash tests/hooks/%s) and find the process that waits (ps -ef --forest); a suite that is only slow on this host may raise the bound, HOOKS_SUITE_TIMEOUT_S=<seconds> make hooks-test\n' "$SUITE" "$BOUND" "$SUITE" >> "$WORK/$ID.log"
 fi
 # l7r-test-scratch is what a whole Rust test process shares (`beside_binary`), which nothing in it outlives to remove: it goes with
 # SUITE_TMP on this runner's exit, as it goes with `make rust-test`'s own run directory; l7r-tmp is the TempDirs' own subdirectory
 # (462 T371), which every guard process making one leaves: passed over, and what is inside it named
 left=$( { ls -A "$SUITE_TMP" 2>/dev/null | grep -vx -e 'l7r-test-scratch' -e 'l7r-tmp'; ls -A "$SUITE_TMP/l7r-tmp" 2>/dev/null | sed 's|^|l7r-tmp/|'; } | tr '\n' ' ')
-if [ -n "$left" ]; then
+if [ -n "$left" ] && [ -z "$TIMED_OUT" ]; then   # a killed suite's scratch is expected; the directory goes whole below
   printf '\nLEAK: the suite left %s in its TMPDIR, which it must remove\n  fix: make each mktemp with a trap that removes it on EXIT (`d=$(mktemp -d); trap '"'"'rm -rf "$d"'"'"' EXIT`), or remove it before the case returns; a Rust test holds an l7r_guard::shared::tempdir::TempDir\n' "$left" >> "$WORK/$ID.log"
   rc=1
 fi
