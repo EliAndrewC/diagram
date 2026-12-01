@@ -12,6 +12,7 @@ cost: one more gate a batch red in both kinds (the other kind's change ejected f
 last-audited: never
 cadence-days: 30
 covers: FIXUP_STALL_S
+covers: FIXUP_UNBUILT_S
 covers: landing refusal land/cheap.rs #8
 covers: landing refusal land/cheap.rs #9
 ---
@@ -29,3 +30,15 @@ Three hours is to be replaced by a figure from the first fix-up builders' own ti
 Weighed and not built here: a second fix-up for a batch whose first did not close every gap (one a batch: a red the fix-up's own
 gate shows again is ejected by the rules before it, US4); a fix-up asked inside a halving; a fix-up for a red of both kinds that
 one line places on several changes (halved as before).
+
+## The unbuilt ceiling (464 T158)
+
+FIXUP_UNBUILT_S (`LANE_FIXUP_UNBUILT_S`, 45 minutes, a GUESS; `rust/gate/crates/lane/src/runner/run/fixup/stuck.rs`): the live
+runner's own line for a fix-up owed with no commit, counted from the later of the `fixup` line and the newest pool `brief` naming the
+repair, and said again each further ceiling. WHY: lane-43's r80 stopped at its builder's context cap ~13:30Z 2026-11-30 and the
+runner waited on its ref about 12 hours, writing nothing (the round arbiter's ruling `ask:lane-43-end`). Measured 2026-12-01 from
+`l7r-lane/lane.jsonl` and `builder-pool.log`: of the twelve fix-ups asked, eleven arrived 8 to 50 minutes after their brief
+(median 15; lane-34's r66 the slowest, 50 - this ceiling would have said it once, 5 minutes early); r80 never did. Falsifier: an
+unbuilt line written for a fix-up whose builder was at work and whose commit then came inside its usual time, more than once in the
+next ten fix-ups (raise the knob). In the same file, a batch whose every change `origin/main` holds ends itself as superseded, its
+ref deleted and its fix-up's pool tree released - no knob.

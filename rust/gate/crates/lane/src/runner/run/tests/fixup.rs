@@ -362,6 +362,7 @@ fn the_owed_line_names_five_reds_and_counts_the_rest() {
 mod halved;
 mod limits;
 mod rows;
+mod stuck;
 
 /// A wording the gate names owed its review (464 T142), as batch lane-42's were, in a guard no change of the batch holds.
 const OWED_MESSAGE: &str = "GUARD MESSAGE NEW OR CHANGED, NOT REVIEWED: no-branch-hooks refuse, key 36ecfd27bbce1891, 642 characters, budget 1800 (a GUESS, suite_tools/messages.rs):\n  | BLOCKED (no-branch): ...\n";

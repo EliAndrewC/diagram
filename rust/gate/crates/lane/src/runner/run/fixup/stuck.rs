@@ -1,0 +1,173 @@
+//! A FIX-UP NOBODY HANDS IN (feature 464 T158; the round arbiter's ruling `ask:lane-43-end`, its tooling fix). Lane-43's fix-up r80
+//! stopped at its builder's context cap ~13:30Z 2026-11-30; its three changes reached `origin/main` by the direct route (94976b7fd1,
+//! ~14:09Z); and the live runner waited on `refs/l7r/batch/lane-43` from 12:26Z to 00:56Z, about 12 hours, writing nothing - the
+//! session, woken only by the lane's lines, heard nothing. So, at each poll of a batch still awaiting its fix-up's commit
+//! ([`super::poll`]):
+//!
+//! 1. SUPERSEDED ([`superseded`]): where `origin/main` (as the clone last fetched it: no fetch a poll) holds every change of the batch
+//!    not ejected - by the lane's one rule of carried, `builder_done::held_by`, of which ancestry is the plain case and the direct
+//!    route's cherry-pick the other - the batch ends itself with no ruling: one `landed` line, `landed` empty (the lane landed
+//!    nothing) and an `ended` object (`by` the lane's runner, `why` [`SUPERSEDED`], `on_main` the changes), its ref deleted, the pool
+//!    tree its fix-up's brief took released (`builder-tree release`, the tasks and feature of the pool's `brief` line naming the
+//!    repair), and ONE `owed` line, `why` [`SUPERSEDED`]. Its repair entry closes with the batch (open only while it awaits its
+//!    fix-up), and the next step reads the changes landed - their done refs deleted, any task they leave open ticked
+//!    (`other_route`). A DECISION: the held-by rule and not bare ancestry (the ruling's words), so a change the direct route
+//!    cherry-picked ends the batch too; on lane-43 both read the same (its changes are ancestors of 94976b7fd1).
+//! 2. UNBUILT ([`reowe`]): a fix-up owed past [`FIXUP_UNBUILT_S`] with no commit on the ref, counted from the later of its `fixup`
+//!    line and the newest pool `brief` line naming its repair (a builder briefed within the ceiling is read as alive), writes an
+//!    `owed` line, `why` [`UNBUILT`] and `at` the runner's clock, naming the wait, the brief, what the ref holds and the brief to run again - and again each
+//!    further ceiling while it lasts, never said once. A DECISION: once a ceiling and not every 5 s poll - a line a poll would wake the
+//!    session's `make lane-wait` 720 times an hour, each a turn. The wait's own once-said line past `LANE_FIXUP_STALL_S` (3 h,
+//!    `wake::awaiting`) stays; this is the runner's, so it is written while the runner lives, as lane-43's did.
+
+use std::path::Path;
+
+use serde_json::{json, Value};
+
+use super::{asked, holds, KIND, REF};
+use crate::log::{self, Batch};
+use crate::runner::run::{landed_line, Lane};
+
+/// GUESS knob (`LANE_FIXUP_UNBUILT_S`; `dev/audits/lane-fixup.md`, "The unbuilt ceiling"): the seconds a fix-up may be owed with no
+/// commit, from its `fixup` line or its newest brief, before the runner says so - and the period it says so again. WHY 45 minutes:
+/// eleven fix-ups that arrived took 8 to 50 minutes from their brief (median 15; lane-34's r66 the 50), read 2026-12-01 from
+/// `lane.jsonl` and `builder-pool.log`; lane-43's r80 never arrived.
+pub const FIXUP_UNBUILT_S: f64 = 45.0 * 60.0;
+/// The `why` of the `owed` line of a batch ended as superseded, and the `ended` object's.
+pub const SUPERSEDED: &str = "superseded";
+/// The `why` of the `owed` line of a fix-up owed past the ceiling.
+pub const UNBUILT: &str = "fixup-unbuilt";
+
+/// The newest `brief` line of the pool's log under `common` naming `repair`.
+fn brief_of(common: &Path, repair: &str) -> Option<Value> {
+    let pool = log::lines_of(&common.join(l7r_shared::builder_queue::LOG));
+    pool.into_iter()
+        .rev()
+        .find(|l| l["event"] == "brief" && l["repair"] == repair)
+}
+
+/// The words of `builder-tree release` of the tree `brief` (a pool `brief` line) took: its `detail`'s feature and tasks.
+fn release(l: &Lane, brief: Option<&Value>) -> String {
+    let detail = brief.and_then(|b| b["detail"].as_str()).unwrap_or_default();
+    let Some((feature, tasks)) = detail.split_once(' ') else {
+        return "no pool tree was briefed for it".to_owned();
+    };
+    let args = ["release".to_owned(), tasks.to_owned(), feature.to_owned()];
+    let r = l7r_gate_task::builder_tree::cli(&args, &l.clone_dir());
+    let said = format!("{}{}", r.stdout, r.stderr);
+    said.lines()
+        .find(|x| !x.trim().is_empty())
+        .unwrap_or("builder-tree said nothing")
+        .trim_start_matches("builder-tree: ")
+        .to_owned()
+}
+
+/// THE BATCH SUPERSEDED (the module's doc, 1): true where the waiting batch `b` was ended so.
+///
+/// # Errors
+///
+/// A line that could not be written.
+pub(super) fn superseded(l: &Lane, b: &Batch) -> Result<bool, String> {
+    let changes = crate::runner::remaining(b, &std::collections::BTreeSet::new());
+    if changes.is_empty() {
+        return Ok(false);
+    }
+    let on = l7r_gate_task::builder_done::held_by(&l.clone_dir(), "origin/main", &changes);
+    if changes.iter().any(|c| !on.contains(c)) {
+        return Ok(false);
+    }
+    let runs = b.lines.iter().filter(|x| x["event"] == "run").count();
+    let (mut line, ejected, minutes) = landed_line(&b.lines, &b.id, &[], runs);
+    line["ended"] = json!({"by": "the lane's runner", "why": SUPERSEDED, "on_main": changes});
+    l.append("landed", &line)?;
+    super::ended(l, &b.id);
+    let repair = asked(&b.lines, &b.id)
+        .and_then(|x| x["repair"].as_str())
+        .unwrap_or("its repair")
+        .to_owned();
+    let freed = release(l, brief_of(l.common, &repair).as_ref());
+    let out = if ejected == 0 {
+        String::new()
+    } else {
+        format!(", its {ejected} earlier ejection(s) standing")
+    };
+    let words = format!(
+        "lane: batch {} ended by the lane's runner as superseded - its {} change(s) are all on origin/main (landed by another route), so its fix-up {repair} is owed no more: nothing landed by the lane{out} ({runs} run(s), {minutes} minutes); its fix-up's tree: {freed}; the next step ticks any task they leave open",
+        b.id,
+        changes.len()
+    );
+    l.append(
+        "owed",
+        &json!({"batch": b.id, "why": SUPERSEDED, "line": words}),
+    )?;
+    Ok(true)
+}
+
+/// A line's `utc` in seconds since the epoch.
+fn at(line: &Value) -> Option<f64> {
+    l7r_shared::iso::parse(line["utc"].as_str()?)
+}
+
+/// THE FIX-UP OWED PAST THE CEILING (the module's doc, 2): the waiting batch `b`'s [`UNBUILT`] line written where it is due.
+///
+/// # Errors
+///
+/// A knob that is no number, or a line that could not be written.
+pub(super) fn reowe(l: &Lane, b: &Batch) -> Result<(), String> {
+    let ceiling = crate::runner::knob(l.env, "LANE_FIXUP_UNBUILT_S", FIXUP_UNBUILT_S)?;
+    let Some(line) = asked(&b.lines, &b.id) else {
+        return Ok(());
+    };
+    let Some(owed_at) = at(line) else {
+        return Ok(());
+    };
+    let repair = line["repair"].as_str().unwrap_or_default();
+    let brief = brief_of(l.common, repair);
+    let briefed = brief.as_ref().and_then(at);
+    let from = briefed.map_or(owed_at, |t| t.max(owed_at));
+    let now = (l.now)();
+    let last = b
+        .lines
+        .iter()
+        .rev()
+        .find(|x| x["event"] == "owed" && x["why"] == UNBUILT)
+        .and_then(|x| x["at"].as_f64());
+    if now - from < ceiling || last.is_some_and(|t| now - t < ceiling) {
+        return Ok(());
+    }
+    let when = match (&brief, briefed) {
+        (Some(x), Some(t)) => format!(
+            "briefed {:.0} minutes ago ({})",
+            (now - t) / 60.0,
+            x["utc"].as_str().unwrap_or_default()
+        ),
+        _ => "never briefed".to_owned(),
+    };
+    let again = b
+        .lines
+        .iter()
+        .rev()
+        .filter(|x| x["event"] == "owed")
+        .find_map(|x| {
+            x["line"]
+                .as_str()?
+                .split_once("brief it: ")
+                .map(|(_, c)| c.to_owned())
+        })
+        .unwrap_or_else(|| format!("make builder-next (repair {repair}, kind {KIND})"));
+    let name = line["ref"]
+        .as_str()
+        .map_or_else(|| format!("{REF}{}", b.id), str::to_owned);
+    let words = format!(
+        "lane: batch {}'s fix-up {repair} is owed {:.0} minutes with no commit on {name}, {when} - past the {:.0}-minute ceiling no fix-up builder is read as alive: {} Where its builder stopped (its context cap), brief a fresh one: {again}; where its changes reach origin/main, the runner ends the batch as superseded at its next poll",
+        b.id,
+        (now - owed_at) / 60.0,
+        ceiling / 60.0,
+        holds(l.common, line, &b.id)
+    );
+    // `at` the runner's clock, which the next poll's ceiling is read against
+    l.append(
+        "owed",
+        &json!({"batch": b.id, "why": UNBUILT, "at": now, "line": words}),
+    )
+}

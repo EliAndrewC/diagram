@@ -67,6 +67,8 @@ use crate::attribute::{self, Change, Red, Verdict};
 use crate::log::{self, Batch, BatchState};
 use crate::repairs;
 
+mod stuck;
+
 /// Where a batch as carried is kept, its id after it (plan D22's candidate ref).
 pub const REF: &str = "refs/l7r/batch/";
 /// The fix-up entry's kind and `why`.
@@ -256,13 +258,22 @@ pub(crate) fn of_ended(common: &Path, lines: &[Value], id: &str) -> Option<Ended
 }
 
 /// THE STEP'S ASK of the open batch `b` (the lane's tree's lock the step's): where it awaits its fix-up and the commit arrived, its
-/// changes run as its next attempt, the commit on top; true where it ran.
+/// changes run as its next attempt, the commit on top; true where it ran - or where, still waiting, every change is on `origin/main`
+/// and it ended as superseded ([`stuck`], 464 T158; a wait past the ceiling said again there).
 ///
 /// # Errors
 ///
 /// The run's own.
 pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
-    if b.state != BatchState::Fixing || waits(l, b) {
+    if b.state != BatchState::Fixing {
+        return Ok(false);
+    }
+    // still waiting: ended where main holds every change, else said again past the ceiling (464 T158, [`stuck`])
+    if waits(l, b) {
+        if stuck::superseded(l, b)? {
+            return Ok(true);
+        }
+        stuck::reowe(l, b)?;
         return Ok(false);
     }
     // the batch reads `gating` from here, its attempt under way (464 T82)
