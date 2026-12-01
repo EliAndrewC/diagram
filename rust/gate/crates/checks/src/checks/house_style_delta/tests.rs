@@ -100,12 +100,20 @@ fn what_is_exempt_by_its_path() {
         "specs/236-x/request.md",
         "tests/hooks/fixtures/x.txt",
         "x/.clones/y.md",
+        ".clones/b1/y.md",
+        ".worktrees/b1/y.md",
+        "x/.worktrees/y.md",
         "specs/412-x/measure/a_cells_by_address.txt",
         "rust/gate/crates/archive/src/mimetypes.tsv",
     ] {
         assert!(exempt_path(path), "{path}");
     }
-    for path in ["docs/a.md", "specs/412-x/a_cells_by_address.txt"] {
+    for path in [
+        "docs/a.md",
+        "specs/412-x/a_cells_by_address.txt",
+        "docs/.worktrees",
+        "docs/x.clones/y.md",
+    ] {
         assert!(!exempt_path(path), "{path}");
     }
     let dir = base("exempt");
