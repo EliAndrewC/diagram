@@ -19,3 +19,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T06 [bugfix] the archive merge rule (464 T133, 465 T05) still leaves a same-name part add/add conflict to the caller: two branches each adding a part of the same file name (the same next number and task range) stop the merge for a hand resolution - fold or renumber it as the rule does a numbered collision (465 T05's builder, edffe7970d)
       research: rendering
+- [ ] T07 Flaky rustc test a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait (rust/gate/crates/rustc/src/rustc/tests/target_lock.rs:151): after drop(lock) the last wait_free said 'waited 0 s ... taking a build slot anyway', so the lock still read held; failed 1 of 2 builder-checks runs under load (r87, 2026-12-01), passed on rerun
+      research: rendering

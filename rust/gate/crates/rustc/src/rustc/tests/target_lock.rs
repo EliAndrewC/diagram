@@ -134,7 +134,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     // no slots, no wait: nothing is held to free
     let mut said = Vec::new();
     wait_free(&Slots::off(), &debug, &mut |l: &str| {
-        said.push(l.to_owned())
+        said.push(l.to_owned());
     });
     // a `flock` that cannot start is no wait either
     let broken = Slots {
@@ -144,7 +144,7 @@ fn a_held_lock_past_the_ceiling_is_said_and_another_directory_s_is_no_wait() {
     wait_free(&broken, &debug, &mut |l: &str| said.push(l.to_owned()));
     // a tool build's directory is not the pre-warm's: no lock file there, no wait
     wait_free(&none, &target.join("tool/.cargo-lock"), &mut |l: &str| {
-        said.push(l.to_owned())
+        said.push(l.to_owned());
     });
     drop(lock);
     wait_free(&none, &debug, &mut |l: &str| said.push(l.to_owned()));

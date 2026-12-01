@@ -3,6 +3,7 @@
 //! among the packages under `rust/`: a bare name one crate bears is that crate, said on one line; any other miss is refused with
 //! the exact `CRATE="<path>"` to pass (a check that fails in a known way prints the concrete fix).
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 /// Does `word` name a crate under `root` as given: a directory holding a `Cargo.toml`, or the manifest itself?
@@ -34,7 +35,7 @@ fn one(root: &Path, word: &str, said: &mut String) -> Result<String, String> {
     let found = bearing(root, last);
     match found.as_slice() {
         [only] if !name.contains('/') => {
-            said.push_str(&format!("rust-checks: --crate {word} is {only}\n"));
+            let _ = writeln!(said, "rust-checks: --crate {word} is {only}");
             Ok(only.clone())
         }
         [] => Err(format!(
