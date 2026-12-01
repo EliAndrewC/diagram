@@ -127,3 +127,63 @@ fn the_hook_reads_the_switch_of_the_tree_it_runs_in() {
         "research is DEFERRED"
     ));
 }
+
+/// 463 T022, RED FIRST (FR-008): in the develop branch layout the switch record is the coordinator's tree's (D2), never the main
+/// checkout's. A hook with no session id falls back from the session's clone to the main checkout; the old fallback read the main
+/// checkout's `dev/switches.json`, so a switch deferred in the coordinator's tree read open. Today's shape is unchanged: the mirror's
+/// own record (the test above).
+#[test]
+fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
+    crate::shared::log::quiet();
+    let dir = TempDir::new("research-switch-layout");
+    let main = std::fs::canonicalize(dir.path()).unwrap();
+    let common = main.join(".git");
+    let coord = main
+        .join(crate::shared::layout::WORKTREES)
+        .join("coordinator");
+    let gd = common.join("worktrees/coordinator");
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(coord.join("dev")).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    // a worktree's `.git` is a FILE naming its git directory
+    std::fs::write(coord.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    std::fs::write(coord.join("dev/switches.json"), DEFERRED).unwrap();
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    let b1 = main.join(crate::shared::layout::WORKTREES).join("b1");
+    let gd1 = common.join("worktrees/b1");
+    std::fs::create_dir_all(&gd1).unwrap();
+    std::fs::create_dir_all(&b1).unwrap();
+    std::fs::write(gd1.join("commondir"), "../..\n").unwrap();
+    std::fs::write(b1.join(".git"), format!("gitdir: {}\n", gd1.display())).unwrap();
+    // from the coordinator's tree, a builder's tree and the main checkout itself: the coordinator's record
+    for at in [&coord, &b1, &main] {
+        let e = Event {
+            name: "PreToolUse".to_owned(),
+            input: json!({"tool_name": "Agent", "cwd": at, "tool_input": agent("q")}),
+        };
+        let got = super::decide(&e, &Session::from_input(&e.input));
+        let shown = at.display().to_string();
+        assert!(refused(&got, "research is DEFERRED"), "{shown}");
+    }
+    // the main checkout's own record is not read: open there changes nothing
+    std::fs::create_dir_all(main.join("dev")).unwrap();
+    std::fs::write(
+        main.join("dev/switches.json"),
+        r#"{"research": {"state": "open"}}"#,
+    )
+    .unwrap();
+    let e = Event {
+        name: "PreToolUse".to_owned(),
+        input: json!({"tool_name": "Agent", "cwd": main, "tool_input": agent("q")}),
+    };
+    assert!(refused(
+        &super::decide(&e, &Session::from_input(&e.input)),
+        "research is DEFERRED"
+    ));
+}

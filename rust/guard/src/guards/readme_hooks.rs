@@ -17,6 +17,7 @@ use fancy_regex::Regex;
 use crate::guards::make_only_hooks::interp;
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{escape_or_refuse, Escape};
+use crate::shared::layout;
 use crate::shared::log;
 use crate::shared::session::Session;
 use crate::shared::shape::{shlex, triple_quoted_spans};
@@ -125,21 +126,18 @@ fn copy(path: &str, main: &str) -> bool {
         .is_some_and(|git| ours(&git, main, 3))
 }
 
-/// The common git dir of the repository whose work tree is `dir`: its `.git` directory, or the git dir a `.git` file names (a
-/// worktree's or a submodule's, relative to `dir` or absolute), through that git dir's `commondir` where it has one.
+/// The common git dir of the repository whose work tree is `dir`, the layout resolver's (463 T022, D2): its `.git` directory, or the
+/// git dir a `.git` file names (a worktree's - in the develop branch layout every `.worktrees/<role>` tree's - or a submodule's,
+/// relative to `dir` or absolute), through that git dir's `commondir` where it has one. A `dir` with no `.git` of its own is none:
+/// the resolver's walk up is the caller's (`copy`'s ancestors), never taken twice.
 fn repo(dir: &Path) -> Option<String> {
-    let dot = dir.join(".git");
-    let git = if dot.is_dir() {
-        dot
-    } else {
-        let text = std::fs::read_to_string(&dot).ok()?;
-        let named = dir.join(text.trim().strip_prefix("gitdir:")?.trim());
-        match std::fs::read_to_string(named.join("commondir")) {
-            Ok(common) => named.join(common.trim()),
-            Err(_) => named,
-        }
-    };
-    Some(normpath(&git.to_string_lossy()))
+    dir.join(".git").exists().then_some(())?;
+    layout::common_dir(dir).map(|git| normpath(&git.to_string_lossy()))
+}
+
+/// The common git dir of the mirror `main`, the resolver's, else `<main>/.git` (a fixture's mirror, read for its `origin` alone).
+fn mirror_git(main: &str) -> String {
+    repo(Path::new(main)).unwrap_or_else(|| format!("{main}/.git"))
 }
 
 /// Whether the repository whose git dir is `git` is this project's: the mirror's or a clone's, or its origin this repository.
@@ -160,7 +158,7 @@ fn ours(git: &str, main: &str, hops: u8) -> bool {
     };
     tree(git)
         || tree(local)
-        || origin(&format!("{main}/.git")).is_some_and(|m| key(&m) == key(&url))
+        || origin(&mirror_git(main)).is_some_and(|m| key(&m) == key(&url))
         || (hops > 0 && local.starts_with('/') && next().is_some_and(|g| ours(&g, main, hops - 1)))
 }
 
@@ -339,7 +337,7 @@ fn made_trees(cmd: &str, standing: &str, main: &str, home: &str) -> Option<Vec<S
     if !MAKES.is_match(cmd).unwrap_or(false) {
         return Some(Vec::new());
     }
-    let mirror = origin(&format!("{main}/.git"));
+    let mirror = origin(&mirror_git(main));
     let mut urls = Vec::new();
     let probe = MAKES.replace_all(cmd, |c: &fancy_regex::Captures| {
         let words = |g: usize| {

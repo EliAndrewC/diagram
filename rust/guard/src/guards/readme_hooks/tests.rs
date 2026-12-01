@@ -545,3 +545,76 @@ fn the_text_without_its_triples_is_the_patterns() {
         assert_eq!(without, pattern.replace_all(&text, "\"\""), "{text:?}");
     }
 }
+
+/// 463 T022 (FR-008): in the develop branch layout the mirror holds the common directory and every tree is a `.worktrees/<role>`
+/// whose `.git` is a FILE: a README in the coordinator's tree or a builder's is the tree's, a worktree of the mirror made anywhere is
+/// a copy (its pointer followed by the resolver to the mirror's common directory), and so is a clone of the mirror's origin; a
+/// scratch repository beside it is not.
+#[test]
+fn in_the_develop_branch_layout_a_tree_and_a_worktree_of_the_mirror_are_the_tree() {
+    let root = std::env::temp_dir().join(format!("l7r-readme-t022-{}", std::process::id()));
+    let p = |rel: &str| format!("{}/{rel}", root.display());
+    let pointer = |tree: &str, id: &str| {
+        let gd = root.join("main/.git/worktrees").join(id);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(root.join(tree)).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(
+            root.join(tree).join(".git"),
+            format!("gitdir: {}\n", gd.display()),
+        )
+        .unwrap();
+    };
+    std::fs::create_dir_all(root.join("main/.git")).unwrap();
+    std::fs::write(
+        root.join("main/.git/config"),
+        "[remote \"origin\"]\n\turl = https://example.invalid/owner/project\n",
+    )
+    .unwrap();
+    pointer("main/.worktrees/coordinator", "coordinator");
+    pointer("main/.worktrees/b1", "b1");
+    pointer("t022/wt", "wt");
+    std::fs::create_dir_all(root.join("gh/.git")).unwrap();
+    std::fs::write(
+        root.join("gh/.git/config"),
+        "[remote \"origin\"]\n\turl = git@example.invalid:owner/project.git\n",
+    )
+    .unwrap();
+    std::fs::create_dir_all(root.join("scratch/.git")).unwrap();
+    let main = p("main");
+    let entry = crate::shared::builder_pool::Tree {
+        tree: root.join("main/.worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&root.join("main/.git"), &[entry]).unwrap();
+    let at = |cmd: &str, standing: &str| {
+        let mut e = event("Bash", &json!({"command": cmd}));
+        e.input["cwd"] = json!(standing);
+        hit(&e, &main, "/home/u")
+    };
+    let coord = p("main/.worktrees/coordinator");
+    assert!(at("echo x > README.md", &coord).is_some());
+    assert!(at("echo x > docs/README.md", &p("main/.worktrees/b1")).is_some());
+    for rel in ["t022/wt", "gh"] {
+        let got = at(&format!("echo x > {}/README.md", p(rel)), "/tmp");
+        assert!(got.is_some(), "{rel}");
+    }
+    assert_eq!(
+        at(&format!("echo x > {}/README.md", p("scratch")), "/tmp"),
+        None
+    );
+    // a worktree the coordinator's tree makes, and a clone of its origin by another scheme: made trees of this project
+    assert!(at(
+        "git worktree add /tmp/t022q/w && echo x > /tmp/t022q/w/README.md",
+        &coord
+    )
+    .is_some());
+    assert!(at(
+        "git clone -q git@example.invalid:owner/project.git /tmp/t022q/c && echo x > /tmp/t022q/c/README.md",
+        "/tmp"
+    )
+    .is_some());
+    std::fs::remove_dir_all(&root).unwrap_or_default();
+}

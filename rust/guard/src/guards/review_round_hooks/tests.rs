@@ -842,3 +842,55 @@ fn a_round_taken_in_a_linked_worktree_is_the_clones() {
     assert_eq!(cli(&args(&tree)).stdout, "round=1 snapshot=yes");
     assert_eq!(cli(&args(&clone)).stdout, "round=1 snapshot=yes");
 }
+
+/// 463 T022 (FR-008): in the develop branch layout a review's rounds are the main checkout's common directory's (`/diagram/.git`),
+/// whichever `.worktrees/<role>` tree the dispatch comes from - the coordinator's or a builder's, each `.git` a FILE (a gitdir
+/// pointer, relative as `git worktree add --relative-paths` writes it) - and `state` reads them from either tree or the checkout.
+#[test]
+fn in_the_develop_branch_layout_a_round_is_the_main_checkouts() {
+    let d = world("layout");
+    let common = d.join(".git");
+    let tree = |role: &str| {
+        let t = d.join(crate::shared::layout::WORKTREES).join(role);
+        let gd = common.join("worktrees").join(role);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::create_dir_all(t.join("specs/301-x")).unwrap();
+        std::fs::write(t.join("specs/301-x/spec.md"), "# 301\n").unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        std::fs::write(
+            t.join(".git"),
+            format!("gitdir: ../../.git/worktrees/{role}\n"),
+        )
+        .unwrap();
+        t
+    };
+    let (coord, b1) = (tree("coordinator"), tree("b1"));
+    let entry = crate::shared::builder_pool::Tree {
+        tree: coord.clone(),
+        feature: String::new(),
+        tasks: vec![crate::shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    crate::shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(
+        spec("MODE 2 of specs/301-x", &coord, &plain(&coord)).rule,
+        "first-round"
+    );
+    assert!(common.join("review-round/301-x/snapshot/spec.md").is_file());
+    // nothing written beside the tree's pointer
+    assert!(coord.join(".git").is_file());
+    let args = |a: &Path| {
+        vec![
+            "state".to_owned(),
+            a.to_string_lossy().into_owned(),
+            "301-x".to_owned(),
+        ]
+    };
+    for at in [&coord, &b1, &*d] {
+        let (got, shown) = (cli(&args(at)).stdout, at.display().to_string());
+        assert_eq!(got, "round=1 snapshot=yes", "{shown}");
+    }
+    // a root with no `.git` of its own is not walked up from: its rounds are its own, as before
+    let bare = d.join("specs");
+    assert_eq!(cli(&args(&bare)).stdout, "round=0 snapshot=no");
+}

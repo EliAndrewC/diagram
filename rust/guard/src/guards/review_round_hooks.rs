@@ -11,11 +11,11 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::agent_prefix_hooks::lines_kept;
-use crate::guards::event_log_hooks::common_git_dir;
 use crate::protocol::{Answer, Event, Guard, Reply};
 use crate::shared::checks;
 use crate::shared::difflib::unified;
 use crate::shared::escape::{enough, reason};
+use crate::shared::layout;
 use crate::shared::log::{self, civil};
 use crate::shared::session::Session;
 use crate::shared::state::field;
@@ -807,7 +807,7 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>) -> O
     if let Some(root) = root {
         let feature_dir = root.join("specs").join(feature);
         if !feature.is_empty() && feature_dir.is_dir() {
-            let state = common_git_dir(root).join("review-round").join(feature);
+            let state = rounds_home(root).join("review-round").join(feature);
             take_snapshot(&feature_dir, &state.join("snapshot"));
             if accepted_pass(input, feature, &feature_dir.join("spec.md"), root, &state) {
                 write_state(&state, 1);
@@ -861,7 +861,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     };
     let feature_dir = root.join("specs").join(&feature);
     // the feature's rounds, so a linked worktree of the clone keeps them in the common git dir (451 T441)
-    let state = common_git_dir(root).join("review-round").join(&feature);
+    let state = rounds_home(root).join("review-round").join(&feature);
     let snap = state.join("snapshot");
     if !snap.is_dir() {
         take_snapshot(&feature_dir, &snap);
@@ -884,6 +884,18 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         (&feature_dir, &state, &snap),
         ctx,
     ))
+}
+
+/// The git common directory a feature's rounds are kept in (451 T441), the layout resolver's (463 T022, D2): the clone's `.git` for
+/// the clone and each tree beside it today, the main checkout's `/diagram/.git` for every `.worktrees/<role>` tree in the develop
+/// branch layout - a tree's `.git` there is a FILE, followed by the resolver, never joined onto. A root with no `.git` of its own is
+/// not walked up from: its rounds stay under `<root>/.git`, as before the switch.
+fn rounds_home(root: &Path) -> PathBuf {
+    root.join(".git")
+        .exists()
+        .then(|| layout::common_dir(root))
+        .flatten()
+        .unwrap_or_else(|| root.join(".git"))
 }
 
 /// This session's clone as the guard resolved it, else the work tree `cwd` stands in.
@@ -947,7 +959,7 @@ pub fn cli(args: &[String]) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     match arg(0) {
         "state" => {
-            let state = common_git_dir(Path::new(arg(1)))
+            let state = rounds_home(Path::new(arg(1)))
                 .join("review-round")
                 .join(arg(2));
             let snapshot = if state.join("snapshot").is_dir() {

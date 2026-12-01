@@ -3,11 +3,13 @@
 //! (`dev/switches.json`, read by `shared::switches`), NO SEARCH PASS AND NO PAGE SESSION STARTS UNASKED. A `research-pass` dispatch (a
 //! `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session` invocation are refused, naming
 //! the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While `open` the guard is silent.
+// GUARD_EDIT_OK: feature 463 T022 - the switch record's tree, where the session names no clone, taken from the layout resolver
 
 use std::path::Path;
 
 use crate::protocol::{Answer, Event, Guard};
 use crate::shared::escape::{self, escape_or_refuse, Escape};
+use crate::shared::layout::{Layout, Shape};
 use crate::shared::log;
 use crate::shared::make::targets;
 use crate::shared::session::Session;
@@ -25,9 +27,17 @@ pub const GUARD: Guard = Guard {
 const TOKEN: &str = "RESEARCH_OK";
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
-    let root = session
-        .clone_dir()
-        .map_or_else(|| session.main().to_path_buf(), Path::to_path_buf);
+    // the session's clone, else the main checkout - in the develop branch layout the switch record's home the resolver names, the
+    // coordinator's tree (463 T022, D2), never the main checkout's own `dev/switches.json`; today's shape reads the mirror's as before
+    let root = session.clone_dir().map_or_else(
+        || {
+            let main = session.main();
+            Layout::of(main)
+                .filter(|l| l.shape() == Shape::Layout)
+                .map_or_else(|| main.to_path_buf(), |l| l.switch_home())
+        },
+        Path::to_path_buf,
+    );
     judge(event, session, &root)
 }
 
