@@ -144,3 +144,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T89 [bugfix] (waits: T071 lands) scripts/hooks/lib/tool-source.sh line 81 tests a tool line with [ -d "$TOOLS_LINE/.git" ], but in the new layout a worktree's .git is a FILE, so the test answers no for every new-layout tree and the tool source falls back wrongly; 463 T073 made the same fix in l7r-guard.sh ('-e', not '-d'); T071 (S3) left this one (463 T073's builder, 2026-12-01). Use -e, red-first with a worktree whose .git is a file; tool-source.sh must still not call l7r-gate.sh layout (T070)
       research: rendering
+- [ ] T90 Steps 3/10: Lane::clone_dir (rust/gate/crates/lane/src/runner/run.rs:137) now returns the resolver's coordinator tree (463 T050) but keeps the narrow census's name clone_dir, so run.rs, eject.rs, held.rs, fixup/stuck.rs, other_route.rs and snapshot.rs, snapshot/alone.rs, snapshot/filings.rs (12 call sites) stay census hits though they hold no old-shape derivation; rename it (e.g. Lane::coordinator) once T052 lands, or class the name as one that stays (463 T051's builder, 2026-12-01)
+      research: rendering

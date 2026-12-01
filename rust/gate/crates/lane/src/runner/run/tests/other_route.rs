@@ -231,3 +231,18 @@ fn a_cleanly_ticked_hand_in_with_a_new_key_does_not_bring_back_a_refusal() {
         "{said:?}"
     );
 }
+
+/// 463 T051, the develop branch layout (`super::layout`): a hand-in pushed to main by hand is found open on `origin/main` as the
+/// coordinator's tree, a linked worktree, reads it, and its task ticked on main by the lane - today's behavior.
+#[test]
+fn in_the_new_layout_a_hand_in_main_reached_by_another_route_is_ticked_from_the_coordinator_s_tree()
+{
+    let w = world("lane-other-route-layout");
+    super::layout::coordinated(&w);
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    git(&w.clone, &["push", "-q", "origin", &format!("{one}:main")]);
+    let _ = step(&lane_of(&w));
+    assert!(owed(&w).is_empty(), "{:?}", owed(&w));
+    let boxes = super::landed::main_boxes(&w);
+    assert!(boxes.contains("- [x] T01 "), "{boxes}");
+}

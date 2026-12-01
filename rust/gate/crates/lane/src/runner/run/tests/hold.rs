@@ -302,3 +302,32 @@ fn a_first_pass_row_naming_a_task_is_routed_as_a_refusal_never_a_red_or_a_pin() 
     assert_eq!(out[1]["why"], "refusal");
     assert!(!w.common.join("asked").exists());
 }
+
+/// 463 T051, the develop branch layout (`super::layout`): the hold's `main` is `origin/main` as the coordinator's tree, a linked
+/// worktree, reads it, so the held change is put off while it stands and formed again once it moves - today's behavior.
+#[test]
+fn in_the_new_layout_a_held_change_is_put_off_against_origin_main_read_in_the_coordinator_s_tree() {
+    let w = world("lane-run-hold-layout");
+    let coordinator = super::layout::coordinated(&w);
+    let shas = hand_ins(&w, &["T01", "T02"]);
+    held(&w);
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert!(landed_in(&w, &shas[1]));
+    let landed = w
+        .lane()
+        .into_iter()
+        .rev()
+        .find(|x| x["event"] == "landed")
+        .unwrap();
+    assert_eq!(landed["hold"]["held"], json!([shas[0]]));
+    let main = git(&coordinator, &["rev-parse", "origin/main"]);
+    assert_eq!(landed["hold"]["main"], json!(main.trim()));
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(batches(&w).len(), 1);
+    let three = w.hand_in("461", "T03", "f/T03.txt", "T03\n");
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(batches(&w)[1], json!([three]));
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(batches(&w)[2], json!([shas[0]]));
+}

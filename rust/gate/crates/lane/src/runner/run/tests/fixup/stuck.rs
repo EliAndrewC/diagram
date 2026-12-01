@@ -184,3 +184,29 @@ fn a_superseded_batch_names_its_earlier_ejection_and_a_fix_up_never_briefed() {
         "{said}"
     );
 }
+
+/// 463 T051, the develop branch layout (`super::super::layout`): the superseded batch is read against `origin/main` and its fix-up's
+/// tree released from the coordinator's tree, a linked worktree, as the resolver names it - the same end as today's.
+#[test]
+fn in_the_new_layout_a_superseded_batch_ends_itself_and_releases_its_fix_up_s_tree_from_the_coordinator_s_tree(
+) {
+    let w = gapped("lane-fixup-superseded-layout", BOTH);
+    super::super::layout::coordinated(&w);
+    let one = w.hand_in("461", "T01", "a.txt", "a\n");
+    let two = w.hand_in("461", "T02", "b.txt", "b\n");
+    let l = lane_of(&w);
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    let tree = briefed(&w, "2026-11-28T00:00:02Z");
+    land_by_hand(&w, &[&one, &two]);
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(true));
+    let lines = w.lane();
+    assert_eq!(lines[before]["ended"]["why"], "superseded");
+    assert_eq!(lines[before]["ended"]["on_main"], json!([one, two]));
+    let said = lines[before + 1]["line"].as_str().unwrap();
+    assert!(said.contains("is free (461 T01,T02 released)"), "{said}");
+    let held = builder_pool::read_all(&w.common);
+    assert!(held.iter().any(|t| t.tree == tree && t.free()), "{held:?}");
+    assert!(held.iter().any(builder_pool::Tree::coordinator), "{held:?}");
+}
