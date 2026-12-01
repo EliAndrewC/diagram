@@ -843,6 +843,36 @@ fn a_write_into_a_project_repositorys_worktree_in_scratch_is_a_guard_write() {
     assert_eq!(beside, "ok");
 }
 
+/// 467 T09 (found by 451 T87, 2026-11-21): a walked write named like a guard file that is none (a `GUARD_NAMES` suffix, not
+/// `named`) clears only the text pattern's hit on its own statement, never one beside it the walk cannot see or cannot place - the
+/// blanket clear let `cp a /tmp/q/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json` through; a hit the walk placed
+/// on such a file stays cleared.
+#[test]
+fn a_name_like_a_guard_files_clears_only_its_own_write() {
+    let missed: Vec<(&str, &str)> = [
+        "cp a /tmp/q/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
+        "cp a web/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
+        "printf x > web/settings.json; F=$(ls); sed -i s/a/b/ $F/.claude/settings.json",
+        "echo x > /tmp/q/rolls.py; find . -name Makefile -exec sed -i s/a/b/ Makefile \\;",
+        "cd /tmp/q && CDPATH=/diagram/.clones cd s && cp a web/settings.json; ls | xargs sed -i s/a/b/ .claude/settings.json",
+    ]
+    .map(|cmd| (cmd, "guard-write"))
+    .into_iter()
+    .chain(
+        [
+        "printf x > web/settings.json",
+        "sed -i s/a/b/ web/settings.json",
+        "echo x | tee web/settings.json",
+        "cp a /tmp/q/settings.json; sed -i s/a/b/ web/settings.json",
+        "echo x > /tmp/q/rolls.py && sed -i s/a/b/ /tmp/q/settings.json",
+        ]
+        .map(|cmd| (cmd, "ok")),
+    )
+    .filter(|(cmd, want)| v(cmd) != *want)
+    .collect();
+    assert_eq!(missed, Vec::<(&str, &str)>::new());
+}
+
 /// 462 T570 (found by T565): a scratch write of a guard file's name whose statement runs past the walk's 120-character segment cut
 /// is still no guard write - the hit pairs with the segment whole, so its last word, the path, is not lost to the cut (the test
 /// above failed for every `TMPDIR` of 49 characters or more, measured 2026-11-28); a long statement into a project tree stays one.

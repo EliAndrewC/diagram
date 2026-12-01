@@ -264,11 +264,6 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
         let head = seg.split_whitespace().next().unwrap_or_default();
         seg.contains('>') || !NOT_TEXT.contains(&head.rsplit('/').next().unwrap_or(head))
     };
-    let paths = || {
-        targets
-            .iter()
-            .filter_map(|t| t.path.as_deref().map(|p| (p, t)))
-    };
     // a program `py_c` judged a read writes nothing, where it stands too (451 T33: a `-c` read in a guard directory was refused);
     // a writer is judged by where it stands and by the files its body names; a `CDPATH`, which the walk does not read, can carry a
     // `cd` out of scratch into a tree, and a `worktree add` makes a project's worktree in scratch before any pointer shows it, so a
@@ -284,10 +279,11 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
                     || (kept && interp::program_names_named(b, t.path.as_deref()))
             })
     });
-    // a guard file's name in scratch (451 T87) overrules them hit by hit, each only where its own statement is a write the walk
-    // placed there, so a write beside it the walk cannot place or cannot see keeps HEAD's reading (`cp Makefile /tmp/q/Makefile;
-    // ls | xargs sed -i s/a/b/ Makefile`, `printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile`)
-    let by_name = paths().any(|(p, _)| !named(p) && GUARD_NAMES.iter().any(|n| p.ends_with(n)));
+    // a guard file's name in scratch (451 T87), or a name like one on a file that is none (`web/settings.json`), overrules them hit
+    // by hit, each only where its own statement is a write the walk placed there, so a write beside it the walk cannot place or
+    // cannot see keeps HEAD's reading (`cp Makefile /tmp/q/Makefile; ls | xargs sed -i s/a/b/ Makefile`, `printf x > /tmp/q/Makefile;
+    // F=$(ls); sed -i s/a/b/ $F/Makefile`); the name-like one cleared the whole command until 467 T09 (`printf x > web/settings.json;
+    // F=$(ls); sed -i s/a/b/ $F/.claude/settings.json` let through)
     let c = replace_suites(&strip_quotes(&strip_heredocs(cmd)));
     let programs = targets
         .iter()
@@ -298,23 +294,26 @@ fn walked_write(cmd: &str, here: &str) -> (bool, bool, Vec<String>) {
         })
         .map(str::to_owned)
         .collect();
-    (
-        on_guard,
-        by_name || (!kept && scratch_hits_placed(&c, &targets)),
-        programs,
-    )
+    (on_guard, scratch_hits_placed(&c, &targets, kept), programs)
 }
 
 /// Whether each hit of the text patterns in `c` (the command, its quotes and heredoc bodies blanked) is a write the walk placed in
 /// scratch (451 T87): the hit's statement, its stretch of `c` between two separators, pairs with a segment of the walk whose writes
 /// all landed on no guard file, one of them a guard file's name, and with no segment that is not so. A segment pairs with a statement
 /// whose words, quotes dropped, it holds in order under the same head, so however the walk renders a quoted word (kept, `''`) they
-/// pair; a hit the walk did not see (an `xargs`'s, a `find -exec`'s) or could not place (`$F/Makefile`) pairs with none freed.
-fn scratch_hits_placed(c: &str, targets: &[Target]) -> bool {
+/// pair; a hit the walk did not see (an `xargs`'s, a `find -exec`'s) or could not place (`$F/Makefile`) pairs with none freed. A
+/// name like a guard file's on a file that is none (a `GUARD_NAMES` suffix, not `named`: `web/settings.json`) frees its segment too
+/// (467 T09, once a clear of the whole command), even where `kept` (a `CDPATH`, a `worktree add`) holds a guard file's name in
+/// scratch to HEAD's reading.
+fn scratch_hits_placed(c: &str, targets: &[Target], kept: bool) -> bool {
+    let like = |p: &str| !named(p) && GUARD_NAMES.iter().any(|n| p.ends_with(n));
     let mut segments: Vec<(&str, bool, bool)> = Vec::new();
     for t in targets.iter().filter(|t| t.how != "read") {
         let p = t.path.as_deref();
-        let (free, name) = (p.is_some_and(|p| !held(p)), p.is_some_and(named));
+        let (free, name) = (
+            p.is_some_and(|p| !held(p)),
+            p.is_some_and(|p| like(p) || (!kept && named(p))),
+        );
         // the segment whole (462 T570): cut at 120 characters, a long statement's last word, its path, was lost from it
         match segments.iter_mut().find(|s| s.0 == t.whole) {
             Some(s) => (s.1, s.2) = (s.1 && free, s.2 || name),
