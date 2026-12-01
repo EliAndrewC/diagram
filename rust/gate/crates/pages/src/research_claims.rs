@@ -99,14 +99,11 @@ fn root(cwd: &Path) -> PathBuf {
     py_path(strip(&top))
 }
 
-/// The mirror a clone belongs to (`<mirror>/.clones/<name>`), else the tree itself.
+/// The main checkout the tree at `top` belongs to - the mirror `<mirror>` of a clone `<mirror>/.clones/<name>` today, `/diagram` of a
+/// tree `/diagram/.worktrees/<role>` in the develop branch layout - as the layout resolver answers it (463 T058, plan D2); the tree itself
+/// where no repository stands above it.
 fn mirror(top: &Path) -> PathBuf {
-    let up = py_parent(top);
-    if py_name(&up) == ".clones" {
-        py_parent(&up)
-    } else {
-        top.to_path_buf()
-    }
+    l7r_shared::layout::Layout::of(top).map_or_else(|| top.to_path_buf(), |l| l.main_checkout())
 }
 
 /// (old page, old section number) -> the question's number, from feature 303's move record; nothing where it cannot be read.

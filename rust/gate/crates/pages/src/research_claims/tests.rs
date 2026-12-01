@@ -279,3 +279,24 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
 fn d_day() -> String {
     "d".to_owned()
 }
+
+#[test]
+fn in_the_develop_branch_layout_the_mirror_is_the_main_checkout_and_its_closed_features_are_swept()
+{
+    let d = l7r_gate_core::ci::fixtures::scratch("claims-layout");
+    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
+    // the page sessions' tree is `<checkout>/.worktrees/pages`: no `.clones` above it, so a name's reading gave the tree itself
+    assert_eq!(mirror(&tree), checkout);
+    put(&checkout, "specs/376-done/tasks.md", "- [x] T1\n");
+    put(&tree, "specs/377-open/tasks.md", "- [ ] T1\n");
+    put(&tree, "scripts/gates/l7r-gate.sh", "#!/bin/sh\n");
+    {
+        use std::os::unix::fs::PermissionsExt as _;
+        std::fs::set_permissions(
+            tree.join("scripts/gates/l7r-gate.sh"),
+            std::fs::Permissions::from_mode(0o755),
+        )
+        .unwrap();
+    }
+    assert_eq!(settled_features(&tree), ["376".to_owned()].into());
+}

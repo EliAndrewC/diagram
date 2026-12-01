@@ -112,3 +112,30 @@ fn realpath_resolves_each_link_as_it_meets_it() {
     assert_eq!(realpath("/a/..", "/"), "/");
     assert_eq!(realpath("missing/../m", "/no/such"), "/no/such/m");
 }
+
+/// The develop branch layout under `d` (463 plan D1): the main checkout `<d>/diagram` holding the common directory `.git`, and the
+/// trees `coordinator` and `role` under its `.worktrees/`, each a worktree whose `.git` is a FILE naming its git directory (whose
+/// `commondir` is `../..`, as git writes them); the registry names the coordinator's tree, the switch to the new shape (D3). The
+/// checkout and the role's tree, canonical.
+pub(crate) fn layout_tree(d: &Path, role: &str) -> (std::path::PathBuf, std::path::PathBuf) {
+    use l7r_shared::builder_pool::{write, Tree, COORDINATOR};
+    let checkout = std::fs::canonicalize(d).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    for name in [COORDINATOR, role] {
+        let gd = common.join("worktrees").join(name);
+        std::fs::create_dir_all(&gd).unwrap();
+        std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+        let tree = checkout.join(".worktrees").join(name);
+        std::fs::create_dir_all(&tree).unwrap();
+        std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+    }
+    let coordinator = Tree {
+        tree: checkout.join(".worktrees").join(COORDINATOR),
+        feature: String::new(),
+        tasks: vec![COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    write(&common, &[coordinator]).unwrap();
+    let tree = checkout.join(".worktrees").join(role);
+    (checkout, tree)
+}

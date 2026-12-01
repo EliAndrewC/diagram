@@ -40,7 +40,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use crate::{
-    basename, brief_load, escape_log, py_join, py_path, raised, read_lossy, realpath, reply,
+    basename, brief_load, escape_log, py_join, py_path, raised, read_lossy, realpath, reply, text,
 };
 use l7r_gate_core::Reply;
 
@@ -95,6 +95,19 @@ pub fn uuid4() -> String {
     )
 }
 
+/// `name` in the git common directory of the tree at `root` - `<root>/.git/<name>` in a clone, `/diagram/.git/<name>` from a tree of the
+/// develop branch layout, whose `.git` is a FILE - as the layout resolver reads it from the files (463 T058, plan D2), where the event
+/// log's booking (`set_down_hooks/builders.rs`, `page_session_listed`) and the check passes' log (`checks::passes`) read them.
+///
+/// # Errors
+///
+/// No repository stands above `root`.
+pub fn git_dir(root: &str, name: &str) -> Result<String, String> {
+    l7r_shared::layout::common_dir(Path::new(root))
+        .map(|common| py_join(&text(&common), name))
+        .ok_or_else(|| format!("{root}: no git directory above it"))
+}
+
 /// The launch flags that lower a page session's fixed floor, and the reason for each in the module's words above.
 #[must_use]
 pub fn floor_flags(root: &str) -> Vec<String> {
@@ -108,9 +121,11 @@ pub fn floor_flags(root: &str) -> Vec<String> {
     .to_vec();
     let root = root.trim_end_matches('/');
     let mut excludes = vec![format!("{root}/CLAUDE.md")];
-    let parts: Vec<&str> = root.split('/').collect();
-    if let Some(i) = parts.iter().position(|p| *p == ".clones") {
-        excludes.insert(0, format!("{}/CLAUDE.md", parts[..i].join("/")));
+    // the main checkout's, where the tree is not it: a clone's mirror, or `/diagram` above a `.worktrees/` tree (463 T058)
+    if let Some(main) = l7r_shared::layout::Layout::of(Path::new(root)).map(|l| l.main_checkout()) {
+        if main != Path::new(root) {
+            excludes.insert(0, format!("{}/CLAUDE.md", text(&main)));
+        }
     }
     flags.push("--settings".to_owned());
     flags.push(l7r_shared::pyjson::dumps(
@@ -189,7 +204,10 @@ pub fn command(ctx: &Ctx, brief: &str, sid: &str) -> Vec<String> {
 /// The log directory cannot be made: what `os.makedirs` raised.
 pub fn new_item(ctx: &Ctx, brief: &str, write: bool) -> Result<Value, Stop> {
     let sid = uuid4();
-    let log = py_join(&py_join(&py_join(&ctx.root, ".git"), "page-sessions"), &sid);
+    let log = py_join(
+        &git_dir(&ctx.root, "page-sessions").map_err(Stop::Raised)?,
+        &sid,
+    );
     std::fs::create_dir_all(&log).map_err(|e| Stop::Raised(format!("{log}: {e}")))?;
     Ok(
         json!({"sid": sid, "log": log, "brief": brief, "cmd": command(ctx, brief, &sid), "write": write}),
@@ -240,7 +258,10 @@ pub fn plan(
                     "ValueError: not enough values to unpack (expected 2, got 1)".to_owned(),
                 )
             })?;
-            let log = py_join(&py_join(&py_join(&ctx.root, ".git"), "page-sessions"), sid);
+            let log = py_join(
+                &git_dir(&ctx.root, "page-sessions").map_err(Stop::Raised)?,
+                sid,
+            );
             std::fs::create_dir_all(&log).map_err(|e| Stop::Raised(format!("{log}: {e}")))?;
             let write = brief_load::declared(&read_lossy(Path::new(brief))).is_empty();
             let returned = watch::returned_file(&log, &watch::undelivered(projects, sid))
@@ -354,10 +375,10 @@ fn launch(args: &[String], exe: &Path, escape: &escape_log::Env, launcher: &str)
         Err(Stop::Raised(why)) => return raised("page-session", out, &why),
     };
     let hex: String = uuid4().chars().filter(|c| *c != '-').take(8).collect();
-    let run_log = py_join(
-        &py_join(&py_join(root, ".git"), "page-sessions"),
-        &format!("run-{hex}.log"),
-    );
+    let run_log = match git_dir(root, "page-sessions") {
+        Ok(dir) => py_join(&dir, &format!("run-{hex}.log")),
+        Err(why) => return raised("page-session", out, &format!("run-{hex}.log: {why}")),
+    };
     // it exists before the wait starts, so the wait never races its creation
     if let Err(e) = std::fs::File::create(&run_log) {
         return raised("page-session", out, &format!("{run_log}: {e}"));

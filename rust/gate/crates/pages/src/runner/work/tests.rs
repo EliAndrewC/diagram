@@ -375,6 +375,12 @@ fn the_dispatcher_and_each_session_s_environment() {
         dispatcher(&d.join(".clones/none/.clones/x").to_string_lossy(), ""),
         ""
     );
+    // the develop branch layout: the pages tree is `<checkout>/.worktrees/pages`, and the claim map stays the checkout's
+    // `.clones/.session-clones`, where the guard's `Session::clone_dir` reads it
+    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
+    let pages = tree.to_string_lossy();
+    put(&checkout.join(".clones/.session-clones/disp"), &pages);
+    assert_eq!(dispatcher(&pages, ""), "disp");
     let parent = [("TMUX", "t"), ("TMUX_PANE", "%1"), ("A", "1")]
         .map(|(k, v)| (k.to_owned(), v.to_owned()))
         .to_vec();
@@ -428,4 +434,12 @@ fn the_ledger_rows_are_owed_only_where_the_root_has_its_gate() {
     ] {
         ledger_rows(&run, &json!({"sid": "s", "brief": brief}));
     }
+    // a root with its gate but no repository above it has no passes' log, so no row is written (463 T058)
+    let bare = std::fs::canonicalize(&*d).unwrap().join("bare");
+    put(&bare.join("scripts/gates/l7r-gate.sh"), "");
+    let bare = bare.to_string_lossy().into_owned();
+    let c = ctx(&bare, &esc);
+    let run = Run { ctx: &c, ..run };
+    ledger_rows(&run, &json!({"sid": "s", "brief": "b.md"}));
+    assert!(!Path::new(&bare).join("dev/review-ledger.md").exists());
 }

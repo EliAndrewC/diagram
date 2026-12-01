@@ -17,7 +17,7 @@ use serde_json::Value;
 
 use super::retry::{failed, first_line, resume_command, wait_for, RETRIES};
 use super::watch::{now, projects_dir, returned_file, undelivered, Times, Watch, STALL_RESUMES};
-use super::{admit, brief_feature, new_item, Ctx, Stop, KEY_CAP};
+use super::{admit, brief_feature, git_dir, new_item, Ctx, Stop, KEY_CAP};
 use crate::{basename, brief_load, dirname, py_join, read_lossy, relpath};
 
 /// What the loop reads of its process beside the launch's own.
@@ -44,11 +44,15 @@ pub struct Run<'a> {
 #[must_use]
 pub fn dispatcher(root: &str, own: &str) -> String {
     let root = root.trim_end_matches('/');
-    let parts: Vec<&str> = root.split('/').collect();
-    let Some(i) = parts.iter().position(|p| *p == ".clones") else {
+    // the claim map is the main checkout's `.clones/.session-clones` in both shapes, where the guard's `Session::clone_dir` reads it
+    // (463 T058, plan D3): a clone's mirror today, `/diagram` above a `.worktrees/` tree
+    let Some(layout) = l7r_shared::layout::Layout::of(Path::new(root)) else {
         return String::new();
     };
-    let mapdir = PathBuf::from(format!("{}/.session-clones", parts[..=i].join("/")));
+    let mapdir = layout
+        .main_checkout()
+        .join(l7r_shared::layout::CLONES)
+        .join(".session-clones");
     let claims: Vec<(String, f64)> = std::fs::read_dir(&mapdir)
         .map(|d| d.filter_map(Result::ok).collect::<Vec<_>>())
         .unwrap_or_default()
@@ -142,6 +146,10 @@ pub fn ledger_rows(run: &Run, item: &Value) {
     {
         return;
     }
+    // no repository above the root: no log for the passes, so no row (463 T058)
+    let Ok(log) = git_dir(root, "check-passes.jsonl") else {
+        return;
+    };
     let brief = field(item, "brief");
     let where_ = if brief.starts_with('/') {
         relpath(dirname(brief), root, &run.ctx.cwd)
@@ -157,7 +165,7 @@ pub fn ledger_rows(run: &Run, item: &Value) {
         "--ledger".to_owned(),
         py_join(&py_join(root, "dev"), "review-ledger.md"),
         "--log".to_owned(),
-        py_join(&py_join(root, ".git"), "check-passes.jsonl"),
+        log,
         "--write".to_owned(),
         format!("{what}'s checks file"),
         "--session".to_owned(),
@@ -347,10 +355,7 @@ fn phase_line(run: &Run, item: &Value, began: std::time::SystemTime, rc: i32) {
 pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
     let ctx = run.ctx;
     let mut queue: std::collections::VecDeque<Value> = queue.into();
-    let index = py_join(
-        &py_join(&py_join(&ctx.root, ".git"), "page-sessions"),
-        "index.txt",
-    );
+    let index = py_join(&git_dir(&ctx.root, "page-sessions")?, "index.txt");
     let open = |p: &str| {
         std::fs::OpenOptions::new()
             .append(true)

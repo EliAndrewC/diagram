@@ -446,3 +446,26 @@ fn the_command_line_s_work_form() {
 pub(super) fn unset_var(_: &str) -> Option<String> {
     None
 }
+
+#[test]
+fn in_the_develop_branch_layout_the_floor_excludes_the_checkout_s_file_and_a_session_s_log_is_in_the_common_directory(
+) {
+    let d = l7r_gate_core::ci::fixtures::scratch("runner-layout");
+    let (checkout, tree) = crate::tests::layout_tree(&d, "pages");
+    let (main, root) = (checkout.to_string_lossy(), tree.to_string_lossy());
+    // the pages tree is `<checkout>/.worktrees/pages`: no `.clones` in it, so a name's reading left the checkout's CLAUDE.md loaded
+    assert_eq!(
+        floor_flags(&root)[5],
+        format!("{{\"claudeMdExcludes\": [\"{main}/CLAUDE.md\", \"{root}/CLAUDE.md\"]}}")
+    );
+    // its `.git` is a FILE: the session's log is made in the common directory, where the event log's booking reads the index
+    let esc = escape_log::Env {
+        var: &unset_var,
+        cwd: tree.clone(),
+        command: String::new(),
+    };
+    let made = new_item(&ctx(&root, &esc), "/b.md", true).unwrap();
+    let sid = made["sid"].as_str().unwrap();
+    assert_eq!(made["log"], format!("{main}/.git/page-sessions/{sid}"));
+    assert!(checkout.join(".git/page-sessions").join(sid).is_dir());
+}
