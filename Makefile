@@ -359,7 +359,7 @@ hooks-changed: hooks-test
 hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65)   [HOOKS_ALL=1] [HOOKS_OWN=<rev>]
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; \
 	work=$$(mktemp -d); trap 'rm -rf "$$work"' EXIT; \
-	roster=$$(for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do basename $$h; done | sort -u); \
+	roster=$$(for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/static-run.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do basename $$h; done | sort -u); \
 	: "A SUITE'S STAMP IS A SET OF KEYS (feature 451 T304): one key a suite in the common git directory let each tree's green run replace the key another tree's content went green at, so trees run in turn reran each other's suites; its stamp is one line a kept key, newest first (hookrun.sh, HOOKS_STAMP_KEEP), a fresh trace names the key it was kept at, and a suite is skipped at any kept key with its rendering"; \
 	: "THE GUARD BUILT FIRST, OR NOTHING RUNS (feature 451 T449): with no fresh guard binary every fixture that execs it failed for a cause no suite named (2026-11-27: test-parts.3.sh 14 FAIL, an exec of an empty path; test-context-cap-hooks.sh on the old rules), so the run stops on the build log's first error; this first call builds outside any hook, so it takes 600 s, not a hook's 45 s, and a loaded machine does not cut it"; \
 	gfresh=$$(L7R_GUARD_BUILD_SECS=600 L7R_GUARD_PRINT_FRESH=1 "$$root/scripts/hooks/l7r-guard.sh" 2> "$$work/guard-fresh" </dev/null) || { echo "hooks-test: the guard does not build - $$(head -1 "$$work/guard-fresh")" >&2; exit 1; }; \
@@ -378,7 +378,7 @@ hooks-test:     ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each
 	keys=$$("$$root/scripts/hooks/l7r-guard.sh" deps --keys $$roster $$shards); \
 	owned=$$(for b in $$roster; do t=test-$${b%.py}; case $$t in *.sh) ;; *) t=$$t.sh ;; esac; printf '%s ' "$$t"; done); \
 	pairs=$$("$$root/tests/hooks/hookrun.sh" --jobs "$$root/tests/hooks" $$owned); \
-	for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do \
+	for h in $$root/scripts/hooks/*-hooks.sh $$root/scripts/gates/review-gate.sh $$root/scripts/gates/entry-gate.sh $$root/scripts/gates/claims-gate.sh $$root/scripts/gates/cohort-gate.sh $$root/scripts/gates/plan-gate.sh $$root/scripts/gates/closing-checks.sh $$root/scripts/gates/static-run.sh $$root/scripts/gates/review-tree.sh $$root/scripts/gates/l7r-gate.sh $$root/scripts/sync-with-main.sh $$root/scripts/land-tooling.sh $$root/scripts/state-sync.sh $$root/scripts/hooks/l7r-guard.sh $$root/tests/hooks/parts.sh $$(find $$root/tests/hooks -maxdepth 1 -lname guard-shim.sh | sort); do \
 	  b=$$(basename $$h); case $$b in test-*) continue ;; esac; case " $$seen " in *" $$b "*) continue ;; esac; seen="$$seen $$b"; \
 	  t=test-$${b%.py}; case $$t in *.sh) ;; *) t=$$t.sh ;; esac; \
 	  jobs=$$(printf '%s\n' "$$pairs" | awk -v t="$$t" '$$1 == t { $$1 = ""; print substr($$0, 2) }'); \
@@ -1399,25 +1399,12 @@ static format test: | guard
 # which T168 met only at `make claims-owed`, before lint; it reads the Rust alone, 0.05 s over every walked crate (measured 2026-11-17).
 # NO CRATE BUILDS ON THE GUARD (feature 451 T66): `check guard-deps` refuses a manifest under rust/ naming `l7r_guard`, but the guard's,
 # so a hook edit keeps rebuilding the guard alone (T58: 1 crate where the dependents made it 32); it names `l7r_shared` instead.
-static:        ## [static] the static checks: file-scale, the Rust crates' checks (was `lint`), each crate's kept green result reused while its inputs stand (449 T93); LINT_OWN=<rev> lints only the crates whose own files changed since its merge base with HEAD, not the crates built on them (462 T581, a knob; make land's gate sets it to origin/main, 462 T609)   [FRESH=1 REASON="..."] [LINT_OWN=<rev>]
+# EVERY STEP RUNS, EVERY RED TOGETHER (feature 468 T17): the steps were this recipe's lines and make stops at the first that fails, so a
+# lint red hid `rust cover` and `rust dead` (lane-69-1.log); scripts/gates/static-run.sh runs each step as its own unit, all side by
+# side, and names every red in its last line. The step list and its why are its header; tests/hooks/test-static-run.sh pins it.
+static:        ## [static] the static checks, every step run side by side and every red reported together (468 T17, scripts/gates/static-run.sh): file-scale, the Rust crates' checks (was `lint`), each crate's kept green result reused while its inputs stand (449 T93); LINT_OWN=<rev> lints only the crates whose own files changed since its merge base with HEAD, not the crates built on them (462 T581, a knob; make land's gate sets it to origin/main, 462 T609)   [FRESH=1 REASON="..."] [LINT_OWN=<rev>]
 	$(FRESH_ESCAPE)
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale --selftest
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check file-scale .
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check question-size --all
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" claims --root "$$(git rev-parse --show-toplevel)" coverage --rust
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust lint $(if $(LINT_OWN),--own "$(LINT_OWN)",)
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust format --check
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust cover
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" rust dead
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check spec-lint --selftest
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check spec-lint --delta .
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check audit-register --selftest
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check audit-register --delta "$$(git rev-parse --show-toplevel)"
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check conflict --selftest
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check conflict --tracked .
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check guard-deps --root "$$(git rev-parse --show-toplevel)"
-	"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" make-docs . --check
-	bash scripts/reviews/layout_carry.sh --selftest
+	@LINT_OWN="$(LINT_OWN)" "$$(git rev-parse --show-toplevel)/scripts/gates/static-run.sh"
 
 rust-changed:    ## [tests] the correctness tier's Rust tests (461 T188; the GM 2026-11-29: "That feels like something that could come later in develop to main unless we have good reason to believe we're likely to have frequent downstream problems based on real precedent"): make rust-test RUST_OWN=develop, only the crates whose own files (their sources, a workspace manifest, a declared read, a file they compile in) changed since develop, not the crates built on them; every crate runs at the develop-to-main promotion
 rust-changed: RUST_OWN = develop

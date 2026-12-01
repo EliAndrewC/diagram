@@ -93,6 +93,10 @@
       "kind": "check",
       "what": "scripts/gates/closing-checks.sh - make static, make hooks-test and make quick at once, one combined result (451 T55)"
     },
+    "static-run": {
+      "kind": "check",
+      "what": "scripts/gates/static-run.sh - make static's steps run side by side, every red named together (468 T17)"
+    },
     "one-gate": {
       "kind": "check",
       "what": "scripts/gates/one-gate.sh - refuses a second make done in the same tree"
