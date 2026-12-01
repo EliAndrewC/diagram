@@ -154,5 +154,23 @@ tree
 printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/dev/switches.json"
 is "origin: its own" "own x" "$(lgate x)"
 
+# 5. THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (463 T070): `layout <name>` reaches the binary as any subcommand does, and a `layout`
+# asked from inside a layout call's own wrapper - a sourced library asking it before the exec - is refused at once, not run again
+# forever. A scratch copy of the wrapper whose tool-source library asks `layout` the way a careless edit would.
+is "layout: reaches the binary with its words" "own layout role-tree b1" "$(lgate layout role-tree b1)"
+P=$TMP/loop; mkdir -p "$P/scripts/gates" "$P/scripts/hooks/lib"
+cp "$ROOT/scripts/gates/l7r-gate.sh" "$P/scripts/gates/"; cp "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/build-slot.sh" "$P/scripts/hooks/lib/"
+cat > "$P/scripts/hooks/lib/tool-source.sh" <<'LIB'
+tools_at() { echo ask >> "$LOOP_CALLS"; "$HERE/l7r-gate.sh" layout shape > /dev/null 2>> "$LOOP_ERR"; }
+tools_clone_of() { TOOLS_CLONE=; }
+LIB
+out=$(LOOP_CALLS="$TMP/loop-calls" LOOP_ERR="$TMP/loop-err" L7R_GATE_TARGET="$TMP/loop-target" timeout 30 "$P/scripts/gates/l7r-gate.sh" x 2>/dev/null)
+is "a library that asks layout inside the wrapper: the call still ends and answers" "own x" "$out"
+# each sourcing asks once (the wrapper sources the library in two places), each nested ask refused: a handful, not thousands
+is "a library that asks layout inside the wrapper: a few asks, bounded" yes "$([ "$(wc -l < "$TMP/loop-calls" 2>/dev/null)" -le 4 ] && echo yes)"
+is "the refusal names the loop" yes "$(grep -q "asked from inside a layout call's own wrapper" "$TMP/loop-err" 2>/dev/null && echo yes)"
+# a marker whose wrapper has exec'd or ended (a detached child asking later) is no loop
+is "a stale marker: answered" "own layout shape" "$(L7R_GATE_IN_LAYOUT=999999999 lgate layout shape)"
+
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.6.sh: all passed"
 exit "$FAILED"

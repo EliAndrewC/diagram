@@ -13,7 +13,7 @@ set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="$HERE/../.."
 PASS=0; FAIL=0
-T=$(mktemp -d); trap 'rm -rf "$T"; git -C "$T/clone" worktree prune 2>/dev/null' EXIT
+T=$(mktemp -d); trap 'rm -rf "$T"; git -C "$T/clone" worktree prune 2>/dev/null; git -C "$T/co" worktree prune 2>/dev/null' EXIT
 ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 unset REVIEW_TREE_OK
@@ -25,6 +25,8 @@ cat > "$S/gate" <<'EOF'
 d=$STUB
 # the bundle's own files: the real attribution (461 T36)
 [ "$1" = own-split ] && exec "$REAL_GATE" "$@"
+# where things are: the real layout resolver, asked in the working directory (463 T070)
+[ "$1" = layout ] && exec "$REAL_GATE" "$@"
 case "$1 $2" in
   "reviews owed")
     case "${5:-}${4:-}" in
@@ -178,6 +180,36 @@ wait_state "$(cat "$C/.git/review-trees/current")"
 printf 'building-review--c\n' > "$S/owed"; echo "x | PROBLEMS: pool/compounds/c: not current; the units its new elements owe are HIDDEN until it is drawn" > "$S/why"
 rc=$(REVIEW_TREE_OK="a test of the hidden refusal" run)
 [ "$rc" = 2 ] && grep -q "UNITS HIDDEN" "$T/out" && [ ! -e "$S/snapshot-args" ] && ok "hidden units refused, nothing snapshotted" || no "hidden units" "$(cat "$T/out")"
+
+echo "6. the develop branch layout (463 T070): the review tree, the records and the verify log are the layout resolver's answers"
+# a checkout holding the common directory, the coordinator's tree under .worktrees/, named so by the registry (step 8's entry)
+N=$T/co; NC=$N/.worktrees/coordinator
+mkdir -p "$N/scripts/gates" "$T/ev2"
+git -C "$N" init -q && git -C "$N" config user.email t@t && git -C "$N" config user.name T
+cp "$REPO/scripts/gates/review-tree.sh" "$N/scripts/gates/review-tree.sh"; printf 'a0\n' > "$N/a.txt"
+git -C "$N" add -A && git -C "$N" commit -qm base && git -C "$N" worktree add -q --detach "$NC"
+printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$NC" > "$N/.git/builder-pool.json"
+rm -f "$S/snapshot-args" "$S/why" "$S/undrawn" "$S/done.rc"; printf 'building-review--c\n' > "$S/owed"
+rc=$( ( cd "$NC" && L7R_EVENTS_DIR=$T/ev2 REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make bash scripts/gates/review-tree.sh 900-x "T1" ) > "$T/out" 2>&1; echo $?)
+ncommit=$(cat "$N/.git/review-trees/current" 2>/dev/null)
+[ "$rc" = 0 ] && [ -n "$ncommit" ] && ok "started, its record in the checkout's common directory" || no "the new layout did not start" "$(cat "$T/out")"
+[ "$(git -C "$N/.worktrees/review" rev-parse HEAD 2>/dev/null)" = "$ncommit" ] && [ ! -e "$N/.worktrees/coordinator-review" ] \
+  && ok "the review tree is .worktrees/review, not <tree>-review" || no "the review tree" "$(ls "$N/.worktrees" 2>&1)"
+grep -q -- "--mirror $N " "$S/snapshot-args" 2>/dev/null && ok "the main checkout is the snapshot's mirror" || no "the mirror" "$(cat "$S/snapshot-args" 2>/dev/null)"
+[ "$(readlink "$N/.git/verify-gate.log")" = "$N/.git/review-trees/$ncommit.log" ] && ok "verify-gate.log is the common directory's" || no "the verify log's link" "$(ls -la "$N/.git" 2>&1 | grep verify)"
+for _ in $(seq 1 200); do [ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state"))' "$N/.git/review-trees/$ncommit.json" 2>/dev/null)" != running ] && break; sleep 0.05; done
+# the verdicts read from the common directory: a waiting unit refuses the next reset, its verdict at the key frees it
+rc=$( ( cd "$NC" && L7R_EVENTS_DIR=$T/ev2 REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make bash scripts/gates/review-tree.sh 900-x "T1" ) > "$T/out" 2>&1; echo $?)
+[ "$rc" = 2 ] && grep -q "no verdict at its key yet" "$T/out" && ok "a waiting unit holds the tree" || no "a waiting unit" "$(cat "$T/out")"
+mkdir -p "$N/.git/review-verdicts"; printf '{"engine_key": "K2"}' > "$N/.git/review-verdicts/building-review--c.json"
+rc=$( ( cd "$NC" && L7R_EVENTS_DIR=$T/ev2 REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make bash scripts/gates/review-tree.sh 900-x "T1" ) > "$T/out" 2>&1; echo $?)
+[ "$rc" = 0 ] && ok "its verdict in the common directory frees it" || no "the common directory's verdict" "$(cat "$T/out")"
+for _ in $(seq 1 200); do [ "$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1])).get("state"))' "$N/.git/review-trees/$(cat "$N/.git/review-trees/current").json" 2>/dev/null)" != running ] && break; sleep 0.05; done
+# today's clone, not under .clones/: its own review tree beside it and no mirror, as before
+grep -q -- "--mirror" <(cd "$C" && rm -f "$S/snapshot-args" && REVIEW_TREE_OK="the new layout's case" L7R_EVENTS_DIR=$EV REVIEW_TREE_GATE=$S/gate REVIEW_TREE_MAKE=$S/make \
+  bash scripts/gates/review-tree.sh 900-x "T1" >/dev/null 2>&1; cat "$S/snapshot-args" 2>/dev/null) && no "a clone outside .clones/ was given a mirror" || ok "a clone outside .clones/ has no mirror"
+[ "$(git -C "$T/clone-review" rev-parse HEAD)" = "$(cat "$C/.git/review-trees/current")" ] && ok "the clone's review tree is <clone>-review" || no "the clone's review tree"
+wait_state "$(cat "$C/.git/review-trees/current")"
 
 echo
 echo "review-tree: $PASS passed, $FAIL failed"

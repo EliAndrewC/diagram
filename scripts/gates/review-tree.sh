@@ -29,13 +29,20 @@ T=${2:?usage: review-tree.sh <feature> "<tasks>" [paths]}
 shift 2
 EXTRA=("$@")
 ROOT=$(git rev-parse --show-toplevel) || exit 2
-COMMON=$(git -C "$ROOT" rev-parse --path-format=absolute --git-common-dir) || exit 2
-WT=${REVIEW_TREE:-$(dirname "$ROOT")/$(basename "$ROOT")-review}
 MAKE=${REVIEW_TREE_MAKE:-make}
 GATE=${REVIEW_TREE_GATE:-$ROOT/scripts/gates/l7r-gate.sh}
-RECS=$COMMON/review-trees
 say() { printf 'review-tree: %s\n' "$*"; }
 die() { printf 'review-tree: refused - %s\n' "$*" >&2; exit 2; }
+# WHERE THINGS ARE is the layout resolver's answer (feature 463 T070, plan D2), asked in this tree, never derived here: the common git
+# directory (the records, the verdicts and the verify log live there, which a worktree's `.git` file is not), the review tree
+# (`<clone>-review` today, `<checkout>/.worktrees/review` in the develop branch layout) and the main checkout the snapshot compares
+# against - passed only where it is another tree than this one, as `${ROOT%%/.clones/*}` passed it only for a clone under `.clones/`
+layout() { (cd "$ROOT" && "$GATE" layout "$@") || die "\`l7r-gate.sh layout $*\` did not answer (above) - run make verify again once scripts/gates/l7r-gate.sh builds"; }
+COMMON=$(layout common) || exit 2
+WT=${REVIEW_TREE:-$(layout role-tree review)} || exit 2
+mirror=$(layout main-checkout) || exit 2
+[ "$(cd "$mirror" 2>/dev/null && pwd -P)" = "$(cd "$ROOT" && pwd -P)" ] && mirror=""
+RECS=$COMMON/review-trees
 t0=${EPOCHREALTIME/,/.}
 lap() { local t=${EPOCHREALTIME/,/.}; awk -v a="$t0" -v b="$t" 'BEGIN { printf "%.1f", b - a }'; t0=$t; }
 mkdir -p "$RECS" || exit 2
@@ -67,7 +74,7 @@ PY
 exec 9>"$COMMON/review-tree.lock"
 flock -n 9 || die "another review tree is being set up ($COMMON/review-tree.lock) - run make verify again once it has started"
 if [ -f "$RECS/current" ]; then
-  busy=$(python3 -I - "$RECS/$(cat "$RECS/current").json" "$ROOT/.git/review-verdicts" "$GATE" "$ROOT" <<'PY'
+  busy=$(python3 -I - "$RECS/$(cat "$RECS/current").json" "$COMMON/review-verdicts" "$GATE" "$ROOT" <<'PY'
 import json, os, subprocess, sys
 try:
     d = json.load(open(sys.argv[1]))
@@ -182,7 +189,6 @@ units=$(printf '%s' "$maps" | python3 -I -c 'import json,sys; print(json.dumps(s
 if [ -z "$maps" ]; then
   printf '\n\033[1mNO REVIEW CHECK OWED\033[0m: %s (feature 294: a check is owed on its occasion, never because a manifest moved). The gate runs alone; the GM looks at the map.\n' "$why"
 else
-  mirror=""; case "$ROOT" in */.clones/*) mirror="${ROOT%%/.clones/*}";; esac
   # a frozen exhibit no engine draws, its render missing (449 T289's rule, kept from the recipe this replaced)
   # shellcheck disable=SC2086 # the units are slugs, one a word
   for gen in $("$GATE" reviews snapshot --root "$WT" --stale-renders $maps); do
@@ -216,7 +222,7 @@ gate=$RECS/$commit.json
 rm -f "$gate"
 rec "$gate" commit="$commit" key="$key" tasks="$T" feature="$F" units="$units" tree="$WT" log="$log" state=running
 printf '%s\n' "$commit" > "$RECS/current"
-ln -sfn "$log" "$ROOT/.git/verify-gate.log"
+ln -sfn "$log" "$COMMON/verify-gate.log"
 printf '\nstarting the gate in the review tree, detached, in a log of its own (.git/verify-gate.log links to it): WAIT WITH `make verify-wait`, run_in_background - its exit is the notification.\n\n'
 (
   trap '' HUP

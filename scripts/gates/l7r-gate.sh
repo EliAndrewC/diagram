@@ -3,6 +3,17 @@
 # l7r-gate.sh <subcommand> ... - run the gate's Rust tools from this tree (feature 449 T061): built here when the sources are newer, and unlike the guards' wrapper it fails closed. A gate that
 # cannot build its tool must not pass, and a make recipe waits on the build, where a hook could not.
 set -uo pipefail
+# THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (feature 463 T070): `l7r-gate.sh layout <name>` is how every script asks where the
+# repository's trees are (plan D2), so nothing here before the exec - nor a library it sources (`tool-source.sh`, `lld-path.sh`,
+# `build-slot.sh`) - may ask it: each ask runs this wrapper again, which asks again (a scratch copy so edited ran 1,885 wrappers in
+# 30 s). Where this wrapper needs a path it reads its own location (`TREE` below; the build cache is named by the tree's directory,
+# plan D4). A `layout` asked while another layout call's wrapper has not yet exec'd is that loop: refused here, exit 2, at once. The
+# marker is that wrapper's pid, read as the wrapper while its command line still is one: after its exec it is the binary, and once gone
+# nothing, so a detached child it started (a tools refresh) asks freely later.
+if [ "${1:-}" = layout ]; then
+  [ -n "${L7R_GATE_IN_LAYOUT:-}" ] && [[ $(tr '\0' ' ' < "/proc/$L7R_GATE_IN_LAYOUT/cmdline" 2>/dev/null) == *l7r-gate.sh\ layout* ]] && { echo "l7r-gate layout: asked from inside a layout call's own wrapper (pid $L7R_GATE_IN_LAYOUT) before its exec - scripts/gates/l7r-gate.sh and the libraries it sources must not ask layout: each ask runs the wrapper again (463 T070)" >&2; exit 2; }
+  export L7R_GATE_IN_LAYOUT=$$
+fi
 HERE=${BASH_SOURCE[0]%/*}
 case "$HERE" in */..*|[!/]*) HERE="$(cd "$HERE" && pwd)" ;; esac  # a hook reaches it through its own `../gates`
 TREE=${HERE%/scripts/gates}
