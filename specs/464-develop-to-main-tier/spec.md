@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-29
 
-**Status**: Draft - split out of feature 461 on 2026-11-29
+**Status**: Done 2026-12-01 - every task ticked on origin/main, report.md written; its follow-ups moved to 465 (the GM 2026-12-01)
 
 **Affects**: tooling
 

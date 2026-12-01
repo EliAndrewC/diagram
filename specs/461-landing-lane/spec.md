@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-27
 
-**Status**: In progress - started 2026-11-27 ("I think you can go ahead and get started on the orchestrator feature now")
+**Status**: Done 2026-12-01 - every task ticked on origin/main, report.md written; its follow-ups moved to 465 (the GM 2026-12-01)
 
 **Affects**: tooling
 
