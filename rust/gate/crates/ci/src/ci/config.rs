@@ -3,28 +3,28 @@
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use l7r_shared::layout::Layout;
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Secrets {
     pub github_pat: String,
 }
 
+/// Where the secrets file is looked for: the environment's, the tree's own, the main checkout's as the layout resolver names it
+/// (463 T044: the mirror for a clone or a tree beside it today, the checkout for a `.worktrees/<role>` tree in the develop branch
+/// layout; none for a directory in no repository), then the host's.
 fn candidates(root: &Path, from_env: Option<PathBuf>) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = from_env
         .into_iter()
         .filter(|e| !e.as_os_str().is_empty())
         .collect();
-    out.push(root.join("development-secrets.ini"));
-    if root
-        .parent()
-        .and_then(Path::file_name)
-        .is_some_and(|n| n == ".clones")
-    {
-        out.extend(
-            root.parent()
-                .and_then(Path::parent)
-                .map(|main| main.join("development-secrets.ini")),
-        );
-    }
+    let own = root.join("development-secrets.ini");
+    out.push(own.clone());
+    out.extend(
+        Layout::of(root)
+            .map(|l| l.main_checkout().join("development-secrets.ini"))
+            .filter(|main| *main != own),
+    );
     out.push(PathBuf::from(
         "/host-l7r-repo/gm-assistant/webapp/development-secrets.ini",
     ));

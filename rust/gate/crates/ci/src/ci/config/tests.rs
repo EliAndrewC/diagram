@@ -1,7 +1,7 @@
 //! The constants pinned, and where the secrets come from.
 
 use super::super::fixtures::{put, scratch};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use super::{candidates, ini, load_from, load_secrets};
 
@@ -52,8 +52,59 @@ fn a_clone_finds_the_main_tree_s_file() {
         "[github]\ncodebuild_pat = main-token\n",
     );
     let clone = main.join(".clones/c");
-    std::fs::create_dir_all(&clone).unwrap();
+    std::fs::create_dir_all(clone.join(".git")).unwrap();
     assert_eq!(load_secrets(&clone).unwrap().github_pat, "main-token");
+    // a tree beside the clone (`<clone>-b1`) is its worktree, and finds the same file (463 T044)
+    let b1 = main.join(".clones/c-b1");
+    worktree(&clone.join(".git"), &b1, "c-b1");
+    assert_eq!(load_secrets(&b1).unwrap().github_pat, "main-token");
+}
+
+/// A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
+fn worktree(common: &Path, tree: &Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// 463 T044 (FR-008): in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, and each finds the checkout's
+/// file through the layout resolver, as a clone finds the mirror's today.
+#[test]
+fn a_worktree_of_the_develop_branch_layout_finds_the_checkout_s_file() {
+    let dir = scratch("layout");
+    let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    put(
+        &checkout,
+        "development-secrets.ini",
+        "[github]\ncodebuild_pat = checkout-token\n",
+    );
+    let coordinator = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coordinator, "coordinator");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    for tree in [&coordinator, &b1] {
+        assert_eq!(load_secrets(tree).unwrap().github_pat, "checkout-token");
+    }
+    // the checkout itself looks in its own place once, not twice
+    let places = candidates(&checkout, None);
+    assert_eq!(
+        places
+            .iter()
+            .filter(|p| **p == checkout.join("development-secrets.ini"))
+            .count(),
+        1
+    );
 }
 
 #[test]

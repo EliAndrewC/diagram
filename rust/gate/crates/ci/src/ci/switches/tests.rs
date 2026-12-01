@@ -1,6 +1,7 @@
 //! The switches' states, how a malformed file closes, and the idle timer's descent.
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 
 use super::super::fixtures::{commit, put, repo, scratch};
 use super::{ancestors, cli, describe, idle_context, read, write, LiveTable, Table};
@@ -256,4 +257,65 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert!(std::fs::read_to_string(dir.join("dev/switches.json"))
         .unwrap()
         .starts_with("{\n  \"claims\""));
+}
+
+/// A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
+fn worktree(common: &std::path::Path, tree: &std::path::Path, id: &str) {
+    let gd = common.join("worktrees").join(id);
+    std::fs::create_dir_all(&gd).unwrap();
+    std::fs::create_dir_all(tree).unwrap();
+    std::fs::write(gd.join("commondir"), "../..\n").unwrap();
+    std::fs::write(tree.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
+}
+
+/// 463 T044 (FR-008): the develop branch layout, from the files alone - the checkout `<dir>/diagram` holding the common directory,
+/// the registry naming `.worktrees/coordinator` as the coordinator's tree, and a builder's `.worktrees/b1`. Answers (checkout,
+/// coordinator, b1).
+fn develop_layout(dir: &std::path::Path) -> (PathBuf, PathBuf, PathBuf) {
+    let checkout = std::fs::canonicalize(dir).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let coordinator = checkout.join(".worktrees/coordinator");
+    worktree(&common, &coordinator, "coordinator");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let b1 = checkout.join(".worktrees/b1");
+    worktree(&common, &b1, "b1");
+    (checkout, coordinator, b1)
+}
+
+/// 463 T044: a tree whose `.git` is a FILE - every tree of the new layout, the coordinator's among them - reads the idle timer's
+/// mark from the git common directory, where the timer writes it (`idle_tests_hooks::state_file`), never `<tree>/.git/...`.
+#[test]
+fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
+    let dir = scratch("idle-layout");
+    let (checkout, coordinator, b1) = develop_layout(&dir);
+    let mut t = Pretend::default();
+    t.0.insert(5, (Some(4), ""));
+    t.0.insert(4, (Some(1), "l7r-guard --idle-tests timer x"));
+    assert!(!idle_context(&coordinator, 5, &t));
+    std::fs::write(checkout.join(".git/idle-tests.running"), "4\n").unwrap();
+    for tree in [&checkout, &coordinator, &b1] {
+        assert!(idle_context(tree, 5, &t), "{}", tree.display());
+    }
+}
+
+/// 463 T044: `make switches` shows the tiers' knobs from the switch record's home the layout resolver names - in the new layout
+/// the coordinator's tree, whichever tree asks; today the clone, as `tiers::clone_of` answers.
+#[test]
+fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
+    let dir = scratch("tiers-layout");
+    let (_checkout, coordinator, b1) = develop_layout(&dir);
+    let knob =
+        "{\"hand-in-base\": {\"state\":\"staged\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
+    put(&coordinator, "dev/switches.json", knob);
+    for tree in [&coordinator, &b1] {
+        let shown = ask(tree, &["show"]).stdout;
+        assert!(shown.contains("  hand-in-base       staged "), "{tree:?}");
+    }
 }

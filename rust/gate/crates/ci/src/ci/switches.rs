@@ -5,6 +5,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_shared::layout::{self, Layout};
+
 use serde_json::{json, Value};
 
 use crate::codeid::stated;
@@ -251,23 +253,12 @@ fn knobs(path: &Path) -> serde_json::Map<String, Value> {
     held.into_iter().filter(|(k, _)| named(k)).collect()
 }
 
-/// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the CLONE'S file - the
-/// main worktree's, which every tree reads them from - else from `root`'s where git names no common directory.
+/// The tiers' knobs as `make tiers` shows them (461 T130, plan D19: "`make switches` shows it"), read from the switch record's home
+/// the layout resolver names (463 T044) - the clone today, the coordinator's tree in the develop branch layout, whichever tree asks -
+/// else from `root`'s where no git directory stands above it.
 fn tiers(root: &Path) -> String {
-    let done = Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["rev-parse", "--path-format=absolute", "--git-common-dir"])
-        .output();
-    let common = done
-        .ok()
-        .filter(|o| o.status.success())
-        .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_owned());
-    let clone = common.map_or_else(
-        || root.to_path_buf(),
-        |c| l7r_shared::tiers::clone_of(Path::new(&c)),
-    );
-    l7r_shared::tiers::describe(&clone)
+    let home = Layout::of(root).map_or_else(|| root.to_path_buf(), |l| l.switch_home());
+    l7r_shared::tiers::describe(&home)
 }
 
 fn described(name: &str, a: &Axis, default: &str) -> String {
@@ -338,9 +329,11 @@ fn ancestors(pid: u32, table: &dyn Table) -> Vec<u32> {
     out
 }
 
-/// Does this process descend from the idle timer that wrote `.git/idle-tests.running`? The Makefile's `DONE_NAME` picks `idle-done` from it, the mechanism by which an unattended gate neither grants nor revokes a push.
+/// Does this process descend from the idle timer that wrote `idle-tests.running` in the git common directory? The Makefile's `DONE_NAME` picks `idle-done` from it, the mechanism by which an unattended gate neither grants nor revokes a push.
 pub fn idle_context(top: &Path, pid: u32, table: &dyn Table) -> bool {
-    let Some(timer) = std::fs::read_to_string(top.join(".git/idle-tests.running"))
+    // the git common directory, where the timer writes it: a worktree's `.git` is a file (463 T044)
+    let common = layout::common_dir(top).unwrap_or_else(|| top.join(".git"));
+    let Some(timer) = std::fs::read_to_string(common.join("idle-tests.running"))
         .ok()
         .and_then(|t| t.trim().parse::<u32>().ok())
     else {
