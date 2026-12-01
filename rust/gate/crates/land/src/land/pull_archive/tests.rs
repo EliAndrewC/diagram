@@ -1,6 +1,7 @@
 //! `land --merge-archive` (464 T133) on 464 T133's case stopped by git's own merge, as a pull of main stops: finished and committed;
 //! a second conflict left; no merge stopped refused.
 
+use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -139,16 +140,20 @@ fn a_merge_stopped_on_the_unarchived_done_files_is_finished_and_committed() {
     let (_dir, root) = repo("merge-done-files");
     let d = "specs/465-x";
     let done = |ts: &[&str]| {
-        let boxes: String = ts.iter().map(|t| format!("- [x] {t} ticked\n")).collect();
+        let boxes = ts.iter().fold(String::new(), |mut s, t| {
+            let _ = writeln!(s, "- [x] {t} ticked");
+            s
+        });
         format!("# 465-x - ticked\n\n{boxes}")
     };
     let plan = |ts: &[&str]| {
-        let secs: String = ts
-            .iter()
-            .map(|t| {
-                format!("<!-- plan-archive: archived 2026-12-01 -->\n### {t} (why)\n\n- {t}'s.\n\n")
-            })
-            .collect();
+        let secs = ts.iter().fold(String::new(), |mut s, t| {
+            let _ = write!(
+                s,
+                "<!-- plan-archive: archived 2026-12-01 -->\n### {t} (why)\n\n- {t}'s.\n\n"
+            );
+            s
+        });
         format!("# 465-x - the plan's finished sections\n\n{secs}")
     };
     let both = |root: &Path, ts: &[&str]| {

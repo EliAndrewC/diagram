@@ -274,3 +274,17 @@ fn a_struck_part_leaves_every_list_and_a_task_it_alone_filled() {
     strike(&mut index, "a.md", &mut again);
     assert!(!again);
 }
+
+/// A dropped part its feature's index does not list leaves the index unwritten and names no path; a feature with no index is passed.
+#[test]
+fn a_dropped_part_the_index_does_not_list_leaves_it_unwritten() {
+    use crate::runner::run::spec_taken::struck;
+    let dir = scratch("lane-struck-unlisted");
+    let rel = "specs/465-a/archive/index.json";
+    let text = "{\"parts\": {\"tasks-done.md\": [\"b.md\"]}}";
+    put(dir.path(), rel, text);
+    let a = "specs/465-a/archive/a.md".to_owned();
+    let none = "specs/465-b/archive/a.md".to_owned();
+    assert!(struck(dir.path(), &[&a, &none]).is_empty());
+    assert_eq!(std::fs::read_to_string(dir.path().join(rel)).unwrap(), text);
+}

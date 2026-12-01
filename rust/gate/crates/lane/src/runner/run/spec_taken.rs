@@ -53,6 +53,10 @@ fn spec_file(p: &str) -> bool {
 
 /// The spec files row `row` names (the module's doc), as its text writes them: an absolute path's leading `/` dropped, a `:<line>`
 /// cut, each once; an archive part followed by its counterpart's bare name in parentheses (465 T16).
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "a counterpart's name is matched as the row writes it: the archive's parts are lower-case `.md`, and a name ending `.MD` names no part"
+)]
 pub(super) fn named(row: &str) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let mut rest = row;
@@ -127,7 +131,7 @@ pub(super) fn fixed_later(l: &Lane, id: &str, tree: &Path, rows: &[String]) -> b
 
 /// A part `staging` dropped struck from its feature's `archive/index.json` in `tree` (every list naming it): the index's path where
 /// it changed.
-fn struck(tree: &Path, dropped: &[&String]) -> Vec<String> {
+pub(super) fn struck(tree: &Path, dropped: &[&String]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     let archived = dropped.iter().filter_map(|p| {
         p.strip_prefix("specs/")
