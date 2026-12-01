@@ -641,6 +641,11 @@ local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/dev"; cp "$HERE/../../Ma
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 case "${1:-} ${2:-}" in "log "*|"switches "*) exit 0 ;; esac
+# the layout resolver (463 T076), answered from LAYOUT_<NAME> and unlogged; unset, exit 2, as a binary built before T076 answers
+if [ "${1:-}" = layout ]; then
+  case "${2:-}" in shape) v=${LAYOUT_SHAPE:-} ;; main-checkout) v=${LAYOUT_MAIN:-} ;; switch-home) v=${LAYOUT_HOME:-} ;; coordinator) v=${LAYOUT_COORD:-} ;; *) v= ;; esac
+  [ -n "$v" ] || exit 2; echo "$v"; exit 0
+fi
 echo "$*" >> "$(git rev-parse --show-toplevel)/.calls"
 case "$*" in
   "pool map --all") echo "CACHED       pool/x/a"; [ -z "${MAP_FAILS:-}" ] || { echo "make map: pool/x/b: its engine refused it (exit 1)" >&2; exit 1; } ;;
@@ -671,6 +676,25 @@ OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS
 expect_out "renders the tree it runs in"
 OUT=$(cd "$R" && DIAGRAM_ALLOW_MAIN=1 make --no-print-directory render-sync ARGS="wip/x.svg" 2>&1); check "render-sync ARGS of anything else refused" 2 $?
 expect_out "which it does not take"
+echo "Y2. the main-tree guard and builder-done's coordinator read from the layout resolver, both shapes (463 T069)"
+# the develop branch layout: the main checkout holds no .clones/ once the clones are parked, and is main where the resolver says so;
+# red before T069: the guard read only the .clones/ directory, so the layout's main checkout ran render-sync unrefused
+local RP; RP=$(cd "$R" && pwd -P); rm -rf "$R/.clones" "$R/.calls"
+OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); rc2=$?
+[ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
+OUT=$(cd "$R" && LAYOUT_SHAPE=layout LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
+OUT=$(cd "$R" && LAYOUT_SHAPE=clone LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); check "today's shape, no .clones/ (a scratch world): render-sync runs, as before" 0 $?
+# builder-done reads the switch record from the resolver's switch-home and, staged, runs the coordinator's gate: here the coordinator
+# is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
+local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/dev"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/dev/switches.json"
+printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/l7r-gate.sh"; chmod +x "$X/scripts/gates/l7r-gate.sh"
+rm -f "$R/.calls"
+OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
+[ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done at staged did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
+# a tree's binary built before T076 answers no layout: today's derivation, the common directory's parent (R, not staged here)
+rm -f "$R/.calls"
+OUT=$(cd "$R" && MSG=m make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: exits 0" 0 $?
+[ "$(cat "$R/.calls" 2>/dev/null)" = "land --hand-in T01 140" ] && yes_ || no_ "builder-done with no layout answer did not fall back to the common directory's parent: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }
 
 case_30() {  # 1 s
@@ -896,6 +920,21 @@ OUT=$(cd "$M/.worktrees/coordinator" && CLONE_GITHUB="$D/github.git" GITHUB_TOKE
 expect_out "in the new layout it is the main checkout's own (the GM's), so it is left as it is"
 }
 
+case_39() {  # 463 T069 repair r111: not yet measured (about 4 s alone)
+echo "39. a backup push the remote never answers is cut at its bound and changes nothing about the stop (463 T069, r111)"
+# check-554 (2026-12-01): this suite hung 77 minutes in a backup push into a local bare repository, blocked in git-receive-pack while the
+# container ran out of processes (its pids cgroup at its limit); a push GitHub never answers held a stop the same way. red before the fix:
+# the push had no bound, so the stop waited on the hook below until the outer timeout cut it (rc=124)
+D=$(topology bx)
+printf '#!/bin/sh\nwhile read o n r; do case "$r" in refs/heads/backup/*) sleep 600 ;; esac; done\n' > "$D/github.git/hooks/pre-receive"; chmod +x "$D/github.git/hooks/pre-receive"
+in_progress "$D"
+s0=$(date +%s)
+OUT=$(cd "$D/main/.clones/c" && SYNC_BACKUP_SECS=2 CI_ROUTE=DIRECT CLONE_MAIN="$D/main" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused timeout 60 "$SYNC" done 2>&1); check "a refused done whose backup push never returns ends as it would anyway" 1 $?
+[ $(( $(date +%s) - s0 )) -lt 30 ] && yes_ || no_ "the stop waited $(( $(date +%s) - s0 )) s on a backup push bounded at 2 s"
+expect_out "backup NOT pushed to backup/c: no answer in 2 s"
+[ "$(printf '%s\n' "$OUT" | grep -c 'backup NOT')" = 1 ] && yes_ || no_ "the failure is not one line"
+}
+
 # GUARD_EDIT_OK: feature 375 amendment 4 (FR-022) - THE CASES RUN IN PARALLEL PARTS. This suite is held to the whole scripts
 # tree (feature 172: its push path reaches scripts at run time), so every script change re-runs it, and at 202-230 s it was
 # the long pole of a parallel hooks-test (specs/375-enforced-wave-process/research.md R3). Each case builds its own fixture
@@ -903,8 +942,8 @@ expect_out "in the new layout it is the main checkout's own (the GM's), so it is
 # longest first onto the lightest part (the times are the measured ones beside each case; a new case without one counts
 # 10 s), each part a subshell with its own $T, HOME and guard log. Every check still runs and is counted; a part that ends
 # before a case reports fails the suite and names the case. SYNC_PARTS=1 runs them one after another, as before.
-CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38)
-declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
+CASES=(case_01 case_02 case_03 case_04 case_05 case_06 case_07 case_08 case_09 case_10 case_11 case_11b case_11c case_11d case_12 case_13 case_14 case_15 case_16 case_17 case_18 case_19 case_20 case_21 case_22 case_23 case_24 case_25 case_26 case_27 case_27b case_28 case_29 case_30 case_31 case_32 case_33 case_34 case_35 case_36 case_37 case_38 case_39)
+declare -A WEIGHT=([case_01]=1 [case_02]=1 [case_03]=1 [case_04]=1 [case_05]=1 [case_06]=1 [case_07]=1 [case_08]=1 [case_09]=1 [case_10]=1 [case_11]=1 [case_11b]=1 [case_11c]=2 [case_11d]=3 [case_12]=1 [case_13]=1 [case_14]=1 [case_15]=2 [case_16]=1 [case_17]=2 [case_18]=1 [case_19]=1 [case_20]=1 [case_21]=2 [case_22]=1 [case_23]=1 [case_24]=1 [case_25]=1 [case_26]=1 [case_27]=1 [case_27b]=1 [case_28]=1 [case_29]=1 [case_30]=1 [case_31]=2 [case_32]=2 [case_33]=1 [case_34]=1 [case_38]=2 [case_39]=4)  # seconds, each case alone less the suite's start and template (about 0.85 s), measured 2026-11-19 (feature 449 T205; case_17 6.6 s before its lock holder was killed whole)
 # SYNC_CASES="case_11 case_17" runs only those cases - to time one case where it lives (feature 383 amendment 3, plan D27); the
 # runner itself is tests/hooks/parts.sh since amendment 4 (plan D28), shared by every split suite
 [ -n "${SYNC_CASES:-}" ] && PARTS_CASES=$SYNC_CASES

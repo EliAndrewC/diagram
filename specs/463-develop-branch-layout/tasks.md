@@ -180,3 +180,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T107 (waits: T030 lands) step 8's claims-sheet move: run 'make research-claims-move TO=/diagram/.worktrees THEN="<the registry write>"' from the clone (463 T104's command; its report .git/l7r-reports/463-T104.md), with THEN the place-2 registry write that makes the new layout live, so the sheet moves and the switch happens under one lock; T99's checklist names it at its place in the order
       research: rendering
+- [ ] T108 The container's pids cgroup hit its limit (pids.max 2048, pids.events max=317, peak 2048) during check-554 (2026-12-01 17:24Z): gate-write-hooks, l7r-guard, land-tooling, state-sync and sync-with-main failed with fork EAGAIN; nothing samples the pid count, so what filled it is unknown - add pids.current to the sampler's line (mem-samples.jsonl) and find the consumer; T069's suites alone peak at about 450 pids, 8-way fan-out of its 21 owned suites peaked at 497 total (2026-12-01)
+      research: rendering
