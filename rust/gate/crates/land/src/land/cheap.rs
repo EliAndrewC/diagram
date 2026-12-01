@@ -686,21 +686,20 @@ pub(super) fn kept_lines(out: &str) -> String {
         .join(" | ")
 }
 
-/// What `push-checks --every` said, as the first pass shows it: the rows' own output cut to its last 600 characters, then EVERY
-/// refusing row's `sync-with-main:` line whole (451 T307 part 2: one tail of the whole output, as a gate's refusal is shown, cut the
-/// earliest rows' lines where several refused - the very list `--every` exists to give). Under `--every` each refusing row's line
-/// carries that row's own last lines (`cohort/src/push.rs`, `own_lines`; 464 T152): the 600-character tail is of every row's output
-/// together, so a later row's lines cut an earlier refusing row's own - lane-43 lost audit-register's item line naming its file.
+/// What `push-checks --every` said, as the first pass shows it: EVERY refusing row's `sync-with-main:` line whole (451 T307 part 2: one
+/// tail of the whole output, as a gate's refusal is shown, cut the earliest rows' lines where several refused - the very list `--every`
+/// exists to give), each carrying that row's own first and summary lines (`cohort/src/push.rs`, `own_lines`; 464 T152, 462 T631). The
+/// rows' output before them is said only where no row line came - the command itself failed - as its last 600 characters. WHY (462
+/// T631): that tail was of every row's output together, the passing rows' too, so it began mid-line (lane-63's " that measured it, ...",
+/// spec-lint's finding with its path cut away) and repeated what the row lines now carry whole.
 fn every_row_said(out: &str) -> String {
     let (rows, rest): (Vec<&str>, Vec<&str>) = splitlines(out)
         .into_iter()
         .partition(|l| l.starts_with("sync-with-main: "));
-    let detail = tail(&kept_lines(&rest.join("\n")), 600);
-    let said: Vec<String> = std::iter::once(detail)
-        .filter(|d| !d.is_empty())
-        .chain(rows.into_iter().map(|r| strip(r).to_owned()))
-        .collect();
-    said.join(" | ")
+    if rows.is_empty() {
+        return tail(&kept_lines(&rest.join("\n")), 600);
+    }
+    rows.into_iter().map(strip).collect::<Vec<_>>().join(" | ")
 }
 
 /// The stage a feature-444 phase task names (`phase: <stage>` in its lines), or None.

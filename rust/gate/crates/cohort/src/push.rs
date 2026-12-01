@@ -468,24 +468,48 @@ fn run_every(tools: &Tools, rows: &[Row], root: &Path, skips: &[String], every: 
     }
 }
 
-/// The characters of a refusing row's own output kept beside its line under `--every`.
-const OWN_TAIL: usize = 300;
+/// The characters of each line of a refusing row's own output kept beside its line under `--every`: its head, where a finding names its
+/// file and line first (a GUESS knob: lane-63's spec-lint path was 41 characters of a 330-character line).
+const OWN_LINE: usize = 240;
+/// The first lines of a refusing row's own output kept before its last (summary) line; the rest counted (a GUESS knob).
+const OWN_FIRST: usize = 3;
 
-/// A refusing row's own last lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
-/// "pre-existing" ones dropped, joined by " | ", their last [`OWN_TAIL`] characters. WHY (464 T152): the landing kept ONE 600-character
-/// tail over every row's output, so a later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names
-/// its file, and read the row as naming no change; only here is each row's output still its own.
+/// A refusing row's own lines, as the landing shows a refusal (`land/cheap.rs`, `kept_lines`): each stripped, the empty and the
+/// "pre-existing" ones dropped, then [`bounded`]. WHY (464 T152): the landing kept ONE 600-character tail over every row's output, so a
+/// later row's lines cut a refusing row's own - lane-43 lost audit-register's item line, which names its file, and read the row as naming
+/// no change; only here is each row's output still its own.
 fn own_lines(out: &std::process::Output) -> String {
     let text =
         String::from_utf8_lossy(&out.stdout).into_owned() + &String::from_utf8_lossy(&out.stderr);
-    let kept = text
+    let kept: Vec<&str> = text
         .lines()
         .map(str::trim)
         .filter(|l| !l.is_empty() && !l.contains("pre-existing"))
-        .collect::<Vec<_>>()
-        .join(" | ");
-    let skip = kept.chars().count().saturating_sub(OWN_TAIL);
-    kept.chars().skip(skip).collect()
+        .collect();
+    bounded(&kept)
+}
+
+/// A row's lines bounded by their HEADS, never a blind tail: its first [`OWN_FIRST`] lines, a count of the rest, and its last line, each
+/// cut to its first [`OWN_LINE`] characters, joined by " | ". WHY (462 T631): the row's last 300 characters were kept, so where a
+/// finding's line names its file first and its explanation runs on - spec-lint's, lane-63 on 2026-12-01 - the path was cut away and the
+/// lane read the row as naming no change; a check's findings come first and its summary last.
+fn bounded(lines: &[&str]) -> String {
+    let head = |l: &str| {
+        if l.chars().count() > OWN_LINE {
+            l.chars().take(OWN_LINE).collect::<String>() + "..."
+        } else {
+            l.to_owned()
+        }
+    };
+    let Some((last, body)) = lines.split_last() else {
+        return String::new();
+    };
+    let mut said: Vec<String> = body.iter().take(OWN_FIRST).map(|l| head(l)).collect();
+    if body.len() > OWN_FIRST {
+        said.push(format!("(+{} more line(s))", body.len() - OWN_FIRST));
+    }
+    said.push(head(last));
+    said.join(" | ")
 }
 
 fn parse_skips(rest: &[String]) -> Result<Vec<String>, String> {

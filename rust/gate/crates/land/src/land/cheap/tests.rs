@@ -439,7 +439,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     fx.answer(
         &call,
         "sh",
-        "echo \"told $L7R_LAND_TICKS $SPECIFY_FEATURE\"\n",
+        "echo \"sync-with-main: told $L7R_LAND_TICKS $SPECIFY_FEATURE\"\n",
     );
     fx.answer(
         &call,
@@ -456,7 +456,7 @@ fn the_push_s_table_and_the_record_gate_are_asked_in_the_first_pass() {
     assert_eq!(stops[0], "entry-gate.sh: an entry drifted");
     assert_eq!(
         stops[1],
-        "push-checks: told T1 449-x | sync-with-main: a Rust file is past the bar"
+        "push-checks: sync-with-main: told T1 449-x | sync-with-main: a Rust file is past the bar"
     );
     // a CLOSE_OK that states a reason skips the closing row, as the push skips it
     let escaped = [("CLOSE_OK", "its report is carried by 450")];
@@ -494,7 +494,8 @@ fn every_refusing_row_of_the_push_s_table_is_said_whole() {
     let out = format!("{}\n{rows}", "x".repeat(2000));
     let said = super::every_row_said(&out);
     assert!(said.contains("row 01 refused") && said.contains("row 30 refused"));
-    assert!(said.starts_with(&"x".repeat(600)) && !said.starts_with(&"x".repeat(601)));
+    // the rows' output before them is not said beside the rows (462 T631)
+    assert!(said.starts_with("sync-with-main: row 01") && !said.contains("xxx"));
     assert_eq!(
         super::every_row_said("sync-with-main: one\n"),
         "sync-with-main: one"
@@ -512,6 +513,34 @@ fn a_refusing_row_s_own_lines_survive_a_later_row_s_output() {
     let said = super::every_row_said(&out);
     let kept = "- it said: dev/audits/x.md: no entry | sync-with-main: closing refused";
     assert!(said.contains(kept), "{said}");
+}
+
+/// 462 T631, red first on lane-63's push-checks output (2026-12-01, attempts/lane-63-1.log): the 600-character tail of every row's
+/// output began mid-sentence of spec-lint's finding (" that measured it, ...") and ran on through the PASSING rows' lines, the finding's
+/// path cut away. Where the refusing rows carry their own lines, they are what is said: no fragment, no passing row's line.
+#[test]
+fn the_refusing_rows_are_said_without_a_tail_of_every_row_s_output() {
+    let finding = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
+    let summary = "spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
+    let out = format!(
+        "{finding}\n\n{summary}\naudit-register: 77 entries well formed; the delta's 0 mechanism(s) each named by one\nconflict-markers: none in 22343 tracked file(s)\nrecord: builds cleanly (4426 page(s))\nglossary: in sync (2889 terms)\nsync-with-main: spec-lint found something - it said: {finding} | {summary}\n"
+    );
+    let said = super::every_row_said(&out);
+    assert!(
+        said.starts_with(
+            "sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41:"
+        ),
+        "{said}"
+    );
+    assert!(
+        !said.contains("conflict-markers") && !said.contains("glossary: in sync"),
+        "{said}"
+    );
+    // no row line at all (the command itself failed): its output's tail is still said
+    assert_eq!(
+        super::every_row_said("push_checks: unknown argument 'x'\n"),
+        "push_checks: unknown argument 'x'"
+    );
 }
 
 mod hand_in;

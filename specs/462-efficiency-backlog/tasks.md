@@ -276,3 +276,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T642 make task-time books a usage soft-cap stop as its own category: the soft cap stopped every dispatch 2026-12-01 ~12:22Z to ~13:12Z (the GM raised it to 80%), and the hand-ins and the owed lane-66 fix-up check that waited across it count today as ordinary blocking. The cap hook's stop and the cap's raise are recorded as events, and the window between them is booked 'waiting on the soft cap', apart like 'Waiting on the GM'
       research: rendering
+- [ ] T644 [bugfix] land/cheap.rs's first pass shows a refusing GATE script's output (plan-gate.sh, claims-gate.sh, entry-gate.sh ...) as tail(kept_lines(out), 600), the same blind tail 462 T631 removed from push-checks --every: a gate whose first line names the file and whose explanation runs past 600 characters loses the path (lane-63's plan-gate.sh line was cut at 'so the reason ship'). Bound it by heads as cohort/src/push.rs bounded does (first lines, a count, the summary line), red-first on a long-explanation fixture
+      research: rendering

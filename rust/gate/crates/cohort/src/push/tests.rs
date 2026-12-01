@@ -314,12 +314,52 @@ fn under_every_each_refusing_row_s_own_last_lines_ride_its_line() {
         "sync-with-main: says refused - it said: the long detail of the row | dev/audits/x.md: no entry"
     );
     assert_eq!(lines[1], "sync-with-main: no refused");
-    // a row's own lines are its last 300 characters
-    assert!(lines[2].starts_with("sync-with-main: loud refused - it said: "));
-    assert!(lines[2].ends_with(&"z".repeat(300)) && !lines[2].contains(" | "));
+    // a row's own lines are bounded by their heads (462 T631): a long line keeps its first 240 characters
+    let cut = format!(
+        "sync-with-main: loud refused - it said: y | {}...",
+        "z".repeat(240)
+    );
+    assert_eq!(lines[2], cut);
     let first = run_checks(&tools(&root, false), &[ITEM], &root, &[]);
     assert_eq!(first.stderr, "sync-with-main: says refused\n");
 }
+
+/// 462 T631, red first on lane-63's spec-lint row (2026-12-01, attempts/lane-63-1.log): its finding line names its file FIRST and runs
+/// past 300 characters, its summary line follows, so the row's last 300 characters began mid-explanation ("ot observation, ...") and
+/// named no path of 358 T05's research.md. A row's own lines are its first lines, each cut to its head, and its last (summary) line.
+#[test]
+fn under_every_a_refusing_row_keeps_its_first_line_s_path_and_its_summary() {
+    let root = tree();
+    let lint = Row(
+        "lint",
+        Tool::Gate,
+        &["says", LANE_63_FINDING, LANE_63_SUMMARY],
+        "spec-lint found something",
+        false,
+        "",
+    );
+    let got = run_every(&tools(&root, false), &[lint], &root, &[], true);
+    let line = got.stderr.lines().next().unwrap_or_default().to_owned();
+    assert!(
+        line.starts_with("sync-with-main: spec-lint found something - it said: specs/358-x/research.md:41: the figure"),
+        "{line}"
+    );
+    assert!(line.ends_with(LANE_63_SUMMARY), "{line}");
+    // bounded however many findings: the first OWN_FIRST lines, a count of the rest, the summary
+    let many: Vec<&str> = std::iter::repeat(LANE_63_FINDING)
+        .take(40)
+        .chain([LANE_63_SUMMARY])
+        .collect();
+    let said = super::bounded(&many);
+    assert!(said.chars().count() < 1200, "{}", said.chars().count());
+    assert!(
+        said.contains("(+37 more line(s))") && said.ends_with(LANE_63_SUMMARY),
+        "{said}"
+    );
+}
+
+const LANE_63_FINDING: &str = "specs/358-x/research.md:41: the figure '0.5 ft' carries no `m:<key>` - record it with the harness that measured it, or label it as a one-shot observation, `observed <YYYY-MM-DD>, method: <how it was measured>` in the same sentence or clause, e.g. `(observed 2026-11-27, method: a stopwatch)`";
+const LANE_63_SUMMARY: &str = "spec-lint: 1 finding(s). Each is a thing a review round would otherwise spend itself on (feature 236, the GM: mistakes caught early and cheaply).";
 
 const ITEM: Row = Row(
     "says",
