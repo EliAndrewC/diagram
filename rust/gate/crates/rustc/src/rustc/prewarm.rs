@@ -31,7 +31,8 @@
 //!   first 3 s - and none of 20 tries left to finish did (`dev/measurements/2026-11-26/prewarm-link/`). (Inferred, not read in
 //!   rustc: the working session's files are hard links of the finished one's, written in place under the dev profile's
 //!   `opt-level = 2`.) No moment safe to kill at is visible from outside, so the crate in flight is always finished, its slot held
-//!   until then: a real run's cargo waits on cargo's own lock of the build directory for the rest of that one crate, and a compile
+//!   until then: a real run's call waits on cargo's own lock of the build directory for the rest of that one crate, holding no build
+//!   slot while it does (461 T253, `target_lock.rs`), and a compile
 //!   of another tree can wait in the slots' queue as long (of 160 crates pre-warmed on 2026-11-26 the median took 2.0 s, nine in
 //!   ten under 13.0 s, the longest, `rust/mode_a`, 82.7 s; the limitation accepted and the alternatives priced in
 //!   `dev/audits/builder-prewarm.md`). Do not bring the kill back to shorten that wait: a failed link costs its builder a

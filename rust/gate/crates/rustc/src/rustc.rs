@@ -37,6 +37,7 @@ mod runlock;
 mod side;
 mod slot;
 mod stale;
+mod target_lock;
 mod times;
 mod tmpfs;
 mod under_load;

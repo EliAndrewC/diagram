@@ -53,6 +53,10 @@
 //! lock - and takes whichever frees first. Its `slot-small` line says which: code 0 the lane, 2 a wide slot (`OVERFLOW`), 1 none;
 //! the readers book the line to no category, as before, and its wait is a `slot-wait` line like any other. A lane two wide was
 //! priced and left: 1.4 + 4.0 + 2 x 1.42 = 8.2 GiB of the 7 GiB margin.
+//!
+//! THE TARGET LOCK FIRST (feature 461 T253, `target_lock.rs`). A call whose tree's build directory another cargo of the tree holds -
+//! its pre-warm finishing a crate - held a wide slot with no thread running while its cargo waited (24 s of 63 in 461 T249's run A),
+//! so `around` and `around_small` wait out that lock first, holding nothing, by these knobs, and only then take a slot.
 
 use std::collections::BTreeMap;
 use std::fs::File;
@@ -194,7 +198,7 @@ pub(super) struct Taken {
     pub(super) waited: Option<Duration>,
 }
 
-enum Try {
+pub(super) enum Try {
     Got,
     Busy,
     Broken(String),
@@ -202,7 +206,7 @@ enum Try {
 
 /// `flock -n` on the open file, through the program as `l7r_shared::tool::flock` asks it, a program that cannot start told apart from
 /// a slot that is held: the first is a machine with no slots, the second a wait.
-fn try_lock(flock: &str, file: &File) -> Try {
+pub(super) fn try_lock(flock: &str, file: &File) -> Try {
     let asked = file.try_clone().and_then(|f| {
         Command::new(flock)
             .args(["-n", "0"])
@@ -369,7 +373,15 @@ pub(super) fn around(
     args: &[String],
     env: &mut BTreeMap<String, String>,
 ) -> Option<Hold> {
+    target_first(world, args, env);
     around_of(world, &world.slots, None, args, env).0
+}
+
+/// The tree's target lock waited out before any slot is asked (feature 461 T253, `target_lock.rs`): a cargo that would block on its
+/// own tree's build directory holds no slot while it does.
+fn target_first(world: &World, args: &[String], env: &BTreeMap<String, String>) {
+    let lock = super::target_lock::lock_of(args, env, &world.target);
+    super::target_lock::wait_free(&world.slots, &lock, &mut |line| eprint!("{line}"));
 }
 
 /// The `slot-small` line's code where the build took a wide slot the lane overflowed into (feature 451 T425); 0 is the lane, 1 none.
@@ -389,6 +401,7 @@ pub(super) fn around_small(
     if world.small.count == 0 {
         return around(world, args, env);
     }
+    target_first(world, args, env);
     let began = SystemTime::now();
     let wide = (world.slots.count > 0).then_some(&world.slots);
     let (hold, overflowed) = around_of(world, &world.small, wide, args, env);
