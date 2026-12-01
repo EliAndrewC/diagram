@@ -393,6 +393,48 @@ fn a_linked_worktree_owes_into_the_clones_git_dir() {
     assert_eq!(owed_entries(&wt).len(), 1);
 }
 
+/// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, the coordinator's the registry's entry, and
+/// a block owed in a builder's tree is owed in the coordinator's: both read the main checkout's common directory, and the task
+/// starts too.
+#[test]
+fn in_the_new_layout_a_block_owed_in_a_builder_s_tree_is_owed_in_the_coordinator_s() {
+    let (root, _dir) = feature();
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "base"]);
+    let tree = |role: &str| {
+        let t = root.join(".worktrees").join(role);
+        git(
+            &root,
+            &["worktree", "add", "-q", "--detach", &t.to_string_lossy()],
+        );
+        t
+    };
+    let (coordinator, builder) = (tree("coordinator"), tree("b1"));
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&root.join(".git"), &[entry]).unwrap();
+    let common = root.join(".git").canonicalize().unwrap();
+    assert_eq!(super::git_dir(&builder), common);
+    assert_eq!(super::git_dir(&coordinator), common);
+    owe(
+        &builder,
+        "999-x",
+        "T01",
+        "hour:999-x@3",
+        "B",
+        Some("2026-10-17T21:40:00Z"),
+    );
+    assert_eq!(owed_entries(&coordinator).len(), 1);
+    let start = json!({"feature": "999-x", "task": "T02", "utc": "2099-01-01T00:00:00Z"});
+    std::fs::write(common.join("task-starts.jsonl"), format!("{start}\n")).unwrap();
+    let dir = coordinator.join("specs/999-x");
+    assert_eq!(in_flight(&coordinator, &dir, "T01"), ["T01", "T02"]);
+}
+
 /// RED FIRST (451 T472): a red gate's ruling owes ONE part B section for the batch, never one a task - the run log records a red
 /// gate's failing steps (`failed: static`), never their files, so no task's share of it can be told; 23 and 20 sections after
 /// red-gate@2026-11-27T06:33:54Z and 09:06:32Z, each the same nine answers. A task built inside another's section is left out

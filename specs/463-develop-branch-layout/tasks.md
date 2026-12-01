@@ -146,3 +146,5 @@ Written 2026-12-01, once T002 (unit L0) landed: units S1 to S6, one task each, T
       research: rendering
 - [ ] T90 Steps 3/10: Lane::clone_dir (rust/gate/crates/lane/src/runner/run.rs:137) now returns the resolver's coordinator tree (463 T050) but keeps the narrow census's name clone_dir, so run.rs, eject.rs, held.rs, fixup/stuck.rs, other_route.rs and snapshot.rs, snapshot/alone.rs, snapshot/filings.rs (12 call sites) stay census hits though they hold no old-shape derivation; rename it (e.g. Lane::coordinator) once T052 lands, or class the name as one that stays (463 T051's builder, 2026-12-01)
       research: rendering
+- [ ] T91 Step 9's move-in puts per-checkout records in the wrong git dir: migration.md classes maps-state.json and verification-state.json as 'moved in' to /diagram/.git, but pool/src/maps.rs state_file and tree/src/state.rs state_file read the TREE's own git dir, which for the coordinator in the new layout is /diagram/.git/worktrees/coordinator/; move them there (or the coordinator's first make maps runs reference-first and its last green gate is forgotten, once)
+      research: rendering

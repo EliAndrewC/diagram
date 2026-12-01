@@ -132,7 +132,10 @@ pub struct Last {
     pub failed: Vec<String>,
 }
 
-/// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one.
+/// Where the record lives: a worktree's `.git` is a file naming its own git directory, so two checkouts never share one. In the
+/// develop branch layout that holds for every tree, the coordinator's too (`<checkout>/.git/worktrees/<role>`), so the record is
+/// deliberately NOT the layout resolver's common directory (`l7r_shared::layout::common_dir`), which every tree shares: a builder's
+/// run would then set the coordinator's scope (463 T059).
 #[must_use]
 pub fn state_file(root: &Path) -> PathBuf {
     let dotgit = root.join(".git");

@@ -207,6 +207,56 @@ fn the_record_is_the_checkouts_own() {
     assert!(err.contains("make maps: the run's record could not be written"));
 }
 
+/// 463 T059: in the develop branch layout every tree is `<checkout>/.worktrees/<role>`, its `.git` a FILE naming
+/// `<checkout>/.git/worktrees/<role>` - the coordinator's (the registry's entry) and a builder's alike - and each keeps its own
+/// record there, never the checkout's `.git/maps-state.json` nor the common directory the layout resolver answers.
+#[test]
+fn in_the_new_layout_each_tree_keeps_its_own_record() {
+    let root = fixture("maps-layout");
+    git(&root);
+    let common = root.join(".git");
+    let tree = |role: &str| {
+        let t = root.join(".worktrees").join(role);
+        let own = common.join("worktrees").join(role);
+        std::fs::create_dir_all(&own).unwrap();
+        std::fs::create_dir_all(&t).unwrap();
+        put(&t, ".git", &format!("gitdir: {}\n", own.display()));
+        put(&own, "commondir", "../..\n");
+        (t, own)
+    };
+    let (coordinator, coordinators) = tree("coordinator");
+    let (builder, builders) = tree("b1");
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: coordinator.clone(),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    assert_eq!(
+        l7r_shared::layout::Layout::of(&builder).map(|l| l.shape()),
+        Some(l7r_shared::layout::Shape::Layout)
+    );
+    assert_eq!(
+        state_file(&coordinator),
+        coordinators.join("maps-state.json")
+    );
+    assert_eq!(state_file(&builder), builders.join("maps-state.json"));
+    assert_eq!(state_file(&root), common.join("maps-state.json"));
+    let (_, err, code) = run(&root, ROWS, Scope::Reference, None, &mut Fake::default());
+    assert_eq!((code, err.as_str()), (0, ""));
+    // the coordinator's tree holds no live map, so its run fails, and the failure is recorded in its own git directory
+    run(
+        &coordinator,
+        ROWS,
+        Scope::Reference,
+        None,
+        &mut Fake::default(),
+    );
+    assert!(!read(&coordinator).unwrap().ok);
+    assert!(read(&builder).is_none());
+}
+
 /// The command line: the scope and tier read; anything else is the usage, exit 2.
 #[test]
 fn the_command_line() {

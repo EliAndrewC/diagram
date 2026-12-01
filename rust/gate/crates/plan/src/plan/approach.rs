@@ -12,7 +12,7 @@ use serde_json::{json, Value};
 use super::now_utc as rfc3339_now;
 use super::sections::re;
 use super::task::active_task;
-use crate::codeid::common_git_dir;
+use l7r_shared::layout;
 
 /// Each run is recorded for `make tool-yield`, as `usage_log` records a Python tool's.
 pub(super) const USAGE_LOG_TOOL: &str = "approach_gate";
@@ -206,10 +206,11 @@ fn best(
     )
 }
 
-/// Where `approach-owed.json` lives: the clone's COMMON git directory, so a block owed in a builder's pool tree is still owed where the
-/// task lands (451 T442); `<root>/.git` outside a repository.
+/// Where `approach-owed.json` lives: the repository's COMMON git directory, so a block owed in a builder's pool tree is still owed where
+/// the task lands (451 T442) - the clone's `.git` today, the main checkout's in the develop branch layout, read from the files by the
+/// layout resolver (463 T059), no git spawned; `<root>/.git` outside a repository, where no tree stands to hold a `.git` file.
 fn git_dir(root: &Path) -> PathBuf {
-    common_git_dir(root).unwrap_or_else(|| root.join(".git"))
+    layout::common_dir(root).unwrap_or_else(|| root.join(".git"))
 }
 
 fn owed_entries(root: &Path) -> Vec<Value> {
