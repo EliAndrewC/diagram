@@ -566,12 +566,13 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
 fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
     let (_dir, root, _e, _tree) = queued("queue-owed");
     let git = |args: &[&str]| {
-        let o = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .output()
-            .unwrap();
+        let o = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args),
+        )
+        .unwrap();
         assert!(o.status.success());
         String::from_utf8_lossy(&o.stdout).trim().to_owned()
     };
@@ -593,12 +594,13 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
 fn a_task_whose_hand_in_is_on_staging_is_listed_as_owed_its_landing() {
     let (_dir, root, _e, _tree) = queued("queue-landing");
     let git = |args: &[&str]| {
-        let o = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&root)
-            .args(args)
-            .output()
-            .unwrap();
+        let o = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&root)
+                .args(args),
+        )
+        .unwrap();
         assert!(o.status.success());
         String::from_utf8_lossy(&o.stdout).trim().to_owned()
     };

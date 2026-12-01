@@ -24,14 +24,16 @@ fn start(root: &Path, utc: &serde_json::Value) {
 fn commit_at(root: &Path, rel: &str, text: &str) {
     put(root, rel, text);
     git(root, &["add", "-A"]);
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(["commit", "-qm", "c"])
-        .env("GIT_COMMITTER_DATE", "2030-01-01T00:00:00Z")
-        .env("GIT_AUTHOR_DATE", "2030-01-01T00:00:00Z")
-        .status()
-        .unwrap();
+    let done = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(["commit", "-qm", "c"])
+            .env("GIT_COMMITTER_DATE", "2030-01-01T00:00:00Z")
+            .env("GIT_AUTHOR_DATE", "2030-01-01T00:00:00Z"),
+    )
+    .unwrap()
+    .status;
     assert!(done.success());
 }
 

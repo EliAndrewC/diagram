@@ -68,14 +68,15 @@ fn read_strict(path: &Path) -> Result<String, String> {
     Ok(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-/// `git <args>` in `root`: its exit code (`None` when git could not start) and its stdout as text.
+/// `git <args>` in `root`, a start that failed for a passing reason made again (`l7r_gate_core::spawn`, 462 T640): its output, or why
+/// it did not start - an error, never an empty answer.
+pub(crate) fn git_out(root: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
+    l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(args))
+}
+
+/// `git <args>` in `root` ([`git_out`]): its exit code (`None` when git could not start, its tries spent) and its stdout as text.
 fn git(root: &Path, args: &[&str]) -> (Option<i32>, Vec<u8>) {
-    Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(args)
-        .output()
-        .map_or((None, Vec::new()), |o| (o.status.code(), o.stdout))
+    git_out(root, args).map_or((None, Vec::new()), |o| (o.status.code(), o.stdout))
 }
 
 /// `path` written with `data`; the error what the Python's write raised.

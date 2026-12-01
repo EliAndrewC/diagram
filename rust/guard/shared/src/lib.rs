@@ -47,6 +47,7 @@ pub mod session;
 pub mod sha1;
 pub mod sha256;
 pub mod shape;
+pub mod spawn;
 pub mod speckit;
 pub mod spelled;
 pub mod state;

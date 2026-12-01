@@ -799,8 +799,9 @@ pub(crate) fn hinted(
     if let Some(why) = sizing(&a, &key) {
         return refused(why);
     }
-    let Some((common, _)) = marks::places(cwd) else {
-        return refused("builder-brief: not in a git repository\n".to_owned());
+    let (common, _) = match builder_tree::places(cwd) {
+        Ok(at) => at,
+        Err(no) => return refused(format!("builder-brief: {no}\n")),
     };
     let clone = marks::main_top(&common);
     let repair = match repair_of(&a, &key, &bundle, &common) {

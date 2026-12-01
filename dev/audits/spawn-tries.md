@@ -14,7 +14,7 @@ cadence-days: 30
 covers: SPAWN_TRIES
 covers: SPAWN_PAUSE_MS
 ---
-`l7r_gate_core::spawn` (feature 462 T638) starts a child again where its start failed with EINTR, EAGAIN, ENOMEM or EFAULT: errors
+`l7r_shared::spawn` (feature 462 T638; `l7r_gate_core::spawn` its re-export since T640) starts a child again where its start failed with EINTR, EAGAIN, ENOMEM or EFAULT: errors
 of the system's state, not of the command, after which no child exists, so a second start repeats nothing. An error after the start
 (reading the child's output, waiting on it) is never retried - the child ran, and a `git commit` asked twice is not one asked once.
 The test fixture `ci::fixtures::git` and the lane's production git helpers (`lane.rs`, `moot.rs`, `review.rs`, `runner/run.rs`,

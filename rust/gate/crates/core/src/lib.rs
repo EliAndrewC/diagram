@@ -15,7 +15,8 @@ pub mod measure;
 pub mod pending_message;
 pub mod plan;
 pub mod record;
-pub mod spawn;
+/// The retried start (462 T638), moved down to `l7r_shared` by 462 T640 so its git readers start through it too.
+pub use l7r_shared::spawn;
 
 /// The remote path's test fixtures, shared by the cohort's and the route's tests.
 #[cfg(any(test, feature = "testkit"))]

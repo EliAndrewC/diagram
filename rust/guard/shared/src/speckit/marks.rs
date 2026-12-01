@@ -81,17 +81,26 @@ pub fn starts_text(common: &Path) -> String {
 /// The git common directory and the top of the tree holding `dir`, as git names them; none outside a repository.
 #[must_use]
 pub fn places(dir: &Path) -> Option<(PathBuf, PathBuf)> {
-    let out = std::process::Command::new("git")
-        .arg("-C")
-        .arg(dir)
-        .args([
-            "rev-parse",
-            "--path-format=absolute",
-            "--git-common-dir",
-            "--show-toplevel",
-        ])
-        .output()
-        .ok()?;
+    places_of(&crate::spawn::output(&mut places_ask(dir)).ok()?)
+}
+
+/// The git command [`places`] asks, unstarted: a caller that must tell a start that failed (its tries spent, [`crate::spawn`]) from
+/// no repository starts it itself and reads its answer with [`places_of`] (462 T640).
+#[must_use]
+pub fn places_ask(dir: &Path) -> std::process::Command {
+    let mut ask = std::process::Command::new("git");
+    ask.arg("-C").arg(dir).args([
+        "rev-parse",
+        "--path-format=absolute",
+        "--git-common-dir",
+        "--show-toplevel",
+    ]);
+    ask
+}
+
+/// [`places_ask`]'s answer read: the common directory and the top, none where git said this is no repository.
+#[must_use]
+pub fn places_of(out: &std::process::Output) -> Option<(PathBuf, PathBuf)> {
     let text = String::from_utf8_lossy(&out.stdout).into_owned();
     let mut lines = text.lines();
     let common = PathBuf::from(lines.next()?.trim());

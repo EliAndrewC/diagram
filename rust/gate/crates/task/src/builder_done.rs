@@ -90,7 +90,8 @@ const OPS: [(&str, &str); 6] = [
 
 /// `git -C dir args`: whether it succeeded, what it printed, and what it said on stderr.
 fn git(dir: &Path, args: &[&str]) -> (bool, String, String) {
-    let done = Command::new("git").arg("-C").arg(dir).args(args).output();
+    // its start retried (462 T640); a start that still failed is no success
+    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(dir).args(args));
     done.map_or((false, String::new(), String::new()), |o| {
         (
             o.status.success(),
@@ -926,11 +927,7 @@ pub fn found(args: &[String], cwd: &Path, msg: &str, guard: &str) -> Result<Foun
     if !guard.is_empty() && !l7r_shared::escape::enough(guard) {
         return Err(refused("builder-done: refused - GUARD needs a reason of two words or more: it is the commit's GUARD_EDIT_OK: line\n".to_owned()));
     }
-    let Some(p) = builder_tree::pool(cwd) else {
-        return Err(refused(
-            "builder-done: not in a git repository\n".to_owned(),
-        ));
-    };
+    let p = builder_tree::pool(cwd).map_err(|no| refused(format!("builder-done: {no}\n")))?;
     let trees = builder_pool::read(&p.common);
     let Some(held) = trees
         .iter()

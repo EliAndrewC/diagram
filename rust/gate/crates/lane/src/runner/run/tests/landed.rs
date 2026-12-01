@@ -223,12 +223,13 @@ fn a_change_read_landed_beside_a_red_sibling_is_on_the_landed_line_once() {
 /// Feature 461-x's boxes as `origin/main` holds them: `tasks.md` and the tick's archive, `tasks-done.md`.
 pub(super) fn main_boxes(w: &World) -> String {
     let tasks = w.origin_holds("specs/461-x/tasks.md");
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.clone)
-        .args(["show", "origin/main:specs/461-x/tasks-done.md"])
-        .output()
-        .unwrap();
+    let done = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&w.clone)
+            .args(["show", "origin/main:specs/461-x/tasks-done.md"]),
+    )
+    .unwrap();
     format!("{tasks}\n{}", String::from_utf8_lossy(&done.stdout))
 }
 

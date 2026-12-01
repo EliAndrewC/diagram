@@ -40,13 +40,15 @@ impl World {
     /// Whether `origin/main`, fetched, holds `file`.
     fn main_has(&self, file: &str) -> bool {
         git(&self.clone, &["fetch", "-q", "origin"]);
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&self.clone)
-            .args(["cat-file", "-e", &format!("origin/main:{file}")])
-            .status()
-            .unwrap()
-            .success()
+        l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&self.clone)
+                .args(["cat-file", "-e", &format!("origin/main:{file}")]),
+        )
+        .unwrap()
+        .status
+        .success()
     }
 }
 

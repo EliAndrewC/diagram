@@ -39,13 +39,15 @@ fn tip(w: &World, name: &str) -> String {
 }
 
 fn ancestor(w: &World, old: &str, new: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.clone)
-        .args(["merge-base", "--is-ancestor", old, new])
-        .status()
-        .unwrap()
-        .success()
+    l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&w.clone)
+            .args(["merge-base", "--is-ancestor", old, new]),
+    )
+    .unwrap()
+    .status
+    .success()
 }
 
 fn tree_holds(w: &World, rev: &str, path: &str) -> bool {

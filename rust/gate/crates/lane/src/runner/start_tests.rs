@@ -196,25 +196,27 @@ fn stopped_world(tag: &str) -> Stopped {
 impl Stopped {
     /// The hand-in picked onto the lane's tree: it stops in conflict, the pick left in progress.
     fn pick(&self) {
-        let done = std::process::Command::new("git")
-            .arg("-C")
-            .arg(&self.land)
-            .args(["cherry-pick", &self.theirs])
-            .output()
-            .unwrap();
+        let done = l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&self.land)
+                .args(["cherry-pick", &self.theirs]),
+        )
+        .unwrap();
         assert!(!done.status.success());
         assert!(self.picking());
     }
 
     fn picking(&self) -> bool {
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(&self.land)
-            .args(["rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"])
-            .output()
-            .unwrap()
-            .status
-            .success()
+        l7r_gate_core::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(&self.land)
+                .args(["rev-parse", "-q", "--verify", "CHERRY_PICK_HEAD"]),
+        )
+        .unwrap()
+        .status
+        .success()
     }
 
     /// The lane's log as a runner whose carry stopped leaves it: the batch, its stopped `carry`, the runner's `stop` (no batch).

@@ -112,14 +112,16 @@ pub fn all_text(d: &Path) -> Result<String, String> {
 #[must_use]
 pub fn all_text_at(dir: &Path, rev: &str, key: &str) -> String {
     let git = |args: &[&str]| {
-        std::process::Command::new("git")
-            .arg("-C")
-            .arg(dir)
-            .args(args)
-            .output()
-            .ok()
-            .filter(|o| o.status.success())
-            .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
+        // its start retried (462 T640: under a shim failing every 300th start, an empty read here dropped a lane test's set)
+        crate::spawn::output(
+            std::process::Command::new("git")
+                .arg("-C")
+                .arg(dir)
+                .args(args),
+        )
+        .ok()
+        .filter(|o| o.status.success())
+        .map(|o| String::from_utf8_lossy(&o.stdout).into_owned())
     };
     let listed = git(&["ls-tree", "-d", "--name-only", rev, "specs/"]).unwrap_or_default();
     let prefix = format!("specs/{key}-");

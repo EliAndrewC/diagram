@@ -418,13 +418,15 @@ fn prefix_runs(w: &World, id: &str) -> Vec<Value> {
 
 /// Whether `rev` holds `file`.
 fn holds(w: &World, rev: &str, file: &str) -> bool {
-    std::process::Command::new("git")
-        .arg("-C")
-        .arg(&w.root)
-        .args(["cat-file", "-e", &format!("{rev}:{file}")])
-        .status()
-        .unwrap()
-        .success()
+    l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&w.root)
+            .args(["cat-file", "-e", &format!("{rev}:{file}")]),
+    )
+    .unwrap()
+    .status
+    .success()
 }
 
 /// Every tip `develop` was moved to by the tier.

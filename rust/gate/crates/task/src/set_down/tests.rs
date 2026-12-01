@@ -432,13 +432,15 @@ fn a_linked_worktree_reads_the_clones_owed_part_b() {
     let dir = repo("set-down-linked");
     let root = root_of(&dir);
     let wt = dir.join("linked");
-    let added = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&root)
-        .args(["worktree", "add", "-q", "--detach"])
-        .arg(&wt)
-        .status()
-        .unwrap();
+    let added = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&root)
+            .args(["worktree", "add", "-q", "--detach"])
+            .arg(&wt),
+    )
+    .unwrap()
+    .status;
     assert!(added.success());
     std::fs::write(
         root.join(".git/approach-owed.json"),

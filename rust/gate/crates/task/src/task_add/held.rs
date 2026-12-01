@@ -24,7 +24,11 @@ const BUILD_HALF: &str = "build-half";
 
 /// The refusal, before anything is written, where `root` is a held pool tree briefed as a fix-up, or as a build half at `staged`.
 pub(super) fn refusal(root: &Path, number: &str, title: &str) -> Option<Reply> {
-    let p = crate::builder_tree::pool(root)?;
+    // a git that did not start is no answer that this is no held tree (462 T640)
+    let p = match crate::builder_tree::pool(root) {
+        Ok(p) => p,
+        Err(no) => return no.refusal("task-add"),
+    };
     let canon = |p: &Path| std::fs::canonicalize(p).unwrap_or_else(|_| p.to_path_buf());
     let here = canon(root);
     let t = builder_pool::read(&p.common)

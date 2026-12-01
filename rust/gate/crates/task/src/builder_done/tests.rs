@@ -227,12 +227,13 @@ fn an_unmerged_path_is_refused() {
     commit(&root, "scripts/a.py", "x = 5\n");
     let theirs = git(&root, &["rev-parse", "HEAD"]);
     commit(&b1, "scripts/a.py", "x = 7\n");
-    let picked = std::process::Command::new("git")
-        .arg("-C")
-        .arg(&b1)
-        .args(["cherry-pick", &theirs])
-        .output()
-        .unwrap();
+    let picked = l7r_gate_core::spawn::output(
+        std::process::Command::new("git")
+            .arg("-C")
+            .arg(&b1)
+            .args(["cherry-pick", &theirs]),
+    )
+    .unwrap();
     assert!(!picked.status.success());
     // the markers resolved by hand, the pick's own marker gone, the path never added
     put(&b1, "scripts/a.py", "x = 7\n");

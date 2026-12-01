@@ -796,16 +796,14 @@ fn a_handout_leaves_the_clone_and_every_pool_tree_with_git_s_large_tree_settings
         assert_eq!(git(&b1, &["config", "--get", key]), value);
     }
     // no watcher: this container's git has none to run
-    let fsmonitor = std::process::Command::new("git")
-        .args([
-            "-C",
-            &b1.to_string_lossy(),
-            "config",
-            "--get",
-            "core.fsmonitor",
-        ])
-        .output()
-        .unwrap();
+    let fsmonitor = l7r_gate_core::spawn::output(std::process::Command::new("git").args([
+        "-C",
+        &b1.to_string_lossy(),
+        "config",
+        "--get",
+        "core.fsmonitor",
+    ]))
+    .unwrap();
     assert_eq!(fsmonitor.status.code(), Some(1));
     let released = run(&words(&["release", "T01"]), &root, &e);
     assert_eq!(released.code, 0, "{}", released.stdout);
@@ -923,4 +921,20 @@ fn a_staged_repair_s_tree_stands_at_staging_and_keeps_its_merge_or_revert_in_con
     );
     assert_eq!(red.code, 0, "{}", red.stderr);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), staging);
+}
+
+/// 462 T640: a git that did not start is said as that, and refused; no repository is said as that, and only the caller refuses it.
+#[test]
+fn a_git_that_did_not_start_is_never_read_as_no_repository() {
+    let gone = super::NoPool::NoStart("Bad address (os error 14) (started 3 times)".to_owned());
+    let said = gone.refusal("task-add").unwrap();
+    assert_eq!(
+        said.stderr,
+        "task-add: git did not start (Bad address (os error 14) (started 3 times)) - run it again\n"
+    );
+    assert_eq!(said.code, 2);
+    assert!(super::NoPool::NotARepo.refusal("task-add").is_none());
+    let dir = l7r_shared::tempdir::TempDir::new("builder-tree-no-repo");
+    let none = super::pool(dir.path()).err().unwrap();
+    assert_eq!(none.to_string(), "not in a git repository");
 }

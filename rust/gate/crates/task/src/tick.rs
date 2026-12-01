@@ -47,10 +47,11 @@ const LAND_USAGE: &str = "usage: tick-task.py --land-check <feature> <note> <tas
 /// copy again here).
 #[must_use]
 pub fn repo_root(start: &Path) -> PathBuf {
-    let out = Command::new("git")
-        .args(["rev-parse", "--show-toplevel"])
-        .current_dir(start)
-        .output();
+    let out = l7r_gate_core::spawn::output(
+        Command::new("git")
+            .args(["rev-parse", "--show-toplevel"])
+            .current_dir(start),
+    );
     match out {
         Ok(o) if o.status.success() => PathBuf::from(strip(&String::from_utf8_lossy(&o.stdout))),
         _ => {

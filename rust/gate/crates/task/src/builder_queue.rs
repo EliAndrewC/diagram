@@ -520,8 +520,9 @@ pub fn cli(verb: &str, args: &[String], cwd: &Path) -> Reply {
 }
 
 pub(crate) fn run(verb: &str, args: &[String], cwd: &Path, note: &str, builders: usize) -> Reply {
-    let Some(p) = builder_tree::pool(cwd) else {
-        return refused(format!("{verb}: not in a git repository\n"));
+    let p = match builder_tree::pool(cwd) {
+        Ok(p) => p,
+        Err(no) => return refused(format!("{verb}: {no}\n")),
     };
     if verb == "queue-add" {
         // the queue is the clone's: every reader reads it there, and a pool tree's builder writes only its own tree

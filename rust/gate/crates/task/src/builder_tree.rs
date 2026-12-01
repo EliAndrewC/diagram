@@ -96,11 +96,51 @@ pub(crate) fn text(out: &[u8]) -> String {
     String::from_utf8_lossy(out).trim().to_owned()
 }
 
-pub(crate) fn pool(cwd: &Path) -> Option<Pool> {
-    let (common, _) = marks::places(cwd)?;
+/// Why [`pool`] found none: `cwd` is in no git repository, or git did not start (462 T640: under a shim failing every 300th start,
+/// 18 refusals of 8 lane runs read a start that failed as "not in a git repository", observed 2026-12-01).
+#[derive(Debug)]
+pub(crate) enum NoPool {
+    NotARepo,
+    NoStart(String),
+}
+
+impl NoPool {
+    /// A command's refusal for a git that did not start; none for no repository, where the command has nothing to refuse.
+    pub(crate) fn refusal(&self, verb: &str) -> Option<Reply> {
+        matches!(self, NoPool::NoStart(_)).then(|| refused(format!("{verb}: {self}\n")))
+    }
+}
+
+impl std::fmt::Display for NoPool {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            NoPool::NotARepo => f.write_str("not in a git repository"),
+            NoPool::NoStart(e) => write!(f, "git did not start ({e}) - run it again"),
+        }
+    }
+}
+
+/// A start's error as [`NoPool`]'s.
+fn no_start(e: &std::io::Error) -> NoPool {
+    NoPool::NoStart(e.to_string())
+}
+
+/// `marks::places` started through the retried start (`l7r_shared::spawn`): the common directory and the top, or why there are none.
+pub(crate) fn places(cwd: &Path) -> Result<(PathBuf, PathBuf), NoPool> {
+    let at = l7r_gate_core::spawn::output(&mut marks::places_ask(cwd)).map_err(|e| no_start(&e))?;
+    marks::places_of(&at).ok_or(NoPool::NotARepo)
+}
+
+/// The pool `cwd` is in: its common directory ([`places`]), the clone and its HEAD.
+pub(crate) fn pool(cwd: &Path) -> Result<Pool, NoPool> {
+    let (common, _) = places(cwd)?;
     let clone = marks::main_top(&common);
-    let head = text(&git(&clone, &["rev-parse", "HEAD"]).1);
-    Some(Pool {
+    let head = text(
+        &crate::git_out(&clone, &["rev-parse", "HEAD"])
+            .map_err(|e| no_start(&e))?
+            .stdout,
+    );
+    Ok(Pool {
         common,
         clone,
         head,
@@ -671,17 +711,20 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 pub(crate) fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let landed = arg(0) == "landed";
-    let Some(p) = pool(cwd) else {
-        let why = "builder-tree: not in a git repository\n";
-        return if landed {
-            reply(
-                String::new(),
-                format!("builder-tree: the release failed - the landing stands: {why}"),
-                0,
-            )
-        } else {
-            refused(why.to_owned())
-        };
+    let p = match pool(cwd) {
+        Ok(p) => p,
+        Err(no) => {
+            let why = format!("builder-tree: {no}\n");
+            return if landed {
+                reply(
+                    String::new(),
+                    format!("builder-tree: the release failed - the landing stands: {why}"),
+                    0,
+                )
+            } else {
+                refused(why)
+            };
+        }
     };
     // a hold that named no feature would be read by no handout's freeing step and wait on a hand release (the plan review, 2026-11-26)
     let unnamed = |tasks: &str, feature: &str| !tasks.is_empty() && feature_key(feature).is_empty();
