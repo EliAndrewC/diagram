@@ -310,3 +310,4 @@ Empty - no Constitution Check gate is violated.
 - 2026-12-01, round 1: CHANGES REQUIRED, 4 items (PE1 and PE2 excepted, spec-cycled; reviewers read the driver drawing; M1-M3 restored after re-roll; one pool run per wave), applied.
 - 2026-12-01, round 2: CHANGES REQUIRED, 2 items (PE1's row half ruled round 2; a read creek-mouth gap fixed here), applied.
 - 2026-12-01, round 3: CHANGES REQUIRED, 2 items (research exception limited to end-only fix; mechanism restored to deferral wording), applied.
+- 2026-12-01, round 4: FAITHFUL.
