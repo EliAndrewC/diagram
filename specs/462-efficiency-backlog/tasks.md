@@ -29,9 +29,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
 
 ## Tasks
 
-- [ ] T637 [bugfix] flaky lane test runner::run::tests::snapshot::alone::a_gate_the_tree_s_lock_refused_is_waited_out_and_the_same_candidate_gated_again_and_landed (rust/gate/crates/lane/src/runner/run/tests/snapshot/alone.rs:369): red 2 of 16 whole-crate runs at 4 copies at once (2026-12-01, T635's stress loop) - left Err('make done was refused by the lane's tree's gate lock ... no live gate holds it now ... (pid 1, ...)'), right Ok(true): the fixture's gate holder (pid 1) read as dead under load
-      research: rendering
 - [ ] T647 git starts still unretried and read-as-empty after T640: 16 Command::new("git") starts in rust/guard/shared/src (14 files; T640 routed only speckit::marks::places and speckit::tasks::all_text_at through l7r_shared::spawn), and the task crate's lib.rs git and builder_done.rs git callers that read stdout alone (a start whose 3 tries all failed reads as empty output, though the code is None or ok false); give stdout readers the start's error (lib.rs git_out) where an empty answer steers a write, observed 2026-12-01, method: grep
-      research: rendering
-- [ ] T648 [bugfix] 462 T641's task line is open again in tasks.md on staging (line 42) though ticked in tasks-done.md (line 479): repair r105's re-hand of T637 (95972648e6) carried its older base's open T641 box, so the correctness tier refuses every snapshot ('task id T641 is on two task lines'). Remove the open line and its indented lines, keeping the ticked one; and file in 468 why a re-hand's carry can revive a box a later landing ticked (the carry should take staging's tasks.md, not its base's)
       research: rendering
