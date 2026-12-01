@@ -1,0 +1,20 @@
+lane-54: before 3 after 3 mended 0 new 0
+   left   case_sensitive_file_extension_comparisons     gate/crates/lane/src/runner/run/spec_taken.rs:76 applicability=['MaybeIncorrect']
+   left   format_collect                                gate/crates/land/src/land/pull_archive/tests.rs:142 applicability=['none']
+   left   format_collect                                gate/crates/land/src/land/pull_archive/tests.rs:146 applicability=['none']
+lane-64: before 3 after 3 mended 0 new 0
+   left   format_push_string                            gate/crates/land/src/land/file_staged.rs:302 applicability=['none']
+   left   needless_pass_by_value                        gate/crates/checks/src/checks/spec_lint.rs:762 applicability=['Unspecified']
+   left   similar_names                                 gate/crates/land/src/land/hand_in/tests/staged.rs:375 applicability=['none']
+lane-65: before 1 after 1 mended 0 new 0
+   left   format_collect                                gate/crates/task/src/builder_brief.rs:503 applicability=['none']
+lane-69: before 3 after 2 mended 1 new 0
+   MENDED manual_repeat_n                               gate/crates/cohort/src/push/tests.rs:349 applicability=['MachineApplicable']
+   left   needless_range_loop                           gate/crates/lane/src/attribute.rs:630 applicability=['HasPlaceholders']
+   left   similar_names                                 gate/crates/cohort/src/push/tests.rs:342 applicability=['none']
+lane-70: before 4 after 3 mended 1 new 0
+   MENDED manual_repeat_n                               gate/crates/cohort/src/push/tests.rs:349 applicability=['MachineApplicable']
+   left   needless_range_loop                           gate/crates/lane/src/attribute.rs:630 applicability=['HasPlaceholders']
+   left   similar_names                                 gate/crates/cohort/src/push/tests.rs:342 applicability=['none']
+   left   similar_names                                 gate/crates/lane/src/runner/run/unowned/tests.rs:13 applicability=['none']
+TOTAL: before 14 after 12 mended 2
