@@ -35,6 +35,10 @@
 //! entry, `why` `hold`, naming the held change, the rows and the commands they name (its `batch` `hold-<the first batch it ended>`, so
 //! the writer files it once), and the coordinator's one line - no `eject` line: the held change failed nothing and stays in the chain.
 //!
+//! A DEVELOP AHEAD OF MAIN BY FILINGS ALONE (464 T159, [`filings`]): a snapshot holding no change - only `make file-staged` commits,
+//! take-main merges and session entries - is a FILINGS batch, main fast-forwarded to it with no gate and no tier review, so the runner
+//! never idles with such a develop ahead of main; one holding engine code or an integrate repair with no change is said once.
+//!
 //! ORIGIN BATCHES FIRST: a hand-in whose `done` line names a base other than `staged` (or none, a hand-in from before 461 T133) is
 //! landed by the `origin` setting's batch, which the step forms first ([`at_origin`]); a build half's (`start`, kept off `staging`) is
 //! neither's - its closing half's hand-in supersedes it.
@@ -55,6 +59,7 @@ use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Attempt, Lane};
 
+mod filings;
 pub(in crate::runner::run) mod red;
 pub(crate) mod review;
 use crate::log::{self, Batch, HandIn};
@@ -69,6 +74,8 @@ pub const HOLD_WAIT_S: f64 = 3600.0;
 /// task's: the first pass alone reads whether a row still refuses, and it runs before the gate, so each recheck costs a pass, not a
 /// gate - 12 an hour to [`HOLD_WAIT_S`]).
 pub const HOLD_RECHECK_S: f64 = 300.0;
+/// The `batch` line's field of a filings batch: the commits it fast-forwards onto main (464 T159).
+pub const FILINGS: &str = "filings";
 /// The `why` of a hold's `integrate` entry.
 pub const WHY_HOLD: &str = "hold";
 
@@ -243,7 +250,11 @@ pub(super) fn step(
         return Ok(false);
     };
     let changes = of_snapshot(&clone, &d, hand_ins, all, on_main, lane);
-    if changes.is_empty() || quiet(l, lane, &d) {
+    // NO CHANGE FOR MAIN (464 T159, [`filings`]): a develop ahead of main by filings alone is fast-forwarded onto it
+    if changes.is_empty() {
+        return filings::step(l, &d, lane);
+    }
+    if quiet(l, lane, &d) {
         return Ok(false);
     }
     let id = batch::next_id(lane);

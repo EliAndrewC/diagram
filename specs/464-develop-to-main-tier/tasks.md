@@ -29,3 +29,5 @@ among themselves map so: 461 T138 is T01, T139 is T02, T140 is T03, T141 is T04,
       research: rendering
 - [ ] T161 [bugfix] the direct route (461 T232/T233) ticks a blocking hand-in that built a round arbiter's tooling fix only by refusing it ('the round arbiter's tooling fix is open') - 464 T158 built ask:lane-43-end's fix and reached main by check-360's direct route at ~02:40Z 2026-12-01, but its tick waits for a lane landing to settle the fix in a tick commit: let the direct route's tick settle a pending arbiter fix its hand-in names (ARBITER_FIX= or the fix recorded by make arbiter-fix-done LANDING=)
       research: rendering
+- [ ] T162 [bugfix] a develop ahead of main by an integrate repair alone (snapshot::review_only, no hand-in) forms no batch: 464 T159's filings route (rust/gate/crates/lane/src/runner/run/snapshot/filings.rs) only says it once (owed why filings-held) and the runner can still idle with develop ahead - land such a snapshot through the tier review (a batch of no change but its review_only commits), or the direct route once reviewed (found by 464 T159)
+      research: rendering
