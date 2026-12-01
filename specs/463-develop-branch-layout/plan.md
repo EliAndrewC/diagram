@@ -29,10 +29,10 @@ three kinds of step, in this order:
    removed, the clone parked, and last the park deleted.
 
 **The sizing.** A builder's brief is one task, at most three jobs (`CLAUDE.md`), and a task past about three files is split
-(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 141 code files and 230 test files
-that hold the old shape, so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
-those files' own tests) and at most three jobs, each tagged `research: rendering` (tooling). The units of a step are independent
-of one another and run in the pool at once, beside the ten open bug fixes (466's request). Steps 7, 8, 12 and 13 are operations
+(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 141 code files and about 230 test
+files that hold the old shape, so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
+those files' own tests) and at most three jobs, each tagged `research: rendering` (tooling). The units of a step run in the pool at once,
+but for the chains a step names (units of one module, which share a suite, land in order), beside the ten open bug fixes (466's request). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
 **The one pause.** The cutover (step 8) is the only step that stops anything: handouts pause until the old pool's trees are free
@@ -116,7 +116,8 @@ scratch world first (step 6) and on the live layout second (steps 7, 8, 12, 13),
   under `/diagram/.worktrees/`, the coordinator's named `coordinator`; (b) D1 - the coordinator's tree detached, not on `develop`;
   (c) D2 - FR-004's "a guard and the layout it guards change in the same step" met by construction: every guard and tool reads the
   layout from one record (the registry), so the cutover changes the record and they follow at once; where a guard's rule itself
-  changes (H2's name routing, B3's task branches in step 9), the rule and its layout land in one unit or one hand-in; (d) D4 - the
+  changes (H2's name routing, B3's task branches in step 9), the rule and its layout land in one unit or come into force by
+  one switch (`hand-in-ref`); (d) D4 - the
   builders' trees made anew off `/diagram`, their caches cold and counted, where keeping the old paths would keep the session's
   name in every tree; (e) D5 - "No feature branches" (the GM 2026-07-27) stands for a session; only the pool's handout makes a task
   branch; (f) D7 - the cutover waits for the old pool's trees to be free, US3's "or the move waits for it", and is the one pause
@@ -169,8 +170,8 @@ lives in one file, and step 11 deletes its old arm there.
 ### D3 - the registry names the coordinator's tree
 
 `builder-pool.json` gains a third reserved holder, `coordinator` (beside `lane` and `check`, 461 D1 and D20): never free, never
-handed out, outside the cap, kept by the sweep. Unit L0 registers today's clone root under it (one write of the registry, no
-tree moved); step 8 rewrites it to `/diagram/.worktrees/coordinator`. The guard's name routing (`Session::clone_dir`, unit G1)
+handed out, outside the cap, kept by the sweep. No entry is written before step 8, which writes it as
+`/diagram/.worktrees/coordinator`; until then the fallback (the common directory's parent) answers today's clone. The guard's name routing (`Session::clone_dir`, unit G1)
 answers the registry's coordinator tree first and the claim map (`.clones/.session-clones/<id>`) only where the registry has
 none, so a session needs no particular name once step 8 has run (US1).
 
@@ -198,7 +199,8 @@ branch is deleted where the done ref is deleted today: at the carry's verified e
 the refs `make builder-done` kept), when the work is in the history it was carried onto or returned as a repair. The builder's own
 commit is then reachable from no ref, as a done commit is today - the hand-in is a new application of its diff (461 plan D3),
 so the work is on `main`, not that commit. The switch-record knob `hand-in-ref` (`branch` | `done-ref`, added to
-`tiers.rs`'s `KNOBS`, set by `make tiers SET=hand-in-ref=<value> REASON="<why>"`, default `branch` from step 9) is the rollback:
+`tiers.rs`'s `KNOBS`, set by `make tiers SET=hand-in-ref=<value> REASON="<why>"`; it lands at `done-ref` and is set to
+`branch` once step 9's units have landed) is the rollback:
 `done-ref` returns the handout to today's form, and the reader of both stays. The no-branch guard allows a `task/` branch made
 by the handout's own command and keeps refusing a branch a session makes by hand (`NO_BRANCH_OK` still its escape): "No feature
 branches" (the GM 2026-07-27) is a session's rule and stands. Label: the easier route; the knob is a switch, with no number to
@@ -277,33 +279,37 @@ built from `develop` within minutes (464 T62).
 
 ### Step 2 - the resolver, and the guard on it (D2, D3)
 
-- **Precondition**: step 1 landed. L0 first; the other units after L0 lands, all at once.
-- **Unit L0**: `layout.rs` with its tests in both shapes; the reserved holder `coordinator` in `builder_pool.rs`'s holders; the
-  registry entry for today's clone written.
+- **Precondition**: step 1 landed. L0 first; the other units after L0 lands, at once but for one chain: H3, H13, H14 (the
+  sweep, one suite) land in that order.
+- **Unit L0**: `layout.rs` with its tests in both shapes, and the reserved holder `coordinator` among the registry's holders. It
+  writes no entry: until step 8 writes one, the resolver's fallback (the common directory's parent) answers today's clone.
 - **Units** (each: its files' derivations switched to the resolver, their tests' new-shape cases red first; at most three files); `shared/` is `rust/guard/shared/src/`, `guards/` is `rust/guard/src/guards/`, and step 3's paths start at
-  `rust/gate/crates/`; `scratch_sweep_hooks/sweep/trees/fixture.rs` goes with H3 as `trees.rs`'s test fixture):
+  `rust/gate/crates/`):
 
   - **G1**: `shared/session.rs`, `shared/tiers.rs`
-  - **G2**: `shared/builder_pool.rs`, `shared/builder_queue.rs`, `shared/builder_queue/facts.rs`
+  - **G2**: `shared/builder_pool.rs`
   - **G3**: `shared/tree.rs`, `shared/tree/verdict.rs`, `shared/tree/written.rs`
-  - **G4**: `shared/builder_queue/policy.rs`, `shared/checks.rs`, `shared/consulted.rs`
+  - **G4**: `shared/builder_queue.rs`, `shared/builder_queue/facts.rs`, `shared/builder_queue/policy.rs`
   - **G5**: `shared/guards/event_log_hooks.rs`, `shared/guards/event_log_hooks/fields.rs`, `shared/guards/set_down_hooks.rs`
   - **G6**: `shared/lane_wake.rs`, `shared/parked.rs`, `shared/records.rs`
-  - **G7**: `shared/usage.rs`
+  - **G7**: `shared/checks.rs`, `shared/consulted.rs`, `shared/usage.rs`
   - **H1**: `guards/main_tree_hooks.rs`, `guards/no_branch_hooks.rs`
   - **H2**: `guards/clone_sync_hooks.rs`, `guards/clone_sync_hooks/settings.rs`
-  - **H3**: `guards/builder_pool_hooks.rs`, `guards/scratch_sweep_hooks/sweep/trees.rs`, `guards/scratch_sweep_hooks/sweep/evict.rs`
+  - **H3**: `guards/builder_pool_hooks.rs`, `guards/scratch_sweep_hooks/sweep/evict.rs`, `guards/scratch_sweep_hooks/sweep/cargo.rs` -
+    the sweep keeps the trees and caches `/diagram`'s registry names, as it keeps the clone's (`evict.rs`'s `kept` and `active`
+    read the registries under `.clones/` only today), so step 7's warm caches are not taken before step 8
   - **H4**: `guards/agent_model_hooks.rs`, `guards/archive_first_hooks.rs`, `guards/blocked_fetch_hooks.rs`
   - **H5**: `guards/builder_brief_hooks.rs`, `guards/builder_stop_hooks.rs`, `guards/case_tables/repo_safety.rs`
   - **H6**: `guards/check_bundle_hooks.rs`, `guards/context_cap_hooks.rs`, `guards/coordinator_hooks.rs`
   - **H7**: `guards/engine_freeze_hooks.rs`, `guards/escalation_hooks.rs`, `guards/escalation_hooks/promise/defer.rs`
   - **H8**: `guards/finished_run_hooks.rs`, `guards/finished_run_hooks/runs.rs`, `guards/gate_write_hooks.rs`
   - **H9**: `guards/gm_tree_hooks.rs`, `guards/guard_file_hooks.rs`, `guards/idle_tests_hooks.rs`
-  - **H10**: `guards/measure_hooks.rs`, `guards/new_file_hooks.rs`, `guards/pair_hooks.rs`
-  - **H11**: `guards/pair_hooks/dropped.rs`, `guards/phase_source_hooks.rs`, `guards/pool_idle_hooks.rs`
+  - **H10**: `guards/pair_hooks.rs`, `guards/pair_hooks/dropped.rs`, `guards/measure_hooks.rs`
+  - **H11**: `guards/new_file_hooks.rs`, `guards/phase_source_hooks.rs`, `guards/pool_idle_hooks.rs`
   - **H12**: `guards/readme_hooks.rs`, `guards/research_switch_hooks.rs`, `guards/review_round_hooks.rs`
-  - **H13**: `guards/scratch_sweep_hooks.rs`, `guards/scratch_sweep_hooks/disk.rs`, `guards/scratch_sweep_hooks/disk/audit.rs`
-  - **H14**: `guards/scratch_sweep_hooks/sweep/cargo.rs`, `guards/scratch_sweep_hooks/sweep/leftovers.rs`, `guards/stall_watchdog_hooks/pass.rs`
+  - **H13**: `guards/scratch_sweep_hooks.rs`, `guards/scratch_sweep_hooks/sweep/trees.rs` (with its test fixture
+    `sweep/trees/fixture.rs`), `guards/scratch_sweep_hooks/sweep/leftovers.rs`
+  - **H14**: `guards/scratch_sweep_hooks/disk.rs`, `guards/scratch_sweep_hooks/disk/audit.rs`, `guards/stall_watchdog_hooks/pass.rs`
   - **H15**: `guards/workflow_hooks.rs`, `rust/guard/src/suite_tools/messages/worst.rs`
 
 - **Verification**: `make rust-test CRATE=rust/guard` and each unit's guard suites (`tests/hooks/test-<guard>.sh`), against step
@@ -312,7 +318,8 @@ built from `develop` within minutes (464 T62).
 
 ### Step 3 - the resolver in the gate's crates
 
-- **Precondition**: L0 landed (the units need no other unit of step 2).
+- **Precondition**: L0 landed (the units need no other unit of step 2). One chain: T10, T11, T12 (the lane's `runner/run`,
+  one test module) land in that order.
 - **Units** (as step 2's):
 
   - **T1**: `arbiter/src/arbiter/home.rs`, `archive/src/store.rs`, `author/src/claim.rs`
@@ -335,11 +342,11 @@ built from `develop` within minutes (464 T62).
   - **T18**: `pages/src/research_claims.rs`, `pages/src/runner.rs`, `pages/src/runner/work.rs`
   - **T19**: `plan/src/plan/approach.rs`, `pool/src/maps.rs`
   - **T20**: `record/src/record/reserve.rs`, `record/src/record/sources.rs`
-  - **T21**: `reviews/src/reviews/gm_review/listing.rs`, `reviews/src/reviews/ledger_passes/trace.rs`, `reviews/src/reviews/owed.rs`
-  - **T22**: `reviews/src/reviews/owed/discharged.rs`, `reviews/src/reviews/snapshot.rs`
-  - **T23**: `task/src/builder_done.rs`, `task/src/builder_done/whole.rs`, `task/src/builder_tree.rs`
-  - **T24**: `task/src/builder_tree/standing.rs`, `task/src/set_down.rs`, `task/src/task_add.rs`
-  - **T25**: `task/src/task_add/held.rs`, `task/src/task_add/released.rs`
+  - **T21**: `reviews/src/reviews/gm_review/listing.rs`, `reviews/src/reviews/ledger_passes/trace.rs`, `reviews/src/reviews/snapshot.rs`
+  - **T22**: `reviews/src/reviews/owed.rs`, `reviews/src/reviews/owed/discharged.rs`
+  - **T23**: `task/src/builder_tree.rs`, `task/src/builder_tree/standing.rs`, `task/src/set_down.rs`
+  - **T24**: `task/src/builder_done.rs`, `task/src/builder_done/whole.rs`
+  - **T25**: `task/src/task_add.rs`, `task/src/task_add/held.rs`, `task/src/task_add/released.rs`
   - **T26**: `tree/src/stamp.rs`, `tree/src/state.rs`
   - **T27**: `trials/src/measure/model_trial.rs`, `trials/src/measure/model_trial/case.rs`, `trials/src/measure/popup_rounds.rs`
 
@@ -389,7 +396,7 @@ built from `develop` within minutes (464 T62).
 
 ### Step 7 - the move, part 1: the new trees made and warmed (one unit, additive)
 
-- **Precondition**: step 6 landed; S1's `.gitignore` line on `main`; `make layout-check` clean for `trees`; the record's line
+- **Precondition**: step 6 landed; S1's `.gitignore` line and H3's sweep rule (the new trees' caches kept) on `main`; `make layout-check` clean for `trees`; the record's line
   stating each tree's expected cold builds and disk (D4) landed first.
 - **Unit V1** (three jobs): (1) `make layout-move STEP=trees`: `/diagram/.worktrees/{coordinator,b1..b6,check,land,review}` made
   off `/diagram`, detached at `origin/main`, written in `/diagram`'s registry, which no tool reads yet; (2) each warmed in turn
@@ -425,8 +432,10 @@ built from `develop` within minutes (464 T62).
 - **Unit B2**: the readers - the hand-in, the correctness tier and the lane read the branch and still the done refs; the carry
   deletes the branch where it deletes the done ref (`land/src/land/carry.rs`, `lane/src/runner/run/bring.rs`,
   `shared/builder_queue.rs`'s `DONE_REFS` readers).
-- **Unit B3**: `no_branch_hooks.rs` allows the handout's own `task/` branch and refuses a hand-made one, its suite red first -
-  the guard and the layout it guards landed with B1 as one hand-in (B1's handout does not run until B3's rule stands).
+- **Unit B3**: `no_branch_hooks.rs` allows the handout's own `task/` branch and refuses a hand-made one, its suite red first.
+- **Order**: B2, then B3, then B1, each landing alone; B1 adds `hand-in-ref` at `done-ref`, so no task branch is made until
+  `make tiers SET=hand-in-ref=branch REASON="<why>"` after all three have landed - the guard's rule (B3) and the layout it
+  guards (the branches) in force from the one switch.
 - **Verification**: the task, land and lane crates' tests red first; `tests/hooks/test-no-branch-hooks.sh`; E1's world run with
   branches; the next real hand-in lands from a task branch.
 - **Pipeline after**: builders on task branches. **Rollback**: `make tiers SET=hand-in-ref=done-ref REASON="<why>"`, then a revert
@@ -457,12 +466,13 @@ built from `develop` within minutes (464 T62).
 
 - **Precondition**: step 10 landed; nothing has read the clone since step 8 (the guard's and the lane's logs show no path in it),
   shown by `make layout-check`.
-- **Unit R0**: `layout.rs`'s old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming the
-  migration), with their old-shape cases.
 - **Units R-G1 to R-G7, R-H1 to R-H15, R-T1 to R-T27, R-S1 to R-S5**: one for each unit of steps 2 to 4, the same files: their
   old-shape test cases removed and their test worlds built in the new shape.
 - **Units R-X1 to R-X11**: the tests no unit owns - `tests/hooks/` (28 files that build an old-shaped world, by suite, three to a
   unit) and `tests/tooling/` (3).
+- **Unit R0, LAST**: `layout.rs`'s old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming
+  the migration), with their old-shape cases. It lands only after every other unit of the step, since until then the old-shape
+  worlds those units move still need the old arm; each unit before it lands green because the resolver still answers both.
 - **Verification**: the narrow census finds only the files step 1 classed history; every suite green against step 1's counts.
 - **Pipeline after**: unchanged. **Rollback**: a revert (step 8's restore then works again).
 
@@ -477,7 +487,8 @@ built from `develop` within minutes (464 T62).
 - **Verification**: `git -C /diagram worktree list` the whole layout; `git -C /diagram status --porcelain` empty, on `main`; a
   hand-in lands after.
 - **Pipeline after**: the new layout alone (SC-002). **Rollback**: `make layout-restore STEP=park` puts the parked `.git` back and
-  re-makes the old worktrees at their commits (cold caches, counted).
+  re-makes the old worktrees at their commits (cold caches, counted); the tools read the old shape again only once step 11's
+  units are reverted too (R0 first), and step 8's restore after that.
 
 ### Step 13 - the park deleted (one unit; the point of no return)
 
@@ -535,11 +546,19 @@ git grep -l -E '\.clones|session[ _-]clones?|clone_dir|clone_of|clones_dir|no_br
 ```
 
 **The narrow census** - the old shape only, without the names that stay (`hand_in_base`, `no_branch`, `sync-with-main`, ...):
-the target steps 10 and 11 bring to "history only". 436 files on 2026-12-01 (observed, method: the command, `| wc -l`); its code
-lines (comments and test files left out) are the 141 files of the units of steps 2 to 4:
+the target steps 10 and 11 bring to "history only". 436 files on 2026-12-01 (observed, method: the command, `| wc -l`); the code
+files among them are the units of steps 2 to 4, by the third command below:
 
 ```sh
 git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
+```
+
+**The code files** - the narrow pattern over the Rust, the scripts and the Makefile, test files and comment lines left out:
+141 files on 2026-12-01 (observed, method: the command, `| wc -l`), the units' files above. The test files that hold the old
+shape, about 230 (observed 2026-12-01, the same pattern over the test paths alone), are step 1's to recount by unit:
+
+```sh
+git grep -n -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE|linked worktree' -- 'rust/**/*.rs' 'scripts/**' Makefile | grep -vE '^[^:]*((^|/)tests?(/|\.rs:)|_tests\.rs:|/tests/|/fixtures/|testkit)' | grep -vE '^[^:]+:[0-9]+:\s*(//|#)' | cut -d: -f1 | sort -u
 ```
 
 The wide census, 677 files (observed 2026-12-01, method: the command, `| wc -l`): `rust/guard/src` 114, `rust/gate/crates/lane`
