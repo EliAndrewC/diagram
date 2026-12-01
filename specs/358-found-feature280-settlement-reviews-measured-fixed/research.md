@@ -18,11 +18,31 @@ rice), crop mulberry; 7 rows to the bank, at offsets 3.135, 9.404, 15.673, 21.94
 `a`), measured from the parcel side's line: 230 figures over the 22 ponds, range 43.884 to 43.884 ft
 (observed 2026-12-01, method: T01's throwaway test), median 43.884, against the inset 43.884 - the bank is the inset on every straight run, long sides and
 short alike (each pond's range, median and each side's two figures, marked long or short, are in the run's output,
-`measure/t01-kuwabata-output.txt`). Off by more than `1 ft`: none.
+`measure/t01-kuwabata-output.txt`). Off by more than `1 ft`: none. Those 230 are T01's run, without pond 12 side 1's meeting
+point; with it (below), 232 figures, the same range and median.
 
 - **No straight run (E2, named, not excepted):** one side, pond 12 side 1 (a short side, 113.5 ft,
   observed 2026-12-01, method: T01's throwaway test): its two corners' rounding
-  arcs meet. Its corner 2 is a reflex corner (215.3 degrees).
+  arcs meet. Its corner 2 is a reflex corner (215.3 degrees). T01's test skipped that meeting point (its `dist(a, b) < 1e-6`
+  branch ends in `continue`) and so gave it no figure.
+- **The meeting point, measured 2026-12-01 (358 T04, the spec's E3 ruling of round 3):** its distance from parcel side 1's line
+  is 43.884 ft, against the inset 43.884 ft (observed 2026-12-01, method: T01's throwaway test, restored from the source below
+  with one change, its `dist(a, b) < 1e-6` branch no longer ending in `continue`, so the meeting point falls through to
+  `line_dist` as both ends of a straight run of no length and into the closing test; run at commit `1db53554c8`, where
+  `rust/phases` and `pool/hamlets/kuwabata` are as at `6619053eae`, and removed again). Off by more than `1 ft`: no. Its
+  output differs from `measure/t01-kuwabata-output.txt` in two lines only:
+
+  ```text
+  pond 12 (fry, 6 corners): range 43.884..43.884, median 43.884 (inset 43.884); s0[long 228.7]: 43.884 43.884; s1[short 113.5]: no straight run, its meeting point: s1[short 113.5]: 43.884 43.884; s2[long 175.3]: 43.884 43.884; s3[long 190.1]: 43.884 43.884; s4[short 155.1]: 43.884 43.884; s5[short 95.0]: 43.884 43.884;
+  M1 judged (offset ponds): 232 figures, range 43.884..43.884, median 43.884; off by > 1 ft: 0 []; least ponds (PE1): 0 []; sides with no straight run: 1 ["pond 12 side 1 (short, 113.5 ft)"]
+  ```
+
+  The changed branch, in place of the source's three lines from `let _ = write!(each, ...` to the closing brace:
+
+  ```rust
+                      let _ = write!(each, " s{i}[{class} {:.1}]: no straight run, its meeting point:", lens[i]);
+                  }
+  ```
 
 **M2, the mulberry rows.** 24,658 crowns, each assigned to the pond whose parcel holds it (none unassigned).
 
@@ -43,9 +63,11 @@ refuses, with the offsets above): **0**; crowns within `0.1 ft` of a parcel's li
 PE1's branch is empty on Kuwabata.
 
 **The closing test (D2, `1 ft`, GUESS):** no offset pond's bank and no drawn row is more than `1 ft` from its inset or offset on
-a straight run, PE1 excepting nothing. **FR-003 is gone on Kuwabata by the closing test.** The 17 crowns at two reflex corners
-stand farther than their offset from the corner point only, each on its offset from its own side's line; whether they bear on
-FR-003 is T04's to carry into the spec.
+a straight run, PE1 excepting nothing. T01's run gave that from 230 figures, without pond 12 side 1's meeting point; T04's run
+took the meeting point in, 232 figures, none more than `1 ft` from the inset. **FR-003 is gone on Kuwabata by the closing test,
+the meeting point included.** The 17 crowns at two reflex corners
+stand farther than their offset from the corner point only, each on its offset from its own side's line; the spec's E3 (ruled
+legitimate in round 3) stands them outside the closing test, judged from their own side's line.
 
 ## R2: FR-006 on Kuwabata, re-measured (M3; 2026-12-01, 358 T01)
 

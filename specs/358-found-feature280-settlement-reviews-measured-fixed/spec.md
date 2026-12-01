@@ -123,14 +123,23 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   where a bank is wider by construction. Only each corner's rounding arc, as drawn, is excepted, and the least ponds and the
   rows on the parcel's line PE1 names, and the crowns at a parcel's reflex corners E3 names, judged from their own side's line
   (the Exceptions section). Every side's straight run, the
-  ends included, is measured against the inset. A side with no straight run is reported by name, not excepted.
-  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R1, at commit `6619053eae`; method: a throwaway
+  ends included, is measured against the inset. A side with no straight run is reported by name, not excepted: where its two
+  corners' arcs meet, the meeting point is both ends of a straight run of no length, measured against the inset like every
+  other run's ends (E3's ruling, round 3).
+  - **Re-measured 2026-12-01: closed, nothing built** (358 T01, `research.md` R1, at commit `6619053eae`, and pond 12 side 1's
+    meeting point by 358 T04, R1, at commit `1db53554c8`; method: a throwaway
     test rolling Kuwabata's spec through `driver::roll` and reading the polder stage, the roll's `ink_classes` checked equal to
     the record of 2026-11-28, its source pasted whole in R2, its output in `measure/t01-kuwabata-output.txt`).
-    - The bank: 230 figures, both ends of every side's straight run on all 22 ponds, each 43.884 ft against the inset of
-      43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's throwaway test). None is more than `1 ft` from
-      the inset. Pond 12 side 1 (a short side, 113.5 ft, observed 2026-12-01, method: T01's throwaway test) has no straight
-      run, its two corners' arcs meeting: reported here by name (E2), and how it stands to the closing test is E3.
+    - The bank: 232 figures, both ends of every side's straight run on all 22 ponds, pond 12 side 1's run of no length
+      included, each 43.884 ft against the inset of 43.884 ft, long sides and short alike (observed 2026-12-01, method: T01's
+      throwaway test, the meeting point's branch changed as below). None is more than `1 ft` from the inset.
+    - Pond 12 side 1 (a short side, 113.5 ft, observed 2026-12-01, method: T01's throwaway test) has no straight run, its two
+      corners' arcs meeting at one point on the water's side: reported here by name (E2). T01's test skipped that point (its
+      `dist(a, b) < 1e-6` branch, `continue`) and gave it no figure, so it was measured again (E3's ruling, round 3): its
+      distance from parcel side 1's line is 43.884 ft against the inset of 43.884 ft (observed 2026-12-01, method: T01's
+      throwaway test restored from R2's pasted source, that branch falling through to `line_dist` instead of `continue`, run at
+      commit `1db53554c8` and removed; the change and its output in `research.md` R1). It is taken into the closing test and is
+      within `1 ft` of the inset, so FR-003 closes with it.
     - The rows: today's rows are crowns stationed along an offset ring, not drawn loops, so each crown is measured against its
       row's offset (plan M2's reading of "each mulberry row loop", the drafter's, not the entry's). 24,540 crowns on a side's straight run, in 7 rows at offsets 3.135 to 40.750 ft, each row's range exactly its
       offset on long sides and short (observed 2026-12-01, method: T01's throwaway test); none is more than `1 ft` off. The
@@ -138,7 +147,7 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
       their row's offset from their own side's line (largest residual 0.000 ft, observed 2026-12-01, method: T01's throwaway
       test). Measured to the corner point, 17 of them stand more than `1 ft` farther than their offset, the bank wider there,
       never thinner: pond 8 corner 2, up to 3.962 ft, and pond 12 corner 2, up to 1.694 ft (observed 2026-12-01, method:
-      T01's throwaway test). How they stand to the closing test is E3.
+      T01's throwaway test). They stand outside the closing test, judged from their own side's line (E3, ruled legitimate).
     - PE1: 0 least ponds and 0 rows on the parcel's line (observed 2026-12-01, method: T01's throwaway test, asking
       `ponds::held` and `ponds::pushed_in` with the roll's inset and offsets). The closing rests on no PE1 exception.
 - **FR-006** (356, two ways meeting where the material changes; the polder ring's corner, live, as Today's engine
@@ -219,15 +228,19 @@ FR-001, FR-002, FR-004, FR-005, FR-007 to FR-010 and FR-013 are removed at the n
   and read by a `glyph-check` at 7x: a gap read is a defect, fixed in this work, deferred only where its fix is judged an
   overhaul and then with the measurement, the mechanism, the sketch and a named destination (plan M3); a gap no reader sees is not one, and the
   claim at `ditches` is restated to what is drawn (XIV). The creek mouths neither close nor build FR-006; the toes alone do.
-- **E3** (FR-003, the drafter's reading of the 2026-12-01 re-measurement, for `spec-fidelity` to rule on): FR-003's closing
-  test is read over each side's straight run, as FR-003 words its measure ("along each side"), so two things R1 records stand
-  outside it, each reported by name with its figures beside FR-003:
-  - a side with no straight run (pond 12 side 1) gives no figure to the closing test, E2 naming it and not excepting it;
-  - a mulberry crown at a parcel's reflex corner, its nearest point of the parcel's line the corner and not a side, is judged
-    by its distance from its own side's line, where every such crown stands on its row's offset; measured to the corner point
-    the 17 R1 names stand farther than their offset, the bank wider there and never thinner, the reverse of FR-003's "thin on
-    the long sides".
-  The simpler reading, the drafter's choice and not the entry's; ruled otherwise, FR-003's outcome is carried again.
+- **E3** (FR-003; the drafter's reading of the 2026-12-01 re-measurement, the simpler reading, the drafter's choice and not
+  the entry's; ruled legitimate by `spec-fidelity` in round 3, 2026-12-01, as narrowed here): a mulberry crown at a parcel's
+  reflex corner, its nearest point of the parcel's line the corner and not a side, is judged by its distance from its own
+  side's line, and stands outside FR-003's closing test, reported by name with its figures beside FR-003. Every such crown
+  stands on its row's offset from its own side's line (R1, largest residual 0.000 ft); measured to the corner point the 17
+  R1 names stand farther than their offset, never nearer. The ruling's grounds: FR-003 measures the bank and each row "along
+  each side", so the side's line is the plain reading and the corner point the measurement's own; and these crowns stand on
+  their offset and crowd nothing, so moving them would fix a difference, not a defect (the GM's definition of a defect,
+  2026-11-19, as the ruling cites it).
+  - **Not E3** (the same ruling, NOT LEGITIMATE): a side with no straight run (pond 12 side 1) is not excepted under E3 or
+    any other name. Its corners' arcs meet at one point, a straight run of no length, and FR-003 measures it as written; its
+    figure stands beside FR-003, 43.884 ft against the inset of 43.884 ft (observed 2026-12-01, method: T01's throwaway test,
+    its meeting point's branch changed as `research.md` R1 records).
 
 The first spec's E1 (an item in a parked stage neither built nor closed) is gone: the session confirmed the GM's 2026-11-21 ruling
 holds those items (2026-12-01), and they are held (the Held section).
@@ -358,3 +371,8 @@ builder's corner, which every polder map draws.
 - 2026-12-01, round 1: CHANGES REQUIRED, 2 items (live stages and the split's evidence; E2 bounded to rounding arcs), applied.
 - 2026-12-01, round 2: FAITHFUL.
 - 2026-12-01, round 1 (T02 and T04's pass): CHANGES REQUIRED, 1 item (E3's crowns in FR-003's exceptions), applied.
+- 2026-12-01, round 2 (T02 and T04's pass): FAITHFUL on the rest, E3 sent to an exception check.
+- 2026-12-01, round 3 (T02 and T04's pass, E3's exception check): (a) pond 12 side 1 without a figure NOT LEGITIMATE; (b)
+  reflex-corner crowns from their side's line LEGITIMATE; applied (E3 narrowed to (b), the meeting point owed).
+- 2026-12-01, round 4 (T02 and T04's pass): CHANGES REQUIRED, 2 items (measure the meeting point; R1's closing sentence), applied.
+- 2026-12-01, round 5 (T02 and T04's pass): FAITHFUL.
