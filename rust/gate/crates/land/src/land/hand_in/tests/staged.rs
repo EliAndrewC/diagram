@@ -344,6 +344,76 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     );
 }
 
+/// RED FIRST (462 T629): at `staged` the lint of the spec files the work touches is asked - `l7r-gate check spec-lint --touched <tree>`
+/// told the base the work was applied onto - and a finding (358 T05's and T01's unlabeled figures in `research.md`, 2026-12-01)
+/// refuses the hand-in, nothing committed, the finding and its fix said; a clean lint lands it. Before T629 the hand-in landed it and
+/// only the lane's push-checks found it.
+#[test]
+fn at_staged_a_spec_lint_finding_in_the_work_refuses_the_hand_in_with_its_fix() {
+    let lint = |tree: &Path| {
+        format!(
+            "{} check spec-lint --touched {}",
+            super::tool("gates/l7r-gate.sh"),
+            tree.display()
+        )
+    };
+    let at = |fx: &super::Fx, tree: &Path| {
+        let args = ["T1".to_owned(), "449".to_owned()];
+        let msg = "449 T1: the work\n\nDecisions: none";
+        run(&args, tree, msg, "", &Ok(Base::Staged), &|a| {
+            super::pass(&fx.land, a)
+        })
+    };
+    let (fx, tree) = super::at_hand_in("staged-spec-lint");
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    let base = git(&fx.root, &["rev-parse", "HEAD"]);
+    put(
+        &tree,
+        "specs/449-x/research.md",
+        "# R\n\nThe gate ran 40 s.\n",
+    );
+    let line = lint(&tree);
+    fx.answer(&line, "rc", "1");
+    fx.answer(
+        &line,
+        "out",
+        "specs/449-x/research.md:3: the figure '40 s' carries no `m:<key>`\n",
+    );
+    fx.answer(
+        &line,
+        "sh",
+        &format!(
+            "printf '%s' \"$L7R_DELTA_BASE\" > {}/told-base\n",
+            fx.stub.display()
+        ),
+    );
+    let said = at(&fx, &tree);
+    super::refused_by_the_first_pass(
+        &fx,
+        &said,
+        "specs/449-x/research.md:3: the figure '40 s' carries no `m:<key>`",
+    );
+    has(
+        &said.stderr,
+        "spec-lint found these in the spec files the work touches",
+    );
+    has(&said.stderr, "then run make builder-done again");
+    assert_eq!(
+        std::fs::read_to_string(fx.stub.join("told-base")).unwrap(),
+        base.trim()
+    );
+    // the figure labeled, the lint clean: the work lands on staging
+    fx.answer(&line, "rc", "0");
+    landed(&at(&fx, &tree));
+    // a lint that cannot be run refuses, never clears
+    let (fx, tree) = super::at_hand_in("staged-spec-lint-gone");
+    git(&fx.root, &["update-ref", STAGING, "HEAD"]);
+    std::fs::remove_file(fx.dir.join("tree/scripts/gates/l7r-gate.sh")).unwrap();
+    let said = at(&fx, &tree);
+    super::refused_by_the_first_pass(&fx, &said, "it could not be run: ");
+    has(&said.stderr, "run make builder-checks in");
+}
+
 #[test]
 fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base() {
     let (_dir, root, t01, t02) = two("staged-unplaced");

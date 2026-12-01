@@ -287,6 +287,10 @@ pub(super) fn pass(land: &Land, asked: &Asked) -> Vec<String> {
         land.cheap_refusals(&d, asked.tasks, asked.note, &at, None)
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
     };
+    // ...but the spec files' own lint over the work's delta, seconds, which the lane's push-checks would refuse it on (462 T629)
+    if asked.staged {
+        reasons.extend(spec_lint::refusal(land, asked));
+    }
     reasons.extend(record_refusal(asked));
     // ...and its message accounts for each task it names, completed or left open to a filed task (464 T69 (3))
     reasons.extend(completes::refusal(asked));
@@ -864,6 +868,7 @@ mod decisions;
 mod fixup;
 mod integrate;
 mod review_again;
+mod spec_lint;
 mod staged;
 
 #[cfg(test)]

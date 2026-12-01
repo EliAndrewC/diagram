@@ -548,3 +548,60 @@ fn a_lint_reads_each_file_once_flat_and_split() {
         assert!(counted.values().all(|n| *n == 1), "{counted:?}");
     }
 }
+
+/// RED FIRST (462 T629): `--touched ROOT` judges the WHOLE of each spec file the delta touches. A builder's base (develop, staging)
+/// may already hold another task's unlabeled figure in a research.md the work then edits and keeps it in: `--delta` subtracts it as
+/// the base's and says nothing, which is how 358 T03's tree ran clean over 11 findings the lane's push-checks then refused
+/// (2026-12-01). A file the work does not touch - another feature's research.md, or this feature's while the work edits only its
+/// tasks.md - is left alone.
+#[test]
+fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
+    let root = scratch("spec-lint-touched");
+    for n in ["200-ours", "201-other"] {
+        put(
+            &root,
+            &format!("specs/{n}/tasks.md"),
+            "- [ ] T01 do the thing (FR-001)\n",
+        );
+        put(&root, &format!("specs/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
+        put(
+            &root,
+            &format!("specs/{n}/research.md"),
+            "# R\n\nThe gate ran 40 s.\n",
+        );
+    }
+    git(&root, &["init", "-q", "-b", "main"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the base, its figures unlabeled"]);
+    let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
+    let top = root.display().to_string();
+    let at = |args: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || cli(&owned(args)));
+    // the work edits only ours' tasks.md: its research.md is not the work's
+    put(
+        &root,
+        "specs/200-ours/tasks.md",
+        "- [ ] T01 do the thing (FR-001)\n- [ ] T02 another (FR-001)\n",
+    );
+    assert_eq!(at(&["--touched", &top]).code, 0);
+    // the work edits ours' research.md and keeps the base's figure: --delta is silent, --touched names it, and not the other's
+    put(
+        &root,
+        "specs/200-ours/research.md",
+        "# R\n\nThe gate ran 40 s.\n\nA new paragraph.\n",
+    );
+    assert_eq!(at(&["--delta", &top]).code, 0);
+    let done = at(&["--touched", &top]);
+    assert_eq!(done.code, 1, "{}", done.stdout);
+    assert!(
+        done.stdout
+            .contains("200-ours/research.md:3: the figure '40 s' carries no `m:<key>`"),
+        "{}",
+        done.stdout
+    );
+    assert!(!done.stdout.contains("201-other"), "{}", done.stdout);
+    assert!(
+        done.stdout.contains("spec-lint: 1 finding(s)"),
+        "{}",
+        done.stdout
+    );
+}

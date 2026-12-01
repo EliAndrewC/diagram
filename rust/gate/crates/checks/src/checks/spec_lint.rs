@@ -526,9 +526,9 @@ fn at_base(root: &Path, base: &str, spec_dir: &Path) -> Option<Vec<String>> {
     Some(found)
 }
 
-/// Every `specs/NNN-*/` the delta against the merge base touches, untracked ones too; at a hand-in, the delta against the base it
-/// names (`l7r_gate_core::delta_base`, 461 T37).
-fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
+/// Every file under `specs/` the delta against the merge base touches, untracked ones too, relative to the tree's top; at a hand-in,
+/// the delta against the base it names (`l7r_gate_core::delta_base`, 461 T37).
+fn touched_spec_files(root: &Path) -> (PathBuf, Vec<String>) {
     let top = std::fs::canonicalize(root).unwrap_or_default();
     let base = l7r_gate_core::delta_base::named(&top)
         .unwrap_or_else(|| git_text(&top, &["merge-base", "HEAD", "origin/main"]));
@@ -539,19 +539,51 @@ fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
     };
     let mut names = git_text(&top, &["diff", "--name-only", base]);
     names += &git_text(&top, &["ls-files", "--others", "--exclude-standard"]);
+    let files = names
+        .split_whitespace()
+        .filter(|n| n.starts_with("specs/"))
+        .map(str::to_owned)
+        .collect();
+    (top, files)
+}
+
+/// The `specs/NNN-*/` directories `files` lie in, each once.
+fn dirs_of(top: &Path, files: &[String]) -> Vec<PathBuf> {
     let mut out: Vec<PathBuf> = Vec::new();
-    for name in names.split_whitespace() {
-        let mut parts = name.split('/');
-        if parts.next() == Some("specs") {
-            let dir = parts
-                .next()
-                .map_or_else(PathBuf::new, |p| top.join("specs").join(p));
-            if dir.is_dir() && !out.contains(&dir) {
-                out.push(dir);
-            }
+    for name in files {
+        let dir = name
+            .split('/')
+            .nth(1)
+            .map_or_else(PathBuf::new, |p| top.join("specs").join(p));
+        if dir.is_dir() && !out.contains(&dir) {
+            out.push(dir);
         }
     }
     out
+}
+
+/// Every `specs/NNN-*/` the delta touches ([`touched_spec_files`]).
+fn touched_spec_dirs(root: &Path) -> Vec<PathBuf> {
+    let (top, files) = touched_spec_files(root);
+    dirs_of(&top, &files)
+}
+
+/// `--touched ROOT` (462 T629, a builder's checks and its hand-in onto `staging`): EVERY finding in each spec file the delta touches,
+/// not only those the delta introduced. WHY: a builder's tree starts at `develop` or `staging`, which may already hold another
+/// builder's red in the same file - 358 T03's tree ran `--delta` clean while its research.md held 11 unlabeled figures that the lane's
+/// push-checks, judging against `origin/main`, then refused (observed 2026-12-01, method: the full lint and the push-check's output
+/// in that tree). A file the hand-in touches is the hand-in's to leave clean; a file it does not touch is not.
+fn touched(root: &Path) -> Vec<String> {
+    let (top, files) = touched_spec_files(root);
+    let names_touched = |finding: &String| {
+        let at = finding.split(':').next().unwrap_or_default();
+        files.iter().any(|n| Path::new(at).ends_with(n))
+    };
+    dirs_of(&top, &files)
+        .iter()
+        .flat_map(|dir| lint(dir, &top))
+        .filter(names_touched)
+        .collect()
 }
 
 const GOOD: &str = "# x\n\n## Summary\n\nIt took 91 min, measured in `research.md` R1.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-001a** Another.\n\n## Success criteria\n\n**SC-001** (FR-001, FR-001a) Both hold.\n**SC-002** (spec-wide) The gate is green.\n\n## Decisions recorded\n\n**D1** We kept the 22 ft figure out of the rule (`research.md` R2).\n\n## Review history\n\nRound 1 said 6.7 m and we withdrew it.\n";
@@ -673,7 +705,7 @@ fn selftest() -> Outcome {
     )
 }
 
-/// `l7r-gate check spec-lint --delta ROOT [DIR...] | DIR... | --selftest | --figure-pattern`.
+/// `l7r-gate check spec-lint --delta ROOT [DIR...] | --touched ROOT | DIR... | --selftest | --figure-pattern`.
 pub(super) fn cli(args: &[String]) -> Outcome {
     let has = |flag: &str| args.iter().any(|a| a == flag);
     if has("--selftest") {
@@ -684,6 +716,9 @@ pub(super) fn cli(args: &[String]) -> Outcome {
     }
     let named: Vec<&String> = args.iter().filter(|a| !a.starts_with("--")).collect();
     let root = Path::new(named.first().map_or(".", |a| a.as_str()));
+    if has("--touched") {
+        return said(touched(root));
+    }
     let delta = has("--delta");
     // `--delta ROOT DIR...` narrows the delta to the features named: `make plan-delta` and `make decide` judge their own (451 T527)
     let dirs = if delta && named.len() > 1 {
@@ -720,6 +755,11 @@ pub(super) fn cli(args: &[String]) -> Outcome {
             None => found,
         });
     }
+    said(bad)
+}
+
+/// The findings as the lint says them: nothing and exit 0 where there are none.
+fn said(bad: Vec<String>) -> Outcome {
     if bad.is_empty() {
         return Outcome::out(String::new());
     }
