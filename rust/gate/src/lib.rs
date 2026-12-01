@@ -20,6 +20,8 @@ pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
 pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
+pub mod layout;
+
 /// `l7r-gate content-ids <path>...`: `<path> <id>` for each file (a tree's code ids, T062; in process since T247 deleted `codeid.py`).
 fn content_ids(paths: &[String], root: &Path) -> Reply {
     let mut files: Vec<(PathBuf, Vec<u8>)> = Vec::new();
@@ -271,6 +273,8 @@ pub fn cli(args: &[String]) -> Reply {
             }
         }
         Some("make-docs") => make_docs::cli(&args[1..], &here()),
+        // the layout resolver for the shell scripts (feature 463 T076, step 4's unit S0): one path for the tree it runs in
+        Some("layout") => layout::cli(&args[1..], &here()),
         Some("--version") => Reply {
             stdout: format!("l7r-gate {}\n", env!("CARGO_PKG_VERSION")),
             stderr: String::new(),
