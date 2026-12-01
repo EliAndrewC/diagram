@@ -61,3 +61,4 @@ Any design of its own: each task carries its own plan section. The long-running 
 ## Review history
 
 - 2026-12-01, round 1: CHANGES REQUIRED, 3 items (FR-001 move needs a trigger; SC-002 scans every feature's tasks; machinery defined by its origin), applied.
+- 2026-12-01, round 2: FAITHFUL.
