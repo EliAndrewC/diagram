@@ -174,3 +174,16 @@ fn the_alternation_puts_a_longer_name_first() {
     assert_eq!(super::alternation(vec!["ab", "abc", "a"]), "abc|ab|a");
     assert_eq!(super::alternation(Vec::new()), "(?!)");
 }
+
+/// 467 T28: a crate's `research/` directory, a site's, is no pointer into the record; a path from the repository's root, absolute,
+/// relative, through a variable or on its GitHub page, still is. The rows are the self-test's own, its last six.
+#[test]
+fn only_a_path_from_the_repository_root_is_a_pointer() {
+    let (forms, mapping) = super::own_record();
+    let rows = &super::SELFTEST[super::SELFTEST.len() - 6..];
+    assert!(rows[0].0.contains("rust/gate/crates/research/src/"));
+    assert_eq!(
+        super::wrong_rows(rows, &forms, &mapping),
+        Vec::<&str>::new()
+    );
+}
