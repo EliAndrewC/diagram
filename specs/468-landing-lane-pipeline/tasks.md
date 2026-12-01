@@ -48,3 +48,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T38 [bugfix] a batch the lane ends as superseded marks its fix-up's tree free while that fix-up's builder is still at work in it (lane-72, 2026-12-01 ~20:00Z: 'its fix-up's tree /diagram/.clones/diagram-backlog-b1 is free' while repair r112's builder was mid-commit there), so the next brief could take the tree over live work. Ending a batch keeps its fix-up's tree held until the builder hands in or is released by name (make builder-tree-release), and the end's line says the builder's work is kept for a carry
       research: rendering
+- [ ] T40 [bugfix] lane-72 review f117: a tier review's red reply recorded AFTER the fix-up's commit arrived is not appended to the one fix-up - rust/gate/crates/lane/src/runner/run/fixup.rs reply_after returns once the commit is in (!waits), so the fix-up check bundles findings its builder never saw and ejects their change, where 464 T66 asks one fix-up for both sets; append to the same repair and owe it again with one wake before the attempt reads both (r112's report, 2026-12-01)
+      research: rendering
