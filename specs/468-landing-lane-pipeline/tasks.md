@@ -50,3 +50,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T24 hooks-test kept across a lint or format fix-up (468 T19 left it out): its suite stamps are tests/hooks/hookrun.sh's, outside rust/gate/crates/rustc/src/rustc/across.rs - read L7R_KEPT_ACROSS and L7R_LANE_ATTEMPT there, mark a green suite at its attempt, stand on it where the table keeps hooks; add hooks to KEEPS' lint and format rows (dev/audits/fixup-kept-results.md)
       research: rendering
+- [ ] T25 the rest of 468 T18 (lane-71's review finding f110): in today's mode (snapshot batches, the review tier develop-to-main) a batch's first gate is review::beside_if's make done (rust/gate/crates/lane/src/runner/run/snapshot/review.rs), run by a blocking .status() while the review is owed, and gated()'s make done where no beside result stands - neither goes through T18's stream::wait, so the early fix-up never fires in the mode the lane actually runs. Route both through stream::wait; red-first on a snapshot batch. f111 (the second wake, 468 T20) lands with or before this
+      research: rendering
