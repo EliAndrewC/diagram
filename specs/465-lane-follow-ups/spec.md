@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - a container for defects, not a design
+**Status**: Done 2026-12-01 - every task ticked on origin/main (T22 by lane-59), report.md written; no known follow-up bug left open (the GM 2026-12-01)
 
 **Affects**: tooling
 
