@@ -4,12 +4,17 @@
 2026-12-01 | **Spec**: `specs/463-develop-branch-layout/spec.md`
 
 **Input**: `spec.md` (FAITHFUL, 2026-11-28: the started-now amendment's round 2, after the first spec's round 3; amended
-2026-12-01, its out-of-date line on origin restated, that amendment's review owed in this cycle), and `request.md`, read whole:
-the GM's words of 2026-11-28 and "The GM's request (2026-12-01)" - his go-ahead, verbatim: "Yeah, let's definitely do the
-develop branch layout, with the ten open bug fixes interleaved beside it"; his priority words: "I do think that that one is a
-higher priority than the rest"; and his words on feature size: "I worry that that is too many tasks for a single feature.
-because I think that we can run into issues when features grow too large" (both 2026-12-01; the second shapes `tasks.md`, The
-sizing below).
+2026-12-01, its out-of-date line on origin restated, that amendment FAITHFUL in this cycle's round 1, 2026-12-01), and
+`request.md`, read whole: the GM's words of 2026-11-28 and "The GM's request (2026-12-01)" - his go-ahead, verbatim: "Yeah,
+let's definitely do the develop branch layout, with the ten open bug fixes interleaved beside it". The two other passages that
+section quotes are fragments of ONE message of his, the same day, about feature 466's tasks, whole in
+`specs/467-guard-hook-correctness/request.md`: "Looking over the tasks moved to 466 I want those done as well. However, I worry
+that that is too many tasks for a single feature. because I think that we can run into issues when features grow too large. So
+why don't you actually split the feature into many features ..." - his remedy for 466 was the split into 467 to 474, not a
+form of `tasks.md` - and, in it, of this feature: "I would expect that you might need to give priority to the develop branch
+refactor just because there might be challenges to having literally anything else worked while that is in progress. And I do
+think that that one is a higher priority than the rest, but other than that, you can work things in whatever priority order
+the scheduler and existing prioritization mechanisms indicate" (D9 and Q3 carry the priority, The sizing and Q2 the size).
 
 ## Summary
 
@@ -32,24 +37,33 @@ three kinds of step, in this order:
    removed, the clone parked, and last the park deleted.
 
 **The sizing.** A builder's brief is one task, at most three jobs (`CLAUDE.md`), and a task past about three files is split
-(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 141 code files and about 230 test
-files that hold the old shape, so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
+(`docs/process-decisions.md`, the brief's sizing, decided 2026-11-26). The census below names 146 code files and about 230 test
+files that hold the old shape, and one more code file by its git call (`no_branch_hooks/main_push.rs`; 47 others that ask git
+for the common directory or the tree's top need no unit, each named with why in FR-004's list), so a step is not a task: each step lists its UNITS, each unit one task of at most three files (with
 those files' own tests) and at most three jobs, each tagged `research: rendering` (tooling). The units of a step run in the pool at once,
 but for the chains a step names (units of one module, which share a suite, land in order), beside the ten open bug fixes (the GM,
 2026-12-01, `request.md`). Steps 7, 8, 12 and 13 are operations
 the coordinator runs with the migration's command (D6), each one unit, each landing a commit (its record) through the route.
 
-**From steps to tasks: a rolling `tasks.md`.** The units come to about 146 tasks (the session's count). The GM, 2026-12-01:
-"I worry that that is too many tasks for a single feature"; the session's ruling on his words is that `tasks.md`, written
-after this plan's review is FAITHFUL (not now), is a ROLLING plan (the session's form, not his): it writes in full only the
-tasks of the first steps that can land on their own, up to about 30 tasks (a GUESS knob, the session's figure), and for every later step one task line, "write
-step N's tasks when step N-1 lands". Counted from the units below, that is steps 1 and 2 in full (U1, L0, G1 to G7, H1 to H15:
-24 tasks; step 3's 27 more would pass 30), and one such line for each of steps 3 to 13. The plan stays whole: every step's units
-stay named here, and each later step's tasks are written from them when its line comes due.
+**From steps to tasks: a rolling `tasks.md`, the session's own measure.** The units come to 151 tasks (counted 2026-12-01,
+method: the units this plan's steps list, one task each; step 10's "D14 onward" not counted, its number step 1's to set - at
+most 8, the 24 `dev/audits/` files three to a unit). The GM's "too many tasks for a single feature" (2026-12-01) was said of
+feature 466's tasks, and his remedy there was a split into features (Input); it is not answered here. `tasks.md`, written after
+this plan's review is FAITHFUL (not now), is a ROLLING plan - the session's own measure, not his: it limits how many of 463's
+tasks are open at once, not the feature's size, which stays about 151 tasks under one plan. Whether 463 is to be split as 466 was is
+put to him (Q2); filing a feature needs his approval (feature 377), so the session neither splits it nor reads his words as met.
+The rule: step N's tasks are written when step N's precondition stands, and every step not yet due has one task line, "write
+step N's tasks when step N's precondition stands". Written first: step 1, whose precondition stands, and - the session's
+choice, step 2's precondition being step 1's one unit - step 2 (U1, L0, G1 to G8, H1 to H15: 25 tasks). Steps 3 and 4 come due
+together when L0 lands (their precondition, not all of step 2), 34 tasks more; step 5 when steps 2 to 4 have all landed; each later step when its own
+precondition stands. A cap of about 30 open tasks (a GUESS knob, the session's figure) yields wherever a precondition allows
+more, as at L0's landing. The plan stays whole: every step's units stay named here, and each step's tasks are written from them
+when its line comes due.
 
-**The one pause.** The cutover (step 8) is the only step that stops anything: handouts pause until the old pool's trees are free
-(D7) and the lane is held between batches for the cutover's minutes. It is named here as the one exception to "no step leaves
-the lane or the builder pool unable to run", for spec-fidelity to rule on; its minutes are recorded.
+**The pause.** Step 8 is the only step that stops anything, and in two places, both the same pause: its cutover, and its
+restore, which runs under D7's precondition mirrored (every NEW tree free, the lane held). In each, handouts pause until the
+trees it needs free are free (D7) and the lane is held between batches for its minutes. It is named here as the one exception
+to "no step leaves the lane or the builder pool unable to run", for spec-fidelity to rule on; its minutes are recorded.
 
 ## Technical Context
 
@@ -121,21 +135,26 @@ scratch world first (step 6) and on the live layout second (steps 7, 8, 12, 13),
   the cutover is `/diagram`, the clean `main` checkout, not the coordinator's tree - a wrong base read, against FR-006 (unit G1);
   `builder_pool::across` reads `<dir>/.git/builder-pool.json`, which is a file in a worktree (unit G2); the carry's rule "ONLY IN
   THE CLONE" (`land/carry.rs`, 451 T404) means the common directory's main worktree, which after the cutover is `/diagram` - the
-  carry would run nowhere it may (unit T7).
+  carry would run nowhere it may (unit T7); the lane crate's `snapshot.rs` takes the common directory's parent for the clone in
+  `tools()`, which after the cutover would run `/diagram`'s `tool-source.sh` against `/diagram` (unit T28; found by spec-fidelity,
+  2026-12-01); `scripts/gates/verify_wait.sh` reads `$root/.git/verify-gate.log`, and in a worktree `.git` is a file (unit S6).
 - **XV**: PASS - the units of steps 2 to 6 are each usable alone (they move nothing on disk); a blocked unit stops only what
   depends on it.
 - **XVI**: PASS, with the readings named for spec-fidelity's plan review (each the session's, none the GM's): (a) D1 - the trees
-  under `/diagram/.worktrees/`, the coordinator's named `coordinator`; (b) D1 - the coordinator's tree detached, not on `develop`;
+  under `/diagram/.worktrees/`, the coordinator's named `coordinator`; (b) D1 - the coordinator's tree detached, not on `develop`,
+  a departure from the answer he heard before his "Okay, that sounds good" (2026-11-28), disclosed in D1 with why;
   (c) D2 - FR-004's "a guard and the layout it guards change in the same step" met by construction: every guard and tool reads the
   layout from one record (the registry), so the cutover changes the record and they follow at once; where a guard's rule itself
   changes (H2's name routing, B3's task branches in step 9), the rule and its layout land in one unit or come into force by
   one switch (`hand-in-ref`); (d) D4 - the
   builders' trees made anew off `/diagram`, their caches cold and counted, where keeping the old paths would keep the session's
   name in every tree; (e) D5 - "No feature branches" (the GM 2026-07-27) stands for a session; only the pool's handout makes a task
-  branch; (f) D7 - the cutover waits for the old pool's trees to be free, US3's "or the move waits for it", and is the one pause
-  (Summary); (g) D8 - a clone other than the coordinator's is parked only when its work is found elsewhere, else the GM is told;
-  (h) The sizing - `tasks.md` rolling, steps 1 and 2 in full and one line for each later step, the session's ruling on his "too
-  many tasks for a single feature" (2026-12-01), the cap of about 30 a GUESS. None drops a requirement.
+  branch; (f) D7 - the cutover waits for the old pool's trees to be free, US3's "or the move waits for it", and its restore for
+  the new trees, the one pause in its two places (Summary); (g) D8 - a clone other than the coordinator's is parked only when its
+  work is found elsewhere, else the GM is told; the pages clone's role moves to a worktree; (h) The sizing - `tasks.md` rolling,
+  each step's tasks written when its precondition stands, the session's own measure of the tasks open at once, NOT an answer to
+  his "too many tasks for a single feature" (2026-12-01, said of 466's tasks), which is put to him as Q2; the cap of about 30 a
+  GUESS. None drops a requirement. D9 settles nothing: the priority he gave 463 against the scheduler's class lines is his (Q3).
 - **XVII**: N/A - no README.
 - **XVIII**: PASS - each new refusal (the handout paused for the cutover, an edit in the parked clone, a hand-made `task/` branch, a
   removal of a tree holding work, a `layout-move` whose precondition fails) ships with a test that fails when the refusal is
@@ -156,6 +175,7 @@ No gate is DEFERRED.
 | the correctness tier | `<clone>-check` | `/diagram/.worktrees/check` |
 | the lane (`develop` to `main`) | `<clone>-land` | `/diagram/.worktrees/land` |
 | the review trees | `<clone>-review` | `/diagram/.worktrees/review` |
+| the page sessions' workspace | `/diagram/.clones/diagram-backlog-pages`, a clone whose remote `backlog` is the session clone | `/diagram/.worktrees/pages`, a worktree, detached; the clone parked at step 12 (D8) |
 | host state | `/diagram/.clones/.<name>` | `/diagram/.worktrees/.<name>`, each moved in the step that moves its last reader |
 
 `.worktrees/` is gitignored as `.clones/` is, by unit S1 (step 4), so `/diagram` stays clean when step 7 makes the first tree
@@ -167,6 +187,16 @@ The coordinator's tree is detached, as the clone's HEAD is today: `main` is chec
 checked out in two worktrees; `staging` and `develop` are moved by `update-ref` swaps (`land/branches.rs`, `advance`), which leave
 a worktree with the branch checked out on a stale index. Filing stays `make file-staged` (464 T61). Label: the easier route
 (today's rule kept).
+
+**A departure, disclosed.** The answer the GM heard before his "Okay, that sounds good" (2026-11-28, `request.md`, "What the
+session had answered between the second and third") was: "one worktree named `develop` on the `develop` branch is the
+coordinator's workspace" (the spec's Decisions quote that passage with these words cut by an ellipsis). This plan builds a tree
+named `coordinator`, detached, not that one. Why: that answer came before the three-branch decision (461 FR-012, his "let's go
+with option 3", the same evening). Under it `develop` is moved only by the correctness tier's `update-ref` swap, after a green
+run, and the coordinator files onto `staging`; a workspace with `develop` checked out would stand on a stale index after every
+swap, and a commit made there would put work on `develop` past the tier that guards it. A tree named `develop` on no `develop`
+branch would mislead the reader US1 serves. It is a narrowing of his approved words, for spec-fidelity to rule on and for the
+session to name to him.
 
 ### D2 - one resolver, `rust/guard/shared/src/layout.rs` (FR-004)
 
@@ -250,8 +280,36 @@ log --oneline origin/main..HEAD | wc -l`; its remote-tracking ref may be stale),
 clone whose remote `backlog` is the session clone. Step 1 settles, for each, whether its work is reachable from `origin`. A clone
 whose work all is is parked with the session clone (step 12); one that holds work found nowhere else is named to the GM in step
 1's record and left standing until he rules - parked, never deleted, by this feature. For `diagram-research` the question is
-put to him now (Open questions, below). The pages clone's remote is re-pointed at
-`/diagram` in step 8, its role kept.
+put to him now (Open questions, below).
+
+The pages clone is not kept as a clone (FR-002's "no clone at all", SC-002): its role, the page sessions' workspace
+(`scripts/pages/page-session.sh` runs them in the tree it is started from), moves to a worktree, `/diagram/.worktrees/pages`
+(D1), made by step 7 and taken up at step 8; `page-session.sh` and `pull-queue.sh` are pointed at it by units S5 and S6. The
+clone is then read by nothing and is parked at step 12 by this section's rule: only when all its work is reachable from
+`origin` or `/diagram` (it held 19 commits not on its `backlog/main` as last fetched, observed 2026-12-01, method: `git log
+--oneline backlog/main..HEAD | wc -l` in that clone; step 1 settles where each is), else named to the GM and left standing.
+Label: the easier route - the one reading that needs no exception to FR-002.
+
+### D9 - handout priority: 463 first, as far as the record ranks it; the rest is his to rule (Q3)
+
+Every handout path asks one ranking, `ranked` (`rust/guard/shared/src/builder_queue/policy.rs`), set by
+`dev/builder-policy.txt`, whose lines "Only the GM's words set". Its rank: a class first (`class perf`, then `class bugfix`),
+then a feature's form, then the caller's own feature, then the features' name order. The file has no line for 463 (observed
+2026-12-01, method: reading it). So, as the record stands: name order puts 463's tasks ahead of the unclassed tasks of 467 to
+474; but every open `[perf]` and `[bugfix]` task outranks every 463 task - 9 `[perf]` and 6 `[bugfix]` in 467 to 474
+(measured 2026-12-01 at `2b6fedf7c6` by spec-fidelity and again by the drafter at `05cd019b01`, method: `grep` of the `- [ ]`
+lines of each `tasks.md`), beside the ten bug fixes of 462 he asked be interleaved.
+
+His two sets of words stand against each other there: 2026-11-28, the `class bugfix` line's "performance fixes and
+process-based bugfixes get priority over everything else regardless of what feature they are attached to"; 2026-12-01, of 463,
+"I do think that that one is a higher priority than the rest, but other than that, you can work things in whatever priority
+order the scheduler and existing prioritization mechanisms indicate". The plan does not settle which governs: it is put to him
+(Q3). Until he rules, the record stands as it is (the session writes no line of it), and 467's SC-002 ("no task of this feature
+takes a builder while a ready task of 463 waits for one") is not met by the scheduler for 467's class tasks. What follows from
+each answer: if 463 is to rank above the class lines, `ranked` has no form for that today, so a task of this feature adds one,
+red first, with a line carrying his words; if the class lines stand, a line `463 all note=<his 2026-12-01 words>` ranks 463
+first among the features' forms, and 467's SC-002 needs 467's own amendment for its class tasks. Either line is written only with
+his words. Label: his to decide; nothing here is the session's reading of which words govern.
 
 ## FR-007's four places
 
@@ -284,9 +342,12 @@ built from `develop` within minutes (464 T62).
   log): the hand-in `7409c9b13b` (358 T08 T15, on `staging`) was the correctness tier's snapshot `check-479` at 12:06:56Z, its
   run green and `develop` moved at 12:07:44Z, the lane's batch `lane-66` (mode `snapshot`) at 12:18:39Z and landed on `main` at
   13:17:15Z (`git merge-base --is-ancestor 7409c9b13b origin/main`). The unit writes that trace in `migration.md` (SC-006).
-  Also the research-pointer check's fix, to be filed in feature 467: the check misreads the gate's research crate's source
-  path (`rust/gate/crates/research/src`) when a slash follows it, taking it for the retired research page directory. Until the
-  fix lands, this plan and its tasks write that path without a trailing slash.
+  No precondition on the research-pointer check's fix, 467 T28 (filed, `[bugfix]`): the check reads the gate's research crate's
+  source path (`rust/gate/crates/research/src`) as the retired research page directory when a slash follows it. Steps 1, 10
+  and 11 rebuild a list that writes that path (step 1 re-runs the census, steps 10 and 11 verify by it), and would turn the
+  check red again (467 T28's own words). The plan does not hold those steps on the fix - the session's choice, the easier route,
+  so that no step of 463 waits on another feature's task: until 467 T28 lands, each of those steps' lists, this plan and its tasks write that path
+  without its trailing slash, as here.
 - **Unit U1** (three jobs): (1) the XIII baselines in a detached worktree, and both census commands (below) re-run, their counts
   recorded; (2) the inventory: every entry of the clone's git directory and of `/diagram/.clones/`'s dot entries with its rule
   (FR-007), every cache's size, the disk free, and each census document classed current or history; (3) the other clones (D8),
@@ -310,7 +371,10 @@ built from `develop` within minutes (464 T62).
   - **G5**: `shared/guards/event_log_hooks.rs`, `shared/guards/event_log_hooks/fields.rs`, `shared/guards/set_down_hooks.rs`
   - **G6**: `shared/lane_wake.rs`, `shared/parked.rs`, `shared/records.rs`
   - **G7**: `shared/checks.rs`, `shared/consulted.rs`, `shared/usage.rs`
-  - **H1**: `guards/main_tree_hooks.rs`, `guards/no_branch_hooks.rs`
+  - **G8**: `shared/builder_queue/repairs.rs`, `shared/speckit/marks.rs` (`main_top`) - each takes the common directory's parent
+    for the clone
+  - **H1**: `guards/main_tree_hooks.rs`, `guards/no_branch_hooks.rs`, `guards/no_branch_hooks/main_push.rs` (the clone taken as
+    the script's grandparent, and its `--git-common-dir` read)
   - **H2**: `guards/clone_sync_hooks.rs`, `guards/clone_sync_hooks/settings.rs`
   - **H3**: `guards/builder_pool_hooks.rs`, `guards/scratch_sweep_hooks/sweep/evict.rs`, `guards/scratch_sweep_hooks/sweep/cargo.rs` -
     the sweep keeps the trees and caches `/diagram`'s registry names, as it keeps the clone's (`evict.rs`'s `kept` and `active`
@@ -346,7 +410,8 @@ built from `develop` within minutes (464 T62).
   - **T5**: `claims/src/claims/flight.rs`, `claims/src/claims/silent.rs`, `cohort/src/speckit_todo/report.rs`
   - **T6**: `core/src/record/repo.rs`, `diffrun/src/reuse.rs`, `downloads/src/record/downloads/add.rs`
   - **T7**: `land/src/land.rs`, `land/src/land/carry.rs`, `land/src/land/eject_revert.rs`
-  - **T8**: `land/src/land/parity.rs`, `land/src/land/route.rs`
+  - **T8**: `land/src/land/parity.rs`, `land/src/land/route.rs`, `land/src/land/hand_in.rs` (the common directory's parent
+    at its line 737)
   - **T9**: `lane/src/end/carry.rs`, `lane/src/review.rs`, `lane/src/runner.rs`
   - **T10**: `lane/src/runner/run.rs`, `lane/src/runner/run/bring.rs`, `lane/src/runner/run/eject.rs`
   - **T11**: `lane/src/runner/run/fixup/stuck.rs`, `lane/src/runner/run/held.rs`, `lane/src/runner/run/other_route.rs`
@@ -366,6 +431,8 @@ built from `develop` within minutes (464 T62).
   - **T25**: `task/src/task_add.rs`, `task/src/task_add/held.rs`, `task/src/task_add/released.rs`
   - **T26**: `tree/src/stamp.rs`, `tree/src/state.rs`
   - **T27**: `trials/src/measure/model_trial.rs`, `trials/src/measure/model_trial/case.rs`, `trials/src/measure/popup_rounds.rs`
+  - **T28**: `lane/src/end.rs`, `lane/src/snapshot.rs` (each takes the common directory's parent for the clone; `tools()`, Constitution
+    Check XIV), `lane/src/runner/clone_of.rs` (the common directory read as "the clone" a hand-in starts in)
 
 - **Verification**: `make rust-test CRATE=<the unit's crates>`, red first for each new-shape case; the lane crate's `switch.rs`
   world unchanged and green.
@@ -380,7 +447,10 @@ built from `develop` within minutes (464 T62).
   - **S2**: `scripts/gates/l7r-gate.sh`, `scripts/gates/review-tree.sh`, `scripts/hooks/lib/failed-open-log.sh`
   - **S3**: `scripts/hooks/lib/tool-source.sh`, `scripts/land-tooling.sh`, `scripts/sync-with-main.sh`
   - **S4**: `scripts/git-askpass-token.sh`, `scripts/take-tip.sh`, `scripts/state-sync.sh`
-  - **S5**: `scripts/hooks/l7r-guard.sh`, `scripts/records-move.sh`, `scripts/pages/page-session.sh`
+  - **S5**: `scripts/hooks/l7r-guard.sh`, `scripts/records-move.sh`, `scripts/pages/page-session.sh` (its target: the page
+    sessions run in `/diagram/.worktrees/pages`, D8, named like that tree for the clone-sync hooks' routing)
+  - **S6**: `scripts/pages/pull-queue.sh` (a queue's tree read as `<clone>-<n>`, beside the clone, made a path the resolver
+    names), `scripts/gates/verify_wait.sh` (`$root/.git/` read as a directory)
 
 - **S1** also adds `.worktrees/` to `.gitignore` (beside the `.clones/` line). **S3**'s `sync-with-main.sh` keeps the mirror
   step (fetch into `/diagram`'s `origin/main`, fast-forward, under the lock), which in the new shape updates the one
@@ -415,7 +485,7 @@ built from `develop` within minutes (464 T62).
 
 - **Precondition**: step 6 landed; S1's `.gitignore` line and H3's sweep rule (the new trees' caches kept) on `main`; `make layout-check` clean for `trees`; the record's line
   stating each tree's expected cold builds and disk (D4) landed first.
-- **Unit V1** (three jobs): (1) `make layout-move STEP=trees`: `/diagram/.worktrees/{coordinator,b1..b6,check,land,review}` made
+- **Unit V1** (three jobs): (1) `make layout-move STEP=trees`: `/diagram/.worktrees/{coordinator,b1..b6,check,land,review,pages}` made
   off `/diagram`, detached at `origin/main`, written in `/diagram`'s registry, which no tool reads yet; (2) each warmed in turn
   (D4), its minutes and size measured; (3) the record appended.
 - **Verification**: `make layout-check` lists the trees and caches; `git -C /diagram status --porcelain` empty, on `main`; the
@@ -423,13 +493,14 @@ built from `develop` within minutes (464 T62).
 - **Pipeline after**: the old pipeline, unchanged; the new trees stand idle.
 - **Rollback**: `make layout-restore STEP=trees` removes the new trees (empty by construction) and their caches.
 
-### Step 8 - the move, part 2: the cutover (one unit; the one pause)
+### Step 8 - the move, part 2: the cutover (one unit; the one pause, in its cutover and in its restore)
 
 - **Precondition**: D7's, each shown by `make layout-check`; handouts paused and the drain complete.
 - **Unit V2** (three jobs): (1) `make layout-move STEP=cutover`: the refs carried into `/diagram` (FR-007's last row); the common
   directory's state moved by step 1's rules (the lane's log first); the registry in `/diagram/.git` naming the new trees, with
   `coordinator`, `lane` and `check` reserved; the coordinator's tree checked out at the clone's HEAD (its unfiled commits
-  carried); the pages clone's remote re-pointed (D8); the old clone marked parked-pending (an edit there refused, naming the
+  carried); the page sessions' role moved to `/diagram/.worktrees/pages` (D8), the pages clone's HEAD fetched into `/diagram`
+  without `+` under a ref the record names, so its commits are reachable there; the old clone marked parked-pending (an edit there refused, naming the
   coordinator's tree); (2) `make lane-start` from the coordinator's tree, handouts unpaused, the session's work moved to
   `/diagram/.worktrees/coordinator`; (3) FR-007's checks run and the record written - the drain's and the lane's held minutes -
   and filed through the NEW route (`make file-staged` from the coordinator's tree).
@@ -439,7 +510,8 @@ built from `develop` within minutes (464 T62).
 - **Rollback**: `make layout-restore STEP=cutover`, under D7's precondition mirrored - the lane held, no batch open, every NEW
   tree free (else it waits, as the cutover did): the refs `/diagram` moved since are carried back into the clone fast-forward
   only, the rows appended since are appended to the clone's log, the registry and the marker restored, the runners restarted in
-  the old trees. Proven by M2.
+  the old trees. Proven by M2. This wait is the same pause as the cutover's (Summary, The pause), and its minutes are recorded
+  as the cutover's are.
 
 ### Step 9 - task branches in place of the done refs (D5)
 
@@ -483,10 +555,12 @@ built from `develop` within minutes (464 T62).
 
 - **Precondition**: step 10 landed; nothing has read the clone since step 8 (the guard's and the lane's logs show no path in it),
   shown by `make layout-check`.
-- **Units R-G1 to R-G7, R-H1 to R-H15, R-T1 to R-T27, R-S1 to R-S5**: one for each unit of steps 2 to 4, the same files: their
+- **Units R-G1 to R-G8, R-H1 to R-H15, R-T1 to R-T28, R-S1 to R-S6**: one for each unit of steps 2 to 4, the same files: their
   old-shape test cases removed and their test worlds built in the new shape.
-- **Units R-X1 to R-X11**: the tests no unit owns - `tests/hooks/` (28 files that build an old-shaped world, by suite, three to a
-  unit) and `tests/tooling/` (3).
+- **Units R-X1 to R-X10**: the tests no unit owns - `tests/hooks/` (27 suites that build an old-shaped world, by suite, three to
+  a unit) and `tests/tooling/` (3) (measured 2026-12-01 at `2b6fedf7c6` and again at `05cd019b01`, method: the code-file
+  census's pattern, below, as `git grep -l` over `tests/hooks/*.sh` and over `tests/tooling`, `| wc -l`; the four
+  `tests/hooks/fixtures/` files are dated records of past sessions, kept as history; step 1 recounts).
 - **Unit R0, LAST**: `layout.rs`'s old-shape answers and the claim map's routing deleted (an old-shape path then refused, naming
   the migration), with their old-shape cases. It lands only after every other unit of the step, since until then the old-shape
   worlds those units move still need the old arm; each unit before it lands green because the resolver still answers both.
@@ -501,7 +575,8 @@ built from `develop` within minutes (464 T62).
 - **Unit V3** (three jobs): (1) `make layout-move STEP=park`: each old worktree removed from the clone (`git worktree remove`, its
   work everywhere else by the precondition), the clone's `.git` moved to `/diagram/.worktrees/.parked/diagram-backlog.git`, the
   clone's directory removed; (2) the old caches left to the sweep's dead-tree rule, the host state of `/diagram/.clones/` moved to
-  `/diagram/.worktrees/`, `.clones/` emptied but for clones the GM has not ruled on (D8); (3) the record.
+  `/diagram/.worktrees/`, the pages clone parked beside the session clone's `.git` by D8's rule, `.clones/` emptied but for
+  clones the GM has not ruled on (D8); (3) the record.
 - **Verification**: `git -C /diagram worktree list` the whole layout; `git -C /diagram status --porcelain` empty, on `main`; a
   hand-in lands after.
 - **Pipeline after**: the new layout alone (SC-002). **Rollback**: `make layout-restore STEP=park` puts the parked `.git` back and
@@ -526,6 +601,17 @@ built from `develop` within minutes (464 T62).
   nowhere else, and so of that clone - parked once they are kept somewhere, or left standing with SC-002 read as met without it?
   The session puts it to him. It blocks no step: step 1 settles which of the 34 are found elsewhere, and step 12 parks the
   session clone and leaves this one standing until he rules.
+- **Q2, for the GM - is 463 to be split as 466 was?** His "I worry that that is too many tasks for a single feature" (2026-12-01)
+  was said of 466's tasks, and he split 466 into 467 to 474. 463 comes to 151 tasks under one plan (The sizing). The rolling
+  `tasks.md` is the session's own measure of the tasks open at once; it does not make the feature smaller. The question to him:
+  does his worry stand for 463 too, so that its steps are filed as features of their own, or does 463 stay one feature? Filing
+  one needs his approval (feature 377), so the session does neither on its own. It blocks no step: step 1 is the same either way.
+- **Q3, for the GM - does 463 rank above the scheduler's class lines (D9)?** His 2026-11-28 `class bugfix` line ranks
+  performance and process bugfixes "over everything else regardless of what feature they are attached to"; his 2026-12-01 words
+  call 463 "a higher priority than the rest, but other than that, you can work things in whatever priority order the scheduler
+  and existing prioritization mechanisms indicate". Under the record as it stands, 467 to 474's 9 `[perf]` and 6 `[bugfix]` open
+  tasks take a free builder before any 463 task. The question to him: do 463's tasks come before those, or do the class lines
+  stand above 463 as above every feature? It blocks no step; it sets which task a free builder takes.
 
 ## Project Structure
 
@@ -534,10 +620,10 @@ built from `develop` within minutes (464 T62).
 ```text
 specs/463-develop-branch-layout/
 ├── request.md     # the GM's words (never edited)
-├── spec.md        # FAITHFUL 2026-11-28; amended 2026-12-01, its review owed
+├── spec.md        # FAITHFUL 2026-11-28; amended 2026-12-01, that amendment FAITHFUL 2026-12-01
 ├── plan.md        # this file
 ├── migration.md   # the migration's record, begun by step 1, appended by each step before it lands
-└── tasks.md       # from this plan, once its review is FAITHFUL; rolling: steps 1 and 2 in full, one line for each later step
+└── tasks.md       # from this plan, once its review is FAITHFUL; rolling (the session's measure): each step's tasks when its precondition stands
 ```
 
 ### Source code (repository root)
@@ -557,7 +643,8 @@ None: no Constitution Check violation.
 
 ## FR-004's list
 
-Two commands, both run at the top of the tree the coordinator works in (today the clone), both with the same exclusions. Each
+Four commands, all run at the top of the tree the coordinator works in (today the clone); the first two with the same
+exclusions, the last two over the code alone. Each
 exclusion is a record of what happened, not a guard, script or document in force: `specs/` and `research/` (features' and
 research's history), `**/archive/**` (archived records), `dev/measurements`, `dev/session-records`, `dev/idle-log`,
 `dev/rust-gate` (dated run records). Neither is cut short.
@@ -567,10 +654,11 @@ research's history), `**/archive/**` (archived records), `dev/measurements`, `de
 `tiers.rs`), the session clone's resolver (`Session::main`'s `/.clones/` cut, `clone_dir`, the claim map `.session-clones`),
 `no_branch_hooks.rs` and `main_tree_hooks.rs` by their names; their callers by the names they pass (`clone_dir`, `clone_of`, the
 `<clone>-<role>` forms); and the files that hold a name as a string (`.clones`, `diagram-backlog`, `refs/l7r/done`,
-`sync-with-main`, `/.git/`, `join(".git")`):
+`sync-with-main`, `/.git/`, `join(".git")`), and the derivations of the clone from git's answers (the common directory's
+parent, `git-common-dir`, `show-toplevel`; the parent added after spec-fidelity's round 1 of the plan, 2026-12-01):
 
 ```sh
-git grep -l -E '\.clones|session[ _-]clones?|clone_dir|clone_of|clones_dir|no_branch|NO_BRANCH|main_tree|refs/l7r/done|HAND_IN_BASE|hand_in_base|<clone>|\$\{?CLONE|diagram-backlog|sync-with-main|\{name\}-b|"-(land|check|review|tooling|pages)"|join\("\.git"\)|/\.git/|git-common-dir|show-toplevel' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
+git grep -l -E '\.clones|session[ _-]clones?|clone_dir|clone_of|clones_dir|no_branch|NO_BRANCH|main_tree|refs/l7r/done|HAND_IN_BASE|hand_in_base|<clone>|\$\{?CLONE|diagram-backlog|sync-with-main|\{name\}-b|"-(land|check|review|tooling|pages)"|join\("\.git"\)|/\.git/|git-common-dir|show-toplevel|common(_dir)?(\(\))?\??\.parent\(\)|common\(\)\.parent\(\)' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
 ```
 
 **The narrow census** - the old shape only, without the names that stay (`hand_in_base`, `no_branch`, `sync-with-main`, ...):
@@ -581,20 +669,59 @@ files among them are the units of steps 2 to 4, by the third command below:
 git grep -l -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE' -- . ':!specs' ':!research' ':!**/archive/**' ':!dev/measurements' ':!dev/session-records' ':!dev/idle-log' ':!dev/rust-gate'
 ```
 
-**The code files** - the narrow pattern over the Rust, the scripts and the Makefile, test files and comment lines left out:
-141 files on 2026-12-01 (observed, method: the command, `| wc -l`), the units' files above. The test files that hold the old
-shape, about 230 (observed 2026-12-01, the same pattern over the test paths alone), are step 1's to recount by unit:
+**The code files** - the narrow pattern, with the common directory's parent taken for the clone (spec-fidelity's round 1,
+2026-12-01, which found it in five files no unit held), over the Rust, the scripts and the Makefile, test files and comment
+lines left out: 146 files (measured 2026-12-01 at `2b6fedf7c6` and again at `05cd019b01`, method: the command, `| wc -l`; 141
+without the parent), every one a unit's file above. The test files that hold the old shape, about 230 (observed 2026-12-01, the
+narrow pattern over the test paths alone), are step 1's to recount by unit:
 
 ```sh
-git grep -n -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE|linked worktree' -- 'rust/**/*.rs' 'scripts/**' Makefile | grep -vE '^[^:]*((^|/)tests?(/|\.rs:)|_tests\.rs:|/tests/|/fixtures/|testkit)' | grep -vE '^[^:]+:[0-9]+:\s*(//|#)' | cut -d: -f1 | sort -u
+git grep -n -E '\.clones|clone_dir|clone_of|diagram-backlog|refs/l7r/done|DONE_REFS|<clone>-|session-clones|join\("\.git"\)|"-(land|check|review|tooling|pages)"|\{name\}-b|ONLY IN THE CLONE|linked worktree|common(_dir)?(\(\))?\??\.parent\(\)|common\(\)\.parent\(\)' -- 'rust/**/*.rs' 'scripts/**' Makefile | grep -vE '^[^:]*((^|/)tests?(/|\.rs:)|_tests\.rs:|/tests/|/fixtures/|testkit)' | grep -vE '^[^:]+:[0-9]+:\s*(//|#)' | cut -d: -f1 | sort -u
 ```
 
-The wide census, 677 files (observed 2026-12-01, method: the command, `| wc -l`): `rust/guard/src` 114, `rust/gate/crates/lane`
-71, `rust/guard/shared` 64, `tests` 61, `rust/gate/crates/land` 60, `rust/gate/crates/measure` 45, `rust/gate/crates/task` 40,
+**The git calls** - the code that asks git for the common directory or the tree's top, test files and comment lines left out
+(the narrow census has neither; added after spec-fidelity's round 1 of the plan, 2026-12-01): 85 files (measured 2026-12-01 at
+`05cd019b01`, method: the command, `| wc -l`), 37 of them a unit's file above, and one a document of step 10 (D11,
+`scripts/container/builder-report-format.md`):
+
+```sh
+git grep -n -E 'git-common-dir|show-toplevel' -- 'rust/**/*.rs' 'scripts/**' Makefile | grep -vE '^[^:]*((^|/)tests?(/|\.rs:)|_tests\.rs:|/tests/|/fixtures/|testkit)' | grep -vE '^[^:]+:[0-9]+:\s*(//|#)' | cut -d: -f1 | sort -u
+```
+
+The other 47 need no unit, each for the reason named with it (read 2026-12-01 at each hit line and the lines after it; a file
+whose answer is then turned into the clone, by a parent or a `<clone>-<n>` sibling, is in a unit instead, as `clone_of.rs`
+(T28), `pull-queue.sh` and `verify_wait.sh` (S6) are):
+
+- **It reads an entry of the git common directory itself, never the directory's parent.** Every worktree of one repository shares
+  that directory, so a tree's answer is the clone's `.git` today and `/diagram/.git` after step 8, whose rules (step 1's
+  inventory) move the entry; the answer stays right in both shapes. `claims/src/claims/triage/kept.rs`, `cohort/src/push.rs`,
+  `core/src/codeid.rs`, `land/src/land/backup.rs`, `land/src/land/inproc.rs`, `land/src/land/ready.rs`,
+  `land/src/land/take_main.rs`, `land/src/land/writers.rs`, `lane/src/lane.rs`, `measure/src/measure/feature_report/sources.rs`,
+  `measure/src/measure/tier_findings.rs`, `measure/src/measure/where_time.rs` (also its tree's top, as below),
+  `owed/src/record/delta.rs`, `reviews/src/reviews.rs`, `reviews/src/reviews/ledger_passes.rs`, `task/src/lib.rs` (also its
+  tree's top), all under `rust/gate/crates/`; `rust/guard/shared/src/checks/handle.rs`, `rust/guard/shared/src/checks/rounds/cap.rs`,
+  `rust/guard/shared/src/guards/set_down_hooks/idle.rs`, `rust/guard/src/guards/agent_prefix_hooks.rs`; and
+  `scripts/gates/claims-gate.sh`, `cohort-gate.sh`, `entry-gate.sh`, `review-gate.sh`, `closing-checks.sh` (each also its tree's
+  top).
+- **It reads the top of the tree it runs in, for that tree's own files or name.** A clone's top and a worktree's are each the
+  tree itself, so the answer is the same kind of path in both shapes. `checks/src/checks/documents/derived_quick.rs` (a message's
+  text), `claims/src/claims.rs`, `lane/src/hold.rs` (the tree named in a message), `measure/src/measure/spec/hamlets.rs`,
+  `measure/src/measure/stepback_bundle.rs`, `owed/src/record/entry.rs`, `owed/src/record/owed.rs`, `pages/src/coord.rs`,
+  `record/src/record.rs`, `record/src/record/apply_edits.rs`, the `research` crate's `tools.rs` (`tree_of`),
+  `reviews/src/reviews/checkpoint.rs`, `reviews/src/reviews/owed/cli.rs`, `reviews/src/reviews/owed/deferred.rs`,
+  `task/src/task_add/quick.rs`, `task/src/tick.rs`, all under `rust/gate/crates/`;
+  `rust/guard/shared/src/guards/feature_approval_hooks.rs`, `rust/guard/src/guards/ledger_hooks.rs`,
+  `rust/guard/src/guards/static_runs_hooks.rs`, `rust/guard/src/suite_tools/messages.rs`; and `scripts/gates/plan-gate.sh`,
+  `scripts/measure/inline-census.sh`.
+
+The wide census, 680 files (measured 2026-12-01 at `05cd019b01`, method: the command, `| wc -l`; 677 before the parent was
+added, the three more `lane/src/runner/clone_of.rs`, its `tests.rs` and `shared/src/builder_queue/repairs.rs`):
+`rust/guard/src` 114, `rust/gate/crates/lane` 73, `rust/guard/shared` 65, `tests` 61, `rust/gate/crates/land` 60, `rust/gate/crates/measure` 45, `rust/gate/crates/task` 40,
 `dev` 30, `scripts` 29, `rust/gate/crates/reviews` 25, `docs` 13, `plan` 12, `checks` 12, `.claude` 10, `core` 9, `record` 8,
 `pages` 8, `claims` 7, `ci` 6, `trials` 5, `tree` 5, `owed` 5, `rustc` 4, `cohort` 4, `arbiter` 4, `.specify` 4, the root 4,
 `downloads` 3, `diffrun` 3, `author` 3, `pool` 2, one each in `rust/guard/CLAUDE.md`, `uncited`, `semantic`, `research`,
-`bundle`, `rust/gate`, `l7r`. Of them 342 are tests and fixtures (a path with `tests`, `_tests.rs` or `fixtures`): each guard's
+`bundle`, `rust/gate`, `l7r`. Of them 345 are tests and fixtures (a path with `tests`, `_tests.rs` or `fixtures`, counted by
+`grep -cE` over the list, the same day): each guard's
 and crate's own suite, migrated with it. The list whole, by directory (count, then the files):
 
 ```text
@@ -690,7 +817,8 @@ rust/gate/crates/lane/src/lane/stop/ (1): tests.rs
 rust/gate/crates/lane/src/lane/ (1): tests.rs
 rust/gate/crates/lane/src/moot/ (1): tests.rs
 rust/gate/crates/lane/src/review/ (1): tests.rs
-rust/gate/crates/lane/src/runner/ (5): built.rs on_lane_tests.rs run.rs start_tests.rs tests.rs
+rust/gate/crates/lane/src/runner/ (6): built.rs clone_of.rs on_lane_tests.rs run.rs start_tests.rs tests.rs
+rust/gate/crates/lane/src/runner/clone_of/ (1): tests.rs
 rust/gate/crates/lane/src/runner/check/ (3): moved.rs start_tests.rs tests.rs
 rust/gate/crates/lane/src/runner/check/moved/ (1): tests.rs
 rust/gate/crates/lane/src/runner/run/ (6): bring.rs eject.rs held.rs other_route.rs snapshot.rs tests.rs
@@ -801,7 +929,7 @@ rust/gate/crates/uncited/src/ (1): testkit.rs
 rust/guard/ (1): CLAUDE.md
 rust/guard/shared/src/ (13): builder_pool.rs builder_queue.rs checks.rs consulted.rs lane_wake.rs parked.rs records.rs
     session.rs speckit.rs tiers.rs tool.rs tree.rs usage.rs
-rust/guard/shared/src/builder_queue/ (3): facts.rs policy.rs tests.rs
+rust/guard/shared/src/builder_queue/ (4): facts.rs policy.rs repairs.rs tests.rs
 rust/guard/shared/src/builder_queue/policy/ (1): tests.rs
 rust/guard/shared/src/builder_queue/repairs/ (1): tests.rs
 rust/guard/shared/src/builder_queue/repairs/tests/ (2): alone.rs staged.rs

@@ -213,3 +213,7 @@ has a log, the pool has trees, the build caches are warm and builders may have h
 - 2026-12-01: amended - the backup push of `staging` and `develop` restated to today's state (built, both on origin), in place
   of "owed by T126's plan, not landed"; the "last section" and "last blocks" pointers to the two request files restated as
   their headings, both files having grown since. Owes its own review pass.
+- 2026-12-01, round 1 (spec-fidelity, the plan and this amendment; the amendment faithful): CHANGES REQUIRED, 9 items (the
+  census's parent derivations put in units; handout priority put to the GM; rolling line keyed on preconditions; sizing relabeled,
+  split put to him; research-pointer precondition dropped, 467 T28 cited; the restore named the same pause; D1's departure from
+  his heard answer; pages clone's role to a worktree; step 11's test count dated), applied.
