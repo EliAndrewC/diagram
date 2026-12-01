@@ -375,3 +375,4 @@ builder's corner, which every polder map draws.
 - 2026-12-01, round 3 (T02 and T04's pass, E3's exception check): (a) pond 12 side 1 without a figure NOT LEGITIMATE; (b)
   reflex-corner crowns from their side's line LEGITIMATE; applied (E3 narrowed to (b), the meeting point owed).
 - 2026-12-01, round 4 (T02 and T04's pass): CHANGES REQUIRED, 2 items (measure the meeting point; R1's closing sentence), applied.
+- 2026-12-01, round 5 (T02 and T04's pass): FAITHFUL.
