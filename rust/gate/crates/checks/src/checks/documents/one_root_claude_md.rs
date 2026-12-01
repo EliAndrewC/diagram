@@ -127,6 +127,44 @@ fn the_clones_copy_of_the_root_claude_md_is_excluded_and_nothing_needed_once_is(
     );
 }
 
+/// The real settings' excludes, their `/diagram/` moved to `checkout`: the same globs as they would read in a scratch world.
+fn rebased(excludes: &[String], checkout: &Path) -> Vec<String> {
+    excludes
+        .iter()
+        .map(|e| match e.strip_prefix("/diagram/") {
+            Some(rest) => format!("{}/{rest}", checkout.display()),
+            None => e.clone(),
+        })
+        .collect()
+}
+
+#[test]
+fn the_real_settings_exclude_the_worktrees_copy_once_the_coordinator_is_registered() {
+    // 463 T80: step 8 names the coordinator at `/diagram/.worktrees/coordinator`; the real settings must already cover its copy
+    let dir = crate::checks::scratch("one-root-real-layout");
+    let checkout = std::fs::canonicalize(&*dir).unwrap().join("diagram");
+    let common = checkout.join(".git");
+    std::fs::create_dir_all(&common).unwrap();
+    let entry = l7r_shared::builder_pool::Tree {
+        tree: checkout.join(".worktrees/coordinator"),
+        feature: String::new(),
+        tasks: vec![l7r_shared::builder_pool::COORDINATOR.to_owned()],
+        since: String::new(),
+    };
+    l7r_shared::builder_pool::write(&common, &[entry]).unwrap();
+    let layout = Layout::from_common(&common);
+    let real = excludes(&read(&root().join(".claude/settings.json")));
+    assert_eq!(
+        problems(&rebased(&real, &checkout), &layout),
+        Vec::<String>::new()
+    );
+    // and today's clones stay excluded beside them
+    assert_eq!(
+        problems(&real, &layout_at(Path::new("/nonexistent-463-t80"))),
+        Vec::<String>::new()
+    );
+}
+
 #[test]
 fn a_seeded_exclusion_is_caught() {
     assert_eq!(excludes("{}"), Vec::<String>::new());
