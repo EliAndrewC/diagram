@@ -58,3 +58,5 @@ before the first edit. Every task writes prose or code: American spellings, hyph
       research: rendering
 - [ ] T35 [tidy] fold 468 T26's rust/gate/crates/lane/src/review/reply.rs onto T33's general rust/gate/crates/reviews/src/reviews/wait_reply.rs (make wait-reply FORM=verdict is the same wait: the same transcript reading, WAIT 160 s and STEP 2 s): make tier-review DO=reply calls reviews::wait_reply::await_reply with Form::Verdict, or tier-cycle.md names make wait-reply FORM=verdict, and the duplicate reading and its tests go - T33 could not build on T26, whose hand-in was on staging, not in T33's tree
       research: rendering
+- [ ] T36 [bugfix] make builder-done's one commit swept a background make task-add's uncommitted write in the same tree into a task's hand-in (463 T90's hand-in 4f5877ceb4 carried a duplicate T103, 2026-12-01): builder-done commits only the paths the task changed and its own records, never a tasks.md or plan.md task line it did not write; a stray write is named in the hand-in's output and left out
+      research: rendering
