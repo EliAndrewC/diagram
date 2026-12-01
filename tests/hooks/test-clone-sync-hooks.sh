@@ -247,6 +247,8 @@ check "procedure push from a bare fixture (no updateInstead, no identity) succee
 # SPECIFY_FEATURE env var at priority 3, so a TRACKED copy merges between concurrent sessions and
 # silently redirects setup-plan/setup-tasks/implement into a PEER's specs/NNN-*/ while
 # CURRENT_BRANCH still reads correctly (measured on features 115/116, 2026-08-16).
+# stub <clone> [body]: the clone's own scripts/sync-with-main.sh, a stub that succeeds unless given another body (467 T21)
+stub() { mkdir -p "$1/scripts"; printf '#!/usr/bin/env bash\n%s\n' "${2:-exit 0}" > "$1/scripts/sync-with-main.sh"; chmod +x "$1/scripts/sync-with-main.sh"; }
 FMAIN4=$TMP/main4
 git init -q "$FMAIN4"
 git -C "$FMAIN4" config user.email t@t; git -C "$FMAIN4" config user.name t
@@ -258,7 +260,8 @@ git -C "$FJC" config user.email t@t; git -C "$FJC" config user.name t
 mkdir -p "$FJC/.specify"
 echo '{"feature_directory":"specs/999-peer"}' > "$FJC/.specify/feature.json"
 git -C "$FJC" add -f .specify/feature.json; git -C "$FJC" commit -qm "track the pointer"
-echo scratch > "$FJC/scratch"   # dirty: the hook stops before its sync-in path, which needs no fixture
+echo scratch > "$FJC/scratch"   # dirty: the hook refreshes only the mirror, through the stub
+stub "$FJC"
 printf '%s' "$FJC" > "$FMAIN4/.clones/.session-clones/sid-fj"
 
 OUT=$(printf '{"session_id":"sid-fj"}' \
@@ -268,12 +271,17 @@ case $OUT in *"feature.json is TRACKED"*) printf 'ok    tracked feature.json is 
              *) printf 'FAIL  tracked feature.json produced no warning\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
 case $OUT in *"git rm --cached"*) printf 'ok    warning carries the fix command\n' ;;
              *) printf 'FAIL  warning omits the fix command\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
+# 467 T21: a fixture clone carries a sync script, so its prompt's mirror refresh succeeds - a case asserts through a refresh that
+# worked, never one that FAILED for want of a script (the silent-failure notices have their own cases below)
+nofail() { case $OUT in *"FAILED"*) printf 'FAIL  %s: the prompt failed a sync\n      out: %s\n' "$1" "$OUT"; FAILED=1 ;; *) printf 'ok    %s: no sync FAILED\n' "$1" ;; esac; }
+nofail "the tracked feature.json case"
 
 # a CLEAN clone with a make run going in it is mid-task too: the merge waits for the run (feature 310, 2026-10-02 - a gate
 # was merged under and failed on a test file the merge rewrote). The fake run is a process named make, working in the clone.
 git clone -q "$FMAIN4" "$FMAIN4/.clones/runclone"
 RUNC=$FMAIN4/.clones/runclone
 echo '*' >> "$RUNC/.git/info/exclude"   # the hook writes the clone's local settings, gitignored in a real clone
+stub "$RUNC"   # untracked and excluded: the clone stays clean
 printf '%s' "$RUNC" > "$FMAIN4/.clones/.session-clones/sid-run"
 (cd "$RUNC" && exec -a make sleep 120) & RUNPID=$!
 argv_make "$RUNPID"
@@ -283,10 +291,12 @@ kill "$RUNPID" 2>/dev/null; wait "$RUNPID" 2>/dev/null
 check "a clean clone with a live make -> prompt exits 0" 0 "$RC"
 case $OUT in *"has a make run going"*"clone merge skipped"*) printf 'ok    a live make in the clone skips the merge\n' ;;
              *) printf 'FAIL  a clean clone with a live make was not held from the merge\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
+nofail "the live make case"
 OUT=$(printf '{"session_id":"sid-run"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in *"make run going"*) printf 'FAIL  a clone with no run was held as if one ran\n      out: %s\n' "$OUT"; FAILED=1 ;;
              *) printf 'ok    with the run gone, the clean clone is not held\n' ;; esac
+nofail "the run-gone case"
 # feature 385 T30: the gate's OWN lock holds the merge too (a live gate named in <git dir>/gate.lock), HEAD unchanged
 mkdir -p "$RUNC/scripts/gates"; printf '#!/usr/bin/env bash\nexec "%s" "$@"\n' "$HERE/../../scripts/gates/l7r-gate.sh" > "$RUNC/scripts/gates/l7r-gate.sh"; chmod +x "$RUNC/scripts/gates/l7r-gate.sh"
 (exec -a make bash -c 'sleep 120; :' done) & GLPID=$!
@@ -340,10 +350,10 @@ rm -rf "$RUNC/.git/l7r-lane"
 
 # 451 T170: an unchanged mid-task notice is said in full once, then in one line - rendered here so the message budget check holds
 # both wordings (the guard's own test pins the rule). The clone's sync script is a stub that succeeds, so the mirror refresh is
-# reported done, not FAILED as in the cases above; the stub, untracked, makes the clone mid-task.
+# reported done; the stub, untracked, makes the clone mid-task.
 git clone -q "$FMAIN4" "$FMAIN4/.clones/midclone"
 MIDC=$FMAIN4/.clones/midclone
-mkdir -p "$MIDC/scripts"; printf '#!/usr/bin/env bash\nexit 0\n' > "$MIDC/scripts/sync-with-main.sh"; chmod +x "$MIDC/scripts/sync-with-main.sh"
+stub "$MIDC"
 printf '%s' "$MIDC" > "$FMAIN4/.clones/.session-clones/sid-mid"
 OUT=$(printf '{"session_id":"sid-mid"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
@@ -353,6 +363,31 @@ OUT=$(printf '{"session_id":"sid-mid"}' \
       | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
 case $OUT in "clone-sync: still mid-task since "[0-9][0-9]:[0-9][0-9]", merge skipped") printf 'ok    ...and the unchanged notice on the next prompt in one line\n' ;;
              *) printf 'FAIL  the unchanged mid-task notice was not said in one line\n      out: %s\n' "$OUT"; FAILED=1 ;; esac
+
+# 467 T21: A SYNC SCRIPT THAT FAILS SILENTLY IS SAID AS WHICH SILENCE (451 T268), rendered here so the message check reads every
+# wording; the guard's own test pins the rule. Each of the four, in both notices: the clean clone's sync-in and, mid-task (a tracked
+# file edited), the mirror refresh. The script missing, then not executable (no race: nothing replaces it while it starts), then
+# run and exiting 7 with no word, then killed by a signal.
+git clone -q "$FMAIN4" "$FMAIN4/.clones/failclone"
+FAILC=$FMAIN4/.clones/failclone
+echo '*' >> "$FAILC/.git/info/exclude"   # the script and the hook's local settings leave the clone clean
+printf '%s' "$FAILC" > "$FMAIN4/.clones/.session-clones/sid-fail"
+SCRIPT=scripts/sync-with-main.sh
+silent() { # silent <label> <the words after the colon>; the script as the caller left it, then the same mid-task
+  OUT=$(printf '{"session_id":"sid-fail"}' | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+  check "$1: the sync-in notice says so" "clone-sync: auto sync-in FAILED in $FAILC - resolve before modifying the repo: $2" "$OUT"
+  echo edit >> "$FAILC/f"
+  OUT=$(printf '{"session_id":"sid-fail"}' | CLONE_MAIN="$FMAIN4" CLONE_GITHUB="$FMAIN4" CLONE_SESSIONS_DIR="$SESS" "$HOOK" prompt 2>&1)
+  git -C "$FAILC" checkout -q -- f
+  check "$1: the mirror refresh notice says so" "clone-sync: $FAILC has uncommitted work (mid-task) - clone merge skipped; mirror refresh FAILED: $2" "$OUT"
+}
+silent "a missing sync script" "$SCRIPT could not be started (No such file or directory (os error 2))"
+stub "$FAILC"; chmod -x "$FAILC/$SCRIPT"
+silent "a sync script not executable" "$SCRIPT could not be started (Permission denied (os error 13))"
+stub "$FAILC" 'exit 7'
+silent "a sync script that exits 7 saying nothing" "$SCRIPT exited 7 and said nothing"
+stub "$FAILC" 'kill -9 $$'
+silent "a sync script a signal ends" "$SCRIPT said nothing and gave no exit code (a signal ended it?)"
 
 # once per session - a warning that repeats every prompt is noise the GM learns to skip
 OUT=$(printf '{"session_id":"sid-fj"}' \
