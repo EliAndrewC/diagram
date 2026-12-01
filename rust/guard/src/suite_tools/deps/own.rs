@@ -13,6 +13,8 @@
 //!   longer module sharing the words (`gate_write_hooks` for `gate-hooks.sh`) selects it too: an over-run, the safe side;
 //! - a helper or fixture under `scripts/` or `tests/hooks/` that is no roster hook and no suite: the guards whose hook or suite
 //!   files name it;
+//! - a module of the shared crate its Rust module's code reads directly (`crate::m`, `shared::m`; `own/readers.rs`, 467 T38:
+//!   467 T36's `shared::tree::program` ran none of its four readers' suites);
 //! - the harness every suite runs under (`hookrun.sh`, `guard-shim.sh`): every guard;
 //! - a shell source the suite's key holds (`Tree::key_paths`, 464 T74): a helper reached only through another helper, and every
 //!   `scripts/` file and the Makefile for `sync-with-main.sh`, whose suite copies them into its fixtures - the tier writes the hooks
@@ -73,6 +75,21 @@ fn module_of(path: &str, guard: &str) -> bool {
     })
 }
 
+/// The entries of `guard`'s Rust module under `root` (its `.rs`, its directory, a longer module sharing its words), by repository path.
+fn module_entries(root: &Path, guard: &str) -> Vec<String> {
+    MODULES
+        .iter()
+        .flat_map(|dir| {
+            std::fs::read_dir(root.join(dir))
+                .map(|d| d.flatten().collect::<Vec<_>>())
+                .unwrap_or_default()
+                .into_iter()
+                .map(move |e| format!("{dir}{}", e.file_name().to_string_lossy()))
+        })
+        .filter(|p| module_of(p, guard))
+        .collect()
+}
+
 /// The texts of `guard`'s hook files and suite files under `root`.
 fn texts(root: &Path, guard: &str) -> String {
     let mut out = String::new();
@@ -111,6 +128,8 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
         .filter(|p| !guards.iter().any(|g| own(p, g)))
         .map(base)
         .collect();
+    // 467 T38: a shared module its direct readers' own source
+    let shared = readers::named(changed);
     guards
         .iter()
         .filter(|g| {
@@ -126,6 +145,7 @@ pub(super) fn select(tree: &Tree, changed: &[String], guards: &[String]) -> Vec<
                     let held = tree.key_paths(g);
                     changed.iter().any(|p| held.contains(p))
                 }
+                || readers::read_by(root, &module_entries(root, g), &shared)
         })
         .cloned()
         .collect()
@@ -158,6 +178,8 @@ pub(super) fn cli(tree: &Tree, list: &str, guards: &[String]) -> Reply {
         code: 0,
     }
 }
+
+mod readers;
 
 #[cfg(test)]
 mod tests;

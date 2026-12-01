@@ -189,3 +189,69 @@ fn a_change_to_a_source_the_suites_key_holds_selects_it() {
     assert!(pick(&["tests/hooks/test-parts.1.sh"]) == ["parts.sh"]);
     assert!(pick(&["tests/hooks/test-entry-gate.sh"]) == ["entry-gate.sh"]);
 }
+
+#[test]
+fn a_shared_module_selects_the_guards_whose_modules_read_it() {
+    // 467 T38: 467 T36 changed shared::tree::program, which make-only, readme, gate-write and the event log read, and the tier ran
+    // none of their suites - a shared module counts as the own source of every guard whose module reads it directly; a reader
+    // through another shared module is the crates' tests' (the closure selected 55 of 60 guard modules, measured 2026-12-01)
+    let root = tree("shared");
+    for (file, text) in [
+        (
+            "rust/guard/src/guards/pool_idle_hooks.rs",
+            "use crate::shared::tree::program::{bound_literals};\n",
+        ),
+        (
+            "rust/guard/src/guards/gate_hooks/run.rs",
+            "use crate::shared::{self, spawn};\n",
+        ),
+        (
+            "rust/guard/shared/src/guards/parts.rs",
+            "let p = crate::layout::root();\n",
+        ),
+        (
+            "rust/guard/src/guards/entry_gate.rs",
+            "// shared::tree, a mention in a comment\nuse crate::shared::tiers;\n",
+        ),
+        ("rust/guard/shared/src/tree.rs", "pub mod program;\n"),
+        (
+            "rust/guard/shared/src/tree/program.rs",
+            "use crate::spelled::words;\n",
+        ),
+        ("rust/guard/shared/src/spelled.rs", "use super::x;\n"),
+        ("rust/guard/shared/src/layout.rs", "pub fn root() {}\n"),
+        (
+            "rust/guard/src/guards/pool_idle_hooks/tests.rs",
+            "use crate::shared::usage;\n",
+        ),
+    ] {
+        put(&root, file, text);
+    }
+    assert_eq!(
+        ask(&root, &["rust/guard/shared/src/tree/program.rs"]),
+        ["pool-idle-hooks.sh"]
+    );
+    assert_eq!(
+        ask(&root, &["rust/guard/shared/src/spawn/run.rs"]),
+        ["gate-hooks.sh"]
+    );
+    // a guard of the shared crate reads it as crate::
+    assert_eq!(
+        ask(&root, &["rust/guard/shared/src/layout.rs"]),
+        ["parts.sh"]
+    );
+    assert_eq!(
+        ask(&root, &["rust/guard/shared/src/tiers.rs"]),
+        ["entry-gate.sh"]
+    );
+    // a module's own tests, the crate's root, a module reached only through another, and a read in a guard's tests select none
+    for stranger in [
+        "rust/guard/shared/src/spelled.rs",
+        "rust/guard/shared/src/tree/tests.rs",
+        "rust/guard/shared/src/tree/tests/commands.rs",
+        "rust/guard/shared/src/lib.rs",
+        "rust/guard/shared/src/usage.rs",
+    ] {
+        assert!(ask(&root, &[stranger]).is_empty(), "{stranger}");
+    }
+}
