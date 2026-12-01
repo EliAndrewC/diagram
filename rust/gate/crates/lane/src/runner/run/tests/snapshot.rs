@@ -23,7 +23,7 @@ impl World {
     }
 
     /// The staged setting with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review (464 T09).
-    fn reviewed(&self) {
+    pub(super) fn reviewed(&self) {
         self.switches(r#"{"hand-in-base": {"state": "staged"}}"#);
     }
 
@@ -36,7 +36,7 @@ impl World {
 
     /// A staged hand-in of `task` that has passed the correctness tier: committed on `develop`'s tip, `staging` and `develop`
     /// moved to it, kept under its done ref and on the pool's log with `"base": "staged"`.
-    fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
+    pub(super) fn on_develop(&self, task: &str, file: &str, text: &str) -> String {
         self.on_develop_all(task, &[(file, text)])
     }
 

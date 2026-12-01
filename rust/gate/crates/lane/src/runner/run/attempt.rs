@@ -65,6 +65,7 @@ pub(super) fn land(
         t0: &t0,
         spec,
         mixed,
+        also: &[],
     };
     // every attempt told its own, and a fix-up's what it keeps (468 T19, `fixup/across.rs`)
     let label = format!("{id}-{n}");
@@ -215,7 +216,7 @@ pub(super) fn read_refusal(
 ) -> Result<Attempt, String> {
     let at = red.attempt.clone();
     // THE FIX-UP OWED WHILE THE GATE RAN (468 T18, [`stream`]) answers the attempt, whatever its rows: read as its red, which waits
-    if fixup::early_at(l.common, id, n).is_some() {
+    if fixup::early_at(l.common, id, n, &at).is_some() {
         return Ok(Attempt::Red(red));
     }
     // A FIRST-PASS ROW OVER THE FIX-UP'S OWN DELTA IS THE FIX-UP'S (461 T168, `fixup`'s doc): read as its red, which drops it and runs

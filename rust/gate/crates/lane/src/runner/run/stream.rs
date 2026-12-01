@@ -18,8 +18,15 @@
 //! carried, and an ejection now would leave its commit on a base that is gone; its next attempt reads that red at one more gate.
 //! Label: the algorithmically easier route.
 //!
+//! IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier` `develop-to-main` gates first
+//! BESIDE its owed tier review (`snapshot::review::beside_if`) and, where no such gate stands, ALONE at the reply (`review::gated`),
+//! both by `make done` - each now spawned and read here as `make land` is. The gate alone of a red review owes the fix-up with the
+//! review's units beside its first red ([`Watch::also`]), as its attempt's end would. A fix-up owed beside the review takes its
+//! commit only once the review's reply is recorded (`review::waits`), so the next attempt reads both. Each early `fixup` line names
+//! its attempt's file, which is how its end finds it (`fixup::early_at`): the beside gate's attempt number is the next attempt's.
+//!
 //! LEFT TO LATER TASKS (468 T18's line, filed): the reds after the first, appended to the owed repair (its brief file and a one-line
-//! wake) as they come.
+//! wake) as they come (468 T20) - a red review's findings recorded after a fix-up owed beside it among them.
 
 use std::path::Path;
 use std::process::{Child, ExitStatus};
@@ -40,7 +47,8 @@ pub const EVERY_S: f64 = 5.0;
 const TICK: Duration = Duration::from_millis(100);
 
 /// The attempt being watched: batch `id`'s attempt `n` of `todo` in `tree`, its output `attempt`, begun at `t0` (the event log's
-/// stamp), its Phase lines filed under `spec`; `mixed` a set of several features.
+/// stamp), its Phase lines filed under `spec`; `mixed` a set of several features; `also` the units a fix-up owed now answers beside
+/// the gate's reds (a red tier review's, 468 T25).
 pub(super) struct Watch<'a> {
     pub id: &'a str,
     pub tree: &'a Path,
@@ -51,6 +59,7 @@ pub(super) struct Watch<'a> {
     pub t0: &'a str,
     pub spec: &'a str,
     pub mixed: bool,
+    pub also: &'a [String],
 }
 
 /// The seconds between readings: the knob's where it reads as a number of seconds, else [`EVERY_S`].
@@ -102,7 +111,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
         .map(|h| change_of(w.tree, h, w.mixed))
         .collect();
     let reds = attribute::reds(&events, (w.t0, &now), w.tree, &output);
-    let units: Vec<String> = reds
+    let mut units: Vec<String> = reds
         .into_iter()
         .filter(|r| owes(r, &changes))
         .map(|r| r.unit)
@@ -110,6 +119,7 @@ fn early(l: &Lane, w: &Watch) -> Result<bool, String> {
     if units.is_empty() {
         return Ok(false);
     }
+    units.extend(w.also.iter().cloned());
     let at = w.attempt.to_string_lossy();
     fixup::early(l, (w.id, w.tree), w.todo, w.n, &units, &at)?;
     Ok(true)

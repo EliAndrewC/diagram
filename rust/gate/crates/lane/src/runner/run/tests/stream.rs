@@ -69,7 +69,7 @@ fn a_lint_red_owes_the_fix_up_while_the_gate_still_runs_and_its_end_owes_nothing
     assert_eq!(
         lines[2],
         json!({"utc": lines[2]["utc"], "event": "fixup", "batch": "lane-1", "n": 1, "repair": "r1", "base": base, "ref": name,
-            "units": ["lib lint"], "carried": [one], "early": true})
+            "units": ["lib lint"], "carried": [one], "early": true, "attempt": attempt})
     );
     assert_eq!(
         lines[3]["line"],
@@ -115,4 +115,138 @@ fn a_test_red_owes_nothing_while_the_gate_runs_and_is_ejected_at_its_end_as_befo
     assert!(!events.contains(&"fixup".to_owned()), "{events:?}");
     assert_eq!(events[..3], ["batch", "carry", "run"]);
     assert!(events.contains(&"eject".to_owned()), "{events:?}");
+}
+
+/// THE GATE READ AS IT RUNS IN THE LANE'S OWN MODE (468 T25, lane-71's review finding f110): a snapshot batch at `review-tier`
+/// `develop-to-main` gates first beside its owed tier review (`review::beside_if`) and, where no such gate stands, alone at the reply
+/// (`review::gated`) - neither by `make land` - so T18's reading never ran there. A world whose `make done` streams the red
+/// `phase` (the [`STREAM`] recipe, as the landing's), its `stream-red` written by the caller.
+fn reviewed_streaming(tag: &str) -> World {
+    let w = world(tag);
+    let makefile = std::fs::read_to_string(w.clone.join("Makefile")).unwrap();
+    let body = &STREAM["land:\n".len()..];
+    put(&w.clone, "Makefile", &format!("{makefile}done:\n{body}"));
+    git(&w.clone, &["commit", "-qam", "the streaming gate"]);
+    git(&w.clone, &["push", "-q", "origin", "main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    w.reviewed();
+    w
+}
+
+/// The reviewer's `reply` recorded for batch `id`, as `make tier-review DO=record` records it.
+fn record(w: &World, id: &str, reply: &str) {
+    let file = w.dir.path().join(format!("reply-{id}.md"));
+    std::fs::write(&file, reply).unwrap();
+    let said = crate::review::cli(
+        &["record", id, &file.to_string_lossy()],
+        &w.common,
+        &w.clone,
+        "2026-12-01T03:00:00Z",
+    );
+    assert_eq!(said.code, 0, "{}", said.stderr);
+}
+
+/// The fix-up builder's one commit on batch `id`'s ref, adding `fixed.txt`: its sha.
+fn fix_up(w: &World, id: &str) -> String {
+    let name = format!("{}{id}", fixup::REF);
+    let tree = w.dir.path().join(format!("fix-{id}"));
+    let at = tree.to_string_lossy().into_owned();
+    git(&w.clone, &["worktree", "add", "-q", "--detach", &at, &name]);
+    put(&tree, "fixed.txt", "fixed\n");
+    git(&tree, &["add", "-A"]);
+    git(
+        &tree,
+        &[
+            "commit",
+            "-qm",
+            "the fix-up\n\nDecisions:\n- the lint mended",
+        ],
+    );
+    let sha = git(&tree, &["rev-parse", "HEAD"]);
+    git(&w.clone, &["update-ref", &name, &sha]);
+    sha
+}
+
+#[test]
+fn a_lint_red_in_the_gate_beside_the_owed_review_owes_the_fix_up_while_that_gate_runs() {
+    let w = reviewed_streaming("lane-stream-beside");
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    assert_eq!(step(&l), Ok(true));
+    // the gate beside the review saw the fix-up owed before it ended
+    assert_eq!(seen(&w), "early");
+    assert_eq!(w.events(), ["batch", "owed", "fixup", "owed", "beside"]);
+    let lines = w.lane();
+    assert_eq!(lines[2]["early"], true);
+    assert_eq!(lines[2]["units"], json!(["lib lint"]));
+    assert_eq!(lines[2]["attempt"], lines[4]["attempt"]);
+    assert!(lines[3]["line"]
+        .as_str()
+        .unwrap()
+        .contains("its gate still running"));
+    assert_ne!(lines[4]["done"], 0);
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    assert_eq!(step(&l), Ok(false));
+    // its commit arrives before the review's reply: held for the reply, nothing run
+    fix_up(&w, "lane-1");
+    let before = w.lane().len();
+    assert_eq!(step(&l), Ok(false));
+    assert_eq!(w.lane().len(), before);
+    record(&w, "lane-1", "read it.\nVERDICT: CLEAR\n");
+    assert_eq!(step(&l), Ok(true));
+    assert!(w
+        .lane()
+        .iter()
+        .any(|x| x["event"] == "landed" && x["landed"] == json!([one])));
+    assert_eq!(w.origin_holds("fixed.txt"), "fixed");
+    assert_eq!(repairs::read(&w.common).len(), 1);
+}
+
+#[test]
+fn a_lint_red_in_the_gate_a_red_review_runs_alone_owes_the_fix_up_with_the_findings_while_it_runs()
+{
+    let w = reviewed_streaming("lane-stream-gated");
+    let one = w.on_develop("T01", "lib/a.txt", "a\n");
+    let l = Lane {
+        env: &fast,
+        ..lane_of(&w)
+    };
+    // the gate beside the review green; then main moves, so the reply's step gates the candidate alone
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(w.events(), ["batch", "owed", "beside"]);
+    let other = w.dir.path().join("other");
+    let at = other.to_string_lossy().into_owned();
+    git(
+        &w.clone,
+        &["worktree", "add", "-q", "--detach", &at, "origin/main"],
+    );
+    put(&other, "z.txt", "z\n");
+    git(&other, &["add", "-A"]);
+    git(&other, &["commit", "-qm", "another route"]);
+    git(&other, &["push", "-q", "origin", "HEAD:main"]);
+    git(&w.clone, &["fetch", "-q", "origin"]);
+    std::fs::write(w.common.join("stream-red"), phase("lint")).unwrap();
+    record(
+        &w,
+        "lane-1",
+        &format!("FINDING {} | edge | dependent: no | occurred: no | the empty case\nVERDICT: FINDINGS\n", &one[..10]),
+    );
+    assert_eq!(step(&l), Ok(true));
+    assert_eq!(seen(&w), "early");
+    let events = w.events();
+    assert_eq!(events[3..], ["taken", "fixup", "owed", "run", "fixup"]);
+    let lines = w.lane();
+    assert_eq!(lines[4]["early"], true);
+    assert_eq!(lines[4]["units"], json!(["lib lint", "review f1 edge"]));
+    assert_eq!(lines[4]["attempt"], lines[6]["attempt"]);
+    assert_eq!(lines[7]["ended"], true);
+    let entries = repairs::read(&w.common);
+    assert_eq!(entries.len(), 1);
+    assert_eq!(entries[0]["units"], json!(["lib lint", "review f1 edge"]));
+    assert_eq!(open(&w).state.to_string(), "awaiting its fix-up");
+    assert_eq!(step(&l), Ok(false));
 }

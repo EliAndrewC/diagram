@@ -458,7 +458,7 @@ fn run(l: &Lane, id: &str, d: &str, changes: &[HandIn]) -> Result<(), String> {
                 }
                 // A RED STAGING'S TIP NO LONGER HAS (465 T20, [`recheck`]): its check alone, once, there - green, no repair is owed
                 // ... but not where the fix-up was owed while the gate ran (468 T18): its builder is already at work on the batch
-                let early = fixup::early_at(l.common, id, r.n).is_some();
+                let early = fixup::early_at(l.common, id, r.n, &r.attempt).is_some();
                 let dropped = (!early)
                     .then(|| recheck::dropped(l, id, &d, &tree, &set, &r))
                     .transpose()?

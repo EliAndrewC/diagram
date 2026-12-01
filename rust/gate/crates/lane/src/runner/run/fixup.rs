@@ -306,6 +306,10 @@ pub(super) fn poll(l: &Lane, b: &Batch) -> Result<bool, String> {
         stuck::reowe(l, b)?;
         return Ok(false);
     }
+    // ... and one owed beside the tier review waits for its reply too (468 T25), so the attempt reads both
+    if super::snapshot::review::waits(l.common, b) {
+        return Ok(false);
+    }
     // the batch reads `gating` from here, its attempt under way (464 T82)
     l.append("taken", &json!({"batch": b.id, "why": KIND}))?;
     let left = super::super::remaining(b, &BTreeSet::new());
@@ -478,7 +482,7 @@ pub(super) fn owed(
     // THE FIX-UP OWED WHILE THE GATE RAN (468 T18, `stream`): it answers the attempt whatever else it shows - its `fixup` line
     // written again, the attempt's whole red on it, so the batch reads `awaiting its fix-up` past the attempt's `run` line; no second
     // entry and no second wake
-    if let Some(mut line) = early_at(l.common, id, out.n) {
+    if let Some(mut line) = early_at(l.common, id, out.n, &out.attempt) {
         if let Some(fields) = line.as_object_mut() {
             fields.remove("utc");
             fields.remove("event");
@@ -542,10 +546,17 @@ pub(super) fn owed(
 /// The `fixup` line's field of a fix-up owed while the gate ran (468 T18, `stream`).
 pub(super) const EARLY: &str = "early";
 
-/// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory.
-pub(super) fn early_at(common: &Path, id: &str, n: usize) -> Option<Value> {
-    let own =
-        |x: &&Value| x["event"] == KIND && x["batch"] == id && x["n"] == n && x[EARLY] == true;
+/// Batch `id`'s `fixup` line owed while its attempt `n`'s gate ran, among the log of the clone's `common` directory: the line's
+/// `attempt`, where it names one, that attempt's file `attempt` (468 T25: the gate beside a tier review shares its number with the
+/// next attempt, which a fix-up owed beside it must not answer).
+pub(super) fn early_at(common: &Path, id: &str, n: usize, attempt: &str) -> Option<Value> {
+    let own = |x: &&Value| {
+        x["event"] == KIND
+            && x["batch"] == id
+            && x["n"] == n
+            && x[EARLY] == true
+            && (x["attempt"].is_null() || x["attempt"] == attempt)
+    };
     log::read(common).iter().rev().find(own).cloned()
 }
 
@@ -607,6 +618,7 @@ fn ask(
     let mut fields = json!({"batch": id, "n": n, "repair": r, "base": base, "ref": name, "units": units, "carried": carried});
     if early {
         fields[EARLY] = json!(true);
+        fields["attempt"] = json!(attempt);
     }
     l.append(KIND, &fields)?;
     Ok(Some((r, name, brief)))

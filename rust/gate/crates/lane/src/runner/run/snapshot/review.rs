@@ -46,8 +46,8 @@ use l7r_shared::tiers::ReviewTier;
 use serde_json::{json, Value};
 
 use super::super::{
-    attempt_file, change_of, fixup, in_tree, read_refusal, stopped, Attempt, HandIn, LandArgs,
-    Lane, Redden,
+    attempt_file, change_of, fixup, in_tree, read_refusal, stopped, stream, Attempt, HandIn,
+    LandArgs, Lane, Redden,
 };
 use super::red::Snap;
 use crate::attribute::{self, Verdict};
@@ -162,10 +162,24 @@ pub(in crate::runner::run) fn beside_if(
         ("L7R_LANE_BATCH", s.id),
     ];
     let t0 = now_stamp(SystemTime::now());
+    // read as it runs (468 T25, `stream`): a red one pass fixes owes the batch's fix-up before this gate ends
+    let watch = stream::Watch {
+        id: s.id,
+        tree: s.tree,
+        todo,
+        n,
+        halving: false,
+        attempt: &attempt,
+        t0: &t0,
+        spec,
+        mixed: args.mixed,
+        also: &[],
+    };
     let done = in_tree(s.tree, &["--no-print-directory", "done"], &env)
         .stdout(file)
         .stderr(err)
-        .status()
+        .spawn()
+        .and_then(|child| stream::wait(l, &watch, child))
         .map_or(-1, |x| x.code().unwrap_or(-1));
     let t1 = now_stamp(SystemTime::now());
     let minutes = (((l.now)() - began) / 6.0).round() / 10.0;
@@ -351,8 +365,21 @@ pub(in crate::runner::run) fn owed(l: &Lane, s: &Snap) -> Result<(), String> {
 /// Whether the open batch `b` waits for its review's reply: held by its `owed` line (its state `awaiting its tier review`, the lane
 /// log's one mapping, 464 T19) and the reply not recorded - where that line names a fix-up ([`FIXUP`], 464 T28), its check's reply. A resume passes it by; `make lane-wait` reads the state alone as neither
 /// dead nor stalled (`crate::wake`, which asks no reply: a held batch whose reply is recorded is the next step's at once).
+///
+/// A batch AWAITING A FIX-UP OWED BESIDE ITS REVIEW (468 T25: the gate beside it red while it ran, `stream`) waits for that reply
+/// too, its fix-up's commit taken only once the reply is recorded, so the next attempt reads both - where its last `owed` line
+/// holding a review is the review's own (no fix-up check) and the review still owed.
 #[must_use]
 pub fn waits(common: &Path, b: &Batch) -> bool {
+    if b.state == log::BatchState::Fixing {
+        let review = b
+            .lines
+            .iter()
+            .rev()
+            .find(|x| x["event"] == "owed" && x[FIELD].is_string());
+        return review.is_some_and(|x| x[FIXUP].is_null())
+            && tier_review::state(&tier_review::read(common), &b.id) == State::Owed;
+    }
     if b.state != log::BatchState::Reviewing {
         return false;
     }
@@ -450,7 +477,21 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
         .stderr(err)
         .status()
         .map_or(-1, |x| x.code().unwrap_or(-1));
-    let done = gate_done(beside.as_ref(), s.tree, &env, file2, err2);
+    // a gate run now is read as it runs (468 T25, `stream`), a red review's units owed beside its first red
+    let also = red.units();
+    let watch = stream::Watch {
+        id: s.id,
+        tree: s.tree,
+        todo,
+        n,
+        halving: false,
+        attempt: &attempt,
+        t0: &t0,
+        spec,
+        mixed,
+        also: &also,
+    };
+    let done = gate_done(beside.as_ref(), (l, &watch), &env, file2, err2);
     let t1 = now_stamp(SystemTime::now());
     let at = attempt.to_string_lossy().into_owned();
     if first == -1 || done == -1 {
@@ -524,10 +565,10 @@ fn gated(l: &Lane, s: &Snap, todo: &[&HandIn], red: &State, n: usize) -> Result<
 }
 
 /// The gate beside the review read where it stands (464 T66), its output after the first pass's; else `make done` run now in
-/// `tree` - its exit code, -1 where it has none.
+/// the watched tree, read as it runs (468 T25, `stream::wait`) - its exit code, -1 where it has none.
 fn gate_done(
     beside: Option<&Value>,
-    tree: &Path,
+    (l, watch): (&Lane, &stream::Watch),
     env: &[(&str, &str)],
     mut out: std::fs::File,
     err: std::fs::File,
@@ -541,10 +582,11 @@ fn gate_done(
                 .and_then(|c| i32::try_from(c).ok())
                 .unwrap_or(-1)
         }
-        None => in_tree(tree, &["--no-print-directory", "done"], env)
+        None => in_tree(watch.tree, &["--no-print-directory", "done"], env)
             .stdout(out)
             .stderr(err)
-            .status()
+            .spawn()
+            .and_then(|child| stream::wait(l, watch, child))
             .map_or(-1, |x| x.code().unwrap_or(-1)),
     }
 }
