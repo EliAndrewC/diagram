@@ -27,3 +27,5 @@ through `make task-add F=465`.
       research: rendering
 - [ ] T10 lane-50's fix-up check finding on 05e00b3437 (r88): rust/gate/crates/rustc tests/target_lock.rs asserts only is_some() where it means the ceiling notice - assert the notice's text and timing, so a wrong notice fails (.git/l7r-lane/reviews/lane-50-fixup.reply.md)
       research: rendering
+- [ ] T11 [bugfix] a batch's frozen snapshot (FR-004) keeps a tasks.md or archive defect the session fixed on staging after the snapshot was cut: lane-50 (snapshot 3b5b56ba21) stopped at attempt 5 on push-checks 'task id T168 is taken (031-T168-T168)' - the duplicate archive part removed from staging at ~05:15Z 2026-12-01 - and could never pass; spec/archive-only defects of a snapshot take the fix from staging's tip (as 461 T240's tasks.md merge driver does for merges), or the batch is ended as superseded once develop carries its changes clean
+      research: rendering
