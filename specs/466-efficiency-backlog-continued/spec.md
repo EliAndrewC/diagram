@@ -4,7 +4,7 @@
 
 **Created**: 2026-12-01
 
-**Status**: Open - a container for 462's open tasks, held until 463 is done
+**Status**: Superseded by 467-474 - the GM 2026-12-01 split 462's open tasks into eight features by category ("split out 466 into 8 different features, one for each of those categories"); nothing was moved here
 
 **Affects**: tooling
 
