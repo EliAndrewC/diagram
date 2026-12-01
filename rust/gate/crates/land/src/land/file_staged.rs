@@ -461,7 +461,7 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     Ok(match filed(tree, &head, None)? {
         Ok((before, to, how)) => said(
             format!(
-                "file-staged: the clone's {} (the sync's merge of origin/main) filed onto {STAGING} from {}, {} -> {} ({how}); the clone itself untouched\n",
+                "file-staged: the clone's {} (the sync's merges of origin/main, its own spec-cycle commits) filed onto {STAGING} from {}, {} -> {} ({how}); the clone itself untouched\n",
                 short(&head),
                 tree.display(),
                 short(&before),

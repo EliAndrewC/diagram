@@ -80,6 +80,10 @@ pub(super) fn develop(
     // at `staged` only (lane-40 f69): `develop` with `hand-in-base` `clone` is allowed, its HEAD routinely past staging, and the
     // door refuses off `staged`, which refused every handout there
     if let Some(head) = env.staged.then(|| unfiled_head(p)).flatten() {
+        // the clone's own spec-cycle commits it carries (468 T10, `settled.rs` let them through), counted before staging holds
+        // them: said in the filing's one line
+        let carried =
+            super::settled::own(p).map_or(0, |o| o.iter().filter(|c| c.fileable()).count());
         let (code, out, err) = door(env, tree, &["--file-onto-staging", &head]);
         if code != 0 {
             return Err(refused(
@@ -87,7 +91,11 @@ pub(super) fn develop(
                 &format!("{out}{err}file it from the clone: make file-staged in {}, then make builder-tree again\n", p.clone.display()),
             ));
         }
-        let _ = write!(said, "builder-tree: {out}{err}");
+        if carried > 0 {
+            let _ = write!(said, "builder-tree: {carried} commit(s) of the clone's own filed onto staging with its HEAD (spec and coordinator files only, 468 T10): {out}{err}");
+        } else {
+            let _ = write!(said, "builder-tree: {out}{err}");
+        }
     }
     let (code, out, err) = door(env, tree, &["--merge-main", DEVELOP]);
     if code != 0 {

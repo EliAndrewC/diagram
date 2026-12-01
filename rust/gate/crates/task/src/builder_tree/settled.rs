@@ -4,6 +4,7 @@
 
 use l7r_gate_core::Reply;
 use l7r_shared::builder_pool::Tree;
+use l7r_shared::coordinator;
 
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
@@ -79,6 +80,12 @@ pub(super) fn settled(
 /// neither `staging` nor `origin/main` holds, merges left out ([`own`]) - and a clone ahead of `staging` by merges alone is handed a
 /// tree, the handout filing its HEAD onto `staging` from the held tree right after it takes main (`base.rs`, `land
 /// --file-onto-staging`). Off a `develop` start nothing files it, so every commit counts, as before.
+///
+/// NOR ARE THE CLONE'S SPEC-CYCLE COMMITS (468 T10): a spec-amend's or plan round's own commit (358's spec 126bd04cc7, 463's plan
+/// 1269da7fd6 and 4f73097c8c, 2026-12-01) sat in the clone unfiled and refused every brief, a brief round each. An own commit
+/// whose every path is a spec or coordinator file ([`fileable`]) is filed by that same filing, the clone's HEAD carrying it; only
+/// one changing anything else counts, named with its paths beside the one command. Committed work alone: the filing runs in the
+/// held tree, so the clone's uncommitted files - another agent's draft - are never read or touched.
 fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     let (rc, out) = git(
         &p.clone,
@@ -88,27 +95,88 @@ fn unfiled(p: &Pool, env: &Env) -> Option<String> {
     if rc != Some(0) {
         return Some(format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-list refs/heads/staging..HEAD failed), and at hand-in-base staged a handout waits until staging holds the clone's HEAD: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()));
     }
-    let n = match env.develop.then(|| own(p)).flatten() {
-        Some(own) => own,
-        None => n,
+    let (n, named) = match env.develop.then(|| own(p)).flatten() {
+        Some(own) => {
+            let kept: Vec<&Own> = own.iter().filter(|c| !c.fileable()).collect();
+            let named = kept
+                .iter()
+                .map(|c| format!("{} {}", c.short, c.code.join(" ")))
+                .collect::<Vec<_>>()
+                .join("; ");
+            (kept.len().to_string(), named)
+        }
+        None => (n, String::new()),
     };
-    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+    let named = if named.is_empty() {
+        String::new()
+    } else {
+        format!(" (each changes a file no handout files, only spec and coordinator files being filed for it: {named})")
+    };
+    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks{named}, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
 }
 
-/// The count of the clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left
-/// out (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main`
-/// cannot be read: every commit counts.
-fn own(p: &Pool) -> Option<String> {
+/// A commit of the clone's own that `staging` lacks: its short sha and the paths it changes that are not [`fileable`].
+pub(super) struct Own {
+    short: String,
+    code: Vec<String>,
+}
+
+impl Own {
+    /// Whether the handout files it with the clone's HEAD (468 T10): every path it changes is a spec or coordinator file.
+    pub(super) fn fileable(&self) -> bool {
+        self.code.is_empty()
+    }
+}
+
+/// Whether a path an own commit changes is one the handout files for the coordinator (468 T10, file-staged's path set, 462
+/// T626/T628/T630): the coordinator's kept files ([`l7r_shared::coordinator::kept_path`]) and anything under `specs/` - a
+/// spec-cycle's spec.md, plan.md and checklists, a feature's report. Engine code, tooling and every other path stay the session's
+/// to file by hand.
+fn fileable(rel: &str) -> bool {
+    coordinator::kept_path(rel) || rel.strip_prefix("specs/").is_some_and(|r| r.contains('/'))
+}
+
+/// The clone's own commits `staging` lacks: neither it nor `origin/main` holds them, the sync's merges of main left out
+/// (`--no-merges`: a commit the session made under a merge is still counted, being no merge itself). None where `origin/main` or
+/// a commit cannot be read: every commit counts.
+pub(super) fn own(p: &Pool) -> Option<Vec<Own>> {
     let (rc, out) = git(
         &p.clone,
         &[
             "rev-list",
-            "--count",
             "--no-merges",
             "HEAD",
             "^refs/heads/staging",
             "^refs/remotes/origin/main",
         ],
     );
-    (rc == Some(0)).then(|| text(&out))
+    if rc != Some(0) {
+        return None;
+    }
+    text(&out)
+        .lines()
+        .filter(|l| !l.is_empty())
+        .map(|sha| {
+            let (rc, paths) = git(
+                &p.clone,
+                &[
+                    "diff-tree",
+                    "--no-commit-id",
+                    "--no-renames",
+                    "--name-only",
+                    "-r",
+                    "-z",
+                    sha,
+                ],
+            );
+            (rc == Some(0)).then(|| Own {
+                short: sha.get(..10).unwrap_or(sha).to_owned(),
+                code: String::from_utf8_lossy(&paths)
+                    .split('\0')
+                    .filter(|f| !f.is_empty() && !fileable(f))
+                    .map(str::to_owned)
+                    .collect(),
+            })
+        })
+        .collect()
 }

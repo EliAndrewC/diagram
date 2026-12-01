@@ -163,3 +163,60 @@ fn at_staged_a_sync_merge_the_door_refuses_to_file_stops_the_handout() {
     assert_ne!(git(&root, &["rev-parse", STAGING]), synced);
     assert_ne!(handed, synced);
 }
+
+/// 468 T10, RED FIRST: a spec-cycle's own commit - 358's spec 126bd04cc7, 463's plan 1269da7fd6 and 4f73097c8c, 2026-12-01 -
+/// sat in the clone unfiled and every `make builder-brief` refused until `make file-staged` was run by hand, a brief round each.
+/// At a `develop` start the clone's own commits that change only spec and coordinator files (file-staged's path set) are filed by
+/// the handout with its HEAD, said in one line; one that changes anything else is still refused, named, with the one command.
+#[test]
+fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
+    let (dir, root) = world("pool-spec-cycle");
+    let e = crate::builder_tree::Env {
+        origin: true,
+        staged: true,
+        ..at_develop(&dir, 0)
+    };
+    let filed = git(&root, &["rev-parse", "HEAD"]);
+    for r in ["refs/heads/develop", STAGING, "refs/remotes/origin/main"] {
+        git(&root, &["update-ref", r, &filed]);
+    }
+    // a spec-amend's spec, a plan round's plan, the session's ledger row and task line: the clone's own, staging lacks them
+    commit(&root, "specs/358-x/spec.md", "# 358\n");
+    commit(&root, "specs/463-y/plan.md", "# 463\n");
+    commit(&root, "dev/review-ledger.md", "| row |\n");
+    commit(&root, "specs/463-y/tasks.md", "- [ ] T01 x\n");
+    let head = git(&root, &["rev-parse", "HEAD"]);
+    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let line: Vec<&str> = said
+        .stderr
+        .lines()
+        .filter(|l| l.contains("4 commit(s) of the clone's own"))
+        .collect();
+    assert_eq!(line.len(), 1, "{}", said.stderr);
+    assert!(
+        line[0].contains("spec and coordinator files only")
+            && line[0].contains(&format!("file-staged: filed {head}")),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), head);
+    // a code commit among them: refused, nothing filed, the commit named with the one command
+    commit(&root, "specs/358-x/plan.md", "# 358 plan\n");
+    commit(&root, "rust/own.rs", "fn own() {}\n");
+    let code = git(&root, &["rev-parse", "--short=10", "HEAD"]);
+    let said = run(&words(&["take", "T02", "9001"]), &root, &e);
+    assert_eq!(said.code, 2, "{}", said.stderr);
+    assert!(
+        said.stderr
+            .contains("the clone's HEAD holds 1 commit(s) refs/heads/staging lacks")
+            && said.stderr.contains(&code)
+            && said.stderr.contains("rust/own.rs")
+            && said
+                .stderr
+                .contains("make file-staged MSG=\"<subject>\" in "),
+        "{}",
+        said.stderr
+    );
+    assert_eq!(git(&root, &["rev-parse", STAGING]), head);
+}
