@@ -51,9 +51,9 @@ read these counts with zero new failures.
 
 | run | pass count |
 |---|---|
-| `make cohort FIELD=mulberry_dike_fishpond` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 763 ms |
-| `make cohort FIELD=polder_grid` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 147 ms |
-| `make seeds` | the known-failing pool empty (0 seeds); 200 fresh seeds of each of 3 forms from `600004794`, 0 failed (600 of 600), 8,062 ms |
+| `make cohort FIELD=mulberry_dike_fishpond` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 763 ms (observed 2026-12-01, method: the cohort run's own wall timer) |
+| `make cohort FIELD=polder_grid` | 48 of 48 seeds (1 to 48), 0 refused or broke a rule, 147 ms (observed 2026-12-01, method: the cohort run's own wall timer) |
+| `make seeds` | the known-failing pool empty (0 seeds); 200 fresh seeds of each of 3 forms from `600004794`, 0 failed (600 of 600), 8,062 ms (observed 2026-12-01, method: the seeds run's own wall timer) |
 | `make maps TIER=hamlets SCOPE=all` | 5 of 5 pool hamlets clean (inashiro, kashikawa, kuwabata, mizuguchi, sawada; each drawn from the build cache), the 48-seed cohort 48 of 48 |
 
 `make seeds` draws its start from the clock, so a later run rolls other seeds: what holds is the pass rate (every fresh seed
